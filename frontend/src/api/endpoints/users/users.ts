@@ -657,7 +657,7 @@ export const getGetMyDeletionImpactQueryKey = () => {
 
 export const getGetMyDeletionImpactQueryOptions = <
   TData = Awaited<ReturnType<typeof getMyDeletionImpact>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyDeletionImpact>>, TError, TData>>
   request?: SecondParameter<typeof axiosMutator>
@@ -679,7 +679,7 @@ export const getGetMyDeletionImpactQueryOptions = <
 export type GetMyDeletionImpactQueryResult = NonNullable<
   Awaited<ReturnType<typeof getMyDeletionImpact>>
 >
-export type GetMyDeletionImpactQueryError = ErrorType<ErrorResponse | void>
+export type GetMyDeletionImpactQueryError = ErrorType<ErrorResponse>
 
 /**
  * What deleting the current user's account would do to their teams: the teams deleted with it (they administer them alone), and the teams that refuse the deletion (SOLE_TEAM_ADMIN, or SOLE_MIGRATED_TEAM_ADMIN for a team migrated from biketeam). Read-only.
@@ -687,7 +687,7 @@ export type GetMyDeletionImpactQueryError = ErrorType<ErrorResponse | void>
  */
 export function useGetMyDeletionImpact<
   TData = Awaited<ReturnType<typeof getMyDeletionImpact>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options: {
     query: Partial<
@@ -711,7 +711,7 @@ export function useGetMyDeletionImpact<
  */
 export function useGetMyDeletionImpact<
   TData = Awaited<ReturnType<typeof getMyDeletionImpact>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<
@@ -735,7 +735,7 @@ export function useGetMyDeletionImpact<
  */
 export function useGetMyDeletionImpact<
   TData = Awaited<ReturnType<typeof getMyDeletionImpact>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyDeletionImpact>>, TError, TData>>
@@ -749,7 +749,7 @@ export function useGetMyDeletionImpact<
  */
 export function useGetMyDeletionImpact<
   TData = Awaited<ReturnType<typeof getMyDeletionImpact>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyDeletionImpact>>, TError, TData>>
@@ -772,7 +772,7 @@ export function useGetMyDeletionImpact<
  */
 export const prefetchGetMyDeletionImpactQuery = async <
   TData = Awaited<ReturnType<typeof getMyDeletionImpact>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   queryClient: QueryClient,
   options?: {
@@ -807,7 +807,7 @@ export const getListPairedDevicesQueryKey = () => {
 
 export const getListPairedDevicesQueryOptions = <
   TData = Awaited<ReturnType<typeof listPairedDevices>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPairedDevices>>, TError, TData>>
   request?: SecondParameter<typeof axiosMutator>
@@ -829,7 +829,7 @@ export const getListPairedDevicesQueryOptions = <
 export type ListPairedDevicesQueryResult = NonNullable<
   Awaited<ReturnType<typeof listPairedDevices>>
 >
-export type ListPairedDevicesQueryError = ErrorType<ErrorResponse | void>
+export type ListPairedDevicesQueryError = ErrorType<ErrorResponse>
 
 /**
  * The devices (Karoo, Garmin) paired with the current account by code and still able to renew their access, newest first. The GPS services the account is connected to are on the profile (connectedServices), not here.
@@ -837,7 +837,7 @@ export type ListPairedDevicesQueryError = ErrorType<ErrorResponse | void>
  */
 export function useListPairedDevices<
   TData = Awaited<ReturnType<typeof listPairedDevices>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPairedDevices>>, TError, TData>> &
@@ -859,7 +859,7 @@ export function useListPairedDevices<
  */
 export function useListPairedDevices<
   TData = Awaited<ReturnType<typeof listPairedDevices>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPairedDevices>>, TError, TData>> &
@@ -881,7 +881,7 @@ export function useListPairedDevices<
  */
 export function useListPairedDevices<
   TData = Awaited<ReturnType<typeof listPairedDevices>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPairedDevices>>, TError, TData>>
@@ -895,7 +895,7 @@ export function useListPairedDevices<
  */
 export function useListPairedDevices<
   TData = Awaited<ReturnType<typeof listPairedDevices>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPairedDevices>>, TError, TData>>
@@ -918,7 +918,7 @@ export function useListPairedDevices<
  */
 export const prefetchListPairedDevicesQuery = async <
   TData = Awaited<ReturnType<typeof listPairedDevices>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   queryClient: QueryClient,
   options?: {
@@ -1088,7 +1088,7 @@ export const getGetLatestExportQueryKey = () => {
 
 export const getGetLatestExportQueryOptions = <
   TData = Awaited<ReturnType<typeof getLatestExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLatestExport>>, TError, TData>>
   request?: SecondParameter<typeof axiosMutator>
@@ -1108,7 +1108,7 @@ export const getGetLatestExportQueryOptions = <
 }
 
 export type GetLatestExportQueryResult = NonNullable<Awaited<ReturnType<typeof getLatestExport>>>
-export type GetLatestExportQueryError = ErrorType<ErrorResponse | void>
+export type GetLatestExportQueryError = ErrorType<ErrorResponse>
 
 /**
  * Status of the current user's most recent export request, if any.
@@ -1116,7 +1116,7 @@ export type GetLatestExportQueryError = ErrorType<ErrorResponse | void>
  */
 export function useGetLatestExport<
   TData = Awaited<ReturnType<typeof getLatestExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLatestExport>>, TError, TData>> &
@@ -1138,7 +1138,7 @@ export function useGetLatestExport<
  */
 export function useGetLatestExport<
   TData = Awaited<ReturnType<typeof getLatestExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLatestExport>>, TError, TData>> &
@@ -1160,7 +1160,7 @@ export function useGetLatestExport<
  */
 export function useGetLatestExport<
   TData = Awaited<ReturnType<typeof getLatestExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLatestExport>>, TError, TData>>
@@ -1174,7 +1174,7 @@ export function useGetLatestExport<
  */
 export function useGetLatestExport<
   TData = Awaited<ReturnType<typeof getLatestExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLatestExport>>, TError, TData>>
@@ -1197,7 +1197,7 @@ export function useGetLatestExport<
  */
 export const prefetchGetLatestExportQuery = async <
   TData = Awaited<ReturnType<typeof getLatestExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   queryClient: QueryClient,
   options?: {
@@ -1233,7 +1233,7 @@ export const getGetExportQueryKey = (exportId: string) => {
 
 export const getGetExportQueryOptions = <
   TData = Awaited<ReturnType<typeof getExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   exportId: string,
   options?: {
@@ -1259,7 +1259,7 @@ export const getGetExportQueryOptions = <
 }
 
 export type GetExportQueryResult = NonNullable<Awaited<ReturnType<typeof getExport>>>
-export type GetExportQueryError = ErrorType<ErrorResponse | void>
+export type GetExportQueryError = ErrorType<ErrorResponse>
 
 /**
  * Status of one of the current user's export requests.
@@ -1267,7 +1267,7 @@ export type GetExportQueryError = ErrorType<ErrorResponse | void>
  */
 export function useGetExport<
   TData = Awaited<ReturnType<typeof getExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   exportId: string,
   options: {
@@ -1290,7 +1290,7 @@ export function useGetExport<
  */
 export function useGetExport<
   TData = Awaited<ReturnType<typeof getExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   exportId: string,
   options?: {
@@ -1313,7 +1313,7 @@ export function useGetExport<
  */
 export function useGetExport<
   TData = Awaited<ReturnType<typeof getExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   exportId: string,
   options?: {
@@ -1328,7 +1328,7 @@ export function useGetExport<
  */
 export function useGetExport<
   TData = Awaited<ReturnType<typeof getExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   exportId: string,
   options?: {
@@ -1352,7 +1352,7 @@ export function useGetExport<
  */
 export const prefetchGetExportQuery = async <
   TData = Awaited<ReturnType<typeof getExport>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   queryClient: QueryClient,
   exportId: string,

@@ -8,12 +8,15 @@ import fr.pedalons.dto.oauth.OAuthAuthorizeResponse;
 import fr.pedalons.dto.oauth.OAuthErrorResponse;
 import fr.pedalons.dto.oauth.OAuthTokenResponse;
 import fr.pedalons.dto.oauth.OidcUserInfoResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.auth.JwtKeys;
 import fr.pedalons.service.oauth.OAuthService;
 import fr.pedalons.service.oauth.OidcDiscoveryService;
 import fr.pedalons.service.oauth.OidcUserInfoService;
 import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -57,8 +60,16 @@ import org.jspecify.annotations.Nullable;
             + " /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and"
             + " /api/oauth/revoke ends an application's access. The two discovery documents are at"
             + " /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No"
-            + " client secret, no scopes beyond openid, profile and email, which filter nothing:"
-            + " the access token is the bearer JWT every secured operation takes.")
+            + " client secret. The scope parameter is required and case sensitive: openid,"
+            + " profile, email (identity) and read < participate < content < team_admin (data, a"
+            + " ladder: asking for content gives read and participate too). The access token is the"
+            + " bearer JWT every secured operation takes, but an operation refuses it with 403"
+            + " insufficient_scope (WWW-Authenticate: Bearer error=\"insufficient_scope\","
+            + " scope=\"…\") when the scopes of the application do not cover it, and a scope never"
+            + " gives more than the member's role in each team. Some operations are never open to"
+            + " an application: the account, the devices and the other applications, the"
+            + " invitations and the roles, permanent deletion. prompt=none and prompt=consent are"
+            + " understood; prompt=login, any other prompt and max_age are refused in place.")
 public class OAuthResource {
 
   private static final String AUTHORIZATION_CODE_GRANT = "authorization_code";
@@ -72,7 +83,7 @@ public class OAuthResource {
   @Path("/authorize")
   @MainSiteOnly
   @MemberSessionOnly
-  @RolesAllowed("user")
+  @PermitAll
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(
       operationId = "oauthAuthorizationRequest",
@@ -83,12 +94,20 @@ public class OAuthResource {
               + " the return address found among the registered ones, the scopes — and where a"
               + " refusal sends the browser. An unknown client or an unregistered redirect_uri is"
               + " an error shown in place: nothing is ever sent to that address (RFC 6749"
-              + " §4.1.2.1). A malformed request is shown in place too, never redirected.")
+              + " §4.1.2.1). A malformed request is shown in place too, never redirected: so is a"
+              + " scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a"
+              + " max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says"
+              + " whether to ask the member (ASK), to approve without a screen because they already"
+              + " agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with"
+              + " an error (RETURN_ERROR when they approved this application before, OFFER_RETURN"
+              + " with a card and a click otherwise). Needs a signed-in member, except with"
+              + " prompt=none, which is answered without one (OFFER_RETURN, login_required).")
   @APIResponses({
     @APIResponse(
         responseCode = "403",
         description =
-            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site;"
+                + " FORBIDDEN: an application's or a device's token",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
@@ -96,7 +115,13 @@ public class OAuthResource {
         content = @Content(schema = @Schema(implementation = OAuthAuthorizationRequestDto.class))),
     @APIResponse(
         responseCode = "400",
-        description = "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN or OAUTH_REDIRECT_URI_NOT_REGISTERED",
+        description =
+            "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED,"
+                + " OAUTH_SCOPE_INVALID or OAUTH_REQUEST_UNSUPPORTED",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Not signed in, unless prompt=none",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response authorizationRequest(
@@ -108,7 +133,9 @@ public class OAuthResource {
       @QueryParam("state") @Nullable String state,
       @QueryParam("scope") @Nullable String scope,
       @QueryParam("nonce") @Nullable String nonce,
-      @QueryParam("response_mode") @Nullable String responseMode) {
+      @QueryParam("response_mode") @Nullable String responseMode,
+      @QueryParam("prompt") @Nullable String prompt,
+      @QueryParam("max_age") @Nullable String maxAge) {
     return Response.ok(
             oauthService.describe(
                 new OAuthService.AuthorizationParams(
@@ -120,7 +147,9 @@ public class OAuthResource {
                     state,
                     scope,
                     nonce,
-                    responseMode)))
+                    responseMode,
+                    prompt,
+                    maxAge)))
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
         .build();
   }
@@ -138,7 +167,10 @@ public class OAuthResource {
       description =
           "Called by the site's consent screen once the signed-in user pressed « Autoriser »:"
               + " mints a single-use authorization code and returns the redirect_uri to send the"
-              + " browser to. Not for applications — they send the browser to /oauth/authorize.")
+              + " browser to. Not for applications — they send the browser to /oauth/authorize."
+              + " Remembers what the member accepted from the application; with remembered=true,"
+              + " approves from that consent without a screen. A body without scope comes from an"
+              + " app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.")
   @APIResponses({
     @APIResponse(
         responseCode = "403",
@@ -153,8 +185,10 @@ public class OAuthResource {
         responseCode = "400",
         description =
             "Invalid request: an unknown client_id, a redirect_uri that is not one of the"
-                + " application's registered ones, a challenge that is not S256, or no explicit"
-                + " confirmation",
+                + " application's registered ones, a challenge that is not S256, no explicit"
+                + " confirmation, OAUTH_SCOPE_INVALID (a scope that is present and empty or"
+                + " unknown), or OAUTH_CONSENT_REQUIRED (remembered without a consent that covers"
+                + " the scopes, or towards an address that is not a plain https one)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response authorize(@Valid OAuthAuthorizeRequest request) {
@@ -164,6 +198,7 @@ public class OAuthResource {
   @POST
   @Path("/token")
   @PermitAll
+  @NoScopeRequired
   @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(
@@ -177,7 +212,10 @@ public class OAuthResource {
               + " token rotates: keep the one of the answer. Access tokens last 15 minutes, the"
               + " access ends 90 days after the application was authorized, whatever its use (a"
               + " refresh token does not extend it): the user must then authorize it again. The"
-              + " user can revoke it earlier from their profile.")
+              + " user can revoke it earlier from their profile. The response always carries scope,"
+              + " the scopes the access holds. A refresh may send scope, included in what the"
+              + " access holds: else invalid_scope, with nothing rotated; reducing the scope is not"
+              + " supported, the token keeps the scopes of the access.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -185,7 +223,7 @@ public class OAuthResource {
         content = @Content(schema = @Schema(implementation = OAuthTokenResponse.class))),
     @APIResponse(
         responseCode = "400",
-        description = "invalid_request, invalid_grant or unsupported_grant_type",
+        description = "invalid_request, invalid_grant, invalid_scope or unsupported_grant_type",
         content = @Content(schema = @Schema(implementation = OAuthErrorResponse.class)))
   })
   public Response token(
@@ -194,7 +232,8 @@ public class OAuthResource {
       @FormParam("client_id") @Nullable String clientId,
       @FormParam("redirect_uri") @Nullable String redirectUri,
       @FormParam("code_verifier") @Nullable String codeVerifier,
-      @FormParam("refresh_token") @Nullable String refreshToken) {
+      @FormParam("refresh_token") @Nullable String refreshToken,
+      @FormParam("scope") @Nullable String scope) {
     if (isBlank(grantType)) {
       return error(OAuthErrorResponse.INVALID_REQUEST, "grant_type is required");
     }
@@ -213,7 +252,13 @@ public class OAuthResource {
           return error(
               OAuthErrorResponse.INVALID_REQUEST, "refresh_token and client_id are required");
         }
-        tokens = oauthService.refresh(refreshToken, clientId);
+        try {
+          tokens = oauthService.refresh(refreshToken, clientId, scope);
+        } catch (OAuthService.InvalidScopeException e) {
+          return error(
+              OAuthErrorResponse.INVALID_SCOPE,
+              "scope must be included in the scopes the access holds");
+        }
       }
       default -> {
         return error(
@@ -237,6 +282,7 @@ public class OAuthResource {
   @GET
   @Path("/jwks")
   @PermitAll
+  @NoScopeRequired
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(
       operationId = "oauthJwks",
@@ -257,14 +303,15 @@ public class OAuthResource {
   @GET
   @Path("/userinfo")
   @RolesAllowed("user")
+  @RequiresScope(OAuthScope.OPENID)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(
       operationId = "oauthUserinfo",
       summary = "Identity of the signed-in user (OpenID Connect UserInfo)",
       description =
-          "Takes the access token as a bearer. Gives sub, name, email, email_verified, picture,"
-              + " locale and zoneinfo, whatever scope was asked; never the platform role or any"
-              + " internal field.")
+          "Takes the access token as a bearer, which needs the openid scope. Gives sub; with the"
+              + " profile scope name, picture, locale and zoneinfo; with the email scope email and"
+              + " email_verified. Never the platform role or any internal field.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -273,6 +320,10 @@ public class OAuthResource {
     @APIResponse(
         responseCode = "401",
         description = "No valid access token, or its session was revoked",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "INSUFFICIENT_SCOPE: the access lacks the openid scope",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response userinfo() {
@@ -282,6 +333,7 @@ public class OAuthResource {
   @POST
   @Path("/userinfo")
   @RolesAllowed("user")
+  @RequiresScope(OAuthScope.OPENID)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(
       operationId = "oauthUserinfoPost",
@@ -298,6 +350,10 @@ public class OAuthResource {
     @APIResponse(
         responseCode = "401",
         description = "No valid access token, or its session was revoked",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "INSUFFICIENT_SCOPE: the access lacks the openid scope",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response userinfoPost() {
@@ -313,6 +369,7 @@ public class OAuthResource {
   @POST
   @Path("/revoke")
   @PermitAll
+  @NoScopeRequired
   @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(

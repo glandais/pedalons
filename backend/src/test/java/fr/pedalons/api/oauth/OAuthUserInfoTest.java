@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.user.UserRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -89,6 +90,62 @@ class OAuthUserInfoTest extends AbstractResourceTest {
         .body("$", not(hasKey("connectedServices")))
         .body("$", not(hasKey("plannerQuota")))
         .body("$", not(hasKey("id")));
+  }
+
+  @Test
+  void anApplicationGetsTheClaimsOfItsScopes() {
+    userinfo(token(Set.of(OAuthScope.OPENID)))
+        .statusCode(200)
+        .body("sub", equalTo(TsidUtils.toString(user1.getId())))
+        .body("$", not(hasKey("name")))
+        .body("$", not(hasKey("email")))
+        .body("$", not(hasKey("email_verified")))
+        .body("$", not(hasKey("picture")))
+        .body("$", not(hasKey("locale")))
+        .body("$", not(hasKey("zoneinfo")));
+
+    userinfo(token(Set.of(OAuthScope.OPENID, OAuthScope.PROFILE)))
+        .statusCode(200)
+        .body("name", equalTo("Test User 1"))
+        .body("$", not(hasKey("email")))
+        .body("$", not(hasKey("email_verified")));
+
+    userinfo(token(Set.of(OAuthScope.OPENID, OAuthScope.EMAIL)))
+        .statusCode(200)
+        .body("email", equalTo("user1@example.com"))
+        .body("email_verified", notNullValue())
+        .body("$", not(hasKey("name")));
+  }
+
+  @Test
+  void anApplicationWithoutOpenid_isRefusedWithTheScopeItNeeds() {
+    for (ValidatableResponse response :
+        new ValidatableResponse[] {
+          userinfo(token(Set.of(OAuthScope.READ))),
+          given()
+              .auth()
+              .oauth2(token(Set.of(OAuthScope.READ)))
+              .when()
+              .post("/api/oauth/userinfo")
+              .then()
+        }) {
+      response
+          .statusCode(403)
+          .body("code", equalTo("INSUFFICIENT_SCOPE"))
+          .header(
+              "WWW-Authenticate", equalTo("Bearer error=\"insufficient_scope\", scope=\"openid\""));
+    }
+  }
+
+  @Test
+  void theSitesToken_getsEveryClaim() {
+    assertKeys(
+        userinfo(getAccessToken(USER2)).statusCode(200),
+        Set.of("sub", "name", "email", "email_verified"));
+  }
+
+  private String token(Set<OAuthScope> scopes) {
+    return testTokens.forApplication(user1, "pdl_test", scopes);
   }
 
   @Test

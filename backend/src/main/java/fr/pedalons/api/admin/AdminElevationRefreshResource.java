@@ -4,6 +4,7 @@ import fr.pedalons.dto.admin.ElevationRefreshRetryRequest;
 import fr.pedalons.dto.admin.ElevationRefreshRetryResponse;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.admin.ElevationRefreshRetryService;
+import fr.pedalons.service.security.annotation.Admin;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -31,6 +32,7 @@ public class AdminElevationRefreshResource {
   @Inject ElevationRefreshRetryService elevationRefreshRetryService;
 
   @POST
+  @Admin
   @Path("/retry")
   @Operation(
       operationId = "adminRetryElevationRefresh",

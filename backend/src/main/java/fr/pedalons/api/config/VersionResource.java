@@ -2,6 +2,7 @@ package fr.pedalons.api.config;
 
 import fr.pedalons.dto.config.VersionDto;
 import fr.pedalons.service.config.VersionService;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -28,6 +29,7 @@ public class VersionResource {
   @Inject VersionService versionService;
 
   @GET
+  @NoScopeRequired
   @Operation(
       summary = "Get server version",
       description =

@@ -26,6 +26,7 @@ import fr.pedalons.enums.EmailLinkKind;
 import fr.pedalons.repository.auth.AuthFailureRepository;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.AuthTokenRepository;
+import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -53,6 +54,7 @@ public class AuthService {
 
   @Inject UserRepository userRepository;
   @Inject AuthSessionRepository authSessionRepository;
+  @Inject OAuthConsentRepository oauthConsentRepository;
   @Inject RefreshTokenRotation refreshTokenRotation;
   @Inject AuthTokenRepository authTokenRepository;
   @Inject AuthFailureRepository authFailureRepository;
@@ -650,6 +652,8 @@ public class AuthService {
     // browsers, the app, paired GPS devices — ends here, and only the one below survives
     // (docs/LEDGER_*.md SEC-12, audit L1). Before it, not after: this bulk update would revoke it.
     authSessionRepository.revokeAllByUserId(user.getId());
+    // The applications they authorized ask again (docs/LEDGER_*.md API-270).
+    oauthConsentRepository.deleteByUser(user.getId());
     // A pending address change ends with the sessions (docs/LEDGER_*.md SEC-41).
     authTokenRepository.invalidateByUserAndType(
         user.getId(), AuthTokenType.EMAIL_CHANGE, user.getDomain().getId());
@@ -770,6 +774,8 @@ public class AuthService {
   public void logoutAll() {
     User user = queryContext.getUser();
     authSessionRepository.revokeAllByUserId(user.getId());
+    // The applications they authorized ask again (docs/LEDGER_*.md API-270).
+    oauthConsentRepository.deleteByUser(user.getId());
     // A pending address change ends with the sessions (docs/LEDGER_*.md SEC-41).
     authTokenRepository.invalidateByUserAndType(
         user.getId(), AuthTokenType.EMAIL_CHANGE, user.getDomain().getId());

@@ -74,6 +74,14 @@ public class AuthSession {
   @Column(name = "alias_id")
   private @Nullable Long aliasId;
 
+  /**
+   * The scopes an application's session holds (docs/LEDGER_*.md API-270), the closed set the
+   * authorization granted, space separated; null reads as every scope (a session opened before the
+   * scopes existed). Ignored for any session that is not an application's.
+   */
+  @Column(name = "scope", length = 100)
+  private @Nullable String scope;
+
   @Column(name = "revoked", nullable = false)
   private boolean revoked = false;
 

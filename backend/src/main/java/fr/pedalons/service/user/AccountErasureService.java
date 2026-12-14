@@ -7,6 +7,7 @@ import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.AuthToken;
 import fr.pedalons.domain.auth.DeviceCode;
 import fr.pedalons.domain.auth.OAuthAuthorizationCode;
+import fr.pedalons.domain.auth.OAuthConsent;
 import fr.pedalons.domain.auth.Passkey;
 import fr.pedalons.domain.auth.WebAuthnChallenge;
 import fr.pedalons.domain.calendar.CalendarToken;
@@ -88,6 +89,8 @@ public class AccountErasureService {
           AuthToken.class,
           DeviceCode.class,
           OAuthAuthorizationCode.class,
+          // What they accepted from applications (docs/LEDGER_*.md API-270).
+          OAuthConsent.class,
           // Issues already published stay in the private feedback repository; they name the member
           // by an id that no longer leads to anyone.
           ErrorOccurrence.class,

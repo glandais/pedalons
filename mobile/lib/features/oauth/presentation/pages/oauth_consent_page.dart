@@ -19,9 +19,14 @@ import '../../../../keys.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../data/oauth_repository.dart';
 import '../../domain/oauth_consent_request.dart';
+import '../widgets/oauth_scope_list.dart';
 
 /// Où en est la réponse du membre.
-enum _Step { form, submitting, granted, denied }
+///
+/// [returning] : l'accord n'est pas demandé (décision `ISSUE`, docs/LEDGER_*.md
+/// API-270, MOB-248), l'émission est en cours ; [returned] : l'adresse de
+/// retour a été confiée au système, sans que la personne ait rien touché.
+enum _Step { form, submitting, granted, denied, returning, returned }
 
 /// L'écran de consentement OAuth d'une application externe, dans l'app
 /// (docs/LEDGER_*.md API-200) — le pendant d'`OAuthAuthorizePage` du site
@@ -38,6 +43,12 @@ enum _Step { form, submitting, granted, denied }
 /// ce que le lien dit. La demande est lue **une fois** au serveur, gardée dans
 /// l'état (pas un `FutureProvider.family` : [OAuthConsentRequest] n'a ni `==`
 /// ni `hashCode`, chaque reconstruction la relirait).
+///
+/// Quatre issues, selon `decision` (docs/LEDGER_*.md API-270, MOB-248), comme
+/// le site : `ASK` montre l'écran ; `ISSUE` émet **une fois** sans écran, depuis
+/// l'accord mémorisé ; `RETURN_ERROR` ouvre `errorRedirectUri` ; `OFFER_RETURN`
+/// propose une carte et **un clic**, jamais d'ouverture seule. Si `ISSUE`
+/// reçoit `OAUTH_CONSENT_REQUIRED`, la demande est relue et l'écran s'affiche.
 ///
 /// Trois règles à ne pas défaire :
 /// - la `redirect_uri` rendue par le serveur est confiée au système par
@@ -67,6 +78,10 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
   _Step _step = _Step.form;
   bool _authorizeFailed = false;
 
+  /// L'écran est montré quoi que dise `decision` : `ISSUE` a été refusé par le
+  /// serveur, une seconde émission sans écran ne doit pas boucler.
+  bool _forceAsk = false;
+
   /// Le code d'erreur du serveur quand « Autoriser » reçoit un client
   /// supprimé ou une adresse retirée entre la lecture et l'accord.
   String? _blockedCode;
@@ -79,20 +94,98 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
   void initState() {
     super.initState();
     final OAuthConsentRequest? request = _request;
-    if (request != null) {
-      _description = ref.read(oauthRepositoryProvider).describe(request)
-        ..ignore();
-    }
+    if (request != null) _description = _describe(request);
+  }
+
+  Future<OAuthAuthorizationRequestDto> _describe(OAuthConsentRequest request) {
+    final Future<OAuthAuthorizationRequestDto> next = ref
+        .read(oauthRepositoryProvider)
+        .describe(request);
+    next.then(_onDescribed, onError: (Object _) {});
+    return next;
   }
 
   void _load() {
     final OAuthConsentRequest? request = _request;
     if (request == null) return;
-    final Future<OAuthAuthorizationRequestDto> next =
-        ref.read(oauthRepositoryProvider).describe(request)..ignore();
+    final Future<OAuthAuthorizationRequestDto> next = _describe(request);
     setState(() {
       _description = next;
     });
+  }
+
+  /// Ce que le serveur dit de faire : `ISSUE` et `RETURN_ERROR` n'attendent
+  /// aucun clic, lancés ici une fois par lecture et jamais depuis `build`.
+  void _onDescribed(OAuthAuthorizationRequestDto description) {
+    final OAuthConsentRequest? request = _request;
+    if (!mounted || request == null || _step != _Step.form) return;
+    switch (_decision(description)) {
+      case OAuthAuthorizeDecision.issue:
+        unawaited(_issue(request, description));
+      case OAuthAuthorizeDecision.returnError:
+        unawaited(_leave(_Step.returned, description.errorRedirectUri!));
+      case _:
+        break;
+    }
+  }
+
+  /// La décision effective : une adresse d'erreur absente d'un `RETURN_ERROR`
+  /// ou d'un `OFFER_RETURN`, ou une valeur inconnue de cette version, donnent
+  /// l'écran — le choix prudent.
+  OAuthAuthorizeDecision _decision(OAuthAuthorizationRequestDto description) {
+    if (_forceAsk) return OAuthAuthorizeDecision.ask;
+    final OAuthAuthorizeDecision decision = OAuthAuthorizeDecision.fromJson(
+      description.decision,
+    );
+    return switch (decision) {
+      OAuthAuthorizeDecision.returnError ||
+      OAuthAuthorizeDecision.offerReturn =>
+        description.errorRedirectUri == null
+            ? OAuthAuthorizeDecision.ask
+            : decision,
+      OAuthAuthorizeDecision.issue => decision,
+      _ => OAuthAuthorizeDecision.ask,
+    };
+  }
+
+  /// `ISSUE` : une seule émission, depuis l'accord mémorisé.
+  Future<void> _issue(
+    OAuthConsentRequest request,
+    OAuthAuthorizationRequestDto description,
+  ) async {
+    setState(() => _step = _Step.returning);
+    final String redirectUri;
+    try {
+      redirectUri = await ref
+          .read(oauthRepositoryProvider)
+          .authorize(request, remembered: true);
+    } catch (e, st) {
+      if (!mounted) return;
+      final String? code = resolveApiError(e, st).code;
+      final String? errorUri = description.errorRedirectUri;
+      if (code == ErrorCode.oauthConsentRequired.json) {
+        if (request.prompt == 'none' && errorUri != null) {
+          await _leave(_Step.returned, errorUri);
+          return;
+        }
+        _forceAsk = true;
+        setState(() => _step = _Step.form);
+        _load();
+        return;
+      }
+      final bool blocked =
+          code == ErrorCode.oauthClientUnknown.json ||
+          code == ErrorCode.oauthRedirectUriNotRegistered.json;
+      _forceAsk = true;
+      setState(() {
+        _step = _Step.form;
+        _authorizeFailed = !blocked;
+        _blockedCode = blocked ? code : null;
+      });
+      return;
+    }
+    if (!mounted) return;
+    await _leave(_Step.returned, redirectUri);
   }
 
   Future<void> _authorize(OAuthConsentRequest request) async {
@@ -159,8 +252,24 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
                 final String? blocked = _blockedCode;
                 if (blocked != null) return _rejected(blocked);
                 return switch (_step) {
-                  _Step.form || _Step.submitting => _form(request, description),
-                  _Step.granted || _Step.denied => _done(description),
+                  _Step.form || _Step.submitting => switch (_decision(
+                    description,
+                  )) {
+                    // Lancés par `_onDescribed` : l'écran ne passe pas par
+                    // un instant de demande.
+                    OAuthAuthorizeDecision.issue ||
+                    OAuthAuthorizeDecision.returnError => _returning(
+                      description,
+                    ),
+                    OAuthAuthorizeDecision.offerReturn => _offerReturn(
+                      description,
+                    ),
+                    _ => _form(request, description),
+                  },
+                  _Step.returning => _returning(description),
+                  _Step.granted ||
+                  _Step.denied ||
+                  _Step.returned => _done(description),
                 };
               },
             ),
@@ -204,6 +313,24 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     if (code == ErrorCode.oauthClientUnknown.json ||
         code == ErrorCode.oauthRedirectUriNotRegistered.json) {
       return _rejected(code!);
+    }
+    if (code == ErrorCode.oauthScopeInvalid.json) {
+      return PdlEmptyState(
+        key: keys.oauth.scopeInvalid,
+        variant: PdlEmptyVariant.notFound,
+        icon: PdlIcons.devices,
+        title: 'oauth.errors.scopeInvalidTitle'.tr(),
+        message: 'oauth.errors.scopeInvalid'.tr(),
+      );
+    }
+    if (code == ErrorCode.oauthRequestUnsupported.json) {
+      return PdlEmptyState(
+        key: keys.oauth.requestUnsupported,
+        variant: PdlEmptyVariant.notFound,
+        icon: PdlIcons.devices,
+        title: 'oauth.errors.requestUnsupportedTitle'.tr(),
+        message: 'oauth.errors.requestUnsupported'.tr(),
+      );
     }
     if (error is DioException && error.response?.statusCode == 400) {
       return _invalid();
@@ -293,6 +420,33 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
           const SizedBox(height: PdlSpacing.badgeGap),
         ],
         Text(
+          'oauth.confirm.scopesIntro'.tr(
+            namedArgs: <String, String>{
+              'application': description.applicationName,
+            },
+          ),
+          style: t.body,
+        ),
+        OAuthScopeList(
+          scopes: description.scopes,
+          newScopes: description.newScopes,
+        ),
+        const SizedBox(height: PdlSpacing.badgeGap),
+        Text(
+          'oauth.confirm.limits'.tr(),
+          key: keys.oauth.limits,
+          style: t.sub.copyWith(color: c.textDimmed),
+        ),
+        const SizedBox(height: PdlSpacing.badgeGap),
+        Text(
+          description.redirectKind == OAuthRedirectKind.https.json
+              ? 'oauth.confirm.rememberHttps'.tr()
+              : 'oauth.confirm.rememberLocal'.tr(),
+          key: keys.oauth.remember,
+          style: t.sub.copyWith(color: c.textDimmed),
+        ),
+        const SizedBox(height: PdlSpacing.section),
+        Text(
           'oauth.confirm.redirect'.tr(),
           style: t.sub.copyWith(color: c.textDimmed),
         ),
@@ -306,8 +460,7 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         PdlBanner(
           key: keys.oauth.unverified,
           tone: PdlBannerTone.warn,
-          message:
-              '${'oauth.confirm.unverified'.tr()} ${'oauth.confirm.warning'.tr()}',
+          message: 'oauth.confirm.unverified'.tr(),
         ),
         const SizedBox(height: PdlSpacing.section),
         if (_authorizeFailed) ...<Widget>[
@@ -339,13 +492,102 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     );
   }
 
+  /// Le retour sans écran en cours : l'accord est mémorisé, rien à lire.
+  Widget _returning(OAuthAuthorizationRequestDto description) {
+    return Center(
+      key: keys.oauth.returning,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const CircularProgressIndicator(),
+          const SizedBox(height: PdlSpacing.section),
+          Text(
+            'oauth.returning.title'.tr(
+              namedArgs: <String, String>{
+                'application': description.applicationName,
+              },
+            ),
+            style: context.pdlText.sub,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// `prompt=none` : l'application a demandé à vérifier la connexion sans rien
+  /// afficher. Jamais de navigation seule — une page qui s'ouvre sur une
+  /// adresse d'application sans un geste serait une redirection ouverte ; un
+  /// clic, et le serveur n'a rien accordé.
+  Widget _offerReturn(OAuthAuthorizationRequestDto description) {
+    final PdlColors c = context.pdl;
+    final PdlTypography t = context.pdlText;
+    final String target = description.errorRedirectUri!;
+    return ListView(
+      key: keys.oauth.offerReturn,
+      padding: const EdgeInsets.all(PdlSpacing.section),
+      children: <Widget>[
+        Icon(PdlIcons.devices, size: 48, color: c.primary),
+        const SizedBox(height: PdlSpacing.section),
+        Text(
+          'oauth.offerReturn.title'.tr(),
+          style: t.screenTitle,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: PdlSpacing.chipGap),
+        Text(
+          'oauth.offerReturn.text'.tr(
+            namedArgs: <String, String>{
+              'application': description.applicationName,
+            },
+          ),
+          style: t.body,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: PdlSpacing.badgeGap),
+        Text(
+          'oauth.offerReturn.address'.tr(),
+          style: t.sub.copyWith(color: c.textDimmed),
+        ),
+        SelectableText(_originOf(target), style: t.mono),
+        const SizedBox(height: PdlSpacing.section),
+        PdlBanner(
+          tone: PdlBannerTone.warn,
+          message: 'oauth.confirm.unverified'.tr(),
+        ),
+        const SizedBox(height: PdlSpacing.section),
+        PdlButton(
+          key: keys.oauth.offerReturnButton,
+          label: 'oauth.offerReturn.button'.tr(
+            namedArgs: <String, String>{
+              'application': description.applicationName,
+            },
+          ),
+          fullWidth: true,
+          onPressed: () => unawaited(_leave(_Step.returned, target)),
+        ),
+      ],
+    );
+  }
+
+  /// L'hôte de l'adresse de retour (schéma et autorité), sans son chemin ni
+  /// sa query — qui portent `state`.
+  static String _originOf(String location) {
+    final Uri? uri = Uri.tryParse(location);
+    if (uri == null || uri.host.isEmpty) return location;
+    return '${uri.scheme}://${uri.authority}';
+  }
+
   Widget _done(OAuthAuthorizationRequestDto description) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
-    final bool granted = _step == _Step.granted;
+    final bool returned = _step == _Step.returned;
+    final bool granted = _step == _Step.granted || returned;
 
     return ListView(
-      key: granted ? keys.oauth.granted : keys.oauth.denied,
+      key: returned
+          ? keys.oauth.returning
+          : (granted ? keys.oauth.granted : keys.oauth.denied),
       padding: const EdgeInsets.all(PdlSpacing.section),
       children: <Widget>[
         Icon(
@@ -355,7 +597,13 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         ),
         const SizedBox(height: PdlSpacing.section),
         Text(
-          granted
+          returned
+              ? 'oauth.returning.title'.tr(
+                  namedArgs: <String, String>{
+                    'application': description.applicationName,
+                  },
+                )
+              : granted
               ? 'oauth.granted.title'.tr(
                   namedArgs: <String, String>{
                     'application': description.applicationName,
@@ -367,7 +615,11 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         ),
         const SizedBox(height: PdlSpacing.chipGap),
         Text(
-          granted ? 'oauth.granted.body'.tr() : 'oauth.denied.body'.tr(),
+          returned
+              ? 'oauth.returning.body'.tr()
+              : granted
+              ? 'oauth.granted.body'.tr()
+              : 'oauth.denied.body'.tr(),
           style: t.sub.copyWith(color: c.textDimmed),
           textAlign: TextAlign.center,
         ),

@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **136 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **141 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-68 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+71 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (53) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -19,6 +19,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
+- **P1** [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente (S) · *decision*
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé · *recette*
 
@@ -39,7 +40,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
-- [ ] **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes (S)
+- [ ] **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes (S) · *tests*
 
 ### Cartes : maplibre 0.4, contrôles, météo et points de parcours
 
@@ -97,7 +98,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
 - [ ] **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal (M) · *recette*
-- [ ] **P2** [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes (M)
+- [ ] **P2** [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes (M) · *recette*
 
 ### Feuille de sortie : plan du 2026-12-01
 
@@ -140,10 +141,15 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
 - [ ] **P2** [`API-273`](ledger/API/API-273.md) Retirer l'ancienne forme des jetons et le réglage pedalons.auth.jwt.oidc-form (v3) (S)
-- [ ] **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé (L)
+- [ ] **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé (L) · *tests*
 - [ ] **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code (L) · *recette*
 - [ ] **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation (M) · *recette*
 - [ ] **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes (L) · *recette*
+- [ ] **P3** [`API-279`](ledger/API/API-279.md) Un bloc de permissions d'équipe qui reflète le scope (M)
+- [ ] **P3** [`API-278`](ledger/API/API-278.md) Contrat : le scope de chaque opération (x-oauth-scope) (S)
+- [ ] **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5 (S) · *decision*
+- [ ] **P3** [`API-276`](ledger/API/API-276.md) OAuth : une session d'application sans scope ne vaut plus rien (S)
+- [ ] **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time) (S)
 - [ ] **P3** [`API-274`](ledger/API/API-274.md) Fermer un flux de changements (SSE) à la révocation de sa session (S)
 - [ ] **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes (L)
 
@@ -302,6 +308,10 @@ Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 
 - [ ] **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur (S) · *recette*
 
+### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
+
+- [ ] **P1** [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente (S) · *decision*
+
 ## AUD — Suivi de l'audit d'infrastructure de février
 
 Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
@@ -321,10 +331,6 @@ Contexte du domaine : [`ledger/LEGAL/README.md`](ledger/LEGAL/README.md).
 
 - [ ] **P3** [`LEGAL-30`](ledger/LEGAL/LEGAL-30.md) La politique ne nomme pas les tags parmi le contenu créé (XS)
 - [ ] **P3** [`LEGAL-26`](ledger/LEGAL/LEGAL-26.md) Revêtement des parcours : ODbL et mention de VersaTiles côté serveur (S)
-
-### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
-
-- [ ] **P3** [`LEGAL-31`](ledger/LEGAL/LEGAL-31.md) Politique de confidentialité : applications déclarées, scopes, connexion par le domaine principal (S)
 
 ## BILL — Monétisation
 
@@ -351,6 +357,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché
 - **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal
+- **P2** [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
@@ -404,6 +411,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
 - **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)
 - **P2** [`API-267`](ledger/API/API-267.md) Supprimer un lieu utilisé par une sortie ou une étape échoue (erreur 500)
+- **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5
 - **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas
 - **P3** [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
 - **P3** [`API-23`](ledger/API/API-23.md) `updatedAt` en liste + `?updatedSince=`
@@ -412,6 +420,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
 - **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
 - **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
+- **P1** [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente
 
 ## Tests e2e à écrire ou à faire passer
 
@@ -443,6 +452,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes
 - **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
+- **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 
 ## Recettes à faire
 
@@ -455,6 +465,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
+- **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes
@@ -467,6 +478,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal
 - **P2** [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
@@ -479,6 +491,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-20`](ledger/MOB/MOB-20.md) Performance
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
@@ -498,6 +511,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
+- **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
@@ -536,6 +550,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
+- **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise

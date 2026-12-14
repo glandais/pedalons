@@ -12,7 +12,12 @@ export const OauthAuthorizationServerMetadataResponse = zod
     userinfo_endpoint: zod.string().describe('UserInfo endpoint'),
     jwks_uri: zod.string().describe('The public signing keys'),
     revocation_endpoint: zod.string().describe('Revocation endpoint (RFC 7009)'),
-    scopes_supported: zod.array(zod.string()).describe('Scopes'),
+    scopes_supported: zod
+      .array(zod.string())
+      .describe('The seven scopes: openid, profile, email, read, participate, content, team_admin'),
+    prompt_values_supported: zod
+      .array(zod.string())
+      .describe('The prompt values handled: none and consent'),
     response_types_supported: zod.array(zod.string()).describe('Response types'),
     response_modes_supported: zod.array(zod.string()).describe('Response modes'),
     grant_types_supported: zod.array(zod.string()).describe('Grant types'),
@@ -49,7 +54,12 @@ export const OpenidConfigurationResponse = zod
     userinfo_endpoint: zod.string().describe('UserInfo endpoint'),
     jwks_uri: zod.string().describe('The public signing keys'),
     revocation_endpoint: zod.string().describe('Revocation endpoint (RFC 7009)'),
-    scopes_supported: zod.array(zod.string()).describe('Scopes'),
+    scopes_supported: zod
+      .array(zod.string())
+      .describe('The seven scopes: openid, profile, email, read, participate, content, team_admin'),
+    prompt_values_supported: zod
+      .array(zod.string())
+      .describe('The prompt values handled: none and consent'),
     response_types_supported: zod.array(zod.string()).describe('Response types'),
     response_modes_supported: zod.array(zod.string()).describe('Response modes'),
     grant_types_supported: zod.array(zod.string()).describe('Grant types'),
@@ -75,7 +85,7 @@ export const OpenidConfigurationResponse = zod
   .describe('OpenID Connect discovery / OAuth 2.0 authorization server metadata')
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize.
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.
  * @summary Approve an OAuth authorization request
  */
 export const oauthAuthorizeBodyClientIdMax = 40
@@ -124,20 +134,26 @@ export const OauthAuthorizeBody = zod
     confirmed: zod
       .boolean()
       .describe(
-        'Must be true: the user explicitly confirmed, on a screen naming the application and where the code goes'
+        'Must be true: the user confirmed, on this screen or, with remembered, on an earlier one that named the application, where the code goes and its scopes'
       ),
     scope: zod
       .string()
       .max(oauthAuthorizeBodyScopeMax)
       .optional()
       .describe(
-        'Space-separated scopes (scope): openid, profile, email. Others are ignored. With openid, the exchange also returns an id_token.'
+        'Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Required since 21.0.0 on /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it. Present and unknown or empty: OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.'
       ),
     nonce: zod
       .string()
       .max(oauthAuthorizeBodyNonceMax)
       .optional()
       .describe('Value copied into the id_token (nonce); only with the openid scope'),
+    remembered: zod
+      .boolean()
+      .optional()
+      .describe(
+        "True to approve without the consent screen (the decision ISSUE of GET /api/oauth/authorize): the server checks the member's remembered consent covers the scopes and that the return address is a plain https one, else OAUTH_CONSENT_REQUIRED. Absent or false: the member pressed « Autoriser », and the consent is remembered."
+      ),
   })
   .describe('Approval of an OAuth 2.0 authorization request by the signed-in user')
 
@@ -150,14 +166,16 @@ export const OauthAuthorizeResponse = zod
   .describe('Where the site sends the browser once an OAuth 2.0 request is approved')
 
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export const OauthAuthorizationRequestQueryParams = zod.object({
   client_id: zod.string().optional(),
   code_challenge: zod.string().optional(),
   code_challenge_method: zod.string().optional(),
+  max_age: zod.string().optional(),
   nonce: zod.string().optional(),
+  prompt: zod.string().optional(),
   redirect_uri: zod.string().optional(),
   response_mode: zod.string().optional(),
   response_type: zod.string().optional(),
@@ -176,12 +194,34 @@ export const OauthAuthorizationRequestResponse = zod
       .enum(['HTTPS', 'LOOPBACK', 'PRIVATE_SCHEME'])
       .describe('The kind of the registered address it matched'),
     scopes: zod
-      .array(zod.string())
-      .describe('Scopes the server knows among those asked (openid, profile, email)'),
+      .array(
+        zod.enum(['OPENID', 'PROFILE', 'EMAIL', 'READ', 'PARTICIPATE', 'CONTENT', 'TEAM_ADMIN'])
+      )
+      .describe(
+        'The scopes the application asks for, closed under the ladder read < participate < content < team_admin (asking for content gives read, participate and content), in the canonical order (docs/LEDGER_*.md API-270)'
+      ),
     denyRedirectUri: zod
       .string()
       .describe(
         'Where « Refuser » sends the browser: redirect_uri with error=access_denied, state and iss (RFC 9207)'
+      ),
+    newScopes: zod
+      .array(
+        zod.enum(['OPENID', 'PROFILE', 'EMAIL', 'READ', 'PARTICIPATE', 'CONTENT', 'TEAM_ADMIN'])
+      )
+      .describe(
+        'The scopes the member never accepted from this application: all of them without a remembered consent, else those the consent lacks. The screen marks them « new » when they are not all of scopes.'
+      ),
+    decision: zod
+      .enum(['ASK', 'ISSUE', 'RETURN_ERROR', 'OFFER_RETURN'])
+      .describe(
+        'What to do: ASK shows the consent screen; ISSUE approves without a screen (POST /api/oauth/authorize with remembered=true); RETURN_ERROR sends the browser to errorRedirectUri without a click; OFFER_RETURN offers a card and a click to it, never an automatic redirect.'
+      ),
+    errorRedirectUri: zod
+      .string()
+      .optional()
+      .describe(
+        'redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none.'
       ),
   })
   .describe('What the consent screen shows, read from a validated authorization request')
@@ -224,7 +264,7 @@ export const OauthRevokeBody = zod.object({
 export const OauthRevokeResponse = zod.unknown()
 
 /**
- * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
+ * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access.
  * @summary Exchange an authorization code, or refresh an access token
  */
 export const OauthTokenBody = zod.object({
@@ -234,6 +274,7 @@ export const OauthTokenBody = zod.object({
   redirect_uri: zod.string().optional(),
   code_verifier: zod.string().optional(),
   refresh_token: zod.string().optional(),
+  scope: zod.string().optional(),
 })
 
 export const OauthTokenResponse = zod
@@ -257,8 +298,9 @@ export const OauthTokenResponse = zod
       ),
     scope: zod
       .string()
-      .optional()
-      .describe('The scopes granted, when the authorization asked for openid'),
+      .describe(
+        "The scopes the access holds, space-separated, in the canonical order; always present. Cross it with the member's role in each team: a scope never grants more than the role allows."
+      ),
   })
   .describe('OAuth 2.0 token response (RFC 6749 §5.1)')
 
@@ -269,27 +311,51 @@ export const OauthTokenResponse = zod
 export const OauthUserinfoPostResponse = zod
   .object({
     sub: zod.string().describe("The person's id: the sub of the id_token"),
-    name: zod.string().describe('Display name'),
-    email: zod.string().describe('E-mail address'),
-    email_verified: zod.boolean().describe('Whether the e-mail address was verified'),
-    picture: zod.string().optional().describe('Absolute URL of the avatar; absent without one'),
-    locale: zod.string().optional().describe('BCP-47 language tag; absent when not chosen'),
-    zoneinfo: zod.string().optional().describe('IANA time zone; absent when not chosen'),
+    name: zod.string().optional().describe('Display name; with the profile scope only'),
+    email: zod.string().optional().describe('E-mail address; with the email scope only'),
+    email_verified: zod
+      .boolean()
+      .optional()
+      .describe('Whether the e-mail address was verified; with the email scope only'),
+    picture: zod
+      .string()
+      .optional()
+      .describe('Absolute URL of the avatar; with the profile scope, absent without an avatar'),
+    locale: zod
+      .string()
+      .optional()
+      .describe('BCP-47 language tag; with the profile scope, absent when not chosen'),
+    zoneinfo: zod
+      .string()
+      .optional()
+      .describe('IANA time zone; with the profile scope, absent when not chosen'),
   })
   .describe('OpenID Connect UserInfo claims of the signed-in user')
 
 /**
- * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.
  * @summary Identity of the signed-in user (OpenID Connect UserInfo)
  */
 export const OauthUserinfoResponse = zod
   .object({
     sub: zod.string().describe("The person's id: the sub of the id_token"),
-    name: zod.string().describe('Display name'),
-    email: zod.string().describe('E-mail address'),
-    email_verified: zod.boolean().describe('Whether the e-mail address was verified'),
-    picture: zod.string().optional().describe('Absolute URL of the avatar; absent without one'),
-    locale: zod.string().optional().describe('BCP-47 language tag; absent when not chosen'),
-    zoneinfo: zod.string().optional().describe('IANA time zone; absent when not chosen'),
+    name: zod.string().optional().describe('Display name; with the profile scope only'),
+    email: zod.string().optional().describe('E-mail address; with the email scope only'),
+    email_verified: zod
+      .boolean()
+      .optional()
+      .describe('Whether the e-mail address was verified; with the email scope only'),
+    picture: zod
+      .string()
+      .optional()
+      .describe('Absolute URL of the avatar; with the profile scope, absent without an avatar'),
+    locale: zod
+      .string()
+      .optional()
+      .describe('BCP-47 language tag; with the profile scope, absent when not chosen'),
+    zoneinfo: zod
+      .string()
+      .optional()
+      .describe('IANA time zone; with the profile scope, absent when not chosen'),
   })
   .describe('OpenID Connect UserInfo claims of the signed-in user')

@@ -1,5 +1,6 @@
 package fr.pedalons.service.common;
 
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.TeamRole;
 import java.util.Collection;
 import java.util.Map;
@@ -15,15 +16,36 @@ import org.jspecify.annotations.Nullable;
  * <p>A platform admin's roles are not looked up: every rule they meet answers yes for them, as
  * {@code SecurityVerifier} does, so the map stays empty and costs no query.
  *
+ * <p>It also carries the scopes the caller holds (docs/LEDGER_*.md API-270): every scope for anyone
+ * who is not an application's token, so the permissions block of an entity reads what the
+ * application's token may do, never more than the role allows.
+ *
  * @param roles team id → the caller's real role; a team they do not belong to is absent
+ * @param scopes what the caller's token holds; all of them unless an application's session holds
+ *     fewer
  */
-public record CallerRoles(@Nullable Long userId, boolean platformAdmin, Map<Long, TeamRole> roles) {
+public record CallerRoles(
+    @Nullable Long userId,
+    boolean platformAdmin,
+    Map<Long, TeamRole> roles,
+    Set<OAuthScope> scopes) {
 
   /** An anonymous caller: no user, no role anywhere. */
   public static final CallerRoles ANONYMOUS = new CallerRoles(null, false, Map.of());
 
   public CallerRoles {
     roles = Map.copyOf(roles);
+    scopes = Set.copyOf(scopes);
+  }
+
+  /** A caller whose token holds every scope: the site, the app, a counter, a test. */
+  public CallerRoles(@Nullable Long userId, boolean platformAdmin, Map<Long, TeamRole> roles) {
+    this(userId, platformAdmin, roles, OAuthScope.ALL);
+  }
+
+  /** Whether the caller's token holds {@code scope}. */
+  public boolean allows(OAuthScope scope) {
+    return scopes.contains(scope);
   }
 
   /** The caller's real role in this team, null when they are not a member. */

@@ -274,12 +274,16 @@ public class PedalonsQueryContext {
               // A cookie is worth something on the site that opened its session only
               // (docs/LEDGER_*.md API-269).
               .filter(s -> Objects.equals(s.getAliasId(), currentAliasId()))
+              // Nothing ties a cookie to the site: an application, a Karoo or a Garmin can present
+              // its own refresh token here, where no scope filter would ever see it (the filter
+              // reads bearer tokens). Their cookie is worth nobody: the caller stays anonymous
+              // (docs/LEDGER_*.md API-270). The site's and the app's sessions carry no device
+              // client.
+              .filter(s -> s.getDeviceClient() == null)
               .orElse(null);
       if (session == null) {
         return null;
       }
-      // Nothing ties a cookie to the site: an application can present its own refresh token here.
-      delegated = session.isDelegated();
       return session.getUser();
     } catch (Exception e) {
       return null;

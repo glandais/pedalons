@@ -9,16 +9,20 @@ import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.OAuthAuthorizationCode;
 import fr.pedalons.domain.auth.OAuthClient;
+import fr.pedalons.domain.auth.OAuthConsent;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.oauth.OAuthAuthorizationRequestDto;
 import fr.pedalons.dto.oauth.OAuthAuthorizeRequest;
 import fr.pedalons.dto.oauth.OAuthAuthorizeResponse;
 import fr.pedalons.dto.oauth.OAuthTokenResponse;
+import fr.pedalons.enums.OAuthAuthorizeDecision;
 import fr.pedalons.enums.OAuthRedirectKind;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
 import fr.pedalons.repository.auth.OAuthClientRepository;
+import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.auth.RefreshTokenRotation;
@@ -31,13 +35,17 @@ import fr.pedalons.service.security.annotation.Public;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotAuthorizedException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
@@ -61,8 +69,14 @@ import org.jspecify.annotations.Nullable;
  * and {@link #authorize} answer an error the consent screen shows in place, and never redirect to an
  * address that is not registered. There is still no client secret: PKCE is mandatory, so a code that
  * reaches the wrong hands is worth nothing without the verifier that never left the application, and
- * the consent screen shows the registered name, flagged as not vetted. There are no scopes that
- * filter anything: the tokens give what the member's own session gives.
+ * the consent screen shows the registered name, flagged as not vetted.
+ *
+ * <p>Scopes (docs/LEDGER_*.md API-270): {@code scope} is required, read and closed under the ladder
+ * by {@link OAuthScopes}, shown on the consent screen, stored on the code, then on the session the
+ * exchange opens, where {@code DelegatedScopeFilter} reads it on every request. What the member
+ * accepted is remembered per application ({@code oauth_consents}); {@link #describe} says whether
+ * the screen must come back, and {@link #authorize} with {@code remembered} approves without it
+ * after checking the same facts again.
  *
  * <p>Lock order, everywhere: the client first ({@code SELECT … FOR SHARE}), then the code or the
  * session. {@link OAuthClientDeletion} deletes the client, then ends its accesses and codes; a write
@@ -96,6 +110,7 @@ public class OAuthService {
   @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
 
   @Inject OAuthClientRepository oauthClientRepository;
+  @Inject OAuthConsentRepository oauthConsentRepository;
   @Inject AuthSessionRepository authSessionRepository;
   @Inject UserRepository userRepository;
   @Inject DeviceJwtService deviceJwtService;
@@ -118,32 +133,135 @@ public class OAuthService {
       @Nullable String state,
       @Nullable String scope,
       @Nullable String nonce,
-      @Nullable String responseMode) {}
+      @Nullable String responseMode,
+      @Nullable String prompt,
+      @Nullable String maxAge) {}
 
+  /** How the scope of a request is read: required, or absent allowed for the apps before 1.4. */
+  private enum ScopeRule {
+    REQUIRED,
+    LEGACY_ALLOWED
+  }
+
+  /**
+   * A request that passed the general checks; {@code granted} is the closed set of scopes, null on
+   * the legacy path only (an app 1.0.0 to 1.3.5 that sends no scope).
+   */
   private record Validated(
       OAuthClient client,
       String redirectUri,
       OAuthRedirectKind kind,
-      @Nullable String granted,
+      @Nullable EnumSet<OAuthScope> granted,
       @Nullable String state) {}
 
+  /** The refresh asked for a scope the session does not hold: {@code invalid_scope}. */
+  public static final class InvalidScopeException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+  }
+
   /**
-   * Reads an authorization request before anything is shown (docs/LEDGER_*.md API-201): validates it
-   * exactly as {@link #authorize} will, and says what to show and where a refusal goes. Changes
-   * nothing. An unknown client or an unregistered redirect_uri is an error, never a redirection.
+   * Reads an authorization request before anything is shown (docs/LEDGER_*.md API-201, API-270):
+   * validates it exactly as {@link #authorize} will, and says what to show — the scopes, which of
+   * them are new to the member — and what to do ({@link OAuthAuthorizeDecision}). Changes nothing.
+   * An unknown client or an unregistered redirect_uri is an error, never a redirection.
+   *
+   * <p>{@code @Public}, not {@code @Logged}: {@code @Logged} refuses a caller with no account, and
+   * {@code prompt=none} is answered to one. Without a signed-in member the answer is a 401, except for {@code prompt=none}: the request
+   * is validated in full, then the member is only offered a card back to the application (never an
+   * automatic redirect: any member declares an application, an automatic one would make the site an
+   * open redirector).
    */
-  @Logged
+  @Public
   public OAuthAuthorizationRequestDto describe(AuthorizationParams params) {
-    Validated v = validate(params, false);
-    List<String> scopes = v.granted() == null ? List.of() : List.of(v.granted().split(" "));
+    Long userId = pedalonsQueryContext.getUserIdNullable();
+    String promptParam = params.prompt() == null ? null : params.prompt().strip();
+    if (userId == null && !"none".equals(promptParam)) {
+      throw new NotAuthorizedException("Bearer");
+    }
+    Validated v = validate(params, false, ScopeRule.REQUIRED);
+    Prompt prompt = readPrompt(params.prompt(), params.maxAge());
+    EnumSet<OAuthScope> requested = Objects.requireNonNull(v.granted());
+    String issuer = Issuers.of(domainResolver.getDomain());
+
+    Set<OAuthScope> accepted = Set.of();
+    boolean agreed = false;
+    if (userId != null) {
+      Optional<OAuthConsent> consent = oauthConsentRepository.find(userId, v.client().getId());
+      if (consent.isPresent()) {
+        agreed = true;
+        accepted = OAuthScopes.parseStored(String.join(" ", consent.get().getScopes()));
+      }
+    }
+    boolean covered = agreed && accepted.containsAll(requested);
+    EnumSet<OAuthScope> newScopes = EnumSet.copyOf(requested);
+    newScopes.removeAll(accepted);
+    boolean plainHttps = v.kind() == OAuthRedirectKind.HTTPS;
+
+    OAuthAuthorizeDecision decision;
+    String errorRedirectUri = null;
+    if (userId == null) {
+      decision = OAuthAuthorizeDecision.OFFER_RETURN;
+      errorRedirectUri = withError(v.redirectUri(), "login_required", v.state(), issuer);
+    } else if (prompt == Prompt.CONSENT) {
+      decision = OAuthAuthorizeDecision.ASK;
+    } else if (prompt == Prompt.NONE) {
+      errorRedirectUri = withError(v.redirectUri(), "consent_required", v.state(), issuer);
+      if (!agreed) {
+        decision = OAuthAuthorizeDecision.OFFER_RETURN;
+      } else if (plainHttps && covered) {
+        decision = OAuthAuthorizeDecision.ISSUE;
+      } else {
+        decision = OAuthAuthorizeDecision.RETURN_ERROR;
+      }
+    } else {
+      decision = plainHttps && covered ? OAuthAuthorizeDecision.ISSUE : OAuthAuthorizeDecision.ASK;
+    }
     return new OAuthAuthorizationRequestDto(
         v.client().getClientId(),
         v.client().getName(),
         v.redirectUri(),
         v.kind(),
-        scopes,
-        withError(
-            v.redirectUri(), "access_denied", v.state(), Issuers.of(domainResolver.getDomain())));
+        ordered(requested),
+        withError(v.redirectUri(), "access_denied", v.state(), issuer),
+        ordered(newScopes),
+        decision,
+        errorRedirectUri);
+  }
+
+  private enum Prompt {
+    NONE,
+    CONSENT
+  }
+
+  /**
+   * {@code prompt} and {@code max_age} of the request: {@code none} and {@code consent} alone are
+   * served; {@code none} with another value is malformed (OIDC Core §3.1.2.1); a forced re-sign-in
+   * ({@code login}, {@code select_account}, {@code create}) or any {@code max_age} is refused in
+   * place — ignoring them would make the application believe it got a fresh authentication.
+   */
+  private static @Nullable Prompt readPrompt(@Nullable String prompt, @Nullable String maxAge) {
+    if ((prompt != null && (prompt.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(prompt).find()))
+        || (maxAge != null
+            && (maxAge.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(maxAge).find()))) {
+      throw new BadRequestException(ErrorCode.BAD_REQUEST);
+    }
+    List<String> values =
+        prompt == null || prompt.isBlank() ? List.of() : List.of(prompt.strip().split(" +"));
+    if (values.size() > 1 && values.contains("none")) {
+      throw new BadRequestException(ErrorCode.BAD_REQUEST);
+    }
+    if (maxAge != null
+        || values.stream().anyMatch(v -> !v.equals("none") && !v.equals("consent"))) {
+      throw new BadRequestException(ErrorCode.OAUTH_REQUEST_UNSUPPORTED);
+    }
+    if (values.isEmpty()) {
+      return null;
+    }
+    return values.contains("none") ? Prompt.NONE : Prompt.CONSENT;
+  }
+
+  private static List<OAuthScope> ordered(Set<OAuthScope> scopes) {
+    return Arrays.stream(OAuthScope.values()).filter(scopes::contains).toList();
   }
 
   /**
@@ -161,6 +279,7 @@ public class OAuthService {
   public OAuthAuthorizeResponse authorize(OAuthAuthorizeRequest request) {
     Long domainId = domainResolver.getDomainId();
     Long userId = pedalonsQueryContext.getUserId();
+    boolean remembered = Boolean.TRUE.equals(request.remembered());
     Validated v =
         validate(
             new AuthorizationParams(
@@ -172,16 +291,44 @@ public class OAuthService {
                 request.state(),
                 request.scope(),
                 request.nonce(),
+                null,
+                null,
                 null),
-            true);
+            true,
+            ScopeRule.LEGACY_ALLOWED);
     String clientId = v.client().getClientId();
     String redirectUri = v.redirectUri();
-    String granted = v.granted();
+    EnumSet<OAuthScope> granted = v.granted();
 
     User user =
         userRepository
             .findActiveByIdAndDomain(domainId, userId)
             .orElseThrow(() -> new BadRequestException(ErrorCode.TOKEN_INVALID));
+
+    // Without a screen: everything that made the GET say ISSUE is checked again, before the legacy
+    // path — a body with remembered and no scope never gets every scope.
+    OAuthConsent consent = null;
+    if (remembered) {
+      if (granted == null || v.kind() != OAuthRedirectKind.HTTPS) {
+        throw new BadRequestException(ErrorCode.OAUTH_CONSENT_REQUIRED);
+      }
+      consent =
+          oauthConsentRepository
+              .find(userId, v.client().getId())
+              .filter(c ->
+                  OAuthScopes.parseStored(String.join(" ", c.getScopes())).containsAll(granted))
+              .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_CONSENT_REQUIRED));
+    }
+    // The apps before 1.4 send no scope: they get what their screen announced, and nothing is
+    // remembered since the member never saw a list of scopes.
+    Set<OAuthScope> codeScopes = granted == null ? OAuthScope.ALL : granted;
+
+    // The remembered consent is locked by this update before any code exists: a withdrawal of the
+    // access running at the same time waits for it and then deletes the code, or has deleted the
+    // consent first and this refuses (docs/LEDGER_*.md API-270).
+    if (consent != null && oauthConsentRepository.touch(consent.getId()) != 1) {
+      throw new BadRequestException(ErrorCode.OAUTH_CONSENT_REQUIRED);
+    }
 
     String code = generateSecureToken();
     OAuthAuthorizationCode authorizationCode =
@@ -193,13 +340,24 @@ public class OAuthService {
             domainId,
             user,
             Instant.now().plus(CODE_EXPIRY));
-    if (OAuthScopes.hasOpenId(granted)) {
-      authorizationCode.setScope(granted);
+    authorizationCode.setScope(OAuthScopes.format(codeScopes));
+    if (granted != null && OAuthScopes.hasOpenId(granted)) {
       authorizationCode.setNonce(request.nonce());
     }
     authorizationCodeRepository.persist(authorizationCode);
 
-    LOG.infov("OAuth authorization granted by user {0} to client={1}", userId, clientId);
+    if (consent != null) {
+      LOG.infov(
+          "OAuth authorization renewed from the remembered consent of user {0} to client={1}",
+          userId, clientId);
+    } else if (granted != null) {
+      oauthConsentRepository.recordUnion(userId, v.client().getId(), granted);
+      LOG.infov("OAuth authorization granted by user {0} to client={1}", userId, clientId);
+    } else {
+      LOG.infov(
+          "OAuth authorization without scope (app before 1.4) by user {0} to client={1}",
+          userId, clientId);
+    }
 
     return new OAuthAuthorizeResponse(
         withCode(redirectUri, code, request.state(), Issuers.of(domainResolver.getDomain())));
@@ -211,8 +369,11 @@ public class OAuthService {
    * unknown client with a wrong challenge is an unknown client.
    *
    * @param lock read the client with a shared lock ({@code FOR SHARE}), for a write that cites it
+   * @param scopeRule {@code REQUIRED}: a missing or invalid scope is {@code OAUTH_SCOPE_INVALID};
+   *     {@code LEGACY_ALLOWED}: a missing one is the legacy path of the apps before 1.4 (a present
+   *     one that is invalid is still refused)
    */
-  private Validated validate(AuthorizationParams p, boolean lock) {
+  private Validated validate(AuthorizationParams p, boolean lock, ScopeRule scopeRule) {
     String responseType = p.responseType();
     String clientId = p.clientId() == null ? "" : p.clientId().trim();
     String redirectUri = p.redirectUri() == null ? "" : p.redirectUri().trim();
@@ -237,21 +398,32 @@ public class OAuthService {
             .orElseThrow(
                 () -> new BadRequestException(ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED));
 
+    // After the client and its address, before the rest (a client that does not exist stays one)
+    // and in place, never as a redirection: docs/LEDGER_*.md API-270.
+    String scope = p.scope();
+    EnumSet<OAuthScope> granted = null;
+    if (scope != null || scopeRule == ScopeRule.REQUIRED) {
+      if (scope != null && scope.length() > MAX_PARAM_LENGTH) {
+        throw new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID);
+      }
+      granted =
+          OAuthScopes.parse(scope)
+              .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID));
+    }
+
     String challenge = p.codeChallenge();
     String state = p.state();
-    String scope = p.scope();
     String nonce = p.nonce();
     if (challenge == null
         || !CODE_CHALLENGE.matcher(challenge).matches()
         || !"S256".equals(p.codeChallengeMethod())
         || (p.responseMode() != null && !"query".equals(p.responseMode()))
         || (state != null && state.length() > MAX_PARAM_LENGTH)
-        || (scope != null && (scope.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(scope).find()))
         || (nonce != null
             && (nonce.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(nonce).find()))) {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
-    return new Validated(client, redirectUri, kind, OAuthScopes.grant(scope), state);
+    return new Validated(client, redirectUri, kind, granted, state);
   }
 
   /**
@@ -300,6 +472,9 @@ public class OAuthService {
     session.setUserAgent(authorizationCode.getClientId() + " (OAuth)");
     session.setIpAddress("oauth");
     session.setDeviceClient(sessionClient);
+    // What the code holds, kept as it is: a null (a code of the previous release) reads as every
+    // scope on the session too (docs/LEDGER_*.md API-270).
+    session.setScope(authorizationCode.getScope());
     authSessionRepository.persist(session);
     userRepository.recordLogin(user.getId());
 
@@ -309,9 +484,9 @@ public class OAuthService {
 
     // After the persist: the access token names the session, which revoking it ends at once.
     String accessToken = deviceJwtService.generateAccessToken(user, session);
-    String scope = authorizationCode.getScope();
+    Set<OAuthScope> scopes = OAuthScopes.parseStored(authorizationCode.getScope());
     String idToken =
-        OAuthScopes.hasOpenId(scope)
+        OAuthScopes.hasOpenId(scopes)
             ? idTokenService.issue(
                 user, authorizationCode.getClientId(), authorizationCode.getNonce(), accessToken)
             : null;
@@ -322,7 +497,7 @@ public class OAuthService {
             deviceJwtService.getAccessTokenExpirySeconds(),
             refreshToken,
             idToken,
-            scope));
+            OAuthScopes.format(scopes)));
   }
 
   /**
@@ -331,10 +506,16 @@ public class OAuthService {
    * refresh where they were opened — or a {@code client_id} that is not the session's, or whose
    * application was deleted. A wrong {@code client_id} rotates nothing: the session stays
    * refreshable with the right one.
+   *
+   * <p>{@code scope}, when sent, must be included in what the session holds, else {@link
+   * InvalidScopeException} before anything is written; the token keeps the session's scopes, and a
+   * reduction is not supported (docs/LEDGER_*.md API-270). The client and the session are judged
+   * first: a token of another client says nothing of its scopes.
    */
   @Transactional
   @Public
-  public Optional<OAuthTokenResponse> refresh(String refreshToken, String clientId) {
+  public Optional<OAuthTokenResponse> refresh(
+      String refreshToken, String clientId, @Nullable String scope) {
     Long domainId = domainResolver.getDomainId();
     String presentedClient = clientId.trim();
     // The client first (lock order, class javadoc), before the session is read or rotated.
@@ -354,6 +535,12 @@ public class OAuthService {
                         .equals(session.getDeviceClient())) {
                   throw new NotRefreshable();
                 }
+                if (scope != null && !scope.isBlank()) {
+                  Set<OAuthScope> held = OAuthScopes.parseStored(session.getScope());
+                  if (!OAuthScopes.parse(scope).map(held::containsAll).orElse(false)) {
+                    throw new InvalidScopeException();
+                  }
+                }
               });
     } catch (NotRefreshable e) {
       return Optional.empty();
@@ -364,7 +551,9 @@ public class OAuthService {
     AuthSession session = Objects.requireNonNull(refresh.session());
     return Optional.of(
         tokenResponse(
-            deviceJwtService.generateAccessToken(session.getUser(), session), refresh.nextToken()));
+            deviceJwtService.generateAccessToken(session.getUser(), session),
+            refresh.nextToken(),
+            OAuthScopes.parseStored(session.getScope())));
   }
 
   /**
@@ -419,14 +608,15 @@ public class OAuthService {
         && user.getDomain().getId().equals(domainId);
   }
 
-  private OAuthTokenResponse tokenResponse(String accessToken, @Nullable String refreshToken) {
+  private OAuthTokenResponse tokenResponse(
+      String accessToken, @Nullable String refreshToken, Set<OAuthScope> scopes) {
     return new OAuthTokenResponse(
         accessToken,
         "Bearer",
         deviceJwtService.getAccessTokenExpirySeconds(),
         refreshToken,
         null,
-        null);
+        OAuthScopes.format(scopes));
   }
 
   /** Appended as text: a deep link is not always a URL a builder would take apart and rebuild. */

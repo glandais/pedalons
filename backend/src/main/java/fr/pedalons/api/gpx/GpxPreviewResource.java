@@ -18,8 +18,11 @@ import fr.pedalons.dto.routes.response.RouteDto;
 import fr.pedalons.dto.weather.response.RideWeatherAnswer;
 import fr.pedalons.dto.weather.response.RideWeatherDto;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.route.GpxLimits;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -61,6 +64,7 @@ public class GpxPreviewResource {
   @Inject GpxPreviewService gpxPreviewService;
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Consumes(MediaType.MULTIPART_FORM_DATA)
   @Operation(
       summary = "Analyse a GPX file",
@@ -106,6 +110,7 @@ public class GpxPreviewResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/merge")
   @Consumes(MediaType.MULTIPART_FORM_DATA)
   @Operation(
@@ -175,6 +180,7 @@ public class GpxPreviewResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/from-points")
   @Operation(
       summary = "Create an analysed GPX file from planner points",
@@ -223,6 +229,7 @@ public class GpxPreviewResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Operation(
       summary = "List the current user's analysed GPX files",
       description =
@@ -247,6 +254,7 @@ public class GpxPreviewResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/{previewId}")
   @Operation(
       summary = "Get an analysed GPX file",
@@ -271,6 +279,7 @@ public class GpxPreviewResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/{previewId}/weather")
   @Operation(
       operationId = "getPreviewWeather",
@@ -313,6 +322,7 @@ public class GpxPreviewResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{previewId}/planner-state")
   @Operation(
       operationId = "getPreviewPlannerState",
@@ -349,6 +359,7 @@ public class GpxPreviewResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/{previewId}/thumbnail/{size}")
   @Operation(
       operationId = "getGpxPreviewThumbnail",
@@ -380,6 +391,7 @@ public class GpxPreviewResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/{previewId}/gpx")
   // The wildcard for the app, which sends « Accept: application/json » with every request: with the
   // file's type alone it got a 406 (docs/LEDGER_*.md MOB-184). The answer is always the file's
@@ -413,6 +425,7 @@ public class GpxPreviewResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/{previewId}/fit")
   // The wildcard: see downloadGpx
   @Produces({"application/vnd.ant.fit", MediaType.WILDCARD})
@@ -444,6 +457,7 @@ public class GpxPreviewResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{previewId}")
   @Consumes(MediaType.MULTIPART_FORM_DATA)
   @Operation(
@@ -541,6 +555,7 @@ public class GpxPreviewResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{previewId}")
   @Operation(summary = "Delete an analysed GPX file", description = "Only the creator may delete")
   @APIResponses({
@@ -567,6 +582,7 @@ public class GpxPreviewResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{previewId}/gps/{serviceType}")
   @Operation(
       summary = "Send an analysed GPX file to a GPS service",
@@ -614,6 +630,7 @@ public class GpxPreviewResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{previewId}/routes/{teamSlug}")
   @Operation(
       summary = "Save an analysed GPX file as a route",
@@ -657,6 +674,7 @@ public class GpxPreviewResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{previewId}/copy")
   @Operation(
       operationId = "copyGpxPreview",

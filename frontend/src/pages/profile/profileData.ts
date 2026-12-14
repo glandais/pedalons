@@ -6,7 +6,10 @@ import {
   prefetchListPairedDevicesQuery,
 } from '@/api/endpoints/users/users'
 import { prefetchGetMyNotificationPreferencesQuery } from '@/api/endpoints/notifications/notifications'
-import { prefetchListMyOAuthClientsQuery } from '@/api/endpoints/oauth-applications/oauth-applications'
+import {
+  prefetchListMyAuthorizedApplicationsQuery,
+  prefetchListMyOAuthClientsQuery,
+} from '@/api/endpoints/oauth-applications/oauth-applications'
 import { prefetchListPasskeysQuery } from '@/api/endpoints/passkeys/passkeys'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
 import { prefetchListMyBlockedUsersQuery } from '@/api/endpoints/moderation/moderation'
@@ -50,6 +53,8 @@ export async function prefetchProfileDevices(queryClient: QueryClient): Promise<
   await Promise.all([
     prefetchGetAvailableServicesQuery(queryClient),
     prefetchListPairedDevicesQuery(queryClient),
+    // `AuthorizedApplicationsManager`'s `useListMyAuthorizedApplications()` (WEB-316).
+    prefetchListMyAuthorizedApplicationsQuery(queryClient),
   ])
 }
 

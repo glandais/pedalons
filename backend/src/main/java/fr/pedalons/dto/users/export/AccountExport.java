@@ -5,6 +5,7 @@ import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.AuthToken;
 import fr.pedalons.domain.auth.DeviceCode;
 import fr.pedalons.domain.auth.OAuthClient;
+import fr.pedalons.domain.auth.OAuthConsent;
 import fr.pedalons.domain.auth.Passkey;
 import fr.pedalons.domain.auth.WebAuthnChallenge;
 import fr.pedalons.domain.calendar.CalendarToken;
@@ -170,6 +171,29 @@ public final class AccountExport {
           List.copyOf(c.getRedirectUris()),
           c.getCreatedAt(),
           c.getUpdatedAt());
+    }
+  }
+
+  /**
+   * {@code account/oauth-consents.json} — what the account accepted from each application
+   * (docs/LEDGER_*.md API-270): the application, the scopes in the protocol's own words, the dates.
+   */
+  public record OAuthConsentEntry(
+      String applicationName,
+      String clientId,
+      List<String> scopes,
+      Instant createdAt,
+      Instant updatedAt,
+      Instant lastUsedAt) {
+
+    public static OAuthConsentEntry from(OAuthConsent c) {
+      return new OAuthConsentEntry(
+          c.getClient().getName(),
+          c.getClient().getClientId(),
+          List.copyOf(c.getScopes()),
+          c.getCreatedAt(),
+          c.getUpdatedAt(),
+          c.getLastUsedAt());
     }
   }
 

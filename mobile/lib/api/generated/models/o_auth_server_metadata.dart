@@ -30,8 +30,12 @@ abstract class OAuthServerMetadata with _$OAuthServerMetadata {
     /// Revocation endpoint (RFC 7009)
     @JsonKey(name: 'revocation_endpoint') required String revocationEndpoint,
 
-    /// Scopes
+    /// The seven scopes: openid, profile, email, read, participate, content, team_admin
     @JsonKey(name: 'scopes_supported') required List<String> scopesSupported,
+
+    /// The prompt values handled: none and consent
+    @JsonKey(name: 'prompt_values_supported')
+    required List<String> promptValuesSupported,
 
     /// Response types
     @JsonKey(name: 'response_types_supported')

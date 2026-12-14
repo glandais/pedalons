@@ -31,11 +31,16 @@ class _FakeOAuth implements OAuthRepository {
     this.pending,
     this.describeError,
     this.description,
+    this.descriptions,
   });
 
   /// Ce que le serveur rend pour la lecture ; ou l'erreur qu'il rend.
   final OAuthAuthorizationRequestDto? description;
   final Object? describeError;
+
+  /// Des lectures successives (la dernière se répète) : la relecture qui suit
+  /// `OAUTH_CONSENT_REQUIRED` rend autre chose que la première.
+  final List<OAuthAuthorizationRequestDto>? descriptions;
   final List<OAuthConsentRequest> described = <OAuthConsentRequest>[];
 
   final String? response;
@@ -46,16 +51,27 @@ class _FakeOAuth implements OAuthRepository {
 
   final List<OAuthConsentRequest> calls = <OAuthConsentRequest>[];
 
+  /// Le `remembered` de chaque appel d'`authorize`.
+  final List<bool> remembered = <bool>[];
+
   @override
   Future<OAuthAuthorizationRequestDto> describe(OAuthConsentRequest r) async {
     described.add(r);
     if (describeError != null) throw describeError!;
+    final List<OAuthAuthorizationRequestDto>? many = descriptions;
+    if (many != null) {
+      return many[(described.length - 1).clamp(0, many.length - 1)];
+    }
     return description ?? _described;
   }
 
   @override
-  Future<String> authorize(OAuthConsentRequest request) async {
+  Future<String> authorize(
+    OAuthConsentRequest request, {
+    bool remembered = false,
+  }) async {
     calls.add(request);
+    this.remembered.add(remembered);
     if (pending != null) return pending!.future;
     if (error != null) throw error!;
     return response!;
@@ -103,9 +119,14 @@ const OAuthAuthorizationRequestDto _described = OAuthAuthorizationRequestDto(
   applicationName: 'Mon appli',
   redirectUri: _redirect,
   redirectKind: 'HTTPS',
-  scopes: <String>[],
+  scopes: <OAuthScope>[OAuthScope.openid, OAuthScope.read],
   denyRedirectUri: _denyRedirect,
+  newScopes: <OAuthScope>[OAuthScope.openid, OAuthScope.read],
+  decision: 'ASK',
 );
+
+const String _errorRedirect =
+    'https://app.example.org/callback?from=x&error=login_required&state=a+b&iss=https%3A%2F%2Fpedalons.fr';
 
 DioException _apiError(int status, String code) => DioException(
   requestOptions: RequestOptions(path: '/api/oauth/authorize'),
@@ -155,7 +176,7 @@ void main() {
   }) async {
     // Un téléphone en hauteur : tout l'écran tient sans défilement, les
     // boutons du bas compris.
-    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.physicalSize = const Size(400, 3200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final GoRouter router = GoRouter(
@@ -475,5 +496,207 @@ void main() {
     await settle(tester);
 
     expect(find.text('accueil'), findsOneWidget);
+  });
+
+  testWidgets(
+    'ASK : une ligne par autorisation, dans l\'ordre, sans « Nouveau »',
+    (WidgetTester tester) async {
+      await open(tester, _FakeOAuth(response: 'x'));
+
+      expect(find.byKey(keys.oauth.scopeList), findsOneWidget);
+      expect(find.byKey(keys.oauth.scope(OAuthScope.openid)), findsOneWidget);
+      expect(find.byKey(keys.oauth.scope(OAuthScope.read)), findsOneWidget);
+      expect(
+        find.byKey(keys.oauth.scope(OAuthScope.participate)),
+        findsNothing,
+      );
+      final double openid = tester
+          .getTopLeft(find.byKey(keys.oauth.scope(OAuthScope.openid)))
+          .dy;
+      final double read = tester
+          .getTopLeft(find.byKey(keys.oauth.scope(OAuthScope.read)))
+          .dy;
+      expect(openid, lessThan(read));
+      expect(find.text('Vous reconnaître'), findsOneWidget);
+      expect(find.text('Lire vos équipes'), findsOneWidget);
+      // Aucun accord n'existait : tout est nouveau, rien à marquer.
+      expect(find.byKey(keys.oauth.scopeNew(OAuthScope.read)), findsNothing);
+      expect(find.byKey(keys.oauth.limits), findsOneWidget);
+      expect(find.textContaining('tout ce que votre compte'), findsNothing);
+      expect(find.textContaining('retiendra votre accord'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'ASK avec un accord existant : « Nouveau » sur ce qui s\'ajoute',
+    (WidgetTester tester) async {
+      await open(
+        tester,
+        _FakeOAuth(
+          response: 'x',
+          description: _described.copyWith(
+            newScopes: const <OAuthScope>[OAuthScope.read],
+          ),
+        ),
+      );
+
+      expect(find.byKey(keys.oauth.scopeNew(OAuthScope.read)), findsOneWidget);
+      expect(find.byKey(keys.oauth.scopeNew(OAuthScope.openid)), findsNothing);
+    },
+  );
+
+  testWidgets('une adresse locale : l\'accord n\'est pas retenu, et le dit', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(
+        response: 'x',
+        description: _described.copyWith(redirectKind: 'PRIVATE_SCHEME'),
+      ),
+    );
+    expect(find.textContaining('à chaque fois'), findsOneWidget);
+    expect(find.textContaining('retiendra votre accord'), findsNothing);
+  });
+
+  testWidgets(
+    'ISSUE : un seul authorize(remembered), puis l\'adresse du serveur',
+    (WidgetTester tester) async {
+      const String serverRedirect =
+          'https://app.example.org/callback?from=x&code=c0d3&state=a+b';
+      final _FakeOAuth oauth = _FakeOAuth(
+        response: serverRedirect,
+        description: _described.copyWith(decision: 'ISSUE'),
+      );
+      await open(tester, oauth);
+
+      expect(oauth.calls, hasLength(1));
+      expect(oauth.remembered, <bool>[true]);
+      expect(launched, <Uri>[Uri.parse(serverRedirect)]);
+      expect(find.byKey(keys.oauth.returning), findsOneWidget);
+      expect(find.text('Retour vers « Mon appli »…'), findsOneWidget);
+      expect(find.byKey(keys.oauth.authorizeButton), findsNothing);
+      expect(find.byKey(keys.oauth.consent), findsNothing);
+    },
+  );
+
+  testWidgets('ISSUE, lancement refusé : le dire, sans nouvel appel', (
+    WidgetTester tester,
+  ) async {
+    launchAccepted = false;
+    final _FakeOAuth oauth = _FakeOAuth(
+      response: 'myapp://cb?code=c0d3',
+      description: _described.copyWith(decision: 'ISSUE'),
+    );
+    await open(tester, oauth);
+
+    expect(find.byKey(keys.oauth.cannotOpen), findsOneWidget);
+    launchAccepted = true;
+    await tester.tap(find.byKey(keys.oauth.retryButton));
+    await settle(tester);
+    expect(oauth.calls, hasLength(1));
+    expect(launched, hasLength(2));
+  });
+
+  testWidgets(
+    'ISSUE refusé (OAUTH_CONSENT_REQUIRED) : relit, puis montre l\'écran',
+    (WidgetTester tester) async {
+      final _FakeOAuth oauth = _FakeOAuth(
+        error: _apiError(400, 'OAUTH_CONSENT_REQUIRED'),
+        descriptions: <OAuthAuthorizationRequestDto>[
+          _described.copyWith(decision: 'ISSUE'),
+          _described,
+        ],
+      );
+      await open(tester, oauth);
+
+      expect(oauth.described, hasLength(2));
+      expect(oauth.calls, hasLength(1), reason: 'pas de boucle');
+      expect(find.byKey(keys.oauth.consent), findsOneWidget);
+      expect(find.byKey(keys.oauth.authorizeButton), findsOneWidget);
+      expect(launched, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'ISSUE refusé tandis que le serveur redit ISSUE : l\'écran, pas de boucle',
+    (WidgetTester tester) async {
+      final _FakeOAuth oauth = _FakeOAuth(
+        error: _apiError(400, 'OAUTH_CONSENT_REQUIRED'),
+        description: _described.copyWith(decision: 'ISSUE'),
+      );
+      await open(tester, oauth);
+
+      expect(oauth.calls, hasLength(1));
+      expect(find.byKey(keys.oauth.consent), findsOneWidget);
+    },
+  );
+
+  testWidgets('RETURN_ERROR : ouvre errorRedirectUri sans rien émettre', (
+    WidgetTester tester,
+  ) async {
+    final _FakeOAuth oauth = _FakeOAuth(
+      response: 'x',
+      description: _described.copyWith(
+        decision: 'RETURN_ERROR',
+        errorRedirectUri: _errorRedirect,
+      ),
+    );
+    await open(tester, oauth, location: '${_link()}&prompt=none');
+
+    expect(oauth.calls, isEmpty);
+    expect(launched, <Uri>[Uri.parse(_errorRedirect)]);
+    expect(find.byKey(keys.oauth.returning), findsOneWidget);
+    expect(oauth.described.single.prompt, 'none');
+  });
+
+  testWidgets('OFFER_RETURN : une carte, aucune ouverture sans le clic', (
+    WidgetTester tester,
+  ) async {
+    final _FakeOAuth oauth = _FakeOAuth(
+      response: 'x',
+      description: _described.copyWith(
+        decision: 'OFFER_RETURN',
+        errorRedirectUri: _errorRedirect,
+      ),
+    );
+    await open(tester, oauth, location: '${_link()}&prompt=none');
+
+    expect(find.byKey(keys.oauth.offerReturn), findsOneWidget);
+    expect(find.text('Retour vers l\'application'), findsOneWidget);
+    expect(find.byKey(keys.oauth.authorizeButton), findsNothing);
+    expect(oauth.calls, isEmpty);
+    expect(launched, isEmpty);
+
+    await tester.tap(find.byKey(keys.oauth.offerReturnButton));
+    await settle(tester);
+
+    expect(oauth.calls, isEmpty);
+    expect(launched, <Uri>[Uri.parse(_errorRedirect)]);
+  });
+
+  testWidgets('OAUTH_SCOPE_INVALID : une carte sur place, rien n\'est ouvert', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(describeError: _apiError(400, 'OAUTH_SCOPE_INVALID')),
+    );
+    expect(find.byKey(keys.oauth.scopeInvalid), findsOneWidget);
+    expect(find.text('Autorisations demandées invalides'), findsOneWidget);
+    expect(find.byKey(keys.oauth.authorizeButton), findsNothing);
+    expect(launched, isEmpty);
+  });
+
+  testWidgets('OAUTH_REQUEST_UNSUPPORTED : une carte sur place', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(describeError: _apiError(400, 'OAUTH_REQUEST_UNSUPPORTED')),
+    );
+    expect(find.byKey(keys.oauth.requestUnsupported), findsOneWidget);
+    expect(find.text('Demande non prise en charge'), findsOneWidget);
+    expect(launched, isEmpty);
   });
 }

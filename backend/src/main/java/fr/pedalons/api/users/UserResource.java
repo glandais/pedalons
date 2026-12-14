@@ -14,10 +14,12 @@ import fr.pedalons.dto.users.response.ProfileSummaryDto;
 import fr.pedalons.dto.users.response.UserDto;
 import fr.pedalons.dto.users.response.UserExportDto;
 import fr.pedalons.enums.ListViewMode;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.Status;
 import fr.pedalons.service.common.PublicationService;
 import fr.pedalons.service.device.PairedDeviceService;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.user.ProfileSummaryService;
 import fr.pedalons.service.user.UserAvatarService;
 import fr.pedalons.service.user.UserExportService;
@@ -64,6 +66,7 @@ public class UserResource {
   @Inject ProfileSummaryService profileSummaryService;
 
   @GET
+  @RequiresScope({OAuthScope.PROFILE, OAuthScope.EMAIL})
   @Path("/me")
   @Operation(
       summary = "Get current user",
@@ -84,6 +87,7 @@ public class UserResource {
   }
 
   @PUT
+  @RequiresScope({OAuthScope.PROFILE, OAuthScope.EMAIL})
   @Path("/me")
   @Operation(summary = "Update current user", description = "Update the current user's profile")
   @APIResponses({
@@ -106,6 +110,7 @@ public class UserResource {
   }
 
   @PATCH
+  @RequiresScope({OAuthScope.PROFILE, OAuthScope.EMAIL})
   @Path("/me/preferences")
   @Operation(
       operationId = "updateMyPreferences",
@@ -136,6 +141,7 @@ public class UserResource {
   }
 
   @POST
+  @RequiresScope({OAuthScope.PROFILE, OAuthScope.EMAIL})
   @Path("/me/avatar")
   @Consumes(MediaType.MULTIPART_FORM_DATA)
   @Operation(
@@ -169,6 +175,7 @@ public class UserResource {
   }
 
   @DELETE
+  @RequiresScope({OAuthScope.PROFILE, OAuthScope.EMAIL})
   @Path("/me/avatar")
   @Operation(summary = "Delete user avatar", description = "Remove the current user's avatar")
   @APIResponses({
@@ -188,6 +195,7 @@ public class UserResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/me/profile-summary")
   @Operation(
       operationId = "getMyProfileSummary",
@@ -218,6 +226,7 @@ public class UserResource {
   }
 
   @GET
+  @MemberSessionOnly
   @Path("/me/devices")
   @Operation(
       operationId = "listPairedDevices",
@@ -227,6 +236,10 @@ public class UserResource {
               + " able to renew their access, newest first. The GPS services the account is"
               + " connected to are on the profile (connectedServices), not here.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description = "Not available to an external application or a paired device",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Paired devices",
@@ -268,6 +281,7 @@ public class UserResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/me/participations")
   @Operation(
       summary = "List my participations",
@@ -351,11 +365,16 @@ public class UserResource {
   }
 
   @GET
+  @MemberSessionOnly
   @Path("/me/export")
   @Operation(
       summary = "Get the latest data export",
       description = "Status of the current user's most recent export request, if any.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description = "Not available to an external application or a paired device",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Latest export status",
@@ -374,11 +393,16 @@ public class UserResource {
   }
 
   @GET
+  @MemberSessionOnly
   @Path("/me/export/{exportId}")
   @Operation(
       summary = "Get a data export",
       description = "Status of one of the current user's export requests.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description = "Not available to an external application or a paired device",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Export status",
@@ -399,6 +423,7 @@ public class UserResource {
   }
 
   @GET
+  @MemberSessionOnly
   @Path("/me/deletion-impact")
   @Operation(
       summary = "Preview the deletion of the current user",
@@ -408,6 +433,10 @@ public class UserResource {
               + " (SOLE_TEAM_ADMIN, or SOLE_MIGRATED_TEAM_ADMIN for a team migrated from"
               + " biketeam). Read-only.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description = "Not available to an external application or a paired device",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "Impact of the deletion",

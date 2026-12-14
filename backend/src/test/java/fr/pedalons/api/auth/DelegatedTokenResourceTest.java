@@ -116,6 +116,26 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
     "DELETE, /api/teams/any-team/invitations/0abc",
     "POST, /api/push-devices",
     "POST, /api/push-devices/unregister",
+    // The lot of the scopes (docs/LEDGER_*.md API-270): what no scope opens
+    "DELETE, /api/teams/any-team/classifieds/0abc/permanent",
+    "DELETE, /api/teams/any-team/pages/0abc/permanent",
+    "DELETE, /api/teams/any-team/posts/0abc/permanent",
+    "DELETE, /api/teams/any-team/rides/0abc/permanent",
+    "DELETE, /api/teams/any-team/routes/0abc/permanent",
+    "DELETE, /api/teams/any-team/trips/0abc/permanent",
+    "GET, /api/auth/passkeys",
+    "PUT, /api/gps/connections/GARMIN/auto-sync",
+    "POST, /api/biketeam-migration/preview",
+    "POST, /api/biketeam-migration/confirm",
+    "GET, /api/teams/any-team/invitations",
+    "POST, /api/teams/any-team/members",
+    "GET, /api/export/download",
+    "GET, /api/users/me/devices",
+    "GET, /api/users/me/export",
+    "GET, /api/users/me/export/0abc",
+    "GET, /api/users/me/deletion-impact",
+    "GET, /api/users/me/authorized-applications",
+    "DELETE, /api/users/me/authorized-applications/0abc",
   })
   void anApplicationAndADeviceAreRefused(String method, String path) {
     for (String client : new String[] {APPLICATION, "karoo"}) {
@@ -216,7 +236,11 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
     }
   }
 
-  /** The downloads' cookie fallback takes any live refresh token, the application's included. */
+  /**
+   * The cookie fallback of the {@code @PermitAll} reads takes any live refresh token, the
+   * application's included: an application's cookie is worth nobody there, an anonymous call (the
+   * route is not public: 404), docs/LEDGER_*.md API-270.
+   */
   @Test
   void anAdminsApplicationIsNoPlatformAdminThroughTheCookieEither() {
     Route route = dataService.createRoute(team1, user1, "Team Route", Visibility.TEAM);

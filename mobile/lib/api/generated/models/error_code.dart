@@ -214,6 +214,14 @@ enum ErrorCode {
   oauthClientNameInvalid('OAUTH_CLIENT_NAME_INVALID'),
   @JsonValue('OAUTH_CLIENT_LIMIT_REACHED')
   oauthClientLimitReached('OAUTH_CLIENT_LIMIT_REACHED'),
+  @JsonValue('OAUTH_SCOPE_INVALID')
+  oauthScopeInvalid('OAUTH_SCOPE_INVALID'),
+  @JsonValue('OAUTH_REQUEST_UNSUPPORTED')
+  oauthRequestUnsupported('OAUTH_REQUEST_UNSUPPORTED'),
+  @JsonValue('OAUTH_CONSENT_REQUIRED')
+  oauthConsentRequired('OAUTH_CONSENT_REQUIRED'),
+  @JsonValue('INSUFFICIENT_SCOPE')
+  insufficientScope('INSUFFICIENT_SCOPE'),
   @JsonValue('SIGN_IN_ON_MAIN_SITE')
   signInOnMainSite('SIGN_IN_ON_MAIN_SITE'),
   @JsonValue('CENTRAL_SIGN_IN_INVALID')

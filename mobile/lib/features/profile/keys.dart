@@ -68,6 +68,17 @@ class ProfilePageKeys {
   Key unpairDevice(String id) => _ProfilePageKey('unpairDevice_$id');
   final noPairedDevice = const _ProfilePageKey('noPairedDevice');
 
+  /// Une application autorisée par OAuth, par son `client_id`, et son
+  /// « Retirer l'accès » ; la ligne affichée quand il n'y en a aucune, et la
+  /// note d'un accord non mémorisé (docs/LEDGER_*.md MOB-248).
+  Key authorizedApp(String clientId) =>
+      _ProfilePageKey('authorizedApp_$clientId');
+  Key revokeAuthorizedApp(String clientId) =>
+      _ProfilePageKey('revokeAuthorizedApp_$clientId');
+  Key authorizedAppNotRemembered(String clientId) =>
+      _ProfilePageKey('authorizedAppNotRemembered_$clientId');
+  final noAuthorizedApp = const _ProfilePageKey('noAuthorizedApp');
+
   /// Un service GPS connecté : l'interrupteur « Envoi automatique » et la
   /// ligne qui le porte, dont le sous-titre dit l'état (docs/LEDGER_*.md
   /// MOB-71).

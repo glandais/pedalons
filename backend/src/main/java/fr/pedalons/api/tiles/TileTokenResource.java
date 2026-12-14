@@ -2,7 +2,9 @@ package fr.pedalons.api.tiles;
 
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.tiles.response.TileTokenDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.security.TileTokenService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
@@ -33,6 +35,7 @@ public class TileTokenResource {
    * filters, which stay in the tile URL in the clear where they already are.
    */
   @POST
+  @RequiresScope(OAuthScope.READ)
   @Path("/token")
   @RolesAllowed("user")
   @Operation(

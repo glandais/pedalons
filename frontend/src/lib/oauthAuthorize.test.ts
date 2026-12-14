@@ -29,6 +29,8 @@ describe('parseAuthorizeParams', () => {
       scope: undefined,
       nonce: undefined,
       responseMode: undefined,
+      prompt: undefined,
+      maxAge: undefined,
     })
   })
 
@@ -42,6 +44,22 @@ describe('parseAuthorizeParams', () => {
     const params = parseAuthorizeParams(search({ scope: 'openid profile email', nonce: 'n-1' }))
     expect(params?.scope).toBe('openid profile email')
     expect(params?.nonce).toBe('n-1')
+  })
+
+  it('reads prompt and max_age as sent, the backend decides what they mean', () => {
+    const params = parseAuthorizeParams(search({ prompt: 'none', max_age: '0' }))
+    expect(params?.prompt).toBe('none')
+    expect(params?.maxAge).toBe('0')
+    expect(parseAuthorizeParams(search({ prompt: 'login' }))?.prompt).toBe('login')
+  })
+
+  it.each([
+    ['prompt', 'x'.repeat(501)],
+    ['prompt', 'none\u202E'],
+    ['max_age', 'x'.repeat(501)],
+    ['max_age', '1\n2'],
+  ])('refuses a %s that is too long or has an invisible character', (name, value) => {
+    expect(parseAuthorizeParams(search({ [name]: value }))).toBeNull()
   })
 
   it.each([

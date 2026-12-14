@@ -36,5 +36,10 @@ public record OAuthTokenResponse(
                     + " who signed in; it does not open the API.")
         @Nullable String idToken,
     @JsonProperty("scope")
-        @Schema(description = "The scopes granted, when the authorization asked for openid")
-        @Nullable String scope) {}
+        @Schema(
+            description =
+                "The scopes the access holds, space-separated, in the canonical order; always"
+                    + " present. Cross it with the member's role in each team: a scope never"
+                    + " grants more than the role allows.",
+            required = true)
+        String scope) {}

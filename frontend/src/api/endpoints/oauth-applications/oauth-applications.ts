@@ -15,6 +15,7 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  AuthorizedApplicationDto,
   ErrorResponse,
   OAuthClientDto,
   OAuthClientListResponse,
@@ -41,6 +42,252 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
+/**
+ * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
+ * @summary List the applications I authorized
+ */
+export const listMyAuthorizedApplications = (
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<AuthorizedApplicationDto[]>(
+    { url: `/api/users/me/authorized-applications`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getListMyAuthorizedApplicationsQueryKey = () => {
+  return [`/api/users/me/authorized-applications`] as const
+}
+
+export const getListMyAuthorizedApplicationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError, TData>
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getListMyAuthorizedApplicationsQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyAuthorizedApplications>>> = ({
+    signal,
+  }) => listMyAuthorizedApplications(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyAuthorizedApplicationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyAuthorizedApplications>>
+>
+export type ListMyAuthorizedApplicationsQueryError = ErrorType<ErrorResponse>
+
+/**
+ * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
+ * @summary List the applications I authorized
+ */
+export function useListMyAuthorizedApplications<
+  TData = Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+          TError,
+          Awaited<ReturnType<typeof listMyAuthorizedApplications>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
+ * @summary List the applications I authorized
+ */
+export function useListMyAuthorizedApplications<
+  TData = Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+          TError,
+          Awaited<ReturnType<typeof listMyAuthorizedApplications>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
+ * @summary List the applications I authorized
+ */
+export function useListMyAuthorizedApplications<
+  TData = Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
+ * @summary List the applications I authorized
+ */
+export function useListMyAuthorizedApplications<
+  TData = Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListMyAuthorizedApplicationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
+ * @summary List the applications I authorized
+ */
+export const prefetchListMyAuthorizedApplicationsQuery = async <
+  TData = Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getListMyAuthorizedApplicationsQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
+/**
+ * Forgets the user's consent, ends every access of theirs to this application and deletes the codes still pending, at once. The application must ask again.
+ * @summary Withdraw an application's access
+ */
+export const revokeMyAuthorizedApplication = (
+  clientId: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/users/me/authorized-applications/${clientId}`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getRevokeMyAuthorizedApplicationMutationKey = () =>
+  ['revokeMyAuthorizedApplication'] as const
+
+export const getRevokeMyAuthorizedApplicationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeMyAuthorizedApplication>>,
+    TError,
+    RevokeMyAuthorizedApplicationMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof revokeMyAuthorizedApplication>>,
+  TError,
+  RevokeMyAuthorizedApplicationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRevokeMyAuthorizedApplicationMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof revokeMyAuthorizedApplication>>,
+    RevokeMyAuthorizedApplicationMutationVariables
+  > = (props) => {
+    const { clientId } = props ?? {}
+
+    return revokeMyAuthorizedApplication(clientId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type RevokeMyAuthorizedApplicationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof revokeMyAuthorizedApplication>>
+>
+
+export type RevokeMyAuthorizedApplicationMutationError = ErrorType<ErrorResponse>
+export type RevokeMyAuthorizedApplicationMutationVariables = { clientId: string }
+
+/**
+ * Forgets the user's consent, ends every access of theirs to this application and deletes the codes still pending, at once. The application must ask again.
+ * @summary Withdraw an application's access
+ */
+export const useRevokeMyAuthorizedApplication = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof revokeMyAuthorizedApplication>>,
+      TError,
+      RevokeMyAuthorizedApplicationMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof revokeMyAuthorizedApplication>>,
+  TError,
+  RevokeMyAuthorizedApplicationMutationVariables,
+  TContext
+> => {
+  return useMutation(getRevokeMyAuthorizedApplicationMutationOptions(options), queryClient)
+}
 /**
  * Newest first, with the limits that apply and the OpenID Connect discovery address of this site.
  * @summary List the applications I declared

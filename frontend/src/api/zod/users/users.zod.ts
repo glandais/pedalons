@@ -66,7 +66,9 @@ export const UpdateMeResponse = zod
     platformRole: zod
       .enum(['PLATFORM_ADMIN'])
       .optional()
-      .describe('Platform role (null if regular user)'),
+      .describe(
+        "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+      ),
     emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
     connectedServices: zod
       .array(
@@ -102,7 +104,9 @@ export const UpdateMeResponse = zod
           .describe('GPS service connection information')
       )
       .optional()
-      .describe('Connected GPS services'),
+      .describe(
+        "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+      ),
     plannerQuota: zod
       .object({
         limit: zod
@@ -163,7 +167,9 @@ export const GetMeResponse = zod
     platformRole: zod
       .enum(['PLATFORM_ADMIN'])
       .optional()
-      .describe('Platform role (null if regular user)'),
+      .describe(
+        "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+      ),
     emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
     connectedServices: zod
       .array(
@@ -199,7 +205,9 @@ export const GetMeResponse = zod
           .describe('GPS service connection information')
       )
       .optional()
-      .describe('Connected GPS services'),
+      .describe(
+        "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+      ),
     plannerQuota: zod
       .object({
         limit: zod
@@ -270,7 +278,9 @@ export const UploadAvatarResponse = zod
     platformRole: zod
       .enum(['PLATFORM_ADMIN'])
       .optional()
-      .describe('Platform role (null if regular user)'),
+      .describe(
+        "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+      ),
     emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
     connectedServices: zod
       .array(
@@ -306,7 +316,9 @@ export const UploadAvatarResponse = zod
           .describe('GPS service connection information')
       )
       .optional()
-      .describe('Connected GPS services'),
+      .describe(
+        "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+      ),
     plannerQuota: zod
       .object({
         limit: zod
@@ -367,7 +379,9 @@ export const DeleteAvatarResponse = zod
     platformRole: zod
       .enum(['PLATFORM_ADMIN'])
       .optional()
-      .describe('Platform role (null if regular user)'),
+      .describe(
+        "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+      ),
     emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
     connectedServices: zod
       .array(
@@ -403,7 +417,9 @@ export const DeleteAvatarResponse = zod
           .describe('GPS service connection information')
       )
       .optional()
-      .describe('Connected GPS services'),
+      .describe(
+        "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+      ),
     plannerQuota: zod
       .object({
         limit: zod
@@ -1776,7 +1792,7 @@ export const ListMyParticipationsResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -2276,7 +2292,7 @@ export const ListMyParticipationsResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -3278,7 +3294,7 @@ export const ListMyParticipationsResponse = zod
                                   .boolean()
                                   .optional()
                                   .describe(
-                                    "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                                    "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                                   ),
                                 canSeeParticipants: zod
                                   .boolean()
@@ -3831,7 +3847,7 @@ export const ListMyParticipationsResponse = zod
                               .boolean()
                               .optional()
                               .describe(
-                                "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                                "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                               ),
                             canSeeParticipants: zod
                               .boolean()
@@ -4085,7 +4101,7 @@ export const ListMyParticipationsResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -4217,7 +4233,9 @@ export const UpdateMyPreferencesResponse = zod
     platformRole: zod
       .enum(['PLATFORM_ADMIN'])
       .optional()
-      .describe('Platform role (null if regular user)'),
+      .describe(
+        "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+      ),
     emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
     connectedServices: zod
       .array(
@@ -4253,7 +4271,9 @@ export const UpdateMyPreferencesResponse = zod
           .describe('GPS service connection information')
       )
       .optional()
-      .describe('Connected GPS services'),
+      .describe(
+        "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+      ),
     plannerQuota: zod
       .object({
         limit: zod

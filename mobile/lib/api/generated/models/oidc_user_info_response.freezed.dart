@@ -17,12 +17,12 @@ T _$identity<T>(T value) => value;
 mixin _$OidcUserInfoResponse {
 
 /// The person's id: the sub of the id_token
- String get sub;/// Display name
- String get name;/// E-mail address
- String get email;/// Whether the e-mail address was verified
-@JsonKey(name: 'email_verified') bool get emailVerified;/// Absolute URL of the avatar; absent without one
- String? get picture;/// BCP-47 language tag; absent when not chosen
- String? get locale;/// IANA time zone; absent when not chosen
+ String get sub;/// Display name; with the profile scope only
+ String? get name;/// E-mail address; with the email scope only
+ String? get email;/// Whether the e-mail address was verified; with the email scope only
+@JsonKey(name: 'email_verified') bool? get emailVerified;/// Absolute URL of the avatar; with the profile scope, absent without an avatar
+ String? get picture;/// BCP-47 language tag; with the profile scope, absent when not chosen
+ String? get locale;/// IANA time zone; with the profile scope, absent when not chosen
  String? get zoneinfo;
 /// Create a copy of OidcUserInfoResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -61,7 +61,7 @@ abstract mixin class $OidcUserInfoResponseCopyWith<$Res>  {
   factory $OidcUserInfoResponseCopyWith(OidcUserInfoResponse value, $Res Function(OidcUserInfoResponse) _then) = _$OidcUserInfoResponseCopyWithImpl;
 @useResult
 $Res call({
- String sub, String name, String email,@JsonKey(name: 'email_verified') bool emailVerified, String? picture, String? locale, String? zoneinfo
+ String sub, String? name, String? email,@JsonKey(name: 'email_verified') bool? emailVerified, String? picture, String? locale, String? zoneinfo
 });
 
 
@@ -78,13 +78,13 @@ class _$OidcUserInfoResponseCopyWithImpl<$Res>
 
 /// Create a copy of OidcUserInfoResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sub = null,Object? name = null,Object? email = null,Object? emailVerified = null,Object? picture = freezed,Object? locale = freezed,Object? zoneinfo = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sub = null,Object? name = freezed,Object? email = freezed,Object? emailVerified = freezed,Object? picture = freezed,Object? locale = freezed,Object? zoneinfo = freezed,}) {
   return _then(OidcUserInfoResponse(
 sub: null == sub ? _self.sub : sub // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,emailVerified: null == emailVerified ? _self.emailVerified : emailVerified // ignore: cast_nullable_to_non_nullable
-as bool,picture: freezed == picture ? _self.picture : picture // ignore: cast_nullable_to_non_nullable
+as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,emailVerified: freezed == emailVerified ? _self.emailVerified : emailVerified // ignore: cast_nullable_to_non_nullable
+as bool?,picture: freezed == picture ? _self.picture : picture // ignore: cast_nullable_to_non_nullable
 as String?,locale: freezed == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as String?,zoneinfo: freezed == zoneinfo ? _self.zoneinfo : zoneinfo // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -172,7 +172,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sub,  String name,  String email, @JsonKey(name: 'email_verified')  bool emailVerified,  String? picture,  String? locale,  String? zoneinfo)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sub,  String? name,  String? email, @JsonKey(name: 'email_verified')  bool? emailVerified,  String? picture,  String? locale,  String? zoneinfo)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OidcUserInfoResponse() when $default != null:
 return $default(_that.sub,_that.name,_that.email,_that.emailVerified,_that.picture,_that.locale,_that.zoneinfo);case _:
@@ -193,7 +193,7 @@ return $default(_that.sub,_that.name,_that.email,_that.emailVerified,_that.pictu
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sub,  String name,  String email, @JsonKey(name: 'email_verified')  bool emailVerified,  String? picture,  String? locale,  String? zoneinfo)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sub,  String? name,  String? email, @JsonKey(name: 'email_verified')  bool? emailVerified,  String? picture,  String? locale,  String? zoneinfo)  $default,) {final _that = this;
 switch (_that) {
 case _OidcUserInfoResponse():
 return $default(_that.sub,_that.name,_that.email,_that.emailVerified,_that.picture,_that.locale,_that.zoneinfo);case _:
@@ -213,7 +213,7 @@ return $default(_that.sub,_that.name,_that.email,_that.emailVerified,_that.pictu
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sub,  String name,  String email, @JsonKey(name: 'email_verified')  bool emailVerified,  String? picture,  String? locale,  String? zoneinfo)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sub,  String? name,  String? email, @JsonKey(name: 'email_verified')  bool? emailVerified,  String? picture,  String? locale,  String? zoneinfo)?  $default,) {final _that = this;
 switch (_that) {
 case _OidcUserInfoResponse() when $default != null:
 return $default(_that.sub,_that.name,_that.email,_that.emailVerified,_that.picture,_that.locale,_that.zoneinfo);case _:
@@ -228,22 +228,22 @@ return $default(_that.sub,_that.name,_that.email,_that.emailVerified,_that.pictu
 @JsonSerializable()
 
 class _OidcUserInfoResponse implements OidcUserInfoResponse {
-  const _OidcUserInfoResponse({required this.sub, required this.name, required this.email, @JsonKey(name: 'email_verified') required this.emailVerified, this.picture, this.locale, this.zoneinfo});
+  const _OidcUserInfoResponse({required this.sub, this.name, this.email, @JsonKey(name: 'email_verified') this.emailVerified, this.picture, this.locale, this.zoneinfo});
   factory _OidcUserInfoResponse.fromJson(Map<String, dynamic> json) => _$OidcUserInfoResponseFromJson(json);
 
 /// The person's id: the sub of the id_token
 @override final  String sub;
-/// Display name
-@override final  String name;
-/// E-mail address
-@override final  String email;
-/// Whether the e-mail address was verified
-@override@JsonKey(name: 'email_verified') final  bool emailVerified;
-/// Absolute URL of the avatar; absent without one
+/// Display name; with the profile scope only
+@override final  String? name;
+/// E-mail address; with the email scope only
+@override final  String? email;
+/// Whether the e-mail address was verified; with the email scope only
+@override@JsonKey(name: 'email_verified') final  bool? emailVerified;
+/// Absolute URL of the avatar; with the profile scope, absent without an avatar
 @override final  String? picture;
-/// BCP-47 language tag; absent when not chosen
+/// BCP-47 language tag; with the profile scope, absent when not chosen
 @override final  String? locale;
-/// IANA time zone; absent when not chosen
+/// IANA time zone; with the profile scope, absent when not chosen
 @override final  String? zoneinfo;
 
 /// Create a copy of OidcUserInfoResponse
@@ -281,7 +281,7 @@ abstract mixin class _$OidcUserInfoResponseCopyWith<$Res> implements $OidcUserIn
   factory _$OidcUserInfoResponseCopyWith(_OidcUserInfoResponse value, $Res Function(_OidcUserInfoResponse) _then) = __$OidcUserInfoResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String sub, String name, String email,@JsonKey(name: 'email_verified') bool emailVerified, String? picture, String? locale, String? zoneinfo
+ String sub, String? name, String? email,@JsonKey(name: 'email_verified') bool? emailVerified, String? picture, String? locale, String? zoneinfo
 });
 
 
@@ -298,13 +298,13 @@ class __$OidcUserInfoResponseCopyWithImpl<$Res>
 
 /// Create a copy of OidcUserInfoResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sub = null,Object? name = null,Object? email = null,Object? emailVerified = null,Object? picture = freezed,Object? locale = freezed,Object? zoneinfo = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sub = null,Object? name = freezed,Object? email = freezed,Object? emailVerified = freezed,Object? picture = freezed,Object? locale = freezed,Object? zoneinfo = freezed,}) {
   return _then(_OidcUserInfoResponse(
 sub: null == sub ? _self.sub : sub // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,emailVerified: null == emailVerified ? _self.emailVerified : emailVerified // ignore: cast_nullable_to_non_nullable
-as bool,picture: freezed == picture ? _self.picture : picture // ignore: cast_nullable_to_non_nullable
+as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,emailVerified: freezed == emailVerified ? _self.emailVerified : emailVerified // ignore: cast_nullable_to_non_nullable
+as bool?,picture: freezed == picture ? _self.picture : picture // ignore: cast_nullable_to_non_nullable
 as String?,locale: freezed == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as String?,zoneinfo: freezed == zoneinfo ? _self.zoneinfo : zoneinfo // ignore: cast_nullable_to_non_nullable
 as String?,

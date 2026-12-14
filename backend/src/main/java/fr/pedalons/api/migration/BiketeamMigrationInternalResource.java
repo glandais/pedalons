@@ -6,6 +6,7 @@ import fr.pedalons.dto.migration.internal.BiketeamJobTriggerRequest;
 import fr.pedalons.dto.migration.internal.BiketeamJobTriggerResult;
 import fr.pedalons.service.migration.live.BiketeamMigrationJobService;
 import fr.pedalons.service.security.annotation.BiketeamM2M;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -43,6 +44,7 @@ public class BiketeamMigrationInternalResource {
 
   /** 202 on creation, 200 on an idempotent replay of the same trigger. */
   @POST
+  @NoScopeRequired
   @Path("/jobs")
   @Operation(hidden = true)
   public Response triggerBiketeamMigrationJob(@Valid BiketeamJobTriggerRequest request) {
@@ -61,6 +63,7 @@ public class BiketeamMigrationInternalResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/jobs/{jobId}")
   @Operation(hidden = true)
   public Response getBiketeamMigrationJob(@PathParam("jobId") String jobId) {

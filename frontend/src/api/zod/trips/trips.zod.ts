@@ -1694,7 +1694,7 @@ export const CreateTripResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -2211,7 +2211,7 @@ export const CreateTripResponse = zod
                   .boolean()
                   .optional()
                   .describe(
-                    "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                    "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                   ),
                 canSeeParticipants: zod
                   .boolean()
@@ -2435,7 +2435,7 @@ export const CreateTripResponse = zod
           .boolean()
           .optional()
           .describe(
-            "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+            "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
           ),
         canSeeParticipants: zod
           .boolean()
@@ -4156,7 +4156,7 @@ export const UpdateTripResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -4673,7 +4673,7 @@ export const UpdateTripResponse = zod
                   .boolean()
                   .optional()
                   .describe(
-                    "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                    "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                   ),
                 canSeeParticipants: zod
                   .boolean()
@@ -4897,7 +4897,7 @@ export const UpdateTripResponse = zod
           .boolean()
           .optional()
           .describe(
-            "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+            "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
           ),
         canSeeParticipants: zod
           .boolean()
@@ -5858,7 +5858,7 @@ export const GetTripResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -6375,7 +6375,7 @@ export const GetTripResponse = zod
                   .boolean()
                   .optional()
                   .describe(
-                    "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                    "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                   ),
                 canSeeParticipants: zod
                   .boolean()
@@ -6599,7 +6599,7 @@ export const GetTripResponse = zod
           .boolean()
           .optional()
           .describe(
-            "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+            "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
           ),
         canSeeParticipants: zod
           .boolean()
@@ -7676,7 +7676,7 @@ export const ChangeTripSlugResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -8193,7 +8193,7 @@ export const ChangeTripSlugResponse = zod
                   .boolean()
                   .optional()
                   .describe(
-                    "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                    "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                   ),
                 canSeeParticipants: zod
                   .boolean()
@@ -8417,7 +8417,7 @@ export const ChangeTripSlugResponse = zod
           .boolean()
           .optional()
           .describe(
-            "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+            "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
           ),
         canSeeParticipants: zod
           .boolean()
@@ -9384,7 +9384,7 @@ export const ChangeTripStatusResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -9901,7 +9901,7 @@ export const ChangeTripStatusResponse = zod
                   .boolean()
                   .optional()
                   .describe(
-                    "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                    "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                   ),
                 canSeeParticipants: zod
                   .boolean()
@@ -10125,7 +10125,7 @@ export const ChangeTripStatusResponse = zod
           .boolean()
           .optional()
           .describe(
-            "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+            "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
           ),
         canSeeParticipants: zod
           .boolean()
@@ -11086,7 +11086,7 @@ export const UndeleteTripResponse = zod
                       .boolean()
                       .optional()
                       .describe(
-                        "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                        "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                       ),
                     canSeeParticipants: zod
                       .boolean()
@@ -11603,7 +11603,7 @@ export const UndeleteTripResponse = zod
                   .boolean()
                   .optional()
                   .describe(
-                    "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+                    "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
                   ),
                 canSeeParticipants: zod
                   .boolean()
@@ -11827,7 +11827,7 @@ export const UndeleteTripResponse = zod
           .boolean()
           .optional()
           .describe(
-            "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+            "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
           ),
         canSeeParticipants: zod
           .boolean()

@@ -262,7 +262,9 @@ export const LoginWithPasswordResponse = zod
         platformRole: zod
           .enum(['PLATFORM_ADMIN'])
           .optional()
-          .describe('Platform role (null if regular user)'),
+          .describe(
+            "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+          ),
         emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
         connectedServices: zod
           .array(
@@ -298,7 +300,9 @@ export const LoginWithPasswordResponse = zod
               .describe('GPS service connection information')
           )
           .optional()
-          .describe('Connected GPS services'),
+          .describe(
+            "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+          ),
         plannerQuota: zod
           .object({
             limit: zod
@@ -447,7 +451,9 @@ export const VerifyOtpResponse = zod
         platformRole: zod
           .enum(['PLATFORM_ADMIN'])
           .optional()
-          .describe('Platform role (null if regular user)'),
+          .describe(
+            "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+          ),
         emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
         connectedServices: zod
           .array(
@@ -483,7 +489,9 @@ export const VerifyOtpResponse = zod
               .describe('GPS service connection information')
           )
           .optional()
-          .describe('Connected GPS services'),
+          .describe(
+            "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+          ),
         plannerQuota: zod
           .object({
             limit: zod
@@ -577,7 +585,9 @@ export const RefreshResponse = zod
         platformRole: zod
           .enum(['PLATFORM_ADMIN'])
           .optional()
-          .describe('Platform role (null if regular user)'),
+          .describe(
+            "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+          ),
         emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
         connectedServices: zod
           .array(
@@ -613,7 +623,9 @@ export const RefreshResponse = zod
               .describe('GPS service connection information')
           )
           .optional()
-          .describe('Connected GPS services'),
+          .describe(
+            "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+          ),
         plannerQuota: zod
           .object({
             limit: zod
@@ -790,7 +802,9 @@ export const ResetPasswordResponse = zod
         platformRole: zod
           .enum(['PLATFORM_ADMIN'])
           .optional()
-          .describe('Platform role (null if regular user)'),
+          .describe(
+            "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+          ),
         emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
         connectedServices: zod
           .array(
@@ -826,7 +840,9 @@ export const ResetPasswordResponse = zod
               .describe('GPS service connection information')
           )
           .optional()
-          .describe('Connected GPS services'),
+          .describe(
+            "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+          ),
         plannerQuota: zod
           .object({
             limit: zod
@@ -945,7 +961,9 @@ export const ActivateAccountResponse = zod
         platformRole: zod
           .enum(['PLATFORM_ADMIN'])
           .optional()
-          .describe('Platform role (null if regular user)'),
+          .describe(
+            "Platform role (null if regular user, and always null for an application's token: it holds no platform right)"
+          ),
         emailVerified: zod.boolean().describe("Whether the account's email has been verified"),
         connectedServices: zod
           .array(
@@ -981,7 +999,9 @@ export const ActivateAccountResponse = zod
               .describe('GPS service connection information')
           )
           .optional()
-          .describe('Connected GPS services'),
+          .describe(
+            "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
+          ),
         plannerQuota: zod
           .object({
             limit: zod

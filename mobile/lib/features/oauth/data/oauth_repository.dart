@@ -27,13 +27,22 @@ class OAuthRepository {
         state: r.state,
         scope: r.scope,
         nonce: r.nonce,
+        prompt: r.prompt,
+        maxAge: r.maxAge,
         responseMode: 'query',
       );
 
   /// Accorde la demande au nom de la personne connectée : le serveur émet un
   /// code à usage unique et rend la `redirect_uri` qui le porte, où envoyer
   /// le membre. Le même corps que le site (`OAuthAuthorizePage`).
-  Future<String> authorize(OAuthConsentRequest request) async {
+  ///
+  /// [remembered] : approuver sans écran, depuis l'accord déjà mémorisé
+  /// (décision `ISSUE`) ; le serveur le vérifie et répond
+  /// `OAUTH_CONSENT_REQUIRED` sinon (docs/LEDGER_*.md API-270, MOB-248).
+  Future<String> authorize(
+    OAuthConsentRequest request, {
+    bool remembered = false,
+  }) async {
     final OAuthAuthorizeResponse response = await _client.oauthAuthorize(
       body: OAuthAuthorizeRequest(
         clientId: request.clientId,
@@ -44,6 +53,7 @@ class OAuthRepository {
         scope: request.scope,
         nonce: request.nonce,
         confirmed: true,
+        remembered: remembered ? true : null,
       ),
     );
     return response.redirectUri;

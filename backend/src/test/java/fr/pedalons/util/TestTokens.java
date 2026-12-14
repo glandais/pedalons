@@ -3,6 +3,7 @@ package fr.pedalons.util;
 import fr.pedalons.common.TokenUtils;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.auth.JwtService;
@@ -13,6 +14,7 @@ import jakarta.transaction.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
@@ -65,6 +67,21 @@ public class TestTokens {
   public String device(User user, String deviceClient) {
     User attached = userRepository.findById(user.getId());
     return deviceJwtService.generateAccessToken(attached, newSession(attached, deviceClient));
+  }
+
+  /**
+   * A token of a new live session an application opened through OAuth (docs/LEDGER_*.md API-270),
+   * holding {@code scopes} as they are, with no closure under the ladder: a test says exactly what
+   * the session holds. A null set is the session of the previous release, which reads as every
+   * scope.
+   */
+  @Transactional
+  public String forApplication(User user, String clientId, @Nullable Set<OAuthScope> scopes) {
+    User attached = userRepository.findById(user.getId());
+    AuthSession session = newSession(attached, "oauth:" + clientId);
+    session.setScope(scopes == null ? null : OAuthScope.format(scopes));
+    authSessionRepository.persistAndFlush(session);
+    return deviceJwtService.generateAccessToken(attached, session);
   }
 
   /** A token naming {@code session}, whoever it belongs to. */

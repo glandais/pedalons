@@ -14,22 +14,22 @@ abstract class OidcUserInfoResponse with _$OidcUserInfoResponse {
     /// The person's id: the sub of the id_token
     required String sub,
 
-    /// Display name
-    required String name,
+    /// Display name; with the profile scope only
+    String? name,
 
-    /// E-mail address
-    required String email,
+    /// E-mail address; with the email scope only
+    String? email,
 
-    /// Whether the e-mail address was verified
-    @JsonKey(name: 'email_verified') required bool emailVerified,
+    /// Whether the e-mail address was verified; with the email scope only
+    @JsonKey(name: 'email_verified') bool? emailVerified,
 
-    /// Absolute URL of the avatar; absent without one
+    /// Absolute URL of the avatar; with the profile scope, absent without an avatar
     String? picture,
 
-    /// BCP-47 language tag; absent when not chosen
+    /// BCP-47 language tag; with the profile scope, absent when not chosen
     String? locale,
 
-    /// IANA time zone; absent when not chosen
+    /// IANA time zone; with the profile scope, absent when not chosen
     String? zoneinfo,
   }) = _OidcUserInfoResponse;
 

@@ -36,7 +36,7 @@ abstract class OAuthClient {
 
   /// Approve an OAuth authorization request.
   ///
-  /// Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize.
+  /// Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.
   ///
   /// [body] - Name not received - field will be skipped.
   @POST('/api/oauth/authorize')
@@ -46,13 +46,15 @@ abstract class OAuthClient {
 
   /// Read an OAuth authorization request before showing it.
   ///
-  /// Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+  /// Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
   @GET('/api/oauth/authorize')
   Future<OAuthAuthorizationRequestDto> oauthAuthorizationRequest({
     @Query('client_id') String? clientId,
     @Query('code_challenge') String? codeChallenge,
     @Query('code_challenge_method') String? codeChallengeMethod,
+    @Query('max_age') String? maxAge,
     @Query('nonce') String? nonce,
+    @Query('prompt') String? prompt,
     @Query('redirect_uri') String? redirectUri,
     @Query('response_mode') String? responseMode,
     @Query('response_type') String? responseType,
@@ -77,7 +79,7 @@ abstract class OAuthClient {
 
   /// Exchange an authorization code, or refresh an access token.
   ///
-  /// The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
+  /// The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access.
   @FormUrlEncoded()
   @POST('/api/oauth/token')
   Future<OAuthTokenResponse> oauthToken({
@@ -92,7 +94,7 @@ abstract class OAuthClient {
 
   /// Identity of the signed-in user (OpenID Connect UserInfo).
   ///
-  /// Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+  /// Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.
   @GET('/api/oauth/userinfo')
   Future<OidcUserInfoResponse> oauthUserinfo();
 }

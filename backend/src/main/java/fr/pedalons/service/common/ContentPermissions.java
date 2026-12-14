@@ -10,6 +10,7 @@ import fr.pedalons.domain.team.TeamPage;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.dto.common.ContentPermissionsDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.enums.Visibility;
@@ -128,62 +129,74 @@ public final class ContentPermissions {
     @Nullable TeamRole role = caller.roleIn(team.getId());
     boolean admin = caller.platformAdmin();
     boolean members = admin || CommentAccessChecker.canComment(role);
+    // An application's token also needs the scope of the matching endpoint (docs/LEDGER_*.md
+    // API-270): content to write, participate to register or comment, team_admin for a page.
+    boolean content = caller.allows(OAuthScope.CONTENT);
+    boolean participate = caller.allows(OAuthScope.PARTICIPATE);
+    boolean comment = members && participate;
     boolean indexable = TeamEntityRepository.isIndexable(entity);
     return switch (entity) {
       case Ride ride -> {
-        boolean write = admin || RideAccessChecker.canWrite(team, role);
+        boolean write = (admin || RideAccessChecker.canWrite(team, role)) && content;
         boolean register =
             (admin
                     // The join finds no ride of a module that is off, whoever asks.
                     ? RideAccessChecker.isEnabled(team) && ride.getStatus() == Status.PUBLISHED
                     : RideAccessChecker.canJoin(team, role, ride))
-                && (!detail || ride.hasGroupStillToLeave(Instant.now()));
+                && (!detail || ride.hasGroupStillToLeave(Instant.now()))
+                && participate;
         yield new ContentPermissionsDto(
-            write, write, register, members, members, visibilities(entity), indexable);
+            write, write, register, comment, members, visibilities(entity), indexable);
       }
       case Trip trip -> {
-        boolean write = admin || TripAccessChecker.canWrite(team, role);
+        boolean write = (admin || TripAccessChecker.canWrite(team, role)) && content;
         boolean register =
             (admin
                     ? TripAccessChecker.isEnabled(team) && trip.getStatus() == Status.PUBLISHED
                     : TripAccessChecker.canJoin(team, role, trip))
-                && (!detail || !trip.isFinished(Instant.now()));
+                && (!detail || !trip.isFinished(Instant.now()))
+                && participate;
         yield new ContentPermissionsDto(
-            write, write, register, members, members, visibilities(entity), indexable);
+            write, write, register, comment, members, visibilities(entity), indexable);
       }
       case TripStage stage -> {
         // Written through its trip (TripAccessChecker.UPDATE): the stage's own checker grants READ
         // only, and no endpoint asks it for more. No visibility of its own: it has its trip's.
-        boolean write = admin || TripAccessChecker.canWrite(team, role);
-        yield new ContentPermissionsDto(write, write, null, members, null, null, indexable);
+        boolean write = (admin || TripAccessChecker.canWrite(team, role)) && content;
+        yield new ContentPermissionsDto(write, write, null, comment, null, null, indexable);
       }
       case Route route -> {
-        boolean write = admin || RouteAccessChecker.canWrite(team, role);
+        boolean write = (admin || RouteAccessChecker.canWrite(team, role)) && content;
         // The public usages only for an editor: they may be drafts or hidden rides a reader cannot
         // see, whose presence a missing TEAM would give away (docs/LEDGER_*.md API-176).
         yield new ContentPermissionsDto(
             write,
             write,
             null,
-            members,
+            comment,
             null,
             write ? visibilities(route) : teamVisibilities(route),
             indexable);
       }
       case Post post -> {
-        boolean write = admin || PostAccessChecker.canWrite(team, role);
+        boolean write = (admin || PostAccessChecker.canWrite(team, role)) && content;
         yield new ContentPermissionsDto(
-            write, write, null, members, null, visibilities(post), indexable);
+            write, write, null, comment, null, visibilities(post), indexable);
       }
       case TeamPage page -> {
-        boolean write = admin || TeamPageAccessChecker.canWrite(role);
+        boolean write =
+            (admin || TeamPageAccessChecker.canWrite(role)) && caller.allows(OAuthScope.TEAM_ADMIN);
         // The about page is written through PUT team, which never changes its visibility.
         boolean about = page.isAboutPage();
         yield new ContentPermissionsDto(
             write, write && !about, null, null, null, about ? null : visibilities(page), indexable);
       }
       case Ad ad -> {
-        boolean write = admin || AdAccessChecker.canWrite(team, role, ad, caller.userId());
+        // Every write on an ad needs PARTICIPATE, the author's branch included (docs/LEDGER_*.md
+        // API-270).
+        boolean write =
+            (admin || AdAccessChecker.canWrite(team, role, ad, caller.userId(), caller.scopes()))
+                && participate;
         yield new ContentPermissionsDto(
             write, write, null, null, null, visibilities(ad), indexable);
       }

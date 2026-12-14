@@ -1,5 +1,6 @@
 package fr.pedalons.api.routes;
 
+import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -85,6 +86,37 @@ class RouteQueryCountTest extends AbstractQueryCountTest {
         "GET /api/teams/{teamSlug}/routes?sortBy=LAST_USED",
         asUser1(),
         "/api/teams/" + team1Slug + "/routes?sortBy=LAST_USED");
+  }
+
+  /**
+   * Docs/LEDGER_*.md API-270: the scopes of an application's token are read from its session, which
+   * the token's own resolution already loads, and the list lookups stay per page: the list costs the
+   * same number of statements with an application's token as with the site's.
+   */
+  @Test
+  void listAllRoutes_applicationTokenCostsTheSameAsTheSite() {
+    seedRoutes(LARGE_PAGE);
+    String site = getAccessToken(USER1);
+    String application =
+        testTokens.forApplication(user1, "budget-app", fr.pedalons.enums.OAuthScope.ALL);
+    String url = "/api/routes" + (("/api/routes").contains("?") ? "&" : "?") + "size=" + LARGE_PAGE;
+    // Warm both: a token's first call also resolves its session.
+    given().auth().oauth2(site).when().get(url).then().statusCode(200);
+    given().auth().oauth2(application).when().get(url).then().statusCode(200);
+
+    long withSite =
+        queryStats.measure(
+            "listAllRoutes [site token]",
+            () -> given().auth().oauth2(site).when().get(url).then().statusCode(200));
+    long withApplication =
+        queryStats.measure(
+            "listAllRoutes [application token]",
+            () -> given().auth().oauth2(application).when().get(url).then().statusCode(200));
+
+    org.junit.jupiter.api.Assertions.assertEquals(
+        withSite,
+        withApplication,
+        "An application's token must not cost more statements than the site's on /api/routes");
   }
 
   @Test

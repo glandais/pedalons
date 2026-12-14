@@ -224,5 +224,43 @@ void main() {
         isNull,
       );
     });
+
+    test('prompt et max_age : lus tels quels, le serveur décide', () {
+      final OAuthConsentRequest? request = OAuthConsentRequest.tryParse(
+        _query({'prompt': 'none', 'max_age': '0'}),
+      );
+      expect(request!.prompt, 'none');
+      expect(request.maxAge, '0');
+      // Une valeur que le serveur refusera (`login`) n'est pas écartée ici.
+      expect(
+        OAuthConsentRequest.tryParse(_query({'prompt': 'login'}))!.prompt,
+        'login',
+      );
+      expect(OAuthConsentRequest.tryParse(_query())!.prompt, isNull);
+      expect(OAuthConsentRequest.tryParse(_query())!.maxAge, isNull);
+    });
+
+    test('prompt et max_age : bornes et caractère invisible', () {
+      expect(
+        OAuthConsentRequest.tryParse(_query({'prompt': 'p' * 500})),
+        isNotNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(_query({'prompt': 'p' * 501})),
+        isNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(_query({'prompt': 'no\u200Bne'})),
+        isNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(_query({'max_age': '1' * 501})),
+        isNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(_query({'max_age': '1\u202E0'})),
+        isNull,
+      );
+    });
   });
 }

@@ -1,6 +1,8 @@
 package fr.pedalons.api.assets;
 
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.enums.OAuthScope;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
@@ -25,6 +27,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 public class DownloadTeamAssetResource extends AbstractDownloadAssetResource {
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("assets/{teamSlug}/{assetId}/{fileName}")
   @PermitAll
   @Operation(
@@ -58,6 +61,7 @@ public class DownloadTeamAssetResource extends AbstractDownloadAssetResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("images/{teamSlug}/{assetId}/{size}")
   @PermitAll
   @Operation(

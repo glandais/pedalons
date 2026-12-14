@@ -3,6 +3,7 @@ package fr.pedalons.service.auth;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.service.oauth.OAuthScopes;
 import io.smallrye.jwt.build.Jwt;
 import io.smallrye.jwt.build.JwtClaimsBuilder;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -39,19 +40,32 @@ public class TokenSigner {
 
   public String accessToken(User user, AuthSession session, Duration ttl) {
     String deviceClient = session.getDeviceClient();
+    // An application's token is always of the OIDC form, whatever the setting: the previous form
+    // puts the e-mail in sub and email and the name in displayName, and an application without the
+    // email scope would read them in its own token (docs/LEDGER_*.md API-270).
+    boolean application =
+        deviceClient != null && deviceClient.startsWith(AuthSession.OAUTH_CLIENT_PREFIX);
+    boolean oidc = oidcForm || application;
     JwtClaimsBuilder claims =
         Jwt.claims()
             .claim(TokenClaims.USER_ID, TsidUtils.toString(user.getId()))
             .claim(TokenClaims.DOMAIN_ID, TsidUtils.toString(user.getDomain().getId()))
-            .claim(TokenClaims.EMAIL, user.getEmail())
-            .claim(TokenClaims.DISPLAY_NAME, user.getDisplayName())
             .groups("user")
             .expiresIn(ttl);
+    if (!oidc) {
+      claims
+          .claim(TokenClaims.EMAIL, user.getEmail())
+          .claim(TokenClaims.DISPLAY_NAME, user.getDisplayName());
+    }
     if (deviceClient != null) {
       claims.claim(TokenClaims.CLIENT, deviceClient);
     }
     String sessionId = TsidUtils.toString(session.getId());
-    if (oidcForm) {
+    if (oidc) {
+      if (application) {
+        claims.claim(
+            TokenClaims.SCOPE, OAuthScopes.format(OAuthScopes.parseStored(session.getScope())));
+      }
       String issuer = Issuers.of(user.getDomain());
       return claims
           .issuer(issuer)

@@ -6,6 +6,7 @@ import 'package:dio/dio.dart' hide Headers;
 import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
+import '../models/authorized_application_dto.dart';
 import '../models/o_auth_client_dto.dart';
 import '../models/o_auth_client_list_response.dart';
 import '../models/o_auth_client_request.dart';
@@ -16,6 +17,22 @@ part 'o_auth_applications_client.g.dart';
 abstract class OAuthApplicationsClient {
   factory OAuthApplicationsClient(Dio dio, {String? baseUrl}) =
       _OAuthApplicationsClient;
+
+  /// List the applications I authorized.
+  ///
+  /// One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
+  @GET('/api/users/me/authorized-applications')
+  Future<List<AuthorizedApplicationDto>> listMyAuthorizedApplications();
+
+  /// Withdraw an application's access.
+  ///
+  /// Forgets the user's consent, ends every access of theirs to this application and deletes the codes still pending, at once. The application must ask again.
+  ///
+  /// [clientId] - The application's public client_id.
+  @DELETE('/api/users/me/authorized-applications/{clientId}')
+  Future<void> revokeMyAuthorizedApplication({
+    @Path('clientId') required String clientId,
+  });
 
   /// List the applications I declared.
   ///

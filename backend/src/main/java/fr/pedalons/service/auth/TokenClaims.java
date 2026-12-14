@@ -15,6 +15,10 @@ public final class TokenClaims {
   public static final String CLIENT = "client";
 
   public static final String CLIENT_ID = "client_id";
+
+  /** The scopes of an application's session, space separated; information only (RFC 9068 §2.2.3). */
+  public static final String SCOPE = "scope";
+
   public static final String EMAIL = "email";
   public static final String DISPLAY_NAME = "displayName";
 

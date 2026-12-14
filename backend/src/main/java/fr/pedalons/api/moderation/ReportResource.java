@@ -2,7 +2,9 @@ package fr.pedalons.api.moderation;
 
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.moderation.request.ReportRequest;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.moderation.ReportService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -30,6 +32,7 @@ public class ReportResource {
   @Inject ReportService reportService;
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Operation(
       operationId = "reportContent",
       summary = "Report content or a member",

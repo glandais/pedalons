@@ -2173,6 +2173,21 @@
         }
       }
     },
+    "authorizedApps": {
+      "title": "Applications autorisées",
+      "none": "Aucune application n'a accès à votre compte.",
+      "authorizedOn": "Autorisée le {date}",
+      "lastUsed": "Dernière utilisation {when}",
+      "notRemembered": "Accord non mémorisé : l'application vous redemandera votre accord.",
+      "revoke": "Retirer l'accès",
+      "revokeSemantic": "Retirer l'accès à {application}",
+      "revokeTitle": "Retirer l'accès à « {application} » ?",
+      "revokeMessage": "Voulez-vous vraiment retirer l'accès à « {application} » ? Ses connexions s'arrêtent aussitôt, et elle devra vous redemander votre accord.",
+      "sessions": {
+        "one": "{} connexion active",
+        "other": "{} connexions actives"
+      }
+    },
     "devices": {
       "title": "Appareils appairés",
       "karoo": "Karoo",
@@ -2479,7 +2494,11 @@
       "title": "Autoriser cette application ?",
       "question": "L'application « {application} » demande à accéder au compte {name}.",
       "redirect": "Après votre réponse, Pédalons ouvrira :",
-      "warning": "Avec votre accord, elle pourra lire et modifier tout ce que votre compte peut lire et modifier, jusqu'à ce que vous lui retiriez l'accès depuis votre profil. Si cette demande ne vient pas de vous, refusez.",
+      "scopesIntro": "« {application} » demande à :",
+      "new": "Nouveau",
+      "limits": "Elle n'aura jamais plus de droits que vous dans chaque équipe. Elle ne pourra jamais gérer votre compte (adresse e-mail, clés d'accès, export, suppression), vos appareils ni vos autres applications, les invitations, les rôles des membres ou le canal de discussion de vos équipes, ni supprimer définitivement un contenu.",
+      "rememberHttps": "Pédalons retiendra votre accord : la prochaine fois, l'application pourra se reconnecter sans vous le redemander, tant qu'elle ne demande rien de plus. Vous pourrez le retirer dans Profil > Appareils et services.",
+      "rememberLocal": "Pour une application installée sur cet appareil, Pédalons vous demandera votre accord à chaque fois.",
       "clientId": "Identifiant de l'application :",
       "localApp": "Le code partira vers une application installée sur cet appareil.",
       "unverified": "Pédalons n'a pas vérifié cette application. Une personne inscrite sur Pédalons l'a déclarée et répond seule de ce qu'elle fait de vos données.",
@@ -2494,12 +2513,63 @@
       "title": "Accès refusé",
       "body": "Rien n'a été partagé. Vous pouvez revenir à l'application."
     },
+    "scopes": {
+      "openid": {
+        "title": "Vous reconnaître",
+        "description": "Votre identifiant Pédalons, rien d'autre",
+        "short": "Identifiant"
+      },
+      "profile": {
+        "title": "Votre profil",
+        "description": "Nom affiché, photo, langue, fuseau horaire, préférences d'affichage et de notification, et si les membres peuvent vous écrire : les lire et les modifier",
+        "short": "Profil"
+      },
+      "email": {
+        "title": "Votre adresse e-mail",
+        "description": "La lire, jamais la changer",
+        "short": "E-mail"
+      },
+      "read": {
+        "title": "Lire vos équipes",
+        "description": "Ce que vous pouvez y lire : sorties, voyages, parcours, publications, membres et commentaires ; vos inscriptions, votre agenda, vos notifications",
+        "short": "Lecture"
+      },
+      "participate": {
+        "title": "Participer en votre nom",
+        "description": "Vous inscrire ou vous désinscrire, rejoindre ou quitter une équipe, accepter une invitation, commenter, publier et gérer vos annonces, signaler, bloquer, envoyer un parcours vers vos services GPS",
+        "short": "Participation"
+      },
+      "content": {
+        "title": "Organiser en votre nom",
+        "description": "Là où vous organisez : créer, modifier et mettre à la corbeille sorties, voyages, parcours, publications et modèles, modérer ; utiliser le planificateur et le générateur de parcours",
+        "short": "Organisation"
+      },
+      "teamAdmin": {
+        "title": "Administrer vos équipes en votre nom",
+        "description": "Là où vous administrez : réglages, pages, étiquettes ; créer une équipe",
+        "short": "Administration"
+      }
+    },
+    "returning": {
+      "title": "Retour vers « {application} »…",
+      "body": "Si l'application ne s'ouvre pas, vous pourrez réessayer."
+    },
+    "offerReturn": {
+      "title": "Retour vers l'application",
+      "text": "« {application} » a demandé à vérifier votre connexion sans rien afficher. Aucun accès ne lui est donné.",
+      "button": "Revenir à « {application} »",
+      "address": "Adresse de retour :"
+    },
     "backHome": "Retour à l'accueil",
     "errors": {
       "unknownClientTitle": "Application inconnue",
       "unknownClient": "Cette application n'est pas déclarée sur Pédalons, ou ne l'est plus. Aucun accès ne lui a été donné. Revenez à l'application et signalez-lui le problème.",
       "unregisteredRedirectTitle": "Adresse de retour non reconnue",
       "unregisteredRedirect": "L'adresse de retour demandée ne fait pas partie de celles que cette application a déclarées. Par prudence, aucun accès ne peut lui être donné.",
+      "scopeInvalidTitle": "Autorisations demandées invalides",
+      "scopeInvalid": "L'application n'a pas indiqué ce qu'elle veut faire, ou demande une autorisation que Pédalons ne connaît pas. Aucun accès ne lui a été donné. Revenez à l'application et signalez-lui le problème.",
+      "requestUnsupportedTitle": "Demande non prise en charge",
+      "requestUnsupported": "L'application demande une reconnexion forcée, que Pédalons ne sait pas encore faire. Aucun accès ne lui a été donné.",
       "loadFailed": "La demande n'a pas pu être vérifiée.",
       "title": "Demande invalide",
       "invalidRequest": "Le lien d'autorisation est incomplet ou incorrect. Revenez à l'application et relancez la connexion.",
@@ -2514,6 +2584,10 @@
       "message": "Vérifiez votre connexion internet, puis réessayez."
     },
     "api": {
+      "OAUTH_SCOPE_INVALID": "Les autorisations demandées sont invalides",
+      "OAUTH_REQUEST_UNSUPPORTED": "Cette demande n'est pas prise en charge",
+      "OAUTH_CONSENT_REQUIRED": "Votre accord est à redonner",
+      "INSUFFICIENT_SCOPE": "Cette application n'a pas l'autorisation d'effectuer cette action",
       "ALREADY_REGISTERED": "Vous participez déjà à cette sortie",
       "AUTHORIZATION_PENDING": "Autorisation en attente, veuillez patienter",
       "BAD_REQUEST": "Requête invalide",

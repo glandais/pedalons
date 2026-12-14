@@ -5,8 +5,10 @@ import fr.pedalons.dto.routes.request.RouteFilterParams;
 import fr.pedalons.dto.routes.request.RouteListParams;
 import fr.pedalons.dto.routes.response.RouteBoundsResponse;
 import fr.pedalons.dto.routes.response.RouteListResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.infrastructure.jaxrs.PedalonsMediaType;
 import fr.pedalons.service.route.RouteService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.security.annotation.TileTokenAuth;
 import fr.pedalons.service.team.request.MinRole;
 import jakarta.annotation.security.PermitAll;
@@ -42,6 +44,7 @@ public class AllRouteResource {
    * List all routes from all accessible teams with filtering and sorting.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Operation(
       summary = "List all routes",
@@ -74,6 +77,7 @@ public class AllRouteResource {
    * How many routes the same filters match, across every accessible team.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Path("/count")
   @Operation(
@@ -107,6 +111,7 @@ public class AllRouteResource {
    * Vector tile of the routes of every accessible team.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @TileTokenAuth
   @Path("/tiles/{z}/{x}/{y}.mvt")
@@ -154,6 +159,7 @@ public class AllRouteResource {
    * Bounding box of the routes of every accessible team.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Path("/bounds")
   @Operation(

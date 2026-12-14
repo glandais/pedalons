@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.repository.auth.AuthSessionRepository;
@@ -18,6 +19,8 @@ import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.io.File;
 import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -48,6 +51,55 @@ class UserResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("email", equalTo(EMAIL1));
+  }
+
+  /** docs/LEDGER_*.md API-270: what an application's token reads of the profile. */
+  @Test
+  void getCurrentUser_withAnApplicationTokenOfProfileAndEmail_hasNoPlatformRoleNorServices() {
+    User admin = dataService.createPlatformAdminUser("admin-app@example.com", "Admin");
+    String token =
+        testTokens.forApplication(
+            admin, "pdl_profile", Set.of(OAuthScope.PROFILE, OAuthScope.EMAIL));
+
+    given()
+        .auth()
+        .oauth2(token)
+        .when()
+        .get("/api/users/me")
+        .then()
+        .statusCode(200)
+        .body("email", equalTo("admin-app@example.com"))
+        .body("platformRole", nullValue())
+        .body("connectedServices", empty())
+        .body("plannerQuota", notNullValue());
+    // The same account, on the site, keeps its role.
+    given()
+        .auth()
+        .oauth2(testTokens.site(admin))
+        .when()
+        .get("/api/users/me")
+        .then()
+        .statusCode(200)
+        .body("platformRole", notNullValue());
+  }
+
+  @Test
+  void getCurrentUser_withAnApplicationTokenOfProfileAlone_isRefused() {
+    // The profile carries the address: profile alone must not deliver it.
+    for (Set<OAuthScope> scopes :
+        List.of(Set.of(OAuthScope.PROFILE), Set.of(OAuthScope.EMAIL), Set.of(OAuthScope.READ))) {
+      given()
+          .auth()
+          .oauth2(testTokens.forApplication(user1, "pdl_profile", scopes))
+          .when()
+          .get("/api/users/me")
+          .then()
+          .statusCode(403)
+          .body("code", equalTo("INSUFFICIENT_SCOPE"))
+          .header(
+              "WWW-Authenticate",
+              equalTo("Bearer error=\"insufficient_scope\", scope=\"profile email\""));
+    }
   }
 
   @Test

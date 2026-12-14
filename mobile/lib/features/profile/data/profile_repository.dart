@@ -8,6 +8,7 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   return ProfileRepository(
     ref.watch(usersClientProvider),
     ref.watch(gpsServicesClientProvider),
+    ref.watch(apiClientProvider).oAuthApplications,
   );
 });
 
@@ -18,10 +19,11 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
 /// ce qui est réellement disponible — c'est précisément ce qui a laissé
 /// `logout-all` câblé nulle part pendant un an.
 class ProfileRepository {
-  ProfileRepository(this._users, this._gps);
+  ProfileRepository(this._users, this._gps, this._oauthApplications);
 
   final UsersClient _users;
   final GpsServicesClient _gps;
+  final OAuthApplicationsClient _oauthApplications;
 
   Future<UserDto> updateDisplayName(String displayName) {
     return _users.updateMe(body: UpdateUserRequest(displayName: displayName));
@@ -113,4 +115,15 @@ class ProfileRepository {
 
   Future<void> unpairDevice(String deviceId) =>
       _users.unpairDevice(deviceId: deviceId);
+
+  /// Les applications que la personne a autorisées, la plus récemment
+  /// utilisée d'abord, avec ce qu'elles peuvent faire (docs/LEDGER_*.md
+  /// API-270, MOB-248).
+  Future<List<AuthorizedApplicationDto>> listAuthorizedApplications() =>
+      _oauthApplications.listMyAuthorizedApplications();
+
+  /// Retire l'accès d'une application : l'accord mémorisé, ses connexions et
+  /// ses codes en attente, d'un coup (`DELETE`, 404 si rien n'est retiré).
+  Future<void> revokeAuthorizedApplication(String clientId) =>
+      _oauthApplications.revokeMyAuthorizedApplication(clientId: clientId);
 }

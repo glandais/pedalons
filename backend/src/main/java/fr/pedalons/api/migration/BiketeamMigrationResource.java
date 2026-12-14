@@ -2,6 +2,7 @@ package fr.pedalons.api.migration;
 
 import fr.pedalons.dto.migration.BiketeamMigrationTokenRequest;
 import fr.pedalons.service.migration.live.BiketeamMigrationGrantService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -42,6 +43,7 @@ public class BiketeamMigrationResource {
    * disabled.
    */
   @POST
+  @MemberSessionOnly
   @Path("/preview")
   @PermitAll
   @Operation(hidden = true)
@@ -62,6 +64,7 @@ public class BiketeamMigrationResource {
    * BIKETEAM_MIGRATED_IN_OTHER_DOMAIN, BIKETEAM_REQUEST_ALREADY_USED or BIKETEAM_MIGRATION_RUNNING.
    */
   @POST
+  @MemberSessionOnly
   @Path("/confirm")
   @RolesAllowed("user")
   @Operation(hidden = true)

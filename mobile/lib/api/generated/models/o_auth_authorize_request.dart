@@ -23,17 +23,20 @@ abstract class OAuthAuthorizeRequest with _$OAuthAuthorizeRequest {
     /// PKCE method (code_challenge_method): S256 only
     required String codeChallengeMethod,
 
-    /// Must be true: the user explicitly confirmed, on a screen naming the application and where the code goes
+    /// Must be true: the user confirmed, on this screen or, with remembered, on an earlier one that named the application, where the code goes and its scopes
     required bool confirmed,
 
     /// Opaque value given back to the application with the code (state)
     String? state,
 
-    /// Space-separated scopes (scope): openid, profile, email. Others are ignored. With openid, the exchange also returns an id_token.
+    /// Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Required since 21.0.0 on /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it. Present and unknown or empty: OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.
     String? scope,
 
     /// Value copied into the id_token (nonce); only with the openid scope
     String? nonce,
+
+    /// True to approve without the consent screen (the decision ISSUE of GET /api/oauth/authorize): the server checks the member's remembered consent covers the scopes and that the return address is a plain https one, else OAUTH_CONSENT_REQUIRED. Absent or false: the member pressed « Autoriser », and the consent is remembered.
+    bool? remembered,
   }) = _OAuthAuthorizeRequest;
 
   factory OAuthAuthorizeRequest.fromJson(Map<String, Object?> json) =>

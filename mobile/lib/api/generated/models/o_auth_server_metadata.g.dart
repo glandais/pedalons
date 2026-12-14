@@ -18,6 +18,9 @@ _OAuthServerMetadata _$OAuthServerMetadataFromJson(
   scopesSupported: (json['scopes_supported'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
+  promptValuesSupported: (json['prompt_values_supported'] as List<dynamic>)
+      .map((e) => e as String)
+      .toList(),
   responseTypesSupported: (json['response_types_supported'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
@@ -66,6 +69,7 @@ Map<String, dynamic> _$OAuthServerMetadataToJson(
   'jwks_uri': instance.jwksUri,
   'revocation_endpoint': instance.revocationEndpoint,
   'scopes_supported': instance.scopesSupported,
+  'prompt_values_supported': instance.promptValuesSupported,
   'response_types_supported': instance.responseTypesSupported,
   'response_modes_supported': instance.responseModesSupported,
   'grant_types_supported': instance.grantTypesSupported,

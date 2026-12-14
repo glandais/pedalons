@@ -28,8 +28,15 @@ public record OAuthServerMetadata(
     @JsonProperty("revocation_endpoint")
         @Schema(description = "Revocation endpoint (RFC 7009)", required = true)
         String revocationEndpoint,
-    @JsonProperty("scopes_supported") @Schema(description = "Scopes", required = true)
+    @JsonProperty("scopes_supported")
+        @Schema(
+            description =
+                "The seven scopes: openid, profile, email, read, participate, content, team_admin",
+            required = true)
         List<String> scopesSupported,
+    @JsonProperty("prompt_values_supported")
+        @Schema(description = "The prompt values handled: none and consent", required = true)
+        List<String> promptValuesSupported,
     @JsonProperty("response_types_supported")
         @Schema(description = "Response types", required = true)
         List<String> responseTypesSupported,

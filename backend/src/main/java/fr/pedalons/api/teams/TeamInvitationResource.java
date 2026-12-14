@@ -103,6 +103,7 @@ public class TeamInvitationResource {
   }
 
   @GET
+  @MemberSessionOnly
   @Operation(
       summary = "List a team's invitations",
       description =

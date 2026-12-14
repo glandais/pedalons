@@ -4,7 +4,9 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.ridetemplates.request.RideTemplateRequest;
 import fr.pedalons.dto.ridetemplates.response.RideTemplateDto;
 import fr.pedalons.dto.ridetemplates.response.RideTemplateListResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.ridetemplate.RideTemplateService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -30,6 +32,7 @@ public class RideTemplateResource {
   @Inject RideTemplateService templateService;
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(
       summary = "List ride templates",
       description = "Get paginated list of ride templates for a team")
@@ -63,6 +66,7 @@ public class RideTemplateResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{templateSlug}")
   @Operation(summary = "Get ride template", description = "Get detailed ride template information")
   @APIResponses({
@@ -93,6 +97,7 @@ public class RideTemplateResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(
       summary = "Create ride template",
       description = "Create a new ride template. Requires organizer permissions.")
@@ -128,6 +133,7 @@ public class RideTemplateResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{templateSlug}")
   @Operation(
       summary = "Update ride template",
@@ -165,6 +171,7 @@ public class RideTemplateResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{templateSlug}")
   @Operation(
       summary = "Delete ride template",

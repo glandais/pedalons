@@ -1,4 +1,6 @@
+import type { OAuthAuthorizeDecision } from './oAuthAuthorizeDecision.ts'
 import type { OAuthRedirectKind } from './oAuthRedirectKind.ts'
+import type { OAuthScope } from './oAuthScope.ts'
 
 /**
  * What the consent screen shows, read from a validated authorization request
@@ -12,8 +14,14 @@ export interface OAuthAuthorizationRequestDto {
   redirectUri: string
   /** The kind of the registered address it matched */
   redirectKind: OAuthRedirectKind
-  /** Scopes the server knows among those asked (openid, profile, email) */
-  scopes: string[]
+  /** The scopes the application asks for, closed under the ladder read < participate < content < team_admin (asking for content gives read, participate and content), in the canonical order (docs/LEDGER_*.md API-270) */
+  scopes: OAuthScope[]
   /** Where « Refuser » sends the browser: redirect_uri with error=access_denied, state and iss (RFC 9207) */
   denyRedirectUri: string
+  /** The scopes the member never accepted from this application: all of them without a remembered consent, else those the consent lacks. The screen marks them « new » when they are not all of scopes. */
+  newScopes: OAuthScope[]
+  /** What to do: ASK shows the consent screen; ISSUE approves without a screen (POST /api/oauth/authorize with remembered=true); RETURN_ERROR sends the browser to errorRedirectUri without a click; OFFER_RETURN offers a card and a click to it, never an automatic redirect. */
+  decision: OAuthAuthorizeDecision
+  /** redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none. */
+  errorRedirectUri?: string
 }

@@ -28,12 +28,26 @@ const state = vi.hoisted(() => ({
   },
   authorizeError: undefined as unknown,
   authorizeCalls: [] as unknown[],
+  authLoading: false,
+  readParams: undefined as unknown,
 }))
 
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { displayName: 'Léa' } }) }))
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: { displayName: 'Léa' },
+    isAuthenticated: true,
+    isLoading: state.authLoading,
+  }),
+}))
 vi.mock('@/hooks/useAppName', () => ({ useAppName: () => 'Pédalons' }))
+vi.mock('@/components/common/LoadingSpinner', () => ({
+  LoadingPage: () => <div data-testid="loading-page" />,
+}))
 vi.mock('@/api/endpoints/oauth/oauth', () => ({
-  useOauthAuthorizationRequest: () => state.read,
+  useOauthAuthorizationRequest: (params: unknown) => {
+    state.readParams = params
+    return state.read
+  },
   useOauthAuthorize: (options: { mutation: { onError: (error: unknown) => void } }) => ({
     isPending: false,
     mutate: (variables: unknown) => {
@@ -54,7 +68,9 @@ const DESCRIPTION: OAuthAuthorizationRequestDto = {
   applicationName: 'Carnet e2e',
   redirectUri: 'https://app.example.org/cb',
   redirectKind: 'HTTPS',
-  scopes: [],
+  scopes: ['OPENID', 'READ'],
+  newScopes: ['OPENID', 'READ'],
+  decision: 'ASK',
   denyRedirectUri:
     'https://app.example.org/cb?error=access_denied&state=s1&iss=https%3A%2F%2Fpedalons.fr',
 }
@@ -79,6 +95,8 @@ beforeEach(() => {
   state.read = { data: undefined }
   state.authorizeError = undefined
   state.authorizeCalls = []
+  state.authLoading = false
+  state.readParams = undefined
   assign.mockReset()
   vi.stubGlobal('location', { ...window.location, assign })
 })
@@ -103,7 +121,7 @@ describe('OAuthAuthorizePage', () => {
     state.read = { data: DESCRIPTION }
     renderPage()
     expect(screen.getByTestId('oauth-consent')).toBeInTheDocument()
-    expect(screen.getByText(/application=Carnet e2e/)).toBeInTheDocument()
+    expect(screen.getByText(/^oauth.confirm.question\(application=Carnet e2e/)).toBeInTheDocument()
     expect(screen.getByText('https://app.example.org/cb')).toBeInTheDocument()
     expect(screen.queryByText('oauth.confirm.localApp')).toBeNull()
   })
@@ -160,5 +178,129 @@ describe('OAuthAuthorizePage', () => {
     renderPage()
     fireEvent.click(screen.getByText('oauth.confirm.authorize'))
     expect(screen.getByTestId('oauth-unregistered-redirect')).toBeInTheDocument()
+  })
+  it('lists the scopes in the order received and marks the new ones only when a consent exists', () => {
+    state.read = {
+      data: { ...DESCRIPTION, scopes: ['OPENID', 'READ', 'CONTENT'], newScopes: ['CONTENT'] },
+    }
+    renderPage()
+    const lines = screen.getByTestId('oauth-scope-list').querySelectorAll('[data-scope]')
+    expect(Array.from(lines).map((line) => line.getAttribute('data-scope'))).toEqual([
+      'OPENID',
+      'READ',
+      'CONTENT',
+    ])
+    expect(screen.getAllByTestId('oauth-scope-new')).toHaveLength(1)
+  })
+
+  it('marks nothing new when no consent existed (every scope is new)', () => {
+    state.read = { data: DESCRIPTION }
+    renderPage()
+    expect(screen.queryByTestId('oauth-scope-new')).toBeNull()
+    expect(screen.queryByText(/tout ce que votre compte/)).toBeNull()
+  })
+
+  it('says a remembered consent is kept for an https address, not for a local one', () => {
+    state.read = { data: DESCRIPTION }
+    renderPage()
+    expect(screen.getByText('oauth.confirm.remember')).toBeInTheDocument()
+    cleanup()
+    state.read = { data: { ...DESCRIPTION, redirectKind: 'LOOPBACK' } }
+    renderPage()
+    expect(screen.getByText('oauth.confirm.noRemember')).toBeInTheDocument()
+  })
+
+  it('sends « Autoriser » without remembered', () => {
+    state.read = { data: DESCRIPTION }
+    renderPage()
+    fireEvent.click(screen.getByText('oauth.confirm.authorize'))
+    expect(state.authorizeCalls).toHaveLength(1)
+    expect((state.authorizeCalls[0] as { data: Record<string, unknown> }).data).not.toHaveProperty(
+      'remembered'
+    )
+  })
+
+  it('forwards prompt and max_age to the read', () => {
+    state.read = { data: DESCRIPTION }
+    renderPage(`${QUERY}&prompt=consent&max_age=0`)
+    expect(state.readParams).toMatchObject({ prompt: 'consent', max_age: '0' })
+  })
+
+  it('ISSUE sends one POST with remembered, without a click', () => {
+    state.read = { data: { ...DESCRIPTION, decision: 'ISSUE' } }
+    renderPage()
+    expect(screen.getByTestId('oauth-transition')).toBeInTheDocument()
+    expect(state.authorizeCalls).toHaveLength(1)
+    expect(state.authorizeCalls[0]).toMatchObject({ data: { remembered: true, confirmed: true } })
+  })
+
+  it('shows the screen again when the server says the consent no longer covers', () => {
+    const refetch = vi.fn()
+    state.read = { data: { ...DESCRIPTION, decision: 'ISSUE' }, refetch }
+    state.authorizeError = apiError(400, ErrorCode.OAUTH_CONSENT_REQUIRED)
+    renderPage()
+    expect(refetch).toHaveBeenCalled()
+    expect(screen.getByTestId('oauth-consent')).toBeInTheDocument()
+    expect(state.authorizeCalls).toHaveLength(1)
+  })
+
+  it('goes to the error address when prompt=none and the consent no longer covers', () => {
+    state.read = {
+      data: {
+        ...DESCRIPTION,
+        decision: 'ISSUE',
+        errorRedirectUri: 'https://app.example.org/cb?error=consent_required',
+      },
+      refetch: vi.fn(),
+    }
+    state.authorizeError = apiError(400, ErrorCode.OAUTH_CONSENT_REQUIRED)
+    renderPage(`${QUERY}&prompt=none`)
+    expect(assign).toHaveBeenCalledWith('https://app.example.org/cb?error=consent_required')
+  })
+
+  it('RETURN_ERROR navigates to the error address, once', () => {
+    state.read = {
+      data: {
+        ...DESCRIPTION,
+        decision: 'RETURN_ERROR',
+        errorRedirectUri: 'https://app.example.org/cb?error=consent_required',
+      },
+    }
+    renderPage(`${QUERY}&prompt=none`)
+    expect(assign).toHaveBeenCalledTimes(1)
+    expect(assign).toHaveBeenCalledWith('https://app.example.org/cb?error=consent_required')
+  })
+
+  it('OFFER_RETURN does not navigate before the click', () => {
+    state.read = {
+      data: {
+        ...DESCRIPTION,
+        decision: 'OFFER_RETURN',
+        errorRedirectUri: 'https://app.example.org/cb?error=login_required',
+      },
+    }
+    renderPage(`${QUERY}&prompt=none`)
+    expect(screen.getByTestId('oauth-offer-return')).toBeInTheDocument()
+    expect(assign).not.toHaveBeenCalled()
+    expect(state.authorizeCalls).toHaveLength(0)
+    fireEvent.click(screen.getByText('oauth.offerReturn.button(application=Carnet e2e)'))
+    expect(assign).toHaveBeenCalledWith('https://app.example.org/cb?error=login_required')
+  })
+
+  it('prompt=none waits for the session to be restored, and is not sent to the sign-in', () => {
+    state.authLoading = true
+    state.read = { data: undefined }
+    renderPage(`${QUERY}&prompt=none`)
+    expect(screen.getByTestId('loading-page')).toBeInTheDocument()
+    expect(screen.queryByTestId('oauth-loading')).toBeNull()
+  })
+
+  it.each([
+    [ErrorCode.OAUTH_SCOPE_INVALID, 'oauth-scope-invalid'],
+    [ErrorCode.OAUTH_REQUEST_UNSUPPORTED, 'oauth-request-unsupported'],
+  ])('shows %s in place', (code, testId) => {
+    state.read = { isError: true, error: apiError(400, code) }
+    renderPage()
+    expect(screen.getByTestId(testId)).toBeInTheDocument()
   })
 })

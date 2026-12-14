@@ -3,7 +3,7 @@
 Plan du 2026-12-12, issu d'un audit en lecture seule du backend, du site et de l'app (commit `93a57ba32`, contrat
 `19.0.1`). Hors périmètre : l'appairage des compteurs GPS (Karoo, Garmin) et les jetons de calendrier ICS. Rien
 n'était codé à cette date ; le lot 1 l'a été le jour même (contrat `19.2.0`, suite backend et e2e verts, recette et deux
-déploiements à faire).
+déploiements à faire) ; le lot 4 l'a été le 2026-12-14 (contrat `21.0.0`, tests backend et e2e web verts, Patrol à lancer, recette à faire).
 
 Ledger : `API-201` (rouverte), `API-268` à `API-271`, `WEB-316`, `WEB-317`, `MOB-248`, `LEGAL-31` ; les défauts
 relevés au passage sont `SEC-56` à `SEC-59`, `SEC-60`, `API-272`, `MOB-247`, `MOB-249` et `MOB-250`.
@@ -181,22 +181,21 @@ Règles :
 
 ### Lot 4 — scopes et consentement (`API-270`, `WEB-316`, `MOB-248`, `LEGAL-31`)
 
+État : codé (2026-12-14), contrat `21.0.0`, migration `V125` (additive : `auth_sessions.scope`, table `oauth_consents`). Backend (`DelegatedScopeFilter`, `@RequiresScope` et `@NoScopeRequired` sur les 306 opérations, accord mémorisé, émission sans écran, `GET`/`DELETE …/authorized-applications`), site (écran de consentement, « Applications autorisées »), app (écran natif, « Applications autorisées », garde de `prompt=none`), textes légaux et aide, avec leurs tests ; **suite backend (6 116 tests) et e2e web verts le 2026-12-14, Patrol à lancer, recette à faire** (navigateur, téléphone, Android, iOS, production). Décisions du propriétaire prises par défaut : une app 1.0.0 à 1.3.5 sans `scope` reçoit les sept scopes sans accord mémorisé, 12 mois de conservation d'un accord inutilisé, lot 4 livré avec le lot 2 si la recette de celui-ci n'est pas faite, le flux appareil non borné dans ce lot (entrée `SEC` P1, décision), `prompt=none` sans accord : une carte et un clic (`OFFER_RETURN`). Préalable au déploiement : l'étape 1 du lot 1 en production, et `scope=…` ajouté à l'URL d'autorisation d'« Organisons ».
+
 Un scope ne donne jamais un droit : il se croise avec le rôle réel de la personne dans chaque équipe.
 
 | Scope | Ce qu'il ouvre | Opérations (ordre de grandeur) |
 |---|---|---|
-| `openid`, `profile`, `email` | L'identité : `id_token`, `userinfo`, lire et modifier son profil | 6 |
-| `read` | Lire ce que la personne peut lire : équipes, sorties, voyages, parcours, publications, notifications | 77 |
-| `participate` | Agir comme membre : rejoindre et quitter, commenter, annonces, signaler | 34 |
-| `content` | Agir comme organisateur : sorties, voyages, parcours, publications, planificateur, générateur | 48 |
-| `team_admin` | Administrer une équipe : réglages, pages, tags, lieux | 30 |
+| `openid`, `profile`, `email` | L'identité : `id_token`, `userinfo`, lire et modifier son profil | 8 |
+| `read` | Lire ce que la personne peut lire : équipes, sorties, voyages, parcours, publications, notifications | 69 |
+| `participate` | Agir comme membre : rejoindre et quitter, commenter, annonces, signaler | 35 |
+| `content` | Agir comme organisateur : sorties, voyages, parcours, publications, planificateur, générateur | 55 |
+| `team_admin` | Administrer une équipe : réglages, pages, tags, lieux | 12 |
 
-Les chiffres viennent d'un inventaire des 282 opérations du contrat, à recompter au moment d'annoter.
+Les chiffres sont ceux des annotations écrites, sur les 306 méthodes JAX-RS du contrat : 179 portent un scope, 41 sont `@NoScopeRequired` (anonymes, ou propres à la session du site et de l'app), 86 ne sont jamais délégables.
 
-- **Jamais délégable**, quel que soit le scope : les 31 opérations d'administration de la plateforme, les 16
-  opérations `@MemberSessionOnly` d'`API-203`, et les douze qu'a ajoutées `SEC-57` (webhook d'équipe, rôles des membres,
-  invitations, suppression et renommage d'une équipe, appareils de notification). Restent à trancher dans ce lot : les six purges
-  définitives, la lecture d'un export, la liste des passkeys et des appareils.
+- **Jamais délégable**, quel que soit le scope : 86 opérations, les 33 d'administration de la plateforme (`@Admin`, posé sur chaque méthode), et 53 `@MemberSessionOnly` : les 16 d'`API-203`, les douze qu'a ajoutées `SEC-57` (webhook d'équipe, rôles des membres, invitations, suppression et renommage d'une équipe, appareils de notification), les quatre de « Mes applications », l'autorisation OAuth et centrale, puis les 17 que ce lot ajoute (les six purges définitives, la lecture et le téléchargement d'un export, la liste des passkeys et des appareils, l'impact d'une suppression de compte, la synchronisation automatique GPS, l'aperçu et la confirmation de la migration Biketeam, les invitations d'une équipe et l'ajout d'un membre par la plateforme) et les 2 nouvelles opérations « Applications autorisées ».
 - **Où le contrôle s'applique** : sur la méthode JAX-RS, par une annotation de scope lue par un filtre.
   `DeviceSessionFilter` lit déjà la session de tout jeton qui porte `sid` : les scopes se chargent avec, sans
   requête de plus. `ArchitectureTest` exige une annotation de scope sur toute méthode de ressource qui n'est ni
@@ -205,7 +204,7 @@ Les chiffres viennent d'un inventaire des 282 opérations du contrat, à recompt
   le Karoo et le Garmin gardent leurs droits actuels.
 - **Stockage** : les scopes accordés sont sur le code d'autorisation et sur la session. Le claim `scope` du jeton
   est une information, la session fait foi (elle est déjà relue à chaque requête).
-- **Demande** : `scope` est obligatoire ; un scope inconnu donne `invalid_scope`.
+- **Demande** : `scope` est obligatoire ; un scope inconnu est refusé sur place, `400 OAUTH_SCOPE_INVALID`, sans redirection (une app 1.0.0 à 1.3.5 qui n'en envoie pas garde le chemin hérité). `prompt=none` et `prompt=consent` sont acceptés ; `prompt=login` et `max_age` sont refusés sur place (`OAUTH_REQUEST_UNSUPPORTED`).
 - **Consentement mémorisé** par personne et par client. L'écran revient quand l'application demande un scope de
   plus, ou `prompt=consent`. Il revient **toujours** pour une URL de retour en boucle locale ou en schéma privé : là,
   rien ne garantit quelle application reçoit le code.

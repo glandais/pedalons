@@ -1,6 +1,7 @@
 package fr.pedalons;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
@@ -34,8 +35,12 @@ import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Admin;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import fr.pedalons.service.security.annotation.Logged;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import fr.pedalons.service.security.annotation.Public;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.thumbnail.ThumbnailService;
+import jakarta.annotation.security.PermitAll;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -251,6 +256,107 @@ class ArchitectureTest {
                               && call.getOrigin().getName().equals("generateThumbnailAsset"))))
           .because(
               "it stores a file as drawn, without removing metadata (docs/LEDGER_*.md API-265)");
+
+  /**
+   * Fails closed: a resource method without a classification would be refused to every external
+   * application by DelegatedScopeFilter, and one added to a class annotated as a whole would escape
+   * both (docs/LEDGER_*.md API-270). The table of what each operation is lives in
+   * backend/src/test/resources/oauth/operation-scopes.csv, pinned by DelegatedScopeInventoryTest.
+   */
+  @ArchTest
+  static final ArchRule resource_methods_declare_what_an_application_may_do =
+      methods()
+          .that()
+          .areDeclaredInClassesThat()
+          .resideInAPackage("fr.pedalons.api..")
+          .and(areHttpMethods())
+          .should(haveExactlyOneScopeClassification())
+          .because(
+              "every operation says what an external application's token may do: @RequiresScope"
+                  + " with at least one scope, @MemberSessionOnly, @Admin or @NoScopeRequired, on"
+                  + " the method (docs/LEDGER_*.md API-270)");
+
+  @ArchTest
+  static final ArchRule no_scope_required_is_for_public_methods_only =
+      methods()
+          .that()
+          .areAnnotatedWith(NoScopeRequired.class)
+          .should(bePermitAllOnTheMethodOrItsClass())
+          .because(
+              "a method that reads the caller must name a scope: @NoScopeRequired only says that an"
+                  + " application's token is worth no more than none (docs/LEDGER_*.md API-270)");
+
+  @ArchTest
+  static final ArchRule scope_classifications_are_on_methods_not_classes =
+      noClasses()
+          .that()
+          .resideInAPackage("fr.pedalons.api..")
+          .should()
+          .beAnnotatedWith(RequiresScope.class)
+          .orShould()
+          .beAnnotatedWith(Admin.class)
+          .orShould()
+          .beAnnotatedWith(MemberSessionOnly.class)
+          .because(
+              "AdminInterceptor reads @Admin on the method and DelegatedScopeFilter reads the"
+                  + " method only: a class-level annotation would bind without checking, and a"
+                  + " method added later would escape the classification (docs/LEDGER_*.md"
+                  + " API-270)");
+
+  private static com.tngtech.archunit.base.DescribedPredicate<JavaMethod> areHttpMethods() {
+    return com.tngtech.archunit.base.DescribedPredicate.describe(
+        "are GET, POST, PUT, PATCH or DELETE resource methods",
+        method ->
+            method.isAnnotatedWith(GET.class)
+                || method.isAnnotatedWith(POST.class)
+                || method.isAnnotatedWith(PUT.class)
+                || method.isAnnotatedWith(PATCH.class)
+                || method.isAnnotatedWith(DELETE.class));
+  }
+
+  private static ArchCondition<JavaMethod> haveExactlyOneScopeClassification() {
+    return new ArchCondition<>("carry exactly one scope classification") {
+      @Override
+      public void check(JavaMethod method, ConditionEvents events) {
+        int count = 0;
+        if (method.isAnnotatedWith(RequiresScope.class)) {
+          count++;
+          if (method.reflect().getAnnotation(RequiresScope.class).value().length == 0) {
+            events.add(
+                SimpleConditionEvent.violated(
+                    method, method.getFullName() + " has @RequiresScope without a scope"));
+          }
+        }
+        if (method.isAnnotatedWith(MemberSessionOnly.class)) count++;
+        if (method.isAnnotatedWith(Admin.class)) count++;
+        if (method.isAnnotatedWith(NoScopeRequired.class)) count++;
+        if (count != 1) {
+          events.add(
+              SimpleConditionEvent.violated(
+                  method,
+                  method.getFullName()
+                      + " carries "
+                      + count
+                      + " of @RequiresScope, @MemberSessionOnly, @Admin, @NoScopeRequired"
+                      + " (expected exactly one)"));
+        }
+      }
+    };
+  }
+
+  private static ArchCondition<JavaMethod> bePermitAllOnTheMethodOrItsClass() {
+    return new ArchCondition<>("be @PermitAll on the method or its class") {
+      @Override
+      public void check(JavaMethod method, ConditionEvents events) {
+        if (!method.isAnnotatedWith(PermitAll.class)
+            && !method.getOwner().isAnnotatedWith(PermitAll.class)) {
+          events.add(
+              SimpleConditionEvent.violated(
+                  method, method.getFullName() + " is @NoScopeRequired but not @PermitAll"));
+        }
+      }
+    };
+  }
 
   private static ArchCondition<JavaClass> haveValidAnnotationOnRequestBodyParameters() {
     return new ArchCondition<>("have @Valid annotation on request body parameters") {

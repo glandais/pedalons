@@ -16,6 +16,7 @@ import fr.pedalons.enums.AssetType;
 import fr.pedalons.enums.GpsServiceType;
 import fr.pedalons.enums.NotificationChannel;
 import fr.pedalons.enums.NotificationType;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.PushPlatform;
 import fr.pedalons.enums.ReportReason;
 import fr.pedalons.enums.ReportTargetType;
@@ -67,6 +68,7 @@ class UserExportBuilderTest extends AbstractBaseTest {
           "account/passkeys.json",
           "account/calendar-token.json",
           "account/oauth-clients.json",
+          "account/oauth-consents.json",
           "account/gps-connections.json",
           "account/gps-route-syncs.json",
           "account/auth-tokens.json",
@@ -105,6 +107,7 @@ class UserExportBuilderTest extends AbstractBaseTest {
   @Inject PushDeviceTestData pushDevices;
   @Inject fr.pedalons.util.TestOAuthClients oauthClients;
   @Inject fr.pedalons.util.TestTokens testTokens;
+  @Inject fr.pedalons.repository.auth.OAuthConsentRepository consentRepository;
 
   private Domain domain;
   private User user;
@@ -202,6 +205,36 @@ class UserExportBuilderTest extends AbstractBaseTest {
       assertTrue(json.contains("clientId"), json);
       assertFalse(json.contains("authorizedMembers"), json);
       assertFalse(json.contains("Appli d'une autre personne"), json);
+    } finally {
+      Files.deleteIfExists(zip);
+    }
+  }
+
+  /** docs/LEDGER_*.md API-270: what the account accepted from each application. */
+  @Test
+  void build_shouldIncludeTheConsentsTheAccountGave_andNoOneElses() throws IOException {
+    User other = dataService.createUser(domain, "other2@example.com", "Other");
+    fr.pedalons.domain.auth.OAuthClient carnet =
+        oauthClients.declare(other, "Carnet consenti", "https://app.example.org/cb");
+    fr.pedalons.domain.auth.OAuthClient hidden =
+        oauthClients.declare(
+            other, "Consentement d'une autre personne", "https://o.example.org/cb");
+    io.quarkus.narayana.jta.QuarkusTransaction.requiringNew()
+        .run(() -> {
+          consentRepository.recordUnion(
+              user.getId(), carnet.getId(), Set.of(OAuthScope.OPENID, OAuthScope.READ));
+          consentRepository.recordUnion(other.getId(), hidden.getId(), Set.of(OAuthScope.OPENID));
+        });
+
+    Path zip = builder.build(ctx);
+    try {
+      String json = ZipReader.text(ZipReader.readAll(zip), "account/oauth-consents.json");
+      assertTrue(json.contains("Carnet consenti"), json);
+      assertTrue(json.contains(carnet.getClientId()), json);
+      assertTrue(json.contains("openid"), json);
+      assertTrue(json.contains("read"), json);
+      assertTrue(json.contains("lastUsedAt"), json);
+      assertFalse(json.contains("Consentement d'une autre personne"), json);
     } finally {
       Files.deleteIfExists(zip);
     }

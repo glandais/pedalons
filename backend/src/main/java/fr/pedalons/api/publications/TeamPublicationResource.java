@@ -6,10 +6,12 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.publications.response.PublicationListResponse;
 import fr.pedalons.dto.publications.response.PublicationType;
 import fr.pedalons.enums.ListViewMode;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.PublicationWhen;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.enums.Status;
 import fr.pedalons.service.common.PublicationService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -51,6 +53,7 @@ public class TeamPublicationResource {
           + " left out.";
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Operation(
       summary = "List publications",
@@ -145,6 +148,7 @@ public class TeamPublicationResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Path("/count")
   @Operation(

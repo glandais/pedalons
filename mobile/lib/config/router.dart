@@ -646,6 +646,17 @@ final Set<String> _authAdjacentPaths = <String>{
 
 final Set<String> _loginPaths = PathVariants.login().values.toSet();
 
+/// `prompt=none` sur `/oauth/authorize` : l'application vérifie la connexion
+/// sans rien afficher, donc **sans session** — l'écran répond lui-même
+/// (`OFFER_RETURN`, `login_required`). Ni `openDeepLink` ni `redirect` ne
+/// renvoient ce lien vers la connexion (docs/LEDGER_*.md API-270, MOB-248).
+final Set<String> _oauthAuthorizePaths = PathVariants.oauthAuthorize().values
+    .toSet();
+
+bool isSilentOAuthCheck(Uri uri) =>
+    _oauthAuthorizePaths.contains(uri.path) &&
+    uri.queryParameters['prompt'] == 'none';
+
 bool isAuthAdjacent(String location) {
   // Les galeries de debug s'ouvrent sans session ; la branche disparaît d'une
   // version livrée (`kDebugMode` est une constante).
@@ -750,7 +761,9 @@ Future<void> openDeepLink(
     unawaited(openWebPage(path));
     return;
   }
-  if (!signedIn && !isAuthAdjacent(path)) {
+  if (!signedIn &&
+      !isAuthAdjacent(path) &&
+      !isSilentOAuthCheck(Uri.parse(path))) {
     pending.location = path;
     router.go(Paths.login());
     return;
@@ -1549,7 +1562,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final location = state.matchedLocation;
 
-      if (!auth.isAuthenticated && !isAuthAdjacent(location)) {
+      if (!auth.isAuthenticated &&
+          !isAuthAdjacent(location) &&
+          !isSilentOAuthCheck(state.uri)) {
         return Paths.login();
       }
 

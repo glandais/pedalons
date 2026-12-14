@@ -1,7 +1,7 @@
 import { createHash, createPublicKey, createVerify, randomBytes } from 'node:crypto'
 import { apiContext, apiPost } from './support/api'
-import { newUser, signIn } from './support/data'
-import { declareClient } from './support/oauth'
+import { newTeam, newUser, signIn } from './support/data'
+import { callAs, declareClient, jwtPayload, tokensFor } from './support/oauth'
 import { expect, test } from './support/fixtures'
 import { stack } from './support/stack'
 import { hydrated } from './support/ui'
@@ -154,13 +154,15 @@ test('an application asking for openid gets an id_token it can verify, then user
     redirect_uri: REDIRECT_URI,
     code_challenge: challenge,
     code_challenge_method: 'S256',
-    scope: 'openid profile email',
+    scope: 'openid profile email read',
     nonce,
     state: 's',
   })
   await page.goto(`/oauth/authorize?${query.toString()}`)
   const authorize = page.getByRole('main').getByRole('button', { name: 'Autoriser', exact: true })
   await hydrated(authorize)
+  // The screen lists what is asked: four lines, « read » being the only one of the ladder asked.
+  await expect(page.getByTestId('oauth-scope-list').locator('[data-scope]')).toHaveCount(4)
   await authorize.click()
   await expect.poll(() => redirected).toBeTruthy()
 
@@ -179,7 +181,7 @@ test('an application asking for openid gets an id_token it can verify, then user
   })
   expect(token.status).toBe(200)
   const tokens = token.json as TokenResponse
-  expect(tokens.scope).toBe('openid profile email')
+  expect(tokens.scope).toBe('openid profile email read')
   expect(tokens.id_token).toBeTruthy()
 
   // The id_token's signature, checked against the published key set.
@@ -192,6 +194,12 @@ test('an application asking for openid gets an id_token it can verify, then user
   expect(verify.verify(createPublicKey({ key: jwk as never, format: 'jwk' }), id.signature)).toBe(
     true
   )
+
+  // The access token says what it may do, and carries no address or name (docs/LEDGER_*.md API-270).
+  const access = jwtPayload(tokens.access_token)
+  expect(access.scope).toBe('openid profile email read')
+  expect(access).not.toHaveProperty('email')
+  expect(access).not.toHaveProperty('displayName')
 
   expect(id.payload.aud).toBe(clientId)
   expect(id.payload.nonce).toBe(nonce)
@@ -226,6 +234,49 @@ test('an application asking for openid gets an id_token it can verify, then user
   })
   expect(revoked.status).toBe(200)
   expect(await userinfoStatus(tokens.access_token)).toBe(401)
+})
+
+test('userinfo gives the claims of the scopes held, and a token without `participate` is refused an action', async () => {
+  const rider = await newUser('oidc scopes')
+  const owner = await newUser('oidc scopes owner')
+  const team = await newTeam(owner, 'Équipe scopes', { visibility: 'PUBLIC' })
+  const clientId = (await declareClient(rider, 'Scopes e2e', [REDIRECT_URI])).clientId
+
+  // openid alone: the identifier, no name, no address.
+  const identity = await tokensFor(rider, clientId, 'openid')
+  expect(identity.scope).toBe('openid')
+  const sub = await callAs(identity.access_token, 'get', '/api/oauth/userinfo')
+  expect(sub.status).toBe(200)
+  expect(sub.json).toHaveProperty('sub')
+  expect(sub.json).not.toHaveProperty('email')
+  expect(sub.json).not.toHaveProperty('name')
+
+  const full = await tokensFor(rider, clientId, 'openid profile email')
+  const claims = await callAs(full.access_token, 'get', '/api/oauth/userinfo')
+  expect(claims.json).toMatchObject({ email: rider.user.email })
+  expect(claims.json).toHaveProperty('name')
+
+  // Without openid, userinfo is out of reach, and the 403 says which scope would do (RFC 6750).
+  const noOpenid = await tokensFor(rider, clientId, 'read')
+  const refused = await callAs(noOpenid.access_token, 'get', '/api/oauth/userinfo')
+  expect(refused.status).toBe(403)
+  expect(refused.headers['www-authenticate']).toContain('insufficient_scope')
+
+  // A read token reads, and does not act as a member; the ladder gives read with participate.
+  expect((await callAs(noOpenid.access_token, 'get', `/api/teams/${team.slug}`)).status).toBe(200)
+  const join = await callAs(noOpenid.access_token, 'post', `/api/teams/${team.slug}/members/join`)
+  expect(join.status).toBe(403)
+  expect(join.headers['www-authenticate']).toContain('insufficient_scope')
+  expect(join.json).toMatchObject({ code: 'INSUFFICIENT_SCOPE' })
+
+  const participant = await tokensFor(rider, clientId, 'participate')
+  expect(participant.scope).toBe('read participate')
+  const joined = await callAs(
+    participant.access_token,
+    'post',
+    `/api/teams/${team.slug}/members/join`
+  )
+  expect(joined.status).toBe(201)
 })
 
 test('signing out everywhere sends the open page back to the sign-in at once', async ({

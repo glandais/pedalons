@@ -2,6 +2,8 @@ package fr.pedalons.api.teams;
 
 import fr.pedalons.dto.dashboard.response.TeamDashboardDto;
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.enums.OAuthScope;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.team.TeamDashboardService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
@@ -26,6 +28,7 @@ public class TeamDashboardResource {
   @Inject TeamDashboardService dashboardService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Operation(
       operationId = "getTeamDashboard",

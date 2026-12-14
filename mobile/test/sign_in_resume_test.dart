@@ -287,6 +287,33 @@ void main() {
       expect(router.calls, ['go ${PathVariants.home()['en']}', 'push $oauth']);
     });
 
+    // docs/LEDGER_*.md API-270, MOB-248 : `prompt=none` vérifie la connexion
+    // sans session ; l'écran répond lui-même, le lien ne passe pas par la
+    // connexion.
+    test(
+      'a silent OAuth check opens signed out, never kept for the login',
+      () async {
+        final silent =
+            '${PathVariants.oauthAuthorize()['en']!}?response_type=code'
+            '&client_id=Test&redirect_uri=myapp%3A%2F%2Fcb'
+            '&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
+            '&code_challenge_method=S256&prompt=none';
+        await openDeepLink(router, silent, signedIn: false, pending: pending);
+        expect(pending.location, isNull);
+        expect(router.calls, isNotEmpty);
+        expect(router.calls, isNot(contains('go ${Paths.login()}')));
+      },
+    );
+
+    test('isSilentOAuthCheck : le chemin d\'autorisation et prompt=none', () {
+      final base = PathVariants.oauthAuthorize()['en']!;
+      expect(isSilentOAuthCheck(Uri.parse('$base?prompt=none')), isTrue);
+      expect(isSilentOAuthCheck(Uri.parse('$base?a=b&prompt=none')), isTrue);
+      expect(isSilentOAuthCheck(Uri.parse('$base?prompt=consent')), isFalse);
+      expect(isSilentOAuthCheck(Uri.parse(base)), isFalse);
+      expect(isSilentOAuthCheck(Uri.parse('/profile?prompt=none')), isFalse);
+    });
+
     test('without a pending link, goes home', () {
       resumeAfterSignIn(router, pending);
 

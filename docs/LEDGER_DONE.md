@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **903 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **904 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -526,6 +526,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## API — Contrat d'API et backend
 
 - [x] [`API-272`](ledger/API/API-272.md) OAuth : la durée annoncée du refresh token (« 90 jours après le dernier usage ») n'est pas celle du code — 2026-12-12
+- [x] [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé — en partie, le reste est ouvert
 - [x] [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code — en partie, le reste est ouvert
 - [x] [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation — en partie, le reste est ouvert
 - [x] [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e — 2026-12-11
@@ -953,7 +954,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## LEGAL — Politique de confidentialité
 
-- [x] [`LEGAL-31`](ledger/LEGAL/LEGAL-31.md) Politique de confidentialité : applications déclarées, scopes, connexion par le domaine principal — en partie, le reste est ouvert
+- [x] [`LEGAL-31`](ledger/LEGAL/LEGAL-31.md) Politique de confidentialité : applications déclarées, scopes, connexion par le domaine principal — 2026-12-14
 - [x] [`LEGAL-29`](ledger/LEGAL/LEGAL-29.md) La politique ne dit plus le point exact d'une annonce visible du rôle Administrateur de l'équipe — 2026-11-14
 - [x] [`LEGAL-28`](ledger/LEGAL/LEGAL-28.md) La politique ne parle pas des applications externes autorisées par OAuth — 2026-12-08
 - [x] [`LEGAL-27`](ledger/LEGAL/LEGAL-27.md) Les étapes de voyage dans l'envoi automatique, dans la politique — 2026-11-10

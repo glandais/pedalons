@@ -7,6 +7,7 @@ import fr.pedalons.repository.moderation.UserBlockRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.device.PairedDeviceService;
 import fr.pedalons.service.notification.NotificationService;
+import fr.pedalons.service.security.CallerSession;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -31,6 +32,7 @@ public class ProfileSummaryService {
   @Inject UserBlockRepository userBlockRepository;
   @Inject PairedDeviceService pairedDeviceService;
   @Inject NotificationService notificationService;
+  @Inject CallerSession callerSession;
 
   @Logged
   @Transactional
@@ -47,10 +49,14 @@ public class ProfileSummaryService {
                     membership.getRole()))
             .toList();
 
+    // An application's token never sees the other accesses nor the passkeys: those are the
+    // member-session-only GET /api/users/me/devices and /api/auth/passkeys (docs/LEDGER_*.md
+    // API-270).
+    boolean delegated = callerSession.oauthScopes().isPresent();
     return new ProfileSummaryDto(
         teams,
-        passkeyRepository.countByUserId(userId),
-        pairedDeviceService.listPairedDevices(),
+        delegated ? 0 : passkeyRepository.countByUserId(userId),
+        delegated ? List.of() : pairedDeviceService.listPairedDevices(),
         userBlockRepository.countByBlocker(userId),
         notificationService.summary(userId));
   }

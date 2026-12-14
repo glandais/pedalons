@@ -3,6 +3,7 @@ package fr.pedalons.api.oauth;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.oauth.OAuthServerMetadata;
 import fr.pedalons.service.oauth.OidcDiscoveryService;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -36,6 +37,7 @@ public class OidcDiscoveryResource {
 
   @GET
   @Path("/openid-configuration")
+  @NoScopeRequired
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(
       operationId = "openidConfiguration",
@@ -59,6 +61,7 @@ public class OidcDiscoveryResource {
 
   @GET
   @Path("/oauth-authorization-server")
+  @NoScopeRequired
   @Produces(MediaType.APPLICATION_JSON)
   @Operation(
       operationId = "oauthAuthorizationServerMetadata",

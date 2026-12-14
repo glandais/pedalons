@@ -51,11 +51,19 @@ public record UserDto(
                     + " preference is contactable.",
             required = true)
         boolean contactableByMembers,
-    @Nullable @Schema(description = "Platform role (null if regular user)")
+    @Nullable
+        @Schema(
+            description =
+                "Platform role (null if regular user, and always null for an application's token:"
+                    + " it holds no platform right)")
         PlatformRole platformRole,
     @Schema(description = "Whether the account's email has been verified", required = true)
         boolean emailVerified,
-    @Schema(description = "Connected GPS services") List<GpsServiceConnectionDto> connectedServices,
+    @Schema(
+            description =
+                "Connected GPS services; always empty for an application's token, which reads them"
+                    + " as available services under the read scope")
+        List<GpsServiceConnectionDto> connectedServices,
     @Schema(
             description =
                 "Where the user's personal route planner quota stands this month: the saves of a"
@@ -82,6 +90,29 @@ public record UserDto(
         user.getPlatformRole(),
         user.isEmailVerified(),
         connectedServices,
+        plannerQuota);
+  }
+
+  /**
+   * The profile an application's token reads (docs/LEDGER_*.md API-270): no platform role and no
+   * connected service — the token holds no platform right, and the GPS services are read with the
+   * {@code read} scope as available ones.
+   */
+  public static UserDto forApplication(User user, PlannerQuotaDto plannerQuota) {
+    return new UserDto(
+        TsidUtils.toString(user.getId()),
+        user.getEmail(),
+        user.getDisplayName(),
+        user.getAvatarUrl(),
+        user.getCreatedAt(),
+        user.getUnitSystem(),
+        user.getTheme(),
+        user.getLanguage(),
+        user.getTimezone(),
+        user.isContactableByMembers(),
+        null,
+        user.isEmailVerified(),
+        List.of(),
         plannerQuota);
   }
 }

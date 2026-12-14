@@ -5,4 +5,5 @@ export type OauthTokenBody = {
   redirect_uri?: string
   code_verifier?: string
   refresh_token?: string
+  scope?: string
 }

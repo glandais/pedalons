@@ -4,8 +4,10 @@ import fr.pedalons.dto.device.response.DeviceRoutesResponse;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.gps.response.RouteUploadResponse;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.device.DeviceRouteService;
 import fr.pedalons.service.gps.GpsService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -36,6 +38,7 @@ public class DeviceRoutesResource {
   @Inject GpsService gpsService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @RolesAllowed("user")
   @Operation(
       operationId = "deviceListRoutes",
@@ -79,6 +82,7 @@ public class DeviceRoutesResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{teamSlug}/{routeSlug}/fit")
   @RolesAllowed("user")
   @Produces("application/vnd.ant.fit")
@@ -117,6 +121,7 @@ public class DeviceRoutesResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{teamSlug}/{routeSlug}/gpx")
   @RolesAllowed("user")
   @Produces("application/gpx+xml")
@@ -155,6 +160,7 @@ public class DeviceRoutesResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{teamSlug}/{routeSlug}/sync")
   @RolesAllowed("user")
   @Operation(

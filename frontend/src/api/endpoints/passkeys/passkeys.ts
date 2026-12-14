@@ -61,7 +61,7 @@ export const getListPasskeysQueryKey = () => {
 
 export const getListPasskeysQueryOptions = <
   TData = Awaited<ReturnType<typeof listPasskeys>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>>
   request?: SecondParameter<typeof axiosMutator>
@@ -81,7 +81,7 @@ export const getListPasskeysQueryOptions = <
 }
 
 export type ListPasskeysQueryResult = NonNullable<Awaited<ReturnType<typeof listPasskeys>>>
-export type ListPasskeysQueryError = ErrorType<ErrorResponse | void>
+export type ListPasskeysQueryError = ErrorType<ErrorResponse>
 
 /**
  * List all passkeys registered for the current user
@@ -89,7 +89,7 @@ export type ListPasskeysQueryError = ErrorType<ErrorResponse | void>
  */
 export function useListPasskeys<
   TData = Awaited<ReturnType<typeof listPasskeys>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>> &
@@ -111,7 +111,7 @@ export function useListPasskeys<
  */
 export function useListPasskeys<
   TData = Awaited<ReturnType<typeof listPasskeys>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>> &
@@ -133,7 +133,7 @@ export function useListPasskeys<
  */
 export function useListPasskeys<
   TData = Awaited<ReturnType<typeof listPasskeys>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>>
@@ -147,7 +147,7 @@ export function useListPasskeys<
  */
 export function useListPasskeys<
   TData = Awaited<ReturnType<typeof listPasskeys>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>>
@@ -170,7 +170,7 @@ export function useListPasskeys<
  */
 export const prefetchListPasskeysQuery = async <
   TData = Awaited<ReturnType<typeof listPasskeys>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   queryClient: QueryClient,
   options?: {

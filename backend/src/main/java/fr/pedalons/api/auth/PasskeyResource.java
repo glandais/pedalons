@@ -11,6 +11,7 @@ import fr.pedalons.service.auth.PasskeyService;
 import fr.pedalons.service.auth.RefreshTokenCookieFactory;
 import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -99,6 +100,7 @@ public class PasskeyResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/authentication-options")
   @MainSiteOnly
   @PermitAll
@@ -120,6 +122,7 @@ public class PasskeyResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/authenticate")
   @MainSiteOnly
   @PermitAll
@@ -147,11 +150,16 @@ public class PasskeyResource {
   }
 
   @GET
+  @MemberSessionOnly
   @RolesAllowed("user")
   @Operation(
       summary = "List passkeys",
       description = "List all passkeys registered for the current user")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description = "Not available to an external application or a paired device",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "List of passkeys",

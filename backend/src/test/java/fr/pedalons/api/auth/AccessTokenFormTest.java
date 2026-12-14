@@ -3,7 +3,6 @@ package fr.pedalons.api.auth;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -148,7 +147,10 @@ class AccessTokenFormTest extends AbstractResourceTest {
     assertEquals(sessionId, claims.getString("sid"));
     assertEquals(TsidUtils.toString(user1.getId()), claims.getString("userId"));
     assertEquals(TsidUtils.toString(domain.getId()), claims.getString("domainId"));
-    assertEquals(EMAIL1, claims.getString("email"));
+    // The target form carries neither the address nor the name (docs/LEDGER_*.md API-270).
+    assertNull(claims.get("email"));
+    assertNull(claims.get("displayName"));
+    assertNull(claims.get("scope"));
     assertNull(claims.get("client"));
     opensTheApi(token);
 
@@ -171,6 +173,9 @@ class AccessTokenFormTest extends AbstractResourceTest {
     JsonPath claims = payload(token);
     assertEquals("pedalons", claims.getString("iss"));
     assertEquals(EMAIL1, claims.getString("sub"));
+    assertEquals(EMAIL1, claims.getString("email"));
+    assertNotNull(claims.getString("displayName"));
+    assertNull(claims.get("scope"));
     assertNull(claims.get("aud"));
     assertNull(claims.get("client_id"));
     // A token of the site names no session: the previous release reads one as a delegation.
@@ -377,15 +382,28 @@ class AccessTokenFormTest extends AbstractResourceTest {
   }
 
   @Test
-  void anApplicationsToken_withTheSettingOff_stillNamesItsSession() throws Exception {
+  void anApplicationsToken_isInTheTargetForm_whateverTheSetting() throws Exception {
+    // The previous form puts the address in sub and email and the name in displayName: an
+    // application without the email scope would read them in its own token (docs/LEDGER_*.md
+    // API-270). The site's, the app's and a counter's tokens keep the form the setting says.
     tokenSigner.setOidcFormForTest(false);
 
-    String token = connect().getString("access_token");
+    JsonPath tokens = connect();
+    String token = tokens.getString("access_token");
 
+    assertEquals("at+jwt", header(token).getString("typ"));
     JsonPath claims = payload(token);
-    assertEquals("pedalons", claims.getString("iss"));
+    assertEquals(expectedIssuer(), claims.getString("iss"));
+    assertEquals(TsidUtils.toString(user1.getId()), claims.getString("sub"));
+    assertEquals(expectedIssuer() + "/api", claims.getString("aud"));
+    assertEquals(application, claims.getString("client_id"));
     assertEquals(deviceSessionId("oauth:" + application), claims.getString("sid"));
-    assertFalse(claims.getString("client").isBlank());
+    assertNull(claims.get("email"));
+    assertNull(claims.get("displayName"));
+    assertEquals(tokens.getString("scope"), claims.getString("scope"));
     opensTheApi(token);
+
+    // The site's token, on the same setting, is still of the previous form.
+    assertEquals("pedalons", payload(login().getString("accessToken")).getString("iss"));
   }
 }

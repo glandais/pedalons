@@ -15,6 +15,10 @@ export interface OAuthAuthorizeParams {
   scope?: string
   /** Copied into the id_token when `openid` is granted. */
   nonce?: string
+  /** `none` or `consent` are served (docs/LEDGER_*.md API-270); the backend refuses any other. */
+  prompt?: string
+  /** Not served: the backend refuses it, and the screen says so. */
+  maxAge?: string
   /** Only `query` is served; any other value makes the request invalid. */
   responseMode?: 'query'
 }
@@ -56,6 +60,8 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
   const scope = search.get('scope') ?? undefined
   const nonce = search.get('nonce') ?? undefined
   const responseMode = search.get('response_mode') ?? undefined
+  const prompt = search.get('prompt') ?? undefined
+  const maxAge = search.get('max_age') ?? undefined
 
   if (
     search.get('response_type') !== 'code' ||
@@ -70,9 +76,11 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
     (state !== undefined && state.length > 500) ||
     (scope !== undefined && (scope.length > 500 || INVISIBLE.test(scope))) ||
     (nonce !== undefined && (nonce.length > 500 || INVISIBLE.test(nonce))) ||
+    (prompt !== undefined && (prompt.length > 500 || INVISIBLE.test(prompt))) ||
+    (maxAge !== undefined && (maxAge.length > 500 || INVISIBLE.test(maxAge))) ||
     (responseMode !== undefined && responseMode !== 'query')
   ) {
     return null
   }
-  return { clientId, redirectUri, codeChallenge, state, scope, nonce, responseMode }
+  return { clientId, redirectUri, codeChallenge, state, scope, nonce, responseMode, prompt, maxAge }
 }

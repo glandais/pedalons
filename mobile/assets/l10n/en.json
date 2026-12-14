@@ -2173,6 +2173,21 @@
         }
       }
     },
+    "authorizedApps": {
+      "title": "Authorized applications",
+      "none": "No application has access to your account.",
+      "authorizedOn": "Authorized on {date}",
+      "lastUsed": "Last used {when}",
+      "notRemembered": "Agreement not remembered: the application will ask for your agreement again.",
+      "revoke": "Withdraw access",
+      "revokeSemantic": "Withdraw access from {application}",
+      "revokeTitle": "Withdraw access from “{application}”?",
+      "revokeMessage": "Do you really want to withdraw access from “{application}”? Its connections stop at once, and it will have to ask for your agreement again.",
+      "sessions": {
+        "one": "{} active connection",
+        "other": "{} active connections"
+      }
+    },
     "devices": {
       "title": "Paired devices",
       "karoo": "Karoo",
@@ -2479,7 +2494,11 @@
       "title": "Authorize this application?",
       "question": "The application “{application}” is asking for access to the account {name}.",
       "redirect": "Once you answer, Pédalons will open:",
-      "warning": "Once you agree, it can read and change everything your account can read and change, until you remove its access from your profile. If this request does not come from you, deny it.",
+      "scopesIntro": "“{application}” asks to:",
+      "new": "New",
+      "limits": "It will never have more rights than you have in each team. It will never be able to manage your account (e-mail address, passkeys, export, deletion), your devices or your other applications, invitations, members' roles or your teams' chat channel, nor permanently delete content.",
+      "rememberHttps": "Pédalons will remember your agreement: next time, the application can reconnect without asking you again, as long as it asks for nothing more. You can withdraw it in Profile > Devices and services.",
+      "rememberLocal": "For an application installed on this device, Pédalons will ask for your agreement every time.",
       "clientId": "Application identifier:",
       "localApp": "The code will go to an application installed on this device.",
       "unverified": "Pédalons has not vetted this application. A person registered on Pédalons declared it and alone answers for what it does with your data.",
@@ -2494,12 +2513,63 @@
       "title": "Access denied",
       "body": "Nothing was shared. You can go back to the application."
     },
+    "scopes": {
+      "openid": {
+        "title": "Recognise you",
+        "description": "Your Pédalons identifier, nothing else",
+        "short": "Identifier"
+      },
+      "profile": {
+        "title": "Your profile",
+        "description": "Display name, picture, language, time zone, display and notification preferences, and whether members may write to you: read and change them",
+        "short": "Profile"
+      },
+      "email": {
+        "title": "Your e-mail address",
+        "description": "Read it, never change it",
+        "short": "E-mail"
+      },
+      "read": {
+        "title": "Read your teams",
+        "description": "What you can read there: rides, trips, routes, posts, members and comments; your registrations, your calendar, your notifications",
+        "short": "Read"
+      },
+      "participate": {
+        "title": "Take part on your behalf",
+        "description": "Register or unregister, join or leave a team, accept an invitation, comment, post and manage your classified ads, report, block, send a route to your GPS services",
+        "short": "Take part"
+      },
+      "content": {
+        "title": "Organise on your behalf",
+        "description": "Where you organise: create, edit and move to the bin rides, trips, routes, posts and templates, moderate; use the route planner and generator",
+        "short": "Organise"
+      },
+      "teamAdmin": {
+        "title": "Administer your teams on your behalf",
+        "description": "Where you administer: settings, pages, tags; create a team",
+        "short": "Administer"
+      }
+    },
+    "returning": {
+      "title": "Back to “{application}”…",
+      "body": "If the application does not open, you can try again."
+    },
+    "offerReturn": {
+      "title": "Back to the application",
+      "text": "“{application}” asked to check your sign-in without showing anything. It is given no access.",
+      "button": "Back to “{application}”",
+      "address": "Return address:"
+    },
     "backHome": "Back to home",
     "errors": {
       "unknownClientTitle": "Unknown application",
       "unknownClient": "This application is not declared on Pédalons, or no longer is. No access was given to it. Go back to the application and report the problem.",
       "unregisteredRedirectTitle": "Unrecognized return address",
       "unregisteredRedirect": "The requested return address is not one of those this application declared. To be safe, no access can be given to it.",
+      "scopeInvalidTitle": "Invalid permissions requested",
+      "scopeInvalid": "The application did not say what it wants to do, or asks for a permission Pédalons does not know. No access was given to it. Go back to the application and report the problem.",
+      "requestUnsupportedTitle": "Request not supported",
+      "requestUnsupported": "The application asks for a forced sign-in, which Pédalons cannot do yet. No access was given to it.",
       "loadFailed": "The request could not be checked.",
       "title": "Invalid request",
       "invalidRequest": "The authorization link is incomplete or incorrect. Go back to the application and start the connection again.",
@@ -2514,6 +2584,10 @@
       "message": "Check your internet connection, then try again."
     },
     "api": {
+      "OAUTH_SCOPE_INVALID": "The requested permissions are invalid",
+      "OAUTH_REQUEST_UNSUPPORTED": "This request is not supported",
+      "OAUTH_CONSENT_REQUIRED": "Your agreement must be given again",
+      "INSUFFICIENT_SCOPE": "This application is not allowed to do this",
       "ALREADY_REGISTERED": "You are already registered for this ride",
       "AUTHORIZATION_PENDING": "Authorization pending, please wait",
       "BAD_REQUEST": "Invalid request",

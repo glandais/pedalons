@@ -9,6 +9,7 @@ import fr.pedalons.dto.admin.RouteGeneratorOverlayRefreshResult;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.admin.RouteGeneratorCatalogAdminService;
 import fr.pedalons.service.admin.RouteGeneratorOverlayAdminService;
+import fr.pedalons.service.security.annotation.Admin;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -39,6 +40,7 @@ public class AdminRouteGeneratorResource {
   @Inject RouteGeneratorCatalogAdminService catalogService;
 
   @POST
+  @Admin
   @Path("/overlays/refresh")
   @Operation(
       operationId = "adminRefreshRouteGeneratorOverlays",
@@ -77,6 +79,7 @@ public class AdminRouteGeneratorResource {
   }
 
   @POST
+  @Admin
   @Path("/catalog/refresh")
   @Operation(
       operationId = "adminRefreshRouteGeneratorCatalog",

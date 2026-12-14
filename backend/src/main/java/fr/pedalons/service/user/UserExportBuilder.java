@@ -20,6 +20,7 @@ import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.AuthTokenRepository;
 import fr.pedalons.repository.auth.DeviceCodeRepository;
 import fr.pedalons.repository.auth.OAuthClientRepository;
+import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.auth.PasskeyRepository;
 import fr.pedalons.repository.auth.WebAuthnChallengeRepository;
 import fr.pedalons.repository.calendar.CalendarTokenRepository;
@@ -114,6 +115,7 @@ public class UserExportBuilder {
   @Inject PasskeyRepository passkeyRepository;
   @Inject CalendarTokenRepository calendarTokenRepository;
   @Inject OAuthClientRepository oauthClientRepository;
+  @Inject OAuthConsentRepository oauthConsentRepository;
   @Inject GpsServiceConnectionRepository gpsServiceConnectionRepository;
 
   @Inject GpsRouteSyncRepository gpsRouteSyncRepository;
@@ -177,6 +179,7 @@ public class UserExportBuilder {
       writeSection(zip, "account/passkeys.json", counts, () -> passkeys(ctx));
       writeSection(zip, "account/calendar-token.json", counts, () -> calendarToken(ctx));
       writeSection(zip, "account/oauth-clients.json", counts, () -> oauthClients(ctx));
+      writeSection(zip, "account/oauth-consents.json", counts, () -> oauthConsents(ctx));
       writeSection(zip, "account/gps-connections.json", counts, () -> gpsConnections(ctx));
       writeSection(zip, "account/gps-route-syncs.json", counts, () -> gpsRouteSyncs(ctx));
       writeSection(zip, "account/auth-tokens.json", counts, () -> authTokens(ctx));
@@ -270,6 +273,12 @@ public class UserExportBuilder {
   private List<AccountExport.OAuthClientEntry> oauthClients(ExportJobContext ctx) {
     return oauthClientRepository.findByUser(ctx.userId()).stream()
         .map(AccountExport.OAuthClientEntry::from)
+        .toList();
+  }
+
+  private List<AccountExport.OAuthConsentEntry> oauthConsents(ExportJobContext ctx) {
+    return oauthConsentRepository.findByUserWithClient(ctx.userId()).stream()
+        .map(AccountExport.OAuthConsentEntry::from)
         .toList();
   }
 
@@ -585,7 +594,8 @@ public class UserExportBuilder {
     CONTENU
 
       account/          Votre compte : profil, sessions, clés d'accès (passkeys),
-                        connexions GPS et réseaux sociaux, parcours envoyés à vos
+                        applications que vous avez autorisées et ce que vous leur avez
+                        accordé, connexions GPS et réseaux sociaux, parcours envoyés à vos
                         services GPS (automatiquement ou à la main) et leur identifiant
                         chez ces services — pour un envoi automatique, rideId désigne
                         la sortie ou l'étape de voyage concernée —, jetons d'authentification,

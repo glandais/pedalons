@@ -64,6 +64,17 @@ describe('PairedDevicesManager', () => {
     expect(screen.queryByText('gps.devices.empty')).toBeNull()
   })
 
+  it('leaves the external applications to « Applications autorisées »', () => {
+    devices.list = [
+      { id: 'k1', type: 'KAROO', pairedAt: '2026-09-01T08:00:00Z' },
+      { id: 'a1', type: 'OTHER', applicationName: 'Carnet', pairedAt: '2026-09-01T08:00:00Z' },
+    ]
+    renderManager()
+
+    expect(screen.getByText('gps.devices.types.karoo')).toBeTruthy()
+    expect(screen.queryByText('gps.devices.types.other')).toBeNull()
+  })
+
   it('says how to pair one when none is', () => {
     renderManager()
 

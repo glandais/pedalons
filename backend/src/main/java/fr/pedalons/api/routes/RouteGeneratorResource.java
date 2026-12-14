@@ -4,9 +4,11 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.routes.request.RouteGeneratorRequest;
 import fr.pedalons.dto.routes.response.RouteGeneratorCatalogResponse;
 import fr.pedalons.dto.routes.response.RouteGeneratorResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.RouteGeneratorType;
 import fr.pedalons.service.route.network.RouteGeneratorCatalogService;
 import fr.pedalons.service.route.network.RouteGeneratorService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -41,6 +43,7 @@ public class RouteGeneratorResource {
   @Inject RouteGeneratorCatalogService catalogService;
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(
       operationId = "generateRoutes",
       summary = "Propose routes that favour the team's own roads",
@@ -109,6 +112,7 @@ public class RouteGeneratorResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/catalog")
   @Operation(
       operationId = "getRouteGeneratorCatalog",

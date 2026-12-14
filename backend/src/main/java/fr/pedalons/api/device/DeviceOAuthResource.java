@@ -8,6 +8,7 @@ import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.service.device.DeviceAuthService;
 import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -49,6 +50,7 @@ public class DeviceOAuthResource {
   @Inject DeviceAuthService deviceAuthService;
 
   @POST
+  @NoScopeRequired
   @Path("/device")
   @PermitAll
   @Consumes(MediaType.APPLICATION_JSON)
@@ -150,6 +152,7 @@ public class DeviceOAuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/token")
   @PermitAll
   @Consumes(MediaType.APPLICATION_JSON)
@@ -201,6 +204,7 @@ public class DeviceOAuthResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/verify")
   @PermitAll
   @Produces(MediaType.APPLICATION_JSON)

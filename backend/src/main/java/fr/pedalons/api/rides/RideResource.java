@@ -9,8 +9,11 @@ import fr.pedalons.dto.rides.response.*;
 import fr.pedalons.dto.users.response.ParticipantListResponse;
 import fr.pedalons.dto.weather.response.RideWeatherAnswer;
 import fr.pedalons.dto.weather.response.RideWeatherDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.calendar.PublicationIcsService;
 import fr.pedalons.service.ride.RideService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -42,6 +45,7 @@ public class RideResource {
   @Inject PublicationIcsService publicationIcsService;
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(summary = "Create ride", description = "Create a new ride with optional groups")
   @APIResponses({
     @APIResponse(
@@ -76,6 +80,7 @@ public class RideResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{rideSlug}")
   @PermitAll
   @Operation(
@@ -101,6 +106,7 @@ public class RideResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{rideSlug}/weather")
   @PermitAll
   @Operation(
@@ -144,6 +150,7 @@ public class RideResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{rideSlug}/participants")
   @RolesAllowed("user")
   @Operation(
@@ -196,6 +203,7 @@ public class RideResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{rideSlug}")
   @Operation(
       summary = "Update ride",
@@ -239,6 +247,7 @@ public class RideResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{rideSlug}")
   @Operation(
       summary = "Delete ride",
@@ -268,6 +277,7 @@ public class RideResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{rideSlug}/undelete")
   @Operation(
       operationId = "undeleteRide",
@@ -306,6 +316,7 @@ public class RideResource {
   }
 
   @DELETE
+  @MemberSessionOnly
   @Path("/{rideSlug}/permanent")
   @Operation(
       operationId = "purgeRide",
@@ -345,6 +356,7 @@ public class RideResource {
   // ── Status alone, and calendar file (docs/LEDGER_DONE.md WEB-33) ──────────────────────────
 
   @PATCH
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{rideSlug}/status")
   @Operation(
       operationId = "changeRideStatus",
@@ -385,6 +397,7 @@ public class RideResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{rideSlug}/ics")
   @Produces("text/calendar")
   @Operation(
@@ -420,6 +433,7 @@ public class RideResource {
   }
 
   @PATCH
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{rideSlug}/slug")
   @Operation(
       operationId = "changeRideSlug",
@@ -462,6 +476,7 @@ public class RideResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{rideSlug}/groups/{groupId}/join")
   @Operation(summary = "Join ride group", description = "Join a ride group")
   @APIResponses({
@@ -495,6 +510,7 @@ public class RideResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{rideSlug}/groups/{groupId}/switch")
   @Operation(
       summary = "Switch ride group",
@@ -549,6 +565,7 @@ public class RideResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{rideSlug}/groups/{groupId}/leave")
   @Operation(summary = "Leave ride group", description = "Leave a ride group")
   @APIResponses({

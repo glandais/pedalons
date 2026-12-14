@@ -1,6 +1,7 @@
 package fr.pedalons.api.sitemap;
 
 import fr.pedalons.dto.sitemap.SitemapDto;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import fr.pedalons.service.sitemap.SitemapService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
@@ -25,6 +26,7 @@ public class SitemapResource {
   @Inject SitemapService sitemapService;
 
   @GET
+  @NoScopeRequired
   @Operation(
       summary = "Get the indexable pages of this site",
       description =

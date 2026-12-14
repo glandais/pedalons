@@ -10,9 +10,11 @@ import fr.pedalons.dto.router.response.GpxImportResponse;
 import fr.pedalons.dto.router.response.LineElevationResponse;
 import fr.pedalons.dto.router.response.RouterEnginesResponse;
 import fr.pedalons.dto.router.response.RouterResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.router.GpxImportService;
 import fr.pedalons.service.router.LineElevationService;
 import fr.pedalons.service.router.RouterService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -44,6 +46,7 @@ public class RouterResource {
   @Inject LineElevationService lineElevationService;
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(
       summary = "Calculate route",
       description =
@@ -100,6 +103,7 @@ public class RouterResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/engines")
   @Operation(
       operationId = "routerEngines",
@@ -139,6 +143,7 @@ public class RouterResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/import-gpx")
   @Consumes(MediaType.MULTIPART_FORM_DATA)
   @Operation(
@@ -194,6 +199,7 @@ public class RouterResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/elevation")
   @Consumes(MediaType.APPLICATION_JSON)
   @Operation(

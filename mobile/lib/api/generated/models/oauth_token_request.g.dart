@@ -14,6 +14,7 @@ _OauthTokenRequest _$OauthTokenRequestFromJson(Map<String, dynamic> json) =>
       redirectUri: json['redirect_uri'] as String?,
       codeVerifier: json['code_verifier'] as String?,
       refreshToken: json['refresh_token'] as String?,
+      scope: json['scope'] as String?,
     );
 
 Map<String, dynamic> _$OauthTokenRequestToJson(_OauthTokenRequest instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$OauthTokenRequestToJson(_OauthTokenRequest instance) =>
       'redirect_uri': instance.redirectUri,
       'code_verifier': instance.codeVerifier,
       'refresh_token': instance.refreshToken,
+      'scope': instance.scope,
     };

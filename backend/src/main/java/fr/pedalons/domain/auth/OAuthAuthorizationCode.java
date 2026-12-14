@@ -39,7 +39,11 @@ public class OAuthAuthorizationCode {
   @Column(name = "code_challenge", nullable = false, length = 100)
   private String codeChallenge;
 
-  /** The scopes granted, kept only when they include {@code openid} (docs/LEDGER_*.md API-268). */
+  /**
+   * The closed set of scopes granted, always written for a declared application (docs/LEDGER_*.md
+   * API-270; API-268 kept it only with {@code openid}); null for the internal clients of the
+   * central sign-in. Copied to the session at the exchange.
+   */
   @Column(name = "scope", length = 100)
   private @Nullable String scope;
 

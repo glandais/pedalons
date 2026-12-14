@@ -54,10 +54,10 @@ abstract class UserDto with _$UserDto {
     /// Preferred IANA timezone (e.g. 'Europe/Paris'). Null means the user never chose one; the client then follows the browser.
     String? timezone,
 
-    /// Platform role (null if regular user)
+    /// Platform role (null if regular user, and always null for an application's token: it holds no platform right)
     String? platformRole,
 
-    /// Connected GPS services
+    /// Connected GPS services; always empty for an application's token, which reads them as available services under the read scope
     List<GpsServiceConnectionDto>? connectedServices,
   }) = _UserDto;
 

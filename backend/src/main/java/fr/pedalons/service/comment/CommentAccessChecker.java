@@ -6,9 +6,11 @@ import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.service.security.AccessChecker;
+import fr.pedalons.service.security.CallerSession;
 import fr.pedalons.service.security.Context;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -22,6 +24,7 @@ public class CommentAccessChecker implements AccessChecker {
   @Inject CommentService commentService;
   @Inject CommentRepository commentRepository;
   @Inject PedalonsQueryContext pedalonsContext;
+  @Inject CallerSession callerSession;
 
   @Override
   public EntityType getType() {
@@ -57,7 +60,9 @@ public class CommentAccessChecker implements AccessChecker {
         if (!comment.getTeamEntity().getId().equals(teamEntity.getId())) {
           yield false;
         }
-        if (teamRole.isOrganizer()) {
+        // An organizer deletes others' comments; an application's token needs content for it
+        // (docs/LEDGER_*.md API-270). Its author's own: participate, required by the filter.
+        if (teamRole.isOrganizer() && callerSession.allows(OAuthScope.CONTENT)) {
           yield true;
         }
         yield comment.getCreatedBy().getId().equals(user.getId());

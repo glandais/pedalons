@@ -5,7 +5,10 @@ import fr.pedalons.dto.common.request.StatusChangeRequest;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.posts.request.PostRequest;
 import fr.pedalons.dto.posts.response.PostDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.post.PostService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -31,6 +34,7 @@ public class PostResource {
   @Inject PostService postService;
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(summary = "Create post", description = "Create a new post with optional groups")
   @APIResponses({
     @APIResponse(
@@ -65,6 +69,7 @@ public class PostResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{postSlug}")
   @PermitAll
   @Operation(
@@ -90,6 +95,7 @@ public class PostResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{postSlug}")
   @Operation(
       summary = "Update post",
@@ -128,6 +134,7 @@ public class PostResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{postSlug}")
   @Operation(
       summary = "Delete post",
@@ -157,6 +164,7 @@ public class PostResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{postSlug}/undelete")
   @Operation(
       operationId = "undeletePost",
@@ -189,6 +197,7 @@ public class PostResource {
   }
 
   @DELETE
+  @MemberSessionOnly
   @Path("/{postSlug}/permanent")
   @Operation(
       operationId = "purgePost",
@@ -227,6 +236,7 @@ public class PostResource {
   // ── Status alone, and calendar file (docs/LEDGER_DONE.md WEB-33) ──────────────────────────
 
   @PATCH
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{postSlug}/status")
   @Operation(
       operationId = "changePostStatus",
@@ -267,6 +277,7 @@ public class PostResource {
   }
 
   @PATCH
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{postSlug}/slug")
   @Operation(
       operationId = "changePostSlug",

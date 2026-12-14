@@ -9,7 +9,10 @@ import fr.pedalons.dto.trips.response.TripParticipationDto;
 import fr.pedalons.dto.users.response.ParticipantListResponse;
 import fr.pedalons.dto.weather.response.TripWeatherAnswer;
 import fr.pedalons.dto.weather.response.TripWeatherDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.calendar.PublicationIcsService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.trip.TripService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -42,6 +45,7 @@ public class TripResource {
   @Inject PublicationIcsService publicationIcsService;
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(summary = "Create trip", description = "Create a new trip with optional stages")
   @APIResponses({
     @APIResponse(
@@ -76,6 +80,7 @@ public class TripResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{tripSlug}")
   @PermitAll
   @Operation(
@@ -101,6 +106,7 @@ public class TripResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{tripSlug}/weather")
   @PermitAll
   @Operation(
@@ -143,6 +149,7 @@ public class TripResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{tripSlug}/participants")
   @RolesAllowed("user")
   @Operation(
@@ -186,6 +193,7 @@ public class TripResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{tripSlug}")
   @Operation(
       summary = "Update trip",
@@ -224,6 +232,7 @@ public class TripResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{tripSlug}")
   @Operation(
       summary = "Delete trip",
@@ -253,6 +262,7 @@ public class TripResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{tripSlug}/undelete")
   @Operation(
       operationId = "undeleteTrip",
@@ -291,6 +301,7 @@ public class TripResource {
   }
 
   @DELETE
+  @MemberSessionOnly
   @Path("/{tripSlug}/permanent")
   @Operation(
       operationId = "purgeTrip",
@@ -328,6 +339,7 @@ public class TripResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{tripSlug}/join")
   @Operation(summary = "Join trip", description = "Join a trip as a participant")
   @APIResponses({
@@ -359,6 +371,7 @@ public class TripResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{tripSlug}/leave")
   @Operation(summary = "Leave trip", description = "Leave a trip as a participant")
   @APIResponses({
@@ -385,6 +398,7 @@ public class TripResource {
   // ── Status alone, and calendar file (docs/LEDGER_DONE.md WEB-33) ──────────────────────────
 
   @PATCH
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{tripSlug}/status")
   @Operation(
       operationId = "changeTripStatus",
@@ -425,6 +439,7 @@ public class TripResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{tripSlug}/ics")
   @Produces("text/calendar")
   @Operation(
@@ -456,6 +471,7 @@ public class TripResource {
   }
 
   @PATCH
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{tripSlug}/slug")
   @Operation(
       operationId = "changeTripSlug",

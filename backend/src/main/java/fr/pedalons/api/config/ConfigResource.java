@@ -2,6 +2,7 @@ package fr.pedalons.api.config;
 
 import fr.pedalons.dto.config.ConfigDto;
 import fr.pedalons.service.config.ConfigService;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -25,6 +26,7 @@ public class ConfigResource {
   @Inject ConfigService configService;
 
   @GET
+  @NoScopeRequired
   @Operation(
       summary = "Get application configuration",
       description = "Get frontend configuration including auth and app settings")

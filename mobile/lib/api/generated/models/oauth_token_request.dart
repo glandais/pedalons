@@ -16,6 +16,7 @@ abstract class OauthTokenRequest with _$OauthTokenRequest {
     @JsonKey(name: 'redirect_uri') String? redirectUri,
     @JsonKey(name: 'code_verifier') String? codeVerifier,
     @JsonKey(name: 'refresh_token') String? refreshToken,
+    String? scope,
   }) = _OauthTokenRequest;
 
   factory OauthTokenRequest.fromJson(Map<String, Object?> json) =>

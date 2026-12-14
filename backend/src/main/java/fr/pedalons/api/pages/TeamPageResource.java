@@ -6,7 +6,10 @@ import fr.pedalons.dto.pages.request.ReorderPagesRequest;
 import fr.pedalons.dto.pages.request.TeamPageRequest;
 import fr.pedalons.dto.pages.response.TeamPageDto;
 import fr.pedalons.dto.pages.response.TeamPageSummaryDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.page.TeamPageService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -32,6 +35,7 @@ public class TeamPageResource {
   @Inject TeamPageService teamPageService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Operation(summary = "List team pages", description = "Get list of additional pages for a team")
   @APIResponses({
@@ -52,6 +56,7 @@ public class TeamPageResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{pageSlug}")
   @PermitAll
   @Operation(summary = "Get page details", description = "Get detailed page information")
@@ -78,6 +83,7 @@ public class TeamPageResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Operation(
       summary = "Create page",
       description =
@@ -115,6 +121,7 @@ public class TeamPageResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/{pageSlug}")
   @Operation(
       summary = "Update page",
@@ -152,6 +159,7 @@ public class TeamPageResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/{pageSlug}")
   @Operation(
       summary = "Delete page",
@@ -181,6 +189,7 @@ public class TeamPageResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/{pageSlug}/undelete")
   @Operation(
       operationId = "undeletePage",
@@ -217,6 +226,7 @@ public class TeamPageResource {
   }
 
   @DELETE
+  @MemberSessionOnly
   @Path("/{pageSlug}/permanent")
   @Operation(
       operationId = "purgePage",
@@ -253,6 +263,7 @@ public class TeamPageResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/reorder")
   @Operation(
       summary = "Reorder pages",
@@ -289,6 +300,7 @@ public class TeamPageResource {
   }
 
   @PATCH
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/{pageSlug}/slug")
   @Operation(
       operationId = "changePageSlug",

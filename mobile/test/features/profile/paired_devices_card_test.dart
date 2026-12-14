@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/api/pedalons_api_client.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/profile/data/profile_repository.dart';
@@ -114,5 +115,38 @@ void main() {
     expect(repository.unpaired, <String>['g1']);
     expect(find.byKey(keys.profile.pairedDevice('g1')), findsNothing);
     expect(find.byKey(keys.profile.pairedDevice('k1')), findsOneWidget);
+  });
+
+  testWidgets('une application autorisée par OAuth n\'est pas un appareil', (
+    WidgetTester tester,
+  ) async {
+    // Le vrai fournisseur, pas la surcharge de `pumpCard` : c'est lui qui
+    // filtre ce que le serveur rend.
+    final _FakeRepository repository = _FakeRepository(<PairedDeviceDto>[
+      karoo,
+      const PairedDeviceDto(
+        id: 'o1',
+        type: 'OTHER',
+        pairedAt: '2026-09-01T08:00:00Z',
+        applicationName: 'Mon appli',
+      ),
+    ]);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          profileRepositoryProvider.overrideWithValue(repository),
+          accessTokenHolderProvider.overrideWith((ref) => 'token'),
+        ],
+        child: MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: const Scaffold(body: PairedDevicesCard()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(keys.profile.pairedDevice('k1')), findsOneWidget);
+    expect(find.byKey(keys.profile.pairedDevice('o1')), findsNothing);
+    expect(find.text('Mon appli'), findsNothing);
   });
 }

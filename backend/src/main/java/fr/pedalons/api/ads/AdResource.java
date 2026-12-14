@@ -14,8 +14,11 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.enums.AdSortBy;
 import fr.pedalons.enums.AdType;
 import fr.pedalons.enums.ListViewMode;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.service.ad.AdService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -51,6 +54,7 @@ public class AdResource {
           + " filters nothing.";
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Operation(
       summary = "List ads",
       description = "Get paginated list of ads for a team with optional filtering")
@@ -134,6 +138,7 @@ public class AdResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/count")
   @Operation(
       operationId = "countAds",
@@ -204,6 +209,7 @@ public class AdResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Operation(
       summary = "Create ad",
       description = "Create a new ad. Any team member can create ads.")
@@ -239,6 +245,7 @@ public class AdResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{slug}/contact")
   @Operation(
       operationId = "contactAdAuthor",
@@ -299,6 +306,7 @@ public class AdResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{slug}")
   @Operation(summary = "Get ad details", description = "Get detailed ad information")
   @APIResponses({
@@ -320,6 +328,7 @@ public class AdResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{slug}/edit")
   @Operation(summary = "Get ad details for edit", description = "Get detailed ad information")
   @APIResponses({
@@ -341,6 +350,7 @@ public class AdResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{slug}")
   @Operation(
       summary = "Update ad",
@@ -378,6 +388,7 @@ public class AdResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{slug}")
   @Operation(
       summary = "Delete ad",
@@ -406,6 +417,7 @@ public class AdResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{slug}/undelete")
   @Operation(
       operationId = "undeleteAd",
@@ -437,6 +449,7 @@ public class AdResource {
   }
 
   @DELETE
+  @MemberSessionOnly
   @Path("/{slug}/permanent")
   @Operation(
       operationId = "purgeAd",
@@ -475,6 +488,7 @@ public class AdResource {
   // ── Status alone, and calendar file (docs/LEDGER_DONE.md WEB-33) ──────────────────────────
 
   @PATCH
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{slug}/status")
   @Operation(
       operationId = "changeAdStatus",
@@ -514,6 +528,7 @@ public class AdResource {
   }
 
   @PATCH
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{slug}/slug")
   @Operation(
       operationId = "changeAdSlug",

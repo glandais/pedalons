@@ -2,7 +2,9 @@ package fr.pedalons.api.device;
 
 import fr.pedalons.dto.device.response.DeviceUserStatusResponse;
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.device.DeviceRouteService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -27,6 +29,7 @@ public class DeviceUserResource {
   @Inject DeviceRouteService deviceRouteService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/me")
   @RolesAllowed("user")
   @Operation(

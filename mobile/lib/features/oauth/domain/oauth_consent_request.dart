@@ -20,6 +20,8 @@ class OAuthConsentRequest {
     this.state,
     this.scope,
     this.nonce,
+    this.prompt,
+    this.maxAge,
   });
 
   final String clientId;
@@ -28,6 +30,12 @@ class OAuthConsentRequest {
   final String? state;
   final String? scope;
   final String? nonce;
+
+  /// `prompt` et `max_age`, lus tels quels : le serveur décide de leur valeur
+  /// (`none` et `consent` sont servis, le reste est refusé sur place,
+  /// docs/LEDGER_*.md API-270).
+  final String? prompt;
+  final String? maxAge;
 
   /// La demande de [query] (`Uri.queryParametersAll`), ou `null` quand elle
   /// est incomplète ou n'est pas une que ce flux sert.
@@ -48,6 +56,8 @@ class OAuthConsentRequest {
     final String? scope = first('scope');
     final String? nonce = first('nonce');
     final String? responseMode = first('response_mode');
+    final String? prompt = first('prompt');
+    final String? maxAge = first('max_age');
 
     if (first('response_type') != 'code' ||
         first('code_challenge_method') != 'S256' ||
@@ -63,6 +73,10 @@ class OAuthConsentRequest {
         (state != null && state.length > 500) ||
         (scope != null && (scope.length > 500 || _invisible.hasMatch(scope))) ||
         (nonce != null && (nonce.length > 500 || _invisible.hasMatch(nonce))) ||
+        (prompt != null &&
+            (prompt.length > 500 || _invisible.hasMatch(prompt))) ||
+        (maxAge != null &&
+            (maxAge.length > 500 || _invisible.hasMatch(maxAge))) ||
         (responseMode != null && responseMode != 'query')) {
       return null;
     }
@@ -73,6 +87,8 @@ class OAuthConsentRequest {
       state: state,
       scope: scope,
       nonce: nonce,
+      prompt: prompt,
+      maxAge: maxAge,
     );
   }
 }

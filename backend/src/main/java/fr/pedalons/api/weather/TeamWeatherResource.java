@@ -4,6 +4,8 @@ import fr.pedalons.common.QueryInstants;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.weather.response.PointWeatherAnswer;
 import fr.pedalons.dto.weather.response.PointWeatherDto;
+import fr.pedalons.enums.OAuthScope;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.weather.PointWeatherService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -38,6 +40,7 @@ public class TeamWeatherResource {
   @Inject PointWeatherService pointWeatherService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/departure")
   @Operation(
       operationId = "getDepartureWeather",

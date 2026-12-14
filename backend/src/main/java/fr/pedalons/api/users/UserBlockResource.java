@@ -2,7 +2,9 @@ package fr.pedalons.api.users;
 
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.users.response.BlockedUsersResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.moderation.UserBlockService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -37,6 +39,7 @@ public class UserBlockResource {
   @Inject UserBlockService userBlockService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Operation(
       operationId = "listMyBlockedUsers",
       summary = "List the members I blocked",
@@ -58,6 +61,7 @@ public class UserBlockResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{userId}")
   @Operation(
       operationId = "blockUser",
@@ -87,6 +91,7 @@ public class UserBlockResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{userId}")
   @Operation(operationId = "unblockUser", summary = "Unblock a member", description = "Idempotent.")
   @APIResponses({

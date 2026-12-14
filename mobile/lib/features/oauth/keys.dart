@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../api/generated/export.dart' show OAuthScope;
+
 class _OAuthConsentKey extends ValueKey<String> {
   const _OAuthConsentKey(String value) : super('oauthConsent_$value');
 }
@@ -38,6 +40,27 @@ class OAuthConsentKeys {
 
   /// L'adresse de retour, entière.
   final redirectUri = const _OAuthConsentKey('redirectUri');
+
+  /// La liste des autorisations demandées (docs/LEDGER_*.md API-270,
+  /// MOB-248), une ligne par scope, et le badge « Nouveau » d'une ligne.
+  final scopeList = const _OAuthConsentKey('scopeList');
+  Key scope(OAuthScope scope) => _OAuthConsentKey('scope_${scope.json}');
+  Key scopeNew(OAuthScope scope) => _OAuthConsentKey('scopeNew_${scope.json}');
+
+  /// Ce que l'application ne pourra jamais faire, et ce que Pédalons retient.
+  final limits = const _OAuthConsentKey('limits');
+  final remember = const _OAuthConsentKey('remember');
+
+  /// Retour vers l'application sans écran (`ISSUE`, `RETURN_ERROR`).
+  final returning = const _OAuthConsentKey('returning');
+
+  /// `OFFER_RETURN` : la carte et son bouton, jamais de navigation seule.
+  final offerReturn = const _OAuthConsentKey('offerReturn');
+  final offerReturnButton = const _OAuthConsentKey('offerReturnButton');
+
+  /// Les deux demandes refusées sur place.
+  final scopeInvalid = const _OAuthConsentKey('scopeInvalid');
+  final requestUnsupported = const _OAuthConsentKey('requestUnsupported');
 
   final authorizeButton = const _OAuthConsentKey('authorize');
   final denyButton = const _OAuthConsentKey('deny');

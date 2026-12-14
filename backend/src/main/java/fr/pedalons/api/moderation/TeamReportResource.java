@@ -3,8 +3,10 @@ package fr.pedalons.api.moderation;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.moderation.request.ModerationDecisionRequest;
 import fr.pedalons.dto.moderation.response.ModerationQueueResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.ReportQueueStatus;
 import fr.pedalons.service.moderation.ModerationService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -38,6 +40,7 @@ public class TeamReportResource {
   @Inject ModerationService moderationService;
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(
       operationId = "listTeamReports",
       summary = "List the team's moderation queue",
@@ -73,6 +76,7 @@ public class TeamReportResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/resolve")
   @Operation(
       operationId = "resolveTeamReports",

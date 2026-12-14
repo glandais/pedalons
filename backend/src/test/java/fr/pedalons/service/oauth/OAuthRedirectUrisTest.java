@@ -41,6 +41,44 @@ class OAuthRedirectUrisTest {
   }
 
   @Test
+  void normalize_anHttpsAddressToThisMachineIsALoopbackOne() {
+    // Any program of the device may listen on that port (RFC 8252 §8.6, docs/LEDGER_*.md API-270).
+    assertNormalizes(
+        "https://localhost:8443/cb", "https://localhost:8443/cb", OAuthRedirectKind.LOOPBACK);
+    assertNormalizes("https://127.0.0.1/cb", "https://127.0.0.1/cb", OAuthRedirectKind.LOOPBACK);
+    assertNormalizes("https://[::1]/cb", "https://[::1]/cb", OAuthRedirectKind.LOOPBACK);
+    assertNormalizes(
+        "https://app.localhost/cb", "https://app.localhost/cb", OAuthRedirectKind.LOOPBACK);
+    assertNormalizes("https://127.1.2.3/cb", "https://127.1.2.3/cb", OAuthRedirectKind.LOOPBACK);
+    assertNormalizes("https://localhost./cb", "https://localhost./cb", OAuthRedirectKind.LOOPBACK);
+    assertNormalizes(
+        "https://0.0.0.0:8443/cb", "https://0.0.0.0:8443/cb", OAuthRedirectKind.LOOPBACK);
+    assertNormalizes(
+        "https://[0:0:0:0:0:0:0:1]/cb", "https://[0:0:0:0:0:0:0:1]/cb", OAuthRedirectKind.LOOPBACK);
+    assertNormalizes(
+        "https://[::ffff:127.0.0.1]/cb",
+        "https://[::ffff:127.0.0.1]/cb",
+        OAuthRedirectKind.LOOPBACK);
+    // A host that merely resembles it is a plain one.
+    assertNormalizes(
+        "https://localhost.example.org/cb",
+        "https://localhost.example.org/cb",
+        OAuthRedirectKind.HTTPS);
+  }
+
+  @Test
+  void match_anHttpsAddressToThisMachineIsLoopback_andStaysExact() {
+    List<String> registered = List.of("https://localhost:8443/cb");
+
+    assertEquals(
+        Optional.of(OAuthRedirectKind.LOOPBACK),
+        OAuthRedirectUris.match(registered, "https://localhost:8443/cb"));
+    // No free port for https: only the loopback http form has one.
+    assertEquals(
+        Optional.empty(), OAuthRedirectUris.match(registered, "https://localhost:9000/cb"));
+  }
+
+  @Test
   void normalize_loopbackDropsThePort() {
     assertNormalizes("http://127.0.0.1:8080/cb", "http://127.0.0.1/cb", OAuthRedirectKind.LOOPBACK);
     assertNormalizes("http://[::1]/cb", "http://[::1]/cb", OAuthRedirectKind.LOOPBACK);

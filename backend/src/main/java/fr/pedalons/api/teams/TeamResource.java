@@ -7,9 +7,11 @@ import fr.pedalons.dto.teams.response.TeamDetailDto;
 import fr.pedalons.dto.teams.response.TeamListResponse;
 import fr.pedalons.dto.teams.response.TeamTimezoneChangePreviewDto;
 import fr.pedalons.dto.teams.response.TeamTimezoneDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.enums.TeamSortBy;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.team.TeamService;
 import fr.pedalons.service.team.request.MinRole;
 import jakarta.annotation.security.PermitAll;
@@ -41,6 +43,7 @@ public class TeamResource {
   @Inject TeamService teamService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Operation(
       summary = "List public teams",
@@ -82,6 +85,7 @@ public class TeamResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{teamSlug}")
   @Operation(
       summary = "Get team by slug",
@@ -109,6 +113,7 @@ public class TeamResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @RolesAllowed("user")
   @Operation(
       summary = "Create team",
@@ -134,6 +139,7 @@ public class TeamResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/{teamSlug}")
   @Operation(summary = "Update team", description = "Update team information. Requires ADMIN role.")
   @APIResponses({
@@ -168,6 +174,7 @@ public class TeamResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{teamSlug}/timezone")
   @RolesAllowed("user")
   @Operation(
@@ -216,6 +223,7 @@ public class TeamResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/{teamSlug}/timezone/change-preview")
   @RolesAllowed("user")
   @Operation(

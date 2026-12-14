@@ -1,14 +1,18 @@
 package fr.pedalons.service.security;
 
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.auth.AuthSession;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.LiveSession;
 import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.auth.TokenClaims;
+import fr.pedalons.service.oauth.OAuthScopes;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.util.Optional;
+import java.util.Set;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jspecify.annotations.Nullable;
 
@@ -84,5 +88,28 @@ public class CallerSession {
       return true;
     }
     return live().map(l -> l.deviceClient() != null).orElse(true);
+  }
+
+  /**
+   * The scopes of the application's session behind this request, read on the session row (never on
+   * the token); empty for anyone else — the site, the app, an alias, a Karoo, a Garmin, an anonymous
+   * caller (docs/LEDGER_*.md API-270).
+   */
+  public Optional<Set<OAuthScope>> oauthScopes() {
+    return live()
+        .filter(l ->
+            l.deviceClient() != null
+                && l.deviceClient().startsWith(AuthSession.OAUTH_CLIENT_PREFIX))
+        .map(l -> OAuthScopes.parseStored(l.scope()));
+  }
+
+  /** Whether the caller may use {@code scope}: always, unless an application's session lacks it. */
+  public boolean allows(OAuthScope scope) {
+    return oauthScopes().map(s -> s.contains(scope)).orElse(true);
+  }
+
+  /** What the caller holds: every scope, unless an application's session holds fewer. */
+  public Set<OAuthScope> scopes() {
+    return oauthScopes().orElse(OAuthScope.ALL);
   }
 }

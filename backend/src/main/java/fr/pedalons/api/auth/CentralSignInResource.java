@@ -9,6 +9,7 @@ import fr.pedalons.service.auth.CentralSignInService;
 import fr.pedalons.service.auth.RefreshTokenCookieFactory;
 import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -57,6 +58,7 @@ public class CentralSignInResource {
   boolean cookieSecure;
 
   @GET
+  @NoScopeRequired
   @Path("/start")
   @PermitAll
   @Operation(
@@ -83,6 +85,7 @@ public class CentralSignInResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/authorize")
   @PermitAll
   @MainSiteOnly
@@ -160,6 +163,7 @@ public class CentralSignInResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/callback")
   @PermitAll
   @Operation(

@@ -11,6 +11,7 @@ import fr.pedalons.dto.oauth.OAuthClientListResponse;
 import fr.pedalons.dto.oauth.OAuthClientRequest;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthClientRepository;
+import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -42,6 +43,7 @@ public class OAuthClientService {
   @Inject OAuthClientRepository oauthClientRepository;
   @Inject OAuthClientDeletion oauthClientDeletion;
   @Inject AuthSessionRepository authSessionRepository;
+  @Inject OAuthConsentRepository oauthConsentRepository;
   @Inject UserRepository userRepository;
   @Inject PedalonsQueryContext pedalonsContext;
 
@@ -90,11 +92,22 @@ public class OAuthClientService {
     OAuthClient client = findOwned(id);
     String name = checkName(request.name());
     List<String> uris = OAuthRedirectUris.normalizeAll(request.redirectUris());
+    // A member accepted a name and addresses: any difference makes them accept again
+    // (docs/LEDGER_*.md API-270). Live accesses stay.
+    boolean changed = !name.equals(client.getName()) || !uris.equals(client.getRedirectUris());
     client.setName(name);
     // A new list: Hibernate's change detection compares the instance. Live accesses stay; a code
     // pending towards a removed address fails at the exchange.
     client.setRedirectUris(List.copyOf(uris));
     client.setUpdatedAt(Instant.now());
+    if (changed) {
+      // The client row first (exclusive lock, waiting for the writes that cite it), then the
+      // consents: the order of every write of the flow, the client before anything else.
+      oauthClientRepository.flush();
+      long forgotten = oauthConsentRepository.deleteByClient(client.getId());
+      LOG.infov(
+          "OAuth client {0} changed: {1} consents forgotten", client.getClientId(), forgotten);
+    }
     Map<String, Long> members = authorizedMembers(List.of(client));
     return OAuthClientDto.from(
         client, members.getOrDefault(AuthSession.OAUTH_CLIENT_PREFIX + client.getClientId(), 0L));

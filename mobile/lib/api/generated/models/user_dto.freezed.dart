@@ -28,8 +28,8 @@ mixin _$UserDto {
  String? get unitSystem;/// Preferred colour scheme. Null means the user never chose one — distinct from SYSTEM, which they did choose — so a client is free to follow the device.
  String? get theme;/// Preferred language as a BCP-47 tag. Null means the user never chose one; the client then follows the device or the domain.
  String? get language;/// Preferred IANA timezone (e.g. 'Europe/Paris'). Null means the user never chose one; the client then follows the browser.
- String? get timezone;/// Platform role (null if regular user)
- String? get platformRole;/// Connected GPS services
+ String? get timezone;/// Platform role (null if regular user, and always null for an application's token: it holds no platform right)
+ String? get platformRole;/// Connected GPS services; always empty for an application's token, which reads them as available services under the read scope
  List<GpsServiceConnectionDto>? get connectedServices;
 /// Create a copy of UserDto
 /// with the given fields replaced by the non-null parameter values.
@@ -278,11 +278,11 @@ class _UserDto implements UserDto {
 @override final  String? language;
 /// Preferred IANA timezone (e.g. 'Europe/Paris'). Null means the user never chose one; the client then follows the browser.
 @override final  String? timezone;
-/// Platform role (null if regular user)
+/// Platform role (null if regular user, and always null for an application's token: it holds no platform right)
 @override final  String? platformRole;
-/// Connected GPS services
+/// Connected GPS services; always empty for an application's token, which reads them as available services under the read scope
  final  List<GpsServiceConnectionDto>? _connectedServices;
-/// Connected GPS services
+/// Connected GPS services; always empty for an application's token, which reads them as available services under the read scope
 @override List<GpsServiceConnectionDto>? get connectedServices {
   final value = _connectedServices;
   if (value == null) return null;

@@ -208,7 +208,20 @@ const screens: Record<string, Screen> = {
   forgotPassword: { roles: ['anonymous'], sees: heading('Mot de passe oublié') },
   resetPassword: { roles: EVERYONE, sees: heading('Lien invalide') },
   // Without the application's parameters, the consent screen says the link is incomplete.
-  oauthAuthorize: { roles: SIGNED_IN, sees: heading('Demande invalide') },
+  // The route is public for `prompt=none` only (docs/LEDGER_*.md WEB-316): without it the page
+  // guards itself, and an anonymous visitor goes to the login page.
+  oauthAuthorize: {
+    roles: SIGNED_IN,
+    sees: heading('Demande invalide'),
+    otherwise: {
+      anonymous: {
+        why: 'the consent screen needs a session unless the application asks prompt=none',
+        lands: () => '/connexion',
+        sees: (main) =>
+          expect(main.getByRole('button', { name: 'Se connecter', exact: true })).toBeVisible(),
+      },
+    },
+  },
   deviceVerifyGarmin: { roles: SIGNED_IN, sees: heading('Entrez le code') },
   deviceVerifyKaroo: { roles: SIGNED_IN, sees: heading('Entrez le code') },
   // The Karoo's fallback QR: the Hammerhead step alone. Offered on localhost by the beforeAll, else

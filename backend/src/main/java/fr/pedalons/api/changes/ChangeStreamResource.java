@@ -2,7 +2,9 @@ package fr.pedalons.api.changes;
 
 import fr.pedalons.dto.changes.response.ChangeEventDto;
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.change.ChangeStreamService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -27,6 +29,7 @@ public class ChangeStreamResource {
   @Inject ChangeStreamService changeStreamService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Produces(MediaType.SERVER_SENT_EVENTS)
   @Operation(
       summary = "Stream change signals",

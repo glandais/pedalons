@@ -7,6 +7,7 @@ import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../widgets/authorized_applications_section.dart';
 import '../widgets/connected_services_section.dart';
 import '../widgets/paired_devices_section.dart';
 import '../widgets/profile_subpage.dart';
@@ -31,11 +32,13 @@ class ProfileDevicesPage extends ConsumerWidget {
       onRefresh: () async {
         ref.invalidate(availableGpsProvider);
         ref.invalidate(pairedDevicesProvider);
+        ref.invalidate(authorizedApplicationsProvider);
         try {
           await Future.wait(<Future<void>>[
             refreshCurrentUser(ref),
             ref.read(availableGpsProvider.future),
             ref.read(pairedDevicesProvider.future),
+            ref.read(authorizedApplicationsProvider.future),
           ]);
         } catch (_) {
           // L'échec se rend par l'état d'erreur de chaque carte.
@@ -52,6 +55,12 @@ class ProfileDevicesPage extends ConsumerWidget {
           child: ProfileSection(
             title: 'profile.devices.title'.tr(),
             child: const PairedDevicesCard(),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: ProfileSection(
+            title: 'profile.authorizedApps.title'.tr(),
+            child: const AuthorizedApplicationsCard(),
           ),
         ),
         SliverToBoxAdapter(

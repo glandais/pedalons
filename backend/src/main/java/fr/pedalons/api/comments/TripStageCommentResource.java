@@ -7,7 +7,9 @@ import fr.pedalons.dto.comments.response.CommentDto;
 import fr.pedalons.dto.comments.response.CommentListResponse;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.enums.EntityType;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.comment.CommentService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -38,6 +40,7 @@ public class TripStageCommentResource {
   @Inject CommentService commentService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Operation(
       operationId = "listTripStageComments",
       summary = "List trip stage comments",
@@ -67,6 +70,7 @@ public class TripStageCommentResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Operation(operationId = "createTripStageComment", summary = "Create trip stage comment")
   @APIResponses({
     @APIResponse(
@@ -88,6 +92,7 @@ public class TripStageCommentResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{commentId}")
   @Operation(operationId = "deleteTripStageComment", summary = "Delete trip stage comment")
   @APIResponses({

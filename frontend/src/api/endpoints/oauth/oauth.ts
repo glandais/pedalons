@@ -359,7 +359,7 @@ export const prefetchOpenidConfigurationQuery = async <
 }
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize.
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.
  * @summary Approve an OAuth authorization request
  */
 export const oauthAuthorize = (
@@ -423,7 +423,7 @@ export type OauthAuthorizeMutationError = ErrorType<ErrorResponse | void>
 export type OauthAuthorizeMutationVariables = { data: BodyType<OAuthAuthorizeRequest> }
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize.
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.
  * @summary Approve an OAuth authorization request
  */
 export const useOauthAuthorize = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
@@ -446,7 +446,7 @@ export const useOauthAuthorize = <TError = ErrorType<ErrorResponse | void>, TCon
   return useMutation(getOauthAuthorizeMutationOptions(options), queryClient)
 }
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export const oauthAuthorizationRequest = (
@@ -466,7 +466,7 @@ export const getOauthAuthorizationRequestQueryKey = (params?: OauthAuthorization
 
 export const getOauthAuthorizationRequestQueryOptions = <
   TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   params?: OauthAuthorizationRequestParams,
   options?: {
@@ -494,15 +494,15 @@ export const getOauthAuthorizationRequestQueryOptions = <
 export type OauthAuthorizationRequestQueryResult = NonNullable<
   Awaited<ReturnType<typeof oauthAuthorizationRequest>>
 >
-export type OauthAuthorizationRequestQueryError = ErrorType<ErrorResponse | void>
+export type OauthAuthorizationRequestQueryError = ErrorType<ErrorResponse>
 
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export function useOauthAuthorizationRequest<
   TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   params: undefined | OauthAuthorizationRequestParams,
   options: {
@@ -522,12 +522,12 @@ export function useOauthAuthorizationRequest<
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export function useOauthAuthorizationRequest<
   TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   params?: OauthAuthorizationRequestParams,
   options?: {
@@ -547,12 +547,12 @@ export function useOauthAuthorizationRequest<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export function useOauthAuthorizationRequest<
   TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   params?: OauthAuthorizationRequestParams,
   options?: {
@@ -564,12 +564,12 @@ export function useOauthAuthorizationRequest<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export function useOauthAuthorizationRequest<
   TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   params?: OauthAuthorizationRequestParams,
   options?: {
@@ -590,12 +590,12 @@ export function useOauthAuthorizationRequest<
 }
 
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export const prefetchOauthAuthorizationRequestQuery = async <
   TData = Awaited<ReturnType<typeof oauthAuthorizationRequest>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   queryClient: QueryClient,
   params?: OauthAuthorizationRequestParams,
@@ -850,7 +850,7 @@ export const useOauthRevoke = <TError = ErrorType<OAuthErrorResponse>, TContext 
   return useMutation(getOauthRevokeMutationOptions(options), queryClient)
 }
 /**
- * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
+ * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access.
  * @summary Exchange an authorization code, or refresh an access token
  */
 export const oauthToken = (
@@ -876,6 +876,9 @@ export const oauthToken = (
   }
   if (oauthTokenBody.refresh_token !== undefined) {
     formUrlEncoded.append(`refresh_token`, oauthTokenBody.refresh_token)
+  }
+  if (oauthTokenBody.scope !== undefined) {
+    formUrlEncoded.append(`scope`, oauthTokenBody.scope)
   }
 
   return axiosMutator<OAuthTokenResponse>(
@@ -934,7 +937,7 @@ export type OauthTokenMutationError = ErrorType<OAuthErrorResponse>
 export type OauthTokenMutationVariables = { data: BodyType<OauthTokenBody> }
 
 /**
- * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.
+ * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access.
  * @summary Exchange an authorization code, or refresh an access token
  */
 export const useOauthToken = <TError = ErrorType<OAuthErrorResponse>, TContext = unknown>(
@@ -973,7 +976,7 @@ export const oauthUserinfoPost = (
 export const getOauthUserinfoPostMutationKey = () => ['oauthUserinfoPost'] as const
 
 export const getOauthUserinfoPostMutationOptions = <
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1002,13 +1005,13 @@ export type OauthUserinfoPostMutationResult = NonNullable<
   Awaited<ReturnType<typeof oauthUserinfoPost>>
 >
 
-export type OauthUserinfoPostMutationError = ErrorType<ErrorResponse | void>
+export type OauthUserinfoPostMutationError = ErrorType<ErrorResponse>
 
 /**
  * Same answer as the GET. The access token comes from the Authorization header only: an access_token form field (RFC 6750 §2.2) is not supported and the body is ignored.
  * @summary Identity of the signed-in user, by POST (OpenID Connect Core §5.3.1)
  */
-export const useOauthUserinfoPost = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
+export const useOauthUserinfoPost = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof oauthUserinfoPost>>,
@@ -1023,7 +1026,7 @@ export const useOauthUserinfoPost = <TError = ErrorType<ErrorResponse | void>, T
   return useMutation(getOauthUserinfoPostMutationOptions(options), queryClient)
 }
 /**
- * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.
  * @summary Identity of the signed-in user (OpenID Connect UserInfo)
  */
 export const oauthUserinfo = (
@@ -1042,7 +1045,7 @@ export const getOauthUserinfoQueryKey = () => {
 
 export const getOauthUserinfoQueryOptions = <
   TData = Awaited<ReturnType<typeof oauthUserinfo>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>>
   request?: SecondParameter<typeof axiosMutator>
@@ -1062,15 +1065,15 @@ export const getOauthUserinfoQueryOptions = <
 }
 
 export type OauthUserinfoQueryResult = NonNullable<Awaited<ReturnType<typeof oauthUserinfo>>>
-export type OauthUserinfoQueryError = ErrorType<ErrorResponse | void>
+export type OauthUserinfoQueryError = ErrorType<ErrorResponse>
 
 /**
- * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.
  * @summary Identity of the signed-in user (OpenID Connect UserInfo)
  */
 export function useOauthUserinfo<
   TData = Awaited<ReturnType<typeof oauthUserinfo>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>> &
@@ -1087,12 +1090,12 @@ export function useOauthUserinfo<
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.
  * @summary Identity of the signed-in user (OpenID Connect UserInfo)
  */
 export function useOauthUserinfo<
   TData = Awaited<ReturnType<typeof oauthUserinfo>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>> &
@@ -1109,12 +1112,12 @@ export function useOauthUserinfo<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.
  * @summary Identity of the signed-in user (OpenID Connect UserInfo)
  */
 export function useOauthUserinfo<
   TData = Awaited<ReturnType<typeof oauthUserinfo>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>>
@@ -1123,12 +1126,12 @@ export function useOauthUserinfo<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.
  * @summary Identity of the signed-in user (OpenID Connect UserInfo)
  */
 export function useOauthUserinfo<
   TData = Awaited<ReturnType<typeof oauthUserinfo>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthUserinfo>>, TError, TData>>
@@ -1146,12 +1149,12 @@ export function useOauthUserinfo<
 }
 
 /**
- * Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.
+ * Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.
  * @summary Identity of the signed-in user (OpenID Connect UserInfo)
  */
 export const prefetchOauthUserinfoQuery = async <
   TData = Awaited<ReturnType<typeof oauthUserinfo>>,
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
 >(
   queryClient: QueryClient,
   options?: {

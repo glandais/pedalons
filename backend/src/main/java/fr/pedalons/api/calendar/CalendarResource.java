@@ -5,8 +5,11 @@ import fr.pedalons.dto.calendar.request.AuthMode;
 import fr.pedalons.dto.calendar.response.CalendarEventsResponse;
 import fr.pedalons.dto.calendar.response.CalendarTokenDto;
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.calendar.CalendarService;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -33,6 +36,7 @@ public class CalendarResource {
   @Inject CalendarService calendarService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/events")
   @RolesAllowed("user")
   @Operation(
@@ -107,6 +111,7 @@ public class CalendarResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/ics")
   @PermitAll
   @Produces("text/calendar")

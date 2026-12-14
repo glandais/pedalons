@@ -60,6 +60,8 @@ test('a member declares an application from their profile and sees its generated
   await hydrated(declare)
   await declare.click()
   const dialog = page.getByRole('dialog')
+  // Only an edit warns that renaming asks the people who consented again.
+  await expect(dialog.getByTestId('oauth-client-edit-warning')).toHaveCount(0)
   await dialog.getByRole('textbox', { name: /^Nom/ }).fill('Carnet e2e')
   await dialog.getByRole('textbox', { name: 'Adresse de retour 1' }).fill(REDIRECT_URI)
   await dialog.getByRole('button', { name: 'Enregistrer' }).click()
@@ -147,6 +149,10 @@ test('the consent screen names the registered application, never its owner, and 
   await expect(page.getByText(owner.user.displayName)).toHaveCount(0)
   expect(await page.content()).not.toContain(owner.user.displayName)
   expect(await page.content()).not.toContain(owner.user.email)
+
+  // The scope asked for is the only line: « openid ».
+  await expect(consent.locator('[data-scope]')).toHaveCount(1)
+  await expect(consent.locator('[data-scope="OPENID"]')).toBeVisible()
 
   const authorize = consent.getByRole('button', { name: 'Autoriser', exact: true })
   await hydrated(authorize)
@@ -259,7 +265,9 @@ test('a loopback application is served on whatever port it asks, and the screen 
     redirect_uri: 'http://127.0.0.1:49152/callback',
   })
   await page.goto(`/oauth/authorize?${query}`)
-  await expect(page.getByText(/application installée sur cet appareil/)).toBeVisible()
+  await expect(
+    page.getByText(/Le code partira vers une application installée sur cet appareil/)
+  ).toBeVisible()
   const authorize = page.getByRole('button', { name: 'Autoriser', exact: true })
   await hydrated(authorize)
   await authorize.click()
@@ -286,6 +294,7 @@ test('renaming an application renames it for the people who use it', async ({
   await menu.click()
   await page.getByRole('menuitem', { name: 'Modifier' }).click()
   const dialog = page.getByRole('dialog')
+  await expect(dialog.getByTestId('oauth-client-edit-warning')).toBeVisible()
   const name = dialog.getByRole('textbox', { name: /^Nom/ })
   await name.fill('Nouveau nom')
   await dialog.getByRole('button', { name: 'Enregistrer' }).click()
@@ -296,7 +305,9 @@ test('renaming an application renames it for the people who use it', async ({
   const other = await pageAs(browser, member)
   try {
     await other.page.goto('/profil/appareils')
-    await expect(other.page.getByText('Application « Nouveau nom »')).toBeVisible()
+    await expect(
+      other.page.getByTestId('oauth-authorized-application').filter({ hasText: 'Nouveau nom' })
+    ).toBeVisible()
   } finally {
     await other.context.close()
   }

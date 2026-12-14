@@ -194,7 +194,7 @@ class OAuthClientDeletionRaceTest extends AbstractBaseTest {
     AtomicReference<Throwable> deletionFailure = new AtomicReference<>();
 
     firstHoldsThenSecondRuns(
-        () -> refreshed.set(oauthService.refresh("refresh-1", clientId)),
+        () -> refreshed.set(oauthService.refresh("refresh-1", clientId, null)),
         () -> {
           try {
             deleteTheClient();
@@ -219,7 +219,7 @@ class OAuthClientDeletionRaceTest extends AbstractBaseTest {
         this::deleteTheClientJoiningTheTransaction,
         () -> {
           try {
-            refreshed.set(oauthService.refresh("refresh-2", clientId));
+            refreshed.set(oauthService.refresh("refresh-2", clientId, null));
           } catch (Throwable t) {
             refreshFailure.set(t);
           }

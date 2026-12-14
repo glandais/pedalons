@@ -13,8 +13,15 @@ _OAuthAuthorizationRequestDto _$OAuthAuthorizationRequestDtoFromJson(
   applicationName: json['applicationName'] as String,
   redirectUri: json['redirectUri'] as String,
   redirectKind: json['redirectKind'] as String,
-  scopes: (json['scopes'] as List<dynamic>).map((e) => e as String).toList(),
+  scopes: (json['scopes'] as List<dynamic>)
+      .map((e) => OAuthScope.fromJson(e as String))
+      .toList(),
   denyRedirectUri: json['denyRedirectUri'] as String,
+  newScopes: (json['newScopes'] as List<dynamic>)
+      .map((e) => OAuthScope.fromJson(e as String))
+      .toList(),
+  decision: json['decision'] as String,
+  errorRedirectUri: json['errorRedirectUri'] as String?,
 );
 
 Map<String, dynamic> _$OAuthAuthorizationRequestDtoToJson(
@@ -24,6 +31,9 @@ Map<String, dynamic> _$OAuthAuthorizationRequestDtoToJson(
   'applicationName': instance.applicationName,
   'redirectUri': instance.redirectUri,
   'redirectKind': instance.redirectKind,
-  'scopes': instance.scopes,
+  'scopes': instance.scopes.map((e) => e.toJson()).toList(),
   'denyRedirectUri': instance.denyRedirectUri,
+  'newScopes': instance.newScopes.map((e) => e.toJson()).toList(),
+  'decision': instance.decision,
+  'errorRedirectUri': instance.errorRedirectUri,
 };

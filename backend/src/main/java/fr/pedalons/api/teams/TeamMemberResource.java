@@ -7,9 +7,11 @@ import fr.pedalons.dto.teams.request.UpdateMemberRoleRequest;
 import fr.pedalons.dto.teams.response.MemberDto;
 import fr.pedalons.dto.teams.response.MemberListResponse;
 import fr.pedalons.enums.MemberSortBy;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.team.TeamMembershipService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -35,6 +37,7 @@ public class TeamMemberResource {
   @Inject TeamMembershipService membershipService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Operation(
       summary = "Get team members",
       description =
@@ -102,6 +105,7 @@ public class TeamMemberResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/join")
   @Operation(summary = "Join team", description = "Request to join a team")
   @APIResponses({
@@ -137,6 +141,7 @@ public class TeamMemberResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/leave")
   @Operation(summary = "Leave team", description = "Leave a team")
   @APIResponses({
@@ -163,6 +168,7 @@ public class TeamMemberResource {
   }
 
   @POST
+  @MemberSessionOnly
   @Operation(
       summary = "Add team member",
       description =

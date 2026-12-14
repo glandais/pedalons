@@ -14,11 +14,13 @@ import fr.pedalons.dto.users.response.UserDto;
 import fr.pedalons.enums.ThemePreference;
 import fr.pedalons.enums.UnitSystem;
 import fr.pedalons.repository.auth.AuthSessionRepository;
+import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.gps.sync.GpsRouteSyncService;
 import fr.pedalons.service.limits.PlannerQuota;
+import fr.pedalons.service.security.CallerSession;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
 import fr.pedalons.service.team.TeamService;
@@ -52,6 +54,10 @@ public class UserService {
 
   @Inject AuthSessionRepository authSessionRepository;
 
+  @Inject OAuthConsentRepository oauthConsentRepository;
+
+  @Inject CallerSession callerSession;
+
   @Inject UserRepository userRepository;
 
   @Inject PedalonsQueryContext pedalonsContext;
@@ -80,6 +86,11 @@ public class UserService {
    * disconnected and send the member to connect them again.
    */
   public UserDto toDto(User user) {
+    // An application's token holds no platform right and sees no connected service
+    // (docs/LEDGER_*.md API-270).
+    if (callerSession.oauthScopes().isPresent()) {
+      return UserDto.forApplication(user, plannerQuota.personalQuota(user));
+    }
     // Their route sync state in one query for all of them (docs/LEDGER_*.md API-120).
     List<GpsServiceConnectionDto> connections =
         gpsRouteSyncService.toDtos(
@@ -194,7 +205,11 @@ public class UserService {
       // The reviewer sees the deletion go through — signed out, as after a real one — but nothing
       // is erased: they sign in again with the same credentials and find the same data.
       LOG.infof("Deletion of protected account %d skipped; its sessions are revoked", userId);
-      QuarkusTransaction.requiringNew().run(() -> authSessionRepository.revokeAllByUserId(userId));
+      QuarkusTransaction.requiringNew()
+          .run(() -> {
+            authSessionRepository.revokeAllByUserId(userId);
+            oauthConsentRepository.deleteByUser(userId);
+          });
       return;
     }
     QuarkusTransaction.requiringNew().run(() -> checkDeletable(userId, domainId));

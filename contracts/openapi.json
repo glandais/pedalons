@@ -1482,6 +1482,47 @@
           }
         }
       },
+      "AuthorizedApplicationDto" : {
+        "description" : "An application the current user authorized, and what they gave it",
+        "type" : "object",
+        "required" : [ "clientId", "applicationName", "scopes", "remembered", "authorizedAt", "activeSessions" ],
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "description" : "Public client_id of the application"
+          },
+          "applicationName" : {
+            "type" : "string",
+            "description" : "The name its owner registered, not verified by the platform; the client_id for an application deleted and not swept yet"
+          },
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OAuthScope"
+            },
+            "description" : "What the user accepted, in the canonical order; without a remembered consent, the union of what its live accesses hold"
+          },
+          "remembered" : {
+            "type" : "boolean",
+            "description" : "Whether a consent is remembered: false for an access opened before the scopes existed or by an app 1.0.0 to 1.3.5, which will ask again"
+          },
+          "authorizedAt" : {
+            "description" : "The first consent, else the oldest live access of the application",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "lastUsedAt" : {
+            "description" : "The most recent use of the consent or of a live access",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "activeSessions" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Live accesses of this application for this user"
+          }
+        }
+      },
       "BlockedUsersResponse" : {
         "description" : "The members the current user blocked, most recent first",
         "type" : "object",
@@ -2200,7 +2241,7 @@
           },
           "canComment" : {
             "type" : "boolean",
-            "description" : "Whether the caller may read and write the comment thread: a member of the team or a platform admin, whatever the entity's visibility. Absent on the types that carry no comments (team pages, ads)."
+            "description" : "Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads)."
           },
           "canSeeParticipants" : {
             "type" : "boolean",
@@ -3007,7 +3048,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -4827,7 +4868,7 @@
       "OAuthAuthorizationRequestDto" : {
         "description" : "What the consent screen shows, read from a validated authorization request",
         "type" : "object",
-        "required" : [ "clientId", "applicationName", "redirectUri", "redirectKind", "scopes", "denyRedirectUri" ],
+        "required" : [ "clientId", "applicationName", "redirectUri", "redirectKind", "scopes", "denyRedirectUri", "newScopes", "decision" ],
         "properties" : {
           "clientId" : {
             "type" : "string",
@@ -4849,15 +4890,35 @@
           "scopes" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
+              "$ref" : "#/components/schemas/OAuthScope"
             },
-            "description" : "Scopes the server knows among those asked (openid, profile, email)"
+            "description" : "The scopes the application asks for, closed under the ladder read < participate < content < team_admin (asking for content gives read, participate and content), in the canonical order (docs/LEDGER_*.md API-270)"
           },
           "denyRedirectUri" : {
             "type" : "string",
             "description" : "Where « Refuser » sends the browser: redirect_uri with error=access_denied, state and iss (RFC 9207)"
+          },
+          "newScopes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OAuthScope"
+            },
+            "description" : "The scopes the member never accepted from this application: all of them without a remembered consent, else those the consent lacks. The screen marks them « new » when they are not all of scopes."
+          },
+          "decision" : {
+            "description" : "What to do: ASK shows the consent screen; ISSUE approves without a screen (POST /api/oauth/authorize with remembered=true); RETURN_ERROR sends the browser to errorRedirectUri without a click; OFFER_RETURN offers a card and a click to it, never an automatic redirect.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/OAuthAuthorizeDecision"
+          },
+          "errorRedirectUri" : {
+            "type" : "string",
+            "description" : "redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none."
           }
         }
+      },
+      "OAuthAuthorizeDecision" : {
+        "type" : "string",
+        "enum" : [ "ASK", "ISSUE", "RETURN_ERROR", "OFFER_RETURN" ]
       },
       "OAuthAuthorizeRequest" : {
         "description" : "Approval of an OAuth 2.0 authorization request by the signed-in user",
@@ -4893,17 +4954,21 @@
           },
           "confirmed" : {
             "type" : "boolean",
-            "description" : "Must be true: the user explicitly confirmed, on a screen naming the application and where the code goes"
+            "description" : "Must be true: the user confirmed, on this screen or, with remembered, on an earlier one that named the application, where the code goes and its scopes"
           },
           "scope" : {
             "type" : "string",
-            "description" : "Space-separated scopes (scope): openid, profile, email. Others are ignored. With openid, the exchange also returns an id_token.",
+            "description" : "Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Required since 21.0.0 on /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it. Present and unknown or empty: OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.",
             "maxLength" : 500
           },
           "nonce" : {
             "type" : "string",
             "description" : "Value copied into the id_token (nonce); only with the openid scope",
             "maxLength" : 500
+          },
+          "remembered" : {
+            "type" : "boolean",
+            "description" : "True to approve without the consent screen (the decision ISSUE of GET /api/oauth/authorize): the server checks the member's remembered consent covers the scopes and that the return address is a plain https one, else OAUTH_CONSENT_REQUIRED. Absent or false: the member pressed « Autoriser », and the consent is remembered."
           }
         }
       },
@@ -5015,7 +5080,7 @@
         "properties" : {
           "error" : {
             "type" : "string",
-            "description" : "invalid_request, invalid_grant or unsupported_grant_type"
+            "description" : "invalid_request, invalid_grant, invalid_scope or unsupported_grant_type"
           },
           "error_description" : {
             "type" : "string",
@@ -5027,10 +5092,14 @@
         "type" : "string",
         "enum" : [ "HTTPS", "LOOPBACK", "PRIVATE_SCHEME" ]
       },
+      "OAuthScope" : {
+        "type" : "string",
+        "enum" : [ "OPENID", "PROFILE", "EMAIL", "READ", "PARTICIPATE", "CONTENT", "TEAM_ADMIN" ]
+      },
       "OAuthServerMetadata" : {
         "description" : "OpenID Connect discovery / OAuth 2.0 authorization server metadata",
         "type" : "object",
-        "required" : [ "issuer", "authorization_endpoint", "token_endpoint", "userinfo_endpoint", "jwks_uri", "revocation_endpoint", "scopes_supported", "response_types_supported", "response_modes_supported", "grant_types_supported", "code_challenge_methods_supported", "token_endpoint_auth_methods_supported", "revocation_endpoint_auth_methods_supported", "subject_types_supported", "id_token_signing_alg_values_supported", "claims_supported", "request_parameter_supported", "request_uri_parameter_supported", "claims_parameter_supported", "authorization_response_iss_parameter_supported" ],
+        "required" : [ "issuer", "authorization_endpoint", "token_endpoint", "userinfo_endpoint", "jwks_uri", "revocation_endpoint", "scopes_supported", "prompt_values_supported", "response_types_supported", "response_modes_supported", "grant_types_supported", "code_challenge_methods_supported", "token_endpoint_auth_methods_supported", "revocation_endpoint_auth_methods_supported", "subject_types_supported", "id_token_signing_alg_values_supported", "claims_supported", "request_parameter_supported", "request_uri_parameter_supported", "claims_parameter_supported", "authorization_response_iss_parameter_supported" ],
         "properties" : {
           "issuer" : {
             "type" : "string",
@@ -5061,7 +5130,14 @@
             "items" : {
               "type" : "string"
             },
-            "description" : "Scopes"
+            "description" : "The seven scopes: openid, profile, email, read, participate, content, team_admin"
+          },
+          "prompt_values_supported" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "The prompt values handled: none and consent"
           },
           "response_types_supported" : {
             "type" : "array",
@@ -5147,7 +5223,7 @@
       "OAuthTokenResponse" : {
         "description" : "OAuth 2.0 token response (RFC 6749 §5.1)",
         "type" : "object",
-        "required" : [ "access_token", "token_type", "expires_in" ],
+        "required" : [ "access_token", "token_type", "expires_in", "scope" ],
         "properties" : {
           "access_token" : {
             "type" : "string",
@@ -5172,14 +5248,14 @@
           },
           "scope" : {
             "type" : "string",
-            "description" : "The scopes granted, when the authorization asked for openid"
+            "description" : "The scopes the access holds, space-separated, in the canonical order; always present. Cross it with the member's role in each team: a scope never grants more than the role allows."
           }
         }
       },
       "OidcUserInfoResponse" : {
         "description" : "OpenID Connect UserInfo claims of the signed-in user",
         "type" : "object",
-        "required" : [ "sub", "name", "email", "email_verified" ],
+        "required" : [ "sub" ],
         "properties" : {
           "sub" : {
             "type" : "string",
@@ -5187,27 +5263,27 @@
           },
           "name" : {
             "type" : "string",
-            "description" : "Display name"
+            "description" : "Display name; with the profile scope only"
           },
           "email" : {
             "type" : "string",
-            "description" : "E-mail address"
+            "description" : "E-mail address; with the email scope only"
           },
           "email_verified" : {
             "type" : "boolean",
-            "description" : "Whether the e-mail address was verified"
+            "description" : "Whether the e-mail address was verified; with the email scope only"
           },
           "picture" : {
             "type" : "string",
-            "description" : "Absolute URL of the avatar; absent without one"
+            "description" : "Absolute URL of the avatar; with the profile scope, absent without an avatar"
           },
           "locale" : {
             "type" : "string",
-            "description" : "BCP-47 language tag; absent when not chosen"
+            "description" : "BCP-47 language tag; with the profile scope, absent when not chosen"
           },
           "zoneinfo" : {
             "type" : "string",
-            "description" : "IANA time zone; absent when not chosen"
+            "description" : "IANA time zone; with the profile scope, absent when not chosen"
           }
         }
       },
@@ -10606,7 +10682,7 @@
             "description" : "Whether team members may reach this user through the classified-ad relay. True unless they explicitly opted out, so an account that predates the preference is contactable."
           },
           "platformRole" : {
-            "description" : "Platform role (null if regular user)",
+            "description" : "Platform role (null if regular user, and always null for an application's token: it holds no platform right)",
             "type" : "string",
             "$ref" : "#/components/schemas/PlatformRole"
           },
@@ -10619,7 +10695,7 @@
             "items" : {
               "$ref" : "#/components/schemas/GpsServiceConnectionDto"
             },
-            "description" : "Connected GPS services"
+            "description" : "Connected GPS services; always empty for an application's token, which reads them as available services under the read scope"
           },
           "plannerQuota" : {
             "description" : "Where the user's personal route planner quota stands this month: the saves of a track drawn on the map in the GPX tools (docs/LEDGER_*.md BILL-10). limit is null — unlimited — for an organizer or an administrator of an unlocked team of this site. Clients show no counter; they close « create a route » in the GPX tools when used >= limit already.",
@@ -11313,7 +11389,7 @@
     "description" : "Notification inbox and preferences"
   }, {
     "name" : "OAuth",
-    "description" : "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Register the application first in Profile > Devices and services > My applications: its client_id is generated and its return addresses (redirect_uri) are compared exactly. Then send the browser to the site's /oauth/authorize, and exchange the code on /api/oauth/token; the refresh takes client_id too. With the openid scope the exchange also returns an id_token (OpenID Connect), verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and /api/oauth/revoke ends an application's access. The two discovery documents are at /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No client secret, no scopes beyond openid, profile and email, which filter nothing: the access token is the bearer JWT every secured operation takes."
+    "description" : "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Register the application first in Profile > Devices and services > My applications: its client_id is generated and its return addresses (redirect_uri) are compared exactly. Then send the browser to the site's /oauth/authorize, and exchange the code on /api/oauth/token; the refresh takes client_id too. With the openid scope the exchange also returns an id_token (OpenID Connect), verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and /api/oauth/revoke ends an application's access. The two discovery documents are at /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No client secret. The scope parameter is required and case sensitive: openid, profile, email (identity) and read < participate < content < team_admin (data, a ladder: asking for content gives read and participate too). The access token is the bearer JWT every secured operation takes, but an operation refuses it with 403 insufficient_scope (WWW-Authenticate: Bearer error=\"insufficient_scope\", scope=\"…\") when the scopes of the application do not cover it, and a scope never gives more than the member's role in each team. Some operations are never open to an application: the account, the devices and the other applications, the invitations and the roles, permanent deletion. prompt=none and prompt=consent are understood; prompt=login, any other prompt and max_age are refused in place."
   }, {
     "name" : "OAuth applications",
     "description" : "Applications the current user declared for the OAuth flow"
@@ -14054,6 +14130,16 @@
         "operationId" : "listPasskeys",
         "tags" : [ "Passkeys" ],
         "responses" : {
+          "403" : {
+            "description" : "Not available to an external application or a paired device",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "List of passkeys",
             "content" : {
@@ -14076,9 +14162,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -15782,6 +15865,16 @@
           }
         } ],
         "responses" : {
+          "403" : {
+            "description" : "Not available to an external application or a paired device",
+            "content" : {
+              "application/zip" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "The export archive",
             "content" : {
@@ -16252,6 +16345,16 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "Not available to an external application or a paired device",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "The connection, with its new sync state",
             "content" : {
@@ -16281,9 +16384,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -17880,7 +17980,7 @@
     "/api/oauth/authorize" : {
       "post" : {
         "summary" : "Approve an OAuth authorization request",
-        "description" : "Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize.",
+        "description" : "Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.",
         "operationId" : "oauthAuthorize",
         "tags" : [ "OAuth" ],
         "requestBody" : {
@@ -17915,7 +18015,7 @@
             }
           },
           "400" : {
-            "description" : "Invalid request: an unknown client_id, a redirect_uri that is not one of the application's registered ones, a challenge that is not S256, or no explicit confirmation",
+            "description" : "Invalid request: an unknown client_id, a redirect_uri that is not one of the application's registered ones, a challenge that is not S256, no explicit confirmation, OAUTH_SCOPE_INVALID (a scope that is present and empty or unknown), or OAUTH_CONSENT_REQUIRED (remembered without a consent that covers the scopes, or towards an address that is not a plain https one)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -17934,7 +18034,7 @@
       },
       "get" : {
         "summary" : "Read an OAuth authorization request before showing it",
-        "description" : "Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected.",
+        "description" : "Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).",
         "operationId" : "oauthAuthorizationRequest",
         "tags" : [ "OAuth" ],
         "parameters" : [ {
@@ -17956,7 +18056,19 @@
             "type" : "string"
           }
         }, {
+          "name" : "max_age",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "name" : "nonce",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "prompt",
           "in" : "query",
           "schema" : {
             "type" : "string"
@@ -17994,7 +18106,7 @@
         } ],
         "responses" : {
           "403" : {
-            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
+            "description" : "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site; FORBIDDEN: an application's or a device's token",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -18014,7 +18126,7 @@
             }
           },
           "400" : {
-            "description" : "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN or OAUTH_REDIRECT_URI_NOT_REGISTERED",
+            "description" : "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED, OAUTH_SCOPE_INVALID or OAUTH_REQUEST_UNSUPPORTED",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -18024,12 +18136,16 @@
             }
           },
           "401" : {
-            "description" : "Not Authorized"
+            "description" : "Not signed in, unless prompt=none",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
-        },
-        "security" : [ {
-          "SecurityScheme" : [ "user" ]
-        } ]
+        }
       }
     },
     "/api/oauth/jwks" : {
@@ -18104,7 +18220,7 @@
     "/api/oauth/token" : {
       "post" : {
         "summary" : "Exchange an authorization code, or refresh an access token",
-        "description" : "The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile.",
+        "description" : "The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access.",
         "operationId" : "oauthToken",
         "tags" : [ "OAuth" ],
         "requestBody" : {
@@ -18130,6 +18246,9 @@
                   },
                   "refresh_token" : {
                     "type" : "string"
+                  },
+                  "scope" : {
+                    "type" : "string"
                   }
                 }
               }
@@ -18149,7 +18268,7 @@
             }
           },
           "400" : {
-            "description" : "invalid_request, invalid_grant or unsupported_grant_type",
+            "description" : "invalid_request, invalid_grant, invalid_scope or unsupported_grant_type",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -18189,7 +18308,14 @@
             }
           },
           "403" : {
-            "description" : "Not Allowed"
+            "description" : "INSUFFICIENT_SCOPE: the access lacks the openid scope",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security" : [ {
@@ -18198,7 +18324,7 @@
       },
       "get" : {
         "summary" : "Identity of the signed-in user (OpenID Connect UserInfo)",
-        "description" : "Takes the access token as a bearer. Gives sub, name, email, email_verified, picture, locale and zoneinfo, whatever scope was asked; never the platform role or any internal field.",
+        "description" : "Takes the access token as a bearer, which needs the openid scope. Gives sub; with the profile scope name, picture, locale and zoneinfo; with the email scope email and email_verified. Never the platform role or any internal field.",
         "operationId" : "oauthUserinfo",
         "tags" : [ "OAuth" ],
         "responses" : {
@@ -18223,7 +18349,14 @@
             }
           },
           "403" : {
-            "description" : "Not Allowed"
+            "description" : "INSUFFICIENT_SCOPE: the access lacks the openid scope",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security" : [ {
@@ -30493,6 +30626,107 @@
         } ]
       }
     },
+    "/api/users/me/authorized-applications" : {
+      "get" : {
+        "summary" : "List the applications I authorized",
+        "description" : "One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.",
+        "operationId" : "listMyAuthorizedApplications",
+        "tags" : [ "OAuth applications" ],
+        "responses" : {
+          "200" : {
+            "description" : "The applications",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AuthorizedApplicationDto"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "An application's or a device's token cannot list the accesses",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/users/me/authorized-applications/{clientId}" : {
+      "delete" : {
+        "summary" : "Withdraw an application's access",
+        "description" : "Forgets the user's consent, ends every access of theirs to this application and deletes the codes still pending, at once. The application must ask again.",
+        "operationId" : "revokeMyAuthorizedApplication",
+        "tags" : [ "OAuth applications" ],
+        "parameters" : [ {
+          "description" : "The application's public client_id",
+          "required" : true,
+          "name" : "clientId",
+          "in" : "path",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Withdrawn"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "An application's or a device's token cannot withdraw an access",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "The user gave this application neither a consent nor a live access",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
     "/api/users/me/avatar" : {
       "post" : {
         "summary" : "Upload user avatar",
@@ -30746,6 +30980,16 @@
         "operationId" : "getMyDeletionImpact",
         "tags" : [ "Users" ],
         "responses" : {
+          "403" : {
+            "description" : "Not available to an external application or a paired device",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Impact of the deletion",
             "content" : {
@@ -30765,9 +31009,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -30782,6 +31023,16 @@
         "operationId" : "listPairedDevices",
         "tags" : [ "Users" ],
         "responses" : {
+          "403" : {
+            "description" : "Not available to an external application or a paired device",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Paired devices",
             "content" : {
@@ -30804,9 +31055,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -30921,6 +31169,16 @@
         "operationId" : "getLatestExport",
         "tags" : [ "Users" ],
         "responses" : {
+          "403" : {
+            "description" : "Not available to an external application or a paired device",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Latest export status",
             "content" : {
@@ -30943,9 +31201,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -30969,6 +31224,16 @@
           }
         } ],
         "responses" : {
+          "403" : {
+            "description" : "Not available to an external application or a paired device",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Export status",
             "content" : {
@@ -30998,9 +31263,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Not Allowed"
           }
         },
         "security" : [ {
@@ -31573,7 +31835,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "20.1.0",
+    "version" : "21.0.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

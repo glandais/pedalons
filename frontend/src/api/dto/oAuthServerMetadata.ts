@@ -14,8 +14,10 @@ export interface OAuthServerMetadata {
   jwks_uri: string
   /** Revocation endpoint (RFC 7009) */
   revocation_endpoint: string
-  /** Scopes */
+  /** The seven scopes: openid, profile, email, read, participate, content, team_admin */
   scopes_supported: string[]
+  /** The prompt values handled: none and consent */
+  prompt_values_supported: string[]
   /** Response types */
   response_types_supported: string[]
   /** Response modes */

@@ -29,11 +29,11 @@ export interface UserDto {
   timezone?: string
   /** Whether team members may reach this user through the classified-ad relay. True unless they explicitly opted out, so an account that predates the preference is contactable. */
   contactableByMembers: boolean
-  /** Platform role (null if regular user) */
+  /** Platform role (null if regular user, and always null for an application's token: it holds no platform right) */
   platformRole?: PlatformRole
   /** Whether the account's email has been verified */
   emailVerified: boolean
-  /** Connected GPS services */
+  /** Connected GPS services; always empty for an application's token, which reads them as available services under the read scope */
   connectedServices?: GpsServiceConnectionDto[]
   /** Where the user's personal route planner quota stands this month: the saves of a track drawn on the map in the GPX tools (docs/LEDGER_*.md BILL-10). limit is null — unlimited — for an organizer or an administrator of an unlocked team of this site. Clients show no counter; they close « create a route » in the GPX tools when used >= limit already. */
   plannerQuota: PlannerQuotaDto

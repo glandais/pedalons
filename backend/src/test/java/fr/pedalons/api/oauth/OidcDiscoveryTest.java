@@ -37,7 +37,11 @@ class OidcDiscoveryTest extends AbstractResourceTest {
           .body("userinfo_endpoint", equalTo(ISSUER + "/api/oauth/userinfo"))
           .body("jwks_uri", equalTo(ISSUER + "/api/oauth/jwks"))
           .body("revocation_endpoint", equalTo(ISSUER + "/api/oauth/revoke"))
-          .body("scopes_supported", contains("openid", "profile", "email"))
+          .body(
+              "scopes_supported",
+              contains(
+                  "openid", "profile", "email", "read", "participate", "content", "team_admin"))
+          .body("prompt_values_supported", contains("none", "consent"))
           .body("code_challenge_methods_supported", contains("S256"))
           .body("id_token_signing_alg_values_supported", contains("RS256"))
           .body("request_uri_parameter_supported", equalTo(false))

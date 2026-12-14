@@ -58,8 +58,10 @@ class JwtServiceTest extends AbstractBaseTest {
 
     // Payload is base64 encoded JSON
     String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]));
-    assertTrue(payload.contains("test@example.com"));
-    assertTrue(payload.contains("Test User"));
+    // The target form carries neither the address nor the name (docs/LEDGER_*.md API-270):
+    // userinfo serves them, under the email and profile scopes.
+    assertFalse(payload.contains("test@example.com"));
+    assertFalse(payload.contains("Test User"));
     // The target form is on in tests (docs/LEDGER_*.md API-268): the person's id is the subject.
     assertTrue(payload.contains("\"sub\":\"" + TsidUtils.toString(user.getId()) + "\""));
   }

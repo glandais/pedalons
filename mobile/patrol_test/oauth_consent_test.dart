@@ -1,3 +1,5 @@
+import 'package:pedalons/api/generated/export.dart' show OAuthScope;
+
 import 'common.dart';
 
 /// Web counterpart: none yet — the site's `OAuthAuthorizePage` is only rendered by
@@ -9,6 +11,13 @@ import 'common.dart';
 /// application handles, so the system refuses to open it and the app stays in front: the screen
 /// says « Accès accordé » with the banner of the failed launch and « Réessayer » — Patrol could
 /// not follow a real third-party application anyway.
+///
+/// Scopes (docs/LEDGER_*.md API-270, MOB-248): `scope` is required, the screen lists what is asked —
+/// `read` is added to `openid participate` by the ladder, so three rows. This client's return
+/// address has a private scheme, so nothing is remembered: a second identical authorization
+/// shows the screen again. The profile then lists the application, and « Retirer l'accès »
+/// removes it. Issuing without a screen (an `https` return address) is covered by the unit tests
+/// and the web e2e: opening an `https` URL would leave the app under Patrol.
 ///
 /// Applications are declared (docs/LEDGER_*.md API-201): the test declares one through the API
 /// first, with a dotted reversed-domain scheme no installed application handles, and the screen
@@ -26,17 +35,19 @@ void main() {
         appName,
         [redirect],
       );
-      String link(String state) => Uri(
-        path: Paths.oauthAuthorize(),
-        queryParameters: <String, String>{
-          'response_type': 'code',
-          'client_id': client,
-          'redirect_uri': redirect,
-          'state': state,
-          'code_challenge': 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
-          'code_challenge_method': 'S256',
-        },
-      ).toString();
+      String link(String state, {String scope = 'openid read participate'}) =>
+          Uri(
+            path: Paths.oauthAuthorize(),
+            queryParameters: <String, String>{
+              'response_type': 'code',
+              'client_id': client,
+              'redirect_uri': redirect,
+              'state': state,
+              'scope': scope,
+              'code_challenge': 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+              'code_challenge_method': 'S256',
+            },
+          ).toString();
 
       await openAppSignedIn($, member);
 
@@ -46,6 +57,12 @@ void main() {
       expect(modules.oauthConsent.question, isNot(contains(client)));
       expect(modules.oauthConsent.question, isNot(contains('OAuth owner')));
       expect(modules.oauthConsent.redirectUri, redirect);
+      // `participate` closes under the ladder: `read` is added, three rows in all.
+      expect(modules.oauthConsent.scopeRows, 3);
+      expect(modules.oauthConsent.listsScope(OAuthScope.openid), isTrue);
+      expect(modules.oauthConsent.listsScope(OAuthScope.read), isTrue);
+      expect(modules.oauthConsent.listsScope(OAuthScope.participate), isTrue);
+      expect(modules.oauthConsent.listsScope(OAuthScope.content), isFalse);
       await modules.oauthConsent.deny();
       await modules.oauthConsent.waitUntilDenied();
       expect(modules.oauthConsent.showsForm, isFalse);
@@ -56,6 +73,19 @@ void main() {
       await modules.oauthConsent.waitUntilGranted();
       await modules.oauthConsent.waitUntilCannotOpen();
       expect(modules.oauthConsent.showsForm, isFalse);
+
+      // A private scheme is never remembered: the same request asks again.
+      await openLink($, link('third'));
+      await modules.oauthConsent.waitUntilAsked();
+      expect(modules.oauthConsent.scopeRows, 3);
+
+      // The profile lists the application; withdrawing its access removes it.
+      await modules.navigation.goToProfile();
+      await modules.profile.waitUntilShown();
+      await modules.profile.openDevices();
+      await modules.profileSettings.waitUntilApplicationIsListed(client);
+      await modules.profileSettings.revokeApplication(client);
+      await modules.profileSettings.waitUntilApplicationIsGone(client);
     },
   );
 
@@ -74,6 +104,7 @@ void main() {
           'response_type': 'code',
           'client_id': 'pdl_${'0' * 32}',
           'redirect_uri': 'org.example.pedalons-e2e-nowhere:/callback',
+          'scope': 'openid',
           'state': 'x',
           'code_challenge': 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
           'code_challenge_method': 'S256',

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/api/generated/export.dart' show OAuthScope;
 import 'package:pedalons/core/material.dart';
 
 import 'module.dart';
@@ -16,6 +17,13 @@ final class OAuthConsent extends Module {
 
   /// The question names the application and the account.
   String get question => $(keys.oauth.question).text ?? '';
+
+  /// Whether the consent screen lists [scope] among what the application asks for
+  /// (docs/LEDGER_*.md API-270, MOB-248).
+  bool listsScope(OAuthScope scope) => $(keys.oauth.scope(scope)).exists;
+
+  /// How many scope rows the screen lists.
+  int get scopeRows => OAuthScope.$valuesDefined.where(listsScope).length;
 
   /// The return address, whole.
   String get redirectUri =>

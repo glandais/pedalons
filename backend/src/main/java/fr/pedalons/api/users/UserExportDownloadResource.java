@@ -3,6 +3,7 @@ package fr.pedalons.api.users;
 import fr.pedalons.common.exception.NotFoundException;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.users.response.DownloadableExport;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import fr.pedalons.service.user.UserExportService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
@@ -36,6 +37,7 @@ public class UserExportDownloadResource {
   @Inject UserExportService userExportService;
 
   @GET
+  @MemberSessionOnly
   @Path("/download")
   @PermitAll
   @Produces("application/zip")
@@ -47,6 +49,10 @@ public class UserExportDownloadResource {
               + " Only its owner, signed in, may download it. The token is a query parameter,"
               + " which the access log masks; a path segment would be logged in clear.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description = "Not available to an external application or a paired device",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(responseCode = "200", description = "The export archive"),
     @APIResponse(responseCode = "303", description = "No session: sent to sign in first"),
     @APIResponse(

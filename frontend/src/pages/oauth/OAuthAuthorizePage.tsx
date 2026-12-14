@@ -1,15 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { notifications } from '@mantine/notifications'
 import { IconAlertTriangle, IconApps, IconCheck, IconX } from '@tabler/icons-react'
 import { Alert, Button, Code, Loader, Stack, Text, ThemeIcon } from '@mantine/core'
 import { TransactionalCard, TransactionalCardShell } from '@/components/common/TransactionalCard'
+import { LoadingPage } from '@/components/common/LoadingSpinner'
+import { AuthenticatedRoute } from '@/components/auth/ProtectedRoute'
+import { OAuthScopeList } from '@/components/oauth/OAuthScopeList'
 import { useAuth } from '@/hooks/useAuth'
 import { useAppName } from '@/hooks/useAppName'
 import { useOauthAuthorize, useOauthAuthorizationRequest } from '@/api/endpoints/oauth/oauth'
 import type { OauthAuthorizationRequestParams } from '@/api/dto'
-import { ErrorCode } from '@/api/dto'
+import { ErrorCode, OAuthAuthorizeDecision } from '@/api/dto'
 import { apiErrorCode, apiErrorStatus } from '@/lib/apiError'
 import { parseAuthorizeParams } from '@/lib/oauthAuthorize'
 
@@ -24,12 +27,40 @@ import { parseAuthorizeParams } from '@/lib/oauthAuthorize'
  * nothing is ever sent to that address. The owner is never named — the DTO does not carry them.
  */
 export function OAuthAuthorizePage() {
+  const [searchParams] = useSearchParams()
+  const silent = searchParams.get('prompt') === 'none'
+  // `prompt=none` answers without a session (docs/LEDGER_*.md API-270): the backend says
+  // « login_required » itself, so the sign-in guard does not wrap it.
+  return silent ? (
+    <SilentGate />
+  ) : (
+    <AuthenticatedRoute>
+      <OAuthAuthorizeFlow />
+    </AuthenticatedRoute>
+  )
+}
+
+/** Waits for the session to be restored: a member signed in by cookie must not be told `login_required`. */
+function SilentGate() {
+  const { t } = useTranslation()
+  const { isLoading } = useAuth()
+  if (isLoading) return <LoadingPage message={t('status.checkingAuth')} />
+  return <OAuthAuthorizeFlow />
+}
+
+function OAuthAuthorizeFlow() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const { user } = useAuth()
   const appName = useAppName()
   const request = useMemo(() => parseAuthorizeParams(searchParams), [searchParams])
   const [leaving, setLeaving] = useState(false)
+  // « Remembered » was refused by the server: the screen is shown whatever the read said.
+  const [forceAsk, setForceAsk] = useState(false)
+  const [issueFailed, setIssueFailed] = useState(false)
+  // The silent issue and the silent return happen once, whatever strict mode does to the effects.
+  const issuing = useRef(false)
+  const returned = useRef(false)
   // What « Autoriser » learned after the read: the client was deleted, or the address removed.
   const [authorizeRefusal, setAuthorizeRefusal] = useState<ErrorCode | null>(null)
 
@@ -46,6 +77,8 @@ export function OAuthAuthorizePage() {
             scope: request.scope,
             nonce: request.nonce,
             response_mode: request.responseMode,
+            prompt: request.prompt,
+            max_age: request.maxAge,
           }
         : undefined,
     [request]
@@ -65,6 +98,24 @@ export function OAuthAuthorizePage() {
       },
       onError: (error) => {
         const code = apiErrorCode(error)
+        if (issuing.current) {
+          if (code === ErrorCode.OAUTH_CONSENT_REQUIRED) {
+            // The consent no longer covers the request: read it again and show the screen, or,
+            // when the application asked not to see one, tell it.
+            setForceAsk(true)
+            const errorRedirectUri = description.data?.errorRedirectUri
+            if (request?.prompt === 'none' && errorRedirectUri) {
+              setLeaving(true)
+              window.location.assign(errorRedirectUri)
+              return
+            }
+            issuing.current = false
+            void description.refetch()
+            return
+          }
+          setIssueFailed(true)
+          return
+        }
         if (
           code === ErrorCode.OAUTH_CLIENT_UNKNOWN ||
           code === ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED
@@ -76,6 +127,38 @@ export function OAuthAuthorizePage() {
       },
     },
   })
+
+  const authorizeData = (remembered?: boolean) =>
+    request && {
+      clientId: request.clientId,
+      redirectUri: request.redirectUri,
+      codeChallenge: request.codeChallenge,
+      codeChallengeMethod: 'S256',
+      state: request.state,
+      scope: request.scope,
+      nonce: request.nonce,
+      confirmed: true,
+      ...(remembered ? { remembered: true } : {}),
+    }
+
+  const readDecision = description.data?.decision
+  useEffect(() => {
+    const data = description.data
+    if (!request || !data || forceAsk) return
+    if (data.decision === OAuthAuthorizeDecision.ISSUE && !issuing.current) {
+      issuing.current = true
+      authorize.mutate({ data: authorizeData(true)! })
+    } else if (
+      data.decision === OAuthAuthorizeDecision.RETURN_ERROR &&
+      !returned.current &&
+      data.errorRedirectUri
+    ) {
+      returned.current = true
+      setLeaving(true)
+      window.location.assign(data.errorRedirectUri)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per decision, never per render
+  }, [description.data, readDecision, forceAsk, request])
 
   const failureCard = (testId: string, title: string, text: string, retry?: () => void) => (
     <TransactionalCard
@@ -112,6 +195,19 @@ export function OAuthAuthorizePage() {
       t('oauth.errors.unregisteredRedirect')
     )
 
+  const scopeInvalid = () =>
+    failureCard(
+      'oauth-scope-invalid',
+      t('oauth.errors.scopeInvalidTitle'),
+      t('oauth.errors.scopeInvalid')
+    )
+  const requestUnsupported = () =>
+    failureCard(
+      'oauth-request-unsupported',
+      t('oauth.errors.requestUnsupportedTitle'),
+      t('oauth.errors.requestUnsupported')
+    )
+
   if (!request) return invalid()
 
   if (leaving) {
@@ -134,6 +230,8 @@ export function OAuthAuthorizePage() {
     const code = apiErrorCode(description.error)
     if (code === ErrorCode.OAUTH_CLIENT_UNKNOWN) return unknownClient()
     if (code === ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED) return unregisteredRedirect()
+    if (code === ErrorCode.OAUTH_SCOPE_INVALID) return scopeInvalid()
+    if (code === ErrorCode.OAUTH_REQUEST_UNSUPPORTED) return requestUnsupported()
     const status = apiErrorStatus(description.error)
     if (status === 400) return invalid()
     return failureCard(
@@ -156,6 +254,78 @@ export function OAuthAuthorizePage() {
   }
 
   const consent = description.data
+  if (issueFailed) {
+    return failureCard(
+      'oauth-issue-failed',
+      t('oauth.errors.title'),
+      t('oauth.errors.authorizationFailed')
+    )
+  }
+  const decision = forceAsk ? OAuthAuthorizeDecision.ASK : consent.decision
+
+  // Approved without a screen, or sent back to the application that is already approved: only a
+  // transition card, which names where the browser goes (docs/LEDGER_*.md API-270).
+  if (
+    decision === OAuthAuthorizeDecision.ISSUE ||
+    decision === OAuthAuthorizeDecision.RETURN_ERROR
+  ) {
+    return (
+      <TransactionalCardShell data-testid="oauth-transition">
+        <Stack align="center" gap="md">
+          <Loader size="lg" />
+          <Text c="dimmed">{t('oauth.returning', { application: consent.applicationName })}</Text>
+        </Stack>
+      </TransactionalCardShell>
+    )
+  }
+
+  // `prompt=none` with nothing to give back automatically: never navigate to the address of an
+  // application the member has not approved without a click.
+  if (decision === OAuthAuthorizeDecision.OFFER_RETURN) {
+    const back = consent.errorRedirectUri ?? consent.denyRedirectUri
+    let host = back
+    try {
+      host = new URL(back).host || back
+    } catch {
+      // a private scheme: the address as sent
+    }
+    return (
+      <TransactionalCard
+        data-testid="oauth-offer-return"
+        icon={
+          <ThemeIcon size={64} radius="xl">
+            <IconApps size={32} />
+          </ThemeIcon>
+        }
+        title={t('oauth.offerReturn.title')}
+        description={t('oauth.offerReturn.text', { application: consent.applicationName })}
+        actions={
+          <Button
+            fullWidth
+            onClick={() => {
+              setLeaving(true)
+              window.location.assign(back)
+            }}
+          >
+            {t('oauth.offerReturn.button', { application: consent.applicationName })}
+          </Button>
+        }
+      >
+        <Stack gap={4} w="100%">
+          <Text size="sm" c="dimmed">
+            {t('oauth.offerReturn.address')}
+          </Text>
+          <Code block style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+            {host}
+          </Code>
+        </Stack>
+        <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
+          <Text size="sm">{t('oauth.confirm.unverified', { appName })}</Text>
+        </Alert>
+      </TransactionalCard>
+    )
+  }
+
   const deny = () => {
     setLeaving(true)
     window.location.assign(consent.denyRedirectUri)
@@ -176,20 +346,7 @@ export function OAuthAuthorizePage() {
             fullWidth
             leftSection={<IconCheck size={16} />}
             loading={authorize.isPending}
-            onClick={() =>
-              authorize.mutate({
-                data: {
-                  clientId: request.clientId,
-                  redirectUri: request.redirectUri,
-                  codeChallenge: request.codeChallenge,
-                  codeChallengeMethod: 'S256',
-                  state: request.state,
-                  scope: request.scope,
-                  nonce: request.nonce,
-                  confirmed: true,
-                },
-              })
-            }
+            onClick={() => authorize.mutate({ data: authorizeData()! })}
           >
             {t('oauth.confirm.authorize')}
           </Button>
@@ -233,9 +390,20 @@ export function OAuthAuthorizePage() {
       <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
         <Stack gap={4}>
           <Text size="sm">{t('oauth.confirm.unverified', { appName })}</Text>
-          <Text size="sm">{t('oauth.confirm.warning')}</Text>
         </Stack>
       </Alert>
+      <Text size="sm" fw={500} w="100%">
+        {t('oauth.confirm.asks', { application: consent.applicationName })}
+      </Text>
+      <OAuthScopeList scopes={consent.scopes} newScopes={consent.newScopes} />
+      <Text size="sm" c="dimmed">
+        {t('oauth.confirm.limits')}
+      </Text>
+      <Text size="sm" c="dimmed">
+        {t(
+          consent.redirectKind === 'HTTPS' ? 'oauth.confirm.remember' : 'oauth.confirm.noRemember'
+        )}
+      </Text>
     </TransactionalCard>
   )
 }

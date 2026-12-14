@@ -11,8 +11,11 @@ import fr.pedalons.dto.gps.response.RouteUploadResponse;
 import fr.pedalons.enums.GpsConnectOrigin;
 import fr.pedalons.enums.GpsConnectReturn;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.gps.GpsService;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -54,6 +57,7 @@ public class GpsResource {
   boolean cookieSecure;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/available")
   @RolesAllowed("user")
   @Operation(
@@ -163,6 +167,7 @@ public class GpsResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/callback/{serviceType}")
   @PermitAll
   @Operation(
@@ -267,6 +272,7 @@ public class GpsResource {
   }
 
   @PUT
+  @MemberSessionOnly
   @Path("/connections/{serviceType}/auto-sync")
   @RolesAllowed("user")
   @Operation(
@@ -279,6 +285,10 @@ public class GpsResource {
               + " service the upcoming routes it sent. A RECONNECT_REQUIRED state is only cleared"
               + " by connecting the service again.")
   @APIResponses({
+    @APIResponse(
+        responseCode = "403",
+        description = "Not available to an external application or a paired device",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
         description = "The connection, with its new sync state",
@@ -300,6 +310,7 @@ public class GpsResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/upload/{serviceType}/{teamSlug}/{routeSlug}")
   @RolesAllowed("user")
   @Operation(

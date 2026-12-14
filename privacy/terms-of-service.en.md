@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Last updated: December 13, 2026**
+**Last updated: December 14, 2026**
 
 ## 1. Acceptance of Terms
 
@@ -50,7 +50,7 @@ You also agree to:
 - Not use the service for unauthorized commercial purposes
 - Not use the classified-ad contact feature or team invitations to send unsolicited messages or collect other people's email addresses
 
-If you declare an application that connects to Pedalons, you answer for what it does with the data entrusted to it and you comply with the privacy policy. The platform's administrators may delete a declared application, which ends at once the accesses it had received.
+If you declare an application that connects to Pedalons, you answer for what it does with the data entrusted to it and you comply with the privacy policy. The person who declares an application asks it only for the permissions it needs. The platform's administrators may delete a declared application, which ends at once the accesses it had received.
 
 ## 5. User Content
 

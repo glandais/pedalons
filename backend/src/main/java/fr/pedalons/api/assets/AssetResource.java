@@ -6,7 +6,9 @@ import fr.pedalons.dto.assets.request.AssetTypeRequest;
 import fr.pedalons.dto.common.asset.AssetDto;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.asset.AssetService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -37,6 +39,7 @@ public class AssetResource {
    * Uses multipart/form-data for file upload.
    */
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Consumes(MediaType.MULTIPART_FORM_DATA)
   @Operation(summary = "Create asset")
   @APIResponses({

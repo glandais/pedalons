@@ -3,6 +3,8 @@ package fr.pedalons.api.users;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.teams.response.MemberDto;
 import fr.pedalons.dto.teams.response.MyInvitationListResponse;
+import fr.pedalons.enums.OAuthScope;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.team.TeamInvitationService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -35,6 +37,7 @@ public class UserInvitationResource {
   @Inject TeamInvitationService invitationService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Operation(
       operationId = "listMyInvitations",
       summary = "My pending invitations",
@@ -56,6 +59,7 @@ public class UserInvitationResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{invitationId}/accept")
   @Operation(
       operationId = "acceptMyInvitation",

@@ -5,7 +5,9 @@ import fr.pedalons.dto.notifications.request.NotificationPreferencesRequest;
 import fr.pedalons.dto.notifications.response.NotificationListResponse;
 import fr.pedalons.dto.notifications.response.NotificationPreferencesDto;
 import fr.pedalons.dto.notifications.response.UnreadCountDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.notification.NotificationService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -39,6 +41,7 @@ public class NotificationResource {
   @Inject NotificationService notificationService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Operation(
       operationId = "listMyNotifications",
       summary = "List my notifications",
@@ -70,6 +73,7 @@ public class NotificationResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/unread-count")
   @Operation(
       operationId = "countMyUnreadNotifications",
@@ -94,6 +98,7 @@ public class NotificationResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.READ)
   @Path("/{notificationId}/read")
   @Operation(
       operationId = "markNotificationRead",
@@ -116,6 +121,7 @@ public class NotificationResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.READ)
   @Path("/read-all")
   @Operation(operationId = "markAllNotificationsRead", summary = "Mark all my notifications read")
   @APIResponses({
@@ -131,6 +137,7 @@ public class NotificationResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/preferences")
   @Operation(
       operationId = "getMyNotificationPreferences",
@@ -155,6 +162,7 @@ public class NotificationResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.PROFILE)
   @Path("/preferences")
   @Operation(
       operationId = "updateMyNotificationPreferences",

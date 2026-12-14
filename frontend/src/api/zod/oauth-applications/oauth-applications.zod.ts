@@ -1,6 +1,54 @@
 import * as zod from 'zod'
 
 /**
+ * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
+ * @summary List the applications I authorized
+ */
+export const ListMyAuthorizedApplicationsResponseItem = zod
+  .object({
+    clientId: zod.string().describe('Public client_id of the application'),
+    applicationName: zod
+      .string()
+      .describe(
+        'The name its owner registered, not verified by the platform; the client_id for an application deleted and not swept yet'
+      ),
+    scopes: zod
+      .array(
+        zod.enum(['OPENID', 'PROFILE', 'EMAIL', 'READ', 'PARTICIPATE', 'CONTENT', 'TEAM_ADMIN'])
+      )
+      .describe(
+        'What the user accepted, in the canonical order; without a remembered consent, the union of what its live accesses hold'
+      ),
+    remembered: zod
+      .boolean()
+      .describe(
+        'Whether a consent is remembered: false for an access opened before the scopes existed or by an app 1.0.0 to 1.3.5, which will ask again'
+      ),
+    authorizedAt: zod.iso
+      .datetime({ offset: true })
+      .describe('The first consent, else the oldest live access of the application'),
+    lastUsedAt: zod.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe('The most recent use of the consent or of a live access'),
+    activeSessions: zod.int().describe('Live accesses of this application for this user'),
+  })
+  .describe('An application the current user authorized, and what they gave it')
+export const ListMyAuthorizedApplicationsResponse = zod.array(
+  ListMyAuthorizedApplicationsResponseItem
+)
+
+/**
+ * Forgets the user's consent, ends every access of theirs to this application and deletes the codes still pending, at once. The application must ask again.
+ * @summary Withdraw an application's access
+ */
+export const RevokeMyAuthorizedApplicationParams = zod.object({
+  clientId: zod.string().describe("The application's public client_id"),
+})
+
+export const RevokeMyAuthorizedApplicationResponse = zod.void()
+
+/**
  * Newest first, with the limits that apply and the OpenID Connect discovery address of this site.
  * @summary List the applications I declared
  */

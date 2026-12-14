@@ -3,7 +3,9 @@ package fr.pedalons.api.feedback;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.feedback.request.ErrorReportRequest;
 import fr.pedalons.dto.feedback.request.FeedbackRequest;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.feedback.FeedbackService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -37,6 +39,7 @@ public class FeedbackResource {
   @Inject FeedbackService feedbackService;
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Operation(
       operationId = "sendFeedback",
       summary = "Report a bug or suggest something",
@@ -78,6 +81,7 @@ public class FeedbackResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/errors")
   @Operation(
       operationId = "reportClientError",

@@ -1,6 +1,8 @@
 package fr.pedalons.service.common;
 
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.team.UserTeamRepository;
+import fr.pedalons.service.security.CallerSession;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -27,6 +29,8 @@ public class MemberNamesVisibility {
 
   @Inject PedalonsQueryContext pedalonsContext;
 
+  @Inject CallerSession callerSession;
+
   /**
    * Who the caller is to these teams — the one lookup a page makes for its member names and for
    * the permissions block of its entities (docs/LEDGER_*.md API-176): at most one query, none for
@@ -37,16 +41,20 @@ public class MemberNamesVisibility {
     if (userId == null) {
       return CallerRoles.ANONYMOUS;
     }
+    // The scopes of an application's token, read on the session already in the request's cache: no
+    // query, and nothing per row (docs/LEDGER_*.md API-270).
+    Set<OAuthScope> scopes = callerSession.scopes();
     if (pedalonsContext.isPlatformAdmin()) {
-      return new CallerRoles(userId, true, Map.of());
+      return new CallerRoles(userId, true, Map.of(), scopes);
     }
     if (teamIds.isEmpty()) {
-      return new CallerRoles(userId, false, Map.of());
+      return new CallerRoles(userId, false, Map.of(), scopes);
     }
     return new CallerRoles(
         userId,
         false,
-        userTeamRepository.findMemberRoles(userId, pedalonsContext.getDomainId(), teamIds));
+        userTeamRepository.findMemberRoles(userId, pedalonsContext.getDomainId(), teamIds),
+        scopes);
   }
 
   /** {@link #callerRoles} for one team — the detail path. */

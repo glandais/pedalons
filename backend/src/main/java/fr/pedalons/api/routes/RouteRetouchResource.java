@@ -4,7 +4,9 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.routes.request.RouteRetouchRequest;
 import fr.pedalons.dto.routes.response.RouteRetouchOfferDto;
 import fr.pedalons.dto.routes.response.RouteRetouchResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.route.network.RouteRetouchService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -34,6 +36,7 @@ public class RouteRetouchResource {
   @Inject RouteRetouchService routeRetouchService;
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(
       operationId = "getRouteRetouchOffer",
       summary = "Whether a route can be retouched by the caller, and within which bounds",
@@ -65,6 +68,7 @@ public class RouteRetouchResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(
       operationId = "retouchRoute",
       summary = "Propose changes to a saved route: a total distance, or a new finish",

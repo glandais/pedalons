@@ -655,7 +655,7 @@ export const setGpsAutoSync = (
 export const getSetGpsAutoSyncMutationKey = () => ['setGpsAutoSync'] as const
 
 export const getSetGpsAutoSyncMutationOptions = <
-  TError = ErrorType<ErrorResponse | void>,
+  TError = ErrorType<ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -692,7 +692,7 @@ export const getSetGpsAutoSyncMutationOptions = <
 
 export type SetGpsAutoSyncMutationResult = NonNullable<Awaited<ReturnType<typeof setGpsAutoSync>>>
 export type SetGpsAutoSyncMutationBody = BodyType<GpsAutoSyncRequest>
-export type SetGpsAutoSyncMutationError = ErrorType<ErrorResponse | void>
+export type SetGpsAutoSyncMutationError = ErrorType<ErrorResponse>
 export type SetGpsAutoSyncMutationVariables = {
   serviceType: GpsServiceType
   data: BodyType<GpsAutoSyncRequest>
@@ -702,7 +702,7 @@ export type SetGpsAutoSyncMutationVariables = {
  * Turns on or off, for one connected service, the automatic sending of the routes of the rides the user is registered in (from 7 days before the departure until a day after it), kept in sync with their changes. Turning it off removes from the service the upcoming routes it sent. A RECONNECT_REQUIRED state is only cleared by connecting the service again.
  * @summary Turn the automatic route sync on or off
  */
-export const useSetGpsAutoSync = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
+export const useSetGpsAutoSync = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof setGpsAutoSync>>,

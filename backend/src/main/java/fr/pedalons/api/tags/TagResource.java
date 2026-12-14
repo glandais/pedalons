@@ -5,7 +5,9 @@ import fr.pedalons.dto.tags.request.TagCreateRequest;
 import fr.pedalons.dto.tags.request.TagUpdateRequest;
 import fr.pedalons.dto.tags.response.TagDeletedDto;
 import fr.pedalons.dto.tags.response.TagWithUsageDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.TagTarget;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.tag.TagService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -38,6 +40,7 @@ public class TagResource {
   @Inject TagService tagService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Operation(
       operationId = "listTeamTags",
@@ -69,6 +72,7 @@ public class TagResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @RolesAllowed("user")
   @Operation(
       operationId = "createTeamTag",
@@ -111,6 +115,7 @@ public class TagResource {
   }
 
   @PATCH
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/{tagId}")
   @RolesAllowed("user")
   @Operation(
@@ -153,6 +158,7 @@ public class TagResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.TEAM_ADMIN)
   @Path("/{tagId}")
   @RolesAllowed("user")
   @Operation(

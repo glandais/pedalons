@@ -109,7 +109,6 @@ test('an anonymous rider scanning the Garmin code signs in, comes back to the sa
   expect(tokens).toMatchObject({ tokenType: 'Bearer', refreshToken: expect.any(String) })
   expect(tokens.expiresIn).toBeGreaterThan(0)
   expect(jwtClaims(tokens.accessToken)).toMatchObject({
-    email: rider.user.email,
     userId: rider.user.id,
     client: 'garmin',
   })

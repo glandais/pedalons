@@ -4,8 +4,10 @@ import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.domain.auth.OAuthClient;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.OAuthRedirectKind;
+import java.net.InetAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -48,6 +50,8 @@ public final class OAuthRedirectUris {
 
   private static final Pattern LOOPBACK_WITH_PORT =
       Pattern.compile("^http://(127\\.0\\.0\\.1|\\[::1\\]):([0-9]{1,5})(?=[/?]|$)");
+
+  private static final Pattern LOOPBACK_V4 = Pattern.compile("^127(\\.[0-9]{1,3}){3}$");
 
   private OAuthRedirectUris() {}
 
@@ -100,9 +104,9 @@ public final class OAuthRedirectUris {
         }
         int port = uri.getPort();
         String portPart = port != -1 && port != 443 ? ":" + port : "";
-        return new Normalized(
-            "https://" + host.toLowerCase(Locale.ROOT) + portPart + rawPath + query,
-            OAuthRedirectKind.HTTPS);
+        String stored = "https://" + host.toLowerCase(Locale.ROOT) + portPart + rawPath + query;
+        // Same kind as kindOf reads back: an https address to this machine is a loopback one.
+        return new Normalized(stored, kindOf(stored));
       }
       case "http" -> {
         String host = uri.getHost();
@@ -161,15 +165,53 @@ public final class OAuthRedirectUris {
     return registered.contains(candidate) ? Optional.of(kindOf(candidate)) : Optional.empty();
   }
 
-  /** The kind of an address as stored. */
+  /**
+   * The kind of an address as stored. An {@code https} address whose host is this machine
+   * ({@code localhost}, {@code *.localhost}, {@code 127.0.0.0/8}, {@code [::1]}) is {@code LOOPBACK}
+   * too: any program of the device may listen on that port, which is the case RFC 8252 §8.6 keeps
+   * from being approved without a screen (docs/LEDGER_*.md API-270). The comparison stays exact.
+   */
   public static OAuthRedirectKind kindOf(String registered) {
     if (registered.startsWith("https://")) {
-      return OAuthRedirectKind.HTTPS;
+      return isLocalHost(hostOf(registered)) ? OAuthRedirectKind.LOOPBACK : OAuthRedirectKind.HTTPS;
     }
     if (registered.startsWith("http://")) {
       return OAuthRedirectKind.LOOPBACK;
     }
     return OAuthRedirectKind.PRIVATE_SCHEME;
+  }
+
+  private static String hostOf(String httpsAddress) {
+    try {
+      String host = new URI(httpsAddress).getHost();
+      return host == null ? "" : host.toLowerCase(Locale.ROOT);
+    } catch (URISyntaxException e) {
+      return "";
+    }
+  }
+
+  private static boolean isLocalHost(String rawHost) {
+    // A trailing dot names the same host ("localhost.").
+    String host = rawHost.endsWith(".") ? rawHost.substring(0, rawHost.length() - 1) : rawHost;
+    if (host.startsWith("[") && host.endsWith("]")) {
+      // An IPv6 literal in any spelling (long form, IPv4-mapped): parsed, never resolved. Anything
+      // that is not a literal is treated as local, the safe side.
+      String literal = host.substring(1, host.length() - 1);
+      if (!literal.matches("[0-9a-fA-F:.]+")) {
+        return true;
+      }
+      try {
+        InetAddress a = InetAddress.getByName(literal);
+        return a.isLoopbackAddress() || a.isAnyLocalAddress();
+      } catch (UnknownHostException | RuntimeException e) {
+        return true;
+      }
+    }
+    return host.equals("localhost")
+        || host.equals("0.0.0.0")
+        || host.endsWith(".localhost")
+        || host.equals("[::1]")
+        || LOOPBACK_V4.matcher(host).matches();
   }
 
   private static BadRequestException invalid() {

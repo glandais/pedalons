@@ -7,7 +7,9 @@ import fr.pedalons.dto.comments.response.CommentDto;
 import fr.pedalons.dto.comments.response.CommentListResponse;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.enums.EntityType;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.comment.CommentService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -33,6 +35,7 @@ public class RouteCommentResource {
   @Inject CommentService commentService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Operation(
       operationId = "listRouteComments",
       summary = "List route comments",
@@ -62,6 +65,7 @@ public class RouteCommentResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Operation(operationId = "createRouteComment", summary = "Create route comment")
   @APIResponses({
     @APIResponse(
@@ -83,6 +87,7 @@ public class RouteCommentResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/{commentId}")
   @Operation(operationId = "deleteRouteComment", summary = "Delete route comment")
   @APIResponses({

@@ -1,6 +1,7 @@
 package fr.pedalons.api.config;
 
 import fr.pedalons.service.config.MapStyleService;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -38,6 +39,7 @@ public class MapStyleResource {
   @Inject MapStyleService mapStyleService;
 
   @GET
+  @NoScopeRequired
   @Path("{id}.json")
   @Operation(
       summary = "Get a generated map style",

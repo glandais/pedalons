@@ -10,9 +10,12 @@ import fr.pedalons.dto.routes.request.RouteFilterParams;
 import fr.pedalons.dto.routes.request.RouteListParams;
 import fr.pedalons.dto.routes.request.RouteRequest;
 import fr.pedalons.dto.routes.response.*;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.infrastructure.jaxrs.PedalonsMediaType;
 import fr.pedalons.service.route.RouteCopyService;
 import fr.pedalons.service.route.RouteService;
+import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.security.annotation.TileTokenAuth;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -66,6 +69,7 @@ public class RouteResource {
    * List routes for a team with filtering and sorting.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Operation(
       summary = "List routes",
@@ -98,6 +102,7 @@ public class RouteResource {
    * How many routes the same filters match, without listing any.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Path("/count")
   @Operation(
@@ -132,6 +137,7 @@ public class RouteResource {
    * Vector tile of a team's routes.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @TileTokenAuth
   @Path("/tiles/{z}/{x}/{y}.mvt")
@@ -180,6 +186,7 @@ public class RouteResource {
    * Heat tile of a team's routes, weighted by the rides that rode them (docs/LEDGER_*.md API-216).
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @TileTokenAuth
   @Path("/tiles/heat/{z}/{x}/{y}.mvt")
@@ -233,6 +240,7 @@ public class RouteResource {
    * Bounding box of a team's routes.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @PermitAll
   @Path("/bounds")
   @Operation(
@@ -267,6 +275,7 @@ public class RouteResource {
    * Uses multipart/form-data for file upload.
    */
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Consumes(MediaType.MULTIPART_FORM_DATA)
   @Operation(summary = "Create route", description = "Create a new route by uploading a GPX file")
   @APIResponses({
@@ -319,6 +328,7 @@ public class RouteResource {
    * strand one — see {@code SlugService.RESERVED_SLUGS}.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/bulk")
   @PermitAll
   @Operation(
@@ -393,6 +403,7 @@ public class RouteResource {
    * Get route details by ID.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{routeSlug}")
   @PermitAll
   @Operation(
@@ -427,6 +438,7 @@ public class RouteResource {
    * List the rides and trips that use this route.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{routeSlug}/usages")
   @PermitAll
   @Operation(
@@ -457,6 +469,7 @@ public class RouteResource {
    * The editing state of the route planner, for the edit page only.
    */
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("/{routeSlug}/planner-state")
   @RolesAllowed("user")
   @Operation(
@@ -498,6 +511,7 @@ public class RouteResource {
    * Update route metadata and optionally GPX file.
    */
   @PUT
+  @RequiresScope(OAuthScope.CONTENT)
   @Consumes(MediaType.MULTIPART_FORM_DATA)
   @Path("/{routeSlug}")
   @Operation(
@@ -547,6 +561,7 @@ public class RouteResource {
    * Delete route.
    */
   @DELETE
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{routeSlug}")
   @Operation(
       summary = "Delete route",
@@ -576,6 +591,7 @@ public class RouteResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{routeSlug}/undelete")
   @Operation(
       operationId = "undeleteRoute",
@@ -609,6 +625,7 @@ public class RouteResource {
   }
 
   @DELETE
+  @MemberSessionOnly
   @Path("/{routeSlug}/permanent")
   @Operation(
       operationId = "purgeRoute",
@@ -649,6 +666,7 @@ public class RouteResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{routeSlug}/duplicate")
   @Operation(
       operationId = "duplicateRoute",
@@ -693,6 +711,7 @@ public class RouteResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{routeSlug}/preview")
   // The request carries no body, so no Content-Type is sent either: without this the class-level
   // @Consumes(APPLICATION_JSON) makes RESTEasy answer 415 (same as UserResource /me/export).
@@ -727,6 +746,7 @@ public class RouteResource {
   }
 
   @PATCH
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{routeSlug}/slug")
   @Operation(
       operationId = "changeRouteSlug",

@@ -640,7 +640,7 @@ class OAuthFlowTest extends AbstractResourceTest {
 
   @Test
   void exchange_withOpenid_returnsAnIdTokenForTheApplication() {
-    JsonPath tokens = connectWith("openid email unknown", "n-0S6_WzA2Mj");
+    JsonPath tokens = connectWith("openid email", "n-0S6_WzA2Mj");
 
     assertEquals("openid email", tokens.getString("scope"));
     String idToken = tokens.getString("id_token");
@@ -671,27 +671,149 @@ class OAuthFlowTest extends AbstractResourceTest {
     }
   }
 
+  private static final String ALL_SCOPES =
+      "openid profile email read participate content team_admin";
+
   @Test
-  void exchange_withoutOpenidOrWithTheOldBody_returnsNoIdTokenNorScope() {
+  void exchange_alwaysSaysTheScope_andGivesAnIdTokenOnlyWithOpenid() {
     JsonPath plain = connectWith("profile email", null);
     assertTrue(plain.get("id_token") == null);
-    assertTrue(plain.get("scope") == null);
+    assertEquals("profile email", plain.getString("scope"));
 
-    JsonPath old = connectWith(null, null);
-    assertTrue(old.get("id_token") == null);
-    assertTrue(old.get("scope") == null);
-
-    assertEquals("openid", connectWith("openid read", null).getString("scope"));
+    // The ladder is closed at the grant: content brings read and participate.
+    assertEquals(
+        "openid read participate content", connectWith("openid content", null).getString("scope"));
+    assertEquals("openid", connectWith("openid", null).getString("scope"));
   }
 
   @Test
-  void refresh_returnsNoIdToken() {
-    JsonPath tokens = connectWith("openid", "n1");
+  void exchange_aBodyOfTheAppsBefore14_getsEveryScopeAndAnIdTokenWithoutNonce() {
+    // The body of the apps 1.0.0 to 1.3.5: no scope, no nonce (docs/LEDGER_*.md API-270).
+    JsonPath old = connectWith(null, null);
+
+    assertEquals(ALL_SCOPES, old.getString("scope"));
+    assertTrue(old.get("id_token") != null);
+    assertTrue(part(old.getString("id_token"), 1).get("nonce") == null);
+  }
+
+  @Test
+  void exchange_putsTheScopeInTheAccessToken_andNeitherTheAddressNorTheName() {
+    JsonPath tokens = connectWith("openid read", "n1");
+
+    JsonPath claims = part(tokens.getString("access_token"), 1);
+    assertEquals("openid read", claims.getString("scope"));
+    assertEquals(clientId, claims.getString("client_id"));
+    assertEquals("oauth:" + clientId, claims.getString("client"));
+    assertTrue(claims.get("email") == null);
+    assertTrue(claims.get("displayName") == null);
+    assertEquals(fr.pedalons.common.TsidUtils.toString(user1.getId()), claims.getString("sub"));
+  }
+
+  @Test
+  void exchange_aCodeOfThePreviousRelease_opensASessionWithEveryScope() {
+    // A code with no scope in the table, as the previous release wrote it for a body without one.
+    String code = approve(USER1, REDIRECT).get("code");
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            authorizationCodeRepository
+                .getEntityManager()
+                .createNativeQuery("update oauth_authorization_codes set scope = null")
+                .executeUpdate());
+
+    JsonPath tokens =
+        exchange(code, clientId, REDIRECT, VERIFIER).statusCode(200).extract().jsonPath();
+
+    assertEquals(ALL_SCOPES, tokens.getString("scope"));
+  }
+
+  @Test
+  void refresh_saysTheScope_andNeverReturnsAnIdToken() {
+    JsonPath tokens = connectWith("openid read", "n1");
 
     refresh(tokens.getString("refresh_token"))
         .statusCode(200)
         .body("$", not(hasKey("id_token")))
-        .body("$", not(hasKey("scope")));
+        .body("scope", equalTo("openid read"));
+  }
+
+  @Test
+  void refresh_aScopeIncludedInTheSessionsIsAccepted_andNothingIsReduced() {
+    JsonPath tokens = connectWith("openid content", "n1");
+
+    JsonPath refreshed =
+        token(
+                Map.of(
+                    "grant_type",
+                    "refresh_token",
+                    "refresh_token",
+                    tokens.getString("refresh_token"),
+                    "client_id",
+                    clientId,
+                    "scope",
+                    "openid read"))
+            .statusCode(200)
+            .extract()
+            .jsonPath();
+
+    // The token keeps what the session holds: no reduction at the refresh.
+    assertEquals("openid read participate content", refreshed.getString("scope"));
+    assertEquals(
+        "openid read participate content",
+        part(refreshed.getString("access_token"), 1).getString("scope"));
+  }
+
+  @Test
+  void refresh_aScopeTheSessionLacksOrDoesNotKnow_isInvalidScope_andRotatesNothing() {
+    JsonPath tokens = connectWith("openid read", "n1");
+    String refreshToken = tokens.getString("refresh_token");
+
+    for (String scope : List.of("openid content", "team_admin", "READ", "unknown")) {
+      token(
+              Map.of(
+                  "grant_type", "refresh_token",
+                  "refresh_token", refreshToken,
+                  "client_id", clientId,
+                  "scope", scope))
+          .statusCode(400)
+          .body("error", equalTo("invalid_scope"));
+    }
+    // The old refresh token still works: nothing was rotated.
+    refresh(refreshToken).statusCode(200);
+  }
+
+  @Test
+  void refresh_aWrongClientIdIsInvalidGrant_beforeTheScopeIsLookedAt() {
+    JsonPath tokens = connectWith("openid read", "n1");
+    OAuthClient other = clients.declare(user1, "Autre", "https://other.example.org/cb");
+
+    token(
+            Map.of(
+                "grant_type",
+                "refresh_token",
+                "refresh_token",
+                tokens.getString("refresh_token"),
+                "client_id",
+                other.getClientId(),
+                "scope",
+                "team_admin"))
+        .statusCode(400)
+        .body("error", equalTo("invalid_grant"));
+  }
+
+  @Test
+  void approve_writesTheClosedScopeOnTheCode_andRemembersTheConsent() {
+    approve(USER1, REDIRECT);
+    // The body has no scope: the legacy path remembers nothing.
+    assertEquals(
+        0L,
+        QuarkusTransaction.requiringNew()
+            .call(() ->
+                ((Number)
+                        authorizationCodeRepository
+                            .getEntityManager()
+                            .createNativeQuery("select count(*) from oauth_consents")
+                            .getSingleResult())
+                    .longValue()));
   }
 
   @Test

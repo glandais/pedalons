@@ -56,7 +56,13 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
     q.put("redirect_uri", redirectUri);
     q.put("code_challenge", CHALLENGE);
     q.put("code_challenge_method", "S256");
+    q.put("scope", "openid");
     return q;
+  }
+
+  /** The query without any session: for {@code prompt=none} and the refusals. */
+  private ValidatableResponse readAnonymously(Map<String, String> query) {
+    return given().queryParams(new HashMap<>(query)).when().get("/api/oauth/authorize").then();
   }
 
   private ValidatableResponse read(String user, Map<String, String> query) {
@@ -87,7 +93,9 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
             .body("applicationName", equalTo("Carnet"))
             .body("redirectUri", equalTo(REDIRECT))
             .body("redirectKind", equalTo("HTTPS"))
-            .body("scopes", contains("openid", "profile"))
+            .body("scopes", contains("OPENID", "PROFILE"))
+            .body("newScopes", contains("OPENID", "PROFILE"))
+            .body("decision", equalTo("ASK"))
             .body(
                 "denyRedirectUri",
                 equalTo(
@@ -97,8 +105,11 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
                         + "&iss="
                         + enc("http://localhost:5173")));
 
-    // Exactly these keys: no owner, no e-mail, no user id.
-    Set<String> keys = response.extract().jsonPath().<String, Object>getMap("$").keySet();
+    // Exactly these keys (errorRedirectUri is null here and may be left out): no owner, no e-mail,
+    // no user id.
+    Set<String> keys =
+        new java.util.HashSet<>(response.extract().jsonPath().<String, Object>getMap("$").keySet());
+    keys.remove("errorRedirectUri");
     assertEquals(
         Set.of(
             "clientId",
@@ -106,7 +117,9 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
             "redirectUri",
             "redirectKind",
             "scopes",
-            "denyRedirectUri"),
+            "denyRedirectUri",
+            "newScopes",
+            "decision"),
         keys);
   }
 
@@ -141,14 +154,105 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
   }
 
   @Test
-  void scopes_onlyTheOnesTheServerKnows() {
+  void scope_isRequired_caseSensitive_andClosedUnderTheLadder() {
     Map<String, String> q = params(REDIRECT);
-    q.put("scope", "read");
-    read(USER1, q).statusCode(200).body("scopes", empty());
-    q.put("scope", "email unknown openid");
-    read(USER1, q).statusCode(200).body("scopes", contains("openid", "email"));
+    q.put("scope", "content");
+    read(USER1, q)
+        .statusCode(200)
+        .body("scopes", contains("READ", "PARTICIPATE", "CONTENT"))
+        .body("newScopes", contains("READ", "PARTICIPATE", "CONTENT"));
+    q.put("scope", "team_admin openid openid");
+    read(USER1, q)
+        .statusCode(200)
+        .body("scopes", contains("OPENID", "READ", "PARTICIPATE", "CONTENT", "TEAM_ADMIN"));
+    // The identity scopes are not on the ladder.
+    q.put("scope", "email");
+    read(USER1, q).statusCode(200).body("scopes", contains("EMAIL"));
+
+    for (String invalid : List.of("READ", "Read", "read,content", "openid unknown", "", " ")) {
+      q.put("scope", invalid);
+      read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_SCOPE_INVALID"));
+    }
     q.remove("scope");
-    read(USER1, q).statusCode(200).body("scopes", empty());
+    read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_SCOPE_INVALID"));
+  }
+
+  @Test
+  void anUnknownClientWithAWrongScope_isAnUnknownClient() {
+    Map<String, String> q = params(REDIRECT);
+    q.put("client_id", "pdl_00000000000000000000000000000000");
+    q.put("scope", "nope");
+    read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_CLIENT_UNKNOWN"));
+    // An unregistered address too, before the scope.
+    q = params("https://evil.example/cb");
+    q.put("scope", "nope");
+    read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_REDIRECT_URI_NOT_REGISTERED"));
+  }
+
+  @Test
+  void promptsThatForceASignIn_andMaxAge_areRefusedInPlace() {
+    for (String prompt : List.of("login", "select_account", "create", "consent login", "x")) {
+      Map<String, String> q = params(REDIRECT);
+      q.put("prompt", prompt);
+      read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_REQUEST_UNSUPPORTED"));
+    }
+    Map<String, String> q = params(REDIRECT);
+    q.put("max_age", "0");
+    read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_REQUEST_UNSUPPORTED"));
+    q = params(REDIRECT);
+    q.put("max_age", "3600");
+    read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_REQUEST_UNSUPPORTED"));
+  }
+
+  @Test
+  void promptNoneWithAnotherValue_isMalformed() {
+    Map<String, String> q = params(REDIRECT);
+    q.put("prompt", "none consent");
+    read(USER1, q).statusCode(400).body("code", equalTo("BAD_REQUEST"));
+  }
+
+  @Test
+  void promptConsent_alwaysAsks() {
+    Map<String, String> q = params(REDIRECT);
+    q.put("prompt", "consent");
+    read(USER1, q).statusCode(200).body("decision", equalTo("ASK"));
+  }
+
+  @Test
+  void promptNone_withoutASession_offersAReturnAndNeverRedirects() {
+    Map<String, String> q = params(REDIRECT);
+    q.put("prompt", "none");
+    q.put("state", "st");
+
+    readAnonymously(q)
+        .statusCode(200)
+        .body("decision", equalTo("OFFER_RETURN"))
+        .body(
+            "errorRedirectUri",
+            equalTo(
+                REDIRECT + "?error=login_required&state=st&iss=" + enc("http://localhost:5173")));
+  }
+
+  @Test
+  void promptNone_withoutASession_stillValidatesTheClientAndTheAddress() {
+    Map<String, String> q = params(REDIRECT);
+    q.put("prompt", "none");
+    q.put("client_id", "pdl_00000000000000000000000000000000");
+    readAnonymously(q).statusCode(400).body("code", equalTo("OAUTH_CLIENT_UNKNOWN"));
+
+    q = params("https://evil.example/cb");
+    q.put("prompt", "none");
+    readAnonymously(q).statusCode(400).body("code", equalTo("OAUTH_REDIRECT_URI_NOT_REGISTERED"));
+  }
+
+  @Test
+  void promptNone_withASessionAndNoConsent_offersAReturnWithConsentRequired() {
+    Map<String, String> q = params(REDIRECT);
+    q.put("prompt", "none");
+    read(USER1, q)
+        .statusCode(200)
+        .body("decision", equalTo("OFFER_RETURN"))
+        .body("errorRedirectUri", containsString("error=consent_required"));
   }
 
   @Test
@@ -240,7 +344,7 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
   }
 
   @Test
-  void needsAMemberSession() {
+  void needsAMemberSession_unlessPromptNone() {
     given()
         .queryParams(new HashMap<>(params(REDIRECT)))
         .when()
@@ -253,6 +357,17 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
         .auth()
         .oauth2(applicationToken)
         .queryParams(new HashMap<>(params(REDIRECT)))
+        .when()
+        .get("/api/oauth/authorize")
+        .then()
+        .statusCode(403)
+        .body("code", equalTo("FORBIDDEN"));
+    Map<String, String> none = params(REDIRECT);
+    none.put("prompt", "none");
+    given()
+        .auth()
+        .oauth2(applicationToken)
+        .queryParams(new HashMap<>(none))
         .when()
         .get("/api/oauth/authorize")
         .then()

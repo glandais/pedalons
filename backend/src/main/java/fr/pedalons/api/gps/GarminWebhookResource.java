@@ -1,6 +1,7 @@
 package fr.pedalons.api.gps;
 
 import fr.pedalons.service.gps.GarminWebhookService;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -24,6 +25,7 @@ public class GarminWebhookResource {
 
   /** 200 whoever the notice is about: Garmin repeats what is answered otherwise. */
   @POST
+  @NoScopeRequired
   @Consumes(MediaType.APPLICATION_JSON)
   @Operation(hidden = true)
   public Response receiveGarminNotice(@Nullable String body) {

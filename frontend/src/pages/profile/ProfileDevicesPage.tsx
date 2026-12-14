@@ -3,6 +3,7 @@ import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import { IconCode, IconDeviceMobile } from '@tabler/icons-react'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { GpsConnectionsManager } from '@/components/profile/GpsConnectionsManager'
+import { AuthorizedApplicationsManager } from '@/components/profile/AuthorizedApplicationsManager'
 import { PairedDevicesManager } from '@/components/profile/PairedDevicesManager'
 import { ProfileCard, ProfileShell } from '@/components/profile/ProfileShell'
 import { paths } from '@/config/paths'
@@ -44,6 +45,9 @@ export function ProfileDevicesPage() {
             </Button>
           </Group>
         </Stack>
+      </ProfileCard>
+      <ProfileCard>
+        <AuthorizedApplicationsManager />
       </ProfileCard>
       <ProfileCard>
         <Stack gap="xs">

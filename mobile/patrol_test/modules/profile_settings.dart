@@ -133,6 +133,24 @@ final class ProfileSettings extends Module {
     await $(keys.profile.confirmDestructiveButton).tap();
   }
 
+  /// « Applications autorisées » (docs/LEDGER_*.md API-270, MOB-248): the row of an application
+  /// by its `client_id`.
+  Future<void> waitUntilApplicationIsListed(String clientId) async {
+    await $(keys.profile.authorizedApp(clientId)).waitUntilExists();
+    await scrolledIntoView(keys.profile.authorizedApp(clientId));
+  }
+
+  /// The cross of the application [clientId], then the confirmation.
+  Future<void> revokeApplication(String clientId) async {
+    await (await scrolledTo(keys.profile.revokeAuthorizedApp(clientId))).tap();
+    await $(keys.profile.confirmDestructiveButton).tap();
+  }
+
+  Future<void> waitUntilApplicationIsGone(String clientId) => _waitUntil(
+    () => !$(keys.profile.authorizedApp(clientId)).exists,
+    'application $clientId unlisted',
+  );
+
   Future<void> waitUntilDeviceIsGone(String id) => _waitUntil(
     () => !$(keys.profile.pairedDevice(id)).exists,
     'device $id unlisted',

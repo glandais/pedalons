@@ -2,7 +2,9 @@ package fr.pedalons.api.geocode;
 
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.geocode.GeocodeResultDto;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.geocode.GeocodeService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -35,6 +37,7 @@ public class GeocodeResource {
   @Inject GeocodeService geocodeService;
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/search")
   @Operation(
       summary = "Search places by name",
@@ -60,6 +63,7 @@ public class GeocodeResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/place")
   @Operation(
       summary = "Resolve the position of a picked place",

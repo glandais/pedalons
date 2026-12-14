@@ -4,7 +4,9 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.places.request.PlaceRequest;
 import fr.pedalons.dto.places.response.PlaceDetailDto;
 import fr.pedalons.dto.places.response.PlaceListResponse;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.place.PlaceService;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -29,6 +31,7 @@ public class PlaceResource {
   @Inject PlaceService placeService;
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(summary = "List places", description = "Get all places for a team")
   @APIResponses({
     @APIResponse(
@@ -60,6 +63,7 @@ public class PlaceResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{placeId}")
   @Operation(summary = "Get place details", description = "Get a specific place by ID")
   @APIResponses({
@@ -81,6 +85,7 @@ public class PlaceResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.CONTENT)
   @Operation(summary = "Create place", description = "Create a new place for the team")
   @APIResponses({
     @APIResponse(
@@ -113,6 +118,7 @@ public class PlaceResource {
   }
 
   @PUT
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{placeId}")
   @Operation(summary = "Update place", description = "Update an existing place")
   @APIResponses({
@@ -147,6 +153,7 @@ public class PlaceResource {
   }
 
   @DELETE
+  @RequiresScope(OAuthScope.CONTENT)
   @Path("/{placeId}")
   @Operation(summary = "Delete place", description = "Soft delete a place")
   @APIResponses({

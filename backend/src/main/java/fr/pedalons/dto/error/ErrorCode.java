@@ -251,6 +251,23 @@ public enum ErrorCode {
   OAUTH_CLIENT_NAME_INVALID,
   /** The account already declared the maximum number of applications — HTTP 409. */
   OAUTH_CLIENT_LIMIT_REACHED,
+  /**
+   * The scope of an authorization request is absent, empty or holds a value the server does not know
+   * — HTTP 400 (docs/LEDGER_*.md API-270).
+   */
+  OAUTH_SCOPE_INVALID,
+  /** A prompt other than none or consent, or a max_age — HTTP 400 (docs/LEDGER_*.md API-270). */
+  OAUTH_REQUEST_UNSUPPORTED,
+  /**
+   * An approval without a screen that no remembered consent covers, or towards an address that is
+   * not a plain https one — HTTP 400 (docs/LEDGER_*.md API-270).
+   */
+  OAUTH_CONSENT_REQUIRED,
+  /**
+   * An application's token lacks the scope the operation needs — HTTP 403, with {@code
+   * WWW-Authenticate: Bearer error="insufficient_scope"} (docs/LEDGER_*.md API-270).
+   */
+  INSUFFICIENT_SCOPE,
   // Central sign-in (docs/LEDGER_*.md API-269)
   /** A MainSiteOnly operation called on a team's own domain — HTTP 403. */
   SIGN_IN_ON_MAIN_SITE,

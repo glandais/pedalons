@@ -127,6 +127,11 @@ export function OAuthClientFormModal({
     >
       <form onSubmit={submit} data-testid="oauth-client-form">
         <Stack>
+          {client && (
+            <Alert color="orange" variant="light" data-testid="oauth-client-edit-warning">
+              {t('profile.applications.form.editWarning')}
+            </Alert>
+          )}
           {formError && (
             <Alert color="red" data-testid="oauth-client-limit">
               {formError}
@@ -146,6 +151,9 @@ export function OAuthClientFormModal({
             </Text>
             <Text size="xs" c="dimmed">
               {t('profile.applications.form.urisHint')}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {t('profile.applications.form.scopeHint')}
             </Text>
             {form.values.uris.map((_, index) => (
               <Group key={index} gap="xs" wrap="nowrap" align="flex-start">

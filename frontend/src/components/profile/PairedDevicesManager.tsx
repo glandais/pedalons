@@ -43,7 +43,10 @@ export function PairedDevicesManager() {
   const { t } = useTranslation()
   const { formatDate, formatRelative } = useFormattedDate()
   const queryClient = useQueryClient()
-  const { data: devices = [], isLoading } = useListPairedDevices()
+  const { data: allDevices = [], isLoading } = useListPairedDevices()
+  // External applications are listed in « Applications autorisées » (docs/LEDGER_*.md API-270,
+  // WEB-316); the server still returns them here for the installed apps, which list every session.
+  const devices = allDevices.filter((device) => !device.applicationName)
   const [toUnpair, setToUnpair] = useState<PairedDeviceDto | null>(null)
 
   const unpair = useUnpairDevice({
@@ -59,12 +62,8 @@ export function PairedDevicesManager() {
     },
   })
 
-  // An external application authorized through OAuth (docs/LEDGER_*.md API-199) is listed here
-  // too, under the name it gave itself; a device under its kind.
   const deviceName = (device: PairedDeviceDto) =>
-    device.applicationName
-      ? t('gps.devices.application', { name: device.applicationName })
-      : t(`gps.devices.types.${device.type.toLowerCase() as Lowercase<PairedDeviceType>}`)
+    t(`gps.devices.types.${device.type.toLowerCase() as Lowercase<PairedDeviceType>}`)
 
   return (
     <Stack>

@@ -326,11 +326,32 @@ and where the code goes, and never names the person who declared it.
      &code_challenge=<BASE64URL(SHA-256(code_verifier))>
      &code_challenge_method=S256
      &state=<opaque>
+     &scope=read%20participate
    ```
 
-   Add `&scope=openid%20profile%20email` (and a `&nonce=<opaque>`) to also get an `id_token`; a scope
-   outside those three is ignored, and no `openid` means no `id_token`. `response_mode`, if present, must be
-   `query`.
+   **`scope` is required** (ledger `API-270`, contract `21.0.0`): a space-separated list of the seven scopes below,
+   lowercase, case-sensitive. A missing, empty or unknown scope is a `400 OAUTH_SCOPE_INVALID` shown on the page,
+   never a redirect. Add `openid` (and a `&nonce=<opaque>`) to also get an `id_token`; no `openid` means no
+   `id_token`. `response_mode`, if present, must be `query`. `prompt=none` and `prompt=consent` are supported;
+   `prompt=login`, `select_account`, `create` and `max_age` are refused (`400 OAUTH_REQUEST_UNSUPPORTED`) rather than
+   ignored, since ignoring them would let the application believe it got a fresh sign-in.
+
+   **Scopes.** Three identity scopes, independent of each other, and four data scopes forming a ladder, each one
+   including the previous (the member's roles are the same ladder):
+
+   | Scope | Opens |
+   |---|---|
+   | `openid` | the `id_token` and `userinfo` (`sub`) |
+   | `profile` | `userinfo`: `name`, `picture`, `locale`, `zoneinfo`; reading and changing one's profile and preferences (with `email`, the operations that return the address) |
+   | `email` | `userinfo`: `email`, `email_verified` |
+   | `read` | reading what the member can read: rides, trips, routes, publications, teams, files, weather, notifications, own GPX previews |
+   | `participate` | `read`, and acting as a member: joining and leaving, commenting, uploading, reporting, sending a route to one's GPS account, blocking |
+   | `content` | `participate`, and acting as an organizer: creating and editing rides, routes, publications, places, and the planner, generator and GPX tools |
+   | `team_admin` | `content`, and administering a team: settings, tags, ads of others, creating a team |
+
+   A scope never gives more than the member's role: a `team_admin` token of a plain member still cannot do what a
+   member cannot. The set you get is the closed set (`content` gives `read participate content`) and the token
+   response says it in `scope`. What no scope opens stays refused with a 403 (list below).
 
    The member signs in if needed, then authorizes or refuses. The browser comes back to
    `redirect_uri` with `?code=…&state=…&iss=<the site's URL>` (RFC 9207: check it against the issuer of the
@@ -353,8 +374,8 @@ and where the code goes, and never names the person who declared it.
      -d client_id=pdl_0123456789abcdef0123456789abcdef \
      -d redirect_uri=https://app.example.org/callback \
      -d code_verifier=<code_verifier>
-   # {"access_token":"…","token_type":"Bearer","expires_in":900,"refresh_token":"…"}
-   # with scope=openid: also "scope" and "id_token" (the person's identity, never a bearer: the API refuses it)
+   # {"access_token":"…","token_type":"Bearer","expires_in":900,"refresh_token":"…","scope":"read participate"}
+   # with scope=openid: also "id_token" (the person's identity, never a bearer: the API refuses it)
    ```
 
 3. Call the API with the access token (15 minutes), and renew it with the refresh token, which
@@ -367,12 +388,28 @@ and where the code goes, and never names the person who declared it.
      -d client_id=pdl_0123456789abcdef0123456789abcdef
    ```
 
-Errors of the token endpoint follow RFC 6749 §5.2 (`{"error":"invalid_grant",…}`, 400); a renewal without `client_id` is an `invalid_request`, one with another application's, `invalid_grant`.
+Errors of the token endpoint follow RFC 6749 §5.2 (`{"error":"invalid_grant",…}`, 400); a renewal without `client_id` is an `invalid_request`, one with another application's, `invalid_grant`. A renewal may send `scope`: a subset of the access's scopes is accepted (the token keeps the access's whole scope, and the response says it: **narrowing is not supported**), an unknown scope or one the access does not have is `invalid_scope`, without rotation.
+
+**A remembered consent** (ledger `API-270`): when a member authorizes an application on the consent screen, which lists the
+scopes, the screen does not come back for the same scopes. The application's return address is then reached without a
+click, on the second authorization, **only if it is an `https://` address that is not the local machine** (`localhost`,
+`127.0.0.0/8`, `[::1]`: an installed application always shows the screen, RFC 8252 §8.6). Asking for a scope more than
+before shows the screen again, with the new one marked. Renaming the application or changing its return addresses
+forgets every member's consent, and so does signing out everywhere or a password reset; withdrawing an application in
+Profile > Devices and services ends its sessions and its consent. An unused consent is forgotten after 12 months.
+**Your return page must send `Referrer-Policy: no-referrer` and remove `code` from the URL** (history replace) as soon as
+it has read it: a code that leaks from it would be redeemable by whoever holds the link's PKCE verifier. With
+`prompt=none`, a member who has already agreed gets the code or `error=consent_required` without a click; one who has
+never agreed to this application, or is not signed in, gets a card naming the application and one click to return
+`error=consent_required` or `error=login_required` (never an automatic redirect to a return address the member never
+approved). `prompt=consent` always shows the screen.
 
 OpenID Connect (ledger `API-268`): each site publishes `https://<site>/.well-known/openid-configuration` (and the
 same document at `/.well-known/oauth-authorization-server`), which names the issuer (the site's URL), the
-endpoints, `authorization_response_iss_parameter_supported: true` (the `iss` of success and refusal alike) and `jwks_uri` (`GET /api/oauth/jwks`, RS256). `GET` or `POST /api/oauth/userinfo` (bearer) gives `sub`, `name`,
-`email`, `email_verified`, `picture`, `locale` and `zoneinfo`. To end its access an application calls
+endpoints, `authorization_response_iss_parameter_supported: true` (the `iss` of success and refusal alike) and `jwks_uri` (`GET /api/oauth/jwks`, RS256). `GET` or `POST /api/oauth/userinfo` (bearer, `openid`) gives `sub`, then by scope: `name`, `picture`, `locale`
+and `zoneinfo` (`profile`), `email` and `email_verified` (`email`). The discovery document lists the seven
+`scopes_supported` and `prompt_values_supported`. The access token carries no `email` and no name, whatever the
+account. To end its access an application calls
 `POST /api/oauth/revoke` (RFC 7009, form `token=<access or refresh token>`, always answers 200); `POST
 /api/auth/logout` with `X-Refresh-Token` still works. The access token carries `sub` (the member's id), `iss`,
 `aud` (`<site>/api`) and `typ: at+jwt`, so a third party can verify it (RFC 9068) **once the second deployment of
@@ -380,13 +417,23 @@ endpoints, `authorization_response_iss_parameter_supported: true` (the `iss` of 
 
 What an application should know:
 
-- The tokens give **what the member's own session gives, short of the account itself**, on that site
-  only (one site per host: an account, its teams and its tokens do not cross domains). Refused with a
-  403 (ledger `API-203`): changing the e-mail address, adding or removing a passkey, approving or
+- The tokens give **what the member's own session gives, within the granted scopes and short of the account itself**,
+  on that site only (one site per host: an account, its teams and its tokens do not cross domains). An operation
+  that needs a scope the token does not hold is `403 insufficient_scope` (ledger `API-270`, error code
+  `INSUFFICIENT_SCOPE`, with `WWW-Authenticate: Bearer error="insufficient_scope", scope="<needed>"`, RFC 6750):
+  **it is not treated as anonymous**, so an application without `read` should call the public reads *without* a
+  token. A team's `role` in `TeamDetailDto` is the member's real role: cross it with your scope. By family: reading
+  (rides, trips, routes, publications, pages, teams, files, notifications, calendars) `read`; joining, commenting,
+  uploading, reporting, GPS sending `participate`; creating and editing content, the planner, generator and GPX
+  tools and places `content`; team settings, tags, ads of others, creating a team `team_admin`; profile `profile` (+ `email`
+  where the address is returned). Refused with a 403 whatever the scope (ledger `API-203`, `API-270`): changing the e-mail address, adding or removing a passkey, approving or
   denying a device or another application, removing one, signing out everywhere, linking or
   unlinking a GPS service, exporting the data, deleting the account, reading or renewing the calendar
   feed token, and in a team: its webhook, inviting someone, changing a member's role or removing a
-  member, changing the team's slug or deleting the team, registering a push device (ledger `SEC-57`). A platform admin's token is worth a plain member's: no administration, and only their
+  member, changing the team's slug or deleting the team, registering a push device (ledger `SEC-57`), and, since
+  `21.0.0`, reading one's own sessions and paired devices, the biketeam migration, the data export and its
+  download, and the deletion's impact. A refresh token is only ever sent to `/api/oauth/token`, never as a cookie
+  (a cookie carrying an application's refresh token identifies nobody). A platform admin's token is worth a plain member's: no administration, and only their
   own role in each team. To end its own access, an application calls `POST /api/auth/logout` with
   `X-Refresh-Token`.
 - The access lasts until the member removes it in Profile > Devices and services, where the

@@ -10,6 +10,9 @@ import { apiContext, apiPost, type Caller } from './api'
 
 export const REDIRECT_URI = 'https://app.example.org/callback'
 
+/** What the specs ask for unless they say otherwise (docs/LEDGER_*.md API-270: `scope` is required). */
+export const DEFAULT_SCOPE = 'openid read'
+
 export interface TokenResponse {
   access_token: string
   id_token?: string
@@ -49,16 +52,21 @@ export function authorizeQuery(
     code_challenge: challenge,
     code_challenge_method: 'S256',
     state: 's',
+    scope: DEFAULT_SCOPE,
     ...overrides,
   })
 }
 
-/** The code the member gives an application without opening the consent screen. */
+/**
+ * The code the member gives an application without opening the consent screen. Like a press on
+ * « Autoriser », it remembers the consent (docs/LEDGER_*.md API-270).
+ */
 export async function authorizeAs(
   member: Caller,
   clientId: string,
   challenge: string,
-  redirectUri = REDIRECT_URI
+  redirectUri = REDIRECT_URI,
+  scope = DEFAULT_SCOPE
 ): Promise<string> {
   const { redirectUri: back } = await apiPost<{ redirectUri: string }>(
     member,
@@ -69,6 +77,7 @@ export async function authorizeAs(
       codeChallenge: challenge,
       codeChallengeMethod: 'S256',
       state: 's',
+      scope,
       confirmed: true,
     }
   )
@@ -86,6 +95,44 @@ export async function postForm(path: string, form: Record<string, string>, acces
     await api.dispose()
   }
 }
+
+/** What an application holds after the whole flow: the tokens of a session opened with `scope`. */
+export async function tokensFor(
+  member: Caller,
+  clientId: string,
+  scope = DEFAULT_SCOPE
+): Promise<TokenResponse> {
+  const { verifier, challenge } = pkce()
+  const code = await authorizeAs(member, clientId, challenge, REDIRECT_URI, scope)
+  const { status, tokens } = await exchange(clientId, code, verifier)
+  if (status !== 200) throw new Error(`token endpoint answered ${status}`)
+  return tokens
+}
+
+/** A call made with an application's access token, whatever the answer. */
+export async function callAs(
+  accessToken: string,
+  method: 'get' | 'post',
+  path: string,
+  data?: unknown
+) {
+  const api = await apiContext(accessToken)
+  try {
+    const response = await api[method](path, data === undefined ? {} : { data })
+    const text = await response.text()
+    return {
+      status: response.status(),
+      headers: response.headers(),
+      json: text ? (JSON.parse(text) as Record<string, unknown>) : undefined,
+    }
+  } finally {
+    await api.dispose()
+  }
+}
+
+/** The payload of a JWT, unverified. */
+export const jwtPayload = (jwt: string) =>
+  JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString()) as Record<string, unknown>
 
 /** The code exchanged for tokens, as the application would. */
 export async function exchange(clientId: string, code: string, verifier: string) {

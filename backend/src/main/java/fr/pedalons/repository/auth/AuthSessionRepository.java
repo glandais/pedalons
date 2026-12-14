@@ -82,9 +82,9 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
   public Optional<LiveSession> findLive(Long sessionId, Long userId) {
     return getEntityManager()
         .createQuery(
-            "select new fr.pedalons.repository.auth.LiveSession(s.id, s.deviceClient, s.aliasId)"
-                + " from AuthSession s where s.id = :id and s.user.id = :userId"
-                + " and s.revoked = false and s.expiresAt > instant",
+            "select new fr.pedalons.repository.auth.LiveSession(s.id, s.deviceClient, s.aliasId,"
+                + " s.scope) from AuthSession s where s.id = :id and s.user.id = :userId and"
+                + " s.revoked = false and s.expiresAt > instant",
             LiveSession.class)
         .setParameter("id", sessionId)
         .setParameter("userId", userId)
@@ -156,6 +156,18 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
         .getResultList()
         .forEach(row -> counts.put((String) row[0], (Long) row[1]));
     return counts;
+  }
+
+  /**
+   * Ends the accesses a member gave one application (docs/LEDGER_*.md API-270); {@code deviceClient}
+   * is {@code oauth:<client_id>}. Returns how many were live.
+   */
+  public int revokeUserOAuthClient(Long userId, String deviceClient) {
+    return update(
+        "revoked = true, revokedAt = instant where user.id = ?1 and deviceClient = ?2"
+            + " and revoked = false",
+        userId,
+        deviceClient);
   }
 
   /**

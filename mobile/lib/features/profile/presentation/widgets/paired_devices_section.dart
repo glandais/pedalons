@@ -23,7 +23,16 @@ final pairedDevicesProvider = FutureProvider<List<PairedDeviceDto>>((
   // Surveillé pour relire la liste à chaque changement de session.
   final String? token = ref.watch(accessTokenHolderProvider);
   if (token == null) return const <PairedDeviceDto>[];
-  return ref.read(profileRepositoryProvider).pairedDevices();
+  final List<PairedDeviceDto> all = await ref
+      .read(profileRepositoryProvider)
+      .pairedDevices();
+  // Le serveur rend aussi les applications autorisées par OAuth (les apps
+  // installées 1.0.0 à 1.3.5 les lisent) : elles ont leur carte, « Applications
+  // autorisées » (docs/LEDGER_*.md API-270, MOB-248).
+  return <PairedDeviceDto>[
+    for (final PairedDeviceDto d in all)
+      if (d.applicationName == null) d,
+  ];
 });
 
 /// Chaque appareil appairé, avec sa propre déliaison : jusque-là, seul

@@ -1,6 +1,9 @@
 package fr.pedalons.api.assets;
 
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.enums.OAuthScope;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.user.UserAvatarService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
@@ -29,6 +32,7 @@ public class DownloadPublicAssetResource extends AbstractDownloadAssetResource {
   @Inject UserAvatarService userAvatarService;
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("assets/{teamSlug}/{assetId}/{fileName}")
   @PermitAll
   @Operation(
@@ -62,6 +66,7 @@ public class DownloadPublicAssetResource extends AbstractDownloadAssetResource {
   }
 
   @GET
+  @RequiresScope(OAuthScope.READ)
   @Path("images/{teamSlug}/{assetId}/{size}")
   @PermitAll
   @Operation(
@@ -94,6 +99,7 @@ public class DownloadPublicAssetResource extends AbstractDownloadAssetResource {
   }
 
   @GET
+  @NoScopeRequired
   @Path("/avatars/{fileId}/{size}")
   @PermitAll
   @Operation(

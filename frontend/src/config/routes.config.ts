@@ -379,7 +379,10 @@ export const routesConfig: RoutesConfig = [
     id: 'oauth-authorize',
     paths: pathVariants.oauthAuthorize(),
     component: pages.OAuthAuthorizePage,
-    auth: 'authenticated',
+    // Public so that `prompt=none` can answer without a session (docs/LEDGER_*.md API-270): the page
+    // wraps itself in the sign-in guard otherwise. Never indexed (routeIndexable reads `public`).
+    auth: 'public',
+    noindex: true,
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('oauth.title') },
   },

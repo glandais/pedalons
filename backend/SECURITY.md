@@ -140,29 +140,62 @@ Two additional resolution paths exist:
 - **JWT domainId claim**: For clients (e.g. Garmin devices) that embed `domainId` in their JWT when HTTP headers don't resolve a domain
 - **Cookie fallback**: Browser direct requests (file downloads, images) resolved via `refresh_token` cookie
 
-### Applications and devices (API-203)
+### Applications and devices (API-203, API-270)
 
 An external application (OAuth, `API-199`) and a paired Karoo or Garmin hold a token whose session
 has a `deviceClient` (`AuthSession.deviceClient`); the site's and the app's sessions have none. Since `API-268`
 every token carries `sid`, so delegation is **read on the session**, never from the presence of `sid`, and it is
-**closed by default**: a session that cannot be found counts as delegated. Such a **delegated** token
-reads and writes what the member can, except:
+**closed by default**: a session that cannot be found counts as delegated. A delegated token is checked by two
+mechanisms, and **every HTTP method of the API carries exactly one classification** (`ArchitectureTest`), on the
+**method**, never on the class:
 
-- **The methods annotated `@MemberSessionOnly`** answer 403: e-mail change, passkey registration and
-  removal, pairing (approve, deny), OAuth consent (reading the request, `GET /api/oauth/authorize`, included) and
-  declaring, listing, renaming or deleting an OAuth application (`/api/users/me/oauth-clients`, `API-201`),
-  sign-out everywhere, removing a device, linking or
-  unlinking a GPS service, data export, account deletion, calendar feed token, the team's webhook
-  (read, set, remove, test), a member's role change or removal, a team invitation (sent or revoked:
-  it grants a role), team deletion and slug change, registering or removing a push device (ledger
-  `SEC-57`). Annotate any new
-  endpoint that decides who holds the account, opens or closes another access, or hands out an access
-  that outlives the application's revocation.
+- **`@MemberSessionOnly`** answers 403 to any delegated token (application or device): e-mail change, passkeys
+  (register, list, remove), pairing (approve, deny, list), OAuth consent (reading the request, `GET /api/oauth/authorize`,
+  included), declaring, listing, renaming or deleting an OAuth application (`API-201`), the authorized-applications list
+  and its revocation, sign-out everywhere, removing a device, linking or unlinking a GPS service and its auto-sync,
+  data export (request, read, download), account deletion and its impact, calendar feed token, the team's webhook,
+  a member's role change or removal, a team invitation, team deletion and slug change, the biketeam migration, push
+  devices (`SEC-57`). Annotate any new endpoint that decides who holds the account, opens or closes another access,
+  or hands out an access that outlives the application's revocation.
+- **`DelegatedScopeFilter`** (`API-270`), for the tokens of a session `oauth:` only (a Karoo, a Garmin, the site and
+  the app have all scopes): the method's `@RequiresScope` must be in the session's scope, else
+  `403 INSUFFICIENT_SCOPE` with `WWW-Authenticate: Bearer error="insufficient_scope"`. **Closed by default**: a
+  method with neither `@RequiresScope`, `@NoScopeRequired`, `@MemberSessionOnly` nor `@Admin` is refused to an
+  application (and `ArchitectureTest` fails the build). `@NoScopeRequired` is for `@PermitAll` methods that read
+  nothing about the caller. The scope lives on the session (`auth_sessions.scope`, null = every scope for a session
+  opened before the lot), is the closed set of the ladder (`read` < `participate` < `content` < `team_admin`), and
+  **never narrows on renewal**. A cookie carrying an application's refresh token resolves nobody
+  (`PedalonsQueryContext`): otherwise a token with `openid` alone would read every `@PermitAll` method.
+- **Mixed cases** are classified at their floor, and the extra is read where the owner is known: the comment and ad
+  access checkers (`CommentAccessChecker`, `AdAccessChecker`) ask `CallerSession` for `content` or `team_admin` when
+  acting on another's object. The `permissions` block of the DTOs follows the scope, so the clients do not offer what
+  would be refused.
 - **No platform admin bypass**: `PedalonsQueryContext.isPlatformAdmin()` is false, so `@Admin` refuses
-  and the caller keeps their real role in each team. Ask the context, never `User.isPlatformAdmin()`,
+  and the caller keeps their real role in each team. **`@Admin` is read on the method only**
+  (`AdminInterceptor`): on a class it protects nothing. Ask the context, never `User.isPlatformAdmin()`,
   about the caller (`ArchitectureTest`). The cookie fallback and the tile token follow the same rule.
 - **It renews only where it was born**: `/api/auth/refresh` refuses every delegated session, since it
   would answer with the site's token, without `sid`.
+- The access token of an `oauth:` session is always of the OIDC form and carries neither `email` nor a name.
+
+**Remembered consent** (`oauth_consents`, one row per member and application, scopes as accepted on a screen that
+listed them). It makes the consent screen not come back, and lets the site issue a code **without a click**. The
+guarantees, all rechecked by the server on `POST /api/oauth/authorize`: the return address is `HTTPS` and **not the
+local machine** (RFC 8252 §8.6; `localhost`, `127.0.0.0/8`, `[::1]`, private schemes always show the screen), the
+consent covers the request, the request carries `scope`, the call is the site's or the app's own bearer (never a
+cookie alone). The row is deleted on any withdrawal by the member (single application, sign out everywhere, password
+reset, account deletion), and on any renaming or change of return addresses of the application; unused for 365 days
+without a live session it is swept at night. Accepted: a rename between the display of the screen and the click
+(seconds); the code of an issuance without a click leaking through the application's return page is redeemable by
+whoever holds the PKCE verifier, **the author of a link included** (clients are public: PKCE does not protect against
+the link's author, the guarantee is the registered `HTTPS` address), advised against in the README; during a rolling
+deployment a code issued by the new version and redeemed by the previous one opens a session without a scope (every
+scope), one minute, and the previous version does not delete consents. `prompt=none` never redirects automatically to
+the return address of an application the member never approved (`OFFER_RETURN`: a card and a click), otherwise the
+platform's domain would be an open redirector (RFC 9700 §4.11.2). The team dashboard (`read`) shows an admin's masked
+webhook summary, which `GET …/webhook` (never delegated) does not give: masked, read-only, accepted. Limit not
+solved here: the device flow accepts any `clientId` not prefixed `oauth:` and opens a meter session without scope
+(`SEC` entry, decision).
 
 ### Linking a GPS service (SEC-47)
 

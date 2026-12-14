@@ -19,6 +19,7 @@ import fr.pedalons.service.auth.AuthService;
 import fr.pedalons.service.auth.RefreshTokenCookieFactory;
 import fr.pedalons.service.security.annotation.MainSiteOnly;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -48,6 +49,7 @@ public class AuthResource {
   @Inject RefreshTokenCookieFactory refreshTokenCookies;
 
   @POST
+  @NoScopeRequired
   @Path("/register")
   @MainSiteOnly
   @PermitAll
@@ -81,6 +83,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/verify-email/preview")
   @MainSiteOnly
   @PermitAll
@@ -109,6 +112,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/verify-email")
   @MainSiteOnly
   @PermitAll
@@ -146,6 +150,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/confirm-email-change")
   @MainSiteOnly
   @PermitAll
@@ -175,6 +180,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/otp")
   @MainSiteOnly
   @PermitAll
@@ -198,6 +204,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/otp/verify")
   @MainSiteOnly
   @PermitAll
@@ -231,6 +238,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/login")
   @MainSiteOnly
   @PermitAll
@@ -270,6 +278,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/forgot-password")
   @MainSiteOnly
   @PermitAll
@@ -294,6 +303,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/reset-password")
   @MainSiteOnly
   @PermitAll
@@ -329,6 +339,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/refresh")
   @PermitAll
   @Operation(
@@ -419,6 +430,7 @@ public class AuthResource {
   }
 
   @POST
+  @NoScopeRequired
   @Path("/logout")
   @PermitAll
   @Operation(summary = "Logout", description = "Logout and invalidate the refresh token")

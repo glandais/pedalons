@@ -208,6 +208,42 @@ class PublicationQueryCountTest extends AbstractQueryCountTest {
         "/api/teams/" + team1Slug + "/publications?type=RIDE");
   }
 
+  /**
+   * Docs/LEDGER_*.md API-270: the scopes of an application's token are read from its session, which
+   * the token's own resolution already loads, and the list lookups stay per page: the list costs the
+   * same number of statements with an application's token as with the site's.
+   */
+  @Test
+  void listAllPublications_applicationTokenCostsTheSameAsTheSite() {
+    seedRides(LARGE_PAGE);
+    String site = getAccessToken(USER1);
+    String application =
+        testTokens.forApplication(user1, "budget-app", fr.pedalons.enums.OAuthScope.ALL);
+    String url =
+        "/api/publications"
+            + (("/api/publications").contains("?") ? "&" : "?")
+            + "size="
+            + LARGE_PAGE;
+    // Warm both: a token's first call also resolves its session.
+    given().auth().oauth2(site).when().get(url).then().statusCode(200);
+    given().auth().oauth2(application).when().get(url).then().statusCode(200);
+
+    long withSite =
+        queryStats.measure(
+            "listAllPublications [site token]",
+            () -> given().auth().oauth2(site).when().get(url).then().statusCode(200));
+    long withApplication =
+        queryStats.measure(
+            "listAllPublications [application token]",
+            () -> given().auth().oauth2(application).when().get(url).then().statusCode(200));
+
+    org.junit.jupiter.api.Assertions.assertEquals(
+        withSite,
+        withApplication,
+        "An application's token must not cost more statements than the site's on"
+            + " /api/publications");
+  }
+
   @Test
   void listAllPublications_costDoesNotScaleWithRowCount() {
     seedRides(LARGE_PAGE);

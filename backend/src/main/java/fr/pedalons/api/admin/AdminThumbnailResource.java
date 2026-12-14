@@ -5,6 +5,7 @@ import fr.pedalons.dto.admin.ThumbnailRegenerationRequest;
 import fr.pedalons.dto.admin.ThumbnailRegenerationResponse;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.admin.ThumbnailRegenerationService;
+import fr.pedalons.service.security.annotation.Admin;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -30,6 +31,7 @@ public class AdminThumbnailResource {
   @Inject ThumbnailRegenerationService thumbnailRegenerationService;
 
   @POST
+  @Admin
   @Path("/regenerate")
   @Operation(
       operationId = "adminRegenerateThumbnails",
@@ -61,6 +63,7 @@ public class AdminThumbnailResource {
   }
 
   @GET
+  @Admin
   @Path("/catch-up")
   @Operation(
       operationId = "adminGetThumbnailCatchUp",

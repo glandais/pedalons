@@ -4,6 +4,9 @@ import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.teams.request.AcceptInvitationRequest;
 import fr.pedalons.dto.teams.response.InvitationPreviewDto;
 import fr.pedalons.dto.teams.response.MemberDto;
+import fr.pedalons.enums.OAuthScope;
+import fr.pedalons.service.security.annotation.NoScopeRequired;
+import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.team.TeamInvitationService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -35,6 +38,7 @@ public class InvitationResource {
   @Inject TeamInvitationService invitationService;
 
   @POST
+  @NoScopeRequired
   @Path("/preview")
   @Operation(
       summary = "Read an invitation",
@@ -60,6 +64,7 @@ public class InvitationResource {
   }
 
   @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
   @Path("/accept")
   @Operation(
       summary = "Accept an invitation",

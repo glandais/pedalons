@@ -5,6 +5,7 @@ import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.dto.users.response.PairedDeviceDto;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthClientRepository;
+import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -28,6 +29,8 @@ public class PairedDeviceService {
   @Inject AuthSessionRepository authSessionRepository;
 
   @Inject OAuthClientRepository oauthClientRepository;
+
+  @Inject OAuthConsentRepository oauthConsentRepository;
 
   @Inject PedalonsQueryContext pedalonsContext;
 
@@ -62,8 +65,21 @@ public class PairedDeviceService {
   @Transactional
   @Logged
   public void unpairDevice(Long sessionId) {
-    if (authSessionRepository.revokeDevice(sessionId, pedalonsContext.getUserId()) == 0) {
+    Long userId = pedalonsContext.getUserId();
+    // Read before the revocation: an application's access takes the consent with it, so that a link
+    // cannot open the application again without a screen (docs/LEDGER_*.md API-270).
+    String deviceClient =
+        authSessionRepository
+            .findByIdOptional(sessionId)
+            .filter(s -> s.getUser().getId().equals(userId))
+            .map(AuthSession::getDeviceClient)
+            .orElse(null);
+    if (authSessionRepository.revokeDevice(sessionId, userId) == 0) {
       throw new NotFoundException();
+    }
+    if (deviceClient != null && deviceClient.startsWith(AuthSession.OAUTH_CLIENT_PREFIX)) {
+      oauthConsentRepository.deleteByUserAndClientId(
+          userId, deviceClient.substring(AuthSession.OAUTH_CLIENT_PREFIX.length()));
     }
   }
 }
