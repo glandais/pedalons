@@ -27,6 +27,11 @@ interface PlannerTouchFullscreenProps {
   onImport: () => void
   /** « Done », in the bottom bar. */
   onDone: () => void
+  /**
+   * The host's own items of « More actions », after « Return to start »: the ride sheet's « Finir à
+   * l'arrivée » (docs/LEDGER_*.md WEB-260). The other hosts give none, and the menu is unchanged.
+   */
+  menuItems?: ReactNode
   /** The map, or the slot it is moved into. */
   children: ReactNode
 }
@@ -46,6 +51,7 @@ export function PlannerTouchFullscreen({
   title,
   onImport,
   onDone,
+  menuItems,
   children,
 }: PlannerTouchFullscreenProps) {
   const { t } = useTranslation()
@@ -78,6 +84,7 @@ export function PlannerTouchFullscreen({
               >
                 {t('planner.returnToStart')}
               </Menu.Item>
+              {menuItems}
               <Menu.Item
                 leftSection={<IconFileImport size={18} />}
                 onClick={onImport}

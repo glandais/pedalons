@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from 'react'
 import { createPortal } from 'react-dom'
@@ -106,6 +107,11 @@ interface RoutePlannerFieldProps {
   importRequest?: PlannerImportRequest
   /** Told once the request is taken, so the host drops it: the field unmounts when the source switches. */
   onImportHandled?: (seq: number) => void
+  /**
+   * Items the form adds to « More actions » of the fullscreen editor on a finger, after « Return to
+   * start »: the ride sheet's « Finir à l'arrivée » (docs/LEDGER_*.md WEB-260). Not on a mouse.
+   */
+  touchMenuItems?: ReactNode
 }
 
 /** A generated route handed to the planner: `seq` is bumped for each new candidate. */
@@ -151,6 +157,7 @@ export function RoutePlannerField({
   openRequest,
   importRequest,
   onImportHandled,
+  touchMenuItems,
 }: RoutePlannerFieldProps) {
   const { t } = useTranslation()
   const planner = useRoutePlanner({
@@ -469,6 +476,7 @@ export function RoutePlannerField({
               title={dialogTitle}
               onImport={openFilePicker}
               onDone={close}
+              menuItems={touchMenuItems}
             >
               <div ref={setFullscreenSlot} style={{ width: '100%', height: '100%' }} />
             </PlannerTouchFullscreen>
