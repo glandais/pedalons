@@ -2445,8 +2445,9 @@ void main() {
     ProviderContainer containerOf(WidgetTester tester) =>
         ProviderScope.containerOf(tester.element(find.byType(RideDetailPage)));
 
-    testWidgets('plusieurs parcours : ni Pente | Revêtement, ni répartition du '
-        'revêtement ; le profil à la pente', (WidgetTester tester) async {
+    testWidgets('plusieurs parcours : « Parcours » choisi, Pente | Revêtement '
+        'ouvrent un groupe (MOB-245) ; ni répartition du revêtement ; le '
+        'profil à la pente', (WidgetTester tester) async {
       tall(tester);
       final RideDto two = fixtureRide(
         groups: <RideGroupDto>[
@@ -2461,7 +2462,17 @@ void main() {
         routes: <RouteDetailDto>[surfaced('court'), surfaced('long')],
       );
 
-      expect(find.byType(RouteColorModeSwitch), findsNothing);
+      // Sur « Tous », les calques d'un parcours sont à côté de « Parcours »,
+      // qui reste choisi : la carte garde une couleur par couche.
+      final RouteColorModeSwitch toggle = tester.widget<RouteColorModeSwitch>(
+        find.byType(RouteColorModeSwitch),
+      );
+      expect(toggle.onRoutes, isNotNull);
+      expect(toggle.value, isNull);
+      expect(toggle.modes, <RouteColorBy>[
+        RouteColorBy.grade,
+        RouteColorBy.surface,
+      ]);
       expect(find.byKey(keys.routeDetail.surfaceSection), findsNothing);
       expect(find.byKey(keys.routeDetail.traceScale), findsOneWidget);
       expect(

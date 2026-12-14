@@ -462,6 +462,17 @@ class _GalleryBodyState extends State<_GalleryBody> {
                 PdlChip(label: 'Sorties', onTap: () {}),
                 PdlChip(label: 'Gravel', selected: true, onRemoved: () {}),
                 PdlChip(label: '40 – 80 km', selected: true, onRemoved: () {}),
+                // L'échantillon d'un tracé en tête : la pastille d'un groupe
+                // dans la barre des groupes d'une sortie (ledger `MOB-245`).
+                PdlChip(
+                  label: 'A · 8/12',
+                  icon: PdlIcons.check,
+                  leading: PdlColorTrack(
+                    color: MapPalette.light.multiTrackStroke(1).color,
+                    casing: MapPalette.light.casing,
+                  ),
+                  onTap: () {},
+                ),
               ],
             ),
           ],
