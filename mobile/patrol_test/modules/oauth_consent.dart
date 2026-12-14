@@ -25,12 +25,15 @@ final class OAuthConsent extends Module {
   /// How many scope rows the screen lists.
   int get scopeRows => OAuthScope.$valuesDefined.where(listsScope).length;
 
-  /// The return address, whole.
-  String get redirectUri =>
-      $.tester
-          .widget<SelectableText>(find.byKey(keys.oauth.redirectUri))
-          .data ??
-      '';
+  /// The return address, whole. The form is a lazy list: on a short screen the address is not built
+  /// until it is scrolled to.
+  Future<String> readRedirectUri() async {
+    await $(keys.oauth.redirectUri).scrollTo();
+    return $.tester
+            .widget<SelectableText>(find.byKey(keys.oauth.redirectUri))
+            .data ??
+        '';
+  }
 
   Future<void> authorize() async {
     await $(keys.oauth.authorizeButton).scrollTo();

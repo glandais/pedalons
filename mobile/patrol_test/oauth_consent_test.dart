@@ -56,7 +56,7 @@ void main() {
       expect(modules.oauthConsent.question, contains(appName));
       expect(modules.oauthConsent.question, isNot(contains(client)));
       expect(modules.oauthConsent.question, isNot(contains('OAuth owner')));
-      expect(modules.oauthConsent.redirectUri, redirect);
+      expect(await modules.oauthConsent.readRedirectUri(), redirect);
       // `participate` closes under the ladder: `read` is added, three rows in all.
       expect(modules.oauthConsent.scopeRows, 3);
       expect(modules.oauthConsent.listsScope(OAuthScope.openid), isTrue);
