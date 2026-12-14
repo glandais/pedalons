@@ -22,7 +22,7 @@ pluginManagement {
     // consumer build dies at that file. Supplying a default version here is the
     // only place a consumer can fix it. Drop this once upstream republishes.
     plugins {
-        id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+        id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
     }
 }
 
