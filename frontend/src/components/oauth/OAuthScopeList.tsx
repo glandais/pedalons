@@ -11,6 +11,7 @@ import {
 } from '@tabler/icons-react'
 import type { ComponentType } from 'react'
 import type { OAuthScope } from '@/api/dto'
+import { useAppName } from '@/hooks/useAppName'
 
 const SCOPE_ICONS: Record<OAuthScope, ComponentType<{ size?: number }>> = {
   OPENID: IconId,
@@ -35,6 +36,7 @@ interface OAuthScopeListProps {
 /** One line per scope the application asks for: icon, title, what it opens (WEB-316). */
 export function OAuthScopeList({ scopes, newScopes = [] }: OAuthScopeListProps) {
   const { t } = useTranslation()
+  const appName = useAppName()
   const markNew = newScopes.length > 0 && newScopes.length !== scopes.length
   return (
     <Stack gap="xs" w="100%" data-testid="oauth-scope-list">
@@ -57,7 +59,7 @@ export function OAuthScopeList({ scopes, newScopes = [] }: OAuthScopeListProps) 
                 )}
               </Group>
               <Text size="xs" c="dimmed">
-                {t(`oauth.scopes.${scope}.description`)}
+                {t(`oauth.scopes.${scope}.description`, { appName })}
               </Text>
             </div>
           </Group>

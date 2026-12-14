@@ -203,11 +203,11 @@ describe('OAuthAuthorizePage', () => {
   it('says a remembered consent is kept for an https address, not for a local one', () => {
     state.read = { data: DESCRIPTION }
     renderPage()
-    expect(screen.getByText('oauth.confirm.remember')).toBeInTheDocument()
+    expect(screen.getByText('oauth.confirm.remember(appName=Pédalons)')).toBeInTheDocument()
     cleanup()
     state.read = { data: { ...DESCRIPTION, redirectKind: 'LOOPBACK' } }
     renderPage()
-    expect(screen.getByText('oauth.confirm.noRemember')).toBeInTheDocument()
+    expect(screen.getByText('oauth.confirm.noRemember(appName=Pédalons)')).toBeInTheDocument()
   })
 
   it('sends « Autoriser » without remembered', () => {

@@ -7,6 +7,7 @@ import type { OAuthScope } from '@/api/dto'
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }),
 }))
+vi.mock('@/hooks/useAppName', () => ({ useAppName: () => 'Pédalons' }))
 
 import { OAuthScopeList } from './OAuthScopeList'
 

@@ -199,13 +199,13 @@ function OAuthAuthorizeFlow() {
     failureCard(
       'oauth-scope-invalid',
       t('oauth.errors.scopeInvalidTitle'),
-      t('oauth.errors.scopeInvalid')
+      t('oauth.errors.scopeInvalid', { appName })
     )
   const requestUnsupported = () =>
     failureCard(
       'oauth-request-unsupported',
       t('oauth.errors.requestUnsupportedTitle'),
-      t('oauth.errors.requestUnsupported')
+      t('oauth.errors.requestUnsupported', { appName })
     )
 
   if (!request) return invalid()
@@ -401,7 +401,8 @@ function OAuthAuthorizeFlow() {
       </Text>
       <Text size="sm" c="dimmed">
         {t(
-          consent.redirectKind === 'HTTPS' ? 'oauth.confirm.remember' : 'oauth.confirm.noRemember'
+          consent.redirectKind === 'HTTPS' ? 'oauth.confirm.remember' : 'oauth.confirm.noRemember',
+          { appName }
         )}
       </Text>
     </TransactionalCard>
