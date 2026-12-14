@@ -9,15 +9,21 @@ export const CONTOUR_LABEL_LAYER_ID = 'contours-label'
 /** The vector-tile layer maplibre-contour writes the lines into. */
 export const CONTOUR_SOURCE_LAYER = 'contours'
 
-/** Below this zoom the lines would be a grey wash, and each tile costs the most to compute. */
-export const CONTOUR_MIN_ZOOM = 11
+/**
+ * Below this zoom a whole massif fits in a few pixels: the lines would be a grey wash. Above it, the
+ * cost per screen stays about the same (as many tiles, each from a DEM tile one zoom up).
+ */
+export const CONTOUR_MIN_ZOOM = 7
 
 /**
  * `[minor, major]` spacing in metres from each zoom: an entry holds until the next one. Major
- * lines (`level` 1) are drawn thicker and carry the altitude.
+ * lines (`level` 1) are drawn thicker and carry the altitude. Wide at low zoom so a map without the
+ * hillshade still shows its relief, not a flat colour.
  */
 export const CONTOUR_THRESHOLDS: Record<number, [number, number]> = {
-  11: [100, 500],
+  7: [500, 1000],
+  8: [200, 1000],
+  10: [100, 500],
   12: [50, 250],
   13: [20, 100],
   15: [10, 50],
