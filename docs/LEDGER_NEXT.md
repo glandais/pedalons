@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **138 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **139 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 71 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (52) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (53) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -126,6 +126,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
+- [ ] **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins (S) · *tests*
 - [ ] **P2** [`API-267`](ledger/API/API-267.md) Supprimer un lieu utilisé par une sortie ou une étape échoue (erreur 500) (S) · *decision*
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
 - [ ] **P3** [`API-264`](ledger/API/API-264.md) Une étape datée avant le départ de son voyage (S)
@@ -433,6 +434,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
 
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
@@ -444,6 +446,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 - **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
+- **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins
 
 ## Recettes à faire
 
@@ -454,6 +457,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
+- **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
@@ -473,6 +477,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-20`](ledger/MOB/MOB-20.md) Performance
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)

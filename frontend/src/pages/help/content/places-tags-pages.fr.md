@@ -12,6 +12,8 @@ Un lieu est un point de départ ou d'arrivée qu'on choisit en un geste quand on
 4. Cochez **Peut servir de départ**, **Peut servir d'arrivée**, ou les deux.
 5. Touchez **Créer** sur le site, **Ajouter** dans l'application.
 
+Le champ **Notes internes** (2 000 caractères au plus) garde ce qui sert à l'organisation : code du portail, contact du café, stationnement. Seuls les organisateurs et les administrateurs de l'équipe le voient et le modifient.
+
 ![la liste des lieux de l'équipe et le formulaire d'un lieu](places-tags-pages-places)
 
 Pour modifier un lieu, touchez le crayon sur sa ligne, changez ce qu'il faut, puis touchez **Enregistrer**. Pour le supprimer, touchez la corbeille, puis confirmez avec **Supprimer** : c'est irréversible. Si le lieu était le départ ou l'arrivée par défaut de l'équipe, ce réglage est vidé.

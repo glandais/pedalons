@@ -9,7 +9,7 @@ part of 'place_list_response.dart';
 _PlaceListResponse _$PlaceListResponseFromJson(Map<String, dynamic> json) =>
     _PlaceListResponse(
       places: (json['places'] as List<dynamic>)
-          .map((e) => PlaceDetailDto.fromJson(e as Map<String, dynamic>))
+          .map((e) => TeamPlaceDto.fromJson(e as Map<String, dynamic>))
           .toList(),
       total: (json['total'] as num).toInt(),
       page: (json['page'] as num).toInt(),

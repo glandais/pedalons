@@ -18,6 +18,7 @@ import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
+import '../../../places/domain/place_form.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
@@ -64,7 +65,7 @@ final generatorPlacesProvider = FutureProvider.autoDispose
       final PlaceListResponse page = await ref
           .watch(placesClientProvider)
           .listPlaces(teamSlug: teamSlug, size: 100);
-      return page.places;
+      return page.places.map((TeamPlaceDto p) => p.toDetail()).toList();
     });
 
 /// Le générateur de parcours (docs/LEDGER_*.md MOB-154) : les réglages sous

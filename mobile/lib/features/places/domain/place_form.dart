@@ -7,6 +7,23 @@ import '../../../api/generated/export.dart';
 const int kPlaceTextMaxLength = 200;
 const int kPlaceOptionalMinLength = 3;
 
+/// Borne des notes internes (`PlaceRequest.notes`).
+const int kPlaceNotesMaxLength = 2000;
+
+/// Le lieu tel que les autres écrans le lisent : sans les notes internes,
+/// que `PlaceDetailDto` ne porte jamais.
+extension TeamPlaceDtoDetail on TeamPlaceDto {
+  PlaceDetailDto toDetail() => PlaceDetailDto(
+    id: id,
+    name: name,
+    startPlace: startPlace,
+    endPlace: endPlace,
+    address: address,
+    link: link,
+    geometry: geometry,
+  );
+}
+
 /// Le formulaire d'un lieu de l'équipe : ce que `PlaceRequest` porte
 /// (docs/LEDGER_*.md MOB-168).
 ///
@@ -23,6 +40,7 @@ class PlaceForm {
     required this.link,
     required this.startPlace,
     required this.endPlace,
+    this.notes = '',
     this.location,
   });
 
@@ -37,12 +55,13 @@ class PlaceForm {
   );
 
   /// Le lieu tel qu'il est, prêt à être réécrit.
-  factory PlaceForm.fromPlace(PlaceDetailDto place) => PlaceForm(
+  factory PlaceForm.fromPlace(TeamPlaceDto place) => PlaceForm(
     name: place.name,
     address: place.address ?? '',
     link: place.link ?? '',
     startPlace: place.startPlace,
     endPlace: place.endPlace,
+    notes: place.notes ?? '',
     location: place.geometry?.coordinates,
   );
 
@@ -57,6 +76,9 @@ class PlaceForm {
   final bool startPlace;
   final bool endPlace;
 
+  /// Notes internes (organisateurs et admins) ; vide : aucune note.
+  final String notes;
+
   /// La position, dans l'ordre GeoJSON **`[longitude, latitude]`** ; `null`
   /// si le lieu n'en a pas.
   final List<double>? location;
@@ -69,6 +91,7 @@ class PlaceForm {
     String? link,
     bool? startPlace,
     bool? endPlace,
+    String? notes,
     List<double>? Function()? location,
   }) => PlaceForm(
     name: name ?? this.name,
@@ -76,6 +99,7 @@ class PlaceForm {
     link: link ?? this.link,
     startPlace: startPlace ?? this.startPlace,
     endPlace: endPlace ?? this.endPlace,
+    notes: notes ?? this.notes,
     location: location == null ? this.location : location(),
   );
 
@@ -90,6 +114,7 @@ class PlaceForm {
       link: _blankToNull(link),
       startPlace: startPlace,
       endPlace: endPlace,
+      notes: notes, // jamais absent : « » efface, absent laisserait les notes
       geometry: point == null
           ? null
           : PlaceRequestGeometry(
@@ -114,7 +139,9 @@ class PlaceForm {
   /// Que ce soit une adresse web, c'est le serveur qui le dit (`@URL`).
   bool get linkValid => _optionalValid(link);
 
-  bool get isValid => nameValid && addressValid && linkValid;
+  bool get notesValid => notes.length <= kPlaceNotesMaxLength;
+
+  bool get isValid => nameValid && addressValid && linkValid && notesValid;
 
   static String? _blankToNull(String value) {
     final String trimmed = value.trim();

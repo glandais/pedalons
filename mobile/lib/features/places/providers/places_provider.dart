@@ -24,11 +24,11 @@ enum PlaceChangeKind { created, updated, deleted }
 /// aux listes ouvertes.
 @immutable
 class PlaceChange {
-  const PlaceChange.created(this.teamSlug, PlaceDetailDto this.place)
+  const PlaceChange.created(this.teamSlug, TeamPlaceDto this.place)
     : kind = PlaceChangeKind.created,
       placeId = null;
 
-  const PlaceChange.updated(this.teamSlug, PlaceDetailDto this.place)
+  const PlaceChange.updated(this.teamSlug, TeamPlaceDto this.place)
     : kind = PlaceChangeKind.updated,
       placeId = null;
 
@@ -40,7 +40,7 @@ class PlaceChange {
   final PlaceChangeKind kind;
 
   /// Le lieu tel que le serveur l'a rendu (création, modification).
-  final PlaceDetailDto? place;
+  final TeamPlaceDto? place;
 
   /// Le lieu supprimé.
   final String? placeId;
@@ -52,7 +52,7 @@ final _placeChangeProvider = StateProvider<PlaceChange?>((Ref ref) => null);
 
 /// Les lieux d'une équipe, page par page (20), pour une recherche donnée.
 final teamPlacesProvider = StateNotifierProvider.autoDispose
-    .family<TeamPlacesNotifier, PagedListState<PlaceDetailDto>, PlaceFilters>((
+    .family<TeamPlacesNotifier, PagedListState<TeamPlaceDto>, PlaceFilters>((
       Ref ref,
       PlaceFilters filters,
     ) {
@@ -69,14 +69,14 @@ final teamPlacesProvider = StateNotifierProvider.autoDispose
       return notifier;
     });
 
-class TeamPlacesNotifier extends PagedListNotifier<PlaceDetailDto> {
+class TeamPlacesNotifier extends PagedListNotifier<TeamPlaceDto> {
   TeamPlacesNotifier(this._repository, this._filters);
 
   final PlacesRepository _repository;
   final PlaceFilters _filters;
 
   @override
-  Future<PageResult<PlaceDetailDto>> fetchPage(int page) {
+  Future<PageResult<TeamPlaceDto>> fetchPage(int page) {
     return _repository.fetchPlaces(
       filters: _filters,
       page: page,
@@ -85,7 +85,7 @@ class TeamPlacesNotifier extends PagedListNotifier<PlaceDetailDto> {
   }
 
   @override
-  Object? itemKey(PlaceDetailDto item) => item.id;
+  Object? itemKey(TeamPlaceDto item) => item.id;
 
   /// Reporte [change] dans la liste **sans la recharger** quand c'est
   /// possible — la personne garde sa place :
@@ -104,9 +104,9 @@ class TeamPlacesNotifier extends PagedListNotifier<PlaceDetailDto> {
       case PlaceChangeKind.deleted:
         unawaited(removeItem(change.placeId!));
       case PlaceChangeKind.updated:
-        final PlaceDetailDto place = change.place!;
-        PlaceDetailDto? shown;
-        for (final PlaceDetailDto item in state.items) {
+        final TeamPlaceDto place = change.place!;
+        TeamPlaceDto? shown;
+        for (final TeamPlaceDto item in state.items) {
           if (item.id == place.id) shown = item;
         }
         // Le tri du serveur : `lower(name)`, puis l'identifiant.

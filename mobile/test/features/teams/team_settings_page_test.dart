@@ -143,7 +143,7 @@ class _Teams implements TeamRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-const PlaceDetailDto _gare = PlaceDetailDto(
+const TeamPlaceDto _gare = TeamPlaceDto(
   id: 'gare',
   name: 'Gare',
   startPlace: true,
@@ -163,7 +163,7 @@ class _Editor implements RideEditorRepository {
     String? search,
     int page = 0,
   }) async => const PlaceListResponse(
-    places: <PlaceDetailDto>[_gare],
+    places: <TeamPlaceDto>[_gare],
     total: 1,
     page: 0,
     size: 20,

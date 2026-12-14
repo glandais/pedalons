@@ -33,7 +33,7 @@ import { placeListFilterOptions } from '../../pages/team/teamPlacesData'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { SearchInput } from '../common/SearchInput'
 import { PlaceForm } from './PlaceForm'
-import type { PlaceDetailDto } from '../../api/dto'
+import type { TeamPlaceDto } from '../../api/dto'
 
 interface PlaceListProps {
   teamSlug: string
@@ -53,7 +53,7 @@ export function PlaceList({ teamSlug, canManage }: PlaceListProps) {
   const { data: placesData, isLoading } = useListPlaces(teamSlug, filters)
   const deleteMutation = useDeletePlace()
 
-  const [editingPlace, setEditingPlace] = useState<PlaceDetailDto | null>(null)
+  const [editingPlace, setEditingPlace] = useState<TeamPlaceDto | null>(null)
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
 
@@ -88,12 +88,13 @@ export function PlaceList({ teamSlug, canManage }: PlaceListProps) {
     )
   }
 
-  function newPlace(): PlaceDetailDto {
+  function newPlace(): TeamPlaceDto {
     return {
       id: '',
       name: '',
       address: '',
       link: '',
+      notes: '',
       startPlace: true,
       endPlace: true,
     }
@@ -166,6 +167,11 @@ export function PlaceList({ teamSlug, canManage }: PlaceListProps) {
                         >
                           {t('places.viewLink')}
                         </Anchor>
+                      )}
+                      {place.notes && (
+                        <Text size="sm" c="dimmed" mt={4} style={{ whiteSpace: 'pre-line' }}>
+                          {place.notes}
+                        </Text>
                       )}
                       <Group gap="xs" mt="xs">
                         {place.startPlace && (

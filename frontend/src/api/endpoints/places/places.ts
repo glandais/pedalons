@@ -17,9 +17,9 @@ import type {
 import type {
   ErrorResponse,
   ListPlacesParams,
-  PlaceDetailDto,
   PlaceListResponse,
   PlaceRequest,
+  TeamPlaceDto,
 } from '../../dto'
 
 import { axiosMutator } from '../../../lib/axiosInstance.ts'
@@ -215,7 +215,7 @@ export const createPlace = (
   options?: SecondParameter<typeof axiosMutator>,
   signal?: AbortSignal
 ) => {
-  return axiosMutator<PlaceDetailDto>(
+  return axiosMutator<TeamPlaceDto>(
     {
       url: `/api/teams/${teamSlug}/places`,
       method: 'POST',
@@ -304,7 +304,7 @@ export const updatePlace = (
   options?: SecondParameter<typeof axiosMutator>,
   signal?: AbortSignal
 ) => {
-  return axiosMutator<PlaceDetailDto>(
+  return axiosMutator<TeamPlaceDto>(
     {
       url: `/api/teams/${teamSlug}/places/${placeId}`,
       method: 'PUT',
@@ -396,7 +396,7 @@ export const getPlace = (
   options?: SecondParameter<typeof axiosMutator>,
   signal?: AbortSignal
 ) => {
-  return axiosMutator<PlaceDetailDto>(
+  return axiosMutator<TeamPlaceDto>(
     { url: `/api/teams/${teamSlug}/places/${placeId}`, method: 'GET', signal },
     options
   )

@@ -41,6 +41,10 @@ public class Place extends BaseEntity {
   @Nullable
   private String link;
 
+  @Column(name = "notes", columnDefinition = "TEXT")
+  @Nullable
+  private String notes;
+
   @Column(name = "start_place", nullable = false)
   private boolean startPlace = true;
 

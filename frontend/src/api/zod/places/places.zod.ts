@@ -45,6 +45,7 @@ export const ListPlacesResponse = zod
             })
             .optional()
             .describe('Location coordinates [longitude, latitude]'),
+          notes: zod.string().optional().describe('Internal notes, organizers and admins only'),
         })
       )
       .describe('List of places'),
@@ -71,6 +72,8 @@ export const createPlaceBodyAddressMax = 200
 
 export const createPlaceBodyLinkMin = 3
 export const createPlaceBodyLinkMax = 200
+
+export const createPlaceBodyNotesMax = 2000
 
 export const CreatePlaceBody = zod
   .object({
@@ -101,6 +104,13 @@ export const CreatePlaceBody = zod
       })
       .optional()
       .describe('Geographic coordinates [longitude, latitude]'),
+    notes: zod
+      .string()
+      .max(createPlaceBodyNotesMax)
+      .optional()
+      .describe(
+        'Internal notes (gate code, contact, parking...), organizers and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them.'
+      ),
   })
   .describe('Place create/update request')
 
@@ -118,6 +128,7 @@ export const CreatePlaceResponse = zod.object({
     })
     .optional()
     .describe('Location coordinates [longitude, latitude]'),
+  notes: zod.string().optional().describe('Internal notes, organizers and admins only'),
 })
 
 /**
@@ -138,6 +149,8 @@ export const updatePlaceBodyAddressMax = 200
 
 export const updatePlaceBodyLinkMin = 3
 export const updatePlaceBodyLinkMax = 200
+
+export const updatePlaceBodyNotesMax = 2000
 
 export const UpdatePlaceBody = zod
   .object({
@@ -168,6 +181,13 @@ export const UpdatePlaceBody = zod
       })
       .optional()
       .describe('Geographic coordinates [longitude, latitude]'),
+    notes: zod
+      .string()
+      .max(updatePlaceBodyNotesMax)
+      .optional()
+      .describe(
+        'Internal notes (gate code, contact, parking...), organizers and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them.'
+      ),
   })
   .describe('Place create/update request')
 
@@ -185,6 +205,7 @@ export const UpdatePlaceResponse = zod.object({
     })
     .optional()
     .describe('Location coordinates [longitude, latitude]'),
+  notes: zod.string().optional().describe('Internal notes, organizers and admins only'),
 })
 
 /**
@@ -210,6 +231,7 @@ export const GetPlaceResponse = zod.object({
     })
     .optional()
     .describe('Location coordinates [longitude, latitude]'),
+  notes: zod.string().optional().describe('Internal notes, organizers and admins only'),
 })
 
 /**

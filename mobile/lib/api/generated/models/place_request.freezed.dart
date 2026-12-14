@@ -22,7 +22,8 @@ mixin _$PlaceRequest {
  bool get endPlace;/// Address
  String? get address;/// External link (e.g., Google Maps URL)
  String? get link;/// Geographic coordinates [longitude, latitude]
- PlaceRequestGeometry? get geometry;
+ PlaceRequestGeometry? get geometry;/// Internal notes (gate code, contact, parking...), organizers and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them.
+ String? get notes;
 /// Create a copy of PlaceRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -36,20 +37,20 @@ $PlaceRequestCopyWith<PlaceRequest> get copyWith => _$PlaceRequestCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PlaceRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaceRequest&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.startPlace, _this.startPlace) || other.startPlace == _this.startPlace)&&(identical(other.endPlace, _this.endPlace) || other.endPlace == _this.endPlace)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.geometry, _this.geometry) || other.geometry == _this.geometry));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaceRequest&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.startPlace, _this.startPlace) || other.startPlace == _this.startPlace)&&(identical(other.endPlace, _this.endPlace) || other.endPlace == _this.endPlace)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.geometry, _this.geometry) || other.geometry == _this.geometry)&&(identical(other.notes, _this.notes) || other.notes == _this.notes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PlaceRequest;
-  return Object.hash(runtimeType,_this.name,_this.startPlace,_this.endPlace,_this.address,_this.link,_this.geometry);
+  return Object.hash(runtimeType,_this.name,_this.startPlace,_this.endPlace,_this.address,_this.link,_this.geometry,_this.notes);
 }
 
 @override
 String toString() {
   final _this = this as PlaceRequest;
-  return 'PlaceRequest(name: ${_this.name}, startPlace: ${_this.startPlace}, endPlace: ${_this.endPlace}, address: ${_this.address}, link: ${_this.link}, geometry: ${_this.geometry})';
+  return 'PlaceRequest(name: ${_this.name}, startPlace: ${_this.startPlace}, endPlace: ${_this.endPlace}, address: ${_this.address}, link: ${_this.link}, geometry: ${_this.geometry}, notes: ${_this.notes})';
 }
 
 
@@ -60,7 +61,7 @@ abstract mixin class $PlaceRequestCopyWith<$Res>  {
   factory $PlaceRequestCopyWith(PlaceRequest value, $Res Function(PlaceRequest) _then) = _$PlaceRequestCopyWithImpl;
 @useResult
 $Res call({
- String name, bool startPlace, bool endPlace, String? address, String? link, PlaceRequestGeometry? geometry
+ String name, bool startPlace, bool endPlace, String? address, String? link, PlaceRequestGeometry? geometry, String? notes
 });
 
 
@@ -77,7 +78,7 @@ class _$PlaceRequestCopyWithImpl<$Res>
 
 /// Create a copy of PlaceRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? startPlace = null,Object? endPlace = null,Object? address = freezed,Object? link = freezed,Object? geometry = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? startPlace = null,Object? endPlace = null,Object? address = freezed,Object? link = freezed,Object? geometry = freezed,Object? notes = freezed,}) {
   return _then(PlaceRequest(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,startPlace: null == startPlace ? _self.startPlace : startPlace // ignore: cast_nullable_to_non_nullable
@@ -85,7 +86,8 @@ as bool,endPlace: null == endPlace ? _self.endPlace : endPlace // ignore: cast_n
 as bool,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String?,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
 as String?,geometry: freezed == geometry ? _self.geometry : geometry // ignore: cast_nullable_to_non_nullable
-as PlaceRequestGeometry?,
+as PlaceRequestGeometry?,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of PlaceRequest
@@ -182,10 +184,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  bool startPlace,  bool endPlace,  String? address,  String? link,  PlaceRequestGeometry? geometry)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  bool startPlace,  bool endPlace,  String? address,  String? link,  PlaceRequestGeometry? geometry,  String? notes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlaceRequest() when $default != null:
-return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.link,_that.geometry);case _:
+return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.link,_that.geometry,_that.notes);case _:
   return orElse();
 
 }
@@ -203,10 +205,10 @@ return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.l
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  bool startPlace,  bool endPlace,  String? address,  String? link,  PlaceRequestGeometry? geometry)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  bool startPlace,  bool endPlace,  String? address,  String? link,  PlaceRequestGeometry? geometry,  String? notes)  $default,) {final _that = this;
 switch (_that) {
 case _PlaceRequest():
-return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.link,_that.geometry);case _:
+return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.link,_that.geometry,_that.notes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -223,10 +225,10 @@ return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.l
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  bool startPlace,  bool endPlace,  String? address,  String? link,  PlaceRequestGeometry? geometry)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  bool startPlace,  bool endPlace,  String? address,  String? link,  PlaceRequestGeometry? geometry,  String? notes)?  $default,) {final _that = this;
 switch (_that) {
 case _PlaceRequest() when $default != null:
-return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.link,_that.geometry);case _:
+return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.link,_that.geometry,_that.notes);case _:
   return null;
 
 }
@@ -238,7 +240,7 @@ return $default(_that.name,_that.startPlace,_that.endPlace,_that.address,_that.l
 @JsonSerializable()
 
 class _PlaceRequest implements PlaceRequest {
-  const _PlaceRequest({required this.name, required this.startPlace, required this.endPlace, this.address, this.link, this.geometry});
+  const _PlaceRequest({required this.name, required this.startPlace, required this.endPlace, this.address, this.link, this.geometry, this.notes});
   factory _PlaceRequest.fromJson(Map<String, dynamic> json) => _$PlaceRequestFromJson(json);
 
 /// Place name
@@ -253,6 +255,8 @@ class _PlaceRequest implements PlaceRequest {
 @override final  String? link;
 /// Geographic coordinates [longitude, latitude]
 @override final  PlaceRequestGeometry? geometry;
+/// Internal notes (gate code, contact, parking...), organizers and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them.
+@override final  String? notes;
 
 /// Create a copy of PlaceRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -267,18 +271,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaceRequest&&(identical(other.name, name) || other.name == name)&&(identical(other.startPlace, startPlace) || other.startPlace == startPlace)&&(identical(other.endPlace, endPlace) || other.endPlace == endPlace)&&(identical(other.address, address) || other.address == address)&&(identical(other.link, link) || other.link == link)&&(identical(other.geometry, geometry) || other.geometry == geometry));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaceRequest&&(identical(other.name, name) || other.name == name)&&(identical(other.startPlace, startPlace) || other.startPlace == startPlace)&&(identical(other.endPlace, endPlace) || other.endPlace == endPlace)&&(identical(other.address, address) || other.address == address)&&(identical(other.link, link) || other.link == link)&&(identical(other.geometry, geometry) || other.geometry == geometry)&&(identical(other.notes, notes) || other.notes == notes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,startPlace,endPlace,address,link,geometry);
+    return Object.hash(runtimeType,name,startPlace,endPlace,address,link,geometry,notes);
 }
 
 @override
 String toString() {
-    return 'PlaceRequest(name: $name, startPlace: $startPlace, endPlace: $endPlace, address: $address, link: $link, geometry: $geometry)';
+    return 'PlaceRequest(name: $name, startPlace: $startPlace, endPlace: $endPlace, address: $address, link: $link, geometry: $geometry, notes: $notes)';
 }
 
 
@@ -289,7 +293,7 @@ abstract mixin class _$PlaceRequestCopyWith<$Res> implements $PlaceRequestCopyWi
   factory _$PlaceRequestCopyWith(_PlaceRequest value, $Res Function(_PlaceRequest) _then) = __$PlaceRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String name, bool startPlace, bool endPlace, String? address, String? link, PlaceRequestGeometry? geometry
+ String name, bool startPlace, bool endPlace, String? address, String? link, PlaceRequestGeometry? geometry, String? notes
 });
 
 
@@ -306,7 +310,7 @@ class __$PlaceRequestCopyWithImpl<$Res>
 
 /// Create a copy of PlaceRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? startPlace = null,Object? endPlace = null,Object? address = freezed,Object? link = freezed,Object? geometry = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? startPlace = null,Object? endPlace = null,Object? address = freezed,Object? link = freezed,Object? geometry = freezed,Object? notes = freezed,}) {
   return _then(_PlaceRequest(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,startPlace: null == startPlace ? _self.startPlace : startPlace // ignore: cast_nullable_to_non_nullable
@@ -314,7 +318,8 @@ as bool,endPlace: null == endPlace ? _self.endPlace : endPlace // ignore: cast_n
 as bool,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String?,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
 as String?,geometry: freezed == geometry ? _self.geometry : geometry // ignore: cast_nullable_to_non_nullable
-as PlaceRequestGeometry?,
+as PlaceRequestGeometry?,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -28,7 +28,7 @@ import fr.pedalons.dto.common.asset.AssetsDto;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.places.request.PlaceRequest;
-import fr.pedalons.dto.places.response.PlaceDetailDto;
+import fr.pedalons.dto.places.response.TeamPlaceDto;
 import fr.pedalons.dto.posts.request.PostRequest;
 import fr.pedalons.dto.posts.response.PostDto;
 import fr.pedalons.dto.rides.request.GroupRequest;
@@ -741,7 +741,8 @@ public class BiketeamMigrationService {
                       null,
                       bt.startPlace(),
                       bt.endPlace(),
-                      toPoint(bt.pointLat(), bt.pointLng()));
+                      toPoint(bt.pointLat(), bt.pointLng()),
+                      null);
               Long mapped = mapRepo.findTriblyId(T_PLACE, bt.id());
               Place place = null;
               if (mapped != null) {
@@ -756,7 +757,7 @@ public class BiketeamMigrationService {
                 place.setGeometry(req.geometry());
                 placeRepository.persist(place);
               } else {
-                PlaceDetailDto created = placeService.createPlace(team.getSlug(), req);
+                TeamPlaceDto created = placeService.createPlace(team.getSlug(), req);
                 place =
                     placeRepository
                         .findByIdAndTeam(TsidUtils.toLong(created.id()), team.getId())

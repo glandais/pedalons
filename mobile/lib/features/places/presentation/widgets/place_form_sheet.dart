@@ -21,14 +21,14 @@ import '../../providers/places_provider.dart';
 /// les usages d'un nouveau lieu (créé depuis un sélecteur de départ ou
 /// d'arrivée). Rend le lieu enregistré, ou `null`
 /// si la feuille a été fermée sans enregistrer.
-Future<PlaceDetailDto?> showPlaceFormSheet(
+Future<TeamPlaceDto?> showPlaceFormSheet(
   BuildContext context,
   String teamSlug, {
-  PlaceDetailDto? place,
+  TeamPlaceDto? place,
   bool? startPlace,
   bool? endPlace,
 }) {
-  return PdlFullSheet.show<PlaceDetailDto>(
+  return PdlFullSheet.show<TeamPlaceDto>(
     context: context,
     builder: (BuildContext _) => PlaceFormSheet(
       teamSlug: teamSlug,
@@ -57,7 +57,7 @@ class PlaceFormSheet extends ConsumerStatefulWidget {
   final String teamSlug;
 
   /// Le lieu à modifier ; `null` pour un nouveau lieu.
-  final PlaceDetailDto? place;
+  final TeamPlaceDto? place;
 
   /// Les usages d'un **nouveau** lieu ; `null` garde ceux du formulaire vide.
   final bool? startPlace;
@@ -83,6 +83,10 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
   );
   late final TextEditingController _link = TextEditingController(
     text: _form.link,
+  );
+
+  late final TextEditingController _notes = TextEditingController(
+    text: _form.notes,
   );
 
   bool _saving = false;
@@ -111,10 +115,14 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
     _link.addListener(
       () => setState(() => _form = _form.copyWith(link: _link.text)),
     );
+    _notes.addListener(
+      () => setState(() => _form = _form.copyWith(notes: _notes.text)),
+    );
   }
 
   @override
   void dispose() {
+    _notes.dispose();
     _name.dispose();
     _address.dispose();
     _link.dispose();
@@ -185,9 +193,9 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
     );
     final NavigatorState navigator = Navigator.of(context);
     final PlaceRequest request = _form.toRequest();
-    final PlaceDetailDto? place = widget.place;
+    final TeamPlaceDto? place = widget.place;
     try {
-      final PlaceDetailDto saved = place == null
+      final TeamPlaceDto saved = place == null
           ? await repository.create(widget.teamSlug, request)
           : await repository.update(widget.teamSlug, place.id, request);
       notifyPlacesChanged(
@@ -321,6 +329,25 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
           labelText: 'places.form.link'.tr(),
           hintText: 'places.form.linkPlaceholder'.tr(),
           errorText: _showErrors && !_form.linkValid ? optionalError : null,
+        ),
+      ),
+      const SizedBox(height: PdlSpacing.section),
+
+      // ── Notes internes ── Organisateurs et admins ; vides, elles ne partent pas.
+      TextField(
+        key: keys.teamPlaces.formNotes,
+        controller: _notes,
+        enabled: !_saving,
+        keyboardType: TextInputType.multiline,
+        minLines: 3,
+        maxLines: 8,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: 'places.form.notes'.tr(),
+          helperText: 'places.form.notesHint'.tr(),
+          helperMaxLines: 2,
+          errorText: !_form.notesValid ? 'places.form.notesTooLong'.tr() : null,
+          alignLabelWithHint: true,
         ),
       ),
       const SizedBox(height: PdlSpacing.chipGap),

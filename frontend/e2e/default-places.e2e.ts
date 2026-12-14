@@ -385,3 +385,30 @@ test.describe("the team's default places", () => {
     expect(ride.endPlace?.id).toBe(end.id)
   })
 })
+
+test.describe("a place's internal notes", () => {
+  test('an administrator types them, sees them in the list, and the API keeps them', async ({
+    page,
+  }) => {
+    const owner = await newUser(unique('Admin notes'))
+    const team = await newTeam(owner, unique('Notes de lieu'))
+    const place = await newPlace(owner, team.slug, 'Local')
+    await signIn(page.context(), owner)
+
+    await page.goto(`/equipes/${team.slug}/admin/lieux`)
+    const row = main(page).getByText(place.name)
+    await hydrated(row)
+    await main(page).getByRole('button', { name: 'Modifier' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Modifier le lieu' })
+    await dialog
+      .getByRole('textbox', { name: /Notes internes/ })
+      .fill('Code 1234\nSonner deux fois')
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(toasts(page).filter({ hasText: 'Lieu mis à jour avec succès' })).toBeVisible()
+
+    await expect(main(page).getByText('Code 1234')).toBeVisible()
+    await expect(main(page).getByText('Sonner deux fois')).toBeVisible()
+    const { places } = await apiGet<PlaceListResponse>(owner, `/api/teams/${team.slug}/places`)
+    expect(places.find((p) => p.id === place.id)?.notes).toBe('Code 1234\nSonner deux fois')
+  })
+})

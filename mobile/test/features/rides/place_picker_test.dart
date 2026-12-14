@@ -18,14 +18,14 @@ class _Repo implements RideEditorRepository {
   final List<({String? search, bool start})> calls =
       <({String? search, bool start})>[];
 
-  static const List<PlaceDetailDto> _all = <PlaceDetailDto>[
-    PlaceDetailDto(
+  static const List<TeamPlaceDto> _all = <TeamPlaceDto>[
+    TeamPlaceDto(
       id: 'p1',
       name: 'Café du port',
       startPlace: true,
       endPlace: true,
     ),
-    PlaceDetailDto(id: 'p2', name: 'Gare', startPlace: true, endPlace: false),
+    TeamPlaceDto(id: 'p2', name: 'Gare', startPlace: true, endPlace: false),
   ];
 
   @override
@@ -36,9 +36,9 @@ class _Repo implements RideEditorRepository {
     int page = 0,
   }) async {
     calls.add((search: search, start: start));
-    final List<PlaceDetailDto> places = _all
+    final List<TeamPlaceDto> places = _all
         .where(
-          (PlaceDetailDto p) =>
+          (TeamPlaceDto p) =>
               search == null ||
               p.name.toLowerCase().contains(search.toLowerCase()),
         )
@@ -59,9 +59,9 @@ class _Places implements PlacesRepository {
   final List<PlaceRequest> created = <PlaceRequest>[];
 
   @override
-  Future<PlaceDetailDto> create(String teamSlug, PlaceRequest request) async {
+  Future<TeamPlaceDto> create(String teamSlug, PlaceRequest request) async {
     created.add(request);
-    return PlaceDetailDto(
+    return TeamPlaceDto(
       id: 'new',
       name: request.name,
       startPlace: request.startPlace,

@@ -30,6 +30,9 @@ abstract class PlaceRequest with _$PlaceRequest {
 
     /// Geographic coordinates [longitude, latitude]
     PlaceRequestGeometry? geometry,
+
+    /// Internal notes (gate code, contact, parking...), organizers and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them.
+    String? notes,
   }) = _PlaceRequest;
 
   factory PlaceRequest.fromJson(Map<String, Object?> json) =>

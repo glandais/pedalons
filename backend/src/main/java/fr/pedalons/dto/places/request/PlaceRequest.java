@@ -23,4 +23,11 @@ public record PlaceRequest(
     @Schema(
             description = "Geographic coordinates [longitude, latitude]",
             implementation = GeoJsonPoint.class)
-        @Nullable Point<G2D> geometry) {}
+        @Nullable Point<G2D> geometry,
+    @Schema(
+            description =
+                "Internal notes (gate code, contact, parking...), organizers and admins only."
+                    + " Absent leaves the stored notes unchanged; blank (empty string) clears"
+                    + " them.")
+        @Size(max = 2000)
+        @Nullable String notes) {}

@@ -26,12 +26,14 @@ extension TeamsContentSeed on BackendClient {
     String teamSlug,
     String name, {
     String? address,
+    String? notes,
     bool startPlace = true,
     bool endPlace = true,
     List<double>? position,
   }) => post(by, '/api/teams/$teamSlug/places', {
     'name': name,
     'address': ?address,
+    'notes': ?notes,
     'startPlace': startPlace,
     'endPlace': endPlace,
     if (position != null)
@@ -59,7 +61,7 @@ extension TeamsContentSeed on BackendClient {
         ...changes,
       });
 
-  /// The team's places, as [organizer] reads them (`PlaceDetailDto`) — the first page, fifty.
+  /// The team's places, as [organizer] reads them (`TeamPlaceDto`, internal notes included) — the first page, fifty.
   Future<List<Json>> places(TestUser organizer, String teamSlug) async =>
       ((await get(organizer, '/api/teams/$teamSlug/places'))['places'] as List)
           .cast<Json>();

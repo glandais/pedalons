@@ -23,7 +23,7 @@ class PlacesRepository {
 
   /// Une page de la liste, tous usages confondus, cherchée par nom ou
   /// adresse.
-  Future<PageResult<PlaceDetailDto>> fetchPlaces({
+  Future<PageResult<TeamPlaceDto>> fetchPlaces({
     required PlaceFilters filters,
     int page = 0,
     int size = kDefaultPageSize,
@@ -35,18 +35,18 @@ class PlacesRepository {
       page: page,
       size: size,
     );
-    return PageResult<PlaceDetailDto>(
+    return PageResult<TeamPlaceDto>(
       items: response.places,
       total: response.total,
     );
   }
 
-  Future<PlaceDetailDto> create(String teamSlug, PlaceRequest request) {
+  Future<TeamPlaceDto> create(String teamSlug, PlaceRequest request) {
     return _client.createPlace(teamSlug: teamSlug, body: request);
   }
 
-  /// Réécrit le lieu **en entier** : ce que [request] ne porte pas est effacé.
-  Future<PlaceDetailDto> update(
+  /// Réécrit le lieu **en entier**, sauf les notes : absentes, elles sont gardées.
+  Future<TeamPlaceDto> update(
     String teamSlug,
     String placeId,
     PlaceRequest request,

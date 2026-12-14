@@ -1,11 +1,11 @@
-import type { PlaceDetailDto } from './placeDetailDto.ts'
+import type { TeamPlaceDto } from './teamPlaceDto.ts'
 
 /**
  * Paginated place list response
  */
 export interface PlaceListResponse {
   /** List of places */
-  places: PlaceDetailDto[]
+  places: TeamPlaceDto[]
   /** Total number of places */
   total: number
   /** Current page number */

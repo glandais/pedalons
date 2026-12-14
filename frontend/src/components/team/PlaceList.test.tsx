@@ -18,7 +18,13 @@ vi.mock('react-i18next', async (importOriginal) => {
   }
 })
 
-const place = { id: 'p1', name: 'Gare', startPlace: true, endPlace: true }
+const place = {
+  id: 'p1',
+  name: 'Gare',
+  startPlace: true,
+  endPlace: true,
+  notes: 'Code 1234\nSonner deux fois',
+}
 
 vi.mock('../../api/endpoints/places/places', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../api/endpoints/places/places')>()),
@@ -65,5 +71,20 @@ describe('PlaceList', () => {
     expect(queryClient.getQueryState(placesKey)?.isInvalidated).toBe(true)
     for (const key of templates) expect(queryClient.getQueryData(key)).toBeUndefined()
     expect(queryClient.getQueryData(otherTeam)).toBeDefined()
+  })
+
+  it('shows the internal notes of a place, line breaks kept', () => {
+    render(
+      <MantineProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <PlaceList teamSlug="velo-club" canManage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    const notes = screen.getByText(/Code 1234/)
+    expect(notes.textContent).toBe('Code 1234\nSonner deux fois')
+    expect(notes).toHaveStyle({ whiteSpace: 'pre-line' })
   })
 })

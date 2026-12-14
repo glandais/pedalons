@@ -89,6 +89,19 @@ final class TeamPlaces extends Module {
     await $(keys.teamPlaces.formAddress).enterText(address);
   }
 
+  /// Types the internal notes (organizers and admins only), lower in the sheet.
+  Future<void> enterNotes(String notes) async {
+    await (await $(keys.teamPlaces.formNotes).scrollTo(view: _sheetList))
+        .enterText(notes);
+  }
+
+  /// Whether the row of [placeId] shows its internal notes with [text].
+  bool notesShow(String placeId, String text) =>
+      shows(keys.teamPlaces.rowNotes(placeId), text);
+
+  /// A place without notes shows none.
+  bool hasNotes(String placeId) => isShown(keys.teamPlaces.rowNotes(placeId));
+
   /// Flips « Peut servir d'arrivée », lower in the sheet.
   Future<void> toggleEnd() async {
     await (await $(keys.teamPlaces.formEndSwitch).scrollTo(view: _sheetList))

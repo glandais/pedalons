@@ -5465,7 +5465,7 @@
           "places" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/PlaceDetailDto"
+              "$ref" : "#/components/schemas/TeamPlaceDto"
             },
             "description" : "List of places"
           },
@@ -5538,6 +5538,11 @@
                 "examples" : [ [ 2.3522, 48.8566 ] ]
               }
             }
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Internal notes (gate code, contact, parking...), organizers and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them.",
+            "maxLength" : 2000
           }
         }
       },
@@ -9446,6 +9451,40 @@
           "moderationHidden" : {
             "type" : "boolean",
             "description" : "Hidden by moderation: listed only to the team's organisers, administrators and the platform admin (docs/LEDGER_*.md WEB-120)"
+          }
+        }
+      },
+      "TeamPlaceDto" : {
+        "type" : "object",
+        "required" : [ "id", "name", "startPlace", "endPlace" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Place ID (TSID)",
+            "examples" : [ "0h4a8xzk8jv80" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "address" : {
+            "type" : "string"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "startPlace" : {
+            "type" : "boolean"
+          },
+          "endPlace" : {
+            "type" : "boolean"
+          },
+          "geometry" : {
+            "$ref" : "#/components/schemas/GeoJsonPoint",
+            "type" : "object"
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Internal notes, organizers and admins only"
           }
         }
       },
@@ -22814,7 +22853,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PlaceDetailDto"
+                  "$ref" : "#/components/schemas/TeamPlaceDto"
                 }
               }
             }
@@ -22904,7 +22943,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PlaceDetailDto"
+                  "$ref" : "#/components/schemas/TeamPlaceDto"
                 }
               }
             }
@@ -22982,7 +23021,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PlaceDetailDto"
+                  "$ref" : "#/components/schemas/TeamPlaceDto"
                 }
               }
             }
@@ -31835,7 +31874,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.0.0",
+    "version" : "21.1.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

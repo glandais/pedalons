@@ -6,6 +6,7 @@ import '../../../../../core/pdl/pdl.dart';
 import '../../../../../core/theme/pdl_icons.dart';
 import '../../../../../core/theme/pdl_tokens.dart';
 import '../../../../../keys.dart';
+import '../../../../places/domain/place_form.dart';
 import '../../../../places/presentation/widgets/place_form_sheet.dart';
 import '../../../data/ride_editor_repository.dart';
 import 'ride_group_editor.dart';
@@ -38,7 +39,10 @@ Future<PlaceDetailDto?> showTeamPlacePicker(
         search: search,
         page: page,
       );
-      return (items: r.places, total: r.total);
+      return (
+        items: r.places.map((TeamPlaceDto p) => p.toDetail()).toList(),
+        total: r.total,
+      );
     },
     footerBuilder: (BuildContext sheetContext) => SafeArea(
       top: false,
@@ -51,14 +55,14 @@ Future<PlaceDetailDto?> showTeamPlacePicker(
           variant: PdlButtonVariant.outline,
           fullWidth: true,
           onPressed: () async {
-            final PlaceDetailDto? created = await showPlaceFormSheet(
+            final TeamPlaceDto? saved = await showPlaceFormSheet(
               sheetContext,
               teamSlug,
               startPlace: start ? true : null,
               endPlace: start ? null : true,
             );
-            if (created == null || !sheetContext.mounted) return;
-            Navigator.of(sheetContext).pop(created);
+            if (saved == null || !sheetContext.mounted) return;
+            Navigator.of(sheetContext).pop(saved.toDetail());
           },
         ),
       ),

@@ -5,7 +5,17 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
-import { TextInput, Checkbox, Stack, Group, Button, Text, Modal, Box } from '@mantine/core'
+import {
+  TextInput,
+  Textarea,
+  Checkbox,
+  Stack,
+  Group,
+  Button,
+  Text,
+  Modal,
+  Box,
+} from '@mantine/core'
 import {
   useCreatePlace,
   useUpdatePlace,
@@ -13,7 +23,7 @@ import {
   getGetPlaceQueryKey,
 } from '../../api/endpoints/places/places'
 import { CreatePlaceBody } from '../../api/zod/places/places.zod'
-import type { PlaceDetailDto, PlaceRequest, GeoJsonPoint } from '../../api/dto'
+import type { PlaceDetailDto, TeamPlaceDto, PlaceRequest, GeoJsonPoint } from '../../api/dto'
 import { GeocoderAutocomplete } from '../common/GeocoderAutocomplete'
 
 const validatePlace = zodFormValidator<PlaceRequest>(CreatePlaceBody)
@@ -26,11 +36,13 @@ const normalizePlace = (values: PlaceRequest): PlaceRequest => ({
   ...values,
   address: blankToUndefined(values.address),
   link: blankToUndefined(values.link),
+  // Always sent ('' clears): an absent key means « leave unchanged » on the server.
+  notes: values.notes ?? '',
 })
 
 interface PlaceFormProps {
   teamSlug: string
-  place: PlaceDetailDto
+  place: PlaceDetailDto | TeamPlaceDto
   onClose: () => void
   /** Called with the saved place once it is created or updated. */
   onSaved?: (place: PlaceDetailDto) => void
@@ -49,7 +61,7 @@ export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps)
   const form = useForm<PlaceRequest>({
     validate: (values) => validatePlace(normalizePlace(values)),
     transformValues: normalizePlace,
-    initialValues: place,
+    initialValues: { ...place, notes: ('notes' in place && place.notes) || '' },
     validateInputOnChange: true,
   })
 
@@ -132,6 +144,17 @@ export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps)
             placeholder={t('places.form.link.placeholder')}
             type="url"
             {...form.getInputProps('link')}
+          />
+
+          <Textarea
+            label={t('places.form.notes.label')}
+            description={t('places.form.notes.description')}
+            placeholder={t('places.form.notes.placeholder')}
+            autosize
+            minRows={2}
+            maxRows={8}
+            maxLength={2000}
+            {...form.getInputProps('notes')}
           />
 
           <GeocoderAutocomplete

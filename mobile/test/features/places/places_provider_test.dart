@@ -18,22 +18,22 @@ class _Places implements PlacesRepository {
   _Places(this.places);
 
   /// Les lieux du serveur, **dans son ordre** : par nom.
-  List<PlaceDetailDto> places;
+  List<TeamPlaceDto> places;
   final List<int> pages = <int>[];
 
   @override
-  Future<PageResult<PlaceDetailDto>> fetchPlaces({
+  Future<PageResult<TeamPlaceDto>> fetchPlaces({
     required PlaceFilters filters,
     int page = 0,
     int size = kDefaultPageSize,
   }) async {
     pages.add(page);
-    final List<PlaceDetailDto> sorted = <PlaceDetailDto>[...places]
+    final List<TeamPlaceDto> sorted = <TeamPlaceDto>[...places]
       ..sort(
-        (PlaceDetailDto a, PlaceDetailDto b) =>
+        (TeamPlaceDto a, TeamPlaceDto b) =>
             a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       );
-    return PageResult<PlaceDetailDto>(
+    return PageResult<TeamPlaceDto>(
       items: sorted.skip(page * size).take(size).toList(),
       total: sorted.length,
     );
@@ -62,21 +62,20 @@ class _Teams implements TeamRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-PlaceDetailDto _place(int index, {String? name, String? address}) =>
-    PlaceDetailDto(
-      id: 'p$index',
-      // « Lieu 00 » … « Lieu 24 » : l'ordre des noms est celui des index.
-      name: name ?? 'Lieu ${index.toString().padLeft(2, '0')}',
-      address: address,
-      startPlace: true,
-      endPlace: true,
-    );
+TeamPlaceDto _place(int index, {String? name, String? address}) => TeamPlaceDto(
+  id: 'p$index',
+  // « Lieu 00 » … « Lieu 24 » : l'ordre des noms est celui des index.
+  name: name ?? 'Lieu ${index.toString().padLeft(2, '0')}',
+  address: address,
+  startPlace: true,
+  endPlace: true,
+);
 
 void main() {
   const PlaceFilters filters = PlaceFilters(teamSlug: 'n-peloton');
 
   Future<(ProviderContainer, _Places)> open(int count) async {
-    final _Places places = _Places(<PlaceDetailDto>[
+    final _Places places = _Places(<TeamPlaceDto>[
       for (int i = 0; i < count; i++) _place(i),
     ]);
     final ProviderContainer container = ProviderContainer(
@@ -92,7 +91,7 @@ void main() {
   }
 
   List<String> names(ProviderContainer container) => <String>[
-    for (final PlaceDetailDto p
+    for (final TeamPlaceDto p
         in container.read(teamPlacesProvider(filters)).items)
       p.name,
   ];
@@ -104,9 +103,9 @@ void main() {
     expect(places.pages, <int>[0]);
 
     // « Lieu 03 » devient « Zénith » : le serveur le range en dernier.
-    final PlaceDetailDto renamed = _place(3, name: 'Zénith');
-    places.places = <PlaceDetailDto>[
-      for (final PlaceDetailDto p in places.places) p.id == 'p3' ? renamed : p,
+    final TeamPlaceDto renamed = _place(3, name: 'Zénith');
+    places.places = <TeamPlaceDto>[
+      for (final TeamPlaceDto p in places.places) p.id == 'p3' ? renamed : p,
     ];
     notifyPlacesChanged(container, PlaceChange.updated('n-peloton', renamed));
     await pumpEventQueue();
@@ -127,7 +126,7 @@ void main() {
       'même quand des pages restent à lire', () async {
     final (ProviderContainer container, _Places places) = await open(25);
 
-    final PlaceDetailDto rewritten = _place(3, address: '1 rue du Col');
+    final TeamPlaceDto rewritten = _place(3, address: '1 rue du Col');
     notifyPlacesChanged(container, PlaceChange.updated('n-peloton', rewritten));
     await pumpEventQueue();
 
@@ -170,8 +169,8 @@ void main() {
     final (ProviderContainer container, _Places places) = await open(21);
     expect(names(container), hasLength(20));
 
-    places.places = <PlaceDetailDto>[
-      for (final PlaceDetailDto p in places.places)
+    places.places = <TeamPlaceDto>[
+      for (final TeamPlaceDto p in places.places)
         if (p.id != 'p4') p,
     ];
     notifyPlacesChanged(
@@ -180,7 +179,7 @@ void main() {
     );
     await pumpEventQueue();
 
-    final PagedListState<PlaceDetailDto> state = container.read(
+    final PagedListState<TeamPlaceDto> state = container.read(
       teamPlacesProvider(filters),
     );
     expect(state.items, hasLength(20));
@@ -195,7 +194,7 @@ void main() {
     final _Teams teams = _Teams();
     final ProviderContainer container = ProviderContainer(
       overrides: [
-        placesRepositoryProvider.overrideWithValue(_Places(<PlaceDetailDto>[])),
+        placesRepositoryProvider.overrideWithValue(_Places(<TeamPlaceDto>[])),
         rideEditorRepositoryProvider.overrideWithValue(_Editors()),
         teamRepositoryProvider.overrideWithValue(teams),
       ],

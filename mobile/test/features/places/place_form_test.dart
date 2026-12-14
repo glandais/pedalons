@@ -83,8 +83,19 @@ void main() {
     });
   });
 
+  test('les notes : 2000 caractères au plus, vides elles partent en « »', () {
+    expect(form().copyWith(notes: 'a' * 2000).notesValid, isTrue);
+    expect(form().copyWith(notes: 'a' * 2001).isValid, isFalse);
+    // Jamais absentes : le serveur garde les notes d'une requête qui n'en porte pas.
+    expect(form().toRequest().notes, '');
+    expect(
+      form().copyWith(notes: ' Portail 1234 ').toRequest().notes,
+      ' Portail 1234 ',
+    );
+  });
+
   group('fromPlace', () {
-    const PlaceDetailDto place = PlaceDetailDto(
+    const TeamPlaceDto place = TeamPlaceDto(
       id: 'p1',
       name: 'Col de la Forclaz',
       address: 'Montmin',
@@ -121,7 +132,7 @@ void main() {
 
     test('un lieu sans adresse ni lien : des champs vides, valides', () {
       final PlaceForm bare = PlaceForm.fromPlace(
-        const PlaceDetailDto(
+        const TeamPlaceDto(
           id: 'p2',
           name: 'Mairie',
           startPlace: true,
@@ -131,6 +142,7 @@ void main() {
 
       expect(bare.address, '');
       expect(bare.link, '');
+      expect(bare.notes, '');
       expect(bare.isValid, isTrue);
     });
   });

@@ -29,4 +29,9 @@ export interface PlaceRequest {
   endPlace: boolean
   /** Geographic coordinates [longitude, latitude] */
   geometry?: PlaceRequestGeometry
+  /**
+   * Internal notes (gate code, contact, parking...), organizers and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them.
+   * @maxLength 2000
+   */
+  notes?: string
 }

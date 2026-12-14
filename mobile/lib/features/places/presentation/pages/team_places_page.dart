@@ -159,12 +159,12 @@ class _PlacesState extends ConsumerState<_Places> {
 
   /// Ouvre le formulaire — d'un nouveau lieu, ou de [place]. La feuille
   /// enregistre et fait relire la liste ; l'écran confirme.
-  Future<void> _openForm([PlaceDetailDto? place]) async {
+  Future<void> _openForm([TeamPlaceDto? place]) async {
     if (_writing || _sheetOpen) return;
     _sheetOpen = true;
     setState(() => _error = null);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final PlaceDetailDto? saved;
+    final TeamPlaceDto? saved;
     try {
       saved = await showPlaceFormSheet(context, _slug, place: place);
     } finally {
@@ -177,7 +177,7 @@ class _PlacesState extends ConsumerState<_Places> {
     );
   }
 
-  Future<void> _delete(PlaceDetailDto place) async {
+  Future<void> _delete(TeamPlaceDto place) async {
     if (_writing || _sheetOpen) return;
     _sheetOpen = true;
     final bool confirmed;
@@ -218,7 +218,7 @@ class _PlacesState extends ConsumerState<_Places> {
   @override
   Widget build(BuildContext context) {
     final PlaceFilters filters = ref.watch(placeFiltersProvider(_slug));
-    final PagedListState<PlaceDetailDto> state = ref.watch(
+    final PagedListState<TeamPlaceDto> state = ref.watch(
       teamPlacesProvider(filters),
     );
     final TeamPlacesNotifier notifier = ref.read(
@@ -297,7 +297,7 @@ class _PlacesState extends ConsumerState<_Places> {
   }
 
   List<Widget> _placeSlivers(
-    PagedListState<PlaceDetailDto> state,
+    PagedListState<TeamPlaceDto> state,
     TeamPlacesNotifier notifier,
     PlaceFilters filters,
   ) {
@@ -367,7 +367,7 @@ class _PlacesState extends ConsumerState<_Places> {
           itemCount: state.items.length,
           itemBuilder: (BuildContext context, int index) {
             notifier.onItemBuilt(index);
-            final PlaceDetailDto place = state.items[index];
+            final TeamPlaceDto place = state.items[index];
             return _PlaceRow(
               key: keys.teamPlaces.row(place.id),
               place: place,
@@ -405,7 +405,7 @@ class _PlaceRow extends StatelessWidget {
     required this.onDelete,
   });
 
-  final PlaceDetailDto place;
+  final TeamPlaceDto place;
   final bool enabled;
   final bool showDivider;
   final VoidCallback onEdit;
@@ -417,6 +417,7 @@ class _PlaceRow extends StatelessWidget {
     final PdlTypography t = context.pdlText;
     final String? address = place.address;
     final String? link = place.link;
+    final String? notes = place.notes?.trim();
     final Map<String, String> named = <String, String>{'name': place.name};
 
     return DecoratedBox(
@@ -443,6 +444,20 @@ class _PlaceRow extends StatelessWidget {
                   Text(place.name, style: t.bodyStrong),
                   if (address != null && address.isNotEmpty)
                     Text(address, style: t.sub.copyWith(color: c.textDimmed)),
+                  if (notes != null && notes.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: PdlSpacing.badgeGap),
+                      child: Text(
+                        notes,
+                        key: keys.teamPlaces.rowNotes(place.id),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.sub.copyWith(
+                          color: c.textDimmed,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
                   if (place.startPlace || place.endPlace) ...<Widget>[
                     const SizedBox(height: PdlSpacing.badgeGap),
                     Wrap(

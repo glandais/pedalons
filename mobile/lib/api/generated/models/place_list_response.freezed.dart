@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$PlaceListResponse {
 
 /// List of places
- List<PlaceDetailDto> get places;/// Total number of places
+ List<TeamPlaceDto> get places;/// Total number of places
  int get total;/// Current page number
  int get page;/// Page size
  int get size;
@@ -58,7 +58,7 @@ abstract mixin class $PlaceListResponseCopyWith<$Res>  {
   factory $PlaceListResponseCopyWith(PlaceListResponse value, $Res Function(PlaceListResponse) _then) = _$PlaceListResponseCopyWithImpl;
 @useResult
 $Res call({
- List<PlaceDetailDto> places, int total, int page, int size
+ List<TeamPlaceDto> places, int total, int page, int size
 });
 
 
@@ -78,7 +78,7 @@ class _$PlaceListResponseCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? total = null,Object? page = null,Object? size = null,}) {
   return _then(PlaceListResponse(
 places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
-as List<PlaceDetailDto>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as List<TeamPlaceDto>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as int,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int,
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<PlaceDetailDto> places,  int total,  int page,  int size)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<TeamPlaceDto> places,  int total,  int page,  int size)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlaceListResponse() when $default != null:
 return $default(_that.places,_that.total,_that.page,_that.size);case _:
@@ -187,7 +187,7 @@ return $default(_that.places,_that.total,_that.page,_that.size);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<PlaceDetailDto> places,  int total,  int page,  int size)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<TeamPlaceDto> places,  int total,  int page,  int size)  $default,) {final _that = this;
 switch (_that) {
 case _PlaceListResponse():
 return $default(_that.places,_that.total,_that.page,_that.size);case _:
@@ -207,7 +207,7 @@ return $default(_that.places,_that.total,_that.page,_that.size);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<PlaceDetailDto> places,  int total,  int page,  int size)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<TeamPlaceDto> places,  int total,  int page,  int size)?  $default,) {final _that = this;
 switch (_that) {
 case _PlaceListResponse() when $default != null:
 return $default(_that.places,_that.total,_that.page,_that.size);case _:
@@ -222,13 +222,13 @@ return $default(_that.places,_that.total,_that.page,_that.size);case _:
 @JsonSerializable()
 
 class _PlaceListResponse implements PlaceListResponse {
-  const _PlaceListResponse({required  List<PlaceDetailDto> places, required this.total, required this.page, required this.size}): _places = places;
+  const _PlaceListResponse({required  List<TeamPlaceDto> places, required this.total, required this.page, required this.size}): _places = places;
   factory _PlaceListResponse.fromJson(Map<String, dynamic> json) => _$PlaceListResponseFromJson(json);
 
 /// List of places
- final  List<PlaceDetailDto> _places;
+ final  List<TeamPlaceDto> _places;
 /// List of places
-@override List<PlaceDetailDto> get places {
+@override List<TeamPlaceDto> get places {
   if (_places is EqualUnmodifiableListView) return _places;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_places);
@@ -276,7 +276,7 @@ abstract mixin class _$PlaceListResponseCopyWith<$Res> implements $PlaceListResp
   factory _$PlaceListResponseCopyWith(_PlaceListResponse value, $Res Function(_PlaceListResponse) _then) = __$PlaceListResponseCopyWithImpl;
 @override @useResult
 $Res call({
- List<PlaceDetailDto> places, int total, int page, int size
+ List<TeamPlaceDto> places, int total, int page, int size
 });
 
 
@@ -296,7 +296,7 @@ class __$PlaceListResponseCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? total = null,Object? page = null,Object? size = null,}) {
   return _then(_PlaceListResponse(
 places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
-as List<PlaceDetailDto>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as List<TeamPlaceDto>,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as int,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int,

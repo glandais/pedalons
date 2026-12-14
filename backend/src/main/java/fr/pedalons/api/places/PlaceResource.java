@@ -2,8 +2,8 @@ package fr.pedalons.api.places;
 
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.places.request.PlaceRequest;
-import fr.pedalons.dto.places.response.PlaceDetailDto;
 import fr.pedalons.dto.places.response.PlaceListResponse;
+import fr.pedalons.dto.places.response.TeamPlaceDto;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.place.PlaceService;
 import fr.pedalons.service.security.annotation.RequiresScope;
@@ -70,7 +70,7 @@ public class PlaceResource {
     @APIResponse(
         responseCode = "200",
         description = "Place retrieved successfully",
-        content = @Content(schema = @Schema(implementation = PlaceDetailDto.class))),
+        content = @Content(schema = @Schema(implementation = TeamPlaceDto.class))),
     @APIResponse(
         responseCode = "404",
         description = "Team or place not found",
@@ -80,7 +80,7 @@ public class PlaceResource {
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
       @Parameter(description = "Place ID (TSID)") @PathParam("placeId") String placeId) {
 
-    PlaceDetailDto place = placeService.getPlace(teamSlug, placeId);
+    TeamPlaceDto place = placeService.getPlace(teamSlug, placeId);
     return Response.ok(place).build();
   }
 
@@ -91,7 +91,7 @@ public class PlaceResource {
     @APIResponse(
         responseCode = "201",
         description = "Place created successfully",
-        content = @Content(schema = @Schema(implementation = PlaceDetailDto.class))),
+        content = @Content(schema = @Schema(implementation = TeamPlaceDto.class))),
     @APIResponse(
         responseCode = "400",
         description = "Invalid request",
@@ -113,7 +113,7 @@ public class PlaceResource {
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
       @Valid PlaceRequest request) {
 
-    PlaceDetailDto place = placeService.createPlace(teamSlug, request);
+    TeamPlaceDto place = placeService.createPlace(teamSlug, request);
     return Response.status(Response.Status.CREATED).entity(place).build();
   }
 
@@ -125,7 +125,7 @@ public class PlaceResource {
     @APIResponse(
         responseCode = "200",
         description = "Place updated successfully",
-        content = @Content(schema = @Schema(implementation = PlaceDetailDto.class))),
+        content = @Content(schema = @Schema(implementation = TeamPlaceDto.class))),
     @APIResponse(
         responseCode = "400",
         description = "Invalid request",
@@ -148,7 +148,7 @@ public class PlaceResource {
       @Parameter(description = "Place ID (TSID)") @PathParam("placeId") String placeId,
       @Valid PlaceRequest request) {
 
-    PlaceDetailDto place = placeService.updatePlace(teamSlug, placeId, request);
+    TeamPlaceDto place = placeService.updatePlace(teamSlug, placeId, request);
     return Response.ok(place).build();
   }
 

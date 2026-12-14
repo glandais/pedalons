@@ -6,9 +6,9 @@ import 'package:dio/dio.dart' hide Headers;
 import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
-import '../models/place_detail_dto.dart';
 import '../models/place_list_response.dart';
 import '../models/place_request.dart';
+import '../models/team_place_dto.dart';
 
 part 'places_client.g.dart';
 
@@ -49,7 +49,7 @@ abstract class PlacesClient {
   ///
   /// [body] - Name not received - field will be skipped.
   @POST('/api/teams/{teamSlug}/places')
-  Future<PlaceDetailDto> createPlace({
+  Future<TeamPlaceDto> createPlace({
     @Path('teamSlug') required String teamSlug,
     @Body() required PlaceRequest body,
   });
@@ -64,7 +64,7 @@ abstract class PlacesClient {
   ///
   /// [body] - Name not received - field will be skipped.
   @PUT('/api/teams/{teamSlug}/places/{placeId}')
-  Future<PlaceDetailDto> updatePlace({
+  Future<TeamPlaceDto> updatePlace({
     @Path('placeId') required String placeId,
     @Path('teamSlug') required String teamSlug,
     @Body() required PlaceRequest body,
@@ -78,7 +78,7 @@ abstract class PlacesClient {
   ///
   /// [teamSlug] - Team URL slug.
   @GET('/api/teams/{teamSlug}/places/{placeId}')
-  Future<PlaceDetailDto> getPlace({
+  Future<TeamPlaceDto> getPlace({
     @Path('placeId') required String placeId,
     @Path('teamSlug') required String teamSlug,
   });

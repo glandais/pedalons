@@ -4,7 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'place_detail_dto.dart';
+import 'team_place_dto.dart';
 
 part 'place_list_response.freezed.dart';
 part 'place_list_response.g.dart';
@@ -14,7 +14,7 @@ part 'place_list_response.g.dart';
 abstract class PlaceListResponse with _$PlaceListResponse {
   const factory PlaceListResponse({
     /// List of places
-    required List<PlaceDetailDto> places,
+    required List<TeamPlaceDto> places,
 
     /// Total number of places
     required int total,

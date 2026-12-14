@@ -12,6 +12,8 @@ A place is a start or finish point you pick in one tap when you create a ride.
 4. Tick **Can be used as start**, **Can be used as end**, or both.
 5. Tap **Create** on the site, **Add** in the app.
 
+The **Internal notes** field (2,000 characters at most) keeps what the organization needs: gate code, café contact, parking. Only organizers and team administrators can see and edit it.
+
 ![the team's list of places and a place's form](places-tags-pages-places)
 
 To edit a place, tap the pencil on its row, change what you need, then tap **Save changes** (**Save** in the app). To delete it, tap the bin, then confirm with **Delete**: this cannot be undone. If the place was the team's default start or end, that setting is cleared.

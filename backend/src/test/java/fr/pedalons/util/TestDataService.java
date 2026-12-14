@@ -974,6 +974,13 @@ public class TestDataService {
   }
 
   @Transactional
+  public void setPlaceNotes(Place place, String notes) {
+    Place managed = placeRepository.findById(place.getId());
+    managed.setNotes(notes);
+    placeRepository.persistAndFlush(managed);
+  }
+
+  @Transactional
   public Place createPlaceWithAddress(Team team, User createdBy, String name, String address) {
     Place place = new Place(createdBy, team, name, true, true);
     place.setAddress(address);

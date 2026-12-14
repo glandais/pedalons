@@ -5,8 +5,8 @@ import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.dto.places.request.PlaceRequest;
-import fr.pedalons.dto.places.response.PlaceDetailDto;
 import fr.pedalons.dto.places.response.PlaceListResponse;
+import fr.pedalons.dto.places.response.TeamPlaceDto;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.infrastructure.exception.NotFoundException;
@@ -35,25 +35,25 @@ public class PlaceService {
     Long teamId = teamService.getTeam(teamSlug).getId();
     PedalonsPage<Place> places =
         placeRepository.findByTeam(teamId, page, size, search, filterStart, filterEnd);
-    List<PlaceDetailDto> dtos = places.items().stream().map(PlaceDetailDto::from).toList();
+    List<TeamPlaceDto> dtos = places.items().stream().map(TeamPlaceDto::from).toList();
 
     return new PlaceListResponse(dtos, places.total(), page, size);
   }
 
   @CheckAccess(entityType = EntityType.PLACE, action = ActionType.READ)
-  public PlaceDetailDto getPlace(String teamSlug, String placeId) {
+  public TeamPlaceDto getPlace(String teamSlug, String placeId) {
     Long teamId = teamService.getTeam(teamSlug).getId();
     Place place =
         placeRepository
             .findByIdAndTeam(TsidUtils.toLong(placeId), teamId)
             .orElseThrow(() -> new NotFoundException(EntityType.PLACE, placeId));
 
-    return PlaceDetailDto.from(place);
+    return TeamPlaceDto.from(place);
   }
 
   @CheckAccess(entityType = EntityType.PLACE, action = ActionType.CREATE)
   @Transactional
-  public PlaceDetailDto createPlace(String teamSlug, PlaceRequest request) {
+  public TeamPlaceDto createPlace(String teamSlug, PlaceRequest request) {
     var team = teamService.getTeam(teamSlug);
     var user = pedalonsContext.getUser();
     Place place = new Place(user, team, request.name(), request.startPlace(), request.endPlace());
@@ -61,12 +61,12 @@ public class PlaceService {
 
     placeRepository.persistAndFlush(place);
 
-    return PlaceDetailDto.from(place);
+    return TeamPlaceDto.from(place);
   }
 
   @CheckAccess(entityType = EntityType.PLACE, action = ActionType.UPDATE)
   @Transactional
-  public PlaceDetailDto updatePlace(String teamSlug, String placeId, PlaceRequest request) {
+  public TeamPlaceDto updatePlace(String teamSlug, String placeId, PlaceRequest request) {
     Long teamId = teamService.getTeam(teamSlug).getId();
     Place place =
         placeRepository
@@ -76,7 +76,7 @@ public class PlaceService {
     updatePlaceFromRequest(place, request);
     placeRepository.persist(place);
 
-    return PlaceDetailDto.from(place);
+    return TeamPlaceDto.from(place);
   }
 
   @CheckAccess(entityType = EntityType.PLACE, action = ActionType.DELETE)
@@ -112,5 +112,12 @@ public class PlaceService {
     place.setStartPlace(request.startPlace());
     place.setEndPlace(request.endPlace());
     place.setGeometry(request.geometry());
+    // PUT replaces the place, except the notes: absent (null) leaves them unchanged so that a
+    // client older than 21.1.0 never erases them; blank clears them.
+    String notes = request.notes();
+    if (notes != null) {
+      String stripped = notes.strip();
+      place.setNotes(stripped.isEmpty() ? null : stripped);
+    }
   }
 }

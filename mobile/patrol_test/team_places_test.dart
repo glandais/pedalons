@@ -25,6 +25,7 @@ void main() {
         slug,
         'Parking de la gare',
         address: '1 place de la Gare',
+        notes: 'Code du portail : 1234',
       );
       final stationId = station['id'] as String;
       final cafe = await backend.newPlace(
@@ -48,9 +49,15 @@ void main() {
         modules.teamPlaces.placeShows(stationId, '1 place de la Gare'),
         isTrue,
       );
+      // The internal notes show on the row; a place without notes shows none.
+      expect(
+        modules.teamPlaces.notesShow(stationId, 'Code du portail : 1234'),
+        isTrue,
+      );
       expect(modules.teamPlaces.isStart(stationId), isTrue);
       expect(modules.teamPlaces.isEnd(stationId), isTrue);
       // A start-only place carries no « Arrivée ».
+      expect(modules.teamPlaces.hasNotes(cafeId), isFalse);
       expect(modules.teamPlaces.showsPlace(cafeId), isTrue);
       expect(modules.teamPlaces.isEnd(cafeId), isFalse);
 
@@ -63,6 +70,7 @@ void main() {
       // A name alone, start only: the blank address and link travel absent.
       final name = 'Fontaine ${DateTime.now().microsecondsSinceEpoch}';
       await modules.teamPlaces.enterName(name);
+      await modules.teamPlaces.enterNotes('Contact : Léa, 06 00 00 00 00');
       await modules.teamPlaces.toggleEnd();
       await modules.teamPlaces.submit();
       await modules.teamPlaces.waitUntilFormIsGone();
@@ -76,9 +84,11 @@ void main() {
       expect(created['endPlace'], isFalse);
       expect(created['address'], isNull);
       expect(created['link'], isNull);
+      expect(created['notes'], 'Contact : Léa, 06 00 00 00 00');
       expect(created['geometry'], isNull);
       final createdId = created['id'] as String;
       await modules.teamPlaces.waitUntilPlaceIsShown(createdId);
+      expect(modules.teamPlaces.notesShow(createdId, 'Contact : Léa'), isTrue);
       expect(modules.teamPlaces.isEnd(createdId), isFalse);
 
       // Renaming rewrites the whole place: its address and its uses survive.
@@ -90,6 +100,8 @@ void main() {
       final renamed = await backend.place(owner, slug, stationId);
       expect(renamed['name'], 'Gare routière');
       expect(renamed['address'], '1 place de la Gare');
+      // The notes, pre-filled in the form, survive the rewrite.
+      expect(renamed['notes'], 'Code du portail : 1234');
       expect(renamed['startPlace'], isTrue);
       expect(renamed['endPlace'], isTrue);
 

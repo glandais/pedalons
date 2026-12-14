@@ -13,8 +13,8 @@ import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.places.request.PlaceRequest;
-import fr.pedalons.dto.places.response.PlaceDetailDto;
 import fr.pedalons.dto.places.response.PlaceListResponse;
+import fr.pedalons.dto.places.response.TeamPlaceDto;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.service.security.DomainResolver;
@@ -129,7 +129,7 @@ class PlaceServiceTest extends AbstractBaseTest {
       PlaceListResponse result = placeService.listPlaces(team.getSlug(), 0, 10, null, true, false);
 
       assertEquals(2, result.places().size());
-      assertTrue(result.places().stream().allMatch(PlaceDetailDto::startPlace));
+      assertTrue(result.places().stream().allMatch(TeamPlaceDto::startPlace));
     }
   }
 
@@ -142,7 +142,7 @@ class PlaceServiceTest extends AbstractBaseTest {
       String placeId = TsidUtils.toString(place.getId());
 
       queryContext.setUserForTest(organizer);
-      PlaceDetailDto result = placeService.getPlace(team.getSlug(), placeId);
+      TeamPlaceDto result = placeService.getPlace(team.getSlug(), placeId);
 
       assertNotNull(result);
       assertEquals("Test Place", result.name());
@@ -172,10 +172,11 @@ class PlaceServiceTest extends AbstractBaseTest {
     @Test
     void shouldCreatePlaceForOrganizer() {
       PlaceRequest request =
-          new PlaceRequest("New Place", "123 Main St", "http://example.com", true, false, null);
+          new PlaceRequest(
+              "New Place", "123 Main St", "http://example.com", true, false, null, null);
 
       queryContext.setUserForTest(organizer);
-      PlaceDetailDto result = placeService.createPlace(team.getSlug(), request);
+      TeamPlaceDto result = placeService.createPlace(team.getSlug(), request);
 
       assertNotNull(result);
       assertEquals("New Place", result.name());
@@ -188,10 +189,10 @@ class PlaceServiceTest extends AbstractBaseTest {
     @Test
     void shouldCreatePlaceWithCoordinates() {
       Point<G2D> point = point(WGS84, g(2.3522, 48.8566));
-      PlaceRequest request = new PlaceRequest("Geo Place", null, null, false, true, point);
+      PlaceRequest request = new PlaceRequest("Geo Place", null, null, false, true, point, null);
 
       queryContext.setUserForTest(organizer);
-      PlaceDetailDto result = placeService.createPlace(team.getSlug(), request);
+      TeamPlaceDto result = placeService.createPlace(team.getSlug(), request);
 
       assertNotNull(result);
       assertNotNull(result.geometry());
@@ -199,10 +200,10 @@ class PlaceServiceTest extends AbstractBaseTest {
 
     @Test
     void shouldCreatePlaceWithoutCoordinates() {
-      PlaceRequest request = new PlaceRequest("No Geo Place", null, null, true, true, null);
+      PlaceRequest request = new PlaceRequest("No Geo Place", null, null, true, true, null, null);
 
       queryContext.setUserForTest(organizer);
-      PlaceDetailDto result = placeService.createPlace(team.getSlug(), request);
+      TeamPlaceDto result = placeService.createPlace(team.getSlug(), request);
 
       assertNotNull(result);
       assertNull(result.geometry());
@@ -210,7 +211,7 @@ class PlaceServiceTest extends AbstractBaseTest {
 
     @Test
     void shouldThrowForMember() {
-      PlaceRequest request = new PlaceRequest("Place", null, null, true, true, null);
+      PlaceRequest request = new PlaceRequest("Place", null, null, true, true, null, null);
 
       queryContext.setUserForTest(member);
       assertThrows(
@@ -227,10 +228,10 @@ class PlaceServiceTest extends AbstractBaseTest {
       String placeId = TsidUtils.toString(place.getId());
       Point<G2D> point = point(WGS84, g(2.3522, 48.8566));
       PlaceRequest request =
-          new PlaceRequest("Updated", "New Address", "http://new.com", false, true, point);
+          new PlaceRequest("Updated", "New Address", "http://new.com", false, true, point, null);
 
       queryContext.setUserForTest(organizer);
-      PlaceDetailDto result = placeService.updatePlace(team.getSlug(), placeId, request);
+      TeamPlaceDto result = placeService.updatePlace(team.getSlug(), placeId, request);
 
       assertEquals("Updated", result.name());
       assertEquals("New Address", result.address());
@@ -246,21 +247,21 @@ class PlaceServiceTest extends AbstractBaseTest {
       String placeId = TsidUtils.toString(place.getId());
       // First set coordinates
       Point<G2D> point = point(WGS84, g(2.3522, 48.8566));
-      PlaceRequest withGeo = new PlaceRequest("With Geo", null, null, true, true, point);
+      PlaceRequest withGeo = new PlaceRequest("With Geo", null, null, true, true, point, null);
       queryContext.setUserForTest(organizer);
       placeService.updatePlace(team.getSlug(), placeId, withGeo);
 
       // Then clear them
-      PlaceRequest noGeo = new PlaceRequest("No Geo", null, null, true, true, null);
+      PlaceRequest noGeo = new PlaceRequest("No Geo", null, null, true, true, null, null);
       queryContext.setUserForTest(organizer);
-      PlaceDetailDto result = placeService.updatePlace(team.getSlug(), placeId, noGeo);
+      TeamPlaceDto result = placeService.updatePlace(team.getSlug(), placeId, noGeo);
 
       assertNull(result.geometry());
     }
 
     @Test
     void shouldThrowForNonexistentPlace() {
-      PlaceRequest request = new PlaceRequest("Place", null, null, true, true, null);
+      PlaceRequest request = new PlaceRequest("Place", null, null, true, true, null, null);
 
       queryContext.setUserForTest(organizer);
       assertThrows(
@@ -272,7 +273,7 @@ class PlaceServiceTest extends AbstractBaseTest {
     void shouldThrowForMember() {
       Place place = dataService.createPlace(team, admin, "Test");
       String placeId = TsidUtils.toString(place.getId());
-      PlaceRequest request = new PlaceRequest("Updated", null, null, true, true, null);
+      PlaceRequest request = new PlaceRequest("Updated", null, null, true, true, null, null);
 
       queryContext.setUserForTest(member);
       assertThrows(

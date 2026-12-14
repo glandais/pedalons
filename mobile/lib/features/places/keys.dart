@@ -31,6 +31,8 @@ class TeamPlacesKeys {
   ValueKey<String> rowEnd(String placeId) => _TeamPlacesKey('rowEnd_$placeId');
   ValueKey<String> rowLink(String placeId) =>
       _TeamPlacesKey('rowLink_$placeId');
+  ValueKey<String> rowNotes(String placeId) =>
+      _TeamPlacesKey('rowNotes_$placeId');
   ValueKey<String> rowEdit(String placeId) =>
       _TeamPlacesKey('rowEdit_$placeId');
   ValueKey<String> rowDelete(String placeId) =>
@@ -43,6 +45,7 @@ class TeamPlacesKeys {
   final formName = const _TeamPlacesKey('formName');
   final formAddress = const _TeamPlacesKey('formAddress');
   final formLink = const _TeamPlacesKey('formLink');
+  final formNotes = const _TeamPlacesKey('formNotes');
 
   /// La ligne « Localisation », et la croix qui efface la position.
   final formLocation = const _TeamPlacesKey('formLocation');

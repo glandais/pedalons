@@ -13,6 +13,7 @@ import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/link_launcher.dart';
 import 'package:pedalons/features/geocoding/data/place_search_repository.dart';
 import 'package:pedalons/features/places/data/places_repository.dart';
+import 'package:pedalons/features/places/domain/place_form.dart';
 import 'package:pedalons/features/places/domain/place_filters.dart';
 import 'package:pedalons/features/places/presentation/pages/team_places_page.dart';
 import 'package:pedalons/features/rides/data/ride_editor_repository.dart';
@@ -52,10 +53,10 @@ class _Teams implements TeamRepository {
 }
 
 class _Places implements PlacesRepository {
-  _Places([List<PlaceDetailDto>? places])
-    : places = places ?? <PlaceDetailDto>[_gare, _forclaz];
+  _Places([List<TeamPlaceDto>? places])
+    : places = places ?? <TeamPlaceDto>[_gare, _forclaz];
 
-  List<PlaceDetailDto> places;
+  List<TeamPlaceDto> places;
   Object? writeError;
   Object? deleteError;
 
@@ -75,7 +76,7 @@ class _Places implements PlacesRepository {
       <({String slug, String id})>[];
 
   @override
-  Future<PageResult<PlaceDetailDto>> fetchPlaces({
+  Future<PageResult<TeamPlaceDto>> fetchPlaces({
     required PlaceFilters filters,
     int page = 0,
     int size = kDefaultPageSize,
@@ -87,20 +88,20 @@ class _Places implements PlacesRepository {
       size: size,
     ));
     final String? search = filters.search?.toLowerCase();
-    final List<PlaceDetailDto> found = <PlaceDetailDto>[
-      for (final PlaceDetailDto p in places)
+    final List<TeamPlaceDto> found = <TeamPlaceDto>[
+      for (final TeamPlaceDto p in places)
         if (search == null ||
             p.name.toLowerCase().contains(search) ||
             (p.address ?? '').toLowerCase().contains(search))
           p,
     ];
-    return PageResult<PlaceDetailDto>(
+    return PageResult<TeamPlaceDto>(
       items: found.skip(page * size).take(size).toList(),
       total: found.length,
     );
   }
 
-  PlaceDetailDto _saved(String id, PlaceRequest request) => PlaceDetailDto(
+  TeamPlaceDto _saved(String id, PlaceRequest request) => TeamPlaceDto(
     id: id,
     name: request.name,
     address: request.address,
@@ -116,17 +117,17 @@ class _Places implements PlacesRepository {
   );
 
   @override
-  Future<PlaceDetailDto> create(String teamSlug, PlaceRequest request) async {
+  Future<TeamPlaceDto> create(String teamSlug, PlaceRequest request) async {
     final Object? error = writeError;
     if (error != null) throw error;
     created.add((slug: teamSlug, request: request));
-    final PlaceDetailDto place = _saved('new', request);
-    places = <PlaceDetailDto>[...places, place];
+    final TeamPlaceDto place = _saved('new', request);
+    places = <TeamPlaceDto>[...places, place];
     return place;
   }
 
   @override
-  Future<PlaceDetailDto> update(
+  Future<TeamPlaceDto> update(
     String teamSlug,
     String placeId,
     PlaceRequest request,
@@ -135,9 +136,9 @@ class _Places implements PlacesRepository {
     final Object? error = writeError;
     if (error != null) throw error;
     updated.add((slug: teamSlug, id: placeId, request: request));
-    final PlaceDetailDto place = _saved(placeId, request);
-    places = <PlaceDetailDto>[
-      for (final PlaceDetailDto p in places) p.id == placeId ? place : p,
+    final TeamPlaceDto place = _saved(placeId, request);
+    places = <TeamPlaceDto>[
+      for (final TeamPlaceDto p in places) p.id == placeId ? place : p,
     ];
     return place;
   }
@@ -148,8 +149,8 @@ class _Places implements PlacesRepository {
     final Object? error = deleteError;
     if (error != null) throw error;
     deleted.add((slug: teamSlug, id: placeId));
-    places = <PlaceDetailDto>[
-      for (final PlaceDetailDto p in places)
+    places = <TeamPlaceDto>[
+      for (final TeamPlaceDto p in places)
         if (p.id != placeId) p,
     ];
   }
@@ -192,14 +193,14 @@ class _Editors implements RideEditorRepository {
   @override
   Future<PlaceDetailDto> getPlace(String teamSlug, String placeId) async {
     placeReads.add(placeId);
-    return _gare;
+    return _gare.toDetail();
   }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-const PlaceDetailDto _gare = PlaceDetailDto(
+const TeamPlaceDto _gare = TeamPlaceDto(
   id: 'p1',
   name: 'Parking de la gare',
   address: '1 place de la Gare, Annecy',
@@ -212,11 +213,12 @@ const PlaceDetailDto _gare = PlaceDetailDto(
   ),
 );
 
-const PlaceDetailDto _forclaz = PlaceDetailDto(
+const TeamPlaceDto _forclaz = TeamPlaceDto(
   id: 'p2',
   name: 'Col de la Forclaz',
   startPlace: false,
   endPlace: true,
+  notes: 'Code du portail : 1234',
 );
 
 DioException _apiError(int status, String code) => DioException(
@@ -461,7 +463,7 @@ void main() {
       await open(
         tester,
         teams: _Teams(role: 'ORGANIZER'),
-        places: _Places(<PlaceDetailDto>[]),
+        places: _Places(<TeamPlaceDto>[]),
       );
 
       expect(find.byKey(k.empty), findsOneWidget);
@@ -515,9 +517,9 @@ void main() {
     testWidgets('au-delà de 20 lieux, la page suivante est demandée', (
       WidgetTester tester,
     ) async {
-      final _Places places = _Places(<PlaceDetailDto>[
+      final _Places places = _Places(<TeamPlaceDto>[
         for (int i = 0; i < 45; i++)
-          PlaceDetailDto(
+          TeamPlaceDto(
             id: 'p$i',
             name: 'Lieu $i',
             startPlace: true,
@@ -626,6 +628,7 @@ void main() {
       expect(places.created.single, (
         slug: 'n-peloton',
         request: const PlaceRequest(
+          notes: '',
           name: 'Mairie',
           startPlace: true,
           endPlace: true,
@@ -666,6 +669,7 @@ void main() {
       expect(
         places.created.single.request,
         const PlaceRequest(
+          notes: '',
           name: 'Pâquier',
           address: 'Avenue d\'Albigny',
           link: 'https://maps.example.org/paquier',
@@ -727,6 +731,7 @@ void main() {
         slug: 'n-peloton',
         id: 'p1',
         request: const PlaceRequest(
+          notes: '',
           name: 'Gare d\'Annecy',
           address: '1 place de la Gare, Annecy',
           link: 'https://maps.example.org/gare',
@@ -770,11 +775,40 @@ void main() {
       expect(
         places.updated.single.request,
         const PlaceRequest(
+          notes: '',
           name: 'Parking de la gare',
           startPlace: false,
           endPlace: false,
         ),
       );
+    });
+
+    testWidgets('les notes : lues sur la ligne, relues et envoyées par le '
+        'formulaire, absentes si vides', (WidgetTester tester) async {
+      final _Places places = _Places();
+      await open(
+        tester,
+        teams: _Teams(role: 'ORGANIZER'),
+        places: places,
+      );
+      expect(find.byKey(k.rowNotes('p2')), findsOneWidget);
+      expect(find.text('Code du portail : 1234'), findsOneWidget);
+      expect(find.byKey(k.rowNotes('p1')), findsNothing);
+
+      await tester.tap(find.byKey(k.rowEdit('p2')));
+      await settle(tester);
+      expect(
+        tester.widget<TextField>(find.byKey(k.formNotes)).controller!.text,
+        'Code du portail : 1234',
+      );
+      await tester.enterText(find.byKey(k.formNotes), 'Contact : Léa');
+      await submit(tester);
+      expect(places.updated.single.request.notes, 'Contact : Léa');
+
+      await tester.tap(find.byKey(k.rowEdit('p1')));
+      await settle(tester);
+      await submit(tester);
+      expect(places.updated.last.request.notes, '');
     });
 
     testWidgets('une erreur du serveur garde la feuille et la saisie', (

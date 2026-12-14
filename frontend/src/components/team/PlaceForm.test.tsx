@@ -50,4 +50,26 @@ describe('PlaceForm inside a parent form', () => {
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(parentSubmit).not.toHaveBeenCalled()
   })
+
+  it('offers internal notes and sends them with the place', async () => {
+    mutate.mockClear()
+    const place = { id: '', name: 'Gare', startPlace: true, endPlace: false } as PlaceDetailDto
+    render(
+      <MantineProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <PlaceForm teamSlug="velo-club" place={place} onClose={vi.fn()} />
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    const notes = await screen.findByRole('textbox', { name: /Notes internes/, hidden: true })
+    expect(notes).toHaveAttribute('maxlength', '2000')
+    fireEvent.change(notes, { target: { value: 'Code 1234\nSonner deux fois' } })
+    const submit = await screen.findByRole('button', { name: 'Créer', hidden: true })
+    await waitFor(() => expect(submit).not.toBeDisabled())
+    fireEvent.click(submit)
+    await waitFor(() => expect(mutate).toHaveBeenCalled())
+    expect(mutate.mock.calls[0][0]).toMatchObject({
+      data: { notes: 'Code 1234\nSonner deux fois' },
+    })
+  })
 })

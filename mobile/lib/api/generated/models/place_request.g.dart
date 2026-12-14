@@ -18,6 +18,7 @@ _PlaceRequest _$PlaceRequestFromJson(Map<String, dynamic> json) =>
           : PlaceRequestGeometry.fromJson(
               json['geometry'] as Map<String, dynamic>,
             ),
+      notes: json['notes'] as String?,
     );
 
 Map<String, dynamic> _$PlaceRequestToJson(_PlaceRequest instance) =>
@@ -28,4 +29,5 @@ Map<String, dynamic> _$PlaceRequestToJson(_PlaceRequest instance) =>
       'address': instance.address,
       'link': instance.link,
       'geometry': instance.geometry?.toJson(),
+      'notes': instance.notes,
     };

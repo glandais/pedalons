@@ -62,7 +62,7 @@ class _PlacesClient implements PlacesClient {
   }
 
   @override
-  Future<PlaceDetailDto> createPlace({
+  Future<TeamPlaceDto> createPlace({
     required String teamSlug,
     required PlaceRequest body,
   }) async {
@@ -71,7 +71,7 @@ class _PlacesClient implements PlacesClient {
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<PlaceDetailDto>(
+    final _options = _setStreamType<TeamPlaceDto>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -82,9 +82,9 @@ class _PlacesClient implements PlacesClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late PlaceDetailDto _value;
+    late TeamPlaceDto _value;
     try {
-      _value = PlaceDetailDto.fromJson(_result.data!);
+      _value = TeamPlaceDto.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -93,7 +93,7 @@ class _PlacesClient implements PlacesClient {
   }
 
   @override
-  Future<PlaceDetailDto> updatePlace({
+  Future<TeamPlaceDto> updatePlace({
     required String placeId,
     required String teamSlug,
     required PlaceRequest body,
@@ -103,7 +103,7 @@ class _PlacesClient implements PlacesClient {
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<PlaceDetailDto>(
+    final _options = _setStreamType<TeamPlaceDto>(
       Options(method: 'PUT', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -114,9 +114,9 @@ class _PlacesClient implements PlacesClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late PlaceDetailDto _value;
+    late TeamPlaceDto _value;
     try {
-      _value = PlaceDetailDto.fromJson(_result.data!);
+      _value = TeamPlaceDto.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -125,7 +125,7 @@ class _PlacesClient implements PlacesClient {
   }
 
   @override
-  Future<PlaceDetailDto> getPlace({
+  Future<TeamPlaceDto> getPlace({
     required String placeId,
     required String teamSlug,
   }) async {
@@ -133,7 +133,7 @@ class _PlacesClient implements PlacesClient {
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<PlaceDetailDto>(
+    final _options = _setStreamType<TeamPlaceDto>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -144,9 +144,9 @@ class _PlacesClient implements PlacesClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late PlaceDetailDto _value;
+    late TeamPlaceDto _value;
     try {
-      _value = PlaceDetailDto.fromJson(_result.data!);
+      _value = TeamPlaceDto.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
