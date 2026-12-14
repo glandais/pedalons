@@ -5698,7 +5698,8 @@ components:
         notes:
           type: string
           description: "Internal notes (gate code, contact, parking...), organizers\
-            \ and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them."
+            \ and admins only. Absent leaves the stored notes unchanged; blank (empty\
+            \ string) clears them."
           maxLength: 2000
     PlannerJunction:
       type: object
