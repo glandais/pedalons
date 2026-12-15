@@ -1,5 +1,10 @@
 import type { RideDto, RideTemplateDto } from '@/api/dto'
-import { addDaysToWallTime, instantToWallTime, normalizeWallTime, type WallTime } from '@/utils/wallTime'
+import {
+  addDaysToWallTime,
+  instantToWallTime,
+  normalizeWallTime,
+  type WallTime,
+} from '@/utils/wallTime'
 
 /**
  * A programme of rides from one template (docs/LEDGER_*.md WEB-254, plan
@@ -17,7 +22,11 @@ export type ProgrammeRhythm = 1 | 2
  * `count` dates from `first`, every `rhythm` weeks, at the same wall-clock time — on the wall time
  * itself, so a daylight-saving change between two dates never moves the hour.
  */
-export function programmeDates(first: WallTime, rhythm: ProgrammeRhythm, count: number): WallTime[] {
+export function programmeDates(
+  first: WallTime,
+  rhythm: ProgrammeRhythm,
+  count: number
+): WallTime[] {
   const n = Math.max(0, Math.min(MAX_PROGRAMME_DATES, Math.floor(count)))
   const start = normalizeWallTime(first)
   return Array.from({ length: n }, (_, i) => addDaysToWallTime(start, i * 7 * rhythm))
@@ -29,7 +38,9 @@ export function wallDay(wall: WallTime): string {
 }
 
 /** The days (`yyyy-MM-dd`, read in each ride's own zone) on which the template already has a ride. */
-export function programmedDays(rides: readonly Pick<RideDto, 'dateTime' | 'timezone'>[]): Set<string> {
+export function programmedDays(
+  rides: readonly Pick<RideDto, 'dateTime' | 'timezone'>[]
+): Set<string> {
   return new Set(rides.map((ride) => wallDay(instantToWallTime(ride.dateTime, ride.timezone))))
 }
 
@@ -98,7 +109,13 @@ export function programmeRow(
     const missing = !byName.has(column)
     const routeSlug = missing ? undefined : byName.get(column)
     const previous = cells.at(-1)
-    if (previous && !missing && routeSlug && !previous.missing && previous.routeSlug === routeSlug) {
+    if (
+      previous &&
+      !missing &&
+      routeSlug &&
+      !previous.missing &&
+      previous.routeSlug === routeSlug
+    ) {
       previous.columns.push(column)
     } else {
       cells.push({ columns: [column], routeSlug, missing })

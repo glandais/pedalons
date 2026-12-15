@@ -1,7 +1,18 @@
 import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Anchor, Box, Button, Center, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
+import {
+  Anchor,
+  Box,
+  Button,
+  Center,
+  Group,
+  Loader,
+  Paper,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
 import { IconArrowLeft, IconCalendarRepeat, IconFiles, IconPlus } from '@tabler/icons-react'
 import type { RideTemplateDto, RouteDetailDto } from '@/api/dto'
 import { useGetTeam } from '@/api/endpoints/teams/teams'

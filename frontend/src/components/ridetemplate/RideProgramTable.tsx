@@ -42,7 +42,12 @@ export function RideProgramTable({ teamSlug, template, rides, routes }: RideProg
 
   return (
     <Table.ScrollContainer minWidth={320 + columns.length * 160}>
-      <Table withTableBorder withColumnBorders verticalSpacing="sm" data-testid="ride-program-table">
+      <Table
+        withTableBorder
+        withColumnBorders
+        verticalSpacing="sm"
+        data-testid="ride-program-table"
+      >
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{t('rideProgram.table.date')}</Table.Th>

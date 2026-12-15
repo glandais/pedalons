@@ -9,11 +9,7 @@ export const RIDE_PROGRAM_PAGE_SIZE = 26
  * filter) and the page of its rides, `?p=`.
  */
 export const rideProgramFiltersSchema = z.object({
-  template: z
-    .string()
-    .max(250)
-    .optional()
-    .catch(undefined),
+  template: z.string().max(250).optional().catch(undefined),
   page: pageField,
   size: sizeField(RIDE_PROGRAM_PAGE_SIZE),
 })
