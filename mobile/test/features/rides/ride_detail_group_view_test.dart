@@ -11,6 +11,7 @@ import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
@@ -20,6 +21,7 @@ import 'package:pedalons/features/participants/data/participant_repository.dart'
 import 'package:pedalons/features/participants/domain/participant_query.dart';
 import 'package:pedalons/features/participants/presentation/widgets/participants_sheet.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
+import 'package:pedalons/features/rides/domain/ride_route_layers.dart';
 import 'package:pedalons/features/rides/presentation/pages/ride_detail_page.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
@@ -936,6 +938,306 @@ void main() {
       await tapChip(tester, keys.rideGroup.allChip);
       await settle(tester);
       expectAtBar(keys.ride.departureBlock);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  // ───────────────────────── les calques de « Tous » (ledger `MOB-245`)
+
+  group('les calques de « Tous »', () {
+    setUp(() => RideGroupsMap.debugSkipNativeMap = true);
+    tearDown(() => RideGroupsMap.debugSkipNativeMap = false);
+
+    bool selected(WidgetTester tester, Key chip) =>
+        tester.widget<PdlChip>(find.byKey(chip)).selected;
+
+    /// Trois groupes, deux parcours : Rapide sur « court », Cool sur « long »,
+    /// Balade sans parcours. [mine] : le groupe où la personne est inscrite.
+    RideDto threeGroups({String? mine}) => fixtureRide(
+      registered: mine != null,
+      registeredGroupId: mine,
+      groups: <RideGroupDto>[
+        fixtureGroup(
+          id: 'g1',
+          name: 'Rapide',
+          routeSlug: 'court',
+          registered: mine == 'g1',
+        ),
+        fixtureGroup(
+          id: 'g2',
+          name: 'Cool',
+          sortOrder: 1,
+          routeSlug: 'long',
+          registered: mine == 'g2',
+        ),
+        fixtureGroup(
+          id: 'g3',
+          name: 'Balade',
+          sortOrder: 2,
+          registered: mine == 'g3',
+        ),
+      ],
+    );
+
+    /// Un parcours au revêtement connu.
+    RouteDetailDto surfaced() => route().copyWith(
+      tracks: <TrackDto>[
+        for (final TrackDto t in route().tracks)
+          t.copyWith(
+            surfaceState: 'READY',
+            surfaces: const <SurfaceSpanDto>[
+              SurfaceSpanDto(from: 0, to: 4000, surface: TrackSurface.paved),
+              SurfaceSpanDto(
+                from: 4000,
+                to: 10000,
+                surface: TrackSurface.gravel,
+              ),
+            ],
+          ),
+      ],
+    );
+
+    Finder segment(String mode) =>
+        find.byKey(keys.routeDetail.colorByMode(mode));
+
+    /// Les libellés des segments de l'interrupteur de « Tous », dans l'ordre.
+    List<String> segments(WidgetTester tester) {
+      final List<String> labels = <String>[];
+      for (final String mode in <String>[
+        'routes',
+        'grade',
+        'surface',
+        'wind',
+        'difficulty',
+      ]) {
+        if (segment(mode).evaluate().isNotEmpty) labels.add(mode);
+      }
+      return labels;
+    }
+
+    Future<void> tapSegment(WidgetTester tester, String mode) async {
+      await tester.ensureVisible(segment(mode));
+      await tester.pump();
+      await tester.tap(segment(mode));
+      await settle(tester);
+    }
+
+    String? focus(WidgetTester tester) =>
+        tester.widget<RideGroupsMap>(find.byType(RideGroupsMap)).focusGroup?.id;
+
+    testWidgets('inscrite : « Parcours » distinct de la pente ; Pente ouvre '
+        'son groupe, dans la pente', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        showAll: true,
+        ride: threeGroups(mine: 'g2'),
+        overrides: mapOverrides(),
+      );
+      expect(selected(tester, keys.rideGroup.allChip), isTrue);
+      expect(segments(tester).take(2), <String>['routes', 'grade']);
+      expect(segments(tester), isNot(contains('surface')));
+      // « Parcours » choisi : la couleur des couches.
+      expect(
+        tester
+            .widget<PdlSegmented<RouteColorBy?>>(
+              find.descendant(
+                of: find.byKey(keys.ride.mapColorBy),
+                matching: find.byType(PdlSegmented<RouteColorBy?>),
+              ),
+            )
+            .value,
+        isNull,
+      );
+
+      await tapSegment(tester, 'grade');
+      expect(selected(tester, keys.rideGroup.groupChip('g2')), isTrue);
+      expect(focus(tester), 'g2');
+      expect(container.read(selectedRideGroupProvider(key)), 'g2');
+      expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.grade);
+      expect(find.byKey(keys.rideGroup.routeSection), findsOneWidget);
+      // Sur la vue du groupe, l'interrupteur d'un parcours, sans « Parcours ».
+      expect(segment('routes'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Revêtement : proposé quand le parcours l\'a, ouvre le groupe '
+        'en revêtement', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        showAll: true,
+        ride: threeGroups(mine: 'g2'),
+        overrides: mapOverrides(geometry: surfaced()),
+      );
+      expect(segments(tester).take(3), <String>['routes', 'grade', 'surface']);
+
+      await tapSegment(tester, 'surface');
+      expect(focus(tester), 'g2');
+      expect(
+        container.read(rideMapColorModeProvider(key)),
+        RouteColorBy.surface,
+      );
+      expect(
+        tester
+            .widget<RideMapColorSwitch>(find.byKey(keys.rideGroup.mapColorBy))
+            .value,
+        RouteColorBy.surface,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('inscrite nulle part : « Parcours | Pente », et Pente ouvre le '
+        'premier groupe qui a un parcours', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        showAll: true,
+        ride: threeGroups(),
+        overrides: mapOverrides(),
+      );
+      // Ni Météo ni Difficulté : le vent n'est que sur son groupe.
+      expect(segments(tester), <String>['routes', 'grade']);
+
+      await tapSegment(tester, 'grade');
+      expect(focus(tester), 'g1');
+      expect(selected(tester, keys.rideGroup.groupChip('g1')), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('inscrite dans un groupe sans parcours : Pente ouvre le '
+        'premier groupe qui en a un', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        showAll: true,
+        ride: threeGroups(mine: 'g3'),
+        overrides: mapOverrides(),
+      );
+      await tapSegment(tester, 'grade');
+      expect(focus(tester), 'g1');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Météo sur « Tous » colore mon parcours sans changer de vue', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather(legs: <WeatherLegDto>[fixtureWindLeg(groupId: 'g2')]),
+        groupId: null,
+        showAll: true,
+        ride: threeGroups(mine: 'g2'),
+        overrides: mapOverrides(),
+      );
+      expect(segments(tester), contains('wind'));
+
+      await tapSegment(tester, 'wind');
+      expect(selected(tester, keys.rideGroup.allChip), isTrue);
+      expect(focus(tester), isNull);
+      expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.wind);
+      expect(container.read(selectedRideGroupProvider(key)), 'g2');
+
+      // « Parcours » le ramène à la couleur des couches.
+      await tapSegment(tester, 'routes');
+      expect(container.read(rideMapColorModeProvider(key)), RouteColorBy.grade);
+      expect(selected(tester, keys.rideGroup.allChip), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('la page révèle la carte après un calque, pas la barre', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        showAll: true,
+        ride: threeGroups(mine: 'g2'),
+        overrides: mapOverrides(),
+        height: 800,
+      );
+      await tapSegment(tester, 'grade');
+      await tester.pump(const Duration(milliseconds: 500));
+      final Rect map = tester.getRect(find.byType(RideGroupsMap));
+      final double barBottom = tester
+          .getBottomLeft(find.byKey(keys.rideGroup.bar))
+          .dy;
+      expect(map.top, greaterThanOrEqualTo(barBottom - 1));
+      expect(map.top, lessThan(800));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('la pastille d\'un groupe porte la couleur de son tracé ; ni '
+        '« Tous » ni un groupe sans parcours', (WidgetTester tester) async {
+      // Rapide et Balade sur « court », Cool sur « long », Pause sans parcours.
+      final RideDto ride = fixtureRide(
+        groups: <RideGroupDto>[
+          fixtureGroup(id: 'g1', name: 'Rapide', routeSlug: 'court'),
+          fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1, routeSlug: 'long'),
+          fixtureGroup(
+            id: 'g3',
+            name: 'Balade',
+            sortOrder: 2,
+            routeSlug: 'court',
+          ),
+          fixtureGroup(id: 'g4', name: 'Pause', sortOrder: 3),
+        ],
+      );
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        showAll: true,
+        ride: ride,
+        overrides: mapOverrides(),
+      );
+      final MapPalette palette = MapPalette.of(MapTone.light);
+      PdlColorTrack swatch(String id) => tester.widget<PdlColorTrack>(
+        find.byKey(keys.rideGroup.groupChipSwatch(id), skipOffstage: false),
+      );
+      for (final String id in <String>['g1', 'g2', 'g3']) {
+        final RideGroupDto g = ride.groups.firstWhere(
+          (RideGroupDto x) => x.id == id,
+        );
+        final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
+          groupTrackColorIndex(ride, g),
+        );
+        expect(swatch(id).color, stroke.color, reason: id);
+        expect(swatch(id).dashed, stroke.dashed, reason: id);
+        expect(swatch(id).casing, palette.casing, reason: id);
+        // Dans sa pastille.
+        expect(
+          find.descendant(
+            of: find.byKey(keys.rideGroup.groupChip(id), skipOffstage: false),
+            matching: find.byKey(
+              keys.rideGroup.groupChipSwatch(id),
+              skipOffstage: false,
+            ),
+          ),
+          findsOneWidget,
+        );
+      }
+      // Un même parcours, une même couleur ; deux parcours, deux couleurs.
+      expect(swatch('g1').color, swatch('g3').color);
+      expect(swatch('g1').color, isNot(swatch('g2').color));
+      expect(
+        find.byKey(keys.rideGroup.groupChipSwatch('g4'), skipOffstage: false),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(keys.rideGroup.allChip),
+          matching: find.byType(PdlColorTrack),
+        ),
+        findsNothing,
+      );
+      // Le libellé ne change pas pour le lecteur d'écran.
+      expect(find.text('Rapide · 3/16', skipOffstage: false), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   });
