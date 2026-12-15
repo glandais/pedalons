@@ -590,6 +590,12 @@ sent, before the peer Traefik appends. To check after a change in front of Traef
 the fourth report of the hour answers 429, and one from another network still answers 204. If it
 answers 429 too, every visitor shares one counter.
 
+On GitHub, an issue born of a visitor is titled with what the server knows only — `[Bug][web] Sans
+session · /connexion`, `[crash][web] TypeError · sans session` — never with the visitor's words or an
+error message, which anyone can make up; the text itself is in a code block of the body. The worker
+publishes every `pedalons.feedback.github.every` (30 s; the e2e stack sets 2 s and publishes to its own
+`fake-github`).
+
 **Ship the backend 18.10.1 before any app build that reports without a session**: an older backend
 answers 401: an automatic report is dropped silently, and « Signaler un problème » shows an error.
 
