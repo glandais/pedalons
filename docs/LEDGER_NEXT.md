@@ -6,7 +6,7 @@ Index des **145 entrées ouvertes** et des 81 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+71 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
@@ -77,9 +77,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ### Refonte de l'affichage : recette sur Pixel du 16 novembre 2026
 
 - [ ] **P2** [`MOB-135`](ledger/MOB/MOB-135.md) Refonte des écrans de détail : recette sur appareil de `MOB-134` (S) · *recette*
-- [ ] **P3** [`MOB-206`](ledger/MOB/MOB-206.md) Confirmation « Annuler le voyage ? » : « Annuler » et « Annuler le voyage » côte à côte (XS) · *decision*
-- [ ] **P3** [`MOB-205`](ledger/MOB/MOB-205.md) Agenda d'équipe en vue Calendrier : la liste du jour cachée sous la grille dépliée (XS) · *decision*
-- [ ] **P3** [`MOB-204`](ledger/MOB/MOB-204.md) « Pluie probable … à 0,0 mi » pour une pluie au départ (XS) · *decision*
 - [ ] **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression (XS) · *decision*
 - [ ] **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil (S) · *decision*
 
@@ -89,7 +86,8 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - [ ] **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché (S) · *recette*
-- [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L)
+- [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
+- [ ] **P3** [`WEB-323`](ledger/WEB/WEB-323.md) Quitter le voyage offert sur un voyage annulé (S)
 - [ ] **P3** [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site (S) · *recette*
 - [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S) · *decision*
 - [ ] **P3** [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences (S)
@@ -121,6 +119,10 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement (S)
 - [ ] **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse) · *decision*
 
+### Refonte de l'affichage : recette sur Pixel du 16 novembre 2026
+
+- [ ] **P3** [`WEB-322`](ledger/WEB/WEB-322.md) « … à 0 km » pour une pluie au départ, sur le site (XS)
+
 ### Refontes d'interface : ce que la recette du 16 novembre 2026 n'a pas vu
 
 - [ ] **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167` (S) · *recette*
@@ -132,6 +134,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins (S) · *tests*
 - [ ] **P2** [`API-267`](ledger/API/API-267.md) Supprimer un lieu utilisé par une sortie ou une étape échoue (erreur 500) (S) · *decision*
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
+- [ ] **P3** [`API-284`](ledger/API/API-284.md) Clé d'accès déjà enregistrée : un code d'erreur à elle (S)
 - [ ] **P3** [`API-264`](ledger/API/API-264.md) Une étape datée avant le départ de son voyage (S)
 - [ ] **P3** [`API-258`](ledger/API/API-258.md) Revenir au fuseau de l'appareil après en avoir choisi un (S)
 - [ ] **P3** [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ (S)
@@ -361,6 +364,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché
 - **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal
+- **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
 - **P3** [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site
@@ -408,9 +412,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 - **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application
 - **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda
-- **P3** [`MOB-206`](ledger/MOB/MOB-206.md) Confirmation « Annuler le voyage ? » : « Annuler » et « Annuler le voyage » côte à côte
-- **P3** [`MOB-205`](ledger/MOB/MOB-205.md) Agenda d'équipe en vue Calendrier : la liste du jour cachée sous la grille dépliée
-- **P3** [`MOB-204`](ledger/MOB/MOB-204.md) « Pluie probable … à 0,0 mi » pour une pluie au départ
 - **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
 - **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil
 - **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
