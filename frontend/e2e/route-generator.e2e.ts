@@ -380,7 +380,9 @@ test('the rose of the usual start: a bearing goes in the URL, its loop opens in 
   await expect(rose.getByText('Boucle · Nord-est')).toBeVisible()
   // The compass of the request follows: it is the next generation's direction
   await expect(
-    page.getByRole('group', { name: 'Direction' }).getByRole('button', { name: 'Nord-est' })
+    page
+      .getByRole('group', { name: 'Direction' })
+      .getByRole('button', { name: 'Nord-est', exact: true })
   ).toHaveAttribute('aria-pressed', 'true')
   // Nothing was generated: the rose only reads what the night prepared
   expect(generator.bodies).toHaveLength(0)
