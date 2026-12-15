@@ -51,48 +51,51 @@ export function SheetBlockVariant({
     !!offer?.available &&
     offer.operations.includes(RouteRetouchOperation.RESIZE) &&
     variantDistancesKm(offer, unitSystem).length > 0
-  if (!offered || !offer) return <div>{leading}</div>
 
-  const candidates = blockVariantTargets(groups, block)
+  const candidates = offered ? blockVariantTargets(groups, block) : []
   const chosen =
     chosenKey === undefined
       ? undefined
       : candidates.find((index) => routes.keyOf(index) === chosenKey)
   const info = routes.routeInfo(block.routeSlug)
 
+  // One tree whether a variant is offered or not: the offer comes after the block, and `leading`
+  // (« Changer ») holds the focus by then — remounted, it would lose it (docs/LEDGER_*.md WEB-335)
   return (
     <Stack gap="xs">
       <Group gap="xs">
         {leading}
-        <Menu position="bottom-start" withinPortal>
-          <Menu.Target>
-            <Button
-              variant="light"
-              size="xs"
-              leftSection={<IconArrowsSplit size={14} />}
-              disabled={routes.busy}
-              data-testid={`${prefix}-variant`}
-            >
-              {t('rides.sheet.block.variant')}
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            <Menu.Label>{t('rides.sheet.block.variantFor')}</Menu.Label>
-            {candidates.map((index) => (
-              <Menu.Item
-                key={index}
-                data-testid={`${prefix}-variant-target-${index}`}
-                onClick={() => setAsked({ key: routes.keyOf(index), routeSlug: block.routeSlug })}
+        {offered && (
+          <Menu position="bottom-start" withinPortal>
+            <Menu.Target>
+              <Button
+                variant="light"
+                size="xs"
+                leftSection={<IconArrowsSplit size={14} />}
+                disabled={routes.busy}
+                data-testid={`${prefix}-variant`}
               >
-                {groups[index]?.routeSlug
-                  ? label(index)
-                  : t('rides.sheet.block.variantForNoRoute', { name: label(index) })}
-              </Menu.Item>
-            ))}
-          </Menu.Dropdown>
-        </Menu>
+                {t('rides.sheet.block.variant')}
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Label>{t('rides.sheet.block.variantFor')}</Menu.Label>
+              {candidates.map((index) => (
+                <Menu.Item
+                  key={index}
+                  data-testid={`${prefix}-variant-target-${index}`}
+                  onClick={() => setAsked({ key: routes.keyOf(index), routeSlug: block.routeSlug })}
+                >
+                  {groups[index]?.routeSlug
+                    ? label(index)
+                    : t('rides.sheet.block.variantForNoRoute', { name: label(index) })}
+                </Menu.Item>
+              ))}
+            </Menu.Dropdown>
+          </Menu>
+        )}
       </Group>
-      {chosen !== undefined && (
+      {offer && chosen !== undefined && (
         <SheetVariantAnswer
           key={chosenKey}
           index={chosen}
