@@ -193,6 +193,7 @@ class _StubTeamRepository implements TeamRepository {
   Future<List<TeamDetailDto>> getMyTeams() async => member
       ? <TeamDetailDto>[
           TeamDetailDto(
+            permissions: kNoTeamPermissions,
             allowedContentVisibilities: kAllContentVisibilities,
             defaultContentVisibility: 'PUBLIC',
             publicContentAllowed: false,

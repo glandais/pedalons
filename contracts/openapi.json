@@ -9012,7 +9012,7 @@
       "TeamDetailDto" : {
         "type" : "object",
         "description" : "Detailed team information",
-        "required" : [ "id", "name", "slug", "about", "visibility", "enableTrips", "enableAds", "enablePosts", "enableRides", "enableRoutes", "enableMemberDirectory", "enableGroupCapacity", "enableGroupLeader", "postsAsTeamByDefault", "joinable", "memberCount", "upcomingRideCount", "routeCount", "upcomingTripCount", "recentPostCount", "createdAt", "timezone", "allowedContentVisibilities", "defaultContentVisibility", "tier" ],
+        "required" : [ "id", "name", "slug", "about", "visibility", "enableTrips", "enableAds", "enablePosts", "enableRides", "enableRoutes", "enableMemberDirectory", "enableGroupCapacity", "enableGroupLeader", "postsAsTeamByDefault", "joinable", "memberCount", "upcomingRideCount", "routeCount", "upcomingTripCount", "recentPostCount", "permissions", "createdAt", "timezone", "allowedContentVisibilities", "defaultContentVisibility", "tier" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -9141,6 +9141,11 @@
             "description" : "Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field.",
             "type" : "string",
             "$ref" : "#/components/schemas/TeamRole"
+          },
+          "permissions" : {
+            "description" : "What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/TeamPermissionsDto"
           },
           "createdAt" : {
             "description" : "Team creation timestamp",
@@ -9451,6 +9456,37 @@
           "moderationHidden" : {
             "type" : "boolean",
             "description" : "Hidden by moderation: listed only to the team's organisers, administrators and the platform admin (docs/LEDGER_*.md WEB-120)"
+          }
+        }
+      },
+      "TeamPermissionsDto" : {
+        "type" : "object",
+        "description" : "What the caller may create in this team, or change of it, computed by the server from the caller's role in the team and the scopes of the token: an application's token that lacks the scope of the matching endpoint gets false, whatever the role. A scope never grants a right the role does not hold. A creation flag is false when its module is off, for a platform admin too (stricter than the server, which lets a platform admin create content its listings then hide). Always present; all false for an anonymous caller or a non-member.",
+        "required" : [ "canCreateRide", "canCreateTrip", "canCreateRoute", "canCreatePost", "canCreateAd", "canEditTeam" ],
+        "properties" : {
+          "canCreateRide" : {
+            "type" : "boolean",
+            "description" : "Whether the caller may create a ride (POST /teams/{slug}/rides): an organizer or a platform admin, rides and routes on, scope content."
+          },
+          "canCreateTrip" : {
+            "type" : "boolean",
+            "description" : "Whether the caller may create a trip (POST /teams/{slug}/trips): an organizer or a platform admin, trips and routes on, scope content."
+          },
+          "canCreateRoute" : {
+            "type" : "boolean",
+            "description" : "Whether the caller may create a route (POST /teams/{slug}/routes): an organizer or a platform admin, routes on, scope content."
+          },
+          "canCreatePost" : {
+            "type" : "boolean",
+            "description" : "Whether the caller may create a post (POST /teams/{slug}/posts): an organizer or a platform admin, posts on, scope content."
+          },
+          "canCreateAd" : {
+            "type" : "boolean",
+            "description" : "Whether the caller may create an ad (POST /teams/{slug}/classifieds): a member or a platform admin, ads on, scope participate."
+          },
+          "canEditTeam" : {
+            "type" : "boolean",
+            "description" : "Whether the caller may change the team (PUT /teams/{slug}) and its pages: an administrator of the team or a platform admin, scope team_admin. Inviting people or changing roles is never open to an application's token, whatever this says."
           }
         }
       },
@@ -31888,7 +31924,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.3.0",
+    "version" : "21.4.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {
