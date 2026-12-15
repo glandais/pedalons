@@ -52,7 +52,7 @@ abstract class DeviceOAuthClient {
 
   /// Exchange code for tokens.
   ///
-  /// Exchange device code or refresh token for access tokens. Returns 'authorization_pending' error while waiting for user.
+  /// Exchange device code or refresh token for access tokens. Returns AUTHORIZATION_PENDING while waiting for the user, and SLOW_DOWN when the device polls faster than its interval, which then grows by 5 seconds (RFC 8628 §3.5).
   ///
   /// [body] - Name not received - field will be skipped.
   @POST('/api/device/oauth/token')
