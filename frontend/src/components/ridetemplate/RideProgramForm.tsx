@@ -102,7 +102,11 @@ export function RideProgramForm({ team, template, rides }: RideProgramFormProps)
             message: t('rideProgram.notifications.created', { count: response.rides.length }),
             color: 'green',
           })
-          setToggled(new Set())
+          // A date left out stays out: a second click must not create it. The others are in the
+          // programme now, so unchecked by default.
+          setToggled(
+            (previous) => new Set([...previous].filter((d) => !programmed.has(wallDay(d))))
+          )
           setAdded([])
         },
       }

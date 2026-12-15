@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -30,6 +30,7 @@ vi.mock('@/api/endpoints/teams/teams', () => ({
     },
     isLoading: false,
   }),
+  getGetTeamDashboardQueryKey: (slug: string) => ['dashboard', slug],
   prefetchGetTeamQuery: async () => {},
 }))
 vi.mock('@/api/endpoints/ride-templates/ride-templates', () => ({
@@ -212,6 +213,16 @@ describe('RideProgramPage (WEB-254)', () => {
     expect(variables.data.dateTimes).toHaveLength(7)
     expect(variables.data.dateTimes[0]).toBe('2026-03-08T08:00:00')
     expect(variables.data.dateTimes).not.toContain('2026-03-15T08:00:00')
+  })
+
+  it('keeps a date left out unchecked once the others are created', () => {
+    setup(`${PAGE}?template=dimanche`)
+    const boxes = () => within(screen.getByTestId('ride-program-dates')).getAllByRole('checkbox')
+    fireEvent.click(boxes()[1])
+    fireEvent.click(screen.getByTestId('ride-program-submit'))
+    const [, options] = state.mutate.mock.calls[0]
+    act(() => options.onSuccess({ rides: Array(7).fill({}) }))
+    expect(boxes()[1]).not.toBeChecked()
   })
 
   it('unchecks a date already in the programme, which can be checked again', () => {
