@@ -4,7 +4,7 @@ title: "osm-route-details : cols, selles et sommets nommés le long d'un parcour
 status: open
 group: "Parcours : générateur, itinéraire, retouche et traces"
 size: "M"
-kind: code
+kind: externe
 priority: P2
 verified: 2026-12-15
 ---
