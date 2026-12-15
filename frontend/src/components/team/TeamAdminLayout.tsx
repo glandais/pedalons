@@ -1,7 +1,8 @@
 import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Container, Title, Box, Stack, Group, Text } from '@mantine/core'
+import { Button, Container, Title, Box, Stack, Group, Text } from '@mantine/core'
 import {
+  IconArrowLeft,
   IconCalendarEvent,
   IconCalendarRepeat,
   IconMapPin,
@@ -13,6 +14,7 @@ import {
 } from '@tabler/icons-react'
 import type { TeamDetailDto } from '@/api/dto'
 import { paths } from '@/config/paths'
+import { PrefetchLink } from '../common/PrefetchLink'
 import { NavButtons, type NavButtonItem } from '../common/NavButtons'
 import { useTeamAccess } from '@/lib/teamAccess'
 import { TeamAvatar } from './TeamAvatar'
@@ -108,7 +110,20 @@ export function TeamAdminLayout({ team, currentTab, children }: TeamAdminLayoutP
     <Container size="xl" py="xl">
       {/* Same vertical rhythm as TeamLayout, which wraps its nav row in a Stack */}
       <Stack>
-        {/* Which team (docs/LEDGER_*.md WEB-208): plain text — the breadcrumb is the way back. The page's single h1 (WEB-207); the tabs title their sections in h2. */}
+        {/* On a phone the breadcrumb keeps its last two levels only, and the team is not one of them:
+            the way out of the administration is a button of its own (docs/LEDGER_*.md WEB-337). */}
+        <Button
+          component={PrefetchLink}
+          to={paths.team(team.slug)}
+          hiddenFrom="sm"
+          variant="default"
+          leftSection={<IconArrowLeft size={16} />}
+          style={{ alignSelf: 'flex-start' }}
+        >
+          {t('teams.admin.backToTeam')}
+        </Button>
+
+        {/* Which team (docs/LEDGER_*.md WEB-208): plain text — the breadcrumb is the way back, the button above on a phone. The page's single h1 (WEB-207); the tabs title their sections in h2. */}
         <Group gap="sm" wrap="nowrap" align="center">
           <TeamAvatar team={team} size="lg" decorative />
           <Box style={{ minWidth: 0 }}>

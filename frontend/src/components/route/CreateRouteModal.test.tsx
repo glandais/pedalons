@@ -54,6 +54,10 @@ afterEach(() => {
 })
 
 describe('CreateRouteModal', () => {
+  it('keeps the editor actions in sight at the foot of the dialog (WEB-336)', () => {
+    expect(renderModal().stickyActions).toBe(true)
+  })
+
   it('relays the initial props to the editor', () => {
     const file = new File(['x'], 'a.gpx')
     const generated = { polyline: 'abc', type: RouteGeneratorType.GRAVEL, distanceM: 1000 }

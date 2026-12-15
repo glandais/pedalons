@@ -120,6 +120,11 @@ interface RouteEditorProps {
    * would be lost — a field, a chosen file, a drawn or imported track (docs/LEDGER_*.md WEB-213).
    */
   dirtyRef?: MutableRefObject<(() => boolean) | null>
+  /**
+   * In a fullscreen dialog: « Annuler » and « Enregistrer » stay stuck at the foot of the dialog
+   * instead of waiting at the end of the form (docs/LEDGER_*.md WEB-336).
+   */
+  stickyActions?: boolean
 }
 
 export function RouteEditor({
@@ -150,6 +155,7 @@ export function RouteEditor({
   initialGpxFile,
   initialDraw = false,
   dirtyRef,
+  stickyActions = false,
 }: RouteEditorProps) {
   const { t } = useTranslation()
   const { distance } = useUnits()
@@ -630,7 +636,12 @@ export function RouteEditor({
         />
 
         {/* Submit Buttons */}
-        <Group justify="flex-end" pt="md">
+        <Group
+          justify="flex-end"
+          pt={stickyActions ? undefined : 'md'}
+          className={stickyActions ? 'route-editor-sticky-actions' : undefined}
+          data-testid="route-editor-actions"
+        >
           {showCancelButton && (
             <Button variant="default" onClick={onCancel} disabled={isPending}>
               {cancelButtonText || t('actions.cancelAction')}

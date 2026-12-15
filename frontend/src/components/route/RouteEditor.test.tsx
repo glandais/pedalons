@@ -121,6 +121,20 @@ const save = () => fireEvent.click(screen.getByRole('button', { name: 'save' }))
 const chooseGpx = (file: File) =>
   fireEvent.change(screen.getByTestId('gpx-file-input'), { target: { files: [file] } })
 
+describe('sticky actions (WEB-336)', () => {
+  afterEach(cleanup)
+
+  it('sticks « Annuler » and « Enregistrer » only when the dialog asks for it', () => {
+    renderEditor({ stickyActions: true })
+    expect(screen.getByTestId('route-editor-actions')).toHaveClass('route-editor-sticky-actions')
+    cleanup()
+    renderEditor()
+    expect(screen.getByTestId('route-editor-actions')).not.toHaveClass(
+      'route-editor-sticky-actions'
+    )
+  })
+})
+
 describe('the GPX source opens the file dialog (WEB-236)', () => {
   afterEach(cleanup)
 

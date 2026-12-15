@@ -2,8 +2,10 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { TeamDetailDto, TeamRole, UserDto } from '@/api/dto'
 import { useAuthStore } from '@/store/authStore'
+import { paths } from '@/config/paths'
 
 // Keys, not wording.
 vi.mock('react-i18next', () => ({
@@ -49,21 +51,23 @@ function signIn(platformAdmin: boolean) {
 
 function renderLayout(displayed: TeamDetailDto) {
   render(
-    <MantineProvider>
-      <MemoryRouter initialEntries={['/admin']}>
-        <Routes>
-          <Route
-            path="/admin"
-            element={
-              <TeamAdminLayout team={displayed} currentTab="members">
-                <p>contenu</p>
-              </TeamAdminLayout>
-            }
-          />
-          <Route path="*" element={<p>redirigé</p>} />
-        </Routes>
-      </MemoryRouter>
-    </MantineProvider>
+    <QueryClientProvider client={new QueryClient()}>
+      <MantineProvider>
+        <MemoryRouter initialEntries={['/admin']}>
+          <Routes>
+            <Route
+              path="/admin"
+              element={
+                <TeamAdminLayout team={displayed} currentTab="members">
+                  <p>contenu</p>
+                </TeamAdminLayout>
+              }
+            />
+            <Route path="*" element={<p>redirigé</p>} />
+          </Routes>
+        </MemoryRouter>
+      </MantineProvider>
+    </QueryClientProvider>
   )
 }
 
@@ -98,6 +102,14 @@ describe('TeamAdminLayout (docs/LEDGER_*.md API-137)', () => {
     signIn(false)
     renderLayout(team('ORGANIZER'))
     expect(tabs()).toEqual(['ride-templates', 'ride-program', 'places', 'reports'])
+  })
+
+  it('offers a way back to the team on a phone (docs/LEDGER_*.md WEB-337)', () => {
+    signIn(false)
+    renderLayout(team('ORGANIZER'))
+    // By text, not by role: hidden by CSS above `sm`, it has no accessible name in jsdom.
+    const back = screen.getByText('teams.admin.backToTeam').closest('a')
+    expect(back).toHaveAttribute('href', paths.team('vc-craponne'))
   })
 
   it('a plain member is sent back to the team', () => {

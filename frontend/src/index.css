@@ -960,3 +960,22 @@ body {
     display: none;
   }
 }
+
+/* « Annuler » / « Enregistrer » of the route form in a fullscreen dialog (docs/LEDGER_*.md WEB-336):
+   stuck at the foot of the dialog, which scrolls. The negative margins reach its edges over the
+   body's padding; under the dialog's own header (1000). */
+.route-editor-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  margin: 0 calc(-1 * var(--mb-padding, var(--mantine-spacing-md)))
+    calc(-1 * var(--mb-padding, var(--mantine-spacing-md)));
+  padding: var(--mantine-spacing-sm) var(--mb-padding, var(--mantine-spacing-md))
+    calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-body);
+}
+/* A field reached with the keyboard stops above the bar, not under it. */
+.mantine-Modal-content:has(.route-editor-sticky-actions) {
+  scroll-padding-bottom: 80px;
+}

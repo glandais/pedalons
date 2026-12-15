@@ -114,6 +114,7 @@ export function CreateRouteModal({
         submitButtonText={t('routes.create.submit')}
         onPlannerFullscreenChange={setPlannerFullscreen}
         dirtyRef={dirtyRef}
+        stickyActions
       />
       <ConfirmDialog
         isOpen={confirmingClose}

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **919 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **919 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -238,6 +238,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-337`](ledger/WEB/WEB-337.md) Gestion d'équipe au téléphone : un bouton « Retour à l'équipe » — en partie, le reste est ouvert
+- [x] [`WEB-336`](ledger/WEB/WEB-336.md) Modale de parcours : « Annuler » et « Enregistrer » toujours visibles en bas — en partie, le reste est ouvert
 - [x] [`WEB-335`](ledger/WEB/WEB-335.md) Feuille de sortie : « Changer » perd le focus quand l'offre de variante arrive — 2026-12-15
 - [x] [`WEB-334`](ledger/WEB/WEB-334.md) Éditeur de parcours au téléphone : la page oscille et « Plus d'actions » sort de l'écran — 2026-12-15
 - [x] [`WEB-330`](ledger/WEB/WEB-330.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en pop-up — en partie, le reste est ouvert

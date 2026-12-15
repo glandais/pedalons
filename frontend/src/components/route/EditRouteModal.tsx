@@ -181,6 +181,7 @@ function EditRouteForm({
         submitButtonText={t('actions.save')}
         onPlannerFullscreenChange={onPlannerFullscreenChange}
         dirtyRef={dirtyRef}
+        stickyActions
       />
       {usagesRefusal.dialog}
     </>
