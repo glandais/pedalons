@@ -2,6 +2,7 @@ package fr.pedalons.dto.routes.request;
 
 import fr.pedalons.enums.*;
 import fr.pedalons.service.team.request.MinRole;
+import java.time.Instant;
 import java.util.List;
 import lombok.Builder;
 import org.jspecify.annotations.Nullable;
@@ -39,4 +40,7 @@ public record RouteSearchParams(
     @Nullable List<String> tags,
     boolean excludeDeleted,
     // The slug of a ride left out of lastUsedAt and LAST_USED (docs/LEDGER_*.md WEB-260).
-    @Nullable String lastUsedExceptRide) {}
+    @Nullable String lastUsedExceptRide,
+    // Only the routes whose own content was last written at or after this instant, inclusive;
+    // listing only (docs/LEDGER_*.md API-23).
+    @Nullable Instant updatedSince) {}

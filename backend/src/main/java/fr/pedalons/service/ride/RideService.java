@@ -755,9 +755,16 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
    * the ride without touching its row): flushes, then forces the increment if the flush did not
    * make it, so the version the response carries is already the new one. A concurrent save of the
    * ride fails here as an {@code OptimisticLockException}, answered 409.
+   *
+   * <p>{@code updatedAt} moves with the version (docs/LEDGER_*.md API-23): touching it before the
+   * flush makes the ride's row dirty, so the flush writes {@code updated_at} and raises the version
+   * through the ordinary optimistic path. The forced increment alone would write the version column
+   * only, and a ride whose groups alone changed would escape {@code ?updatedSince=}. The lock stays
+   * as a safety net (docs/LEDGER_*.md WEB-253).
    */
   private void raiseVersion(Ride ride, @Nullable Long versionBeforeSave) {
     EntityManager em = rideRepository.getEntityManager();
+    ride.setUpdatedAt(Instant.now());
     em.flush();
     if (Objects.equals(ride.getVersion(), versionBeforeSave)) {
       em.lock(ride, LockModeType.PESSIMISTIC_FORCE_INCREMENT);

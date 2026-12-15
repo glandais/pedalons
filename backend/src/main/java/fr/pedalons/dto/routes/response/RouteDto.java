@@ -77,6 +77,13 @@ public record RouteDto(
     @Schema(description = "Surface type", required = true) SurfaceType surfaceType,
     @Schema(description = "Whether the route is public", required = true) Visibility visibility,
     @Schema(description = "Creation timestamp", required = true) Instant createdAt,
+    @Schema(
+            description =
+                "Last edit of the route's own content: what ?updatedSince= compares with. Comment"
+                    + " counts, thumbnails, the elevation state and the surface can change without"
+                    + " it.",
+            required = true)
+        Instant updatedAt,
     @Schema(description = "Whether the route is soft-deleted", required = true) boolean deleted,
     @Nullable
         @Schema(
@@ -241,6 +248,7 @@ public record RouteDto(
         route.getSurfaceType(),
         route.getVisibility(),
         route.getCreatedAt(),
+        route.getUpdatedAt(),
         route.isDeleted(),
         commentCounts.forEntity(route.getId()),
         tags.forContent(route.getId()),

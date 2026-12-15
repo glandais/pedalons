@@ -176,6 +176,31 @@ class RideVersionTest extends AbstractResourceTest {
         .body("code", equalTo("RIDE_VERSION_CONFLICT"));
   }
 
+  private Instant updatedAtOf(Ride ride) {
+    return QuarkusTransaction.requiringNew()
+        .call(() -> rideRepository.findById(ride.getId()).getUpdatedAt());
+  }
+
+  /**
+   * docs/LEDGER_*.md API-23: a save that changes a group alone moves {@code updatedAt} with the
+   * version, so {@code ?updatedSince=} reports the ride — the forced increment alone would write
+   * the version column only.
+   */
+  @Test
+  void update_whereOnlyAGroupChanges_movesUpdatedAtWithTheVersion() {
+    Fixture f = ride();
+    put(f.ride(), request("Sortie", Status.PUBLISHED, f.groupId(), "G1", null)).statusCode(200);
+    long version = versionOf(f.ride());
+    Instant before = updatedAtOf(f.ride());
+
+    put(f.ride(), request("Sortie", Status.PUBLISHED, f.groupId(), "Renommé", version))
+        .statusCode(200);
+
+    assertEquals(version + 1, versionOf(f.ride()));
+    Instant after = updatedAtOf(f.ride());
+    assertTrue(after.isAfter(before), before + " then " + after);
+  }
+
   /** The end date is derived: a background rewrite of it is not an edit of the ride. */
   @Test
   void refreshingTheEnd_doesNotMoveTheVersion() {

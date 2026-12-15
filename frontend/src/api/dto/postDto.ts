@@ -39,6 +39,8 @@ export interface PostDto {
   publishAt?: Instant
   /** Creation timestamp */
   createdAt?: Instant
+  /** Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it. */
+  updatedAt: Instant
   /** Whether the post is soft-deleted */
   deleted: boolean
   /** Number of comments, replies included. Absent when the caller may not read the comments of this post — comments are members-only, so an outsider is told nothing, not even zero. */

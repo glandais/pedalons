@@ -31,4 +31,7 @@ public record AdSearchParams(
     @Nullable SortDirection sortDir,
     // The ?tags= filter, raw: ids of the team's AD tags (docs/plans/archive/2026-10-01-tags.md D6,
     // D18).
-    @Nullable List<String> tags) {}
+    @Nullable List<String> tags,
+    // Only the ads whose own content was last written at or after this instant, inclusive
+    // (docs/LEDGER_*.md API-23).
+    @Nullable Instant updatedSince) {}

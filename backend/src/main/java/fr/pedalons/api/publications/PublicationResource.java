@@ -125,11 +125,15 @@ public class PublicationResource {
           @Nullable PublicationWhen when,
       @Parameter(description = DATED_PARAM_DESCRIPTION) @QueryParam("dated") @DefaultValue("false")
           boolean dated,
+      @Parameter(description = QueryInstants.UPDATED_SINCE_PARAM_DESCRIPTION)
+          @QueryParam("updatedSince")
+          @Nullable String updatedSinceStr,
       @Parameter(description = "Page number") @QueryParam("page") @DefaultValue("0") int page,
       @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") int size) {
 
     Instant from = QueryInstants.parse(fromStr);
     Instant to = QueryInstants.parse(toStr);
+    Instant updatedSince = QueryInstants.parse(updatedSinceStr);
 
     PublicationListResponse response =
         publicationService.listAll(
@@ -144,6 +148,7 @@ public class PublicationResource {
             when,
             sortDir,
             dated,
+            updatedSince,
             page,
             size);
 

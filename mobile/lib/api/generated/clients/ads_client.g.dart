@@ -37,6 +37,7 @@ class _AdsClient implements AdsClient {
     SortDirection? sortDir,
     List<String>? tags,
     String? to,
+    String? updatedSince,
     ListViewMode? view,
   }) async {
     final _extra = <String, dynamic>{};
@@ -55,6 +56,7 @@ class _AdsClient implements AdsClient {
       r'sortDir': sortDir?.toJson(),
       r'tags': tags,
       r'to': to,
+      r'updatedSince': updatedSince,
       r'view': view?.toJson(),
     };
     queryParameters.removeWhere((k, v) => v == null);

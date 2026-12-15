@@ -21,6 +21,7 @@ public record AdQuery(
     @Nullable String search,
     @Nullable Instant from,
     @Nullable Instant to,
+    @Nullable Instant updatedSince,
     @Nullable AdType adType,
     // Price range. An ad with no price ("à négocier") drops out of either bound — a SQL NULL
     // comparison is UNKNOWN — which is the intended reading of "under 500 €".

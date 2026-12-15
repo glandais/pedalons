@@ -421,6 +421,11 @@ public interface TeamEntityRepository<T extends TeamEntity, Q extends TeamEntity
     if (to != null) {
       pedalonsQuery = pedalonsQuery.and("te.dateTime <= :to", Map.of("to", to));
     }
+    Instant updatedSince = query.updatedSince();
+    if (updatedSince != null) {
+      pedalonsQuery =
+          pedalonsQuery.and("te.updatedAt >= :updatedSince", Map.of("updatedSince", updatedSince));
+    }
     pedalonsQuery = andSpecific(pedalonsQuery, query);
     return pedalonsQuery;
   }

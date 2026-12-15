@@ -71,6 +71,9 @@ sealed class PublicationDto with _$PublicationDto {
     /// Team
     required TeamPublicationDto team,
 
+    /// Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it.
+    required String updatedAt,
+
     /// Number of participants
     required int participantCount,
 
@@ -98,8 +101,8 @@ sealed class PublicationDto with _$PublicationDto {
     /// Whether every group of the ride has reached its capacity. False when the ride has no group, or when at least one group has no maxParticipants.
     required bool full,
 
-    /// Publication timestamp
-    String? publishAt,
+    /// Creation timestamp
+    String? createdAt,
 
     /// The elevation gain in meters a card shows to the caller, from the same route as displayDistance. Null whenever displayDistance is.
     double? displayElevationGain,
@@ -113,8 +116,8 @@ sealed class PublicationDto with _$PublicationDto {
     /// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
     String? excerpt,
 
-    /// Creation timestamp
-    String? createdAt,
+    /// Publication timestamp
+    String? publishAt,
 
     /// Thumbnail URL (dark). Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailDarkUrl,
@@ -188,6 +191,9 @@ sealed class PublicationDto with _$PublicationDto {
     /// Visibility level
     required String visibility,
 
+    /// Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it.
+    required String updatedAt,
+
     /// Whether the post is soft-deleted
     required bool deleted,
 
@@ -253,6 +259,9 @@ sealed class PublicationDto with _$PublicationDto {
 
     /// Visibility level
     required String visibility,
+
+    /// Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it.
+    required String updatedAt,
 
     /// Number of participants
     required int participantCount,

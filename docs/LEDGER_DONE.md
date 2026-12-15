@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **916 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
+Index des **917 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -738,6 +738,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-35`](ledger/API/API-35.md) Le compteur `GET /api/teams/{teamSlug}/classifieds/count` (contrat `2.3.0`)
 - [x] [`API-28`](ledger/API/API-28.md) NPE 500 sur un `media` incomplet — 2026-09-30
 - [x] [`API-27`](ledger/API/API-27.md) Coût du lot de géométries — ce qui reste après 2.0.0 — en partie, le reste est ouvert
+- [x] [`API-23`](ledger/API/API-23.md) `updatedAt` en liste + `?updatedSince=` — 2026-12-15
 - [x] [`API-20`](ledger/API/API-20.md) Pagination du calendrier — 2026-10-09
 - [x] [`API-18`](ledger/API/API-18.md) Voyage comme événement multi-jour au calendrier (`CalendarEventType.TRIP`) — 2026-12-09
 - [x] [`API-16`](ledger/API/API-16.md) « Terminée » dite par le serveur — 2026-09-30

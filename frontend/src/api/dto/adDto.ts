@@ -45,7 +45,7 @@ export interface AdDto {
   locationGeometry?: AdDtoLocationGeometry
   /** Creation timestamp */
   createdAt: Instant
-  /** Creation timestamp */
+  /** Last edit of the ad's own content: what ?updatedSince= compares with. */
   updatedAt: Instant
   /** Creator ID (TSID) */
   createdById: string

@@ -1183,6 +1183,11 @@ export const CreateRidesFromTemplateResponse = zod
               .optional()
               .describe('Publication timestamp'),
             createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+            updatedAt: zod.iso
+              .datetime({ offset: true })
+              .describe(
+                "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+              ),
             participantCount: zod.int().describe('Number of participants'),
             groupCount: zod.int().describe('Number of groups'),
             groups: zod

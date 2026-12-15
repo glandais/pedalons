@@ -782,6 +782,11 @@ export const CreatePostResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
     commentCount: zod
       .int()
@@ -1650,6 +1655,11 @@ export const UpdatePostResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
     commentCount: zod
       .int()
@@ -2139,6 +2149,11 @@ export const GetPostResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
     commentCount: zod
       .int()
@@ -2664,6 +2679,11 @@ export const ChangePostSlugResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
     commentCount: zod
       .int()
@@ -3159,6 +3179,11 @@ export const ChangePostStatusResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
     commentCount: zod
       .int()
@@ -3648,6 +3673,11 @@ export const UndeletePostResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
     commentCount: zod
       .int()

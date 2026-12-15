@@ -46,6 +46,12 @@ export const ListAllPublicationsQueryParams = zod.object({
     ),
   to: zod.string().optional().describe('End date filter (ISO format)'),
   type: zod.enum(['RIDE', 'POST', 'TRIP']).optional().describe('Types'),
+  updatedSince: zod
+    .string()
+    .optional()
+    .describe(
+      "Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone or a time without an offset is a 400; an empty value counts as omitted; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless."
+    ),
   view: zod
     .enum(['FULL', 'COMPACT'])
     .optional()
@@ -495,6 +501,11 @@ export const ListAllPublicationsResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                  ),
                 participantCount: zod.int().describe('Number of participants'),
                 groupCount: zod.int().describe('Number of groups'),
                 groups: zod
@@ -1600,6 +1611,11 @@ export const ListAllPublicationsResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the post is soft-deleted'),
                 commentCount: zod
                   .int()
@@ -2110,6 +2126,11 @@ export const ListAllPublicationsResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                  ),
                 routeSlug: zod.string().optional().describe('Route slug'),
                 participantCount: zod.int().describe('Number of participants'),
                 stageCount: zod.int().describe('Number of stages'),
@@ -2584,6 +2605,11 @@ export const ListAllPublicationsResponse = zod
                             createdAt: zod.iso
                               .datetime({ offset: true })
                               .describe('Creation timestamp'),
+                            updatedAt: zod.iso
+                              .datetime({ offset: true })
+                              .describe(
+                                "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                              ),
                             deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                             commentCount: zod
                               .int()
@@ -3634,6 +3660,12 @@ export const ListPublicationsQueryParams = zod.object({
     ),
   to: zod.string().optional().describe('End date filter (ISO format)'),
   type: zod.enum(['RIDE', 'POST', 'TRIP']).optional().describe('Type'),
+  updatedSince: zod
+    .string()
+    .optional()
+    .describe(
+      "Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone or a time without an offset is a 400; an empty value counts as omitted; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless."
+    ),
   view: zod
     .enum(['FULL', 'COMPACT'])
     .optional()
@@ -4095,6 +4127,11 @@ export const ListPublicationsResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                  ),
                 participantCount: zod.int().describe('Number of participants'),
                 groupCount: zod.int().describe('Number of groups'),
                 groups: zod
@@ -5200,6 +5237,11 @@ export const ListPublicationsResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the post is soft-deleted'),
                 commentCount: zod
                   .int()
@@ -5710,6 +5752,11 @@ export const ListPublicationsResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                  ),
                 routeSlug: zod.string().optional().describe('Route slug'),
                 participantCount: zod.int().describe('Number of participants'),
                 stageCount: zod.int().describe('Number of stages'),
@@ -6184,6 +6231,11 @@ export const ListPublicationsResponse = zod
                             createdAt: zod.iso
                               .datetime({ offset: true })
                               .describe('Creation timestamp'),
+                            updatedAt: zod.iso
+                              .datetime({ offset: true })
+                              .describe(
+                                "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                              ),
                             deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                             commentCount: zod
                               .int()

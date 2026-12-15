@@ -24,6 +24,7 @@ PublicationDtoRide _$PublicationDtoRideFromJson(
   finished: json['finished'] as bool,
   visibility: json['visibility'] as String,
   team: TeamPublicationDto.fromJson(json['team'] as Map<String, dynamic>),
+  updatedAt: json['updatedAt'] as String,
   participantCount: (json['participantCount'] as num).toInt(),
   groupCount: (json['groupCount'] as num).toInt(),
   groups: (json['groups'] as List<dynamic>)
@@ -41,7 +42,7 @@ PublicationDtoRide _$PublicationDtoRideFromJson(
   deleted: json['deleted'] as bool,
   registered: json['registered'] as bool,
   full: json['full'] as bool,
-  publishAt: json['publishAt'] as String?,
+  createdAt: json['createdAt'] as String?,
   displayElevationGain: (json['displayElevationGain'] as num?)?.toDouble(),
   startPlace: json['startPlace'] == null
       ? null
@@ -50,7 +51,7 @@ PublicationDtoRide _$PublicationDtoRideFromJson(
       ? null
       : PlaceDetailDto.fromJson(json['endPlace'] as Map<String, dynamic>),
   excerpt: json['excerpt'] as String?,
-  createdAt: json['createdAt'] as String?,
+  publishAt: json['publishAt'] as String?,
   thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
   thumbnailUrl: json['thumbnailUrl'] as String?,
   thumbnailExtent: json['thumbnailExtent'] == null
@@ -92,6 +93,7 @@ Map<String, dynamic> _$PublicationDtoRideToJson(
   'finished': instance.finished,
   'visibility': instance.visibility,
   'team': instance.team.toJson(),
+  'updatedAt': instance.updatedAt,
   'participantCount': instance.participantCount,
   'groupCount': instance.groupCount,
   'groups': instance.groups.map((e) => e.toJson()).toList(),
@@ -101,12 +103,12 @@ Map<String, dynamic> _$PublicationDtoRideToJson(
   'deleted': instance.deleted,
   'registered': instance.registered,
   'full': instance.full,
-  'publishAt': instance.publishAt,
+  'createdAt': instance.createdAt,
   'displayElevationGain': instance.displayElevationGain,
   'startPlace': instance.startPlace?.toJson(),
   'endPlace': instance.endPlace?.toJson(),
   'excerpt': instance.excerpt,
-  'createdAt': instance.createdAt,
+  'publishAt': instance.publishAt,
   'thumbnailDarkUrl': instance.thumbnailDarkUrl,
   'thumbnailUrl': instance.thumbnailUrl,
   'thumbnailExtent': instance.thumbnailExtent?.toJson(),
@@ -135,6 +137,7 @@ PublicationDtoPost _$PublicationDtoPostFromJson(Map<String, dynamic> json) =>
       timezone: json['timezone'] as String,
       status: json['status'] as String,
       visibility: json['visibility'] as String,
+      updatedAt: json['updatedAt'] as String,
       deleted: json['deleted'] as bool,
       signedAsTeam: json['signedAsTeam'] as bool,
       tags: (json['tags'] as List<dynamic>)
@@ -165,6 +168,7 @@ Map<String, dynamic> _$PublicationDtoPostToJson(PublicationDtoPost instance) =>
       'timezone': instance.timezone,
       'status': instance.status,
       'visibility': instance.visibility,
+      'updatedAt': instance.updatedAt,
       'deleted': instance.deleted,
       'signedAsTeam': instance.signedAsTeam,
       'tags': instance.tags.map((e) => e.toJson()).toList(),
@@ -191,6 +195,7 @@ PublicationDtoTrip _$PublicationDtoTripFromJson(Map<String, dynamic> json) =>
       status: json['status'] as String,
       finished: json['finished'] as bool,
       visibility: json['visibility'] as String,
+      updatedAt: json['updatedAt'] as String,
       participantCount: (json['participantCount'] as num).toInt(),
       stageCount: (json['stageCount'] as num).toInt(),
       stages: (json['stages'] as List<dynamic>)
@@ -244,6 +249,7 @@ Map<String, dynamic> _$PublicationDtoTripToJson(PublicationDtoTrip instance) =>
       'status': instance.status,
       'finished': instance.finished,
       'visibility': instance.visibility,
+      'updatedAt': instance.updatedAt,
       'participantCount': instance.participantCount,
       'stageCount': instance.stageCount,
       'stages': instance.stages.map((e) => e.toJson()).toList(),

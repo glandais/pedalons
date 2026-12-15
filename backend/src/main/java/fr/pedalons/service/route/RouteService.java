@@ -1206,6 +1206,7 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         .userId(user == null ? null : user.getId())
         .teamIds(teamIds)
         .search(params.search())
+        .updatedSince(params.updatedSince())
         .page(params.page())
         .size(params.size())
         .minRole(params.minRole())

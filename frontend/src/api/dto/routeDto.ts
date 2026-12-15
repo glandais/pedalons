@@ -47,6 +47,8 @@ export interface RouteDto {
   visibility: Visibility
   /** Creation timestamp */
   createdAt: Instant
+  /** Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it. */
+  updatedAt: Instant
   /** Whether the route is soft-deleted */
   deleted: boolean
   /** Number of comments, replies included. Absent when the caller may not read the comments of this route — comments are members-only, so an outsider is told nothing, not even zero. */

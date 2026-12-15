@@ -82,6 +82,7 @@ class _FakeRepository implements GpxPreviewRepository {
   }) async {
     routes.add((previewId, teamSlug, request));
     return RouteDto(
+      updatedAt: '2026-01-01T00:00:00Z',
       permissions: kNoPermissions,
       id: 'r1',
       slug: 'boucle-du-dimanche',

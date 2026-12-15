@@ -1,5 +1,6 @@
 package fr.pedalons.dto.routes.request;
 
+import fr.pedalons.common.QueryInstants;
 import fr.pedalons.enums.ListViewMode;
 import fr.pedalons.enums.RouteSortBy;
 import fr.pedalons.enums.SortDirection;
@@ -69,6 +70,10 @@ public class RouteListParams extends RouteFilterParams {
   @QueryParam("lastUsedExceptRide")
   public @Nullable String lastUsedExceptRide;
 
+  @Parameter(description = QueryInstants.UPDATED_SINCE_PARAM_DESCRIPTION)
+  @QueryParam("updatedSince")
+  public @Nullable String updatedSince;
+
   @Override
   public RouteSearchParams.RouteSearchParamsBuilder toBuilder() {
     return super.toBuilder()
@@ -78,6 +83,7 @@ public class RouteListParams extends RouteFilterParams {
         .sortDir(sortDir)
         .view(view)
         .excludeDeleted(excludeDeleted)
-        .lastUsedExceptRide(lastUsedExceptRide);
+        .lastUsedExceptRide(lastUsedExceptRide)
+        .updatedSince(QueryInstants.parse(updatedSince));
   }
 }

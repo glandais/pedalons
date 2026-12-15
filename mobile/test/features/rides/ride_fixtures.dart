@@ -51,6 +51,7 @@ RideDto fixtureRide({
 }) {
   final List<RideGroupDto> gs = groups ?? <RideGroupDto>[fixtureGroup()];
   return RideDto(
+    updatedAt: '2026-01-01T00:00:00Z',
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',
     tags: const [],

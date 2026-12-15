@@ -94,6 +94,7 @@ function trip(): TripDto {
     team: TEAM_REF,
     id: 'tr1',
     slug: 'morvan',
+    updatedAt: '2026-10-01T10:00:00Z',
     name: 'Traversée du Morvan',
     media: MEDIA,
     dateTime: '2026-11-22T07:30:00Z',

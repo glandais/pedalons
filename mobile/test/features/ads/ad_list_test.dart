@@ -22,6 +22,7 @@ class _RecordingAdsClient implements AdsClient {
 
   @override
   Future<AdListResponse> listAds({
+    String? updatedSince,
     required String teamSlug,
     int? page = 0,
     int? size = 20,

@@ -52,7 +52,7 @@ abstract class AdDto with _$AdDto {
     /// Creation timestamp
     required String createdAt,
 
-    /// Creation timestamp
+    /// Last edit of the ad's own content: what ?updatedSince= compares with.
     required String updatedAt,
 
     /// Creator ID (TSID)

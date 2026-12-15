@@ -206,7 +206,8 @@ components:
           type: string
           $ref: "#/components/schemas/Instant"
         updatedAt:
-          description: Creation timestamp
+          description: "Last edit of the ad's own content: what ?updatedSince= compares\
+            \ with."
           type: string
           $ref: "#/components/schemas/Instant"
         createdById:
@@ -5974,6 +5975,7 @@ components:
       - timezone
       - status
       - visibility
+      - updatedAt
       - deleted
       - signedAsTeam
       - tags
@@ -6036,6 +6038,12 @@ components:
           $ref: "#/components/schemas/Instant"
         createdAt:
           description: Creation timestamp
+          type: string
+          $ref: "#/components/schemas/Instant"
+        updatedAt:
+          description: "Last edit of the entity's own content: what ?updatedSince=\
+            \ compares with. Counters, weather, thumbnails and the caller's own fields\
+            \ can change without it."
           type: string
           $ref: "#/components/schemas/Instant"
         deleted:
@@ -6651,6 +6659,7 @@ components:
       - version
       - finished
       - visibility
+      - updatedAt
       - participantCount
       - groupCount
       - groups
@@ -6737,6 +6746,12 @@ components:
           $ref: "#/components/schemas/Instant"
         createdAt:
           description: Creation timestamp
+          type: string
+          $ref: "#/components/schemas/Instant"
+        updatedAt:
+          description: "Last edit of the entity's own content: what ?updatedSince=\
+            \ compares with. Counters, weather, thumbnails and the caller's own fields\
+            \ can change without it."
           type: string
           $ref: "#/components/schemas/Instant"
         participantCount:
@@ -7757,6 +7772,7 @@ components:
       - surfaceType
       - visibility
       - createdAt
+      - updatedAt
       - deleted
       - tags
       - permissions
@@ -7825,6 +7841,12 @@ components:
           $ref: "#/components/schemas/Visibility"
         createdAt:
           description: Creation timestamp
+          type: string
+          $ref: "#/components/schemas/Instant"
+        updatedAt:
+          description: "Last edit of the route's own content: what ?updatedSince=\
+            \ compares with. Comment counts, thumbnails, the elevation state and the\
+            \ surface can change without it."
           type: string
           $ref: "#/components/schemas/Instant"
         deleted:
@@ -10544,6 +10566,7 @@ components:
       - status
       - finished
       - visibility
+      - updatedAt
       - participantCount
       - stageCount
       - stages
@@ -10625,6 +10648,12 @@ components:
           $ref: "#/components/schemas/Instant"
         createdAt:
           description: Creation timestamp
+          type: string
+          $ref: "#/components/schemas/Instant"
+        updatedAt:
+          description: "Last edit of the entity's own content: what ?updatedSince=\
+            \ compares with. Counters, weather, thumbnails and the caller's own fields\
+            \ can change without it."
           type: string
           $ref: "#/components/schemas/Instant"
         routeSlug:
@@ -17067,6 +17096,24 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/PublicationType"
+      - description: "Only the items whose own content was last written at or after\
+          \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
+          \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
+        name: updatedSince
+        in: query
+        schema:
+          type: string
       - description: "How much of each row to send. COMPACT (case-insensitive) returns\
           \ media.markdown empty and media.assets trimmed to the logo, the first image\
           \ and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead,\
@@ -17672,6 +17719,24 @@ paths:
           type: array
           items:
             $ref: "#/components/schemas/SurfaceType"
+      - description: "Only the items whose own content was last written at or after\
+          \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
+          \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
+        name: updatedSince
+        in: query
+        schema:
+          type: string
       - description: "How much of each row to send. COMPACT (case-insensitive) returns\
           \ media.markdown empty and media.assets trimmed to the logo, the first image\
           \ and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead,\
@@ -18481,6 +18546,24 @@ paths:
             type: string
       - description: End date filter (ISO format)
         name: to
+        in: query
+        schema:
+          type: string
+      - description: "Only the items whose own content was last written at or after\
+          \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
+          \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
+        name: updatedSince
         in: query
         schema:
           type: string
@@ -21111,6 +21194,24 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/PublicationType"
+      - description: "Only the items whose own content was last written at or after\
+          \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
+          \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
+        name: updatedSince
+        in: query
+        schema:
+          type: string
       - description: "How much of each row to send. COMPACT (case-insensitive) returns\
           \ media.markdown empty and media.assets trimmed to the logo, the first image\
           \ and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead,\
@@ -22938,6 +23039,24 @@ paths:
           type: array
           items:
             type: string
+      - description: "Only the items whose own content was last written at or after\
+          \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
+          \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
+        name: updatedSince
+        in: query
+        schema:
+          type: string
       - description: "How much of each row to send. COMPACT (case-insensitive) returns\
           \ media.markdown empty and media.assets trimmed to the logo, the first image\
           \ and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead,\
@@ -26881,6 +27000,24 @@ paths:
         in: query
         schema:
           type: string
+      - description: "Only the items whose own content was last written at or after\
+          \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
+          \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
+        name: updatedSince
+        in: query
+        schema:
+          type: string
       - description: "How much of each row to send. COMPACT (case-insensitive) returns\
           \ media.markdown empty and media.assets trimmed to the logo, the first image\
           \ and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead,\
@@ -26997,7 +27134,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 21.5.0
+  version: 21.6.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

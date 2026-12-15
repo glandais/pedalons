@@ -26,7 +26,7 @@ mixin _$AdDto {
  String get status;/// Visibility level
  String get visibility;/// Ad type
  String get adType;/// Creation timestamp
- String get createdAt;/// Creation timestamp
+ String get createdAt;/// Last edit of the ad's own content: what ?updatedSince= compares with.
  String get updatedAt;/// Creator ID (TSID)
  String get createdById;/// Display name of the member who posted the ad. The only thing about them this DTO carries: there is no contact channel on an Ad, and inventing one (an email, a phone number) is a product decision, not a serialisation one.
  String get createdByDisplayName;/// Whether the ad is soft-deleted
@@ -327,7 +327,7 @@ class _AdDto implements AdDto {
 @override final  String adType;
 /// Creation timestamp
 @override final  String createdAt;
-/// Creation timestamp
+/// Last edit of the ad's own content: what ?updatedSince= compares with.
 @override final  String updatedAt;
 /// Creator ID (TSID)
 @override final  String createdById;

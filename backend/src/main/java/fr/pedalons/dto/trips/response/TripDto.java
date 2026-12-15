@@ -122,6 +122,13 @@ public class TripDto implements PublicationDto {
   @Schema(description = "Creation timestamp")
   final Instant createdAt;
 
+  @Schema(
+      description =
+          "Last edit of the entity's own content: what ?updatedSince= compares with. Counters,"
+              + " weather, thumbnails and the caller's own fields can change without it.",
+      required = true)
+  final Instant updatedAt;
+
   @Nullable
   @Schema(description = "Route slug")
   final String routeSlug;
@@ -241,6 +248,7 @@ public class TripDto implements PublicationDto {
       Visibility visibility,
       @Nullable Instant publishAt,
       @Nullable Instant createdAt,
+      Instant updatedAt,
       @Nullable String routeSlug,
       int participantCount,
       int stageCount,
@@ -275,6 +283,7 @@ public class TripDto implements PublicationDto {
     this.visibility = visibility;
     this.publishAt = publishAt;
     this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
     this.routeSlug = routeSlug;
     this.participantCount = participantCount;
     this.stageCount = stageCount;
@@ -486,6 +495,7 @@ public class TripDto implements PublicationDto {
         trip.getVisibility(),
         trip.getPublishAt(),
         trip.getCreatedAt(),
+        trip.getUpdatedAt(),
         trip.getRoute() != null ? trip.getRoute().getSlug() : null,
         participantCount,
         stageCount,

@@ -1177,6 +1177,11 @@ export const CreateTripResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     routeSlug: zod.string().optional().describe('Route slug'),
     participantCount: zod.int().describe('Number of participants'),
     stageCount: zod.int().describe('Number of stages'),
@@ -1613,6 +1618,11 @@ export const CreateTripResponse = zod
                   .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
                   .describe('Whether the route is public'),
                 createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                 commentCount: zod
                   .int()
@@ -3639,6 +3649,11 @@ export const UpdateTripResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     routeSlug: zod.string().optional().describe('Route slug'),
     participantCount: zod.int().describe('Number of participants'),
     stageCount: zod.int().describe('Number of stages'),
@@ -4075,6 +4090,11 @@ export const UpdateTripResponse = zod
                   .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
                   .describe('Whether the route is public'),
                 createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                 commentCount: zod
                   .int()
@@ -5341,6 +5361,11 @@ export const GetTripResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     routeSlug: zod.string().optional().describe('Route slug'),
     participantCount: zod.int().describe('Number of participants'),
     stageCount: zod.int().describe('Number of stages'),
@@ -5777,6 +5802,11 @@ export const GetTripResponse = zod
                   .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
                   .describe('Whether the route is public'),
                 createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                 commentCount: zod
                   .int()
@@ -7159,6 +7189,11 @@ export const ChangeTripSlugResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     routeSlug: zod.string().optional().describe('Route slug'),
     participantCount: zod.int().describe('Number of participants'),
     stageCount: zod.int().describe('Number of stages'),
@@ -7595,6 +7630,11 @@ export const ChangeTripSlugResponse = zod
                   .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
                   .describe('Whether the route is public'),
                 createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                 commentCount: zod
                   .int()
@@ -8867,6 +8907,11 @@ export const ChangeTripStatusResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     routeSlug: zod.string().optional().describe('Route slug'),
     participantCount: zod.int().describe('Number of participants'),
     stageCount: zod.int().describe('Number of stages'),
@@ -9303,6 +9348,11 @@ export const ChangeTripStatusResponse = zod
                   .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
                   .describe('Whether the route is public'),
                 createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                 commentCount: zod
                   .int()
@@ -10569,6 +10619,11 @@ export const UndeleteTripResponse = zod
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
     publishAt: zod.iso.datetime({ offset: true }).optional().describe('Publication timestamp'),
     createdAt: zod.iso.datetime({ offset: true }).optional().describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+      ),
     routeSlug: zod.string().optional().describe('Route slug'),
     participantCount: zod.int().describe('Number of participants'),
     stageCount: zod.int().describe('Number of stages'),
@@ -11005,6 +11060,11 @@ export const UndeleteTripResponse = zod
                   .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
                   .describe('Whether the route is public'),
                 createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                 commentCount: zod
                   .int()

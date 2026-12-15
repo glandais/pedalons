@@ -31,6 +31,7 @@ void main() {
     bool finished = false,
     String status = 'PUBLISHED',
   }) => PublicationDtoRide(
+    updatedAt: '2026-01-01T00:00:00Z',
     version: 1,
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',
@@ -70,6 +71,7 @@ void main() {
     bool finished = false,
     String status = 'PUBLISHED',
   }) => PublicationDtoTrip(
+    updatedAt: '2026-01-01T00:00:00Z',
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',
     tags: const <TagDto>[],

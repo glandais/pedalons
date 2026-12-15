@@ -67,6 +67,7 @@ void main() {
     int groupCount = 2,
     String status = 'PUBLISHED',
   }) => PublicationDtoRide(
+    updatedAt: '2026-01-01T00:00:00Z',
     version: 1,
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',
@@ -95,6 +96,7 @@ void main() {
 
   // Du vendredi 17 octobre 2036, 09:00 à Paris, au dimanche 19.
   const PublicationDtoTrip trip = PublicationDtoTrip(
+    updatedAt: '2026-01-01T00:00:00Z',
     permissions: kNoPermissions,
     team: team,
     id: 'trip1',

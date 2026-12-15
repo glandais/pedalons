@@ -137,6 +137,13 @@ public class RideDto implements PublicationDto {
   @Schema(description = "Creation timestamp")
   final Instant createdAt;
 
+  @Schema(
+      description =
+          "Last edit of the entity's own content: what ?updatedSince= compares with. Counters,"
+              + " weather, thumbnails and the caller's own fields can change without it.",
+      required = true)
+  final Instant updatedAt;
+
   @Schema(description = "Number of participants", required = true)
   final int participantCount;
 
@@ -331,6 +338,7 @@ public class RideDto implements PublicationDto {
       Visibility visibility,
       @Nullable Instant publishAt,
       @Nullable Instant createdAt,
+      Instant updatedAt,
       int participantCount,
       int groupCount,
       List<RideGroupDto> groups,
@@ -375,6 +383,7 @@ public class RideDto implements PublicationDto {
     this.visibility = visibility;
     this.publishAt = publishAt;
     this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
     this.participantCount = participantCount;
     this.groupCount = groupCount;
     this.groups = groups;
@@ -639,6 +648,7 @@ public class RideDto implements PublicationDto {
         ride.getVisibility(),
         ride.getPublishAt(),
         ride.getCreatedAt(),
+        ride.getUpdatedAt(),
         participantCount,
         groupCount,
         groupDtos,

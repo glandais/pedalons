@@ -44,6 +44,12 @@ export const ListAdsQueryParams = zod.object({
       "Only the ads carrying at least one of these tags — ids (TSID) of the team's AD tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing."
     ),
   to: zod.string().optional().describe('End date filter (ISO format)'),
+  updatedSince: zod
+    .string()
+    .optional()
+    .describe(
+      "Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone or a time without an offset is a 400; an empty value counts as omitted; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless."
+    ),
   view: zod
     .enum(['FULL', 'COMPACT'])
     .optional()
@@ -471,7 +477,9 @@ export const ListAdsResponse = zod
                 "Approximate location of the ad, deliberately blurred: the point is the centre of a fixed cell about 1 km across, not the seller's address. Enough to tell a nearby ad from a distant one, and the same value on every read so repeated calls cannot be averaged back to the exact position. Null when the ad has no location. The exact point stays on AdEditDto, and only for the seller: the team's admins get this blurred point there too. Proximity filters measure from this blurred point too, never from the exact one."
               ),
             createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
-            updatedAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+            updatedAt: zod.iso
+              .datetime({ offset: true })
+              .describe("Last edit of the ad's own content: what ?updatedSince= compares with."),
             createdById: zod.string().describe('Creator ID (TSID)'),
             createdByDisplayName: zod
               .string()
@@ -1360,7 +1368,9 @@ export const CreateAdResponse = zod
         "Approximate location of the ad, deliberately blurred: the point is the centre of a fixed cell about 1 km across, not the seller's address. Enough to tell a nearby ad from a distant one, and the same value on every read so repeated calls cannot be averaged back to the exact position. Null when the ad has no location. The exact point stays on AdEditDto, and only for the seller: the team's admins get this blurred point there too. Proximity filters measure from this blurred point too, never from the exact one."
       ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
-    updatedAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe("Last edit of the ad's own content: what ?updatedSince= compares with."),
     createdById: zod.string().describe('Creator ID (TSID)'),
     createdByDisplayName: zod
       .string()
@@ -2273,7 +2283,9 @@ export const UpdateAdResponse = zod
         "Approximate location of the ad, deliberately blurred: the point is the centre of a fixed cell about 1 km across, not the seller's address. Enough to tell a nearby ad from a distant one, and the same value on every read so repeated calls cannot be averaged back to the exact position. Null when the ad has no location. The exact point stays on AdEditDto, and only for the seller: the team's admins get this blurred point there too. Proximity filters measure from this blurred point too, never from the exact one."
       ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
-    updatedAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe("Last edit of the ad's own content: what ?updatedSince= compares with."),
     createdById: zod.string().describe('Creator ID (TSID)'),
     createdByDisplayName: zod
       .string()
@@ -2761,7 +2773,9 @@ export const GetAdResponse = zod
         "Approximate location of the ad, deliberately blurred: the point is the centre of a fixed cell about 1 km across, not the seller's address. Enough to tell a nearby ad from a distant one, and the same value on every read so repeated calls cannot be averaged back to the exact position. Null when the ad has no location. The exact point stays on AdEditDto, and only for the seller: the team's admins get this blurred point there too. Proximity filters measure from this blurred point too, never from the exact one."
       ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
-    updatedAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe("Last edit of the ad's own content: what ?updatedSince= compares with."),
     createdById: zod.string().describe('Creator ID (TSID)'),
     createdByDisplayName: zod
       .string()
@@ -3732,7 +3746,9 @@ export const ChangeAdSlugResponse = zod
         "Approximate location of the ad, deliberately blurred: the point is the centre of a fixed cell about 1 km across, not the seller's address. Enough to tell a nearby ad from a distant one, and the same value on every read so repeated calls cannot be averaged back to the exact position. Null when the ad has no location. The exact point stays on AdEditDto, and only for the seller: the team's admins get this blurred point there too. Proximity filters measure from this blurred point too, never from the exact one."
       ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
-    updatedAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe("Last edit of the ad's own content: what ?updatedSince= compares with."),
     createdById: zod.string().describe('Creator ID (TSID)'),
     createdByDisplayName: zod
       .string()
@@ -4226,7 +4242,9 @@ export const ChangeAdStatusResponse = zod
         "Approximate location of the ad, deliberately blurred: the point is the centre of a fixed cell about 1 km across, not the seller's address. Enough to tell a nearby ad from a distant one, and the same value on every read so repeated calls cannot be averaged back to the exact position. Null when the ad has no location. The exact point stays on AdEditDto, and only for the seller: the team's admins get this blurred point there too. Proximity filters measure from this blurred point too, never from the exact one."
       ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
-    updatedAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe("Last edit of the ad's own content: what ?updatedSince= compares with."),
     createdById: zod.string().describe('Creator ID (TSID)'),
     createdByDisplayName: zod
       .string()

@@ -62,6 +62,9 @@ abstract class RouteDto with _$RouteDto {
     /// Creation timestamp
     required String createdAt,
 
+    /// Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it.
+    required String updatedAt,
+
     /// Whether the route is soft-deleted
     required bool deleted,
 

@@ -91,7 +91,10 @@ public record AdDto(
             implementation = GeoJsonPoint.class)
         Point<G2D> locationGeometry,
     @Schema(description = "Creation timestamp", required = true) Instant createdAt,
-    @Schema(description = "Creation timestamp", required = true) Instant updatedAt,
+    @Schema(
+            description = "Last edit of the ad's own content: what ?updatedSince= compares with.",
+            required = true)
+        Instant updatedAt,
     @Schema(description = "Creator ID (TSID)", required = true) String createdById,
     @Schema(
             description =

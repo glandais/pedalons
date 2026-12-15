@@ -25,6 +25,7 @@ PostDto fixturePost({
   List<TagDto> tags = const <TagDto>[],
   ContentPermissionsDto? permissions,
 }) => PostDto(
+  updatedAt: '2026-01-01T00:00:00Z',
   permissions: permissions ?? permissionsFor(member: true, role: 'ORGANIZER'),
   timezone: timezone,
   tags: tags,

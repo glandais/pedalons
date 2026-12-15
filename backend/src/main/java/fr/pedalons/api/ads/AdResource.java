@@ -111,11 +111,15 @@ public class AdResource {
           @Nullable ListViewMode view,
       @Parameter(description = TAGS_PARAM_DESCRIPTION) @QueryParam("tags")
           @Nullable List<String> tags,
+      @Parameter(description = QueryInstants.UPDATED_SINCE_PARAM_DESCRIPTION)
+          @QueryParam("updatedSince")
+          @Nullable String updatedSinceStr,
       @Parameter(description = "Page number") @QueryParam("page") @DefaultValue("0") int page,
       @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") int size) {
 
     Instant from = QueryInstants.parse(fromStr);
     Instant to = QueryInstants.parse(toStr);
+    Instant updatedSince = QueryInstants.parse(updatedSinceStr);
 
     AdSearchParams params =
         AdSearchParams.builder()
@@ -131,6 +135,7 @@ public class AdResource {
             .sortBy(sortBy)
             .sortDir(sortDir)
             .tags(tags)
+            .updatedSince(updatedSince)
             .build();
     AdListResponse ads = adService.listAds(teamSlug, params, view, page, size);
 
