@@ -838,7 +838,11 @@ test.describe('back to the start (B2a)', () => {
     const start = routerRequests[0].from
     routerRequests.length = 0
 
-    await (await returnToStartOf(page, surface, isMobile)).click()
+    const width = await page.evaluate(() => window.innerWidth)
+    const backToStart = await returnToStartOf(page, surface, isMobile)
+    // The menu at the right edge must not widen the page (WEB-334)
+    expect(await page.evaluate(() => window.innerWidth)).toBe(width)
+    await backToStart.click()
     await expect(points(4)).toBeVisible()
     await settled()
     expect(routerRequests, 'one billed request').toHaveLength(1)

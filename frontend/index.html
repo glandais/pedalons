@@ -8,7 +8,12 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <!--
+      minimum-scale=1: without it, Chrome on Android widens the layout to whatever sticks out, even for
+      a frame. A menu opened at the right edge did: the page flickered between two widths and the menu
+      stayed off screen. Zooming in is untouched. docs/LEDGER_*.md WEB-334
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1, interactive-widget=resizes-content" />
     <meta name="keywords" content="cycling, team, club, rides, routes, GPX, bike" />
     <meta name="author" content="Pédalons" />
     <meta name="theme-color" content="#228be6" />

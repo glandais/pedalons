@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **917 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **918 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -238,6 +238,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-334`](ledger/WEB/WEB-334.md) Éditeur de parcours au téléphone : la page oscille et « Plus d'actions » sort de l'écran — 2026-12-15
 - [x] [`WEB-330`](ledger/WEB/WEB-330.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en pop-up — en partie, le reste est ouvert
 - [x] [`WEB-321`](ledger/WEB/WEB-321.md) Supprimer son compte mène à /login?next=/connexion au lieu de la connexion — 2026-12-15
 - [x] [`WEB-320`](ledger/WEB/WEB-320.md) Chaque page échoue à s'hydrater depuis Mantine 9.9.1 — 2026-12-15
