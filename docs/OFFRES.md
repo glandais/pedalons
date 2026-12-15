@@ -156,6 +156,11 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   compte à son enregistrement (RG-20). Le `GET` de l'offre de retouche n'est pas gardé. Le décompte repose sur le
   drapeau `generated` envoyé par le client : enregistrer une proposition comme un fichier GPX ne compte pas, comme
   l'export-réimport d'un tracé dessiné (`API-127`) — accepté, puisqu'il faut du quota pour l'obtenir.
+  « Inverser le sens » et « Aller-retour » de l'éditeur (`WEB-100`, B2b-1, sans requête) rangent les points
+  inversés en morceaux importés : un tracé dessiné puis inversé ne compte plus à ses enregistrements suivants
+  (même nature que l'export-réimport : le dessin a déjà été compté), et l'aller-retour d'un fichier dont l'arrivée
+  est importée compte un enregistrement (l'arête de jonction est routée). Les deux écarts sont **à confirmer** ;
+  le drapeau `generated` n'est pas détourné pour les fermer.
 
 ### 4.4 Le journal
 

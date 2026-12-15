@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ELEVATION_DEBOUNCE_MS, useRoutePlanner } from './useRoutePlanner'
 import { ApiClientError } from '@/lib/apiError'
 import { ErrorCode } from '@/api/dto'
-import { DIRECT_WARNING_METERS, edgeSurface } from '@/lib/planner'
+import { DIRECT_WARNING_METERS, edgeSurface, routeFromSources, sourceOf } from '@/lib/planner'
+import { serializePlannerState } from '@/lib/plannerState'
+import { RouterProfile } from '@/api/dto'
 import { encode1, encode2 } from '@/lib/polyline'
 
 const routeMock = vi.hoisted(() => vi.fn())
@@ -1473,5 +1475,155 @@ describe('useRoutePlanner initialStart (WEB-260)', () => {
     ]
     const { result } = renderHook(() => useRoutePlanner({ initialStart: A, initialTrack: track }))
     expect(result.current.controlPoints[0]).toMatchObject({ lng: 6, lat: 46 })
+  })
+})
+
+describe('useRoutePlanner reverse and out-and-back (B2b-1)', () => {
+  // On the detour of the first leg
+  const AT = { lng: 5.005, lat: 45.001, distance: 400 }
+  const FIELDS = { type: 'CAFE', name: 'Café', description: '' } as const
+
+  beforeEach(() => {
+    routeMock.mockReset()
+    localStorage.clear()
+    // A detour north of every leg, so that the routed points are kept by the simplification
+    routeMock.mockImplementation(async ({ from, to }: { from: typeof A; to: typeof A }) => ({
+      route: {
+        coordinates: [
+          [from.lng, from.lat, 100],
+          [(from.lng + to.lng) / 2, from.lat + 0.001, 110],
+          [to.lng, to.lat, 100],
+        ],
+      },
+      ascend: 10,
+    }))
+  })
+
+  async function drawThreePoints() {
+    const hook = renderHook(() => useRoutePlanner())
+    for (const [k, p] of [A, B, C].entries()) {
+      act(() => hook.result.current.addControlPoint(p))
+      await waitFor(() => expect(hook.result.current.controlPoints).toHaveLength(k + 1))
+    }
+    routeMock.mockClear()
+    return hook
+  }
+
+  const coords = (points: { lng: number; lat: number }[]) => points.map((p) => [p.lng, p.lat])
+
+  it('reverses without a request, as one history entry; undo and redo cost none', async () => {
+    const { result } = await drawThreePoints()
+    expect(result.current.canReverse).toBe(true)
+    const before = coords(result.current.route.points)
+    const dist = result.current.route.dist
+
+    let applied = false
+    await act(async () => {
+      applied = await result.current.reverse()
+    })
+    expect(applied).toBe(true)
+    expect(routeMock).not.toHaveBeenCalled()
+    expect(coords(result.current.route.points)).toEqual([...before].reverse())
+    expect(result.current.route.dist).toBeCloseTo(dist, 6)
+    // Saved as an imported piece of the new source
+    const state = result.current.snapshot().plannerState!
+    expect(state.sources).toHaveLength(1)
+    expect(state.pieces.every((p) => p.mode === 'IMPORTED')).toBe(true)
+
+    act(() => result.current.undo())
+    expect(coords(result.current.route.points)).toEqual(before)
+    act(() => result.current.redo())
+    expect(coords(result.current.route.points)).toEqual([...before].reverse())
+    act(() => result.current.undo())
+    act(() => result.current.undo()) // the third point
+    expect(result.current.controlPoints).toHaveLength(2)
+    expect(routeMock).not.toHaveBeenCalled()
+  })
+
+  it('counts a route point from the other end once reversed, without moving it', async () => {
+    const { result } = await drawThreePoints()
+    act(() => {
+      result.current.addWaypoint(AT, FIELDS)
+    })
+    const total = result.current.route.dist
+    const d = result.current.placedWaypoints[0].distance!
+    expect(d).toBeGreaterThan(0)
+    await act(async () => {
+      await result.current.reverse()
+    })
+    const [w] = result.current.waypoints
+    expect([w.lng, w.lat]).toEqual([AT.lng, AT.lat])
+    expect(w.hint!.distance).toBeCloseTo(total - d, 3)
+    expect(result.current.placedWaypoints[0].distance!).toBeCloseTo(total - d, 0)
+    // One undo gives back the trace and the hint together
+    act(() => result.current.undo())
+    expect(result.current.placedWaypoints[0].distance!).toBeCloseTo(d, 3)
+  })
+
+  it('adds the way back without a request; the route points stay on the way out', async () => {
+    const { result } = await drawThreePoints()
+    act(() => {
+      result.current.addWaypoint(AT, FIELDS)
+    })
+    const d = result.current.placedWaypoints[0].distance!
+    const dist = result.current.route.dist
+    expect(result.current.canOutAndBack).toBe(true)
+    await act(async () => {
+      await result.current.outAndBack()
+    })
+    expect(routeMock).not.toHaveBeenCalled()
+    expect(result.current.route.dist).toBeCloseTo(2 * dist, 6)
+    expect(coords(result.current.controlPoints)).toEqual(coords([A, B, C, B, A]))
+    expect(result.current.placedWaypoints[0].distance!).toBeCloseTo(d, 3)
+    expect(result.current.canOutAndBack).toBe(false)
+    act(() => result.current.undo())
+    expect(result.current.controlPoints).toHaveLength(3)
+  })
+
+  it('is disabled and ignored while a calculation runs', async () => {
+    const { result } = await drawThreePoints()
+    pendingRouter()
+    act(() => result.current.addControlPoint({ lng: 5.03, lat: 45 }))
+    await waitFor(() => expect(result.current.isLoading).toBe(true))
+    expect(result.current.canReverse).toBe(false)
+    expect(result.current.canOutAndBack).toBe(false)
+    let applied = true
+    await act(async () => {
+      applied = await result.current.reverse()
+    })
+    expect(applied).toBe(false)
+    expect(coords(result.current.controlPoints)).toEqual(coords([A, B, C]))
+  })
+
+  it('refuses an out-and-back past the 8 sources a state carries, reverses still', async () => {
+    // Eight files side by side, each its own source
+    const sources = Array.from({ length: 8 }, (_, k) =>
+      sourceOf([
+        [5 + k * 0.01, 45, 100],
+        [5 + k * 0.01 + 0.005, 45.002, 100],
+      ])
+    )
+    const initialState = serializePlannerState(
+      routeFromSources(sources, 0),
+      sources,
+      RouterProfile.FASTBIKE
+    )!
+    expect(initialState.sources).toHaveLength(8)
+    const { result } = renderHook(() => useRoutePlanner({ initialState }))
+    const before = coords(result.current.route.points)
+    let applied = true
+    await act(async () => {
+      applied = await result.current.outAndBack()
+    })
+    expect(applied).toBe(false)
+    expect(result.current.error).toBe('planner.reverse.tooManySources')
+    expect(coords(result.current.route.points)).toEqual(before)
+    expect(result.current.canUndo).toBe(false)
+
+    await act(async () => {
+      applied = await result.current.reverse()
+    })
+    expect(applied).toBe(true)
+    expect(result.current.snapshot().plannerState!.sources).toHaveLength(1)
   })
 })

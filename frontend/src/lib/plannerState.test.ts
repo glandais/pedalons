@@ -16,7 +16,9 @@ import {
   createRoute,
   edgeMode,
   insert,
+  outAndBack,
   remove,
+  reverseRoute,
   sourceOf,
   type Point,
   type Route,
@@ -358,5 +360,41 @@ describe('restorePlannerState', () => {
         pieces: [{ mode: PlannerPieceMode.ROUTED, line: 'not a polyline \u0001' }],
       })
     ).toThrow(PlannerStateFormatError)
+  })
+})
+
+describe('B2b reverse and out-and-back', () => {
+  it('saves a reversed trace as one imported piece of its source, and reads it back', async () => {
+    const drawn0 = await drawn([A], [B], [C, true], [D])
+    const { route, source } = reverseRoute(drawn0, 0)
+    const state = serializePlannerState(route, [source], RouterProfile.GRAVEL)!
+    expect(state.sources).toHaveLength(1)
+    // Imported, then the straight line C -> B kept, then imported again
+    expect(state.pieces.map((p) => p.mode)).toEqual([
+      PlannerPieceMode.IMPORTED,
+      PlannerPieceMode.DIRECT,
+      PlannerPieceMode.IMPORTED,
+    ])
+    routeMock.mockClear()
+    const restored = restorePlannerState(state)
+    expect(routeMock).not.toHaveBeenCalled()
+    expect(controlCoords(restored.route)).toEqual(
+      controlCoords(route).map((c) => [expect.closeTo(c[0], 6), expect.closeTo(c[1], 6)])
+    )
+    expect(Math.abs(restored.route.dist - route.dist)).toBeLessThan(1)
+    expect(Math.abs(restored.route.ascend - route.ascend)).toBeLessThan(0.5)
+  })
+
+  it('saves an out-and-back: the way out as it was, the way back imported', async () => {
+    const out = await drawn([A], [B], [C])
+    const { route, source } = outAndBack(out, 0)
+    const state = serializePlannerState(route, [source], RouterProfile.GRAVEL)!
+    const modes = state.pieces.map((p) => p.mode)
+    expect(modes.slice(0, 2)).toEqual([PlannerPieceMode.ROUTED, PlannerPieceMode.ROUTED])
+    expect(modes.slice(2).every((m) => m === PlannerPieceMode.IMPORTED)).toBe(true)
+    const restored = restorePlannerState(state)
+    expect(Math.abs(restored.route.dist - route.dist)).toBeLessThan(1)
+    expect(Math.abs(restored.route.ascend - route.ascend)).toBeLessThan(0.5)
+    expect(controlCoords(restored.route)).toHaveLength(5)
   })
 })

@@ -112,6 +112,40 @@ describe('PlannerToolbar', () => {
     expect(props.onReturnToStart).toHaveBeenCalledTimes(1)
   })
 
+  it('puts « Inverser le sens » and « Aller-retour » after « Retour au départ » (B2b-1)', () => {
+    const { toolbar } = setup({
+      onImport: vi.fn(),
+      onReturnToStart: vi.fn(),
+      onReverse: vi.fn(),
+      onOutAndBack: vi.fn(),
+    })
+    expect(names(toolbar).slice(-5)).toEqual([
+      'Retour au départ',
+      'Inverser le sens',
+      'Aller-retour',
+      'Importer un fichier GPX',
+      'Aide : gestes',
+    ])
+  })
+
+  it('disables reverse and out-and-back unless allowed, and runs them otherwise', () => {
+    const { toolbar } = setup({ onReverse: vi.fn(), onOutAndBack: vi.fn() })
+    expect(within(toolbar).getByRole('button', { name: 'Inverser le sens' })).toBeDisabled()
+    expect(within(toolbar).getByRole('button', { name: 'Aller-retour' })).toBeDisabled()
+    cleanup()
+
+    const { props, toolbar: again } = setup({
+      onReverse: vi.fn(),
+      canReverse: true,
+      onOutAndBack: vi.fn(),
+      canOutAndBack: true,
+    })
+    fireEvent.click(within(again).getByRole('button', { name: 'Inverser le sens' }))
+    fireEvent.click(within(again).getByRole('button', { name: 'Aller-retour' }))
+    expect(props.onReverse).toHaveBeenCalledTimes(1)
+    expect(props.onOutAndBack).toHaveBeenCalledTimes(1)
+  })
+
   it('disables undo and redo with no history, and runs them otherwise', () => {
     const { toolbar } = setup()
     expect(within(toolbar).getByRole('button', { name: 'Annuler (Ctrl+Z)' })).toBeDisabled()

@@ -5,6 +5,10 @@ import {
   add,
   canReturnToStart as routeCanReturnToStart,
   returnToStart as routeReturnToStart,
+  canReverse as routeCanReverse,
+  canOutAndBack as routeCanOutAndBack,
+  reverseRoute,
+  outAndBack as routeOutAndBack,
   appendImport,
   computeRoute,
   createPoint,
@@ -61,6 +65,7 @@ import {
   toWaypointRequests,
   waypointFromDto,
   waypointFromImport,
+  waypointsAfterReverse,
   type PlacedWaypoint,
   type PlannerWaypoint,
   type WaypointPlacement,
@@ -169,6 +174,7 @@ const IMPORT_TOO_BIG_KEY = tRegister('planner.import.tooBig')
 const IMPORT_FAILED_KEY = tRegister('planner.import.failed')
 const IMPORT_TOO_MANY_KEY = tRegister('planner.import.tooManyTracks')
 const RECALC_FAILED_KEY = tRegister('planner.recalc.failed')
+const REVERSE_TOO_MANY_KEY = tRegister('planner.reverse.tooManySources')
 
 /** Everything the planner hook returns: the state a view of the planner is given. */
 export interface RoutePlannerState {
@@ -263,6 +269,23 @@ export interface RoutePlannerState {
   returnToStart: () => void
   /** Two points at least, the end more than 50 m from the start, and no calculation running. */
   canReturnToStart: boolean
+  /**
+   * « Inverser le sens » (B2b-1): the whole trace the other way, by its geometry (one-way streets
+   * unchecked), as one imported piece of a new source. No request, one history entry; the route
+   * points keep their place, their distances follow. Resolves true when applied, false when
+   * refused (under two points, a calculation running).
+   */
+  reverse: () => Promise<boolean>
+  /** Two points at least and no calculation running. */
+  canReverse: boolean
+  /**
+   * « Aller-retour » (B2b-1): the trace, then the same roads back to the start (a new source, the
+   * way out untouched). No request, one history entry. Refused, with `error`, when the trace
+   * already references the most sources a state carries (8).
+   */
+  outAndBack: () => Promise<boolean>
+  /** Like `canReturnToStart`: two points, the end more than 50 m from the start, nothing running. */
+  canOutAndBack: boolean
   /**
    * Loads a GPX file: it replaces the route, or is added after its last point. Resolves with what
    * was loaded, null when nothing was (refused, failed, cancelled, or another operation running).
@@ -705,6 +728,37 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     )
   }, [executeRouteOperation, routerSettings, teamSlug])
 
+  // B2b-1: the reversed trace is a new source, added only once the gesture went through (like an
+  // import); the route points keep their place and their hint follows.
+  const reverse = useCallback(async (): Promise<boolean> => {
+    if (!routeCanReverse(routeRef.current)) return false
+    return executeRouteOperation(async (route, signal) => {
+      signal.throwIfAborted()
+      const { route: next, source } = reverseRoute(route, sourcesRef.current.length)
+      const moved = waypointsAfterReverse(route, waypointsRef.current, 'reverse')
+      sourcesRef.current.push(source)
+      return { route: next, waypoints: moved }
+    })
+  }, [executeRouteOperation])
+
+  const outAndBack = useCallback(async (): Promise<boolean> => {
+    if (!routeCanOutAndBack(routeRef.current)) return false
+    return executeRouteOperation(async (route, signal) => {
+      signal.throwIfAborted()
+      // The same bound as an import: the way out keeps its sources, the way back adds one
+      const referenced = new Set(
+        route.points.map((p) => p.sourceId).filter((id) => id !== undefined)
+      )
+      if (referenced.size + 1 > MAX_PLANNER_SOURCES) {
+        throw new PlannerRefusedError(REVERSE_TOO_MANY_KEY)
+      }
+      const { route: next, source } = routeOutAndBack(route, sourcesRef.current.length)
+      const kept = waypointsAfterReverse(route, waypointsRef.current, 'outAndBack')
+      sourcesRef.current.push(source)
+      return { route: next, waypoints: kept }
+    })
+  }, [executeRouteOperation])
+
   // Insert a new control point after the given index (returns the new point for immediate dragging)
   const insertControlPoint = useCallback(
     (start: RoutePoint | undefined, p: Point, end: RoutePoint | undefined, direct = false) => {
@@ -1090,6 +1144,10 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     clearRoute,
     returnToStart,
     canReturnToStart: !isLoading && routeCanReturnToStart(route),
+    reverse,
+    canReverse: !isLoading && routeCanReverse(route),
+    outAndBack,
+    canOutAndBack: !isLoading && routeCanOutAndBack(route),
     importGpx,
     canUndo,
     canRedo,

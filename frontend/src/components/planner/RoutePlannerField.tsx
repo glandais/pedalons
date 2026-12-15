@@ -439,6 +439,8 @@ export function RoutePlannerField({
             onWaypointAdd={openWaypointCreate}
             onWaypointOpen={openWaypointEdit}
             onWaypointRemove={handleWaypointRemove}
+            onReverse={() => void editing.handleReverse()}
+            onOutAndBack={() => void editing.handleOutAndBack()}
           />,
           host
         )}

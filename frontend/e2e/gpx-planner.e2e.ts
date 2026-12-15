@@ -876,6 +876,68 @@ test.describe('back to the start (B2a)', () => {
   })
 })
 
+/**
+ * « Inverser le sens » and « Aller-retour » (WEB-100, B2b-1), found like « Retour au départ »: the
+ * toolbar on a mouse, the « Plus d'actions » menu on a finger.
+ */
+async function wholeTraceAction(
+  page: Page,
+  surface: Locator,
+  isMobile: boolean,
+  name: 'Inverser le sens' | 'Aller-retour'
+) {
+  if (!isMobile) return surface.getByRole('button', { name, exact: true })
+  await surface.getByRole('button', { name: "Plus d'actions", exact: true }).click()
+  return page.getByRole('menuitem', { name, exact: true })
+}
+
+test.describe('reverse and out-and-back (B2b)', () => {
+  test.setTimeout(90_000)
+
+  test('both follow the same roads without any request, warn about one-way streets, and undo', async ({
+    context,
+    page,
+    isMobile,
+  }) => {
+    const planner = await openPlanner({ context, page, isMobile })
+    const { surface, points, settled, routerRequests, elevationRequests } = planner
+    await drawThreePoints(planner)
+    const routed = elevationRequests.length
+
+    // The figures of the trace: its distance, as the status line shows it
+    const status = surface.getByText(/\d+(,\d+)? km/).first()
+    const length = async () =>
+      Number((await status.innerText()).match(/[\d,]+/)![0].replace(',', '.'))
+    const before = await length()
+
+    await (await wholeTraceAction(page, surface, isMobile, 'Inverser le sens')).click()
+    await expect(page.getByText(/les sens uniques ne sont pas vérifiés/).first()).toBeVisible()
+    await expect(points(3)).toBeVisible()
+    await settled()
+    expect(await length()).toBeCloseTo(before, 1)
+
+    await (await wholeTraceAction(page, surface, isMobile, 'Aller-retour')).click()
+    // A, B, C, then B and A again: one point at the turn
+    await expect(points(5)).toBeVisible()
+    await settled()
+    expect(await length()).toBeCloseTo(2 * before, 0)
+    // Back at the start: nothing more to double
+    await expect(await wholeTraceAction(page, surface, isMobile, 'Aller-retour')).toBeDisabled()
+    await closeMoreMenu(page, isMobile)
+
+    const undo = isMobile ? 'Annuler' : 'Annuler (Ctrl+Z)'
+    await surface.getByRole('button', { name: undo, exact: true }).click()
+    await expect(points(3)).toBeVisible()
+    await surface.getByRole('button', { name: undo, exact: true }).click()
+    await expect(points(3)).toBeVisible()
+    expect(await length()).toBeCloseTo(before, 1)
+    await page.waitForTimeout(600)
+    expect(routerRequests, 'no billed request, undo included').toHaveLength(0)
+    // The routed legs had no straight line to read: neither has the reversed trace
+    expect(elevationRequests).toHaveLength(routed)
+  })
+})
+
 test.describe('the fullscreen editor, over the form', () => {
   test.setTimeout(90_000)
 
