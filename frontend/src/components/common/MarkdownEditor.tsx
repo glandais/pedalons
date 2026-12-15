@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 import { RichTextEditor } from '@mantine/tiptap'
-import { useEditor, type Editor } from '@tiptap/react'
+import { useEditor, useEditorState, type Editor } from '@tiptap/react'
+import { notifications } from '@mantine/notifications'
 import type { EditorView } from '@tiptap/pm/view'
 import '@mantine/tiptap/styles.css'
 
@@ -17,7 +18,7 @@ import {
   uploadAndInsert,
   type ImageUploadHandler,
 } from './tiptap'
-import { TableRails } from './tiptap/tables'
+import { TableRails, posInTableCell, selectionTouchesTable } from './tiptap/tables'
 import './tiptap/tiptap.css'
 
 // Debounce utility
@@ -132,25 +133,48 @@ export function MarkdownEditor({
     onImageUploadRef.current = onImageUpload
   }, [onImageUpload])
   const editorRef = useRef<Editor | null>(null)
+  const tRef = useRef(t)
+  useEffect(() => {
+    tRef.current = t
+  }, [t])
 
   /**
    * Image files dropped or pasted into the text go through the same upload as the toolbar button.
    * False — let ProseMirror handle the event — when there is no image, no upload (an editor without
    * a team), or the editor is read-only.
+   *
+   * In a table cell nothing is uploaded: the net would refuse the image and the file would stay
+   * orphaned on the server (docs/LEDGER_*.md WEB-315). A message says why; a paste goes on so its
+   * text, if any, reaches `TableRails`, a drop is taken so the browser does not open the file.
    */
-  const uploadFiles = (view: EditorView, files: FileList | null | undefined, pos: number) => {
+  const uploadFiles = (
+    view: EditorView,
+    files: FileList | null | undefined,
+    pos: number,
+    mode: 'paste' | 'drop'
+  ) => {
     const upload = onImageUploadRef.current
     const current = editorRef.current
     const images = imageFiles(files)
     if (!upload || !current || !view.editable || images.length === 0) return false
+    if (posInTableCell(view.state.doc, pos)) {
+      notifications.show({ message: tRef.current('editor.imageInTable'), color: 'yellow' })
+      return mode === 'drop'
+    }
     void uploadAndInsert(current, pos, images, upload)
     return true
   }
 
+  // The placeholder is read through a ref: Tiptap configures its extensions once, when the editor
+  // is created, so a string handed to Placeholder would keep the language of the first render.
+  // docs/LEDGER_*.md WEB-313.
+  const placeholderText = placeholder || t('editor.placeholder')
+  const placeholderRef = useRef(placeholderText)
+
   const editor = useEditor({
     extensions: [
       ...markdownEditorExtensions({
-        placeholder: placeholder || t('editor.placeholder'),
+        placeholder: () => placeholderRef.current,
         resizableTables: true,
       }),
       AssetNode,
@@ -171,12 +195,17 @@ export function MarkdownEditor({
         // `moved` is a drag inside the editor (an image being repositioned), not a file.
         if (moved) return false
         const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
-        const handled = uploadFiles(view, event.dataTransfer?.files, at ?? view.state.selection.to)
+        const handled = uploadFiles(
+          view,
+          event.dataTransfer?.files,
+          at ?? view.state.selection.to,
+          'drop'
+        )
         if (handled) event.preventDefault()
         return handled
       },
       handlePaste: (view, event) =>
-        uploadFiles(view, event.clipboardData?.files, view.state.selection.to),
+        uploadFiles(view, event.clipboardData?.files, view.state.selection.to, 'paste'),
     },
     onBlur: () => debouncedOnChange.flush(),
     onUpdate: ({ editor }) => {
@@ -190,6 +219,13 @@ export function MarkdownEditor({
   useEffect(() => {
     editorRef.current = editor
   }, [editor])
+
+  // Blocks a cell cannot hold are greyed rather than left doing nothing (docs/LEDGER_*.md WEB-315).
+  const inTable =
+    useEditorState({
+      editor,
+      selector: ({ editor }) => !!editor && selectionTouchesTable(editor.state),
+    }) ?? false
 
   // Sync external value changes to editor
   useEffect(() => {
@@ -205,6 +241,17 @@ export function MarkdownEditor({
     lastEmitted.current = value
     editor.commands.setContent(markdownToEditor(value), { emitUpdate: false })
   }, [value, editor, debouncedOnChange])
+
+  // A new placeholder (a language change with the form open) only shows once ProseMirror redraws
+  // its decorations. An empty transaction does it: Placeholder recomputes them on every view update
+  // with its default options (`showOnlyCurrent: true`, no `includeChildren` — don't change those
+  // without revisiting this), and `preventUpdate` keeps it from reaching onUpdate, hence onChange.
+  useEffect(() => {
+    if (placeholderRef.current === placeholderText) return
+    placeholderRef.current = placeholderText
+    if (!editor || editor.isDestroyed) return
+    editor.view.dispatch(editor.state.tr.setMeta('preventUpdate', true))
+  }, [placeholderText, editor])
 
   // Update editable state when disabled changes
   useEffect(() => {
@@ -284,14 +331,14 @@ export function MarkdownEditor({
             </RichTextEditor.ControlsGroup>
 
             <RichTextEditor.ControlsGroup>
-              <RichTextEditor.H1 />
-              <RichTextEditor.H2 />
-              <RichTextEditor.H3 />
+              <RichTextEditor.H1 disabled={inTable} />
+              <RichTextEditor.H2 disabled={inTable} />
+              <RichTextEditor.H3 disabled={inTable} />
             </RichTextEditor.ControlsGroup>
 
             <RichTextEditor.ControlsGroup>
-              <RichTextEditor.BulletList />
-              <RichTextEditor.OrderedList />
+              <RichTextEditor.BulletList disabled={inTable} />
+              <RichTextEditor.OrderedList disabled={inTable} />
             </RichTextEditor.ControlsGroup>
 
             <RichTextEditor.ControlsGroup>
@@ -300,8 +347,8 @@ export function MarkdownEditor({
             </RichTextEditor.ControlsGroup>
 
             <RichTextEditor.ControlsGroup>
-              <RichTextEditor.Blockquote />
-              <RichTextEditor.Hr />
+              <RichTextEditor.Blockquote disabled={inTable} />
+              <RichTextEditor.Hr disabled={inTable} />
             </RichTextEditor.ControlsGroup>
 
             {onImageUpload && (

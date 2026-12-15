@@ -12,8 +12,9 @@ import '../../../../keys.dart';
 import '../../data/auth_repository.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/passkey_service.dart';
+import '../widgets/continue_to_team_site.dart';
 
-enum _Step { loading, activate, activated, emailChanged, error }
+enum _Step { loading, activate, activated, continueToSite, emailChanged, error }
 
 /// La page d'un lien d'inscription ou de changement d'adresse.
 ///
@@ -37,6 +38,11 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
   String? _errorMessage;
   bool _isSubmitting = false;
   bool _showPasskeyPrompt = false;
+
+  /// Le site d'équipe où l'inscription avait commencé, validé par
+  /// [teamSiteUri] ; `null` sans alias (docs/LEDGER_*.md MOB-251).
+  CentralContinuationDto? _continueTo;
+  Uri? _continueUri;
 
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
@@ -117,14 +123,22 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     setState(() => _isSubmitting = true);
 
     try {
-      await ref
+      final continueTo = await ref
           .read(authProvider.notifier)
           .activateAccount(widget.token!, _passwordController.text);
       TextInput.finishAutofillContext();
       final supported = await ref.read(passkeyServiceProvider).isSupported();
       if (mounted) {
+        final uri = teamSiteUri(continueTo);
         setState(() {
-          _step = _Step.activated;
+          _continueTo = uri == null ? null : continueTo;
+          _continueUri = uri;
+          // La clé d'accès d'abord, puis le site, comme sur le site
+          // (`VerifyEmailPage.tsx`) ; sans clé d'accès possible, directement
+          // le choix du site, sans écran intermédiaire.
+          _step = !supported && uri != null
+              ? _Step.continueToSite
+              : _Step.activated;
           _showPasskeyPrompt = supported;
           _isSubmitting = false;
         });
@@ -141,10 +155,23 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
       final passkeyService = ref.read(passkeyServiceProvider);
       await passkeyService.register(deviceName: 'Mobile');
       if (mounted) {
-        goAfterSignIn(ref);
+        _finish();
       }
     } catch (e) {
       _fail(getErrorMessage(e));
+    }
+  }
+
+  /// Après l'activation et la clé d'accès éventuelle : le choix du site
+  /// d'équipe s'il y en a un, sinon l'accueil de l'app.
+  void _finish() {
+    if (_continueUri != null) {
+      setState(() {
+        _step = _Step.continueToSite;
+        _isSubmitting = false;
+      });
+    } else {
+      goAfterSignIn(ref);
     }
   }
 
@@ -170,6 +197,12 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
               ),
               _Step.activate => _buildActivate(context),
               _Step.activated => _buildActivated(context),
+              _Step.continueToSite => ContinueToTeamSite(
+                title: 'auth.verifyEmail.success'.tr(),
+                continuation: _continueTo!,
+                uri: _continueUri!,
+                onStay: () => goAfterSignIn(ref),
+              ),
               _Step.emailChanged => _buildEmailChanged(context),
               _Step.error => _buildError(context),
             },
@@ -327,7 +360,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
                   const SizedBox(height: 8),
                   TextButton(
                     key: keys.login.verifyLaterButton,
-                    onPressed: () => goAfterSignIn(ref),
+                    onPressed: _finish,
                     child: Text('common.later'.tr()),
                   ),
                 ],
@@ -338,7 +371,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
           const SizedBox(height: 24),
           FilledButton(
             key: keys.login.verifyContinueButton,
-            onPressed: () => goAfterSignIn(ref),
+            onPressed: _finish,
             child: Text('common.continue'.tr()),
           ),
         ],

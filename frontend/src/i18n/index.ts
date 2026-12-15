@@ -9,8 +9,18 @@ import 'dayjs/locale/en'
 import frCommon from '../locales/fr/common.json'
 import enCommon from '../locales/en/common.json'
 
-export const supportedLanguages = ['fr', 'en'] as const
-export type SupportedLanguage = (typeof supportedLanguages)[number]
+import { LANGUAGE_COOKIE, supportedLanguages, type SupportedLanguage } from './languageChoice'
+
+// The language choice and its cookie live in a module of their own, which initializes nothing:
+// a hook can write the cookie without starting the client's i18n (docs/LEDGER_*.md WEB-314).
+export {
+  LANGUAGE_COOKIE,
+  adoptPreferredLanguage,
+  languageFromCookieHeader,
+  persistLanguageChoice,
+  supportedLanguages,
+  type SupportedLanguage,
+} from './languageChoice'
 
 export const languageNames: Record<SupportedLanguage, string> = {
   fr: 'Français',
@@ -87,36 +97,6 @@ export async function createServerI18n(language: string) {
   return instance
 }
 
-/**
- * Cookie carrying an explicit language choice (LanguageSwitcher), so the SSR server can render in
- * that language — the only way an anonymous visitor's choice survives a reload without a hydration
- * mismatch. The server reads it after a signed-in visitor's stored preference and before
- * Accept-Language (entry-server.tsx).
- */
-export const LANGUAGE_COOKIE = 'lang'
-const LANGUAGE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // one year, in seconds
-
-/** The supported language held by the {@link LANGUAGE_COOKIE} in a `Cookie` header, if any. */
-export function languageFromCookieHeader(
-  cookieHeader: string | undefined
-): SupportedLanguage | undefined {
-  const match = cookieHeader?.match(new RegExp(`(?:^|;\\s*)${LANGUAGE_COOKIE}=([^;]*)`))
-  const value = match?.[1]
-  return value && (supportedLanguages as readonly string[]).includes(value)
-    ? (value as SupportedLanguage)
-    : undefined
-}
-
-/**
- * Remember an explicit language choice for the next document request. Only explicit choices are
- * written: persisting the detected language would pin the Accept-Language of the first visit.
- */
-export function persistLanguageChoice(language: string) {
-  if (!(supportedLanguages as readonly string[]).includes(language)) return
-  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-  document.cookie = `${LANGUAGE_COOKIE}=${language}; Path=/; Max-Age=${LANGUAGE_COOKIE_MAX_AGE}; SameSite=Lax${secure}`
-}
-
 // Client-only initialization: browser language detection, dayjs locale, and the HTML lang
 // attribute. Guarded so none of it runs during SSR (no document / no global dayjs mutation).
 async function initClientI18n() {
@@ -130,9 +110,11 @@ async function initClientI18n() {
         detection: {
           // The server-emitted <html lang> is authoritative: it already applies, in order, the
           // signed-in visitor's stored preference, the LANGUAGE_COOKIE choice and Accept-Language,
-          // so following it keeps the hydration render identical to the markup. navigator is only
-          // a fallback for a page served without SSR.
-          order: ['htmlTag', 'navigator'],
+          // so following it keeps the hydration render identical to the markup. The cookie then
+          // the browser only decide for a page served without SSR (`pnpm dev`), whose template
+          // carries no lang (docs/LEDGER_*.md WEB-314, WEB-234).
+          order: ['htmlTag', 'cookie', 'navigator'],
+          lookupCookie: LANGUAGE_COOKIE,
           // Nothing is cached from detection: the choice is persisted explicitly by
           // persistLanguageChoice. The former localStorage cache stored whatever <html lang> said
           // and, read back after init, overrode an anonymous visitor's choice on every reload.

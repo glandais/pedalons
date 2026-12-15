@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Alert,
@@ -33,10 +33,12 @@ import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
 import { useGeneratorPlaces, type GeneratorPlace } from '@/pages/route/routeGeneratorData'
 import { GENERATOR_MAX_KM, GENERATOR_MIN_KM } from '@/hooks/filters/routeGeneratorFilters'
 import { tRegister, type TranslationKey } from '@/lib/i18nUtils'
+import { CatalogRose } from './CatalogRose'
 import { CompassPicker } from './CompassPicker'
 import { GeneratedRouteCard } from './GeneratedRouteCard'
 import { RouteGeneratorMap, type GeneratorClickMode } from './RouteGeneratorMap'
 import { teamPoint, useRouteGenerator } from './useRouteGenerator'
+import { shownIndex, useRouteGeneratorCatalog } from './useRouteGeneratorCatalog'
 
 /** What the panel changes: the parameters of the request, never the results. */
 export type GeneratorParamPatch = Partial<
@@ -73,6 +75,11 @@ interface RouteGeneratorPanelProps {
    * with no point, so nothing is generated before an end is chosen: a loop is not what was asked.
    */
   unplaced?: UnplacedPlaces
+  /**
+   * Show the rose of the usual start, the loops the generator prepared during the night, while there
+   * is no result on screen (ledger `WEB-312`). The page only: the modal's starts are a ride's.
+   */
+  catalog?: boolean
 }
 
 const TYPE_LABEL_KEYS: Record<RouteGeneratorType, TranslationKey> = {
@@ -144,6 +151,7 @@ export function RouteGeneratorPanel({
   onOpen,
   layout,
   unplaced,
+  catalog = false,
 }: RouteGeneratorPanelProps) {
   const { t, i18n } = useTranslation()
   const { formatDate } = useFormattedDate()
@@ -179,8 +187,38 @@ export function RouteGeneratorPanel({
   const endChoices = pointChoices(params.end, teamParam, endPlaces)
   const hasStartList = startChoices.options.length > 0
   const hasEndList = teamHasLocation || endPlaces.length > 0
-  const candidates = generator.data?.candidates ?? []
-  const selected = Math.min(params.selected, Math.max(0, candidates.length - 1))
+  const generated = generator.data?.candidates ?? []
+
+  // The night's loops: a loop from the usual start, of a type the catalog prepares (MTB has none),
+  // with a quota left (the endpoint refuses otherwise), and only while nothing generated is on screen
+  const typeKnown = params.type !== undefined || !generator.typePending
+  const rose = useRouteGeneratorCatalog(team, {
+    type: generator.type,
+    distanceKm: params.distanceKm,
+    start: generator.start,
+    enabled:
+      catalog &&
+      !endElsewhere &&
+      !params.end &&
+      typeKnown &&
+      generator.type !== RouteGeneratorType.MTB &&
+      !quotaSpent,
+  })
+  const showRose =
+    rose !== null && generated.length === 0 && !generator.isFetching && !generator.error
+  const roseIndex = showRose ? shownIndex(rose.routes, params.bearing) : 0
+  const roseRoutes = showRose ? rose.routes : null
+  // Stable while the rose stays: a new array would frame the map again on every render
+  const roseLines = useMemo(() => roseRoutes?.map((entry) => entry.route), [roseRoutes])
+  const candidates = roseLines ?? generated
+  const selected = showRose
+    ? roseIndex
+    : Math.min(params.selected, Math.max(0, candidates.length - 1))
+  // A line of the rose chosen on the map is its bearing; a proposal is chosen by its index
+  const selectLine = (index: number) => {
+    if (showRose) onParamsChange({ bearing: rose.routes[index].bearing })
+    else onSelect(index)
+  }
   const distanceText = distance(params.distanceKm * 1000)
 
   const pick = (mode: 'start' | 'end', point: GeoPoint) => {
@@ -516,7 +554,7 @@ export function RouteGeneratorPanel({
             )}
           </Stack>
         </Alert>
-      ) : candidates.length > 0 ? (
+      ) : generated.length > 0 ? (
         <>
           <Box
             style={
@@ -528,7 +566,7 @@ export function RouteGeneratorPanel({
             {stacked ? (
               <ScrollArea type="auto" offsetScrollbars scrollFade="x">
                 <Group wrap="nowrap" gap="sm" align="stretch">
-                  {candidates.map((candidate, i) => (
+                  {generated.map((candidate, i) => (
                     <Box key={i} w={260} style={{ display: 'flex' }}>
                       {renderCard(candidate, i)}
                     </Box>
@@ -536,7 +574,7 @@ export function RouteGeneratorPanel({
                 </Group>
               </ScrollArea>
             ) : (
-              candidates.map((candidate, i) => <div key={i}>{renderCard(candidate, i)}</div>)
+              generated.map((candidate, i) => <div key={i}>{renderCard(candidate, i)}</div>)
             )}
           </Box>
           <Button
@@ -571,6 +609,20 @@ export function RouteGeneratorPanel({
             </Text>
           )}
         </>
+      ) : showRose ? (
+        <CatalogRose
+          routes={rose.routes}
+          band={rose.band}
+          preparedAt={rose.preparedAt}
+          bearing={params.bearing}
+          type={generator.type}
+          onBearing={(bearing) => onParamsChange({ bearing })}
+          onHover={setHovered}
+          onOpen={(route) => onOpen(route, generator.type)}
+          openLabel={openLabel}
+          openDisabled={quotaSpent}
+          openDisabledReason={openDisabledReason}
+        />
       ) : (
         <EmptyState
           icon={<IconRoute2 size={48} />}
@@ -611,8 +663,8 @@ export function RouteGeneratorPanel({
       endElsewhere={endElsewhere}
       onPick={pick}
       onCancelClickMode={() => setClickMode(null)}
-      onSelect={onSelect}
-      loading={generator.isFetching && candidates.length === 0}
+      onSelect={selectLine}
+      loading={generator.isFetching && generated.length === 0}
       height={mapHeight}
     />
   )
