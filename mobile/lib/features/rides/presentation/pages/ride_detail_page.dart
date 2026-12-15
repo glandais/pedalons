@@ -384,6 +384,22 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     );
   }
 
+  /// Un calque d'un parcours choisi sur « Tous » (ledger `MOB-245`) : la vue
+  /// de [group], déjà dans ce calque. La page révèle la carte, pas la barre :
+  /// la personne regarde la carte qu'elle vient de recolorer (le site garde
+  /// la position).
+  void _openLayer(RideGroupDto group) {
+    setState(() {
+      _view = group.id;
+      _cursor = null;
+      _unknownGroup = false;
+    });
+    selectRideGroup(ref, rideKey, group.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) revealInScroll(context, _scroll, _mapAnchor);
+    });
+  }
+
   /// De retour sur « Tous » avec Météo ou Difficulté choisis sur la vue d'un
   /// groupe : sur « Tous », ces modes colorent **mon** groupe
   /// (`rideMapWeatherGroup`), donc la sélection — légende, profil — va à lui ;
@@ -977,6 +993,9 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             profileTitle: 'rides.selectedGroupProfile'.tr(),
             colorByKey: keys.ride.mapColorBy,
             mapKey: _mapAnchor,
+            // Pente ou Revêtement ouvre un groupe dans ce calque (ledger
+            // `MOB-245`).
+            onOpenLayer: (RideGroupDto g, RouteColorBy _) => _openLayer(g),
           ),
         ),
       if (hasDescription)

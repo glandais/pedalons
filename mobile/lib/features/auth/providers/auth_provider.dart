@@ -209,11 +209,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   /// Reset password with token from email link
-  Future<void> resetPassword(String token, String newPassword) async {
+  ///
+  /// Rend le `continueTo` de la réponse : le site d'équipe où la demande avait
+  /// commencé (docs/LEDGER_*.md API-269), à proposer à la page
+  /// (docs/LEDGER_*.md MOB-251). Rien dans [AuthState] : un seul écran le lit.
+  Future<CentralContinuationDto?> resetPassword(
+    String token,
+    String newPassword,
+  ) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final response = await _repository.resetPassword(token, newPassword);
       await _handleAuthSuccess(response);
+      return response.continueTo;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: getErrorMessage(e));
       rethrow;
@@ -224,11 +232,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// la page du lien, puis ouvre sa session. Le lien seul n'ouvre rien : il
   /// connectait son lecteur au compte, quel qu'il soit (docs/LEDGER_*.md SEC-9,
   /// audit M5), avec le mot de passe tapé à l'inscription (SEC-24, audit L4).
-  Future<void> activateAccount(String token, String password) async {
+  ///
+  /// Rend le `continueTo` de la réponse, comme [resetPassword].
+  Future<CentralContinuationDto?> activateAccount(
+    String token,
+    String password,
+  ) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final response = await _repository.activateAccount(token, password);
       await _handleAuthSuccess(response);
+      return response.continueTo;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: getErrorMessage(e));
       rethrow;

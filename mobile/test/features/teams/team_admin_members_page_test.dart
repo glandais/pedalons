@@ -1292,6 +1292,31 @@ void main() {
       expect(find.byKey(k.pendingSection), findsNothing);
     });
 
+    testWidgets('la confirmation propose « Garder l\'invitation », qui ferme '
+        'sans révoquer (MOB-206)', (WidgetTester tester) async {
+      final _Invitations invitations = _Invitations(<TeamInvitationDto>[
+        _invitation,
+      ]);
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        invitations: invitations,
+      );
+
+      await tester.tap(find.byKey(k.invitationRevoke('inv1')));
+      await settle(tester);
+      expect(find.text('Garder l\'invitation'), findsOneWidget);
+      expect(find.text('Annuler'), findsNothing);
+
+      await tester.tap(find.text('Garder l\'invitation'));
+      await settle(tester);
+      expect(
+        find.text('Annuler l\'invitation envoyée à lea@example.org ?'),
+        findsNothing,
+      );
+      expect(invitations.revokes, isEmpty);
+    });
+
     testWidgets('409 à l\'annulation : déjà acceptée, annulée ou expirée — '
         'les invitations, les membres et la fiche sont relus', (
       WidgetTester tester,
