@@ -13,11 +13,11 @@ verified: 2026-12-15
 
 | ID | Thème | Audit | Gravité | Constat |
 |---|---|---|---|---|
-| `AUD-27` | Garmin | G8, G9 | Important | Le backend émet `SLOW_DOWN` depuis le contrat `21.2.0` (voir « Livré »), mais le Garmin ne le connaît pas : `ApiClient.mc` ne reconnaît que `AUTHORIZATION_PENDING`, `TOKEN_EXPIRED` et `TOKEN_INVALID`, et `PedalonsApp.mc` affiche `AuthError` et arrête l'appairage sur tout autre code au lieu d'ajouter 5 s à son intervalle (RFC 8628 §3.5). Un Garmin honnête ne devrait jamais l'entendre (règle tolérante, voir plus bas) ; à vérifier dans les journaux de production (« Device code polled too fast »). Offsets fixes dans les layouts. G6 est livré sous `AUD-31` |
+| `AUD-27` | Garmin | G8, G9 | Important | Le backend émet `SLOW_DOWN` depuis le contrat `21.3.0` (voir « Livré »), mais le Garmin ne le connaît pas : `ApiClient.mc` ne reconnaît que `AUTHORIZATION_PENDING`, `TOKEN_EXPIRED` et `TOKEN_INVALID`, et `PedalonsApp.mc` affiche `AuthError` et arrête l'appairage sur tout autre code au lieu d'ajouter 5 s à son intervalle (RFC 8628 §3.5). Un Garmin honnête ne devrait jamais l'entendre (règle tolérante, voir plus bas) ; à vérifier dans les journaux de production (« Device code polled too fast »). Offsets fixes dans les layouts. G6 est livré sous `AUD-31` |
 
 ## Livré
 
-Le 15 décembre 2026, côté serveur (contrat `21.2.0`) : `POST /api/device/oauth/token` répond
+Le 15 décembre 2026, côté serveur (contrat `21.3.0`) : `POST /api/device/oauth/token` répond
 `400 SLOW_DOWN` (nouvelle valeur d'`ErrorCode`) à un appareil qui interroge plus vite que son
 intervalle, et l'intervalle de ce code grandit de 5 s à chaque `SLOW_DOWN`, sans plafond (le code
 meurt en dix minutes). L'état est en base, sur `device_codes` (`V128` : `next_poll_at`,

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **914 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **914 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -949,6 +949,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`AUD-31`](ledger/AUD/AUD-31.md) Le Makefile Garmin ne nomme plus de version du SDK — 2026-09-30
 - [x] [`AUD-29`](ledger/AUD/AUD-29.md) Le polling du device flow s'arrête à la **première erreur réseau** : toute erreur qui n'est ni « en attente »… — 2026-12-01
 - [x] [`AUD-28`](ledger/AUD/AUD-28.md) Code mort retiré de l'app Garmin — 2026-09-30
+- [x] [`AUD-27`](ledger/AUD/AUD-27.md) Garmin : `SLOW_DOWN` arrête l'appairage au lieu d'allonger l'intervalle ; décalages fixes dans les layouts — en partie, le reste est ouvert
 - [x] [`AUD-23`](ledger/AUD/AUD-23.md) Un filet de tests et un `ViewModel` — 2026-11-13
 - [x] [`AUD-22`](ledger/AUD/AUD-22.md) `MainActivity.kt` découpé — 2026-11-13
 - [x] [`AUD-19`](ledger/AUD/AUD-19.md) Lien d'évitement — 2026-09-30
