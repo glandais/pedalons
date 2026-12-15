@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TripDto, TripStageDto, TripWeatherDto, WeatherLegDto } from '@/api/dto'
 import { Status, WeatherStatus } from '@/api/dto'
 import { weatherLeg } from '@/test/weatherFixtures'
-import { combinedWindLegend, stageWindLeg, tripMapWinds } from './tripWeatherOnMap'
+import { combinedWindLegend, soloTripWindLeg, stageWindLeg, tripMapWinds } from './tripWeatherOnMap'
 
 const stage = (id: string, timezone: string, routeSlug?: string): TripStageDto =>
   ({
@@ -66,6 +66,30 @@ describe('stageWindLeg (WEB-118)', () => {
       stageWindLeg(trip({ finished: true, endDateTime: '2020-01-01T10:00:00Z' }), tripWeather, 's1')
     ).toBeTruthy()
     expect(stageWindLeg(trip({ status: Status.CANCELLED }), tripWeather, 's1')).toBeUndefined()
+  })
+})
+
+describe('soloTripWindLeg (WEB-324)', () => {
+  it("is the only stage's leg for a trip of one stage", () => {
+    const one = trip({ stages: [stage('s1', 'Europe/Paris', 'aller')] })
+    expect(soloTripWindLeg(one, tripWeather)).toBe(tripWeather.stages[0].leg)
+    expect(
+      soloTripWindLeg(trip({ status: Status.CANCELLED, stages: one.stages }), tripWeather)
+    ).toBe(undefined)
+  })
+
+  it("is the trip's single leg, without a stage id, for a trip without stages", () => {
+    const own = trip({ stages: [], routeSlug: 'boucle' })
+    const single = weather([{ leg: weatherLeg(undefined) }])
+    expect(soloTripWindLeg(own, single)).toBe(single.stages[0].leg)
+    const gone = weather([{ leg: weatherLeg(undefined, { status: WeatherStatus.OUT_OF_RANGE }) }])
+    expect(soloTripWindLeg(own, gone)).toBeUndefined()
+    expect(soloTripWindLeg(own, undefined)).toBeUndefined()
+    expect(soloTripWindLeg({ ...own, status: Status.CANCELLED }, single)).toBeUndefined()
+  })
+
+  it('is none for a trip of several stages', () => {
+    expect(soloTripWindLeg(trip(), tripWeather)).toBeUndefined()
   })
 })
 

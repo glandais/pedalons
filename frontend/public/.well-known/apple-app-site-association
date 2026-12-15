@@ -132,6 +132,8 @@
           "/equipes/*/voyages/nouveau",
           "/teams/*/trips/*",
           "/equipes/*/voyages/*",
+          "/teams/*/trips/*/map",
+          "/equipes/*/voyages/*/carte",
           "/teams/*/trips/*/edit",
           "/equipes/*/voyages/*/modifier",
           "/teams/*/trips/*/stages/*",

@@ -1012,6 +1012,8 @@ const List<(String, String)> webPageParents = <(String, String)>[
   ),
   (r'^/teams/([^/]+)/rides/([^/]+)/map/?$', r'/teams/$1/rides/$2'),
   (r'^/equipes/([^/]+)/sorties/([^/]+)/carte/?$', r'/equipes/$1/sorties/$2'),
+  (r'^/teams/([^/]+)/trips/([^/]+)/map/?$', r'/teams/$1/trips/$2'),
+  (r'^/equipes/([^/]+)/voyages/([^/]+)/carte/?$', r'/equipes/$1/voyages/$2'),
   (
     r'^/teams/([^/]+)/trips/([^/]+)/stages/([^/]+)/map/?$',
     r'/teams/$1/trips/$2/stages/$3',

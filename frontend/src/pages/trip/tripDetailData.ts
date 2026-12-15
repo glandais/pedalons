@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { LIST_REQUEST } from '@/lib/listQuery'
 import type { QueryClient } from '@tanstack/react-query'
 import { prefetchEntityTeam, useEntityTeam } from '@/lib/entityTeam'
@@ -21,7 +22,10 @@ import {
   groupParticipantFiltersSchema,
   participantsPageParams,
 } from '@/hooks/filters/groupParticipantFilters'
-import type { TripDto } from '@/api/dto'
+import type { RouteDetailDto, TripStageDto, TripDto } from '@/api/dto'
+import { useRoutesBulk } from '@/hooks/useRoutesBulk'
+import type { RouteParams } from '@/config/routes.types'
+import { paths } from '@/config/paths'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
 import { useAuthStore } from '@/store/authStore'
 
@@ -40,17 +44,36 @@ import { useAuthStore } from '@/store/authStore'
  */
 
 /**
- * The route slug(s) `RoutesMapView` fetches for this trip: the trip's own `routeSlug` for a
- * single-stage trip, otherwise every stage's route slug. Unlike `rideRouteSlugs`, this isn't
- * deduped/sorted here — `prefetchRoutesBulkChunked` does that itself, and so does `RoutesMapView`
- * client-side (it derives its own `dedupedSlugs` from the same `routeSlug`-bearing items before
- * calling `useRoutesBulk`) — both land on the same final slug set.
+ * The route slug(s) of this trip, deduped and **sorted** — the order is canonical because the slug
+ * array goes into `useRoutesBulk`'s query key: the trip's own `routeSlug` when it has one, otherwise
+ * every stage's route slug. One set for three call sites: the page (a lone route's map, WEB-324),
+ * `RoutesMapView` (which derives this exact set from its items, sort included) and the prefetch
+ * (`prefetchRoutesBulkChunked` dedupes and sorts too): one key, one `/routes/bulk` request.
  */
 export function tripRouteSlugs(trip: TripDto | undefined): string[] {
   if (!trip) return []
-  return trip.routeSlug
+  const slugs = trip.routeSlug
     ? [trip.routeSlug]
     : (trip.stages ?? []).flatMap((stage) => (stage.route?.slug ? [stage.route.slug] : []))
+  return Array.from(new Set(slugs)).sort()
+}
+
+/**
+ * The lone route of a trip drawn like a solo ride (docs/LEDGER_*.md WEB-324, WEB-79): a trip of one
+ * stage that has a route (`stage` set), or a trip without stages riding its own route (`stage`
+ * absent). Anything else — several stages, none with a route — keeps the overview map.
+ */
+export function soloTripRoute(
+  trip: TripDto | undefined
+): { routeSlug: string; stage?: TripStageDto } | undefined {
+  if (!trip) return undefined
+  const stages = trip.stages ?? []
+  if (stages.length === 0) return trip.routeSlug ? { routeSlug: trip.routeSlug } : undefined
+  const only = stages[0]
+  if (stages.length === 1 && !trip.routeSlug && only.route?.slug) {
+    return { routeSlug: only.route.slug, stage: only }
+  }
+  return undefined
 }
 
 /**
@@ -76,10 +99,11 @@ export function invalidateTripWeather(
  * Every query `TripDetailPage` itself owns, returned as the raw query results so the page keeps
  * using `.data` / `.isLoading` / `.error` / `.refetch` directly in its `QueryStateBoundary`.
  *
- * The routes-bulk fetch for the map is deliberately not here: `TripDetailPage` only builds the
- * `MapRouteItem[]` list (id/name/routeSlug) it hands to `RoutesMapView`, which owns the
- * `useRoutesBulk` call itself — same split as the prefetch, which covers it as data fetched by a
- * mounted child, not by the page.
+ * It also reads the trip's routes in full (`routes`, `routesBySlug`) for a trip drawn like a solo
+ * ride (docs/LEDGER_*.md WEB-324): on the very key `RoutesMapView` reads for the overview map and
+ * `prefetchTripDetail` prefetches (`tripRouteSlugs`), so the three share one request and nothing
+ * is read again after hydration. It serves the fullscreen map of a trip without stages
+ * (`TripFullscreenMapPage`, route `trip-map`) too: same hook, and {@link prefetchTripMap}.
  *
  * Auth deliberately stays out: the page reads it through `useAuth()`, the prefetch through
  * `useAuthStore.getState()` (the server can't use the hook), so no shared hook can hold it.
@@ -89,6 +113,8 @@ export function useTripDetailData(teamSlug?: string, tripSlug?: string) {
     query: { enabled: !!teamSlug && !!tripSlug },
   })
   // Behind the trip, only when it says the team answers the reader (docs/LEDGER_*.md WEB-166).
+  // Never waited for to draw (docs/LEDGER_*.md WEB-326): read on the trip's error only, to send
+  // a member back to the team when it switched the module off (WEB-230).
   const team = useEntityTeam(teamSlug, trip.data?.team, !!trip.error)
   // Each stage card's weather line (docs/LEDGER_*.md API-76).
   const weather = useGetTripWeather(teamSlug!, tripSlug!, {
@@ -96,15 +122,25 @@ export function useTripDetailData(teamSlug?: string, tripSlug?: string) {
     request: TRIP_WEATHER_REQUEST,
   })
 
-  return { team, trip, weather }
+  // Memoized on the slugs' own values, so the request stays stable across unrelated renders.
+  const slugsKey = tripRouteSlugs(trip.data).join(',')
+  const slugs = useMemo(() => (slugsKey ? slugsKey.split(',') : []), [slugsKey])
+  const routes = useRoutesBulk(teamSlug!, { slug: slugs })
+  const routesBySlug = useMemo(() => {
+    const map = new Map<string, RouteDetailDto>()
+    for (const route of routes.data?.routes ?? []) map.set(route.slug, route)
+    return map
+  }, [routes.data])
+
+  return { team, trip, weather, routes, routesBySlug }
 }
 
 /**
  * Server-side counterpart of {@link useTripDetailData}, in two phases: the routes bulk needs the
  * trip's own `routeSlug`/stages, which only exist once the trip query has resolved into the cache.
  *
- * It covers more than the hook does, on purpose: comments are fetched by `CommentSection`, and the
- * map's routes by `RoutesMapView` — both children `TripDetailPage` mounts, not the page itself.
+ * It covers more than the hook does, on purpose: comments are fetched by `CommentSection`, which
+ * `TripDetailPage` mounts, not the page itself.
  * Comments are additionally conditional on the trip's `permissions.canComment`, and the
  * participants on its `canSeeParticipants`, as are the participants `ParticipantsSection` lists, at the search and
  * page the URL asks for (`?q=`/`?p=`) — the ride page's rule (docs/LEDGER_*.md WEB-155).
@@ -153,4 +189,45 @@ export async function prefetchTripDetail(
         )
       : Promise.resolve(queryClient),
   ])
+}
+
+/**
+ * Server-side counterpart of the fullscreen map of a trip without stages (`trip-map`, ledger
+ * WEB-324): the trip's keys minus what only the page's children read — no comments, participants
+ * or GPS services; its colour mode (`?color=`) is presentation and reads nothing.
+ */
+export async function prefetchTripMap(
+  queryClient: QueryClient,
+  teamSlug: string,
+  tripSlug: string
+): Promise<void> {
+  await Promise.all([
+    prefetchGetTripQuery(queryClient, teamSlug, tripSlug),
+    // Read from the server's cache only, never the provider: safe to prefetch.
+    prefetchGetTripWeatherQuery(queryClient, teamSlug, tripSlug, { request: TRIP_WEATHER_REQUEST }),
+  ])
+  const trip = queryClient.getQueryData<TripDto>(getGetTripQueryKey(teamSlug, tripSlug))
+  await Promise.all([
+    prefetchEntityTeam(queryClient, teamSlug, trip?.team),
+    prefetchRoutesBulkChunked(queryClient, teamSlug, tripRouteSlugs(trip)),
+  ])
+}
+
+/**
+ * The `trip-map` route's `dataRedirect` (WEB-324): only a trip without stages, riding its own route,
+ * has this map — a trip of one stage has its stage's (`stage-map`), a trip of several has none —, so
+ * any other is sent to its page. Reads only the trip `prefetchTripMap` cached; without it (a
+ * private team rendered anonymously), `undefined`, and `TripFullscreenMapPage` leaves on the
+ * client. The query string (`?color=`) means nothing on the trip's page: dropped.
+ */
+export function tripMapDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  if (!params.teamSlug || !params.tripSlug) return undefined
+  const trip = queryClient.getQueryData<TripDto>(
+    getGetTripQueryKey(params.teamSlug, params.tripSlug)
+  )
+  if (!trip || (!trip.stages?.length && trip.routeSlug)) return undefined
+  return paths.trip(params.teamSlug, trip.slug)
 }

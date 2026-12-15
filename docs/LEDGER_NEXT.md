@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **157 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **155 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 72 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (16) et par surface de [recette](#recettes-à-faire) (56) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -92,12 +92,10 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - [ ] **P2** [`WEB-329`](ledger/WEB/WEB-329.md) Page d'un voyage : choisir une étape sans changer de page (L)
 - [ ] **P2** [`WEB-328`](ledger/WEB/WEB-328.md) Code commun des pages sortie et voyage (barre, vue choisie, carte, tableau météo) (M)
-- [ ] **P2** [`WEB-324`](ledger/WEB/WEB-324.md) Voyage d'une seule étape : la carte d'une sortie solo (profil, calques, plein écran, point partagé avec la météo) (S)
+- [ ] **P2** [`WEB-324`](ledger/WEB/WEB-324.md) Voyage d'une seule étape : la carte d'une sortie solo (profil, calques, plein écran, point partagé avec la météo) (S) · *tests*
 - [ ] **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché (S) · *recette*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *decision*
-- [ ] **P3** [`WEB-327`](ledger/WEB/WEB-327.md) Bouton GPS d'une étape : réservé aux personnes inscrites sur la carte, ouvert à tout le monde sur sa page (XS)
-- [ ] **P3** [`WEB-326`](ledger/WEB/WEB-326.md) Page d'un voyage : attend l'équipe avant de s'afficher, à l'inverse de la page d'une sortie (XS)
-- [ ] **P3** [`WEB-325`](ledger/WEB/WEB-325.md) Page d'un voyage : un lien #meteo n'y descend pas (XS)
+- [ ] **P3** [`WEB-326`](ledger/WEB/WEB-326.md) Page d'un voyage : attend l'équipe avant de s'afficher, à l'inverse de la page d'une sortie (XS) · *tests*
 - [ ] **P3** [`WEB-323`](ledger/WEB/WEB-323.md) Quitter le voyage offert sur un voyage annulé (S)
 - [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S)
 - [ ] **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script (S) · *decision*
@@ -464,6 +462,11 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
+### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
+
+- **P2** [`WEB-324`](ledger/WEB/WEB-324.md) Voyage d'une seule étape : la carte d'une sortie solo (profil, calques, plein écran, point partagé avec la météo)
+- **P3** [`WEB-326`](ledger/WEB/WEB-326.md) Page d'un voyage : attend l'équipe avant de s'afficher, à l'inverse de la page d'une sortie
+
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
 - **P2** [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage
@@ -480,6 +483,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Navigateur de bureau (`browser`)
 
+- **P2** [`WEB-324`](ledger/WEB/WEB-324.md) Voyage d'une seule étape : la carte d'une sortie solo (profil, calques, plein écran, point partagé avec la météo)
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
@@ -490,6 +494,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Site sur un téléphone (`phone-web`)
 
+- **P2** [`WEB-324`](ledger/WEB/WEB-324.md) Voyage d'une seule étape : la carte d'une sortie solo (profil, calques, plein écran, point partagé avec la météo)
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 

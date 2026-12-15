@@ -203,6 +203,8 @@
                 <data android:pathPattern="/equipes/.*/voyages/nouveau" />
                 <data android:pathPattern="/teams/.*/trips/.*" />
                 <data android:pathPattern="/equipes/.*/voyages/.*" />
+                <data android:pathPattern="/teams/.*/trips/.*/map" />
+                <data android:pathPattern="/equipes/.*/voyages/.*/carte" />
                 <data android:pathPattern="/teams/.*/trips/.*/edit" />
                 <data android:pathPattern="/equipes/.*/voyages/.*/modifier" />
                 <data android:pathPattern="/teams/.*/trips/.*/stages/.*" />

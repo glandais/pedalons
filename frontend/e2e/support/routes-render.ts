@@ -57,6 +57,8 @@ export interface Dataset {
   ride: RideDto
   /** A ride of a single group on `route`: what a solo ride's fullscreen map draws (WEB-118). */
   soloRide: RideDto
+  /** A trip without stages riding `route`: what a trip's fullscreen map draws (WEB-324). */
+  soloTrip: TripDto
   /** Its route, the first stage's, and the one route the screens name. */
   route: RouteDto
   /** The route of the ride's first group, and of the trip's second stage. */
@@ -141,77 +143,83 @@ export async function buildDataset(
     }),
     newRoute(organizer, slug, `Boucle ${label}`, windingTrack(80), { visibility: 'PUBLIC' }),
   ])
-  const [ride, soloRide, trip, publication, ad, page, template, preview] = await Promise.all([
-    newRide(organizer, slug, `Sortie ${label}`, {
-      visibility: 'PUBLIC',
-      startPlaceId: place.id,
-      endPlaceId: place.id,
-      tagIds: [tags.RIDE.id],
-      groups: [
-        {
-          name: 'Groupe A',
-          time: '08:30:00',
-          averageSpeed: 25,
-          maxParticipants: 12,
-          routeSlug: otherRoute.slug,
-          leaderId: organizer.user.id,
-        },
-        { name: 'Groupe B', routeSlug: route.slug },
-      ],
-    }),
-    // Its one group rides a route of its own
-    newRide(organizer, slug, `Sortie solo ${label}`, {
-      visibility: 'PUBLIC',
-      groups: [{ name: 'Groupe A', routeSlug: route.slug }],
-    }),
-    newTrip(
-      organizer,
-      slug,
-      `Voyage ${label}`,
-      [
-        {
-          name: `Étape ${label}`,
-          routeSlug: route.slug,
-          startPlaceId: place.id,
-          endPlaceId: place.id,
-        },
-        { name: `Seconde étape ${label}`, routeSlug: otherRoute.slug },
-        // Same start as the first: two stages sharing a departure (one weather point, docs/LEDGER_*.md WEB-190).
-        { name: `Troisième étape ${label}`, routeSlug: route.slug, startPlaceId: place.id },
-      ],
-      { visibility: 'PUBLIC', tagIds: [tags.TRIP.id] }
-    ),
-    newPost(organizer, slug, `Article ${label}`, {
-      media: withImages('Un article pour vérifier les écrans.', [postPicture]),
-      visibility: 'PUBLIC',
-      tagIds: [tags.POST.id],
-    }),
-    newAd(member, slug, {
-      name: `Annonce ${label}`,
-      body: 'Un vélo à vendre.',
-      price: 100,
-      images: [adPicture],
-      locationDescription: 'Chartres',
-      locationGeometry: { type: 'Point', coordinates: [1.4875, 48.4469] },
-      tagIds: [tags.AD.id],
-    }),
-    newTeamPage(teamAdmin, slug, `Page ${label}`, '', {
-      visibility: 'PUBLIC',
-      media: withImages('Une page pour vérifier les écrans.', [pagePicture]),
-    }),
-    apiPost<RideTemplateDto>(teamAdmin, `/api/teams/${slug}/ride-templates`, {
-      name: `Modèle ${label}`,
-      markdown: 'Le rendez-vous du samedi.',
-      visibility: 'TEAM',
-      status: 'PUBLISHED',
-      groups: [
-        { name: 'Groupe A', time: '08:30:00', averageSpeed: 25, maxParticipants: 12 },
-        { name: 'Groupe B', time: '09:00:00', averageSpeed: 20 },
-      ],
-      tagIds: [tags.RIDE.id],
-    } satisfies RideTemplateRequest),
-    uploadPreview(member, `Trace ${label}`, gpxOf(`Trace ${label}`, track)),
-  ])
+  const [ride, soloRide, soloTrip, trip, publication, ad, page, template, preview] =
+    await Promise.all([
+      newRide(organizer, slug, `Sortie ${label}`, {
+        visibility: 'PUBLIC',
+        startPlaceId: place.id,
+        endPlaceId: place.id,
+        tagIds: [tags.RIDE.id],
+        groups: [
+          {
+            name: 'Groupe A',
+            time: '08:30:00',
+            averageSpeed: 25,
+            maxParticipants: 12,
+            routeSlug: otherRoute.slug,
+            leaderId: organizer.user.id,
+          },
+          { name: 'Groupe B', routeSlug: route.slug },
+        ],
+      }),
+      // Its one group rides a route of its own
+      newRide(organizer, slug, `Sortie solo ${label}`, {
+        visibility: 'PUBLIC',
+        groups: [{ name: 'Groupe A', routeSlug: route.slug }],
+      }),
+      // No stage: the trip rides its own route
+      newTrip(organizer, slug, `Voyage solo ${label}`, [], {
+        visibility: 'PUBLIC',
+        routeSlug: route.slug,
+      }),
+      newTrip(
+        organizer,
+        slug,
+        `Voyage ${label}`,
+        [
+          {
+            name: `Étape ${label}`,
+            routeSlug: route.slug,
+            startPlaceId: place.id,
+            endPlaceId: place.id,
+          },
+          { name: `Seconde étape ${label}`, routeSlug: otherRoute.slug },
+          // Same start as the first: two stages sharing a departure (one weather point, docs/LEDGER_*.md WEB-190).
+          { name: `Troisième étape ${label}`, routeSlug: route.slug, startPlaceId: place.id },
+        ],
+        { visibility: 'PUBLIC', tagIds: [tags.TRIP.id] }
+      ),
+      newPost(organizer, slug, `Article ${label}`, {
+        media: withImages('Un article pour vérifier les écrans.', [postPicture]),
+        visibility: 'PUBLIC',
+        tagIds: [tags.POST.id],
+      }),
+      newAd(member, slug, {
+        name: `Annonce ${label}`,
+        body: 'Un vélo à vendre.',
+        price: 100,
+        images: [adPicture],
+        locationDescription: 'Chartres',
+        locationGeometry: { type: 'Point', coordinates: [1.4875, 48.4469] },
+        tagIds: [tags.AD.id],
+      }),
+      newTeamPage(teamAdmin, slug, `Page ${label}`, '', {
+        visibility: 'PUBLIC',
+        media: withImages('Une page pour vérifier les écrans.', [pagePicture]),
+      }),
+      apiPost<RideTemplateDto>(teamAdmin, `/api/teams/${slug}/ride-templates`, {
+        name: `Modèle ${label}`,
+        markdown: 'Le rendez-vous du samedi.',
+        visibility: 'TEAM',
+        status: 'PUBLISHED',
+        groups: [
+          { name: 'Groupe A', time: '08:30:00', averageSpeed: 25, maxParticipants: 12 },
+          { name: 'Groupe B', time: '09:00:00', averageSpeed: 20 },
+        ],
+        tagIds: [tags.RIDE.id],
+      } satisfies RideTemplateRequest),
+      uploadPreview(member, `Trace ${label}`, gpxOf(`Trace ${label}`, track)),
+    ])
 
   // Riders and comments: the participant counts, the comment threads.
   const comment = (path: string) =>
@@ -233,6 +241,7 @@ export async function buildDataset(
     sessions: { outsider, member, organizer, teamAdmin, platformAdmin },
     ride,
     soloRide,
+    soloTrip,
     route,
     otherRoute,
     trip,

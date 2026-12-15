@@ -75,6 +75,7 @@ describe('pageTitleParts', () => {
       { ...tp, tripSlug: 't', stageSlug: 's1' },
       'Étape 1 · Voyage · N Peloton — Pédalons',
     ],
+    ['trip-map', { trip }, { ...tp, tripSlug: 't' }, 'Voyage · N Peloton — Pédalons'],
     ['gpx-tools-view', { gpxPreview: { name: 'Boucle' } }, { previewId: 'p' }, 'Boucle — Pédalons'],
     ['gpx-tools-view', {}, {}, 'Fichier GPX — Pédalons'],
     [

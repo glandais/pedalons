@@ -153,6 +153,10 @@ export const pages = {
     'StageFullscreenMapPage',
     () => import('../pages/trip/StageFullscreenMapPage')
   ),
+  TripFullscreenMapPage: lazyPage(
+    'TripFullscreenMapPage',
+    () => import('../pages/trip/TripFullscreenMapPage')
+  ),
   PostDetailPage: lazyPage('PostDetailPage', () => import('../pages/post/PostDetailPage')),
   CreatePostPage: lazyPage('CreatePostPage', () => import('../pages/post/CreatePostPage')),
   EditPostPage: lazyPage('EditPostPage', () => import('../pages/post/EditPostPage')),

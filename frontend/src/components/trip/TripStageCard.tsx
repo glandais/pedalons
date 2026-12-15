@@ -9,7 +9,6 @@ import { EntityLogo } from '../common/EntityLogo'
 import { paths } from '@/config/paths'
 import { TraceSwatch } from '@/components/map/TraceSwatch'
 import type { TrackStroke } from '@/lib/routeColors'
-import { stageIsOver } from '@/utils/publicationEnd'
 
 interface TripStageCardProps {
   stage: TripStageDto
@@ -20,11 +19,6 @@ interface TripStageCardProps {
   isHighlighted?: boolean
   /** The stage's weather line, from `GET …/trips/{tripSlug}/weather` (docs/LEDGER_*.md API-76). */
   weather?: RideWeatherSummaryDto
-  /**
-   * The reader takes part in the trip, and it is not cancelled: the stage's « GPS » button, until
-   * the stage is over (docs/LEDGER_*.md WEB-167, R7). Anyone else exports from the route's page.
-   */
-  riding?: boolean
   /**
    * The stroke of the stage's trace on the trip's map (`routeIndexById` over the map's items, the
    * ride page's rule, then `multiTrackStroke`), recalled by a short bar after its name as in the app (KIT §8 « la couleur
@@ -44,8 +38,9 @@ function stageRouteLabel(stage: Pick<TripStageDto, 'startPlace' | 'endPlace'>) {
 /**
  * A stage in its trip's list: the shared `ChildCard` (docs/LEDGER_*.md WEB-155) — its number or
  * logo, its name linking to its page over the whole card, its departure and its places under it,
- * pace, distance and climb, its weather line, and — to a reader who rides it — its route's « GPS »
- * button. Its description is its page's, not the card's.
+ * pace, distance and climb, its weather line, and its route's « GPS » button as soon as it has a
+ * route, whoever reads and even once the stage is over or the trip cancelled (docs/LEDGER_*.md
+ * WEB-286, WEB-327 — the stage page's rule). Its description is its page's, not the card's.
  */
 export function TripStageCard({
   stage,
@@ -55,7 +50,6 @@ export function TripStageCard({
   onHover,
   isHighlighted = false,
   weather,
-  riding = false,
   trackStroke,
 }: TripStageCardProps) {
   const route = stageRouteLabel(stage)
@@ -101,9 +95,7 @@ export function TripStageCard({
       }
       weather={weather && <RideWeatherSummaryLine summary={weather} timezone={stage.timezone} />}
       routeActions={
-        riding &&
-        stage.route &&
-        !stageIsOver(stage) && (
+        stage.route && (
           <GpsMenuButton
             teamSlug={teamSlug}
             routeSlug={stage.route.slug}

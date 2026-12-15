@@ -43,7 +43,6 @@ const stage = {
 
 function renderCard(
   overrides: Partial<TripStageDto> = {},
-  riding = false,
   trackStroke?: { color: string; dashed: boolean }
 ) {
   return render(
@@ -55,7 +54,6 @@ function renderCard(
             index={1}
             teamSlug="np"
             tripSlug="vosges"
-            riding={riding}
             trackStroke={trackStroke}
           />
         </MemoryRouter>
@@ -114,21 +112,18 @@ describe('TripStageCard (WEB-155)', () => {
     expect(screen.getByTestId('stage-places').textContent).toBe('Gîte du Kalblin')
   })
 
-  // R7 (docs/LEDGER_*.md WEB-167): « GPS » to a reader who takes part in the trip, nothing else.
-  it('offers « GPS » for its route to a reader who rides the trip, until the stage is over', () => {
-    renderCard({}, true)
+  // docs/LEDGER_*.md WEB-286, WEB-327: « GPS » to whoever reads, once the stage has a route, over or not.
+  it('offers « GPS » for its route to any reader, even once the stage is over', () => {
+    renderCard()
     expect(screen.getByTestId('gps-button').getAttribute('data-route')).toBe('schlucht')
     expect(screen.queryByText('GPX')).toBeNull()
     cleanup()
-    renderCard({ dateTime: '2020-05-15T06:30:00Z' }, true)
-    expect(screen.queryByTestId('gps-button')).toBeNull()
+    renderCard({ dateTime: '2020-05-15T06:30:00Z' })
+    expect(screen.getByTestId('gps-button').getAttribute('data-route')).toBe('schlucht')
   })
 
-  it('offers no export to a reader who does not take part, nor for a stage without a route', () => {
-    renderCard()
-    expect(screen.queryByTestId('gps-button')).toBeNull()
-    cleanup()
-    renderCard({ route: undefined }, true)
+  it('offers no export for a stage without a route', () => {
+    renderCard({ route: undefined })
     expect(screen.queryByTestId('gps-button')).toBeNull()
   })
 
@@ -147,7 +142,7 @@ describe('TripStageCard (WEB-155)', () => {
 
   // docs/LEDGER_*.md WEB-167, R10: the colour of its trace after its name, as the app's card.
   it('recalls its trace’s colour after its name, and nothing without a trace', () => {
-    renderCard({}, false, { color: '#3b5bdb', dashed: false })
+    renderCard({}, { color: '#3b5bdb', dashed: false })
     const bar = screen.getByTestId('stage-track-color')
     expect(bar.querySelector<HTMLElement>('[data-trace-swatch]')!.style.background).toBe(
       'rgb(59, 91, 219)'

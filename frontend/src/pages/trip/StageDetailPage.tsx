@@ -59,8 +59,8 @@ export function StageDetailPage() {
 
   // Found in the trip already in cache, before the early returns: the weather focus is a hook.
   const stage = trip?.stages?.find((s) => s.slug === stageSlug)
-  // The trip's embedded team: the page renders from it; the team itself, read only when the trip
-  // says it answers the reader, decides the features redirect (docs/LEDGER_*.md WEB-166).
+  // The trip's embedded team: the page renders from it, without waiting for `GET team`, read only
+  // when the trip read fails, to send a member back when the module is off (WEB-166, WEB-230, WEB-326).
   const team = trip?.team
   const stageWeather = stage ? weather.data?.stages.find((w) => w.stageId === stage.id) : undefined
   const leg = stageWeather?.leg
@@ -72,7 +72,7 @@ export function StageDetailPage() {
   // `#meteo` (the app's « Météo » tab shared): the section only exists once the trip is read.
   useScrollToAnchor(CHILD_WEATHER_ANCHOR, !!stage && !weather.isLoading)
 
-  const isLoading = isLoadingTeam || isLoadingTrip || !!(routeSlug && isLoadingRoute)
+  const isLoading = isLoadingTrip || (!!error && isLoadingTeam) || !!(routeSlug && isLoadingRoute)
 
   if (fullTeam && (!fullTeam.enableTrips || !fullTeam.enableRoutes)) {
     return <Navigate to={paths.team(teamSlug!)} replace />

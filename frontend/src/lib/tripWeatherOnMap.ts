@@ -32,6 +32,23 @@ export function stageWindLeg(
   return hasWindForecast(leg) ? leg : undefined
 }
 
+/**
+ * The wind leg of a trip drawn like a solo ride (ledger WEB-324): its only stage's (`stageWindLeg`)
+ * or, for a trip without stages riding its own route, the trip's single leg — no `stageId`, at the
+ * trip's own time, the rule `tripMapWinds` applies. One rule for the page and the fullscreen map.
+ */
+export function soloTripWindLeg(
+  trip: TripDto,
+  weather: TripWeatherDto | undefined
+): WeatherLegDto | undefined {
+  const stages = trip.stages ?? []
+  if (stages.length > 0)
+    return stageWindLeg(trip, weather, stages.length === 1 ? stages[0].id : undefined)
+  if (!tripOffersWind(trip)) return undefined
+  const only = weather?.stages.length === 1 ? weather.stages[0] : undefined
+  return only && !only.stageId && hasWindForecast(only.leg) ? only.leg : undefined
+}
+
 /** One trace of the trip's overview map in the Météo mode: its leg, read in its own zone. */
 export interface MapItemWind {
   leg: WeatherLegDto

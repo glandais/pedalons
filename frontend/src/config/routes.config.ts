@@ -17,7 +17,11 @@ import {
   rideGroupMapDataRedirect,
 } from '@/pages/ride/rideGroupData'
 import { prefetchRouteList } from '@/pages/route/routeListData'
-import { prefetchTripDetail } from '@/pages/trip/tripDetailData'
+import {
+  prefetchTripDetail,
+  prefetchTripMap,
+  tripMapDataRedirect,
+} from '@/pages/trip/tripDetailData'
 import { prefetchStageDetail } from '@/pages/trip/stageDetailData'
 import { prefetchPostDetail } from '@/pages/post/postDetailData'
 import { prefetchRouteDetail, prefetchRouteMap } from '@/pages/route/routeDetailData'
@@ -969,6 +973,23 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'dynamic', entity: 'trip' },
     prefetch: (queryClient, params, url) =>
       prefetchTripDetail(queryClient, params.teamSlug!, params.tripSlug!, url),
+    meta: tripMeta,
+  },
+  {
+    // The map of a trip without stages in full screen (ledger WEB-324), its colour mode in
+    // `?color=`: the trip page's reads, minus what only that page's children read.
+    id: 'trip-map',
+    paths: pathVariants.tripMap(':teamSlug', ':tripSlug'),
+    component: pages.TripFullscreenMapPage,
+    auth: 'public',
+    layout: 'bare',
+    parentId: 'trip-detail',
+    breadcrumb: { type: 'static', i18nKey: tRegister('map.fullscreen.title') },
+    pageTitle: { type: 'parent' },
+    prefetch: (queryClient, params) =>
+      prefetchTripMap(queryClient, params.teamSlug!, params.tripSlug!),
+    // Only a trip without stages, riding its own route, has this map: any other goes to its page.
+    dataRedirect: tripMapDataRedirect,
     meta: tripMeta,
   },
   {

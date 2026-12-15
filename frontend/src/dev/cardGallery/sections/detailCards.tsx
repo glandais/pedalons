@@ -158,15 +158,7 @@ export const groupsSection: GallerySection = {
   ],
 }
 
-function StageCards({
-  list,
-  weather,
-  riding = false,
-}: {
-  list: TripStageDto[]
-  weather?: boolean
-  riding?: boolean
-}) {
+function StageCards({ list, weather }: { list: TripStageDto[]; weather?: boolean }) {
   return (
     <Stack gap="sm">
       {list.map((stage, index) => (
@@ -177,7 +169,6 @@ function StageCards({
           teamSlug={VCM_SLUG}
           tripSlug={TRIP_SLUG}
           weather={weather ? weatherSummary(false, 10 + index) : undefined}
-          riding={riding}
           trackStroke={stage.route ? strokeOf(index) : undefined}
         />
       ))}
@@ -197,7 +188,7 @@ export const stagesSection: GallerySection = {
     },
     {
       id: 'etape-inscrite',
-      label: 'étape 1, Camille participe au voyage : « GPS »',
+      label: 'étape 1 avec « GPS »',
       layout: 'side',
       render: () => {
         const [first] = stages()
@@ -208,7 +199,6 @@ export const stagesSection: GallerySection = {
             teamSlug={VCM_SLUG}
             tripSlug={TRIP_SLUG}
             weather={weatherSummary(false, 10)}
-            riding
             trackStroke={strokeOf(0)}
           />
         )

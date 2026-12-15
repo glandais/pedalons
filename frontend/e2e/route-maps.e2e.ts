@@ -13,6 +13,7 @@ import {
   routePath,
   stageMapPath,
   stagePath,
+  tripPath,
   stubBasemap,
   showMap,
   traceMapPixels,
@@ -52,6 +53,8 @@ interface World {
   gpx: GpxPoint[]
   route: RouteDetailDto
   trip: { slug: string; stageSlug: string; stageName: string }
+  /** A trip without stages, riding its own route (WEB-324). */
+  soloTrip: { slug: string; name: string }
   ride: Awaited<ReturnType<typeof newRide>>
 }
 
@@ -78,6 +81,9 @@ function sharedWorld(): Promise<World> {
     const stage = trip.stages.find((s) => s.name === stageName)
     if (!stage) throw new Error(`trip ${trip.slug} has no stage named ${stageName}`)
 
+    const soloTripName = unique('Voyage sans étape')
+    const soloTrip = await newTrip(owner, team.slug, soloTripName, [], { routeSlug: route.slug })
+
     const ride = await newRide(owner, team.slug, unique('Sortie en Beauce'), {
       groups: [{ name: unique('Groupe carte'), routeSlug: route.slug }],
     })
@@ -87,6 +93,7 @@ function sharedWorld(): Promise<World> {
       gpx,
       route,
       trip: { slug: trip.slug, stageSlug: stage.slug, stageName },
+      soloTrip: { slug: soloTrip.slug, name: soloTripName },
       ride,
     }
   })()
@@ -213,6 +220,43 @@ test("the stage's full-screen map draws the complete trace", async ({ page }) =>
   await expect(page).toHaveURL(new RegExp(`${path}$`))
   await expect(page.getByText(w.trip.stageName, { exact: true })).toBeVisible()
   await expectFullTrace(page, watcher, w, 'single')
+})
+
+/**
+ * A trip of one stage, and a trip without stages, are drawn as a solo ride is (docs/LEDGER_*.md
+ * WEB-324): the lone route's map and its profile on the trip's page, a link to its own fullscreen map.
+ */
+test("a trip of one stage draws its stage's route, with its stage's fullscreen map", async ({
+  page,
+}) => {
+  const w = await sharedWorld()
+  const watcher = watchRouteReads(page, w.team.slug, w.route.slug)
+  await page.goto(tripPath(w.team.slug, w.trip.slug))
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await showMap(page)
+  await expectFullTrace(page, watcher, w, 'bulk')
+  await expect(page.getByTestId('stage-track-color')).toHaveCount(0)
+  const fullscreen = page.getByRole('main').getByRole('link', { name: 'Carte plein écran' })
+  await expect(fullscreen).toHaveAttribute(
+    'href',
+    new RegExp(`${stageMapPath(w.team.slug, w.trip.slug, w.trip.stageSlug)}(\\?|$)`)
+  )
+})
+
+test('a trip without stages draws its own route, with the trip fullscreen map', async ({
+  page,
+}) => {
+  const w = await sharedWorld()
+  const watcher = watchRouteReads(page, w.team.slug, w.route.slug)
+  await page.goto(tripPath(w.team.slug, w.soloTrip.slug))
+  await expect(page.getByRole('heading', { level: 1, name: w.soloTrip.name })).toBeVisible()
+  await showMap(page)
+  await expectFullTrace(page, watcher, w, 'bulk')
+  const fullscreen = page.getByRole('main').getByRole('link', { name: 'Carte plein écran' })
+  await expect(fullscreen).toHaveAttribute(
+    'href',
+    new RegExp(`${tripPath(w.team.slug, w.soloTrip.slug)}/carte(\\?|$)`)
+  )
 })
 
 test("a ride group's map draws the complete trace", async ({ page }) => {

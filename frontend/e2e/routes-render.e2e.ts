@@ -122,6 +122,9 @@ const pathTo =
 /** The dataset's params, on its solo ride (one group) instead of its ride of two groups. */
 const soloRideParams = (d: Dataset) => ({ ...d.params, rideSlug: d.soloRide.slug })
 
+/** The dataset's params, on its trip without stages (one route of its own) instead of its three stages. */
+const soloTripParams = (d: Dataset) => ({ ...d.params, tripSlug: d.soloTrip.slug })
+
 /** The same page-level outcome for each of `roles` — a redirect, or a refusal. */
 const redirects = (
   roles: readonly RenderRole[],
@@ -597,6 +600,14 @@ const screens: Record<string, Screen> = {
       await expect(main.getByTestId('gps-button')).toBeVisible()
     },
   },
+  // A trip without stages riding its own route (WEB-324): the shared `tripSlug` names a trip of three
+  // stages, which has no such map.
+  tripMap: {
+    roles: EVERYONE,
+    bare: true,
+    params: soloTripParams,
+    sees: fullscreenMap((d) => d.soloTrip.name, pathTo('trip', soloTripParams)),
+  },
   stageMap: {
     roles: EVERYONE,
     bare: true,
@@ -953,6 +964,27 @@ test('rideMap of a ride with several groups: redirects to the ride', async ({ pa
   await expect(
     page.getByRole('heading', { level: 1 }),
     'rideMap redirect: exactly one visible h1'
+  ).toHaveCount(1)
+  expect(pageErrors).toEqual([])
+  expect(hydrationErrors).toEqual([])
+})
+
+/**
+ * The other half of `tripMap`'s contract (WEB-324): a trip with stages has no map of its own (a trip
+ * of one stage has its stage's), and its loader (`tripMapDataRedirect`) sends the visitor to the
+ * trip's page, server side. The shared trip has three stages.
+ */
+test('tripMap of a trip with stages: redirects to the trip', async ({ page }) => {
+  const d = await data()
+  const { pageErrors, hydrationErrors } = await watchHydration(page)
+  const response = await page.goto(pathTo('tripMap')(d))
+  expect(response?.status()).toBe(200)
+  await pageHydrated(page)
+  await expect.poll(() => new URL(page.url()).pathname, { timeout: 15_000 }).toBe(pathTo('trip')(d))
+  await heading(d.trip.name)(page.getByRole('main'))
+  await expect(
+    page.getByRole('heading', { level: 1 }),
+    'tripMap redirect: exactly one visible h1'
   ).toHaveCount(1)
   expect(pageErrors).toEqual([])
   expect(hydrationErrors).toEqual([])

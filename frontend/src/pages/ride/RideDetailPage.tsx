@@ -50,7 +50,11 @@ import { useRideGroupMembership } from '@/hooks/useRideGroupMembership'
 import { ErrorBoundary } from '../../components/common/ErrorBoundary'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { GroupWeatherSection, RideWeatherSection } from '@/components/weather'
-import { useWeatherFocus } from '@/components/publication/useWeatherFocus'
+import {
+  CHILD_WEATHER_ANCHOR,
+  useWeatherFocus,
+  WEATHER_ANCHOR_SETTLE_MS,
+} from '@/components/publication/useWeatherFocus'
 import { hasForecast } from '@/components/weather/weatherDisplay'
 import { RideGroupPanel } from '@/components/ride/RideGroupPanel'
 import { RideGroupBar } from '@/components/ride/group/RideGroupBar'
@@ -82,12 +86,6 @@ import { usePublicationStatusActions } from '@/components/publication/usePublica
 
 /** The map fills the visible height beside the column on md+ (`.detail-map--fill`, WEB-134); its
  *  skeleton takes the same height so nothing shifts when the map bundle arrives. */
-
-/** The anchor of the weather block, as on a group's page: a former group link's `#meteo` lands here. */
-const WEATHER_ANCHOR = 'meteo'
-
-/** Below md the map, its profile and the pictures load above `#meteo` after the first scroll. */
-const WEATHER_ANCHOR_SETTLE_MS = 4000
 
 export function RideDetailPage() {
   const { t } = useTranslation()
@@ -258,7 +256,7 @@ export function RideDetailPage() {
   }, [location.key, shownId]) // eslint-disable-line react-hooks/exhaustive-deps -- the entry's type and state ride with the key
 
   // `#meteo`: a solo ride's former group link (WEB-79), or a shared one.
-  useScrollToAnchor(WEATHER_ANCHOR, !!ride && !!team && !weather.isLoading, {
+  useScrollToAnchor(CHILD_WEATHER_ANCHOR, !!ride && !!team && !weather.isLoading, {
     settleMs: WEATHER_ANCHOR_SETTLE_MS,
   })
 
@@ -637,7 +635,7 @@ export function RideDetailPage() {
               A solo ride has its group's « Météo du parcours » instead, full width below. */}
             {!one && (
               <Box
-                id={WEATHER_ANCHOR}
+                id={CHILD_WEATHER_ANCHOR}
                 style={{
                   scrollMarginTop:
                     'calc(var(--app-shell-header-height) + var(--group-bar-height, 0px))',
@@ -732,7 +730,7 @@ export function RideDetailPage() {
           départ » then: the verdicts already give the departure. */}
         {one && (
           <Box
-            id={WEATHER_ANCHOR}
+            id={CHILD_WEATHER_ANCHOR}
             mb="lg"
             style={{
               scrollMarginTop:

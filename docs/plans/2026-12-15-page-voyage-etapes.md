@@ -34,7 +34,7 @@ Chaque lot se livre seul, avec ses tests unitaires au vert.
 
 | Lot | Ledger | Contenu |
 |---|---|---|
-| 0. Écarts | `WEB-324` à `WEB-327` | Les quatre défauts de l'audit, corrigés sur la page actuelle. Ils ne dépendent pas de la suite : le code de `WEB-324` et `WEB-325` devient ensuite le « seul enfant » partagé du lot 1 |
+| 0. Écarts | `WEB-324` à `WEB-327` | Les quatre défauts de l'audit, corrigés sur la page actuelle. Ils ne dépendent pas de la suite : le code de `WEB-324` et `WEB-325` devient ensuite le « seul enfant » partagé du lot 1. **Codé le 2026-12-15** (route `tripMap` ajoutée), tests unitaires verts, e2e écrits non lancés |
 | 1. Code commun | `WEB-328` | Les pièces partagées du §3, la page de la sortie y passe **sans aucun changement visible** (e2e `ride-groups`, `flow-rides`, `weather`, `routes-render` inchangés et verts) |
 | 2. Barre et vue d'étape | `WEB-329` | `trip-detail` et `stage-detail` montent `TripDetailPage` ; la barre ; la colonne d'une étape ; préchargement réuni ; `StageDetailPage` supprimée. La carte reste celle d'aujourd'hui (`TripOverviewMap` sur « Tous », `RouteMapPanel` sur une étape) |
 | 3. Une seule carte | `WEB-329` | La carte d'ensemble commune pour le voyage, la même instance pour toutes les vues |

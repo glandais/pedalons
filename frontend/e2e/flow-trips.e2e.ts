@@ -69,9 +69,8 @@ async function expectStageCard(card: Locator, index: number, name: string) {
 }
 
 /**
- * A stage with a route gives its distance on its card. Its files are no longer there for anyone:
- * the « GPS » button is offered only to a reader who takes part in the trip (docs/LEDGER_*.md
- * WEB-167, R7), and none of these readers does — the route's page keeps the downloads.
+ * A stage with a route gives its distance on its card; its « GPS » button is there for any reader,
+ * even once the stage is over (docs/LEDGER_*.md WEB-327, the rule of WEB-286).
  */
 const routeFiles = (card: Locator) => card.getByText(/^[\d\s\u00a0\u202f,.]+[\s\u00a0]km$/)
 

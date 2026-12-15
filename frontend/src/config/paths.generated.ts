@@ -395,6 +395,12 @@ export const paths = {
       default: return `/teams/${teamSlug}/trips/${tripSlug}`
     }
   },
+  tripMap: (teamSlug: string, tripSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/equipes/${teamSlug}/voyages/${tripSlug}/carte`
+      default: return `/teams/${teamSlug}/trips/${tripSlug}/map`
+    }
+  },
   tripEdit: (teamSlug: string, tripSlug: string) => {
     switch (getCurrentLocale()) {
       case 'fr': return `/equipes/${teamSlug}/voyages/${tripSlug}/modifier`
@@ -621,6 +627,7 @@ export const pathVariants = {
   rideProgram: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/ride-program`, fr: `/equipes/${teamSlug}/admin/programme-sorties` }),
   tripNew: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/trips/new`, fr: `/equipes/${teamSlug}/voyages/nouveau` }),
   trip: (teamSlug: string, tripSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/trips/${tripSlug}`, fr: `/equipes/${teamSlug}/voyages/${tripSlug}` }),
+  tripMap: (teamSlug: string, tripSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/trips/${tripSlug}/map`, fr: `/equipes/${teamSlug}/voyages/${tripSlug}/carte` }),
   tripEdit: (teamSlug: string, tripSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/trips/${tripSlug}/edit`, fr: `/equipes/${teamSlug}/voyages/${tripSlug}/modifier` }),
   stage: (teamSlug: string, tripSlug: string, stageSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/trips/${tripSlug}/stages/${stageSlug}`, fr: `/equipes/${teamSlug}/voyages/${tripSlug}/etapes/${stageSlug}` }),
   stageMap: (teamSlug: string, tripSlug: string, stageSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/trips/${tripSlug}/stages/${stageSlug}/map`, fr: `/equipes/${teamSlug}/voyages/${tripSlug}/etapes/${stageSlug}/carte` }),

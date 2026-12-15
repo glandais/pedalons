@@ -6,6 +6,13 @@ import type { RouteWeatherSelection } from '@/components/weather'
 export const CHILD_WEATHER_ANCHOR = 'meteo'
 
 /**
+ * Below md the map, its profile and the pictures load above `#meteo` after the first scroll: a
+ * page whose weather block sits under them (a ride, a trip of one stage) keeps following the
+ * layout for this long (docs/LEDGER_*.md WEB-134, WEB-325).
+ */
+export const WEATHER_ANCHOR_SETTLE_MS = 4000
+
+/**
  * The forecast point the map and the « Heure par heure » table share (ledger WEB-117): the row
  * selected in the table, and the checkpoint (its `index`) whose badge is lit and popup open on the
  * map in the Météo mode — closing the popup leaves the row selected. Held for one child: another

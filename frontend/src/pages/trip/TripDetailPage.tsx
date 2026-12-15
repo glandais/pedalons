@@ -3,8 +3,8 @@ import { useParams, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../../config/paths'
 import { Box, Button, Container, Stack, Title, Text } from '@mantine/core'
-import { useTripDetailData } from './tripDetailData'
-import { ReportTargetType, Status } from '@/api/dto'
+import { soloTripRoute, useTripDetailData } from './tripDetailData'
+import { ReportTargetType } from '@/api/dto'
 import { useAuth } from '../../hooks/useAuth'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
@@ -19,11 +19,19 @@ import { formatPublicationSpan } from '../../utils/publicationTiming'
 import { useEffectiveTimezone } from '../../utils/dateFormat'
 import { DepartureBlock } from '../../components/common/DepartureBlock'
 import { CommentSection } from '../../components/comment'
+import { useScrollToAnchor } from '../../hooks/useScrollToAnchor'
+import {
+  CHILD_WEATHER_ANCHOR,
+  WEATHER_ANCHOR_SETTLE_MS,
+  useWeatherFocus,
+} from '@/components/publication/useWeatherFocus'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { TripOverviewMap } from '@/components/trip/TripOverviewMap'
+import { RouteMapPanel } from '@/components/route/RouteMapPanel'
+import { withMapColor } from '@/hooks/filters/mapColorFilters'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { RouteWeatherSection } from '@/components/weather/RouteWeatherSection'
-import { tripOffersWind } from '@/lib/tripWeatherOnMap'
+import { soloTripWindLeg, tripOffersWind } from '@/lib/tripWeatherOnMap'
 import { useTripMembership } from '@/hooks/useTripMembership'
 import { AccessAlerts } from '@/components/publication/AccessAlerts'
 import { InstructionsBlock } from '@/components/publication/InstructionsBlock'
@@ -56,10 +64,12 @@ export function TripDetailPage() {
     team: teamQuery,
     trip: tripQuery,
     weather: weatherQuery,
+    routesBySlug,
   } = useTripDetailData(teamSlug, tripSlug)
   const { data: trip, isLoading: isLoadingTrip, error, refetch } = tripQuery
-  // The team itself only when the trip says it answers the reader (docs/LEDGER_*.md WEB-166): it
-  // decides the features redirect; everything shown comes from the trip's embedded summary.
+  // The page draws as soon as the trip is read, from its embedded team summary (docs/LEDGER_*.md
+  // WEB-166, WEB-326). The team itself is read only when the trip read fails: a team that switched
+  // trips or routes off refuses the trip, and the member goes back to the team (WEB-230).
   const { data: fullTeam, isLoading: isLoadingTeam } = teamQuery
   const team = trip?.team
 
@@ -97,16 +107,35 @@ export function TripDetailPage() {
     return strokes
   }, [mapItems, palette])
 
+  // One leg in all: the trip's only stage, or the trip's own route without stages.
+  const stageCount = trip?.stages?.length ?? 0
+  const onlyStage = stageCount === 1 ? trip?.stages[0] : undefined
+  const singleLeg =
+    stageCount <= 1 && weatherQuery.data?.stages.length === 1
+      ? weatherQuery.data.stages[0]
+      : undefined
+  // A trip of one stage with a route, or riding its own route without stages, is drawn as a solo
+  // ride is (WEB-79): the lone route's map, its profile and layers, its own fullscreen map.
+  const solo = soloTripRoute(trip)
+  // The map and its « Heure par heure » share their point (WEB-117).
+  const weatherFocus = useWeatherFocus(onlyStage?.id ?? trip?.id, singleLeg?.leg)
+
+  // `#meteo`: a trip of one stage (or none) unrolls its weather below the map; the link to it
+  // (a card, the app) lands once the trip is read and the weather no longer loads (WEB-325).
+  useScrollToAnchor(CHILD_WEATHER_ANCHOR, !!trip && !!team && !weatherQuery.isLoading, {
+    settleMs: WEATHER_ANCHOR_SETTLE_MS,
+  })
+
   if (fullTeam && (!fullTeam.enableTrips || !fullTeam.enableRoutes)) {
     return <Navigate to={paths.team(teamSlug!)} replace />
   }
 
-  if (isLoadingTeam || isLoadingTrip || error || !trip || !team) {
+  if (isLoadingTrip || (!!error && isLoadingTeam) || error || !trip || !team) {
     return (
       <Container size="xl" py="xl">
         <QueryStateBoundary
           replacesPage
-          isLoading={isLoadingTeam || isLoadingTrip}
+          isLoading={isLoadingTrip || (!!error && isLoadingTeam)}
           isError={!!error}
           error={error}
           isNotFound={!trip}
@@ -134,15 +163,10 @@ export function TripDetailPage() {
   const hasJoined = !!user && trip.registered
   // Not once it is over: the server refuses it (TRIP_FINISHED, docs/LEDGER_*.md API-161), as a ride
   // that has left (RIDE_PAST). Leaving stays open.
-  // One leg in all: the trip's only stage, or the trip's own route without stages.
-  const stageCount = trip.stages?.length ?? 0
-  const onlyStage = stageCount === 1 ? trip.stages[0] : undefined
-  const singleLeg =
-    stageCount <= 1 && weatherQuery.data?.stages.length === 1
-      ? weatherQuery.data.stages[0]
-      : undefined
   // `canRegister` is exact on a detail: a member, the trip published and not finished.
   const canJoinTrip = !!permissions.canRegister && !hasJoined
+  // Its Météo mode on that map, by the stage's own rule (WEB-118)
+  const soloWindLeg = solo ? soloTripWindLeg(trip, weatherQuery.data) : undefined
 
   return (
     <Container size="xl" py="xl">
@@ -196,7 +220,9 @@ export function TripDetailPage() {
           stages and who takes part in the side column, the map sticky beside it on md+, filling
           the visible height; stacked below md, map first. */}
       <Box
-        className={mapItems.length > 0 ? 'detail-layout' : 'detail-layout detail-layout--no-map'}
+        className={
+          solo || mapItems.length > 0 ? 'detail-layout' : 'detail-layout detail-layout--no-map'
+        }
         mb={{ base: 'md', sm: 'lg' }}
       >
         <Stack className="detail-side" gap="lg">
@@ -215,11 +241,11 @@ export function TripDetailPage() {
                     index={index}
                     teamSlug={teamSlug!}
                     tripSlug={trip.slug}
-                    onHover={hoverStage}
-                    isHighlighted={litStageId === stage.id}
+                    onHover={solo ? undefined : hoverStage}
+                    isHighlighted={!solo && litStageId === stage.id}
                     weather={weatherQuery.data?.stages.find((w) => w.stageId === stage.id)?.summary}
-                    riding={hasJoined && trip.status !== Status.CANCELLED}
-                    trackStroke={stageStrokes.get(stage.id)}
+                    // A lone route's map is graded, not coloured: the bar would match nothing (WEB-324).
+                    trackStroke={solo ? undefined : stageStrokes.get(stage.id)}
                   />
                 ))}
               </Stack>
@@ -245,19 +271,47 @@ export function TripDetailPage() {
 
         {/* With a forecast, its Météo mode: every stage by its own wind (WEB-118). Its
             switch sits under the map: the --switch height keeps room for it. */}
-        {mapItems.length > 0 && (
-          <Box className="detail-map detail-map--fill detail-map--switch">
-            <TripOverviewMap
-              trip={trip}
-              items={mapItems}
+        {solo ? (
+          // A lone route: its map, its profile, its Météo mode, and its own fullscreen map in the
+          // mode the line is in — the stage's, or the trip's when it has no stage (WEB-324).
+          <Box className="detail-map detail-map--fill detail-map--solo">
+            <RouteMapPanel
               teamSlug={teamSlug!}
-              weather={weatherQuery.data}
-              highlightedItemId={litStageId}
-              onItemHover={setHighlightedStageId}
-              selectedItemId={selectedStageId}
-              onItemSelect={chooseStage}
+              routeSlug={solo.routeSlug}
+              route={routesBySlug.get(solo.routeSlug)}
+              leg={soloWindLeg}
+              attribution={soloWindLeg ? weatherQuery.data?.attribution : undefined}
+              timezone={solo.stage?.timezone ?? trip.timezone}
+              subject="stage"
+              // The point shared with the « Heure par heure » below (WEB-117)
+              selectedCheckpoint={weatherFocus.open}
+              onSelectCheckpoint={weatherFocus.selectFromMap}
+              fullscreenPath={(color) =>
+                withMapColor(
+                  solo.stage
+                    ? paths.stageMap(team.slug, trip.slug, solo.stage.slug)
+                    : paths.tripMap(team.slug, trip.slug),
+                  color
+                )
+              }
+              heightVariant="sticky"
             />
           </Box>
+        ) : (
+          mapItems.length > 0 && (
+            <Box className="detail-map detail-map--fill detail-map--switch">
+              <TripOverviewMap
+                trip={trip}
+                items={mapItems}
+                teamSlug={teamSlug!}
+                weather={weatherQuery.data}
+                highlightedItemId={litStageId}
+                onItemHover={setHighlightedStageId}
+                selectedItemId={selectedStageId}
+                onItemSelect={chooseStage}
+              />
+            </Box>
+          )
         )}
       </Box>
 
@@ -265,7 +319,11 @@ export function TripDetailPage() {
           here, full width before the comments, as a solo ride does its group's (WEB-155). Its
           stage page keeps the same section. */}
       {singleLeg && (
-        <Box id="meteo" mb="lg" style={{ scrollMarginTop: 'var(--app-shell-header-height)' }}>
+        <Box
+          id={CHILD_WEATHER_ANCHOR}
+          mb="lg"
+          style={{ scrollMarginTop: 'var(--app-shell-header-height)' }}
+        >
           <ErrorBoundary variant="inline">
             <RouteWeatherSection
               subject="stage"
@@ -282,6 +340,8 @@ export function TripDetailPage() {
               isFetching={weatherQuery.isFetching}
               onRetry={() => void weatherQuery.refetch()}
               canEdit={canEdit}
+              selection={weatherFocus.selection}
+              onSelectionChange={weatherFocus.selectFromTable}
               titleId="trip-weather-title"
             />
           </ErrorBoundary>

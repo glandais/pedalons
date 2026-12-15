@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
   weather: undefined as unknown,
   view: {} as Record<string, unknown>,
   weatherSection: {} as Record<string, unknown>,
+  teamLoading: false,
 }))
 
 vi.mock('./stageDetailData', () => ({
@@ -38,7 +39,8 @@ vi.mock('./stageDetailData', () => ({
         enableTrips: true,
         enableRoutes: true,
       } as TeamDetailDto,
-      isLoading: false,
+      // The page never waits for it (docs/LEDGER_*.md WEB-326).
+      isLoading: state.teamLoading,
     },
     trip: { data: state.trip, isLoading: false, error: null, refetch: () => {} },
     route: {
@@ -147,6 +149,7 @@ describe('StageDetailPage — the page of a child, as a group (WEB-155)', () => 
     state.weather = tripWeather(weatherLeg(undefined))
     state.view = {}
     state.weatherSection = {}
+    state.teamLoading = false
   })
   afterEach(cleanup)
 
@@ -167,6 +170,12 @@ describe('StageDetailPage — the page of a child, as a group (WEB-155)', () => 
     state.trip = trip({ stages: stages(false) } as Partial<TripDto>)
     renderPage()
     expect(screen.getAllByTestId('notes-false')).toHaveLength(2)
+  })
+
+  it('draws as soon as the trip is read, without waiting for the team (WEB-326)', () => {
+    state.teamLoading = true
+    renderPage()
+    expect(screen.getByRole('heading', { level: 1, name: 'Étape 1' })).toBeTruthy()
   })
 
   it('has one header: the stage as the only h1, the trip named above it', () => {

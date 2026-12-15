@@ -739,6 +739,18 @@ routes:
     web: true
     mobile: true
     deeplink: true
+  # A trip without stages, riding its own route: that route's map in full screen (WEB-324), the
+  # Météo mode in `?color=`. Web only, like rideMap.
+  - id: tripMap
+    path:
+      en: /teams/{teamSlug}/trips/{tripSlug}/map
+      fr: /equipes/{teamSlug}/voyages/{tripSlug}/carte
+    params:
+      - teamSlug
+      - tripSlug
+    web: true
+    deeplink: true
+    appParent: trip
   - id: tripEdit
     path:
       en: /teams/{teamSlug}/trips/{tripSlug}/edit
