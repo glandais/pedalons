@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MantineProvider, getDefaultZIndex } from '@mantine/core'
+import { MantineProvider, Menu, getDefaultZIndex } from '@mantine/core'
+import type { ReactNode } from 'react'
 import type { TeamDetailDto } from '@/api/dto'
 import type { ComponentProps } from 'react'
 
@@ -26,12 +27,24 @@ vi.mock('../../planner/RoutePlannerField', () => ({
   RoutePlannerField: (props: {
     onPointsChange: (points: unknown[]) => void
     plannerRef?: { current: unknown }
+    touchMenuItems?: ReactNode
   }) => {
     seen.props = props as unknown as Record<string, unknown>
     if (props.plannerRef) {
       props.plannerRef.current = { snapshot: vi.fn(), appendPoint: seen.appendPoint }
     }
-    return <button onClick={() => props.onPointsChange([{}, {}])}>draw two points</button>
+    return (
+      <>
+        <button onClick={() => props.onPointsChange([{}, {}])}>draw two points</button>
+        {/* « Plus d'actions » of the fullscreen editor on a finger, kept open */}
+        <Menu opened>
+          <Menu.Target>
+            <button>more actions</button>
+          </Menu.Target>
+          <Menu.Dropdown>{props.touchMenuItems}</Menu.Dropdown>
+        </Menu>
+      </>
+    )
   },
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
@@ -161,6 +174,19 @@ describe('SheetDrawModal (WEB-250)', () => {
     it('shows no button without a placed finish, as for a loop', () => {
       renderWith({ start })
       expect(screen.queryByTestId('sheet-draw-finish')).toBeNull()
+      expect(screen.queryByTestId('sheet-draw-finish-menu')).toBeNull()
+    })
+
+    it("offers it in « Plus d'actions » of the editor on a finger, under the same rules", () => {
+      seen.appendPoint.mockReset()
+      renderWith({ start, finish })
+      const item = screen.getByTestId('sheet-draw-finish-menu')
+      expect(item.textContent).toBe("Finir à l'arrivée")
+      expect(item).toBeDisabled()
+      fireEvent.click(screen.getByText('draw two points'))
+      expect(screen.getByTestId('sheet-draw-finish-menu')).not.toBeDisabled()
+      fireEvent.click(screen.getByTestId('sheet-draw-finish-menu'))
+      expect(seen.appendPoint).toHaveBeenCalledWith(finish)
     })
   })
 })

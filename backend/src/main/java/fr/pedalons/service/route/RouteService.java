@@ -1223,6 +1223,7 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         .tagIds(tagIds)
         .sortBy(params.sortBy())
         .sortDir(params.sortDir())
+        .lastUsedExceptRide(params.lastUsedExceptRide())
         .includeDeleted(includeDeleted)
         .platformAdmin(isPlatformAdmin())
         .build();
@@ -1254,7 +1255,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
     ContentPermissions permissions = ContentPermissions.forList(pageCaller);
     // One more, only for the rows of teams the caller organises or administers
     // (docs/LEDGER_*.md API-232).
-    RouteLastUses lastUses = routeLastUseLookup.forPage(routes.items(), pageCaller);
+    RouteLastUses lastUses =
+        routeLastUseLookup.forPage(routes.items(), pageCaller, params.lastUsedExceptRide());
     // And at most one for the parents of the variants of the page (docs/LEDGER_*.md API-246).
     RouteLineages lineages =
         routeLineageLookup.forPage(

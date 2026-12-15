@@ -41,6 +41,8 @@ public record RouteQuery(
     // Sorting
     @Nullable RouteSortBy sortBy,
     @Nullable SortDirection sortDir,
+    // The slug of a ride of the route's team left out of LAST_USED (docs/LEDGER_*.md WEB-260)
+    @Nullable String lastUsedExceptRide,
     boolean includeDeleted,
     boolean platformAdmin)
     implements TeamEntityQueryInterface {}

@@ -159,6 +159,17 @@ describe('RouteChoicePanel (WEB-250)', () => {
     expect(screen.getByRole('option', { name: 'Ouest (vent prévu)' })).toBeTruthy()
   })
 
+  it('leaves the ride being filled in out of the last use, once its draft exists (WEB-260)', () => {
+    renderPanel(makeRoutes({}).routes)
+    expect(lastCall().params).not.toHaveProperty('lastUsedExceptRide')
+    cleanup()
+    renderPanel(makeRoutes({ context: { rideSlug: 'sortie-du-5' } }).routes)
+    expect(lastCall().params).toMatchObject({
+      lastUsedExceptRide: 'sortie-du-5',
+      sortBy: 'LAST_USED',
+    })
+  })
+
   it('preselects nothing when the practice and the wind are unknown', () => {
     renderPanel(makeRoutes({ context: { wind: undefined, windSpeedText: undefined } }).routes)
     const { params } = lastCall()
