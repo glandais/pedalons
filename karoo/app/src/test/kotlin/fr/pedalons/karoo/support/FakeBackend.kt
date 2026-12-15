@@ -1,10 +1,12 @@
 package fr.pedalons.karoo.support
 
+import io.hammerhead.karooext.models.OnHttpResponse
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
 import io.ktor.http.content.OutgoingContent
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
@@ -61,30 +63,52 @@ class FakeBackend {
     fun syncRequests() = requests.filter { it.method == "POST" && it.path.endsWith("/sync") }
 
     fun engine(): MockEngine = MockEngine { request ->
-        val recorded = request.record()
-        requests += recorded
-        val reply =
-            when {
-                recorded.method == "POST" && recorded.path == "/api/device/oauth/device" ->
-                    deviceCode(recorded)
-                recorded.method == "POST" && recorded.path == "/api/device/oauth/token" ->
-                    if (recorded.isRefresh) refresh(recorded) else devicePoll(recorded)
-                recorded.method == "GET" && recorded.path == "/api/device/me" -> me(recorded)
-                recorded.method == "GET" && recorded.path == "/api/device/routes" ->
-                    routes(recorded)
-                recorded.method == "POST" &&
-                    recorded.path.startsWith("/api/device/routes/") &&
-                    recorded.path.endsWith("/sync") -> sync(recorded)
-                else -> {
-                    unexpected += recorded
-                    Reply(404, "unexpected request")
-                }
-            }
+        val reply = handle(request.record())
         respond(
             reply.body,
             HttpStatusCode.fromValue(reply.status),
             headersOf(HttpHeaders.ContentType, "application/json"),
         )
+    }
+
+    /**
+     * The same endpoints answering the real `ktor-client-karoo` engine, through
+     * [ShadowKarooSystemService.http]: the request as the Karoo service receives it is recorded in
+     * [requests] like one of the [engine], so a test asserts the same way on both engines.
+     */
+    suspend fun karooAnswer(request: OnHttpResponse.MakeHttpRequest): KarooHttpAnswer {
+        val url = Url(request.url)
+        val reply =
+            handle(
+                RecordedRequest(
+                    method = request.method,
+                    path = url.encodedPath,
+                    query = url.parameters.entries().associate { it.key to it.value.first() },
+                    bearer = request.header(HttpHeaders.Authorization)?.removePrefix("Bearer "),
+                    body = request.body?.decodeToString() ?: "",
+                ),
+            )
+        return KarooHttpAnswer.Complete(reply.status, body = reply.body)
+    }
+
+    /** Records [recorded], then answers it as the endpoint it targets. */
+    suspend fun handle(recorded: RecordedRequest): Reply {
+        requests += recorded
+        return when {
+            recorded.method == "POST" && recorded.path == "/api/device/oauth/device" ->
+                deviceCode(recorded)
+            recorded.method == "POST" && recorded.path == "/api/device/oauth/token" ->
+                if (recorded.isRefresh) refresh(recorded) else devicePoll(recorded)
+            recorded.method == "GET" && recorded.path == "/api/device/me" -> me(recorded)
+            recorded.method == "GET" && recorded.path == "/api/device/routes" -> routes(recorded)
+            recorded.method == "POST" &&
+                recorded.path.startsWith("/api/device/routes/") &&
+                recorded.path.endsWith("/sync") -> sync(recorded)
+            else -> {
+                unexpected += recorded
+                Reply(404, "unexpected request")
+            }
+        }
     }
 
     private fun HttpRequestData.record(): RecordedRequest {
@@ -103,3 +127,7 @@ class FakeBackend {
         )
     }
 }
+
+/** A header of [this] request, its name read without case as HTTP does. */
+fun OnHttpResponse.MakeHttpRequest.header(name: String): String? =
+    headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
