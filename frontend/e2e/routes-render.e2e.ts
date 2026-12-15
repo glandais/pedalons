@@ -546,6 +546,16 @@ const screens: Record<string, Screen> = {
     denied: denies(BELOW_ORGANIZER, teamHome(NOT_ORGANIZER)),
     guards: teamAdminNav,
   },
+  rideProgram: {
+    roles: ORGANIZERS,
+    sees: async (main, d, page) => {
+      await currentTab(page, "Navigation de la gestion de l'équipe", 'Programme')
+      await heading('Programme de sorties')(main)
+      await expect(main.getByText(d.template.name)).toBeVisible()
+    },
+    denied: denies(BELOW_ORGANIZER, teamHome(NOT_ORGANIZER)),
+    guards: teamAdminNav,
+  },
   // The template pages send a refused role to the templates list, whose admin layout sends it on.
   rideTemplateNew: {
     roles: ORGANIZERS,

@@ -122,7 +122,9 @@ const RIDE = {
   timezone: 'Europe/Paris',
   status: 'DRAFT',
   templateId: 'tpl1',
-  groups: [
+  // A list row: the groups come in groupSummaries only.
+  groups: [],
+  groupSummaries: [
     { id: 'rg1', name: 'A', sortOrder: 0, routeSlug: 'monts' },
     { id: 'rg2', name: 'B', sortOrder: 1 },
   ],
