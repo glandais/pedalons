@@ -94,8 +94,13 @@ services:
   # redeposit; generations and A to B routes are unchanged. Under 1.18 the backend sees no `edit`
   # in the capabilities and never offers « Retoucher » (OPS-69). Its tile index cache is
   # ORD_GENERATOR__EDIT_INDEX_CACHE_MB (64 by default), inside the 3G below, not measured there.
+  # 1.19.0 (api 1.18): option `named_features` of POST /v1/route-details (OPS-84): passes, saddles,
+  # peaks, places and ski resorts near the track, read in <name>.ordn (`ord-graph-build named`,
+  # docs/OPERATIONS.md "Building a graph"). Without that file the option answers with the warning
+  # `named_features_unavailable` and `capabilities.named_features.enabled` is false; everything else
+  # is unchanged. No graph to rebuild: the .ordn is added beside the files being served.
   osm-route-details:
-    image: ghcr.io/glandais/osm-route-details:1.18.0
+    image: ghcr.io/glandais/osm-route-details:1.19.0
     networks:
       - shared
     environment:
@@ -103,6 +108,7 @@ services:
       ORD_GENERATOR__VIEW_ROAD: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.road.ordv
       ORD_GENERATOR__VIEW_GRAVEL: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.gravel.ordv
       ORD_GENERATOR__COVERAGE_POLY: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.poly
+      ORD_GENERATOR__NAMED_FEATURES: /var/lib/osm-route-details/graph/${ORD_GRAPH_NAME:-absent}.ordn
       # docs/LEDGER_*.md SEC-52: the namespaces allowed to CREATE their storage here, by their ns8
       # (8 hex characters, the label each backend logs at start: « Route generator: namespace
       # ns8=… »). Without it any container of the `shared` network may deposit under a key of its

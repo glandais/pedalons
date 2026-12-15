@@ -19,7 +19,22 @@ et `natural=peak` (`extract_objects`) pour les attracteurs, mais n'en garde que 
 Le backend n'a aucune donnée OSM : faire la recherche chez lui créerait une deuxième chaîne d'extraction
 (extrait, table PostGIS, rafraîchissement).
 
-À faire dans osm-route-details :
+**Livré dans osm-route-details 1.19.0 (api 1.18) le 2026-12-15**, image publiée et épinglée dans
+`docker-compose.shared.yml` (`ORD_GENERATOR__NAMED_FEATURES` = `<ORD_GRAPH_NAME>.ordn`). Il reste à :
+
+- construire `<nom>.ordn` sur l'extrait de la planète servi (`ord-graph-build named --pbf <extrait> --graph
+  <nom>.ordg --check`, `docs/OPERATIONS.md` « Building a graph » ; France : 107 s, 0,7 Go, 43 Mo), le copier en
+  0444 à côté du graphe, puis déployer la pile partagée (`scripts/deploy.sh --shared`). Sans ce fichier,
+  l'option répond `named_features_unavailable`, le reste du service est inchangé ;
+- vérifier `capabilities.named_features.enabled` et un appel sur le Tourmalet.
+
+Écart avec la demande ci-dessous : `ele_dem` est lu **à la requête**, pour les seuls objets rendus, sur le terrain
+du profil (IGN en `full`, Mapterhorn en `fast`), et non à l'extraction (des millions de tuiles pour la planète) ;
+il se compare donc directement à `points[].ele`. Points à connaître côté backend : une station peut sortir deux
+fois (relation et way, « Grand Tourmalet ») ; le haut du Ventoux porte aussi un `mountain_pass` « Mont Ventoux » ;
+`on_route` est géométrique (sur une voie du graphe et à 25 m au plus de la trace).
+
+Demande d'origine, dans osm-route-details :
 
 - **Extraire** à la construction du graphe les nœuds `mountain_pass=yes`, `natural=saddle`, `natural=peak`
   (et l'ancien `natural=col`, déprécié) qui portent un `name`, avec `name:fr`, `ele` (facultatif : environ

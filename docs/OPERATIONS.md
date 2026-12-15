@@ -1359,7 +1359,9 @@ for Pays de la Loire, 1.85 + 0.87 + 1.43 GB for France), named from one stem: `<
 `<name>.gravel.ordv`, `<name>.poly`, and since 1.14.0 `<name>.ordi`, the prebuilt tile index (`ord-graph-build index`;
 without it the service rebuilds the index at each start, seconds for France but 37 minutes and more than the 3G limit
 for the planet), plus the two attractor files `<name>.road.orda` and `<name>.gravel.orda` (absent, the attractors are
-only unavailable). The stem is `ORD_GRAPH_NAME` in `~/shared/.env`, which `scripts/deploy.sh --shared`
+only unavailable), and since 1.19.0 `<name>.ordn`, the named features (passes, peaks, places, ski resorts) that
+`named_features` of `POST /v1/route-details` returns (OPS-84; absent, that option only answers
+`named_features_unavailable`). The stem is `ORD_GRAPH_NAME` in `~/shared/.env`, which `scripts/deploy.sh --shared`
 already reads; without it the generator is off (the service starts and serves the altitude, and the
 generator answers `data_unavailable`, so `GENERATOR_UNAVAILABLE`). `scripts/deploy.sh --shared`
 creates `./data/osm-route-details-graph` before `docker stack deploy`: Swarm does not create the source of a
@@ -1369,6 +1371,9 @@ bind mount, and a task whose source is missing does not start (the altitude woul
 80 s and 4.4 GB of memory for the graph, 47 s and 6.2 GB for the views, never on the server):
 `ord-graph-build build --pbf <extract>.osm.pbf --region <name>` then `ord-graph-build views --graph
 <file>.ordg --views road,gravel`; the polygon is the `.poly` Geofabrik publishes beside the extract.
+The named features: `ord-graph-build named --pbf <extract>.osm.pbf --graph <file>.ordg --check` writes
+`<file>.ordn` beside the graph, from the same extract (it refuses another one); 107 s, 0.7 GB of memory and 43 MB for
+France. The table is ODbL-derived: it stays in the service, only single names leave it.
 Since 1.9.1 the service maps the files and loads only the tiles around a request, under
 `ORD_GENERATOR__MEMORY_BUDGET_MB` (800 by default): the size of the graph no longer drives its memory,
 but the page cache must be able to hold the tiles in use, so keep the files on a local disk.
