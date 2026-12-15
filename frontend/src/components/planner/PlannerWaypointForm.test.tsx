@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { PlannerWaypointForm } from './PlannerWaypointForm'
 
@@ -14,6 +14,11 @@ vi.mock('@/hooks/useUnits', () => ({
     distance: (m: number) => `${m / 1000} km`,
     elevation: (m: number) => `${m} m`,
   }),
+}))
+
+const responsive = vi.hoisted(() => ({ isMobile: false }))
+vi.mock('@/hooks/useResponsive', () => ({
+  useResponsive: () => ({ isMobile: responsive.isMobile }),
 }))
 
 function renderForm(props: Partial<React.ComponentProps<typeof PlannerWaypointForm>> = {}) {
@@ -37,7 +42,10 @@ function renderForm(props: Partial<React.ComponentProps<typeof PlannerWaypointFo
 const nameInput = () => screen.getByLabelText('planner.waypoint.form.name') as HTMLInputElement
 
 describe('PlannerWaypointForm', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    responsive.isMobile = false
+  })
 
   it('pre-selects REGROUP for a new point and counts the characters', async () => {
     renderForm()
@@ -120,6 +128,31 @@ describe('PlannerWaypointForm', () => {
     renderForm()
     await screen.findByRole('dialog')
     expect(screen.queryByRole('button', { name: 'planner.waypoint.form.delete' })).toBeNull()
+  })
+
+  it('on a phone, « delete » is an icon in the stuck bar (WEB-336)', async () => {
+    const editing = {
+      mode: 'edit',
+      initial: { type: 'CAFE', name: 'Café', description: '' },
+    } as const
+    responsive.isMobile = true
+    const onDelete = vi.fn()
+    const { unmount } = renderForm({ ...editing, onDelete })
+    await screen.findByRole('dialog')
+    const icon = within(screen.getByTestId('sticky-actions')).getByRole('button', {
+      name: 'planner.waypoint.form.delete',
+    })
+    expect(icon.textContent).toBe('')
+    fireEvent.click(icon)
+    expect(onDelete).toHaveBeenCalledTimes(1)
+    unmount()
+
+    responsive.isMobile = false
+    renderForm({ ...editing, onDelete })
+    await screen.findByRole('dialog')
+    expect(screen.getByRole('button', { name: 'planner.waypoint.form.delete' }).textContent).toBe(
+      'planner.waypoint.form.delete'
+    )
   })
 
   it('says where the point is, and offers to put it back on the route only when it is off it', async () => {

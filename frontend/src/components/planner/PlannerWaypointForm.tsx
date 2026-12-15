@@ -1,7 +1,10 @@
+import { IconTrash } from '@tabler/icons-react'
+import { useResponsive } from '@/hooks/useResponsive'
 import { StickyActions } from '@/components/common/StickyActions'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ActionIcon,
   Button,
   Group,
   Modal,
@@ -83,6 +86,8 @@ function FormBody({
 }: PlannerWaypointFormProps) {
   const { t } = useTranslation()
   const { distance: formatDistance } = useUnits()
+  const { isMobile } = useResponsive()
+  const deletable = mode === 'edit' && !!onDelete
   const [type, setType] = useState<WaypointType>(initial?.type ?? WaypointType.REGROUP)
   const [name, setName] = useState(initial?.name ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
@@ -189,8 +194,8 @@ function FormBody({
           </Stack>
         )}
 
-        {/* Out of the stuck bar: on a phone its label took a second row there */}
-        {mode === 'edit' && onDelete && (
+        {/* With its label it would take a second row in the stuck bar: there, on a phone, an icon */}
+        {deletable && !isMobile && (
           <Button
             variant="light"
             color="red"
@@ -203,6 +208,19 @@ function FormBody({
         )}
         <StickyActions in="modal">
           <Group gap="xs" justify="flex-end">
+            {deletable && isMobile && (
+              <ActionIcon
+                variant="light"
+                color="red"
+                size="input-sm"
+                mr="auto"
+                aria-label={t('planner.waypoint.form.delete')}
+                onClick={onDelete}
+                disabled={busy}
+              >
+                <IconTrash size={18} />
+              </ActionIcon>
+            )}
             <Button variant="default" onClick={onClose}>
               {t('actions.cancelAction')}
             </Button>
