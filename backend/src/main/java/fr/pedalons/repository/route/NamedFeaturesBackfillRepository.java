@@ -1,5 +1,6 @@
 package fr.pedalons.repository.route;
 
+import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.infrastructure.hibernate.JsonbMapper;
@@ -68,6 +69,19 @@ public class NamedFeaturesBackfillRepository {
             .setParameter("id", trackId)
             .getResultList();
     return rows.isEmpty() ? List.of() : (List<GpxTrack.TrackPoint>) rows.getFirst();
+  }
+
+  /** The stored climbs of a track, detected on its stored points; none when it is gone. */
+  @SuppressWarnings("unchecked")
+  public List<ClimbData> climbs(long trackId) {
+    List<Object> rows =
+        entityManager
+            .createQuery("select t.climbs from GpxTrack t where t.id = :id", Object.class)
+            .setParameter("id", trackId)
+            .getResultList();
+    return rows.isEmpty() || rows.getFirst() == null
+        ? List.of()
+        : (List<ClimbData>) rows.getFirst();
   }
 
   /**

@@ -22,6 +22,7 @@ import io.github.glandais.engine.path.PointPerDistance;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -253,7 +254,11 @@ public class GpxPipeline {
       Path simplified = PathSimplifierJvm.simplify(dense.path(), 3.0, 3.0);
       LOG.debugv("Simplified {0} to {1} points (Douglas-Peucker)", name, simplified.getSize());
       return new Processed(
-          simplified, dense.fallbackAfterErrorKm(), null, dense.edges(), dense.namedFeatures());
+          simplified,
+          dense.fallbackAfterErrorKm(),
+          null,
+          dense.edges(),
+          placesNearClimbs(dense.namedFeatures(), simplified));
     }
     // The same path as simplify, which delegates to it: the indices are what anchors the surface
     PathSimplifier.Simplified simplified =
@@ -265,7 +270,35 @@ public class GpxPipeline {
         dense.fallbackAfterErrorKm(),
         surfaceOf(dense, simplified, name),
         dense.edges(),
-        dense.namedFeatures());
+        placesNearClimbs(dense.namedFeatures(), simplified.getPath()));
+  }
+
+  /**
+   * {@code named} with its places pruned to the ends of the climbs of {@code path}, the processed
+   * path the caller detects its climbs on (docs/LEDGER_*.md API-282). Never fails the profile: an
+   * error keeps no place.
+   */
+  private @Nullable NamedFeaturesDocument placesNearClimbs(
+      @Nullable NamedFeaturesDocument named, Path path) {
+    if (named == null) {
+      return null;
+    }
+    try {
+      return NamedFeaturesDocuments.nearClimbs(named, climbs(path), trackPoints(path));
+    } catch (RuntimeException e) {
+      LOG.errorf(e, "Places near the climbs unreadable, none kept");
+      return NamedFeaturesDocuments.nearClimbs(named, List.of(), List.of());
+    }
+  }
+
+  private static List<GpxTrack.TrackPoint> trackPoints(Path path) {
+    List<GpxTrack.TrackPoint> points = new ArrayList<>(path.getSize());
+    for (int i = 0; i < path.getSize(); i++) {
+      points.add(
+          new GpxTrack.TrackPoint(
+              path.latitudeDeg(i), path.longitudeDeg(i), path.elevation(i), path.distance(i)));
+    }
+    return points;
   }
 
   /**
@@ -300,10 +333,12 @@ public class GpxPipeline {
    * NamedFeaturesDocument#tooShort}; a service that serves none, or whose answer carries no list,
    * gives null (try again later).
    *
+   * @param climbs the stored climbs of the track, detected on {@code points}: the places kept are
+   *     those near their ends (docs/LEDGER_*.md API-282)
    * @throws RouteDetailsException when the call failed: the backfill decides what to do of it
    */
   public @Nullable NamedFeaturesDocument namedFeaturesOf(
-      List<GpxTrack.TrackPoint> points, String name) {
+      List<GpxTrack.TrackPoint> points, List<ClimbData> climbs, String name) {
     Instant now = Instant.now();
     if (points.size() < 2 || length(points) < MIN_LENGTH_M) {
       return NamedFeaturesDocument.tooShort(now);
@@ -320,8 +355,10 @@ public class GpxPipeline {
         NamedFeaturesDocuments.from(response, RouteDetailsProfile.FAST.value(), now);
     if (document == null) {
       LOG.debugf("osm-route-details answered no named features for %s", name);
+      return null;
     }
-    return document;
+    // The stored climbs were detected on these very points
+    return NamedFeaturesDocuments.nearClimbs(document, climbs, points);
   }
 
   private static double length(List<GpxTrack.TrackPoint> points) {

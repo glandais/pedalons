@@ -20,10 +20,13 @@ import org.jspecify.annotations.Nullable;
  * of a geocoding would be, and they are never served as a database: what a client receives is the
  * name of one object per climb, with its source ({@code ClimbDto.nameSource}).
  *
- * <p>Places (village, hamlet, ski resort…) are not stored: a kilometre of radius and dozens of
- * hamlets per valley would weigh a column read with every route, and no climb is named after them in
- * this lot. Naming a climb after a place is ledger {@code API-282}, which will bump {@link #VERSION}
- * and recompute (a call per track).
+ * <p>Places are stored only <b>near the ends of the climbs</b> ({@link #PLACE_RADIUS_M}): a ski
+ * resort, town, village or hamlet near a climb's top ({@link #TOP_PLACE_TYPES}), a town or village
+ * near its foot ({@link #FOOT_PLACE_TYPES}). Nothing names a climb after them yet; they are kept so
+ * that ledger {@code API-282} (a climb to a resort, the side a climb is ridden from) changes the
+ * rules on read without a second call per track. Along the whole track, a kilometre of radius would
+ * keep dozens of hamlets and localities per valley in a column read with every route. Localities
+ * are never kept.
  *
  * <p>A release must read what a later one wrote (hypersistence's mapper fails on unknown
  * properties), so every level ignores them; {@code status} is a string, not an enum, so that a
@@ -57,10 +60,20 @@ public record NamedFeaturesDocument(
   public static final String STATUS_TOO_SHORT = "too_short";
   public static final String STATUS_ERROR = "error";
 
-  /** The types kept: the ones a climb is named after. */
+  /** The relief types, kept along the whole track: the ones a climb is named after. */
   public static final Set<String> STORED_TYPES = Set.of("pass", "saddle", "peak");
 
-  /** At most this many are kept, the closest to the track first. */
+  /** The places kept near a climb's top (docs/LEDGER_*.md API-282). */
+  public static final Set<String> TOP_PLACE_TYPES =
+      Set.of("winter_sports", "town", "village", "hamlet");
+
+  /** The places kept near a climb's foot, the side it is ridden from (docs/LEDGER_*.md API-282). */
+  public static final Set<String> FOOT_PLACE_TYPES = Set.of("town", "village");
+
+  /** How far from a climb's top or foot a place is kept: the engine's radius for places. */
+  public static final double PLACE_RADIUS_M = 1000;
+
+  /** At most this many relief objects are kept, the closest to the track first. */
   public static final int MAX_FEATURES = 500;
 
   /**

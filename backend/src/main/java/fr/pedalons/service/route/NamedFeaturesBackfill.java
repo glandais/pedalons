@@ -1,6 +1,7 @@
 package fr.pedalons.service.route;
 
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.infrastructure.lock.SessionAdvisoryLock;
@@ -178,8 +179,10 @@ public class NamedFeaturesBackfill {
     // A failure of the database is not the track's: it ends the pass, nothing is marked
     List<GpxTrack.TrackPoint> points =
         QuarkusTransaction.requiringNew().call(() -> repository.points(candidate.trackId()));
+    List<ClimbData> climbs =
+        QuarkusTransaction.requiringNew().call(() -> repository.climbs(candidate.trackId()));
     try {
-      NamedFeaturesDocument document = pipeline.namedFeaturesOf(points, candidate.name());
+      NamedFeaturesDocument document = pipeline.namedFeaturesOf(points, climbs, candidate.name());
       if (document != null) {
         return document;
       }

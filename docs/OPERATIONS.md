@@ -1236,8 +1236,11 @@ before it. Between two releases that both have it, leave it running through the 
 
 The named passes, saddles and peaks that name a climb (ledger `API-281`; `osm-route-details` api >=
 1.18, `named_features` option). Every track call of an import, a FAST save and an HD catch-up also
-asks for them, and the candidates (type, name, elevations, position; never a place) are stored in
-`gpx_tracks.named_features` and `gpx_previews.named_features` (a `NamedFeaturesDocument`, JSONB).
+asks for them, and the candidates (type, name, elevations, position) are stored in
+`gpx_tracks.named_features` and `gpx_previews.named_features` (a `NamedFeaturesDocument`, JSONB):
+the relief along the whole track, and the places only within 1 km of a climb's top (ski resort,
+town, village, hamlet) or foot (town, village), for ledger `API-282`, which will read them without a
+second call per track. Localities are never stored.
 The **name is chosen on read** (`ClimbNaming`): the author's waypoint first, else the OSM pass,
 saddle or peak at the top of the climb, so a waypoint added later still wins and the thresholds are
 tuned without calling the engine again. The gateway sends the option only when the capabilities

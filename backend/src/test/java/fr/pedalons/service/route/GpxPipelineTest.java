@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.common.GeoDistance;
+import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.enums.ElevationQuality;
@@ -742,7 +743,7 @@ class GpxPipelineTest extends AbstractBaseTest {
   void namedFeaturesOf_sendsTheStoredPoints_inFast_withTheSummaryOnly() {
     serveNamedFeatures();
 
-    NamedFeaturesDocument document = gpxPipeline.namedFeaturesOf(storedPoints(), "test");
+    NamedFeaturesDocument document = gpxPipeline.namedFeaturesOf(storedPoints(), List.of(), "test");
 
     assertEquals(1, FakeRouteDetailsClient.REQUESTS.size());
     RouteDetailsRequest request = FakeRouteDetailsClient.REQUESTS.getLast();
@@ -755,22 +756,62 @@ class GpxPipelineTest extends AbstractBaseTest {
     assertEquals("Col du Test", document.features().getFirst().name());
   }
 
+  private static NamedFeature place(String type, String name, double lat, double lon, double dM) {
+    return new NamedFeature(
+        type,
+        name,
+        null,
+        null,
+        60.0,
+        "mapterhorn",
+        "node",
+        name.hashCode(),
+        null,
+        lat,
+        lon,
+        dM,
+        0,
+        false,
+        false);
+  }
+
+  @Test
+  void namedFeaturesOf_keepsThePlacesNearTheEndsOfTheStoredClimbs_only() {
+    FakeRouteDetailsClient.apiVersion = "1.18";
+    // The stored points run east from -1.5536, 75 m apart: the climb tops out at the 17th
+    FakeRouteDetailsClient.namedFeaturesOf =
+        request ->
+            List.of(
+                col("Col du Test", 100),
+                place("village", "Au sommet", 47.2190, -1.5376, 1200),
+                place("town", "Ailleurs", 47.2384, -1.5456, 600));
+    ClimbData climb = new ClimbData(300, 50, 1200, 150, 900, 100, 100, 0, 11, 11, List.of());
+
+    NamedFeaturesDocument document =
+        gpxPipeline.namedFeaturesOf(storedPoints(), List.of(climb), "test");
+
+    assertEquals(
+        List.of("Col du Test", "Au sommet"),
+        document.features().stream().map(NamedFeaturesDocument.Feature::name).toList());
+  }
+
   @Test
   void namedFeaturesOf_aServiceWithoutTheTable_isNull_aFailureThrows_aShortTrackIsTooShort() {
     FakeRouteDetailsClient.apiVersion = "1.18";
     FakeRouteDetailsClient.namedFeaturesEnabled = false;
-    assertNull(gpxPipeline.namedFeaturesOf(storedPoints(), "test"));
+    assertNull(gpxPipeline.namedFeaturesOf(storedPoints(), List.of(), "test"));
 
     serveNamedFeatures();
     FakeRouteDetailsClient.failFast = true;
     org.junit.jupiter.api.Assertions.assertThrows(
         fr.pedalons.infrastructure.routedetails.RouteDetailsException.class,
-        () -> gpxPipeline.namedFeaturesOf(storedPoints(), "test"));
+        () -> gpxPipeline.namedFeaturesOf(storedPoints(), List.of(), "test"));
 
     FakeRouteDetailsClient.failFast = false;
     FakeRouteDetailsClient.REQUESTS.clear();
     NamedFeaturesDocument tooShort =
-        gpxPipeline.namedFeaturesOf(List.of(new GpxTrack.TrackPoint(47.2, -1.5, 50, 0)), "test");
+        gpxPipeline.namedFeaturesOf(
+            List.of(new GpxTrack.TrackPoint(47.2, -1.5, 50, 0)), List.of(), "test");
     assertEquals(NamedFeaturesDocument.STATUS_TOO_SHORT, tooShort.status());
     assertTrue(FakeRouteDetailsClient.REQUESTS.isEmpty());
   }
