@@ -1,6 +1,7 @@
 package fr.pedalons.infrastructure.routedetails;
 
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Edge;
+import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.NamedFeature;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.OutputPoint;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Quality;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Segment;
@@ -44,6 +45,11 @@ import tools.jackson.databind.node.ObjectNode;
  *       gains cut with them (linearly, on the traversed length); the two halves of an edge a
  *       boundary cut, with the same nodes and offsets that meet, come out as one edge, whose
  *       typology survives where both halves agree;
+ *   <li>named features (api 1.18): the ones whose {@code d_m} falls in the core, moved like the
+ *       points; the same OSM object met on either side of a boundary, within {@link
+ *       #NAMED_DEDUPE_M} along the track, comes out once (the closest to the track), while two
+ *       passages of an out-and-back stay two. Their {@code d_m} is only kept for that and for
+ *       diagnosis: the climbs are matched to them by position (docs/LEDGER_*.md API-281);
  *   <li>{@code quality.structure_correction}: per structure type, the most telling status of the
  *       slices ({@code disabled}, then {@code unavailable}, {@code partial}, {@code applied}, {@code
  *       none_found}); its {@code counts} and {@code counts_by_source} are counted again on the
@@ -63,6 +69,9 @@ public final class RouteDetailsStitcher {
 
   /** An edge is complete when its offsets are within this of 0 and of its length. */
   static final double COMPLETE_TOLERANCE_M = 0.05;
+
+  /** The same object met twice within this along the track is one passage (a boundary's overlap). */
+  static final double NAMED_DEDUPE_M = 1000;
 
   private RouteDetailsStitcher() {}
 
@@ -86,6 +95,9 @@ public final class RouteDetailsStitcher {
     List<Edge> edges = new ArrayList<>();
     boolean anyEdges = false;
     boolean edgesFailed = false;
+    List<NamedFeature> named = new ArrayList<>();
+    boolean anyNamed = false;
+    boolean namedFailed = false;
     List<Structure> structures = new ArrayList<>();
     List<TerrainRange> terrain = new ArrayList<>();
     List<Warning> warnings = new ArrayList<>();
@@ -181,6 +193,21 @@ public final class RouteDetailsStitcher {
         }
       }
 
+      if (r.namedFeatures() != null && !namedFailed) {
+        try {
+          anyNamed = true;
+          for (NamedFeature f : r.namedFeatures()) {
+            if (f.dM() >= fromM && (f.dM() < toM || (last && f.dM() <= toM))) {
+              appendNamed(named, withD(f, f.dM() + shift));
+            }
+          }
+        } catch (RuntimeException ex) {
+          LOG.error("named features could not be stitched, dropped (profile kept)", ex);
+          namedFailed = true;
+          named.clear();
+        }
+      }
+
       Summary summary = r.summary();
       if (summary != null) {
         anySummary = true;
@@ -263,7 +290,52 @@ public final class RouteDetailsStitcher {
             List.copyOf(warnings),
             combineStructureCorrection(structureCorrections, anySummary ? structures : null)),
         anyEdges && !edgesFailed ? List.copyOf(edges) : null,
-        edgesFailed);
+        edgesFailed,
+        anyNamed && !namedFailed ? sortedByD(named) : null);
+  }
+
+  private static List<NamedFeature> sortedByD(List<NamedFeature> named) {
+    List<NamedFeature> sorted = new ArrayList<>(named);
+    sorted.sort(java.util.Comparator.comparingDouble(NamedFeature::dM));
+    return List.copyOf(sorted);
+  }
+
+  private static NamedFeature withD(NamedFeature f, double dM) {
+    return new NamedFeature(
+        f.type(),
+        f.name(),
+        f.nameFr(),
+        f.ele(),
+        f.eleDem(),
+        f.eleDemOrigin(),
+        f.osmType(),
+        f.osmId(),
+        f.wikidata(),
+        f.lat(),
+        f.lon(),
+        dM,
+        f.offsetM(),
+        f.onWay(),
+        f.onRoute());
+  }
+
+  /**
+   * {@code f} added, unless the same OSM object is already there within {@link #NAMED_DEDUPE_M}
+   * along the track (the overlap of two slices): the one closest to the track stays.
+   */
+  private static void appendNamed(List<NamedFeature> out, NamedFeature f) {
+    for (int i = 0; i < out.size(); i++) {
+      NamedFeature kept = out.get(i);
+      if (kept.osmId() == f.osmId()
+          && Objects.equals(kept.osmType(), f.osmType())
+          && Math.abs(kept.dM() - f.dM()) <= NAMED_DEDUPE_M) {
+        if (f.offsetM() < kept.offsetM()) {
+          out.set(i, f);
+        }
+        return;
+      }
+    }
+    out.add(f);
   }
 
   /**
@@ -357,7 +429,8 @@ public final class RouteDetailsStitcher {
         response.summary(),
         response.quality(),
         edges,
-        response.edgesDropped() || (edges == null && response.edges() != null));
+        response.edgesDropped() || (edges == null && response.edges() != null),
+        response.namedFeatures());
   }
 
   /**

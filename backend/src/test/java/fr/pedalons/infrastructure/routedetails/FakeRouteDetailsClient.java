@@ -4,6 +4,7 @@ import fr.pedalons.common.GeoDistance;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Edge;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.EdgeNode;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Meta;
+import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.NamedFeature;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.OutputPoint;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Quality;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Segment;
@@ -22,6 +23,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiFunction;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeFactory;
@@ -43,6 +45,12 @@ import tools.jackson.databind.node.JsonNodeFactory;
  * three answer points ({@code z14:<i>:<i>} nodes, a polyline6 of the points, the gains of the
  * terrain), unless {@link #edgesOf} replaces them or {@link #noEdges} drops them. Below 1.7 the
  * option is a 400, as the real service answers an unknown key.
+ *
+ * <p><b>Named features</b> (api 1.18): from {@link #apiVersion} 1.18 the capabilities carry a {@code
+ * named_features} section, {@code enabled} while {@link #namedFeaturesEnabled}. A request with the
+ * option gets {@link #namedFeaturesOf}'s list (empty by default); with the table not loaded it gets
+ * no list and a {@code named_features_unavailable} warning, as the real service. Below 1.18 the
+ * option is a 400, which proves the gateway leaves it out.
  *
  * <p>The switches are static, as the gateway bean holds one instance; a test that sets one calls
  * {@link #reset()} afterwards.
@@ -106,6 +114,16 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
   public static volatile @Nullable BiFunction<RouteDetailsRequest, List<OutputPoint>, List<Edge>>
       edgesOf = null;
 
+  /** While false the fake announces api 1.18 without its table of named features. */
+  public static volatile boolean namedFeaturesEnabled = true;
+
+  /**
+   * When set, the named features of an answer to a request that asks for them; the default is an
+   * empty list. {@code d_m} is the test's own.
+   */
+  public static volatile @Nullable Function<RouteDetailsRequest, List<NamedFeature>>
+      namedFeaturesOf = null;
+
   /** The options of the last request received, null before any. */
   public static volatile @Nullable RouteDetailsOptions lastOptions = null;
 
@@ -148,6 +166,8 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
     apiVersion = "1.7";
     noEdges = false;
     edgesOf = null;
+    namedFeaturesEnabled = true;
+    namedFeaturesOf = null;
     lastOptions = null;
     limits = RouteDetailsCapabilities.FALLBACK_LIMITS;
     REQUESTS.clear();
@@ -159,6 +179,10 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
     lastOptions = request.options();
     boolean edgesAsked = request.options() != null && request.options().wantsEdges();
     if (edgesAsked && !edgesSupported()) {
+      throw invalidInput();
+    }
+    boolean namedAsked = request.options() != null && request.options().wantsNamedFeatures();
+    if (namedAsked && !namedFeaturesSupported()) {
       throw invalidInput();
     }
     RouteDetailsProfile profile = request.effectiveProfile();
@@ -254,6 +278,20 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
     if (fallbackAfterError) {
       warnings.add(new Warning("terrain_fallback", "IGN failed (test)", 0.0, length));
     }
+    List<NamedFeature> named = null;
+    if (namedAsked) {
+      if (namedFeaturesEnabled) {
+        Function<RouteDetailsRequest, List<NamedFeature>> custom = namedFeaturesOf;
+        named = custom == null ? List.of() : custom.apply(request);
+      } else {
+        warnings.add(
+            new Warning(
+                RouteDetailsResponse.WARNING_NAMED_FEATURES_UNAVAILABLE,
+                "table not loaded (test)",
+                null,
+                null));
+      }
+    }
 
     Summary summary =
         new Summary(
@@ -271,7 +309,21 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
         typology(request, d, length),
         summary,
         new Quality(terrain, warnings, null),
-        edgesAsked && !noEdges ? edges(request, points, latLon) : null);
+        edgesAsked && !noEdges ? edges(request, points, latLon) : null,
+        false,
+        named);
+  }
+
+  private static boolean namedFeaturesSupported() {
+    return new RouteDetailsCapabilities(
+            apiVersion,
+            null,
+            null,
+            null,
+            null,
+            null,
+            new RouteDetailsCapabilities.NamedFeaturesSection(true, List.of(), 25))
+        .supportsNamedFeatures();
   }
 
   private static boolean edgesSupported() {
@@ -394,7 +446,17 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
             true,
             edgesSupported()
                 ? new RouteDetailsCapabilities.EdgesFeature("z14", 14, 4096, 6)
-                : null));
+                : null),
+        null,
+        null,
+        namedFeaturesSupported()
+            ? new RouteDetailsCapabilities.NamedFeaturesSection(
+                namedFeaturesEnabled,
+                List.of(
+                    new RouteDetailsCapabilities.TypeRadius("pass", 300),
+                    new RouteDetailsCapabilities.TypeRadius("village", 1000)),
+                25)
+            : null);
   }
 
   /** The input as {@code [lat, lon]} pairs, from the polyline or the points. */

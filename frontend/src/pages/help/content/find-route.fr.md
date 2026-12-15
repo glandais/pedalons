@@ -23,7 +23,7 @@ Touchez un parcours pour ouvrir sa page : carte, profil d'altitude, distance, d�
 
 - **Profil** : survolez-le (ou posez le doigt dessus) pour lire la distance, l'altitude et la pente du point ; un repère le suit sur la carte, et inversement. Un profil marqué « provisoire » est en cours d'affinage.
 - **Pente** et **Revêtement** : sous la carte, ce sélecteur choisit ce qui colore le tracé et le profil. **Revêtement** n'apparaît que si le revêtement est connu ; la répartition par classe (asphalte, gravier, terre…) s'affiche en dessous, avec le crédit OpenStreetMap. Tant qu'il est en cours de calcul, la page l'indique.
-- **Cols et montées** : chaque montée donne son nom (ou « Montée 1 »), sa catégorie quand elle en a une, ses repères de distance, son dénivelé, sa pente moyenne et sa pente maximale.
+- **Cols et montées** : chaque montée donne son nom (celui du point posé à son sommet dans le parcours, sinon le col ou le sommet que place OpenStreetMap à cet endroit, ou « Montée 1 » à défaut), sa catégorie quand elle en a une, ses repères de distance, son dénivelé, sa pente moyenne et sa pente maximale.
 
 ## Lire la légende
 

@@ -29,7 +29,21 @@ public record RouteDetailsResponse(
     @Nullable Summary summary,
     @Nullable Quality quality,
     @Nullable List<Edge> edges,
-    boolean edgesDropped) {
+    boolean edgesDropped,
+    @Nullable @JsonProperty("named_features") List<NamedFeature> namedFeatures) {
+
+  /** Without {@code named_features}: the shape this record had before api 1.18. */
+  public RouteDetailsResponse(
+      @Nullable Meta meta,
+      @Nullable String status,
+      @Nullable List<OutputPoint> points,
+      @Nullable List<Segment> segments,
+      @Nullable Summary summary,
+      @Nullable Quality quality,
+      @Nullable List<Edge> edges,
+      boolean edgesDropped) {
+    this(meta, status, points, segments, summary, quality, edges, edgesDropped, null);
+  }
 
   /** Without {@code edgesDropped}: edges given or never asked. */
   public RouteDetailsResponse(
@@ -53,6 +67,15 @@ public record RouteDetailsResponse(
       @Nullable Quality quality) {
     this(meta, status, points, segments, summary, quality, null);
   }
+
+  /** {@code named_features[].type}: the ones docs/LEDGER_*.md API-281 names a climb after. */
+  public static final String TYPE_PASS = "pass";
+
+  public static final String TYPE_SADDLE = "saddle";
+  public static final String TYPE_PEAK = "peak";
+
+  /** The warning of a request for named features on a service whose table is not loaded. */
+  public static final String WARNING_NAMED_FEATURES_UNAVAILABLE = "named_features_unavailable";
 
   /** {@code status}: a source gave nothing on part of the route (down, or out of its coverage). */
   public static final String STATUS_PARTIAL = "partial";
@@ -147,6 +170,32 @@ public record RouteDetailsResponse(
           null);
     }
   }
+
+  /**
+   * A named pass, saddle, peak or place found along the track (api 1.18): one element per passage,
+   * sorted by {@code d_m}. {@code type} is an open list ({@code pass}, {@code saddle}, {@code peak},
+   * {@code winter_sports}, {@code town}, {@code village}, {@code hamlet}, {@code locality}, later
+   * ones): a client tolerates what it does not know. {@code ele} is OSM's, {@code eleDem} comes from
+   * the same source as {@code points[].ele}. {@code offsetM} is the gap to the track, {@code onRoute}
+   * is geometric (a way of the graph within 25 m).
+   */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record NamedFeature(
+      String type,
+      String name,
+      @Nullable @JsonProperty("name_fr") String nameFr,
+      @Nullable Double ele,
+      @Nullable @JsonProperty("ele_dem") Double eleDem,
+      @Nullable @JsonProperty("ele_dem_origin") String eleDemOrigin,
+      @Nullable @JsonProperty("osm_type") String osmType,
+      @JsonProperty("osm_id") long osmId,
+      @Nullable String wikidata,
+      double lat,
+      double lon,
+      @JsonProperty("d_m") double dM,
+      @JsonProperty("offset_m") double offsetM,
+      @JsonProperty("on_way") boolean onWay,
+      @JsonProperty("on_route") boolean onRoute) {}
 
   /**
    * An edge of the street graph the track rode (api 1.7, contract §4.3 bis): a maximal run of

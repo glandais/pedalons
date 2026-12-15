@@ -7,6 +7,7 @@ import static org.geolatte.geom.crs.CoordinateReferenceSystems.WGS84;
 import fr.pedalons.domain.gpx.GpxPreview;
 import fr.pedalons.domain.gpx.GpxPreview.PreviewTrack;
 import fr.pedalons.domain.gpx.PreviewWaypointDetail;
+import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.dto.common.asset.TrackExtentDto;
 import fr.pedalons.dto.routes.response.TrackDto;
 import fr.pedalons.dto.routes.response.WaypointDto;
@@ -105,6 +106,7 @@ public record GpxPreviewDto(
                     w.lng(),
                     WaypointType.parseOrInfo(w.type()) == WaypointType.SUMMIT))
             .toList();
+    List<List<NamedFeaturesDocument.Feature>> features = preview.readableNamedFeatures();
     return new GpxPreviewDto(
         publicId,
         preview.getName(),
@@ -127,6 +129,7 @@ public record GpxPreviewDto(
                   t.trackPoints(),
                   t.climbs(),
                   namedPoints,
+                  features.get(i),
                   i < surfaces.size() ? surfaces.get(i) : TrackSurfaceReadout.NONE);
             })
             .toList(),

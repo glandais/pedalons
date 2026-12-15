@@ -14,6 +14,7 @@ import fr.pedalons.domain.gpx.PreviewSurfacesDocument;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.route.ElevationRefresh;
 import fr.pedalons.domain.route.GpxTrack;
+import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.domain.route.PlannerStateDocument;
 import fr.pedalons.domain.route.TrackSurfaceDocument;
 import fr.pedalons.domain.user.User;
@@ -24,6 +25,7 @@ import fr.pedalons.enums.TrackSurfaceState;
 import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsOptions;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsProfile;
+import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.NamedFeature;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsSection;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
@@ -1303,5 +1305,116 @@ class GpxPreviewElevationRefreshTest extends fr.pedalons.AbstractBaseTest {
     service.writePreviewSurfaceOnly(claim, List.of(aDocument(), aDocument()));
 
     assertNull(surfaces(created));
+  }
+
+  // ------------------------------------------------------- named features (docs/LEDGER_*.md
+  // API-281)
+
+  /** A pass whose name says which profile served it. */
+  private static void serveNamedPassPerProfile() {
+    FakeRouteDetailsClient.apiVersion = "1.18";
+    FakeRouteDetailsClient.namedFeaturesOf =
+        request ->
+            List.of(
+                new NamedFeature(
+                    "pass",
+                    request.effectiveProfile() == RouteDetailsProfile.FAST
+                        ? "Col rapide"
+                        : "Col complet",
+                    null,
+                    null,
+                    null,
+                    null,
+                    "node",
+                    1L,
+                    null,
+                    47.2,
+                    -1.55,
+                    100,
+                    10,
+                    true,
+                    true));
+  }
+
+  /** The named features per track as readers see them. */
+  private List<List<NamedFeaturesDocument.Feature>> readableNamedFeatures(GpxPreview preview) {
+    return QuarkusTransaction.requiringNew()
+        .call(() -> previewRepository.findById(preview.getId()).readableNamedFeatures());
+  }
+
+  private static void assertNamed(List<List<NamedFeaturesDocument.Feature>> perTrack, String name) {
+    assertFalse(perTrack.isEmpty());
+    for (List<NamedFeaturesDocument.Feature> features : perTrack) {
+      assertEquals(1, features.size());
+      assertEquals(name, features.getFirst().name());
+    }
+  }
+
+  @Test
+  void aPreviewSave_storesItsNamedFeatures_atItsRevision() {
+    serveNamedPassPerProfile();
+
+    GpxPreview created = previewService.create(EXAMPLE, "example.gpx");
+
+    GpxPreview stored = reload(created);
+    assertNotNull(stored.getNamedFeatures());
+    assertEquals(stored.getFilesRevision(), stored.getNamedFeatures().trackRevision());
+    assertEquals(stored.getTracks().size(), stored.getNamedFeatures().tracks().size());
+    assertNamed(readableNamedFeatures(created), "Col rapide");
+  }
+
+  @Test
+  void aPreviewSaveWithoutTheService_storesNoDocument_andReadsNone() {
+    GpxPreview created = previewService.create(EXAMPLE, "example.gpx");
+
+    assertNull(reload(created).getNamedFeatures());
+    assertTrue(readableNamedFeatures(created).stream().allMatch(List::isEmpty));
+  }
+
+  @Test
+  void hdCatchUp_rewritesTheDocument_ofTheNewRevision() {
+    serveNamedPassPerProfile();
+    GpxPreview created = previewService.create(EXAMPLE, "example.gpx");
+    makeDue(created);
+
+    assertEquals(1, worker.processDue());
+
+    GpxPreview after = reload(created);
+    assertEquals(ElevationState.HD, after.getElevationState());
+    assertEquals(after.getFilesRevision(), after.getNamedFeatures().trackRevision());
+    assertNamed(readableNamedFeatures(created), "Col complet");
+  }
+
+  @Test
+  void hdCatchUpWithoutFeatures_carriesTheStoredDocumentOntoTheNewRevision() {
+    serveNamedPassPerProfile();
+    GpxPreview created = previewService.create(EXAMPLE, "example.gpx");
+    FakeRouteDetailsClient.namedFeaturesEnabled = false;
+    makeDue(created);
+
+    assertEquals(1, worker.processDue());
+
+    GpxPreview after = reload(created);
+    assertNotNull(after.getNamedFeatures());
+    assertEquals(after.getFilesRevision(), after.getNamedFeatures().trackRevision());
+    assertNamed(readableNamedFeatures(created), "Col rapide");
+  }
+
+  @Test
+  void aDocumentOfAnotherRevision_isIgnoredOnRead() {
+    serveNamedPassPerProfile();
+    GpxPreview created = previewService.create(EXAMPLE, "example.gpx");
+    assertNamed(readableNamedFeatures(created), "Col rapide");
+
+    // The previous release of a rolling deploy rewrote the tracks without knowing the column
+    QuarkusTransaction.requiringNew()
+        .run(() -> {
+          GpxPreview managed = previewRepository.findById(created.getId());
+          managed.setFilesRevision(managed.getFilesRevision() + 1);
+        });
+
+    List<List<NamedFeaturesDocument.Feature>> readable = readableNamedFeatures(created);
+    assertFalse(readable.isEmpty());
+    assertTrue(readable.stream().allMatch(List::isEmpty));
   }
 }

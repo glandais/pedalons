@@ -2006,9 +2006,18 @@
           },
           "name" : {
             "type" : "string",
-            "description" : "Name of the climb: the route waypoint lying near its top (within 300 m), as the route's author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb (\"Climb N\"). Never a geocoded guess."
+            "description" : "Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb (\"Climb N\"). Never a village, hamlet or other nearest place."
+          },
+          "nameSource" : {
+            "description" : "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is.",
+            "type" : "string",
+            "$ref" : "#/components/schemas/ClimbNameSource"
           }
         }
+      },
+      "ClimbNameSource" : {
+        "type" : "string",
+        "enum" : [ "WAYPOINT", "OSM" ]
       },
       "ClimbPartDto" : {
         "type" : "object",
@@ -32120,7 +32129,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.6.0",
+    "version" : "21.7.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

@@ -20,6 +20,7 @@ import fr.pedalons.common.planner.PlannerState;
 import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.ElevationRefresh;
 import fr.pedalons.domain.route.GpxTrack;
+import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.domain.route.NetworkEdgesDocument;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.route.TrackSurfaceDocument;
@@ -38,6 +39,7 @@ import fr.pedalons.infrastructure.image.TestImages;
 import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsOptions;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsProfile;
+import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.NamedFeature;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsSection;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.asset.AssetRepository;
@@ -1636,5 +1638,84 @@ class ElevationRefreshTest extends AbstractResourceTest {
     Map<Long, NetworkEdgesDocument> documents = edgesOf(created);
     assertEquals(trackCount(created), documents.size());
     assertTrue(documents.values().stream().allMatch(d -> d.rev() == originalOf(created)));
+  }
+
+  // ==================== the named features, from the same answer (docs/LEDGER_*.md API-281)
+  // ====================
+
+  /** The stored named features document of each track of a route, in track order. */
+  private List<NamedFeaturesDocument> namedFeaturesOf(RouteDto route) {
+    return QuarkusTransaction.requiringNew()
+        .call(() ->
+            trackRepository.list("route.id = ?1 order by id", id(route)).stream()
+                .map(GpxTrack::getNamedFeatures)
+                .toList());
+  }
+
+  /** A pass whose name says which profile served it. */
+  private static void serveNamedPassPerProfile() {
+    FakeRouteDetailsClient.apiVersion = "1.18";
+    FakeRouteDetailsClient.namedFeaturesOf =
+        request ->
+            List.of(
+                new NamedFeature(
+                    "pass",
+                    request.effectiveProfile() == RouteDetailsProfile.FAST
+                        ? "Col rapide"
+                        : "Col complet",
+                    null,
+                    null,
+                    null,
+                    null,
+                    "node",
+                    1L,
+                    null,
+                    47.2,
+                    -1.55,
+                    100,
+                    10,
+                    true,
+                    true));
+  }
+
+  @Test
+  void hdCatchUp_replacesTheFastDocumentWithTheFullOne() {
+    serveNamedPassPerProfile();
+    RouteDto created = createRoute(EXAMPLE);
+    List<NamedFeaturesDocument> fast = namedFeaturesOf(created);
+    assertFalse(fast.isEmpty());
+    for (NamedFeaturesDocument d : fast) {
+      assertEquals(NamedFeaturesDocument.STATUS_OK, d.status());
+      assertEquals("fast", d.profile());
+      assertEquals("Col rapide", d.features().getFirst().name());
+    }
+    makeDue(created);
+
+    assertEquals(1, worker.processDue());
+
+    assertEquals(ElevationState.HD, storedState(created));
+    List<NamedFeaturesDocument> full = namedFeaturesOf(created);
+    assertEquals(fast.size(), full.size());
+    for (NamedFeaturesDocument d : full) {
+      assertEquals("full", d.profile());
+      assertEquals("Col complet", d.features().getFirst().name());
+    }
+  }
+
+  @Test
+  void hdCatchUpWithoutFeatures_keepsTheStoredDocument() {
+    serveNamedPassPerProfile();
+    RouteDto created = createRoute(EXAMPLE);
+    List<NamedFeaturesDocument> fast = namedFeaturesOf(created);
+    assertFalse(fast.isEmpty());
+    // The table is gone by the time of the catch-up: no option, no list, nothing to replace
+    FakeRouteDetailsClient.namedFeaturesEnabled = false;
+    makeDue(created);
+
+    assertEquals(1, worker.processDue());
+
+    assertEquals(ElevationState.HD, storedState(created));
+    assertFlat(created, FakeRouteDetailsClient.FULL_ELEVATION);
+    assertEquals(fast, namedFeaturesOf(created));
   }
 }

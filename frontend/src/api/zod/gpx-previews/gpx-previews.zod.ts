@@ -139,7 +139,13 @@ export const CreatePreviewResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), as the route\'s author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb ("Climb N"). Never a geocoded guess.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                      ),
+                    nameSource: zod
+                      .enum(['WAYPOINT', 'OSM'])
+                      .optional()
+                      .describe(
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')
@@ -627,7 +633,13 @@ export const CreatePreviewFromPointsResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), as the route\'s author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb ("Climb N"). Never a geocoded guess.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                      ),
+                    nameSource: zod
+                      .enum(['WAYPOINT', 'OSM'])
+                      .optional()
+                      .describe(
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')
@@ -831,7 +843,13 @@ export const MergePreviewsResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), as the route\'s author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb ("Climb N"). Never a geocoded guess.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                      ),
+                    nameSource: zod
+                      .enum(['WAYPOINT', 'OSM'])
+                      .optional()
+                      .describe(
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')
@@ -1333,7 +1351,13 @@ export const UpdatePreviewResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), as the route\'s author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb ("Climb N"). Never a geocoded guess.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                      ),
+                    nameSource: zod
+                      .enum(['WAYPOINT', 'OSM'])
+                      .optional()
+                      .describe(
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')
@@ -1535,7 +1559,13 @@ export const GetPreviewResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), as the route\'s author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb ("Climb N"). Never a geocoded guess.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                      ),
+                    nameSource: zod
+                      .enum(['WAYPOINT', 'OSM'])
+                      .optional()
+                      .describe(
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')
@@ -1763,7 +1793,13 @@ export const CopyGpxPreviewResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), as the route\'s author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb ("Climb N"). Never a geocoded guess.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                      ),
+                    nameSource: zod
+                      .enum(['WAYPOINT', 'OSM'])
+                      .optional()
+                      .describe(
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')

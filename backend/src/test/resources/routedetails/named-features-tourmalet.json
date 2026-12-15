@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "api_version": "1.18",
+    "rules_version": "2026.12.10",
+    "profile": "fast",
+    "data_versions": {"typology": "2026-12-01", "named_features": "2026-12-10"}
+  },
+  "status": "complete",
+  "something_new": {"a": 1},
+  "summary": {"length_m": 21840.5, "gain_m": 1450.0, "loss_m": 120.0},
+  "named_features": [
+    {
+      "type": "village",
+      "name": "Barèges",
+      "name_fr": null,
+      "ele": 1250.0,
+      "ele_dem": 1243.6,
+      "ele_dem_origin": "mapterhorn",
+      "osm_type": "node",
+      "osm_id": 25481234,
+      "wikidata": "Q320440",
+      "lat": 42.9473,
+      "lon": 0.0711,
+      "d_m": 15012.3,
+      "offset_m": 212.4,
+      "on_way": false,
+      "on_route": false
+    },
+    {
+      "type": "pass",
+      "name": "Col du Tourmalet",
+      "name_fr": null,
+      "ele": 2115.0,
+      "ele_dem": 2116.0,
+      "ele_dem_origin": "mapterhorn",
+      "osm_type": "node",
+      "osm_id": 331244511,
+      "wikidata": "Q3318566",
+      "lat": 42.90878,
+      "lon": 0.14487,
+      "d_m": 21803.9,
+      "offset_m": 34.0,
+      "on_way": true,
+      "on_route": true,
+      "future_field": [1, 2]
+    },
+    {
+      "type": "glacier",
+      "name": "Glacier du Taillon",
+      "ele": null,
+      "ele_dem": null,
+      "ele_dem_origin": null,
+      "osm_type": "way",
+      "osm_id": 99000123,
+      "lat": 42.69,
+      "lon": 0.0,
+      "d_m": 20000.0,
+      "offset_m": 290.0,
+      "on_way": false,
+      "on_route": false
+    },
+    {
+      "type": "peak",
+      "name": "Pic du Midi de Bigorre",
+      "name_fr": "Pic du Midi de Bigorre",
+      "ele": null,
+      "ele_dem": 2872.0,
+      "ele_dem_origin": "mapterhorn",
+      "osm_type": "relation",
+      "osm_id": 7654321,
+      "wikidata": null,
+      "lat": 42.9370,
+      "lon": 0.1426,
+      "d_m": 21500.0,
+      "offset_m": 280.0,
+      "on_way": false,
+      "on_route": false
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import static org.geolatte.geom.crs.CoordinateReferenceSystems.addVerticalSystem
 
 import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
+import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.dto.common.GeoJsonLineString;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.TrackSurfaceState;
@@ -75,7 +76,12 @@ public record TrackDto(
   /** As {@link #from(GpxTrack, List)}, with the surface of the track (docs/LEDGER_*.md WEB-100, C1b). */
   public static TrackDto from(
       GpxTrack track, List<NamedPoint> waypoints, TrackSurfaceReadout surface) {
-    return of(track.getTrackPoints(), track.getClimbs(), waypoints, surface);
+    return of(
+        track.getTrackPoints(),
+        track.getClimbs(),
+        waypoints,
+        NamedFeaturesDocument.usable(track.getNamedFeatures()),
+        surface);
   }
 
   /**
@@ -101,7 +107,7 @@ public record TrackDto(
   /** Builds a track DTO straight from computed points and climbs, with no entity involved. */
   public static TrackDto of(
       List<GpxTrack.TrackPoint> trackPoints, List<ClimbData> climbs, List<NamedPoint> waypoints) {
-    return of(trackPoints, climbs, waypoints, TrackSurfaceReadout.NONE);
+    return of(trackPoints, climbs, waypoints, List.of(), TrackSurfaceReadout.NONE);
   }
 
   /** As {@link #of(List, List, List)}, with the surface of the track (docs/LEDGER_*.md WEB-100, C1b). */
@@ -109,6 +115,19 @@ public record TrackDto(
       List<GpxTrack.TrackPoint> trackPoints,
       List<ClimbData> climbs,
       List<NamedPoint> waypoints,
+      TrackSurfaceReadout surface) {
+    return of(trackPoints, climbs, waypoints, List.of(), surface);
+  }
+
+  /**
+   * As {@link #of(List, List, List, TrackSurfaceReadout)}, with the stored OSM candidates that name
+   * the climbs no waypoint names (docs/LEDGER_*.md API-281).
+   */
+  public static TrackDto of(
+      List<GpxTrack.TrackPoint> trackPoints,
+      List<ClimbData> climbs,
+      List<NamedPoint> waypoints,
+      List<NamedFeaturesDocument.Feature> features,
       TrackSurfaceReadout surface) {
     G3DM[] geomPoints =
         trackPoints.stream()
@@ -123,7 +142,8 @@ public record TrackDto(
     return new TrackDto(
         line,
         climbs.stream()
-            .map(climb -> ClimbDto.from(climb, ClimbNaming.nameOf(climb, trackPoints, waypoints)))
+            .map(climb ->
+                ClimbDto.from(climb, ClimbNaming.nameOf(climb, trackPoints, waypoints, features)))
             .toList(),
         surface.state(),
         surface.spans(trackPoints.isEmpty() ? 0 : trackPoints.getLast().dist()));

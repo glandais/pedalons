@@ -4,6 +4,7 @@ import fr.pedalons.common.planner.PlannerState;
 import fr.pedalons.domain.asset.Asset;
 import fr.pedalons.domain.gpx.GpxPreview;
 import fr.pedalons.domain.gpx.GpxPreview.PreviewTrack;
+import fr.pedalons.domain.gpx.PreviewNamedFeaturesDocument;
 import fr.pedalons.domain.gpx.PreviewRawLinesDocument;
 import fr.pedalons.domain.gpx.PreviewSurfacesDocument;
 import fr.pedalons.domain.gpx.PreviewWaypointDetail;
@@ -144,11 +145,24 @@ public class ElevationRefreshService {
       TrackMetadata metadata,
       List<PreviewWaypointDetail> usedWaypoints,
       List<PreviewWaypointDetail> placedWaypoints,
-      @Nullable List<@Nullable TrackSurfaceDocument> surfaces) {
+      @Nullable List<@Nullable TrackSurfaceDocument> surfaces,
+      @Nullable PreviewNamedFeaturesDocument namedFeatures) {
+
+    /** Without named features: the shape this record had before docs/LEDGER_*.md API-281. */
+    PreviewRecomputed(
+        UUID publicId,
+        long revision,
+        List<PreviewTrack> tracks,
+        TrackMetadata metadata,
+        List<PreviewWaypointDetail> usedWaypoints,
+        List<PreviewWaypointDetail> placedWaypoints,
+        @Nullable List<@Nullable TrackSurfaceDocument> surfaces) {
+      this(publicId, revision, tracks, metadata, usedWaypoints, placedWaypoints, surfaces, null);
+    }
 
     PreviewRecomputed(
         UUID publicId, long revision, List<PreviewTrack> tracks, TrackMetadata metadata) {
-      this(publicId, revision, tracks, metadata, List.of(), List.of(), null);
+      this(publicId, revision, tracks, metadata, List.of(), List.of(), null, null);
     }
   }
 
@@ -870,7 +884,8 @@ public class ElevationRefreshService {
             computed.aggregated(),
             sources.waypoints(),
             PreviewWaypoints.toDetails(computed.waypoints()),
-            gpxProcessingService.surfaceDocuments(computed, sources.state()));
+            gpxProcessingService.surfaceDocuments(computed, sources.state()),
+            GpxPreviewService.namedFeaturesOf(revision, computed));
       }
     } catch (Exception e) {
       gpxPreviewService.deleteTrackFiles(publicId, revision);
@@ -992,6 +1007,15 @@ public class ElevationRefreshService {
       PreviewRawLinesDocument rawLines = preview.getRawLines();
       if (rawLines != null && rawLines.trackRevision() == claim.sourceRevision()) {
         preview.setRawLines(rawLines.withTrackRevision(recomputed.revision()));
+      }
+      // The named features of the full answer replace the fast ones; without any, the stored ones
+      // follow the track onto its new revision: the catch-up changes the elevations and the
+      // simplification, not the 2D track (docs/LEDGER_*.md API-281)
+      PreviewNamedFeaturesDocument namedFeatures = preview.getNamedFeatures();
+      if (recomputed.namedFeatures() != null) {
+        preview.setNamedFeatures(recomputed.namedFeatures());
+      } else if (namedFeatures != null && namedFeatures.trackRevision() == claim.sourceRevision()) {
+        preview.setNamedFeatures(namedFeatures.withTrackRevision(recomputed.revision()));
       }
       preview.setTracks(recomputed.tracks());
       preview.setDistance(metadata.distance());

@@ -11,6 +11,7 @@ import fr.pedalons.domain.asset.Asset;
 import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
+import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.domain.route.NetworkEdgesDocument;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.route.TrackSurfaceDocument;
@@ -169,6 +170,8 @@ public class GpxProcessingService {
    *     FAST track, with the surface switched off, or when the call failed
    * @param edges what the same answer says of the street edges (docs/LEDGER_*.md API-198), null
    *     when they were not asked for or the service gave none
+   * @param namedFeatures what the same answer says of the named passes, saddles and peaks along it
+   *     (docs/LEDGER_*.md API-281), null when the service gave none: the backfill then fills them
    */
   public record ComputedTrack(
       String name,
@@ -178,7 +181,21 @@ public class GpxProcessingService {
       List<ClimbData> climbs,
       TrackMetadata metadata,
       @Nullable RouteSurfaceAnswer surface,
-      @Nullable NetworkEdgesAnswer edges) {
+      @Nullable NetworkEdgesAnswer edges,
+      @Nullable NamedFeaturesDocument namedFeatures) {
+
+    /** Without named features: the shape this record had before docs/LEDGER_*.md API-281. */
+    public ComputedTrack(
+        String name,
+        LineString<G2D> line,
+        LineString<G2D> raw,
+        List<GpxTrack.TrackPoint> trackPoints,
+        List<ClimbData> climbs,
+        TrackMetadata metadata,
+        @Nullable RouteSurfaceAnswer surface,
+        @Nullable NetworkEdgesAnswer edges) {
+      this(name, line, raw, trackPoints, climbs, metadata, surface, edges, null);
+    }
 
     /** Without edges: the shape this record had before docs/LEDGER_*.md API-198. */
     public ComputedTrack(
@@ -189,7 +206,7 @@ public class GpxProcessingService {
         List<ClimbData> climbs,
         TrackMetadata metadata,
         @Nullable RouteSurfaceAnswer surface) {
-      this(name, line, raw, trackPoints, climbs, metadata, surface, null);
+      this(name, line, raw, trackPoints, climbs, metadata, surface, null, null);
     }
   }
 
@@ -366,14 +383,23 @@ public class GpxProcessingService {
       List<Path> processed = new ArrayList<>(raw.size());
       List<@Nullable RouteSurfaceAnswer> surfaces = new ArrayList<>(raw.size());
       List<@Nullable NetworkEdgesAnswer> edges = new ArrayList<>(raw.size());
+      List<@Nullable NamedFeaturesDocument> namedFeatures = new ArrayList<>(raw.size());
       double fallbackKm = 0.0;
       for (int i = 0; i < raw.size(); i++) {
         GpxPipeline.Processed result =
             pipeline.processReported(
-                raw.get(i), trackNames.get(i), quality, withSurface, withEdges);
+                raw.get(i),
+                trackNames.get(i),
+                quality,
+                withSurface,
+                withEdges,
+                // Every caller stores the result, previews included; the switch is read in the
+                // pipeline (docs/LEDGER_*.md API-281)
+                true);
         processed.add(result.path());
         surfaces.add(result.surface());
         edges.add(result.edges());
+        namedFeatures.add(result.namedFeatures());
         fallbackKm += result.fallbackAfterErrorKm();
       }
 
@@ -406,7 +432,8 @@ public class GpxProcessingService {
                 pipeline.climbs(path),
                 metadata,
                 surfaces.get(i),
-                edges.get(i)));
+                edges.get(i),
+                namedFeatures.get(i)));
         tracksMetadata.add(metadata);
       }
 
@@ -770,6 +797,8 @@ public class GpxProcessingService {
         if (edgeDocuments != null) {
           track.setNetworkEdges(edgeDocuments.get(i));
         }
+        // Null when the service gave none: the backfill fills it (docs/LEDGER_*.md API-281)
+        track.setNamedFeatures(t.namedFeatures());
         tracks.add(track);
       }
 
@@ -1126,6 +1155,11 @@ public class GpxProcessingService {
       track.setElevationLoss(computed.metadata().elevationLoss());
       // Not the raw geometry: the catch-up changes the elevations, never the source 2D track
       // (docs/LEDGER_*.md API-149)
+      // The full answer's named features replace the fast ones; without any, the stored ones stay:
+      // the 2D track is the same, so they still describe it (docs/LEDGER_*.md API-281)
+      if (computed.namedFeatures() != null) {
+        track.setNamedFeatures(computed.namedFeatures());
+      }
     }
     // The HD simplification may have moved the vertices: the waypoints keep their place, their
     // distance follows the new axis (docs/LEDGER_*.md WEB-100, C3c)

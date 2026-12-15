@@ -4,6 +4,8 @@ import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.ClimbPartData;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.ClimbCategory;
+import fr.pedalons.enums.ClimbNameSource;
+import fr.pedalons.service.route.ClimbNaming;
 import java.math.BigDecimal;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -29,20 +31,28 @@ public record ClimbDto(
     @Nullable
         @Schema(
             description =
-                "Name of the climb: the route waypoint lying near its top (within 300 m), as the"
-                    + " route's author named it in the GPX. Null when no waypoint marks the summit"
-                    + " — clients then number the climb (\"Climb N\"). Never a geocoded guess.")
-        String name) {
+                "Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT"
+                    + " one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as"
+                    + " named there (© OpenStreetMap contributors, ODbL). Null when neither:"
+                    + " clients then number the climb (\"Climb N\"). Never a village, hamlet or"
+                    + " other nearest place.")
+        String name,
+    @Nullable
+        @Schema(
+            description =
+                "Where name comes from: WAYPOINT, a point the route's author put near the top;"
+                    + " OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is.")
+        ClimbNameSource nameSource) {
   /** A climb with no name — what a track without waypoints yields. */
   public static ClimbDto from(ClimbData climb) {
-    return from(climb, null);
+    return from(climb, (ClimbNaming.ClimbName) null);
   }
 
   /**
-   * @param name the climb's name, from {@code ClimbNaming} (docs/LEDGER_*.md API-10), or {@code
-   *     null}
+   * @param name the climb's name and source, from {@code ClimbNaming} (docs/LEDGER_*.md API-10,
+   *     API-281), or {@code null}
    */
-  public static ClimbDto from(ClimbData climb, @Nullable String name) {
+  public static ClimbDto from(ClimbData climb, ClimbNaming.@Nullable ClimbName name) {
 
     return new ClimbDto(
         (int) Math.round(climb.startDist()),
@@ -52,7 +62,8 @@ public record ClimbDto(
         BigDecimal.valueOf(getMaxGrade(climb)),
         categorizeClimb(climb),
         climb.parts().stream().map(part -> ClimbPartDto.from(part, climb.startDist())).toList(),
-        name);
+        name == null ? null : name.name(),
+        name == null ? null : name.source());
   }
 
   /**

@@ -17,6 +17,7 @@ _ClimbDto _$ClimbDtoFromJson(Map<String, dynamic> json) => _ClimbDto(
       .toList(),
   category: json['category'] as String?,
   name: json['name'] as String?,
+  nameSource: json['nameSource'] as String?,
 );
 
 Map<String, dynamic> _$ClimbDtoToJson(_ClimbDto instance) => <String, dynamic>{
@@ -28,4 +29,5 @@ Map<String, dynamic> _$ClimbDtoToJson(_ClimbDto instance) => <String, dynamic>{
   'parts': instance.parts.map((e) => e.toJson()).toList(),
   'category': instance.category,
   'name': instance.name,
+  'nameSource': instance.nameSource,
 };

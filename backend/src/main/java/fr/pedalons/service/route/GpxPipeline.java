@@ -1,6 +1,8 @@
 package fr.pedalons.service.route;
 
 import fr.pedalons.domain.route.ClimbData;
+import fr.pedalons.domain.route.GpxTrack;
+import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.enums.ElevationQuality;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsException;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsGateway;
@@ -19,6 +21,7 @@ import io.github.glandais.engine.path.PathSimplifierJvm;
 import io.github.glandais.engine.path.PointPerDistance;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.Instant;
 import java.util.List;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -95,6 +98,10 @@ public class GpxPipeline {
    * <p>{@link ElevationQuality#FAST} and {@link ElevationQuality#HD} do <b>not</b> change this
    * number: a track first computed FAST is later recomputed HD, and that final result is the one
    * this version describes.
+   *
+   * <p>The named passes, saddles and peaks along the track are <b>not</b> part of it: they have a
+   * version of their own ({@link NamedFeaturesDocument#VERSION}) and a backfill that rewrites no
+   * file and pushes nothing to the GPS services (docs/LEDGER_*.md API-281).
    */
   public static final int VERSION = 3;
 
@@ -128,6 +135,14 @@ public class GpxPipeline {
   boolean edgesEnabled = true;
 
   /**
+   * Whether a track's call also asks for the named passes, saddles and peaks along it, which name
+   * its climbs (docs/LEDGER_*.md API-281): the way back without redeploying. The gateway still
+   * leaves the option out when the service does not announce them (api 1.18, table loaded).
+   */
+  @ConfigProperty(name = "pedalons.named-features.enabled", defaultValue = "true")
+  boolean namedFeaturesEnabled = true;
+
+  /**
    * Runs the full pipeline on {@code source}, returning a new path. Never throws on an elevation
    * failure: an IGN tile that cannot be read is served from Mapterhorn by the service (and counted
    * in {@link Processed#fallbackAfterErrorKm}); a call that fails keeps the original elevations and
@@ -155,19 +170,31 @@ public class GpxPipeline {
    * @param edges the street edges of the same answer (docs/LEDGER_*.md API-198), when they were
    *     asked for and the service answered; null otherwise. A track too short to be sent has an
    *     answer without edges.
+   * @param namedFeatures the named passes, saddles and peaks of the same answer (docs/LEDGER_*.md
+   *     API-281), when they were asked for and the service answered; null otherwise (never asked,
+   *     service without them, call failed)
    */
   public record Processed(
       Path path,
       double fallbackAfterErrorKm,
       @Nullable RouteSurfaceAnswer surface,
-      @Nullable NetworkEdgesAnswer edges) {
+      @Nullable NetworkEdgesAnswer edges,
+      @Nullable NamedFeaturesDocument namedFeatures) {
+
+    public Processed(
+        Path path,
+        double fallbackAfterErrorKm,
+        @Nullable RouteSurfaceAnswer surface,
+        @Nullable NetworkEdgesAnswer edges) {
+      this(path, fallbackAfterErrorKm, surface, edges, null);
+    }
 
     public Processed(Path path, double fallbackAfterErrorKm, @Nullable RouteSurfaceAnswer surface) {
-      this(path, fallbackAfterErrorKm, surface, null);
+      this(path, fallbackAfterErrorKm, surface, null, null);
     }
 
     public Processed(Path path, double fallbackAfterErrorKm) {
-      this(path, fallbackAfterErrorKm, null, null);
+      this(path, fallbackAfterErrorKm, null, null, null);
     }
   }
 
@@ -199,13 +226,34 @@ public class GpxPipeline {
    */
   public Processed processReported(
       Path source, String name, ElevationQuality quality, boolean withSurface, boolean withEdges) {
+    return processReported(source, name, quality, withSurface, withEdges, false);
+  }
+
+  /**
+   * As {@link #processReported(Path, String, ElevationQuality, boolean, boolean)}, also keeping the
+   * named passes, saddles and peaks of the same call (docs/LEDGER_*.md API-281).
+   *
+   * @param withNamedFeatures while {@code pedalons.named-features.enabled} is on, asks {@code
+   *     options.named_features} in {@code FAST} <b>and</b> {@code HD}, so that the quick save
+   *     already names the climbs, and fills {@link Processed#namedFeatures()}. They never fail the
+   *     profile: an unusable answer gives none.
+   */
+  public Processed processReported(
+      Path source,
+      String name,
+      ElevationQuality quality,
+      boolean withSurface,
+      boolean withEdges,
+      boolean withNamedFeatures) {
     boolean surface = withSurface && quality == ElevationQuality.HD;
     boolean edges = withEdges && edgesEnabled && quality == ElevationQuality.HD;
-    DenseResult dense = processDense(source, name, quality, surface, edges);
+    boolean named = withNamedFeatures && namedFeaturesEnabled;
+    DenseResult dense = processDense(source, name, quality, surface, edges, named);
     if (!surface) {
       Path simplified = PathSimplifierJvm.simplify(dense.path(), 3.0, 3.0);
       LOG.debugv("Simplified {0} to {1} points (Douglas-Peucker)", name, simplified.getSize());
-      return new Processed(simplified, dense.fallbackAfterErrorKm(), null, dense.edges());
+      return new Processed(
+          simplified, dense.fallbackAfterErrorKm(), null, dense.edges(), dense.namedFeatures());
     }
     // The same path as simplify, which delegates to it: the indices are what anchors the surface
     PathSimplifier.Simplified simplified =
@@ -216,7 +264,8 @@ public class GpxPipeline {
         simplified.getPath(),
         dense.fallbackAfterErrorKm(),
         surfaceOf(dense, simplified, name),
-        dense.edges());
+        dense.edges(),
+        dense.namedFeatures());
   }
 
   /**
@@ -241,6 +290,42 @@ public class GpxPipeline {
       throw new IllegalStateException("osm-route-details answered no edges for " + name);
     }
     return answer;
+  }
+
+  /**
+   * The named passes, saddles and peaks along {@code points}, for the backfill (docs/LEDGER_*.md
+   * API-281): one {@code fast} call on the <b>stored</b> points, the summary only, no file read or
+   * rewritten. The points are not densified: the search is geometric and the stored points are
+   * about 90 m apart. A track too short to be sent answers {@link
+   * NamedFeaturesDocument#tooShort}; a service that serves none, or whose answer carries no list,
+   * gives null (try again later).
+   *
+   * @throws RouteDetailsException when the call failed: the backfill decides what to do of it
+   */
+  public @Nullable NamedFeaturesDocument namedFeaturesOf(
+      List<GpxTrack.TrackPoint> points, String name) {
+    Instant now = Instant.now();
+    if (points.size() < 2 || length(points) < MIN_LENGTH_M) {
+      return NamedFeaturesDocument.tooShort(now);
+    }
+    double[] lat = new double[points.size()];
+    double[] lon = new double[points.size()];
+    for (int i = 0; i < lat.length; i++) {
+      lat[i] = points.get(i).lat();
+      lon[i] = points.get(i).lng();
+    }
+    RouteDetailsResponse response =
+        routeDetails.details(lat, lon, RouteDetailsOptions.namedFeaturesOnly());
+    NamedFeaturesDocument document =
+        NamedFeaturesDocuments.from(response, RouteDetailsProfile.FAST.value(), now);
+    if (document == null) {
+      LOG.debugf("osm-route-details answered no named features for %s", name);
+    }
+    return document;
+  }
+
+  private static double length(List<GpxTrack.TrackPoint> points) {
+    return points.getLast().dist() - points.getFirst().dist();
   }
 
   /** What {@code dense} says of the surface of its simplified path, null when it says nothing. */
@@ -297,6 +382,7 @@ public class GpxPipeline {
    * @param probed whether {@code answer} is that of a probe of the elevation, sent in place of a
    *     degenerate track: its points are not those of {@code path}
    * @param edges the street edges of the answer, when asked for and given
+   * @param namedFeatures the named features of the answer, when asked for and given
    */
   private record DenseResult(
       Path path,
@@ -304,19 +390,33 @@ public class GpxPipeline {
       double fallbackAfterErrorKm,
       RouteDetailsTrack.@Nullable Dense answer,
       boolean probed,
-      @Nullable NetworkEdgesAnswer edges) {
+      @Nullable NetworkEdgesAnswer edges,
+      @Nullable NamedFeaturesDocument namedFeatures) {
 
     /** The original elevations kept. */
     DenseResult(Path path, double[] climb, double fallbackAfterErrorKm) {
-      this(path, climb, fallbackAfterErrorKm, null, false, null);
+      this(path, climb, fallbackAfterErrorKm, null, false, null, null);
     }
   }
 
-  /** A usable answer and the street edges it carried. */
-  private record Answered(RouteDetailsTrack.Dense dense, @Nullable NetworkEdgesAnswer edges) {}
+  /** A usable answer and what it carried besides the profile. */
+  private record Answered(
+      RouteDetailsTrack.Dense dense,
+      @Nullable NetworkEdgesAnswer edges,
+      @Nullable NamedFeaturesDocument namedFeatures) {}
 
   private DenseResult processDense(
       Path source, String name, ElevationQuality quality, boolean withSurface, boolean withEdges) {
+    return processDense(source, name, quality, withSurface, withEdges, false);
+  }
+
+  private DenseResult processDense(
+      Path source,
+      String name,
+      ElevationQuality quality,
+      boolean withSurface,
+      boolean withEdges,
+      boolean withNamedFeatures) {
     if (source.getSize() == 0) {
       return fallback(source, 0.0, false);
     }
@@ -324,7 +424,8 @@ public class GpxPipeline {
         quality == ElevationQuality.FAST ? RouteDetailsProfile.FAST : RouteDetailsProfile.FULL;
     double wholeKm = Math.max(source.getTotalDistance() / 1000.0, Double.MIN_VALUE);
     if (source.getSize() < 2 || source.getTotalDistance() < MIN_LENGTH_M) {
-      Answered probed = read(RouteDetailsTrack.probe(source, PROBE_M), name, profile, false, false);
+      Answered probed =
+          read(RouteDetailsTrack.probe(source, PROBE_M), name, profile, false, false, false);
       if (probed == null) {
         return fallback(source, wholeKm, false);
       }
@@ -338,7 +439,9 @@ public class GpxPipeline {
           probe.fallbackAfterErrorKm(),
           probe,
           true,
-          withEdges ? NetworkEdgesAnswer.tooShort(source.getTotalDistance()) : null);
+          withEdges ? NetworkEdgesAnswer.tooShort(source.getTotalDistance()) : null,
+          // The probe is not the track: nothing near it is worth naming a climb
+          withNamedFeatures ? NamedFeaturesDocument.tooShort(Instant.now()) : null);
     }
     Answered answered =
         read(
@@ -346,13 +449,20 @@ public class GpxPipeline {
             name,
             profile,
             withSurface,
-            withEdges);
+            withEdges,
+            withNamedFeatures);
     if (answered == null) {
       return fallback(source, wholeKm, true);
     }
     RouteDetailsTrack.Dense dense = answered.dense();
     return new DenseResult(
-        dense.path(), dense.climb(), dense.fallbackAfterErrorKm(), dense, false, answered.edges());
+        dense.path(),
+        dense.climb(),
+        dense.fallbackAfterErrorKm(),
+        dense,
+        false,
+        answered.edges(),
+        answered.namedFeatures());
   }
 
   /**
@@ -363,10 +473,12 @@ public class GpxPipeline {
       String name,
       RouteDetailsProfile profile,
       boolean withSurface,
-      boolean withEdges) {
+      boolean withEdges,
+      boolean withNamedFeatures) {
     try {
       RouteDetailsResponse response =
-          routeDetails.details(sent.lat(), sent.lon(), options(profile, withSurface, withEdges));
+          routeDetails.details(
+              sent.lat(), sent.lon(), options(profile, withSurface, withEdges, withNamedFeatures));
       RouteDetailsTrack.Dense dense = RouteDetailsTrack.toDense(sent.lat(), sent.lon(), response);
       logAnswer(response, dense, name, sent.size());
       NetworkEdgesAnswer edges = null;
@@ -377,7 +489,16 @@ public class GpxPipeline {
           LOG.errorf(ex, "Street edges of %s unreadable, the profile is kept", name);
         }
       }
-      return new Answered(dense, edges);
+      NamedFeaturesDocument named = null;
+      if (withNamedFeatures) {
+        try {
+          named = NamedFeaturesDocuments.from(response, profile.value(), Instant.now());
+        } catch (RuntimeException ex) {
+          // The names never fail the profile
+          LOG.errorf(ex, "Named features of %s unreadable, the profile is kept", name);
+        }
+      }
+      return new Answered(dense, edges, named);
     } catch (RouteDetailsException e) {
       if (e.kind() == RouteDetailsException.Kind.BUG) {
         LOG.errorf(
@@ -409,9 +530,14 @@ public class GpxPipeline {
    * @param withSurface all three sections, the {@code typology} included
    * @param withEdges {@code options.edges}, and the typology too: its segments say what stayed
    *     unmatched
+   * @param withNamedFeatures {@code options.named_features}: the gateway leaves it out when the
+   *     service does not serve them
    */
   private static RouteDetailsOptions options(
-      RouteDetailsProfile profile, boolean withSurface, boolean withEdges) {
+      RouteDetailsProfile profile,
+      boolean withSurface,
+      boolean withEdges,
+      boolean withNamedFeatures) {
     // accept_partial in fast only: Mapterhorn elevations rather than a 503 when the typology is
     // down; in full, an outage is a 503 and the catch-up retries it
     RouteDetailsOptions options =
@@ -421,7 +547,8 @@ public class GpxPipeline {
             ? options
             : options.withSections(
                 List.of(RouteDetailsSection.ELEVATION, RouteDetailsSection.SUMMARY));
-    return withEdges ? sections.withEdges(true) : sections;
+    RouteDetailsOptions withEdgesAsked = withEdges ? sections.withEdges(true) : sections;
+    return withNamedFeatures ? withEdgesAsked.withNamedFeatures(true) : withEdgesAsked;
   }
 
   /**
@@ -445,6 +572,16 @@ public class GpxPipeline {
   /** For the tests: flips the switch of {@code pedalons.network-edges.enabled}. */
   public void setEdgesEnabledForTest(boolean enabled) {
     this.edgesEnabled = enabled;
+  }
+
+  /** For the tests: flips the switch of {@code pedalons.named-features.enabled}. */
+  public void setNamedFeaturesEnabledForTest(boolean enabled) {
+    this.namedFeaturesEnabled = enabled;
+  }
+
+  /** Whether a call asks for named features and the service serves them (api 1.18, table loaded). */
+  public boolean namedFeaturesAvailable() {
+    return namedFeaturesEnabled && routeDetails.namedFeaturesEnabled();
   }
 
   /** Whether an {@code HD} call asks for edges and the service announces them (api 1.7). */

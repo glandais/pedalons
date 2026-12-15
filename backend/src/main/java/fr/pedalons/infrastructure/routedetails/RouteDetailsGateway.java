@@ -85,6 +85,7 @@ public class RouteDetailsGateway {
   boolean networkEdgesEnabled;
 
   private final AtomicBoolean edgesMissingLogged = new AtomicBoolean();
+  private final AtomicBoolean namedFeaturesMissingLogged = new AtomicBoolean();
 
   /** Package-private so that a test against a local server can set its own. */
   volatile @Nullable RouteDetailsClient fastClient;
@@ -127,6 +128,14 @@ public class RouteDetailsGateway {
         LOG.warnf("osm-route-details refused a request with edges (400), capabilities dropped");
         capabilitiesFetchedAt = null;
       }
+      if (failure.status() == 400
+          && request.options() != null
+          && request.options().wantsNamedFeatures()) {
+        // Same as edges: an older image behind the cache hour
+        LOG.warnf(
+            "osm-route-details refused a request with named features (400), capabilities dropped");
+        capabilitiesFetchedAt = null;
+      }
       throw paused(failure, profile);
     } catch (ProcessingException e) {
       RouteDetailsException failure = RouteDetailsErrors.noAnswer(e);
@@ -161,6 +170,11 @@ public class RouteDetailsGateway {
     RouteSlicer.Plan plan = RouteSlicer.plan(lat, lon, limits());
     RouteDetailsOptions asked =
         options.wantsEdges() && !supportsEdges() ? options.withEdges(false) : options;
+    // Same for the named features (docs/LEDGER_*.md API-281): unknown capabilities, an api before
+    // 1.18 or a table not loaded all leave the option out, never a 400 and no useless work
+    if (asked.wantsNamedFeatures() && !namedFeaturesEnabled()) {
+      asked = asked.withNamedFeatures(false);
+    }
     RouteDetailsOptions sent = plan.isSliced() ? forSlicing(asked) : asked;
     List<RouteDetailsResponse> responses = new ArrayList<>(plan.slices().size());
     for (RouteSlicer.Slice slice : plan.slices()) {
@@ -208,7 +222,8 @@ public class RouteDetailsGateway {
               new RouteDetailsOptions.Sampling(RouteDetailsOptions.INPUT_WITH_BREAKPOINTS),
               sent.elevation(),
               sent.acceptPartial(),
-              sent.edges());
+              sent.edges(),
+              sent.namedFeatures());
     }
     return sent;
   }
@@ -249,6 +264,15 @@ public class RouteDetailsGateway {
    */
   public boolean supportsEdges() {
     return capabilities().map(RouteDetailsCapabilities::supportsEdges).orElse(false);
+  }
+
+  /**
+   * Whether the service answers {@code options.named_features} with a loaded table (api 1.18), on
+   * the cached capabilities: false while they are unknown or the service is unreachable. Never
+   * throws.
+   */
+  public boolean namedFeaturesEnabled() {
+    return capabilities().map(RouteDetailsCapabilities::namedFeaturesEnabled).orElse(false);
   }
 
   /** The input bounds a request must stay under: the published ones, else 200 km / 16 000 points. */
@@ -298,6 +322,7 @@ public class RouteDetailsGateway {
       }
       check(fetched);
       checkEdges(fetched);
+      checkNamedFeatures(fetched);
       capabilities = fetched;
       capabilitiesFetchedAt = Instant.now();
       capabilitiesFailedAt = null;
@@ -322,6 +347,12 @@ public class RouteDetailsGateway {
       LOG.infof(
           "osm-route-details api %s serves no edges: network edges not asked",
           fetched.apiVersion());
+    }
+  }
+
+  private void checkNamedFeatures(RouteDetailsCapabilities fetched) {
+    if (!fetched.namedFeaturesEnabled() && namedFeaturesMissingLogged.compareAndSet(false, true)) {
+      LOG.infof("osm-route-details api %s serves no named features", fetched.apiVersion());
     }
   }
 

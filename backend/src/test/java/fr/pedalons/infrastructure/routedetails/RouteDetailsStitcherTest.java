@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.pedalons.common.GeoDistance;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Edge;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.EdgeNode;
+import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.NamedFeature;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.OutputPoint;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Quality;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Segment;
@@ -746,5 +747,134 @@ class RouteDetailsStitcherTest {
         null,
         null,
         null);
+  }
+
+  // ----------------------------------------------------------- named features (docs/LEDGER_*.md
+  // API-281)
+
+  private static NamedFeature named(long osmId, double d, double offset) {
+    return new NamedFeature(
+        "pass",
+        "Col " + osmId,
+        null,
+        null,
+        null,
+        null,
+        "node",
+        osmId,
+        null,
+        47.2,
+        -1.55,
+        d,
+        offset,
+        false,
+        false);
+  }
+
+  private static RouteDetailsResponse withNamed(
+      RouteDetailsResponse r, @org.jspecify.annotations.Nullable List<NamedFeature> named) {
+    return new RouteDetailsResponse(
+        r.meta(),
+        r.status(),
+        r.points(),
+        r.segments(),
+        r.summary(),
+        r.quality(),
+        null,
+        false,
+        named);
+  }
+
+  /** Two slices of a 2 km line, the boundary at 1,000 m (sent point 20), 250 m of overlap. */
+  private static final List<Slice> TWO =
+      List.of(new Slice(0, 25, 0, 20), new Slice(15, 40, 20, 40));
+
+  private static RouteDetailsResponse stitchTwo(
+      @org.jspecify.annotations.Nullable List<NamedFeature> first,
+      @org.jspecify.annotations.Nullable List<NamedFeature> second) {
+    double[][] line = RouteSlicerTest.meridian(41, 50);
+    return RouteDetailsStitcher.stitch(
+        TWO,
+        List.of(
+            withNamed(answer(line[0], 0, 25), first), withNamed(answer(line[0], 15, 40), second)));
+  }
+
+  @Test
+  void namedFeatures_ofSlicesKeepTheirCore_movedOntoTheStitchedAxis_once() {
+    // The second slice starts at sent point 15, 750 m: its d_m is the stitched one minus 750
+    RouteDetailsResponse stitched =
+        stitchTwo(
+            List.of(named(1, 100, 10), named(2, 1_100, 5)),
+            List.of(named(2, 350, 5), named(3, 650, 8)));
+
+    List<NamedFeature> out = stitched.namedFeatures();
+    assertNotNull(out);
+    // 1 from the first core; 2 only once, from the second (the first slice's is in the overlap);
+    // 3 from the second, shifted by 750
+    assertEquals(List.of(1L, 2L, 3L), out.stream().map(NamedFeature::osmId).toList());
+    assertEquals(100, out.get(0).dM(), 1e-6);
+    assertEquals(1_100, out.get(1).dM(), 1e-6);
+    assertEquals(1_400, out.get(2).dM(), 1e-6);
+  }
+
+  @Test
+  void namedFeature_outsideEveryCore_isDropped() {
+    // In the first slice's overlap only: the second slice, which owns that stretch, does not have
+    // it
+    RouteDetailsResponse stitched = stitchTwo(List.of(named(1, 1_100, 5)), List.of());
+
+    assertEquals(List.of(), stitched.namedFeatures());
+  }
+
+  @Test
+  void theSameObjectOnBothSidesOfABoundary_isOne_theClosestToTheTrackStays() {
+    RouteDetailsResponse stitched =
+        stitchTwo(List.of(named(1, 995, 40)), List.of(named(1, 252, 20)));
+
+    assertEquals(1, stitched.namedFeatures().size());
+    NamedFeature kept = stitched.namedFeatures().getFirst();
+    assertEquals(20, kept.offsetM());
+    assertEquals(1_002, kept.dM(), 1e-6);
+  }
+
+  @Test
+  void anOutAndBack_overTheSameObject_staysTwoPassages() {
+    RouteDetailsResponse stitched =
+        stitchTwo(List.of(named(1, 100, 10)), List.of(named(1, 1_050, 10)));
+
+    assertEquals(2, stitched.namedFeatures().size());
+    assertEquals(100, stitched.namedFeatures().get(0).dM(), 1e-6);
+    assertEquals(1_800, stitched.namedFeatures().get(1).dM(), 1e-6);
+  }
+
+  @Test
+  void aSliceWithoutAList_contributesNothing_theOthersListIsKept() {
+    RouteDetailsResponse stitched = stitchTwo(null, List.of(named(3, 650, 8)));
+
+    assertEquals(List.of(3L), stitched.namedFeatures().stream().map(NamedFeature::osmId).toList());
+  }
+
+  @Test
+  void noSliceWithAList_isNoList() {
+    assertNull(stitchTwo(null, null).namedFeatures());
+  }
+
+  @Test
+  void slicedNamedFeatures_areSortedByDistance() {
+    RouteDetailsResponse stitched =
+        stitchTwo(List.of(named(5, 900, 1), named(4, 100, 1)), List.of(named(6, 400, 1)));
+
+    assertEquals(
+        List.of(4L, 5L, 6L), stitched.namedFeatures().stream().map(NamedFeature::osmId).toList());
+  }
+
+  @Test
+  void reindex_keepsTheNamedFeatures() {
+    RouteDetailsResponse r =
+        new RouteDetailsResponse(
+            null, "complete", null, null, null, null, null, false, List.of(named(1, 10, 1)));
+    RouteDetailsResponse mapped = RouteDetailsStitcher.reindex(r, new int[] {0, 7});
+
+    assertEquals(List.of(named(1, 10, 1)), mapped.namedFeatures());
   }
 }

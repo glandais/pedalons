@@ -1,20 +1,25 @@
 package fr.pedalons.service.route;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack.TrackPoint;
+import fr.pedalons.domain.route.NamedFeaturesDocument.Feature;
 import fr.pedalons.dto.routes.response.ClimbDto;
 import fr.pedalons.dto.routes.response.TrackDto;
+import fr.pedalons.enums.ClimbNameSource;
+import fr.pedalons.service.route.ClimbNaming.ClimbName;
 import fr.pedalons.service.route.ClimbNaming.NamedPoint;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * A climb is named after the waypoint the route's author put at its top, and only that
- * (docs/LEDGER_*.md API-10).
+ * A climb is named after the waypoint the route's author put at its top (docs/LEDGER_*.md API-10),
+ * else after the OSM pass, saddle or peak stored for the track, and nothing else (docs/LEDGER_*.md
+ * API-281).
  */
 class ClimbNamingTest {
 
@@ -31,11 +36,12 @@ class ClimbNamingTest {
 
   private static ClimbData climb(double startDist, double endDist) {
     double length = endDist - startDist;
+    // The track rises 5 m per 100 m: the elevation of the track at a distance
     return new ClimbData(
         startDist,
-        100,
+        100 + startDist * 0.05,
         endDist,
-        100 + length * 0.05,
+        100 + endDist * 0.05,
         length,
         length * 0.05,
         length * 0.05,
@@ -120,5 +126,366 @@ class ClimbNamingTest {
     assertEquals("Col du Test", ClimbNaming.nameOf(climb, track, List.of(closerCafe, typedSummit)));
     // Without a summit within reach, any named point still does
     assertEquals("Café", ClimbNaming.nameOf(climb, track, List.of(closerCafe)));
+  }
+
+  // ---------------------------------------------------------------- OSM candidates (API-281)
+
+  /** The track at index 30 is the summit of {@code climb(1000, 3000)}, 250 m high. */
+  private static final double TOP_ELE = 250;
+
+  private static Feature feature(
+      String type, String name, TrackPoint at, double metersEast, Double eleDem, boolean onRoute) {
+    NamedPoint p = near(at, metersEast, name);
+    return new Feature(
+        type,
+        name,
+        null,
+        null,
+        eleDem,
+        "mapterhorn",
+        "node",
+        name.hashCode(),
+        null,
+        p.lat(),
+        p.lng(),
+        0,
+        metersEast,
+        false,
+        onRoute);
+  }
+
+  private static Feature feature(
+      String type, String name, TrackPoint at, double metersEast, Double eleDem) {
+    return feature(type, name, at, metersEast, eleDem, false);
+  }
+
+  private static Feature withEle(Feature f, Double ele, Double eleDem) {
+    return new Feature(
+        f.type(),
+        f.name(),
+        f.nameFr(),
+        ele,
+        eleDem,
+        f.eleDemOrigin(),
+        f.osmType(),
+        f.osmId(),
+        f.wikidata(),
+        f.lat(),
+        f.lon(),
+        f.d(),
+        f.offset(),
+        f.onWay(),
+        f.onRoute());
+  }
+
+  private static Feature withNameFr(Feature f, String nameFr) {
+    return new Feature(
+        f.type(),
+        f.name(),
+        nameFr,
+        f.ele(),
+        f.eleDem(),
+        f.eleDemOrigin(),
+        f.osmType(),
+        f.osmId(),
+        f.wikidata(),
+        f.lat(),
+        f.lon(),
+        f.d(),
+        f.offset(),
+        f.onWay(),
+        f.onRoute());
+  }
+
+  private static ClimbName osm(List<TrackPoint> track, List<NamedPoint> waypoints, Feature... fs) {
+    return ClimbNaming.nameOf(climb(1000, 3000), track, waypoints, List.of(fs));
+  }
+
+  @Test
+  void summitWaypoint_beatsAnOsmPassAtTheTop() {
+    List<TrackPoint> track = track(50);
+    NamedPoint summit =
+        new NamedPoint(
+            "Mon col",
+            near(track.get(30), 100, "x").lat(),
+            near(track.get(30), 100, "x").lng(),
+            true);
+
+    ClimbName name =
+        osm(track, List.of(summit), feature("pass", "Col du Galibier", track.get(30), 0, TOP_ELE));
+
+    assertEquals(new ClimbName("Mon col", ClimbNameSource.WAYPOINT), name);
+  }
+
+  @Test
+  void anyWaypoint_beatsAnOsmPass() {
+    List<TrackPoint> track = track(50);
+
+    ClimbName name =
+        osm(
+            track,
+            List.of(near(track.get(30), 200, "Ravito")),
+            feature("pass", "Col du Galibier", track.get(30), 0, TOP_ELE));
+
+    assertEquals(new ClimbName("Ravito", ClimbNameSource.WAYPOINT), name);
+  }
+
+  @Test
+  void waypointAddedAfterImport_winsOverTheStoredDocument() {
+    List<TrackPoint> track = track(50);
+    List<Feature> stored = List.of(feature("pass", "Col du Galibier", track.get(30), 0, TOP_ELE));
+    ClimbData climb = climb(1000, 3000);
+
+    assertEquals(
+        new ClimbName("Col du Galibier", ClimbNameSource.OSM),
+        ClimbNaming.nameOf(climb, track, List.of(), stored));
+    // The same stored objects, a waypoint added since: the source changes, nothing is recomputed
+    assertEquals(
+        new ClimbName("Sommet", ClimbNameSource.WAYPOINT),
+        ClimbNaming.nameOf(climb, track, List.of(near(track.get(30), 30, "Sommet")), stored));
+  }
+
+  @Test
+  void osmPassAtTheTop_namesTheClimb_sourceOsm() {
+    List<TrackPoint> track = track(50);
+
+    ClimbName name =
+        osm(track, List.of(), feature("pass", "Col du Test", track.get(30), 100, TOP_ELE));
+
+    assertEquals(new ClimbName("Col du Test", ClimbNameSource.OSM), name);
+    assertNull(osm(track, List.of()));
+  }
+
+  @Test
+  void passOnRoute_at250m_names_offRouteAt250m_doesNot() {
+    List<TrackPoint> track = track(50);
+
+    assertEquals(
+        "Col du Test",
+        osm(track, List.of(), feature("pass", "Col du Test", track.get(30), 250, TOP_ELE, true))
+            .name());
+    assertNull(
+        osm(track, List.of(), feature("pass", "Col du Test", track.get(30), 250, TOP_ELE, false)));
+    // Not even on the route past 300 m
+    assertNull(
+        osm(track, List.of(), feature("pass", "Col du Test", track.get(30), 350, TOP_ELE, true)));
+  }
+
+  @Test
+  void pass_beatsSaddle_beatsPeak_evenWhenFarther() {
+    List<TrackPoint> track = track(50);
+    Feature peak = feature("peak", "Pic Proche", track.get(30), 10, TOP_ELE);
+    Feature saddle = feature("saddle", "Selle Moyenne", track.get(30), 150, TOP_ELE);
+    Feature pass = feature("pass", "Col Lointain", track.get(30), 140, TOP_ELE);
+
+    assertEquals("Col Lointain", osm(track, List.of(), peak, saddle, pass).name());
+    assertEquals("Selle Moyenne", osm(track, List.of(), peak, saddle).name());
+    assertEquals("Pic Proche", osm(track, List.of(), peak).name());
+  }
+
+  @Test
+  void theClosestOfACategoryWins_thenTheClosestInElevation_thenTheLowestId() {
+    List<TrackPoint> track = track(50);
+    Feature far = feature("pass", "Loin", track.get(30), 100, TOP_ELE);
+    Feature near = feature("pass", "Près", track.get(30), 20, TOP_ELE + 30);
+    assertEquals("Près", osm(track, List.of(), far, near).name());
+
+    Feature higher = feature("pass", "Plus haut", track.get(30), 50, TOP_ELE + 30);
+    Feature level = feature("pass", "À niveau", track.get(30), 50, TOP_ELE);
+    assertEquals("À niveau", osm(track, List.of(), higher, level).name());
+    assertEquals("À niveau", osm(track, List.of(), level, higher).name());
+  }
+
+  @Test
+  void elevationGapOver50m_rejects() {
+    List<TrackPoint> track = track(50);
+
+    assertNull(
+        osm(track, List.of(), feature("pass", "Col trop haut", track.get(30), 0, TOP_ELE + 60)));
+    assertNull(
+        osm(track, List.of(), feature("saddle", "Selle basse", track.get(30), 0, TOP_ELE - 60)));
+    assertEquals(
+        "Col limite",
+        osm(track, List.of(), feature("pass", "Col limite", track.get(30), 0, TOP_ELE - 49))
+            .name());
+  }
+
+  @Test
+  void eleDem_isPreferredOverOsmEle() {
+    List<TrackPoint> track = track(50);
+    Feature base = feature("pass", "Col du Test", track.get(30), 0, null);
+
+    // OSM says 2000 m wrong, the DEM agrees with the road: kept
+    assertEquals(
+        "Col du Test", osm(track, List.of(), withEle(base, TOP_ELE + 500, TOP_ELE)).name());
+    // OSM agrees, the DEM does not (the other way round): rejected
+    assertNull(osm(track, List.of(), withEle(base, TOP_ELE, TOP_ELE + 200)));
+    // Without the DEM, OSM's own is compared
+    assertNull(osm(track, List.of(), withEle(base, TOP_ELE + 500, null)));
+    assertEquals("Col du Test", osm(track, List.of(), withEle(base, TOP_ELE + 10, null)).name());
+  }
+
+  @Test
+  void passWithoutElevation_isAccepted_peakWithoutElevation_isNot() {
+    List<TrackPoint> track = track(50);
+
+    assertEquals(
+        "Col sans altitude",
+        osm(track, List.of(), feature("pass", "Col sans altitude", track.get(30), 0, null)).name());
+    assertEquals(
+        "Selle sans altitude",
+        osm(track, List.of(), feature("saddle", "Selle sans altitude", track.get(30), 0, null))
+            .name());
+    assertNull(osm(track, List.of(), feature("peak", "Pic sans altitude", track.get(30), 0, null)));
+  }
+
+  @Test
+  void peakLowerThanTheTopBy30m_isRejected_higherBy40m_namesTheClimbAsIs() {
+    List<TrackPoint> track = track(50);
+
+    assertNull(osm(track, List.of(), feature("peak", "Mont Bas", track.get(30), 0, TOP_ELE - 30)));
+    assertEquals(
+        "Mont Haut",
+        osm(track, List.of(), feature("peak", "Mont Haut", track.get(30), 0, TOP_ELE + 40)).name());
+    assertNull(
+        osm(track, List.of(), feature("peak", "Mont Trop Haut", track.get(30), 0, TOP_ELE + 60)));
+  }
+
+  @Test
+  void nameFr_isPreferred() {
+    List<TrackPoint> track = track(50);
+    Feature f =
+        withNameFr(feature("pass", "Furkapass", track.get(30), 0, TOP_ELE), "Col de la Furka");
+
+    assertEquals("Col de la Furka", osm(track, List.of(), f).name());
+    assertEquals(
+        "Furkapass",
+        osm(track, List.of(), withNameFr(f, "  ")).name(),
+        "a blank name:fr falls back on the name");
+  }
+
+  @Test
+  void placeTypes_neverNameAClimb() {
+    List<TrackPoint> track = track(50);
+    for (String type :
+        List.of("village", "winter_sports", "hamlet", "locality", "town", "glacier", "")) {
+      assertNull(
+          osm(track, List.of(), feature(type, "Le Lieu", track.get(30), 0, TOP_ELE, true)), type);
+    }
+  }
+
+  @Test
+  void featureAtTheFootOfTheClimb_isIgnored() {
+    List<TrackPoint> track = track(50);
+
+    // A pass at the start of the climb (point 10), not at its top
+    assertNull(
+        osm(track, List.of(), feature("pass", "Col du bas", track.get(10), 0, TOP_ELE - 100)));
+    assertNull(
+        osm(track, List.of(), feature("pass", "Col du bas", track.get(10), 0, TOP_ELE, true)));
+  }
+
+  @Test
+  void ventoux_passAndPeakOfTheSameName_giveOneName() {
+    List<TrackPoint> track = track(50);
+
+    ClimbName name =
+        osm(
+            track,
+            List.of(),
+            feature("peak", "Mont Ventoux", track.get(30), 40, TOP_ELE + 3),
+            feature("pass", "Mont Ventoux", track.get(30), 60, TOP_ELE, true));
+
+    assertEquals(new ClimbName("Mont Ventoux", ClimbNameSource.OSM), name);
+  }
+
+  @Test
+  void peakWithoutReliefTerm_takesItsArticle_orIsNotUsed() {
+    List<TrackPoint> track = track(50);
+
+    assertEquals(
+        "Montée du Moucherotte",
+        osm(track, List.of(), feature("peak", "Le Moucherotte", track.get(30), 0, TOP_ELE)).name());
+    assertEquals(
+        "Montée de la Dent",
+        osm(track, List.of(), feature("peak", "la  Dent", track.get(30), 0, TOP_ELE)).name());
+    assertEquals(
+        "Montée des Trois Évêchés",
+        osm(track, List.of(), feature("peak", "Les Trois Évêchés", track.get(30), 0, TOP_ELE))
+            .name());
+    assertEquals(
+        "Montée de l'Échelle",
+        osm(track, List.of(), feature("peak", "L'Échelle", track.get(30), 0, TOP_ELE)).name());
+    // A bare name: no article is guessed
+    assertNull(osm(track, List.of(), feature("peak", "Chamechaude", track.get(30), 0, TOP_ELE)));
+    // A relief term keeps it as it is; so does a pass or a saddle, whatever they start with
+    assertEquals(
+        "Tête de la Maye",
+        osm(track, List.of(), feature("peak", "Tête de la Maye", track.get(30), 0, TOP_ELE))
+            .name());
+    assertEquals(
+        "Grand Colombier",
+        osm(track, List.of(), feature("peak", "Grand Colombier", track.get(30), 0, TOP_ELE))
+            .name());
+    assertEquals(
+        "Galibier",
+        osm(track, List.of(), feature("pass", "Galibier", track.get(30), 0, TOP_ELE)).name());
+    // A bare peak does not hide the next candidate
+    assertEquals(
+        "Selle Voisine",
+        osm(
+                track,
+                List.of(),
+                feature("saddle", "Selle Voisine", track.get(30), 100, TOP_ELE),
+                feature("peak", "Chamechaude", track.get(30), 0, TOP_ELE))
+            .name());
+  }
+
+  @Test
+  void nameWithoutLetters_orTooLong_isIgnored() {
+    List<TrackPoint> track = track(50);
+
+    assertNull(osm(track, List.of(), feature("peak", "1534", track.get(30), 0, TOP_ELE)));
+    assertNull(
+        osm(
+            track,
+            List.of(),
+            feature("pass", "Col " + "x".repeat(130), track.get(30), 0, TOP_ELE)));
+    // The next candidate then names it
+    assertEquals(
+        "Pic Voisin",
+        osm(
+                track,
+                List.of(),
+                feature("pass", "1534", track.get(30), 0, TOP_ELE),
+                feature("peak", "Pic Voisin", track.get(30), 30, TOP_ELE))
+            .name());
+    // Whitespace is collapsed
+    assertEquals(
+        "Col du Test",
+        osm(track, List.of(), feature("pass", " Col  du\tTest ", track.get(30), 0, TOP_ELE))
+            .name());
+  }
+
+  @Test
+  void trackDto_carriesNameSource() {
+    List<TrackPoint> track = track(80);
+    List<Feature> stored = List.of(feature("pass", "Col du Test", track.get(30), 0, TOP_ELE));
+    TrackDto dto =
+        TrackDto.of(
+            track,
+            List.of(climb(1000, 3000), climb(4000, 6000), climb(6500, 7500)),
+            List.of(near(track.get(60), 50, "Côte de la Fin")),
+            stored,
+            fr.pedalons.service.surface.TrackSurfaceReadout.NONE);
+
+    List<ClimbDto> climbs = dto.climbs();
+    assertEquals("Col du Test", climbs.get(0).name());
+    assertEquals(ClimbNameSource.OSM, climbs.get(0).nameSource());
+    assertEquals("Côte de la Fin", climbs.get(1).name());
+    assertEquals(ClimbNameSource.WAYPOINT, climbs.get(1).nameSource());
+    assertNull(climbs.get(2).name());
+    assertNull(climbs.get(2).nameSource());
+    assertNotNull(climbs.get(0));
   }
 }

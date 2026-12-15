@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'climb_category.dart';
+import 'climb_name_source.dart';
 import 'climb_part_dto.dart';
 
 part 'climb_dto.freezed.dart';
@@ -35,8 +36,11 @@ abstract class ClimbDto with _$ClimbDto {
     /// Climb category (HC, 1, 2, 3, 4)
     String? category,
 
-    /// Name of the climb: the route waypoint lying near its top (within 300 m), as the route's author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb ("Climb N"). Never a geocoded guess.
+    /// Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.
     String? name,
+
+    /// Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is.
+    String? nameSource,
   }) = _ClimbDto;
 
   factory ClimbDto.fromJson(Map<String, Object?> json) =>

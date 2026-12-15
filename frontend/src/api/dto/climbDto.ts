@@ -1,4 +1,5 @@
 import type { ClimbCategory } from './climbCategory.ts'
+import type { ClimbNameSource } from './climbNameSource.ts'
 import type { ClimbPartDto } from './climbPartDto.ts'
 
 /**
@@ -19,6 +20,8 @@ export interface ClimbDto {
   category?: ClimbCategory
   /** Gradient segments making up the climb */
   parts: ClimbPartDto[]
-  /** Name of the climb: the route waypoint lying near its top (within 300 m), as the route's author named it in the GPX. Null when no waypoint marks the summit — clients then number the climb ("Climb N"). Never a geocoded guess. */
+  /** Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place. */
   name?: string
+  /** Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is. */
+  nameSource?: ClimbNameSource
 }

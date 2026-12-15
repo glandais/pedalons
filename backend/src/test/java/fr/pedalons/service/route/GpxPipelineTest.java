@@ -8,12 +8,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.common.GeoDistance;
+import fr.pedalons.domain.route.GpxTrack;
+import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.enums.ElevationQuality;
 import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsCapabilities;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsOptions;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsProfile;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsRequest;
+import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.NamedFeature;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsSection;
 import fr.pedalons.infrastructure.valhalla.Polyline6Decoder;
 import fr.pedalons.service.surface.RouteSurfaceAnswer;
@@ -584,6 +587,191 @@ class GpxPipelineTest extends AbstractBaseTest {
     var answer = gpxPipeline.edgesOf(line(47.2184, -1.5536, 47.2184, -1.5536), "test");
 
     assertTrue(answer.tooShort());
+    assertTrue(FakeRouteDetailsClient.REQUESTS.isEmpty());
+  }
+
+  // ------------------------------------------------------- named features (docs/LEDGER_*.md
+  // API-281)
+
+  private static NamedFeature col(String name, double dM) {
+    return new NamedFeature(
+        "pass",
+        name,
+        null,
+        2115.0,
+        2116.0,
+        "mapterhorn",
+        "node",
+        42L,
+        null,
+        47.2184,
+        -1.5536,
+        dM,
+        20,
+        true,
+        true);
+  }
+
+  private static void serveNamedFeatures() {
+    FakeRouteDetailsClient.apiVersion = "1.18";
+    FakeRouteDetailsClient.namedFeaturesOf = request -> List.of(col("Col du Test", 100));
+  }
+
+  @Test
+  void aFastCallWithNamedFeatures_asksThem_andKeepsTheDocumentOfTheAnswer() {
+    serveNamedFeatures();
+
+    GpxPipeline.Processed processed =
+        gpxPipeline.processReported(
+            nantesLine(), "test", ElevationQuality.FAST, false, false, true);
+
+    assertTrue(FakeRouteDetailsClient.REQUESTS.getLast().options().wantsNamedFeatures());
+    NamedFeaturesDocument document = processed.namedFeatures();
+    assertNotNull(document);
+    assertEquals(NamedFeaturesDocument.STATUS_OK, document.status());
+    assertEquals("fast", document.profile());
+    assertEquals("1.18", document.api());
+    assertEquals("Col du Test", document.features().getFirst().name());
+    assertAllElevations(processed.path(), FakeRouteDetailsClient.FAST_ELEVATION);
+  }
+
+  @Test
+  void anHdCallWithNamedFeatures_asksThem_inTheSameFullCall() {
+    serveNamedFeatures();
+
+    GpxPipeline.Processed processed =
+        gpxPipeline.processReported(nantesLine(), "test", ElevationQuality.HD, false, false, true);
+
+    assertEquals(1, FakeRouteDetailsClient.REQUESTS.size());
+    assertTrue(FakeRouteDetailsClient.REQUESTS.getLast().options().wantsNamedFeatures());
+    assertEquals("full", processed.namedFeatures().profile());
+    assertAllElevations(processed.path(), FakeRouteDetailsClient.FULL_ELEVATION);
+  }
+
+  @Test
+  void withoutTheFlag_noNamedFeaturesAreAsked() {
+    serveNamedFeatures();
+
+    GpxPipeline.Processed processed =
+        gpxPipeline.processReported(nantesLine(), "test", ElevationQuality.FAST);
+
+    assertFalse(FakeRouteDetailsClient.REQUESTS.getLast().options().wantsNamedFeatures());
+    assertNull(processed.namedFeatures());
+  }
+
+  @Test
+  void aServiceBeforeApi118_isNotAsked_andTheDocumentIsNull() {
+    FakeRouteDetailsClient.apiVersion = "1.7";
+
+    GpxPipeline.Processed processed =
+        gpxPipeline.processReported(
+            nantesLine(), "test", ElevationQuality.FAST, false, false, true);
+
+    assertFalse(FakeRouteDetailsClient.REQUESTS.getLast().options().wantsNamedFeatures());
+    assertNull(processed.namedFeatures());
+    assertAllElevations(processed.path(), FakeRouteDetailsClient.FAST_ELEVATION);
+  }
+
+  @Test
+  void aServiceWithoutTheTable_leavesTheProfileIntact_andTheDocumentNull() {
+    FakeRouteDetailsClient.apiVersion = "1.18";
+    FakeRouteDetailsClient.namedFeaturesEnabled = false;
+
+    GpxPipeline.Processed processed =
+        gpxPipeline.processReported(
+            nantesLine(), "test", ElevationQuality.FAST, false, false, true);
+
+    assertFalse(FakeRouteDetailsClient.REQUESTS.getLast().options().wantsNamedFeatures());
+    assertNull(processed.namedFeatures());
+    assertAllElevations(processed.path(), FakeRouteDetailsClient.FAST_ELEVATION);
+  }
+
+  @Test
+  void withTheSwitchOff_noNamedFeaturesAreAsked() {
+    serveNamedFeatures();
+    gpxPipeline.setNamedFeaturesEnabledForTest(false);
+    try {
+      GpxPipeline.Processed processed =
+          gpxPipeline.processReported(
+              nantesLine(), "test", ElevationQuality.FAST, false, false, true);
+
+      assertFalse(FakeRouteDetailsClient.REQUESTS.getLast().options().wantsNamedFeatures());
+      assertNull(processed.namedFeatures());
+      assertFalse(gpxPipeline.namedFeaturesAvailable());
+    } finally {
+      gpxPipeline.setNamedFeaturesEnabledForTest(true);
+    }
+    assertTrue(gpxPipeline.namedFeaturesAvailable());
+  }
+
+  @Test
+  void aFailedCall_fallsBackOnTheProfile_withoutADocument() {
+    serveNamedFeatures();
+    FakeRouteDetailsClient.failFast = true;
+
+    GpxPipeline.Processed processed =
+        gpxPipeline.processReported(
+            nantesLine(), "test", ElevationQuality.FAST, false, false, true);
+
+    assertNull(processed.namedFeatures());
+    assertTrue(processed.fallbackAfterErrorKm() > 0.0);
+  }
+
+  @Test
+  void aDegenerateTrack_getsATooShortDocument() {
+    serveNamedFeatures();
+    Path source = line(47.2184, -1.5536, 47.2184, -1.5536);
+
+    GpxPipeline.Processed processed =
+        gpxPipeline.processReported(source, "test", ElevationQuality.FAST, false, false, true);
+
+    assertFalse(FakeRouteDetailsClient.REQUESTS.getLast().options().wantsNamedFeatures());
+    assertEquals(NamedFeaturesDocument.STATUS_TOO_SHORT, processed.namedFeatures().status());
+    assertTrue(processed.namedFeatures().features().isEmpty());
+  }
+
+  private static List<GpxTrack.TrackPoint> storedPoints() {
+    List<GpxTrack.TrackPoint> points = new ArrayList<>();
+    for (int i = 0; i <= 20; i++) {
+      points.add(new GpxTrack.TrackPoint(47.2184, -1.5536 + i * 0.001, 50, i * 75.0));
+    }
+    return points;
+  }
+
+  @Test
+  void namedFeaturesOf_sendsTheStoredPoints_inFast_withTheSummaryOnly() {
+    serveNamedFeatures();
+
+    NamedFeaturesDocument document = gpxPipeline.namedFeaturesOf(storedPoints(), "test");
+
+    assertEquals(1, FakeRouteDetailsClient.REQUESTS.size());
+    RouteDetailsRequest request = FakeRouteDetailsClient.REQUESTS.getLast();
+    RouteDetailsOptions options = request.options();
+    assertEquals(RouteDetailsProfile.FAST, options.profile());
+    assertEquals(List.of(RouteDetailsSection.SUMMARY), options.sections());
+    assertTrue(options.wantsNamedFeatures());
+    assertEquals(21, sent(request).size(), "the stored points, not densified");
+    assertEquals(NamedFeaturesDocument.STATUS_OK, document.status());
+    assertEquals("Col du Test", document.features().getFirst().name());
+  }
+
+  @Test
+  void namedFeaturesOf_aServiceWithoutTheTable_isNull_aFailureThrows_aShortTrackIsTooShort() {
+    FakeRouteDetailsClient.apiVersion = "1.18";
+    FakeRouteDetailsClient.namedFeaturesEnabled = false;
+    assertNull(gpxPipeline.namedFeaturesOf(storedPoints(), "test"));
+
+    serveNamedFeatures();
+    FakeRouteDetailsClient.failFast = true;
+    org.junit.jupiter.api.Assertions.assertThrows(
+        fr.pedalons.infrastructure.routedetails.RouteDetailsException.class,
+        () -> gpxPipeline.namedFeaturesOf(storedPoints(), "test"));
+
+    FakeRouteDetailsClient.failFast = false;
+    FakeRouteDetailsClient.REQUESTS.clear();
+    NamedFeaturesDocument tooShort =
+        gpxPipeline.namedFeaturesOf(List.of(new GpxTrack.TrackPoint(47.2, -1.5, 50, 0)), "test");
+    assertEquals(NamedFeaturesDocument.STATUS_TOO_SHORT, tooShort.status());
     assertTrue(FakeRouteDetailsClient.REQUESTS.isEmpty());
   }
 }

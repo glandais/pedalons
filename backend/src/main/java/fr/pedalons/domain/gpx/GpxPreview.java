@@ -5,6 +5,7 @@ import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
+import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.domain.route.PlannerStateDocument;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.ElevationState;
@@ -12,6 +13,7 @@ import fr.pedalons.infrastructure.hibernate.Tsid;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
@@ -185,6 +187,15 @@ public class GpxPreview {
   @Column(name = "raw_lines", columnDefinition = "jsonb")
   private @Nullable PreviewRawLinesDocument rawLines;
 
+  /**
+   * The named passes, saddles and peaks of the tracks (docs/LEDGER_*.md API-281), valid while its
+   * revision is {@link #filesRevision}. Eager, like the tracks it is read with: it names their
+   * climbs on every read. Never exposed by the API; read through {@link #readableNamedFeatures()}.
+   */
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "named_features", columnDefinition = "jsonb")
+  private @Nullable PreviewNamedFeaturesDocument namedFeatures;
+
   @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
@@ -249,6 +260,25 @@ public class GpxPreview {
       return document.lines();
     }
     return null;
+  }
+
+  /**
+   * The named features of each track, in order: the stored ones when they describe the current
+   * tracks, empty lists otherwise (a preview that predates the column, or saved by the previous
+   * release of a rolling deploy). Always one list per track.
+   */
+  public List<List<NamedFeaturesDocument.Feature>> readableNamedFeatures() {
+    PreviewNamedFeaturesDocument document = namedFeatures;
+    boolean current =
+        document != null
+            && filesRevision != null
+            && document.trackRevision() == filesRevision
+            && document.tracks().size() == tracks.size();
+    List<List<NamedFeaturesDocument.Feature>> out = new ArrayList<>(tracks.size());
+    for (int i = 0; i < tracks.size(); i++) {
+      out.add(current ? NamedFeaturesDocument.usable(document.tracks().get(i)) : List.of());
+    }
+    return out;
   }
 
   /**

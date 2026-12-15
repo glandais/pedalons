@@ -17,7 +17,19 @@ public record RouteDetailsOptions(
     @Nullable Sampling sampling,
     @Nullable Elevation elevation,
     @Nullable @JsonProperty("accept_partial") Boolean acceptPartial,
-    @Nullable Boolean edges) {
+    @Nullable Boolean edges,
+    @Nullable @JsonProperty("named_features") Boolean namedFeatures) {
+
+  /** Without {@code named_features}: the shape this record had before api 1.18. */
+  public RouteDetailsOptions(
+      @Nullable RouteDetailsProfile profile,
+      @Nullable List<RouteDetailsSection> sections,
+      @Nullable Sampling sampling,
+      @Nullable Elevation elevation,
+      @Nullable Boolean acceptPartial,
+      @Nullable Boolean edges) {
+    this(profile, sections, sampling, elevation, acceptPartial, edges, null);
+  }
 
   /** Without {@code edges}: the shape this record had before api 1.7. */
   public RouteDetailsOptions(
@@ -26,7 +38,7 @@ public record RouteDetailsOptions(
       @Nullable Sampling sampling,
       @Nullable Elevation elevation,
       @Nullable Boolean acceptPartial) {
-    this(profile, sections, sampling, elevation, acceptPartial, null);
+    this(profile, sections, sampling, elevation, acceptPartial, null, null);
   }
 
   /** Every input point kept, plus the summits, low points, grade and structure breakpoints. */
@@ -60,6 +72,7 @@ public record RouteDetailsOptions(
         new Sampling(INPUT_WITH_BREAKPOINTS),
         new Elevation(SMOOTHING_M),
         acceptPartial,
+        null,
         null);
   }
 
@@ -75,13 +88,31 @@ public record RouteDetailsOptions(
         new Sampling(INPUT_WITH_BREAKPOINTS),
         null,
         null,
+        true,
+        null);
+  }
+
+  /**
+   * The options of a named-features-only call (docs/LEDGER_*.md API-281, the backfill): the
+   * {@code fast} profile, the summary only, the input points and breakpoints, no elevation — the
+   * search is geometric and Mapterhorn alone serves it. The gateway adds the elevation section when
+   * it has to slice the track.
+   */
+  public static RouteDetailsOptions namedFeaturesOnly() {
+    return new RouteDetailsOptions(
+        RouteDetailsProfile.FAST,
+        List.of(RouteDetailsSection.SUMMARY),
+        new Sampling(INPUT_WITH_BREAKPOINTS),
+        null,
+        true,
+        null,
         true);
   }
 
   /** The same options restricted to {@code sections}. */
   public RouteDetailsOptions withSections(List<RouteDetailsSection> sections) {
     return new RouteDetailsOptions(
-        profile, List.copyOf(sections), sampling, elevation, acceptPartial, edges);
+        profile, List.copyOf(sections), sampling, elevation, acceptPartial, edges, namedFeatures);
   }
 
   /**
@@ -90,12 +121,32 @@ public record RouteDetailsOptions(
    */
   public RouteDetailsOptions withEdges(boolean wanted) {
     return new RouteDetailsOptions(
-        profile, sections, sampling, elevation, acceptPartial, wanted ? Boolean.TRUE : null);
+        profile,
+        sections,
+        sampling,
+        elevation,
+        acceptPartial,
+        wanted ? Boolean.TRUE : null,
+        namedFeatures);
   }
 
   /** Whether {@code edges[]} is asked for. */
   public boolean wantsEdges() {
     return Boolean.TRUE.equals(edges);
+  }
+
+  /**
+   * The same options asking for {@code named_features[]} (api 1.18) or not: false leaves the key
+   * out, as an unknown key would be a 400 on an older service.
+   */
+  public RouteDetailsOptions withNamedFeatures(boolean wanted) {
+    return new RouteDetailsOptions(
+        profile, sections, sampling, elevation, acceptPartial, edges, wanted ? Boolean.TRUE : null);
+  }
+
+  /** Whether {@code named_features[]} is asked for. */
+  public boolean wantsNamedFeatures() {
+    return Boolean.TRUE.equals(namedFeatures);
   }
 
   /** The profile the service runs: {@code full} when none is sent (its default). */

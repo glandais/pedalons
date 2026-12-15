@@ -17,7 +17,32 @@ public record RouteDetailsCapabilities(
     @Nullable Enums enums,
     @Nullable Data data,
     @Nullable GeneratorSection generator,
-    @Nullable RouterSection router) {
+    @Nullable RouterSection router,
+    @Nullable @JsonProperty("named_features") NamedFeaturesSection namedFeatures) {
+
+  /** Without {@code named_features}: the shape this record had before api 1.18. */
+  public RouteDetailsCapabilities(
+      @Nullable String apiVersion,
+      @Nullable Limits limits,
+      @Nullable Enums enums,
+      @Nullable Data data,
+      @Nullable GeneratorSection generator,
+      @Nullable RouterSection router) {
+    this(apiVersion, limits, enums, data, generator, router, null);
+  }
+
+  /**
+   * {@code named_features} (api 1.18): whether the table of named passes, saddles, peaks and places
+   * is loaded, and the radius searched around the track per type.
+   */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record NamedFeaturesSection(
+      boolean enabled,
+      @Nullable List<TypeRadius> types,
+      @JsonProperty("on_route_m") double onRouteM) {}
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record TypeRadius(String type, @JsonProperty("radius_m") double radiusM) {}
 
   /** Without {@code generator}: the shape this record had before api 1.9. */
   public RouteDetailsCapabilities(
@@ -25,7 +50,7 @@ public record RouteDetailsCapabilities(
       @Nullable Limits limits,
       @Nullable Enums enums,
       @Nullable Data data) {
-    this(apiVersion, limits, enums, data, null, null);
+    this(apiVersion, limits, enums, data, null, null, null);
   }
 
   /** Without {@code router}: the shape this record had before api 1.15. */
@@ -35,7 +60,7 @@ public record RouteDetailsCapabilities(
       @Nullable Enums enums,
       @Nullable Data data,
       @Nullable GeneratorSection generator) {
-    this(apiVersion, limits, enums, data, generator, null);
+    this(apiVersion, limits, enums, data, generator, null, null);
   }
 
   /**
@@ -218,6 +243,16 @@ public record RouteDetailsCapabilities(
   /** {@code options.edges} is understood (api 1.7, announced by {@code data.edges}). */
   public boolean supportsEdges() {
     return apiAtLeast(1, 7) && data != null && data.edges() != null;
+  }
+
+  /** {@code options.named_features} is understood (api 1.18, announced by its section). */
+  public boolean supportsNamedFeatures() {
+    return apiAtLeast(1, 18) && namedFeatures != null;
+  }
+
+  /** Named features are served: understood and the table loaded on the service. */
+  public boolean namedFeaturesEnabled() {
+    return supportsNamedFeatures() && namedFeatures.enabled();
   }
 
   /** The generator is served: api 1.9 or later, and its section says it is enabled. */

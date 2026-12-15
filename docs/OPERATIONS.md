@@ -1232,6 +1232,48 @@ before it. Between two releases that both have it, leave it running through the 
   keeps its profile. Retry with `POST /api/admin/elevation-refresh/retry`, as above.
 - **Done** is when the log says `Network edges backfill done`.
 
+#### The named features backfill
+
+The named passes, saddles and peaks that name a climb (ledger `API-281`; `osm-route-details` api >=
+1.18, `named_features` option). Every track call of an import, a FAST save and an HD catch-up also
+asks for them, and the candidates (type, name, elevations, position; never a place) are stored in
+`gpx_tracks.named_features` and `gpx_previews.named_features` (a `NamedFeaturesDocument`, JSONB).
+The **name is chosen on read** (`ClimbNaming`): the author's waypoint first, else the OSM pass,
+saddle or peak at the top of the climb, so a waypoint added later still wins and the thresholds are
+tuned without calling the engine again. The gateway sends the option only when the capabilities
+announce api >= 1.18 with the table loaded: **deploy the backend first, then move the
+`osm-route-details` image**. `NAMED_FEATURES_ENABLED=false` asks none (documents already stored are
+still read). A failed call, a service without the table or an unreadable answer never fails an
+import: no OSM name, nothing else changes.
+
+`NamedFeaturesBackfill` (every 5 min) takes the tracks of live routes of live teams that are not
+`PENDING` (HD, FAST or without a state) and have no document, or one older than `NamedFeaturesDocument.VERSION`, most
+recent first, and asks **one `fast` call per track** (a track over about 188 km is several slices)
+on its stored points: Mapterhorn only, no IGN budget, no `full` queue, no file rewritten, nothing
+pushed to the GPS services, no `elevation_refresh` row, so no constraint with a rolling deploy.
+Routes that are `PENDING` get theirs from the HD catch-up; a `FAST` one (the catch-up gave up) is filled
+by the backfill. **Off by default**:
+`NAMED_FEATURES_BACKFILL_ENABLED=true` to start it once the release runs alone,
+`NAMED_FEATURES_BACKFILL_PER_HOUR` (default 120 tracks an hour across the backends) to size it:
+about 25 hours for 3,000 tracks (count first: `select count(*) from gpx_tracks g join
+team_entities t on t.id = g.route_id where t.deleted = false;`). Watch the memory of
+`osm-route-details` (the `OPS-58` figures) while it runs. A transient failure or an answer without a
+list ends the pass and writes nothing; a failure that would come back writes a document with status
+`error`, tried again only by a new save or a version bump. A GPX-tool preview is not caught up: it
+is named at its next save or HD catch-up.
+
+- **Follow it**: the log line `Named features catch-up: N track(s) written (N marked as error), N
+  left`; `select count(*) from gpx_tracks g join team_entities t on t.id =
+  g.route_id join teams tm on tm.id = t.team_id where t.entity_type = 2 and t.deleted = false and
+  tm.deleted = false and (t.elevation_state is null or t.elevation_state <> 'PENDING') and
+  (g.named_features is null or (g.named_features->>'v')::int < 1);` (the version is
+  `NamedFeaturesDocument.VERSION`).
+- **Stop it**: `NAMED_FEATURES_BACKFILL_ENABLED=false`. **Done** is when the log says `Named features
+  catch-up done`.
+- **Tune the names**: the thresholds are constants of `ClimbNaming`; once the backfill has run on a
+  copy of the production base, list the climbs named by OSM on fifty mountain routes and adjust
+  them: no call to the engine is needed.
+
 #### The route generator
 
 `POST /api/teams/{slug}/route-generator` (ledger `API-198`, lot 3b) proposes routes that favour the

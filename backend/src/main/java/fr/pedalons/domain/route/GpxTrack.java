@@ -93,6 +93,17 @@ public class GpxTrack extends BaseEntity {
   private @Nullable NetworkEdgesDocument networkEdges;
 
   /**
+   * The named passes, saddles and peaks along the track (docs/LEDGER_*.md API-281), which name its
+   * climbs on read. Written at import and by the HD catch-up, then by {@code NamedFeaturesBackfill};
+   * null until one has run. <b>Eager on purpose</b>: it is read with every route detail (the climbs
+   * are named from it, there), beside the track points that weigh far more, so a lazy column would
+   * only add a query per route. At most a few dozen objects, 500 at the very most.
+   */
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "named_features", columnDefinition = "jsonb")
+  private @Nullable NamedFeaturesDocument namedFeatures;
+
+  /**
    * The track as its source produced it (docs/LEDGER_*.md API-149): 2D, neither resampled nor
    * simplified, the same trace as {@link #geometry}. Written with every replacement of the track,
    * never by what only changes the elevations (the HD catch-up). Null when not known (a row that

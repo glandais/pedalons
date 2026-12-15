@@ -9,6 +9,7 @@ import fr.pedalons.common.planner.PlannerState;
 import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.gpx.GpxPreview;
 import fr.pedalons.domain.gpx.GpxPreview.PreviewTrack;
+import fr.pedalons.domain.gpx.PreviewNamedFeaturesDocument;
 import fr.pedalons.domain.gpx.PreviewRawLinesDocument;
 import fr.pedalons.domain.gpx.PreviewSurfacesDocument;
 import fr.pedalons.domain.gpx.PreviewWaypointDetail;
@@ -298,6 +299,7 @@ public class GpxPreviewService {
     List<PreviewWaypointDetail> waypoints;
     TrackMetadata metadata;
     List<@Nullable TrackSurfaceDocument> surfaces;
+    @Nullable PreviewNamedFeaturesDocument namedFeatures;
     double fallbackKm;
     try (ComputedGpx computed = gpxProcessingService.computeGpx(gpx, quality, plan)) {
       uploadTrackFiles(
@@ -311,6 +313,7 @@ public class GpxPreviewService {
           surfacesOverride != null && surfacesOverride.size() == computed.tracks().size()
               ? surfacesOverride
               : gpxProcessingService.surfaceDocuments(computed, state);
+      namedFeatures = namedFeaturesOf(revision, computed);
       fallbackKm = computed.fallbackAfterErrorKm();
     } catch (IOException e) {
       deleteFiles(publicId, revision);
@@ -335,6 +338,7 @@ public class GpxPreviewService {
             PreviewWaypoints.legacy(waypoints));
     preview.setWaypointDetails(new PreviewWaypointsDocument(revision, waypoints));
     preview.setRawLines(new PreviewRawLinesDocument(revision, rawLines));
+    preview.setNamedFeatures(namedFeatures);
     TrackExtent trackExtent = renderAndUploadThumbnail(publicId, tracks);
     preview.setHasThumbnail(trackExtent != null);
     preview.setTrackExtent(trackExtent);
@@ -669,6 +673,7 @@ public class GpxPreviewService {
     List<PreviewWaypointDetail> placed;
     TrackMetadata metadata;
     List<@Nullable TrackSurfaceDocument> surfaces;
+    @Nullable PreviewNamedFeaturesDocument namedFeatures;
     double fallbackKm;
     try (ComputedGpx computed = gpxProcessingService.computeGpx(gpx, quality, plan)) {
       uploadTrackFiles(
@@ -678,6 +683,7 @@ public class GpxPreviewService {
       placed = PreviewWaypoints.toDetails(computed.waypoints());
       metadata = computed.aggregated();
       surfaces = gpxProcessingService.surfaceDocuments(computed, newState);
+      namedFeatures = namedFeaturesOf(revision, computed);
       fallbackKm = computed.fallbackAfterErrorKm();
     } catch (IOException e) {
       deleteTrackFiles(pid, revision);
@@ -691,6 +697,7 @@ public class GpxPreviewService {
     boolean newDrawn = drawn;
     PlannerState stateToStore = newState;
     List<@Nullable TrackSurfaceDocument> computedSurfaces = surfaces;
+    PreviewNamedFeaturesDocument computedNamedFeatures = namedFeatures;
     double computedFallbackKm = fallbackKm;
 
     return withForecastRequested(
@@ -719,6 +726,8 @@ public class GpxPreviewService {
               managed.setTracks(tracks);
               // Written with the track it describes, never left over a new one (API-149)
               managed.setRawLines(new PreviewRawLinesDocument(revision, rawLines));
+              // Likewise, and cleared when the service gave none (docs/LEDGER_*.md API-281)
+              managed.setNamedFeatures(computedNamedFeatures);
               // After the tracks: the zone of the date is the one of the new start
               applyDeparture(managed, edit, true);
               managed.setWaypoints(PreviewWaypoints.legacy(placed));
@@ -1546,6 +1555,16 @@ public class GpxPreviewService {
 
   private static String truncateName(String name) {
     return name.length() <= 250 ? name : name.substring(0, 250);
+  }
+
+  /**
+   * The named features of a computed GPX's tracks for the files revision {@code revision}
+   * (docs/LEDGER_*.md API-281); null when the service gave none for any track.
+   */
+  public static @Nullable PreviewNamedFeaturesDocument namedFeaturesOf(
+      long revision, ComputedGpx computed) {
+    return PreviewNamedFeaturesDocument.of(
+        revision, computed.tracks().stream().map(t -> t.namedFeatures()).toList());
   }
 
   public static List<PreviewTrack> toPreviewTracks(ComputedGpx computed) {
