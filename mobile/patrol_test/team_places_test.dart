@@ -1,3 +1,5 @@
+import 'package:pedalons/core/pdl/pdl_place_row.dart' show PdlPlaceKind;
+
 import 'api/teams_content_seed.dart';
 import 'common.dart';
 
@@ -146,6 +148,52 @@ void main() {
       await modules.teamPlaces.waitUntilShown();
       final place = (await backend.places(owner, slug)).single;
       await modules.teamPlaces.waitUntilPlaceIsShown(place['id'] as String);
+    },
+  );
+
+  testApp(
+    'The « i » next to a ride’s start place opens its internal notes — for an organizer only',
+    ($, modules, apiClients) async {
+      final backend = apiClients.backend;
+      final owner = await backend.newUser('Place notes owner');
+      final organizer = await backend.newUser('Place notes organizer');
+      final member = await backend.newUser('Place notes member');
+      final team = await backend.newTeam(owner, 'Equipe notes lieu');
+      final slug = team['slug'] as String;
+      await backend.addMember(slug, organizer, role: 'ORGANIZER');
+      await backend.addMember(slug, member);
+      final place = await backend.newPlace(
+        owner,
+        slug,
+        'Parking du portail',
+        address: '2 rue du Portail',
+        notes: 'Code 1234\nSonner deux fois',
+      );
+      final placeId = place['id'] as String;
+      final ride = await backend.newRideStartingAt(
+        owner,
+        slug,
+        'Sortie du portail',
+        placeId,
+      );
+      final ridePath = Paths.ride(slug, ride['slug'] as String);
+
+      // The organizer reads the notes behind the « i ».
+      await openAppSignedIn($, organizer);
+      await openLink($, ridePath);
+      await modules.teamPlaces.openPlaceNotes(PdlPlaceKind.start, placeId);
+      expect(modules.teamPlaces.placeNotesShow('Code 1234'), isTrue);
+      expect(modules.teamPlaces.placeNotesShow('Sonner deux fois'), isTrue);
+
+      // A member sees the place, never the button.
+      await openAppSignedIn($, member);
+      await openLink($, ridePath);
+      await modules.rideEditor.waitUntilRideTitleIs(ride['name'] as String);
+      await modules.teamPlaces.waitUntilStartPlaceSettled();
+      expect(
+        modules.teamPlaces.hasPlaceNotesButton(PdlPlaceKind.start, placeId),
+        isFalse,
+      );
     },
   );
 }

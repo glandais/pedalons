@@ -87,4 +87,12 @@ describe('DepartureBlock', () => {
       'Groupe B · premier départ 09:00'
     )
   })
+
+  it('renders the place action next to the place name', () => {
+    renderBlock({
+      place: { name: 'Gare' },
+      placeAction: <button data-testid="act">i</button>,
+    })
+    expect(within(block()).getByTestId('act')).toBeTruthy()
+  })
 })

@@ -30,7 +30,8 @@ const NO_RESULTS: GeocodeResultDto[] = []
 
 export interface GeocoderAutocompleteProps {
   value?: GeoJsonPoint | null
-  onChange: (point: GeoJsonPoint | null) => void
+  /** The label is the picked suggestion's display name; absent when the position is cleared. */
+  onChange: (point: GeoJsonPoint | null, label?: string) => void
   label?: string
   description?: string
   placeholder?: string
@@ -39,6 +40,8 @@ export interface GeocoderAutocompleteProps {
   disabled?: boolean
   /** Told `true` when a picked suggestion's position starts resolving, `false` once it is over. */
   onResolvingChange?: (resolving: boolean) => void
+  /** The text typed in the search, '' once a suggestion is picked or the position cleared. */
+  onQueryChange?: (query: string) => void
 }
 
 export function GeocoderAutocomplete({
@@ -51,6 +54,7 @@ export function GeocoderAutocomplete({
   required,
   disabled,
   onResolvingChange,
+  onQueryChange,
 }: GeocoderAutocompleteProps) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
@@ -98,13 +102,17 @@ export function GeocoderAutocomplete({
     [debouncedQuery, results]
   )
 
-  const handleQueryChange = useCallback((newQuery: string) => {
-    setQuery(newQuery)
-  }, [])
+  const handleQueryChange = useCallback(
+    (newQuery: string) => {
+      setQuery(newQuery)
+      onQueryChange?.(newQuery)
+    },
+    [onQueryChange]
+  )
 
   const emit = useCallback(
     (displayName: string, lat: number, lon: number) => {
-      onChange({ type: 'Point', coordinates: [lon, lat] })
+      onChange({ type: 'Point', coordinates: [lon, lat] }, displayName)
       setSelectedName(displayName)
     },
     [onChange]
@@ -113,6 +121,7 @@ export function GeocoderAutocomplete({
   const handleSelect = useCallback(
     (result: GeocodeResultDto) => {
       setQuery('')
+      onQueryChange?.('')
       setResolveError(null)
       resolveRequest.current?.abort()
       resolveRequest.current = null
@@ -148,7 +157,7 @@ export function GeocoderAutocomplete({
           setResolving(null)
         })
     },
-    [emit, setResolving, t]
+    [emit, onQueryChange, setResolving, t]
   )
 
   const handleClear = useCallback(() => {
@@ -158,8 +167,9 @@ export function GeocoderAutocomplete({
     setResolveError(null)
     onChange(null)
     setQuery('')
+    onQueryChange?.('')
     setSelectedName(null)
-  }, [onChange, setResolving])
+  }, [onChange, onQueryChange, setResolving])
 
   const renderItem = useCallback(
     (result: GeocodeResultDto) => (

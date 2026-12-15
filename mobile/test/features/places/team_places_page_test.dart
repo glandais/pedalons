@@ -13,10 +13,8 @@ import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/link_launcher.dart';
 import 'package:pedalons/features/geocoding/data/place_search_repository.dart';
 import 'package:pedalons/features/places/data/places_repository.dart';
-import 'package:pedalons/features/places/domain/place_form.dart';
 import 'package:pedalons/features/places/domain/place_filters.dart';
 import 'package:pedalons/features/places/presentation/pages/team_places_page.dart';
-import 'package:pedalons/features/rides/data/ride_editor_repository.dart';
 import 'package:pedalons/features/rides/providers/ride_editor_providers.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/teams/providers/team_permission_providers.dart';
@@ -66,6 +64,9 @@ class _Places implements PlacesRepository {
   /// Si posé, `update` attend qu'il soit complété.
   Completer<void>? writeGate;
 
+  /// Les lectures d'un lieu (`GET …/places/{id}`).
+  final List<String> getReads = <String>[];
+
   final List<({String slug, String? search, int page, int size})> listCalls =
       <({String slug, String? search, int page, int size})>[];
   final List<({String slug, PlaceRequest request})> created =
@@ -99,6 +100,12 @@ class _Places implements PlacesRepository {
       items: found.skip(page * size).take(size).toList(),
       total: found.length,
     );
+  }
+
+  @override
+  Future<TeamPlaceDto> get(String teamSlug, String placeId) async {
+    getReads.add(placeId);
+    return places.firstWhere((TeamPlaceDto p) => p.id == placeId);
   }
 
   TeamPlaceDto _saved(String id, PlaceRequest request) => TeamPlaceDto(
@@ -159,6 +166,9 @@ class _Places implements PlacesRepository {
 class _Geocoder implements PlaceSearchRepository {
   final List<String> resolved = <String>[];
 
+  /// Le libellé de la suggestion (celui qui devient l'adresse).
+  String label = 'Annecy, Haute-Savoie';
+
   /// Si posé, `resolve` attend qu'il soit complété.
   Completer<void>? resolveGate;
 
@@ -167,8 +177,8 @@ class _Geocoder implements PlaceSearchRepository {
     if (query.trim().length < PlaceSearchRepository.minQueryLength) {
       return const <GeocodeResultDto>[];
     }
-    return const <GeocodeResultDto>[
-      GeocodeResultDto(id: 'place:1', displayName: 'Annecy, Haute-Savoie'),
+    return <GeocodeResultDto>[
+      GeocodeResultDto(id: 'place:1', displayName: label),
     ];
   }
 
@@ -176,28 +186,13 @@ class _Geocoder implements PlaceSearchRepository {
   Future<GeocodeResultDto> resolve(String id) async {
     resolved.add(id);
     await resolveGate?.future;
-    return const GeocodeResultDto(
+    return GeocodeResultDto(
       id: 'place:1',
-      displayName: 'Annecy',
+      displayName: label,
       lat: 45.8992,
       lon: 6.1294,
     );
   }
-}
-
-/// Le dépôt des éditeurs de sortie et de voyage : ce que leur lecture d'un
-/// lieu demande au serveur.
-class _Editors implements RideEditorRepository {
-  final List<String> placeReads = <String>[];
-
-  @override
-  Future<PlaceDetailDto> getPlace(String teamSlug, String placeId) async {
-    placeReads.add(placeId);
-    return _gare.toDetail();
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 const TeamPlaceDto _gare = TeamPlaceDto(
@@ -210,6 +205,25 @@ const TeamPlaceDto _gare = TeamPlaceDto(
   geometry: GeoJsonPoint(
     type: GeoJsonPointTypeType.point,
     coordinates: <double>[6.12, 45.9],
+  ),
+);
+
+const TeamPlaceDto _biketeam = TeamPlaceDto(
+  id: 'p3',
+  name: 'Gare (import)',
+  address: 'Parvis de la gare, côté nord',
+  startPlace: true,
+  endPlace: true,
+);
+
+const TeamPlaceDto _pinOnly = TeamPlaceDto(
+  id: 'p4',
+  name: 'Épingle seule',
+  startPlace: true,
+  endPlace: true,
+  geometry: GeoJsonPoint(
+    type: GeoJsonPointTypeType.point,
+    coordinates: <double>[6.0, 45.0],
   ),
 );
 
@@ -246,10 +260,9 @@ void main() {
   }
 
   late _Geocoder geocoder;
-  late _Editors editors;
+  late _Places usedPlaces;
   setUp(() {
     geocoder = _Geocoder();
-    editors = _Editors();
   });
 
   Future<ProviderContainer> open(
@@ -258,6 +271,7 @@ void main() {
     _Places? places,
     bool platformAdmin = false,
   }) async {
+    usedPlaces = places ?? _Places();
     tester.view.physicalSize = const Size(600, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -281,9 +295,8 @@ void main() {
         retry: (int _, Object _) => null,
         overrides: [
           teamRepositoryProvider.overrideWithValue(teams),
-          placesRepositoryProvider.overrideWithValue(places ?? _Places()),
+          placesRepositoryProvider.overrideWithValue(usedPlaces),
           placeSearchRepositoryProvider.overrideWithValue(geocoder),
-          rideEditorRepositoryProvider.overrideWithValue(editors),
           isPlatformAdminProvider.overrideWithValue(platformAdmin),
         ],
         child: MaterialApp.router(
@@ -619,7 +632,13 @@ void main() {
         tester.widget<PdlSwitch>(find.byKey(k.formEndSwitch)).value,
         isTrue,
       );
-      expect(find.text('Aucune localisation'), findsOneWidget);
+      expect(
+        find.text(
+          'Pas encore sur la carte : touchez pour rechercher l\'adresse '
+          '(elle donne aussi son fuseau horaire aux sorties qui en partent).',
+        ),
+        findsOneWidget,
+      );
 
       await tester.enterText(find.byKey(k.formName), ' Mairie ');
       await tester.enterText(find.byKey(k.formAddress), '   ');
@@ -662,6 +681,8 @@ void main() {
       await pickLocation(tester);
       expect(geocoder.resolved, <String>['place:1']);
       expect(find.text('Annecy, Haute-Savoie'), findsOneWidget);
+      // L'adresse écrite à la main n'est pas écrasée : elle est proposée.
+      expect(find.byKey(k.formAddressUseFound), findsOneWidget);
       await tester.tap(find.byKey(k.formEndSwitch));
       await settle(tester);
       await submit(tester);
@@ -678,6 +699,137 @@ void main() {
           geometry: PlaceRequestGeometry(
             type: PlaceRequestGeometryTypeType.point,
             coordinates: <double>[6.1294, 45.8992],
+          ),
+        ),
+      );
+    });
+
+    testWidgets('création : un choix remplit l\'adresse vide, un second '
+        'choix remplace ce remplissage, sans offre', (
+      WidgetTester tester,
+    ) async {
+      final _Places places = _Places();
+      await open(
+        tester,
+        teams: _Teams(role: 'ORGANIZER'),
+        places: places,
+      );
+      await tester.tap(find.byKey(k.addButton));
+      await settle(tester);
+      await tester.enterText(find.byKey(k.formName), 'Pâquier');
+      await pickLocation(tester);
+      expect(
+        tester.widget<TextField>(find.byKey(k.formAddress)).controller!.text,
+        'Annecy, Haute-Savoie',
+      );
+      expect(find.byKey(k.formAddressUseFound), findsNothing);
+
+      geocoder.label = 'Annecy-le-Vieux';
+      await pickLocation(tester);
+      expect(
+        tester.widget<TextField>(find.byKey(k.formAddress)).controller!.text,
+        'Annecy-le-Vieux',
+      );
+      expect(find.byKey(k.formAddressUseFound), findsNothing);
+      await submit(tester);
+      expect(places.created.single.request.address, 'Annecy-le-Vieux');
+    });
+
+    testWidgets('modification : l\'adresse enregistrée résiste au choix, '
+        '« Remplacer » la remplace, la saisie annule l\'offre', (
+      WidgetTester tester,
+    ) async {
+      final _Places places = _Places(<TeamPlaceDto>[_biketeam]);
+      await open(
+        tester,
+        teams: _Teams(role: 'ORGANIZER'),
+        places: places,
+      );
+      await tester.tap(find.byKey(k.rowEdit('p3')));
+      await settle(tester);
+      await pickLocation(tester);
+      expect(
+        tester.widget<TextField>(find.byKey(k.formAddress)).controller!.text,
+        'Parvis de la gare, côté nord',
+      );
+      expect(find.byKey(k.formAddressUseFound), findsOneWidget);
+
+      // Une saisie annule l'offre.
+      await tester.enterText(find.byKey(k.formAddress), 'Parvis, côté sud');
+      await settle(tester);
+      expect(find.byKey(k.formAddressUseFound), findsNothing);
+
+      // Un nouveau choix la propose de nouveau ; l'accepter remplace.
+      await pickLocation(tester);
+      expect(find.byKey(k.formAddressUseFound), findsOneWidget);
+      await tester.tap(find.byKey(k.formAddressUseFound));
+      await settle(tester);
+      expect(
+        tester.widget<TextField>(find.byKey(k.formAddress)).controller!.text,
+        'Annecy, Haute-Savoie',
+      );
+      expect(find.byKey(k.formAddressUseFound), findsNothing);
+    });
+
+    testWidgets('effacer la position garde l\'adresse écrite à la main', (
+      WidgetTester tester,
+    ) async {
+      final _Places places = _Places();
+      await open(
+        tester,
+        teams: _Teams(role: 'ORGANIZER'),
+        places: places,
+      );
+      await tester.tap(find.byKey(k.rowEdit('p1')));
+      await settle(tester);
+      await tester.tap(find.byKey(k.formLocationClear));
+      await settle(tester);
+      await submit(tester);
+      expect(
+        places.updated.single.request.address,
+        '1 place de la Gare, Annecy',
+      );
+      expect(places.updated.single.request.geometry, isNull);
+    });
+
+    testWidgets('modification : un lieu hérité intact repart tel quel — '
+        'adresse sans position, position sans adresse', (
+      WidgetTester tester,
+    ) async {
+      final _Places places = _Places(<TeamPlaceDto>[_biketeam, _pinOnly]);
+      await open(
+        tester,
+        teams: _Teams(role: 'ORGANIZER'),
+        places: places,
+      );
+
+      await tester.tap(find.byKey(k.rowEdit('p3')));
+      await settle(tester);
+      await submit(tester);
+      expect(
+        places.updated.last.request,
+        const PlaceRequest(
+          notes: '',
+          name: 'Gare (import)',
+          address: 'Parvis de la gare, côté nord',
+          startPlace: true,
+          endPlace: true,
+        ),
+      );
+
+      await tester.tap(find.byKey(k.rowEdit('p4')));
+      await settle(tester);
+      await submit(tester);
+      expect(
+        places.updated.last.request,
+        const PlaceRequest(
+          notes: '',
+          name: 'Épingle seule',
+          startPlace: true,
+          endPlace: true,
+          geometry: PlaceRequestGeometry(
+            type: PlaceRequestGeometryTypeType.point,
+            coordinates: <double>[6.0, 45.0],
           ),
         ),
       );
@@ -767,7 +919,13 @@ void main() {
       await tester.enterText(find.byKey(k.formLink), '');
       await tester.tap(find.byKey(k.formLocationClear));
       await settle(tester);
-      expect(find.text('Aucune localisation'), findsOneWidget);
+      expect(
+        find.text(
+          'Pas encore sur la carte : touchez pour rechercher l\'adresse '
+          '(elle donne aussi son fuseau horaire aux sorties qui en partent).',
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(k.formStartSwitch));
       await settle(tester);
       await submit(tester);
@@ -856,14 +1014,14 @@ void main() {
         (_, _) {},
       );
       await settle(tester);
-      expect(editors.placeReads, <String>['p1']);
+      expect(usedPlaces.getReads, <String>['p1']);
 
       await tester.tap(find.byKey(k.rowEdit('p1')));
       await settle(tester);
       await tester.enterText(find.byKey(k.formName), 'Gare d\'Annecy');
       await submit(tester);
 
-      expect(editors.placeReads, <String>['p1', 'p1']);
+      expect(usedPlaces.getReads, <String>['p1', 'p1']);
     });
   });
 
@@ -904,7 +1062,7 @@ void main() {
       expect(find.text('1 lieu'), findsOneWidget);
       expect(find.text('Lieu supprimé'), findsOneWidget);
       expect(places.listCalls.length, listsBefore);
-      expect(editors.placeReads, hasLength(2));
+      expect(usedPlaces.getReads, hasLength(2));
     });
 
     testWidgets('annulée : rien ne part', (WidgetTester tester) async {

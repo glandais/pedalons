@@ -41,15 +41,16 @@ class PdlPlaceRow extends StatelessWidget {
     required this.name,
     this.onTap,
     this.semanticLabel,
+    this.trailing,
   }) : _link = true,
-       address = null,
-       trailing = null;
+       address = null;
 
   final PdlPlaceKind kind;
   final String name;
   final String? address;
 
-  /// Action de bout de ligne — « Itinéraire », « Copier l'adresse ».
+  /// Action de bout de ligne — « Itinéraire », « Copier l'adresse » ; sur la
+  /// variante [PdlPlaceRow.link], hors du lien (ni souligné, ni lu avec lui).
   final Widget? trailing;
 
   final VoidCallback? onTap;
@@ -135,6 +136,18 @@ class PdlPlaceRow extends StatelessWidget {
       ],
     );
 
+    final Widget link = _linkTarget(content, tappable);
+    final Widget? extra = trailing;
+    if (extra == null) return link;
+    return Row(
+      children: <Widget>[
+        Flexible(child: link),
+        extra,
+      ],
+    );
+  }
+
+  Widget _linkTarget(Widget content, bool tappable) {
     if (!tappable) return content;
     return Semantics(
       link: true,

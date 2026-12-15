@@ -41,6 +41,11 @@ class PlacesRepository {
     );
   }
 
+  /// Un lieu avec ses notes internes (organisateurs et admins seulement).
+  Future<TeamPlaceDto> get(String teamSlug, String placeId) {
+    return _client.getPlace(teamSlug: teamSlug, placeId: placeId);
+  }
+
   Future<TeamPlaceDto> create(String teamSlug, PlaceRequest request) {
     return _client.createPlace(teamSlug: teamSlug, body: request);
   }

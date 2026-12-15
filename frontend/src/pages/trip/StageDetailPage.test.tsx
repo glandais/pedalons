@@ -49,6 +49,9 @@ vi.mock('./stageDetailData', () => ({
     weather: { data: state.weather, isLoading: false, isFetching: false, refetch: () => {} },
   }),
 }))
+vi.mock('@/components/common/PlaceNotesInfo', () => ({
+  PlaceNotesInfo: ({ enabled }: { enabled: boolean }) => <span data-testid={`notes-${enabled}`} />,
+}))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ isAuthenticated: false }) }))
 vi.mock('@/components/route/RouteMapPanel', () => ({
   RouteMapPanel: (props: Record<string, unknown>) => {
@@ -146,6 +149,25 @@ describe('StageDetailPage — the page of a child, as a group (WEB-155)', () => 
     state.weatherSection = {}
   })
   afterEach(cleanup)
+
+  it('passes the stage canEdit to the notes info of its places', () => {
+    const places = {
+      startPlace: { id: 'p1', name: 'Départ', startPlace: true, endPlace: false },
+      endPlace: { id: 'p2', name: 'Arrivée', startPlace: false, endPlace: true },
+    }
+    const base = trip()
+    const stages = (canEdit: boolean) =>
+      base.stages!.map((st, i) =>
+        i === 0 ? { ...st, ...places, permissions: { ...st.permissions, canEdit } } : st
+      )
+    state.trip = trip({ stages: stages(true) } as Partial<TripDto>)
+    renderPage()
+    expect(screen.getAllByTestId('notes-true')).toHaveLength(2)
+    cleanup()
+    state.trip = trip({ stages: stages(false) } as Partial<TripDto>)
+    renderPage()
+    expect(screen.getAllByTestId('notes-false')).toHaveLength(2)
+  })
 
   it('has one header: the stage as the only h1, the trip named above it', () => {
     renderPage()

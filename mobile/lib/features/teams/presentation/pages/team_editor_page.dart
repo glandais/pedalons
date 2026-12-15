@@ -883,6 +883,7 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                                 key: start
                                     ? keys.teamEditor.defaultStartPlaceRow
                                     : keys.teamEditor.defaultEndPlaceRow,
+                                teamSlug: _team!.slug,
                                 start: start,
                                 placeId: id,
                                 placeName: id == null ? null : _placeNames[id],

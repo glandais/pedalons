@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from '@mantine/form'
 import { zodFormValidator } from '@/lib/formUtils'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +25,7 @@ import {
 import { CreatePlaceBody } from '../../api/zod/places/places.zod'
 import type { PlaceDetailDto, TeamPlaceDto, PlaceRequest, GeoJsonPoint } from '../../api/dto'
 import { GeocoderAutocomplete } from '../common/GeocoderAutocomplete'
+import { addressFromLabel, afterPick, PLACE_ADDRESS_MAX } from './placeAddress'
 
 const validatePlace = zodFormValidator<PlaceRequest>(CreatePlaceBody)
 
@@ -58,6 +59,12 @@ export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps)
   // A picked place whose position is still being looked up (docs/LEDGER_*.md API-129).
   const [geocoding, setGeocoding] = useState(false)
 
+  // The last address filled from a pick, and a picked label offered when the text was kept.
+  const autoFilled = useRef<string | null>(null)
+  const [found, setFound] = useState<string | null>(null)
+  // What was typed in the search without picking a suggestion: never lost silently.
+  const [searchText, setSearchText] = useState('')
+
   const form = useForm<PlaceRequest>({
     validate: (values) => validatePlace(normalizePlace(values)),
     transformValues: normalizePlace,
@@ -65,8 +72,31 @@ export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps)
     validateInputOnChange: true,
   })
 
+  // Clearing the position never touches the address: its text sits in its own visible field.
+  const handleGeocoded = (point: GeoJsonPoint | null, label?: string) => {
+    form.setFieldValue('geometry', point ?? undefined)
+    if (!point) {
+      setFound(null)
+      return
+    }
+    if (!label) return
+    const r = afterPick(form.getValues().address, label, autoFilled.current)
+    if (r.address) {
+      form.setFieldValue('address', r.address)
+      autoFilled.current = r.address
+      setFound(null)
+    } else if (r.offer) {
+      setFound(r.offer)
+    }
+  }
+
   const handleSubmit = (data: PlaceRequest) => {
     if (geocoding) return
+    // A search typed but never picked: kept as the address when none was written, else it would
+    // vanish with the search field.
+    if (!data.address && searchText.trim()) {
+      data = { ...data, address: addressFromLabel(searchText) ?? undefined }
+    }
     if (isEditing) {
       updateMutation.mutate(
         { teamSlug, placeId: place.id, data },
@@ -133,11 +163,52 @@ export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps)
             {...form.getInputProps('name')}
           />
 
-          <TextInput
-            label={t('places.form.address.label')}
-            placeholder={t('places.form.address.placeholder')}
-            {...form.getInputProps('address')}
-          />
+          <Stack gap="xs">
+            <GeocoderAutocomplete
+              label={t('places.form.address.label')}
+              description={t('places.form.address.searchDescription')}
+              value={form.values.geometry as GeoJsonPoint | null | undefined}
+              disabled={mutation.isPending}
+              onResolvingChange={setGeocoding}
+              onQueryChange={setSearchText}
+              onChange={handleGeocoded}
+            />
+            <TextInput
+              label={t('places.form.address.text.label')}
+              description={t('places.form.address.text.description')}
+              placeholder={t('places.form.address.placeholder')}
+              maxLength={PLACE_ADDRESS_MAX}
+              {...form.getInputProps('address')}
+              onChange={(e) => {
+                form.getInputProps('address').onChange(e)
+                setFound(null)
+              }}
+            />
+            {searchText.trim() && (
+              <Text size="xs" c="dimmed" data-testid="place-search-unpicked">
+                {t('places.form.address.unpicked')}
+              </Text>
+            )}
+            {form.values.address?.trim() && !form.values.geometry && (
+              <Text size="xs" c="dimmed">
+                {t('places.form.address.notPlaced')}
+              </Text>
+            )}
+            {found && (
+              <Button
+                variant="subtle"
+                size="compact-xs"
+                data-testid="place-address-use-found"
+                onClick={() => {
+                  form.setFieldValue('address', found)
+                  autoFilled.current = found
+                  setFound(null)
+                }}
+              >
+                {t('places.form.address.useFound', { address: found })}
+              </Button>
+            )}
+          </Stack>
 
           <TextInput
             label={t('places.form.link.label')}
@@ -155,14 +226,6 @@ export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps)
             maxRows={8}
             maxLength={2000}
             {...form.getInputProps('notes')}
-          />
-
-          <GeocoderAutocomplete
-            value={form.values.geometry as GeoJsonPoint | null | undefined}
-            onChange={(point) => form.setFieldValue('geometry', point ?? undefined)}
-            label={t('geocoder.label')}
-            disabled={mutation.isPending}
-            onResolvingChange={setGeocoding}
           />
 
           <Group>

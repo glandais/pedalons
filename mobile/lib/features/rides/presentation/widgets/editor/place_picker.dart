@@ -8,6 +8,7 @@ import '../../../../../core/theme/pdl_tokens.dart';
 import '../../../../../keys.dart';
 import '../../../../places/domain/place_form.dart';
 import '../../../../places/presentation/widgets/place_form_sheet.dart';
+import '../../../../places/presentation/widgets/place_notes_button.dart';
 import '../../../data/ride_editor_repository.dart';
 import 'ride_group_editor.dart';
 import 'search_picker_sheet.dart';
@@ -90,6 +91,7 @@ Future<PlaceDetailDto?> showTeamPlacePicker(
 class EditorPlaceRow extends StatelessWidget {
   const EditorPlaceRow({
     super.key,
+    this.teamSlug,
     required this.start,
     required this.placeId,
     required this.placeName,
@@ -97,6 +99,9 @@ class EditorPlaceRow extends StatelessWidget {
     required this.onCleared,
   });
 
+  /// L'équipe du lieu : avec elle, une icône « i » ouvre les notes internes
+  /// du lieu ([PlaceNotesButton]) — un éditeur est réservé aux organisateurs.
+  final String? teamSlug;
   final bool start;
   final String? placeId;
   final String? placeName;
@@ -114,7 +119,22 @@ class EditorPlaceRow extends StatelessWidget {
       subtitle: placeId == null
           ? 'rides.editor.placeNone'.tr()
           : (placeName ?? '…'),
-      trailing: placeId == null ? null : EditorClearButton(onTap: onCleared),
+      trailing: placeId == null
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (teamSlug != null)
+                  PlaceNotesButton(
+                    teamSlug: teamSlug!,
+                    placeId: placeId!,
+                    placeName: placeName ?? '',
+                    kind: start ? PdlPlaceKind.start : PdlPlaceKind.end,
+                    enabled: true,
+                  ),
+                EditorClearButton(onTap: onCleared),
+              ],
+            ),
       onTap: onTap,
     );
   }

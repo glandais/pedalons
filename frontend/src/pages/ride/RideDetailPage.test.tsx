@@ -57,6 +57,9 @@ vi.mock('./rideDetailData', async (importOriginal) => {
     },
   }
 })
+vi.mock('@/components/common/PlaceNotesInfo', () => ({
+  PlaceNotesInfo: ({ enabled }: { enabled: boolean }) => <span data-testid={`notes-${enabled}`} />,
+}))
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ isAuthenticated: state.isAuthenticated }),
 }))
@@ -622,6 +625,24 @@ describe('RideDetailPage — the departure block', () => {
     renderPage()
     expect(within(block()).getByText('Parking de la gare')).toBeTruthy()
     expect(screen.getAllByText('Parking de la gare')).toHaveLength(1)
+  })
+
+  it('passes the backend canEdit to the notes info of the start and end places', () => {
+    const places = {
+      startPlace: { id: 'p1', name: 'Parking de la gare', startPlace: true, endPlace: false },
+      endPlace: { id: 'p2', name: 'Café', startPlace: false, endPlace: true },
+    }
+    state.ride = ride({
+      groups: two(),
+      ...places,
+      permissions: { ...MEMBER_RIGHTS, canEdit: true },
+    } as Partial<RideDto>)
+    renderPage()
+    expect(screen.getAllByTestId('notes-true')).toHaveLength(2)
+    cleanup()
+    state.ride = ride({ groups: two(), ...places } as Partial<RideDto>)
+    renderPage()
+    expect(screen.getAllByTestId('notes-false')).toHaveLength(2)
   })
 })
 

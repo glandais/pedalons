@@ -1100,6 +1100,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
                     children: <Widget>[
                       EditorPlaceRow(
                         key: keys.rideEditor.startPlaceRow,
+                        teamSlug: _teamSlug,
                         start: true,
                         placeId: startPlaceId,
                         placeName: startPlaceId == null
@@ -1126,6 +1127,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
                       ),
                       EditorPlaceRow(
                         key: keys.rideEditor.endPlaceRow,
+                        teamSlug: _teamSlug,
                         start: false,
                         placeId: endPlaceId,
                         placeName: endPlaceId == null

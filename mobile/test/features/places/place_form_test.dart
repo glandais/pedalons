@@ -146,4 +146,56 @@ void main() {
       expect(bare.isValid, isTrue);
     });
   });
+
+  group('addressFromGeocoderLabel', () {
+    test('rogné', () {
+      expect(addressFromGeocoderLabel('  Annecy  '), 'Annecy');
+    });
+    test('coupé à 200, sans blanc final', () {
+      final String label = '${'A' * 199} ${'B' * 50}';
+      final String? next = addressFromGeocoderLabel(label);
+      expect(next, 'A' * 199);
+      expect(addressFromGeocoderLabel('B' * 250), 'B' * 200);
+    });
+    test('moins de 3 caractères : rien', () {
+      expect(addressFromGeocoderLabel(' ab '), isNull);
+      expect(addressFromGeocoderLabel(''), isNull);
+      expect(addressFromGeocoderLabel('abc'), 'abc');
+    });
+  });
+
+  group('placeAddressAfterPick', () {
+    test('libellé inutilisable : rien ne change', () {
+      expect(placeAddressAfterPick('', 'ab', null), (
+        address: null,
+        offer: null,
+      ));
+    });
+    test('adresse vide ou blanche : remplie', () {
+      expect(placeAddressAfterPick('', 'Annecy', null).address, 'Annecy');
+      expect(placeAddressAfterPick('  ', 'Annecy', null).address, 'Annecy');
+    });
+    test('encore le dernier remplissage : remplacée', () {
+      expect(placeAddressAfterPick('Annecy', 'Lyon', 'Annecy'), (
+        address: 'Lyon',
+        offer: null,
+      ));
+    });
+    test('déjà identique : rien', () {
+      expect(placeAddressAfterPick(' Annecy ', 'Annecy', null), (
+        address: null,
+        offer: null,
+      ));
+    });
+    test('écrite à la main ou enregistrée : proposée seulement', () {
+      expect(placeAddressAfterPick('Parvis, côté nord', 'Annecy', null), (
+        address: null,
+        offer: 'Annecy',
+      ));
+      expect(placeAddressAfterPick('Parvis, côté nord', 'Annecy', 'Lyon'), (
+        address: null,
+        offer: 'Annecy',
+      ));
+    });
+  });
 }

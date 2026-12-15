@@ -7,12 +7,12 @@ On the site, tap **Manage** (the cog on a phone), then the tab you need. In the 
 A place is a start or finish point you pick in one tap when you create a ride.
 
 1. Open **Places**, then tap **Create a place**.
-2. Enter the **Name** (200 characters at most). The **Address** (3 to 200 characters) and the **Link** (a web address, 3 to 200 characters) are optional.
-3. Put the place on the map: on the site, in **Location**; in the app, with the location field. It is optional, but it gives its time zone to a ride starting from this place.
+2. Enter the **Name** (200 characters at most).
+3. Search the **Address** and pick it from the list: the place is put on the map and the **Displayed address** (3 to 200 characters) is filled in. You can edit it by hand (“North side of the station forecourt”). All of this is optional, but the position gives its time zone to a ride starting from this place. The **Link** (a web address, 3 to 200 characters) is optional.
 4. Tick **Can be used as start**, **Can be used as end**, or both.
 5. Tap **Create** on the site, **Add** in the app.
 
-The **Internal notes** field (2,000 characters at most) keeps what the organization needs: gate code, café contact, parking. Only organizers and team administrators can see and edit it.
+The **Internal notes** field (2,000 characters at most) keeps what the organization needs: gate code, café contact, parking. Only organizers and team administrators can see and edit it. An “i” next to a place, on a ride or stage page and in the place fields of the forms, opens these notes.
 
 ![the team's list of places and a place's form](places-tags-pages-places)
 

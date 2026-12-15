@@ -24,6 +24,39 @@ extension TeamPlaceDtoDetail on TeamPlaceDto {
   );
 }
 
+/// L'adresse que donne le libellé d'une suggestion du géocodeur : rognée,
+/// coupée à [kPlaceTextMaxLength] ; `null` s'il en reste moins de
+/// [kPlaceOptionalMinLength] caractères.
+String? addressFromGeocoderLabel(String label) {
+  String next = label.trim();
+  if (next.length > kPlaceTextMaxLength) {
+    next = next.substring(0, kPlaceTextMaxLength).trimRight();
+  }
+  return next.length < kPlaceOptionalMinLength ? null : next;
+}
+
+/// Ce qu'une suggestion choisie fait de l'adresse [current] :
+///
+/// * `address` : à écrire (l'adresse est vide, ou encore exactement celle que
+///   le dernier choix y avait mise, [autoFilled]) ;
+/// * `offer` : à **proposer** seulement — l'adresse déjà là est écrite à la
+///   main (import biketeam, « Parvis de la gare, côté nord ») et n'est jamais
+///   remplacée en silence ;
+/// * rien (les deux nuls) : libellé inutilisable, ou adresse déjà identique.
+({String? address, String? offer}) placeAddressAfterPick(
+  String current,
+  String label,
+  String? autoFilled,
+) {
+  final String? next = addressFromGeocoderLabel(label);
+  if (next == null) return (address: null, offer: null);
+  if (current.trim().isEmpty || current == autoFilled) {
+    return (address: next, offer: null);
+  }
+  if (current.trim() == next) return (address: null, offer: null);
+  return (address: null, offer: next);
+}
+
 /// Le formulaire d'un lieu de l'équipe : ce que `PlaceRequest` porte
 /// (docs/LEDGER_*.md MOB-168).
 ///

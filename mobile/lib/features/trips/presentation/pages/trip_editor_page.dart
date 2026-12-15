@@ -1054,6 +1054,7 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
     final RouteDetailDto? route = stageRoutes[stage.routeSlug];
     return TripStageEditor(
       key: ValueKey<int>(_stageUids[i]),
+      teamSlug: widget.team.slug,
       index: i,
       stage: stage,
       isFirst: i == 0,

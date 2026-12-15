@@ -101,6 +101,15 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
   /// enregistrée n'en a pas.
   String? _pickedPlaceName;
 
+  /// L'adresse que le dernier choix a écrite dans le champ : tant que le
+  /// texte lui est identique, un nouveau choix la remplace ; sinon elle est
+  /// écrite à la main (ou enregistrée) et n'est jamais écrasée en silence.
+  String? _autoFilled;
+
+  /// L'adresse du dernier choix, proposée (« Remplacer par … ») quand elle
+  /// n'a pas pris la place d'une adresse déjà écrite.
+  String? _foundAddress;
+
   bool get _editing => widget.place != null;
 
   @override
@@ -109,9 +118,16 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
     _name.addListener(
       () => setState(() => _form = _form.copyWith(name: _name.text)),
     );
-    _address.addListener(
-      () => setState(() => _form = _form.copyWith(address: _address.text)),
-    );
+    _address.addListener(() {
+      setState(() {
+        // Une saisie de la personne annule l'offre ; un texte posé par le
+        // code (choix, « Remplacer ») est identique à [_autoFilled].
+        if (_address.text != _form.address && _address.text != _autoFilled) {
+          _foundAddress = null;
+        }
+        _form = _form.copyWith(address: _address.text);
+      });
+    });
     _link.addListener(
       () => setState(() => _form = _form.copyWith(link: _link.text)),
     );
@@ -153,22 +169,46 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
         setState(() {
           _pickedPlaceName = pick.name;
           _form = _form.copyWith(location: () => pick.coordinates);
+          final ({String? address, String? offer}) r = placeAddressAfterPick(
+            _address.text,
+            pick.name,
+            _autoFilled,
+          );
+          if (r.address != null) {
+            _autoFilled = r.address;
+            _foundAddress = null;
+            _address.text = r.address!;
+          } else if (r.offer != null) {
+            _foundAddress = r.offer;
+          }
         });
     }
   }
 
+  /// N'efface que la position : l'adresse reste, visible dans son champ.
   void _clearLocation() => setState(() {
     _pickedPlaceName = null;
+    _foundAddress = null;
     _form = _form.copyWith(location: () => null);
   });
 
-  String _locationTitle() {
+  String _locationSubtitle() {
     if (_locating) return 'geocoder.resolving'.tr();
     final String? picked = _pickedPlaceName;
     if (picked != null) return picked;
     return _form.location == null
-        ? 'geocoder.none'.tr()
+        ? 'places.form.addressSearchHint'.tr()
         : 'geocoder.saved'.tr();
+  }
+
+  void _useFound() {
+    final String? found = _foundAddress;
+    if (found == null) return;
+    setState(() {
+      _autoFilled = found;
+      _foundAddress = null;
+      _address.text = found;
+    });
   }
 
   Future<void> _save() async {
@@ -297,6 +337,30 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
       const SizedBox(height: PdlSpacing.section),
 
       // ── Adresse ── Facultative ; vide, elle ne part pas.
+      // ── Adresse ── La recherche d'adresse commune (position, et adresse
+      // affichée) ; effaçable.
+      PdlSettingRow(
+        key: keys.teamPlaces.formLocation,
+        padding: EdgeInsets.zero,
+        icon: PdlIcons.place,
+        title: 'places.form.address'.tr(),
+        subtitle: _locationSubtitle(),
+        trailing: _locating
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator.adaptive(),
+              )
+            // Pas de croix pendant l'enregistrement : la position qui part
+            // est déjà lue.
+            : _form.location == null || _saving
+            ? null
+            : EditorClearButton(
+                key: keys.teamPlaces.formLocationClear,
+                onTap: _clearLocation,
+              ),
+        onTap: _saving ? null : _pickLocation,
+      ),
+      const SizedBox(height: PdlSpacing.chipGap),
       TextField(
         key: keys.teamPlaces.formAddress,
         controller: _address,
@@ -307,11 +371,26 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
           LengthLimitingTextInputFormatter(kPlaceTextMaxLength),
         ],
         decoration: InputDecoration(
-          labelText: 'places.form.address'.tr(),
+          labelText: 'places.form.addressText'.tr(),
+          helperText: 'places.form.addressTextHint'.tr(),
+          helperMaxLines: 2,
           hintText: 'places.form.addressPlaceholder'.tr(),
           errorText: _showErrors && !_form.addressValid ? optionalError : null,
         ),
       ),
+      if (_foundAddress != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PdlButton(
+            key: keys.teamPlaces.formAddressUseFound,
+            label: 'places.form.useFound'.tr(
+              namedArgs: <String, String>{'address': _foundAddress!},
+            ),
+            variant: PdlButtonVariant.text,
+            size: PdlButtonSize.sm,
+            onPressed: _saving ? null : _useFound,
+          ),
+        ),
       const SizedBox(height: PdlSpacing.section),
 
       // ── Lien ── Facultatif ; vide, il ne part pas.
@@ -351,29 +430,6 @@ class _PlaceFormSheetState extends ConsumerState<PlaceFormSheet> {
         ),
       ),
       const SizedBox(height: PdlSpacing.chipGap),
-
-      // ── Localisation ── La recherche d'adresse commune ; effaçable.
-      PdlSettingRow(
-        key: keys.teamPlaces.formLocation,
-        padding: EdgeInsets.zero,
-        icon: PdlIcons.place,
-        title: _locationTitle(),
-        subtitle: 'places.form.locationHint'.tr(),
-        trailing: _locating
-            ? const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator.adaptive(),
-              )
-            // Pas de croix pendant l'enregistrement : la position qui part
-            // est déjà lue.
-            : _form.location == null || _saving
-            ? null
-            : EditorClearButton(
-                key: keys.teamPlaces.formLocationClear,
-                onTap: _clearLocation,
-              ),
-        onTap: _saving ? null : _pickLocation,
-      ),
 
       // ── Usages ──
       PdlSettingRow(

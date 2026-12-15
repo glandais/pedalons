@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../core/pdl/pdl_place_row.dart' show PdlPlaceKind;
+
 class _TeamPlacesKey extends ValueKey<String> {
   const _TeamPlacesKey(String value) : super('teamPlaces_$value');
 }
@@ -38,6 +40,12 @@ class TeamPlacesKeys {
   ValueKey<String> rowDelete(String placeId) =>
       _TeamPlacesKey('rowDelete_$placeId');
 
+  /// L'icône « i » d'un lieu, et la feuille de ses notes internes.
+  ValueKey<String> notesButton(PdlPlaceKind kind, String placeId) =>
+      _TeamPlacesKey('notes_${kind.name}_$placeId');
+  final notesSheet = const _TeamPlacesKey('notesSheet');
+  final notesText = const _TeamPlacesKey('notesText');
+
   // ── Feuille du formulaire ──
   final formSheet = const _TeamPlacesKey('formSheet');
   final formClose = const _TeamPlacesKey('formClose');
@@ -52,5 +60,6 @@ class TeamPlacesKeys {
   final formLocationClear = const _TeamPlacesKey('formLocationClear');
   final formStartSwitch = const _TeamPlacesKey('formStartSwitch');
   final formEndSwitch = const _TeamPlacesKey('formEndSwitch');
+  final formAddressUseFound = const _TeamPlacesKey('formAddressUseFound');
   final formSubmit = const _TeamPlacesKey('formSubmit');
 }

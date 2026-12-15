@@ -28,6 +28,7 @@ import '../../../../keys.dart';
 import '../../../comments/data/comment_repository.dart';
 import '../../../comments/presentation/widgets/comment_thread.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
+import '../../../places/presentation/widgets/place_notes_button.dart';
 import '../../../rides/domain/ride_weather_display.dart';
 import '../../../rides/domain/ride_weather_map.dart';
 import '../../../rides/presentation/widgets/map_track_palette.dart';
@@ -676,6 +677,13 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
       onTap: placeDirectionsUri(place) != null
           ? () => openPlaceDirections(context, place)
           : null,
+      trailing: PlaceNotesButton(
+        teamSlug: trip.team.slug,
+        placeId: place.id,
+        placeName: place.name,
+        kind: kind,
+        enabled: stage.permissions.canEdit,
+      ),
     );
   }
 

@@ -342,6 +342,7 @@ class _RideTemplateEditorFormState
         : ref.watch(editorPlaceProvider((teamSlug: _teamSlug, id: id))).value;
     return EditorPlaceRow(
       key: start ? keys.rideEditor.startPlaceRow : keys.rideEditor.endPlaceRow,
+      teamSlug: _teamSlug,
       start: start,
       placeId: id,
       placeName: id == null ? null : (place?.name ?? _pickedNames[id]),

@@ -12,7 +12,7 @@ vi.mock('react-i18next', async (importOriginal) => {
 })
 
 const PLACES = [
-  { id: 'p1', name: 'Café du port', address: '1 quai Ouest' },
+  { id: 'p1', name: 'Café du port', address: '1 quai Ouest', notes: 'Code 1234' },
   { id: 'p2', name: 'Gare', address: undefined },
 ] as unknown as PlaceDetailDto[]
 
@@ -96,7 +96,7 @@ describe('PlaceSelect', () => {
 
   it('shows the chosen place and clears it', () => {
     const onChange = renderSelect('p1')
-    expect(screen.getByRole('button', { name: /Café du port/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Café du port/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Effacer' }))
     expect(onChange).toHaveBeenCalledWith(undefined)
   })
@@ -120,5 +120,16 @@ describe('PlaceSelect', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Choisir un lieu' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Créer un lieu', hidden: true }))
     expect(screen.getByTestId('prefill').textContent).toBe('')
+  })
+})
+
+describe('PlaceSelect internal notes', () => {
+  it('shows the info button beside a selected place that has notes', () => {
+    renderSelect('p1')
+    expect(screen.getByRole('button', { name: 'Notes internes sur Café du port' })).toBeTruthy()
+  })
+  it('shows none for a selected place without notes', () => {
+    renderSelect('p2')
+    expect(screen.queryByTestId('place-notes-info')).toBeNull()
   })
 })

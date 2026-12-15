@@ -50,6 +50,15 @@ class PlaceChange {
 /// ([teamPlacesProvider]) ; une liste ouverte ensuite lit le serveur, à jour.
 final _placeChangeProvider = StateProvider<PlaceChange?>((Ref ref) => null);
 
+/// Un lieu de l'équipe, notes internes comprises : la source de l'icône
+/// « i » des écrans de détail et des éditeurs, et du lieu que ceux-ci nomment
+/// ([editorPlaceProvider]).
+final teamPlaceProvider = FutureProvider.autoDispose
+    .family<TeamPlaceDto, ({String teamSlug, String id})>(
+      (Ref ref, ({String teamSlug, String id}) key) =>
+          ref.watch(placesRepositoryProvider).get(key.teamSlug, key.id),
+    );
+
 /// Les lieux d'une équipe, page par page (20), pour une recherche donnée.
 final teamPlacesProvider = StateNotifierProvider.autoDispose
     .family<TeamPlacesNotifier, PagedListState<TeamPlaceDto>, PlaceFilters>((
@@ -147,6 +156,7 @@ class TeamPlacesNotifier extends PagedListNotifier<TeamPlaceDto> {
 void notifyPlacesChanged(ProviderContainer container, PlaceChange change) {
   container.read(_placeChangeProvider.notifier).state = change;
   container.invalidate(editorPlaceProvider);
+  container.invalidate(teamPlaceProvider);
   if (change.kind == PlaceChangeKind.deleted) {
     container.invalidate(teamDetailProvider(change.teamSlug));
   }

@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **917 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **917 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-255`](ledger/MOB/MOB-255.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en feuille — en partie, le reste est ouvert
 - [x] [`MOB-253`](ledger/MOB/MOB-253.md) Une feuille tombe sur un encart de clavier aberrant — 2026-12-15
 - [x] [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site — en partie, le reste est ouvert
 - [x] [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS — en partie, le reste est ouvert
@@ -237,6 +238,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-330`](ledger/WEB/WEB-330.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en pop-up — en partie, le reste est ouvert
 - [x] [`WEB-321`](ledger/WEB/WEB-321.md) Supprimer son compte mène à /login?next=/connexion au lieu de la connexion — 2026-12-15
 - [x] [`WEB-320`](ledger/WEB/WEB-320.md) Chaque page échoue à s'hydrater depuis Mantine 9.9.1 — 2026-12-15
 - [x] [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site — en partie, le reste est ouvert

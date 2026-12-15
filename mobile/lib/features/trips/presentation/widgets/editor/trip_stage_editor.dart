@@ -32,6 +32,7 @@ import '../../../keys.dart';
 class TripStageEditor extends ConsumerStatefulWidget {
   const TripStageEditor({
     super.key,
+    required this.teamSlug,
     required this.index,
     required this.stage,
     required this.isFirst,
@@ -53,6 +54,7 @@ class TripStageEditor extends ConsumerStatefulWidget {
     required this.onRemove,
   });
 
+  final String teamSlug;
   final int index;
   final TripStageForm stage;
   final bool isFirst;
@@ -214,6 +216,7 @@ class _TripStageEditorState extends ConsumerState<TripStageEditor> {
           ),
           EditorPlaceRow(
             key: k.stageStartPlace(i),
+            teamSlug: widget.teamSlug,
             start: true,
             placeId: s.startPlaceId,
             placeName: widget.startPlaceName,
@@ -223,6 +226,7 @@ class _TripStageEditorState extends ConsumerState<TripStageEditor> {
           ),
           EditorPlaceRow(
             key: k.stageEndPlace(i),
+            teamSlug: widget.teamSlug,
             start: false,
             placeId: s.endPlaceId,
             placeName: widget.endPlaceName,

@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
 import { DepartureBlock } from '../../components/common/DepartureBlock'
+import { PlaceNotesInfo } from '@/components/common/PlaceNotesInfo'
 import { PrefetchLink } from '../../components/common/PrefetchLink'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useScrollToAnchor } from '../../hooks/useScrollToAnchor'
@@ -187,8 +188,34 @@ export function StageDetailPage() {
       }
       departure={
         <Stack gap="sm">
-          <DepartureBlock date={stage.dateTime} zone={stage.timezone} place={stage.startPlace} />
-          <PlacesLine end={stage.endPlace} />
+          <DepartureBlock
+            date={stage.dateTime}
+            zone={stage.timezone}
+            place={stage.startPlace}
+            placeAction={
+              stage.startPlace && (
+                <PlaceNotesInfo
+                  teamSlug={team.slug}
+                  placeId={stage.startPlace.id}
+                  placeName={stage.startPlace.name}
+                  enabled={stage.permissions.canEdit}
+                />
+              )
+            }
+          />
+          <PlacesLine
+            end={stage.endPlace}
+            endAction={
+              stage.endPlace && (
+                <PlaceNotesInfo
+                  teamSlug={team.slug}
+                  placeId={stage.endPlace.id}
+                  placeName={stage.endPlace.name}
+                  enabled={stage.permissions.canEdit}
+                />
+              )
+            }
+          />
         </Stack>
       }
       notices={

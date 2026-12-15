@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/places/data/places_repository.dart';
 import 'package:pedalons/features/rides/data/ride_editor_repository.dart';
@@ -224,4 +225,48 @@ void main() {
     await tester.tap(find.byType(EditorClearButton));
     expect(cleared, 1);
   });
+
+  testWidgets('EditorPlaceRow : « i » des notes à côté de la croix', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [placesRepositoryProvider.overrideWithValue(_NotesRepo())],
+        child: MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: Scaffold(
+            body: EditorPlaceRow(
+              teamSlug: 'n-peloton',
+              start: true,
+              placeId: 'p1',
+              placeName: 'Café du port',
+              onTap: () {},
+              onCleared: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(
+      find.byKey(keys.teamPlaces.notesButton(PdlPlaceKind.start, 'p1')),
+      findsOneWidget,
+    );
+    expect(find.byType(EditorClearButton), findsOneWidget);
+  });
+}
+
+class _NotesRepo implements PlacesRepository {
+  @override
+  Future<TeamPlaceDto> get(String teamSlug, String placeId) async =>
+      const TeamPlaceDto(
+        id: 'p1',
+        name: 'Café du port',
+        startPlace: true,
+        endPlace: true,
+        notes: 'Code 1234',
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

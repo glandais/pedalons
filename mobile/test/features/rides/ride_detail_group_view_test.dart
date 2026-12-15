@@ -18,6 +18,7 @@ import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/features/comments/data/comment_repository.dart';
 import 'package:pedalons/features/comments/presentation/widgets/comment_thread.dart';
 import 'package:pedalons/features/participants/data/participant_repository.dart';
+import 'package:pedalons/features/places/data/places_repository.dart';
 import 'package:pedalons/features/participants/domain/participant_query.dart';
 import 'package:pedalons/features/participants/presentation/widgets/participants_sheet.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
@@ -45,6 +46,26 @@ import 'ride_fixtures.dart';
 /// et inscription, tuiles, « Parcours », « Personnes inscrites », « Météo » ;
 /// la barre « Tous » + une pastille par groupe qui change de vue sur place et
 /// partage la sélection de la carte, l'arrivée sur son groupe, `?vue=tous`,
+/// Un lieu avec des notes internes (`GET …/places/{id}`).
+class _NotesPlaces implements PlacesRepository {
+  final List<String> reads = <String>[];
+
+  @override
+  Future<TeamPlaceDto> get(String teamSlug, String placeId) async {
+    reads.add(placeId);
+    return TeamPlaceDto(
+      id: placeId,
+      name: 'Place de la Mairie',
+      startPlace: true,
+      endPlace: false,
+      notes: 'Code 1234\nSonner deux fois',
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// `?tab=weather` toléré, et le groupe disparu.
 class _Repository implements RideRepository {
   _Repository(this.ride, this.weather, {this.permissions});
@@ -255,6 +276,7 @@ void main() {
     bool showAll = false,
     UnitSystem units = UnitSystem.metric,
     bool member = true,
+    String? role,
     bool membershipPending = false,
     bool scrollToWeather = false,
     DateTime? now,
@@ -271,7 +293,10 @@ void main() {
     repository = _Repository(
       ride ?? twoGroups,
       dto,
-      permissions: permissionsFor(member: member && !membershipPending),
+      permissions: permissionsFor(
+        member: member && !membershipPending,
+        role: role,
+      ),
     );
     participants = _Participants();
     container = ProviderContainer(
@@ -1339,6 +1364,61 @@ void main() {
       expect(end, findsOneWidget);
       expect(tester.widget<PdlPlaceRow>(end).onTap, isNull);
       expect(find.text('Café du Lac, Huelgoat'), findsOneWidget);
+    });
+
+    group('les notes internes du lieu', () {
+      const PlaceDetailDto start = PlaceDetailDto(
+        id: 'p1',
+        name: 'Place de la Mairie',
+        startPlace: true,
+        endPlace: false,
+        address: '1 place de la Mairie, Huelgoat',
+      );
+      late _NotesPlaces places;
+      setUp(() => places = _NotesPlaces());
+
+      testWidgets('organisateur : le bouton « i » ouvre les notes', (
+        WidgetTester tester,
+      ) async {
+        await open(
+          tester,
+          weather(),
+          role: 'ORGANIZER',
+          ride: twoGroups.copyWith(startPlace: start),
+          overrides: [placesRepositoryProvider.overrideWithValue(places)],
+        );
+        final Finder button = find.byKey(
+          keys.teamPlaces.notesButton(PdlPlaceKind.start, 'p1'),
+        );
+        expect(button, findsOneWidget);
+        await tester.tap(button);
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(find.byKey(keys.teamPlaces.notesSheet), findsOneWidget);
+        expect(
+          tester
+              .widget<SelectableText>(find.byKey(keys.teamPlaces.notesText))
+              .data,
+          'Code 1234\nSonner deux fois',
+        );
+      });
+
+      testWidgets('membre simple : ni bouton, ni requête sur le lieu', (
+        WidgetTester tester,
+      ) async {
+        await open(
+          tester,
+          weather(),
+          ride: twoGroups.copyWith(startPlace: start),
+          overrides: [placesRepositoryProvider.overrideWithValue(places)],
+        );
+        expect(
+          find.byKey(keys.teamPlaces.notesButton(PdlPlaceKind.start, 'p1')),
+          findsNothing,
+        );
+        expect(places.reads, isEmpty);
+      });
     });
 
     testWidgets('sans lieu d\'arrivée : le départ seul', (

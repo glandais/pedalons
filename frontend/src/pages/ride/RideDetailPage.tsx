@@ -73,6 +73,7 @@ import {
 import { AccessAlerts } from '@/components/publication/AccessAlerts'
 import { InstructionsBlock } from '@/components/publication/InstructionsBlock'
 import { FactsStrip } from '@/components/publication/FactsStrip'
+import { PlaceNotesInfo } from '@/components/common/PlaceNotesInfo'
 import { PlacesLine } from '@/components/publication/PlacesLine'
 import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateModal'
 import { PublicationHeader } from '@/components/publication/PublicationHeader'
@@ -435,9 +436,31 @@ export function RideDetailPage() {
               zone={ride.timezone}
               place={ride.startPlace}
               group={ownTimeGroup}
+              placeAction={
+                ride.startPlace && (
+                  <PlaceNotesInfo
+                    teamSlug={team.slug}
+                    placeId={ride.startPlace.id}
+                    placeName={ride.startPlace.name}
+                    enabled={canEdit}
+                  />
+                )
+              }
             />
             {/* The start place is in the departure block; the end place, when there is one, here. */}
-            <PlacesLine end={ride.endPlace} />
+            <PlacesLine
+              end={ride.endPlace}
+              endAction={
+                ride.endPlace && (
+                  <PlaceNotesInfo
+                    teamSlug={team.slug}
+                    placeId={ride.endPlace.id}
+                    placeName={ride.endPlace.name}
+                    enabled={canEdit}
+                  />
+                )
+              }
+            />
             <FactsStrip kind="ride" facts={rideFacts(ride)} />
           </Stack>
         </PublicationHeader>

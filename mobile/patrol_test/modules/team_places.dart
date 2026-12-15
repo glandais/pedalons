@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/core/pdl/pdl_place_row.dart' show PdlPlaceKind;
 
 import 'module.dart';
 
@@ -101,6 +102,30 @@ final class TeamPlaces extends Module {
 
   /// A place without notes shows none.
   bool hasNotes(String placeId) => isShown(keys.teamPlaces.rowNotes(placeId));
+
+  // ── Internal notes: the « i » of a place on a detail page (ledger `API-280`) ──
+
+  /// Whether the « i » of the place [placeId] is on screen (a start or an end place).
+  bool hasPlaceNotesButton(PdlPlaceKind kind, String placeId) =>
+      isShown(keys.teamPlaces.notesButton(kind, placeId));
+
+  /// Waits for the ride's start place to be shown, then lets the place fetch
+  /// (the one that would bring the « i ») run its course: only then is the
+  /// absence of the button a proof.
+  Future<void> waitUntilStartPlaceSettled() async {
+    await $(keys.ride.startPlaceLink).waitUntilVisible();
+    await $.pump(const Duration(seconds: 1));
+    await $.pump(const Duration(seconds: 1));
+  }
+
+  /// Taps the « i » of [placeId]: the sheet of its internal notes opens.
+  Future<void> openPlaceNotes(PdlPlaceKind kind, String placeId) async {
+    await (await scrolledTo(keys.teamPlaces.notesButton(kind, placeId))).tap();
+    await $(keys.teamPlaces.notesSheet).waitUntilVisible();
+  }
+
+  /// Whether the notes sheet shows [text] (newlines kept).
+  bool placeNotesShow(String text) => shows(keys.teamPlaces.notesText, text);
 
   /// Flips « Peut servir d'arrivée », lower in the sheet.
   Future<void> toggleEnd() async {

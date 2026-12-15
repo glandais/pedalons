@@ -18,7 +18,7 @@ import {
 } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import { nameNewRide, rideTitle, sheetReady } from './support/rideSheet'
-import { readRide, readTemplates } from './support/rides'
+import { newRide, openRide, readRide, readTemplates } from './support/rides'
 import { stubBasemap } from './support/routes'
 import { hydrated, toasts } from './support/ui'
 
@@ -410,5 +410,51 @@ test.describe("a place's internal notes", () => {
     await expect(main(page).getByText('Sonner deux fois')).toBeVisible()
     const { places } = await apiGet<PlaceListResponse>(owner, `/api/teams/${team.slug}/places`)
     expect(places.find((p) => p.id === place.id)?.notes).toBe('Code 1234\nSonner deux fois')
+  })
+
+  test('an organizer reads them from an info icon on the ride page and in the sheet; a member has none', async ({
+    page,
+  }) => {
+    const owner = await newUser(unique('Admin info'))
+    const team = await newTeam(owner, unique('Info de lieu'))
+    const place = await newPlace(owner, team.slug, 'Local', {
+      notes: 'Code 1234\nSonner deux fois',
+    })
+    const ride = await newRide(owner, team.slug, unique('Sortie notes'), {
+      startPlaceId: place.id,
+    })
+    const member = await newUser(unique('Membre info'))
+    await addMember(team.slug, member)
+    await stubBasemap(page)
+
+    // The organizer: the icon opens the notes.
+    await signIn(page.context(), owner)
+    await openRide(page, team.slug, ride)
+    const info = page.getByRole('button', { name: `Notes internes sur ${place.name}` })
+    await hydrated(info)
+    await info.click()
+    const dialog = page.getByRole('dialog', { name: `Notes internes · ${place.name}` })
+    await expect(dialog.getByTestId('place-notes-text')).toContainText('Code 1234')
+    await expect(dialog.getByTestId('place-notes-text')).toContainText('Sonner deux fois')
+
+    // The same icon beside the start place of the ride sheet.
+    await page.goto(`/equipes/${team.slug}/sorties/${ride.slug}/modifier`)
+    await expect(
+      placeField(page, 'Lieu de départ').getByRole('button', {
+        name: `Notes internes sur ${place.name}`,
+      })
+    ).toBeVisible()
+
+    // A member: no icon, and no request for the place at all.
+    await page.context().clearCookies()
+    await signIn(page.context(), member)
+    const placeRequests: string[] = []
+    page.on('request', (r) => {
+      if (r.url().includes(`/api/teams/${team.slug}/places/`)) placeRequests.push(r.url())
+    })
+    await openRide(page, team.slug, ride)
+    await expect(page.getByText(place.name).first()).toBeVisible()
+    await expect(page.getByTestId('place-notes-info')).toHaveCount(0)
+    expect(placeRequests).toEqual([])
   })
 })

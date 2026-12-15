@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../places/presentation/widgets/place_notes_button.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 // `Visibility` est à la fois un widget Flutter et un enum du contrat.
@@ -814,6 +815,13 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
             onTap: placeDirectionsUri(start) != null
                 ? () => openPlaceDirections(context, start)
                 : null,
+            trailing: PlaceNotesButton(
+              teamSlug: trip.team.slug,
+              placeId: start.id,
+              placeName: start.name,
+              kind: PdlPlaceKind.start,
+              enabled: trip.permissions.canEdit,
+            ),
           ),
       ],
     );

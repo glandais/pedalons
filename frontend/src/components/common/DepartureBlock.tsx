@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Badge, Box, Group, Text } from '@mantine/core'
 import { IconMapPin } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +26,8 @@ interface DepartureBlockProps {
    * docs/LEDGER_*.md WEB-165).
    */
   group?: { name: string; startAt: string } | null
+  /** Rendered after the place name (the internal-notes info icon); the block stays data-free. */
+  placeAction?: ReactNode
 }
 
 /**
@@ -40,6 +43,7 @@ export function DepartureBlock({
   dayLine,
   place,
   group,
+  placeAction,
 }: DepartureBlockProps) {
   const { t } = useTranslation()
   const start = useRendezvousFormat(zone)
@@ -111,6 +115,7 @@ export function DepartureBlock({
                   </Text>
                 )}
               </Text>
+              {placeAction}
             </Group>
           )}
         </div>

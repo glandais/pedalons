@@ -8,6 +8,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/day_box.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
+import '../../../places/presentation/widgets/place_notes_button.dart';
 import '../../domain/group_start.dart';
 import '../../domain/group_title.dart';
 
@@ -164,6 +165,13 @@ List<Widget> ridePlaceLinks(BuildContext context, RideDto ride) {
         namedArgs: <String, String>{'place': place.name},
       ),
       onTap: opens ? () => openPlaceDirections(context, place) : null,
+      trailing: PlaceNotesButton(
+        teamSlug: ride.team.slug,
+        placeId: place.id,
+        placeName: place.name,
+        kind: kind,
+        enabled: ride.permissions.canEdit,
+      ),
     );
   }
 

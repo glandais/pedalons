@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../api/generated/export.dart';
 import '../../auth/domain/auth_state.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../places/providers/places_provider.dart';
 import '../../teams/providers/team_providers.dart';
+import '../../places/domain/place_form.dart';
 import '../data/ride_editor_repository.dart';
 import '../domain/ride_permissions.dart';
 
@@ -63,9 +65,9 @@ typedef TeamItemKey = ({String teamSlug, String id});
 /// son point (le fuseau de la sortie).
 final editorPlaceProvider = FutureProvider.autoDispose
     .family<PlaceDetailDto, TeamItemKey>(
-      (Ref ref, TeamItemKey key) => ref
-          .watch(rideEditorRepositoryProvider)
-          .getPlace(key.teamSlug, key.id),
+      (Ref ref, TeamItemKey key) async => (await ref.watch(
+        teamPlaceProvider((teamSlug: key.teamSlug, id: key.id)).future,
+      )).toDetail(),
     );
 
 /// Un parcours avec son départ — le résumé du parcours de la sortie, et le

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../api/pedalons_api_client.dart';
-import '../../places/domain/place_form.dart';
 
 final rideEditorRepositoryProvider = Provider<RideEditorRepository>((ref) {
   return RideEditorRepository(
@@ -100,14 +99,6 @@ class RideEditorRepository {
       page: page,
       size: kRideEditorPageSize,
     );
-  }
-
-  Future<PlaceDetailDto> getPlace(String teamSlug, String placeId) async {
-    final TeamPlaceDto place = await _places.getPlace(
-      teamSlug: teamSlug,
-      placeId: placeId,
-    );
-    return place.toDetail();
   }
 
   /// Les membres dont le nom contient [search], pour désigner un meneur.

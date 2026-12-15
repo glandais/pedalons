@@ -8,6 +8,7 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
+import 'package:pedalons/features/places/data/places_repository.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
@@ -40,6 +41,26 @@ import 'trip_fixtures.dart';
 /// « Participer » sur un voyage passé ou annulé, pas de fil de commentaires sur
 /// une étape dont le lecteur ne peut pas lire les commentaires, et pas de ligne
 /// d'adresse vide quand `PlaceDetailDto.address` manque.
+/// Un lieu avec des notes internes (`GET …/places/{id}`).
+class _NotesPlaces implements PlacesRepository {
+  final List<String> reads = <String>[];
+
+  @override
+  Future<TeamPlaceDto> get(String teamSlug, String placeId) async {
+    reads.add(placeId);
+    return TeamPlaceDto(
+      id: placeId,
+      name: 'Place du Champ-de-Mars, Autun',
+      startPlace: true,
+      endPlace: false,
+      notes: 'Code 1234\nSonner deux fois',
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _StubTripRepository implements TripRepository {
   _StubTripRepository(this.trip, {this.neverCompletes = false, this.weather});
 
@@ -260,6 +281,91 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
   }
+
+  group('les notes internes des lieux', () {
+    TripDto tripWith(ContentPermissionsDto perms) {
+      final TripStageDto stage = fixtureStage(
+        index: 1,
+        route: fixtureStageRoute(),
+        startPlaceName: 'Place du Champ-de-Mars, Autun',
+      ).copyWith(permissions: perms);
+      return fixtureTrip(stages: <TripStageDto>[stage])
+          .copyWith(permissions: perms);
+    }
+
+    final Finder button = find.byKey(
+      keys.teamPlaces.notesButton(PdlPlaceKind.start, 'p-start-1'),
+    );
+
+    testWidgets('canEdit : le « i » du voyage', (WidgetTester tester) async {
+      final _NotesPlaces places = _NotesPlaces();
+      final ContentPermissionsDto perms = permissionsFor(
+        member: true,
+        role: 'ORGANIZER',
+      );
+      final TripDto trip = tripWith(perms);
+      await tester.pumpWidget(
+        app(
+          trip,
+          repository: _StubTripRepository(trip)..permissions = perms,
+          overrides: [placesRepositoryProvider.overrideWithValue(places)],
+          home: TripDetailPage(teamSlug: trip.team.slug, tripSlug: trip.slug),
+        ),
+      );
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(keys.teamPlaces.notesSheet), findsOneWidget);
+    });
+
+    testWidgets('étape, canEdit : le « i » ouvre les notes', (
+      WidgetTester tester,
+    ) async {
+      final _NotesPlaces places = _NotesPlaces();
+      final TripDto trip = tripWith(
+        permissionsFor(member: true, role: 'ORGANIZER'),
+      );
+      await tester.pumpWidget(
+        app(
+          trip,
+          overrides: [placesRepositoryProvider.overrideWithValue(places)],
+          home: StageDetailPage(
+            teamSlug: trip.team.slug,
+            tripSlug: trip.slug,
+            stageSlug: trip.stages.first.slug,
+          ),
+        ),
+      );
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(button, findsOneWidget);
+    });
+
+    testWidgets('sans canEdit : ni « i », ni requête sur le lieu', (
+      WidgetTester tester,
+    ) async {
+      final _NotesPlaces places = _NotesPlaces();
+      final TripDto trip = tripWith(kNoPermissions);
+      await tester.pumpWidget(
+        app(
+          trip,
+          overrides: [placesRepositoryProvider.overrideWithValue(places)],
+          home: TripDetailPage(teamSlug: trip.team.slug, tripSlug: trip.slug),
+        ),
+      );
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(button, findsNothing);
+      expect(places.reads, isEmpty);
+    });
+  });
 
   group('écran 24 — le voyage', () {
     testWidgets('le squelette est structuré, pas un rond qui tourne', (

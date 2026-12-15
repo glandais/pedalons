@@ -38,9 +38,10 @@ function renderField(onChange = vi.fn(), extra: Partial<GeocoderAutocompleteProp
     return (
       <GeocoderAutocomplete
         value={value}
-        onChange={(point) => {
+        onChange={(point, label) => {
           setValue(point)
-          onChange(point)
+          if (label === undefined) onChange(point)
+          else onChange(point, label)
         }}
         label="Lieu"
         {...extra}
@@ -82,7 +83,10 @@ describe('GeocoderAutocomplete', () => {
     await pick('Annecy, France')
 
     await waitFor(() =>
-      expect(onChange).toHaveBeenCalledWith({ type: 'Point', coordinates: [6.12273, 45.89964] })
+      expect(onChange).toHaveBeenCalledWith(
+        { type: 'Point', coordinates: [6.12273, 45.89964] },
+        'Annecy, France'
+      )
     )
     expect(state.resolvePlace).toHaveBeenCalledTimes(1)
     expect(state.resolvePlace).toHaveBeenCalledWith(
@@ -110,7 +114,10 @@ describe('GeocoderAutocomplete', () => {
 
     await pick('Annecy, France')
 
-    expect(onChange).toHaveBeenCalledWith({ type: 'Point', coordinates: [6.1, 45.9] })
+    expect(onChange).toHaveBeenCalledWith(
+      { type: 'Point', coordinates: [6.1, 45.9] },
+      'Annecy, France'
+    )
     expect(state.resolvePlace).not.toHaveBeenCalled()
   })
 

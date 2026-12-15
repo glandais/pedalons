@@ -40,6 +40,24 @@ extension TeamsContentSeed on BackendClient {
       'geometry': {'type': 'Point', 'coordinates': position},
   });
 
+  /// A published, members-only ride two days ahead that starts at the place [startPlaceId].
+  Future<Json> newRideStartingAt(
+    TestUser by,
+    String teamSlug,
+    String label,
+    String startPlaceId,
+  ) => post(by, '/api/teams/$teamSlug/rides', {
+    'name': unique(label),
+    'media': markdownMedia(),
+    'dateTime': wallTimeOf(DateTime.now().add(const Duration(days: 2))),
+    'status': 'PUBLISHED',
+    'visibility': 'TEAM',
+    'startPlaceId': startPlaceId,
+    'groups': [
+      {'name': 'Groupe A'},
+    ],
+  });
+
   /// `PUT /api/teams/{slug}` as [admin], an administrator of [team] (`TeamDetailDto`): [changes]
   /// on top of the team's current settings, which the update rewrites whole.
   Future<Json> updateTeam(TestUser admin, Json team, Json changes) =>

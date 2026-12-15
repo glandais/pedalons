@@ -15,6 +15,7 @@ import {
 import { IconMapPin, IconPlus, IconSearch } from '@tabler/icons-react'
 import { useListPlaces, useGetPlace } from '../../api/endpoints/places/places'
 import { placeSelectParams } from './placeSelectParams'
+import { PlaceNotesInfo } from './PlaceNotesInfo'
 import { PlaceForm } from '../team/PlaceForm'
 import type { PlaceDetailDto } from '@/api/dto'
 
@@ -92,116 +93,129 @@ export function PlaceSelect({
 
   return (
     <>
-      <Combobox
-        store={combobox}
-        onOptionSubmit={(id) => {
-          onChange(id)
-          combobox.closeDropdown()
-        }}
-      >
-        <Combobox.Target>
-          <InputBase
-            component="button"
-            type="button"
-            pointer
-            leftSection={<IconMapPin size={16} />}
-            rightSection={
-              value ? (
-                <Combobox.ClearButton
-                  onClear={() => onChange(undefined)}
-                  // Mantine hides it from the keyboard and assistive tech (a select clears by
-                  // retyping); here it is the only way to take the place off.
-                  aria-hidden={false}
-                  tabIndex={0}
-                  aria-label={t('planner.clear')}
-                />
-              ) : (
-                <Combobox.Chevron />
-              )
-            }
-            rightSectionPointerEvents={value ? 'all' : 'none'}
-            onClick={() => combobox.toggleDropdown()}
-            multiline
+      {/* The icon sits beside the field: the InputBase is a <button>, nothing interactive nests in it. */}
+      <Group gap={4} wrap="nowrap" align="center">
+        <Box style={{ flex: 1, minWidth: 0 }}>
+          <Combobox
+            store={combobox}
+            onOptionSubmit={(id) => {
+              onChange(id)
+              combobox.closeDropdown()
+            }}
           >
-            {selectedPlace ? (
-              <Text size="sm" truncate component="span" display="block">
-                {selectedPlace.name}
-                {selectedPlace.address && (
-                  <Text span size="xs" c="dimmed">
-                    {' · '}
-                    {selectedPlace.address}
+            <Combobox.Target>
+              <InputBase
+                component="button"
+                type="button"
+                pointer
+                leftSection={<IconMapPin size={16} />}
+                rightSection={
+                  value ? (
+                    <Combobox.ClearButton
+                      onClear={() => onChange(undefined)}
+                      // Mantine hides it from the keyboard and assistive tech (a select clears by
+                      // retyping); here it is the only way to take the place off.
+                      aria-hidden={false}
+                      tabIndex={0}
+                      aria-label={t('planner.clear')}
+                    />
+                  ) : (
+                    <Combobox.Chevron />
+                  )
+                }
+                rightSectionPointerEvents={value ? 'all' : 'none'}
+                onClick={() => combobox.toggleDropdown()}
+                multiline
+              >
+                {selectedPlace ? (
+                  <Text size="sm" truncate component="span" display="block">
+                    {selectedPlace.name}
+                    {selectedPlace.address && (
+                      <Text span size="xs" c="dimmed">
+                        {' · '}
+                        {selectedPlace.address}
+                      </Text>
+                    )}
                   </Text>
+                ) : value ? (
+                  <Text size="sm" c="dimmed" component="span">
+                    …
+                  </Text>
+                ) : (
+                  <Input.Placeholder>{t('autocomplete.choosePlace')}</Input.Placeholder>
                 )}
-              </Text>
-            ) : value ? (
-              <Text size="sm" c="dimmed" component="span">
-                …
-              </Text>
-            ) : (
-              <Input.Placeholder>{t('autocomplete.choosePlace')}</Input.Placeholder>
-            )}
-          </InputBase>
-        </Combobox.Target>
+              </InputBase>
+            </Combobox.Target>
 
-        <Combobox.Dropdown>
-          <Combobox.Search
-            value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
-            placeholder={placeholder || t('autocomplete.searchPlaces')}
-            leftSection={<IconSearch size={14} />}
-            rightSection={searching ? <Loader size={14} /> : null}
+            <Combobox.Dropdown>
+              <Combobox.Search
+                value={search}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+                placeholder={placeholder || t('autocomplete.searchPlaces')}
+                leftSection={<IconSearch size={14} />}
+                rightSection={searching ? <Loader size={14} /> : null}
+              />
+              <Combobox.Options mah={280} style={{ overflowY: 'auto' }}>
+                {places.length > 0 ? (
+                  places.map((place) => (
+                    <Combobox.Option value={place.id} key={place.id} active={place.id === value}>
+                      <PlaceLine place={place} />
+                    </Combobox.Option>
+                  ))
+                ) : placesData && !searching ? (
+                  <Combobox.Empty>
+                    {search ? t('autocomplete.noPlacesFound') : t('autocomplete.noTeamPlaces')}
+                  </Combobox.Empty>
+                ) : (
+                  <Combobox.Empty>
+                    <Loader size="xs" />
+                  </Combobox.Empty>
+                )}
+              </Combobox.Options>
+              <Combobox.Footer>
+                <Button
+                  variant="subtle"
+                  size="compact-sm"
+                  fullWidth
+                  justify="flex-start"
+                  leftSection={<IconPlus size={14} />}
+                  onClick={() => {
+                    setCreating({
+                      id: '',
+                      name: search.trim(),
+                      address: '',
+                      link: '',
+                      // The flag of the field it is picked from is on; the other keeps the form's default.
+                      startPlace: true,
+                      endPlace: true,
+                    })
+                    combobox.closeDropdown()
+                  }}
+                >
+                  {search.trim()
+                    ? t('autocomplete.createPlaceNamed', { name: search.trim() })
+                    : t('autocomplete.createPlace')}
+                </Button>
+              </Combobox.Footer>
+              {total > places.length && (
+                <Combobox.Footer>
+                  <Text size="xs" c="dimmed">
+                    {t('autocomplete.placesMore', { shown: places.length, total })}
+                  </Text>
+                </Combobox.Footer>
+              )}
+            </Combobox.Dropdown>
+          </Combobox>
+        </Box>
+        {value && selectedPlace && (
+          <PlaceNotesInfo
+            teamSlug={teamSlug}
+            placeId={value}
+            placeName={selectedPlace.name}
+            enabled
           />
-          <Combobox.Options mah={280} style={{ overflowY: 'auto' }}>
-            {places.length > 0 ? (
-              places.map((place) => (
-                <Combobox.Option value={place.id} key={place.id} active={place.id === value}>
-                  <PlaceLine place={place} />
-                </Combobox.Option>
-              ))
-            ) : placesData && !searching ? (
-              <Combobox.Empty>
-                {search ? t('autocomplete.noPlacesFound') : t('autocomplete.noTeamPlaces')}
-              </Combobox.Empty>
-            ) : (
-              <Combobox.Empty>
-                <Loader size="xs" />
-              </Combobox.Empty>
-            )}
-          </Combobox.Options>
-          <Combobox.Footer>
-            <Button
-              variant="subtle"
-              size="compact-sm"
-              fullWidth
-              justify="flex-start"
-              leftSection={<IconPlus size={14} />}
-              onClick={() => {
-                setCreating({
-                  id: '',
-                  name: search.trim(),
-                  address: '',
-                  link: '',
-                  // The flag of the field it is picked from is on; the other keeps the form's default.
-                  startPlace: true,
-                  endPlace: true,
-                })
-                combobox.closeDropdown()
-              }}
-            >
-              {search.trim()
-                ? t('autocomplete.createPlaceNamed', { name: search.trim() })
-                : t('autocomplete.createPlace')}
-            </Button>
-          </Combobox.Footer>
-          {total > places.length && (
-            <Combobox.Footer>
-              <Text size="xs" c="dimmed">
-                {t('autocomplete.placesMore', { shown: places.length, total })}
-              </Text>
-            </Combobox.Footer>
-          )}
-        </Combobox.Dropdown>
-      </Combobox>
+        )}
+      </Group>
       {creating && (
         <PlaceForm
           teamSlug={teamSlug}

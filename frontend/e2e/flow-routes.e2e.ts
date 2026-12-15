@@ -416,7 +416,7 @@ test.describe('places', () => {
     await add.click()
     const form = page.getByRole('dialog', { name: 'Créer un lieu' })
     await form.getByRole('textbox', { name: 'Nom' }).fill(name)
-    await form.getByRole('textbox', { name: 'Adresse' }).fill(address)
+    await form.getByRole('textbox', { name: 'Adresse affichée' }).fill(address)
     // A link is optional (a place without one: the next test); this one has one, to check it.
     await form.getByRole('textbox', { name: 'Lien' }).fill(link)
     await form.getByRole('checkbox', { name: "Peut servir d'arrivée" }).uncheck()
@@ -478,7 +478,7 @@ test.describe('places', () => {
     await add.click()
     const form = page.getByRole('dialog', { name: 'Créer un lieu' })
     await form.getByRole('textbox', { name: 'Nom' }).fill(name)
-    await form.getByRole('textbox', { name: 'Adresse' }).fill(address)
+    await form.getByRole('textbox', { name: 'Adresse affichée' }).fill(address)
     await expect(form.getByRole('textbox', { name: 'Lien' }), 'no link typed').toHaveValue('')
     await expect(form.getByText(/obligatoire|requis|invalide/i)).toHaveCount(0)
 

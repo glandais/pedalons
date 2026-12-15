@@ -2747,6 +2747,11 @@
     "created": "Lieu créé",
     "updated": "Lieu mis à jour",
     "deleted": "Lieu supprimé",
+    "notes": {
+      "open": "Notes internes sur {name}",
+      "title": "Notes internes · {name}",
+      "visibility": "Visibles seulement par les organisateurs et les admins de l'équipe."
+    },
     "form": {
       "editTitle": "Modifier le lieu",
       "name": "Nom",
@@ -2760,7 +2765,10 @@
       "notes": "Notes internes",
       "notesTooLong": "Les notes sont limitées à 2000 caractères",
       "notesHint": "Visibles seulement par les organisateurs et les admins de l'équipe",
-      "locationHint": "Facultative : elle donne son fuseau horaire à une sortie qui part de ce lieu.",
+      "addressSearchHint": "Pas encore sur la carte : touchez pour rechercher l'adresse (elle donne aussi son fuseau horaire aux sorties qui en partent).",
+      "addressText": "Adresse affichée",
+      "addressTextHint": "Affichée à côté du nom, modifiable.",
+      "useFound": "Remplacer par « {address} »",
       "startPlace": "Peut servir de départ",
       "endPlace": "Peut servir d'arrivée",
       "create": "Ajouter"

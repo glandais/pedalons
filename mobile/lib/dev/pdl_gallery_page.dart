@@ -827,6 +827,16 @@ class _GalleryBodyState extends State<_GalleryBody> {
               semanticLabel: 'Itinéraire vers Café du Lac, Huelgoat',
               onTap: () {},
             ),
+            PdlPlaceRow.link(
+              kind: PdlPlaceKind.start,
+              name: 'Parking du lac (avec une action de bout de ligne)',
+              onTap: () {},
+              trailing: IconButton(
+                tooltip: 'Notes internes',
+                icon: Icon(PdlIcons.info, size: 20),
+                onPressed: () {},
+              ),
+            ),
             const _Caption('sans coordonnées ni adresse : texte simple'),
             const PdlPlaceRow.link(
               kind: PdlPlaceKind.start,
