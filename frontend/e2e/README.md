@@ -164,7 +164,7 @@ look cdp --page planner - <shot.png> --boxes …` measures it where it is (`-`: 
   phone's own profile with all its tabs, so the page is found by URL, never `pages()[0]`.
 - **Reset**: `scripts/recette.sh reset` empties the stack; `seed` again afterwards.
 - **On another machine**: `RECETTE_HOST=optiplex scripts/recette.sh up` syncs the working tree
-  there, starts the stack there and opens an SSH tunnel bringing ports 8190 and 18025 to this
+  there, starts the stack there and opens an SSH tunnel bringing ports 8190, 18025 and 18026 to this
   machine's loopback — everything else above is unchanged. `build [frontend|backend]` after a code
   change (sync + build over there), then `up`; `tunnel` alone reopens the tunnel to a stack already
   up (`tunnel close` closes it); `down` closes it and stops the stack. **The tunnel is shared by

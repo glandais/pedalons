@@ -55,6 +55,8 @@ CDP_PORT="${RECETTE_CDP_PORT:-9222}"
 env_value() { grep -E "^$1=" "$ROOT/.env.e2e" | cut -d= -f2-; }
 HTTP_PORT="$(env_value HTTP_PORT)"
 MAILPIT_PORT="$(env_value E2E_MAILPIT_PORT)"
+# fake-github: feedback-visitor.e2e.ts reads its issues there.
+FAKE_GITHUB_PORT="$(env_value E2E_FAKE_GITHUB_PORT)"
 APP_URL="http://localhost:$HTTP_PORT"
 
 if [[ "$(uname)" == Darwin ]]; then
@@ -142,9 +144,10 @@ tunnel_up() {
   fi
   mkdir -p "$ROOT/.e2e"
   ssh -M -S "$TUNNEL_SOCKET" -f -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
-    -L "$HTTP_PORT:localhost:$HTTP_PORT" -L "$MAILPIT_PORT:localhost:$MAILPIT_PORT" "$HOST"
+    -L "$HTTP_PORT:localhost:$HTTP_PORT" -L "$MAILPIT_PORT:localhost:$MAILPIT_PORT" \
+    -L "$FAKE_GITHUB_PORT:localhost:$FAKE_GITHUB_PORT" "$HOST"
   echo "$HOST" >"$TUNNEL_HOST_FILE"
-  echo "recette: tunnel to $HOST open ($HTTP_PORT, $MAILPIT_PORT) — remembered until \`tunnel close\`"
+  echo "recette: tunnel to $HOST open ($HTTP_PORT, $MAILPIT_PORT, $FAKE_GITHUB_PORT) — remembered until \`tunnel close\`"
 }
 
 # Who is talking through the tunnel right now: established connections to its local ports from
