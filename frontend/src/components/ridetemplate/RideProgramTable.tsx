@@ -51,8 +51,8 @@ export function RideProgramTable({ teamSlug, template, rides, routes }: RideProg
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{t('rideProgram.table.date')}</Table.Th>
-            {columns.map((column) => (
-              <Table.Th key={column}>{column}</Table.Th>
+            {columns.map((column, index) => (
+              <Table.Th key={`${index}-${column}`}>{column}</Table.Th>
             ))}
             {withOthers && <Table.Th>{t('rideProgram.table.otherGroups')}</Table.Th>}
           </Table.Tr>
@@ -80,8 +80,8 @@ export function RideProgramTable({ teamSlug, template, rides, routes }: RideProg
                   </Button>
                 </Stack>
               </Table.Td>
-              {cells.map((cell) => (
-                <Table.Td key={cell.columns.join('|')} colSpan={cell.columns.length}>
+              {cells.map((cell, index) => (
+                <Table.Td key={`${index}-${cell.columns.join('|')}`} colSpan={cell.columns.length}>
                   {cell.missing ? (
                     <Text size="sm" c="dimmed" aria-label={t('rideProgram.table.noGroup')}>
                       —
@@ -94,8 +94,8 @@ export function RideProgramTable({ teamSlug, template, rides, routes }: RideProg
               {withOthers && (
                 <Table.Td>
                   <Stack gap={4}>
-                    {others.map((group) => (
-                      <div key={group.name}>
+                    {others.map((group, index) => (
+                      <div key={`${index}-${group.name}`}>
                         <Text size="sm" fw={500}>
                           {group.name}
                         </Text>

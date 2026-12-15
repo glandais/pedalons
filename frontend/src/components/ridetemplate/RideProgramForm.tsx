@@ -56,7 +56,10 @@ export function RideProgramForm({ team, template, rides }: RideProgramFormProps)
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [rhythm, setRhythm] = useState<ProgrammeRhythm>(1)
-  const [count, setCount] = useState<number>(DEFAULT_COUNT)
+  // The field's own value: it may be emptied while a new number is typed; an empty field proposes
+  // nothing.
+  const [countInput, setCountInput] = useState<number | string>(DEFAULT_COUNT)
+  const count = typeof countInput === 'number' ? countInput : 0
   const [initial] = useState(() =>
     firstProgrammeDate(rides, 1, defaultDayFor({ kind: 'template', template }, [], team))
   )
@@ -147,8 +150,8 @@ export function RideProgramForm({ team, template, rides }: RideProgramFormProps)
           </Stack>
           <NumberInput
             label={t('rideProgram.form.count')}
-            value={count}
-            onChange={(value) => setCount(typeof value === 'number' ? value : DEFAULT_COUNT)}
+            value={countInput}
+            onChange={setCountInput}
             min={1}
             max={MAX_PROGRAMME_DATES}
             clampBehavior="strict"
