@@ -638,16 +638,36 @@ describe('RoutesMapView', () => {
       expect(state.scale.content).toBe(windLegend)
     })
 
-    it('lists the other traces only, in the neutral colour, and cannot hide the chosen one', () => {
+    it('lists the other traces only, hidden at first, and cannot hide the chosen one', () => {
       render(tree(chosenOn('s2')))
       expect(state.legend.traces).toMatchObject([
-        { id: 's1', swatch: neutral(), dashed: false, visible: true },
-        { id: 's3', swatch: neutral(), visible: true },
+        { id: 's1', swatch: neutral(), dashed: false, visible: false },
+        { id: 's3', swatch: neutral(), visible: false },
       ])
+      expect(layerOf('line-s1')?.layout).toMatchObject({ visibility: 'none' })
       act(() => state.toggleTrace!('s2'))
       expect(layerOf('line-s2')?.layout).toMatchObject({ visibility: 'visible' })
       act(() => state.toggleTrace!('s1'))
+      expect(layerOf('line-s1')?.layout).toMatchObject({ visibility: 'visible' })
+      expect(layerOf('line-s3')?.layout).toMatchObject({ visibility: 'none' })
+    })
+
+    it('hides the others again on another group, and shows every trace back on « Tous »', () => {
+      const { rerender } = render(tree(chosenOn('s2')))
+      act(() => state.toggleTrace!('s1'))
+      expect(layerOf('line-s1')?.layout).toMatchObject({ visibility: 'visible' })
+      rerender(tree(chosenOn('s3')))
       expect(layerOf('line-s1')?.layout).toMatchObject({ visibility: 'none' })
+      expect(layerOf('line-s2')?.layout).toMatchObject({ visibility: 'none' })
+      rerender(tree())
+      for (const id of ['s1', 's2', 's3'])
+        expect(layerOf(`line-${id}`)?.layout).toMatchObject({ visibility: 'visible' })
+    })
+
+    it('hides nothing for a group without route', () => {
+      render(tree(chosenOn(null)))
+      for (const id of ['s1', 's2', 's3'])
+        expect(layerOf(`line-${id}`)?.layout).toMatchObject({ visibility: 'visible' })
     })
 
     it('names the chosen trace after its group, only beside others', () => {

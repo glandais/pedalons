@@ -54,6 +54,8 @@ const NO_TRACKS: TrackDto[] = []
 /** What the zoom sync is given while no trace is chosen: nothing to follow. */
 const NO_ROUTE = { tracks: NO_TRACKS, waypoints: [], distance: 0 }
 const NO_WAYPOINTS: WaypointDto[] = []
+/** No trace toggled in the legend yet, for the view on screen. */
+const NO_TOGGLES: ReadonlySet<string> = new Set()
 const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 /** The badge whose popup is open, among every trace's: one at a time over the whole map. */
@@ -147,7 +149,8 @@ export interface RoutesMapViewProps {
   kmMarkers?: boolean
   /**
    * A group is chosen (a ride of several groups, WEB-310): its trace is lit and unmasked, drawn in its
-   * colour mode with its profile, waypoints and full screen, the others neutral — the map of the one
+   * colour mode with its profile, waypoints and full screen, the others hidden until ticked in the
+   * legend, then neutral — the map of the one
    * group, on the very same instance as « Tous ». Never with `winds`. A new object each render is
    * fine: only its fields count.
    */
@@ -180,24 +183,27 @@ export function RoutesMapView({
 
   const [ownSelectedRouteId, setSelectedRouteId] = useState<string | null>(null)
   const selectedRouteId = selectedItemId !== undefined ? selectedItemId : ownSelectedRouteId
-  // Traces the visitor unticked in the legend. Their layers stay mounted, hidden through
-  // `visibility`, so the click handler's layer list never names a layer that is gone.
-  const [ownHiddenItemIds, setHiddenItemIds] = useState<ReadonlySet<string>>(() => new Set())
-  // The chosen trace cannot be hidden: it is the one the profile and the modes are about.
-  const hiddenItemIds = useMemo(() => {
-    if (!chosenItemId || !ownHiddenItemIds.has(chosenItemId)) return ownHiddenItemIds
-    const next = new Set(ownHiddenItemIds)
-    next.delete(chosenItemId)
-    return next
-  }, [ownHiddenItemIds, chosenItemId])
-  const toggleTrace = useCallback((itemId: string) => {
-    setHiddenItemIds((previous) => {
-      const next = new Set(previous)
-      if (next.has(itemId)) next.delete(itemId)
-      else next.add(itemId)
-      return next
-    })
-  }, [])
+  // The traces the visitor ticked or unticked in the legend, for the view they were toggled in. On
+  // « Tous » every trace shows and a toggle hides it; with a trace chosen the others start hidden and
+  // a toggle shows it. Another view starts afresh: picking a group hides the others again, « Tous »
+  // shows them all. Hidden layers stay mounted, hidden through `visibility`, so the click handler's
+  // layer list never names a layer that is gone.
+  const [legendToggles, setLegendToggles] = useState<{
+    view: string | null
+    ids: ReadonlySet<string>
+  }>(() => ({ view: chosenItemId, ids: NO_TOGGLES }))
+  const toggledItemIds = legendToggles.view === chosenItemId ? legendToggles.ids : NO_TOGGLES
+  const toggleTrace = useCallback(
+    (itemId: string) => {
+      setLegendToggles((previous) => {
+        const next = new Set(previous.view === chosenItemId ? previous.ids : NO_TOGGLES)
+        if (next.has(itemId)) next.delete(itemId)
+        else next.add(itemId)
+        return { view: chosenItemId, ids: next }
+      })
+    },
+    [chosenItemId]
+  )
   const [cursor, setCursor] = useState<string>('grab')
   // The waypoint under the pointer, with a chosen trace
   const [hoveredWaypoint, setHoveredWaypoint] = useState<number | null>(null)
@@ -261,6 +267,17 @@ export function RoutesMapView({
       }),
     [itemsWithRoutes, routesBySlug, palette]
   )
+
+  // A chosen trace is never hidden: it is the one the profile and the modes are about. A group
+  // without route (`chosen` without item) isolates nothing: every trace shows, as on « Tous ».
+  const hiddenItemIds = useMemo<ReadonlySet<string>>(() => {
+    if (!chosenItemId) return toggledItemIds
+    return new Set(
+      routesData
+        .filter((r) => r.itemId !== chosenItemId && !toggledItemIds.has(r.itemId))
+        .map((r) => r.itemId)
+    )
+  }, [chosenItemId, routesData, toggledItemIds])
 
   // The extent to open on. Prefer the server-computed `extent` (built from the same decimated
   // geometry actually returned) over recomputing it client-side from `routesData`. Available on the

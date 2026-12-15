@@ -52,8 +52,9 @@ export interface RideMapLayerGroup {
  * each, under a « Parcours | Pente | … » switch whose layers are open to whoever reads the ride:
  * choosing one goes to a group's address in that mode (`onLayer`). With a group chosen (`grouped`):
  * its trace in the mode of `?color=` (the grade by default, as every map of one route, WEB-178 revisited),
- * with its profile, waypoints and fullscreen map, the other routes neutral; a group without route
- * leaves every trace neutral and offers no layer.
+ * with its profile, waypoints and fullscreen map, the other routes hidden until ticked in the legend
+ * (then neutral), shown again on « Tous »; a group without route leaves every trace neutral and offers
+ * no layer.
  */
 export function RideOverviewMap({
   items,
