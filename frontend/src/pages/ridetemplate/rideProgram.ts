@@ -1,0 +1,139 @@
+import type { RideDto, RideTemplateDto } from '@/api/dto'
+import { addDaysToWallTime, instantToWallTime, normalizeWallTime, type WallTime } from '@/utils/wallTime'
+
+/**
+ * A programme of rides from one template (docs/LEDGER_*.md WEB-254, plan
+ * docs/plans/2026-12-15-programme-de-sorties.md): the dates a rule proposes, the ones already in
+ * the programme, and the table « dates × groupes ». Pure, so the page and its tests share it.
+ */
+
+/** The most dates one programme creates at once — the API's own bound (RideSeriesRequest). */
+export const MAX_PROGRAMME_DATES = 26
+
+/** The rhythm of a programme, in weeks between two dates. */
+export type ProgrammeRhythm = 1 | 2
+
+/**
+ * `count` dates from `first`, every `rhythm` weeks, at the same wall-clock time — on the wall time
+ * itself, so a daylight-saving change between two dates never moves the hour.
+ */
+export function programmeDates(first: WallTime, rhythm: ProgrammeRhythm, count: number): WallTime[] {
+  const n = Math.max(0, Math.min(MAX_PROGRAMME_DATES, Math.floor(count)))
+  const start = normalizeWallTime(first)
+  return Array.from({ length: n }, (_, i) => addDaysToWallTime(start, i * 7 * rhythm))
+}
+
+/** The calendar day of a wall time, `yyyy-MM-dd`. */
+export function wallDay(wall: WallTime): string {
+  return normalizeWallTime(wall).slice(0, 10)
+}
+
+/** The days (`yyyy-MM-dd`, read in each ride's own zone) on which the template already has a ride. */
+export function programmedDays(rides: readonly Pick<RideDto, 'dateTime' | 'timezone'>[]): Set<string> {
+  return new Set(rides.map((ride) => wallDay(instantToWallTime(ride.dateTime, ride.timezone))))
+}
+
+/**
+ * The dates to send: the proposed ones not unchecked, then the added ones, without duplicates,
+ * soonest first. The API numbers them in chronological order whatever the order sent.
+ */
+export function datesToCreate(
+  proposed: readonly WallTime[],
+  unchecked: ReadonlySet<WallTime>,
+  added: readonly WallTime[]
+): WallTime[] {
+  const all = [...proposed.filter((d) => !unchecked.has(d)), ...added].map(normalizeWallTime)
+  return [...new Set(all)].sort()
+}
+
+/**
+ * The dates a programme proposes unchecked by default: those of a day that already has a ride of
+ * the template (« Déjà au programme »). The person may check them again — two rides on the same day
+ * are allowed.
+ */
+export function defaultUnchecked(
+  proposed: readonly WallTime[],
+  programmed: ReadonlySet<string>
+): Set<WallTime> {
+  return new Set(proposed.filter((d) => programmed.has(wallDay(d))))
+}
+
+/** One cell of a programme's row: one or several neighbouring groups on the same route. */
+export interface ProgrammeCell {
+  /** The template groups (columns) the cell spans, in order. */
+  columns: string[]
+  /** The route of those groups; undefined for « Parcours à venir ». */
+  routeSlug?: string
+  /** The ride has no group of that name: an empty cell. */
+  missing: boolean
+}
+
+/** A group of the ride that matches no column of the template any more. */
+export interface ProgrammeOtherGroup {
+  name: string
+  routeSlug?: string
+}
+
+/** The columns of the table: the template's groups as they are today, in their order. */
+export function programmeColumns(template: Pick<RideTemplateDto, 'groups'>): string[] {
+  return [...template.groups].sort((a, b) => a.sortOrder - b.sortOrder).map((g) => g.name)
+}
+
+/**
+ * A ride's row: its groups matched to the columns by name (a ride keeps no link to the template's
+ * groups, plan §4.1), neighbouring groups on the same route merged into one cell (plan §5, « une
+ * case commune »), and the groups matching no column apart, for « Autres groupes ». Two groups
+ * still waiting for their route are never merged: each has its own route to choose.
+ */
+export function programmeRow(
+  ride: Pick<RideDto, 'groups'>,
+  columns: readonly string[]
+): { cells: ProgrammeCell[]; others: ProgrammeOtherGroup[] } {
+  const byName = new Map<string, string | undefined>()
+  for (const group of ride.groups) {
+    if (!byName.has(group.name)) byName.set(group.name, group.routeSlug ?? undefined)
+  }
+  const cells: ProgrammeCell[] = []
+  for (const column of columns) {
+    const missing = !byName.has(column)
+    const routeSlug = missing ? undefined : byName.get(column)
+    const previous = cells.at(-1)
+    if (previous && !missing && routeSlug && !previous.missing && previous.routeSlug === routeSlug) {
+      previous.columns.push(column)
+    } else {
+      cells.push({ columns: [column], routeSlug, missing })
+    }
+  }
+  const known = new Set(columns)
+  const others = [...ride.groups]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .filter((g) => !known.has(g.name))
+    .map((g) => ({ name: g.name, routeSlug: g.routeSlug ?? undefined }))
+  return { cells, others }
+}
+
+/** Every route slug the rows name, deduplicated and sorted — the `/routes/bulk` call's key. */
+export function programmeRouteSlugs(rides: readonly Pick<RideDto, 'groups'>[]): string[] {
+  const slugs = rides.flatMap((ride) => ride.groups.map((g) => g.routeSlug).filter(Boolean))
+  return [...new Set(slugs as string[])].sort()
+}
+
+/**
+ * The first date a new programme proposes: one rhythm after the latest ride already programmed, at
+ * its time, read in its zone; else `fallback` (the ride form's own default for the template).
+ */
+export function firstProgrammeDate(
+  rides: readonly Pick<RideDto, 'dateTime' | 'timezone'>[],
+  rhythm: ProgrammeRhythm,
+  fallback: { dateTime: WallTime; zone: string }
+): { dateTime: WallTime; zone: string } {
+  const latest = rides.reduce<Pick<RideDto, 'dateTime' | 'timezone'> | undefined>(
+    (best, r) => (!best || Date.parse(r.dateTime) > Date.parse(best.dateTime) ? r : best),
+    undefined
+  )
+  if (!latest) return fallback
+  return {
+    dateTime: addDaysToWallTime(instantToWallTime(latest.dateTime, latest.timezone), 7 * rhythm),
+    zone: latest.timezone,
+  }
+}

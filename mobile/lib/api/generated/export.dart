@@ -312,6 +312,8 @@ export 'models/ride_group_summary_dto.dart';
 export 'models/ride_list_response.dart';
 export 'models/ride_participation_dto.dart';
 export 'models/ride_request.dart';
+export 'models/ride_series_request.dart';
+export 'models/ride_series_response.dart';
 export 'models/ride_template_dto.dart';
 export 'models/ride_template_group_dto.dart';
 export 'models/ride_template_group_request.dart';

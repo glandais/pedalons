@@ -68,6 +68,7 @@ import { prefetchTeamTagsAdmin } from '@/pages/team/teamTagsData'
 import { prefetchTeamDirectory, prefetchTeamMembers } from '@/pages/team/teamMembersData'
 import { prefetchTeamReports } from '@/pages/team/teamReportsData'
 import { prefetchRideTemplateList } from '@/pages/ridetemplate/rideTemplateListData'
+import { prefetchRideProgram } from '@/pages/ridetemplate/rideProgramData'
 import { prefetchCreateRideForm, prefetchEditRideForm } from '@/pages/ride/rideFormData'
 import { prefetchHomeFeed } from '@/pages/home/homeFeedData'
 import { prefetchTeamList } from '@/pages/team/teamListData'
@@ -912,6 +913,16 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.admin.tabs.rideTemplates') },
     prefetch: teamScopedPrefetch((qc, p, url) => prefetchRideTemplateList(qc, p.teamSlug!, url)),
+  },
+  {
+    // A programme of rides from a template (docs/LEDGER_*.md WEB-254): an organizer's page.
+    id: 'ride-program',
+    paths: pathVariants.rideProgram(':teamSlug'),
+    component: pages.RideProgramPage,
+    auth: 'authenticated',
+    parentId: 'team-admin',
+    breadcrumb: { type: 'static', i18nKey: tRegister('rideProgram.title') },
+    prefetch: teamScopedPrefetch((qc, p, url) => prefetchRideProgram(qc, p.teamSlug!, url)),
   },
   {
     id: 'ride-template-new',

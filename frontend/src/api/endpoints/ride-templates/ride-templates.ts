@@ -17,6 +17,8 @@ import type {
 import type {
   ErrorResponse,
   ListTemplatesParams,
+  RideSeriesRequest,
+  RideSeriesResponse,
   RideTemplateDto,
   RideTemplateListResponse,
   RideTemplateRequest,
@@ -637,4 +639,99 @@ export const useDeleteTemplate = <TError = ErrorType<ErrorResponse>, TContext = 
   TContext
 > => {
   return useMutation(getDeleteTemplateMutationOptions(options), queryClient)
+}
+/**
+ * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups), without routes, captains nor scheduled publication — nobody is notified. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
+ * @summary Create rides from a ride template
+ */
+export const createRidesFromTemplate = (
+  teamSlug: string,
+  templateSlug: string,
+  rideSeriesRequest: BodyType<RideSeriesRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RideSeriesResponse>(
+    {
+      url: `/api/teams/${teamSlug}/ride-templates/${templateSlug}/rides`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: rideSeriesRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getCreateRidesFromTemplateMutationKey = () => ['createRidesFromTemplate'] as const
+
+export const getCreateRidesFromTemplateMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRidesFromTemplate>>,
+    TError,
+    CreateRidesFromTemplateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createRidesFromTemplate>>,
+  TError,
+  CreateRidesFromTemplateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateRidesFromTemplateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createRidesFromTemplate>>,
+    CreateRidesFromTemplateMutationVariables
+  > = (props) => {
+    const { teamSlug, templateSlug, data } = props ?? {}
+
+    return createRidesFromTemplate(teamSlug, templateSlug, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CreateRidesFromTemplateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createRidesFromTemplate>>
+>
+export type CreateRidesFromTemplateMutationBody = BodyType<RideSeriesRequest>
+export type CreateRidesFromTemplateMutationError = ErrorType<ErrorResponse>
+export type CreateRidesFromTemplateMutationVariables = {
+  teamSlug: string
+  templateSlug: string
+  data: BodyType<RideSeriesRequest>
+}
+
+/**
+ * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups), without routes, captains nor scheduled publication — nobody is notified. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
+ * @summary Create rides from a ride template
+ */
+export const useCreateRidesFromTemplate = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createRidesFromTemplate>>,
+      TError,
+      CreateRidesFromTemplateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createRidesFromTemplate>>,
+  TError,
+  CreateRidesFromTemplateMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateRidesFromTemplateMutationOptions(options), queryClient)
 }

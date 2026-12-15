@@ -133,6 +133,10 @@ export const pages = {
     'RideTemplateListPage',
     () => import('../pages/ridetemplate/RideTemplateListPage')
   ),
+  RideProgramPage: lazyPage(
+    'RideProgramPage',
+    () => import('../pages/ridetemplate/RideProgramPage')
+  ),
   CreateRideTemplatePage: lazyPage(
     'CreateRideTemplatePage',
     () => import('../pages/ridetemplate/CreateRideTemplatePage')
