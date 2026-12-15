@@ -13,7 +13,9 @@ import {
 } from './rideProgram'
 
 type Group = { name: string; routeSlug?: string; sortOrder: number }
-const ride = (groups: Group[]) => ({ groups }) as unknown as Pick<RideDto, 'groups'>
+// As a list row comes: its groups in `groupSummaries`, `groups` left empty.
+const ride = (groupSummaries: Group[]) =>
+  ({ groups: [], groupSummaries }) as unknown as Pick<RideDto, 'groupSummaries'>
 
 describe('programmeDates (WEB-254)', () => {
   it('proposes eight Sundays at the same wall time', () => {

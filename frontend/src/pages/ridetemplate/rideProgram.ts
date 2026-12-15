@@ -95,13 +95,14 @@ export function programmeColumns(template: Pick<RideTemplateDto, 'groups'>): str
  * groups, plan §4.1), neighbouring groups on the same route merged into one cell (plan §5, « une
  * case commune »), and the groups matching no column apart, for « Autres groupes ». Two groups
  * still waiting for their route are never merged: each has its own route to choose.
+ * Read from `groupSummaries`: a list row leaves `groups` empty, whatever the view.
  */
 export function programmeRow(
-  ride: Pick<RideDto, 'groups'>,
+  ride: Pick<RideDto, 'groupSummaries'>,
   columns: readonly string[]
 ): { cells: ProgrammeCell[]; others: ProgrammeOtherGroup[] } {
   const byName = new Map<string, string | undefined>()
-  for (const group of ride.groups) {
+  for (const group of ride.groupSummaries) {
     if (!byName.has(group.name)) byName.set(group.name, group.routeSlug ?? undefined)
   }
   const cells: ProgrammeCell[] = []
@@ -122,7 +123,7 @@ export function programmeRow(
     }
   }
   const known = new Set(columns)
-  const others = [...ride.groups]
+  const others = [...ride.groupSummaries]
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .filter((g) => !known.has(g.name))
     .map((g) => ({ name: g.name, routeSlug: g.routeSlug ?? undefined }))
@@ -130,8 +131,8 @@ export function programmeRow(
 }
 
 /** Every route slug the rows name, deduplicated and sorted — the `/routes/bulk` call's key. */
-export function programmeRouteSlugs(rides: readonly Pick<RideDto, 'groups'>[]): string[] {
-  const slugs = rides.flatMap((ride) => ride.groups.map((g) => g.routeSlug).filter(Boolean))
+export function programmeRouteSlugs(rides: readonly Pick<RideDto, 'groupSummaries'>[]): string[] {
+  const slugs = rides.flatMap((ride) => ride.groupSummaries.map((g) => g.routeSlug).filter(Boolean))
   return [...new Set(slugs as string[])].sort()
 }
 
