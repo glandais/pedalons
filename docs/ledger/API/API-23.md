@@ -4,7 +4,7 @@ title: "`updatedAt` en liste + `?updatedSince=`"
 status: open
 size: "M"
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
-kind: decision
+kind: code
 priority: P3
 e2e: none
 recette: none
@@ -13,18 +13,17 @@ verified: 2026-12-15
 
 ## Reste à faire
 
-`API-23` **`updatedAt` en liste + `?updatedSince=` (M)** — c'est ce qui rend une synchro
-incrémentale possible. **À décider avant de coder** : `updatedSince` ne dit rien des
-suppressions. Soit des tombstones (`deleted_at` interrogeable), soit une resynchronisation
-périodique complète.
+`API-23` **`updatedAt` en liste + `?updatedSince=`** — codé (voir « Livré »), contrat `21.6.0`. Reste :
 
-## Proposé sur la branche (non fusionné)
+- **Les tests backend, avant la fusion** : `cd backend && mvn test -Dtest='UpdatedSinceResourceTest,RideVersionTest,PublicationQueryCountTest,RouteQueryCountTest'`,
+  puis la suite complète (la CI de la PR). L'entrée se ferme quand ils passent.
+- Aucun client ne consomme encore le filtre ; les clients générés et leurs fixtures de test ont seulement
+  reçu le champ.
 
-Codé le 2026-12-15 sur la branche `sleepytoken/2026-12-14-api-23-updatedat-dans-les-listes-et-filt`
-(contrat `21.2.0`), en attente de ta décision : rien n'est fusionné ni poussé. Le raisonnement complet
-est dans `GRILL.md` à la racine de ce worktree (hors Git).
+## Livré
 
-**Choix faits**
+Le 2026-12-15, contrat `21.6.0`. Décidé le même jour : resynchronisation complète plutôt que tombstones,
+et les six listes ci-dessous. Décisions à ne pas défaire :
 
 - **Suppressions : resynchronisation complète périodique**, pas de tombstone. Le filtre ne rend que
   ce que la liste rendait déjà, restreint par date. Argument décisif : un élément sort aussi de la vue
@@ -51,7 +50,7 @@ est dans `GRILL.md` à la racine de ce worktree (hors Git).
   `PESSIMISTIC_FORCE_INCREMENT` n'écrit que la colonne de version). Le verrou reste en filet (`WEB-253`).
 - Pas d'index sur `updated_at`, pas de migration ; la clause ne fait que restreindre la visibilité.
 
-**Écarté**
+## Écarté
 
 - Tombstones complets : fuite possible d'un contenu supprimé par la modération, contrat majeur.
 - Champ `deletedIds` dans les réponses : possible plus tard sans rupture (champ facultatif).
@@ -60,10 +59,3 @@ est dans `GRILL.md` à la racine de ce worktree (hors Git).
 - Étendre à commentaires (non modifiables), participants et membres (`API-144`, `PublicUserDto`
   partagé), lieux, équipes, notifications : sans consommateur.
 - Faire bouger le `updatedAt` d'un voyage quand seule une étape change : laissé à une entrée suivante.
-
-**Reste**
-
-- Lancer les tests backend : `cd backend && mvn test -Dtest='UpdatedSinceResourceTest,RideVersionTest,PublicationQueryCountTest,RouteQueryCountTest'`.
-- Trancher (suppressions, périmètre des listes), puis fusionner et passer l'entrée `done`.
-- Aucun client ne consomme encore le filtre ; les clients générés et leurs fixtures de test ont
-  seulement reçu le champ.
