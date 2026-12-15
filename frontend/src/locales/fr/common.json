@@ -722,6 +722,7 @@
   "device.title": "Connexion appareil",
   "device.verifying": "Vérification du code...",
   "editor.image": "Image",
+  "editor.imageInTable": "Une image ne peut pas aller dans une cellule de tableau. Placez-la hors du tableau.",
   "editor.imageSize.full": "Pleine largeur",
   "editor.imageSize.icon": "Icône",
   "editor.imageSize.medium": "Moyen",

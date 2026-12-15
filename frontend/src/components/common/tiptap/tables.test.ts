@@ -6,7 +6,13 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { AssetNodeBase } from '@/components/common/tiptap/AssetNodeBase'
 import { markdownEditorExtensions } from '@/components/common/tiptap/markdownExtensions'
 import { markdownToEditor } from '@/components/common/tiptap/markdownUtils'
-import { TableRails, runTableCommand, tableState } from './tables'
+import {
+  TableRails,
+  posInTableCell,
+  runTableCommand,
+  selectionTouchesTable,
+  tableState,
+} from './tables'
 
 // docs/LEDGER_*.md MOB-161: whatever the gesture, the text stays markdown both clients render.
 
@@ -286,6 +292,55 @@ describe('tableState', () => {
       editor.state.tr.setSelection(CellSelection.create(editor.state.doc, cells[0], cells[4]))
     )
     expect(tableState(editor.state)).toMatchObject({ canDeleteRow: false, canDeleteColumn: true })
+  })
+})
+
+// docs/LEDGER_*.md WEB-315: what greys the site's block buttons and refuses an image in a cell.
+describe('selectionTouchesTable and posInTableCell', () => {
+  const textPos = (text: string) => {
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.isText && node.text === text) at = pos + 1
+    })
+    return at
+  }
+
+  it('a caret in a cell, then in a paragraph', () => {
+    load(`texte\n\n${TABLE}`)
+    caretAfter('c')
+    expect(selectionTouchesTable(editor.state)).toBe(true)
+    expect(posInTableCell(editor.state.doc, editor.state.selection.to)).toBe(true)
+    caretAfter('texte')
+    expect(selectionTouchesTable(editor.state)).toBe(false)
+    expect(posInTableCell(editor.state.doc, editor.state.selection.to)).toBe(false)
+  })
+
+  it('a cell selection', () => {
+    load(TABLE)
+    const cells: number[] = []
+    editor.state.doc.descendants((node, pos) => {
+      if (/^table(Cell|Header)$/.test(node.type.name)) cells.push(pos)
+    })
+    editor.view.dispatch(
+      editor.state.tr.setSelection(CellSelection.create(editor.state.doc, cells[0], cells[3]))
+    )
+    expect(selectionTouchesTable(editor.state)).toBe(true)
+  })
+
+  it('a selection running from a paragraph into a cell, or across a whole table', () => {
+    load(`avant\n\n${TABLE}\n\naprès`)
+    editor.view.dispatch(
+      editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1, textPos('c')))
+    )
+    expect(selectionTouchesTable(editor.state)).toBe(true)
+    editor.view.dispatch(
+      editor.state.tr.setSelection(
+        TextSelection.create(editor.state.doc, 1, editor.state.doc.content.size - 1)
+      )
+    )
+    expect(posInTableCell(editor.state.doc, editor.state.selection.from)).toBe(false)
+    expect(posInTableCell(editor.state.doc, editor.state.selection.to)).toBe(false)
+    expect(selectionTouchesTable(editor.state)).toBe(true)
   })
 })
 

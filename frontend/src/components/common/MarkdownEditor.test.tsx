@@ -1,8 +1,18 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import type { Editor } from '@tiptap/core'
 import { MarkdownEditor } from './MarkdownEditor'
+
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
+vi.mock('react-i18next', async (importOriginal) => {
+  const { frenchT } = await import('@/test/frenchT')
+  return {
+    ...(await importOriginal<typeof import('react-i18next')>()),
+    useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
+  }
+})
 
 // docs/LEDGER_*.md WEB-308: on the site too, Enter in a cell no longer turns the table into a raw
 // `<table>` that `MarkdownDisplay` does not render.
@@ -94,5 +104,144 @@ describe('MarkdownEditor tables (WEB-308)', () => {
     } as unknown as ClipboardEvent
     editor.view.someProp('handlePaste', (f) => f(editor.view, event, editor.state.doc.slice(0, 0)))
     expect(markdownOf(editor)).toBe(TABLE.replace('| c |', '| cun deux |'))
+  })
+})
+
+// docs/LEDGER_*.md WEB-315: in a cell, the blocks it cannot hold are greyed, and an image is refused
+// before it is uploaded — it used to reach the server, then be refused by the net, orphaned.
+
+function openWithUpload(value: string) {
+  const onImageUpload = vi.fn(async () => null)
+  const view = render(
+    <MantineProvider>
+      <MarkdownEditor value={value} onChange={vi.fn()} onImageUpload={onImageUpload} />
+    </MantineProvider>
+  )
+  return { onImageUpload, view }
+}
+
+async function editorOf(container: HTMLElement): Promise<Editor> {
+  return waitFor(() => {
+    const dom = container.querySelector('.ProseMirror') as
+      (HTMLElement & { editor?: Editor }) | null
+    expect(dom?.editor).toBeTruthy()
+    return dom!.editor!
+  })
+}
+
+const BLOCKS = [
+  'Titre 1',
+  'Titre 2',
+  'Titre 3',
+  'Liste à puces',
+  'Liste numérotée',
+  'Citation',
+  'Ligne de séparation',
+  'Image',
+]
+const INLINE = ['Gras', 'Italique', 'Lien']
+
+const png = () =>
+  new File([new Uint8Array([137, 80, 78, 71])], 'capture.png', { type: 'image/png' })
+
+/** The position just after the cell text `c`. */
+function cellPos(editor: Editor): number {
+  let cell = -1
+  editor.state.doc.descendants((node, pos) => {
+    if (cell < 0 && node.isText && node.text === 'c') cell = pos + 1
+  })
+  expect(cell).toBeGreaterThan(0)
+  return cell
+}
+
+function paste(editor: Editor, files: File[], text = '') {
+  const event = {
+    clipboardData: {
+      files,
+      getData: (mime: string) => (mime === 'text/plain' ? text : ''),
+    },
+    preventDefault: vi.fn(),
+  } as unknown as ClipboardEvent
+  editor.view.someProp('handlePaste', (f) => f(editor.view, event, editor.state.doc.slice(0, 0)))
+}
+
+describe('MarkdownEditor in a table cell (WEB-315)', () => {
+  const DOC = `texte\n\n${TABLE}`
+
+  beforeEach(() => vi.mocked(notifications.show).mockClear())
+
+  it('greys the blocks a cell cannot hold, and only those', async () => {
+    const { view } = openWithUpload(DOC)
+    const editor = await editorOf(view.container)
+    caretAfter(editor, 'c')
+    await waitFor(() => {
+      for (const label of BLOCKS) expect(screen.getByLabelText(label)).toBeDisabled()
+    })
+    for (const label of INLINE) expect(screen.getByLabelText(label)).not.toBeDisabled()
+    caretAfter(editor, 'texte')
+    await waitFor(() => {
+      for (const label of [...BLOCKS, ...INLINE]) {
+        expect(screen.getByLabelText(label)).not.toBeDisabled()
+      }
+    })
+  })
+
+  it('greys them for a selection running from a paragraph into a cell', async () => {
+    const { view } = openWithUpload(DOC)
+    const editor = await editorOf(view.container)
+    editor.commands.setTextSelection({ from: 1, to: cellPos(editor) })
+    await waitFor(() => {
+      for (const label of BLOCKS) expect(screen.getByLabelText(label)).toBeDisabled()
+    })
+  })
+
+  it('refuses an image pasted in a cell before uploading it, and says so', async () => {
+    const { view, onImageUpload } = openWithUpload(DOC)
+    const editor = await editorOf(view.container)
+    caretAfter(editor, 'c')
+    paste(editor, [png()])
+    expect(onImageUpload).not.toHaveBeenCalled()
+    expect(notifications.show).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Une image ne peut pas aller dans une cellule de tableau. Placez-la hors du tableau.',
+      })
+    )
+    expect(markdownOf(editor)).toBe(DOC)
+
+    // Outside the table, the same paste is uploaded.
+    caretAfter(editor, 'texte')
+    paste(editor, [png()])
+    expect(onImageUpload).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the text of a paste mixing an image and lines, on one line', async () => {
+    const { view, onImageUpload } = openWithUpload(DOC)
+    const editor = await editorOf(view.container)
+    caretAfter(editor, 'c')
+    paste(editor, [png()], 'un\ndeux')
+    expect(onImageUpload).not.toHaveBeenCalled()
+    expect(markdownOf(editor)).toBe(DOC.replace('| c |', '| cun deux |'))
+  })
+
+  it('refuses an image dropped on a cell, and keeps the browser from opening it', async () => {
+    const { view, onImageUpload } = openWithUpload(DOC)
+    const editor = await editorOf(view.container)
+    const cell = cellPos(editor)
+    editor.view.posAtCoords = () => ({ pos: cell, inside: -1, affinity: 0 })
+    const event = {
+      clientX: 10,
+      clientY: 10,
+      dataTransfer: { files: [png()] },
+      preventDefault: vi.fn(),
+    } as unknown as DragEvent
+    const handled = editor.view.someProp('handleDrop', (f) =>
+      f(editor.view, event, editor.state.doc.slice(0, 0), false)
+    )
+    expect(handled).toBe(true)
+    expect(event.preventDefault).toHaveBeenCalled()
+    expect(onImageUpload).not.toHaveBeenCalled()
+    expect(notifications.show).toHaveBeenCalledTimes(1)
+    expect(markdownOf(editor)).toBe(DOC)
   })
 })
