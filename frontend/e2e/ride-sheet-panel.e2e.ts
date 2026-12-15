@@ -220,4 +220,34 @@ test.describe('the route panel: one list', () => {
       expect(recent.indexOf(routes.road.slug)).toBeLessThan(recent.indexOf(routes.mixed.slug))
     }).toPass()
   })
+
+  test('the ride being filled in is not a last use: a route it already holds says when it was last ridden, not « Prévu le » the ride’s own day (WEB-260)', async ({
+    context,
+    page,
+  }) => {
+    const { admin, team, organizer } = await menuTeam('liste dernier usage')
+    const place = await startPlaceOf(admin, team.slug)
+    const routes = await pickerRoutes(organizer, team.slug)
+    await newRide(organizer, team.slug, unique('Sortie passée'), {
+      dateTime: wallTimeOf(Date.now() - 10 * 24 * 3600 * 1000),
+      groups: [{ name: unique('G'), routeSlug: routes.road.slug }],
+    })
+    // The ride being edited, in the future, already gives the road route to its second group
+    const { ride } = await menuRide(organizer, team.slug, {
+      ride: { startPlaceId: place.id },
+      second: { routeSlug: routes.road.slug },
+    })
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+    const asked = page.waitForRequest(
+      (r) =>
+        new URL(r.url()).pathname === `/api/teams/${team.slug}/routes` &&
+        new URL(r.url()).searchParams.get('lastUsedExceptRide') === ride.slug
+    )
+    await openPanel(page, context, organizer, team.slug, ride)
+    await asked
+
+    const road = rowOf(page, routes.road)
+    await expect(road).toContainText(/Roulé il y a/)
+    await expect(road).not.toContainText('Prévu le')
+  })
 })

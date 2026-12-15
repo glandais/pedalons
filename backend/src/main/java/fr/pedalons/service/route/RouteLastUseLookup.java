@@ -8,6 +8,7 @@ import fr.pedalons.service.security.PedalonsQueryContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Resolves the last-use date of a page of routes, in bulk (docs/LEDGER_*.md API-232).
@@ -23,7 +24,12 @@ public class RouteLastUseLookup {
 
   @Inject PedalonsQueryContext pedalonsContext;
 
-  public RouteLastUses forPage(List<Route> routes, CallerRoles caller) {
+  /**
+   * @param exceptRide the slug of a ride of the route's team left out, or null (docs/LEDGER_*.md
+   *     WEB-260)
+   */
+  public RouteLastUses forPage(
+      List<Route> routes, CallerRoles caller, @Nullable String exceptRide) {
     List<Long> ids =
         routes.stream()
             .filter(r -> caller.platformAdmin() || caller.moderates(r.getTeam().getId()))
@@ -32,6 +38,7 @@ public class RouteLastUseLookup {
     if (ids.isEmpty()) {
       return RouteLastUses.NONE;
     }
-    return new RouteLastUses(routeRepository.findLastUses(pedalonsContext.getDomainId(), ids));
+    return new RouteLastUses(
+        routeRepository.findLastUses(pedalonsContext.getDomainId(), ids, exceptRide));
   }
 }

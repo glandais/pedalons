@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **914 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
+Index des **916 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -539,7 +539,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## API — Contrat d'API et backend
 
 - [x] [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins — en partie, le reste est ouvert
-- [x] [`API-279`](ledger/API/API-279.md) Un bloc de permissions d'équipe qui reflète le scope — en partie, le reste est ouvert
+- [x] [`API-279`](ledger/API/API-279.md) Un bloc de permissions d'équipe qui reflète le scope — 2026-12-15
 - [x] [`API-272`](ledger/API/API-272.md) OAuth : la durée annoncée du refresh token (« 90 jours après le dernier usage ») n'est pas celle du code — 2026-12-12
 - [x] [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé — en partie, le reste est ouvert
 - [x] [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code — en partie, le reste est ouvert
@@ -758,6 +758,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-84`](ledger/OPS/OPS-84.md) osm-route-details : cols, selles et sommets nommés le long d'un parcours — 2026-12-15
 - [x] [`OPS-83`](ledger/OPS/OPS-83.md) Fond cycling-style épinglé sur sa version exacte — 2026-12-15
 - [x] [`OPS-82`](ledger/OPS/OPS-82.md) Durée de la CI : E2E en quatre, build Android à part, plus de run annulé sur develop — 2026-12-11
 - [x] [`OPS-81`](ledger/OPS/OPS-81.md) static-map 1.1.1 : cycling-style 1.1.1, tuiles lues dans la planète de la pile partagée — 2026-12-11
@@ -950,6 +951,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`AUD-31`](ledger/AUD/AUD-31.md) Le Makefile Garmin ne nomme plus de version du SDK — 2026-09-30
 - [x] [`AUD-29`](ledger/AUD/AUD-29.md) Le polling du device flow s'arrête à la **première erreur réseau** : toute erreur qui n'est ni « en attente »… — 2026-12-01
 - [x] [`AUD-28`](ledger/AUD/AUD-28.md) Code mort retiré de l'app Garmin — 2026-09-30
+- [x] [`AUD-27`](ledger/AUD/AUD-27.md) Garmin : `SLOW_DOWN` arrête l'appairage au lieu d'allonger l'intervalle ; décalages fixes dans les layouts — en partie, le reste est ouvert
 - [x] [`AUD-23`](ledger/AUD/AUD-23.md) Un filet de tests et un `ViewModel` — 2026-11-13
 - [x] [`AUD-22`](ledger/AUD/AUD-22.md) `MainActivity.kt` découpé — 2026-11-13
 - [x] [`AUD-19`](ledger/AUD/AUD-19.md) Lien d'évitement — 2026-09-30

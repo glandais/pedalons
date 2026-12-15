@@ -1,6 +1,7 @@
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, Center, Group, Loader, Modal, Stack, Text } from '@mantine/core'
+import { IconFlag } from '@tabler/icons-react'
+import { Box, Button, Center, Group, Loader, Menu, Modal, Stack, Text } from '@mantine/core'
 import type { GeoPoint, RouterProfile, TeamDetailDto } from '@/api/dto'
 import { useGetRoute, useGetRoutePlannerState } from '@/api/endpoints/routes/routes'
 import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
@@ -63,6 +64,12 @@ export function SheetDrawModal({
     else onClose()
   }
 
+  // After the first leg: before it, the finish would short-cut the whole drawing
+  const finishDisabled = pointCount < 2 || busy
+  const toFinish = () => {
+    if (finish) plannerRef.current?.appendPoint(finish)
+  }
+
   const planner = (seed: Partial<ComponentProps<typeof RoutePlannerField>> = {}) => (
     <RoutePlannerField
       plannerRef={plannerRef}
@@ -75,6 +82,20 @@ export function SheetDrawModal({
         start ? [start.lng, start.lat] : (team.geometry?.coordinates as [number, number])
       }
       title={title}
+      // On a finger the drawing happens in the planner's fullscreen editor, which hides the footer:
+      // the same gesture in its « Plus d'actions », under the same rules (docs/LEDGER_*.md WEB-260)
+      touchMenuItems={
+        finish && (
+          <Menu.Item
+            leftSection={<IconFlag size={18} />}
+            data-testid="sheet-draw-finish-menu"
+            disabled={finishDisabled}
+            onClick={toFinish}
+          >
+            {t('rides.sheet.draw.toFinish')}
+          </Menu.Item>
+        )
+      }
       {...seed}
     />
   )
@@ -113,9 +134,8 @@ export function SheetDrawModal({
               <Button
                 variant="light"
                 data-testid="sheet-draw-finish"
-                // After the first leg: before it, the finish would short-cut the whole drawing
-                disabled={pointCount < 2 || busy}
-                onClick={() => plannerRef.current?.appendPoint(finish)}
+                disabled={finishDisabled}
+                onClick={toFinish}
               >
                 {t('rides.sheet.draw.toFinish')}
               </Button>

@@ -873,6 +873,7 @@
   "errors.api.ROUTING_UNAVAILABLE": "Le service de calcul d'itinéraire est indisponible. Réessayez dans un instant.",
   "errors.api.SESSION_EXPIRED": "Votre session a expiré, veuillez vous reconnecter",
   "errors.api.SIGN_IN_ON_MAIN_SITE": "Sur ce site, la connexion se fait sur le site principal.",
+  "errors.api.SLOW_DOWN": "L'appareil interroge trop vite : il doit espacer ses demandes.",
   "errors.api.SLUG_TAKEN": "Cette URL personnalisée est déjà utilisée",
   "errors.api.SOLE_MIGRATED_TEAM_ADMIN": "Vous êtes la seule personne à administrer une équipe venue de biketeam, dont les anciennes adresses redirigent vers elle. Confiez l'administration à un autre membre avant de supprimer votre compte ; pour supprimer l'équipe, l'administration de la plateforme doit d'abord annuler sa bascule sur biketeam.",
   "errors.api.SOLE_TEAM_ADMIN": "Vous êtes la seule personne à administrer une équipe qui compte d'autres membres. Confiez l'administration à un autre membre, ou supprimez l'équipe, avant de supprimer votre compte.",

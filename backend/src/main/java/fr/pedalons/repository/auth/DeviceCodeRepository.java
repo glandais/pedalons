@@ -14,6 +14,17 @@ public class DeviceCodeRepository implements PanacheRepository<DeviceCode> {
     return find("deviceCodeHash", deviceCodeHash).firstResultOptional();
   }
 
+  /**
+   * {@link #findByDeviceCodeHash}, the row locked until the transaction ends: a poll of {@code
+   * /token} writes the code's pace, and two concurrent polls would otherwise lose one update
+   * (docs/LEDGER_*.md AUD-27).
+   */
+  public Optional<DeviceCode> findByDeviceCodeHashForUpdate(String deviceCodeHash) {
+    return find("deviceCodeHash", deviceCodeHash)
+        .withLock(LockModeType.PESSIMISTIC_WRITE)
+        .firstResultOptional();
+  }
+
   public Optional<DeviceCode> findByUserCode(String userCode) {
     return find("userCode", userCode.toUpperCase()).firstResultOptional();
   }

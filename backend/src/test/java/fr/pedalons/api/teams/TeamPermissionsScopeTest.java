@@ -33,6 +33,19 @@ class TeamPermissionsScopeTest extends AbstractResourceTest {
   private static final Set<OAuthScope> TEAM_ADMIN =
       Set.of(OAuthScope.READ, OAuthScope.PARTICIPATE, OAuthScope.CONTENT, OAuthScope.TEAM_ADMIN);
 
+  /** Valid: an invalid body is a 400 before the role is even looked at, and would hide the 403. */
+  private static final String DRAFT_RIDE =
+      """
+      {
+        "name": "Sunday Ride",
+        "media": {},
+        "dateTime": "2030-06-02T08:00:00",
+        "status": "DRAFT",
+        "visibility": "TEAM",
+        "groups": [{"name": "G1"}]
+      }
+      """;
+
   @BeforeEach
   @Override
   protected void setUp() {
@@ -76,7 +89,7 @@ class TeamPermissionsScopeTest extends AbstractResourceTest {
         .auth()
         .oauth2(token)
         .contentType(ContentType.JSON)
-        .body("{}")
+        .body(DRAFT_RIDE)
         .when()
         .post("/api/teams/" + team1Slug + "/rides")
         .then()
@@ -143,8 +156,7 @@ class TeamPermissionsScopeTest extends AbstractResourceTest {
   void anAdminsContentTokenCreatesButCannotEditTheTeam() {
     String token = app(user1, CONTENT);
     expect(detail(token), "permissions.", true, true, true, true, true, false);
-    // Past the scope check: the empty body is refused for itself, not with a 403.
-    assertNotEquals(403, createRide(token));
+    assertEquals(201, createRide(token));
     assertEquals(403, updateTeam(token));
   }
 

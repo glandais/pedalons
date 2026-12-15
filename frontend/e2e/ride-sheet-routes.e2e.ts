@@ -32,7 +32,8 @@ import { hydrated, watchToasts } from './support/ui'
  * takes the sheet's visibility, the pencil of a block copies a route that may serve elsewhere,
  * « Tracer sur la carte » starts on the ride's start and « Finir à l'arrivée » ends on its finish,
  * « Garder ce parcours ? » when a creation is left before its draft exists, and « Faire une
- * variante » on a block's route.
+ * variante » on a block's route; on 2026-12-14, « Finir à l'arrivée » in the fullscreen editor's
+ * « Plus d'actions » on a finger.
  *
  * The router and the retouch engine are billed or absent from the e2e stack: both are answered by
  * the page (stubRouter, stubRetouch), as in ride-sheet.e2e.ts. The copies, the creations and the
@@ -384,6 +385,69 @@ test.describe('drawing a route on the map (WEB-260)', () => {
     expect(endLon).toBeCloseTo(START_LON, 3)
   })
 
+  test('on a finger, « Plus d’actions » of the fullscreen editor offers « Finir à l’arrivée »: the finish is added without leaving the editor', async ({
+    context,
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'the fullscreen editor is the finger’s; on a mouse the footer is in sight')
+    const { admin, team, organizer } = await menuTeam('tracé menu')
+    const start = await startPlaceOf(admin, team.slug)
+    const finish = await finishPlaceOf(admin, team.slug)
+    const { ride, first } = await menuRide(organizer, team.slug, {
+      ride: { startPlaceId: start.id, endPlaceId: finish.id },
+    })
+    await stubDepartureWeather(page, 'NOT_YET_AVAILABLE')
+    await stubRetouch(page, NO_VARIANT)
+    await stubElevation(page)
+    const router = await stubRouter(page)
+    await openSheet(page, context, organizer, team.slug, ride)
+
+    const dialog = await openDraw(page, first)
+    const surface = await drawingSurface(page, dialog, true)
+    const more = surface.getByRole('button', { name: "Plus d'actions" })
+    const toFinish = page.getByTestId('sheet-draw-finish-menu')
+
+    // Idle before the first leg, as the footer's button
+    await more.click()
+    await expect(toFinish).toBeVisible()
+    await expect(toFinish).toBeDisabled()
+    // Closed by its own button: Escape would also reach the editor's dialog
+    await more.click()
+    await expect(toFinish).toBeHidden()
+    await expect(surface).toBeVisible()
+
+    const canvas = surface.locator('canvas.maplibregl-canvas').first()
+    const box = await canvas.boundingBox()
+    if (!box) throw new Error('the planner map has no box')
+    await canvas.click({
+      position: { x: box.width / 2 + 60, y: box.height / 2 + 40 },
+      timeout: 15_000,
+    })
+    await expect(surface.getByRole('button', { name: markerName(2, 2) })).toBeVisible()
+    await expect.poll(() => router.length).toBe(1)
+
+    await more.click()
+    await expect(toFinish).toBeEnabled()
+    await toFinish.click()
+    // Routed like a click, from the last point to the finish, and the editor stays open
+    await expect.poll(() => router.length).toBe(2)
+    expect(router[1].to.lat).toBeCloseTo(FINISH_LAT, 4)
+    expect(router[1].to.lng).toBeCloseTo(START_LON, 4)
+    await expect(surface.getByRole('button', { name: markerName(3, 3) })).toBeVisible()
+
+    await surface.getByRole('button', { name: 'Terminer' }).click()
+    await expect(surface).toBeHidden()
+    const created = waitRouteCreated(page, team.slug)
+    await dialog.getByTestId('sheet-draw-use').click()
+    const route = (await (await created).json()) as RouteDto
+    const [endLon, endLat] = coordinatesOf(await getRoute(organizer, team.slug, route.slug)).at(
+      -1
+    ) as number[]
+    expect(endLat).toBeCloseTo(FINISH_LAT, 3)
+    expect(endLon).toBeCloseTo(START_LON, 3)
+  })
+
   test('a loop has no « Finir à l’arrivée »: the start is placed, the planner’s own « Retour au départ » closes it', async ({
     context,
     page,
@@ -416,6 +480,12 @@ test.describe('drawing a route on the map (WEB-260)', () => {
       timeout: 15_000,
     })
     expect(router).toHaveLength(0)
+    // Nor in the editor's « Plus d'actions » on a finger: « Retour au départ » is the gesture there
+    if (isMobile) {
+      await surface.getByRole('button', { name: "Plus d'actions" }).click()
+      await expect(page.getByRole('menuitem', { name: 'Retour au départ' })).toBeVisible()
+      await expect(page.getByTestId('sheet-draw-finish-menu')).toHaveCount(0)
+    }
   })
 })
 

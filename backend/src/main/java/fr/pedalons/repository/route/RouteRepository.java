@@ -174,21 +174,28 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
   /**
    * When the latest live ride using each of these routes leaves; routes no ride uses are omitted.
    * One query, none for an empty list (docs/LEDGER_*.md API-232).
+   *
+   * @param exceptRide the slug of a ride of the route's team that does not count, or null — the
+   *     ride sheet leaves out the ride it fills in (docs/LEDGER_*.md WEB-260)
    */
-  public Map<Long, Instant> findLastUses(Long domainId, Collection<Long> routeIds) {
+  public Map<Long, Instant> findLastUses(
+      Long domainId, Collection<Long> routeIds, @Nullable String exceptRide) {
     if (routeIds.isEmpty()) {
       return Map.of();
     }
-    List<Object[]> rows =
+    TypedQuery<Object[]> query =
         getEntityManager()
             .createQuery(
                 "select rt.id, "
-                    + RouteLastUse.of("rt")
+                    + RouteLastUse.of("rt", exceptRide != null)
                     + " from Route rt where rt.id in (:ids) and rt.team.domain.id = :domainId",
                 Object[].class)
             .setParameter("ids", routeIds)
-            .setParameter("domainId", domainId)
-            .getResultList();
+            .setParameter("domainId", domainId);
+    if (exceptRide != null) {
+      query.setParameter(RouteLastUse.EXCEPT_RIDE_PARAM, exceptRide);
+    }
+    List<Object[]> rows = query.getResultList();
     Map<Long, Instant> result = new HashMap<>();
     for (Object[] row : rows) {
       if (row[1] != null) {
@@ -293,16 +300,22 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
       // The route id ends the key, in the same direction: two routes of one distance must come
       // back in one fixed order, or offset pagination repeats one and skips the other.
       String d = dir.name().toLowerCase();
+      String exceptRide = query.lastUsedExceptRide();
+      boolean lastUsed = query.sortBy() == RouteSortBy.LAST_USED;
       String key =
-          query.sortBy() == RouteSortBy.LAST_USED
+          lastUsed
               // Never used first when descending, last when ascending (docs/LEDGER_*.md API-232).
-              ? RouteLastUse.of("te")
+              ? RouteLastUse.of("te", exceptRide != null)
                   + " "
                   + d
                   + (dir == SortDirection.DESC ? " nulls first" : " nulls last")
               : query.sortBy().getField() + " " + d;
       String orderClause = key + ", te.id " + d;
-      pedalonsQuery = pedalonsQuery.order(orderClause);
+      pedalonsQuery =
+          lastUsed && exceptRide != null
+              // The ride being filled in does not count (docs/LEDGER_*.md WEB-260).
+              ? pedalonsQuery.order(orderClause, Map.of(RouteLastUse.EXCEPT_RIDE_PARAM, exceptRide))
+              : pedalonsQuery.order(orderClause);
     }
 
     return pedalonsQuery;
