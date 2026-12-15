@@ -294,6 +294,11 @@ public enum ErrorCode {
   EXPORT_RATE_LIMITED,
   // Ride groups
   RIDE_GROUP_LEADER_NOT_MEMBER,
+  /**
+   * A programme of rides from a template named the same date twice — HTTP 400, nothing created
+   * (docs/LEDGER_*.md WEB-254).
+   */
+  RIDE_SERIES_DUPLICATE_DATE,
   // Classified-ad contact relay
   AD_CONTACT_SELF,
   AD_CONTACT_OPTED_OUT,

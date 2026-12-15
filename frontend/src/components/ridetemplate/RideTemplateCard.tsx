@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ActionIcon, Button, Group, Paper, Stack, Text } from '@mantine/core'
-import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconCalendarEvent, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react'
 import type { RideTemplateDto } from '@/api/dto'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { StateBadge } from '@/components/card/common'
@@ -21,7 +21,8 @@ interface RideTemplateCardProps {
  * one state of the rides it creates — « Brouillon » or « Annulé », never « Publié » (R1) —,
  * « 3 groupes · prochaine sortie #12 » (« sans numéro »), its groups with their pace in text, and
  * its description on two lines when it has one. Its visibility and tags are the editor's, not the
- * card's. « Créer une sortie » opens the ride form filled from it (`?template=`, CreateRidePage).
+ * card's. « Créer une sortie » opens the ride form filled from it (`?template=`, CreateRidePage);
+ * « Programmer des dates » its programme (docs/LEDGER_*.md WEB-254).
  */
 export function RideTemplateCard({ template, canManage, onDelete }: RideTemplateCardProps) {
   const { t } = useTranslation()
@@ -79,6 +80,15 @@ export function RideTemplateCard({ template, canManage, onDelete }: RideTemplate
                 leftSection={<IconPlus size={14} />}
               >
                 {t('rideTemplates.card.createRide')}
+              </Button>
+              <Button
+                component={PrefetchLink}
+                to={`${paths.rideProgram(template.team.slug)}?template=${encodeURIComponent(template.slug)}`}
+                variant="subtle"
+                size="xs"
+                leftSection={<IconCalendarEvent size={14} />}
+              >
+                {t('rideTemplates.card.programme')}
               </Button>
             </Group>
           )}

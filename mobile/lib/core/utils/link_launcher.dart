@@ -266,10 +266,9 @@ bool isSitePageLocation(String location) {
 }
 
 /// Remplace [sitePagePathPatterns] en test. Depuis que le générateur de
-/// parcours est un écran de l'app (docs/LEDGER_*.md MOB-154), aucune page du
-/// site sans écran ne vit sous un préfixe que l'app revendique : la liste
-/// générée est vide, et le mécanisme ne se teste plus qu'avec un motif posé
-/// ici.
+/// parcours est un écran de l'app (docs/LEDGER_*.md MOB-154), la liste générée
+/// ne tient plus que le programme de sorties (docs/LEDGER_*.md WEB-254) : le
+/// mécanisme se teste avec un motif posé ici.
 @visibleForTesting
 List<String>? debugSitePagePathPatterns;
 

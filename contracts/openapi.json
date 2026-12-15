@@ -3048,7 +3048,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -6979,6 +6979,36 @@
             },
             "description" : "Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50.",
             "maxItems" : 50
+          }
+        }
+      },
+      "RideSeriesRequest" : {
+        "description" : "Rides to create from a ride template, one per date",
+        "type" : "object",
+        "required" : [ "dateTimes" ],
+        "properties" : {
+          "dateTimes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EventDateTime"
+            },
+            "description" : "The rides' dates, 1 to 26, all distinct, each a wall time without offset read in the ride's zone like RideRequest.dateTime. In any order: the rides are numbered in chronological order.",
+            "minItems" : 1,
+            "maxItems" : 26
+          }
+        }
+      },
+      "RideSeriesResponse" : {
+        "description" : "Rides created from a ride template",
+        "type" : "object",
+        "required" : [ "rides" ],
+        "properties" : {
+          "rides" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RideDto"
+            },
+            "description" : "The rides created, in chronological order"
           }
         }
       },
@@ -24025,6 +24055,13 @@
             }
           }
         }, {
+          "description" : "Only the rides created from this ride template — its id (TSID), RideDto.templateId: a team's programme of rides. Every other type of publication is left out, and so are the rides created before templates were remembered. An unknown id yields nothing.",
+          "name" : "template",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "description" : "End date filter (ISO format)",
           "name" : "to",
           "in" : "query",
@@ -24153,6 +24190,13 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }, {
+          "description" : "Only the rides created from this ride template — its id (TSID), RideDto.templateId: a team's programme of rides. Every other type of publication is left out, and so are the rides created before templates were remembered. An unknown id yields nothing.",
+          "name" : "template",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
           }
         }, {
           "description" : "End date filter (ISO format)",
@@ -24709,6 +24753,96 @@
         "responses" : {
           "204" : {
             "description" : "Template deleted successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "User is not an organizer",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or template not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ]
+      }
+    },
+    "/api/teams/{teamSlug}/ride-templates/{templateSlug}/rides" : {
+      "post" : {
+        "summary" : "Create rides from a ride template",
+        "description" : "A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups), without routes, captains nor scheduled publication — nobody is notified. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.",
+        "operationId" : "createRidesFromTemplate",
+        "tags" : [ "Ride Templates" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Template URL slug",
+          "name" : "templateSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RideSeriesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Rides created, in chronological order",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideSeriesResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request: no date, more than 26, or the same date twice (RIDE_SERIES_DUPLICATE_DATE)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "401" : {
             "description" : "Unauthorized",
@@ -31924,7 +32058,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.4.0",
+    "version" : "21.5.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

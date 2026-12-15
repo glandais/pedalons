@@ -3157,6 +3157,7 @@ components:
       - EXPORT_IN_PROGRESS
       - EXPORT_RATE_LIMITED
       - RIDE_GROUP_LEADER_NOT_MEMBER
+      - RIDE_SERIES_DUPLICATE_DATE
       - AD_CONTACT_SELF
       - AD_CONTACT_OPTED_OUT
       - AD_CONTACT_RATE_LIMITED
@@ -7216,6 +7217,32 @@ components:
             \ ride (RouteDto.createdForRideId), once and for good. Any other is ignored,\
             \ without error. Omitted or empty: nothing. At most 50."
           maxItems: 50
+    RideSeriesRequest:
+      description: "Rides to create from a ride template, one per date"
+      type: object
+      required:
+      - dateTimes
+      properties:
+        dateTimes:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventDateTime"
+          description: "The rides' dates, 1 to 26, all distinct, each a wall time\
+            \ without offset read in the ride's zone like RideRequest.dateTime. In\
+            \ any order: the rides are numbered in chronological order."
+          minItems: 1
+          maxItems: 26
+    RideSeriesResponse:
+      description: Rides created from a ride template
+      type: object
+      required:
+      - rides
+      properties:
+        rides:
+          type: array
+          items:
+            $ref: "#/components/schemas/RideDto"
+          description: "The rides created, in chronological order"
     RideTemplateDto:
       type: object
       description: Ride template response
@@ -21066,6 +21093,14 @@ paths:
           type: array
           items:
             type: string
+      - description: "Only the rides created from this ride template — its id (TSID),\
+          \ RideDto.templateId: a team's programme of rides. Every other type of publication\
+          \ is left out, and so are the rides created before templates were remembered.\
+          \ An unknown id yields nothing."
+        name: template
+        in: query
+        schema:
+          type: string
       - description: End date filter (ISO format)
         name: to
         in: query
@@ -21195,6 +21230,14 @@ paths:
           type: array
           items:
             type: string
+      - description: "Only the rides created from this ride template — its id (TSID),\
+          \ RideDto.templateId: a team's programme of rides. Every other type of publication\
+          \ is left out, and so are the rides created before templates were remembered.\
+          \ An unknown id yields nothing."
+        name: template
+        in: query
+        schema:
+          type: string
       - description: End date filter (ISO format)
         name: to
         in: query
@@ -21599,6 +21642,71 @@ paths:
       responses:
         "204":
           description: Template deleted successfully
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: User is not an organizer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team or template not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+  /api/teams/{teamSlug}/ride-templates/{templateSlug}/rides:
+    post:
+      summary: Create rides from a ride template
+      description: "A programme of rides: one draft ride per date, made from the template\
+        \ (numbered name, text, visibility, places, tags, groups), without routes,\
+        \ captains nor scheduled publication — nobody is notified. Numbered on from\
+        \ the template's nextNumber in chronological order, the counter raised once\
+        \ by the number of rides. All or nothing. Requires organizer permissions."
+      operationId: createRidesFromTemplate
+      tags:
+      - Ride Templates
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Template URL slug
+        name: templateSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideSeriesRequest"
+        required: true
+      responses:
+        "201":
+          description: "Rides created, in chronological order"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RideSeriesResponse"
+        "400":
+          description: "Invalid request: no date, more than 26, or the same date twice\
+            \ (RIDE_SERIES_DUPLICATE_DATE)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
           content:
@@ -26889,7 +26997,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 21.4.0
+  version: 21.5.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

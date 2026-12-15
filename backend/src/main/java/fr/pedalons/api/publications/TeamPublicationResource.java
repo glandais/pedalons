@@ -52,6 +52,11 @@ public class TeamPublicationResource {
           + " ride of a team that does not manage group sizes. Every other type of publication is"
           + " left out.";
 
+  static final String TEMPLATE_PARAM_DESCRIPTION =
+      "Only the rides created from this ride template — its id (TSID), RideDto.templateId: a"
+          + " team's programme of rides. Every other type of publication is left out, and so are"
+          + " the rides created before templates were remembered. An unknown id yields nothing.";
+
   @GET
   @RequiresScope(OAuthScope.READ)
   @PermitAll
@@ -116,6 +121,8 @@ public class TeamPublicationResource {
           @QueryParam("dated")
           @DefaultValue("false")
           boolean dated,
+      @Parameter(description = TEMPLATE_PARAM_DESCRIPTION) @QueryParam("template")
+          @Nullable String template,
       @Parameter(description = "Page number") @QueryParam("page") @DefaultValue("0") int page,
       @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") int size) {
 
@@ -138,6 +145,7 @@ public class TeamPublicationResource {
             withoutRoute,
             withFullGroup,
             dated,
+            template,
             page,
             size);
 
@@ -205,7 +213,9 @@ public class TeamPublicationResource {
       @Parameter(description = PublicationResource.DATED_PARAM_DESCRIPTION)
           @QueryParam("dated")
           @DefaultValue("false")
-          boolean dated) {
+          boolean dated,
+      @Parameter(description = TEMPLATE_PARAM_DESCRIPTION) @QueryParam("template")
+          @Nullable String template) {
 
     Instant from = QueryInstants.parse(fromStr);
     Instant to = QueryInstants.parse(toStr);
@@ -223,7 +233,8 @@ public class TeamPublicationResource {
             withoutRoute,
             withFullGroup,
             when,
-            dated);
+            dated,
+            template);
 
     // The figure depends on who is asking — both through the visibility rules and through
     // 'participating': not shareable between users.

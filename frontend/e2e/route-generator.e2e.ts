@@ -364,7 +364,10 @@ test('the rose of the usual start: a bearing goes in the URL, its loop opens in 
   await expect(page.getByText('Aucune proposition pour le moment')).toHaveCount(0)
   // The first loop served is shown, a bearing without a loop is disabled
   await expect(rose.getByText('Boucle · Nord')).toBeVisible()
-  await expect(rose.getByRole('button', { name: 'Est : pas de boucle préparée' })).toBeDisabled()
+  // exact: « Ouest », « Sud-est »… end the same way
+  await expect(
+    rose.getByRole('button', { name: 'Est : pas de boucle préparée', exact: true })
+  ).toBeDisabled()
   const canvas = page.getByTestId('route-generator-map').locator('canvas.maplibregl-canvas').first()
   await expect(canvas).toBeVisible()
   await expect.poll(() => traceMapPixels(page, canvas)).toBeGreaterThan(0)
@@ -377,7 +380,9 @@ test('the rose of the usual start: a bearing goes in the URL, its loop opens in 
   await expect(rose.getByText('Boucle · Nord-est')).toBeVisible()
   // The compass of the request follows: it is the next generation's direction
   await expect(
-    page.getByRole('group', { name: 'Direction' }).getByRole('button', { name: 'Nord-est' })
+    page
+      .getByRole('group', { name: 'Direction' })
+      .getByRole('button', { name: 'Nord-est', exact: true })
   ).toHaveAttribute('aria-pressed', 'true')
   // Nothing was generated: the rose only reads what the night prepared
   expect(generator.bodies).toHaveLength(0)

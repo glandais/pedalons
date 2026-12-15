@@ -6,6 +6,7 @@ import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.repository.common.BaseRepository;
 import fr.pedalons.repository.query.PedalonsQuery;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +17,17 @@ public class RideTemplateRepository implements BaseRepository<RideTemplate> {
 
   public Optional<RideTemplate> findByTeamAndSlug(Long teamId, String slug) {
     return find("team.id = ?1 AND slug = ?2", teamId, slug).firstResultOptional();
+  }
+
+  /**
+   * The team's template, its row locked until the end of the transaction ({@code SELECT … FOR
+   * UPDATE}): a programme of rides reads {@code nextNumber} once and writes it once, so two
+   * programmes made at once from it wait for each other and number on (docs/LEDGER_*.md WEB-254).
+   */
+  public Optional<RideTemplate> findByTeamAndSlugForUpdate(Long teamId, String slug) {
+    return find("team.id = ?1 AND slug = ?2", teamId, slug)
+        .withLock(LockModeType.PESSIMISTIC_WRITE)
+        .firstResultOptional();
   }
 
   public Optional<RideTemplate> findByTeamAndId(Long teamId, Long templateId) {

@@ -42,6 +42,7 @@ class _FakePublications implements PublicationsClient {
     List<String>? tags,
     String? to,
     PublicationType? type,
+    String? template,
     PublicationWhen? whenField,
     bool? dated = false,
     bool? participating = false,

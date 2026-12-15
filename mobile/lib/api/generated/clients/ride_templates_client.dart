@@ -6,6 +6,8 @@ import 'package:dio/dio.dart' hide Headers;
 import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
+import '../models/ride_series_request.dart';
+import '../models/ride_series_response.dart';
 import '../models/ride_template_dto.dart';
 import '../models/ride_template_list_response.dart';
 import '../models/ride_template_request.dart';
@@ -89,5 +91,21 @@ abstract class RideTemplatesClient {
   Future<void> deleteTemplate({
     @Path('teamSlug') required String teamSlug,
     @Path('templateSlug') required String templateSlug,
+  });
+
+  /// Create rides from a ride template.
+  ///
+  /// A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups), without routes, captains nor scheduled publication — nobody is notified. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
+  ///
+  /// [teamSlug] - Team URL slug.
+  ///
+  /// [templateSlug] - Template URL slug.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/teams/{teamSlug}/ride-templates/{templateSlug}/rides')
+  Future<RideSeriesResponse> createRidesFromTemplate({
+    @Path('teamSlug') required String teamSlug,
+    @Path('templateSlug') required String templateSlug,
+    @Body() required RideSeriesRequest body,
   });
 }

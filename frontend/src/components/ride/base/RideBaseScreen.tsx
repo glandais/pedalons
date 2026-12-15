@@ -242,9 +242,15 @@ export function RideBaseScreen({
                     )
                   })}
                 </SimpleGrid>
-                <Anchor component={Link} to={paths.rideTemplates(teamSlug)} size="sm">
-                  {t('rides.base.templates.manage')}
-                </Anchor>
+                <Group gap="lg" wrap="wrap">
+                  <Anchor component={Link} to={paths.rideTemplates(teamSlug)} size="sm">
+                    {t('rides.base.templates.manage')}
+                  </Anchor>
+                  {/* Several dates at once from a template (docs/LEDGER_*.md WEB-254). */}
+                  <Anchor component={Link} to={paths.rideProgram(teamSlug)} size="sm">
+                    {t('rides.base.templates.programme')}
+                  </Anchor>
+                </Group>
               </Stack>
             )}
 
