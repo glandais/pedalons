@@ -16,7 +16,7 @@ leur parcours. Le plan du 1er décembre le dit en une phrase : « ce modèle, ce
 
 | Lot | Contenu | État |
 |---|---|---|
-| 1 | Créer une série de brouillons depuis un modèle, en un geste ; tableau « dates × groupes » des sorties à venir du modèle, en lecture, chaque ligne ouvrant la feuille de la sortie | codé le 2026-12-15 (contrat 21.2.0) |
+| 1 | Créer une série de brouillons depuis un modèle, en un geste ; tableau « dates × groupes » des sorties à venir du modèle, en lecture, chaque ligne ouvrant la feuille de la sortie | codé le 2026-12-15 (contrat 21.5.0) |
 | 2 | Choisir un parcours dans une case du tableau ; les parcours les moins roulés à côté | à faire |
 | 3 | La liste « à étudier » des propositions du générateur, relues par un Organisateur avant d'entrer au programme | à faire |
 
@@ -59,7 +59,7 @@ de l'administration. Trois entrées : l'onglet, « Programmer des dates » sur l
 | D14 | Une date d'un jour qui a déjà une sortie du modèle est signalée (« Déjà au programme ») et décochée, pas refusée par le serveur | deux sorties le même jour sont permises ; le doublon involontaire est l'erreur la plus probable d'un programme refait |
 | D15 | La page vit sous `/admin/` | `/sorties/programme` masquerait une sortie dont le slug serait `programme` |
 | D16 | Organisateurs et Administrateurs | `RideTemplateAccessChecker`, `@CheckAccess(RIDE, CREATE)` |
-| D17 | Contrat 21.1.0 → 21.2.0, additif | règle du dépôt |
+| D17 | Contrat 21.1.0 → 21.5.0, additif | règle du dépôt |
 | D18 | Un `template` qui n'est pas un TSID ne rend rien | on a demandé les sorties d'un modèle : ni 400, ni tout |
 
 ## 5. Limites connues du lot 1

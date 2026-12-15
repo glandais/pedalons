@@ -32008,7 +32008,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.2.0",
+    "version" : "21.5.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {
