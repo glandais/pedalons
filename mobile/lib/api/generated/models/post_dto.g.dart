@@ -17,6 +17,7 @@ _PostDto _$PostDtoFromJson(Map<String, dynamic> json) => _PostDto(
   timezone: json['timezone'] as String,
   status: json['status'] as String,
   visibility: json['visibility'] as String,
+  updatedAt: json['updatedAt'] as String,
   deleted: json['deleted'] as bool,
   signedAsTeam: json['signedAsTeam'] as bool,
   tags: (json['tags'] as List<dynamic>)
@@ -46,6 +47,7 @@ Map<String, dynamic> _$PostDtoToJson(_PostDto instance) => <String, dynamic>{
   'timezone': instance.timezone,
   'status': instance.status,
   'visibility': instance.visibility,
+  'updatedAt': instance.updatedAt,
   'deleted': instance.deleted,
   'signedAsTeam': instance.signedAsTeam,
   'tags': instance.tags.map((e) => e.toJson()).toList(),

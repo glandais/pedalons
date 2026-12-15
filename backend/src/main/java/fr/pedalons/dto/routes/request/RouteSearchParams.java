@@ -2,6 +2,7 @@ package fr.pedalons.dto.routes.request;
 
 import fr.pedalons.enums.*;
 import fr.pedalons.service.team.request.MinRole;
+import java.time.Instant;
 import java.util.List;
 import lombok.Builder;
 import org.jspecify.annotations.Nullable;
@@ -37,4 +38,7 @@ public record RouteSearchParams(
     // The ?tags= filter, raw — team-scoped endpoints only (docs/plans/archive/2026-10-01-tags.md
     // D7).
     @Nullable List<String> tags,
-    boolean excludeDeleted) {}
+    boolean excludeDeleted,
+    // Only the routes whose own content was last written at or after this instant, inclusive;
+    // listing only (docs/LEDGER_*.md API-23).
+    @Nullable Instant updatedSince) {}

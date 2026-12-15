@@ -1134,6 +1134,7 @@ PublicationDto _ride({
   double? distance,
   double? displayDistance,
 }) => PublicationDto.ride(
+  updatedAt: '2026-01-01T00:00:00Z',
   version: 1,
   permissions: kNoPermissions,
   timezone: 'Europe/Paris',
@@ -1241,6 +1242,7 @@ TeamDashboardDto _dashboard({required String role}) {
     upcomingRides: _list(<PublicationDto>[saturday, night], total: 5),
     latestPosts: _list(<PublicationDto>[
       const PublicationDto.post(
+        updatedAt: '2026-01-01T00:00:00Z',
         permissions: kNoPermissions,
         timezone: 'Europe/Paris',
         team: _team,
@@ -1262,6 +1264,7 @@ TeamDashboardDto _dashboard({required String role}) {
     newRoutes: RouteListResponse(
       routes: <RouteDto>[
         RouteDto(
+          updatedAt: '2026-01-01T00:00:00Z',
           permissions: kNoPermissions,
           elevationState: 'HD',
           id: 'r1',

@@ -4364,6 +4364,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     participantCount: zod.int().describe('Number of participants'),
                     groupCount: zod.int().describe('Number of groups'),
                     groups: zod
@@ -5496,6 +5501,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
                     commentCount: zod
                       .int()
@@ -6028,6 +6038,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     routeSlug: zod.string().optional().describe('Route slug'),
                     participantCount: zod.int().describe('Number of participants'),
                     stageCount: zod.int().describe('Number of stages'),
@@ -6510,6 +6525,11 @@ export const GetTeamDashboardResponse = zod
                                 createdAt: zod.iso
                                   .datetime({ offset: true })
                                   .describe('Creation timestamp'),
+                                updatedAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe(
+                                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                                  ),
                                 deleted: zod
                                   .boolean()
                                   .describe('Whether the route is soft-deleted'),
@@ -7908,6 +7928,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     participantCount: zod.int().describe('Number of participants'),
                     groupCount: zod.int().describe('Number of groups'),
                     groups: zod
@@ -9040,6 +9065,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
                     commentCount: zod
                       .int()
@@ -9572,6 +9602,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     routeSlug: zod.string().optional().describe('Route slug'),
                     participantCount: zod.int().describe('Number of participants'),
                     stageCount: zod.int().describe('Number of stages'),
@@ -10054,6 +10089,11 @@ export const GetTeamDashboardResponse = zod
                                 createdAt: zod.iso
                                   .datetime({ offset: true })
                                   .describe('Creation timestamp'),
+                                updatedAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe(
+                                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                                  ),
                                 deleted: zod
                                   .boolean()
                                   .describe('Whether the route is soft-deleted'),
@@ -11452,6 +11492,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     participantCount: zod.int().describe('Number of participants'),
                     groupCount: zod.int().describe('Number of groups'),
                     groups: zod
@@ -12584,6 +12629,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     deleted: zod.boolean().describe('Whether the post is soft-deleted'),
                     commentCount: zod
                       .int()
@@ -13116,6 +13166,11 @@ export const GetTeamDashboardResponse = zod
                       .datetime({ offset: true })
                       .optional()
                       .describe('Creation timestamp'),
+                    updatedAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe(
+                        "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                      ),
                     routeSlug: zod.string().optional().describe('Route slug'),
                     participantCount: zod.int().describe('Number of participants'),
                     stageCount: zod.int().describe('Number of stages'),
@@ -13598,6 +13653,11 @@ export const GetTeamDashboardResponse = zod
                                 createdAt: zod.iso
                                   .datetime({ offset: true })
                                   .describe('Creation timestamp'),
+                                updatedAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe(
+                                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                                  ),
                                 deleted: zod
                                   .boolean()
                                   .describe('Whether the route is soft-deleted'),
@@ -14960,6 +15020,11 @@ export const GetTeamDashboardResponse = zod
                   .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
                   .describe('Whether the route is public'),
                 createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                  ),
                 deleted: zod.boolean().describe('Whether the route is soft-deleted'),
                 commentCount: zod
                   .int()
@@ -15555,7 +15620,11 @@ export const GetTeamDashboardResponse = zod
                     "Approximate location of the ad, deliberately blurred: the point is the centre of a fixed cell about 1 km across, not the seller's address. Enough to tell a nearby ad from a distant one, and the same value on every read so repeated calls cannot be averaged back to the exact position. Null when the ad has no location. The exact point stays on AdEditDto, and only for the seller: the team's admins get this blurred point there too. Proximity filters measure from this blurred point too, never from the exact one."
                   ),
                 createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
-                updatedAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+                updatedAt: zod.iso
+                  .datetime({ offset: true })
+                  .describe(
+                    "Last edit of the ad's own content: what ?updatedSince= compares with."
+                  ),
                 createdById: zod.string().describe('Creator ID (TSID)'),
                 createdByDisplayName: zod
                   .string()
@@ -16106,6 +16175,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         participantCount: zod.int().describe('Number of participants'),
                         groupCount: zod.int().describe('Number of groups'),
                         groups: zod
@@ -17269,6 +17343,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         deleted: zod.boolean().describe('Whether the post is soft-deleted'),
                         commentCount: zod
                           .int()
@@ -17815,6 +17894,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         routeSlug: zod.string().optional().describe('Route slug'),
                         participantCount: zod.int().describe('Number of participants'),
                         stageCount: zod.int().describe('Number of stages'),
@@ -18314,6 +18398,11 @@ export const GetTeamDashboardResponse = zod
                                     createdAt: zod.iso
                                       .datetime({ offset: true })
                                       .describe('Creation timestamp'),
+                                    updatedAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe(
+                                        "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                                      ),
                                     deleted: zod
                                       .boolean()
                                       .describe('Whether the route is soft-deleted'),
@@ -19723,6 +19812,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         participantCount: zod.int().describe('Number of participants'),
                         groupCount: zod.int().describe('Number of groups'),
                         groups: zod
@@ -20886,6 +20980,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         deleted: zod.boolean().describe('Whether the post is soft-deleted'),
                         commentCount: zod
                           .int()
@@ -21432,6 +21531,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         routeSlug: zod.string().optional().describe('Route slug'),
                         participantCount: zod.int().describe('Number of participants'),
                         stageCount: zod.int().describe('Number of stages'),
@@ -21931,6 +22035,11 @@ export const GetTeamDashboardResponse = zod
                                     createdAt: zod.iso
                                       .datetime({ offset: true })
                                       .describe('Creation timestamp'),
+                                    updatedAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe(
+                                        "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                                      ),
                                     deleted: zod
                                       .boolean()
                                       .describe('Whether the route is soft-deleted'),
@@ -23341,6 +23450,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         participantCount: zod.int().describe('Number of participants'),
                         groupCount: zod.int().describe('Number of groups'),
                         groups: zod
@@ -24504,6 +24618,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         deleted: zod.boolean().describe('Whether the post is soft-deleted'),
                         commentCount: zod
                           .int()
@@ -25050,6 +25169,11 @@ export const GetTeamDashboardResponse = zod
                           .datetime({ offset: true })
                           .optional()
                           .describe('Creation timestamp'),
+                        updatedAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe(
+                            "Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it."
+                          ),
                         routeSlug: zod.string().optional().describe('Route slug'),
                         participantCount: zod.int().describe('Number of participants'),
                         stageCount: zod.int().describe('Number of stages'),
@@ -25549,6 +25673,11 @@ export const GetTeamDashboardResponse = zod
                                     createdAt: zod.iso
                                       .datetime({ offset: true })
                                       .describe('Creation timestamp'),
+                                    updatedAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe(
+                                        "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+                                      ),
                                     deleted: zod
                                       .boolean()
                                       .describe('Whether the route is soft-deleted'),

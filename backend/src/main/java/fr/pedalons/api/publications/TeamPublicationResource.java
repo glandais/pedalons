@@ -116,11 +116,15 @@ public class TeamPublicationResource {
           @QueryParam("dated")
           @DefaultValue("false")
           boolean dated,
+      @Parameter(description = QueryInstants.UPDATED_SINCE_PARAM_DESCRIPTION)
+          @QueryParam("updatedSince")
+          @Nullable String updatedSinceStr,
       @Parameter(description = "Page number") @QueryParam("page") @DefaultValue("0") int page,
       @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") int size) {
 
     Instant from = QueryInstants.parse(fromStr);
     Instant to = QueryInstants.parse(toStr);
+    Instant updatedSince = QueryInstants.parse(updatedSinceStr);
 
     PublicationListResponse publications =
         publicationService.listTeam(
@@ -138,6 +142,7 @@ public class TeamPublicationResource {
             withoutRoute,
             withFullGroup,
             dated,
+            updatedSince,
             page,
             size);
 

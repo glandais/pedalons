@@ -316,14 +316,18 @@ public class UserResource {
                       + " FULL, is the previous behaviour, byte for byte.")
           @QueryParam("view")
           @Nullable ListViewMode view,
+      @Parameter(description = QueryInstants.UPDATED_SINCE_PARAM_DESCRIPTION)
+          @QueryParam("updatedSince")
+          @Nullable String updatedSinceStr,
       @Parameter(description = "Page number") @QueryParam("page") @DefaultValue("0") int page,
       @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") int size) {
 
     Instant from = QueryInstants.parse(fromStr);
     Instant to = QueryInstants.parse(toStr);
+    Instant updatedSince = QueryInstants.parse(updatedSinceStr);
 
     PublicationListResponse response =
-        publicationService.listMyParticipations(from, to, status, view, page, size);
+        publicationService.listMyParticipations(from, to, status, view, updatedSince, page, size);
 
     // Answer is specific to the caller by construction.
     return Response.ok(response).header(HttpHeaders.CACHE_CONTROL, "private, no-store").build();

@@ -251,6 +251,43 @@ public class PublicationService {
       boolean dated,
       int page,
       int size) {
+    return listAll(
+        type,
+        search,
+        from,
+        to,
+        minRole,
+        status,
+        participating,
+        view,
+        when,
+        sortDir,
+        dated,
+        null,
+        page,
+        size);
+  }
+
+  /**
+   * @param updatedSince only the publications whose own content was last written at or after this
+   *     instant (inclusive); null: no filter (docs/LEDGER_*.md API-23)
+   */
+  @CheckAccess(entityType = EntityType.PUBLICATION, action = ActionType.LIST_ALL_TEAMS)
+  public PublicationListResponse listAll(
+      @Nullable PublicationType type,
+      @Nullable String search,
+      @Nullable Instant from,
+      @Nullable Instant to,
+      @Nullable MinRole minRole,
+      @Nullable Status status,
+      boolean participating,
+      @Nullable ListViewMode view,
+      @Nullable PublicationWhen when,
+      @Nullable SortDirection sortDir,
+      boolean dated,
+      @Nullable Instant updatedSince,
+      int page,
+      int size) {
     return list(
         withWhen(
                 baseQuery(page, size)
@@ -258,6 +295,7 @@ public class PublicationService {
                     .search(search)
                     .from(from)
                     .to(to)
+                    .updatedSince(updatedSince)
                     .minRole(minRole)
                     .status(status)
                     .participating(participating)
@@ -474,6 +512,50 @@ public class PublicationService {
       boolean dated,
       int page,
       int size) {
+    return listTeam(
+        teamSlug,
+        type,
+        search,
+        from,
+        to,
+        status,
+        participating,
+        tags,
+        view,
+        when,
+        sortDir,
+        withoutRoute,
+        withFullGroup,
+        dated,
+        null,
+        page,
+        size);
+  }
+
+  /**
+   * @param updatedSince as on {@link #listAll}: only the publications whose own content was last
+   *     written at or after this instant. A team admin's list includes the deleted ones, so it
+   *     carries the deletions made since (docs/LEDGER_*.md API-23)
+   */
+  @CheckAccess(entityType = EntityType.PUBLICATION, action = ActionType.LIST)
+  public PublicationListResponse listTeam(
+      String teamSlug,
+      @Nullable PublicationType type,
+      @Nullable String search,
+      @Nullable Instant from,
+      @Nullable Instant to,
+      @Nullable Status status,
+      boolean participating,
+      @Nullable List<String> tags,
+      @Nullable ListViewMode view,
+      @Nullable PublicationWhen when,
+      @Nullable SortDirection sortDir,
+      boolean withoutRoute,
+      boolean withFullGroup,
+      boolean dated,
+      @Nullable Instant updatedSince,
+      int page,
+      int size) {
     Team team = teamService.getTeam(teamSlug);
     boolean includeDeleted = includeDeletedService.isTeamEntityIncludeDeleted(team);
     return list(
@@ -484,6 +566,7 @@ public class PublicationService {
                     .search(search)
                     .from(from)
                     .to(to)
+                    .updatedSince(updatedSince)
                     .status(status)
                     .tagIds(tagFilter(team, type, tags))
                     .participating(participating)
@@ -734,10 +817,27 @@ public class PublicationService {
       @Nullable ListViewMode view,
       int page,
       int size) {
+    return listMyParticipations(from, to, status, view, null, page, size);
+  }
+
+  /**
+   * @param updatedSince only the publications whose own content was last written at or after this
+   *     instant (inclusive); null: no filter (docs/LEDGER_*.md API-23)
+   */
+  @CheckAccess(entityType = EntityType.PUBLICATION, action = ActionType.LIST_ALL_TEAMS)
+  public PublicationListResponse listMyParticipations(
+      @Nullable Instant from,
+      @Nullable Instant to,
+      @Nullable Status status,
+      @Nullable ListViewMode view,
+      @Nullable Instant updatedSince,
+      int page,
+      int size) {
     return list(
         baseQuery(page, size)
             .from(from)
             .to(to)
+            .updatedSince(updatedSince)
             .status(status)
             .participating(true)
             .ascending(true)

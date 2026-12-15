@@ -37,6 +37,16 @@ public interface TeamEntityQueryInterface extends PageInterface {
 
   @Nullable Instant to();
 
+  /**
+   * Keep only the entities whose own row was last written at or after this instant ({@code
+   * te.updatedAt >= updatedSince}, inclusive like {@link #from()}). Restricts, never widens: what
+   * the visibility rules hide stays hidden, and a deleted entity only shows where the listing
+   * already includes deleted ones (docs/LEDGER_*.md API-23). Null: no filter.
+   */
+  default @Nullable Instant updatedSince() {
+    return null;
+  }
+
   boolean includeDeleted();
 
   /**

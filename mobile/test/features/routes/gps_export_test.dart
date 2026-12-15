@@ -885,6 +885,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final PublicationDtoRide row = PublicationDtoRide(
+        updatedAt: '2026-01-01T00:00:00Z',
         version: 1,
         permissions: kNoPermissions,
         timezone: 'Europe/Paris',
@@ -942,6 +943,7 @@ void main() {
       '« Vos prochaines sorties » : pas de « GPS » sur une sortie annulée',
       (WidgetTester tester) async {
         final PublicationDtoRide row = PublicationDtoRide(
+          updatedAt: '2026-01-01T00:00:00Z',
           version: 1,
           permissions: kNoPermissions,
           timezone: 'Europe/Paris',

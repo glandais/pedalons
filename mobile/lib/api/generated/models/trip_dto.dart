@@ -25,8 +25,8 @@ part 'trip_dto.g.dart';
 @Freezed()
 abstract class TripDto with _$TripDto {
   const factory TripDto({
-    /// Type
-    required String type,
+    /// Publication status
+    required String status,
 
     /// Team
     required TeamPublicationDto team,
@@ -43,17 +43,23 @@ abstract class TripDto with _$TripDto {
     /// Publication media
     required MediaDto media,
 
+    /// The team's TRIP tags the trip carries, sorted by label. Empty when it carries none.
+    required List<TagDto> tags,
+
     /// Trip start date/time
     required String dateTime,
 
     /// IANA zone the trip's times were entered in and read in: its first stage's, else its route's, else the team's. dateTime, endDate, endDateTime and publishAt are rendezvous in this zone.
     required String timezone,
 
+    /// Whether the current user is registered for this trip. False if anonymous.
+    required bool registered,
+
     /// When the trip is over, computed by the server: the end of its latest stage — its departure plus its route's length at its average speed, or plus 3 hours when the stage has no speed or no route — or dateTime plus 3 hours for a trip with no stage. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read.
     required String endDateTime,
 
-    /// Publication status
-    required String status,
+    /// Type
+    required String type,
 
     /// Whether the trip is over, computed by the server when the response is built: its last stage (endDate, or dateTime when there is none) has started. Independent of status — a past cancelled trip is both CANCELLED and finished.
     required bool finished,
@@ -61,50 +67,35 @@ abstract class TripDto with _$TripDto {
     /// Visibility level
     required String visibility,
 
-    /// Number of participants
-    required int participantCount,
-
-    /// Number of stages
-    required int stageCount,
+    /// The first participants of the trip (at most 8), earliest registrations first — enough to draw avatars; empty on a list row. participantCount is the total; the whole list is paginated and searched by GET …/trips/{tripSlug}/participants. Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
+    required List<PublicUserDto> participants,
 
     /// Trip stages
     required List<TripStageDto> stages,
 
-    /// The first participants of the trip (at most 8), earliest registrations first — enough to draw avatars; empty on a list row. participantCount is the total; the whole list is paginated and searched by GET …/trips/{tripSlug}/participants. Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
-    required List<PublicUserDto> participants,
-
-    /// Whether the trip is soft-deleted
-    required bool deleted,
-
-    /// Whether the current user is registered for this trip. False if anonymous.
-    required bool registered,
-
-    /// The team's TRIP tags the trip carries, sorted by label. Empty when it carries none.
-    required List<TagDto> tags,
+    /// Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it.
+    required String updatedAt,
 
     /// What the caller may do with the trip: edit, delete, register, comment, see who goes. allowedVisibilities is only on the detail.
     required ContentPermissionsDto permissions,
 
-    /// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
-    String? excerpt,
+    /// Number of participants
+    required int participantCount,
 
-    /// Date of the last stage — the day the trip ends. Null when the trip has no stage, in which case it lasts a day and dateTime is both ends.
-    String? endDate,
+    /// Whether the trip is soft-deleted
+    required bool deleted,
 
-    /// Publication timestamp
-    String? publishAt,
-
-    /// Creation timestamp
-    String? createdAt,
+    /// Number of stages
+    required int stageCount,
 
     /// Route slug
     String? routeSlug,
 
-    /// Distance in metres over every stage that has a route. Null when no stage has one — an unrouted trip has no distance, which is not the same as a distance of zero.
-    double? totalDistance,
+    /// Creation timestamp
+    String? createdAt,
 
-    /// Elevation gain in metres over every stage that has a route. Null when no stage has one.
-    double? totalElevationGain,
+    /// Publication timestamp
+    String? publishAt,
 
     /// Thumbnail URL (light). Opaque URL: may carry a query string; substitute {size} only.
     String? thumbnailLightUrl,
@@ -118,11 +109,23 @@ abstract class TripDto with _$TripDto {
     /// Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.
     TrackExtentDto? thumbnailExtent,
 
+    /// Elevation gain in metres over every stage that has a route. Null when no stage has one.
+    double? totalElevationGain,
+
+    /// Date of the last stage — the day the trip ends. Null when the trip has no stage, in which case it lasts a day and dateTime is both ends.
+    String? endDate,
+
     /// Number of comments, replies included. Absent when the caller may not read the comments of this trip — comments are members-only, so an outsider is told nothing, not even zero.
     int? commentCount,
 
+    /// Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter.
+    String? excerpt,
+
     /// The weather line of a list card: that of the trip's next leg — its first stage still to leave, else the trip itself when it has no stage — at the start of its route, over the window from its departure to its estimated arrival. Absent when there is nothing to show — trip finished, draft or cancelled, next stage without a route, forecast not in cache yet — and on the trip's own detail, which reads getTripWeather; present only with status OK, STALE or NOT_YET_AVAILABLE.
     RideWeatherSummaryDto? weather,
+
+    /// Distance in metres over every stage that has a route. Null when no stage has one — an unrouted trip has no distance, which is not the same as a distance of zero.
+    double? totalDistance,
   }) = _TripDto;
 
   factory TripDto.fromJson(Map<String, Object?> json) =>

@@ -46,6 +46,8 @@ export interface TripDto {
   publishAt?: Instant
   /** Creation timestamp */
   createdAt?: Instant
+  /** Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it. */
+  updatedAt: Instant
   /** Route slug */
   routeSlug?: string
   /** Number of participants */

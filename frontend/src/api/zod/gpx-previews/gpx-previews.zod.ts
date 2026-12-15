@@ -3179,6 +3179,11 @@ export const CreateRouteFromPreviewResponse = zod
       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
       .describe('Whether the route is public'),
     createdAt: zod.iso.datetime({ offset: true }).describe('Creation timestamp'),
+    updatedAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Last edit of the route's own content: what ?updatedSince= compares with. Comment counts, thumbnails, the elevation state and the surface can change without it."
+      ),
     deleted: zod.boolean().describe('Whether the route is soft-deleted'),
     commentCount: zod
       .int()

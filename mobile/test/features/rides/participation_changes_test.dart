@@ -122,6 +122,7 @@ class _FakeUsersClient implements UsersClient {
 
   @override
   Future<PublicationListResponse> listMyParticipations({
+    String? updatedSince,
     int? page = 0,
     int? size = 20,
     String? from,
@@ -161,6 +162,7 @@ RideDto _twoGroups({String? registeredIn}) => fixtureRide(
 /// Une ligne de `listMyParticipations` : pas de `groups[]`, comme côté
 /// serveur, mais le groupe rejoint en entier (`registeredGroup`).
 PublicationDtoRide _asListRow(RideDto r) => PublicationDtoRide(
+  updatedAt: '2026-01-01T00:00:00Z',
   version: 1,
   permissions: kNoPermissions,
   timezone: r.timezone,

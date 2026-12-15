@@ -494,6 +494,7 @@ class GalleryData {
     final bool routed = withGroups && withRoute;
     final String start = dateTime ?? at(4, 9);
     return PublicationDtoRide(
+      updatedAt: '2026-01-01T00:00:00Z',
       version: 1,
       full: gs.isNotEmpty && gs.every((RideGroupDto g) => g.full),
       id: 'r-$slug',
@@ -573,6 +574,7 @@ class GalleryData {
         .where((RideGroupDto g) => g.registered)
         .firstOrNull;
     return RideDto(
+      updatedAt: '2026-01-01T00:00:00Z',
       version: 1,
       full: false,
       team: vcm,
@@ -648,6 +650,7 @@ class GalleryData {
         ? at(-14, 16)
         : at(12, 16);
     return PublicationDtoTrip(
+      updatedAt: '2026-01-01T00:00:00Z',
       team: outsider ? gravel : vcm,
       id: 'trip-$kTripSlug',
       slug: kTripSlug,
@@ -697,6 +700,7 @@ class GalleryData {
     String visibility = 'PUBLIC',
     String surfaceType = 'ROAD',
   }) => RouteDto(
+    updatedAt: '2026-01-01T00:00:00Z',
     id: 'route-$slug',
     slug: slug,
     team: vcm,
@@ -822,6 +826,7 @@ class GalleryData {
   // ───────────────────────────────────────────────────────── publications
 
   PublicationDtoPost feedPost({bool draft = false}) => PublicationDtoPost(
+    updatedAt: '2026-01-01T00:00:00Z',
     team: vcm,
     id: draft ? 'post-brouillon' : 'post-bilan',
     slug: draft ? 'calendrier-hiver' : 'bilan-de-la-saison',

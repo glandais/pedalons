@@ -69,6 +69,7 @@ void main() {
     bool registered = false,
     RideGroupDto? registeredGroup,
   }) => PublicationDtoRide(
+    updatedAt: '2026-01-01T00:00:00Z',
     version: 1,
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',
@@ -325,6 +326,7 @@ void main() {
         'unique, dans une boîte turquoise', (WidgetTester tester) async {
       // Du vendredi 17 octobre 2036, 09:00 à Paris, au dimanche 19.
       const PublicationDtoTrip trip = PublicationDtoTrip(
+        updatedAt: '2026-01-01T00:00:00Z',
         permissions: kNoPermissions,
         team: TeamPublicationDto(
           enableRoutes: true,

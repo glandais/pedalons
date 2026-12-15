@@ -28,6 +28,7 @@ RouteDto fixtureStageRoute({
   double distance = 78400,
   double elevationGain = 1120,
 }) => RouteDto(
+  updatedAt: '2026-01-01T00:00:00Z',
   permissions: kNoPermissions,
   elevationState: 'HD',
   tags: const [],
@@ -112,6 +113,7 @@ TripDto fixtureTrip({
         fixtureStage(index: 3),
       ];
   return TripDto(
+    updatedAt: '2026-01-01T00:00:00Z',
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',
     tags: const [],

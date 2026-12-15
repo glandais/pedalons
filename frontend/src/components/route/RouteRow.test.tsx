@@ -39,6 +39,7 @@ function route(deleted: boolean): RouteDto {
     surfaceType: SurfaceType.ROAD,
     visibility: Visibility.PUBLIC,
     createdAt: '2026-10-15T08:00:00Z',
+    updatedAt: '2026-10-15T08:00:00Z',
     deleted,
     tags: [],
     permissions: { canEdit: false, canDelete: false, canComment: false, indexable: true },

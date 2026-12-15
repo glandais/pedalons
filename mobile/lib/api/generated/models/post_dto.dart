@@ -52,6 +52,9 @@ abstract class PostDto with _$PostDto {
     /// Visibility level
     required String visibility,
 
+    /// Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it.
+    required String updatedAt,
+
     /// Whether the post is soft-deleted
     required bool deleted,
 

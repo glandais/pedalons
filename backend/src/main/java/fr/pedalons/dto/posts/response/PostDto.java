@@ -90,6 +90,13 @@ public class PostDto implements PublicationDto {
   @Schema(description = "Creation timestamp")
   final Instant createdAt;
 
+  @Schema(
+      description =
+          "Last edit of the entity's own content: what ?updatedSince= compares with. Counters,"
+              + " weather, thumbnails and the caller's own fields can change without it.",
+      required = true)
+  final Instant updatedAt;
+
   @Schema(description = "Whether the post is soft-deleted", required = true)
   final boolean deleted;
 
@@ -145,6 +152,7 @@ public class PostDto implements PublicationDto {
       Visibility visibility,
       @Nullable Instant publishAt,
       @Nullable Instant createdAt,
+      Instant updatedAt,
       boolean deleted,
       @Nullable Integer commentCount,
       boolean signedAsTeam,
@@ -165,6 +173,7 @@ public class PostDto implements PublicationDto {
     this.visibility = visibility;
     this.publishAt = publishAt;
     this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
     this.deleted = deleted;
     this.commentCount = commentCount;
     this.signedAsTeam = signedAsTeam;
@@ -213,6 +222,7 @@ public class PostDto implements PublicationDto {
         post.getVisibility(),
         post.getPublishAt(),
         post.getCreatedAt(),
+        post.getUpdatedAt(),
         post.isDeleted(),
         commentCounts.forEntity(post.getId()),
         post.isSignedAsTeam(),

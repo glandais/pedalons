@@ -49,6 +49,8 @@ export interface RideDto {
   publishAt?: Instant
   /** Creation timestamp */
   createdAt?: Instant
+  /** Last edit of the entity's own content: what ?updatedSince= compares with. Counters, weather, thumbnails and the caller's own fields can change without it. */
+  updatedAt: Instant
   /** Number of participants */
   participantCount: number
   /** Number of groups */

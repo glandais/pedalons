@@ -73,6 +73,8 @@ abstract class RoutesClient {
   ///
   /// [surfaceType] - Filter by surface type; repeat it for any of several (surfaceType=GRAVEL&surfaceType=MIXED).
   ///
+  /// [updatedSince] - Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone, a time without an offset or an empty value is a 400; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless.
+  ///
   /// [view] - How much of each row to send. COMPACT (case-insensitive) returns media.markdown empty and media.assets trimmed to the logo, the first image and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead, both of which are present either way. The markdown body, the attachments, the GPX and FIT files and every image past the first are dropped. Omitted, or FULL, is the previous behaviour, byte for byte.
   ///
   /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
@@ -92,6 +94,7 @@ abstract class RoutesClient {
     @Query('sortBy') RouteSortBy? sortBy,
     @Query('sortDir') SortDirection? sortDir,
     @Query('surfaceType') List<SurfaceType>? surfaceType,
+    @Query('updatedSince') String? updatedSince,
     @Query('view') ListViewMode? view,
     @Query('windDirection') WindDirection? windDirection,
     @Query('excludeDeleted') bool? excludeDeleted = false,
@@ -289,6 +292,8 @@ abstract class RoutesClient {
   ///
   /// [tags] - Only the routes carrying at least one of these tags — ids (TSID) of the team's ROUTE tags, comma-separated or repeated. Unknown ids are ignored; a filter left with no known id filters nothing.
   ///
+  /// [updatedSince] - Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone, a time without an offset or an empty value is a 400; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless.
+  ///
   /// [view] - How much of each row to send. COMPACT (case-insensitive) returns media.markdown empty and media.assets trimmed to the logo, the first image and the themed thumbnails — read 'excerpt' and 'thumbnailUrl' instead, both of which are present either way. The markdown body, the attachments, the GPX and FIT files and every image past the first are dropped. Omitted, or FULL, is the previous behaviour, byte for byte.
   ///
   /// [windDirection] - Only routes suited to a wind blowing from this sector (headwind out, tailwind home); see RouteDto.windDirection.
@@ -309,6 +314,7 @@ abstract class RoutesClient {
     @Query('sortDir') SortDirection? sortDir,
     @Query('surfaceType') List<SurfaceType>? surfaceType,
     @Query('tags') List<String>? tags,
+    @Query('updatedSince') String? updatedSince,
     @Query('view') ListViewMode? view,
     @Query('windDirection') WindDirection? windDirection,
     @Query('excludeDeleted') bool? excludeDeleted = false,

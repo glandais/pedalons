@@ -19,6 +19,7 @@ _RouteDto _$RouteDtoFromJson(Map<String, dynamic> json) => _RouteDto(
   surfaceType: json['surfaceType'] as String,
   visibility: json['visibility'] as String,
   createdAt: json['createdAt'] as String,
+  updatedAt: json['updatedAt'] as String,
   deleted: json['deleted'] as bool,
   tags: (json['tags'] as List<dynamic>)
       .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
@@ -64,6 +65,7 @@ Map<String, dynamic> _$RouteDtoToJson(_RouteDto instance) => <String, dynamic>{
   'surfaceType': instance.surfaceType,
   'visibility': instance.visibility,
   'createdAt': instance.createdAt,
+  'updatedAt': instance.updatedAt,
   'deleted': instance.deleted,
   'tags': instance.tags.map((e) => e.toJson()).toList(),
   'permissions': instance.permissions.toJson(),

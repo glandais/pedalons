@@ -341,6 +341,7 @@ class _UsersClient implements UsersClient {
     String? from,
     Status? status,
     String? to,
+    String? updatedSince,
     ListViewMode? view,
   }) async {
     final _extra = <String, dynamic>{};
@@ -350,6 +351,7 @@ class _UsersClient implements UsersClient {
       r'from': from,
       r'status': status?.toJson(),
       r'to': to,
+      r'updatedSince': updatedSince,
       r'view': view?.toJson(),
     };
     queryParameters.removeWhere((k, v) => v == null);

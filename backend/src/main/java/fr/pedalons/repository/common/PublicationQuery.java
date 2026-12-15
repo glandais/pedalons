@@ -53,6 +53,7 @@ public record PublicationQuery(
     @Nullable String search,
     @Nullable Instant from,
     @Nullable Instant to,
+    @Nullable Instant updatedSince,
     @Nullable Instant notEndedAt,
     @Nullable Instant endedBefore,
     @Nullable Instant upcomingFirstAt,

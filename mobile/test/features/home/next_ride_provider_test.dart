@@ -19,6 +19,7 @@ class _Users implements UsersClient {
 
   @override
   Future<PublicationListResponse> listMyParticipations({
+    String? updatedSince,
     int? page = 0,
     int? size = 20,
     String? from,
@@ -48,6 +49,7 @@ PublicationDtoRide _row(String slug, Duration ago) {
     registeredGroupId: 'g1',
   );
   return PublicationDtoRide(
+    updatedAt: '2026-01-01T00:00:00Z',
     version: 1,
     permissions: kNoPermissions,
     timezone: r.timezone,

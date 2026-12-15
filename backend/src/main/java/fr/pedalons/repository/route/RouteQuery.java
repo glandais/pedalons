@@ -20,6 +20,7 @@ public record RouteQuery(
     @Nullable String search,
     @Nullable Instant from,
     @Nullable Instant to,
+    @Nullable Instant updatedSince,
     @Nullable MinRole minRole,
     int page,
     int size,

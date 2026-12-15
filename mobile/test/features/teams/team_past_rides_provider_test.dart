@@ -18,6 +18,7 @@ class _FakePublications implements PublicationsClient {
 
   @override
   Future<PublicationListResponse> listPublications({
+    String? updatedSince,
     required String teamSlug,
     String? from,
     String? search,
@@ -57,6 +58,7 @@ PublicationListResponse _page(List<PublicationDto> rows) =>
 
 PublicationDto _ride(String slug, {bool deleted = false}) =>
     PublicationDto.ride(
+      updatedAt: '2026-01-01T00:00:00Z',
       version: 1,
       permissions: kNoPermissions,
       timezone: 'Europe/Paris',
