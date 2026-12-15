@@ -1,10 +1,13 @@
 package fr.pedalons.api.ridetemplates;
 
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.dto.ridetemplates.request.RideSeriesRequest;
 import fr.pedalons.dto.ridetemplates.request.RideTemplateRequest;
+import fr.pedalons.dto.ridetemplates.response.RideSeriesResponse;
 import fr.pedalons.dto.ridetemplates.response.RideTemplateDto;
 import fr.pedalons.dto.ridetemplates.response.RideTemplateListResponse;
 import fr.pedalons.enums.OAuthScope;
+import fr.pedalons.service.ride.RideService;
 import fr.pedalons.service.ridetemplate.RideTemplateService;
 import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
@@ -30,6 +33,8 @@ import org.jspecify.annotations.Nullable;
 public class RideTemplateResource {
 
   @Inject RideTemplateService templateService;
+
+  @Inject RideService rideService;
 
   @GET
   @RequiresScope(OAuthScope.CONTENT)
@@ -198,5 +203,50 @@ public class RideTemplateResource {
 
     templateService.deleteTemplate(teamSlug, templateSlug);
     return Response.noContent().build();
+  }
+
+  @POST
+  @RequiresScope(OAuthScope.CONTENT)
+  @Path("/{templateSlug}/rides")
+  @Operation(
+      operationId = "createRidesFromTemplate",
+      summary = "Create rides from a ride template",
+      description =
+          "A programme of rides: one draft ride per date, made from the template (numbered name,"
+              + " text, visibility, places, tags, groups), without routes, captains nor scheduled"
+              + " publication — nobody is notified. Numbered on from the template's nextNumber in"
+              + " chronological order, the counter raised once by the number of rides. All or"
+              + " nothing. Requires organizer permissions.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "201",
+        description = "Rides created, in chronological order",
+        content = @Content(schema = @Schema(implementation = RideSeriesResponse.class))),
+    @APIResponse(
+        responseCode = "400",
+        description =
+            "Invalid request: no date, more than 26, or the same date twice"
+                + " (RIDE_SERIES_DUPLICATE_DATE)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "User is not an organizer",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or template not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response createRidesFromTemplate(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Template URL slug") @PathParam("templateSlug") String templateSlug,
+      @Valid RideSeriesRequest request) {
+
+    RideSeriesResponse rides = rideService.createSeries(teamSlug, templateSlug, request);
+    return Response.status(Response.Status.CREATED).entity(rides).build();
   }
 }

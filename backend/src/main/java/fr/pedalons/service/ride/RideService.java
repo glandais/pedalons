@@ -18,10 +18,14 @@ import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.common.EventDateTime;
 import fr.pedalons.dto.common.PedalonsPage;
+import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.rides.request.GroupRequest;
 import fr.pedalons.dto.rides.request.RideRequest;
 import fr.pedalons.dto.rides.response.*;
+import fr.pedalons.dto.ridetemplates.request.RideSeriesRequest;
+import fr.pedalons.dto.ridetemplates.response.RideSeriesResponse;
+import fr.pedalons.dto.tags.response.TagDto;
 import fr.pedalons.dto.users.response.ParticipantListResponse;
 import fr.pedalons.dto.users.response.PublicUserDto;
 import fr.pedalons.dto.weather.response.RideWeatherAnswer;
@@ -257,6 +261,98 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   @CheckAccess(entityType = EntityType.RIDE, action = ActionType.CREATE)
   public RideDto createRide(String teamSlug, RideRequest request) {
     Team team = teamService.getTeam(teamSlug);
+    Ride ride = create(teamSlug, team, request, true);
+
+    // The version the response carries is the stored one: the end date and the media above made
+    // the row dirty, and the UPDATE would otherwise run at commit, after the response was built.
+    rideRepository.getEntityManager().flush();
+
+    return toDto(ride);
+  }
+
+  /**
+   * A programme of rides from one of the team's templates: one draft per date, numbered on from the
+   * template's counter in chronological order (docs/LEDGER_*.md WEB-254). One transaction, all or
+   * nothing; the template's row is locked first, so two programmes made at once from it take
+   * consecutive numbers. Each ride takes from the template what a ride made from it in the form
+   * does (its numbered name, text, visibility, places, tags and groups) and is a {@code DRAFT}
+   * without scheduled publication, routes or captains: nobody is notified, the routes are chosen
+   * later in each ride's sheet. The template's own status is ignored on purpose.
+   */
+  @Transactional
+  @CheckAccess(entityType = EntityType.RIDE, action = ActionType.CREATE)
+  public RideSeriesResponse createSeries(
+      String teamSlug, String templateSlug, RideSeriesRequest request) {
+    Team team = teamService.getTeam(teamSlug);
+    List<EventDateTime> dates = request.dateTimes();
+    if (new HashSet<>(dates).size() != dates.size()) {
+      throw new BusinessException(ErrorCode.RIDE_SERIES_DUPLICATE_DATE);
+    }
+    RideTemplate template =
+        rideTemplateRepository
+            .findByTeamAndSlugForUpdate(team.getId(), templateSlug)
+            .orElseThrow(() -> new NotFoundException(EntityType.RIDE_TEMPLATE, templateSlug));
+
+    List<String> tagIds =
+        tagLookup.forTemplates(List.of(template.getId())).forContent(template.getId()).stream()
+            .map(TagDto::id)
+            .toList();
+    List<GroupRequest> groups =
+        template.getGroups().stream()
+            .map(g ->
+                GroupRequest.builder()
+                    .name(g.getName())
+                    .time(g.getTime())
+                    .averageSpeed(g.getAverageSpeed())
+                    .maxParticipants(g.getMaxParticipants())
+                    .practice(g.getPractice())
+                    .build())
+            .toList();
+    String templateId = TsidUtils.toString(template.getId());
+    Place start = template.getStart();
+    Place end = template.getEnd();
+    Integer firstNumber = template.getNextNumber();
+
+    List<EventDateTime> chronological =
+        dates.stream().sorted(Comparator.comparing(EventDateTime::wallTime)).toList();
+    List<Ride> rides = new ArrayList<>();
+    for (int i = 0; i < chronological.size(); i++) {
+      String name =
+          firstNumber == null ? template.getName() : template.getName() + " #" + (firstNumber + i);
+      RideRequest rideRequest =
+          new RideRequest(
+              name,
+              new MediaDto(template.getMarkdown(), null),
+              chronological.get(i),
+              Status.DRAFT,
+              template.getVisibility(),
+              start == null ? null : TsidUtils.toString(start.getId()),
+              end == null ? null : TsidUtils.toString(end.getId()),
+              null,
+              groups,
+              tagIds,
+              templateId);
+      rides.add(create(teamSlug, team, rideRequest, false));
+    }
+    // Once for the whole programme, under the lock taken above.
+    if (firstNumber != null) {
+      template.setNextNumber(firstNumber + chronological.size());
+    }
+
+    rideRepository.getEntityManager().flush();
+    return new RideSeriesResponse(rides.stream().map(this::toDto).toList());
+  }
+
+  /**
+   * What every creation of a ride does — a single one or each ride of a programme: zone, unique
+   * slug, places, template, groups, end, tags, thumbnails, notification and change event. Neither
+   * checks access nor opens a transaction: its callers do.
+   *
+   * @param raiseTemplateNumber whether to raise the template's counter by one; a programme raises
+   *     it once for all its rides instead
+   */
+  private Ride create(
+      String teamSlug, Team team, RideRequest request, boolean raiseTemplateNumber) {
     User creator = pedalonsContext.getUser();
     validateVisibility(team, request);
 
@@ -311,19 +407,14 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     tagService.replaceTags(ride, request.tagIds());
     // The client titled the ride « name #n » from RideTemplateDto.nextNumber: the next one takes
     // n + 1, whatever name was finally kept, as biketeam did (docs/LEDGER_*.md API-108).
-    if (request.templateId() != null) {
+    if (raiseTemplateNumber && request.templateId() != null) {
       rideTemplateRepository.raiseNextNumber(team.getId(), TsidUtils.toLong(request.templateId()));
     }
 
     thumbnailService.generateRideThumbnails(ride);
     notificationPublisher.publicationStatusChanged(ride, null, creator);
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.CREATED);
-
-    // The version the response carries is the stored one: the end date and the media above made
-    // the row dirty, and the UPDATE would otherwise run at commit, after the response was built.
-    rideRepository.getEntityManager().flush();
-
-    return toDto(ride);
+    return ride;
   }
 
   /**

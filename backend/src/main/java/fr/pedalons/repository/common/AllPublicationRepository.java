@@ -97,6 +97,12 @@ public class AllPublicationRepository
    * The one spelling of « dated » — the {@code dated} filter and every bound on the end share it,
    * so the agenda and the sections of {@code when} can never disagree on what is an outing.
    */
+  /** A ride created from the given template (docs/LEDGER_*.md WEB-254). */
+  private static final String TEMPLATE_CLAUSE =
+      "(TYPE(te) = Ride"
+          + " and exists (select 1 from Ride r where r.id = te.id"
+          + " and r.template.id = :templateFilter))";
+
   private static final String DATED_CLAUSE = "TYPE(te) IN (Ride, Trip)";
 
   /**
@@ -175,6 +181,10 @@ public class AllPublicationRepository
     }
     if (query.dated()) {
       pedalonsQuery = pedalonsQuery.and(DATED_CLAUSE, Map.of());
+    }
+    Long templateId = query.templateId();
+    if (templateId != null) {
+      pedalonsQuery = pedalonsQuery.and(TEMPLATE_CLAUSE, Map.of("templateFilter", templateId));
     }
     Set<Long> tagIds = query.tagIds();
     if (tagIds != null) {

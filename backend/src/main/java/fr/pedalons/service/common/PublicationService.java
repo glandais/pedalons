@@ -1,5 +1,6 @@
 package fr.pedalons.service.common;
 
+import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.common.Publication;
 import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
@@ -40,6 +41,7 @@ import fr.pedalons.service.team.request.MinRole;
 import fr.pedalons.service.weather.RideWeatherLookup;
 import fr.pedalons.service.weather.RideWeatherSummaries;
 import fr.pedalons.service.weather.TripWeatherLookup;
+import io.hypersistence.tsid.TSID;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -474,6 +476,49 @@ public class PublicationService {
       boolean dated,
       int page,
       int size) {
+    return listTeam(
+        teamSlug,
+        type,
+        search,
+        from,
+        to,
+        status,
+        participating,
+        tags,
+        view,
+        when,
+        sortDir,
+        withoutRoute,
+        withFullGroup,
+        dated,
+        null,
+        page,
+        size);
+  }
+
+  /**
+   * @param template as a ride template's id (TSID): only the rides created from it, a team's
+   *     programme (docs/LEDGER_*.md WEB-254). An id that is no TSID matches nothing.
+   */
+  @CheckAccess(entityType = EntityType.PUBLICATION, action = ActionType.LIST)
+  public PublicationListResponse listTeam(
+      String teamSlug,
+      @Nullable PublicationType type,
+      @Nullable String search,
+      @Nullable Instant from,
+      @Nullable Instant to,
+      @Nullable Status status,
+      boolean participating,
+      @Nullable List<String> tags,
+      @Nullable ListViewMode view,
+      @Nullable PublicationWhen when,
+      @Nullable SortDirection sortDir,
+      boolean withoutRoute,
+      boolean withFullGroup,
+      boolean dated,
+      @Nullable String template,
+      int page,
+      int size) {
     Team team = teamService.getTeam(teamSlug);
     boolean includeDeleted = includeDeletedService.isTeamEntityIncludeDeleted(team);
     return list(
@@ -490,6 +535,7 @@ public class PublicationService {
                     .withoutRoute(withoutRoute)
                     .withFullGroup(withFullGroup)
                     .dated(dated)
+                    .templateId(templateFilter(template))
                     .includeDeleted(includeDeleted),
                 when,
                 sortDir)
@@ -673,6 +719,38 @@ public class PublicationService {
       boolean withFullGroup,
       @Nullable PublicationWhen when,
       boolean dated) {
+    return countTeam(
+        teamSlug,
+        type,
+        search,
+        from,
+        to,
+        status,
+        participating,
+        tags,
+        withoutRoute,
+        withFullGroup,
+        when,
+        dated,
+        null);
+  }
+
+  /** Same, with the {@code template} filter of {@link #listTeam}. */
+  @CheckAccess(entityType = EntityType.PUBLICATION, action = ActionType.LIST)
+  public CountResponse countTeam(
+      String teamSlug,
+      @Nullable PublicationType type,
+      @Nullable String search,
+      @Nullable Instant from,
+      @Nullable Instant to,
+      @Nullable Status status,
+      boolean participating,
+      @Nullable List<String> tags,
+      boolean withoutRoute,
+      boolean withFullGroup,
+      @Nullable PublicationWhen when,
+      boolean dated,
+      @Nullable String template) {
     Team team = teamService.getTeam(teamSlug);
     boolean includeDeleted = includeDeletedService.isTeamEntityIncludeDeleted(team);
     return count(
@@ -689,11 +767,26 @@ public class PublicationService {
                     .withoutRoute(withoutRoute)
                     .withFullGroup(withFullGroup)
                     .dated(dated)
+                    .templateId(templateFilter(template))
                     .includeDeleted(includeDeleted),
                 when,
                 null)
             .build());
   }
+
+  /**
+   * The {@code ?template=} filter as an id, or null. An id that is no TSID is kept as a filter that
+   * matches nothing rather than ignored: the caller asked for one template's rides.
+   */
+  private static @Nullable Long templateFilter(@Nullable String template) {
+    if (template == null || template.isBlank()) {
+      return null;
+    }
+    return TSID.isValid(template) ? TsidUtils.toLong(template) : NO_TEMPLATE;
+  }
+
+  /** An id no template has: TSIDs are positive. */
+  private static final long NO_TEMPLATE = -1L;
 
   /**
    * The resolved {@code ?tags=} filter of a team list, or null. Without a type the list is the
