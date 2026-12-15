@@ -53,7 +53,8 @@ public class DeviceAuthService {
   private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
   private static final int DEVICE_CODE_EXPIRY_MINUTES = 10;
-  private static final int POLLING_INTERVAL_SECONDS = 5;
+  // The announced interval is also the starting pace of a code (docs/LEDGER_*.md AUD-27).
+  private static final int POLLING_INTERVAL_SECONDS = DeviceCode.DEFAULT_POLL_INTERVAL_SECONDS;
   private static final String USER_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   private static final int USER_CODE_LENGTH = 6;
 
@@ -102,6 +103,7 @@ public class DeviceAuthService {
     // Store device code in database
     Instant expiresAt = Instant.now().plus(Duration.ofMinutes(DEVICE_CODE_EXPIRY_MINUTES));
     DeviceCode entity = new DeviceCode(deviceCodeHash, userCode, clientId, domainId, expiresAt);
+    entity.setPollIntervalSeconds(POLLING_INTERVAL_SECONDS);
     deviceCodeRepository.persist(entity);
 
     LOG.infov("Initiated device code flow for client={0}, user_code={1}", clientId, userCode);
@@ -182,17 +184,26 @@ public class DeviceAuthService {
   /**
    * Exchange device code for tokens. Returns error codes per RFC 8628 if not yet authorized.
    *
+   * <p>Order of the answers: unknown → {@code TOKEN_INVALID}, expired → {@code TOKEN_EXPIRED},
+   * approved → tokens, otherwise {@code SLOW_DOWN} when the device polls faster than its interval
+   * and {@code AUTHORIZATION_PENDING} when it keeps it (docs/LEDGER_*.md AUD-27). Only the pending
+   * answer is paced: delaying an approved code would gain nothing.
+   *
+   * <p>{@code dontRollbackOn}: the pending answers are exceptions, and a rollback would undo the
+   * pace this poll just wrote (and the deletion of an expired code).
+   *
    * @param deviceCodeValue The device code to exchange
    * @return Token response if authorized
    * @throws BadRequestException with specific error codes for polling states
    */
-  @Transactional
+  @Transactional(dontRollbackOn = BadRequestException.class)
   @Public
   public DeviceTokenResponse exchangeDeviceCode(String deviceCodeValue) {
     String deviceCodeHash = hashToken(deviceCodeValue);
+    // Locked: the poll writes the code's pace, concurrent polls would lose updates (AUD-27).
     DeviceCode deviceCode =
         deviceCodeRepository
-            .findByDeviceCodeHash(deviceCodeHash)
+            .findByDeviceCodeHashForUpdate(deviceCodeHash)
             .orElseThrow(() -> new BadRequestException(ErrorCode.TOKEN_INVALID));
 
     if (!deviceCode.isValid()) {
@@ -202,6 +213,29 @@ public class DeviceAuthService {
     }
 
     if (!deviceCode.isAuthorized() || deviceCode.getUser() == null) {
+      if (!deviceCode.admitPoll(Instant.now())) {
+        // The first SLOW_DOWN of a code is worth seeing in production — an honest Karoo or Garmin
+        // should never hear one — the next ones of a tight loop would only fill the logs.
+        boolean first =
+            deviceCode.getPollIntervalSeconds()
+                == POLLING_INTERVAL_SECONDS + DeviceCode.SLOW_DOWN_STEP_SECONDS;
+        if (first) {
+          LOG.infov(
+              "Device code polled too fast, client={0}, user_code={1}: SLOW_DOWN, interval now"
+                  + " {2}s",
+              deviceCode.getClientId(),
+              deviceCode.getUserCode(),
+              deviceCode.getPollIntervalSeconds());
+        } else {
+          LOG.debugv(
+              "Device code polled too fast, client={0}, user_code={1}: SLOW_DOWN, interval now"
+                  + " {2}s",
+              deviceCode.getClientId(),
+              deviceCode.getUserCode(),
+              deviceCode.getPollIntervalSeconds());
+        }
+        throw new BadRequestException(ErrorCode.SLOW_DOWN);
+      }
       // Not yet authorized - return authorization_pending error per RFC 8628
       throw new BadRequestException(ErrorCode.AUTHORIZATION_PENDING);
     }
