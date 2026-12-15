@@ -3,6 +3,8 @@ import {
   IconArrowBackUp,
   IconArrowForwardUp,
   IconArrowLoopLeft2,
+  IconArrowsExchange,
+  IconArrowsLeftRight,
   IconFileImport,
   IconLineDashed,
   IconTrash,
@@ -35,6 +37,14 @@ interface PlannerToolbarProps {
   onReturnToStart?: () => void
   /** Two points at least, the end away from the start, no calculation running. */
   canReturnToStart?: boolean
+  /** « Inverser le sens » (B2b-1): the whole trace the other way, no request. */
+  onReverse?: () => void
+  /** Two points at least, no calculation running. */
+  canReverse?: boolean
+  /** « Aller-retour » (B2b-1): the same roads back to the start, no request. */
+  onOutAndBack?: () => void
+  /** Like `canReturnToStart`. */
+  canOutAndBack?: boolean
   /** Given where the map holds the tool: adds « Import a GPX file ». */
   onImport?: () => void
   /**
@@ -73,6 +83,10 @@ export function PlannerToolbar({
   settings,
   onReturnToStart,
   canReturnToStart = false,
+  onReverse,
+  canReverse = false,
+  onOutAndBack,
+  canOutAndBack = false,
   onImport,
   onClear,
 }: PlannerToolbarProps) {
@@ -125,14 +139,31 @@ export function PlannerToolbar({
         />
         <RouteSettingsButton settings={settings} trigger="toolbar" />
         {separator}
-        {/* An operation on the whole trace, next to the file. No shortcut: a stray key would cost
-            a router request (docs/LEDGER_*.md WEB-100, B2a). */}
+        {/* The operations on the whole trace, next to the file. No shortcut: a stray key would cost
+            a router request (docs/LEDGER_*.md WEB-100, B2a) or turn the whole trace round without
+            the user understanding why (B2b-1). */}
         {onReturnToStart && (
           <MapToolbarButton
             label={t('planner.returnToStart')}
             icon={<IconArrowLoopLeft2 size={20} />}
             onClick={onReturnToStart}
             disabled={!canReturnToStart}
+          />
+        )}
+        {onReverse && (
+          <MapToolbarButton
+            label={t('planner.reverse')}
+            icon={<IconArrowsExchange size={20} />}
+            onClick={onReverse}
+            disabled={!canReverse}
+          />
+        )}
+        {onOutAndBack && (
+          <MapToolbarButton
+            label={t('planner.outAndBack')}
+            icon={<IconArrowsLeftRight size={20} />}
+            onClick={onOutAndBack}
+            disabled={!canOutAndBack}
           />
         )}
         {onImport && (

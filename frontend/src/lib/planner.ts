@@ -566,25 +566,26 @@ function foldUnpaved(input: RoutePoint[], kept: RoutePoint[]) {
 export function routeAscend(points: RoutePoint[]): number {
   const eleF = fillElevations(points)
   let ascend = 0
-  for (let i = 1; i < points.length; i++) {
-    const p = points[i]
-    const q = points[i - 1]
-    const mode = edgeMode(points, i)
-    if (mode === 'DIRECT') {
-      if (p.directProfile && p.directProfile.key === edgeKey(q, p)) {
-        ascend += p.directProfile.ascend
-        continue
-      }
-      const a = eleF[i]
-      const b = eleF[i - 1]
-      if (a !== undefined && b !== undefined) ascend += Math.max(0, a - b)
-    } else if (mode === 'ROUTED') {
-      ascend += p.legAscend ?? 0
-    } else if (p.importAscend !== undefined && q.importAscend !== undefined) {
-      ascend += Math.max(0, p.importAscend - q.importAscend)
-    }
-  }
+  for (let i = 1; i < points.length; i++) ascend += edgeAscend(points, eleF, i)
   return ascend
+}
+
+/** The climb (m) {@link routeAscend} counts for the edge `points[i-1] -> points[i]`. */
+function edgeAscend(points: RoutePoint[], eleF: (number | undefined)[], i: number): number {
+  const p = points[i]
+  const q = points[i - 1]
+  const mode = edgeMode(points, i)
+  if (mode === 'DIRECT') {
+    if (p.directProfile && p.directProfile.key === edgeKey(q, p)) return p.directProfile.ascend
+    const a = eleF[i]
+    const b = eleF[i - 1]
+    return a !== undefined && b !== undefined ? Math.max(0, a - b) : 0
+  }
+  if (mode === 'ROUTED') return p.legAscend ?? 0
+  if (p.importAscend !== undefined && q.importAscend !== undefined) {
+    return Math.max(0, p.importAscend - q.importAscend)
+  }
+  return 0
 }
 
 /** Identity of a straight edge: its two ends rounded to 1e-6 degrees (0.11 m). */
@@ -952,6 +953,127 @@ export function returnToStart(
   if (!canReturnToStart(route)) return Promise.reject(new Error('planner: nothing to close'))
   const { lng, lat } = route.points[0]
   return add(route, { lng, lat }, settings, direct, signal, teamSlug)
+}
+
+/** Clamp of a source's `ascendScale`, as the planner state bounds it. */
+const MIN_REVERSE_SCALE = 1e-3
+const MAX_REVERSE_SCALE = 100
+
+/** « Inverser le sens » makes sense: two points at least (a closed loop is reversed too). */
+export function canReverse(route: Route): boolean {
+  return route.points.length >= 2
+}
+
+/** « Aller-retour » makes sense: like « Retour au départ », the end away from the start. */
+export function canOutAndBack(route: Route): boolean {
+  return canReturnToStart(route)
+}
+
+/** What a reversal produced: the route, and the source its reversed points now come from. */
+export interface ReversedRoute {
+  route: Route
+  /** To add to the editor's sources at index `sourceId` (never part of the history). */
+  source: PlannerSource
+}
+
+/**
+ * The trace `points` run the other way, as a loaded track (docs/LEDGER_*.md WEB-100, B2b-1, D1): a
+ * source whose `coords` are the points in their new order, and copies of the points that carry it
+ * (`imported`, `sourceId`, increasing `sourceIdx`, `importAscend`). Nothing is requested: the same
+ * roads are followed backwards, one-way streets unchecked (B2b-2 will re-fit them on the network).
+ *
+ * <p>The edge data moves with its edge, from one end to the other: a straight line stays a straight
+ * line (`direct` is carried by the new arrival point). What describes a routed leg or an edge in its
+ * own direction is dropped (`legAscend`, `legShape`, `unpaved`, `directProfile`): the surface reads
+ * as unknown, the saved track derives from the points, the relief of a straight line is read again.
+ * Control points stay control points (`manual`); with `freshIds` the copies take new ids (the return
+ * of an out-and-back sits beside the points it copies), otherwise they keep theirs.
+ *
+ * <p>The D+ of a routed or imported edge is the raw climb of the reversed points, scaled by what the
+ * trace showed over the raw climb of the same points the original way (the same smoothing both
+ * ways, docs/plans/2026-10-17-editeur-parcours-web.md Q11 of B2b), bounded like `ascendScale`.
+ */
+function reversedTrace(
+  points: RoutePoint[],
+  sourceId: number,
+  freshIds: boolean
+): { points: RoutePoint[]; source: PlannerSource } {
+  const n = points.length
+  const coordsOf = (list: RoutePoint[]) =>
+    list.map((p) => (p.ele === undefined ? [p.lng, p.lat] : [p.lng, p.lat, p.ele]))
+  // The scale: shown climb over raw climb, both over the edges that are not straight lines
+  const eleF = fillElevations(points)
+  const forward = cumulativeClimb(coordsOf(points))
+  let shown = 0
+  let raw = 0
+  for (let i = 1; i < n; i++) {
+    if (points[i].direct) continue
+    shown += edgeAscend(points, eleF, i)
+    raw += forward[i] - forward[i - 1]
+  }
+  const scale =
+    raw > 0 && shown > 0 ? Math.min(MAX_REVERSE_SCALE, Math.max(MIN_REVERSE_SCALE, shown / raw)) : 1
+  const reversed = points.slice().reverse()
+  const coords = coordsOf(reversed)
+  const cumul = cumulativeClimb(coords)
+  const out = reversed.map((p, k): RoutePoint => {
+    const q: RoutePoint = { ...p }
+    delete q.legAscend
+    delete q.legShape
+    delete q.unpaved
+    delete q.directProfile
+    // The edge arriving at the k-th reversed point was the edge arriving at points[n - k]
+    const direct = k > 0 && points[n - k].direct
+    return {
+      ...q,
+      ...(freshIds && { id: `p-${++pointIdCounter}` }),
+      direct,
+      imported: true,
+      sourceId,
+      sourceIdx: k,
+      importAscend: cumul[k] * scale,
+    }
+  })
+  return { points: out, source: { coords, cumul, ascendScale: scale } }
+}
+
+/**
+ * « Inverser le sens » (B2b-1): the whole trace, start and end swapped, as one imported piece of a
+ * new source `sourceId` (D1), its straight lines kept. No request; the caller adds the source to its
+ * own once the gesture went through. Throws on a route under two points.
+ */
+export function reverseRoute(route: Route, sourceId: number): ReversedRoute {
+  if (!canReverse(route)) throw new Error('planner: nothing to reverse')
+  const { points, source } = reversedTrace(route.points, sourceId, false)
+  return { route: finishRoute(points), source }
+}
+
+/**
+ * « Aller-retour » (B2b-1): the trace, then the same trace run back to its start, as an imported
+ * piece of a new source `sourceId` (D1: the way out keeps its provenance, only the way back is
+ * imported). The end is the turning point, one point shared by both: when it has no provenance it
+ * becomes the first point of the new source; when it comes from another source it keeps that one,
+ * and the first edge of the way back, joining two sources, is a routed leg of one edge whose climb
+ * is the net one (the invariant of {@link edgeMode}). No request. Throws when {@link canOutAndBack}
+ * is false.
+ */
+export function outAndBack(route: Route, sourceId: number): ReversedRoute {
+  if (!canOutAndBack(route)) throw new Error('planner: nothing to go back along')
+  const { points: back, source } = reversedTrace(route.points, sourceId, true)
+  const end = route.points[route.points.length - 1]
+  const adopted = !(end.imported && end.sourceId !== undefined && end.sourceIdx !== undefined)
+  // A copy: the history never shares a point with the current trace
+  const turn: RoutePoint = adopted
+    ? { ...end, manual: true, imported: true, sourceId, sourceIdx: 0, importAscend: 0 }
+    : { ...end, manual: true }
+  const next = back[1]
+  if (!adopted && !next.direct) {
+    const a = turn.ele
+    const b = next.ele
+    next.legAscend = a !== undefined && b !== undefined ? Math.max(0, b - a) : 0
+  }
+  const points = [...route.points.slice(0, -1), turn, ...back.slice(1)]
+  return { route: finishRoute(points), source }
 }
 
 // keep route up to startPoint, compute points between startPoint and p, compute points between p and endPoint, keep route after endPoint

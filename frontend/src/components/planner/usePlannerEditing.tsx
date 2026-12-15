@@ -296,6 +296,22 @@ export function usePlannerEditing(
   }
   const dismissPendingFile = useCallback(() => setPendingFile(null), [])
 
+  // --- Reverse and out-and-back (B2b-1) ---
+  // Done by the geometry until the re-fit on the network exists (B2b-2): every gesture says that
+  // one-way streets were not checked. Nothing tells later that an imported piece came from a
+  // reversal, so the warning is a notification of the gesture, not a lasting alert.
+  const { reverse, outAndBack } = planner
+  const handleReverse = useCallback(async () => {
+    if (await reverse()) {
+      notifications.show({ message: t('planner.reverse.done'), color: 'yellow' })
+    }
+  }, [reverse, t])
+  const handleOutAndBack = useCallback(async () => {
+    if (await outAndBack()) {
+      notifications.show({ message: t('planner.outAndBack.done'), color: 'yellow' })
+    }
+  }, [outAndBack, t])
+
   const stats =
     route.points.length >= 2 ? { distance: route.dist, ascend: route.ascend } : undefined
 
@@ -326,6 +342,9 @@ export function usePlannerEditing(
     deleteWaypointFromForm,
     // Clearing
     handleClear,
+    // Reverse, out-and-back
+    handleReverse,
+    handleOutAndBack,
     // Import of a GPX file
     fitRequest,
     runImport,

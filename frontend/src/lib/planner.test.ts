@@ -14,11 +14,14 @@ vi.mock('@/api/endpoints/router/router', () => ({
 import {
   add,
   appendImport,
+  canOutAndBack,
   canReturnToStart,
+  canReverse,
   computeRoute,
   createRoute,
   directStats,
   edgeKey,
+  edgeMode,
   fillElevations,
   geojson,
   insert,
@@ -27,6 +30,7 @@ import {
   legsGeojson,
   MAX_RECALC_LEGS,
   nearestSegment,
+  outAndBack,
   plannerRouteToMappable,
   PlannerRefusedError,
   recalcScope,
@@ -36,6 +40,7 @@ import {
   restoreSourceSpan,
   RETURN_TO_START_CLOSED_METERS,
   returnToStart,
+  reverseRoute,
   routeAscend,
   routedLegs,
   routeFromSources,
@@ -1831,5 +1836,202 @@ describe('back to the start (B2a)', () => {
   it('rejects without a request when the trace is already closed', async () => {
     await expect(returnToStart(computeRoute([]), PROFILE)).rejects.toThrow()
     expect(routeMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('B2b reverse and out-and-back', () => {
+  const coordsOf = (route: Route) => route.points.map((p) => [p.lng, p.lat])
+  const modes = (route: Route) => route.points.slice(1).map((_, k) => edgeMode(route.points, k + 1))
+
+  /** A, then B and C, each leg drawn in the given mode (true: straight). */
+  // Off the line A-C: never simplified away
+  const BN: Point = { lng: B.lng, lat: B.lat + 0.01 }
+
+  async function drawn(...straight: boolean[]): Promise<Route> {
+    let route = await add(computeRoute([]), A, PROFILE)
+    const targets = [B, C, D]
+    for (const [i, direct] of straight.entries()) {
+      route = await add(route, targets[i], PROFILE, direct)
+    }
+    routeMock.mockClear()
+    return route
+  }
+
+  it('is offered from two points; out-and-back not on a closed trace', async () => {
+    expect(canReverse(computeRoute([]))).toBe(false)
+    expect(canReverse(await add(computeRoute([]), A, PROFILE))).toBe(false)
+    expect(() => reverseRoute(computeRoute([]), 0)).toThrow()
+    const route = await threePointRoute()
+    expect(canReverse(route)).toBe(true)
+    expect(canOutAndBack(route)).toBe(true)
+    const loop = createRoute([
+      [A.lng, A.lat, 100],
+      [B.lng, B.lat, 100],
+      [C.lng, C.lat, 100],
+      [A.lng, A.lat + 0.0001, 100],
+    ])
+    // A closed loop is reversed, never doubled
+    expect(canReverse(loop)).toBe(true)
+    expect(canOutAndBack(loop)).toBe(false)
+    expect(() => outAndBack(loop, 1)).toThrow()
+  })
+
+  it('reverses a drawn trace by its geometry: no request, same length, control points kept', async () => {
+    const route = await threePointRoute()
+    const before = route.points.map((p) => ({ ...p }))
+    const { route: reversed, source } = reverseRoute(route, 3)
+    expect(routeMock).not.toHaveBeenCalled()
+    expect(coordsOf(reversed)).toEqual(coordsOf(route).reverse())
+    expect(manualCoords(reversed)).toEqual([
+      [C.lng, C.lat],
+      [B.lng, B.lat],
+      [A.lng, A.lat],
+    ])
+    // The control points keep their ids (the markers are not remounted)
+    expect(manualPoints(reversed).map((p) => p.id)).toEqual(
+      manualPoints(route)
+        .map((p) => p.id)
+        .reverse()
+    )
+    expect(reversed.dist).toBeCloseTo(route.dist, 6)
+    // One imported piece of the new source, its indices increasing
+    expect(modes(reversed).every((m) => m === 'IMPORTED')).toBe(true)
+    expect(reversed.points.map((p) => p.sourceId)).toEqual(reversed.points.map(() => 3))
+    expect(reversed.points.map((p) => p.sourceIdx)).toEqual(reversed.points.map((_, i) => i))
+    expect(source.coords.map((c) => [c[0], c[1]])).toEqual(coordsOf(reversed))
+    // What described a routed leg in its own direction is dropped
+    for (const p of reversed.points) {
+      expect(p.legAscend).toBeUndefined()
+      expect(p.legShape).toBeUndefined()
+      expect(p.unpaved).toBeUndefined()
+    }
+    // The route it came from is left as it was (the history never shares a point)
+    expect(route.points).toEqual(before)
+    expect(reversed.points.some((p) => route.points.includes(p))).toBe(false)
+  })
+
+  it('gives the geometry back when reversed twice', async () => {
+    const route = await threePointRoute()
+    const twice = reverseRoute(reverseRoute(route, 3).route, 4).route
+    expect(coordsOf(twice)).toEqual(coordsOf(route))
+    expect(manualPoints(twice).map((p) => p.id)).toEqual(manualPoints(route).map((p) => p.id))
+  })
+
+  it('scales the climb of the reversed points like the trace scaled it the original way', () => {
+    // Raw climb 100 + 0, shown 50 (the reference D+): a factor of 0.5
+    const route = createRoute(
+      [
+        [A.lng, A.lat, 100],
+        [BN.lng, BN.lat, 200],
+        [C.lng, C.lat, 150],
+      ],
+      50
+    )
+    expect(route.ascend).toBeCloseTo(50, 6)
+    const { route: reversed, source } = reverseRoute(route, 1)
+    expect(source.ascendScale).toBeCloseTo(0.5, 6)
+    // The other way, the raw climb is 150 -> 200: 50, shown 25
+    expect(reversed.ascend).toBeCloseTo(25, 6)
+  })
+
+  it('keeps the routed climb as the factor of a drawn trace', async () => {
+    // The simulated router climbs 50 m per leg, over a raw 100 m (the detour of every leg)
+    const route = await threePointRoute()
+    expect(route.ascend).toBeCloseTo(100, 6)
+    const { route: reversed, source } = reverseRoute(route, 3)
+    expect(source.ascendScale).toBeCloseTo(0.5, 6)
+    // Westward, the simulated ground only goes down: the raw climb of the way back is the detours'
+    const raw = source.cumul[source.cumul.length - 1]
+    expect(reversed.ascend).toBeCloseTo(raw * 0.5, 6)
+  })
+
+  it('keeps a straight line straight, on the same edge', async () => {
+    const route = await drawn(true, false)
+    expect(modes(route)[0]).toBe('DIRECT')
+    const { route: reversed } = reverseRoute(route, 3)
+    const m = modes(reversed)
+    // B -> A is the last edge now, still a straight line; the rest is the imported piece
+    expect(m[m.length - 1]).toBe('DIRECT')
+    expect(m.slice(0, -1).every((x) => x === 'IMPORTED')).toBe(true)
+    expect(reversed.points.filter((p) => p.direct)).toHaveLength(1)
+    expect(reversed.points.at(-1)!).toMatchObject({ lng: A.lng, lat: A.lat, direct: true })
+    expect(reversed.points[0].direct).toBe(false)
+  })
+
+  it('adds the same roads back after the trace: length doubled, the way out untouched', async () => {
+    const route = await threePointRoute()
+    const out = route.points.map((p) => ({ ...p }))
+    const { route: both, source } = outAndBack(route, 3)
+    expect(routeMock).not.toHaveBeenCalled()
+    expect(both.dist).toBeCloseTo(route.dist * 2, 6)
+    expect(manualCoords(both)).toEqual([
+      [A.lng, A.lat],
+      [B.lng, B.lat],
+      [C.lng, C.lat],
+      [B.lng, B.lat],
+      [A.lng, A.lat],
+    ])
+    const n = route.points.length
+    // One point at the turn, not two markers on top of each other
+    expect(both.points).toHaveLength(2 * n - 1)
+    // The way out: the same points, routed as before
+    const way = both.points.slice(0, n - 1)
+    expect(way.map((p) => [p.id, p.lng, p.lat, p.legAscend])).toEqual(
+      out.slice(0, n - 1).map((p) => [p.id, p.lng, p.lat, p.legAscend])
+    )
+    expect(modes(both).slice(0, n - 1)).toEqual(modes(route))
+    // The turn ends the routed leg that reached it and starts the new source
+    const turn = both.points[n - 1]
+    expect(turn).toMatchObject({ manual: true, imported: true, sourceId: 3, sourceIdx: 0 })
+    expect(turn.legAscend).toBe(out[n - 1].legAscend)
+    // The way back: one imported piece of the new source
+    expect(
+      modes(both)
+        .slice(n - 1)
+        .every((m) => m === 'IMPORTED')
+    ).toBe(true)
+    expect(source.coords).toHaveLength(n)
+    // Ids are unique: the way back is made of copies
+    expect(new Set(both.points.map((p) => p.id)).size).toBe(both.points.length)
+    expect(canOutAndBack(both)).toBe(false)
+  })
+
+  it('keeps the provenance of an imported end, the first edge back joining the two sources', () => {
+    const route = createRoute([
+      [A.lng, A.lat, 100],
+      [BN.lng, BN.lat, 200],
+      [C.lng, C.lat, 300],
+    ])
+    const { route: both } = outAndBack(route, 1)
+    const n = route.points.length
+    const turn = both.points[n - 1]
+    expect(turn).toMatchObject({ sourceId: 0, sourceIdx: n - 1 })
+    // A routed leg of one edge, its climb the net one (downhill: 0)
+    expect(edgeMode(both.points, n)).toBe('ROUTED')
+    expect(both.points[n].legAscend).toBe(0)
+    expect(
+      modes(both)
+        .slice(n)
+        .every((m) => m === 'IMPORTED')
+    ).toBe(true)
+    expect(
+      modes(both)
+        .slice(0, n - 1)
+        .every((m) => m === 'IMPORTED')
+    ).toBe(true)
+    // Out: 200 of climb; back: none
+    expect(both.ascend).toBeCloseTo(route.ascend, 6)
+  })
+
+  it('keeps the straight lines of the way out straight on the way back', async () => {
+    const route = await drawn(true)
+    const { route: both } = outAndBack(route, 3)
+    expect(routeMock).not.toHaveBeenCalled()
+    expect(both.points.map((p) => p.direct)).toEqual([false, true, true])
+    expect(both.points.map((p) => [p.lng, p.lat])).toEqual([
+      [A.lng, A.lat],
+      [B.lng, B.lat],
+      [A.lng, A.lat],
+    ])
   })
 })

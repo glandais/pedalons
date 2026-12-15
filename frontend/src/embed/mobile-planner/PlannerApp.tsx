@@ -205,6 +205,8 @@ export function PlannerApp({ load }: { load: PlannerLoad }) {
             onWaypointAdd={editing.openWaypointCreate}
             onWaypointOpen={editing.openWaypointEdit}
             onWaypointRemove={editing.handleWaypointRemove}
+            onReverse={() => void editing.handleReverse()}
+            onOutAndBack={() => void editing.handleOutAndBack()}
           />
         </PlannerTouchFullscreen>
         <PlannerEditingDialogs planner={planner} editing={editing} />

@@ -1,8 +1,8 @@
 # Éditeur de parcours web — desktop et web mobile
 
-Écrit le 17 octobre 2026, mis à jour le 12 décembre 2026. **État : lots 1 et 2 livrés le
+Écrit le 17 octobre 2026, mis à jour le 15 décembre 2026. **État : lots 1 et 2 livrés le
 17 octobre 2026 (§5 et §6, A10 compris) ; dans le lot 3, B11, B12, B6, B1 (profil d'édition : B1a le 18, B1b le 19 octobre), B7 et B9 sont livrés ;
-le lot 4 est entamé par C2, C4 (C4a et C4b, livrés le 19 octobre) et C1 (C1a, C1b et C1c, livrés le 19 octobre : C1 est entièrement livré) ; dans B2, B2a (« Retour au départ » et menu « Plus d'actions ») est livré le 12 décembre 2026 ; restent le reste du lot 3 (B2b : inverser et aller-retour, avec l'endpoint de recalage) et le lot 4 (C3, conçu le 20 octobre et découpé en C3a à C3h ; C5, C7 ; C6 non attribué).**
+le lot 4 est entamé par C2, C4 (C4a et C4b, livrés le 19 octobre) et C1 (C1a, C1b et C1c, livrés le 19 octobre : C1 est entièrement livré) ; dans B2, B2a (« Retour au départ » et menu « Plus d'actions ») est livré le 12 décembre 2026 et B2b-1 (inverser et aller-retour par la géométrie, sans requête, avec un avertissement) le 15 décembre 2026 ; restent le reste du lot 3 (B2b-2 : le recalage sur le réseau, avec son endpoint) et le lot 4 (C3, conçu le 20 octobre et découpé en C3a à C3h ; C5, C7 ; C6 non attribué).**
 Ledger `WEB-100` (une seule
 entrée, qui pointe ici) : le suivi fin se fait **dans ce plan**, cases à cocher comprises, pas dans
 le ledger. Une tâche n'en sort vers `LEDGER_NEXT.md` que si elle quitte le périmètre du plan
@@ -94,7 +94,7 @@ Ce que ça change pour ce plan :
   | Supprimer une ancre importée (B12) | 1, **0 avec `Alt`** (ligne droite) | livré |
   | Restituer une portion du fichier en supprimant un point (C4) | 0 | **livré** (C4a) |
   | Déplacer un point au clavier (B7) | 2 (1 à une extrémité), **au relâchement seulement**, jamais à chaque flèche | **livré** (B7) |
-  | Inverser, aller-retour (B2) | **1 ou 2** : un recalage, plus un raccord s'il reste des trous ; 0 en repli sur la géométrie inversée | à faire |
+  | Inverser, aller-retour (B2b) | **0** par la géométrie (B2b-1) ; **1 ou 2** avec le recalage (B2b-2) : un recalage, plus un raccord s'il reste des trous | B2b-1 livré le 15 décembre 2026 ; B2b-2 à faire |
   | Retour au départ (B2a) | 1 ; 0 avec « Ligne droite » | livré le 12 décembre 2026 |
   | Surface par point (C1) | 1, **une fois à l'enregistrement** (`trace_attributes`, facturé à part) | à concevoir |
 - **Les timeouts sont faits** côté Stadia (3 s connexion, 15 s lecture) : §8 n° 3 est à moitié
@@ -493,8 +493,66 @@ servent), puis B6 (la ligne droite visible), puis B1 et B2.
       coûterait une requête facturée, à rouvrir avec B2b) ; seuil de 50 m non mesuré sur de vrais
       tracés ; départ et arrivée superposés après la boucle (l'arrivée est au-dessus, Tab les
       distingue). Recette à faire : navigateur, téléphone, WebView de l'app.
-- [ ] **B2b. Inverser, aller-retour** (reste de B2 ; le texte ci-dessous est la conception
-      d'octobre de B2 entier, retour au départ compris, à revoir depuis le moteur de routage
+- [x] **B2b-1. Inverser et aller-retour par la géométrie** (livré le 15 décembre 2026, contrat
+      inchangé, pas de backend ; bundle de l'app reconstruit) — le repli de la conception
+      d'octobre (étape 6 ci-dessous) rendu seul disponible en attendant le recalage, avec
+      l'avertissement que Q6 lui attache, montré **à chaque geste** puisque le recalage n'existe pas
+      encore. `canReverse` / `reverseRoute` et `canOutAndBack` / `outAndBack` dans `lib/planner.ts`,
+      fonctions pures, **0 requête** ; `reverse` / `outAndBack` de `useRoutePlanner` passent par
+      `executeRouteOperation` (verrou, **une** entrée d'historique, annuler / rétablir gratuits).
+      - **Provenance (D1)** : une nouvelle `PlannerSource` par geste, faite des points du tracé
+        dans le nouvel ordre (les points simplifiés : une portion de fichier y perd sa précision
+        sous 5 m, jamais fausse), ajoutée à `sourcesRef` seulement si le geste aboutit. Inverser :
+        tout le tracé ; aller-retour : l'aller intact, le retour seul importé.
+      - **Demi-tour** : un seul point. Sans provenance, l'arrivée est adoptée par la source du
+        retour (indice 0) ; venue d'un autre fichier, elle garde la sienne et la première arête du
+        retour est un tronçon routé d'une arête (`legAscend` = sa montée nette, l'invariant
+        d'`edgeMode`).
+      - **Gardé / effacé** : les lignes droites restent droites sur la même arête (pointillés et
+        alerte de 300 m gardés) ; les points de contrôle restent `manual` et gardent leur `id`
+        (le retour d'un aller-retour prend des `id` neufs : doublons de clés sinon) ; `legAscend`,
+        `legShape`, `unpaved`, `directProfile` sont effacés sur les points inversés (revêtement
+        inconnu jusqu'à C1b, tracé enregistré dérivé des points, relief des lignes droites relu en
+        arrière-plan).
+      - **D+** : estimé dans le navigateur, montée brute de la trace inversée × (D+ affiché ÷
+        montée brute dans le sens d'origine), sur les arêtes qui ne sont pas des lignes droites,
+        borné entre 1e-3 et 100 ; pas d'appel détourné à `import-gpx`. Limite connue : un tracé
+        sans aucune montée brute dans un sens perd son facteur (1) dans l'autre.
+      - **Points de parcours (C3)** : jamais déplacés ; `waypointsAfterReverse` réécrit l'indice
+        (inversion : `L − d` sur `L` ; aller-retour : `d` absolu, pour rester sur l'aller) ; un point
+        hors tracé et une liste vide sont gardés tels quels.
+      - **Disponibilité** : inverser dès deux points (une boucle s'inverse) ; aller-retour comme
+        « Retour au départ » (arrivée à plus de 50 m du départ) ; jamais pendant un calcul ;
+        aller-retour refusé au-delà de 8 sources référencées (`planner.reverse.tooManySources`),
+        l'inversion jamais (elle remplace toutes les références par une seule).
+      - **Écrans** : souris, deux boutons de `PlannerToolbar` après « Retour au départ »
+        (`IconArrowsExchange`, `IconArrowsLeftRight`), passés par `RoutePlanner` (`onReverse`,
+        `onOutAndBack`) ; doigt, deux entrées du menu « Plus d'actions » après « Retour au départ ».
+        Une notification jaune (`usePlannerEditing.handleReverse` / `handleOutAndBack`) dit que les
+        sens uniques ne sont pas vérifiés. Pas de raccourci clavier (une frappe égarée retournerait
+        tout le tracé). Aide aux gestes et centre d'aide `add-route` (fr, en), sans nouvelle capture.
+      - **Quota (écart à confirmer, voir `docs/OFFRES.md` RG-32)** : un tracé dessiné puis inversé
+        n'est plus fait que de morceaux importés et ses enregistrements suivants ne comptent plus
+        (même nature que l'export puis le réimport) ; l'aller-retour d'un fichier dont l'arrivée
+        est importée comptera un enregistrement (l'arête de jonction est `ROUTED`). Le drapeau
+        `generated` n'est pas détourné pour fermer le premier écart.
+      Tests : `lib/planner.test.ts` (« B2b reverse and out-and-back »), `lib/plannerState.test.ts`,
+      `lib/plannerWaypoints.test.ts`, `hooks/useRoutePlanner.test.tsx`,
+      `components/planner/usePlannerEditing.test.tsx` (nouveau), `PlannerToolbar.test.tsx`,
+      `PlannerTouchFullscreen.test.tsx` ; e2e `gpx-planner` « reverse and out-and-back (B2b) »
+      (bureau et Pixel 7) **écrit, pas encore lancé**. Recette à faire : navigateur, téléphone,
+      WebView de l'app.
+- [ ] **B2b-2. Recaler la trace inversée sur le réseau** (proposition, **rien n'est validé**).
+      Deux voies : (a) `map_match/v1` de Stadia, la chaîne d'octobre ci-dessous (facturée, mesurée
+      sur cinq parcours) ; (b) un recalage sur le graphe du moteur Pédalons (`ord-graph-match`
+      existe, gratuit, connaît les sens uniques du graphe), par un endpoint du service à ajouter
+      dans osm-route-details, Stadia en repli silencieux comme D4 d'`API-217`. Recommandation :
+      (b), pour la cohérence avec le moteur par défaut du planificateur et le coût nul. Toute la
+      partie client de B2b-1 resservira : seul le contenu de la source change (géométrie recalée
+      au lieu de géométrie inversée), et l'avertissement ne s'affiche plus qu'en repli. Aucun
+      contrat n'est écrit.
+- [ ] **B2b. Inverser, aller-retour** (conception d'octobre, d'où viennent B2b-1 et B2b-2 ; le
+      texte ci-dessous est la conception d'octobre de B2 entier, retour au départ compris, à revoir depuis le moteur de routage
       Pédalons, `API-217`, avant de faire valider l'endpoint de recalage).
       **B2. Inverser, aller-retour, retour au départ** (L, §8 n° 8) — trois opérations dans
       `lib/planner.ts`, passées par `executeRouteOperation` pour l'historique. Boutons dans la

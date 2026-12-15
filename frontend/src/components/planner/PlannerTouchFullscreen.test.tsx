@@ -46,6 +46,8 @@ function plannerOf(over: Partial<RoutePlannerState> = {}): RoutePlannerState {
     setColorBy: vi.fn(),
     returnToStart: vi.fn(),
     canReturnToStart: true,
+    canReverse: true,
+    canOutAndBack: true,
     ...over,
   } as unknown as RoutePlannerState
 }
@@ -55,6 +57,8 @@ const editing = {
   stripCollapsed: true,
   toggleStrip: vi.fn(),
   handleClear: vi.fn(),
+  handleReverse: vi.fn(),
+  handleOutAndBack: vi.fn(),
   stats: undefined,
 } as unknown as PlannerEditing
 
@@ -121,5 +125,34 @@ describe('PlannerTouchFullscreen « Plus d’actions » (WEB-100, B2a)', () => {
     expect(
       screen.getByRole('menuitem', { name: 'Importer un fichier GPX', hidden: true })
     ).toBeDisabled()
+  })
+})
+
+describe('PlannerTouchFullscreen reverse and out-and-back (WEB-100, B2b-1)', () => {
+  afterEach(cleanup)
+
+  it('lists them after « Retour au départ », before the import', async () => {
+    setup()
+    await openMenu()
+    expect(
+      screen.getAllByRole('menuitem', { hidden: true }).map((item) => item.textContent)
+    ).toEqual(['Retour au départ', 'Inverser le sens', 'Aller-retour', 'Importer un fichier GPX'])
+  })
+
+  it('runs them through the editing, which warns about one-way streets', async () => {
+    setup()
+    await openMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Inverser le sens', hidden: true }))
+    expect(editing.handleReverse).toHaveBeenCalledTimes(1)
+    await openMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Aller-retour', hidden: true }))
+    expect(editing.handleOutAndBack).toHaveBeenCalledTimes(1)
+  })
+
+  it('disables them when not allowed', async () => {
+    setup({ canReverse: false, canOutAndBack: false })
+    await openMenu()
+    expect(screen.getByRole('menuitem', { name: 'Inverser le sens', hidden: true })).toBeDisabled()
+    expect(screen.getByRole('menuitem', { name: 'Aller-retour', hidden: true })).toBeDisabled()
   })
 })
