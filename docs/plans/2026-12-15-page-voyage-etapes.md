@@ -35,7 +35,7 @@ Chaque lot se livre seul, avec ses tests unitaires au vert.
 | Lot | Ledger | Contenu |
 |---|---|---|
 | 0. Écarts | `WEB-324` à `WEB-327` | Les quatre défauts de l'audit, corrigés sur la page actuelle. Ils ne dépendent pas de la suite : le code de `WEB-324` et `WEB-325` devient ensuite le « seul enfant » partagé du lot 1. **Codé le 2026-12-15** (route `tripMap` ajoutée), tests unitaires verts, e2e écrits non lancés |
-| 1. Code commun | `WEB-328` | Les pièces partagées du §3, la page de la sortie y passe **sans aucun changement visible** (e2e `ride-groups`, `flow-rides`, `weather`, `routes-render` inchangés et verts) |
+| 1. Code commun | `WEB-328` | Les pièces partagées du §3, la page de la sortie y passe **sans aucun changement visible** (e2e `ride-groups`, `flow-rides`, `weather`, `routes-render` inchangés et verts). **Codé le 2026-12-15** : DOM de la sortie identique (instantanés de ses 100 tests), e2e à relancer |
 | 2. Barre et vue d'étape | `WEB-329` | `trip-detail` et `stage-detail` montent `TripDetailPage` ; la barre ; la colonne d'une étape ; préchargement réuni ; `StageDetailPage` supprimée. La carte reste celle d'aujourd'hui (`TripOverviewMap` sur « Tous », `RouteMapPanel` sur une étape) |
 | 3. Une seule carte | `WEB-329` | La carte d'ensemble commune pour le voyage, la même instance pour toutes les vues |
 | 4. Météo et téléphone | `WEB-329` | Tableau comparatif des étapes sur « Tous », section complète de l'étape, barre défilante |
@@ -55,11 +55,11 @@ ou `TripDto`.
 | `useChildView` (l'enfant affiché d'après l'adresse, la vue gardée après une action, le défilement vers la barre, l'historique) | `RideDetailPage.tsx` l. 133-257 | Les deux pages. La règle d'arrivée reste dans l'adaptateur : le groupe de la personne pour une sortie, « Tous » pour un voyage (§4) |
 | `useTraceHighlight` (survol, choix au clic, `lit`) | Écrit deux fois, à l'identique | Les deux pages |
 | `OverviewMap` : une carte, des tracés, un tracé choisi et ses calques, l'interrupteur | `RideOverviewMap` + `TripOverviewMap` | Les deux. Les modes de « Tous » viennent de l'adaptateur : « Parcours » + calques qui choisissent un groupe pour la sortie, « Étapes \| Météo \| Difficulté » sur toutes les étapes pour le voyage (`WEB-118`, `WEB-247` gardés) |
-| `MapTraces` (`items`, `itemIdByChildId`, `indexByChildId`) | `rideMapRoutes` | `rideMapRoutes` (une couche par parcours distinct) et un nouveau `tripMapStages` (une couche par étape), même forme de sortie |
-| `SoloRouteMap` (`RouteMapPanel` + `useWeatherFocus` + plein écran) | Branche `soloRouteSlug` de `RideDetailPage` | Sortie solo, voyage d'une étape ou sans étape (`WEB-324`) |
+| `MapTraces` (`items`, `itemIdByChildId`, `indexByChildId`) | `rideMapRoutes` | `rideMapRoutes` (une couche par parcours distinct) et un nouveau `tripMapStages` (une couche par étape), même forme de sortie. **Reporté au lot 3** |
+| ~~`SoloRouteMap`~~ | Branche `soloRouteSlug` de `RideDetailPage` | **Écarté au lot 1** : `RouteMapPanel` est déjà la pièce commune (`WEB-324`) ; l'état de `useWeatherFocus`, partagé avec la section météo, et la classe de la boîte restent à la page |
 | `ChildWeatherTable` (une ligne par enfant : départ, verdicts, lien vers sa météo) | `GroupWeatherTable` | Sortie (groupes, même jour), voyage (étapes, la date de chacune) |
 | Ancre `#meteo` : une constante, `useScrollToAnchor` et son `settleMs` | `WEATHER_ANCHOR` de la page sortie, `CHILD_WEATHER_ANCHOR` de `useWeatherFocus` | Les deux pages (`WEB-325`) |
-| `ChildPanel` (titre de l'enfant, sa couleur, ses badges, « GPS » à côté du nom, puis `StatsCard`) | `RideGroupPanel` + `GroupStats` | Groupe (avec inscription, capitaine), étape (sans inscription) |
+| `ChildPanel` (titre de l'enfant, sa couleur, ses badges, « GPS » à côté du nom, puis `StatsCard`) | `RideGroupPanel` + `GroupStats` | Groupe (avec inscription, capitaine), étape (sans inscription). **Reporté au lot 2**, découpé avec la colonne de l'étape sous les yeux |
 
 Ce qui disparaît au lot 2 : `StageDetailPage`, `stageDetailData.ts` (réuni dans `tripDetailData.ts`), et
 `ChildDetailShell` et `SiblingNav`, que seule la page d'étape utilise encore. `StatsCard` reste, `GroupStats` s'en sert.

@@ -1,11 +1,5 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  useLocation,
-  useNavigate,
-  useNavigationType,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
 import { IconTemplate, IconUsersGroup } from '@tabler/icons-react'
@@ -55,6 +49,8 @@ import {
   useWeatherFocus,
   WEATHER_ANCHOR_SETTLE_MS,
 } from '@/components/publication/useWeatherFocus'
+import { CHILD_VIEW_SCROLL_MARGIN, useChildView } from '@/components/publication/useChildView'
+import { useTraceHighlight } from '@/components/publication/useTraceHighlight'
 import { hasForecast } from '@/components/weather/weatherDisplay'
 import { RideGroupPanel } from '@/components/ride/RideGroupPanel'
 import { RideGroupBar } from '@/components/ride/group/RideGroupBar'
@@ -96,22 +92,10 @@ export function RideDetailPage() {
   }>()
   const location = useLocation()
   const navigate = useNavigate()
-  const navigationType = useNavigationType()
   const [searchParams] = useSearchParams()
   const { isAuthenticated } = useAuth()
   const { distance } = useUnits()
-  // The hovered route, and the one chosen by a click on its trace — map item ids, one per distinct
-  // route (`rideMapRoutes`). The choice stays lit on the map and on the cards of every group that
-  // rides it, until a card's hover replaces it: the map stays on the last route hovered.
-  const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null)
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
-  const litItemId = highlightedItemId ?? selectedItemId
   const [saveAsTemplate, setSaveAsTemplate] = useState(false)
-  // A choice drops a hover the map may have left behind (it re-asserts its clicked trace on leave).
-  const chooseItem = (itemId: string) => {
-    setSelectedItemId(itemId)
-    setHighlightedItemId(null)
-  }
 
   // No `GET team` here: the ride embeds its team's summary, and the reader of a private team's
   // public ride by link does not get the team (docs/LEDGER_*.md WEB-166).
@@ -129,25 +113,17 @@ export function RideDetailPage() {
     'ride',
     ride ? { kind: 'ride', dto: ride } : null
   )
-  // The group on screen when the reader joined, left or switched at the ride's bare URL: the view
-  // stays where it was, whatever the registration now says (docs/LEDGER_*.md WEB-310).
-  const [kept, setKept] = useState<{ rideSlug: string; groupId: string | null } | null>(null)
+  // The group a ride of several shows (`undefined` is « Tous »), and the view kept after an action
+  // (docs/LEDGER_*.md WEB-328, WEB-310).
   const bareUrl = !groupId && searchParams.get('vue') !== 'tous'
-  const keptHere = bareUrl && kept?.rideSlug === rideSlug ? kept : null
-  const multiple = (ride?.groups?.length ?? 0) > 1
-  // The group a ride of several shows: `undefined` is « Tous » (a ride of at most one group has none).
-  const shown = keptHere
-    ? multiple
-      ? ride?.groups?.find((g) => g.id === keptHere.groupId)
-      : undefined
-    : shownGroup(ride, groupId, searchParams)
-  // The page is no longer remounted by a choice: the card hovered when it was clicked is gone
-  // without a `mouseleave`, so the hover goes with the view.
-  const [hoverView, setHoverView] = useState(shown?.id)
-  if (hoverView !== shown?.id) {
-    setHoverView(shown?.id)
-    setHighlightedItemId(null)
-  }
+  const view = useChildView({
+    parentKey: rideSlug,
+    children: ride?.groups,
+    bareUrl,
+    fromAddress: shownGroup(ride, groupId, searchParams),
+  })
+  const shown = view.shown
+  const multiple = view.multiple
   // The group drawn in full: a solo ride's, or the one chosen in the bar.
   const one = solo ?? shown
   const leg = solo ? soloLeg : weather.data?.legs.find((l) => !!shown && l.groupId === shown.id)
@@ -155,23 +131,20 @@ export function RideDetailPage() {
   const weatherFocus = useWeatherFocus(one?.id, leg)
   const baseMembership = useRideGroupMembership(teamSlug!, rideSlug!)
   const groupError = baseMembership.error
-  const keepView = () => {
-    if (bareUrl) setKept({ rideSlug: rideSlug!, groupId: shown?.id ?? null })
-  }
   // Joining, leaving and switching leave the view where it is: the registration changes at once
   // (optimistic), and the bare URL's view follows it.
   const membership = {
     ...baseMembership,
     join: (id: string) => {
-      keepView()
+      view.keep()
       baseMembership.join(id)
     },
     leave: (id: string) => {
-      keepView()
+      view.keep()
       baseMembership.leave(id)
     },
     switchTo: (id: string) => {
-      keepView()
+      view.keep()
       baseMembership.switchTo(id)
     },
   }
@@ -193,13 +166,9 @@ export function RideDetailPage() {
     () => rideMapWinds(ride, weather.data, itemIdByGroupId),
     [ride, weather.data, itemIdByGroupId]
   )
-  // Hovering a group's card lights its whole route, so the cards of the groups that share it too.
-  const hoverGroup = (groupId: string | null) => {
-    const itemId = groupId ? (itemIdByGroupId.get(groupId) ?? null) : null
-    setHighlightedItemId(itemId)
-    if (itemId) setSelectedItemId(null)
-  }
-  const isGroupLit = (groupId: string) => !!litItemId && itemIdByGroupId.get(groupId) === litItemId
+  // The hovered route and the one chosen by a click on its trace, one map item per distinct route;
+  // a group's hover goes with the view (docs/LEDGER_*.md WEB-328, WEB-310).
+  const highlight = useTraceHighlight((id) => itemIdByGroupId.get(id), shown?.id)
 
   const team = ride?.team
   // A group's address of a ride with at most one group (WEB-79): it is the ride's, the URL is
@@ -217,43 +186,6 @@ export function RideDetailPage() {
         : paths.ride(team.slug, ride.slug)
       : undefined
   )
-
-  // A choice made here, « Tous » included (`keepScroll`: never an arrival, nor back and forward, which
-  // `useScrollRestoration` restores), brings the screen to the bar when the bar is still further
-  // down, and, to or from « Tous » — another column altogether —, when it is gone above the screen.
-  // Between two groups read further down nothing moves: that is what lets two weathers be compared.
-  // Coming from « Tous », the bare URL's entry is remembered as « Tous », so Retour brings the ride
-  // back even after a registration.
-  const barAnchor = useRef<HTMLDivElement>(null)
-  const shownId = shown?.id
-  const previousView = useRef({ key: location.key, shownId })
-  const navState = location.state as { keepScroll?: boolean; scrollTo?: string } | null
-  const chosenHere = navState?.keepScroll === true
-  useEffect(() => {
-    const was = previousView.current
-    previousView.current = { key: location.key, shownId }
-    if (was.key === location.key || navigationType === 'POP' || !chosenHere) return
-    const changed = was.shownId !== shownId
-    if (changed && !was.shownId && navigationType === 'PUSH' && bareUrl === false && rideSlug) {
-      setKept({ rideSlug, groupId: null })
-    }
-    // A row of « Météo des groupes » leads to that group's « Météo du parcours », not to the bar.
-    const target = navState?.scrollTo ? document.getElementById(navState.scrollTo) : null
-    if (target) {
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      target.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
-      return
-    }
-    const el = barAnchor.current
-    if (!el) return
-    const top = el.getBoundingClientRect().top
-    const under = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
-    const withAll = changed && (!was.shownId || !shownId)
-    if (top > under + 1 || (withAll && top < 0)) {
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      el.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
-    }
-  }, [location.key, shownId]) // eslint-disable-line react-hooks/exhaustive-deps -- the entry's type and state ride with the key
 
   // `#meteo`: a solo ride's former group link (WEB-79), or a shared one.
   useScrollToAnchor(CHILD_WEATHER_ANCHOR, !!ride && !!team && !weather.isLoading, {
@@ -317,7 +249,7 @@ export function RideDetailPage() {
   // « Tous » at the bare URL is `?vue=tous` for a reader whose group the bare URL shows — and right
   // after leaving, when it is the same address (WEB-310).
   const allTo =
-    ride.registeredGroupId || keptHere
+    ride.registeredGroupId || view.kept
       ? allGroupsPath(team.slug, ride.slug)
       : paths.ride(team.slug, ride.slug)
   const groupNotFound = !!groupId && multiple && !shown
@@ -487,7 +419,7 @@ export function RideDetailPage() {
 
         {multiple && (
           <>
-            <div ref={barAnchor} className="group-bar-anchor" />
+            <div ref={view.barAnchor} className="group-bar-anchor" />
             <RideGroupBar
               ride={ride}
               shownId={shown?.id}
@@ -597,8 +529,8 @@ export function RideDetailPage() {
                                 onJoin={() => handleJoinGroup(group.id)}
                                 onLeave={() => handleLeaveGroup(group.id)}
                                 onSwitch={() => membership.switchTo(group.id)}
-                                onHover={hoverGroup}
-                                isHighlighted={isGroupLit(group.id)}
+                                onHover={highlight.hoverChild}
+                                isHighlighted={highlight.isChildLit(group.id)}
                                 isLoading={membership.isPending}
                                 error={
                                   groupError?.groupId === group.id ? groupError.message : undefined
@@ -637,8 +569,7 @@ export function RideDetailPage() {
               <Box
                 id={CHILD_WEATHER_ANCHOR}
                 style={{
-                  scrollMarginTop:
-                    'calc(var(--app-shell-header-height) + var(--group-bar-height, 0px))',
+                  scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN,
                 }}
               >
                 <ErrorBoundary variant="inline">
@@ -700,10 +631,10 @@ export function RideDetailPage() {
                   selectedCheckpoint={weatherFocus.open}
                   onSelectCheckpoint={weatherFocus.selectFromMap}
                   forecasts={mapWinds}
-                  highlightedItemId={litItemId}
-                  onItemHover={setHighlightedItemId}
-                  selectedItemId={selectedItemId}
-                  onItemSelect={chooseItem}
+                  highlightedItemId={highlight.litItemId}
+                  onItemHover={highlight.hoverItem}
+                  selectedItemId={highlight.selectedItemId}
+                  onItemSelect={highlight.chooseItem}
                 />
               )}
             </Box>
@@ -733,8 +664,7 @@ export function RideDetailPage() {
             id={CHILD_WEATHER_ANCHOR}
             mb="lg"
             style={{
-              scrollMarginTop:
-                'calc(var(--app-shell-header-height) + var(--group-bar-height, 0px))',
+              scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN,
             }}
           >
             <ErrorBoundary variant="inline">

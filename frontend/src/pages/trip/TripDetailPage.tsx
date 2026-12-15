@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../../config/paths'
@@ -25,6 +25,7 @@ import {
   WEATHER_ANCHOR_SETTLE_MS,
   useWeatherFocus,
 } from '@/components/publication/useWeatherFocus'
+import { useTraceHighlight } from '@/components/publication/useTraceHighlight'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { TripOverviewMap } from '@/components/trip/TripOverviewMap'
 import { RouteMapPanel } from '@/components/route/RouteMapPanel'
@@ -48,18 +49,8 @@ export function TripDetailPage() {
   const { teamSlug, tripSlug } = useParams<{ teamSlug: string; tripSlug: string }>()
   const { isAuthenticated, user } = useAuth()
   // The hovered stage, and the one chosen by a click on its trace — lit on the map and on its card
-  // until a card's hover replaces it, as on a ride (docs/LEDGER_*.md WEB-155).
-  const [highlightedStageId, setHighlightedStageId] = useState<string | null>(null)
-  const [selectedStageId, setSelectedStageId] = useState<string | null>(null)
-  const litStageId = highlightedStageId ?? selectedStageId
-  const chooseStage = (stageId: string) => {
-    setSelectedStageId(stageId)
-    setHighlightedStageId(null)
-  }
-  const hoverStage = (stageId: string | null) => {
-    setHighlightedStageId(stageId)
-    if (stageId) setSelectedStageId(null)
-  }
+  // until a card's hover replaces it, as on a ride (docs/LEDGER_*.md WEB-155, WEB-328).
+  const highlight = useTraceHighlight((id) => id)
   const {
     team: teamQuery,
     trip: tripQuery,
@@ -241,8 +232,8 @@ export function TripDetailPage() {
                     index={index}
                     teamSlug={teamSlug!}
                     tripSlug={trip.slug}
-                    onHover={solo ? undefined : hoverStage}
-                    isHighlighted={!solo && litStageId === stage.id}
+                    onHover={solo ? undefined : highlight.hoverChild}
+                    isHighlighted={!solo && highlight.isChildLit(stage.id)}
                     weather={weatherQuery.data?.stages.find((w) => w.stageId === stage.id)?.summary}
                     // A lone route's map is graded, not coloured: the bar would match nothing (WEB-324).
                     trackStroke={solo ? undefined : stageStrokes.get(stage.id)}
@@ -305,10 +296,10 @@ export function TripDetailPage() {
                 items={mapItems}
                 teamSlug={teamSlug!}
                 weather={weatherQuery.data}
-                highlightedItemId={litStageId}
-                onItemHover={setHighlightedStageId}
-                selectedItemId={selectedStageId}
-                onItemSelect={chooseStage}
+                highlightedItemId={highlight.litItemId}
+                onItemHover={highlight.hoverItem}
+                selectedItemId={highlight.selectedItemId}
+                onItemSelect={highlight.chooseItem}
               />
             </Box>
           )

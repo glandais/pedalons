@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **933 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **933 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -246,6 +246,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-335`](ledger/WEB/WEB-335.md) Feuille de sortie : « Changer » perd le focus quand l'offre de variante arrive — 2026-12-15
 - [x] [`WEB-334`](ledger/WEB/WEB-334.md) Éditeur de parcours au téléphone : la page oscille et « Plus d'actions » sort de l'écran — 2026-12-15
 - [x] [`WEB-330`](ledger/WEB/WEB-330.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en pop-up — 2026-12-16
+- [x] [`WEB-328`](ledger/WEB/WEB-328.md) Code commun des pages sortie et voyage (barre, vue choisie, carte, tableau météo) — en partie, le reste est ouvert
 - [x] [`WEB-327`](ledger/WEB/WEB-327.md) Bouton GPS d'une étape : réservé aux personnes inscrites sur la carte, ouvert à tout le monde sur sa page — 2026-12-15
 - [x] [`WEB-326`](ledger/WEB/WEB-326.md) Page d'un voyage : attend l'équipe avant de s'afficher, à l'inverse de la page d'une sortie — en partie, le reste est ouvert
 - [x] [`WEB-325`](ledger/WEB/WEB-325.md) Page d'un voyage : un lien #meteo n'y descend pas — 2026-12-15
