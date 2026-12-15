@@ -706,6 +706,7 @@
   "device.title": "Device Login",
   "device.verifying": "Verifying code...",
   "editor.image": "Image",
+  "editor.imageInTable": "An image cannot go in a table cell. Place it outside the table.",
   "editor.imageSize.full": "Full",
   "editor.imageSize.icon": "Icon",
   "editor.imageSize.medium": "Medium",
