@@ -297,5 +297,29 @@ void main() {
 
       expect(posts.deleted, isEmpty);
     });
+
+    testWidgets('l\'annulation propose « Garder la publication », jamais '
+        '« Annuler » seul (MOB-206)', (WidgetTester tester) async {
+      await pump(tester, post: fixturePost());
+
+      await tester.tap(find.byKey(keys.postManage.cancel));
+      await settle(tester);
+      expect(find.text('Annuler la publication ?'), findsOneWidget);
+      expect(find.text('Garder la publication'), findsOneWidget);
+      expect(find.text('Annuler'), findsNothing);
+
+      await tester.tap(find.text('Garder la publication'));
+      await settle(tester);
+      expect(find.text('Annuler la publication ?'), findsNothing);
+      expect(posts.statuses, isEmpty);
+
+      await tester.tap(find.text('ouvrir'));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.postManage.cancel));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(posts.statuses, <String>['retour-de-sortie CANCELLED']);
+    });
   });
 }

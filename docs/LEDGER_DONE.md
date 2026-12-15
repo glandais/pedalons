@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **911 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **914 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -50,6 +50,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-209`](ledger/MOB/MOB-209.md) Le compteur de relectures de la météo se remet à zéro — 2026-12-01
 - [x] [`MOB-208`](ledger/MOB/MOB-208.md) Relire la météo d'une sortie ou d'un voyage tant qu'elle est indisponible — 2026-12-01
 - [x] [`MOB-207`](ledger/MOB/MOB-207.md) Chevrons et points de parcours au rendu vérifié, plein écran Android — 2026-12-01
+- [x] [`MOB-206`](ledger/MOB/MOB-206.md) Confirmation « Annuler le voyage ? » : « Annuler » et « Annuler le voyage » côte à côte — 2026-12-15
+- [x] [`MOB-205`](ledger/MOB/MOB-205.md) Agenda d'équipe en vue Calendrier : la liste du jour cachée sous la grille dépliée — 2026-12-15
+- [x] [`MOB-204`](ledger/MOB/MOB-204.md) « Pluie probable … à 0,0 mi » pour une pluie au départ — 2026-12-15
 - [x] [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175 — 2026-12-08
 - [x] [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ — 2026-12-08
 - [x] [`MOB-200`](ledger/MOB/MOB-200.md) L'invite de recherche des parcours coupée à côté de « Créer » — 2026-12-08

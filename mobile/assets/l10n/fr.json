@@ -506,6 +506,7 @@
         "expiresAt": "Expire le {date}",
         "resend": "Renvoyer",
         "revoke": "Annuler l'invitation",
+        "revokeKeep": "Garder l'invitation",
         "revokeConfirm": "Annuler l'invitation envoyée à {email} ?",
         "revoked": "Invitation annulée."
       }
@@ -906,9 +907,11 @@
       "legSpeedDefaultRide": "Passages estimés à {speed}, vitesse par défaut",
       "rainAlert": "Pluie probable ({probability}) vers {time}.",
       "rainAlertAt": "Pluie probable ({probability}) vers {time}, à {distance}.",
+      "rainAlertAtStart": "Pluie probable ({probability}) vers {time}, dès le départ.",
       "rainAlertShort": "Pluie {probability} vers {time}",
       "snowAlert": "Neige probable ({probability}) vers {time}.",
       "snowAlertAt": "Neige probable ({probability}) vers {time}, à {distance}.",
+      "snowAlertAtStart": "Neige probable ({probability}) vers {time}, dès le départ.",
       "snowAlertShort": "Neige {probability} vers {time}",
       "exposureTitle": "Exposition au vent",
       "exposure": {
@@ -1160,6 +1163,7 @@
       "publish": "Publier",
       "unpublish": "Dépublier",
       "cancel": "Annuler la sortie",
+      "cancelKeep": "Garder la sortie",
       "reinstate": "Rétablir",
       "delete": "Supprimer la sortie",
       "restore": "Restaurer la sortie",
@@ -1220,6 +1224,7 @@
       "publish": "Publier",
       "unpublish": "Dépublier",
       "cancel": "Annuler la publication",
+      "cancelKeep": "Garder la publication",
       "reinstate": "Rétablir",
       "delete": "Supprimer la publication",
       "restore": "Restaurer la publication",
@@ -1480,6 +1485,7 @@
       "publish": "Publier",
       "unpublish": "Dépublier",
       "cancel": "Annuler le voyage",
+      "cancelKeep": "Garder le voyage",
       "reinstate": "Rétablir",
       "delete": "Supprimer le voyage",
       "restore": "Restaurer le voyage",

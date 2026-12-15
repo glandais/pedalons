@@ -144,6 +144,11 @@ Future<void> runRideManageAction(
       title: confirm.title,
       message: confirm.message,
       confirmLabel: 'rides.manage.${_label(action)}'.tr(),
+      // « Annuler » à côté de « Annuler … » : le bouton qui ferme dit ce
+      // qu'il garde (docs/LEDGER_*.md MOB-206).
+      cancelLabel: action == RideManageAction.cancel
+          ? 'rides.manage.cancelKeep'.tr()
+          : null,
     );
     if (!ok || !context.mounted) return;
   }
