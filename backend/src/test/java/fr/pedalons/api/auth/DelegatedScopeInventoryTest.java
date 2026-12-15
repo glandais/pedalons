@@ -167,6 +167,6 @@ class DelegatedScopeInventoryTest {
     }
 
     assertEquals(new TreeMap<>(TOTALS), counted);
-    assertEquals(306, fromTheCode().size());
+    assertEquals(307, fromTheCode().size());
   }
 }
