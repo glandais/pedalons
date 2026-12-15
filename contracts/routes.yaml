@@ -706,6 +706,17 @@ routes:
     web: true
     mobile: true
     deeplink: true
+  # A programme of rides from a template (WEB-254): web only, the app has no such screen. Under
+  # /admin/ so that no ride slug (`/sorties/{rideSlug}`) can collide with it.
+  - id: rideProgram
+    path:
+      en: /teams/{teamSlug}/admin/ride-program
+      fr: /equipes/{teamSlug}/admin/programme-sorties
+    params:
+      - teamSlug
+    web: true
+    mobile: false
+    deeplink: false
 
   # --- Trips ---
   # `tripNew` and `tripEdit` are app screens since MOB-162 (the trip editor).

@@ -72,3 +72,16 @@ const api.ContentVisibilitiesDto kTeamOnlyContentVisibilities =
       teamPage: _teamOnly,
       ad: _teamOnly,
     );
+
+/// Le bloc `permissions` d'une équipe (contrat 21.4.0, docs/LEDGER_*.md
+/// API-279) tel que le backend le répond à quelqu'un qui n'est pas membre :
+/// rien à créer, rien à modifier. L'app ne le lit pas encore ; ses écrans
+/// décident par `role`.
+const api.TeamPermissionsDto kNoTeamPermissions = api.TeamPermissionsDto(
+  canCreateRide: false,
+  canCreateTrip: false,
+  canCreateRoute: false,
+  canCreatePost: false,
+  canCreateAd: false,
+  canEditTeam: false,
+);

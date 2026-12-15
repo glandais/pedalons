@@ -218,6 +218,7 @@ class _NoGpxPreviews implements GpxPreviewRepository {
 
 TeamDetailDto _team({bool planner = true, bool quotaSpent = false}) =>
     TeamDetailDto(
+      permissions: kNoTeamPermissions,
       plannerQuota: quotaSpent
           ? const PlannerQuotaDto(limit: 20, used: 20, resetsOn: '2026-12-01')
           : null,

@@ -202,6 +202,8 @@ enum ErrorCode {
   gpxNotFound('GPX_NOT_FOUND'),
   @JsonValue('AUTHORIZATION_PENDING')
   authorizationPending('AUTHORIZATION_PENDING'),
+  @JsonValue('SLOW_DOWN')
+  slowDown('SLOW_DOWN'),
   @JsonValue('DEVICE_CODE_RATE_LIMITED')
   deviceCodeRateLimited('DEVICE_CODE_RATE_LIMITED'),
   @JsonValue('OAUTH_CLIENT_UNKNOWN')
@@ -248,6 +250,8 @@ enum ErrorCode {
   exportRateLimited('EXPORT_RATE_LIMITED'),
   @JsonValue('RIDE_GROUP_LEADER_NOT_MEMBER')
   rideGroupLeaderNotMember('RIDE_GROUP_LEADER_NOT_MEMBER'),
+  @JsonValue('RIDE_SERIES_DUPLICATE_DATE')
+  rideSeriesDuplicateDate('RIDE_SERIES_DUPLICATE_DATE'),
   @JsonValue('AD_CONTACT_SELF')
   adContactSelf('AD_CONTACT_SELF'),
   @JsonValue('AD_CONTACT_OPTED_OUT')

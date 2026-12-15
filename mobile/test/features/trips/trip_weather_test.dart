@@ -48,6 +48,7 @@ class _Teams implements TeamRepository {
   @override
   Future<List<TeamDetailDto>> getMyTeams() async => <TeamDetailDto>[
     TeamDetailDto(
+      permissions: kNoTeamPermissions,
       allowedContentVisibilities: kAllContentVisibilities,
       defaultContentVisibility: 'PUBLIC',
       publicContentAllowed: false,

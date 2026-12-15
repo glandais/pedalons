@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.domain.auth.DeviceCode;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.repository.auth.AuthSessionRepository;
@@ -99,6 +100,27 @@ class DeviceOAuthFlowTest extends AbstractResourceTest {
                 "expiresAt = ?1 where userCode = ?2",
                 Instant.now().minus(Duration.ofMinutes(1)),
                 userCode));
+  }
+
+  /**
+   * Moves the code's theoretical next poll back by its interval, as waiting that long would
+   * (docs/LEDGER_*.md AUD-27).
+   */
+  private void waitOneInterval(String userCode) {
+    QuarkusTransaction.requiringNew()
+        .run(() -> {
+          DeviceCode code = deviceCodeRepository.findByUserCode(userCode).orElseThrow();
+          Instant next = code.getNextPollAt();
+          if (next != null) {
+            code.setNextPollAt(next.minusSeconds(code.getPollIntervalSeconds()));
+          }
+        });
+  }
+
+  private int pollIntervalOf(String userCode) {
+    return QuarkusTransaction.requiringNew()
+        .call(() ->
+            deviceCodeRepository.findByUserCode(userCode).orElseThrow().getPollIntervalSeconds());
   }
 
   private long deviceSessionsOf(User user, String clientId) {
@@ -290,6 +312,95 @@ class DeviceOAuthFlowTest extends AbstractResourceTest {
   @Test
   void unknownUserCode_isInvalid() {
     complete(USER1, "ZZZZZ2").statusCode(400).body("code", equalTo("TOKEN_INVALID"));
+  }
+
+  // --- Polling pace (RFC 8628 §3.5, docs/LEDGER_*.md AUD-27) ---
+
+  @Test
+  void pace_aTightLoopHearsSlowDownAtItsThirdPoll_andItsIntervalGrows() {
+    JsonPath codes = start();
+    String deviceCode = codes.getString("deviceCode");
+
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    poll(deviceCode).statusCode(400).body("code", equalTo("SLOW_DOWN"));
+
+    assertEquals(10, pollIntervalOf(codes.getString("userCode")));
+  }
+
+  @Test
+  void pace_aDeviceWaitingItsIntervalNeverHearsSlowDown() {
+    JsonPath codes = start();
+    String userCode = codes.getString("userCode");
+
+    for (int i = 0; i < 6; i++) {
+      poll(codes.getString("deviceCode"))
+          .statusCode(400)
+          .body("code", equalTo("AUTHORIZATION_PENDING"));
+      waitOneInterval(userCode);
+    }
+    assertEquals(5, pollIntervalOf(userCode));
+  }
+
+  @Test
+  void pace_aPollAheadOfItsGridButWithinOneInterval_conforms() {
+    JsonPath codes = start();
+    String userCode = codes.getString("userCode");
+    String deviceCode = codes.getString("deviceCode");
+
+    // A fixed-rate timer whose requests reach the backend unevenly: two polls close together,
+    // then the grid resumes.
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    waitOneInterval(userCode);
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    waitOneInterval(userCode);
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    assertEquals(5, pollIntervalOf(userCode));
+  }
+
+  @Test
+  void pace_afterSlowDown_waitingTheNewIntervalIsPending_andEachSlowDownAddsFiveSeconds() {
+    JsonPath codes = start();
+    String userCode = codes.getString("userCode");
+    String deviceCode = codes.getString("deviceCode");
+
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    poll(deviceCode).statusCode(400).body("code", equalTo("SLOW_DOWN"));
+    // Still too fast: the new theoretical time is one new interval away.
+    poll(deviceCode).statusCode(400).body("code", equalTo("SLOW_DOWN"));
+    assertEquals(15, pollIntervalOf(userCode));
+
+    waitOneInterval(userCode);
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    assertEquals(15, pollIntervalOf(userCode));
+  }
+
+  @Test
+  void pace_anApprovedCodeDeliversItsTokensHoweverFastTheDevicePolls() {
+    JsonPath codes = start();
+    String deviceCode = codes.getString("deviceCode");
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    poll(deviceCode).statusCode(400).body("code", equalTo("SLOW_DOWN"));
+
+    complete(USER1, codes.getString("userCode")).statusCode(200);
+
+    poll(deviceCode).statusCode(200).body("accessToken", notNullValue());
+  }
+
+  @Test
+  void pace_anExpiredCodeIsExpiredHoweverFastTheDevicePolls_thenGone() {
+    JsonPath codes = start();
+    String deviceCode = codes.getString("deviceCode");
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    poll(deviceCode).statusCode(400).body("code", equalTo("AUTHORIZATION_PENDING"));
+    expire(codes.getString("userCode"));
+
+    poll(deviceCode).statusCode(400).body("code", equalTo("TOKEN_EXPIRED"));
+    // The expired code was deleted for good (dontRollbackOn): the next poll finds nothing.
+    poll(deviceCode).statusCode(400).body("code", equalTo("TOKEN_INVALID"));
   }
 
   // --- Multi-tenancy ---

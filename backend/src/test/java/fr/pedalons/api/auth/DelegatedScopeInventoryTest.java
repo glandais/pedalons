@@ -39,7 +39,10 @@ class DelegatedScopeInventoryTest {
 
   private static final String FILE = "/oauth/operation-scopes.csv";
 
-  /** The totals of the design (§3.1), the 304 operations of the lot's start and the two it adds. */
+  /**
+   * The totals of the design (§3.1), the 304 operations of the lot's start, the two it adds and the
+   * programme of rides (docs/LEDGER_*.md WEB-254).
+   */
   private static final Map<String, Integer> TOTALS =
       Map.ofEntries(
           Map.entry("OPENID", 2),
@@ -47,7 +50,7 @@ class DelegatedScopeInventoryTest {
           Map.entry("PROFILE+EMAIL", 5),
           Map.entry("READ", 69),
           Map.entry("PARTICIPATE", 35),
-          Map.entry("CONTENT", 55),
+          Map.entry("CONTENT", 56),
           Map.entry("TEAM_ADMIN", 12),
           Map.entry("MSO", 53),
           Map.entry("ADMIN", 33),

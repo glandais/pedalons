@@ -48,8 +48,29 @@ export const refreshDeviceToken = (refreshToken: string) =>
     refreshToken,
   } satisfies DeviceTokenRequest)
 
+/**
+ * The theoretical time of each code's next poll, mirrored from the backend's pace
+ * (`DeviceCode.admitPoll`, docs/LEDGER_*.md AUD-27): a device polling faster than its 5-second
+ * interval hears `SLOW_DOWN`, and a test standing in for an honest device must keep that pace.
+ */
+const POLL_INTERVAL_MS = 5_000
+const POLL_MARGIN_MS = 300
+const nextPollAt = new Map<string, number>()
+
+/** Waits, when needed, so this poll of `deviceCode` conforms (one interval of tolerance). */
+async function keepPollingPace(deviceCode: string) {
+  const theoretical = nextPollAt.get(deviceCode)
+  if (theoretical !== undefined) {
+    const wait = theoretical - POLL_INTERVAL_MS + POLL_MARGIN_MS - Date.now()
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+  }
+  const now = Date.now()
+  nextPollAt.set(deviceCode, Math.max(now, theoretical ?? now) + POLL_INTERVAL_MS)
+}
+
 /** The error code `/token` answers with, or null when it delivered tokens. */
 export async function pollError(deviceCode: string): Promise<string | null> {
+  await keepPollingPace(deviceCode)
   try {
     await pollToken(deviceCode)
     return null

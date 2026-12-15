@@ -30,6 +30,7 @@ TeamDetailDto fixtureTeam({
   int recentPostCount = 0,
   String? logoUrl,
 }) => TeamDetailDto(
+  permissions: kNoTeamPermissions,
   allowedContentVisibilities: contentVisibilitiesFor(visibility),
   defaultContentVisibility: visibility,
   publicContentAllowed: false,

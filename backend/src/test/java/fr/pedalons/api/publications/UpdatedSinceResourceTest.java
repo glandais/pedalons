@@ -130,19 +130,37 @@ class UpdatedSinceResourceTest extends AbstractResourceTest {
 
   // --- reading the parameter --------------------------------------------------------------------
 
+  private List<String> everyListing() {
+    return List.of(
+        teamPublications(),
+        "/api/publications",
+        "/api/users/me/participations",
+        teamRoutes(),
+        "/api/routes",
+        teamAds());
+  }
+
+  @Test
+  void anEmptyValue_countsAsOmitted_onEveryListing() {
+    // Quarkus REST hands an empty parameter over as null: no filter, like every other one.
+    for (String path : everyListing()) {
+      as(USER1).queryParam("updatedSince", "").when().get(path).then().statusCode(200);
+    }
+    twoRides();
+    as(USER1)
+        .queryParam("updatedSince", "")
+        .when()
+        .get(teamPublications())
+        .then()
+        .statusCode(200)
+        .body("total", equalTo(2));
+  }
+
   @Test
   void malformedValues_areA400_onEveryListing() {
-    List<String> paths =
-        List.of(
-            teamPublications(),
-            "/api/publications",
-            "/api/users/me/participations",
-            teamRoutes(),
-            "/api/routes",
-            teamAds());
-    // A date alone, a time without an offset, and nothing at all.
-    for (String path : paths) {
-      for (String value : List.of("2026-12-14", "2026-12-14T10:00:00", "")) {
+    // A date alone, and a time without an offset.
+    for (String path : everyListing()) {
+      for (String value : List.of("2026-12-14", "2026-12-14T10:00:00")) {
         as(USER1)
             .queryParam("updatedSince", value)
             .when()

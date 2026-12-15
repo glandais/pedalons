@@ -254,6 +254,7 @@ POST;/api/teams/{teamSlug}/posts/{entitySlug}/comments;PARTICIPATE
 POST;/api/teams/{teamSlug}/posts/{postSlug}/undelete;CONTENT
 POST;/api/teams/{teamSlug}/posts;CONTENT
 POST;/api/teams/{teamSlug}/reports/resolve;CONTENT
+POST;/api/teams/{teamSlug}/ride-templates/{templateSlug}/rides;CONTENT
 POST;/api/teams/{teamSlug}/ride-templates;CONTENT
 POST;/api/teams/{teamSlug}/rides/{entitySlug}/comments;PARTICIPATE
 POST;/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/join;PARTICIPATE

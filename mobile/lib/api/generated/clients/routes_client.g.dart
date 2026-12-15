@@ -23,6 +23,7 @@ class _RoutesClient implements RoutesClient {
   @override
   Future<RouteListResponse> listAllRoutes({
     Hilliness? hilliness,
+    String? lastUsedExceptRide,
     double? maxDistance,
     double? maxElevationGain,
     double? minDistance,
@@ -46,6 +47,7 @@ class _RoutesClient implements RoutesClient {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'hilliness': hilliness?.toJson(),
+      r'lastUsedExceptRide': lastUsedExceptRide,
       r'maxDistance': maxDistance,
       r'maxElevationGain': maxElevationGain,
       r'minDistance': minDistance,
@@ -259,6 +261,7 @@ class _RoutesClient implements RoutesClient {
   Future<RouteListResponse> listRoutes({
     required String teamSlug,
     Hilliness? hilliness,
+    String? lastUsedExceptRide,
     double? maxDistance,
     double? maxElevationGain,
     double? minDistance,
@@ -282,6 +285,7 @@ class _RoutesClient implements RoutesClient {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'hilliness': hilliness?.toJson(),
+      r'lastUsedExceptRide': lastUsedExceptRide,
       r'maxDistance': maxDistance,
       r'maxElevationGain': maxElevationGain,
       r'minDistance': minDistance,

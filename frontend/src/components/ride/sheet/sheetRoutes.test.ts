@@ -206,6 +206,18 @@ describe('sheetRoutesParams', () => {
       expect(p).not.toHaveProperty(key)
     }
   })
+  it('leaves the ride being filled in out of the last use, and nothing without one (WEB-260)', () => {
+    const p = sheetRoutesParams({
+      start,
+      sort: 'reuse',
+      canSortByLastUsed: true,
+      exceptRideSlug: 'sortie-du-5',
+      page: 0,
+    })
+    expect(p.lastUsedExceptRide).toBe('sortie-du-5')
+    const none = sheetRoutesParams({ start, sort: 'reuse', canSortByLastUsed: true, page: 0 })
+    expect(none).not.toHaveProperty('lastUsedExceptRide')
+  })
   it('takes at least 5 km either side', () => {
     expect(distanceWindowM(20_000)).toEqual({ minDistance: 15_000, maxDistance: 25_000 })
   })

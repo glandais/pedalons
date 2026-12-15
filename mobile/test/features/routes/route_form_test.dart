@@ -12,6 +12,7 @@ import 'route_fixtures.dart'
 /// Le formulaire d'un parcours (ledger `MOB-79`) : ce qui part au serveur, qui
 /// réécrit le parcours en entier.
 TeamDetailDto _team({String visibility = 'PUBLIC'}) => TeamDetailDto(
+  permissions: kNoTeamPermissions,
   allowedContentVisibilities: contentVisibilitiesFor(visibility),
   defaultContentVisibility: visibility,
   publicContentAllowed: false,

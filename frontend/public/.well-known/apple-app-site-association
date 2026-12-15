@@ -5,6 +5,8 @@
       {
         "appID": "7Q49262697.fr.pedalons.mobile",
         "paths": [
+          "NOT /teams/*/admin/ride-program",
+          "NOT /equipes/*/admin/programme-sorties",
           "/",
           "/login",
           "/connexion",

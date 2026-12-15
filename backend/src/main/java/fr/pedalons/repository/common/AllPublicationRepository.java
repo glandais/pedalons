@@ -92,6 +92,12 @@ public class AllPublicationRepository
           + " and g.maxParticipants <= (select count(p.id) from RideParticipation p"
           + " where p.rideGroup.id = g.id)))";
 
+  /** A ride created from the given template (docs/LEDGER_*.md WEB-254). */
+  private static final String TEMPLATE_CLAUSE =
+      "(TYPE(te) = Ride"
+          + " and exists (select 1 from Ride r where r.id = te.id"
+          + " and r.template.id = :templateFilter))";
+
   /**
    * The publications that have a departure, hence an end: the rides and the trips, never a post.
    * The one spelling of « dated » — the {@code dated} filter and every bound on the end share it,
@@ -175,6 +181,10 @@ public class AllPublicationRepository
     }
     if (query.dated()) {
       pedalonsQuery = pedalonsQuery.and(DATED_CLAUSE, Map.of());
+    }
+    Long templateId = query.templateId();
+    if (templateId != null) {
+      pedalonsQuery = pedalonsQuery.and(TEMPLATE_CLAUSE, Map.of("templateFilter", templateId));
     }
     Set<Long> tagIds = query.tagIds();
     if (tagIds != null) {

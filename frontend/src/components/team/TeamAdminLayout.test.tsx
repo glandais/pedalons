@@ -85,6 +85,7 @@ describe('TeamAdminLayout (docs/LEDGER_*.md API-137)', () => {
     expect(tabs()).toEqual([
       'settings',
       'ride-templates',
+      'ride-program',
       'places',
       'tags',
       'pages',
@@ -96,7 +97,7 @@ describe('TeamAdminLayout (docs/LEDGER_*.md API-137)', () => {
   it('an organizer gets the organizer tabs only', () => {
     signIn(false)
     renderLayout(team('ORGANIZER'))
-    expect(tabs()).toEqual(['ride-templates', 'places', 'reports'])
+    expect(tabs()).toEqual(['ride-templates', 'ride-program', 'places', 'reports'])
   })
 
   it('a plain member is sent back to the team', () => {

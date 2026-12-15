@@ -26,6 +26,7 @@ void main() {
   group('canManageTeamRoutes (MOB-79)', () {
     TeamDetailDto team({bool routes = true, bool rides = true}) =>
         TeamDetailDto(
+          permissions: kNoTeamPermissions,
           allowedContentVisibilities: kAllContentVisibilities,
           defaultContentVisibility: 'PUBLIC',
           publicContentAllowed: false,

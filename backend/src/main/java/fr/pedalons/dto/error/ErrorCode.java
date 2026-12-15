@@ -238,6 +238,11 @@ public enum ErrorCode {
   GPX_NOT_FOUND,
   // Device code flow errors (RFC 8628)
   AUTHORIZATION_PENDING,
+  /**
+   * The device polls /token faster than its interval: still pending, and the interval of this code
+   * grew by 5 seconds (RFC 8628 §3.5, docs/LEDGER_*.md AUD-27) — HTTP 400.
+   */
+  SLOW_DOWN,
   /** Too many unknown pairing codes lately, on this account or on the whole domain (SEC-4). */
   DEVICE_CODE_RATE_LIMITED,
   // OAuth applications (docs/LEDGER_*.md API-201)
@@ -289,6 +294,11 @@ public enum ErrorCode {
   EXPORT_RATE_LIMITED,
   // Ride groups
   RIDE_GROUP_LEADER_NOT_MEMBER,
+  /**
+   * A programme of rides from a template named the same date twice — HTTP 400, nothing created
+   * (docs/LEDGER_*.md WEB-254).
+   */
+  RIDE_SERIES_DUPLICATE_DATE,
   // Classified-ad contact relay
   AD_CONTACT_SELF,
   AD_CONTACT_OPTED_OUT,

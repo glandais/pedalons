@@ -1,24 +1,13 @@
 ---
 id: API-23
 title: "`updatedAt` en liste + `?updatedSince=`"
-status: open
+status: done
+done: 2026-12-15
 size: "M"
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
-kind: code
-priority: P3
 e2e: none
 recette: none
-verified: 2026-12-15
 ---
-
-## Reste à faire
-
-`API-23` **`updatedAt` en liste + `?updatedSince=`** — codé (voir « Livré »), contrat `21.6.0`. Reste :
-
-- **Les tests backend, avant la fusion** : `cd backend && mvn test -Dtest='UpdatedSinceResourceTest,RideVersionTest,PublicationQueryCountTest,RouteQueryCountTest'`,
-  puis la suite complète (la CI de la PR). L'entrée se ferme quand ils passent.
-- Aucun client ne consomme encore le filtre ; les clients générés et leurs fixtures de test ont seulement
-  reçu le champ.
 
 ## Livré
 
@@ -36,8 +25,8 @@ et les six listes ci-dessous. Décisions à ne pas défaire :
   un oubli est silencieux. La description du paramètre conseille de repartir de l'en-tête `Date` (ou du
   plus grand `updatedAt` reçu) moins quelques minutes.
 - **Lecture** par `QueryInstants.parse` : instant ISO-8601 avec `Z` ou décalage ; date seule, heure
-  sans décalage, `+` non encodé devenu espace, valeur vide → 400 `BAD_REQUEST` ; date future → 200,
-  liste vide ; absent → comportement inchangé.
+  sans décalage, `+` non encodé devenu espace → 400 `BAD_REQUEST` ; date future → 200, liste vide ;
+  absent ou vide (`?updatedSince=`, que Quarkus REST rend nul) → comportement inchangé.
 - **Endpoints** : `listPublications`, `listAllPublications`, `listMyParticipations`, `listRoutes`,
   `listAllRoutes`, `listAds`, par une clause unique dans `TeamEntityRepository.getPedalonsQuery`
   (`TeamEntityQueryInterface.updatedSince()`). Ordre et pagination inchangés.
@@ -48,6 +37,8 @@ et les six listes ci-dessous. Décisions à ne pas défaire :
 - **Sorties** : `RideService.raiseVersion` pose `updatedAt` avant le flush, pour qu'un enregistrement
   qui ne change qu'un groupe fasse bouger `updatedAt` avec `version` (le seul
   `PESSIMISTIC_FORCE_INCREMENT` n'écrit que la colonne de version). Le verrou reste en filet (`WEB-253`).
+- Couvert par `UpdatedSinceResourceTest` et `RideVersionTest`. Aucun client ne consomme encore le
+  filtre : les clients générés et leurs fixtures ont seulement reçu le champ.
 - Pas d'index sur `updated_at`, pas de migration ; la clause ne fait que restreindre la visibilité.
 
 ## Écarté

@@ -40,6 +40,9 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
  *   <li>User scans QR, authenticates on /karoo
  *   <li>POST /token (polling) until authorized → access_token + refresh_token
  * </ol>
+ *
+ * <p>A device that polls /token faster than its interval hears SLOW_DOWN and must add 5 seconds to
+ * it (RFC 8628 §3.5, docs/LEDGER_*.md AUD-27).
  */
 @Path("/api/device/oauth")
 @Tag(name = "Device OAuth", description = "OAuth 2.0 Device Code endpoints for GPS devices")
@@ -162,7 +165,9 @@ public class DeviceOAuthResource {
       summary = "Exchange code for tokens",
       description =
           "Exchange device code or refresh token for access tokens. "
-              + "Returns 'authorization_pending' error while waiting for user.")
+              + "Returns AUTHORIZATION_PENDING while waiting for the user, and SLOW_DOWN when"
+              + " the device polls faster than its interval, which then grows by 5 seconds"
+              + " (RFC 8628 §3.5).")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -170,7 +175,11 @@ public class DeviceOAuthResource {
         content = @Content(schema = @Schema(implementation = DeviceTokenResponse.class))),
     @APIResponse(
         responseCode = "400",
-        description = "authorization_pending, expired_token, or invalid_grant",
+        description =
+            "AUTHORIZATION_PENDING: not approved yet, poll again after the interval; SLOW_DOWN:"
+                + " polled faster than the interval, which grew by 5 seconds for this code;"
+                + " TOKEN_EXPIRED: the code expired or was refused, start over; TOKEN_INVALID:"
+                + " unknown code",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response token(@Valid DeviceTokenRequest request) {

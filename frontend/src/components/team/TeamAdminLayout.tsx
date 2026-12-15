@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Container, Title, Box, Stack, Group, Text } from '@mantine/core'
 import {
+  IconCalendarEvent,
   IconCalendarRepeat,
   IconMapPin,
   IconFileText,
@@ -17,7 +18,14 @@ import { useTeamAccess } from '@/lib/teamAccess'
 import { TeamAvatar } from './TeamAvatar'
 
 export type AdminTab =
-  'ride-templates' | 'places' | 'tags' | 'pages' | 'members' | 'reports' | 'settings'
+  | 'ride-templates'
+  | 'ride-program'
+  | 'places'
+  | 'tags'
+  | 'pages'
+  | 'members'
+  | 'reports'
+  | 'settings'
 
 interface TeamAdminLayoutProps {
   team: TeamDetailDto
@@ -49,6 +57,13 @@ export function TeamAdminLayout({ team, currentTab, children }: TeamAdminLayoutP
       path: paths.rideTemplates(team.slug),
       label: t('teams.admin.tabs.rideTemplates'),
       icon: IconCalendarRepeat,
+    },
+    {
+      // A programme of rides from a template (docs/LEDGER_*.md WEB-254).
+      id: 'ride-program',
+      path: paths.rideProgram(team.slug),
+      label: t('teams.admin.tabs.rideProgram'),
+      icon: IconCalendarEvent,
     },
     {
       id: 'places',

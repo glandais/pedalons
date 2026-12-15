@@ -28,6 +28,7 @@ class _FakePublications implements PublicationsClient {
     String? to,
     PublicationType? type,
     ListViewMode? view,
+    String? template,
     PublicationWhen? whenField,
     bool? dated = false,
     int? page = 0,

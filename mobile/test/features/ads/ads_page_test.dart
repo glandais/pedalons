@@ -70,6 +70,7 @@ class _StubAdRepository implements AdRepository {
 }
 
 const TeamDetailDto _team = TeamDetailDto(
+  permissions: kNoTeamPermissions,
   allowedContentVisibilities: kAllContentVisibilities,
   defaultContentVisibility: 'PUBLIC',
   publicContentAllowed: false,

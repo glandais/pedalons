@@ -510,6 +510,42 @@ export const ListTeamsResponse = zod
               .describe(
                 "Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field."
               ),
+            permissions: zod
+              .object({
+                canCreateRide: zod
+                  .boolean()
+                  .describe(
+                    'Whether the caller may create a ride (POST /teams/{slug}/rides): an organizer or a platform admin, rides and routes on, scope content.'
+                  ),
+                canCreateTrip: zod
+                  .boolean()
+                  .describe(
+                    'Whether the caller may create a trip (POST /teams/{slug}/trips): an organizer or a platform admin, trips and routes on, scope content.'
+                  ),
+                canCreateRoute: zod
+                  .boolean()
+                  .describe(
+                    'Whether the caller may create a route (POST /teams/{slug}/routes): an organizer or a platform admin, routes on, scope content.'
+                  ),
+                canCreatePost: zod
+                  .boolean()
+                  .describe(
+                    'Whether the caller may create a post (POST /teams/{slug}/posts): an organizer or a platform admin, posts on, scope content.'
+                  ),
+                canCreateAd: zod
+                  .boolean()
+                  .describe(
+                    'Whether the caller may create an ad (POST /teams/{slug}/classifieds): a member or a platform admin, ads on, scope participate.'
+                  ),
+                canEditTeam: zod
+                  .boolean()
+                  .describe(
+                    "Whether the caller may change the team (PUT /teams/{slug}) and its pages: an administrator of the team or a platform admin, scope team_admin. Inviting people or changing roles is never open to an application's token, whatever this says."
+                  ),
+              })
+              .describe(
+                'What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.'
+              ),
             createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
             geometry: zod
               .object({
@@ -1533,6 +1569,42 @@ export const CreateTeamResponse = zod
       .describe(
         "Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field."
       ),
+    permissions: zod
+      .object({
+        canCreateRide: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a ride (POST /teams/{slug}/rides): an organizer or a platform admin, rides and routes on, scope content.'
+          ),
+        canCreateTrip: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a trip (POST /teams/{slug}/trips): an organizer or a platform admin, trips and routes on, scope content.'
+          ),
+        canCreateRoute: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a route (POST /teams/{slug}/routes): an organizer or a platform admin, routes on, scope content.'
+          ),
+        canCreatePost: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a post (POST /teams/{slug}/posts): an organizer or a platform admin, posts on, scope content.'
+          ),
+        canCreateAd: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create an ad (POST /teams/{slug}/classifieds): a member or a platform admin, ads on, scope participate.'
+          ),
+        canEditTeam: zod
+          .boolean()
+          .describe(
+            "Whether the caller may change the team (PUT /teams/{slug}) and its pages: an administrator of the team or a platform admin, scope team_admin. Inviting people or changing roles is never open to an application's token, whatever this says."
+          ),
+      })
+      .describe(
+        'What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.'
+      ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
     geometry: zod
       .object({
@@ -2545,6 +2617,42 @@ export const UpdateTeamResponse = zod
       .describe(
         "Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field."
       ),
+    permissions: zod
+      .object({
+        canCreateRide: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a ride (POST /teams/{slug}/rides): an organizer or a platform admin, rides and routes on, scope content.'
+          ),
+        canCreateTrip: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a trip (POST /teams/{slug}/trips): an organizer or a platform admin, trips and routes on, scope content.'
+          ),
+        canCreateRoute: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a route (POST /teams/{slug}/routes): an organizer or a platform admin, routes on, scope content.'
+          ),
+        canCreatePost: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a post (POST /teams/{slug}/posts): an organizer or a platform admin, posts on, scope content.'
+          ),
+        canCreateAd: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create an ad (POST /teams/{slug}/classifieds): a member or a platform admin, ads on, scope participate.'
+          ),
+        canEditTeam: zod
+          .boolean()
+          .describe(
+            "Whether the caller may change the team (PUT /teams/{slug}) and its pages: an administrator of the team or a platform admin, scope team_admin. Inviting people or changing roles is never open to an application's token, whatever this says."
+          ),
+      })
+      .describe(
+        'What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.'
+      ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
     geometry: zod
       .object({
@@ -3133,6 +3241,42 @@ export const GetTeamResponse = zod
       .optional()
       .describe(
         "Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field."
+      ),
+    permissions: zod
+      .object({
+        canCreateRide: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a ride (POST /teams/{slug}/rides): an organizer or a platform admin, rides and routes on, scope content.'
+          ),
+        canCreateTrip: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a trip (POST /teams/{slug}/trips): an organizer or a platform admin, trips and routes on, scope content.'
+          ),
+        canCreateRoute: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a route (POST /teams/{slug}/routes): an organizer or a platform admin, routes on, scope content.'
+          ),
+        canCreatePost: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a post (POST /teams/{slug}/posts): an organizer or a platform admin, posts on, scope content.'
+          ),
+        canCreateAd: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create an ad (POST /teams/{slug}/classifieds): a member or a platform admin, ads on, scope participate.'
+          ),
+        canEditTeam: zod
+          .boolean()
+          .describe(
+            "Whether the caller may change the team (PUT /teams/{slug}) and its pages: an administrator of the team or a platform admin, scope team_admin. Inviting people or changing roles is never open to an application's token, whatever this says."
+          ),
+      })
+      .describe(
+        'What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.'
       ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
     geometry: zod
@@ -3801,6 +3945,42 @@ export const GetTeamDashboardResponse = zod
           .optional()
           .describe(
             "Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field."
+          ),
+        permissions: zod
+          .object({
+            canCreateRide: zod
+              .boolean()
+              .describe(
+                'Whether the caller may create a ride (POST /teams/{slug}/rides): an organizer or a platform admin, rides and routes on, scope content.'
+              ),
+            canCreateTrip: zod
+              .boolean()
+              .describe(
+                'Whether the caller may create a trip (POST /teams/{slug}/trips): an organizer or a platform admin, trips and routes on, scope content.'
+              ),
+            canCreateRoute: zod
+              .boolean()
+              .describe(
+                'Whether the caller may create a route (POST /teams/{slug}/routes): an organizer or a platform admin, routes on, scope content.'
+              ),
+            canCreatePost: zod
+              .boolean()
+              .describe(
+                'Whether the caller may create a post (POST /teams/{slug}/posts): an organizer or a platform admin, posts on, scope content.'
+              ),
+            canCreateAd: zod
+              .boolean()
+              .describe(
+                'Whether the caller may create an ad (POST /teams/{slug}/classifieds): a member or a platform admin, ads on, scope participate.'
+              ),
+            canEditTeam: zod
+              .boolean()
+              .describe(
+                "Whether the caller may change the team (PUT /teams/{slug}) and its pages: an administrator of the team or a platform admin, scope team_admin. Inviting people or changing roles is never open to an application's token, whatever this says."
+              ),
+          })
+          .describe(
+            'What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.'
           ),
         createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
         geometry: zod
@@ -27419,6 +27599,42 @@ export const ChangeTeamSlugResponse = zod
       .optional()
       .describe(
         "Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field."
+      ),
+    permissions: zod
+      .object({
+        canCreateRide: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a ride (POST /teams/{slug}/rides): an organizer or a platform admin, rides and routes on, scope content.'
+          ),
+        canCreateTrip: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a trip (POST /teams/{slug}/trips): an organizer or a platform admin, trips and routes on, scope content.'
+          ),
+        canCreateRoute: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a route (POST /teams/{slug}/routes): an organizer or a platform admin, routes on, scope content.'
+          ),
+        canCreatePost: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create a post (POST /teams/{slug}/posts): an organizer or a platform admin, posts on, scope content.'
+          ),
+        canCreateAd: zod
+          .boolean()
+          .describe(
+            'Whether the caller may create an ad (POST /teams/{slug}/classifieds): a member or a platform admin, ads on, scope participate.'
+          ),
+        canEditTeam: zod
+          .boolean()
+          .describe(
+            "Whether the caller may change the team (PUT /teams/{slug}) and its pages: an administrator of the team or a platform admin, scope team_admin. Inviting people or changing roles is never open to an application's token, whatever this says."
+          ),
+      })
+      .describe(
+        'What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.'
       ),
     createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
     geometry: zod

@@ -1,0 +1,80 @@
+# Programme de sorties sur plusieurs dates (`WEB-254`)
+
+Écrit le 15 décembre 2026. Le plan à part qu'annonçaient l'entrée `WEB-254` et le plan
+[« Feuille de sortie »](2026-12-01-feuille-de-sortie.md) (§5, §7 et §10). L'esquisse est l'écran 5 de
+sa maquette : [Programme du club](https://claude.ai/artifact/R6ieEw8mwfjMsz5XDC4kwA#artboard-Programme-club)
+(non consulté pendant l'écriture du lot 1, faute de navigateur : la mise en page est à comparer pendant
+la recette).
+
+## 1. Le problème
+
+Un club qui prépare ses sorties plusieurs semaines à l'avance les crée une par une, depuis le même
+modèle, sans vue d'ensemble : la liste des sorties mêle tout, et rien ne montre quelles dates ont déjà
+leur parcours. Le plan du 1er décembre le dit en une phrase : « ce modèle, ces huit dimanches ».
+
+## 2. Les trois lots
+
+| Lot | Contenu | État |
+|---|---|---|
+| 1 | Créer une série de brouillons depuis un modèle, en un geste ; tableau « dates × groupes » des sorties à venir du modèle, en lecture, chaque ligne ouvrant la feuille de la sortie | codé le 2026-12-15 (contrat 21.5.0) |
+| 2 | Choisir un parcours dans une case du tableau ; les parcours les moins roulés à côté | à faire |
+| 3 | La liste « à étudier » des propositions du générateur, relues par un Organisateur avant d'entrer au programme | à faire |
+
+Hors des trois lots : publier une série d'un geste, supprimer ou décaler une série, un lien vivant
+modèle → sorties (plan du 1er décembre §4.1), l'application mobile (l'endpoint lui reste ouvert), la page
+du centre d'aide.
+
+## 3. Lot 1 — ce qui a été construit
+
+**API.** `POST /api/teams/{teamSlug}/ride-templates/{templateSlug}/rides` (`createRidesFromTemplate`),
+corps `{ dateTimes: EventDateTime[] }`, 1 à 26 dates distinctes, réponse 201
+`{ rides: RideDto[] }` dans l'ordre chronologique. Chaque sortie reprend du modèle ce que la feuille en
+reprend (`templateRideValues` côté site) : nom numéroté, texte, visibilité, lieux, étiquettes, groupes
+(nom, heure, allure, places, pratique) et `templateId` ; elle est en `DRAFT`, sans `publishAt`, sans
+parcours ni capitaine. Le filtre `template=<id>` s'ajoute à `GET …/publications` et à
+`GET …/publications/count` (le comptage promet les mêmes filtres que la liste).
+
+**Site.** La page « Programme de sorties » (`rideProgram` : `/equipes/{teamSlug}/admin/programme-sorties`,
+`/teams/{teamSlug}/admin/ride-program`, web seulement, `?template=<slug>`, `?p=`), onglet « Programme »
+de l'administration. Trois entrées : l'onglet, « Programmer des dates » sur la carte d'un modèle,
+« Plusieurs dates ? Préparer un programme » sous les modèles de l'écran « Sur quelle base ».
+
+## 4. Arbitrages du lot 1
+
+| # | Décision | Raison |
+|---|---|---|
+| D1 | Lot 1 = création d'une série + tableau en lecture | sans tableau, le résultat ne se voit qu'en fouillant la liste des sorties |
+| D2 | Backend + site ; pas de mobile | la feuille de sortie est d'abord web (plan du 1er décembre §9, §12) |
+| D3 | Le programme part d'un modèle, et seulement d'un modèle | plan §4.1, entrée `WEB-254` |
+| D4 | **Création côté serveur, un appel, une transaction** | tout ou rien (N appels du site peuvent laisser cinq brouillons sur huit) ; numérotation sûre |
+| D5 | **Les sorties créées sont des brouillons, sans `publishAt`** | plan §7 « plusieurs brouillons » ; un brouillon ne notifie personne. Le `status` du modèle est ignoré ici |
+| D6 | Les dates : une règle (première date et heure, chaque semaine ou toutes les deux semaines, nombre) propose une liste à cocher ; on peut ajouter une date isolée ; le serveur ne reçoit que la liste | public âgé : une liste de dates, pas une règle de répétition ; pas de glisser-déposer (plan §5) |
+| D7 | Une heure pour toute la série ; les groupes gardent les heures du modèle | `RideRequest.dateTime` ; une heure par date se règle dans la feuille |
+| D8 | **Numérotation poursuivie dans l'ordre chronologique, compteur avancé de N sous verrou de la ligne du modèle** (`SELECT … FOR UPDATE`) | deux programmes faits en même temps prennent des numéros consécutifs ; le chemin à une sortie (`raiseNextNumber`) est inchangé |
+| D9 | 1 à 26 dates par appel, distinctes (`RIDE_SERIES_DUPLICATE_DATE`, 400) ; les dates passées ne sont pas refusées | six mois hebdomadaires ; `createRide` ne refuse pas non plus le passé (imports d'historique) |
+| D10 | Endpoint sous le modèle, pas sous `/rides/` | un littéral à côté de `/rides/{rideSlug}` est un piège |
+| D11 | Le cœur de `RideService.createRide` est extrait (`create`) et partagé par la création simple et la série | mêmes invariants : fuseau, slug unique, groupes, fin, étiquettes, vignettes, événement de changement |
+| D12 | Le tableau lit la liste existante des publications avec le filtre `template` | plus petit qu'un nouvel endpoint ; visibilité héritée (un membre simple ne voit pas les brouillons) |
+| D13 | Colonnes = groupes actuels du modèle, appariés par nom ; « Autres groupes » pour le reste ; groupes voisins sur le même parcours dans une même case ; deux « Parcours à venir » jamais fusionnés | pas de lien vivant (§4.1) ; « une case commune » (plan §5) |
+| D14 | Une date d'un jour qui a déjà une sortie du modèle est signalée (« Déjà au programme ») et décochée, pas refusée par le serveur | deux sorties le même jour sont permises ; le doublon involontaire est l'erreur la plus probable d'un programme refait |
+| D15 | La page vit sous `/admin/` | `/sorties/programme` masquerait une sortie dont le slug serait `programme` |
+| D16 | Organisateurs et Administrateurs | `RideTemplateAccessChecker`, `@CheckAccess(RIDE, CREATE)` |
+| D17 | Contrat 21.1.0 → 21.5.0, additif | règle du dépôt |
+| D18 | Un `template` qui n'est pas un TSID ne rend rien | on a demandé les sorties d'un modèle : ni 400, ni tout |
+
+## 5. Limites connues du lot 1
+
+- « Déjà au programme » et la première date proposée se jugent sur la page du tableau affichée
+  (26 sorties) ; au-delà, un doublon de jour n'est pas signalé.
+- Les sorties créées avant `API-244` n'ont pas de modèle mémorisé : elles n'apparaissent pas au tableau
+  (dit sous le tableau vide).
+- Un nom de modèle de 200 caractères donne, numéroté, un nom de sortie au-delà de la borne de
+  `RideRequest.name` ; la colonne l'accepte (la validation du formulaire n'est pas rejouée).
+
+## 6. Vérification
+
+- Backend : `RideSeriesResourceTest` (création, numérotation, refus, droits, multi-domaine, filtre) —
+  à lancer : `cd backend && mvn test -Dtest='RideSeriesResourceTest,RideResourceTest,RideTemplateResourceTest'`.
+- Site : `rideProgram.test.ts`, `RideProgramPage.test.tsx`, `RideTemplateCard.test.tsx`,
+  `TeamAdminLayout.test.tsx`.
+- E2E : `frontend/e2e/ride-program.e2e.ts`, et l'écran `rideProgram` dans `routes-render`.

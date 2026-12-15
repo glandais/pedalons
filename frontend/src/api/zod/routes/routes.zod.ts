@@ -19,6 +19,12 @@ export const ListAllRoutesQueryParams = zod.object({
     .enum(['FLAT', 'HILLY', 'MOUNTAINOUS'])
     .optional()
     .describe('Hilliness preset (FLAT, HILLY, MOUNTAINOUS)'),
+  lastUsedExceptRide: zod
+    .string()
+    .optional()
+    .describe(
+      "Slug of a ride of the route's team left out of lastUsedAt and of the LAST_USED sort: the ride sheet asks for the routes it offers without the ride being filled in, whose own draft would otherwise give its own date. Every other ride still counts, drafts included. An unknown slug, or one of another team, changes nothing. Omitted, the previous behaviour."
+    ),
   maxDistance: zod.number().optional().describe('Maximum distance in meters'),
   maxElevationGain: zod.number().optional().describe('Maximum elevation gain in meters'),
   minDistance: zod.number().optional().describe('Minimum distance in meters'),
@@ -56,7 +62,7 @@ export const ListAllRoutesQueryParams = zod.object({
     .string()
     .optional()
     .describe(
-      "Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone, a time without an offset or an empty value is a 400; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless."
+      "Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone or a time without an offset is a 400; an empty value counts as omitted; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless."
     ),
   view: zod
     .enum(['FULL', 'COMPACT'])
@@ -876,6 +882,12 @@ export const ListRoutesQueryParams = zod.object({
     .enum(['FLAT', 'HILLY', 'MOUNTAINOUS'])
     .optional()
     .describe('Hilliness preset (FLAT, HILLY, MOUNTAINOUS)'),
+  lastUsedExceptRide: zod
+    .string()
+    .optional()
+    .describe(
+      "Slug of a ride of the route's team left out of lastUsedAt and of the LAST_USED sort: the ride sheet asks for the routes it offers without the ride being filled in, whose own draft would otherwise give its own date. Every other ride still counts, drafts included. An unknown slug, or one of another team, changes nothing. Omitted, the previous behaviour."
+    ),
   maxDistance: zod.number().optional().describe('Maximum distance in meters'),
   maxElevationGain: zod.number().optional().describe('Maximum elevation gain in meters'),
   minDistance: zod.number().optional().describe('Minimum distance in meters'),
@@ -913,7 +925,7 @@ export const ListRoutesQueryParams = zod.object({
     .string()
     .optional()
     .describe(
-      "Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone, a time without an offset or an empty value is a 400; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless."
+      "Only the items whose own content was last written at or after this instant (inclusive: updatedAt >= updatedSince), compared with each item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z; encode '+' as %2B. A date alone or a time without an offset is a 400; an empty value counts as omitted; a future instant is no error and usually yields an empty list. Narrows the list, never widens it: order and pagination are unchanged. Deleted items are not reported, except to whom the list already shows them (a team administrator, with deleted: true), and an item that leaves the caller's view is never reported: a client keeping a copy must re-read the full list from time to time. Counters, weather, thumbnails and the caller's own fields can change without updatedAt. For the next call, take the response's Date header (or the largest updatedAt received) minus a few minutes: a slow write can commit with an earlier updatedAt, and duplicates are harmless."
     ),
   view: zod
     .enum(['FULL', 'COMPACT'])

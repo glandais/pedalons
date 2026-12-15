@@ -1,0 +1,268 @@
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MantineProvider } from '@mantine/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { formatInTimeZone } from 'date-fns-tz'
+import type { ReactNode } from 'react'
+import { frenchT } from '@/test/frenchT'
+
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
+  useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
+}))
+
+const state = vi.hoisted(() => ({
+  templates: [] as unknown[],
+  rides: [] as unknown[],
+  mutate: vi.fn(),
+  listParams: [] as unknown[],
+}))
+
+vi.mock('@/api/endpoints/teams/teams', () => ({
+  useGetTeam: () => ({
+    data: {
+      id: 't1',
+      slug: 'velo',
+      name: 'Vélo club',
+      timezone: 'Europe/Paris',
+      role: 'ORGANIZER',
+    },
+    isLoading: false,
+  }),
+  prefetchGetTeamQuery: async () => {},
+}))
+vi.mock('@/api/endpoints/ride-templates/ride-templates', () => ({
+  useListTemplates: () => ({
+    data: { templates: state.templates, total: state.templates.length },
+    isLoading: false,
+    isError: false,
+  }),
+  useCreateRidesFromTemplate: () => ({ mutate: state.mutate, isPending: false }),
+  getListTemplatesQueryKey: (slug: string) => ['templates', slug],
+  prefetchListTemplatesQuery: async () => {},
+}))
+vi.mock('@/api/endpoints/publications/publications', () => ({
+  useListPublications: (
+    _team: string,
+    params: unknown,
+    options: { query: { enabled: boolean } }
+  ) => {
+    if (options.query.enabled) state.listParams.push(params)
+    return {
+      data: options.query.enabled
+        ? { publications: state.rides, total: state.rides.length, page: 0, size: 26 }
+        : undefined,
+      isLoading: false,
+      isError: false,
+      isPlaceholderData: false,
+    }
+  },
+  listPublications: async () => ({}),
+  getListPublicationsQueryKey: (slug: string, params?: unknown) => ['publications', slug, params],
+  prefetchListPublicationsQuery: async () => {},
+}))
+vi.mock('@/hooks/useRoutesBulk', () => ({
+  useRoutesBulk: () => ({ data: { routes: [{ slug: 'monts', name: 'Les monts' }] } }),
+}))
+// The layout's tabs and role checks are its own test's business.
+vi.mock('@/components/team/TeamAdminLayout', () => ({
+  TeamAdminLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}))
+vi.mock('@/components/common/PrefetchLink', async () => {
+  const { Link } = await import('react-router-dom')
+  return { PrefetchLink: Link }
+})
+vi.mock('@/components/common/Rendezvous', () => ({
+  Rendezvous: ({ date, zone }: { date: Date | string; zone: string }) => (
+    <span>{formatInTimeZone(date, zone, 'yyyy-MM-dd HH:mm')}</span>
+  ),
+}))
+// Mantine's picker is a popover: a plain field holding the wall time stands in for it.
+vi.mock('@/components/common/WallDateTimePicker', () => ({
+  WallDateTimePicker: ({
+    label,
+    value,
+    onChange,
+  }: {
+    label: string
+    value?: string
+    onChange: (v: string | undefined) => void
+  }) => (
+    <label>
+      {label}
+      <input value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)} />
+    </label>
+  ),
+}))
+
+import { paths } from '@/config/paths'
+import { RideProgramPage } from './RideProgramPage'
+
+const TEMPLATE = {
+  id: 'tpl1',
+  slug: 'dimanche',
+  name: 'Sortie du dimanche',
+  nextNumber: 12,
+  groupCount: 2,
+  team: { slug: 'velo' },
+  groups: [
+    { id: 'g1', name: 'A', sortOrder: 0 },
+    { id: 'g2', name: 'B', sortOrder: 1 },
+  ],
+  tags: [],
+}
+
+const RIDE = {
+  id: 'r1',
+  slug: 'sortie-du-dimanche-11',
+  name: 'Sortie du dimanche #11',
+  // 08:00 in Paris
+  dateTime: '2026-03-01T07:00:00Z',
+  timezone: 'Europe/Paris',
+  status: 'DRAFT',
+  templateId: 'tpl1',
+  groups: [
+    { id: 'rg1', name: 'A', sortOrder: 0, routeSlug: 'monts' },
+    { id: 'rg2', name: 'B', sortOrder: 1 },
+  ],
+}
+
+let search = ''
+function Search() {
+  search = useLocation().search
+  return null
+}
+
+function setup(url: string) {
+  render(
+    <MantineProvider>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[url]}>
+          <Routes>
+            <Route
+              path={paths.rideProgram(':teamSlug')}
+              element={
+                <>
+                  <RideProgramPage />
+                  <Search />
+                </>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </MantineProvider>
+  )
+}
+
+// The canonical address in the tests' language, so the page never redirects away.
+const PAGE = paths.rideProgram('velo')
+
+describe('RideProgramPage (WEB-254)', () => {
+  beforeEach(() => {
+    state.templates = [TEMPLATE]
+    state.rides = [RIDE]
+    state.mutate = vi.fn()
+    state.listParams = []
+  })
+  afterEach(cleanup)
+
+  it('without a template in the address, offers the templates', () => {
+    setup(PAGE)
+    const list = screen.getByTestId('ride-program-templates')
+    expect(within(list).getByText('Sortie du dimanche')).toBeInTheDocument()
+    expect(screen.queryByTestId('ride-program-form')).toBeNull()
+
+    fireEvent.click(within(list).getByRole('button', { name: /Programmer des dates/ }))
+    expect(search).toContain('template=dimanche')
+    expect(screen.getByTestId('ride-program-form')).toBeInTheDocument()
+  })
+
+  it('reads the template’s upcoming rides through the template filter', () => {
+    setup(`${PAGE}?template=dimanche`)
+    expect(state.listParams.at(-1)).toMatchObject({
+      type: 'RIDE',
+      when: 'UPCOMING',
+      template: 'tpl1',
+      view: 'COMPACT',
+    })
+  })
+
+  it('proposes eight weeks after the last ride, and creates the checked ones', () => {
+    setup(`${PAGE}?template=dimanche`)
+    const dates = screen.getByTestId('ride-program-dates')
+    const boxes = within(dates).getAllByRole('checkbox')
+    expect(boxes).toHaveLength(8)
+    expect(within(dates).getByText('2026-03-08 08:00')).toBeInTheDocument()
+    expect(within(dates).getByText('2026-04-26 08:00')).toBeInTheDocument()
+    expect(screen.getByTestId('ride-program-submit')).toHaveTextContent('Créer 8 brouillons')
+
+    // A Sunday off.
+    fireEvent.click(boxes[1])
+    expect(screen.getByTestId('ride-program-submit')).toHaveTextContent('Créer 7 brouillons')
+    fireEvent.click(screen.getByTestId('ride-program-submit'))
+
+    expect(state.mutate).toHaveBeenCalledTimes(1)
+    const [variables] = state.mutate.mock.calls[0]
+    expect(variables.teamSlug).toBe('velo')
+    expect(variables.templateSlug).toBe('dimanche')
+    expect(variables.data.dateTimes).toHaveLength(7)
+    expect(variables.data.dateTimes[0]).toBe('2026-03-08T08:00:00')
+    expect(variables.data.dateTimes).not.toContain('2026-03-15T08:00:00')
+  })
+
+  it('unchecks a date already in the programme, which can be checked again', () => {
+    setup(`${PAGE}?template=dimanche`)
+    fireEvent.change(screen.getByLabelText('Première date et heure'), {
+      target: { value: '2026-03-01T08:00:00' },
+    })
+    expect(screen.getByTestId('ride-program-already')).toHaveTextContent('Déjà au programme')
+    const first = within(screen.getByTestId('ride-program-dates')).getAllByRole('checkbox')[0]
+    expect(first).not.toBeChecked()
+    expect(screen.getByTestId('ride-program-submit')).toHaveTextContent('Créer 7 brouillons')
+
+    fireEvent.click(first)
+    expect(first).toBeChecked()
+    expect(screen.getByTestId('ride-program-submit')).toHaveTextContent('Créer 8 brouillons')
+  })
+
+  it('adds an isolated date', () => {
+    setup(`${PAGE}?template=dimanche`)
+    fireEvent.change(screen.getByLabelText('Ajouter une autre date'), {
+      target: { value: '2026-03-11T18:30:00' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Ajouter cette date/ }))
+    expect(screen.getByTestId('ride-program-submit')).toHaveTextContent('Créer 9 brouillons')
+    fireEvent.click(screen.getByTestId('ride-program-submit'))
+    expect(state.mutate.mock.calls[0][0].data.dateTimes).toContain('2026-03-11T18:30:00')
+  })
+
+  it('shows the programme as dates × groups, with the routes to come', () => {
+    setup(`${PAGE}?template=dimanche`)
+    const table = screen.getByTestId('ride-program-table')
+    expect(within(table).getByRole('columnheader', { name: 'A' })).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: 'B' })).toBeInTheDocument()
+    const row = within(table).getByTestId('ride-program-row')
+    expect(within(row).getByText('2026-03-01 08:00')).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: 'Les monts' })).toBeInTheDocument()
+    expect(within(row).getByText('Parcours à venir')).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: /Ouvrir la feuille/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('sortie-du-dimanche-11')
+    )
+  })
+
+  it('says when the template has no upcoming ride', () => {
+    state.rides = []
+    setup(`${PAGE}?template=dimanche`)
+    expect(screen.getByText('Aucune sortie à venir pour ce modèle')).toBeInTheDocument()
+    expect(screen.getByTestId('ride-program-form')).toBeInTheDocument()
+  })
+
+  it('without any template, leads to creating one', () => {
+    state.templates = []
+    setup(PAGE)
+    expect(screen.getByText('Aucun modèle de sortie')).toBeInTheDocument()
+  })
+})

@@ -247,10 +247,27 @@ void main() {
     tearDown(() => debugSitePagePathPatterns = null);
 
     test('le générateur de parcours s\'ouvre dans l\'app (MOB-154)', () {
-      expect(sitePagePathPatterns, isEmpty);
       for (final String page in PathVariants.routeGenerate('vc').values) {
         expect(isSitePageLocation(page), isFalse, reason: page);
         expect(internalLocationFor(page), page, reason: page);
+      }
+    });
+
+    test('le programme de sorties est une page du site (WEB-254)', () {
+      // La seule page du site sans écran sous `/equipes/.*` : le motif
+      // généré, pas le motif fictif, la rend au navigateur.
+      debugSitePagePathPatterns = null;
+      expect(sitePagePathPatterns, hasLength(2));
+      for (final String page in <String>[
+        '/teams/vc/admin/ride-program',
+        '/equipes/vc/admin/programme-sorties',
+      ]) {
+        expect(isSitePageLocation(page), isTrue, reason: page);
+        expect(
+          isSitePageLocation('$page?template=dimanche'),
+          isTrue,
+          reason: page,
+        );
       }
     });
 

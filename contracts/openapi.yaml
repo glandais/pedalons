@@ -3134,6 +3134,7 @@ components:
       - GPS_UPLOAD_FAILED
       - GPX_NOT_FOUND
       - AUTHORIZATION_PENDING
+      - SLOW_DOWN
       - DEVICE_CODE_RATE_LIMITED
       - OAUTH_CLIENT_UNKNOWN
       - OAUTH_REDIRECT_URI_NOT_REGISTERED
@@ -3157,6 +3158,7 @@ components:
       - EXPORT_IN_PROGRESS
       - EXPORT_RATE_LIMITED
       - RIDE_GROUP_LEADER_NOT_MEMBER
+      - RIDE_SERIES_DUPLICATE_DATE
       - AD_CONTACT_SELF
       - AD_CONTACT_OPTED_OUT
       - AD_CONTACT_RATE_LIMITED
@@ -7230,6 +7232,32 @@ components:
             \ ride (RouteDto.createdForRideId), once and for good. Any other is ignored,\
             \ without error. Omitted or empty: nothing. At most 50."
           maxItems: 50
+    RideSeriesRequest:
+      description: "Rides to create from a ride template, one per date"
+      type: object
+      required:
+      - dateTimes
+      properties:
+        dateTimes:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventDateTime"
+          description: "The rides' dates, 1 to 26, all distinct, each a wall time\
+            \ without offset read in the ride's zone like RideRequest.dateTime. In\
+            \ any order: the rides are numbered in chronological order."
+          minItems: 1
+          maxItems: 26
+    RideSeriesResponse:
+      description: Rides created from a ride template
+      type: object
+      required:
+      - rides
+      properties:
+        rides:
+          type: array
+          items:
+            $ref: "#/components/schemas/RideDto"
+          description: "The rides created, in chronological order"
     RideTemplateDto:
       type: object
       description: Ride template response
@@ -9341,6 +9369,7 @@ components:
       - routeCount
       - upcomingTripCount
       - recentPostCount
+      - permissions
       - createdAt
       - timezone
       - allowedContentVisibilities
@@ -9478,6 +9507,12 @@ components:
             \ role of /api/me, not from this field."
           type: string
           $ref: "#/components/schemas/TeamRole"
+        permissions:
+          description: "What the caller may create in the team, or change of it: role\
+            \ and scopes of the token crossed by the server. An application reads\
+            \ this, not role, to know which of its calls would be accepted."
+          type: object
+          $ref: "#/components/schemas/TeamPermissionsDto"
         createdAt:
           description: Team creation timestamp
           type: string
@@ -9785,6 +9820,50 @@ components:
           type: boolean
           description: "Hidden by moderation: listed only to the team's organisers,\
             \ administrators and the platform admin (docs/LEDGER_*.md WEB-120)"
+    TeamPermissionsDto:
+      type: object
+      description: "What the caller may create in this team, or change of it, computed\
+        \ by the server from the caller's role in the team and the scopes of the token:\
+        \ an application's token that lacks the scope of the matching endpoint gets\
+        \ false, whatever the role. A scope never grants a right the role does not\
+        \ hold. A creation flag is false when its module is off, for a platform admin\
+        \ too (stricter than the server, which lets a platform admin create content\
+        \ its listings then hide). Always present; all false for an anonymous caller\
+        \ or a non-member."
+      required:
+      - canCreateRide
+      - canCreateTrip
+      - canCreateRoute
+      - canCreatePost
+      - canCreateAd
+      - canEditTeam
+      properties:
+        canCreateRide:
+          type: boolean
+          description: "Whether the caller may create a ride (POST /teams/{slug}/rides):\
+            \ an organizer or a platform admin, rides and routes on, scope content."
+        canCreateTrip:
+          type: boolean
+          description: "Whether the caller may create a trip (POST /teams/{slug}/trips):\
+            \ an organizer or a platform admin, trips and routes on, scope content."
+        canCreateRoute:
+          type: boolean
+          description: "Whether the caller may create a route (POST /teams/{slug}/routes):\
+            \ an organizer or a platform admin, routes on, scope content."
+        canCreatePost:
+          type: boolean
+          description: "Whether the caller may create a post (POST /teams/{slug}/posts):\
+            \ an organizer or a platform admin, posts on, scope content."
+        canCreateAd:
+          type: boolean
+          description: "Whether the caller may create an ad (POST /teams/{slug}/classifieds):\
+            \ a member or a platform admin, ads on, scope participate."
+        canEditTeam:
+          type: boolean
+          description: "Whether the caller may change the team (PUT /teams/{slug})\
+            \ and its pages: an administrator of the team or a platform admin, scope\
+            \ team_admin. Inviting people or changing roles is never open to an application's\
+            \ token, whatever this says."
     TeamPlaceDto:
       type: object
       required:
@@ -14489,8 +14568,10 @@ paths:
   /api/device/oauth/token:
     post:
       summary: Exchange code for tokens
-      description: Exchange device code or refresh token for access tokens. Returns
-        'authorization_pending' error while waiting for user.
+      description: "Exchange device code or refresh token for access tokens. Returns\
+        \ AUTHORIZATION_PENDING while waiting for the user, and SLOW_DOWN when the\
+        \ device polls faster than its interval, which then grows by 5 seconds (RFC\
+        \ 8628 §3.5)."
       operationId: deviceToken
       tags:
       - Device OAuth
@@ -14508,7 +14589,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeviceTokenResponse"
         "400":
-          description: "authorization_pending, expired_token, or invalid_grant"
+          description: "AUTHORIZATION_PENDING: not approved yet, poll again after\
+            \ the interval; SLOW_DOWN: polled faster than the interval, which grew\
+            \ by 5 seconds for this code; TOKEN_EXPIRED: the code expired or was refused,\
+            \ start over; TOKEN_INVALID: unknown code"
           content:
             application/json:
               schema:
@@ -17015,17 +17099,17 @@ paths:
       - description: "Only the items whose own content was last written at or after\
           \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
           \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
-          \ encode '+' as %2B. A date alone, a time without an offset or an empty\
-          \ value is a 400; a future instant is no error and usually yields an empty\
-          \ list. Narrows the list, never widens it: order and pagination are unchanged.\
-          \ Deleted items are not reported, except to whom the list already shows\
-          \ them (a team administrator, with deleted: true), and an item that leaves\
-          \ the caller's view is never reported: a client keeping a copy must re-read\
-          \ the full list from time to time. Counters, weather, thumbnails and the\
-          \ caller's own fields can change without updatedAt. For the next call, take\
-          \ the response's Date header (or the largest updatedAt received) minus a\
-          \ few minutes: a slow write can commit with an earlier updatedAt, and duplicates\
-          \ are harmless."
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
         name: updatedSince
         in: query
         schema:
@@ -17535,6 +17619,15 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/Hilliness"
+      - description: "Slug of a ride of the route's team left out of lastUsedAt and\
+          \ of the LAST_USED sort: the ride sheet asks for the routes it offers without\
+          \ the ride being filled in, whose own draft would otherwise give its own\
+          \ date. Every other ride still counts, drafts included. An unknown slug,\
+          \ or one of another team, changes nothing. Omitted, the previous behaviour."
+        name: lastUsedExceptRide
+        in: query
+        schema:
+          type: string
       - description: Maximum distance in meters
         name: maxDistance
         in: query
@@ -17629,17 +17722,17 @@ paths:
       - description: "Only the items whose own content was last written at or after\
           \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
           \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
-          \ encode '+' as %2B. A date alone, a time without an offset or an empty\
-          \ value is a 400; a future instant is no error and usually yields an empty\
-          \ list. Narrows the list, never widens it: order and pagination are unchanged.\
-          \ Deleted items are not reported, except to whom the list already shows\
-          \ them (a team administrator, with deleted: true), and an item that leaves\
-          \ the caller's view is never reported: a client keeping a copy must re-read\
-          \ the full list from time to time. Counters, weather, thumbnails and the\
-          \ caller's own fields can change without updatedAt. For the next call, take\
-          \ the response's Date header (or the largest updatedAt received) minus a\
-          \ few minutes: a slow write can commit with an earlier updatedAt, and duplicates\
-          \ are harmless."
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
         name: updatedSince
         in: query
         schema:
@@ -18459,17 +18552,17 @@ paths:
       - description: "Only the items whose own content was last written at or after\
           \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
           \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
-          \ encode '+' as %2B. A date alone, a time without an offset or an empty\
-          \ value is a 400; a future instant is no error and usually yields an empty\
-          \ list. Narrows the list, never widens it: order and pagination are unchanged.\
-          \ Deleted items are not reported, except to whom the list already shows\
-          \ them (a team administrator, with deleted: true), and an item that leaves\
-          \ the caller's view is never reported: a client keeping a copy must re-read\
-          \ the full list from time to time. Counters, weather, thumbnails and the\
-          \ caller's own fields can change without updatedAt. For the next call, take\
-          \ the response's Date header (or the largest updatedAt received) minus a\
-          \ few minutes: a slow write can commit with an earlier updatedAt, and duplicates\
-          \ are harmless."
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
         name: updatedSince
         in: query
         schema:
@@ -21083,6 +21176,14 @@ paths:
           type: array
           items:
             type: string
+      - description: "Only the rides created from this ride template — its id (TSID),\
+          \ RideDto.templateId: a team's programme of rides. Every other type of publication\
+          \ is left out, and so are the rides created before templates were remembered.\
+          \ An unknown id yields nothing."
+        name: template
+        in: query
+        schema:
+          type: string
       - description: End date filter (ISO format)
         name: to
         in: query
@@ -21096,17 +21197,17 @@ paths:
       - description: "Only the items whose own content was last written at or after\
           \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
           \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
-          \ encode '+' as %2B. A date alone, a time without an offset or an empty\
-          \ value is a 400; a future instant is no error and usually yields an empty\
-          \ list. Narrows the list, never widens it: order and pagination are unchanged.\
-          \ Deleted items are not reported, except to whom the list already shows\
-          \ them (a team administrator, with deleted: true), and an item that leaves\
-          \ the caller's view is never reported: a client keeping a copy must re-read\
-          \ the full list from time to time. Counters, weather, thumbnails and the\
-          \ caller's own fields can change without updatedAt. For the next call, take\
-          \ the response's Date header (or the largest updatedAt received) minus a\
-          \ few minutes: a slow write can commit with an earlier updatedAt, and duplicates\
-          \ are harmless."
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
         name: updatedSince
         in: query
         schema:
@@ -21230,6 +21331,14 @@ paths:
           type: array
           items:
             type: string
+      - description: "Only the rides created from this ride template — its id (TSID),\
+          \ RideDto.templateId: a team's programme of rides. Every other type of publication\
+          \ is left out, and so are the rides created before templates were remembered.\
+          \ An unknown id yields nothing."
+        name: template
+        in: query
+        schema:
+          type: string
       - description: End date filter (ISO format)
         name: to
         in: query
@@ -21634,6 +21743,71 @@ paths:
       responses:
         "204":
           description: Template deleted successfully
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: User is not an organizer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team or template not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+  /api/teams/{teamSlug}/ride-templates/{templateSlug}/rides:
+    post:
+      summary: Create rides from a ride template
+      description: "A programme of rides: one draft ride per date, made from the template\
+        \ (numbered name, text, visibility, places, tags, groups), without routes,\
+        \ captains nor scheduled publication — nobody is notified. Numbered on from\
+        \ the template's nextNumber in chronological order, the counter raised once\
+        \ by the number of rides. All or nothing. Requires organizer permissions."
+      operationId: createRidesFromTemplate
+      tags:
+      - Ride Templates
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Template URL slug
+        name: templateSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideSeriesRequest"
+        required: true
+      responses:
+        "201":
+          description: "Rides created, in chronological order"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RideSeriesResponse"
+        "400":
+          description: "Invalid request: no date, more than 26, or the same date twice\
+            \ (RIDE_SERIES_DUPLICATE_DATE)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
           content:
@@ -22762,6 +22936,15 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/Hilliness"
+      - description: "Slug of a ride of the route's team left out of lastUsedAt and\
+          \ of the LAST_USED sort: the ride sheet asks for the routes it offers without\
+          \ the ride being filled in, whose own draft would otherwise give its own\
+          \ date. Every other ride still counts, drafts included. An unknown slug,\
+          \ or one of another team, changes nothing. Omitted, the previous behaviour."
+        name: lastUsedExceptRide
+        in: query
+        schema:
+          type: string
       - description: Maximum distance in meters
         name: maxDistance
         in: query
@@ -22859,17 +23042,17 @@ paths:
       - description: "Only the items whose own content was last written at or after\
           \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
           \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
-          \ encode '+' as %2B. A date alone, a time without an offset or an empty\
-          \ value is a 400; a future instant is no error and usually yields an empty\
-          \ list. Narrows the list, never widens it: order and pagination are unchanged.\
-          \ Deleted items are not reported, except to whom the list already shows\
-          \ them (a team administrator, with deleted: true), and an item that leaves\
-          \ the caller's view is never reported: a client keeping a copy must re-read\
-          \ the full list from time to time. Counters, weather, thumbnails and the\
-          \ caller's own fields can change without updatedAt. For the next call, take\
-          \ the response's Date header (or the largest updatedAt received) minus a\
-          \ few minutes: a slow write can commit with an earlier updatedAt, and duplicates\
-          \ are harmless."
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
         name: updatedSince
         in: query
         schema:
@@ -26820,17 +27003,17 @@ paths:
       - description: "Only the items whose own content was last written at or after\
           \ this instant (inclusive: updatedAt >= updatedSince), compared with each\
           \ item's updatedAt. An ISO-8601 instant with 'Z' or an offset, e.g. 2026-12-14T10:00:00Z;\
-          \ encode '+' as %2B. A date alone, a time without an offset or an empty\
-          \ value is a 400; a future instant is no error and usually yields an empty\
-          \ list. Narrows the list, never widens it: order and pagination are unchanged.\
-          \ Deleted items are not reported, except to whom the list already shows\
-          \ them (a team administrator, with deleted: true), and an item that leaves\
-          \ the caller's view is never reported: a client keeping a copy must re-read\
-          \ the full list from time to time. Counters, weather, thumbnails and the\
-          \ caller's own fields can change without updatedAt. For the next call, take\
-          \ the response's Date header (or the largest updatedAt received) minus a\
-          \ few minutes: a slow write can commit with an earlier updatedAt, and duplicates\
-          \ are harmless."
+          \ encode '+' as %2B. A date alone or a time without an offset is a 400;\
+          \ an empty value counts as omitted; a future instant is no error and usually\
+          \ yields an empty list. Narrows the list, never widens it: order and pagination\
+          \ are unchanged. Deleted items are not reported, except to whom the list\
+          \ already shows them (a team administrator, with deleted: true), and an\
+          \ item that leaves the caller's view is never reported: a client keeping\
+          \ a copy must re-read the full list from time to time. Counters, weather,\
+          \ thumbnails and the caller's own fields can change without updatedAt. For\
+          \ the next call, take the response's Date header (or the largest updatedAt\
+          \ received) minus a few minutes: a slow write can commit with an earlier\
+          \ updatedAt, and duplicates are harmless."
         name: updatedSince
         in: query
         schema:
