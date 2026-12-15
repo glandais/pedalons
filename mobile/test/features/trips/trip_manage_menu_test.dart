@@ -251,5 +251,32 @@ void main() {
       // Rien dessous : retour à l'Agenda de l'équipe.
       expect(find.text('agenda de l\'équipe'), findsOneWidget);
     });
+
+    testWidgets(
+      'l\'annulation propose « Garder le voyage », jamais « Annuler » '
+      'seul (MOB-206)',
+      (WidgetTester tester) async {
+        await pump(tester, trip: _trip());
+
+        await tester.tap(find.byKey(keys.tripManage.cancel));
+        await settle(tester);
+        expect(find.text('Annuler le voyage ?'), findsOneWidget);
+        expect(find.text('Garder le voyage'), findsOneWidget);
+        expect(find.text('Annuler'), findsNothing);
+
+        await tester.tap(find.text('Garder le voyage'));
+        await settle(tester);
+        expect(find.text('Annuler le voyage ?'), findsNothing);
+        expect(trips.statuses, isEmpty);
+
+        await tester.tap(find.text('ouvrir'));
+        await settle(tester);
+        await tester.tap(find.byKey(keys.tripManage.cancel));
+        await settle(tester);
+        await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+        await settle(tester);
+        expect(trips.statuses, <String>['gtmc-bromance CANCELLED']);
+      },
+    );
   });
 }

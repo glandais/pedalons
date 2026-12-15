@@ -15,11 +15,13 @@ import type {
   TeamPageSummaryDto,
 } from '../../src/api/dto'
 import {
+  ApiError,
   apiGet,
   apiGetOrNull,
   apiPost,
   expectOk,
   loginWithPassword,
+  register,
   withApi,
   type AuthResponse,
 } from '../support/api'
@@ -232,5 +234,33 @@ export async function demoReports(
         reason,
       })
     }
+  }
+}
+
+/**
+ * The account « Continuer en tant que … » shows on the sign-in page: the seed's viewer of the
+ * language by name, made here (signed up through the mailed link the first time, then signed in) so
+ * that `sign-in` needs no seed — its pictures were the first, and the seed draws routes through a
+ * billed router. Its address is already `@example.com`.
+ */
+export async function signInCardAccount(language: Language) {
+  const [email, displayName] =
+    language === 'fr'
+      ? ['camille.martin@example.com', 'Camille Martin']
+      : ['alex.morgan@example.com', 'Alex Morgan']
+  const password = 'help-captures-sign-in'
+  try {
+    return { ...(await loginWithPassword(email, password)), password }
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.code !== 'INVALID_CREDENTIALS') throw e
+  }
+  try {
+    return { ...(await register({ email, displayName, password })), password }
+  } catch (e) {
+    throw new Error(
+      `${email}: no sign-in with the captures' password, and no sign-up — the address holds ` +
+        'another account on the stack',
+      { cause: e }
+    )
   }
 }

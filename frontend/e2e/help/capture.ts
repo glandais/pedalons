@@ -5,6 +5,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import type catalogue from '../../src/locales/fr/common.json'
 import { apiPatch, loginWithPassword, type AuthResponse } from '../support/api'
 import { signIn } from '../support/data'
+import { stack } from '../support/stack'
 import { test as base } from '../support/fixtures'
 import { hydrated, pageHydrated } from '../support/ui'
 import { answersFor } from './answers'
@@ -113,8 +114,22 @@ async function centre(page: Page, region: Locator[]) {
  */
 async function likeProduction(page: Page, helpPage: string, language: Language) {
   await page.route('**/*', async (route) => {
-    if (route.request().resourceType() !== 'document') return route.fallback()
-    const response = await route.fetch()
+    const request = route.request()
+    const url = new URL(request.url())
+    // Another site of the stack (a team's alias) is the browser's alone: Node resolves no
+    // `*.localhost`, and the alias only redirects to the main site. So are the API's own redirects
+    // (an alias's sign-in), cookies included.
+    if (
+      request.resourceType() !== 'document' ||
+      url.host !== new URL(stack.baseURL).host ||
+      url.pathname.startsWith('/api/')
+    )
+      return route.fallback()
+    // A redirect is left to the browser: followed here, its target's page would be drawn under the
+    // first address (an alias's `/connexion`), and Chromium aborts a navigation answered by a
+    // fulfilled 3xx. The request goes out again as it is: a page's redirect carries no state.
+    const response = await route.fetch({ maxRedirects: 0 })
+    if (response.status() >= 300 && response.status() < 400) return route.fallback()
     const body = (await response.text())
       .replace(/<script type="application\/json" id="ssr-[\s\S]*?<\/script>/g, '')
       .replace(/<div id="root">[\s\S]*<\/div>/, '<div id="root"></div>')
