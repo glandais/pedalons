@@ -81,6 +81,12 @@
         "requestNew": "Request a new link"
       }
     },
+    "continueToSite": {
+      "button": "Continue to {siteName}",
+      "stay": "Stay in the app",
+      "message": "You started on {siteName}. It opens in your browser, which may ask you to sign in again.",
+      "passwordChanged": "Password changed"
+    },
     "validation": {
       "passwordMin": "Password must be at least 8 characters",
       "passwordMismatch": "Passwords do not match"

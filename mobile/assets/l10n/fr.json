@@ -81,6 +81,12 @@
         "requestNew": "Demander un nouveau lien"
       }
     },
+    "continueToSite": {
+      "button": "Continuer vers {siteName}",
+      "stay": "Rester dans l'app",
+      "message": "Vous aviez commencé sur le site {siteName}. Il s'ouvre dans votre navigateur, qui peut vous demander de vous connecter à nouveau.",
+      "passwordChanged": "Mot de passe modifié"
+    },
     "validation": {
       "passwordMin": "Le mot de passe doit faire au moins 8 caractères",
       "passwordMismatch": "Les mots de passe ne correspondent pas"
