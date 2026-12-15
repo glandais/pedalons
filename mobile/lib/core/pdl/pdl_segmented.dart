@@ -93,8 +93,25 @@ class PdlSegmented<T> extends StatelessWidget {
   }
 
   /// La largeur de chaque segment, son libellé entier puis son mot le plus
-  /// long, marges comprises, à la taille de texte de la personne.
+  /// long, marges comprises, à la taille de texte de la personne — jamais
+  /// moins que la cible du doigt ([PdlMetrics.tapTarget]) : cinq segments
+  /// serrés à 360 pt laissaient « Météo » à 43 px (ledger `MOB-245`).
   (List<double>, List<double>) _measure(BuildContext context, TextStyle style) {
+    final (List<double> whole, List<double> word) = _measureText(
+      context,
+      style,
+    );
+    double atLeastTarget(double w) => math.max(w, PdlMetrics.tapTarget);
+    return (
+      whole.map(atLeastTarget).toList(),
+      word.map(atLeastTarget).toList(),
+    );
+  }
+
+  (List<double>, List<double>) _measureText(
+    BuildContext context,
+    TextStyle style,
+  ) {
     final List<double> whole = <double>[];
     final List<double> word = <double>[];
     for (final PdlSegment<T> segment in segments) {

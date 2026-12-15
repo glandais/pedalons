@@ -200,6 +200,36 @@ export function runTableCommand(editor: Editor, name: string): boolean | null {
   return REFUSED_IN_TABLE.has(name) && isInTable(editor.state) ? false : null
 }
 
+const isCell = (node: ProseMirrorNode) =>
+  node.type.name === 'tableCell' || node.type.name === 'tableHeader'
+
+/** True when the position resolved in [doc] lies inside a table cell. */
+export function posInTableCell(doc: ProseMirrorNode, pos: number): boolean {
+  const $pos = doc.resolve(Math.max(0, Math.min(pos, doc.content.size)))
+  for (let depth = $pos.depth; depth > 0; depth--) {
+    if (isCell($pos.node(depth))) return true
+  }
+  return false
+}
+
+/**
+ * True when the selection touches a cell — one end in it, or a cell between both ends (a selection
+ * running from a paragraph into a table, a `CellSelection`). A block a cell cannot hold would then
+ * reach that cell too, and the net would refuse it: the site's toolbar greys those buttons
+ * (docs/LEDGER_*.md WEB-315).
+ */
+export function selectionTouchesTable(state: EditorState): boolean {
+  const { doc, selection } = state
+  if (posInTableCell(doc, selection.from) || posInTableCell(doc, selection.to)) return true
+  let found = false
+  doc.nodesBetween(selection.from, selection.to, (node) => {
+    if (found) return false
+    if (isCell(node)) found = true
+    return !found
+  })
+  return found
+}
+
 /** What the app's toolbar needs to know of the table under the caret. */
 export function tableState(state: EditorState) {
   if (!isInTable(state)) {

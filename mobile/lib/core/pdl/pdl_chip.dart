@@ -26,6 +26,8 @@ import '../theme/pdl_typography.dart';
 /// [tone] remplace le primaire de l'état actif par le fond doux d'une famille
 /// métier : une puce qui **choisit** une valeur d'énumération (la pratique
 /// d'un groupe, ledger `MOB-199`) en porte la couleur, comme son badge.
+/// [leading] pose un widget en tête, avant l'icône — l'échantillon de la
+/// couleur d'un tracé (`PdlColorTrack`, ledger `MOB-245`).
 class PdlChip extends StatelessWidget {
   const PdlChip({
     super.key,
@@ -34,6 +36,7 @@ class PdlChip extends StatelessWidget {
     this.onTap,
     this.onRemoved,
     this.icon,
+    this.leading,
     this.trailingIcon,
     this.sortStyle = false,
     this.tone,
@@ -47,6 +50,10 @@ class PdlChip extends StatelessWidget {
   final VoidCallback? onRemoved;
 
   final IconData? icon;
+
+  /// Un widget en tête de la pastille, avant [icon] : un échantillon de
+  /// couleur, décoratif (exclu de la sémantique).
+  final Widget? leading;
 
   /// Une icône après le libellé — le chevron d'une chip qui ouvre une feuille
   /// de choix (la portée). Ignorée quand [onRemoved] pose sa croix.
@@ -83,6 +90,10 @@ class PdlChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          if (leading != null) ...<Widget>[
+            ExcludeSemantics(child: leading),
+            const SizedBox(width: 6),
+          ],
           if (icon != null) ...<Widget>[
             Icon(icon, size: 16, color: foreground),
             const SizedBox(width: 6),

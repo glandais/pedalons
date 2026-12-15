@@ -223,6 +223,7 @@ through one command, which is also the end of `check.sh` and the karoo job of `c
 | Pure logic | `HomeEntriesTest`, `FormattersTest`, `FormatCasesTest`, `ZoneLabelAndGroupTitleTest`, `ItemPhaseTest`, `ModelsTest`, `auth/QrCodeTest` | `homeEntries`, `startOf`, `registeredItems`, sync states, units, departures in the ride's zone, the formats shared with the app and the site (`contracts/format-cases.json`) |
 | Plain JVM | `browse/BrowseStateTest`, `browse/MainUiStateTest`, `browse/MainViewModelTest`, `browse/RouteDetailFactoryTest`, `auth/SessionTest`, `auth/DeviceCodeLoginTest`, `auth/HammerheadLinkWatcherTest`, `auth/TokenExpiryTest`, `data/PedalonsRepositoryTest` (with `support/FakeTokenStore`, `support/TestClock`) | reducer, screen precedence, startup/sign-in sequence (one session per sign-in), single-flight refresh, RFC 8628 loop, repository result mapping |
 | Behaviour | `StartupAndAuthFlowTest`, `NavigationTest`, `SyncTest`, `auth/*ActivityTest` | the real activities driven by the Karoo keys and touch against a `FakeBackend`: texts shown, HTTP requests made, tokens stored, activities started |
+| Karoo engine | `api/KarooEngineContractTest`, `KarooEngineFlowTest` | the real `ktor-client-karoo` engine against `ShadowKarooSystemService`: the `MakeHttpRequest` the system service receives for each call, how its `HttpResponseState` comes back, one consumer added and removed per request, what the rider sees when the service is disconnected, answers in error or never answers (API-190, API-283) |
 | Pixels | `screenshots/ScreenshotCases` (run in `en` and `fr`) | every screen on 480x800 px at 300 dpi (the Karoo's own `wm size` / `wm density`), Android 12 |
 | Listing | `screenshots/StoreScreenshotsTest` | the screenshots published with a release (`metadata/screenshots/`, all but `qrcode.png`): the real screens on demo data, goldens too — a visual change fails until they are re-recorded |
 
@@ -235,6 +236,14 @@ through one command, which is also the end of `check.sh` and the karoo job of `c
   `disconnect`); `AppTestBase.destroy(activity)` / `closeApp()` destroy an activity as the system
   would — Robolectric leaves a finished one alive. What only a real Karoo can tell (which physical
   button sends which code on each screen) is listed in API-190.
+- **The real engine**: every other behaviour test runs on a Ktor `MockEngine` (`AppTestBase` sets
+  `engineFactoryForTests`). A test class switches to the real `ktor-client-karoo` in its own `@Before`
+  (`PedalonsApiClient.engineFactoryForTests = null`, `ShadowKarooSystemService.http =
+  backend::karooAnswer`); the shadow then records each request in `httpRequests` and answers it
+  with a `KarooHttpAnswer` (`Complete`, `Staged`, `Failed`, `Silent`), `connected = false` makes the
+  engine refuse. The same `FakeBackend` levers and `backend.requests` work on both engines; assert
+  that `httpRequests` is not empty, or a test may have slipped back onto the mock. A request left
+  unanswered waits the engine's real 10 s timeout (not configurable from the tests).
 - Test seams in `src/main` (no behaviour): `PedalonsApiClient` takes any Ktor engine through an
   `internal` constructor and `engineFactoryForTests` (null in production); the screens and
   formatters the tests call are `internal` rather than `private`. The screenshot test calls the screens

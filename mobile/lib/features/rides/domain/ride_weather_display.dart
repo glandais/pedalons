@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../core/theme/pdl_icons.dart';
+import '../../../core/units/unit_system.dart';
 import '../../../core/utils/formatters.dart';
 
 /// La seule table de rendu de la météo côté mobile : condition → icône et
@@ -237,8 +238,14 @@ String formatRainAlertShort(WeatherRainAlertDto alert, String? zone) {
       : 'rides.weather.rainAlertShort'.tr(namedArgs: args);
 }
 
+/// En deçà, une distance s'écrirait « 0,0 km » (ou « 0,0 mi ») : zéro au
+/// dixième, l'arrondi de `AppFormatters.formatDistance`, dans l'unité du
+/// lecteur. L'alerte dit alors « dès le départ » (docs/LEDGER_*.md MOB-204).
+const double _atStartLongDistance = 0.05;
+
 /// L'alerte pluie ou neige, en une phrase, son heure dans le fuseau [zone] de
-/// l'entité.
+/// l'entité. Une pluie qui tombe au départ dit « dès le départ », jamais
+/// « à 0,0 km » (docs/LEDGER_*.md MOB-204).
 String formatRainAlert(
   WeatherRainAlertDto alert,
   UnitSystem units,
@@ -253,6 +260,11 @@ String formatRainAlert(
     return snow
         ? 'rides.weather.snowAlert'.tr(namedArgs: args)
         : 'rides.weather.rainAlert'.tr(namedArgs: args);
+  }
+  if (units.longDistance(alert.distance!) < _atStartLongDistance) {
+    return snow
+        ? 'rides.weather.snowAlertAtStart'.tr(namedArgs: args)
+        : 'rides.weather.rainAlertAtStart'.tr(namedArgs: args);
   }
   final Map<String, String> argsAt = <String, String>{
     ...args,

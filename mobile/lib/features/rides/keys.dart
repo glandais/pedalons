@@ -311,6 +311,11 @@ class RideGroupViewKeys {
   /// La pastille d'un groupe dans [bar].
   ValueKey<String> groupChip(String groupId) =>
       _RideGroupKey('groupChip_$groupId');
+
+  /// L'échantillon de la couleur du tracé dans la pastille d'un groupe qui a
+  /// un parcours (ledger `MOB-245`).
+  ValueKey<String> groupChipSwatch(String groupId) =>
+      _RideGroupKey('groupChipSwatch_$groupId');
 }
 
 class _RideRouteKey extends ValueKey<String> {
