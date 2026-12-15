@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **914 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
+Index des **914 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -246,6 +246,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline — en partie, le reste est ouvert
 - [x] [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences — en partie, le reste est ouvert
 - [x] [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue — en partie, le reste est ouvert
+- [x] [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur — en partie, le reste est ouvert
 - [x] [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement — 2026-12-12
 - [x] [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page — en partie, le reste est ouvert
 - [x] [`WEB-309`](ledger/WEB/WEB-309.md) Carte en mode « Météo » au téléphone : la pastille du départ sortait de la carte — 2026-12-11

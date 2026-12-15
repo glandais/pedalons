@@ -24,6 +24,10 @@ Tap **Open in the editor**: the route opens in the editor, and nothing is saved 
 
 ![Three proposals on the map, and the button to open one in the editor](generate-route-proposals)
 
+## Loops prepared overnight
+
+On the website, every night, the generator prepares from the team's usual start (its default start place, otherwise its location) one loop per direction, for road and gravel, around 50, 80 and 110 km. Until you generate anything, these loops show under **Loops prepared overnight** when the start is that one and the finish is **At the start**: a rose of the eight directions, with each loop's distance and its share on the team's roads. Tap a direction to see its loop on the map, then **Open in the editor**. The rose does not appear for MTB, nor when nothing has been prepared.
+
 ## If you get no proposal
 
 ### No route found
