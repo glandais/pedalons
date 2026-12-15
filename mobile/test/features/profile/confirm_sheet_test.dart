@@ -11,7 +11,11 @@ import '../../support/localization.dart';
 void main() {
   setUpAll(loadTestTranslations);
 
-  Future<(Rect, Rect)> open(WidgetTester tester, String label) async {
+  Future<(Rect, Rect)> open(
+    WidgetTester tester,
+    String label, {
+    String? cancelLabel,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -25,6 +29,7 @@ void main() {
               title: 'Titre',
               message: 'Message',
               confirmLabel: label,
+              cancelLabel: cancelLabel,
             ),
             child: const Text('ouvrir'),
           ),
@@ -34,7 +39,7 @@ void main() {
     await tester.tap(find.text('ouvrir'));
     await tester.pumpAndSettle();
     return (
-      tester.getRect(find.text('Annuler')),
+      tester.getRect(find.text(cancelLabel ?? 'Annuler')),
       tester.getRect(find.byKey(keys.profile.confirmDestructiveButton)),
     );
   }
@@ -56,5 +61,30 @@ void main() {
     );
     expect(confirm.bottom, lessThan(cancel.top));
     expect(confirm.width, greaterThan(300));
+  });
+
+  testWidgets('cancelLabel remplace « Annuler » (MOB-206)', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, 'Annuler le voyage', cancelLabel: 'Garder le voyage');
+    expect(find.text('Garder le voyage'), findsOneWidget);
+    expect(find.text('Annuler'), findsNothing);
+  });
+
+  testWidgets('sans cancelLabel, « Annuler » reste', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, 'Supprimer');
+    expect(find.text('Annuler'), findsOneWidget);
+  });
+
+  testWidgets('un libellé de fermeture trop long passe aussi l\'un sous '
+      'l\'autre (MOB-206)', (WidgetTester tester) async {
+    final (Rect cancel, Rect confirm) = await open(
+      tester,
+      'OK',
+      cancelLabel: 'Garder cette très longue publication',
+    );
+    expect(confirm.bottom, lessThan(cancel.top));
   });
 }

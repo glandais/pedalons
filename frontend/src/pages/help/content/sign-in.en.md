@@ -32,7 +32,7 @@ Some teams have their own address. Your account is the same there, and signing i
 2. Sign in as usual. If a session is already open on the main site, choose **Continue as…**.
 3. You come back to the team's page you were on.
 
-<!-- capture: sign-in-team-site — The « Sign in to … » screen opened from a team's own site -->
+![The « Sign in to … » screen opened from a team's own site](sign-in-team-site)
 
 <!-- capture: sign-in-continue-as — The « Continue as … » card -->
 

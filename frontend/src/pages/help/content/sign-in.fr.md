@@ -32,7 +32,7 @@ Certaines équipes ont leur propre adresse. Votre compte y est le même, et la c
 2. Connectez-vous comme d'habitude. Si une session est déjà ouverte sur le site principal, choisissez **Continuer en tant que…**.
 3. Vous revenez sur la page de l'équipe où vous étiez.
 
-<!-- capture: sign-in-team-site — L'écran « Se connecter à … » ouvert depuis le site d'une équipe -->
+![L'écran « Se connecter à … » ouvert depuis le site d'une équipe](sign-in-team-site)
 
 <!-- capture: sign-in-continue-as — La carte « Continuer en tant que … » -->
 

@@ -165,6 +165,11 @@ Future<void> runPostManageAction(
       title: confirm.title,
       message: confirm.message,
       confirmLabel: 'posts.manage.${_label(action)}'.tr(),
+      // « Annuler » à côté de « Annuler … » : le bouton qui ferme dit ce
+      // qu'il garde (docs/LEDGER_*.md MOB-206).
+      cancelLabel: action == PostManageAction.cancel
+          ? 'posts.manage.cancelKeep'.tr()
+          : null,
     );
     if (!ok || !context.mounted) return;
   }

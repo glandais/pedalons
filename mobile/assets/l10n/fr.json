@@ -512,6 +512,7 @@
         "expiresAt": "Expire le {date}",
         "resend": "Renvoyer",
         "revoke": "Annuler l'invitation",
+        "revokeKeep": "Garder l'invitation",
         "revokeConfirm": "Annuler l'invitation envoyée à {email} ?",
         "revoked": "Invitation annulée."
       }
@@ -912,9 +913,11 @@
       "legSpeedDefaultRide": "Passages estimés à {speed}, vitesse par défaut",
       "rainAlert": "Pluie probable ({probability}) vers {time}.",
       "rainAlertAt": "Pluie probable ({probability}) vers {time}, à {distance}.",
+      "rainAlertAtStart": "Pluie probable ({probability}) vers {time}, dès le départ.",
       "rainAlertShort": "Pluie {probability} vers {time}",
       "snowAlert": "Neige probable ({probability}) vers {time}.",
       "snowAlertAt": "Neige probable ({probability}) vers {time}, à {distance}.",
+      "snowAlertAtStart": "Neige probable ({probability}) vers {time}, dès le départ.",
       "snowAlertShort": "Neige {probability} vers {time}",
       "exposureTitle": "Exposition au vent",
       "exposure": {
@@ -1166,6 +1169,7 @@
       "publish": "Publier",
       "unpublish": "Dépublier",
       "cancel": "Annuler la sortie",
+      "cancelKeep": "Garder la sortie",
       "reinstate": "Rétablir",
       "delete": "Supprimer la sortie",
       "restore": "Restaurer la sortie",
@@ -1226,6 +1230,7 @@
       "publish": "Publier",
       "unpublish": "Dépublier",
       "cancel": "Annuler la publication",
+      "cancelKeep": "Garder la publication",
       "reinstate": "Rétablir",
       "delete": "Supprimer la publication",
       "restore": "Restaurer la publication",
@@ -1366,7 +1371,7 @@
       "positionHint": "Les membres ne voient qu'un secteur d'environ 1 km, jamais le point exact.",
       "placePickerTitle": "Position sur la carte",
       "tagsPickerTitle": "Tags de l'annonce",
-      "statusHint": "Un brouillon n'est visible que de vous et du rôle Administrateur de l'équipe."
+      "statusHint": "Un brouillon n'est visible que de vous."
     },
     "manage": {
       "edit": "Modifier l'annonce",
@@ -1486,6 +1491,7 @@
       "publish": "Publier",
       "unpublish": "Dépublier",
       "cancel": "Annuler le voyage",
+      "cancelKeep": "Garder le voyage",
       "reinstate": "Rétablir",
       "delete": "Supprimer le voyage",
       "restore": "Restaurer le voyage",
@@ -2594,7 +2600,7 @@
       "OAUTH_REQUEST_UNSUPPORTED": "Cette demande n'est pas prise en charge",
       "OAUTH_CONSENT_REQUIRED": "Votre accord est à redonner",
       "INSUFFICIENT_SCOPE": "Cette application n'a pas l'autorisation d'effectuer cette action",
-      "ALREADY_REGISTERED": "Vous participez déjà à cette sortie",
+      "ALREADY_REGISTERED": "Vous participez déjà.",
       "AUTHORIZATION_PENDING": "Autorisation en attente, veuillez patienter",
       "BAD_REQUEST": "Requête invalide",
       "BUSINESS_RULE": "Cette action n'est pas autorisée",
@@ -2632,7 +2638,7 @@
       "SOLE_MIGRATED_TEAM_ADMIN": "Vous êtes la seule personne à administrer une équipe venue de biketeam, dont les anciennes adresses redirigent vers elle. Confiez l'administration à un autre membre avant de supprimer votre compte ; pour supprimer l'équipe, l'administration de la plateforme doit d'abord annuler sa bascule sur biketeam.",
       "MIGRATED_TEAM": "Cette équipe est venue de biketeam, dont les anciennes adresses peuvent rediriger vers elle : seule l'administration de la plateforme peut la supprimer.",
       "NOT_FOUND": "La ressource demandée est introuvable",
-      "NOT_REGISTERED": "Vous n'avez pas d'inscription à cette sortie",
+      "NOT_REGISTERED": "Vous ne participez pas.",
       "PASSKEY_NOT_FOUND": "Clé d'accès introuvable",
       "PASSKEY_USER_VERIFICATION_REQUIRED": "Votre appareil n'a pas vérifié votre identité (empreinte, visage ou code), ce que la clé d'accès exige. Activez la vérification sur l'appareil (code, empreinte ou visage) ou utilisez votre téléphone, puis réessayez.",
       "PASSWORD_NOT_SET": "Aucun mot de passe n'est défini pour ce compte",

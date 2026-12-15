@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type {
   CalendarEventsResponse,
+  CentralSignInRequestDto,
   CalendarTokenDto,
   ConfigDto,
   GeneratedRouteDto,
@@ -207,8 +208,29 @@ export const answersFor = (page: string, language: string): Answers => ({
     ? weather()
     : page === 'calendar'
       ? calendar(language)
-      : byPage[page]),
+      : page === 'sign-in'
+        ? teamSite(language)
+        : byPage[page]),
 })
+
+/**
+ * The team site a sign-in comes from: the stack's alias is « Épinglé E2E » on `pin-e2e.localhost`,
+ * production's a club's own name on its own address — the demo club of `language`, on a reserved
+ * domain like the members' addresses.
+ */
+function teamSite(language: string): Answers {
+  const [siteName, siteHost] =
+    language === 'fr'
+      ? ["VC du Lac d'Annecy", 'vc-lac-annecy.example.com']
+      : ['Annecy Lakeside Cycling', 'annecy-lakeside.example.com']
+  return {
+    'GET /api/auth/central/authorize': change<CentralSignInRequestDto>((real) => ({
+      ...real,
+      siteName,
+      siteHost,
+    })),
+  }
+}
 
 /**
  * The calendar's: its feed at production's address, and the events of the club of `language`

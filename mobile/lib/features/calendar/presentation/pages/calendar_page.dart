@@ -555,13 +555,25 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     // Un jour de voyage sans étape mène au voyage, rangé à son premier jour.
     final DateTime? target = month.agendaDayOf(day);
     final int? index = target == null ? null : _indexOfDay(month, target);
-    if (index != null && _agendaController.isAttached) {
+    if (index == null) return;
+    // Sur un téléphone, la grille dépliée laissait à peine une ligne à la
+    // liste : le jour touché défilait sous la grille, hors de vue (Agenda
+    // d'équipe sur Pixel, docs/LEDGER_*.md MOB-205). Toucher un jour qui a des
+    // événements replie donc la grille — **épinglée**, sinon le défilement
+    // qui suit la rouvrirait aussitôt par `_onAgendaScroll` — puis amène la
+    // liste au jour, une fois la place libérée. La poignée la rouvre.
+    setState(() {
+      _collapse = 1;
+      _pinnedCollapsed = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_agendaController.isAttached) return;
       _agendaController.scrollTo(
         index: index,
         duration: PdlMotion.stateChange,
         curve: PdlMotion.stateChangeCurve,
       );
-    }
+    });
   }
 
   /// La bascule part de l'état **visible**, pas du seul repli épinglé : une
