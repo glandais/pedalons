@@ -906,9 +906,11 @@
       "legSpeedDefaultRide": "Passages estimés à {speed}, vitesse par défaut",
       "rainAlert": "Pluie probable ({probability}) vers {time}.",
       "rainAlertAt": "Pluie probable ({probability}) vers {time}, à {distance}.",
+      "rainAlertAtStart": "Pluie probable ({probability}) vers {time}, dès le départ.",
       "rainAlertShort": "Pluie {probability} vers {time}",
       "snowAlert": "Neige probable ({probability}) vers {time}.",
       "snowAlertAt": "Neige probable ({probability}) vers {time}, à {distance}.",
+      "snowAlertAtStart": "Neige probable ({probability}) vers {time}, dès le départ.",
       "snowAlertShort": "Neige {probability} vers {time}",
       "exposureTitle": "Exposition au vent",
       "exposure": {

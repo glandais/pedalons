@@ -6,7 +6,7 @@ Index des **145 entrées ouvertes** et des 81 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+72 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
@@ -79,7 +79,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 - [ ] **P2** [`MOB-135`](ledger/MOB/MOB-135.md) Refonte des écrans de détail : recette sur appareil de `MOB-134` (S) · *recette*
 - [ ] **P3** [`MOB-206`](ledger/MOB/MOB-206.md) Confirmation « Annuler le voyage ? » : « Annuler » et « Annuler le voyage » côte à côte (XS) · *decision*
 - [ ] **P3** [`MOB-205`](ledger/MOB/MOB-205.md) Agenda d'équipe en vue Calendrier : la liste du jour cachée sous la grille dépliée (XS) · *decision*
-- [ ] **P3** [`MOB-204`](ledger/MOB/MOB-204.md) « Pluie probable … à 0,0 mi » pour une pluie au départ (XS) · *decision*
 - [ ] **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression (XS) · *decision*
 - [ ] **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil (S) · *decision*
 
@@ -120,6 +119,10 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - [ ] **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement (S)
 - [ ] **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse) · *decision*
+
+### Refonte de l'affichage : recette sur Pixel du 16 novembre 2026
+
+- [ ] **P3** [`WEB-320`](ledger/WEB/WEB-320.md) « … à 0 km » pour une pluie au départ, sur le site (XS)
 
 ### Refontes d'interface : ce que la recette du 16 novembre 2026 n'a pas vu
 
@@ -410,7 +413,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda
 - **P3** [`MOB-206`](ledger/MOB/MOB-206.md) Confirmation « Annuler le voyage ? » : « Annuler » et « Annuler le voyage » côte à côte
 - **P3** [`MOB-205`](ledger/MOB/MOB-205.md) Agenda d'équipe en vue Calendrier : la liste du jour cachée sous la grille dépliée
-- **P3** [`MOB-204`](ledger/MOB/MOB-204.md) « Pluie probable … à 0,0 mi » pour une pluie au départ
 - **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
 - **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil
 - **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline

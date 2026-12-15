@@ -906,9 +906,11 @@
       "legSpeedDefaultRide": "Passages estimated at {speed}, the default speed",
       "rainAlert": "Rain likely ({probability}) around {time}.",
       "rainAlertAt": "Rain likely ({probability}) around {time}, at {distance}.",
+      "rainAlertAtStart": "Rain likely ({probability}) around {time}, from the start.",
       "rainAlertShort": "Rain {probability} around {time}",
       "snowAlert": "Snow likely ({probability}) around {time}.",
       "snowAlertAt": "Snow likely ({probability}) around {time}, at {distance}.",
+      "snowAlertAtStart": "Snow likely ({probability}) around {time}, from the start.",
       "snowAlertShort": "Snow {probability} around {time}",
       "exposureTitle": "Wind exposure",
       "exposure": {
