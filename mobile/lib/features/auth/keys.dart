@@ -62,6 +62,11 @@ class LoginPageKeys {
   /// « Plus tard », quand la page propose d'abord une clé d'accès.
   final verifyLaterButton = const _LoginPageKey('verifyLaterButton');
 
+  // Après une activation ou une réinitialisation commencée sur le site d'une
+  // équipe : y revenir, ou rester dans l'app (docs/LEDGER_*.md MOB-251).
+  final continueToSiteButton = const _LoginPageKey('continueToSiteButton');
+  final stayInAppButton = const _LoginPageKey('stayInAppButton');
+
   // Mot de passe oublié.
   final forgotEmailField = const _LoginPageKey('forgotEmailField');
   final forgotSubmitButton = const _LoginPageKey('forgotSubmitButton');

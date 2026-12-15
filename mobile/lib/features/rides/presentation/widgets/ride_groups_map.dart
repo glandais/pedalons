@@ -856,6 +856,56 @@ bool rideMapColorsLikeRoute(RideDto ride, RideGroupDto? focusGroup) =>
 RideGroupDto? rideMapWeatherGroup(RideDto ride, RideGroupDto? focusGroup) =>
     focusGroup ?? soloGroupOf(ride) ?? ride.joinedGroup;
 
+/// Le groupe qu'un calque d'un parcours (Pente, Revêtement) ouvre depuis la
+/// vue « Tous » (ledger `MOB-245`) : celui de la personne s'il a un parcours,
+/// sinon le premier de la sortie qui en a un — la règle du site
+/// (`layerGroupDto`, `RideDetailPage.tsx`). `null` : aucun groupe n'a de
+/// parcours.
+RideGroupDto? rideMapLayerGroup(RideDto ride) {
+  final String? mine = ride.joinedGroup?.id;
+  for (final RideGroupDto g in ride.groups) {
+    if (g.id == mine && g.routeSlug != null) return g;
+  }
+  for (final RideGroupDto g in ride.groups) {
+    if (g.routeSlug != null) return g;
+  }
+  return null;
+}
+
+/// Les calques que propose l'interrupteur de la vue « Tous » à côté de son
+/// segment « Parcours » (ledger `MOB-245`, plan 2026-12-11 §3) : la pente
+/// dès qu'un groupe a un parcours ([rideMapLayerGroup]), le revêtement quand
+/// le parcours de ce groupe-là l'a — ces deux-là ouvrent son groupe —, puis
+/// Météo et Difficulté de [modes] (`rideMapColorModes`), qui colorent mon
+/// parcours sans quitter « Tous » (ledgers `MOB-219`, `MOB-224`).
+List<RouteColorBy> rideMapAllViewModes(
+  WidgetRef ref, {
+  required RideKey rideKey,
+  required RideDto ride,
+  required List<RouteColorBy> modes,
+}) {
+  final String? slug = rideMapLayerGroup(ride)?.routeSlug;
+  final RouteDetailDto? route = slug == null
+      ? null
+      : ref
+            .watch(
+              rideRouteGeometryProvider(
+                RouteRef(
+                  teamSlug: ride.team.slug,
+                  rideSlug: rideKey.rideSlug,
+                  routeSlug: slug,
+                ),
+              ),
+            )
+            .value;
+  return <RouteColorBy>[
+    if (slug != null) RouteColorBy.grade,
+    if (route != null && hasTrackSurfaces(route.tracks)) RouteColorBy.surface,
+    for (final RouteColorBy m in modes)
+      if (m.usesWind) m,
+  ];
+}
+
 /// Vrai quand la carte porte des bornes kilométriques : la vue d'un groupe
 /// (sur son seul tracé),
 /// ou une sortie dont tous les groupes roulent le même parcours — un seul
@@ -916,6 +966,13 @@ List<RouteColorBy> rideMapColorModes(
 /// Revêtement | Météo | Difficulté quand elle se colore comme un parcours,
 /// « Parcours | Météo | Difficulté » quand elle garde une couleur par parcours
 /// (ledgers `MOB-224`, `WEB-247`).
+///
+/// Avec [onOpenLayer] — sous la carte encastrée de la vue « Tous », seulement
+/// (ledger `MOB-245`) —, [modes] sont ceux de [rideMapAllViewModes] et un
+/// segment « Parcours » distinct les précède : Pente ou Revêtement pose le
+/// calque et ouvre la vue de [rideMapLayerGroup], Météo et Difficulté restent
+/// sur « Tous ». Le tiroir du plein écran n'en a pas : sa route est figée au
+/// moment du push, la vue ne pourrait pas changer dessous.
 class RideMapColorSwitch extends ConsumerWidget {
   const RideMapColorSwitch({
     super.key,
@@ -925,20 +982,47 @@ class RideMapColorSwitch extends ConsumerWidget {
     required this.modes,
     required this.value,
     this.overMap = false,
+    this.onOpenLayer,
   });
 
   final RideKey rideKey;
   final RideDto ride;
   final RideGroupDto? focusGroup;
 
-  /// Voir [rideMapColorModes] et [resolveRouteColorBy].
+  /// Voir [rideMapColorModes] et [resolveRouteColorBy] — ou
+  /// [rideMapAllViewModes] avec [onOpenLayer].
   final List<RouteColorBy> modes;
   final RouteColorBy value;
   final bool overMap;
 
+  /// Ouvre la vue d'un groupe dans un calque, depuis « Tous » ; le mode est
+  /// déjà écrit dans [rideMapColorModeProvider]. Ignoré sur la vue d'un
+  /// groupe.
+  final void Function(RideGroupDto group, RouteColorBy mode)? onOpenLayer;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool layered = !rideMapColorsLikeRoute(ride, focusGroup);
+    final void Function(RideGroupDto, RouteColorBy)? open = onOpenLayer;
+    if (open != null && focusGroup == null && layered) {
+      return RouteColorModeSwitch(
+        modes: modes,
+        // Pente ou Revêtement ne colorent rien sur « Tous » : « Parcours ».
+        value: value.usesWind && modes.contains(value) ? value : null,
+        overMap: overMap,
+        onRoutes: () => setRideMapLayeredMode(ref, rideKey, RouteColorBy.grade),
+        onChanged: (RouteColorBy v) {
+          if (v.usesWind) {
+            _layeredWind(ref, v);
+            return;
+          }
+          final RideGroupDto? group = rideMapLayerGroup(ride);
+          if (group == null) return;
+          ref.read(rideMapColorModeProvider(rideKey).notifier).state = v;
+          open(group, v);
+        },
+      );
+    }
     return RouteColorModeSwitch(
       modes: modes,
       value: value,
@@ -949,13 +1033,19 @@ class RideMapColorSwitch extends ConsumerWidget {
           ref.read(rideMapColorModeProvider(rideKey).notifier).state = v;
           return;
         }
-        setRideMapLayeredMode(ref, rideKey, v);
-        // Le vent est celui de mon groupe : son profil sous les yeux.
-        final RideGroupDto? group = rideMapWeatherGroup(ride, focusGroup);
-        if (v.usesWind && group != null) {
-          selectRideGroup(ref, rideKey, group.id);
-        }
+        _layeredWind(ref, v);
       },
     );
+  }
+
+  /// Un mode choisi sur une carte à une couleur par parcours : Météo ou
+  /// Difficulté colorent mon parcours, et la sélection va à mon groupe.
+  void _layeredWind(WidgetRef ref, RouteColorBy v) {
+    setRideMapLayeredMode(ref, rideKey, v);
+    // Le vent est celui de mon groupe : son profil sous les yeux.
+    final RideGroupDto? group = rideMapWeatherGroup(ride, focusGroup);
+    if (v.usesWind && group != null) {
+      selectRideGroup(ref, rideKey, group.id);
+    }
   }
 }

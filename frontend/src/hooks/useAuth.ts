@@ -5,6 +5,7 @@ import i18next from 'i18next'
 import { useMantineColorScheme } from '@mantine/core'
 import { useAuthStore } from '../store/authStore'
 import { usePreferencesStore, hydrateAnonymousPreferences } from '../store/preferencesStore'
+import { adoptPreferredLanguage } from '@/i18n/languageChoice'
 import { mapThemePreference } from '../lib/theme'
 import {
   useGetMe,
@@ -75,7 +76,8 @@ export function useAuth() {
         setColorScheme(serverColorScheme)
       }
       if (backendUser.language && backendUser.language !== i18next.language) {
-        void i18next.changeLanguage(backendUser.language)
+        // Also written to the lang cookie, for a first render in it next time (docs/LEDGER_*.md WEB-314).
+        void adoptPreferredLanguage(backendUser.language)
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

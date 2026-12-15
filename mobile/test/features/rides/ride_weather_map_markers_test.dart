@@ -4,6 +4,7 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/rides/domain/ride_weather_display.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_weather_map_markers.dart';
 import 'package:pedalons/keys.dart';
 
@@ -334,5 +335,84 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  // Une pluie au départ ne s'écrit jamais « à 0,0 km » ni « à 0,0 mi » : la
+  // phrase dit « dès le départ » (docs/LEDGER_*.md MOB-204).
+  group('pluie au départ (MOB-204)', () {
+    WeatherRainAlertDto at(double meters, {String condition = 'RAIN'}) =>
+        leg.rainAlert!.copyWith(distance: meters, condition: condition);
+
+    test('à 0 m : « dès le départ »', () {
+      expect(
+        formatRainAlert(at(0), UnitSystem.metric, 'Europe/Paris'),
+        'Pluie probable (70 %) vers 22:05, dès le départ.',
+      );
+    });
+
+    test('la neige au départ suit la même règle', () {
+      expect(
+        formatRainAlert(
+          at(0, condition: 'SNOW'),
+          UnitSystem.metric,
+          'Europe/Paris',
+        ),
+        'Neige probable (70 %) vers 22:05, dès le départ.',
+      );
+    });
+
+    test('à 60 m en impérial, « 0,0 mi » une fois arrondi : dès le départ', () {
+      final String sentence = formatRainAlert(
+        at(60),
+        UnitSystem.imperial,
+        'Europe/Paris',
+      );
+      expect(sentence, 'Pluie probable (70 %) vers 22:05, dès le départ.');
+      expect(sentence, isNot(contains('0,0')));
+    });
+
+    test('à 100 m en métrique, « 0,1 km » : la distance reste dite', () {
+      expect(
+        formatRainAlert(at(100), UnitSystem.metric, 'Europe/Paris'),
+        'Pluie probable (70 %) vers 22:05, à 0,1 km.',
+      );
+    });
+
+    test('à 15 km : inchangé', () {
+      expect(
+        formatRainAlert(at(15000), UnitSystem.metric, 'Europe/Paris'),
+        'Pluie probable (70 %) vers 22:05, à 15,0 km.',
+      );
+    });
+
+    testWidgets(
+      'la feuille de la goutte et sa pastille disent « dès le départ »',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: PedalonsTheme.build(Brightness.light),
+            home: Scaffold(
+              body: RideWeatherRainDetails(
+                alert: at(0),
+                units: UnitSystem.imperial,
+                timezone: 'Europe/Paris',
+              ),
+            ),
+          ),
+        );
+
+        const String sentence =
+            'Pluie probable (70 %) vers 22:05, dès le départ.';
+        expect(find.text(sentence), findsOneWidget);
+        expect(find.textContaining('0,0'), findsNothing);
+        expect(
+          markers(
+            of: leg.copyWith(rainAlert: at(0)),
+            units: UnitSystem.imperial,
+          ).last.semanticLabel,
+          sentence,
+        );
+      },
+    );
   });
 }

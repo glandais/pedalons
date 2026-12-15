@@ -165,10 +165,16 @@ export function MarkdownEditor({
     return true
   }
 
+  // The placeholder is read through a ref: Tiptap configures its extensions once, when the editor
+  // is created, so a string handed to Placeholder would keep the language of the first render.
+  // docs/LEDGER_*.md WEB-313.
+  const placeholderText = placeholder || t('editor.placeholder')
+  const placeholderRef = useRef(placeholderText)
+
   const editor = useEditor({
     extensions: [
       ...markdownEditorExtensions({
-        placeholder: placeholder || t('editor.placeholder'),
+        placeholder: () => placeholderRef.current,
         resizableTables: true,
       }),
       AssetNode,
@@ -235,6 +241,17 @@ export function MarkdownEditor({
     lastEmitted.current = value
     editor.commands.setContent(markdownToEditor(value), { emitUpdate: false })
   }, [value, editor, debouncedOnChange])
+
+  // A new placeholder (a language change with the form open) only shows once ProseMirror redraws
+  // its decorations. An empty transaction does it: Placeholder recomputes them on every view update
+  // with its default options (`showOnlyCurrent: true`, no `includeChildren` — don't change those
+  // without revisiting this), and `preventUpdate` keeps it from reaching onUpdate, hence onChange.
+  useEffect(() => {
+    if (placeholderRef.current === placeholderText) return
+    placeholderRef.current = placeholderText
+    if (!editor || editor.isDestroyed) return
+    editor.view.dispatch(editor.state.tr.setMeta('preventUpdate', true))
+  }, [placeholderText, editor])
 
   // Update editable state when disabled changes
   useEffect(() => {

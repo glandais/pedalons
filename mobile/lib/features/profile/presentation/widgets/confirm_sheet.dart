@@ -19,11 +19,18 @@ import '../../../../keys.dart';
 ///
 /// [leading] montre, au-dessus du message, ce que l'action vise quand un nom
 /// ne suffit pas à le reconnaître — la puce d'un tag.
+///
+/// [cancelLabel] remplace « Annuler » sur le bouton qui ferme sans rien faire.
+/// À passer quand l'action commence elle-même par « Annuler » : « Annuler » et
+/// « Annuler le voyage » côte à côte ne disent plus lequel garde le voyage. Le
+/// bouton dit alors ce qu'il garde : « Garder le voyage » (docs/LEDGER_*.md
+/// MOB-206).
 Future<bool> confirmDestructive(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmLabel,
+  String? cancelLabel,
   Widget? leading,
 }) async {
   final bool? confirmed = await PdlSheet.show<bool>(
@@ -65,6 +72,7 @@ Future<bool> confirmDestructive(
             padding: const EdgeInsets.all(PdlSpacing.section),
             child: _ConfirmActions(
               confirmLabel: confirmLabel,
+              cancelLabel: cancelLabel ?? 'common.cancel'.tr(),
               onCancel: () => Navigator.of(sheetContext).pop(false),
               onConfirm: () => Navigator.of(sheetContext).pop(true),
             ),
@@ -76,17 +84,20 @@ Future<bool> confirmDestructive(
   return confirmed ?? false;
 }
 
-/// « Annuler » et l'action, côte à côte ; l'une sous l'autre, en pleine
-/// largeur, quand le libellé de l'action ne tient pas dans une moitié
-/// (« Supprimer définitivement ») : une action irréversible se lit en entier.
+/// « Annuler » (ou « Garder … ») et l'action, côte à côte ; l'une sous
+/// l'autre, en pleine largeur, quand l'un des deux libellés ne tient pas dans
+/// une moitié (« Supprimer définitivement ») : une action irréversible se lit
+/// en entier.
 class _ConfirmActions extends StatelessWidget {
   const _ConfirmActions({
     required this.confirmLabel,
+    required this.cancelLabel,
     required this.onCancel,
     required this.onConfirm,
   });
 
   final String confirmLabel;
+  final String cancelLabel;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
@@ -94,9 +105,12 @@ class _ConfirmActions extends StatelessWidget {
   static const double _buttonPadding = 32;
 
   bool _fits(BuildContext context, double width) =>
-      pdlTextWidth(context, confirmLabel, context.pdlText.button) +
-          _buttonPadding <=
-      width;
+      <String>[confirmLabel, cancelLabel].every(
+        (String label) =>
+            pdlTextWidth(context, label, context.pdlText.button) +
+                _buttonPadding <=
+            width,
+      );
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -106,9 +120,10 @@ class _ConfirmActions extends StatelessWidget {
         (constraints.maxWidth - PdlSpacing.chipGap) / 2,
       );
       final Widget cancel = PdlButton(
-        label: 'common.cancel'.tr(),
+        label: cancelLabel,
         variant: PdlButtonVariant.outline,
         fullWidth: !sideBySide,
+        wrapLabel: !sideBySide,
         onPressed: onCancel,
       );
       final Widget confirm = PdlButton(

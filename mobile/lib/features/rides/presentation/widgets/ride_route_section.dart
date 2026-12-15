@@ -50,7 +50,9 @@ import 'ride_groups_map.dart';
 /// * **sortie sans groupe** — [group] nul : le parcours de la sortie ;
 /// * **plusieurs groupes, vue « Tous »** — [group] le groupe sélectionné,
 ///   [actions] faux : toutes les couches, la pilule du groupe affiché, et
-///   « Parcours | Météo | Difficulté » quand la personne est inscrite dans un groupe
+///   « Parcours | Pente | Revêtement » qui ouvrent un groupe dans ce calque
+///   ([onOpenLayer], ledger `MOB-245`), puis « Météo | Difficulté » quand la
+///   personne est inscrite dans un groupe
 ///   qui a une prévision : le vent sur le parcours de **son** groupe
 ///   ([weatherLeg], le leg de ce groupe-là) —, « Profil du groupe
 ///   sélectionné » ([profileTitle]) ; ni « Détails » ni légende — le groupe affiché se choisit par sa carte de groupe (KIT §8).
@@ -65,6 +67,7 @@ class RideRouteSection extends ConsumerStatefulWidget {
     this.group,
     this.focusGroup,
     this.onGroupTapped,
+    this.onOpenLayer,
     this.weatherLeg,
     this.weatherAttribution,
     this.cursorDistance,
@@ -90,6 +93,12 @@ class RideRouteSection extends ConsumerStatefulWidget {
   /// Le toucher d'un autre tracé sur la vue d'un groupe
   /// ([RideGroupsMap.onGroupTapped]).
   final ValueChanged<RideGroupDto>? onGroupTapped;
+
+  /// Sur la vue « Tous » d'une sortie à plusieurs groupes : un calque Pente ou
+  /// Revêtement choisi sous la carte ouvre la vue de ce groupe
+  /// ([RideMapColorSwitch.onOpenLayer], ledger `MOB-245`). L'interrupteur
+  /// devient « Parcours | Pente | Revêtement | Météo | Difficulté ».
+  final void Function(RideGroupDto group, RouteColorBy mode)? onOpenLayer;
 
   /// Le leg météo de [group] — à plusieurs groupes, celui du groupe où la
   /// personne est inscrite, quel que soit le groupe sélectionné
@@ -177,6 +186,16 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
       modes,
     );
     final RideGroupDto? weatherGroup = rideMapWeatherGroup(ride, focus);
+    // Sur « Tous », les calques d'un parcours à côté de « Parcours » (ledger
+    // `MOB-245`) : un seul calque suffit à montrer l'interrupteur.
+    final bool opensLayers =
+        widget.onOpenLayer != null && focus == null && !likeRoute;
+    final List<RouteColorBy> switchModes = opensLayers
+        ? rideMapAllViewModes(ref, rideKey: rideKey, ride: ride, modes: modes)
+        : modes;
+    final bool showsSwitch = opensLayers
+        ? switchModes.isNotEmpty
+        : modes.length > 1;
 
     const EdgeInsets side = EdgeInsets.symmetric(
       horizontal: PdlSpacing.section,
@@ -201,7 +220,7 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
               cursorDistance: widget.cursorDistance,
             ),
           ),
-          if (modes.length > 1)
+          if (showsSwitch)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 PdlSpacing.section,
@@ -214,8 +233,9 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
                 rideKey: rideKey,
                 ride: ride,
                 focusGroup: focus,
-                modes: modes,
+                modes: switchModes,
                 value: colorBy,
+                onOpenLayer: opensLayers ? widget.onOpenLayer : null,
               ),
             ),
           if (routeSlug != null) ...<Widget>[

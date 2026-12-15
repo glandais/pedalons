@@ -107,20 +107,33 @@ class MapColorModeSwitch<T> extends StatelessWidget {
 /// [modes] vient de `routeColorModes`, [value] de `resolveRouteColorBy`. Avec
 /// un seul mode proposé — la pente —, il n'y a rien à choisir : rien ne se
 /// rend.
+///
+/// [onRoutes] posé — la vue « Tous » d'une sortie à plusieurs groupes (ledger
+/// `MOB-245`, comme `WEB-310` au site) —, un segment « Parcours » distinct
+/// ouvre l'interrupteur, avant les [modes] : la couleur des couches, quand
+/// la pente y est un calque. [value] `null` le choisit ; [layered] ne
+/// renomme alors plus la pente.
 class RouteColorModeSwitch extends StatelessWidget {
   const RouteColorModeSwitch({
     super.key,
     required this.modes,
     required this.value,
     required this.onChanged,
+    this.onRoutes,
     this.semanticLabel,
     this.overMap = false,
     this.layered = false,
   });
 
   final List<RouteColorBy> modes;
-  final RouteColorBy value;
+
+  /// Le mode choisi ; `null` : le segment « Parcours » ([onRoutes]).
+  final RouteColorBy? value;
   final ValueChanged<RouteColorBy> onChanged;
+
+  /// Le choix du segment « Parcours », qu'il ajoute en tête ; `null` : pas
+  /// de segment « Parcours » distinct.
+  final VoidCallback? onRoutes;
 
   /// Ce que l'interrupteur colore, pour les lecteurs d'écran, déjà traduit.
   /// `null` : « le profil et le tracé ».
@@ -134,23 +147,35 @@ class RouteColorModeSwitch extends StatelessWidget {
   /// appelle « Parcours », pas « Pente » (docs/LEDGER_*.md MOB-224).
   final bool layered;
 
+  /// La clé du segment « Parcours », celle du site (`'routes'`).
+  static const String routesMode = 'routes';
+
   @override
-  Widget build(BuildContext context) => MapColorModeSwitch<RouteColorBy>(
-    options: <MapColorModeOption<RouteColorBy>>[
-      for (final RouteColorBy mode in modes)
-        MapColorModeOption<RouteColorBy>(
-          key: keys.routeDetail.colorByMode(mode.name),
-          value: mode,
-          label: layered && mode == RouteColorBy.grade
-              ? 'rides.routeSection.title'.tr()
-              : _label(mode),
-        ),
-    ],
-    value: value,
-    onChanged: onChanged,
-    semanticLabel: semanticLabel ?? 'routes.surfaceDetail.colorBy'.tr(),
-    overMap: overMap,
-  );
+  Widget build(BuildContext context) {
+    final VoidCallback? routes = onRoutes;
+    return MapColorModeSwitch<RouteColorBy?>(
+      options: <MapColorModeOption<RouteColorBy?>>[
+        if (routes != null)
+          MapColorModeOption<RouteColorBy?>(
+            key: keys.routeDetail.colorByMode(routesMode),
+            value: null,
+            label: 'rides.routeSection.title'.tr(),
+          ),
+        for (final RouteColorBy mode in modes)
+          MapColorModeOption<RouteColorBy?>(
+            key: keys.routeDetail.colorByMode(mode.name),
+            value: mode,
+            label: layered && routes == null && mode == RouteColorBy.grade
+                ? 'rides.routeSection.title'.tr()
+                : _label(mode),
+          ),
+      ],
+      value: value,
+      onChanged: (RouteColorBy? v) => v == null ? routes?.call() : onChanged(v),
+      semanticLabel: semanticLabel ?? 'routes.surfaceDetail.colorBy'.tr(),
+      overMap: overMap,
+    );
+  }
 
   static String _label(RouteColorBy mode) => switch (mode) {
     RouteColorBy.grade => 'routes.surfaceDetail.grade'.tr(),
