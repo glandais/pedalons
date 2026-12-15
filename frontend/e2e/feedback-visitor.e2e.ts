@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { waitForIssue } from './support/fakeGithub'
 import { expect, test, unique } from './support/fixtures'
 import { hydrated, pageHydrated } from './support/ui'
 
@@ -6,8 +7,11 @@ import { hydrated, pageHydrated } from './support/ui'
  * « Signaler un problème » and the automatic error reports without a session (docs/LEDGER_*.md
  * ISSUE-5), from the login page: whoever cannot sign in is who needs them most.
  *
- * GitHub is not involved: the stack configures no repository, so what is sent stays in the
- * database. The per-address limits are raised in docker-compose.e2e.yml.
+ * GitHub is part of the journey through the stack's fake-github (docker-compose.e2e.yml, 8.): the
+ * backend publishes there with a placeholder token, every 2 s, and the tests read the issue back —
+ * labelled `visitor`, titled without a word the visitor typed, the text in a code block. The
+ * per-address limits are raised in docker-compose.e2e.yml: the fourth report refused is proven by
+ * the backend tests (FeedbackVisitorResourceTest) and checked by hand in production.
  */
 
 const FEEDBACK = '/api/feedback'
@@ -37,6 +41,16 @@ async function failInOurCode(page: Page, message: string) {
     error.stack = `TypeError: ${text}\n    at Xe (${window.location.origin}/assets/LoginPage-Bx1_aZ9q.js:1:2345)`
     void Promise.reject(error)
   }, message)
+}
+
+/**
+ * Letters only: the error fingerprint blanks digits, so a marker made of them would fold every run's
+ * error into the first run's issue.
+ */
+function letters(): string {
+  return Array.from({ length: 12 }, () =>
+    String.fromCharCode(97 + Math.floor(Math.random() * 26))
+  ).join('')
 }
 
 /** Nothing that identifies: no time zone, no user agent in full, failed API calls only. */
@@ -121,4 +135,39 @@ test("a visitor's unhandled error is reported, unless they opted out", async ({ 
   await failInOurCode(page, unique('silence'))
   await page.waitForTimeout(500) // an absence: time for a request that must not leave
   expect(reported).toEqual([first])
+})
+
+test("a visitor's report becomes a quoted GitHub issue", async ({ page }) => {
+  const marker = letters()
+  const dialog = await openForm(page)
+  await dialog
+    .getByLabel("Que s'est-il passé ?", { exact: true })
+    .fill(`@octocat ${marker} impossible de me connecter, écrivez à jane@doe.fr`)
+  const responded = page.waitForResponse((r) => new URL(r.url()).pathname === FEEDBACK)
+  await dialog.getByRole('button', { name: 'Envoyer' }).click()
+  expect((await responded).status()).toBe(204)
+
+  const issue = await waitForIssue((i) => i.body.includes(marker))
+  expect(issue.labels).toEqual(expect.arrayContaining(['feedback', 'bug', 'web', 'visitor']))
+  // Nothing the visitor typed in the title: GitHub renders it outside any block.
+  expect(issue.title).toBe('[Bug][web] Sans session · /connexion')
+  expect(issue.body.startsWith('```\n@octocat')).toBe(true)
+  expect(issue.body).toContain('Sans session')
+  expect(issue.body).toMatch(/Chrome \d+ · \w+/)
+  expect(issue.body).not.toContain('jane@doe.fr')
+  expect(issue.body).not.toContain('Mozilla')
+})
+
+test("a visitor's unhandled error becomes a crash issue", async ({ page }) => {
+  const marker = letters()
+  await page.goto('/connexion')
+  await pageHydrated(page)
+  const responded = page.waitForResponse((r) => new URL(r.url()).pathname === ERRORS)
+  await failInOurCode(page, `boom ${marker}`)
+  expect((await responded).status()).toBe(204)
+
+  const issue = await waitForIssue((i) => i.labels.includes('crash') && i.body.includes(marker))
+  expect(issue.labels).toEqual(expect.arrayContaining(['crash', 'web', 'visitor']))
+  expect(issue.title).toBe('[crash][web] TypeError · sans session')
+  expect(issue.body).toContain(`\`\`\`\nTypeError: boom ${marker}\n\`\`\``)
 })

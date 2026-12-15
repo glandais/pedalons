@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -33,7 +34,10 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>What a visitor without a session wrote comes from anyone at all (docs/LEDGER_*.md ISSUE-5): it
  * goes into a code block, where no mention notifies, no image loads, and whoever reads the issue —
- * a person or an agent — sees quoted text rather than instructions.
+ * a person or an agent — sees quoted text rather than instructions. Its title holds none of it:
+ * GitHub renders a title outside any block, so it is made of what the server knows (kind, platform,
+ * reduced screen, an error type shaped like an identifier) and never of the visitor's words or of an
+ * error message, which anyone can make up.
  */
 @ApplicationScoped
 public class FeedbackIssueRenderer {
@@ -42,6 +46,10 @@ public class FeedbackIssueRenderer {
   static final int MAX_BODY = 60_000;
 
   private static final int TITLE_EXCERPT = 80;
+
+  /** An error type kept in a visitor's title: an identifier, nothing a sentence could hide in. */
+  private static final Pattern ERROR_TYPE = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$.]{0,79}");
+
   private static final DateTimeFormatter DATE =
       DateTimeFormatter.ofPattern("d MMM yyyy HH:mm", Locale.FRENCH)
           .withZone(ZoneId.of("Europe/Paris"));
@@ -90,7 +98,12 @@ public class FeedbackIssueRenderer {
     }
     String body = withLogs(head.toString(), logs(report.getLogs()));
     return new Issue(
-        "[" + kind + "][" + platform + "] " + excerpt(title(message, error, context)),
+        "["
+            + kind
+            + "]["
+            + platform
+            + "] "
+            + (visitor ? visitorTitle(error, context) : excerpt(title(message, error, context))),
         body,
         labels(
             visitor,
@@ -112,6 +125,23 @@ public class FeedbackIssueRenderer {
     return context.route() == null ? "Sans description" : "Sans description, " + context.route();
   }
 
+  /** « Sans session · TypeError · /connexion »: nothing the visitor typed. */
+  private static String visitorTitle(@Nullable ClientErrorDto error, ClientContextDto context) {
+    StringBuilder t = new StringBuilder("Sans session");
+    if (error != null) {
+      t.append(" · ").append(errorType(error));
+    }
+    if (context.route() != null) {
+      t.append(" · ").append(VisitorRedactor.route(context.route()));
+    }
+    return t.toString();
+  }
+
+  static String errorType(ClientErrorDto error) {
+    String type = error.type().strip();
+    return ERROR_TYPE.matcher(type).matches() ? type : "Erreur";
+  }
+
   public Issue signature(ErrorSignature signature, ErrorOccurrence occurrence) {
     ClientContextDto context = read(occurrence.getContext(), ClientContextDto.class);
     ClientErrorDto error = read(occurrence.getError(), ClientErrorDto.class);
@@ -130,7 +160,14 @@ public class FeedbackIssueRenderer {
     head.append("### Erreur\n\n").append(errorBlock(error, visitor));
     String body = withLogs(head.toString(), logs(occurrence.getLogs()));
     return new Issue(
-        "[crash][" + platform + "] " + excerpt(signature.getTitle()),
+        // From the occurrence shown, not signature.title: the first caller, maybe a visitor, wrote
+        // it.
+        "[crash]["
+            + platform
+            + "] "
+            + (visitor
+                ? errorType(error) + " · sans session"
+                : excerpt(error.type() + ": " + error.message())),
         body,
         // The signature spans domains; the label is the one of the occurrence shown, which tells
         // staging from prod when both publish to the same repository.

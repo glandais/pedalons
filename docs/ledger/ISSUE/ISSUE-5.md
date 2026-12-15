@@ -4,9 +4,9 @@ title: "Visiteurs non connectés"
 status: open
 kind: recette
 priority: P2
-e2e: web:green
+e2e: web:written
 recette: browser:done prod:todo
-verified: 2026-12-12
+verified: 2026-12-15
 ---
 
 ## Livré
@@ -38,7 +38,53 @@ inventée rouvrirait une issue à volonté, `FeedbackService.trustedVersion`) ; 
 calcule avant le masquage propre aux visiteurs, sinon un membre et un visiteur auraient deux issues pour la même erreur ;
 `VisitorRedactor`, `visitorContext.ts` et, depuis `ISSUE-11`, `visitor_context.dart` changent ensemble.
 
+**Corrigé** le 2026-12-15, en suivant le parcours jusqu'à GitHub (audit et décisions : branche
+`sleepytoken/2026-12-14-signaler-un-probl-me-pour-les-visiteurs`) :
+
+- **Titre d'issue** : celui d'une issue née d'un visiteur reprenait les 80 premiers caractères de son texte, ou
+  `type: message` d'une erreur que n'importe qui peut fabriquer — hors du bloc de code, là où une mention notifie.
+  Il ne porte plus que ce que le serveur sait : `[Bug][web] Sans session · TypeError · /connexion`,
+  `[crash][web] TypeError · sans session` ; le type n'est repris que s'il a la forme d'un identifiant, sinon
+  « Erreur » (`FeedbackIssueRenderer`). Le titre d'une issue de plantage vient de l'occurrence montrée, plus de
+  `error_signatures.title`, que le premier visiteur venu a pu écrire. Titres des membres inchangés.
+- **Message blanc** : dix espaces passaient `@Size(min = 10)` puis devenaient `""` — suggestion vide acceptée,
+  bloc vide. Un message blanc vaut maintenant absence de message ; la suggestion sans texte répond 400, membre
+  comme visiteur (`FeedbackService.submit`). Pas de changement de contrat.
+- **Panne de GitHub** : le client REST `github` gardait le mappeur d'exceptions par défaut, si bien qu'une
+  réponse ≥ 400 levait une `WebApplicationException` que `GitHubIssueClient` ne convertissait pas : la tentative
+  n'était pas comptée (ligne `PENDING` à vie) et la passe du worker s'arrêtait à la première panne.
+  `quarkus.rest-client.github.disable-default-mapper=true`, et `call()` convertit quand même.
+- La cadence du worker est `pedalons.feedback.github.every` (30 s ; 2 s sur la pile e2e).
+
+**Ce que les tests prouvent** (écrits le 2026-12-15, pas encore lancés) — avec un faux GitHub HTTP derrière le vrai
+`GitHubIssueClient`, sans appel réel ni identifiant (jetons `fake-token-for-tests`, `fake-e2e-github-token`) :
+
+- `GitHubIssueClientTest` : sur le fil, `POST /repos/{owner}/{repo}/issues` avec `Authorization: Bearer …`,
+  `User-Agent`, `X-GitHub-Api-Version` et le JSON `title` / `body` / `labels` ; numéro lu ; commentaire,
+  réouverture, statut fermé et sa date ; toute réponse 401/404/422/502 ou un serveur injoignable devient
+  `GitHubException`, sans le jeton dans le message ; sans jeton ou dépôt, aucun appel.
+- `FeedbackVisitorJourneyTest`, de la requête HTTP à l'issue : labels `feedback`/`bug`/`web`/domaine/`visitor`,
+  titre neutre, texte en bloc, rien de personnel dans ce qui transite ; erreur d'un visiteur → issue de plantage
+  titrée par son seul type ; écran d'erreur → les deux issues se citent ; ce que les compteurs refusent n'arrive
+  jamais à GitHub (3 signalements, 1 plantage) ; une panne coûte une tentative sans arrêter la passe, la suivante
+  publie ; message blanc.
+- `feedback-visitor.e2e.ts` (pile e2e, service `fake-github`) : depuis `/connexion`, un signalement devient une
+  issue `[Bug][web] Sans session · /connexion` dont le corps commence par le bloc cité, sans l'adresse e-mail ni
+  l'agent utilisateur complet ; une erreur non gérée devient `[crash][web] TypeError · sans session`.
+- Déjà couverts : accès sans session, refus sans message, limites par adresse et par domaine, 128 Ko, ordre et
+  plafond des issues de plantage (`FeedbackVisitorResourceTest`).
+
+**Reste à vérifier à la main** : l'adresse lue derrière le vrai Caddy et le vrai Traefik (point 1 ci-dessous) ; le
+rendu sur le vrai GitHub, labels créés, et **si une mention dans un titre notifie** (point 2 : si non, un extrait du
+texte sans `@` ni `#` pourrait revenir au titre pour faciliter le tri) ; l'app (point 3). Le compteur par adresse
+est aussi par domaine, et le domaine vient de `X-Forwarded-Host` : vérifier que Caddy le réécrit, sinon un client
+multiplierait son quota par le nombre de domaines.
+
 ## Reste à faire
+
+0. **Lancer les tests écrits le 2026-12-15** : `cd backend && mvn test -Dtest='GitHubIssueClientTest,FeedbackVisitorJourneyTest,FeedbackVisitorResourceTest,FeedbackResourceTest'`,
+   puis `scripts/e2e.sh build all && scripts/e2e.sh up && scripts/e2e.sh test feedback-visitor` (pile
+   reconstruite : le backend lit la nouvelle cadence, `fake-github` est nouveau). Verts, passer `e2e` à `web:green`.
 
 Recette en production (ou sur staging pour le 8), là où les seuils ne sont pas relevés comme sur la pile e2e
 (`docker-compose.e2e.yml` les porte à 1 000) et où l'IP vient du vrai Traefik :

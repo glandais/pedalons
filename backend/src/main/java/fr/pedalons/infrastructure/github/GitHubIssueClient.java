@@ -5,6 +5,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ProcessingException;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import java.time.Instant;
 import java.util.List;
@@ -112,6 +113,12 @@ public class GitHubIssueClient {
       response = request.get();
     } catch (ProcessingException e) {
       throw new GitHubException("GitHub " + what + " failed: " + e.getMessage(), e);
+    } catch (WebApplicationException e) {
+      // The REST client's default exception mapper throws on any status >= 400 before the Response
+      // is handed back; unconverted, the worker would neither count the attempt nor go on with the
+      // next row (docs/LEDGER_*.md ISSUE-5). Off in application.properties, kept for a client built
+      // by hand.
+      throw new GitHubException("GitHub " + what + " answered " + e.getResponse().getStatus(), e);
     }
     try (response) {
       // Read as text: GitHub answers application/vnd.github+json, which not every reader claims.

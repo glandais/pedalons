@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * Publishes feedback to the private GitHub repository.
  *
  * <ul>
- *   <li>every 30 s: opens the issues of new error signatures (at most {@code
+ *   <li>every 30 s ({@code pedalons.feedback.github.every}): opens the issues of new error signatures (at most {@code
  *       max-new-issues-per-day} a day, those only visitors saw last and fewer, docs/LEDGER_*.md
  *       ISSUE-5), then of the written reports, and reopens the issues of
  *       regressions;
@@ -82,7 +82,9 @@ public class FeedbackGithubWorker {
   @Inject ErrorSignatureRepository errorSignatureRepository;
   @Inject ErrorOccurrenceRepository errorOccurrenceRepository;
 
-  @Scheduled(every = "30s", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
+  @Scheduled(
+      every = "${pedalons.feedback.github.every:30s}",
+      concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
   void tick() {
     try {
       publishPending();

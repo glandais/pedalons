@@ -102,13 +102,16 @@ public class FeedbackService {
   @Public
   @Transactional
   public void submit(FeedbackRequest request) {
-    @Nullable String message = request.message() == null ? null : request.message().strip();
+    // Blank is absent: ten spaces pass @Size(min = 10), then strip to nothing (docs/LEDGER_*.md
+    // ISSUE-5).
+    @Nullable String message =
+        request.message() == null || request.message().isBlank() ? null : request.message().strip();
     if (request.kind() == FeedbackKind.SUGGESTION && message == null) {
       throw new ValidationException(ErrorCode.VALIDATION, null, null);
     }
     @Nullable User user = pedalonsContext.getUserNullable();
     if (user == null) {
-      if ((message == null || message.isEmpty()) && request.error() == null) {
+      if (message == null && request.error() == null) {
         throw new ValidationException(ErrorCode.VALIDATION, null, null);
       }
       admitVisitorReport();
