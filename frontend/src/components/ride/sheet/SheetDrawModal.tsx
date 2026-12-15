@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconFlag } from '@tabler/icons-react'
@@ -124,11 +125,11 @@ export function SheetDrawModal({
             planner({ initialStart: start })
           )}
         </Box>
-        <Group justify="space-between">
-          <Text size="sm" c="dimmed">
-            {t('routes.create.form.pointCount', { count: pointCount })}
-          </Text>
-          <Group gap="xs">
+        <Text size="sm" c="dimmed">
+          {t('routes.create.form.pointCount', { count: pointCount })}
+        </Text>
+        <StickyActions in="modal">
+          <Group gap="xs" justify="flex-end">
             {/* Never a dead button: absent without a placed finish, or for a loop (docs/LEDGER_*.md WEB-260) */}
             {finish && (
               <Button
@@ -151,7 +152,7 @@ export function SheetDrawModal({
               {t('rides.sheet.draw.use')}
             </Button>
           </Group>
-        </Group>
+        </StickyActions>
       </Stack>
       <ConfirmDialog
         isOpen={confirming}

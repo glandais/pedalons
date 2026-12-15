@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -196,14 +197,16 @@ export function OAuthClientFormModal({
               </Button>
             </Group>
           </Stack>
-          <Group justify="flex-end" mt="md">
-            <Button variant="default" onClick={onClose}>
-              {t('profile.applications.form.cancel')}
-            </Button>
-            <Button type="submit" loading={pending}>
-              {t('profile.applications.form.save')}
-            </Button>
-          </Group>
+          <StickyActions in="modal">
+            <Group justify="flex-end">
+              <Button variant="default" onClick={onClose}>
+                {t('profile.applications.form.cancel')}
+              </Button>
+              <Button type="submit" loading={pending}>
+                {t('profile.applications.form.save')}
+              </Button>
+            </Group>
+          </StickyActions>
         </Stack>
       </form>
     </Modal>

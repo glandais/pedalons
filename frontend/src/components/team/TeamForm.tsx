@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useNavigate } from 'react-router-dom'
 import { invalidateTeamDashboard, invalidateTeamEventTimes } from '@/lib/teamDashboardCache'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
@@ -515,22 +516,24 @@ export function TeamForm({
           </>
         )}
 
-        <Group justify="flex-end" pt="md">
-          <Button
-            variant="default"
-            component={PrefetchLink}
-            to={create ? paths.teams() : paths.team(teamSlug!)}
-          >
-            {t('actions.cancelAction')}
-          </Button>
-          <Button
-            type="submit"
-            disabled={mutation.isPending || geocoding || !form.isValid()}
-            loading={mutation.isPending}
-          >
-            {getSubmitButtonText()}
-          </Button>
-        </Group>
+        <StickyActions in="page">
+          <Group justify="flex-end">
+            <Button
+              variant="default"
+              component={PrefetchLink}
+              to={create ? paths.teams() : paths.team(teamSlug!)}
+            >
+              {t('actions.cancelAction')}
+            </Button>
+            <Button
+              type="submit"
+              disabled={mutation.isPending || geocoding || !form.isValid()}
+              loading={mutation.isPending}
+            >
+              {getSubmitButtonText()}
+            </Button>
+          </Group>
+        </StickyActions>
       </Stack>
 
       <ConfirmDialog

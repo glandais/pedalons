@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { VisibilitySelector } from '@/components/visibility/VisibilitySelector'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 import { Visibility } from '@/api/dto'
@@ -656,14 +657,16 @@ export function TripEditor({
           ))}
         </Tabs>
 
-        <Group justify="flex-end" pt="md">
-          <Button variant="default" onClick={onCancel}>
-            {cancelButtonText || t('actions.cancelAction')}
-          </Button>
-          <Button type="submit" disabled={isPending || !form.isValid()} loading={isPending}>
-            {submitButtonText || t('actions.save')}
-          </Button>
-        </Group>
+        <StickyActions in="page">
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onCancel}>
+              {cancelButtonText || t('actions.cancelAction')}
+            </Button>
+            <Button type="submit" disabled={isPending || !form.isValid()} loading={isPending}>
+              {submitButtonText || t('actions.save')}
+            </Button>
+          </Group>
+        </StickyActions>
 
         <RoutePickerModal
           isOpen={showRoutePickerModal}

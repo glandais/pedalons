@@ -961,21 +961,36 @@ body {
   }
 }
 
-/* « Annuler » / « Enregistrer » of the route form in a fullscreen dialog (docs/LEDGER_*.md WEB-336):
-   stuck at the foot of the dialog, which scrolls. The negative margins reach its edges over the
-   body's padding; under the dialog's own header (1000). */
-.route-editor-sticky-actions {
+/* Actions of a long form, stuck at the foot of what scrolls (`StickyActions`, docs/LEDGER_*.md WEB-336).
+   Global, not a module: the stylesheet of a lazy page's module arrives after the first server render. */
+.sticky-actions {
   position: sticky;
   bottom: 0;
-  z-index: 100;
-  margin: 0 calc(-1 * var(--mb-padding, var(--mantine-spacing-md)))
-    calc(-1 * var(--mb-padding, var(--mantine-spacing-md)));
-  padding: var(--mantine-spacing-sm) var(--mb-padding, var(--mantine-spacing-md))
-    calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
+  z-index: 50;
+  padding: var(--mantine-spacing-sm) 0 calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--mantine-color-default-border);
   background-color: var(--mantine-color-body);
 }
+/* In a dialog the negative margins reach its edges over the body's padding. */
+.sticky-actions--modal {
+  margin: 0 calc(-1 * var(--mb-padding, var(--mantine-spacing-md)))
+    calc(-1 * var(--mb-padding, var(--mantine-spacing-md)));
+  padding-inline: var(--mb-padding, var(--mantine-spacing-md));
+}
 /* A field reached with the keyboard stops above the bar, not under it. */
-.mantine-Modal-content:has(.route-editor-sticky-actions) {
+.mantine-Modal-content:has(.sticky-actions--modal) {
   scroll-padding-bottom: 80px;
+}
+html:has(.sticky-actions--page) {
+  scroll-padding-bottom: 120px;
+}
+/* A phone on its side, or its keyboard open: under the site's header, the bar would leave too little
+   of the form to read. */
+@media (max-height: 480px) {
+  .sticky-actions--page {
+    position: static;
+  }
+  html:has(.sticky-actions--page) {
+    scroll-padding-bottom: 0;
+  }
 }

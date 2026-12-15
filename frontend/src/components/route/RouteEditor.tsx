@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { VisibilitySelector } from '@/components/visibility/VisibilitySelector'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 import { TeamRole, Visibility } from '@/api/dto'
@@ -377,6 +378,29 @@ export function RouteEditor({
     }
   })
 
+  const actions = (
+    <>
+      {showCancelButton && (
+        <Button variant="default" onClick={onCancel} disabled={isPending}>
+          {cancelButtonText || t('actions.cancelAction')}
+        </Button>
+      )}
+      <Button
+        type="submit"
+        disabled={
+          isPending ||
+          !form.isValid() ||
+          plannerBusy ||
+          (isCreateMode && sourceMode === 'gpx' && !gpxFile) ||
+          (isCreateMode && sourceMode === 'planner' && plannerPoints.length < 2)
+        }
+        loading={isPending}
+      >
+        {submitButtonText || t('routes.create.submit')}
+      </Button>
+    </>
+  )
+
   return (
     <form
       onSubmit={(event) => {
@@ -636,31 +660,15 @@ export function RouteEditor({
         />
 
         {/* Submit Buttons */}
-        <Group
-          justify="flex-end"
-          pt={stickyActions ? undefined : 'md'}
-          className={stickyActions ? 'route-editor-sticky-actions' : undefined}
-          data-testid="route-editor-actions"
-        >
-          {showCancelButton && (
-            <Button variant="default" onClick={onCancel} disabled={isPending}>
-              {cancelButtonText || t('actions.cancelAction')}
-            </Button>
-          )}
-          <Button
-            type="submit"
-            disabled={
-              isPending ||
-              !form.isValid() ||
-              plannerBusy ||
-              (isCreateMode && sourceMode === 'gpx' && !gpxFile) ||
-              (isCreateMode && sourceMode === 'planner' && plannerPoints.length < 2)
-            }
-            loading={isPending}
-          >
-            {submitButtonText || t('routes.create.submit')}
-          </Button>
-        </Group>
+        {stickyActions ? (
+          <StickyActions in="modal">
+            <Group justify="flex-end">{actions}</Group>
+          </StickyActions>
+        ) : (
+          <Group justify="flex-end" pt="md">
+            {actions}
+          </Group>
+        )}
       </Stack>
     </form>
   )

@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
@@ -173,14 +174,16 @@ export function AdContactModal({
             </Text>
           </Stack>
 
-          <Group justify="flex-end">
-            <Button variant="default" onClick={handleClose}>
-              {t('actions.cancelAction')}
-            </Button>
-            <Button type="submit" loading={mutation.isPending} disabled={outOfBounds}>
-              {failure ? t('generic.retry') : t('ads.contact.send')}
-            </Button>
-          </Group>
+          <StickyActions in="modal">
+            <Group justify="flex-end">
+              <Button variant="default" onClick={handleClose}>
+                {t('actions.cancelAction')}
+              </Button>
+              <Button type="submit" loading={mutation.isPending} disabled={outOfBounds}>
+                {failure ? t('generic.retry') : t('ads.contact.send')}
+              </Button>
+            </Group>
+          </StickyActions>
         </Stack>
       </form>
     </Modal>

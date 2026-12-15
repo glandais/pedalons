@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -417,20 +418,6 @@ export function RouteRetouchModal({
             >
               {t('routeRetouch.more')}
             </Button>
-            <Group gap="xs" wrap="wrap">
-              {onEdit && (
-                <Button
-                  variant="default"
-                  onClick={edit}
-                  disabled={quotaSpent || retouch.isPlaceholder}
-                >
-                  {t('routeRetouch.edit')}
-                </Button>
-              )}
-              <Button onClick={open} disabled={quotaSpent || retouch.isPlaceholder}>
-                {openLabel ?? t('routeRetouch.open')}
-              </Button>
-            </Group>
           </Group>
           {/* The quota's reason, the GPX import and the day it starts again (WEB-227) */}
           {quotaSpent && plannerQuota?.limit != null ? (
@@ -517,6 +504,25 @@ export function RouteRetouchModal({
             </MapPanelContext.Provider>
           </Box>
         </SimpleGrid>
+        {/* Out of the results: on a phone the proposals push them off the screen, and the map follows */}
+        {!error && candidates.length > 0 && answer && (
+          <StickyActions in="modal">
+            <Group gap="xs" wrap="wrap" justify="flex-end">
+              {onEdit && (
+                <Button
+                  variant="default"
+                  onClick={edit}
+                  disabled={quotaSpent || retouch.isPlaceholder}
+                >
+                  {t('routeRetouch.edit')}
+                </Button>
+              )}
+              <Button onClick={open} disabled={quotaSpent || retouch.isPlaceholder}>
+                {openLabel ?? t('routeRetouch.open')}
+              </Button>
+            </Group>
+          </StickyActions>
+        )}
       </Stack>
     </Modal>
   )

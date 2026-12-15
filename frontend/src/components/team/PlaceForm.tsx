@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useRef, useState } from 'react'
 import { useForm } from '@mantine/form'
 import { zodFormValidator } from '@/lib/formUtils'
@@ -14,7 +15,7 @@ import {
   Button,
   Text,
   Modal,
-  Box,
+  Space,
 } from '@mantine/core'
 import {
   useCreatePlace,
@@ -240,19 +241,22 @@ export function PlaceForm({ teamSlug, place, onClose, onSaved }: PlaceFormProps)
           </Group>
         </Stack>
       </form>
-      <Box mt="md">
-        <Button variant="default" onClick={onClose}>
-          {t('actions.cancelAction')}
-        </Button>
-        <Button
-          type="submit"
-          form="place-form"
-          disabled={mutation.isPending || geocoding || !form.isValid()}
-          loading={mutation.isPending}
-        >
-          {isEditing ? t('actions.save') : t('places.form.create')}
-        </Button>
-      </Box>
+      <Space h="md" />
+      <StickyActions in="modal">
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose}>
+            {t('actions.cancelAction')}
+          </Button>
+          <Button
+            type="submit"
+            form="place-form"
+            disabled={mutation.isPending || geocoding || !form.isValid()}
+            loading={mutation.isPending}
+          >
+            {isEditing ? t('actions.save') : t('places.form.create')}
+          </Button>
+        </Group>
+      </StickyActions>
     </Modal>
   )
 }

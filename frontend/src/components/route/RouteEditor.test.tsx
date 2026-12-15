@@ -1,6 +1,6 @@
 import { useEffect, type Ref } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { TeamDetailDto } from '@/api/dto'
@@ -126,12 +126,11 @@ describe('sticky actions (WEB-336)', () => {
 
   it('sticks « Annuler » and « Enregistrer » only when the dialog asks for it', () => {
     renderEditor({ stickyActions: true })
-    expect(screen.getByTestId('route-editor-actions')).toHaveClass('route-editor-sticky-actions')
+    expect(within(screen.getByTestId('sticky-actions')).getAllByRole('button')).toHaveLength(2)
     cleanup()
     renderEditor()
-    expect(screen.getByTestId('route-editor-actions')).not.toHaveClass(
-      'route-editor-sticky-actions'
-    )
+    expect(screen.queryByTestId('sticky-actions')).toBeNull()
+    expect(screen.getByRole('button', { name: 'save' })).toBeTruthy()
   })
 })
 

@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
@@ -215,14 +216,16 @@ export function FeedbackModal() {
             </Collapse>
           </Stack>
 
-          <Group justify="flex-end">
-            <Button variant="default" onClick={handleClose}>
-              {t('actions.cancelAction')}
-            </Button>
-            <Button type="submit" loading={mutation.isPending}>
-              {failure ? t('generic.retry') : t('feedback.send')}
-            </Button>
-          </Group>
+          <StickyActions in="modal">
+            <Group justify="flex-end">
+              <Button variant="default" onClick={handleClose}>
+                {t('actions.cancelAction')}
+              </Button>
+              <Button type="submit" loading={mutation.isPending}>
+                {failure ? t('generic.retry') : t('feedback.send')}
+              </Button>
+            </Group>
+          </StickyActions>
         </Stack>
       </form>
     </Modal>

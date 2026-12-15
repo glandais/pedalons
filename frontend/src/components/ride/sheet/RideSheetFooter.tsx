@@ -1,6 +1,9 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { ActionIcon, Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { IconTrash } from '@tabler/icons-react'
+import { useResponsive } from '@/hooks/useResponsive'
 import { Status } from '@/api/dto'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { useFormattedDate } from '@/utils/dateFormat'
@@ -45,6 +48,7 @@ export interface RideSheetFooterProps {
 export function RideSheetFooter(props: RideSheetFooterProps) {
   const { t, i18n } = useTranslation()
   const { formatTime } = useFormattedDate()
+  const { isMobile } = useResponsive()
   const [confirmingReload, setConfirmingReload] = useState(false)
   const { mode, status, state, dirty, valid, exists, busy, groupsWithoutRoute } = props
   // What the form lacks, in words (« le lieu de départ »): empty when only the generic can be said
@@ -118,99 +122,116 @@ export function RideSheetFooter(props: RideSheetFooterProps) {
         : t('rides.sheet.footer.publishChanges')
 
   return (
-    <Stack gap="sm" pt="md" data-testid="sheet-footer">
-      {conflict && (
-        <Alert color="orange" data-testid="sheet-footer-conflict">
-          <Group justify="space-between" wrap="nowrap" gap="sm">
-            <Text size="sm">{t('rides.sheet.footer.conflict')}</Text>
-            <Button
-              size="xs"
-              variant="default"
-              data-testid="sheet-footer-reload"
-              onClick={() => (dirty ? setConfirmingReload(true) : props.onReload())}
-            >
-              {t('rides.sheet.footer.reload')}
-            </Button>
-          </Group>
-        </Alert>
-      )}
-      <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-        <Stack gap={2}>
-          <Group gap="xs" align="center">
-            <Text
-              size="sm"
-              c={tone}
-              role="status"
-              aria-live="polite"
-              data-testid="sheet-footer-state"
-            >
-              {message}
-            </Text>
-            {state.kind === 'error' && props.onRetry && (
+    <StickyActions in="page" data-testid="sheet-footer">
+      <Stack gap="sm">
+        {conflict && (
+          <Alert color="orange" data-testid="sheet-footer-conflict">
+            <Group justify="space-between" wrap="nowrap" gap="sm">
+              <Text size="sm">{t('rides.sheet.footer.conflict')}</Text>
               <Button
-                size="compact-xs"
+                size="xs"
                 variant="default"
-                data-testid="sheet-footer-retry"
-                onClick={props.onRetry}
+                data-testid="sheet-footer-reload"
+                onClick={() => (dirty ? setConfirmingReload(true) : props.onReload())}
               >
-                {t('rides.sheet.footer.retry')}
+                {t('rides.sheet.footer.reload')}
+              </Button>
+            </Group>
+          </Alert>
+        )}
+        <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+          <Stack gap={2}>
+            <Group gap="xs" align="center">
+              <Text
+                size="sm"
+                c={tone}
+                role="status"
+                aria-live="polite"
+                data-testid="sheet-footer-state"
+              >
+                {message}
+              </Text>
+              {state.kind === 'error' && props.onRetry && (
+                <Button
+                  size="compact-xs"
+                  variant="default"
+                  data-testid="sheet-footer-retry"
+                  onClick={props.onRetry}
+                >
+                  {t('rides.sheet.footer.retry')}
+                </Button>
+              )}
+            </Group>
+            {groupsWithoutRoute > 0 && (
+              <Text size="xs" c="dimmed" data-testid="sheet-footer-upcoming">
+                {t('rides.sheet.footer.upcoming', { count: groupsWithoutRoute })}
+              </Text>
+            )}
+          </Stack>
+          <Group gap="xs">
+            {mode === 'draft' &&
+              exists &&
+              (isMobile ? (
+                // An icon on a phone: with its label the stuck bar took a row more
+                <ActionIcon
+                  variant="subtle"
+                  color="danger"
+                  size="input-sm"
+                  aria-label={t('rides.sheet.footer.deleteDraft')}
+                  data-testid="sheet-delete-draft"
+                  disabled={props.disabled || busy}
+                  onClick={props.onDeleteDraft}
+                >
+                  <IconTrash size={18} />
+                </ActionIcon>
+              ) : (
+                <Button
+                  variant="subtle"
+                  color="danger"
+                  data-testid="sheet-delete-draft"
+                  disabled={props.disabled || busy}
+                  onClick={props.onDeleteDraft}
+                >
+                  {t('rides.sheet.footer.deleteDraft')}
+                </Button>
+              ))}
+            {mode === 'edit' && (
+              <Button
+                variant="default"
+                data-testid="sheet-discard"
+                disabled={!dirty || busy}
+                onClick={props.onDiscard}
+              >
+                {t('rides.sheet.footer.discard')}
               </Button>
             )}
+            <Button variant="default" data-testid="sheet-close" onClick={props.onClose}>
+              {t('actions.close')}
+            </Button>
+            <Button
+              data-testid="sheet-publish"
+              disabled={props.disabled || conflict || !valid || busy || (mode === 'edit' && !dirty)}
+              loading={busy}
+              onClick={props.onPublish}
+            >
+              {publishLabel}
+            </Button>
           </Group>
-          {groupsWithoutRoute > 0 && (
-            <Text size="xs" c="dimmed" data-testid="sheet-footer-upcoming">
-              {t('rides.sheet.footer.upcoming', { count: groupsWithoutRoute })}
-            </Text>
-          )}
-        </Stack>
-        <Group gap="xs">
-          {mode === 'draft' && exists && (
-            <Button
-              variant="subtle"
-              color="danger"
-              data-testid="sheet-delete-draft"
-              disabled={props.disabled || busy}
-              onClick={props.onDeleteDraft}
-            >
-              {t('rides.sheet.footer.deleteDraft')}
-            </Button>
-          )}
-          {mode === 'edit' && (
-            <Button
-              variant="default"
-              data-testid="sheet-discard"
-              disabled={!dirty || busy}
-              onClick={props.onDiscard}
-            >
-              {t('rides.sheet.footer.discard')}
-            </Button>
-          )}
-          <Button variant="default" data-testid="sheet-close" onClick={props.onClose}>
-            {t('actions.close')}
-          </Button>
-          <Button
-            data-testid="sheet-publish"
-            disabled={props.disabled || conflict || !valid || busy || (mode === 'edit' && !dirty)}
-            loading={busy}
-            onClick={props.onPublish}
-          >
-            {publishLabel}
-          </Button>
         </Group>
-      </Group>
-      <ConfirmDialog
-        testId="sheet-reload-dialog"
-        isOpen={confirmingReload}
-        onClose={() => setConfirmingReload(false)}
-        onConfirm={() => {
-          setConfirmingReload(false)
-          props.onReload()
-        }}
-        title={t('rides.sheet.footer.reload')}
-        message={t('rides.sheet.footer.reloadConfirm')}
-        confirmText={t('rides.sheet.footer.reload')}
-        variant="warning"
-      />
-    </Stack>
+        <ConfirmDialog
+          testId="sheet-reload-dialog"
+          isOpen={confirmingReload}
+          onClose={() => setConfirmingReload(false)}
+          onConfirm={() => {
+            setConfirmingReload(false)
+            props.onReload()
+          }}
+          title={t('rides.sheet.footer.reload')}
+          message={t('rides.sheet.footer.reloadConfirm')}
+          confirmText={t('rides.sheet.footer.reload')}
+          variant="warning"
+        />
+      </Stack>
+    </StickyActions>
   )
 }

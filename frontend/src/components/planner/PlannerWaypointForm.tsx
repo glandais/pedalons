@@ -1,3 +1,4 @@
+import { StickyActions } from '@/components/common/StickyActions'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -188,14 +189,20 @@ function FormBody({
           </Stack>
         )}
 
-        {/* Wraps on a narrow screen rather than cutting « Supprimer le point de parcours » */}
-        <Group justify={mode === 'edit' && onDelete ? 'space-between' : 'flex-end'} gap="xs">
-          {mode === 'edit' && onDelete && (
-            <Button variant="light" color="red" onClick={onDelete} disabled={busy}>
-              {t('planner.waypoint.form.delete')}
-            </Button>
-          )}
-          <Group gap="xs" wrap="nowrap" ml="auto">
+        {/* Out of the stuck bar: on a phone its label took a second row there */}
+        {mode === 'edit' && onDelete && (
+          <Button
+            variant="light"
+            color="red"
+            onClick={onDelete}
+            disabled={busy}
+            style={{ alignSelf: 'flex-start' }}
+          >
+            {t('planner.waypoint.form.delete')}
+          </Button>
+        )}
+        <StickyActions in="modal">
+          <Group gap="xs" justify="flex-end">
             <Button variant="default" onClick={onClose}>
               {t('actions.cancelAction')}
             </Button>
@@ -203,7 +210,7 @@ function FormBody({
               {mode === 'create' ? t('planner.waypoint.form.add') : t('actions.save')}
             </Button>
           </Group>
-        </Group>
+        </StickyActions>
       </Stack>
     </form>
   )
