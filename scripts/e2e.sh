@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end test stack: a full application (traefik + SSR frontend + backend + postgres + MinIO +
-# imgproxy + mailpit + osm-route-details + static-map) on an empty database, next to — never instead of — the
+# imgproxy + mailpit + fake-github + osm-route-details + static-map) on an empty database, next to — never instead of — the
 # workstation stack.
 #
 #   scripts/e2e.sh build [all|frontend|backend]  build the tribly-e2e images (build.sh + .env.e2e)
@@ -137,7 +137,8 @@ up() {
   compose restart varnish
   wait_for "http://localhost:$HTTP_PORT/api/config"
   wait_for "http://localhost:$HTTP_PORT/" 60
-  echo "e2e: stack up — app http://localhost:$HTTP_PORT, mailpit http://localhost:$E2E_MAILPIT_PORT"
+  wait_for "http://localhost:$E2E_FAKE_GITHUB_PORT/_fake/health"
+  echo "e2e: stack up — app http://localhost:$HTTP_PORT, mailpit http://localhost:$E2E_MAILPIT_PORT, fake-github http://localhost:$E2E_FAKE_GITHUB_PORT/_fake/issues"
 }
 
 run_tests() {

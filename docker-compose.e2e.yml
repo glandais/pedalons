@@ -28,6 +28,10 @@
 #   7. static-map, the thumbnail renderer: the base file's service is enough (network `pedalons`,
 #      no published port, STATIC_MAP_URL in .env.e2e). Like osm-route-details it is the stack's own, never
 #      borrowed.
+#   8. fake-github, a GitHub issues API of a few lines (frontend/e2e/fake-github/server.mjs): the
+#      feedback worker publishes there, never to api.github.com, with a placeholder token only that
+#      server reads, and the tests read the issues back through GET /_fake/issues, as they read mail
+#      through mailpit (docs/LEDGER_*.md ISSUE-5). Everything in memory: `e2e.sh reset` empties it.
 services:
   backend:
     env_file: !override
@@ -46,6 +50,16 @@ services:
       PEDALONS_FEEDBACK_VISITOR_MAX_PER_DOMAIN_DAY: "1000"
       PEDALONS_FEEDBACK_VISITOR_ERRORS_MAX_PER_HOUR: "1000"
       PEDALONS_FEEDBACK_VISITOR_ERRORS_MAX_PER_DOMAIN_DAY: "1000"
+      # Feedback is published to fake-github (8. above), every 2 s so that a test sees its issue. The
+      # token is no secret: a placeholder only fake-github ever receives, the URL being redirected in
+      # the same place. The daily caps on crash issues are lifted like the counters above: the suite
+      # and its reruns of the day share one database.
+      QUARKUS_REST_CLIENT_GITHUB_URL: http://fake-github:8080
+      PEDALONS_FEEDBACK_GITHUB_REPO: pedalons/e2e-feedback
+      PEDALONS_FEEDBACK_GITHUB_TOKEN: fake-e2e-github-token
+      PEDALONS_FEEDBACK_GITHUB_EVERY: 2s
+      PEDALONS_FEEDBACK_ERRORS_MAX_NEW_ISSUES_PER_DAY: "1000"
+      PEDALONS_FEEDBACK_VISITOR_ERRORS_MAX_NEW_ISSUES_PER_DAY: "1000"
       # Small map thumbnails, drawn about fifteen times faster: no test looks at their pixels
       # (docs/LEDGER_*.md API-266). scripts/recette.sh, where people do, asks for production's size.
       STATIC_MAP_SIZE: ${E2E_STATIC_MAP_SIZE:-128}
@@ -93,6 +107,27 @@ services:
     # (mobile/patrol_test/ad_contact_delivery_failed_test.dart, docs/LEDGER_*.md MOB-47).
     environment:
       MP_ENABLE_CHAOS: "true"
+
+  fake-github:
+    image: node:26.14.0-alpine
+    container_name: ${ENV_NAME}-fake-github
+    restart: unless-stopped
+    user: node
+    # The directory, never the file alone: a file mounted by itself is detached by an editor's `mv`.
+    volumes:
+      - ./frontend/e2e/fake-github:/srv:ro
+    command: ["node", "/srv/server.mjs"]
+    environment:
+      FAKE_GITHUB_TOKEN: fake-e2e-github-token
+    networks:
+      - pedalons
+    ports:
+      - "127.0.0.1:${E2E_FAKE_GITHUB_PORT:?set it in .env.e2e}:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/_fake/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
   osm-route-details:
     extends:

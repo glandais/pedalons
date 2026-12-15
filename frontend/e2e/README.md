@@ -3,7 +3,9 @@
 Playwright, against the **real application**: the SSR frontend and the backend images behind
 traefik, with postgres, MinIO, imgproxy, osm-route-details and mailpit — the deployment's `docker-compose.yml` plus the
 `docker-compose.e2e.yml` overlay. Nothing is mocked: logins read their OTP and verification links
-from mailpit, data is seeded through the REST API.
+from mailpit, data is seeded through the REST API. The one stand-in is `fake-github`
+(`fake-github/server.mjs`), the GitHub issues API the feedback worker publishes to: a placeholder
+token, nothing leaves for api.github.com, and the tests read the issues back (docs/LEDGER_*.md ISSUE-5).
 
 ## Running
 
@@ -17,7 +19,8 @@ scripts/e2e.sh build frontend   # after a code change: rebuild an image, then `u
 scripts/e2e.sh down
 ```
 
-The app is on http://localhost:8190, mailpit on http://localhost:18025 — every port is offset from
+The app is on http://localhost:8190, mailpit on http://localhost:18025, the feedback issues on
+http://localhost:18026/_fake/issues — every port is offset from
 the workstation stack (`tribly-local`), so both run side by side. Nothing is borrowed from
 the workstation stack: osm-route-details and static-map run in the e2e stack itself.
 The map thumbnails are drawn small there (448 px instead of 2688, ledger `API-266`), so that the suite
@@ -243,6 +246,8 @@ helper — reuse before writing a new one, and keep journey-only helpers in thei
   (routes.config.ts), `fillPath`.
 - `mailpit.ts` — `mailbox` + `waitForNewMail` (text of the next mail), `mailsTo` (headers and every
   part), `otpCodeIn`, `linkTokenIn`.
+- `fakeGithub.ts` — `issues` (what fake-github received, with comments), `waitForIssue(predicate)`
+  (polls up to 30 s: the stack publishes every 2 s).
 - `ui.ts` — `hydrated(locator)` before clicking a server-rendered control, `pageHydrated`,
   `watchHydration` (hydration errors, uncaught page errors, discarded server markup), `toasts`,
   `watchToasts` (every toast shown, where a retrying `toHaveCount(0)` would pass vacuously),
@@ -250,7 +255,7 @@ helper — reuse before writing a new one, and keep journey-only helpers in thei
   `browser.newContext()`), `entityCard`, `actionsMenu` / `openActionsMenu` (a detail page's
   « Options de gestion » chevron), `escapeRegExp`, `startsWith`.
 - `stack.ts` — where the e2e stack answers (`stack`, read from `.env.e2e`; `E2E_BASE_URL` /
-  `E2E_MAILPIT_URL` override it), `storageStatePath`, `seedPath`.
+  `E2E_MAILPIT_URL` / `E2E_FAKE_GITHUB_URL` override it), `storageStatePath`, `seedPath`.
 - `domains.ts` — multi-tenancy: `hostHeader`, `onHost` / `hostGet` / `hostPost` / `hostPut` /
   `hostStatus`, `registerOn` / `loginOn` / `signInOn`, `otherDomain`, `newTeamOn`, `pinnedTeam`,
   `pinnedAlias`, `hostDocument`, `plannerSite`.
