@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **914 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **915 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -757,6 +757,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-84`](ledger/OPS/OPS-84.md) osm-route-details : cols, selles et sommets nommés le long d'un parcours — 2026-12-15
 - [x] [`OPS-83`](ledger/OPS/OPS-83.md) Fond cycling-style épinglé sur sa version exacte — 2026-12-15
 - [x] [`OPS-82`](ledger/OPS/OPS-82.md) Durée de la CI : E2E en quatre, build Android à part, plus de run annulé sur develop — 2026-12-11
 - [x] [`OPS-81`](ledger/OPS/OPS-81.md) static-map 1.1.1 : cycling-style 1.1.1, tuiles lues dans la planète de la pile partagée — 2026-12-11
