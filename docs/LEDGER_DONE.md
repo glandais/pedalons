@@ -2,18 +2,20 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **911 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **914 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
 - [x] [`MOB-253`](ledger/MOB/MOB-253.md) Une feuille tombe sur un encart de clavier aberrant — 2026-12-15
+- [x] [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site — en partie, le reste est ouvert
 - [x] [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS — en partie, le reste est ouvert
 - [x] [`MOB-249`](ledger/MOB/MOB-249.md) L'app demande toujours l'API en français, quelle que soit sa langue — 2026-12-12
 - [x] [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes — en partie, le reste est ouvert
 - [x] [`MOB-247`](ledger/MOB/MOB-247.md) Un rafraîchissement raté laisse l'app « connectée » sans session — 2026-12-12
 - [x] [`MOB-246`](ledger/MOB/MOB-246.md) Segments du profil coupés au milieu du mot en grande taille de texte — 2026-12-12
+- [x] [`MOB-245`](ledger/MOB/MOB-245.md) App : sur « Tous », un calque qui choisit son groupe, et la couleur du tracé dans la pastille — en partie, le reste est ouvert
 - [x] [`MOB-244`](ledger/MOB/MOB-244.md) App : choisir un groupe sur la page d'une sortie sans changer de page — 2026-12-14
 - [x] [`MOB-243`](ledger/MOB/MOB-243.md) Éditeurs : « heure de Paris (08:00 chez vous) » affiché à tort — 2026-12-11
 - [x] [`MOB-242`](ledger/MOB/MOB-242.md) Tableau de bord d'équipe de l'app : blocs vides à reprendre du site — 2026-12-11
@@ -50,6 +52,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-209`](ledger/MOB/MOB-209.md) Le compteur de relectures de la météo se remet à zéro — 2026-12-01
 - [x] [`MOB-208`](ledger/MOB/MOB-208.md) Relire la météo d'une sortie ou d'un voyage tant qu'elle est indisponible — 2026-12-01
 - [x] [`MOB-207`](ledger/MOB/MOB-207.md) Chevrons et points de parcours au rendu vérifié, plein écran Android — 2026-12-01
+- [x] [`MOB-206`](ledger/MOB/MOB-206.md) Confirmation « Annuler le voyage ? » : « Annuler » et « Annuler le voyage » côte à côte — 2026-12-15
+- [x] [`MOB-205`](ledger/MOB/MOB-205.md) Agenda d'équipe en vue Calendrier : la liste du jour cachée sous la grille dépliée — 2026-12-15
+- [x] [`MOB-204`](ledger/MOB/MOB-204.md) « Pluie probable … à 0,0 mi » pour une pluie au départ — 2026-12-15
 - [x] [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175 — 2026-12-08
 - [x] [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ — 2026-12-08
 - [x] [`MOB-200`](ledger/MOB/MOB-200.md) L'invite de recherche des parcours coupée à côté de « Créer » — 2026-12-08
@@ -238,6 +243,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché — en partie, le reste est ouvert
 - [x] [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal — en partie, le reste est ouvert
 - [x] [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes — 2026-12-14
+- [x] [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline — en partie, le reste est ouvert
+- [x] [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences — en partie, le reste est ouvert
+- [x] [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue — en partie, le reste est ouvert
 - [x] [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement — 2026-12-12
 - [x] [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page — en partie, le reste est ouvert
 - [x] [`WEB-309`](ledger/WEB/WEB-309.md) Carte en mode « Météo » au téléphone : la pastille du départ sortait de la carte — 2026-12-11

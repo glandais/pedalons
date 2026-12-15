@@ -363,6 +363,9 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
         namedArgs: <String, String>{'email': invitation.email},
       ),
       confirmLabel: 'teams.adminMembers.pending.revoke'.tr(),
+      // « Annuler l'invitation » : le bouton qui ferme dit ce qu'il garde
+      // (docs/LEDGER_*.md MOB-206).
+      cancelLabel: 'teams.adminMembers.pending.revokeKeep'.tr(),
     );
     if (!confirmed || !mounted) return;
 
