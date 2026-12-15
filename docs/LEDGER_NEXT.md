@@ -6,9 +6,9 @@ Index des **145 entrées ouvertes** et des 81 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (56) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (58) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -90,8 +90,8 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P3** [`WEB-323`](ledger/WEB/WEB-323.md) Quitter le voyage offert sur un voyage annulé (S)
 - [ ] **P3** [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site (S) · *recette*
 - [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S) · *decision*
-- [ ] **P3** [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences (S)
-- [ ] **P3** [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue (S)
+- [ ] **P3** [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences (S) · *recette*
+- [ ] **P3** [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue (S) · *recette*
 - [ ] **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script (S) · *decision*
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
@@ -370,6 +370,8 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
 - **P3** [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site
+- **P3** [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences
+- **P3** [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
@@ -471,6 +473,8 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Navigateur de bureau (`browser`)
 
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P3** [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences
+- **P3** [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
 - **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation

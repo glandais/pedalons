@@ -17,7 +17,8 @@ per-request `AsyncLocalStorage` scope, prefetches route data into a per-request
 `{ html, dehydratedState, auth, statusCode, lang }`. `server.js` injects those into
 `index.html` (`<!--ssr-outlet-->`, `<!--ssr-state-->`, `<!--ssr-auth-->`, `<html lang>`).
 The template carries no `lang` of its own: `server.js` always writes it (the resolved language, else
-`fr`), and a page served without SSR (`pnpm dev`) follows the browser instead (ledger `WEB-234`).
+`fr`), and a page served without SSR (`pnpm dev`) follows the `lang` cookie, then the browser,
+instead (ledgers `WEB-234`, `WEB-314`).
 `src/entry-client.tsx` hydrates the query cache, adopts the session, seeds the app config,
 and calls `hydrateRoot`. SSR is **session-aware** — see the next section.
 

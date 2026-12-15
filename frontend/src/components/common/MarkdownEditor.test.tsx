@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, waitFor } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import type { Editor } from '@tiptap/core'
 import { MarkdownEditor } from './MarkdownEditor'
+import fr from '@/locales/fr/common.json'
+import en from '@/locales/en/common.json'
 
 // docs/LEDGER_*.md WEB-308: on the site too, Enter in a cell no longer turns the table into a raw
 // `<table>` that `MarkdownDisplay` does not render.
@@ -94,5 +96,62 @@ describe('MarkdownEditor tables (WEB-308)', () => {
     } as unknown as ClipboardEvent
     editor.view.someProp('handlePaste', (f) => f(editor.view, event, editor.state.doc.slice(0, 0)))
     expect(markdownOf(editor)).toBe(TABLE.replace('| c |', '| cun deux |'))
+  })
+})
+
+// docs/LEDGER_*.md WEB-313: the placeholder of an empty editor follows the current text, including
+// a language change with the form open, without the form ever hearing of an edit.
+describe('MarkdownEditor placeholder (WEB-313)', () => {
+  const placeholderOf = (container: HTMLElement) =>
+    container.querySelector('.ProseMirror p')?.getAttribute('data-placeholder')
+  // Past the debounce of onChange (150 ms).
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 200)))
+
+  it('follows a new placeholder prop', async () => {
+    const onChange = vi.fn()
+    const { container, rerender } = render(
+      <MantineProvider>
+        <MarkdownEditor value="" onChange={onChange} placeholder="Avant" />
+      </MantineProvider>
+    )
+    await waitFor(() => expect(placeholderOf(container)).toBe('Avant'))
+    // A fresh editor already hands back its (empty) markdown once; only what follows matters.
+    await settle()
+    const callsBefore = onChange.mock.calls.length
+
+    rerender(
+      <MantineProvider>
+        <MarkdownEditor value="" onChange={onChange} placeholder="Après" />
+      </MantineProvider>
+    )
+
+    await waitFor(() => expect(placeholderOf(container)).toBe('Après'))
+    await settle()
+    expect(onChange).toHaveBeenCalledTimes(callsBefore)
+  })
+
+  it('follows a language change', async () => {
+    const { default: i18n, i18nReady } = await import('@/i18n')
+    await i18nReady
+    await act(() => i18n.changeLanguage('fr'))
+    try {
+      const onChange = vi.fn()
+      const { container } = render(
+        <MantineProvider>
+          <MarkdownEditor value="" onChange={onChange} />
+        </MantineProvider>
+      )
+      await waitFor(() => expect(placeholderOf(container)).toBe(fr['editor.placeholder']))
+      await settle()
+      const callsBefore = onChange.mock.calls.length
+
+      await act(() => i18n.changeLanguage('en'))
+
+      await waitFor(() => expect(placeholderOf(container)).toBe(en['editor.placeholder']))
+      await settle()
+      expect(onChange).toHaveBeenCalledTimes(callsBefore)
+    } finally {
+      await act(() => i18n.changeLanguage('fr'))
+    }
   })
 })

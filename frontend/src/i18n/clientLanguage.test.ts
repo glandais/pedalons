@@ -40,6 +40,7 @@ describe('client language without SSR', () => {
     for (const name of document.documentElement.getAttributeNames()) {
       document.documentElement.removeAttribute(name)
     }
+    document.cookie = 'lang=; Path=/; Max-Age=0'
   })
 
   it('renders in French from the first render for a French browser', async () => {
@@ -63,5 +64,44 @@ describe('client language without SSR', () => {
     const i18n = await loadClientI18n()
 
     expect(i18n.language).toBe('en')
+  })
+
+  // docs/LEDGER_*.md WEB-314: without SSR, the last language recorded on this browser comes
+  // before the browser's own.
+  it('follows the lang cookie before the browser', async () => {
+    applyTemplateHtmlAttributes()
+    useBrowserLanguage('fr-FR')
+    document.cookie = 'lang=en; Path=/'
+
+    const i18n = await loadClientI18n()
+
+    expect(i18n.language).toBe('en')
+    expect(document.documentElement.lang).toBe('en')
+  })
+
+  it('still follows the server-written <html lang> over the cookie', async () => {
+    document.documentElement.setAttribute('lang', 'fr')
+    useBrowserLanguage('en-US')
+    document.cookie = 'lang=en; Path=/'
+
+    const i18n = await loadClientI18n()
+
+    expect(i18n.language).toBe('fr')
+  })
+
+  it('records the stored preference /me switches to', async () => {
+    applyTemplateHtmlAttributes()
+    useBrowserLanguage('fr-FR')
+    vi.resetModules()
+    const module = await import('./index')
+    await module.i18nReady
+
+    await module.adoptPreferredLanguage('en-GB')
+    expect(document.cookie).toContain('lang=en')
+    expect(module.default.resolvedLanguage).toBe('en')
+
+    document.cookie = 'lang=; Path=/; Max-Age=0'
+    await module.adoptPreferredLanguage('de')
+    expect(document.cookie).not.toContain('lang=')
   })
 })
