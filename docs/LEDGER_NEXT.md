@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **143 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **149 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -85,8 +85,14 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
+- [ ] **P2** [`WEB-329`](ledger/WEB/WEB-329.md) Page d'un voyage : choisir une étape sans changer de page (L)
+- [ ] **P2** [`WEB-328`](ledger/WEB/WEB-328.md) Code commun des pages sortie et voyage (barre, vue choisie, carte, tableau météo) (M)
+- [ ] **P2** [`WEB-324`](ledger/WEB/WEB-324.md) Voyage d'une seule étape : la carte d'une sortie solo (profil, calques, plein écran, point partagé avec la météo) (S)
 - [ ] **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché (S) · *recette*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
+- [ ] **P3** [`WEB-327`](ledger/WEB/WEB-327.md) Bouton GPS d'une étape : réservé aux personnes inscrites sur la carte, ouvert à tout le monde sur sa page (XS)
+- [ ] **P3** [`WEB-326`](ledger/WEB/WEB-326.md) Page d'un voyage : attend l'équipe avant de s'afficher, à l'inverse de la page d'une sortie (XS)
+- [ ] **P3** [`WEB-325`](ledger/WEB/WEB-325.md) Page d'un voyage : un lien #meteo n'y descend pas (XS)
 - [ ] **P3** [`WEB-323`](ledger/WEB/WEB-323.md) Quitter le voyage offert sur un voyage annulé (S)
 - [ ] **P3** [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site (S) · *recette*
 - [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S) · *recette*
