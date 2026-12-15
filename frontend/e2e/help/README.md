@@ -67,6 +67,16 @@ E2E_BASE_URL=http://localhost:5174 node scripts/help-captures.mjs check join-rid
 The seed draws the demo routes through the stack's router (`POST /api/router`, Stadia): with no
 valid key on the stack it stops with `ROUTING_UNAVAILABLE`, and nothing can be captured.
 
+**The e2e suite's own setup must have run once in this checkout** (`frontend/e2e/.auth/seed.json`,
+written by `global-setup.ts`, idempotent): the seed signs in with the password it gives the
+bootstrap admin, and `sign-in` finds the team site it shows, the stack's pinned alias, through that
+admin. A new worktree has none: `pnpm e2e central-sign-in --project desktop` writes it and checks
+the alias's path on the way.
+
+**`sign-in` needs no seed**: its pictures come first and show no club. The account of « Continuer
+en tant que » is made by the scenario (`signInCardAccount`, the seed's viewers by name), the team
+site's name and address are put right in `answers.ts`. It can run on a stack nobody seeded.
+
 ## Adding a capture
 
 1. In both `content/<page>.<language>.md`: `![What the picture shows](<page>-<name>)`, after the
