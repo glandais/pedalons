@@ -21,6 +21,7 @@ void main() {
     PlaceDetailDto? defaultStart,
     PlaceDetailDto? defaultEnd,
   }) => TeamDetailDto(
+    permissions: kNoTeamPermissions,
     defaultStartPlace: defaultStart,
     defaultEndPlace: defaultEnd,
     allowedContentVisibilities: contentVisibilitiesFor(visibility),

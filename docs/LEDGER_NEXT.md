@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **146 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **144 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (16) et par surface de [recette](#recettes-à-faire) (62) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (17) et par surface de [recette](#recettes-à-faire) (63) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -100,7 +100,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Feuille de sortie : plan du 2026-12-01
 
-- [ ] **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation) (M)
+- [ ] **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation) (M) · *tests*
 - [ ] **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier » (L)
 
 ### Météo : ce que la recette navigateur n'a pas vu
@@ -149,7 +149,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code (L) · *recette*
 - [ ] **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation (M) · *recette*
 - [ ] **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes (L) · *recette*
-- [ ] **P3** [`API-279`](ledger/API/API-279.md) Un bloc de permissions d'équipe qui reflète le scope (M)
 - [ ] **P3** [`API-278`](ledger/API/API-278.md) Contrat : le scope de chaque opération (x-oauth-scope) (S)
 - [ ] **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5 (S) · *decision*
 - [ ] **P3** [`API-276`](ledger/API/API-276.md) OAuth : une session d'application sans scope ne vaut plus rien (S)
@@ -250,10 +249,6 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 - [ ] **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55` · *externe*
 - [ ] **P3** [`OPS-46`](ledger/OPS/OPS-46.md) (Optionnel) Alerte sur la taille du cache de tuiles du backend · *externe*
 
-### Parcours : générateur, itinéraire, retouche et traces
-
-- [ ] **P2** [`OPS-84`](ledger/OPS/OPS-84.md) osm-route-details : cols, selles et sommets nommés le long d'un parcours (M) · *externe*
-
 ### Recette du backend en conditions réelles
 
 - [ ] **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste (S) · *decision*
@@ -326,8 +321,8 @@ Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
 - [ ] **P2** [`AUD-26`](ledger/AUD/AUD-26.md) `loadResource()` dans `onUpdate()` ; état comparé à une chaîne localisée ; `_tokenCallback` partagé entre…
 - [ ] **P2** [`AUD-25`](ledger/AUD/AUD-25.md) `BASE_URL` de production en dur (`ApiClient.mc`) : bloque le multi-tenant
 - [ ] **P3** [`AUD-30`](ledger/AUD/AUD-30.md) Aucune limite **CPU** dans les compose (la mémoire est bornée : `AUD-7`). À poser une fois les charges…
-- [ ] **P3** [`AUD-27`](ledger/AUD/AUD-27.md) Pas de `slow_down` (le backend n'en émet aucun à ce jour — relevé le 30 septembre 2026 : `grep slow_down…
-- [ ] **P3** [`AUD-24`](ledger/AUD/AUD-24.md) Pas de `slow_down` (RFC 8628 — le backend n'en émet aucun à ce jour, voir `AUD-27`)…
+- [ ] **P3** [`AUD-27`](ledger/AUD/AUD-27.md) Garmin : `SLOW_DOWN` arrête l'appairage au lieu d'allonger l'intervalle ; décalages fixes dans les layouts
+- [ ] **P3** [`AUD-24`](ledger/AUD/AUD-24.md) Karoo : `SLOW_DOWN` (RFC 8628) arrête la connexion au lieu d'allonger l'intervalle ; un `interval` de 0 boucle
 - [ ] **P3** [`AUD-21`](ledger/AUD/AUD-21.md) Pas de hors-ligne — voir `API-22` à `API-25`
 - [ ] **P3** [`AUD-20`](ledger/AUD/AUD-20.md) Lints Flutter par défaut seulement (`analysis_options.yaml`)
 - [ ] **P3** [`AUD-6`](ledger/AUD/AUD-6.md) `forwardedHeaders.insecure=true` sur Traefik (atténué par les règles `DOCKER-USER` qui ne laissent que Caddy…
@@ -402,7 +397,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié
 - **P3** [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours
 - **P3** [`API-27`](ledger/API/API-27.md) Coût du lot de géométries — ce qui reste après 2.0.0
-- **P2** [`OPS-84`](ledger/OPS/OPS-84.md) osm-route-details : cols, selles et sommets nommés le long d'un parcours
 - **P2** [`OPS-80`](ledger/OPS/OPS-80.md) Borner journald à 14 jours sur l'hôte de production
 - **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55`
 - **P2** [`OPS-35`](ledger/OPS/OPS-35.md) Publier l'app Garmin sur le Connect IQ Store
@@ -452,6 +446,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
+- **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation)
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins
 - **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés
@@ -481,6 +476,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences
 - **P3** [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
+- **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation)
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
 - **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins
@@ -493,6 +489,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site
+- **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation)
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
@@ -548,7 +545,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`API-77`](ledger/API/API-77.md) Météo sur Karoo et Garmin
 - **P2** [`OPS-33`](ledger/OPS/OPS-33.md) Publier l'extension Karoo dans l'Extension Library de Hammerhead
 - **P3** [`SEC-12`](ledger/SEC/SEC-12.md) Voir la table des constats faibles de l'audit ; L1 et L5 à L9 sont livrés sous `SEC-20`, L12 et L13 sous…
-- **P3** [`AUD-24`](ledger/AUD/AUD-24.md) Pas de `slow_down` (RFC 8628 — le backend n'en émet aucun à ce jour, voir `AUD-27`)…
+- **P3** [`AUD-24`](ledger/AUD/AUD-24.md) Karoo : `SLOW_DOWN` (RFC 8628) arrête la connexion au lieu d'allonger l'intervalle ; un `interval` de 0 boucle
 
 ### Garmin (`garmin`)
 
@@ -563,7 +560,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`OPS-35`](ledger/OPS/OPS-35.md) Publier l'app Garmin sur le Connect IQ Store
 - **P2** [`AUD-26`](ledger/AUD/AUD-26.md) `loadResource()` dans `onUpdate()` ; état comparé à une chaîne localisée ; `_tokenCallback` partagé entre…
 - **P2** [`AUD-25`](ledger/AUD/AUD-25.md) `BASE_URL` de production en dur (`ApiClient.mc`) : bloque le multi-tenant
-- **P3** [`AUD-27`](ledger/AUD/AUD-27.md) Pas de `slow_down` (le backend n'en émet aucun à ce jour — relevé le 30 septembre 2026 : `grep slow_down…
+- **P3** [`AUD-27`](ledger/AUD/AUD-27.md) Garmin : `SLOW_DOWN` arrête l'appairage au lieu d'allonger l'intervalle ; décalages fixes dans les layouts
 
 ### En production (`prod`)
 

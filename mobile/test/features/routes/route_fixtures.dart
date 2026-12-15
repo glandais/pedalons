@@ -16,6 +16,7 @@ TeamDetailDto fixtureRouteTeam({
   bool enableRoutePlanner = false,
   PlannerQuotaDto? plannerQuota,
 }) => TeamDetailDto(
+  permissions: kNoTeamPermissions,
   allowedContentVisibilities: contentVisibilitiesFor(visibility),
   defaultContentVisibility: visibility,
   publicContentAllowed: false,

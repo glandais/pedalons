@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { I18nextProvider } from 'react-i18next'
 import type { i18n as I18n } from 'i18next'
-import { MantineProvider } from '@mantine/core'
+import { MantineProvider, Menu } from '@mantine/core'
 import { RouterProfile } from '@/api/dto'
 import type { RoutePlannerState } from '@/hooks/useRoutePlanner'
 import { createServerI18n } from '@/i18n'
@@ -62,7 +62,7 @@ function Panels({ children }: { children: React.ReactNode }) {
   return <MapPanelContext.Provider value={useMapPanelState()}>{children}</MapPanelContext.Provider>
 }
 
-function setup(over: Partial<RoutePlannerState> = {}) {
+function setup(over: Partial<RoutePlannerState> = {}, menuItems?: React.ReactNode) {
   const planner = plannerOf(over)
   const onImport = vi.fn()
   render(
@@ -76,6 +76,7 @@ function setup(over: Partial<RoutePlannerState> = {}) {
             title="Tracé"
             onImport={onImport}
             onDone={vi.fn()}
+            menuItems={menuItems}
           >
             <div />
           </PlannerTouchFullscreen>
@@ -113,6 +114,20 @@ describe('PlannerTouchFullscreen « Plus d’actions » (WEB-100, B2a)', () => {
     await openMenu()
     fireEvent.click(screen.getByRole('menuitem', { name: 'Importer un fichier GPX', hidden: true }))
     expect(onImport).toHaveBeenCalledTimes(1)
+  })
+
+  it('adds the host’s items after « Retour au départ », and none by default (WEB-260)', async () => {
+    const onFinish = vi.fn()
+    setup({}, <Menu.Item onClick={onFinish}>Finir à l’arrivée</Menu.Item>)
+    await openMenu()
+    const items = screen.getAllByRole('menuitem', { hidden: true }).map((i) => i.textContent)
+    expect(items).toEqual(['Retour au départ', 'Finir à l’arrivée', 'Importer un fichier GPX'])
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Finir à l’arrivée', hidden: true }))
+    expect(onFinish).toHaveBeenCalledTimes(1)
+    cleanup()
+    setup()
+    await openMenu()
+    expect(screen.getAllByRole('menuitem', { hidden: true })).toHaveLength(2)
   })
 
   it('disables « Retour au départ » when not allowed, the import while a calculation runs', async () => {

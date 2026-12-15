@@ -858,6 +858,7 @@
   "errors.api.ROUTING_UNAVAILABLE": "The routing service is unavailable. Please try again shortly.",
   "errors.api.SESSION_EXPIRED": "Your session has expired, please sign in again",
   "errors.api.SIGN_IN_ON_MAIN_SITE": "On this site, signing in happens on the main site.",
+  "errors.api.SLOW_DOWN": "The device polls too fast: it must space out its requests.",
   "errors.api.SLUG_TAKEN": "This custom URL is already in use",
   "errors.api.SOLE_MIGRATED_TEAM_ADMIN": "You are the only admin of a team that came from biketeam, whose old addresses redirect to it. Make someone else an admin before deleting your account; to delete the team, a platform admin must first cancel its switch-over on biketeam.",
   "errors.api.SOLE_TEAM_ADMIN": "You are the only admin of a team that has other members. Make someone else an admin, or delete the team, before deleting your account.",

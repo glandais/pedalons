@@ -158,6 +158,7 @@ export function RouteChoicePanel({
       sort,
       canSortByLastUsed: context.canSortByLastUsed,
       search,
+      exceptRideSlug: context.rideSlug,
       page,
     }),
     { query: { placeholderData: keepPreviousData } }

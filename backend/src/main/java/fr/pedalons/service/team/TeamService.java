@@ -42,8 +42,10 @@ import fr.pedalons.repository.team.TeamStatsRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.common.SlugService;
+import fr.pedalons.service.common.TeamPermissions;
 import fr.pedalons.service.limits.PlanLimits;
 import fr.pedalons.service.limits.PlannerQuota;
+import fr.pedalons.service.security.CallerSession;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.SecurityVerifier;
 import fr.pedalons.service.security.annotation.CheckAccess;
@@ -95,6 +97,8 @@ public class TeamService {
   @Inject SecurityVerifier securityVerifier;
 
   @Inject PlaceRepository placeRepository;
+
+  @Inject CallerSession callerSession;
 
   /**
    * Resolves a team by slug.
@@ -183,6 +187,7 @@ public class TeamService {
     // The creator administers it, so may create routes: the quota is theirs to see.
     return TeamDetailDto.from(
         new TeamAndRole(team, TeamRole.ADMIN, 1L),
+        TeamPermissions.of(team, TeamRole.ADMIN, isPlatformAdmin(), callerSession.scopes()),
         assetService,
         false,
         TeamStats.EMPTY,
@@ -236,11 +241,17 @@ public class TeamService {
     // otherwise be a team-scoped query, where the platform admin's bypass applies.
     Map<Long, TeamStats> stats =
         loadStats(teams.items().stream().map(t -> t.team().getId()).toList(), false);
+    // Read once for the page: the session is in the request's cache, no query per row
+    // (docs/LEDGER_*.md API-279).
+    boolean platformAdmin = isPlatformAdmin();
+    var scopes = callerSession.scopes();
     List<TeamDetailDto> dtos =
         teams.items().stream()
             .map(teamAndRole ->
                 TeamDetailDto.from(
                     teamAndRole,
+                    TeamPermissions.of(
+                        teamAndRole.team(), teamAndRole.teamRole(), platformAdmin, scopes),
                     assetService,
                     false,
                     stats.getOrDefault(teamAndRole.team().getId(), TeamStats.EMPTY),
@@ -271,6 +282,8 @@ public class TeamService {
             : null;
     return TeamDetailDto.from(
         teamAndRole,
+        // What the caller's token may do here, not only their role (docs/LEDGER_*.md API-279).
+        TeamPermissions.of(team, teamAndRole.teamRole(), platformAdmin, callerSession.scopes()),
         assetService,
         platformAdmin,
         stats,

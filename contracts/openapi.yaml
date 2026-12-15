@@ -3133,6 +3133,7 @@ components:
       - GPS_UPLOAD_FAILED
       - GPX_NOT_FOUND
       - AUTHORIZATION_PENDING
+      - SLOW_DOWN
       - DEVICE_CODE_RATE_LIMITED
       - OAUTH_CLIENT_UNKNOWN
       - OAUTH_REDIRECT_URI_NOT_REGISTERED
@@ -9346,6 +9347,7 @@ components:
       - routeCount
       - upcomingTripCount
       - recentPostCount
+      - permissions
       - createdAt
       - timezone
       - allowedContentVisibilities
@@ -9483,6 +9485,12 @@ components:
             \ role of /api/me, not from this field."
           type: string
           $ref: "#/components/schemas/TeamRole"
+        permissions:
+          description: "What the caller may create in the team, or change of it: role\
+            \ and scopes of the token crossed by the server. An application reads\
+            \ this, not role, to know which of its calls would be accepted."
+          type: object
+          $ref: "#/components/schemas/TeamPermissionsDto"
         createdAt:
           description: Team creation timestamp
           type: string
@@ -9790,6 +9798,50 @@ components:
           type: boolean
           description: "Hidden by moderation: listed only to the team's organisers,\
             \ administrators and the platform admin (docs/LEDGER_*.md WEB-120)"
+    TeamPermissionsDto:
+      type: object
+      description: "What the caller may create in this team, or change of it, computed\
+        \ by the server from the caller's role in the team and the scopes of the token:\
+        \ an application's token that lacks the scope of the matching endpoint gets\
+        \ false, whatever the role. A scope never grants a right the role does not\
+        \ hold. A creation flag is false when its module is off, for a platform admin\
+        \ too (stricter than the server, which lets a platform admin create content\
+        \ its listings then hide). Always present; all false for an anonymous caller\
+        \ or a non-member."
+      required:
+      - canCreateRide
+      - canCreateTrip
+      - canCreateRoute
+      - canCreatePost
+      - canCreateAd
+      - canEditTeam
+      properties:
+        canCreateRide:
+          type: boolean
+          description: "Whether the caller may create a ride (POST /teams/{slug}/rides):\
+            \ an organizer or a platform admin, rides and routes on, scope content."
+        canCreateTrip:
+          type: boolean
+          description: "Whether the caller may create a trip (POST /teams/{slug}/trips):\
+            \ an organizer or a platform admin, trips and routes on, scope content."
+        canCreateRoute:
+          type: boolean
+          description: "Whether the caller may create a route (POST /teams/{slug}/routes):\
+            \ an organizer or a platform admin, routes on, scope content."
+        canCreatePost:
+          type: boolean
+          description: "Whether the caller may create a post (POST /teams/{slug}/posts):\
+            \ an organizer or a platform admin, posts on, scope content."
+        canCreateAd:
+          type: boolean
+          description: "Whether the caller may create an ad (POST /teams/{slug}/classifieds):\
+            \ a member or a platform admin, ads on, scope participate."
+        canEditTeam:
+          type: boolean
+          description: "Whether the caller may change the team (PUT /teams/{slug})\
+            \ and its pages: an administrator of the team or a platform admin, scope\
+            \ team_admin. Inviting people or changing roles is never open to an application's\
+            \ token, whatever this says."
     TeamPlaceDto:
       type: object
       required:
@@ -14487,8 +14539,10 @@ paths:
   /api/device/oauth/token:
     post:
       summary: Exchange code for tokens
-      description: Exchange device code or refresh token for access tokens. Returns
-        'authorization_pending' error while waiting for user.
+      description: "Exchange device code or refresh token for access tokens. Returns\
+        \ AUTHORIZATION_PENDING while waiting for the user, and SLOW_DOWN when the\
+        \ device polls faster than its interval, which then grows by 5 seconds (RFC\
+        \ 8628 §3.5)."
       operationId: deviceToken
       tags:
       - Device OAuth
@@ -14506,7 +14560,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeviceTokenResponse"
         "400":
-          description: "authorization_pending, expired_token, or invalid_grant"
+          description: "AUTHORIZATION_PENDING: not approved yet, poll again after\
+            \ the interval; SLOW_DOWN: polled faster than the interval, which grew\
+            \ by 5 seconds for this code; TOKEN_EXPIRED: the code expired or was refused,\
+            \ start over; TOKEN_INVALID: unknown code"
           content:
             application/json:
               schema:
@@ -17515,6 +17572,15 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/Hilliness"
+      - description: "Slug of a ride of the route's team left out of lastUsedAt and\
+          \ of the LAST_USED sort: the ride sheet asks for the routes it offers without\
+          \ the ride being filled in, whose own draft would otherwise give its own\
+          \ date. Every other ride still counts, drafts included. An unknown slug,\
+          \ or one of another team, changes nothing. Omitted, the previous behaviour."
+        name: lastUsedExceptRide
+        in: query
+        schema:
+          type: string
       - description: Maximum distance in meters
         name: maxDistance
         in: query
@@ -22769,6 +22835,15 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/Hilliness"
+      - description: "Slug of a ride of the route's team left out of lastUsedAt and\
+          \ of the LAST_USED sort: the ride sheet asks for the routes it offers without\
+          \ the ride being filled in, whose own draft would otherwise give its own\
+          \ date. Every other ride still counts, drafts included. An unknown slug,\
+          \ or one of another team, changes nothing. Omitted, the previous behaviour."
+        name: lastUsedExceptRide
+        in: query
+        schema:
+          type: string
       - description: Maximum distance in meters
         name: maxDistance
         in: query

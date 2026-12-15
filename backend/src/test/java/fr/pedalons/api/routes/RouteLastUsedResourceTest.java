@@ -32,7 +32,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * {@code lastUsedAt}, {@code sortBy=LAST_USED}, and the start, end and wind of a list row
- * (docs/LEDGER_*.md API-232).
+ * (docs/LEDGER_*.md API-232), and the ride the sheet fills in left out of both
+ * (docs/LEDGER_*.md WEB-260).
  */
 @QuarkusTest
 class RouteLastUsedResourceTest extends AbstractResourceTest {
@@ -188,6 +189,71 @@ class RouteLastUsedResourceTest extends AbstractResourceTest {
         .statusCode(400)
         .body("errorDetails.fieldErrors.field", hasItem("sortBy"));
     as(getAccessToken(USER1), teamList() + "/count?sortBy=LAST_USED").then().statusCode(200);
+  }
+
+  @Test
+  void lastUsedExceptRide_leavesOutThatRideOnly() {
+    // The ride being filled in is the latest use of A: the previous one shows instead.
+    Response r =
+        as(getAccessToken(USER1), teamList() + "?lastUsedExceptRide=recent-ride")
+            .then()
+            .statusCode(200)
+            .extract()
+            .response();
+    assertEquals(days(-10), Instant.parse(r.path(row("Route A") + ".lastUsedAt")));
+    // Every other ride still counts, drafts included (API-232).
+    assertEquals(days(-1), Instant.parse(r.path(row("Route C") + ".lastUsedAt")));
+
+    // A route only the left-out draft uses has no last use at all.
+    as(getAccessToken(USER1), teamList() + "?lastUsedExceptRide=draft-ride&view=COMPACT")
+        .then()
+        .statusCode(200)
+        .body(row("Route C"), not(hasKey("lastUsedAt")))
+        .body(row("Route A") + ".lastUsedAt", notNullValue());
+  }
+
+  @Test
+  void lastUsedExceptRide_sortsWithoutThatRide() {
+    // Without the draft, C is never used: ascending puts A alone first, the rest by id.
+    as(
+            getAccessToken(USER1),
+            teamList() + "?sortBy=LAST_USED&sortDir=ASC&lastUsedExceptRide=draft-ride")
+        .then()
+        .statusCode(200)
+        .body("routes.name", contains("Route A", "Route B", "Route C", "Route D"));
+    as(getAccessToken(USER1), teamList() + "?sortBy=LAST_USED&lastUsedExceptRide=draft-ride")
+        .then()
+        .statusCode(200)
+        .body("routes.name", contains("Route D", "Route C", "Route B", "Route A"));
+    // The count takes the parameter and ignores it.
+    as(getAccessToken(USER1), teamList() + "/count?sortBy=LAST_USED&lastUsedExceptRide=draft-ride")
+        .then()
+        .statusCode(200);
+  }
+
+  @Test
+  void lastUsedExceptRide_unknownOrOtherTeam_changesNothing() {
+    // Another team's ride of the same slug, using A later than any team1 ride.
+    Ride foreign = dataService.createRide(team2, user2, "Foreign", "recent-ride", days(5));
+    var foreignGroup = dataService.createRideGroup(user2, foreign, "Groupe ailleurs");
+    dataService.setRideGroupRoute(foreignGroup, routeA);
+
+    for (String slug : List.of("no-such-ride", "recent-ride")) {
+      Response r =
+          as(getAccessToken(USER1), teamList() + "?lastUsedExceptRide=" + slug)
+              .then()
+              .statusCode(200)
+              .extract()
+              .response();
+      // "recent-ride" leaves out team1's ride only: team2's of the same slug still counts.
+      assertEquals(days(5), Instant.parse(r.path(row("Route A") + ".lastUsedAt")), slug);
+      assertEquals(days(-1), Instant.parse(r.path(row("Route C") + ".lastUsedAt")), slug);
+    }
+    // A member who does not organise still gets no date, parameter or not.
+    as(getAccessToken(USER3), teamList() + "?lastUsedExceptRide=recent-ride")
+        .then()
+        .statusCode(200)
+        .body(row("Route A"), not(hasKey("lastUsedAt")));
   }
 
   @Test

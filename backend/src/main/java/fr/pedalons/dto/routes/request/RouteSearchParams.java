@@ -37,4 +37,6 @@ public record RouteSearchParams(
     // The ?tags= filter, raw — team-scoped endpoints only (docs/plans/archive/2026-10-01-tags.md
     // D7).
     @Nullable List<String> tags,
-    boolean excludeDeleted) {}
+    boolean excludeDeleted,
+    // The slug of a ride left out of lastUsedAt and LAST_USED (docs/LEDGER_*.md WEB-260).
+    @Nullable String lastUsedExceptRide) {}

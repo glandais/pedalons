@@ -12,6 +12,8 @@ export type ListAllRoutesParams = {
   excludeDeleted?: boolean
   /** Hilliness preset (FLAT, HILLY, MOUNTAINOUS) */
   hilliness?: Hilliness
+  /** Slug of a ride of the route's team left out of lastUsedAt and of the LAST_USED sort: the ride sheet asks for the routes it offers without the ride being filled in, whose own draft would otherwise give its own date. Every other ride still counts, drafts included. An unknown slug, or one of another team, changes nothing. Omitted, the previous behaviour. */
+  lastUsedExceptRide?: string
   /** Maximum distance in meters */
   maxDistance?: number
   /** Maximum elevation gain in meters */

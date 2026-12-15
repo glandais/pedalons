@@ -12,6 +12,7 @@ import 'place_detail_dto.dart';
 import 'planner_quota_dto.dart';
 import 'team_detail_dto_geometry.dart';
 import 'team_page_summary_dto.dart';
+import 'team_permissions_dto.dart';
 import 'team_role.dart';
 import 'team_tier.dart';
 import 'visibility.dart';
@@ -98,14 +99,17 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Team creation timestamp
     required String createdAt,
 
-    /// Default end place of a new ride. Same visibility rule as defaultStartPlace.
-    PlaceDetailDto? defaultEndPlace,
+    /// What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.
+    required TeamPermissionsDto permissions,
 
     /// Members per role. Only for the team's administrators (platform admins included): null for everyone else, and in the team listings.
     MemberCountByRoleDto? memberCountByRole,
 
     /// Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field.
     String? role,
+
+    /// Default end place of a new ride. Same visibility rule as defaultStartPlace.
+    PlaceDetailDto? defaultEndPlace,
 
     /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
     @Deprecated('This is marked as deprecated') bool? enableRoutePlanner,

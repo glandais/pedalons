@@ -202,6 +202,8 @@ enum ErrorCode {
   gpxNotFound('GPX_NOT_FOUND'),
   @JsonValue('AUTHORIZATION_PENDING')
   authorizationPending('AUTHORIZATION_PENDING'),
+  @JsonValue('SLOW_DOWN')
+  slowDown('SLOW_DOWN'),
   @JsonValue('DEVICE_CODE_RATE_LIMITED')
   deviceCodeRateLimited('DEVICE_CODE_RATE_LIMITED'),
   @JsonValue('OAUTH_CLIENT_UNKNOWN')

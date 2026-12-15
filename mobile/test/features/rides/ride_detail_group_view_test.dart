@@ -146,6 +146,7 @@ class _Teams implements TeamRepository {
     return member
         ? <TeamDetailDto>[
             const TeamDetailDto(
+              permissions: kNoTeamPermissions,
               allowedContentVisibilities: kAllContentVisibilities,
               defaultContentVisibility: 'PUBLIC',
               publicContentAllowed: false,

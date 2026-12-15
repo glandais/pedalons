@@ -234,6 +234,14 @@ class GalleryData {
     final List<Visibility> v = clubDesMonts ? _teamOnly : _all;
     final TeamPublicationDto t = clubDesMonts ? vcm : gravel;
     return TeamDetailDto(
+      permissions: const TeamPermissionsDto(
+        canCreateRide: false,
+        canCreateTrip: false,
+        canCreateRoute: false,
+        canCreatePost: false,
+        canCreateAd: false,
+        canEditTeam: false,
+      ),
       tier: 'FREE',
       id: t.id,
       name: t.name,

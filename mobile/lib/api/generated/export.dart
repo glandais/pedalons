@@ -394,6 +394,7 @@ export 'models/team_member_limit_details.dart';
 export 'models/team_page_dto.dart';
 export 'models/team_page_request.dart';
 export 'models/team_page_summary_dto.dart';
+export 'models/team_permissions_dto.dart';
 export 'models/team_place_dto.dart';
 export 'models/team_publication_dto.dart';
 export 'models/team_request.dart';

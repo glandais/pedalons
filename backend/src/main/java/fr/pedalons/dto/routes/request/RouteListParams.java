@@ -59,6 +59,16 @@ public class RouteListParams extends RouteFilterParams {
   @DefaultValue("false")
   public boolean excludeDeleted;
 
+  @Parameter(
+      description =
+          "Slug of a ride of the route's team left out of lastUsedAt and of the LAST_USED sort:"
+              + " the ride sheet asks for the routes it offers without the ride being filled in,"
+              + " whose own draft would otherwise give its own date. Every other ride still"
+              + " counts, drafts included. An unknown slug, or one of another team, changes"
+              + " nothing. Omitted, the previous behaviour.")
+  @QueryParam("lastUsedExceptRide")
+  public @Nullable String lastUsedExceptRide;
+
   @Override
   public RouteSearchParams.RouteSearchParamsBuilder toBuilder() {
     return super.toBuilder()
@@ -67,6 +77,7 @@ public class RouteListParams extends RouteFilterParams {
         .sortBy(sortBy)
         .sortDir(sortDir)
         .view(view)
-        .excludeDeleted(excludeDeleted);
+        .excludeDeleted(excludeDeleted)
+        .lastUsedExceptRide(lastUsedExceptRide);
   }
 }
