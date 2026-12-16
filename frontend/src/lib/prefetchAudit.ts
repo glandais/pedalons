@@ -107,8 +107,18 @@ export function installPrefetchAudit(queryClient: QueryClient, router: Router): 
     }
   })
 
-  closeTimer = setTimeout(() => {
+  let settled = false
+  function settle() {
+    if (settled || !auditWindowOpen) return
+    settled = true
     disarm()
     flush()
-  }, SETTLE_DEBOUNCE_MS)
+  }
+
+  closeTimer = setTimeout(settle, SETTLE_DEBOUNCE_MS)
+
+  // The e2e suite closes the window itself once the page is idle (no request for 500 ms, then the
+  // screen asserted), rather than wait out the 5 s above on each of its ~700 screens
+  // (frontend/e2e/support/ui.ts `watchPrefetchAudit`). Audit builds only: production has no audit.
+  ;(window as unknown as { __prefetchAuditSettle?: () => void }).__prefetchAuditSettle = settle
 }

@@ -88,7 +88,8 @@ export interface PrefetchAudit {
 
 /**
  * Records the prefetch audit's verdict on the next page load. Call it before `goto`; `result()`
- * then waits for the verdict, which the audit logs 5 s after the client router started. Needs a frontend built with FRONTEND_PREFETCH_AUDIT=true, which `.env.e2e` sets.
+ * then asks the audit to settle (`__prefetchAuditSettle`, src/lib/prefetchAudit.ts) and reads the
+ * verdict — call it only once the page is idle, after `pageHydrated` and the screen's checks. Needs a frontend built with FRONTEND_PREFETCH_AUDIT=true, which `.env.e2e` sets.
  */
 export function watchPrefetchAudit(page: Page) {
   let audit: PrefetchAudit | undefined
@@ -101,6 +102,13 @@ export function watchPrefetchAudit(page: Page) {
   })
   return {
     async result(): Promise<PrefetchAudit> {
+      // Called once the page is idle (pageHydrated's networkidle) and the screen asserted: nothing is
+      // left to fetch, so the audit may close now instead of 5 s after the router started. An image
+      // older than this hook has none, and the verdict then comes from the timer as before.
+      if (!audit)
+        await page.evaluate(() =>
+          (window as unknown as { __prefetchAuditSettle?: () => void }).__prefetchAuditSettle?.()
+        )
       await expect
         .poll(() => audit !== undefined, {
           message:

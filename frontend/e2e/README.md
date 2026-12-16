@@ -49,6 +49,16 @@ interfaces on the host; Chromium reports `net::ERR_NETWORK_CHANGED` and fails to
 (« Failed to fetch dynamically imported module »), which surfaces as random hydration timeouts.
 Under load, `--workers=5` is steadier than the default.
 
+**How long a run takes, and what sets it** (measured on a 16-thread workstation, 2026-12-16): the
+whole suite (2,600 tests, two projects) takes about 25 minutes with Playwright's default of 8 workers.
+More workers buy nothing: at 12 the CPU is already saturated (under 4 % idle) and the run takes as
+long, with more timing failures. `routes-render.e2e.ts` is half of all test time (1,200 tests);
+each one used to wait 5 s for the prefetch audit's timer, and now asks it to settle once the page
+is idle (`watchPrefetchAudit`). MapLibre's WebGL runs on the host's GPU when `/dev/dri` has a render
+node (`playwright.config.ts`; `E2E_GPU=0` to compare with SwiftShader). The nightly CI plays
+`routes-render.e2e.ts` in two jobs of its own and the rest in four (`E2E_IGNORE=routes-render`
+leaves a file out), because Playwright cuts shards by test count, not by duration.
+
 **Parallel runs need distinct output dirs.** Playwright empties its output directory (traces,
 screenshots) when a run starts, so two runs sharing one wipe each other's failure traces.
 Give each its own: `E2E_OUTPUT=/tmp/e2e-mine pnpm e2e`, or `--output=/tmp/e2e-mine`.

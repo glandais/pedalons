@@ -50,17 +50,26 @@ jobs:
           compression-level: 0
           retention-days: 1
 
-  # Un quart de la suite par job, chacun sur sa propre pile : d'un seul tenant, elle prenait 116 min
-  # et frôlait son délai (docs/LEDGER_*.md OPS-82).
+  # La suite en six jobs, chacun sur sa propre pile : d'un seul tenant, elle prenait 116 min et
+  # frôlait son délai (docs/LEDGER_*.md OPS-82). Playwright coupe un shard au nombre de tests, pas à
+  # leur durée : routes-render.e2e.ts (1 200 tests courts) a donc ses deux jobs, le reste de la
+  # suite quatre. En quatre shards communs, deux d'entre eux duraient 32 min et les deux autres 18
+  # (docs/LEDGER_*.md OPS-85).
   e2e:
-    name: Playwright (${{ matrix.shard }}/4)
+    name: Playwright (${{ matrix.part }} ${{ matrix.shard }}/${{ matrix.of }})
     needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { part: suite, shard: 1, of: 4, files: '', ignore: routes-render }
+          - { part: suite, shard: 2, of: 4, files: '', ignore: routes-render }
+          - { part: suite, shard: 3, of: 4, files: '', ignore: routes-render }
+          - { part: suite, shard: 4, of: 4, files: '', ignore: routes-render }
+          - { part: routes, shard: 1, of: 2, files: routes-render, ignore: '' }
+          - { part: routes, shard: 2, of: 2, files: routes-render, ignore: '' }
     env:
       # Le routage passe par l'API Stadia Maps : la clé vient d'un secret du dépôt, jamais de .env.e2e
       # (committé). docker-compose.e2e.yml la transmet au backend. Facturé à la requête : un seul test
@@ -141,7 +150,9 @@ jobs:
         run: scripts/e2e.sh up
 
       - name: Run the suite
-        run: scripts/e2e.sh test --shard=${{ matrix.shard }}/4
+        env:
+          E2E_IGNORE: ${{ matrix.ignore }}
+        run: scripts/e2e.sh test ${{ matrix.files }} --shard=${{ matrix.shard }}/${{ matrix.of }}
 
       - name: Stack logs
         if: failure()
@@ -151,7 +162,10 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-report-${{ matrix.shard }}
+          name: e2e-report-${{ matrix.part }}-${{ matrix.shard }}
+          # .report and .results are hidden folders: upload-artifact leaves them out by default, and
+          # only the stack log reached GitHub.
+          include-hidden-files: true
           path: |
             frontend/e2e/.report
             frontend/e2e/.results
