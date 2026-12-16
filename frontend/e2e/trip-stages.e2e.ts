@@ -165,8 +165,12 @@ test('« Pente » on « Tous » opens the first stage with a route in that layer
   await expect(page).toHaveURL(new RegExp(`/etapes/${trip.stages[0].slug}$`))
   await expect(barItem(page, names[0])).toHaveAttribute('aria-current', 'true')
   await expectSameCanvas(page)
-  // On a stage the route's only mode is the slope: no switch.
-  await expect(mode).toHaveCount(0)
+  // On a stage the switch, if any (a forecast adds Météo and Difficulté), holds the stage's
+  // modes, slope chosen — never the overview's « Étapes ».
+  if (await mode.count()) {
+    await expect(mode.getByRole('radio', { name: 'Pente' })).toBeChecked()
+    await expect(mode).not.toContainText('Étapes')
+  }
 
   await page.goBack()
   await expect(barAll(page)).toHaveAttribute('aria-current', 'true')

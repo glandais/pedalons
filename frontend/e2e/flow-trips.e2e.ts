@@ -183,7 +183,9 @@ test('a team admin creates a trip and its two stages with the form; the calendar
   // The trip page: title, status, both stages in the order they were entered, and the map.
   await expect(main.getByRole('heading', { level: 1, name: tripName })).toBeVisible()
   await expect(main.getByText('Publié', { exact: true })).toBeVisible()
-  await expect(main.getByText('2 étapes', { exact: true })).toBeVisible()
+  await expect(
+    main.getByTestId('publication-facts').getByText('2 étapes', { exact: true })
+  ).toBeVisible()
   const cards = stageCards(main)
   await expect(cards).toHaveCount(2)
   await expectStageCard(cards.nth(0), 1, first.name)

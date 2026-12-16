@@ -513,11 +513,11 @@
   },
   "join-trip-detail.site.en": {
     "width": 1072,
-    "height": 820
+    "height": 909
   },
   "join-trip-detail.site.fr": {
     "width": 1072,
-    "height": 820
+    "height": 909
   },
   "join-trip-stages.app.en": {
     "width": 411,
@@ -528,12 +528,12 @@
     "height": 840
   },
   "join-trip-stages.site.en": {
-    "width": 456,
-    "height": 480
+    "width": 1072,
+    "height": 959
   },
   "join-trip-stages.site.fr": {
-    "width": 456,
-    "height": 480
+    "width": 1072,
+    "height": 959
   },
   "manage-roles-edit.app.en": {
     "width": 411,
