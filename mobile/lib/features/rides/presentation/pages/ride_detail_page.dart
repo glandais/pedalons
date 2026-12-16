@@ -55,6 +55,7 @@ import '../../providers/ride_scroll_target_provider.dart';
 import '../../providers/ride_weather_provider.dart';
 import '../widgets/registration_failure_banner.dart';
 import '../widgets/ride_climbs_overview.dart';
+import '../widgets/ride_climbs_section.dart';
 import '../widgets/ride_departure_block.dart';
 import '../widgets/ride_group_bar.dart';
 import '../widgets/ride_group_participants_section.dart';
@@ -865,6 +866,13 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             ),
           ),
         ),
+      SliverToBoxAdapter(
+        child: RideClimbsSection(
+          rideKey: rideKey,
+          ride: ride,
+          padding: block(top: PdlSpacing.chipGap),
+        ),
+      ),
       if (weatherState != null)
         SliverToBoxAdapter(
           child: KeyedSubtree(
@@ -1305,6 +1313,14 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
               now: widget.now,
             ),
           ),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: RideClimbsSection(
+          rideKey: rideKey,
+          ride: ride,
+          focusGroup: group,
+          padding: block(top: PdlSpacing.chipGap),
         ),
       ),
       // Repliée, comme sur la sortie solo : les commentaires la suivent.
