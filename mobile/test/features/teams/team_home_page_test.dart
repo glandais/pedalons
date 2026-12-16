@@ -19,6 +19,7 @@ import 'package:pedalons/features/teams/domain/team_discovery_filters.dart';
 import 'package:pedalons/features/teams/presentation/pages/team_home_page.dart';
 import 'package:pedalons/features/teams/presentation/widgets/team_header.dart';
 import 'package:pedalons/features/teams/presentation/widgets/team_sections.dart';
+import 'package:pedalons/features/teams/providers/team_permission_providers.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -281,6 +282,7 @@ void main() {
       required TeamDetailDto team,
       required List<TeamDetailDto> myTeams,
       TeamSectionKind section = TeamSectionKind.dashboard,
+      bool platformAdmin = false,
     }) async {
       setCurrentLocale('fr');
       tester.view.physicalSize = const Size(1200, 2400);
@@ -304,6 +306,10 @@ void main() {
               path: Paths.teamAgenda(x.slug),
               builder: (_, _) => Text('agenda ${x.slug}'),
             ),
+            GoRoute(
+              path: Paths.teamMembers(x.slug),
+              builder: (_, _) => Text('membres ${x.slug}'),
+            ),
           ],
           GoRoute(
             path: Paths.teams(),
@@ -318,6 +324,7 @@ void main() {
             sharedPreferencesProvider.overrideWithValue(prefs),
             teamRepositoryProvider.overrideWithValue(_StubTeamRepository(team)),
             myTeamsProvider.overrideWith((_) async => myTeams),
+            isPlatformAdminProvider.overrideWithValue(platformAdmin),
           ],
           child: MaterialApp.router(
             theme: PedalonsTheme.build(Brightness.light),
@@ -411,6 +418,29 @@ void main() {
 
       expect(find.text('tableau de bord alpes'), findsOneWidget);
     });
+
+    // Ledger `MOB-259` : membre simple d'Alpes, trombinoscope fermé.
+    for (final (bool platformAdmin, String expected) in <(bool, String)>[
+      (true, 'membres alpes'),
+      (false, 'tableau de bord alpes'),
+    ]) {
+      testWidgets('depuis Membres, admin de plateforme = $platformAdmin : '
+          '« $expected »', (WidgetTester tester) async {
+        final TeamDetailDto team = fixtureTeam(role: 'ADMIN');
+        await openHeader(
+          tester,
+          team: team,
+          myTeams: <TeamDetailDto>[alpes, team],
+          section: TeamSectionKind.members,
+          platformAdmin: platformAdmin,
+        );
+        await openSheet(tester);
+        await tester.tap(find.byKey(keys.team.switcherRow('alpes')));
+        await tester.pumpAndSettle();
+
+        expect(find.text(expected), findsOneWidget);
+      });
+    }
 
     testWidgets('l\'équipe courante referme la feuille sans naviguer', (
       WidgetTester tester,

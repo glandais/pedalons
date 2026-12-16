@@ -25,6 +25,7 @@ Future<void> showMyTeamsSheet(
   required TeamDetailDto team,
   required TeamSectionKind section,
   required List<TeamDetailDto> teams,
+  required bool platformAdmin,
 }) {
   return PdlSheet.show<void>(
     context: context,
@@ -39,6 +40,7 @@ Future<void> showMyTeamsSheet(
       },
       onClose: () => Navigator.of(sheetContext).pop(),
       section: section,
+      platformAdmin: platformAdmin,
     ),
   );
 }
@@ -48,6 +50,7 @@ class _MyTeamsSheet extends StatelessWidget {
     required this.team,
     required this.teams,
     required this.section,
+    required this.platformAdmin,
     required this.onGo,
     required this.onClose,
   });
@@ -55,6 +58,9 @@ class _MyTeamsSheet extends StatelessWidget {
   final TeamDetailDto team;
   final List<TeamDetailDto> teams;
   final TeamSectionKind section;
+
+  /// Le rôle de plateforme de la personne : il ouvre Annonces et Membres.
+  final bool platformAdmin;
   final ValueChanged<String> onGo;
   final VoidCallback onClose;
 
@@ -89,7 +95,13 @@ class _MyTeamsSheet extends StatelessWidget {
               // L'équipe courante referme la feuille sans rien recharger.
               onTap: other.id == team.id
                   ? onClose
-                  : () => onGo(switchTargetSection(other, section).currentPath),
+                  : () => onGo(
+                      switchTargetSection(
+                        other,
+                        section,
+                        platformAdmin: platformAdmin,
+                      ).currentPath,
+                    ),
             ),
           ),
         PdlSettingRow(

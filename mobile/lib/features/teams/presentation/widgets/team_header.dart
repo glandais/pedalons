@@ -89,7 +89,11 @@ class TeamHeader extends ConsumerWidget {
     final List<TeamDetailDto>? teams = ref.watch(myTeamsProvider).value;
     final _Switcher? switcher =
         teams != null && teams.any((TeamDetailDto x) => x.id != team.id)
-        ? (section: section, teams: teams)
+        ? (
+            section: section,
+            teams: teams,
+            platformAdmin: ref.watch(isPlatformAdminProvider),
+          )
         : null;
 
     // Opaque : `overlaySolid` (95 %) laissait lire le fil qui défile derrière
@@ -127,8 +131,13 @@ class TeamHeader extends ConsumerWidget {
   }
 }
 
-/// De quoi ouvrir « Mes équipes » : la section d'où l'on part, et la liste.
-typedef _Switcher = ({TeamSectionKind section, List<TeamDetailDto> teams});
+/// De quoi ouvrir « Mes équipes » : la section d'où l'on part, la liste, et le
+/// rôle de plateforme, dont dépendent les sections de l'autre équipe.
+typedef _Switcher = ({
+  TeamSectionKind section,
+  List<TeamDetailDto> teams,
+  bool platformAdmin,
+});
 
 /// Retour, identité compacte (qui apparaît en se rétractant), action, partage.
 class _Bar extends ConsumerWidget {
@@ -341,6 +350,7 @@ class _IdentityTap extends StatelessWidget {
                 team: team,
                 section: switcher.section,
                 teams: switcher.teams,
+                platformAdmin: switcher.platformAdmin,
               )
             : () => context.go(Paths.team(team.slug)),
         child: child,
