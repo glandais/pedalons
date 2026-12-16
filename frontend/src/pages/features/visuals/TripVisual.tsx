@@ -4,8 +4,9 @@ import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
 import { TypeBadge } from '@/components/card/common'
 import { VisualFrame } from './VisualFrame'
 import { ElevationSketch } from './RouteSketch'
+import { FakeSegments } from './FakeControls'
 
-/** A trip and its dated stages, one route each. */
+/** A trip's page on « Tous » (TripDetailPage, docs/LEDGER_*.md WEB-329), drawn inert: the bar of its stages (« Tous » then one per stage, in the trip's order), then its dated stages, one route each. */
 export function TripVisual() {
   const { t } = useTranslation()
   const stages = [
@@ -39,6 +40,15 @@ export function TripVisual() {
           <Text fw={700}>{t('features.demo.trip.title')}</Text>
           <TypeBadge type="TRIP">{t('publicationType.trip')}</TypeBadge>
         </Group>
+        <FakeSegments
+          active={0}
+          columns="minmax(0, 0.6fr) repeat(4, minmax(0, 1fr))"
+          items={[
+            t('rides.group.all'),
+            // Stage numbers only: the full titles are too long for four narrow segments.
+            ...stages.map((_, index) => String(index + 1)),
+          ]}
+        />
         <Timeline active={stages.length - 1} color={color} bulletSize={28} lineWidth={2}>
           {stages.map((stage, index) => (
             <Timeline.Item

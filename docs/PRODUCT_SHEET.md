@@ -58,7 +58,7 @@
 | Typed waypoints | Regroup point, water, café, summit, danger… shown on the map, the profile and in a list |
 | Map visualization | Interactive route display with kilometre markers, slope, surface or weather colouring, "Road" and "Gravel" backgrounds, light or dark; place search, and the framing kept in the link on the web |
 | Advanced filtering | By distance, elevation, terrain |
-| GPS menu | On a route, ride (beside the name of the group chosen) or stage page: download the GPX or FIT file, or send the route to Garmin Connect, Hammerhead (Karoo) or Wahoo, with the state of the automatic sending |
+| GPS menu | On a route, a ride (beside the name of the group chosen) or a trip (beside the name of the stage chosen, or at the top of a trip with a single route): download the GPX or FIT file, or send the route to Garmin Connect, Hammerhead (Karoo) or Wahoo, with the state of the automatic sending |
 | Thumbnail generation | Auto-generated previews of routes, rides and trips, light and dark |
 | GPX tools | Outside any team: preview a GPX file, merge 2 to 10 files, draw a track, share or duplicate a preview, or copy a team route into one's own previews to edit it (10 planner saves a month per person) |
 | GPX track departure and weather | In the GPX tools, a departure date and time (local to the track's start point) and an optional average speed give the forecast along the track, up to 7 days ahead |
@@ -67,9 +67,9 @@
 
 | Feature | Description |
 |---------|-------------|
-| Trip management | Multi-stage cycling events |
+| Trip management | Multi-stage cycling events; one bar on the trip's page to read each stage in place (map, profile, weather and comments follow the stage chosen), one sign-up for the whole trip |
 | Stage configuration | Individual routes and places per stage, optional average speed |
-| Stage weather | Forecast at the start of each stage and along its route, estimated arrival |
+| Stage weather | Forecast at the start of each stage and along its route, estimated arrival; the stages compared side by side on a wide screen |
 | Trip participation | Registration for complete trips |
 
 ### Posts & Communication

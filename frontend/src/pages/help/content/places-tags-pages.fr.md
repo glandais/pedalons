@@ -12,7 +12,7 @@ Un lieu est un point de départ ou d'arrivée qu'on choisit en un geste quand on
 4. Cochez **Peut servir de départ**, **Peut servir d'arrivée**, ou les deux.
 5. Touchez **Créer** sur le site, **Ajouter** dans l'application.
 
-Le champ **Notes internes** (2 000 caractères au plus) garde ce qui sert à l'organisation : code du portail, contact du café, stationnement. Seuls les organisateurs et les administrateurs de l'équipe le voient et le modifient. Un « i » à côté d'un lieu, sur la page d'une sortie ou d'une étape et dans les champs de lieu des formulaires, ouvre ces notes.
+Le champ **Notes internes** (2 000 caractères au plus) garde ce qui sert à l'organisation : code du portail, contact du café, stationnement. Seuls les organisateurs et les administrateurs de l'équipe le voient et le modifient. Un « i » à côté d'un lieu, sur la page d'une sortie, sur une étape d'un voyage et dans les champs de lieu des formulaires, ouvre ces notes.
 
 ![la liste des lieux de l'équipe et le formulaire d'un lieu](places-tags-pages-places)
 

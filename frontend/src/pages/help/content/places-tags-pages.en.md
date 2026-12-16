@@ -12,7 +12,7 @@ A place is a start or finish point you pick in one tap when you create a ride.
 4. Tick **Can be used as start**, **Can be used as end**, or both.
 5. Tap **Create** on the site, **Add** in the app.
 
-The **Internal notes** field (2,000 characters at most) keeps what the organization needs: gate code, café contact, parking. Only organizers and team administrators can see and edit it. An “i” next to a place, on a ride or stage page and in the place fields of the forms, opens these notes.
+The **Internal notes** field (2,000 characters at most) keeps what the organization needs: gate code, café contact, parking. Only organizers and team administrators can see and edit it. An “i” next to a place, on a ride's page, on a trip's stage and in the place fields of the forms, opens these notes.
 
 ![the team's list of places and a place's form](places-tags-pages-places)
 

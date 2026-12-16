@@ -3,18 +3,28 @@ Only members of the team can sign up, and only if the team has turned trips on. 
 ## Join a trip
 
 1. Open the trip from the team's **Agenda**.
-2. Browse the **Stages**: each has its date, its route and, when known, its weather. Tap a stage to open its page.
+2. Browse the **Stages**: each has its date, its route and, when known, its weather. Tap a stage to see it in detail (see below).
 3. Tap **Join Trip** on the website, or **Join** in the app, to the right of the start time.
 
-![a trip's page with its list of stages and the Join Trip button](join-trip-detail)
+![a trip's page with its stages and the Join Trip button](join-trip-detail)
 
-A trip has no maximum number of people and no waiting list. A trip that has already started stays open: there are stages left to ride. In the app, the **Registered** badge replaces the button. On the website, the button becomes **Leave Trip**, and each stage's page shows the **Joined** badge.
+A trip has no maximum number of people and no waiting list. A trip that has already started stays open: there are stages left to ride. In the app, the **Registered** badge replaces the button. On the website, the button becomes **Leave Trip**, and each stage, when you choose it, shows the **Joined** badge beside its name.
 
 ## The stages
 
-Your registration covers every stage. On the website as in the app, a stage's **GPS** button in the list only appears when you take part, the trip is not cancelled, the stage has a route and it has not passed. On a stage's page, it is offered to anyone who reads the trip. See [Send a route to a bike computer](/help/send-a-route-to-a-bike-computer).
+Your registration covers every stage.
 
-![the list of stages of a trip you take part in, with a stage's GPS button](join-trip-stages)
+On the website, when the trip has several stages, a bar above the trip offers **All** then one button per stage, in the trip's order, with its date and distance. Tap a stage, in the bar or in the list, to see on the same page its start, its places, its figures, its instructions and its **Route weather**; tap **All** to come back to the whole trip. The trip always opens on **All**, and a stage's link opens it on that stage. On a phone, the bar scrolls sideways. A trip of a single stage has no bar: its map, its profile and its weather are right on its page. In the app, a stage opens on its own page.
+
+One map follows your choice. Under **All**, each stage has its colour there, that of the stroke beside its name in the bar and in the list; when a forecast exists, **Weather** and **Difficulty** colour every stage at once. **Grade** and **Surface** open a stage in that mode: today's during the trip, otherwise the first one with a route. On a stage, the map shows its trace, coloured by the grade, and its profile; the other stages are ticked in the **Legend**.
+
+On a wide screen, under **All**, **Weather by stage** compares the stages, one row each, once a forecast exists. Tap a row to open the stage on its weather. See [Read a ride's weather](/help/read-a-ride-s-weather).
+
+On the website, a stage's **GPS** button is beside its name when you choose it, as soon as it has a route, for anyone who reads the trip, even over or cancelled. When the trip has a single route (one stage, or no stage and its own route), **GPS** is at the top of the page. In the app, a stage's **GPS** button in the list only appears when you take part, the trip is not cancelled, the stage has a route and it has not passed; on the stage's page, it is offered to anyone who reads the trip. See [Send a route to a bike computer](/help/send-a-route-to-a-bike-computer).
+
+![a stage of a trip you take part in, with its GPS button](join-trip-stages)
+
+On the website, each stage has its own comment thread, under its view; the trip's is under **All**. A link leads from one to the other, and **All** lists the stages that already have comments.
 
 ## Leave the trip
 
@@ -34,6 +44,10 @@ The button is absent in four cases:
 ### The registration could not be saved
 
 A message appears (**Could not update your participation** in the app). Tap **Retry** in the app, or tap the button again on the website.
+
+### Stage not found
+
+The link leads to a stage removed from the trip. On the website, the page shows the whole trip (under **All** when it has several stages).
 
 ### The trip has disappeared from the team
 

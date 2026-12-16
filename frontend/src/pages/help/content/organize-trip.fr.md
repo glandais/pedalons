@@ -18,9 +18,9 @@ Chaque étape a un nom, une date et une heure, et des champs facultatifs :
 - **Vitesse moyenne** : elle sert à estimer les heures de passage de la météo ; sans elle, l'estimation se fait à 25 km/h.
 - **Lieu de départ** et **Lieu d'arrivée** : des lieux de l'équipe ; le choix propose aussi **Créer un lieu**. Voir [Gérer les lieux, les tags et les pages](/aide/gerer-les-lieux-les-tags-et-les-pages).
 - **Parcours de l'étape** : choisissez un parcours de l'équipe, ou, sur le site, **Créer un parcours** depuis la fenêtre de choix. Sans parcours, l'étape n'a pas de météo.
-- La description de l'étape.
+- La description de l'étape. Sur le site, elle s'affiche quand on choisit l'étape dans la barre du voyage ; celle du voyage reste sous **Tous**.
 
-Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les étapes se réordonnent avec les flèches (**Monter l'étape** et **Descendre l'étape** dans l'application) : elles échangent leurs dates, pour que les jours restent dans l'ordre. Le voyage peut aussi avoir un parcours d'ensemble, facultatif : **Parcours global** sur le site, **Parcours d'ensemble** dans l'application.
+Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les étapes se réordonnent avec les flèches (**Monter l'étape** et **Descendre l'étape** dans l'application) : elles échangent leurs dates, pour que les jours restent dans l'ordre. Le voyage peut aussi avoir un parcours d'ensemble, facultatif : **Parcours global** sur le site, **Parcours d'ensemble** dans l'application. Sur la page du voyage, il ne sert que si le voyage n'a aucune étape : la carte et le bouton **GPS** du voyage prennent alors ce parcours.
 
 ![l'onglet d'une étape avec sa date, ses lieux et son parcours](organize-trip-stage)
 

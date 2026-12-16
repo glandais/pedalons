@@ -18,9 +18,9 @@ Each stage has a name, a date and a time, and optional fields:
 - **Average speed**: it is used to estimate the weather's passage times; without it, the estimate uses 25 km/h.
 - **Start Location** and **End Location** (**Start place** and **Finish place** in the app): places of the team; the picker also offers **Create a place**. See [Manage places, tags and pages](/help/manage-places-tags-and-pages).
 - **Stage Route** (**Stage route** in the app): pick a route of the team, or, on the website, **Create a route** from the picker. Without a route, the stage has no weather.
-- The stage's description.
+- The stage's description. On the website, it shows when the stage is chosen in the trip's bar; the trip's own stays under **All**.
 
-A new stage takes the previous one's time, on the next day. Stages are reordered with the arrows (**Move stage up** and **Move stage down** in the app): they swap their dates, so that the days stay in order. The trip can also have an overall route, which is optional: **Overall Route** on the website, **Overall route** in the app.
+A new stage takes the previous one's time, on the next day. Stages are reordered with the arrows (**Move stage up** and **Move stage down** in the app): they swap their dates, so that the days stay in order. The trip can also have an overall route, which is optional: **Overall Route** on the website, **Overall route** in the app. On the trip's page, it is only used when the trip has no stage: the trip's map and **GPS** button then take that route.
 
 ![a stage's tab with its date, its places and its route](organize-trip-stage)
 

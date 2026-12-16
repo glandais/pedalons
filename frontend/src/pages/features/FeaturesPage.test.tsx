@@ -239,6 +239,13 @@ describe('FeaturesPage', () => {
     expect(icons[3]).toHaveAttribute('data-variant', 'default')
   })
 
+  it('draws the trip on « Tous »: the bar of its stages, then one card each', () => {
+    renderPage()
+    const trips = within(document.getElementById('trips')!)
+    expect(trips.getByText('rides.group.all')).toBeInTheDocument()
+    expect(trips.getAllByText(/^features\.demo\.trip\.stage\dTitle$/)).toHaveLength(4)
+  })
+
   it('renders its illustrations inert: hidden from assistive tech, nothing focusable', () => {
     const { container } = renderPage()
     const frames = container.querySelectorAll('[aria-hidden="true"]')
