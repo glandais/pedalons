@@ -324,6 +324,27 @@ describe('TripDetailPage — the header « GPS »', () => {
   })
 })
 
+// docs/LEDGER_*.md WEB-323: the server refuses to leave a cancelled trip. A finished one keeps the
+// button, on purpose (WEB-211).
+describe('TripDetailPage — « Quitter le voyage » (WEB-323)', () => {
+  afterEach(cleanup)
+
+  it.each([
+    ['published', {}, true],
+    ['finished', { finished: true }, true],
+    ['cancelled', { status: Status.CANCELLED }, false],
+    ['cancelled and finished', { status: Status.CANCELLED, finished: true }, false],
+  ])('for who has joined a %s trip', (_, overrides, offered) => {
+    state.weather = undefined
+    state.trip = { ...trip(['s1', 's2']), registered: true, ...overrides }
+    renderPage()
+    expect(screen.queryAllByRole('button', { name: 'Quitter le voyage' })).toHaveLength(
+      offered ? 1 : 0
+    )
+    expect(screen.queryByRole('button', { name: 'Rejoindre le voyage' })).toBeNull()
+  })
+})
+
 describe('TripDetailPage — a lone route drawn like a solo ride (WEB-324)', () => {
   const route = { slug: 'rs1', name: 'Parcours' } as RouteDetailDto
 
