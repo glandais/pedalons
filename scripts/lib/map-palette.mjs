@@ -43,5 +43,6 @@ export function colorsOf(tone) {
   }
   for (const stop of tone.slope.stops) out[`slope.${stop.grade}%`] = resolveColor(stop.color)
   out['slope.neutral'] = resolveColor(tone.slope.neutral)
+  for (const stop of tone.heat?.stops ?? []) out[`heat.${stop.rides}`] = resolveColor(stop.color)
   return out
 }
