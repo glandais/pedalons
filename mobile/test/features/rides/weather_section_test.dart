@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
@@ -7,6 +8,7 @@ import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/features/rides/domain/ride_weather_display.dart';
+import 'package:pedalons/features/rides/presentation/widgets/weather_leg_sections.dart';
 import 'package:pedalons/features/rides/presentation/widgets/weather_section.dart';
 import 'package:pedalons/keys.dart';
 
@@ -129,6 +131,48 @@ void main() {
     // Plus de sous-titre « Le vent le long du parcours » dans la carte.
     expect(find.text('Le vent le long du parcours'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  group('en anglais', () {
+    setUpAll(() => loadTestTranslations(languageCode: 'en'));
+    tearDownAll(loadTestTranslations);
+
+    testWidgets('une heure sur 12 h (« 10:40 PM ») tient sur une ligne', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, section());
+
+      final Finder times = find.descendant(
+        of: find.byType(WeatherTimeline),
+        matching: find.textContaining(RegExp(r'^\d+:\d\d\s[AP]M$')),
+      );
+      expect(times, findsAtLeastNWidgets(2));
+      for (final Element e in times.evaluate()) {
+        final RenderParagraph text =
+            find
+                    .descendant(
+                      of: find.byWidget(e.widget),
+                      matching: find.byType(RichText),
+                    )
+                    .evaluate()
+                    .single
+                    .renderObject!
+                as RenderParagraph;
+        expect(
+          text
+              .getBoxesForSelection(
+                TextSelection(
+                  baseOffset: 0,
+                  extentOffset: text.text.toPlainText().length,
+                ),
+              )
+              .map((TextBox b) => b.top)
+              .toSet(),
+          hasLength(1),
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('l\'heure du départ', () {

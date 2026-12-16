@@ -21,7 +21,7 @@
         },
         {
           "id": "02-ride",
-          "path": "/equipes/vc-du-lac-d-annecy/sorties/sortie-du-samedi-la-forclaz",
+          "path": "/equipes/vc-du-lac-d-annecy/sorties/sortie-du-samedi-la-forclaz?vue=tous",
           "push": "rideGroups",
           "wait": 12
         },
@@ -82,7 +82,7 @@
         },
         {
           "id": "02-ride",
-          "path": "/teams/annecy-lakeside-cycling/rides/saturday-ride-the-forclaz",
+          "path": "/teams/annecy-lakeside-cycling/rides/saturday-ride-the-forclaz?vue=tous",
           "push": "rideGroups",
           "wait": 12
         },

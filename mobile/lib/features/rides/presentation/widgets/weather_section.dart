@@ -10,6 +10,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/widgets/detail_section.dart';
 import '../../../../keys.dart';
+import '../../../../screenshots/screenshot_mode.dart';
 import '../../domain/group_start.dart';
 import '../../domain/ride_weather_display.dart';
 import 'departure_weather_section.dart';
@@ -342,6 +343,9 @@ class WeatherSection extends ConsumerWidget {
           key: keys.ride.weatherAlongRoute,
           title: 'rides.weather.alongRouteTitle'.tr(),
           subtitles: <String>[weatherLegPointsLine(leg, timezone), speed],
+          // Captures des stores : dépliée, la carte « La météo tout le long du
+          // parcours » montre ce que son titre annonce.
+          initiallyExpanded: kScreenshotMode,
           child: timeline,
         )
       else ...<Widget>[

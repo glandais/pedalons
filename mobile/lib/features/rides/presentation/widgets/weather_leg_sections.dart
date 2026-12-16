@@ -211,11 +211,18 @@ class WeatherTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<WeatherCheckpointDto> points = leg.checkpoints;
+    // « 10:25 AM » ne tient pas dans la colonne d'une heure sur 24 h : elle
+    // s'élargit pour tous les points, qui gardent le même rail.
+    final bool wideTime = points.any(
+      (WeatherCheckpointDto p) =>
+          formatWeatherTime(p.time, timezone).length > 5,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (int i = 0; i < points.length; i++)
           _CheckpointRow(
+            timeWidth: wideTime ? 80 : 64,
             key: keys.ride.weatherCheckpoint(points[i].indexField),
             checkpoint: points[i],
             timezone: timezone,
@@ -236,10 +243,13 @@ class _CheckpointRow extends ConsumerWidget {
     required this.timezone,
     required this.first,
     required this.last,
+    required this.timeWidth,
     this.selected = false,
     this.onTap,
   });
 
+  /// La colonne de l'heure et de la distance.
+  final double timeWidth;
   final WeatherCheckpointDto checkpoint;
   final String? timezone;
   final bool first;
@@ -376,13 +386,18 @@ class _CheckpointRow extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           SizedBox(
-            width: 64,
+            width: timeWidth,
             child: Padding(
               padding: const EdgeInsets.only(top: PdlSpacing.badgeGap),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(time, style: t.statValue),
+                  // Un texte agrandi rétrécit plutôt que de couper l'heure.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(time, style: t.statValue, softWrap: false),
+                  ),
                   Text(distance, style: t.xs),
                 ],
               ),

@@ -134,7 +134,7 @@ chargement — n'est pas prise pour un écran prêt. Relire quand même les capt
 vide pèse assez pour passer.
 
 Trois écrans sont cadrés par l'app (`push` dans `plan.json`, `lib/screenshots/screenshot_mode.dart`) :
-`rideGroups` (la sortie défilée jusqu'à ses groupes), `rideGroupWeather` (la page du groupe défilée
+`rideGroups` (la sortie ouverte sur « Tous », `?vue=tous`, et défilée jusqu'à ses groupes), `rideGroupWeather` (la page du groupe défilée
 jusqu'à « Météo ») et `routeMap` (la fiche parcours défilée jusqu'à sa carte, sur téléphone seulement).
 
 L'accueil n'est pas capturé sur iPad : sa mise en page large ajoute les « dernières publications »

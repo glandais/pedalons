@@ -298,10 +298,8 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       return;
     }
     _scrollToGroups = false;
-    void reveal() {
-      final BuildContext? anchor = _groupsAnchor.currentContext;
-      if (mounted && anchor != null) Scrollable.ensureVisible(anchor);
-    }
+    // Sous la barre épinglée des groupes (ledger `MOB-244`), pas derrière.
+    void reveal() => _revealFar(_groupsAnchor);
 
     WidgetsBinding.instance.addPostFrameCallback((_) => reveal());
     // Le profil et le revêtement du parcours, au-dessus des cartes, arrivent
@@ -341,17 +339,18 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
 
   /// La section Météo est vers la fin de la page : pas encore posée, on saute
   /// d'abord au bas de la page pour qu'elle le soit, puis on la cale en haut.
-  Future<void> _revealWeather() async {
+  Future<void> _revealWeather() => _revealFar(_weatherAnchor);
+
+  Future<void> _revealFar(GlobalKey anchor) async {
     for (int attempt = 0; attempt < 3; attempt++) {
       if (!mounted || !_scroll.hasClients) return;
-      final RenderObject? box = _weatherAnchor.currentContext
-          ?.findRenderObject();
+      final RenderObject? box = anchor.currentContext?.findRenderObject();
       if (box == null || !box.attached) {
         _scroll.jumpTo(_scroll.position.maxScrollExtent);
         await WidgetsBinding.instance.endOfFrame;
         continue;
       }
-      await revealInScroll(context, _scroll, _weatherAnchor);
+      await revealInScroll(context, _scroll, anchor);
       return;
     }
   }
