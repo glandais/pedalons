@@ -214,7 +214,17 @@ export function TraceList({
 /** Room for the panel beside the traces, and a pointer for which it is not a sheet over the page. */
 const OPEN_ON_ARRIVAL = '(pointer: fine) and (min-width: 48em)'
 
+/** A layer of the map the panel switches on and off, under the legend (a route's climbs, WEB-339). */
+export interface MapLayerOption {
+  id: string
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}
+
 interface TraceLegendControlProps {
+  /** Layers that can be shown or hidden: one checkbox each, under the legend. */
+  layers?: readonly MapLayerOption[]
   /** What colours the lines; none where each trace has its own colour. */
   content?: TraceLegendContent
   /**
@@ -238,6 +248,7 @@ export function TraceLegendControl({
   traces,
   onTraceToggle,
   subject,
+  layers,
 }: TraceLegendControlProps) {
   const { t } = useTranslation()
   const { distance } = useUnits()
@@ -252,7 +263,8 @@ export function TraceLegendControl({
     setOpened(true)
   }, [several, roomy, setOpened])
 
-  if (!content && !listed) return null
+  const hasLayers = !!layers && layers.length > 0
+  if (!content && !listed && !hasLayers) return null
   return (
     <MapPanel
       id="legend"
@@ -284,6 +296,27 @@ export function TraceLegendControl({
             {t('map.traces.others')}
           </Text>
           <TraceList traces={traces} onToggle={onTraceToggle} />
+        </>
+      )}
+      {hasLayers && (
+        <>
+          {(content || listed) && <Divider my="sm" />}
+          <Stack
+            gap="xs"
+            role="group"
+            aria-label={t('map.layers.title')}
+            data-testid="trace-layers"
+          >
+            {layers.map((layer) => (
+              <Checkbox
+                key={layer.id}
+                size="xs"
+                label={layer.label}
+                checked={layer.checked}
+                onChange={(event) => layer.onChange(event.currentTarget.checked)}
+              />
+            ))}
+          </Stack>
         </>
       )}
     </MapPanel>

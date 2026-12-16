@@ -382,6 +382,8 @@ l'opacité de tous les tracés vaut 1 : un tracé translucide prend la couleur d
 | `trackGhost` | 3 | 1 | tiretés `[2 ; 2]` : ligne fantôme d'un glissement |
 | `trackChanged` | 8 | 2,5 | portion modifiée d'une retouche |
 | `trackMini` | 3 | 1 | mini-carte du planificateur |
+| `climb` | 16 | 1,5 | liseré épais sous le tracé d'une montée (couche « Cols et montées », décochée par défaut) |
+| `climbSelected` | 20 | 2 | la montée dont le détail est ouvert |
 
 | Rôle | Ton clair | Ton sombre |
 |---|---|---|
@@ -390,6 +392,7 @@ l'opacité de tous les tracés vaut 1 : un tracé translucide prend la couleur d
 | Origine d'une retouche (`trackMuted`) | `#5c5f66` | `#ced4da` |
 | Portion modifiée (`trackChanged`) | `#e64980` | `#ff6b6b` |
 | Ligne fantôme (`trackGhost`) | `#3b5bdb` | `#ffd43b` |
+| Liseré d'une montée (`climb`) ; montée ouverte (`climbSelected`) | `#495057` ; `#e64980` | `#e9ecef` ; `#ff6b6b` |
 | Départ ; arrivée ; curseur (marqueur survolé) | `#2b8a3e` ; `#c92a2a` ; `#1c7ed6` | `#69db7c` ; `#ff8787` ; `#74c0fc` |
 | Point de parcours | famille de son type (§3.6) | idem |
 | Événement calendrier « Sortie » | `blue`, variante `light` | idem |
@@ -481,7 +484,7 @@ Règles :
   toutes les étapes bout à bout (ledger `MOB-224`).
   Sous une carte encastrée, l'interrupteur reste sous la carte. Au web il reste sous la carte dans
   tous les cas.
-- **Ordre des couches** : ombrage du relief < liseré < tracé < chevrons de sens < marqueurs. L'ombrage se
+- **Ordre des couches** : ombrage du relief < liseré des montées (`climb`) < liseré < tracé < chevrons de sens < marqueurs. L'ombrage se
   pose sous le premier tracé (ancre déclarée par fond, `hillshadeBelow`), jamais dessus, et la portion
   modifiée d'une retouche est le dernier des tracés.
 - **Pas de « Me localiser » sur les cartes de l'app** : elle ne demande qu'une position

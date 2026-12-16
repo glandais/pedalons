@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconArrowsMaximize } from '@tabler/icons-react'
 import { Box, Center, Paper, Text } from '@mantine/core'
@@ -8,7 +8,7 @@ import { MapControlButton, MapControlGroup } from '@/components/map/MapControl'
 import type { RouteDetailDto } from '@/api/dto'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
 import { useMapHeight, type MapHeightVariant } from '@/hooks/useResponsive'
-import { TraceLegendControl } from '@/components/map/TraceLegend'
+import { TraceLegendControl, type MapLayerOption } from '@/components/map/TraceLegend'
 import type { TraceLegendContent, WindLegendContent } from '@/lib/traceLegend'
 import { TraceScale } from './TraceScale'
 import { BELOW_PROFILE_HEIGHT } from './routeMapLayout'
@@ -16,7 +16,7 @@ import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
 import { useMapChartZoomSync } from '@/hooks/useMapChartZoomSync'
-import { RouteTrackMap } from './RouteTrackMap'
+import { RouteTrackMap, type ClimbLayerProps } from './RouteTrackMap'
 import { ElevationChart, type ElevationChartProps } from './ElevationChart'
 import type { ProfileWind } from './windBand'
 
@@ -43,6 +43,12 @@ const OVERLAY_PROFILE_HEIGHT = 'clamp(140px, 38%, 200px)'
  * laid over its bottom — kept on a ride's pages, where the map sits among the groups' content.
  */
 export type ProfilePlacement = 'below' | 'overlay'
+
+/** The route's climbs on the map and in its legend's « Couches » (ledger WEB-339). */
+export interface RouteClimbLayer extends ClimbLayerProps {
+  /** The legend's checkbox. */
+  onToggle: (visible: boolean) => void
+}
 
 export interface RouteMapViewProps {
   route: MappableRoute
@@ -77,6 +83,13 @@ export interface RouteMapViewProps {
   profilePlacement?: ProfilePlacement
   /** The map's height (`full` by default); `sticky` on a ride's sticky map column (WEB-134). */
   heightVariant?: MapHeightVariant
+  /** The route's climbs: a layer of the map, switched in its legend, and their detail's opening. */
+  climbLayer?: RouteClimbLayer
+  /**
+   * The stretch of the route (m) the map and the profile are zoomed on, e.g. an open climb's; null
+   * or absent for the whole route. The map is resized first: its box may have just changed.
+   */
+  focus?: { min: number; max: number; trackIndex?: number } | null
 }
 
 export function RouteMapView({
@@ -94,6 +107,8 @@ export function RouteMapView({
   onWaypointSelectionChange,
   profilePlacement = 'below',
   heightVariant = 'full',
+  climbLayer,
+  focus,
 }: RouteMapViewProps) {
   const { t } = useTranslation()
   const colorScheme = useResolvedColorScheme()
@@ -112,7 +127,37 @@ export function RouteMapView({
     onMapMoveEnd,
     onChartMoveStart,
     onChartMoveComplete,
+    focusRange,
+    resetRange,
   } = useMapChartZoomSync(route, fitPadding)
+  // Zoom on the open climb, and back to the whole route when it closes. The page may have just
+  // resized the map's box (the detail's column): resize, then move on the next frame. The map is
+  // created asynchronously, so a climb open from the start (`?montee=2`) waits for `onLoad`; and
+  // the effect is keyed on the climb alone, the zoom callbacks read through a ref, so that a
+  // refetch of the route never refits a view the person has moved.
+  const [mapReady, setMapReady] = useState(false)
+  const zoom = useRef({ focusRange, resetRange })
+  zoom.current = { focusRange, resetRange }
+  const focused = useRef(false)
+  const focusMin = focus?.min
+  const focusMax = focus?.max
+  const focusTrack = focus?.trackIndex
+  useEffect(() => {
+    if (!mapReady) return
+    if (focusMin === undefined || focusMax === undefined) {
+      if (!focused.current) return
+      focused.current = false
+      mapRef.current?.resize()
+      const frame = requestAnimationFrame(() => zoom.current.resetRange())
+      return () => cancelAnimationFrame(frame)
+    }
+    focused.current = true
+    mapRef.current?.resize()
+    const frame = requestAnimationFrame(() =>
+      zoom.current.focusRange(focusMin, focusMax, focusTrack)
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [mapReady, focusMin, focusMax, focusTrack, mapRef])
   // Ignore hover while a zoom/pan gesture is driving the counterpart view (RouteFullscreenView's)
   const handleHoverPoint = (index: number) => {
     if (mapMoving.current || chartMoving.current) return
@@ -141,6 +186,17 @@ export function RouteMapView({
     )
   }
 
+  const layers: MapLayerOption[] | undefined =
+    climbLayer && climbLayer.refs.length > 0
+      ? [
+          {
+            id: 'climbs',
+            label: t('routes.climbLayer.label', { n: climbLayer.refs.length }),
+            checked: climbLayer.visible,
+            onChange: climbLayer.onToggle,
+          },
+        ]
+      : undefined
   const overlayBg = getOverlayBg(colorScheme, true)
   const legend: TraceLegendContent =
     windLegend ?? (surfaceAt ? { mode: 'surface', tracks: route.tracks } : { mode: 'grade' })
@@ -183,6 +239,7 @@ export function RouteMapView({
           onHoverPoint={handleHoverPoint}
           onMoveStart={onMapMoveStart}
           onMoveEnd={onMapMoveEnd}
+          onLoad={() => setMapReady(true)}
           fitPadding={fitPadding}
           lineColorAt={externalLineColorAt ?? lineColorAt}
           lineAttribution={lineAttribution}
@@ -191,10 +248,11 @@ export function RouteMapView({
           waypointSelection={selection}
           onWaypointSelect={setSelection}
           bottomInset={overlay ? OVERLAY_PROFILE_HEIGHT : undefined}
+          climbLayer={climbLayer}
           // The legend in the display column; the fullscreen action in the camera's, under the zoom
           controls={
             <>
-              <TraceLegendControl content={legend} />
+              <TraceLegendControl content={legend} layers={layers} />
               {fullscreenPath && (
                 <MapControlGroup zone="camera" slot="fullscreen">
                   <MapControlButton

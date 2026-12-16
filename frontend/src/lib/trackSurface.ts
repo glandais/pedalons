@@ -98,20 +98,34 @@ export function pointSurfaces(tracks: TrackDto[]): TrackSurface[] | null {
   return result
 }
 
-/** Length of each class over every track that has its surface, in legend order, empty classes dropped. */
+/** A stretch of one track, in its M frame: the part of a route a climb covers. */
+export interface SurfaceRange {
+  trackIndex: number
+  from: number
+  to: number
+}
+
+/**
+ * Length of each class over every track that has its surface, in legend order, empty classes
+ * dropped. With a `range`, only that track and, on it, only what lies inside the range.
+ */
 export function surfaceShares(
-  tracks: TrackDto[]
+  tracks: TrackDto[],
+  range?: SurfaceRange
 ): { surface: TrackSurface; length: number; share: number }[] {
   const lengths = new Map<TrackSurface, number>()
   let total = 0
-  for (const track of tracks) {
+  tracks.forEach((track, index) => {
+    if (range && index !== range.trackIndex) return
     for (const span of readySpans(track) ?? []) {
-      const length = span.to - span.from
+      const length = range
+        ? Math.max(0, Math.min(span.to, range.to) - Math.max(span.from, range.from))
+        : span.to - span.from
       if (length <= 0) continue
       lengths.set(span.surface, (lengths.get(span.surface) ?? 0) + length)
       total += length
     }
-  }
+  })
   if (total === 0) return []
   return TRACK_SURFACES.filter((surface) => lengths.has(surface)).map((surface) => ({
     surface,

@@ -18,7 +18,8 @@ import 'pdl_waypoint_mark.dart';
 /// Le rôle d'un tracé : ce qui fixe sa largeur et son liseré (`MapStroke`).
 ///
 /// La **couleur** vient de l'appelant (`MapPalette`) ; le rôle dit seulement
-/// quel trait lui va. L'ordre de dessin le suit : `muted` et `ghost` dessous,
+/// quel trait lui va. L'ordre de dessin le suit : `climb` tout au fond, puis
+/// `muted` et `ghost`,
 /// puis `track`, puis le tracé sélectionné, puis `changed` au-dessus de tout.
 enum PdlTrackStroke {
   /// Un tracé ordinaire (`MapStroke.track`).
@@ -32,6 +33,12 @@ enum PdlTrackStroke {
 
   /// Une ligne fantôme, toujours tiretée (`MapStroke.trackGhost`).
   ghost,
+
+  /// Le liseré épais d'une montée, sous le tracé (`MapStroke.climb`), et celui
+  /// de la montée ouverte (`MapStroke.climbSelected`) — docs/LEDGER_*.md
+  /// MOB-264. Au fond de tout : le tracé garde sa pente par-dessus.
+  climb,
+  climbSelected,
 }
 
 /// Un tracé à dessiner, **sans aucun DTO**.
@@ -737,6 +744,33 @@ class PdlMapController extends ChangeNotifier {
     });
   }
 
+  /// Les identifiants de **tous** les tracés sous [screenPoint] (le plus haut
+  /// d'abord, sans doublon) : un liseré de montée est sous le tracé, que
+  /// [trackIdAt] rend avant lui.
+  Future<List<String>> trackIdsAt(
+    Offset screenPoint, {
+    double tolerance = 12,
+  }) async {
+    final MapController? m = _map;
+    if (m == null) return const <String>[];
+    final List<String> ids = <String>[];
+    for (final Offset probe in _probesAround(screenPoint, tolerance)) {
+      late final List<RenderedFeature> hits;
+      try {
+        hits = await m.queryRenderedFeatures(.point(probe));
+      } catch (_) {
+        return ids;
+      }
+      for (final RenderedFeature hit in hits) {
+        final String? layerId = hit.layerId;
+        if (layerId == null) continue;
+        final String? id = trackIdOfLayer(layerId);
+        if (id != null && !ids.contains(id)) ids.add(id);
+      }
+    }
+    return ids;
+  }
+
   /// L'identifiant du tracé sous [screenPoint], ou `null`.
   ///
   /// Interroge une petite croix de points autour du doigt : un trait de 5 px
@@ -1053,15 +1087,23 @@ class PdlMapController extends ChangeNotifier {
   /// Les tracés dans leur ordre de dessin : `muted` et `ghost`, puis `track`,
   /// puis le sélectionné, puis `changed`. MapLibre n'a pas de `zIndex`.
   List<PdlMapTrack> get _drawOrder => <PdlMapTrack>[
-    for (int rank = 0; rank <= 3; rank++)
+    for (int rank = 0; rank <= 4; rank++)
       for (final PdlMapTrack t in _tracks)
         if (_drawRank(t) == rank) t,
   ];
 
+  /// Les identifiants des tracés dans l'ordre où ils sont dessinés, le
+  /// dernier au-dessus.
+  @visibleForTesting
+  List<String> get drawOrderIds => <String>[
+    for (final PdlMapTrack t in _drawOrder) t.id,
+  ];
+
   int _drawRank(PdlMapTrack t) => switch (t.stroke) {
-    PdlTrackStroke.muted || PdlTrackStroke.ghost => 0,
-    PdlTrackStroke.track => t.id == _selectedId ? 2 : 1,
-    PdlTrackStroke.changed => 3,
+    PdlTrackStroke.climb || PdlTrackStroke.climbSelected => 0,
+    PdlTrackStroke.muted || PdlTrackStroke.ghost => 1,
+    PdlTrackStroke.track => t.id == _selectedId ? 3 : 2,
+    PdlTrackStroke.changed => 4,
   };
 
   static MapStrokeSpec _specOf(PdlTrackStroke stroke) => switch (stroke) {
@@ -1069,6 +1111,8 @@ class PdlMapController extends ChangeNotifier {
     PdlTrackStroke.muted => MapStroke.trackMuted,
     PdlTrackStroke.changed => MapStroke.trackChanged,
     PdlTrackStroke.ghost => MapStroke.trackGhost,
+    PdlTrackStroke.climb => MapStroke.climb,
+    PdlTrackStroke.climbSelected => MapStroke.climbSelected,
   };
 
   /// Le liseré, le trait et, pour un tracé tireté, le tireté : trois couches
@@ -1248,18 +1292,21 @@ class PdlMapController extends ChangeNotifier {
     'type': 'FeatureCollection',
     'features': <Map<String, Object?>>[
       for (final PdlMapTrack track in _tracks)
-        for (final List<List<double>> line in track.lines)
-          if (line.length >= 2)
-            <String, Object?>{
-              'type': 'Feature',
-              'properties': <String, Object?>{'trackId': track.id},
-              'geometry': <String, Object?>{
-                'type': 'LineString',
-                'coordinates': <List<double>>[
-                  for (final List<double> c in line) <double>[c[0], c[1]],
-                ],
+        // Un liseré de montée n'a pas de sens de marche : le tracé a les siens.
+        if (track.stroke != PdlTrackStroke.climb &&
+            track.stroke != PdlTrackStroke.climbSelected)
+          for (final List<List<double>> line in track.lines)
+            if (line.length >= 2)
+              <String, Object?>{
+                'type': 'Feature',
+                'properties': <String, Object?>{'trackId': track.id},
+                'geometry': <String, Object?>{
+                  'type': 'LineString',
+                  'coordinates': <List<double>>[
+                    for (final List<double> c in line) <double>[c[0], c[1]],
+                  ],
+                },
               },
-            },
     ],
   });
 

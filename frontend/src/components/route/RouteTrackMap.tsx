@@ -22,6 +22,9 @@ import { PedalonsMap } from '../map/PedalonsMap'
 import { routeArrowLayout } from '../map/routeArrowLayout'
 import { HideTrackControl } from '../map/HideTrackControl'
 import { WAYPOINT_HIT_LAYER, WaypointLayer } from '../map/WaypointLayer'
+import { ClimbLayer } from './climbs/ClimbLayer'
+import { CLIMB_LAYERS } from './climbs/climbLayers'
+import type { ClimbRef } from '@/lib/climbSections'
 import { useMapStyle } from '@/hooks/useMapStyle'
 import { slopeColor, useMapPalette } from '@/lib/mapPalette'
 import type { WaypointSelection } from '@/lib/waypoints'
@@ -31,7 +34,20 @@ import type { MappableRoute } from './RouteMapView'
 import { DASHED_FILTER } from './routesMapWind'
 // maplibre-gl CSS is provided by maplibre-theme in index.css
 
+const isClimbFeature = (feature: { layer?: { id?: string } }) =>
+  (CLIMB_LAYERS as readonly string[]).includes(feature.layer?.id ?? '')
+
 const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
+
+/** The route's climbs as a layer of the map (WEB-339). */
+export interface ClimbLayerProps {
+  refs: readonly ClimbRef[]
+  /** The layer is on. */
+  visible: boolean
+  /** The climb whose detail is open, 1-based; it is drawn even with the layer off. */
+  open: number | null
+  onOpen: (number: number) => void
+}
 
 interface RouteTrackMapProps {
   route: MappableRoute
@@ -55,6 +71,8 @@ interface RouteTrackMapProps {
   lineAttribution?: string
   /** Gets the MapLibre event, whose `eventData` tells a programmatic move from the user's. */
   onMoveEnd?: (event: ViewStateChangeEvent) => void
+  /** The map exists and its style is loaded: `mapRef` is set (it is created asynchronously). */
+  onLoad?: () => void
   /**
    * Map controls (`MapControlGroup`). Rendered *inside* the map, where `useControl` can reach the
    * map context — unlike `children`, which sits outside it.
@@ -78,6 +96,8 @@ interface RouteTrackMapProps {
    * sit above it rather than under it (index.css, docs/LEDGER_*.md WEB-157).
    */
   bottomInset?: string
+  /** The route's climbs: halos under the line and badges at the summits, a press opens one. */
+  climbLayer?: ClimbLayerProps
 }
 
 /**
@@ -95,6 +115,7 @@ export function RouteTrackMap({
   lineAttribution,
   onMoveStart,
   onMoveEnd,
+  onLoad,
   controls,
   waypointSelection,
   onWaypointSelect,
@@ -102,6 +123,7 @@ export function RouteTrackMap({
   kmMarkers = true,
   children,
   bottomInset,
+  climbLayer,
 }: RouteTrackMapProps) {
   const colorScheme = useResolvedColorScheme()
   const { darkBasemap } = useMapStyle()
@@ -114,6 +136,7 @@ export function RouteTrackMap({
     onChange: onWaypointSelect,
   })
   const [hoveredWaypoint, setHoveredWaypoint] = useState<number | null>(null)
+  const [overClimb, setOverClimb] = useState(false)
 
   // Press "h" to hide the trace and its markers, revealing the basemap underneath
   const [trackHidden, toggleTrackHidden] = useHideTrackKey()
@@ -187,9 +210,10 @@ export function RouteTrackMap({
   // Handle mouse move for nearest point detection
   const handleMouseMove = useCallback(
     (event: MapLayerMouseEvent) => {
-      const featureId = event.features?.[0]?.id
+      const featureId = event.features?.find((f) => !isClimbFeature(f))?.id
       const hovered = typeof featureId === 'number' ? featureId : null
       setHoveredWaypoint((previous) => (previous === hovered ? previous : hovered))
+      setOverClimb(!!event.features?.some(isClimbFeature))
 
       if (!mapRef.current || trackPoints.length === 0) return
 
@@ -209,16 +233,27 @@ export function RouteTrackMap({
 
   const handleMouseLeave = useCallback(() => {
     setHoveredWaypoint(null)
+    setOverClimb(false)
     onHoverPoint(-1)
   }, [onHoverPoint])
 
   const handleClick = useCallback(
     (event: MapLayerMouseEvent) => {
-      const id = event.features?.[0]?.id
+      // A waypoint wins over a climb under it; the climb layers are the interactive ones' last
+      const id = event.features?.find((f) => !isClimbFeature(f))?.id
       const waypoint = typeof id === 'number' ? waypoints[id] : undefined
-      setSelection(waypoint ? { waypoint, from: 'map' } : null)
+      if (waypoint) {
+        setSelection({ waypoint, from: 'map' })
+        return
+      }
+      const number = event.features?.find(isClimbFeature)?.properties?.number
+      if (climbLayer && typeof number === 'number') {
+        climbLayer.onOpen(number)
+        return
+      }
+      setSelection(null)
     },
-    [waypoints, setSelection]
+    [waypoints, setSelection, climbLayer]
   )
 
   const hoveredPoint = hoveredPointIndex >= 0 ? trackPoints[hoveredPointIndex] : null
@@ -241,13 +276,20 @@ export function RouteTrackMap({
           bounds: bounds ?? undefined,
           fitBoundsOptions: { padding: fitPadding },
         }}
-        interactiveLayerIds={trackHidden ? [] : [WAYPOINT_HIT_LAYER]}
-        cursor={hoveredWaypoint !== null ? 'pointer' : undefined}
+        interactiveLayerIds={
+          trackHidden
+            ? []
+            : climbLayer
+              ? [WAYPOINT_HIT_LAYER, ...CLIMB_LAYERS]
+              : [WAYPOINT_HIT_LAYER]
+        }
+        cursor={hoveredWaypoint !== null || overClimb ? 'pointer' : undefined}
         onClick={handleClick}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         onMoveStart={onMoveStart}
         onMoveEnd={onMoveEnd}
+        onLoad={onLoad}
       >
         <HideTrackControl hidden={trackHidden} onToggle={toggleTrackHidden} />
         {controls}
@@ -280,6 +322,9 @@ export function RouteTrackMap({
             <Source id="route-direction" type="geojson" data={directionLines}>
               <Layer id="route-direction-arrows" type="symbol" layout={routeArrowLayout} />
             </Source>
+
+            {/* The climbs' halos, under the line's casing, and their summit badges */}
+            {climbLayer && <ClimbLayer tracks={route.tracks} {...climbLayer} />}
 
             {/* Author's waypoints: a symbol layer, under the DOM markers below */}
             <WaypointLayer

@@ -20,6 +20,7 @@ translucide.
 | Portion modifiée d'une retouche | `map-track-changed` | 8 px, dessinée au-dessus de tout |
 | Ligne fantôme d'un glissement | `map-track-ghost` | 3 px en tiretés |
 | Tronçon en ligne droite du planificateur | `map-track` | largeur du tracé, en tiretés |
+| Montées (couche « Cols et montées » de la légende, décochée par défaut) | `map-climb`, `map-climb-selected` | 16 px, liseré 1,5 px, sous le tracé ; 20 px pour la montée ouverte |
 | Marqueurs | `map-start`, `map-end`, `map-cursor` | disque cerné du liseré |
 
 - **Pente** : dégradé continu (OKLab) entre les repères `slope-0` (0 %) à `slope-18` (18 % et plus),
@@ -47,7 +48,7 @@ translucide.
   case de visibilité, échantillon, nom, distance ; en Météo et en Difficulté, l'échantillon est la rampe du mode, ou
   `slope-neutral` sans prévision. Panneau fermé à l'arrivée, sauf au site, à la souris, sur une
   carte de plusieurs parcours.
-- **Ordre des couches** : ombrage du relief, puis liseré, puis tracé, puis chevrons de sens, puis
+- **Ordre des couches** : ombrage du relief, puis liseré des montées (`map-climb`), puis liseré, puis tracé, puis chevrons de sens, puis
   marqueurs.
 - Point de parcours : pastille de sa famille, anneau blanc de 2 px, pictogramme foncé sur un disque
   clair (jaune, orange, teal, vert), blanc sinon.

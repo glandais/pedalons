@@ -26,6 +26,8 @@ class MapPalette {
     required this.start,
     required this.end,
     required this.cursor,
+    required this.climb,
+    required this.climbSelected,
     required this.multiTrack,
     required this.slopeNeutral,
     required this.slopeStops,
@@ -47,6 +49,8 @@ class MapPalette {
     start: Color(0xFF2B8A3E),
     end: Color(0xFFC92A2A),
     cursor: Color(0xFF1C7ED6),
+    climb: Color(0xFF495057),
+    climbSelected: Color(0xFFE64980),
     multiTrack: <Color>[
       Color(0xFF3B5BDB),
       Color(0xFFF76707),
@@ -93,6 +97,8 @@ class MapPalette {
     start: Color(0xFF69DB7C),
     end: Color(0xFFFF8787),
     cursor: Color(0xFF74C0FC),
+    climb: Color(0xFFE9ECEF),
+    climbSelected: Color(0xFFFF6B6B),
     multiTrack: <Color>[
       Color(0xFFFFD43B),
       Color(0xFF5C7CFA),
@@ -140,6 +146,8 @@ class MapPalette {
   final Color start;
   final Color end;
   final Color cursor;
+  final Color climb;
+  final Color climbSelected;
 
   /// Une couleur par parcours ; au-delà, on reboucle en tireté.
   final List<Color> multiTrack;
@@ -192,6 +200,11 @@ abstract final class MapStroke {
     casing: 2.5,
   );
   static const MapStrokeSpec trackMini = MapStrokeSpec(width: 3.0, casing: 1.0);
+  static const MapStrokeSpec climb = MapStrokeSpec(width: 16.0, casing: 1.5);
+  static const MapStrokeSpec climbSelected = MapStrokeSpec(
+    width: 20.0,
+    casing: 2.0,
+  );
 
   /// Zoom → largeur, pour la carte de tous les parcours.
   static const List<(double zoom, double width)> massStops = <(double, double)>[

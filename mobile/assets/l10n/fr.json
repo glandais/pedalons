@@ -1804,6 +1804,22 @@
       "one": "{} montée",
       "other": "{} montées"
     },
+    "climbLayer": "Cols et montées ({})",
+    "climbDetail": {
+      "back": "Montées",
+      "backLabel": "Revenir à la liste des montées",
+      "profile": "Profil de la montée",
+      "profileHint": "Pente moyenne de chaque tranche. ▲ : passage nettement plus raide.",
+      "sectionGrade": "{grade} %",
+      "section": "De {from} à {to} : {grade}",
+      "ramps": "Passages raides",
+      "ramp": "{grade} sur {length}, à {at}",
+      "length": "Longueur",
+      "foot": "Altitude au pied",
+      "top": "Altitude au sommet",
+      "surface": "Revêtement de la montée",
+      "mapMarker": "{name}, voir le détail"
+    },
     "gpsSheet": {
       "button": "GPS",
       "buttonSemantics": "Envoyer le parcours vers un GPS ou l'exporter",
@@ -2825,7 +2841,8 @@
       "cross": "Travers",
       "head": "Face",
       "windTitle": "Vent sur le tracé"
-    }
+    },
+    "layers": "Couches"
   },
   "comments": {
     "count": {

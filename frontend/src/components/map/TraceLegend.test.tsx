@@ -240,6 +240,28 @@ describe('TraceLegendControl (WEB-283)', () => {
     expect(others.compareDocumentPosition(screen.getByTestId('trace-list')) & follows).toBeTruthy()
   })
 
+  it('adds a checkbox per layer under the legend, and shows alone with only layers (WEB-339)', async () => {
+    pointer(true)
+    const onChange = vi.fn()
+    show({
+      content: { mode: 'grade' },
+      layers: [{ id: 'climbs', label: 'Cols et montées (2)', checked: false, onChange }],
+    })
+    expect(screen.getByLabelText('Légende')).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByLabelText('Légende'))
+    const group = await screen.findByTestId('trace-layers')
+    expect(group).toHaveAttribute('aria-label', 'Couches')
+    const box = group.querySelector<HTMLInputElement>('input[type=checkbox]')!
+    expect(box.checked).toBe(false)
+    fireEvent.click(box)
+    expect(onChange).toHaveBeenCalledWith(true)
+    const follows = Node.DOCUMENT_POSITION_FOLLOWING
+    expect(screen.getByTestId('trace-legend').compareDocumentPosition(group) & follows).toBeTruthy()
+    cleanup()
+    show({ layers: [{ id: 'climbs', label: 'Cols', checked: true, onChange }] })
+    expect(screen.getByLabelText('Légende')).toBeInTheDocument()
+  })
+
   it('waits for its button on a single trace, and has none with nothing to say', () => {
     pointer(true)
     show({ content: { mode: 'grade' } })

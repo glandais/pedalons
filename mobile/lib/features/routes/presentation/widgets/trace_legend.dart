@@ -299,6 +299,89 @@ class TraceList extends ConsumerWidget {
   }
 }
 
+/// Une couche qu'on active dans le panneau de la légende (« Cols et
+/// montées », docs/LEDGER_*.md MOB-264) : une case, sans échantillon.
+@immutable
+class TraceLayerOption {
+  const TraceLayerOption({
+    required this.id,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.checkboxKey,
+  });
+
+  final String id;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  /// La clé de la ligne, pour les tests.
+  final Key? checkboxKey;
+}
+
+/// Les couches du panneau de la légende : une case par couche, sur la cible de
+/// 44 dp, sous la légende du mode. Le pendant de `layers` de `TraceLegendControl`
+/// au site.
+class TraceLayerList extends StatelessWidget {
+  const TraceLayerList({super.key, required this.layers});
+
+  final List<TraceLayerOption> layers;
+
+  @override
+  Widget build(BuildContext context) {
+    final PdlTypography t = context.pdlText;
+    final PdlColors c = context.pdl;
+    return Semantics(
+      label: 'map.layers'.tr(),
+      container: true,
+      explicitChildNodes: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final TraceLayerOption layer in layers)
+              MergeSemantics(
+                key: layer.checkboxKey,
+                child: InkWell(
+                  onTap: () => layer.onChanged(!layer.value),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: PdlMetrics.tapTarget,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Checkbox(
+                          value: layer.value,
+                          activeColor: c.primary,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                          onChanged: (bool? v) => layer.onChanged(v ?? false),
+                        ),
+                        const SizedBox(width: PdlSpacing.chipGap),
+                        Expanded(
+                          child: Text(
+                            layer.label,
+                            style: t.sub.copyWith(color: c.text),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Le crédit des prévisions, dû partout où leurs couleurs sont.
 class WeatherCreditLink extends StatelessWidget {
   const WeatherCreditLink({super.key, required this.attribution});

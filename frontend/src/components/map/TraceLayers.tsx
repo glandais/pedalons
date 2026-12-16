@@ -119,6 +119,8 @@ export interface TraceLayersProps {
   visibility?: 'visible' | 'none'
   /** No fade: under the 3D terrain a transition would freeze halfway. */
   noTransition?: boolean
+  /** Inserts the layers under this one (it must already exist): a halo under another trace. */
+  beforeId?: string
 }
 
 /**
@@ -136,6 +138,7 @@ export function TraceLayers({
   source,
   visibility,
   noTransition,
+  beforeId,
 }: TraceLayersProps) {
   const palette = useMapPalette()
   const opts = { stroke, selected, noTransition }
@@ -143,6 +146,7 @@ export function TraceLayers({
     type: 'line' as const,
     ...(source && { source }),
     ...(sourceLayer && { 'source-layer': sourceLayer }),
+    ...(beforeId && { beforeId }),
   }
   // MapLibre validates every key it is given: an undefined `visibility` or `filter` refuses the layer.
   const round = {

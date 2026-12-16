@@ -10,6 +10,7 @@ import {
   hasSurfaces,
   surfaceShares,
   surfacesPending,
+  type SurfaceRange,
 } from '@/lib/trackSurface'
 
 /**
@@ -19,13 +20,21 @@ import {
  * the surface is being computed it says so; without it (a route saved before the feature, a track
  * the provider could not match, the feature off) it shows nothing.
  */
-export function RouteSurfaceSummary({ tracks }: { tracks: TrackDto[] }) {
+export function RouteSurfaceSummary({
+  tracks,
+  range,
+}: {
+  tracks: TrackDto[]
+  /** Only this stretch of one track: a climb's (WEB-339). */
+  range?: SurfaceRange
+}) {
   const { t } = useTranslation()
   // A breakdown on the page, not on the map: the palette of the theme's tone (ledger BRAND-12)
   const { surface: colors, casing } = useThemePalette()
-  const shares = useMemo(() => surfaceShares(tracks), [tracks])
+  const shares = useMemo(() => surfaceShares(tracks, range), [tracks, range])
 
-  if (!hasSurfaces(tracks)) {
+  if (!hasSurfaces(tracks) || shares.length === 0) {
+    if (hasSurfaces(tracks)) return null
     return surfacesPending(tracks) ? (
       <Text size="xs" c="dimmed" data-testid="route-surface-pending">
         {t('routes.surface.pending')}

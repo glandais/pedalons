@@ -147,6 +147,15 @@ class RouteDetailKeys {
   final traceList = const _RouteDetailKey('traceList');
   ValueKey<String> traceListItem(String id) => _RouteDetailKey('trace_$id');
 
+  /// La case « Cols et montées » du panneau de la légende (MOB-264), la feuille
+  /// du détail d'une montée, son « ← Montées », son profil et la ligne de la
+  /// montée n°[n] de la liste.
+  final climbLayerToggle = const _RouteDetailKey('climbLayerToggle');
+  final climbDetailSheet = const _RouteDetailKey('climbDetailSheet');
+  final climbDetailBack = const _RouteDetailKey('climbDetailBack');
+  final climbProfile = const _RouteDetailKey('climbProfile');
+  ValueKey<String> climbRow(int n) => _RouteDetailKey('climbRow_$n');
+
   final legendSurfaceCredit = const _RouteDetailKey('legendSurfaceCredit');
   final legendWeatherCredit = const _RouteDetailKey('legendWeatherCredit');
   final traceScale = const _RouteDetailKey('traceScale');

@@ -255,4 +255,52 @@ void main() {
       MapPalette.dark.surface(TrackSurface.gravel),
     ]);
   });
+
+  // MOB-264, plan §3.3 (S1) : le revêtement de la seule montée.
+  group('surfaceSharesInRange', () {
+    final TrackDto t = track(
+      vertices: 3,
+      spans: <SurfaceSpanDto>[
+        span(0, 10100, TrackSurface.paved),
+        span(10100, 10600, TrackSurface.gravel),
+        span(10600, 20000, TrackSurface.paved),
+      ],
+    );
+
+    test('S1 : les plages sont rognées à l\'intervalle', () {
+      final List<TrackSurfaceShare> shares = surfaceSharesInRange(
+        t,
+        10000,
+        12000,
+      );
+      expect(shares.map((TrackSurfaceShare s) => s.surface), <TrackSurface>[
+        TrackSurface.paved,
+        TrackSurface.gravel,
+      ]);
+      expect(shares.map((TrackSurfaceShare s) => s.length), <double>[
+        1500,
+        500,
+      ]);
+      expect(shares.map((TrackSurfaceShare s) => s.share), <double>[
+        0.75,
+        0.25,
+      ]);
+    });
+
+    test('hors de toute plage, ou piste pas prête : rien', () {
+      expect(surfaceSharesInRange(t, 30000, 31000), isEmpty);
+      expect(
+        surfaceSharesInRange(
+          track(
+            vertices: 3,
+            state: 'PENDING',
+            spans: <SurfaceSpanDto>[span(0, 100, TrackSurface.paved)],
+          ),
+          0,
+          100,
+        ),
+        isEmpty,
+      );
+    });
+  });
 }

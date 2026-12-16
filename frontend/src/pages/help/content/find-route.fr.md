@@ -23,11 +23,28 @@ Touchez un parcours pour ouvrir sa page : carte, profil d'altitude, distance, d�
 
 - **Profil** : survolez-le (ou posez le doigt dessus) pour lire la distance, l'altitude et la pente du point ; un repère le suit sur la carte, et inversement. Un profil marqué « provisoire » est en cours d'affinage.
 - **Pente** et **Revêtement** : sous la carte, ce sélecteur choisit ce qui colore le tracé et le profil. **Revêtement** n'apparaît que si le revêtement est connu ; la répartition par classe (asphalte, gravier, terre…) s'affiche en dessous, avec le crédit OpenStreetMap. Tant qu'il est en cours de calcul, la page l'indique.
-- **Cols et montées** : chaque montée donne son nom (celui du point posé à son sommet dans le parcours, sinon le col ou le sommet que place OpenStreetMap à cet endroit, ou « Montée 1 » à défaut), sa catégorie quand elle en a une, ses repères de distance, son dénivelé, sa pente moyenne et sa pente maximale.
+- **Cols et montées** : chaque montée donne son nom (celui du point posé à son sommet dans le parcours, sinon le col ou le sommet que place OpenStreetMap à cet endroit, ou « Montée 1 » à défaut), sa catégorie quand elle en a une, ses repères de distance, son dénivelé, sa pente moyenne et sa pente maximale. Sur le site, toucher une ligne ouvre le détail de la montée (voir plus bas).
 
 ## Lire la légende
 
 Sur le site, le bouton **Légende** de la carte ouvre un panneau qui explique les couleurs du tracé : le dégradé des pentes, les classes de revêtement présentes, ou, sur la page d'une sortie, le vent. Le dégradé des pentes est aussi gradué au-dessus du profil, avec un repère à la position du curseur. Touchez **Carte plein écran** pour agrandir la carte ; la légende y est aussi.
+
+Sous le dégradé, le panneau propose des couches à afficher : cochez **Cols et montées** pour entourer chaque montée d'un trait épais et poser, à son sommet, une pastille avec sa catégorie (ou son numéro). La couche est décochée à l'ouverture de la page.
+
+<!-- capture: find-route-climbs-layer — La couche « Cols et montées » cochée dans la légende, pastilles au sommet -->
+
+## Ouvrir le détail d'une montée
+
+Sur le site, touchez une montée dans la liste, ou sa pastille ou son trait sur la carte : un panneau s'ouvre à côté de la carte (sur un téléphone, une feuille depuis le bas). Sur ordinateur, la carte et le profil se cadrent aussi sur la montée ; sur téléphone, ils restent comme ils sont. Il donne :
+
+- le **Profil de la montée**, seul, découpé en tranches de 200 à 500 m (davantage sur une longue montée), chacune colorée selon sa pente avec sa pente moyenne écrite dessus ;
+- les **Passages raides** : les passages d'au moins 100 m nettement plus raides que leur tranche, marqués ▲ sous le profil ;
+- la longueur, le dénivelé, les pentes moyenne et maximale, les altitudes au pied et au sommet ;
+- le **Revêtement de la montée**, avec le crédit OpenStreetMap.
+
+L'adresse de la page retient la montée ouverte : copiez-la pour la partager. ← **Montées** (ou la touche Échap) ferme le panneau et rend la carte entière.
+
+<!-- capture: find-route-climb-detail — Le détail d'une montée à côté de la carte -->
 
 Dans l'application, il n'y a pas de bouton **Légende** sur la page du parcours : il apparaît en **Plein écran**, où le profil se replie dans un tiroir **Profil**. Sur la page, le sélecteur de couleur et la répartition du revêtement suffisent.
 

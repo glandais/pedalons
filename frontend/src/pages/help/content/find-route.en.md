@@ -23,11 +23,28 @@ Tap a route to open its page: map, elevation profile, distance, elevation gain a
 
 - **Profile**: hover over it (or put a finger on it) to read the distance, the altitude and the grade of the point; a marker follows it on the map, and the other way round. A profile marked "provisional" is still being refined.
 - **Grade** and **Surface**: under the map, this switch chooses what colours the line and the profile. **Surface** only appears when the surface is known; the breakdown by class (asphalt, gravel, dirt…) is shown below it, with the OpenStreetMap credit. While it is being computed, the page says so.
-- **Climbs**: each climb gives its name (the one of the point placed at its top in the route, else the pass or peak OpenStreetMap places there, or "Climb 1" when there is none), its category when it has one, its distance marks, its elevation gain, its average gradient and its maximum gradient.
+- **Climbs**: each climb gives its name (the one of the point placed at its top in the route, else the pass or peak OpenStreetMap places there, or "Climb 1" when there is none), its category when it has one, its distance marks, its elevation gain, its average gradient and its maximum gradient. On the website, tapping a row opens the climb's detail (see below).
 
 ## Read the legend
 
 On the website, the map's **Legend** button opens a panel that explains the colours of the line: the grade ramp, the surface classes present or, on a ride's page, the wind. The grade ramp is also graduated above the profile, with a marker at the cursor's position. Tap **Fullscreen map** to enlarge the map; the legend is there too.
+
+Under the ramp, the panel offers layers to show: tick **Climbs** to outline every climb with a thick line and place a badge with its category (or its number) at its top. The layer is off when the page opens.
+
+<!-- capture: find-route-climbs-layer — The « Climbs » layer ticked in the legend, badges at the tops -->
+
+## Open a climb's detail
+
+On the website, tap a climb in the list, or its badge or its line on the map: a panel opens beside the map (a sheet from the bottom on a phone). On a computer, the map and the profile also frame the climb; on a phone they stay as they are. It gives:
+
+- the **Climb profile**, alone, cut into sections of 200 to 500 m (longer on a long climb), each coloured by its gradient with its average gradient written on it;
+- the **Steep stretches**: the passages of at least 100 m markedly steeper than their section, marked ▲ under the profile;
+- the length, the elevation gain, the average and maximum gradients, the altitudes at the foot and at the top;
+- the **Surface of the climb**, with the OpenStreetMap credit.
+
+The page's address keeps the open climb: copy it to share it. ← **Climbs** (or the Escape key) closes the panel and gives the whole map back.
+
+<!-- capture: find-route-climb-detail — A climb's detail beside the map -->
 
 In the app, there is no **Legend** button on the route's page: it appears in **Fullscreen**, where the profile folds into a **Profile** drawer. On the page, the colour switch and the surface breakdown are enough.
 

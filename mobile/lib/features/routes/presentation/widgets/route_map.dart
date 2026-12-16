@@ -8,17 +8,24 @@ import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/map_colors.generated.dart';
+import '../../../../core/theme/enum_colors.dart';
 import '../../../../core/theme/pdl_colors.dart';
+import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/units/unit_system.dart';
 import '../../../../keys.dart';
+import '../../domain/route_climbs.dart';
 import '../../domain/shown_route.dart';
 import '../../domain/trace_legend.dart';
 import '../../domain/track_key.dart';
 import '../../domain/track_slope_colors.dart';
 import '../../domain/track_surfaces.dart';
+import '../../providers/route_climb_layer_provider.dart';
 import '../../providers/route_elevation_provider.dart';
+import 'climb_detail_sheet.dart';
+import 'route_climbs_section.dart' show climbCategoryLabel;
 import 'route_color_mode_switch.dart';
 import 'route_cursor_controller.dart';
+import 'trace_legend.dart' show TraceLayerOption;
 import 'trace_profile.dart';
 import 'waypoint_selection.dart';
 import 'waypoint_sheet.dart';
@@ -106,6 +113,7 @@ class RouteMap extends ConsumerStatefulWidget {
     this.selection,
     this.layer,
     this.bottomInset = 0,
+    this.climbs = false,
   });
 
   final ShownRoute route;
@@ -159,6 +167,12 @@ class RouteMap extends ConsumerStatefulWidget {
   /// feuille.
   final double bottomInset;
 
+  /// La carte d'un parcours qui offre sa couche « Cols et montées » (ledger
+  /// `MOB-264`) : la case de la légende du plein écran, le liseré des montées
+  /// et leurs pastilles, et le détail d'une montée au toucher. Transmis au
+  /// plein écran. Faux : aucune montée sur la carte.
+  final bool climbs;
+
   /// Vrai dans un test de widget : MapLibre n'y a pas de vue native, et la
   /// carte y est remplacée par [RouteMapProbe], qui garde le `PdlMap`
   /// construit pour qu'on lise ses tracés et ses marqueurs.
@@ -179,6 +193,11 @@ class _RouteMapState extends ConsumerState<RouteMap> {
   RouteCursorController? _ownCursor;
 
   RouteCursorController? get _cursor => widget.cursor ?? _ownCursor;
+
+  /// La montée dont la feuille de détail est ouverte (à partir de 1) quand la
+  /// carte n'a pas de [RouteMap.trackKey] — sinon c'est
+  /// `routeOpenClimbProvider`, que les deux cartes de la fiche partagent.
+  int? _localOpenClimb;
 
   @override
   void initState() {
@@ -251,7 +270,47 @@ class _RouteMapState extends ConsumerState<RouteMap> {
     // Les couleurs du tracé suivent le **fond rendu**, jamais le thème.
     final MapPalette palette = MapPalette.of(resolved.tone);
 
+    final List<RouteClimbRef> climbRefs = widget.climbs
+        ? routeClimbRefs(route.tracks)
+        : const <RouteClimbRef>[];
+    final TrackKey? trackKey = widget.trackKey;
+    // Dessinée case cochée ou non (docs/LEDGER_*.md MOB-264).
+    final int? openClimb = trackKey == null
+        ? _localOpenClimb
+        : ref.watch(routeOpenClimbProvider(trackKey));
+    final bool climbLayer =
+        climbRefs.isNotEmpty &&
+        trackKey != null &&
+        ref.watch(routeClimbLayerProvider(trackKey));
+    final List<RouteClimbRef> shownClimbs = <RouteClimbRef>[
+      for (final RouteClimbRef r in climbRefs)
+        if (climbLayer || r.number == openClimb) r,
+    ];
+    final List<PdlMapTrack> climbTracks = <PdlMapTrack>[];
+    final List<PdlMapMarker> climbMarkers = <PdlMapMarker>[];
+    for (final RouteClimbRef r in shownClimbs) {
+      final List<List<double>> points = climbLine(
+        route.tracks[r.trackIndex],
+        r.climb,
+      );
+      if (points.length < 2) continue;
+      final bool selected = r.number == openClimb;
+      climbTracks.add(
+        PdlMapTrack(
+          id: 'climb-${r.number}',
+          lines: _linesOf(points),
+          color: selected ? palette.climbSelected : palette.climb,
+          stroke: selected
+              ? PdlTrackStroke.climbSelected
+              : PdlTrackStroke.climb,
+        ),
+      );
+      climbMarkers.add(_climbMarker(r, points.last));
+    }
+
     final List<PdlMapTrack> tracks = <PdlMapTrack>[
+      // Sous le tracé : le liseré d'une montée ne cache pas sa pente.
+      ...climbTracks,
       PdlMapTrack(
         id: route.id,
         lines: _lines,
@@ -311,6 +370,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
               colorBy: widget.colorBy,
               selection: widget.selection,
               layer: widget.layer,
+              climbs: widget.climbs,
             )
           : null,
       switches: <PdlMapHeroSwitch>[
@@ -326,6 +386,24 @@ class _RouteMapState extends ConsumerState<RouteMap> {
                 attribution: layer?.attribution,
               ),
               resolved.tone,
+              layers: <TraceLayerOption>[
+                if (climbRefs.isNotEmpty && trackKey != null)
+                  TraceLayerOption(
+                    id: 'climbs',
+                    label: 'routes.climbLayer'.tr(
+                      args: <String>['${climbRefs.length}'],
+                    ),
+                    value: climbLayer,
+                    checkboxKey: keys.routeDetail.climbLayerToggle,
+                    onChanged: (bool on) =>
+                        ref
+                                .read(
+                                  routeClimbLayerProvider(trackKey).notifier,
+                                )
+                                .state =
+                            on,
+                  ),
+              ],
             )
           : null,
       bottomLayer: widget.fullscreen ? _drawer(mode, layer) : null,
@@ -345,6 +423,8 @@ class _RouteMapState extends ConsumerState<RouteMap> {
           defaultCenter: defaultCenter,
           focus: focus?.focus,
           layer: layer,
+          climbMarkers: climbMarkers,
+          climbTracks: climbTracks,
         ),
       ),
     );
@@ -418,19 +498,49 @@ class _RouteMapState extends ConsumerState<RouteMap> {
     required MapCenterDto? defaultCenter,
     required PdlWaypointFocus? focus,
     required RouteMapLayer? layer,
+    required List<PdlMapMarker> climbMarkers,
+    required List<PdlMapTrack> climbTracks,
   }) {
     final void Function(BuildContext, String)? onMarker = layer?.onMarkerTapped;
     final bool vignette = widget.allowFullscreen && !widget.fullscreen;
+    // Les marqueurs de la couche de l'écran gardent les leurs ; ceux des
+    // montées ouvrent leur détail, ou, sur la vignette, le plein écran
+    // (MOB-227).
+    final List<PdlMapMarker> markers = <PdlMapMarker>[
+      ...?layer?.markers,
+      ...climbMarkers,
+    ];
+    final bool tappable = markers.isNotEmpty;
     final ValueChanged<double?>? onTapped = vignette
         ? null
         : widget.onMapTapped ?? _ownCursor?.moveTo;
     return _native(
       PdlMap(
         tone: resolved.tone,
-        markers: layer?.markers ?? const <PdlMapMarker>[],
-        onMarkerTapped: onMarker == null || (layer?.markers.isEmpty ?? true)
+        markers: markers,
+        onMarkerTapped: !tappable || (onMarker == null && climbMarkers.isEmpty)
             ? null
-            : (String id) => onMarker(context, id),
+            : (String id) {
+                if (id.startsWith(_climbMarkerPrefix)) {
+                  final int? n = int.tryParse(
+                    id.substring(_climbMarkerPrefix.length),
+                  );
+                  // La vignette n'a que « Agrandir » (MOB-227).
+                  if (vignette) {
+                    PdlMapHero.openFullscreen(context);
+                  } else if (n != null) {
+                    _openClimbDetail(n);
+                  }
+                  return;
+                }
+                onMarker?.call(context, id);
+              },
+        onHighlightTapped: vignette || climbTracks.isEmpty
+            ? null
+            : (String id) {
+                final int? n = int.tryParse(id.replaceFirst('climb-', ''));
+                if (n != null) _openClimbDetail(n);
+              },
         hillshade: servedHillshade(context, ref),
         controller: _controller,
         interactive: !vignette,
@@ -467,6 +577,91 @@ class _RouteMapState extends ConsumerState<RouteMap> {
         fitPadding: widget.fitPadding,
       ),
     );
+  }
+
+  static const String _climbMarkerPrefix = 'climb:';
+
+  /// Une ligne par montée, la même `List` d'un `build` à l'autre.
+  static final Expando<List<List<List<double>>>> _lineSets =
+      Expando<List<List<List<double>>>>('climbLines');
+
+  static List<List<List<double>>> _linesOf(List<List<double>> points) =>
+      _lineSets[points] ??= <List<List<double>>>[points];
+
+  /// La pastille du sommet : la catégorie, aux couleurs du badge, ou le numéro
+  /// de la montée quand elle n'en a pas.
+  PdlMapMarker _climbMarker(RouteClimbRef r, List<double> summit) {
+    final PdlColors c = context.pdl;
+    final ClimbCategory category = ClimbCategory.fromJson(
+      r.climb.category ?? '',
+    );
+    final bool ranked = r.climb.category != null;
+    final String name =
+        r.climb.name ??
+        'routes.climbNumber'.tr(
+          namedArgs: <String, String>{'index': '${r.number}'},
+        );
+    return PdlMapMarker(
+      id: '$_climbMarkerPrefix${r.number}',
+      lon: summit[0],
+      lat: summit[1],
+      size: Size(
+        ranked ? PdlMetrics.thumbSm : PdlMetrics.thumbSm / 2,
+        PdlMetrics.tapTarget / 2,
+      ),
+      alignment: Alignment.bottomCenter,
+      semanticLabel: 'routes.climbDetail.mapMarker'.tr(
+        namedArgs: <String, String>{'name': name},
+      ),
+      // Le texte agrandi par l'accessibilité rétrécit au lieu de déborder ; la
+      // cible tactile, elle, est élargie à 44 dp par `PdlMapMarkerTarget`.
+      child: FittedBox(
+        child: PdlBadge(
+          label: ranked ? climbCategoryLabel(r.climb.category) : '${r.number}',
+          tone: category.tone(c),
+          filled: true,
+          size: PdlBadgeSize.lg,
+        ),
+      ),
+    );
+  }
+
+  /// Ouvre le détail de la montée [n] : en plein écran, la caméra se cadre
+  /// d'abord sur elle, au-dessus de la feuille ; la montée reste dessinée tant
+  /// que la feuille est ouverte.
+  Future<void> _openClimbDetail(int n) async {
+    final List<RouteClimbRef> refs = routeClimbRefs(route.tracks);
+    final TrackKey? key = widget.trackKey;
+    final int? open = key == null
+        ? _localOpenClimb
+        : ref.read(routeOpenClimbProvider(key));
+    if (n < 1 || n > refs.length || open != null) return;
+    final RouteClimbRef r = refs[n - 1];
+    if (widget.fullscreen) {
+      final PdlMapBox? box = PdlMapBox.ofPoints(<PdlMapPoint>[
+        for (final List<double> p in climbLine(
+          route.tracks[r.trackIndex],
+          r.climb,
+        ))
+          if (p.length >= 2) PdlMapPoint(lon: p[0], lat: p[1]),
+      ]);
+      final Size size = MediaQuery.sizeOf(context);
+      if (box != null) {
+        await _controller.fitBox(
+          box,
+          viewSize: size,
+          padding: EdgeInsets.fromLTRB(50, 50, 50, size.height / 2),
+        );
+      }
+    }
+    if (!mounted) return;
+    if (key != null) {
+      await showClimbDetail(context, route: route, number: n, trackKey: key);
+      return;
+    }
+    setState(() => _localOpenClimb = n);
+    await showClimbDetail(context, route: route, number: n);
+    if (mounted) setState(() => _localOpenClimb = null);
   }
 
   Widget _native(PdlMap map) =>

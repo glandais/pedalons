@@ -327,9 +327,10 @@ PdlMapLegend? traceMapLegend(
   MapTone tone, {
   List<TraceOption> traces = const <TraceOption>[],
   ValueChanged<String>? onTraceToggle,
+  List<TraceLayerOption> layers = const <TraceLayerOption>[],
 }) {
   final bool several = traces.length > 1 && onTraceToggle != null;
-  if (!several && content == null) return null;
+  if (!several && content == null && layers.isEmpty) return null;
   return PdlMapLegend(
     label: 'map.legend.title'.tr(),
     builder: (BuildContext context) => Column(
@@ -341,6 +342,11 @@ PdlMapLegend? traceMapLegend(
         if (several && content != null)
           const SizedBox(height: PdlSpacing.cardTight),
         if (content != null) TraceLegend(content: content, tone: tone),
+        if (layers.isNotEmpty) ...<Widget>[
+          if (several || content != null)
+            const SizedBox(height: PdlSpacing.cardTight),
+          TraceLayerList(layers: layers),
+        ],
       ],
     ),
   );

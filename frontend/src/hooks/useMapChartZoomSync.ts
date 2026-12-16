@@ -30,6 +30,15 @@ export interface MapChartZoomSync {
   onMapMoveEnd: (event: object) => void
   onChartMoveStart: () => void
   onChartMoveComplete: (min: number, max: number) => void
+  /**
+   * Zooms the chart on [min, max] and the map on the same stretch of track (a climb, WEB-339).
+   * With a `trackIndex`, the stretch is read on that track alone (its M frame); the chart's x axis
+   * is the raw M of the points, so the same number reads on both on the assumption the existing
+   * sync makes: one common frame. Without it, every track is scanned.
+   */
+  focusRange: (min: number, max: number, trackIndex?: number) => void
+  /** Back to the whole track, chart and map. */
+  resetRange: () => void
 }
 
 /**
@@ -135,11 +144,12 @@ export function useMapChartZoomSync(
     clearFallbackTimer()
   }, [clearFallbackTimer])
 
-  const onChartMoveComplete = useCallback(
-    (min: number, max: number) => {
+  /** Fits the map on the stretch [min, max] of `source` (every track, or one), guarded. */
+  const fitToRange = useCallback(
+    (min: number, max: number, source: number[][][]) => {
       chartGesture.current = false
       const map = mapRef.current
-      const points = pointsInDistanceRange(tracks, min, max)
+      const points = pointsInDistanceRange(source, min, max)
       if (!map || points.length === 0) {
         releaseChartGuard()
         return
@@ -156,8 +166,40 @@ export function useMapChartZoomSync(
         { [CHART_SYNC_KEY]: id }
       )
     },
-    [tracks, fitPadding, clearFallbackTimer, releaseChartGuard]
+    [fitPadding, clearFallbackTimer, releaseChartGuard]
   )
+
+  const onChartMoveComplete = useCallback(
+    (min: number, max: number) => fitToRange(min, max, tracks),
+    [fitToRange, tracks]
+  )
+
+  const focusRange = useCallback(
+    (min: number, max: number, trackIndex?: number) => {
+      const chart = chartRef.current
+      if (!chart) return
+      chart.setXRange(min, max)
+      // The map follows as it does a chart gesture: one induced, guarded fit
+      const own = trackIndex === undefined ? undefined : tracks[trackIndex]
+      fitToRange(min, max, own ? [own] : tracks)
+    },
+    [fitToRange, tracks]
+  )
+
+  const resetRange = useCallback(() => {
+    chartRef.current?.resetXRange()
+    const all = tracks.flat()
+    if (!mapRef.current || all.length === 0) return
+    const id = ++inducedMoveId.current
+    chartMoving.current = true
+    clearFallbackTimer()
+    fallbackTimer.current = setTimeout(releaseChartGuard, CHART_GUARD_FALLBACK_MS)
+    mapRef.current.fitBounds(
+      calculateBounds(all),
+      { padding: fitPadding, duration: INDUCED_MOVE_MS },
+      { [CHART_SYNC_KEY]: id }
+    )
+  }, [tracks, fitPadding, clearFallbackTimer, releaseChartGuard])
 
   useEffect(() => clearFallbackTimer, [clearFallbackTimer])
 
@@ -170,5 +212,7 @@ export function useMapChartZoomSync(
     onMapMoveEnd,
     onChartMoveStart,
     onChartMoveComplete,
+    focusRange,
+    resetRange,
   }
 }

@@ -9,7 +9,7 @@ export type MapTone = 'light' | 'dark'
 export interface MapTonePalette {
   casing: string
   arrow: { fill: string; rim: string }
-  roles: Record<'track' | 'trackMass' | 'trackHover' | 'trackMuted' | 'trackChanged' | 'trackGhost' | 'start' | 'end' | 'cursor', string>
+  roles: Record<'track' | 'trackMass' | 'trackHover' | 'trackMuted' | 'trackChanged' | 'trackGhost' | 'start' | 'end' | 'cursor' | 'climb' | 'climbSelected', string>
   multiTrack: readonly string[]
   surface: Record<TrackSurface, string>
   wind: Record<RelativeWind, string>
@@ -30,6 +30,8 @@ export const MAP_PALETTE = {
       start: '#2b8a3e',
       end: '#c92a2a',
       cursor: '#1c7ed6',
+      climb: '#495057',
+      climbSelected: '#e64980',
     },
     multiTrack: ['#3b5bdb', '#f76707', '#087f5b', '#e64980', '#212529', '#1098ad', '#c92a2a'],
     surface: {
@@ -70,6 +72,8 @@ export const MAP_PALETTE = {
       start: '#69db7c',
       end: '#ff8787',
       cursor: '#74c0fc',
+      climb: '#e9ecef',
+      climbSelected: '#ff6b6b',
     },
     multiTrack: ['#ffd43b', '#5c7cfa', '#ff6b6b', '#8ce99a', '#ffffff', '#e599f7', '#ff922b'],
     surface: {
@@ -109,6 +113,8 @@ export const MAP_STROKE = {
   trackGhost: { width: 3, casing: 1, opacity: 1, dash: [2, 2] },
   trackChanged: { width: 8, casing: 2.5, opacity: 1 },
   trackMini: { width: 3, casing: 1, opacity: 1 },
+  climb: { width: 16, casing: 1.5, opacity: 1 },
+  climbSelected: { width: 20, casing: 2, opacity: 1 },
 } as const satisfies Record<string, MapStroke>
 
 /** Zoom → width, for an `interpolate` expression (the map of every route). */

@@ -34,8 +34,10 @@ const ROLES = [
   'start',
   'end',
   'cursor',
+  'climb',
+  'climbSelected',
 ]
-const STROKES = ['track', 'trackSelected', 'trackMuted', 'trackGhost', 'trackChanged', 'trackMini']
+const STROKES = ['track', 'trackSelected', 'trackMuted', 'trackGhost', 'trackChanged', 'trackMini', 'climb', 'climbSelected']
 const HEX = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
 const TOKEN = /^[a-z]+\.\d$/
 // API enums whose values each tone colours, with the unknown value's stand-in on the mobile.

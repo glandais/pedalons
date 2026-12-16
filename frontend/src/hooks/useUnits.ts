@@ -13,6 +13,8 @@ import {
   formatTemperature,
   formatTemperatureRange,
   speedText,
+  shortDistanceText,
+  formatNumber,
   decimalSeparator as decimalSeparatorOf,
   getUnitConfig,
   speedToDisplay as speedToDisplayFn,
@@ -48,6 +50,18 @@ export function useUnits() {
   const elevation = useCallback(
     (meters: number) => elevationText(meters, unitSystem, language),
     [unitSystem, language]
+  )
+
+  /** « 150 m » / « 492 ft »: a short horizontal length (a steep stretch's), not an altitude. */
+  const shortDistance = useCallback(
+    (meters: number) => shortDistanceText(meters, unitSystem, language),
+    [unitSystem, language]
+  )
+
+  /** « 8 »: a grade to the unit, without its sign of percent, in the language's own minus. */
+  const wholeGrade = useCallback(
+    (percent: number) => formatNumber(percent, language, 0),
+    [language]
   )
 
   /** « 25 km/h » / « 16 mph ». */
@@ -175,6 +189,8 @@ export function useUnits() {
     temperatureRange,
     precipitation,
     grade,
+    shortDistance,
+    wholeGrade,
     percent,
     distanceUnit,
     elevationUnit,

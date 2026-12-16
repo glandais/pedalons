@@ -72,9 +72,15 @@ class RouteSurfaceSection extends StatelessWidget {
     super.key,
     required this.tracks,
     this.sourceInfoKey,
+    this.range,
   });
 
   final List<TrackDto> tracks;
+
+  /// Restreint la répartition à un intervalle d'une piste — le détail d'une
+  /// montée (docs/LEDGER_*.md MOB-264) : la piste, puis les mètres de début et
+  /// de fin dans sa mesure `M`. `null` : tout le parcours.
+  final ({int trackIndex, double from, double to})? range;
 
   /// La clé du bouton ⓘ ; `null` : l'attribution en lien sous la légende.
   final Key? sourceInfoKey;
@@ -86,8 +92,23 @@ class RouteSurfaceSection extends StatelessWidget {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
 
-    if (!hasTrackSurfaces(tracks)) {
-      if (!trackSurfacesPending(tracks)) return const SizedBox.shrink();
+    final ({int trackIndex, double from, double to})? range = this.range;
+    final List<TrackSurfaceShare> shares = range == null
+        ? surfaceShares(tracks)
+        : range.trackIndex < 0 || range.trackIndex >= tracks.length
+        ? const <TrackSurfaceShare>[]
+        : surfaceSharesInRange(tracks[range.trackIndex], range.from, range.to);
+
+    // Une montée se juge sur **sa** piste : une autre piste prête ne dit rien
+    // du revêtement de celle-ci (comme `ClimbDetail.tsx`).
+    final List<TrackDto> scope = range == null
+        ? tracks
+        : range.trackIndex < 0 || range.trackIndex >= tracks.length
+        ? const <TrackDto>[]
+        : <TrackDto>[tracks[range.trackIndex]];
+    if (!hasTrackSurfaces(scope) || shares.isEmpty) {
+      if (hasTrackSurfaces(scope)) return const SizedBox.shrink();
+      if (!trackSurfacesPending(scope)) return const SizedBox.shrink();
       return Text(
         'routes.surfaceDetail.pending'.tr(),
         key: keys.routeDetail.surfacePending,
@@ -98,7 +119,6 @@ class RouteSurfaceSection extends StatelessWidget {
     final MapPalette palette = MapPalette.of(
       toneOfBrightness(Theme.of(context).brightness),
     );
-    final List<TrackSurfaceShare> shares = surfaceShares(tracks);
     final List<String> labels = <String>[
       for (final TrackSurfaceShare s in shares)
         '${trackSurfaceLabel(s.surface)} ${trackSurfaceShareLabel(s.share)}',

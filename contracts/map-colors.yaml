@@ -40,6 +40,8 @@ stroke:
   trackGhost: { width: 3, casing: 1, opacity: 1, dash: [2, 2] }
   trackChanged: { width: 8, casing: 2.5, opacity: 1 }
   trackMini: { width: 3, casing: 1, opacity: 1 } # mini-carte du planificateur
+  climb: { width: 16, casing: 1.5, opacity: 1 } # liseré épais sous le tracé d'une montée (couche « Cols et montées »)
+  climbSelected: { width: 20, casing: 2, opacity: 1 } # la montée dont le détail est ouvert
 
 # Rôles qui ne sont pas des traits de tracé (marqueurs) : vérifiés seulement entre eux.
 notLines: [start, end, cursor]
@@ -52,6 +54,8 @@ together:
     members: [trackMass, trackHover]
   - name: multi-parcours
     members: [multiTrack]
+  - name: montées
+    members: [climb, climbSelected]
   - name: marqueurs
     members: [start, end, cursor]
   - name: revêtement
@@ -86,6 +90,8 @@ tones:
       start: '#2b8a3e'
       end: '#c92a2a'
       cursor: '#1c7ed6'
+      climb: '#495057' # le liseré épais d'une montée, sous le tracé
+      climbSelected: '#e64980' # la montée ouverte
     sets:
       # Une couleur par parcours (étapes, groupes, propositions), dans cet ordre : les premiers sont
       # les plus éloignés entre eux. Au-delà de 7, on reboucle en tireté (`stroke.trackMuted.dash`).
@@ -133,6 +139,8 @@ tones:
       start: '#69db7c'
       end: '#ff8787'
       cursor: '#74c0fc'
+      climb: '#e9ecef'
+      climbSelected: '#ff6b6b'
     sets:
       # Même recherche, nuances 3–5 et blanc : écart minimal 23, 9 pour un daltonien.
       multiTrack: ['#ffd43b', '#5c7cfa', '#ff6b6b', '#8ce99a', '#ffffff', '#e599f7', '#ff922b']

@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import type { LineColorAt } from '../map/mapUtils'
 import { MAP_PALETTE } from '@/lib/mapColors.generated'
 import { slopeColor } from '@/lib/mapPalette'
+import { climbRefs } from '@/lib/climbSections'
 import type { MappableRoute } from './RouteMapView'
 
 // The map and its layers as plain DOM: what matters here is which markers the track carries.
@@ -29,10 +30,15 @@ vi.mock('react-map-gl/maplibre', () => ({
     seen.layers.push(props)
     return null
   },
+  Marker: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }))
 vi.mock('../map/PedalonsMap', () => ({
   PedalonsMap: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }))
+vi.mock('react-i18next', async () => {
+  const { frenchT } = await import('@/test/frenchT')
+  return { useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }) }
+})
 vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: seen.dark }) }))
 vi.mock('../map/HideTrackControl', () => ({ HideTrackControl: () => null }))
 vi.mock('../map/WaypointLayer', () => ({ WAYPOINT_HIT_LAYER: 'hit', WaypointLayer: () => null }))
@@ -75,6 +81,91 @@ function show(props: Partial<Parameters<typeof RouteTrackMap>[0]> = {}) {
     </MantineProvider>
   )
 }
+
+describe('RouteTrackMap — the climbs (WEB-339)', () => {
+  afterEach(() => {
+    cleanup()
+    seen.layers.length = 0
+    seen.sources.length = 0
+  })
+
+  const climb = {
+    startDistance: 5_000,
+    endDistance: 12_000,
+    elevationGain: 400,
+    averageGradient: 6,
+    maxGradient: 9,
+    category: 'CAT2',
+    parts: [],
+  }
+  const WITH_CLIMBS = {
+    ...ROUTE,
+    tracks: [
+      {
+        line: {
+          type: 'LineString',
+          coordinates: [
+            [5, 45, 300, 0],
+            [5, 45.05, 400, 5_000],
+            [5, 45.1, 700, 12_000],
+            [5, 45.18, 300, 20_000],
+          ],
+        },
+        climbs: [climb],
+      },
+    ],
+  } as unknown as MappableRoute
+  const refs = climbRefs(WITH_CLIMBS.tracks)
+  const layer = (visible: boolean, open: number | null = null) => ({
+    refs,
+    visible,
+    open,
+    onOpen: () => {},
+  })
+  const climbSource = () => seen.sources.find((s) => s.id === 'route-climbs')
+
+  it('draws nothing of the climbs without the prop', () => {
+    show({ route: WITH_CLIMBS })
+    expect(climbSource()).toBeUndefined()
+  })
+
+  it('draws every climb once the layer is on, under the line, with a badge at its summit', () => {
+    show({ route: WITH_CLIMBS, climbLayer: layer(true) })
+    const features = climbSource()!.data.features
+    expect(features).toHaveLength(1)
+    expect(features[0].properties).toEqual({ number: 1, selected: false })
+    expect(screen.getByTestId('route-climb-badge').textContent).toBe('Cat. 2')
+    const ids = seen.layers.map((l) => l.id)
+    expect(ids).toContain('route-climbs-selected')
+    for (const id of ['route-climbs', 'route-climbs-selected']) {
+      expect(seen.layers.find((l) => l.id === id)).toMatchObject({ beforeId: 'route-line-casing' })
+    }
+    expect(seen.layers.find((l) => l.id === 'route-climbs')!.paint?.['line-color']).toBe(
+      MAP_PALETTE.light.roles.climb
+    )
+    expect(seen.layers.find((l) => l.id === 'route-climbs-selected')!.paint?.['line-color']).toBe(
+      MAP_PALETTE.light.roles.climbSelected
+    )
+  })
+
+  it('draws no halo with the layer off, but the open climb all the same, selected', () => {
+    show({ route: WITH_CLIMBS, climbLayer: layer(false) })
+    expect(climbSource()!.data.features).toHaveLength(0)
+    expect(screen.queryByTestId('route-climb-badge')).toBeNull()
+    cleanup()
+    seen.sources.length = 0
+    show({ route: WITH_CLIMBS, climbLayer: layer(false, 1) })
+    expect(climbSource()!.data.features[0].properties).toEqual({ number: 1, selected: true })
+    expect(screen.getByTestId('route-climb-badge')).toBeTruthy()
+  })
+
+  it('opens the climb from its badge', () => {
+    const onOpen = vi.fn()
+    show({ route: WITH_CLIMBS, climbLayer: { ...layer(true), onOpen } })
+    fireEvent.click(screen.getByLabelText('Voir le détail : Montée 1'))
+    expect(onOpen).toHaveBeenCalledWith(1)
+  })
+})
 
 describe('RouteTrackMap', () => {
   afterEach(() => {

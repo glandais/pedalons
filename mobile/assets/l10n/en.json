@@ -1804,6 +1804,22 @@
       "one": "{} climb",
       "other": "{} climbs"
     },
+    "climbLayer": "Climbs ({})",
+    "climbDetail": {
+      "back": "Climbs",
+      "backLabel": "Back to the list of climbs",
+      "profile": "Climb profile",
+      "profileHint": "Average gradient of each section. ▲: a markedly steeper stretch.",
+      "sectionGrade": "{grade}%",
+      "section": "From {from} to {to}: {grade}",
+      "ramps": "Steep stretches",
+      "ramp": "{grade} over {length}, at {at}",
+      "length": "Length",
+      "foot": "Altitude at the foot",
+      "top": "Altitude at the top",
+      "surface": "Surface of the climb",
+      "mapMarker": "{name}, show details"
+    },
     "gpsSheet": {
       "button": "GPS",
       "buttonSemantics": "Send the route to a GPS device or export it",
@@ -2825,7 +2841,8 @@
       "cross": "Cross",
       "head": "Head",
       "windTitle": "Wind along the track"
-    }
+    },
+    "layers": "Layers"
   },
   "comments": {
     "count": {

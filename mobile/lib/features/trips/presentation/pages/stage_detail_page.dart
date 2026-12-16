@@ -740,7 +740,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
                   showHeader: false,
                   // Taper une montée y amène le réticule : le lien entre la
                   // liste, le profil et la carte est toujours une distance.
-                  onTapClimb: _focusClimb,
+                  onOpenClimb: (int n) => _focusClimb(climbs[n - 1]),
                 ),
               ),
             ],

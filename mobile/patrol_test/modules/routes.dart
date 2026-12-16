@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/core/adaptive/navigation_destination.dart';
+import 'package:pedalons/core/pdl/pdl.dart' show PdlMapLegend;
 
 import 'module.dart';
 
@@ -130,4 +131,73 @@ final class Routes extends Module {
 
   bool usageShows(String slug, String text) =>
       shows(keys.routeDetail.usage(slug), text);
+
+  // ── A route's climbs (ledger `MOB-264`) ─────────────────────────────────
+
+  /// The row of the climb [number] (from 1) in « Cols et montées », brought into view.
+  Future<void> scrollToClimbRow(int number) async {
+    await scrolledIntoView(keys.routeDetail.climbRow(number));
+  }
+
+  Future<void> tapClimbRow(int number) async {
+    await scrollToClimbRow(number);
+    await $(keys.routeDetail.climbRow(number)).tap();
+    await waitUntilClimbDetailIsShown();
+  }
+
+  Future<void> waitUntilClimbDetailIsShown() async {
+    await $(keys.routeDetail.climbDetailSheet)
+        .waitUntilVisible(timeout: const Duration(seconds: 20));
+  }
+
+  bool get showsClimbDetail => isShown(keys.routeDetail.climbDetailSheet);
+
+  /// The profile of the open climb writes the grade of its sections (« 6 % »), not the colour
+  /// alone: read from the profile's semantics, the sections it lists.
+  bool climbProfileReads(String text) {
+    final label = $.tester
+        .getSemantics(find.byKey(keys.routeDetail.climbProfile))
+        .label;
+    return label.contains(text);
+  }
+
+  /// « ← Montées »: closes the sheet.
+  Future<void> closeClimbDetail() async {
+    await $(keys.routeDetail.climbDetailBack).tap();
+    await waitUntilGone(keys.routeDetail.climbDetailSheet);
+  }
+
+  /// The map's « Agrandir » → the fullscreen map.
+  Future<void> openFullscreenMap() async {
+    await $.tester.tap(find.bySemanticsLabel('Agrandir').first);
+    await $.pump(const Duration(seconds: 1));
+    await $(PdlMapLegend.buttonKey).waitUntilVisible();
+  }
+
+  /// The fullscreen map's « Légende » panel, opened or closed.
+  Future<void> toggleLegend() async {
+    await $(PdlMapLegend.buttonKey).tap();
+    await $.pump(const Duration(milliseconds: 500));
+  }
+
+  /// Ticks the « Cols et montées » box of the legend, then closes the panel.
+  Future<void> showClimbLayer() async {
+    await toggleLegend();
+    await $(keys.routeDetail.climbLayerToggle).tap();
+    await toggleLegend();
+  }
+
+  /// Taps the badge at the top of the climb whose name is [name].
+  Future<void> tapClimbBadge(String name) async {
+    final badge = find.bySemanticsLabel('$name, voir le détail');
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (badge.evaluate().isEmpty) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('no badge « $name » on the map');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+    await $.tester.tap(badge.first);
+    await waitUntilClimbDetailIsShown();
+  }
 }

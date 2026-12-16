@@ -1,7 +1,7 @@
-import { lazy } from 'react'
+import { lazy, useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconMap, IconArrowUp, IconArrowDown } from '@tabler/icons-react'
-import { Box, Group, Stack, Text, Title, Badge } from '@mantine/core'
+import { Box, Group, Stack, Text, Badge } from '@mantine/core'
 import {
   ElevationState,
   type RouteDetailDto,
@@ -18,9 +18,17 @@ import { useMapHeight } from '@/hooks/useResponsive'
 import { useWaypointSelection } from '@/hooks/useWaypointSelection'
 import { useWindColorMode } from '@/hooks/useWindColorMode'
 import { useUnits } from '@/hooks/useUnits'
+import { useClimbSelection } from '@/hooks/useClimbSelection'
+import { useMediaMatch } from '@/hooks/useResponsive'
+import { climbRefs as toClimbRefs } from '@/lib/climbSections'
+import { ClimbDetail } from './climbs/ClimbDetail'
+import { ClimbList } from './climbs/ClimbList'
+import { CLIMB_PANEL_WIDE, ClimbPanel } from './climbs/ClimbPanel'
 import { FormattedDate } from '@/components/common/FormattedDate'
-import { BADGE_VARIANTS, CLIMB_CATEGORY_COLORS } from '@/lib/badgeColors.generated'
 import { TagList } from '@/components/tag'
+
+/** The least margin (m) the zoom on a climb leaves on each side. */
+const CLIMB_FOCUS_MIN_MARGIN = 300
 
 // Lazy: the map pulls in map-vendor (~1 MB) and the elevation chart chart-vendor.
 const RouteMapView = lazy(() => import('./RouteMapView').then((m) => ({ default: m.RouteMapView })))
@@ -61,7 +69,7 @@ export function RouteDetailView({
   beforeClimbs,
 }: RouteDetailViewProps) {
   const { t } = useTranslation()
-  const { distance, elevation, formatDistance, config, grade } = useUnits()
+  const { distance, elevation } = useUnits()
   const mode = useWindColorMode({
     tracks: route.tracks,
     leg: windLeg,
@@ -72,25 +80,97 @@ export function RouteDetailView({
   const { selection, setSelection, mapBoxRef, selectFromList } = useWaypointSelection()
   const mapHeight = useMapHeight('full')
 
+  // The climbs: a layer of the map, their detail in a panel, the open one in the URL (WEB-339)
+  const climbRefs = useMemo(() => toClimbRefs(route.tracks), [route.tracks])
+  const [climbsVisible, setClimbsVisible] = useState(false)
+  const { open, openClimb, close, origin } = useClimbSelection(climbRefs.length)
+  const wide = useMediaMatch(CLIMB_PANEL_WIDE)
+  const climbsRef = useRef<HTMLDivElement>(null)
+  const openRef = climbRefs.find((ref) => ref.number === open)
+  const scrollBehavior = (): ScrollBehavior =>
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  const openFromList = (number: number) => {
+    openClimb(number, 'list')
+    if (wide) {
+      mapBoxRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior() })
+    }
+  }
+  const closeDetail = useCallback(() => {
+    const was = open
+    const from = origin.current
+    close()
+    if (!wide || was === null) return
+    if (from === 'list') {
+      // Opened from the list, which takes the place back: bring it into view, focus its row
+      climbsRef.current?.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() })
+      climbsRef.current
+        ?.querySelector<HTMLElement>(`[data-climb="${was}"]`)
+        ?.focus({ preventScroll: true })
+      return
+    }
+    // Opened from the map: stay on it, give the focus back to the climb's badge when it is drawn
+    requestAnimationFrame(() =>
+      mapBoxRef.current
+        ?.querySelector<HTMLElement>(`[data-testid="route-climb-badge"][data-climb="${was}"]`)
+        ?.focus({ preventScroll: true })
+    )
+  }, [open, close, origin, wide, mapBoxRef])
+  // The map and the profile zoom on the open climb, a margin of 5 % of the climb around it (at
+  // least a few hundred metres, so a short one is not on the edge)
+  const focus = useMemo(() => {
+    if (!openRef || !wide) return null
+    const { startDistance: S, endDistance: E } = openRef.climb
+    const margin = Math.max(CLIMB_FOCUS_MIN_MARGIN, 0.05 * (E - S))
+    return {
+      min: Math.max(0, S - margin),
+      max: Math.min(route.distance, E + margin),
+      trackIndex: openRef.trackIndex,
+    }
+  }, [openRef, wide, route.distance])
+  const panelLabel = openRef
+    ? (openRef.climb.name ?? t('routes.detail.climbs.unnamed', { number: openRef.number }))
+    : ''
+
   return (
     <Stack>
       {/* Interactive Map with Elevation Chart */}
-      <Box ref={mapBoxRef}>
-        <ErrorBoundary variant="inline">
-          <DeferredMap height={framedMapWithProfileHeight(mapHeight)}>
-            <RouteMapView
-              route={route}
-              fullscreenPath={
-                typeof fullscreenPath === 'function' ? fullscreenPath(mode.colorBy) : fullscreenPath
-              }
-              colorBy={mode.plannerColorBy}
-              {...mode.mapProps}
-              waypointSelection={selection}
-              onWaypointSelectionChange={setSelection}
-            />
-          </DeferredMap>
-        </ErrorBoundary>
-      </Box>
+      <Group ref={mapBoxRef} wrap="nowrap" align="stretch" gap="md">
+        <Box style={{ flex: 1, minWidth: 0 }}>
+          <ErrorBoundary variant="inline">
+            <DeferredMap height={framedMapWithProfileHeight(mapHeight)}>
+              <RouteMapView
+                route={route}
+                fullscreenPath={
+                  typeof fullscreenPath === 'function'
+                    ? fullscreenPath(mode.colorBy)
+                    : fullscreenPath
+                }
+                colorBy={mode.plannerColorBy}
+                {...mode.mapProps}
+                waypointSelection={selection}
+                onWaypointSelectionChange={setSelection}
+                climbLayer={{
+                  refs: climbRefs,
+                  visible: climbsVisible,
+                  open,
+                  onOpen: (number) => openClimb(number, 'map'),
+                  onToggle: setClimbsVisible,
+                }}
+                focus={focus}
+              />
+            </DeferredMap>
+          </ErrorBoundary>
+        </Box>
+        <ClimbPanel
+          opened={openRef !== undefined}
+          mapHeight={mapHeight}
+          label={panelLabel}
+          focusOnOpen={origin.current === 'list'}
+          onClose={closeDetail}
+        >
+          {openRef && <ClimbDetail climb={openRef} tracks={route.tracks} onBack={closeDetail} />}
+        </ClimbPanel>
+      </Group>
 
       {route.elevationState === ElevationState.PENDING && (
         <Text size="xs" c="dimmed">
@@ -172,81 +252,12 @@ export function RouteDetailView({
 
       {beforeClimbs}
 
-      {/* Climbs Section - compact list */}
-      {(() => {
-        const allClimbs = route.tracks?.flatMap((track) => track.climbs) || []
-        return (
-          allClimbs.length > 0 && (
-            <Box>
-              <Title order={2} size="h4" mb="sm">
-                {t('routes.detail.climbs.title')} ({allClimbs.length})
-              </Title>
-              <Stack gap="xs">
-                {allClimbs.map((climb, index) => (
-                  <Box
-                    key={index}
-                    py="xs"
-                    style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}
-                  >
-                    <Group justify="space-between" wrap="wrap" gap="xs">
-                      <Group gap="xs">
-                        {climb.category && (
-                          <Badge
-                            color={CLIMB_CATEGORY_COLORS[climb.category]}
-                            variant={BADGE_VARIANTS.ClimbCategory}
-                            size="sm"
-                          >
-                            {t(
-                              `routes.climbCategory.${climb.category satisfies 'HC' | 'CAT1' | 'CAT2' | 'CAT3' | 'CAT4'}`
-                            )}
-                          </Badge>
-                        )}
-                        <Text size="sm" fw={500}>
-                          {/* docs/LEDGER_*.md API-10: the waypoint at the top, else « Montée N ». */}
-                          {climb.name ?? t('routes.detail.climbs.unnamed', { number: index + 1 })}
-                        </Text>
-                        <Text size="sm" c="dimmed">
-                          {t('routes.detail.climbs.distance', {
-                            start: formatDistance(climb.startDistance),
-                            end: formatDistance(climb.endDistance),
-                            unit: config.distanceUnit,
-                          })}
-                        </Text>
-                      </Group>
-                      <Group>
-                        <Text size="sm">
-                          <Text span c="dimmed">
-                            {t('routes.detail.climbs.gain')}:
-                          </Text>{' '}
-                          <Text span fw={500}>
-                            {elevation(climb.elevationGain)}
-                          </Text>
-                        </Text>
-                        <Text size="sm">
-                          <Text span c="dimmed">
-                            {t('routes.detail.climbs.avgGradient')}:
-                          </Text>{' '}
-                          <Text span fw={500}>
-                            {grade(climb.averageGradient)}
-                          </Text>
-                        </Text>
-                        <Text size="sm">
-                          <Text span c="dimmed">
-                            {t('routes.detail.climbs.maxGradient')}:
-                          </Text>{' '}
-                          <Text span fw={500}>
-                            {grade(climb.maxGradient)}
-                          </Text>
-                        </Text>
-                      </Group>
-                    </Group>
-                  </Box>
-                ))}
-              </Stack>
-            </Box>
-          )
-        )
-      })()}
+      <ClimbList
+        refs={climbRefs}
+        open={open}
+        onOpen={(number) => openFromList(number)}
+        sectionRef={climbsRef}
+      />
     </Stack>
   )
 }

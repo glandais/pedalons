@@ -152,6 +152,23 @@ describe('TraceLayers', () => {
     for (const l of seen.layers) expect(l.source).toBe('route')
   })
 
+  it('inserts every layer under beforeId, and passes none without it', () => {
+    render(
+      <TraceLayers
+        id="h"
+        stroke="climb"
+        color="#495057"
+        dashed={['has', 'x']}
+        beforeId="route-line-casing"
+      />
+    )
+    expect(seen.layers).toHaveLength(3)
+    for (const l of seen.layers) expect(l.beforeId).toBe('route-line-casing')
+    seen.layers.length = 0
+    render(<TraceLayers id="t" stroke="track" color="#3b5bdb" />)
+    for (const l of seen.layers) expect(l).not.toHaveProperty('beforeId')
+  })
+
   it('adds a dashed layer for the features a filter matches, and takes them off the plain one', () => {
     const unknown = ['==', ['get', 'surface'], 'UNKNOWN']
     render(

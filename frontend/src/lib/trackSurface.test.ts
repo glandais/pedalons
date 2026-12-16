@@ -169,6 +169,28 @@ describe('surfaceShares', () => {
     expect(surfaceShares([a, b, a])).toEqual([{ surface: 'DIRT', length: 200, share: 1 }])
     expect(surfaceShares([b])).toEqual([])
   })
+
+  it('S1: a range clips the spans of its own track', () => {
+    const t = track(3, {
+      surfaceState: TrackSurfaceState.READY,
+      surfaces: [
+        span(0, 10100, TrackSurface.PAVED),
+        span(10100, 10600, TrackSurface.GRAVEL),
+        span(10600, 20000, TrackSurface.PAVED),
+      ],
+    })
+    const other = track(3, {
+      surfaceState: TrackSurfaceState.READY,
+      surfaces: [span(0, 20000, TrackSurface.DIRT)],
+    })
+    const range = { trackIndex: 0, from: 10000, to: 12000 }
+    expect(surfaceShares([t, other], range)).toEqual([
+      { surface: 'PAVED', length: 1500, share: 0.75 },
+      { surface: 'GRAVEL', length: 500, share: 0.25 },
+    ])
+    // Without a range nothing changes: every track, whole
+    expect(surfaceShares([t, other]).map((s) => s.surface)).toEqual(['PAVED', 'GRAVEL', 'DIRT'])
+  })
 })
 
 describe('suggestSurfaceType (C1c)', () => {

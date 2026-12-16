@@ -46,6 +46,7 @@ class PdlMap extends StatefulWidget {
     this.kmMarkers = const <PdlKmMarker>[],
     this.markers = const <PdlMapMarker>[],
     this.onMarkerTapped,
+    this.onHighlightTapped,
     this.revealTappedMarker = false,
     this.cursor,
     this.start,
@@ -124,6 +125,13 @@ class PdlMap extends StatefulWidget {
   /// Toucher d'un marqueur : son id. Sans lui, les marqueurs ne sont que des
   /// images et laissent passer les gestes à la carte.
   final ValueChanged<String>? onMarkerTapped;
+
+  /// Toucher un tracé de rôle `climb` ou `climbSelected` (le liseré d'une
+  /// montée, docs/LEDGER_*.md MOB-264) : son id est rendu et le toucher
+  /// **s'arrête là**, après les points de parcours — ni réticule, ni
+  /// sélection. Le liseré passe sous le tracé : on lit tous les tracés sous le
+  /// doigt, pas le seul premier.
+  final ValueChanged<String>? onHighlightTapped;
 
   /// Avant [onMarkerTapped], amener le marqueur touché dans la moitié haute
   /// de la carte : la feuille de détail qu'ouvre le plein écran couvre le bas,
@@ -530,6 +538,13 @@ class _PdlMapState extends State<PdlMap> {
     );
   }
 
+  bool _isHighlight(String id) => widget.tracks.any(
+    (PdlMapTrack t) =>
+        t.id == id &&
+        (t.stroke == PdlTrackStroke.climb ||
+            t.stroke == PdlTrackStroke.climbSelected),
+  );
+
   EdgeInsets _padding() => pdlFitPadding(widget.fitPadding, _lastSize);
 
   /// Les requêtes d'entités sont asynchrones depuis `maplibre` 0.4 : le widget
@@ -546,8 +561,24 @@ class _PdlMapState extends State<PdlMap> {
         return;
       }
     }
+    // Une seule série de sondes : quand les liserés sont interrogés, le tracé
+    // touché est le premier des identifiants rendus (c'est ce que
+    // `trackIdAt` rendrait, sur les mêmes sondes).
+    List<String>? hitIds;
+    if (widget.onHighlightTapped != null) {
+      hitIds = await _controller.trackIdsAt(event.screenPoint);
+      if (!mounted) return;
+      for (final String id in hitIds) {
+        if (_isHighlight(id)) {
+          widget.onHighlightTapped!(id);
+          return;
+        }
+      }
+    }
     widget.onMapTapped?.call(event.point.lon, event.point.lat);
-    final String? id = await _controller.trackIdAt(event.screenPoint);
+    final String? id = hitIds != null
+        ? (hitIds.isEmpty ? null : hitIds.first)
+        : await _controller.trackIdAt(event.screenPoint);
     if (!mounted) return;
     final VoidCallback? onUnclaimedTap = widget.onUnclaimedTap;
     if (onUnclaimedTap != null && !widget.selectsTrack(id)) {

@@ -1014,6 +1014,9 @@ GoRoute _teamTree(String locale) {
         builder: (context, state) => RouteDetailPage(
           teamSlug: state.pathParameters['teamSlug']!,
           routeSlug: state.pathParameters['routeSlug']!,
+          // Le même `?montee=N` que le site : le lien partagé ouvre le détail
+          // d'une montée des deux côtés (docs/LEDGER_*.md MOB-264).
+          initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
         ),
         routes: [_routeEditRoute(locale)],
       ),

@@ -622,6 +622,43 @@ void main() {
       );
     });
 
+    // MOB-264 : le liseré d'une montée est au fond de tout.
+    test(
+      'l\'ordre de dessin : les montées, puis muted, track, changed',
+      () async {
+        final PdlMapController controller = PdlMapController();
+        addTearDown(controller.dispose);
+        PdlMapTrack stroked(String id, PdlTrackStroke stroke) => PdlMapTrack(
+          id: id,
+          color: const Color(0xFF000000),
+          stroke: stroke,
+          lines: _track(id).lines,
+        );
+        await controller.setContent(
+          tracks: <PdlMapTrack>[
+            stroked('changed', PdlTrackStroke.changed),
+            stroked('route', PdlTrackStroke.track),
+            stroked('muted', PdlTrackStroke.muted),
+            stroked('climb-2', PdlTrackStroke.climbSelected),
+            stroked('climb-1', PdlTrackStroke.climb),
+          ],
+        );
+        expect(controller.drawOrderIds, <String>[
+          'climb-2',
+          'climb-1',
+          'muted',
+          'route',
+          'changed',
+        ]);
+        // Le liseré d'une montée garde sa largeur de rôle, sans chevrons.
+        expect(MapStroke.climb.width, 16);
+        expect(
+          MapStroke.climbSelected.width,
+          greaterThan(MapStroke.climb.width),
+        );
+      },
+    );
+
     test('trackIdOfLayer lit le tracé sous un liseré ou un tireté', () async {
       final PdlMapController controller = PdlMapController();
       addTearDown(controller.dispose);

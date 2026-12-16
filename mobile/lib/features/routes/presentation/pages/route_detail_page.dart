@@ -28,9 +28,11 @@ import '../../../comments/data/comment_repository.dart';
 import '../../../comments/presentation/widgets/comment_thread.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
 import '../../domain/route_retouch.dart' show retouchEntryOf;
+import '../../domain/shown_route.dart';
 import '../../../tags/presentation/content_tags.dart';
 import '../../providers/route_detail_provider.dart';
 import '../../providers/route_retouch_provider.dart';
+import '../widgets/climb_detail_sheet.dart';
 import '../widgets/route_climbs_section.dart';
 import '../widgets/route_cursor_controller.dart';
 import '../widgets/route_manage_menu.dart';
@@ -59,10 +61,16 @@ class RouteDetailPage extends ConsumerStatefulWidget {
     super.key,
     required this.teamSlug,
     required this.routeSlug,
+    this.initialClimb,
   });
 
   final String teamSlug;
   final String routeSlug;
+
+  /// La montée dont le détail s'ouvre à l'arrivée (`?montee=N`, à partir de 1,
+  /// le même lien qu'au site) ; hors de la liste, ignorée (docs/LEDGER_*.md
+  /// MOB-264).
+  final int? initialClimb;
 
   @override
   ConsumerState<RouteDetailPage> createState() => _RouteDetailPageState();
@@ -83,11 +91,21 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
   /// l'écran avant d'y centrer un point.
   final GlobalKey _mapAnchor = GlobalKey();
 
+  /// `?montee=N` n'ouvre la feuille qu'une fois.
+  bool _initialClimbOpened = false;
+
   RouteKey get _key =>
       RouteKey(teamSlug: widget.teamSlug, routeSlug: widget.routeSlug);
 
   // Le profil HD et le revêtement arrivent par le canal de changements
   // (`ELEVATION_HD`, ledger `MOB-210`) : plus de minuterie sur la fiche.
+
+  @override
+  void didUpdateWidget(RouteDetailPage old) {
+    super.didUpdateWidget(old);
+    // Un autre `?montee=N` sur la même page (un lien rouvert) ouvre sa feuille.
+    if (old.initialClimb != widget.initialClimb) _initialClimbOpened = false;
+  }
 
   @override
   void dispose() {
@@ -111,6 +129,13 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
     _cursorKey = key;
     return _cursor = RouteCursorController(lines: lines);
   }
+
+  void _openClimb(RouteDetailDto route, int number) => showClimbDetail(
+    context,
+    route: route.shown,
+    number: number,
+    trackKey: _key,
+  );
 
   /// Captures des stores seulement (`routeMap`) : la fiche cadrée sur sa
   /// carte, pour que le profil, le revêtement et le bouton « GPS » tiennent
@@ -145,6 +170,16 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
     final RouteCursorController cursor = _cursorFor(route);
     final UnitSystem units = ref.watch(unitSystemProvider);
     final List<ClimbDto> climbs = route.allClimbs;
+    final int? initialClimb = widget.initialClimb;
+    if (!_initialClimbOpened &&
+        initialClimb != null &&
+        initialClimb >= 1 &&
+        initialClimb <= climbs.length) {
+      _initialClimbOpened = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openClimb(route, initialClimb);
+      });
+    }
     final bool hasDescription =
         route.media.markdown.trim().isNotEmpty ||
         route.media.assets.attachments.isNotEmpty;
@@ -229,6 +264,7 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
             selection: _selection,
             cursor: cursor,
             mapKey: _mapAnchor,
+            climbs: true,
           ),
         ),
         if (hasDescription)
@@ -262,10 +298,13 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
               child: RouteClimbsSection(
                 climbs: climbs,
                 showHeader: false,
-                // Taper une montée y amène le réticule : le lien entre la
-                // liste, le profil et la carte est toujours une distance.
-                onTapClimb: (ClimbDto c) =>
-                    cursor.moveTo(c.startDistance.toDouble()),
+                // Taper une montée y amène le réticule (le lien entre la
+                // liste, le profil et la carte est toujours une distance),
+                // puis ouvre son détail (docs/LEDGER_*.md MOB-264).
+                onOpenClimb: (int n) {
+                  cursor.moveTo(climbs[n - 1].startDistance.toDouble());
+                  _openClimb(route, n);
+                },
               ),
             ),
           ),

@@ -8,6 +8,7 @@ import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/enum_colors.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../keys.dart';
 
 /// « Cols et montées (N) », au singulier pour une seule montée (`MOB-45`).
 ///
@@ -22,7 +23,7 @@ class RouteClimbsSection extends ConsumerWidget {
   const RouteClimbsSection({
     super.key,
     required this.climbs,
-    this.onTapClimb,
+    this.onOpenClimb,
     this.showHeader = true,
   });
 
@@ -32,8 +33,9 @@ class RouteClimbsSection extends ConsumerWidget {
   /// (`DetailSection` de la fiche parcours, compte à droite).
   final bool showHeader;
 
-  /// Pointe la montée sur la carte et le profil.
-  final ValueChanged<ClimbDto>? onTapClimb;
+  /// Ouvre le détail de la montée n°[number] (à partir de 1, dans l'ordre de
+  /// [climbs]) : docs/LEDGER_*.md MOB-264.
+  final ValueChanged<int>? onOpenClimb;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,10 +54,11 @@ class RouteClimbsSection extends ConsumerWidget {
           ),
         for (int i = 0; i < climbs.length; i++)
           PdlClimbRow(
+            key: keys.routeDetail.climbRow(i + 1),
             // Les badges de catégorie sont la **seule** série rendue en aplat
             // de la charte : HC raisin jusqu'à Cat.4 vert, Cat.3 à texte
             // sombre parce que le jaune ne porte pas de blanc.
-            categoryLabel: _categoryLabel(climbs[i].category),
+            categoryLabel: climbCategoryLabel(climbs[i].category),
             categoryTone: ClimbCategory.fromJson(climbs[i].category ?? '')
                 .tone(c),
             name:
@@ -93,20 +96,20 @@ class RouteClimbsSection extends ConsumerWidget {
               ),
             ],
             showDivider: i < climbs.length - 1,
-            onTap: onTapClimb == null ? null : () => onTapClimb!(climbs[i]),
+            onTap: onOpenClimb == null ? null : () => onOpenClimb!(i + 1),
           ),
       ],
     );
   }
-
-  /// « HC », « Cat. 1 »… `category` nulle signifie « non catégorisée » : la
-  /// montée existe, le serveur ne lui a pas donné de rang.
-  String _categoryLabel(String? category) => switch (category) {
-    'HC' => 'routes.climbCategory.hc'.tr(),
-    'CAT1' => 'routes.climbCategory.cat1'.tr(),
-    'CAT2' => 'routes.climbCategory.cat2'.tr(),
-    'CAT3' => 'routes.climbCategory.cat3'.tr(),
-    'CAT4' => 'routes.climbCategory.cat4'.tr(),
-    _ => 'routes.climbCategory.none'.tr(),
-  };
 }
+
+/// « HC », « Cat. 1 »… `category` nulle signifie « non catégorisée » : la
+/// montée existe, le serveur ne lui a pas donné de rang.
+String climbCategoryLabel(String? category) => switch (category) {
+  'HC' => 'routes.climbCategory.hc'.tr(),
+  'CAT1' => 'routes.climbCategory.cat1'.tr(),
+  'CAT2' => 'routes.climbCategory.cat2'.tr(),
+  'CAT3' => 'routes.climbCategory.cat3'.tr(),
+  'CAT4' => 'routes.climbCategory.cat4'.tr(),
+  _ => 'routes.climbCategory.none'.tr(),
+};

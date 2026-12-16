@@ -9,6 +9,7 @@ import 'package:pedalons/features/comments/data/comment_repository.dart';
 import 'package:pedalons/features/comments/presentation/widgets/comment_thread.dart';
 import 'package:pedalons/features/routes/presentation/pages/route_detail_page.dart';
 import 'package:pedalons/features/routes/presentation/widgets/gps_button.dart';
+import 'package:pedalons/features/routes/presentation/widgets/route_map.dart';
 import 'package:pedalons/features/routes/presentation/widgets/route_section.dart';
 import 'package:pedalons/features/routes/providers/route_detail_provider.dart';
 import 'package:pedalons/keys.dart';
@@ -118,8 +119,9 @@ void main() {
 
   Future<_StubCommentRepository> open(
     WidgetTester tester,
-    RouteDetailDto route,
-  ) async {
+    RouteDetailDto route, {
+    int? initialClimb,
+  }) async {
     // Une page assez haute pour que ce qui est sous le pli soit construit :
     // un `CustomScrollView` ne livre pas aux `find` ce qu'il n'affiche pas.
     tester.view.physicalSize = const Size(402 * 3, 5000 * 3);
@@ -139,9 +141,10 @@ void main() {
         ],
         child: MaterialApp(
           theme: PedalonsTheme.build(Brightness.light),
-          home: const RouteDetailPage(
+          home: RouteDetailPage(
             teamSlug: 'n-peloton',
             routeSlug: 'col-de-la-croix',
+            initialClimb: initialClimb,
           ),
         ),
       ),
@@ -298,5 +301,39 @@ void main() {
     expect(find.byKey(keys.routeDetail.map), findsNothing);
     expect(find.byKey(keys.routeDetail.waypointsSection), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  // Les montées (docs/LEDGER_*.md MOB-264) : le lien `?montee=N`, la liste.
+  group('détail d\'une montée', () {
+    setUp(() => RouteMap.debugSkipNativeMap = true);
+    tearDown(() => RouteMap.debugSkipNativeMap = false);
+
+    testWidgets('?montee=1 ouvre la feuille de la montée à l\'arrivée', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, _route(), initialClimb: 1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+    });
+
+    testWidgets('?montee=9, hors de la liste, est ignoré', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, _route(), initialClimb: 9);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
+    });
+
+    testWidgets('toucher une ligne amène le réticule au pied puis ouvre la '
+        'feuille', (WidgetTester tester) async {
+      await open(tester, _route());
+      await tester.tap(find.byKey(keys.routeDetail.climbRow(1)));
+      await tester.pump(const Duration(seconds: 1));
+      final RouteSection section = tester.widget<RouteSection>(
+        find.byType(RouteSection),
+      );
+      expect(section.cursor!.distance.value, 10000);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+    });
   });
 }

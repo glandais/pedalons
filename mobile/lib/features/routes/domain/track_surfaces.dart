@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -166,6 +167,40 @@ List<TrackSurfaceShare> surfaceShares(List<TrackDto> tracks) {
       lengths[key] = (lengths[key] ?? 0) + length;
       total += length;
     }
+  }
+  if (total <= 0) return const <TrackSurfaceShare>[];
+  return <TrackSurfaceShare>[
+    for (final TrackSurface s in kTrackSurfaceOrder)
+      if (lengths.containsKey(s))
+        TrackSurfaceShare(
+          surface: s,
+          length: lengths[s]!,
+          share: lengths[s]! / total,
+        ),
+  ];
+}
+
+/// La répartition du revêtement sur [from]…[to] (mètres, mesure `M` de
+/// [track]) : les plages prêtes rognées à l'intervalle, sommées par classe,
+/// classes vides retirées, dans l'ordre de la légende (docs/LEDGER_*.md
+/// MOB-264, plan §3.3).
+List<TrackSurfaceShare> surfaceSharesInRange(
+  TrackDto track,
+  double from,
+  double to,
+) {
+  final Map<TrackSurface, double> lengths = <TrackSurface, double>{};
+  double total = 0;
+  for (final SurfaceSpanDto span
+      in _readySpans(track) ?? const <SurfaceSpanDto>[]) {
+    final double length = math.max(
+      0.0,
+      math.min(span.to.toDouble(), to) - math.max(span.from.toDouble(), from),
+    );
+    if (length <= 0) continue;
+    final TrackSurface key = _known(span.surface);
+    lengths[key] = (lengths[key] ?? 0) + length;
+    total += length;
   }
   if (total <= 0) return const <TrackSurfaceShare>[];
   return <TrackSurfaceShare>[

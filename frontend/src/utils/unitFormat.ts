@@ -135,6 +135,12 @@ export function elevationText(meters: number, unitSystem: UnitSystem, locale: st
   )
 }
 
+/** A short horizontal length, to the unit: « 150 m », « 492 ft » (`useUnits().shortDistance`). */
+export function shortDistanceText(meters: number, unitSystem: UnitSystem, locale: string): string {
+  const config = getUnitConfig(unitSystem)
+  return withUnit(formatNumber(meters * config.elevationMultiplier, locale), config.elevationUnit)
+}
+
 /** « 25 km/h », « 16 mph » (`useUnits().speed`). */
 export function speedText(kmh: number, unitSystem: UnitSystem, locale: string): string {
   return withUnit(formatSpeed(kmh, unitSystem, locale), getUnitConfig(unitSystem).speedUnit)

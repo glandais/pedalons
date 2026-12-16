@@ -70,6 +70,7 @@ class RouteSection extends ConsumerStatefulWidget {
     this.colorBySwitchKey,
     this.showDetailsAction = false,
     this.mapKey,
+    this.climbs = false,
   });
 
   /// Le parcours d'équipe ([RouteKey]) ou l'aperçu GPX ([GpxPreviewKey])
@@ -118,6 +119,10 @@ class RouteSection extends ConsumerStatefulWidget {
   /// Posée sur la carte : l'ancre d'un défilement qui la remonte à l'écran
   /// (un point touché dans la liste de l'écran hôte).
   final Key? mapKey;
+
+  /// La carte offre sa couche « Cols et montées » (ledger `MOB-264`) : la
+  /// fiche d'un parcours seulement.
+  final bool climbs;
 
   @override
   ConsumerState<RouteSection> createState() => _RouteSectionState();
@@ -222,6 +227,7 @@ class _RouteSectionState extends ConsumerState<RouteSection> {
                 colorBy: colorBy,
                 selection: _selection,
                 layer: widget.mapLayer ?? _ownLayer,
+                climbs: widget.climbs,
               ),
             ),
           ),
