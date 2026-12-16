@@ -14,6 +14,7 @@ import type {
   RouteGeneratorResponse,
   TeamWebhookDto,
   TeamWebhookTestDto,
+  TrackDto,
   UserDto,
 } from '../../src/api/dto'
 import { encode2 } from '../../src/lib/polyline.ts'
@@ -150,26 +151,31 @@ function hook(team: string, language: string): Answers {
  * offers no « Pente / Revêtement » switch. The lake's loop, as the worker would have stored it.
  */
 function surfaces(): Answers {
-  const withSurfaces = change<RouteDetailDto>((route) => ({
-    ...route,
-    tracks: route.tracks.map((track) => {
-      const length = track.line.coordinates.at(-1)?.[3] ?? 0
-      const at = (share: number) => share * length
-      return {
-        ...track,
-        surfaceState: 'READY',
-        surfaces: [
-          { from: 0, to: at(0.18), surface: 'PAVED' },
-          { from: at(0.18), to: at(0.42), surface: 'PATH' },
-          { from: at(0.42), to: at(0.47), surface: 'PAVED_ROUGH' },
-          { from: at(0.47), to: length, surface: 'PAVED' },
-        ],
-      }
-    }),
-  }))
+  const surfaced = (spans: (at: (share: number) => number) => TrackDto['surfaces']) =>
+    change<RouteDetailDto>((route) => ({
+      ...route,
+      tracks: route.tracks.map((track) => {
+        const length = track.line.coordinates.at(-1)?.[3] ?? 0
+        return {
+          ...track,
+          surfaceState: 'READY',
+          surfaces: spans((share) => share * length),
+        }
+      }),
+    }))
+  const withSurfaces = surfaced((at) => [
+    { from: 0, to: at(0.18), surface: 'PAVED' },
+    { from: at(0.18), to: at(0.42), surface: 'PATH' },
+    { from: at(0.42), to: at(0.47), surface: 'PAVED_ROUGH' },
+    { from: at(0.47), to: at(1), surface: 'PAVED' },
+  ])
+  // The Forclaz, for its climb's detail: asphalt all the way up.
+  const paved = surfaced((at) => [{ from: 0, to: at(1), surface: 'PAVED' }])
   return {
     'GET /api/teams/vc-du-lac-d-annecy/routes/tour-du-lac-d-annecy': withSurfaces,
     'GET /api/teams/annecy-lakeside-cycling/routes/lake-annecy-loop': withSurfaces,
+    'GET /api/teams/vc-du-lac-d-annecy/routes/col-de-la-forclaz-par-talloires': paved,
+    'GET /api/teams/annecy-lakeside-cycling/routes/col-de-la-forclaz-via-talloires': paved,
   }
 }
 

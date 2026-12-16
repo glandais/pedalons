@@ -31,7 +31,7 @@ On the website, the map's **Legend** button opens a panel that explains the colo
 
 Under the ramp, the panel offers layers to show: tick **Climbs** to outline every climb with a thick line and place a badge with its category (or its number) at its top. The layer is off when the page opens.
 
-<!-- capture: find-route-climbs-layer — The « Climbs » layer ticked in the legend, badges at the tops -->
+![The « Climbs » layer ticked in the legend, badges at the tops](find-route-climbs-layer)
 
 ## Open a climb's detail
 
@@ -44,7 +44,7 @@ On the website, tap a climb in the list, or its badge or its line on the map: a 
 
 The page's address keeps the open climb: copy it to share it. ← **Climbs** (or the Escape key) closes the panel and gives the whole map back.
 
-<!-- capture: find-route-climb-detail — A climb's detail beside the map -->
+![A climb's detail beside the map](find-route-climb-detail)
 
 In the app, there is no **Legend** button on the route's page: it appears in **Fullscreen**, where the profile folds into a **Profile** drawer. On the page, the colour switch and the surface breakdown are enough.
 

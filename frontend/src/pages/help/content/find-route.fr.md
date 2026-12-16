@@ -31,7 +31,7 @@ Sur le site, le bouton **Légende** de la carte ouvre un panneau qui explique le
 
 Sous le dégradé, le panneau propose des couches à afficher : cochez **Cols et montées** pour entourer chaque montée d'un trait épais et poser, à son sommet, une pastille avec sa catégorie (ou son numéro). La couche est décochée à l'ouverture de la page.
 
-<!-- capture: find-route-climbs-layer — La couche « Cols et montées » cochée dans la légende, pastilles au sommet -->
+![La couche « Cols et montées » cochée dans la légende, pastilles au sommet](find-route-climbs-layer)
 
 ## Ouvrir le détail d'une montée
 
@@ -44,7 +44,7 @@ Sur le site, touchez une montée dans la liste, ou sa pastille ou son trait sur 
 
 L'adresse de la page retient la montée ouverte : copiez-la pour la partager. ← **Montées** (ou la touche Échap) ferme le panneau et rend la carte entière.
 
-<!-- capture: find-route-climb-detail — Le détail d'une montée à côté de la carte -->
+![Le détail d'une montée à côté de la carte](find-route-climb-detail)
 
 Dans l'application, il n'y a pas de bouton **Légende** sur la page du parcours : il apparaît en **Plein écran**, où le profil se replie dans un tiroir **Profil**. Sur la page, le sélecteur de couleur et la répartition du revêtement suffisent.
 

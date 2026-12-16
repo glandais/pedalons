@@ -263,6 +263,22 @@
     "width": 392,
     "height": 599
   },
+  "find-route-climb-detail.site.en": {
+    "width": 1071,
+    "height": 687
+  },
+  "find-route-climb-detail.site.fr": {
+    "width": 1071,
+    "height": 687
+  },
+  "find-route-climbs-layer.site.en": {
+    "width": 1070,
+    "height": 484
+  },
+  "find-route-climbs-layer.site.fr": {
+    "width": 1070,
+    "height": 484
+  },
   "find-route-detail.app.en": {
     "width": 411,
     "height": 840

@@ -1,4 +1,5 @@
 import { routePath } from '../support/routes'
+import { hydrated } from '../support/ui'
 import { test } from './capture'
 
 /** The captures of « Trouver un parcours » (content/find-route.*.md). */
@@ -28,5 +29,26 @@ test('find-route', async ({ page, club, label, signInAs, shot }) => {
   await shot('find-route-detail', {
     region: [page.locator('canvas.maplibregl-canvas').first(), colorBy],
     highlight: colorBy,
+  })
+  const climbsTitle = label('routes.detail.climbs.title')
+  // The climbs (WEB-339): the layer ticked in the legend, then the detail of the longest.
+  await page.goto(routePath(club.team, club.routes.forclaz))
+  const map = page.locator('canvas.maplibregl-canvas').first()
+  const row = main.getByTestId('route-climb-row').last()
+  await hydrated(row)
+  const layer = page.getByRole('checkbox', { name: new RegExp(`^${climbsTitle}`) })
+  if (!(await layer.isVisible())) {
+    await main.getByRole('button', { name: label('map.legend.title'), exact: true }).click()
+  }
+  await layer.check()
+  await page.getByTestId('route-climb-badge').first().waitFor()
+  await shot('find-route-climbs-layer', { region: map, highlight: layer })
+
+  await row.click()
+  const panel = main.getByTestId('climb-panel')
+  await panel.waitFor()
+  await shot('find-route-climb-detail', {
+    region: [map, panel],
+    highlight: panel.getByTestId('climb-back'),
   })
 })
