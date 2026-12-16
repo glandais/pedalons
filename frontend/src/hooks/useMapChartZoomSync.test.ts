@@ -66,6 +66,19 @@ describe('useMapChartZoomSync', () => {
     expect(sync.chartMoving.current).toBe(false)
   })
 
+  it('keeps the stretch the page asked for when the map is resized, until the person moves it', () => {
+    const { sync, setXRange, inducedEvent } = setUp()
+    sync.focusRange(1200, 1800)
+    sync.onMapMoveEnd(inducedEvent()) // reduced motion: the fit ends at once…
+    sync.onMapMoveEnd({}) // …then the resize of the map's box ends a move of its own
+    expect(setXRange.mock.calls).toEqual([[1200, 1800]])
+
+    sync.onMapMoveEnd({ originalEvent: new Event('mouseup') })
+    expect(setXRange).toHaveBeenLastCalledWith(expect.closeTo(500), expect.closeTo(2500))
+    sync.onMapMoveEnd({})
+    expect(setXRange).toHaveBeenCalledTimes(3)
+  })
+
   it('releases the guard only on the latest induced move', () => {
     const { sync, inducedEvent } = setUp()
     sync.onChartMoveStart()

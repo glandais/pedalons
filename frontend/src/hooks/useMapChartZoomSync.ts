@@ -72,6 +72,12 @@ export function useMapChartZoomSync(
   /** Id of the latest map move induced by the chart. */
   const inducedMoveId = useRef(0)
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /**
+   * The zoom is on a stretch asked for by the page (`focusRange`), until the person moves the map or
+   * the chart. The detail's column narrows the map's box, whose resize ends with a `moveend` of its
+   * own: with reduced motion it comes after the fit, and would spread the chart over all the map shows.
+   */
+  const focused = useRef(false)
 
   const tracks = useMemo(() => route.tracks.map((track) => track.line.coordinates), [route.tracks])
   const totalDistance = route.distance
@@ -133,12 +139,16 @@ export function useMapChartZoomSync(
       }
       // A map move while the chart is mid-gesture would fight the zoom plugin.
       if (chartGesture.current) return
+      // A resize, not a gesture: MapLibre gives the person's moves their `originalEvent`.
+      if (focused.current && !(event as { originalEvent?: unknown }).originalEvent) return
+      focused.current = false
       syncChartToMap()
     },
     [syncChartToMap, releaseChartGuard]
   )
 
   const onChartMoveStart = useCallback(() => {
+    focused.current = false
     chartMoving.current = true
     chartGesture.current = true
     clearFallbackTimer()
@@ -178,6 +188,7 @@ export function useMapChartZoomSync(
     (min: number, max: number, trackIndex?: number) => {
       const chart = chartRef.current
       if (!chart) return
+      focused.current = true
       chart.setXRange(min, max)
       // The map follows as it does a chart gesture: one induced, guarded fit
       const own = trackIndex === undefined ? undefined : tracks[trackIndex]
@@ -187,6 +198,7 @@ export function useMapChartZoomSync(
   )
 
   const resetRange = useCallback(() => {
+    focused.current = false
     chartRef.current?.resetXRange()
     const all = tracks.flat()
     if (!mapRef.current || all.length === 0) return
