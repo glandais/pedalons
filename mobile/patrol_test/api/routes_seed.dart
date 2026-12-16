@@ -133,7 +133,15 @@ extension RoutesSeed on BackendClient {
     String label, {
     required String stageName,
     required String routeSlug,
-  }) {
+  }) => newTripOnRoutes(by, teamSlug, label, {stageName: routeSlug});
+
+  /// The same with one stage a day, in the order of [stages]: its name, then its route.
+  Future<Json> newTripOnRoutes(
+    TestUser by,
+    String teamSlug,
+    String label,
+    Map<String, String> stages,
+  ) {
     final at = DateTime.now().toUtc().add(const Duration(days: 2));
     return post(by, '/api/teams/$teamSlug/trips', {
       'name': unique(label),
@@ -142,12 +150,13 @@ extension RoutesSeed on BackendClient {
       'status': 'PUBLISHED',
       'visibility': 'TEAM',
       'stages': [
-        {
-          'name': stageName,
-          'dateTime': wallTimeOf(at),
-          'routeSlug': routeSlug,
-          'media': markdownMedia(),
-        },
+        for (final (i, stage) in stages.entries.indexed)
+          {
+            'name': stage.key,
+            'dateTime': wallTimeOf(at.add(Duration(days: i))),
+            'routeSlug': stage.value,
+            'media': markdownMedia(),
+          },
       ],
     });
   }

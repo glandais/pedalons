@@ -3,10 +3,10 @@ id: NOTIF-23
 title: "Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam"
 status: open
 size: "M"
-kind: tests
+kind: recette
 priority: P3
-e2e: web:written
-recette: browser:todo android:todo prod:todo
+e2e: web:green
+recette: browser:done android:todo prod:todo
 verified: 2026-12-16
 ---
 
@@ -58,9 +58,10 @@ Décidé le 16 décembre 2026 :
 - **Tests** : `TeamCommentWebhookTest` (12), `NotificationPhase5UnitTest`, `NotificationPhase5Test`,
   `TeamDashboardResourceTest`, `PermanentDeleteResourceTest`, `DelegatedScopeInventoryTest`,
   `DelegatedTokenResourceTest` verts le 16 décembre 2026 ; Vitest (`TeamWebhookSettings.test.tsx`,
-  `TeamDashboard.test.tsx`) et suite Flutter verts ; e2e `flow-team.e2e.ts` écrit, pas lancé.
+  `TeamDashboard.test.tsx`) et suite Flutter verts ; e2e `flow-team.e2e.ts` vert le 16 décembre 2026.
 
-Reste : lancer l'e2e, prendre la capture `webhook-comments-form` de l'aide
-(`scripts/help-captures.mjs`), faire relire les textes légaux avant la mise en production, la
-recette (site, application, salon Mattermost : délai de 2 min, emojis, lien collé, `@channel`).
+Capture `webhook-comments-form` de l'aide prise. Réglages du site vus le 16 décembre 2026 (bureau et
+téléphone émulé) : section à part, adresses en http, locale ou privée refusées. Reste : faire relire
+les textes légaux avant la mise en production, la recette de l'application et celle d'un vrai salon
+Mattermost (délai de 2 min, emojis, lien collé, `@channel`).
 Suites ouvertes : `NOTIF-24`, `NOTIF-25`.

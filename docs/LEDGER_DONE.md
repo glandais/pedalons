@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **940 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **942 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -243,7 +243,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
-- [x] [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous » — en partie, le reste est ouvert
+- [x] [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous » — 2026-12-16
+- [x] [`WEB-339`](ledger/WEB/WEB-339.md) Page d'un parcours : couche des montées dans la légende et détail d'une montée — 2026-12-16
 - [x] [`WEB-338`](ledger/WEB/WEB-338.md) Une sortie quittée reste sous « Je participe » si la liste était en route — 2026-12-16
 - [x] [`WEB-337`](ledger/WEB/WEB-337.md) Gestion d'équipe au téléphone : un bouton « Retour à l'équipe » — 2026-12-16
 - [x] [`WEB-336`](ledger/WEB/WEB-336.md) Longs formulaires : « Annuler » et « Enregistrer » toujours visibles en bas — 2026-12-16
