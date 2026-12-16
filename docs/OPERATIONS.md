@@ -82,9 +82,13 @@ images built on the host are all Swarm needs, and it merely warns that it cannot
 
 A deploy of a new commit changes the image in the backend and frontend specs, and Swarm rolls them
 **start-first**: the new task boots beside the old one, which keeps serving until the new one's
-healthcheck passes (`/q/health/ready`, i.e. after Flyway). traefik health-checks both too, and the
-old task reports itself not ready for 15 s after SIGTERM (`quarkus.shutdown.delay`; `/health` in
-the frontend's `server.js`) before it drains, so no request lands on a stopping task. A new task
+healthcheck passes (`/q/health/ready`, i.e. after Flyway). traefik's Swarm provider polls the
+tasks every 5 s (plus a 2 s throttle): the poll that lists the new task is the one that unlists the
+old one, which keeps serving for 15 s after SIGTERM (`quarkus.shutdown.delay`; the drain of the
+frontend's `server.js`) before it drains, so no request lands on a stopping task and none finds no
+task at all. traefik does **not** health-check these services (`OPS-86`): with one replica a check
+can only take the only server out — the old task, marked DOWN at SIGTERM, was dropped seconds
+before the next poll brought the new one in, and `/api` answered `503 no available server`. A new task
 that never turns healthy is rolled back on its own (`failure_action: rollback`), and
 `scripts/deploy.sh` waits for that outcome: it returns once backend and frontend both run the new
 build, healthy, and exits non-zero on a rollback or after `DEPLOY_TIMEOUT` seconds (600 by default)
@@ -688,7 +692,7 @@ log, and on `log default` in the global options for the **error log**. When trae
 Caddy writes a second line, `http.log.error`, to stderr, hence journald, with the IP, the whole URI
 and the `Referer`; the snippet's filter never sees it, nor does its `log_skip` (ledger `OPS-79`).
 `log default` also covers the sites that keep no access log, such as `auth.pedalons.fr` and its OAuth
-`?code=`. journald is not under the logrotate rule: its retention is its own (ledger `OPS-80`).
+`?code=`. journald is not under the logrotate rule: its retention is its own (ledger `OPS-86`).
 
 ```caddyfile
 # Global options, beside `metrics` (see « Monitoring »).

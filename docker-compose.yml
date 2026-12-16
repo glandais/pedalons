@@ -56,8 +56,11 @@ services:
       # entre les deux, et une IP `pedalons-shared` -- que traefik ne joint pas -- donne des 502
       # sur /api.
       - "--providers.swarm.network=${ENV_NAME}-net"
-      # Par defaut 15 s : pendant un rolling update, autant de temps a router vers une tache deja
-      # arretee. Le health check des services (labels plus bas) couvre le reste.
+      # Ce provider interroge l'API Swarm, il ne suit pas ses evenements : une tache qui passe
+      # `running` (donc healthy) n'est servie qu'au releve suivant, jusqu'a 5 s plus tard, plus les
+      # 2 s de providersThrottleDuration. Pendant un rolling update, ce meme releve retire l'ancienne
+      # tache (desired-state shutdown) : elle sert encore au moins 15 s apres SIGTERM, donc rien ne
+      # tombe entre les deux. Pas de health check traefik sur ces services (labels plus bas, OPS-86).
       - "--providers.swarm.refreshSeconds=5"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -116,14 +119,12 @@ services:
       - "traefik.http.routers.quarkus.rule=PathPrefix(`/api`)"
       - "traefik.http.routers.quarkus.priority=100"
       - "traefik.http.services.quarkus.loadbalancer.server.port=8080"
-      # A task that is booting, or that got SIGTERM (quarkus.shutdown.delay), gets no traffic.
-      - "traefik.http.services.quarkus.loadbalancer.healthcheck.path=/q/health/ready"
-      - "traefik.http.services.quarkus.loadbalancer.healthcheck.interval=3s"
-      # traefik drops a server on its first failed check, and its default timeout is 5 s: one slow
-      # answer under load took the only task out, and all of /api answered 503 (OPS-25). A draining
-      # task answers DOWN at once, but a slow check already in flight at SIGTERM delays that by up
-      # to interval + timeout: 13 s, under quarkus.shutdown.delay (15 s).
-      - "traefik.http.services.quarkus.loadbalancer.healthcheck.timeout=10s"
+      # No traefik health check (loadbalancer.healthcheck), on purpose (OPS-86). With one replica it
+      # can only take the only server out: a slow check under load answered 503 to all of /api
+      # (OPS-25), and a rolling update left /api without a server for seconds — the old task said
+      # DOWN at SIGTERM and was dropped before the provider's next poll brought the new one in.
+      # Swarm already does the job: a task is listed only once `running`, which waits for the
+      # healthcheck below, and is unlisted on the same poll that lists its successor.
       # Global per-client rate limit (audit M10, docs/LEDGER_*.md SEC-28): 429 past it. The client is
       # the last X-Forwarded-For hop, the one the host's Caddy sets — the only way in, see
       # docs/OPERATIONS.md « Rate limiting ». Wide on purpose: a map pans in bursts of tiles.
@@ -199,10 +200,7 @@ services:
       - "traefik.http.routers.frontend.rule=PathPrefix(`/`)"
       - "traefik.http.services.frontend.loadbalancer.server.port=3000"
       - "traefik.http.routers.frontend.priority=1"
-      - "traefik.http.services.frontend.loadbalancer.healthcheck.path=/health"
-      - "traefik.http.services.frontend.loadbalancer.healthcheck.interval=3s"
-      # Same reason and bound as the backend's (OPS-25): 3 s + 10 s, under server.js's 15 s drain.
-      - "traefik.http.services.frontend.loadbalancer.healthcheck.timeout=10s"
+      # No traefik health check, for the backend's reasons (OPS-86).
       # Same limit as the API's (see the backend labels), wider: a first visit loads every chunk,
       # and each document costs server-side renders that reach the backend without passing here.
       - "traefik.http.routers.frontend.middlewares=ratelimit-frontend,site-headers"

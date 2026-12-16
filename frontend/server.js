@@ -352,8 +352,8 @@ async function createServer() {
     app.use(vite.middlewares)
   }
 
-  // 503 once SIGTERM is received: traefik's health check routes around this instance while it
-  // still serves (see the drain below).
+  // 503 once SIGTERM is received, for the container's healthcheck; traefik does not probe it
+  // (docker-compose.yml, docs/LEDGER_*.md OPS-86) and keeps routing here until the drain below.
   let draining = false
   app.get('/health', (_, res) => (draining ? res.status(503).send('draining') : res.send('ok')))
 
@@ -517,7 +517,8 @@ async function createServer() {
   if (isProduction)
     process.once('SIGTERM', () => {
       draining = true
-      // Longer than traefik's health-check interval + timeout (3 s + 10 s, docker-compose.yml).
+      // Longer than traefik's Swarm provider takes to swap this task for the new one
+      // (refreshSeconds 5 s + 2 s throttle, docker-compose.yml).
       setTimeout(() => {
         server.close(() => process.exit(0))
         server.closeIdleConnections()
