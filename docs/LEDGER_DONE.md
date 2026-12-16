@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **945 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
+Index des **946 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -244,6 +244,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-341`](ledger/WEB/WEB-341.md) Accueil : erreur d'hydratation quand l'heure change entre le serveur et le navigateur — 2026-12-17
 - [x] [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous » — 2026-12-16
 - [x] [`WEB-339`](ledger/WEB/WEB-339.md) Page d'un parcours : couche des montées dans la légende et détail d'une montée — 2026-12-16
 - [x] [`WEB-338`](ledger/WEB/WEB-338.md) Une sortie quittée reste sous « Je participe » si la liste était en route — 2026-12-16
