@@ -2,7 +2,7 @@
 
 Plan du 2026-12-15, issu de l'audit du même jour qui compare la page d'une sortie et celle d'un voyage. Ledger
 `WEB-324` à `WEB-327` (les écarts à corriger tout de suite), `WEB-328` (le code commun), `WEB-329` (la page du
-voyage alignée). Rien n'est codé. Les décisions sont au §4, arbitrées le même jour.
+voyage alignée). Codé, e2e verts et recette faite le 2026-12-16 ; reste l'app (`MOB-261`). Les décisions sont au §4, arbitrées le même jour.
 
 Le modèle suivi est celui de la page d'une sortie depuis `WEB-310`
 ([`2026-12-11-page-sortie-groupes.md`](2026-12-11-page-sortie-groupes.md)) : une page, une barre « Tous » + un bouton
@@ -39,9 +39,9 @@ Chaque lot se livre seul, avec ses tests unitaires au vert.
 | 2. Barre et vue d'étape | `WEB-329` | `trip-detail` et `stage-detail` montent `TripDetailPage` ; la barre ; la colonne d'une étape ; préchargement réuni ; `StageDetailPage` supprimée. La carte reste celle d'aujourd'hui (`TripOverviewMap` sur « Tous », `RouteMapPanel` sur une étape). **Codé le 2026-12-16** : `ChildPanel` découpé dans `RideGroupPanel` (DOM de la sortie identique), `TripStageBar`, `TripThreadLinks`, `stageDetailData.ts`, `ChildDetailShell` et `SiblingNav` supprimés, e2e adaptés et `trip-stages` écrit, non lancés |
 | 3. Une seule carte | `WEB-329` | La carte d'ensemble commune pour le voyage, la même instance pour toutes les vues. **Codé le 2026-12-16** : `MapTraces` (`src/lib/mapTraces.ts`) sous `rideMapRoutes` et `tripMapStages`, `TripOverviewMap` sur `OverviewMap`, Pente et Revêtement ouvrent une étape, `.detail-map--switch` supprimé ; DOM de la sortie identique, e2e écrits non lancés |
 | 4. Météo et téléphone | `WEB-329` | Tableau comparatif des étapes sur « Tous », section complète de l'étape, barre défilante. **Codé le 2026-12-16** : `StageWeatherTable` sur `ChildWeatherTable` (`departure: 'day'`, une ligne « n · étape », aucune en gras, pas d'ancre `#meteo` sur « Tous »), la barre au téléphone vient du code commun ; e2e écrits non lancés |
-| 5. Fin | `WEB-329` | e2e, pages d'aide « Rejoindre un voyage » et « Organiser un voyage » et leurs captures (`scripts/help-captures.mjs`), page Fonctionnalités (`TripVisual`). **Textes codés le 2026-12-16** (aide `join-trip`, `organize-trip`, `places-tags-pages`, `/fonctionnalites`, `PRODUCT_SHEET`, `BRANDING`), scénario de capture `join-trip` du site réécrit. **e2e verts et captures reprises le 2026-12-16** ; recette à faire |
+| 5. Fin | `WEB-329` | e2e, pages d'aide « Rejoindre un voyage » et « Organiser un voyage » et leurs captures (`scripts/help-captures.mjs`), page Fonctionnalités (`TripVisual`). **Textes codés le 2026-12-16** (aide `join-trip`, `organize-trip`, `places-tags-pages`, `/fonctionnalites`, `PRODUCT_SHEET`, `BRANDING`), scénario de capture `join-trip` du site réécrit. **e2e verts et captures reprises le 2026-12-16**, recette faite le même jour |
 
-L'app suivra comme pour `MOB-244`, une fois le site arbitré et livré. Une entrée `MOB` sera ouverte à ce moment-là.
+L'app suivra comme pour `MOB-244`, une fois le site arbitré et livré : `MOB-261`, ouverte le 2026-12-16.
 
 ## 3. Code commun (`WEB-328`)
 
