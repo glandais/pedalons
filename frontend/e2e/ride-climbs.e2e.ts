@@ -9,7 +9,7 @@ import {
   withRoutesClimbs,
   type GpxPoint,
 } from './support/routes'
-import { clientNavigate } from './support/ui'
+import { clientNavigate, closeLegendSheet } from './support/ui'
 
 /**
  * The climbs of a ride's page with its groups chosen in place (docs/LEDGER_*.md WEB-340, lot 1): the
@@ -54,6 +54,7 @@ async function world(page: import('@playwright/test').Page, extra = false) {
 test('the Légende offers the layer on a group, never on « Tous », and a row opens the detail in the column', async ({
   page,
   context,
+  hasTouch,
 }) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   const { owner, team, ride, firstId, groupPath } = await world(page)
@@ -71,6 +72,7 @@ test('the Légende offers the layer on a group, never on « Tous », and a row o
   await expect(main.getByTestId('route-climb-row')).toHaveCount(2)
   await main.getByRole('button', { name: 'Légende', exact: true }).click()
   await expect(page.getByRole('checkbox', { name: 'Cols et montées (2)' })).not.toBeChecked()
+  await closeLegendSheet(page, hasTouch)
 
   await main.getByTestId('route-climb-row').first().click()
   await expect(page).toHaveURL(/[?&]montee=1(&|$)/)
@@ -90,6 +92,7 @@ test('the Légende offers the layer on a group, never on « Tous », and a row o
 test('a badge of the map opens the detail, and an address with ?montee= arrives with it open', async ({
   page,
   context,
+  hasTouch,
 }) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   const { owner, ride, secondId, groupPath } = await world(page)
@@ -103,6 +106,7 @@ test('a badge of the map opens the detail, and an address with ?montee= arrives 
   await main.getByRole('button', { name: 'Légende', exact: true }).click()
   await page.getByRole('checkbox', { name: 'Cols et montées (2)' }).check()
   await expect(page.getByTestId('route-climb-badge')).toHaveCount(2)
+  await closeLegendSheet(page, hasTouch)
   await page.getByRole('button', { name: 'Voir le détail : Col des Essais' }).click()
   await expect(page).toHaveURL(/[?&]montee=1(&|$)/)
   await expect(main.getByTestId('climb-detail')).toBeVisible()

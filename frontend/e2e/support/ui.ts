@@ -250,3 +250,14 @@ export async function clientNavigate(page: Page, path: string) {
     window.dispatchEvent(new PopStateEvent('popstate'))
   }, path)
 }
+
+/**
+ * On a touch screen the map's « Légende » is a sheet over the page (docs/LEDGER_*.md WEB-283): closed
+ * before anything under it is pressed. With a mouse it is a panel of the map, left as it is.
+ */
+export async function closeLegendSheet(page: Page, hasTouch: boolean | undefined) {
+  if (!hasTouch) return
+  const layers = page.getByTestId('trace-layers')
+  await page.keyboard.press('Escape')
+  await expect(layers).toBeHidden()
+}

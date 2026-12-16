@@ -44,7 +44,7 @@ describe('ClimbProfile (WEB-339)', () => {
 
   it('keeps a title on each area, and lists the sections for assistive technology', () => {
     show()
-    const titles = [...document.querySelectorAll('title')].map((n) => n.textContent)
+    const titles = [...document.querySelectorAll('svg title')].map((n) => n.textContent)
     expect(titles).toHaveLength(3)
     expect(titles[1]).toContain('8 %')
     expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(3)

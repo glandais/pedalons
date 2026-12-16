@@ -238,12 +238,13 @@ test('on a phone, the bar scrolls under the header and keeps the chosen stage in
   await expect(barItem(page, names[2])).toHaveAttribute('aria-current', 'true')
   await expect.poll(() => bar.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
   await expect.poll(() => bar.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
-  await expect(barItem(page, names[2])).toBeInViewport({ ratio: 1 })
+  // Not 1: the row scrolls by whole pixels, the buttons' widths are not
+  await expect(barItem(page, names[2])).toBeInViewport({ ratio: 0.99 })
   // Another stage chosen: the row follows it.
   await hydrated(barItem(page, names[0]))
   await barItem(page, names[0]).click()
   await expect(barItem(page, names[0])).toHaveAttribute('aria-current', 'true')
-  await expect(barItem(page, names[0])).toBeInViewport({ ratio: 1 })
+  await expect(barItem(page, names[0])).toBeInViewport({ ratio: 0.99 })
   // Down the page, the bar stays on screen at the top: nothing is stuck at the bottom, « Rejoindre » is in the header.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect(bar).toBeInViewport()

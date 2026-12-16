@@ -3,7 +3,7 @@ import type { TrackDto } from '../src/api/dto'
 import { newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import { climbsOf, newRoute, routePath, showMap, stubBasemap, windingTrack } from './support/routes'
-import { clientNavigate } from './support/ui'
+import { clientNavigate, closeLegendSheet } from './support/ui'
 
 /**
  * The climbs of a route's page (docs/LEDGER_*.md WEB-339): the « Cols et montées » layer of the
@@ -99,11 +99,7 @@ test('the Légende offers the climbs layer, off at first, and a summit badge ope
   await expect(layer).not.toBeChecked()
   await layer.check()
   await expect(page.getByTestId('route-climb-badge')).toHaveCount(2)
-  // On a touch screen the legend is a sheet over the page (WEB-283): closed to reach the map.
-  if (hasTouch) {
-    await page.keyboard.press('Escape')
-    await expect(layer).toBeHidden()
-  }
+  await closeLegendSheet(page, hasTouch)
 
   await page.getByRole('button', { name: 'Voir le détail : Col des Essais' }).click()
   await expect(page).toHaveURL(/[?&]montee=1(&|$)/)

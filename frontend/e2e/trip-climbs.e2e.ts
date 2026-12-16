@@ -11,7 +11,7 @@ import {
   withRoutesClimbs,
   type GpxPoint,
 } from './support/routes'
-import { clientNavigate } from './support/ui'
+import { clientNavigate, closeLegendSheet } from './support/ui'
 
 /**
  * The climbs of a trip's page with its stages chosen in place (docs/LEDGER_*.md WEB-340, lot 1): as
@@ -51,6 +51,7 @@ async function world(page: import('@playwright/test').Page) {
 test('the Légende offers the layer on a stage, never on « Tous », and a row opens the detail in the column', async ({
   page,
   context,
+  hasTouch,
 }) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   const { member, team, trip, stageOf } = await world(page)
@@ -67,6 +68,7 @@ test('the Légende offers the layer on a stage, never on « Tous », and a row o
   await expect(main.getByTestId('route-climb-row')).toHaveCount(2)
   await main.getByRole('button', { name: 'Légende', exact: true }).click()
   await expect(page.getByRole('checkbox', { name: 'Cols et montées (2)' })).not.toBeChecked()
+  await closeLegendSheet(page, hasTouch)
 
   await main.getByTestId('route-climb-row').first().click()
   await expect(page).toHaveURL(/[?&]montee=1(&|$)/)
@@ -85,6 +87,7 @@ test('the Légende offers the layer on a stage, never on « Tous », and a row o
 test('a badge opens the detail, a direct address arrives with it open, the bar drops it', async ({
   page,
   context,
+  hasTouch,
 }) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   const { member, trip, names, stageOf } = await world(page)
@@ -97,6 +100,7 @@ test('a badge opens the detail, a direct address arrives with it open, the bar d
   await main.getByRole('button', { name: 'Légende', exact: true }).click()
   await page.getByRole('checkbox', { name: 'Cols et montées (2)' }).check()
   await expect(page.getByTestId('route-climb-badge')).toHaveCount(2)
+  await closeLegendSheet(page, hasTouch)
   await page.getByRole('button', { name: 'Voir le détail : Col des Essais' }).click()
   await expect(page).toHaveURL(/[?&]montee=1(&|$)/)
   await expect(main.getByTestId('climb-detail')).toBeVisible()
