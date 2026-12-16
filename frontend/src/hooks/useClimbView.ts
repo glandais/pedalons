@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TrackDto } from '@/api/dto'
 import type { RouteClimbLayer } from '@/components/route/RouteMapView'
@@ -76,25 +76,32 @@ export function useClimbView({
       bringSideIntoView()
     }
   }
+  /** The climb just closed, until the render that gives the list or the badge back. */
+  const closed = useRef<{ from: typeof origin.current; number: number } | null>(null)
   const close = useCallback(() => {
-    const was = open
-    const from = origin.current
+    closed.current = wide && open !== null ? { from: origin.current, number: open } : null
     closeSelection()
-    if (!wide || was === null) return
-    // The list or the badge may be mounted again only after this render: look on the next frame
-    requestAnimationFrame(() => {
+  }, [open, closeSelection, origin, wide])
+  // After that render, not on the frame that follows the click: the address changes in a transition,
+  // and the list, which the detail had replaced, may come back several frames later.
+  useEffect(() => {
+    if (open !== null || !closed.current) return
+    const { from, number } = closed.current
+    closed.current = null
+    const frame = requestAnimationFrame(() => {
       if (from === 'list') {
         listRef.current?.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() })
         listRef.current
-          ?.querySelector<HTMLElement>(`[data-climb="${was}"]`)
+          ?.querySelector<HTMLElement>(`[data-climb="${number}"]`)
           ?.focus({ preventScroll: true })
         return
       }
       mapBoxRef.current
-        ?.querySelector<HTMLElement>(`[data-testid="route-climb-badge"][data-climb="${was}"]`)
+        ?.querySelector<HTMLElement>(`[data-testid="route-climb-badge"][data-climb="${number}"]`)
         ?.focus({ preventScroll: true })
     })
-  }, [open, closeSelection, origin, wide, mapBoxRef])
+    return () => cancelAnimationFrame(frame)
+  }, [open, mapBoxRef])
 
   const layer: RouteClimbLayer = {
     refs,

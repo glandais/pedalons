@@ -212,6 +212,27 @@ describe('TraceLegendControl (WEB-283)', () => {
     expect(screen.queryByTestId('trace-legend')).toBeNull()
   })
 
+  it('folds when the map zooms on a climb, and opens again by its button (WEB-340)', async () => {
+    pointer(true)
+    const props = { traces, onTraceToggle: () => {} }
+    const tree = (focused: boolean) => (
+      <MantineProvider>
+        <OnMap>
+          <TraceLegendControl {...props} focused={focused} />
+        </OnMap>
+      </MantineProvider>
+    )
+    const { rerender } = render(tree(false))
+    await screen.findByTestId('trace-list')
+    rerender(tree(true))
+    const button = screen.getByLabelText('Légende')
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    rerender(tree(true))
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('waits for its button under a finger, where it is a sheet over the page', () => {
     pointer(false)
     show({ traces, onTraceToggle: () => {} })

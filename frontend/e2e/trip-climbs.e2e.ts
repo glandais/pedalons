@@ -106,7 +106,7 @@ test('a badge opens the detail, a direct address arrives with it open, the bar d
     main.getByTestId('climb-detail').getByRole('heading', { name: 'Montée 2' })
   ).toBeVisible()
   const first = page.getByTestId('stage-bar-item').filter({ hasText: names[0] })
-  await expect(first).not.toHaveAttribute('href', /montee/)
+  await expect(first).not.toHaveAttribute('href', /[?&]montee=/)
   await first.click()
   await expect(page).not.toHaveURL(/montee=/)
   await expect(main.getByTestId('climb-detail')).toHaveCount(0)

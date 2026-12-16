@@ -969,11 +969,7 @@ test.describe('the team webhook', () => {
 
     await page.goto(`/equipes/${team.slug}/admin/parametres`)
     // The webhook's own block, below the team form — which has an « Enregistrer » of its own.
-    const section = main(page)
-      .locator('div')
-      .filter({ has: page.getByRole('heading', { level: 2, name: 'Webhook', exact: true }) })
-      .filter({ has: page.getByRole('textbox', { name: 'URL du webhook' }) })
-      .last()
+    const section = main(page).getByRole('region', { name: 'Webhook', exact: true })
     const url = section.getByRole('textbox', { name: 'URL du webhook' })
     const save = section.getByRole('button', { name: 'Enregistrer' })
     await hydrated(url)
@@ -1096,11 +1092,10 @@ test.describe('the team webhook', () => {
     await signIn(context, owner)
 
     await page.goto(`/equipes/${team.slug}/admin/parametres`)
-    const section = main(page)
-      .locator('div')
-      .filter({ has: page.getByRole('heading', { level: 2, name: 'Webhook des commentaires' }) })
-      .filter({ has: page.getByRole('textbox', { name: 'URL du webhook' }) })
-      .last()
+    const section = main(page).getByRole('region', {
+      name: 'Webhook des commentaires',
+      exact: true,
+    })
     const url = section.getByRole('textbox', { name: 'URL du webhook' })
     const save = section.getByRole('button', { name: 'Enregistrer' })
     await hydrated(url)

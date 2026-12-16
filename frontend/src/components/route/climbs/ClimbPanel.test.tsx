@@ -54,4 +54,11 @@ describe('ClimbPanel (WEB-339, WEB-340)', () => {
     expect(screen.queryByRole('region')).toBeNull()
     expect(screen.getByTestId('content')).toBeTruthy()
   })
+
+  it('names the sheet without a heading of its own: the detail has one', () => {
+    matching('none')
+    panel()
+    expect(screen.getByRole('dialog', { name: 'Col' })).toBeTruthy()
+    expect(screen.queryByRole('heading')).toBeNull()
+  })
 })

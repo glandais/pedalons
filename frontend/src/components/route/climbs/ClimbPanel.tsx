@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Drawer, Paper, VisuallyHidden } from '@mantine/core'
+import { Drawer, Paper } from '@mantine/core'
 import { useMediaMatch } from '@/hooks/useResponsive'
 import { framedMapWithProfileHeight } from '../routeMapLayout'
 
@@ -95,21 +95,24 @@ export function ClimbPanel({
     )
   }
   return (
-    <Drawer
+    // Named by `aria-label`, not by a hidden title: the detail's own heading already says the climb.
+    <Drawer.Root
       opened={opened}
       onClose={onClose}
       position="bottom"
       size="auto"
-      withCloseButton={false}
-      title={<VisuallyHidden>{label}</VisuallyHidden>}
       styles={{
         content: { maxHeight: '85dvh' },
-        header: { minHeight: 0, padding: 0 },
         // Room for the focus ring of « ← Montées », the sheet's first control
         body: { paddingTop: 'var(--mantine-spacing-md)' },
       }}
     >
-      <div data-testid="climb-panel">{children}</div>
-    </Drawer>
+      <Drawer.Overlay />
+      <Drawer.Content aria-label={label}>
+        <Drawer.Body>
+          <div data-testid="climb-panel">{children}</div>
+        </Drawer.Body>
+      </Drawer.Content>
+    </Drawer.Root>
   )
 }

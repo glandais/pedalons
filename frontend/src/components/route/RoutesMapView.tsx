@@ -830,6 +830,7 @@ export function RoutesMapView({
             traces={traceOptions}
             onTraceToggle={toggleTrace}
             layers={climbLayerOptions}
+            focused={!!climbFocus}
             subject={
               chosen?.label && chosenRoute && traceOptions
                 ? { label: chosen.label, distance: chosenRoute.distance }

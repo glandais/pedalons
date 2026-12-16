@@ -123,7 +123,7 @@ test('changing group in the bar drops the climb from the address', async ({ page
   await expect(main.getByTestId('climb-detail')).toBeVisible()
   // The bar is above the column: the detail does not hide it
   const bar = page.getByTestId('group-bar')
-  await expect(bar.getByRole('link', { name: first })).not.toHaveAttribute('href', /montee/)
+  await expect(bar.getByRole('link', { name: first })).not.toHaveAttribute('href', /[?&]montee=/)
   await bar.getByRole('link', { name: first }).click()
   await expect(page).not.toHaveURL(/montee=/)
   await expect(main.getByTestId('climb-detail')).toHaveCount(0)

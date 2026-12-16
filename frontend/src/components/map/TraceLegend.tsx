@@ -240,6 +240,11 @@ interface TraceLegendControlProps {
    * page already says which group is chosen: the panel waits for its button.
    */
   subject?: { label: string; distance: number }
+  /**
+   * The map has just zoomed on one stretch (an open climb, WEB-340): the panel, open since the
+   * arrival, would cover it on a low map. It folds; its button opens it again.
+   */
+  focused?: boolean
 }
 
 /** The « Légende » button of a map's display column and its panel. */
@@ -249,12 +254,13 @@ export function TraceLegendControl({
   onTraceToggle,
   subject,
   layers,
+  focused = false,
 }: TraceLegendControlProps) {
   const { t } = useTranslation()
   const { distance } = useUnits()
   const listed = !!traces && traces.length > 0 && !!onTraceToggle
   const several = listed && !subject && traces.length > 1
-  const { setOpened } = useMapPanel('legend')
+  const { setOpened, close } = useMapPanel('legend')
   const roomy = useMediaMatch(OPEN_ON_ARRIVAL)
   const arrived = useRef(false)
   useEffect(() => {
@@ -262,6 +268,12 @@ export function TraceLegendControl({
     arrived.current = true
     setOpened(true)
   }, [several, roomy, setOpened])
+  // Once per zoom: the panel opened again by its button stays
+  const wasFocused = useRef(false)
+  useEffect(() => {
+    if (focused && !wasFocused.current) close()
+    wasFocused.current = focused
+  }, [focused, close])
 
   const hasLayers = !!layers && layers.length > 0
   if (!content && !listed && !hasLayers) return null
