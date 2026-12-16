@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { Box, Text } from '@mantine/core'
 import { RelativeWind } from '@/api/dto'
 import { useWeatherLabels } from '@/components/weather/useWeatherLabels'
 import { useUnits } from '@/hooks/useUnits'
@@ -12,6 +11,7 @@ import {
   type WindLegendContent,
 } from '@/lib/traceLegend'
 import { windShares } from '@/lib/weatherOnRoute'
+import { ColorRamp } from './ColorRamp'
 
 interface TraceRampProps {
   content: { mode: 'grade' } | WindLegendContent
@@ -56,53 +56,11 @@ export function TraceRamp({ content, palette, position }: TraceRampProps) {
   }
 
   return (
-    <Box data-testid="trace-ramp">
-      <Box pos="relative" py={3} aria-hidden>
-        <Box
-          h={10}
-          style={{
-            borderRadius: 999,
-            border: `1.5px solid ${palette.casing}`,
-            background: `linear-gradient(90deg, ${rampColors(content.mode, palette).join(', ')}) border-box`,
-            boxShadow: '0 0 0 1px var(--mantine-color-default-border)',
-          }}
-        />
-        {position !== undefined && (
-          <Box
-            data-testid="trace-ramp-cursor"
-            pos="absolute"
-            top={0}
-            w={4}
-            h={16}
-            ml={-2}
-            style={{
-              left: `${position * 100}%`,
-              borderRadius: 2,
-              backgroundColor: 'var(--mantine-color-text)',
-              boxShadow: '0 0 0 2px var(--mantine-color-body)',
-            }}
-          />
-        )}
-      </Box>
-      <Box pos="relative" h={16}>
-        {ticks.map(({ label, at }) => (
-          <Text
-            key={at}
-            component="span"
-            size="xs"
-            lh="16px"
-            pos="absolute"
-            style={{
-              left: `${at * 100}%`,
-              transform: `translateX(${at === 0 ? 0 : at === 1 ? -100 : -50}%)`,
-              whiteSpace: 'nowrap',
-              fontVariantNumeric: 'tabular-nums',
-            }}
-          >
-            {label}
-          </Text>
-        ))}
-      </Box>
-    </Box>
+    <ColorRamp
+      colors={rampColors(content.mode, palette)}
+      casing={palette.casing}
+      ticks={ticks}
+      position={position}
+    />
   )
 }

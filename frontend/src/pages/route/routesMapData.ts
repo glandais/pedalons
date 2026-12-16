@@ -1,12 +1,21 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { QueryClient } from '@tanstack/react-query'
 import { useGetTeam, prefetchGetTeamQuery } from '@/api/endpoints/teams/teams'
 import { useGetRoutesBounds, prefetchGetRoutesBoundsQuery } from '@/api/endpoints/routes/routes'
 import { useRouteFilters } from '@/hooks/useRouteFilters'
-import { readUrlFilters } from '@/hooks/useUrlFilters'
+import { readUrlFilters, useUrlFilters } from '@/hooks/useUrlFilters'
 import { teamRouteFiltersSchema, teamRouteFiltersAlias } from '@/hooks/filters/routeFilters'
+import {
+  routesMapModeSchema,
+  routesMapModeAlias,
+  type RoutesMapMode,
+} from '@/hooks/filters/routesMapFilters'
 import { prefetchTeamTags } from '@/config/prefetchHelpers'
-import { teamRoutesTilesUrl, toRouteTileFilters } from '@/components/map/mapConstants'
+import {
+  teamRoutesHeatTilesUrl,
+  teamRoutesTilesUrl,
+  toRouteTileFilters,
+} from '@/components/map/mapConstants'
 
 /**
  * The one description of what the team routes map screen reads, consumed two ways: `RoutesMapPage`
@@ -32,8 +41,11 @@ export const routesMapFilterOptions = {
   alias: teamRouteFiltersAlias,
 } as const
 
+/** The map's own mode, beside the filters and out of their schema: clearing them leaves it alone. */
+const routesMapModeOptions = { schema: routesMapModeSchema, alias: routesMapModeAlias } as const
+
 /**
- * The team, the tile URL MapLibre fetches client-side, and the initial bounds. Returns the filter
+ * The team, the tile URLs MapLibre fetches client-side, the mode of the map, and the initial bounds. Returns the filter
  * state as `useRouteFilters` gives it (the panel needs the setters) plus the raw query results, so
  * the page keeps reading `.data` / `.isLoading` directly.
  */
@@ -48,6 +60,20 @@ export function useRoutesMapData(teamSlug?: string) {
     [team.data, filters]
   )
 
+  const heatTilesUrl = useMemo(
+    () =>
+      team.data ? teamRoutesHeatTilesUrl(team.data.slug, toRouteTileFilters(filters)) : undefined,
+    [team.data, filters]
+  )
+  const {
+    filters: { mode },
+    setFilters: setModeFilter,
+  } = useUrlFilters(routesMapModeOptions)
+  const setMode = useCallback(
+    (next: RoutesMapMode) => setModeFilter({ mode: next }),
+    [setModeFilter]
+  )
+
   // Frozen at mount, so narrowing the filters reframes nothing and asks the server nothing. The
   // list/map toggle is a navigation, hence a remount, hence a fresh extent.
   const [initialFilters] = useState(() => toRouteTileFilters(filters))
@@ -55,7 +81,7 @@ export function useRoutesMapData(teamSlug?: string) {
     query: { enabled: !!teamSlug },
   })
 
-  return { ...filterState, team, tilesUrl, bounds }
+  return { ...filterState, team, tilesUrl, heatTilesUrl, mode, setMode, bounds }
 }
 
 /**

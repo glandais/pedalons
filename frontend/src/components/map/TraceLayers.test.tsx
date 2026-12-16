@@ -15,7 +15,14 @@ vi.mock('@/hooks/useMapStyle', () => ({
   useMapStyle: () => ({ darkBasemap: seen.dark }),
 }))
 
-import { casingPaint, dashGapPaint, TraceLayers, tracePaint } from './TraceLayers'
+import {
+  casingPaint,
+  dashGapPaint,
+  HEAT_SORT_KEY,
+  heatColor,
+  TraceLayers,
+  tracePaint,
+} from './TraceLayers'
 import { TraceSwatch } from './TraceSwatch'
 
 afterEach(() => {
@@ -90,6 +97,29 @@ describe('casingPaint / tracePaint', () => {
     ])
   })
 
+  it('widens the heat map with the zoom and, at each zoom, with the rides (API-216)', () => {
+    const width = tracePaint('#000', { stroke: 'heat' })['line-width'] as unknown[]
+    expect(width.slice(0, 4)).toEqual(['interpolate', ['linear'], ['zoom'], 6])
+    // The zoom is the outermost input, as MapLibre demands; one even step per stop of the ramp.
+    expect(width[4]).toEqual([
+      'interpolate',
+      ['linear'],
+      ['get', 'rides'],
+      ...[1, 1, 2, 1.375, 5, 1.75, 10, 2.125, 20, 2.5],
+    ])
+    const casing = casingPaint('#fff', { stroke: 'heat' })['line-width'] as unknown[]
+    expect((casing[4] as unknown[]).slice(3, 5)).toEqual([1, 3])
+  })
+
+  it('colours the heat map from the stops of the tone', () => {
+    expect(
+      heatColor([
+        { rides: 1, color: '#111111' },
+        { rides: 5, color: '#222222' },
+      ])
+    ).toEqual(['interpolate', ['linear'], ['get', 'rides'], 1, '#111111', 5, '#222222'])
+  })
+
   it('switches the fades off on request', () => {
     const paint = tracePaint('#000', { stroke: 'track', noTransition: true })
     expect(paint['line-width-transition']).toEqual({ duration: 0 })
@@ -132,6 +162,14 @@ describe('TraceLayers', () => {
     expect(byId('g')?.layout).toMatchObject({ 'line-cap': 'butt' })
     render(<TraceLayers id="s" stroke="trackGhost" color="#999" dashed={false} />)
     expect(byId('s')?.paint).not.toHaveProperty('line-dasharray')
+  })
+
+  it('orders the features of both layers by the sort key, and passes none without it', () => {
+    render(<TraceLayers id="h" stroke="heat" color="#e03131" sortKey={HEAT_SORT_KEY} />)
+    expect(byId('h')?.layout).toHaveProperty('line-sort-key', ['get', 'rides'])
+    expect(byId('h-casing')?.layout).toHaveProperty('line-sort-key', ['get', 'rides'])
+    render(<TraceLayers id="t" stroke="track" color="#3b5bdb" />)
+    expect(byId('t')?.layout).not.toHaveProperty('line-sort-key')
   })
 
   it('never passes an undefined filter or visibility to the map (MapLibre refuses the layer)', () => {

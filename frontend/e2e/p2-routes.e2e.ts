@@ -4,14 +4,16 @@ import type { GpxPreviewDto, UserPreferencesRequest } from '../src/api/dto'
 import { apiPatch, expectOk, withApi, type AuthResponse } from './support/api'
 import { addMember, newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
+import { wallTimeOf } from './support/dates'
 import { expectQuery, queryOf } from './support/list-pages'
+import { newRide } from './support/rides'
 import { getRoute, gpxOf, newRoute, routePath, stubBasemap, windingTrack } from './support/routes'
 import { hydrated, pageAs, toasts } from './support/ui'
 
 /**
  * docs/LEDGER_*.md WEB-7, « Parcours » of the P2 ideas that were not retained: the routes' dead end,
  * the imperial units in the route filters, the teams « Enregistrer comme parcours » offers, the
- * team map's tiles, and the GPX hub facing a file it cannot read. The full-screen map and its
+ * team map's tiles (the heat map's too, API-216), and the GPX hub facing a file it cannot read. The full-screen map and its
  * return are `routes-render`'s (`fullscreenMap`), the button's visibility `flow-gpx-tools`'s.
  *
  * Each test works with a user and a team of its own.
@@ -258,12 +260,15 @@ test.describe('« Enregistrer comme parcours »: the teams it offers', () => {
 })
 
 test.describe("the team map's tiles", () => {
-  /** Every vector tile of the team's routes the page receives, as latin1 text (the slugs are ASCII). */
-  function watchTiles(page: Page, teamSlug: string) {
+  /**
+   * Every vector tile of the team's routes the page receives, as latin1 text (the slugs are ASCII);
+   * `kind` `heat/` for the heat map's alone.
+   */
+  function watchTiles(page: Page, teamSlug: string, kind = '') {
     const bodies: Promise<string>[] = []
     page.on('response', (response: Response) => {
       const url = new URL(response.url())
-      if (url.pathname.startsWith(`/api/teams/${teamSlug}/routes/tiles/`) && response.ok())
+      if (url.pathname.startsWith(`/api/teams/${teamSlug}/routes/tiles/${kind}`) && response.ok())
         bodies.push(response.body().then((buffer) => buffer.toString('latin1')))
     })
     return {
@@ -307,6 +312,65 @@ test.describe("the team map's tiles", () => {
       expect(await tiles.all(), 'a team-only route never reaches the tiles').not.toContain(
         closed.slug
       )
+    } finally {
+      await visitorContext.close()
+    }
+  })
+
+  test('a member switches to the heat map, which holds the ridden routes alone; a visitor is never offered it', async ({
+    browser,
+    page,
+    context,
+  }) => {
+    const { owner, team } = await ownTeam('Carte de chaleur', { visibility: 'PUBLIC' })
+    const tag = unique('chaleur')
+    const ridden = await newRoute(owner, team.slug, `Roule ${tag}`, windingTrack(80), {
+      visibility: 'PUBLIC',
+    })
+    const idle = await newRoute(owner, team.slug, `Jamais ${tag}`, windingTrack(90), {
+      visibility: 'PUBLIC',
+    })
+    await newRide(owner, team.slug, unique('Sortie d’hier'), {
+      dateTime: wallTimeOf(Date.now() - 24 * 3600 * 1000),
+      groups: [{ name: 'Groupe A', routeSlug: ridden.slug }],
+    })
+
+    await stubBasemap(page)
+    await signIn(context, owner)
+    const heatTiles = watchTiles(page, team.slug, 'heat/')
+    await page.goto(`/equipes/${team.slug}/parcours/carte`)
+    const modes = main(page).getByRole('radiogroup', { name: 'Affichage de la carte' })
+    await hydrated(modes.getByRole('radio', { name: 'Chaleur' }))
+    await expect(modes.getByRole('radio', { name: 'Tracés' })).toBeChecked()
+    expect(heatTiles.count(), 'no heat tile before it is asked for').toBe(0)
+
+    await modes.getByText('Chaleur', { exact: true }).click()
+    await expect(page).toHaveURL(/[?&]color=heat(&|$)/)
+    const legend = main(page).getByRole('group', { name: 'Sorties et voyages par parcours' })
+    await expect(legend).toBeVisible()
+    await expect.poll(async () => (await heatTiles.all()).includes(ridden.slug)).toBe(true)
+    expect(await heatTiles.all(), 'a route nothing rode is left out').not.toContain(idle.slug)
+
+    // The mode is the URL's: a reload, or the link sent to another member, opens on it.
+    await page.reload()
+    await expect(modes.getByRole('radio', { name: 'Chaleur' })).toBeChecked()
+    await expect(legend).toBeVisible()
+
+    // The same link in the hands of someone who is no member: the traces, and no refused request.
+    const { context: visitorContext, page: visitor } = await pageAs(browser, undefined)
+    try {
+      await stubBasemap(visitor)
+      const heatRequests: string[] = []
+      visitor.on('request', (request) => {
+        if (request.url().includes('/routes/tiles/heat/')) heatRequests.push(request.url())
+      })
+      const tiles = watchTiles(visitor, team.slug)
+      await visitor.goto(`/equipes/${team.slug}/parcours/carte?color=heat`)
+      await expect.poll(async () => (await tiles.all()).includes(idle.slug)).toBe(true)
+      await expect(
+        main(visitor).getByRole('radiogroup', { name: 'Affichage de la carte' })
+      ).toHaveCount(0)
+      expect(heatRequests).toEqual([])
     } finally {
       await visitorContext.close()
     }
