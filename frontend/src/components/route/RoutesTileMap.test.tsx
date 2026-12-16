@@ -39,7 +39,7 @@ vi.mock('@/hooks/useResolvedColorScheme', () => ({ useResolvedColorScheme: () =>
 vi.mock('../map/PedalonsMap', () => ({
   PedalonsMap: ({ children, ...props }: { children?: React.ReactNode }) => {
     seen.map = props
-    return <div>{children}</div>
+    return <div data-testid="map">{children}</div>
   },
 }))
 vi.mock('../map/MapSearchControl', () => ({ MapSearchControl: () => null }))
@@ -122,6 +122,14 @@ describe('RoutesTileMap, heat map (API-216)', () => {
     expect(seen.sources.at(-1)).toMatchObject({ id: 'routes-tiles', tiles: ['/t/{z}/{x}/{y}.mvt'] })
     fireEvent.click(screen.getByRole('radio', { name: 'Chaleur' }))
     expect(onModeChange).toHaveBeenCalledWith('heat')
+  })
+
+  it('keeps the map mounted when the right to the heat map arrives late', () => {
+    const { rerender } = show()
+    const before = screen.getByTestId('map')
+    rerender(view('traces'))
+    expect(screen.getByTestId('routes-map-mode')).toBeInTheDocument()
+    expect(screen.getByTestId('map')).toBe(before)
   })
 
   it('reads the heat tile alone, coloured and widened by `rides`, opaque, the most ridden on top', () => {

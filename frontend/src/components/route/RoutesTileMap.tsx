@@ -176,9 +176,11 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending, heat }: RoutesT
     </Box>
   )
 
-  const container = (children: ReactNode) =>
-    heat ? (
-      <Stack gap="xs">
+  // One tree with or without `heat`: the reader's role may arrive after the first render, and the map
+  // would be mounted again if its place in the tree moved.
+  const container = (children: ReactNode) => (
+    <Stack gap="xs">
+      {heat && (
         <Group gap="md" align="flex-start">
           <SegmentedControl
             size="xs"
@@ -194,11 +196,10 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending, heat }: RoutesT
           />
           {heated && <RoutesHeatLegend />}
         </Group>
-        {framed(children)}
-      </Stack>
-    ) : (
-      framed(children)
-    )
+      )}
+      {framed(children)}
+    </Stack>
+  )
 
   // Nothing to frame on yet. The placeholder is the map's own size, so the page doesn't jump.
   if ((boundsPending && !urlView) || !initialViewState) {
