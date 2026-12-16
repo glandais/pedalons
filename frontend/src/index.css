@@ -984,6 +984,14 @@ body {
 html:has(.sticky-actions--page) {
   scroll-padding-bottom: 120px;
 }
+/* The bar itself sits in that reserve: without the opposite margin, each of its buttons reached with
+   the keyboard scrolled the page by half a screen. */
+.sticky-actions--modal * {
+  scroll-margin-bottom: -80px;
+}
+.sticky-actions--page * {
+  scroll-margin-bottom: -120px;
+}
 /* A phone on its side, or its keyboard open: under the site's header, the bar would leave too little
    of the form to read. */
 @media (max-height: 480px) {
@@ -992,5 +1000,8 @@ html:has(.sticky-actions--page) {
   }
   html:has(.sticky-actions--page) {
     scroll-padding-bottom: 0;
+  }
+  .sticky-actions--page * {
+    scroll-margin-bottom: 0;
   }
 }
