@@ -1,21 +1,11 @@
 ---
 id: NOTIF-24
-title: "Le JSON générique du webhook d'équipe nomme la personne qui annule ou modifie une sortie"
-status: open
+title: "Le JSON générique du webhook d'équipe ne nomme plus la personne qui annule ou modifie une sortie"
+status: done
 size: "XS"
-kind: code
-priority: P2
-verified: 2026-12-16
+done: 2026-12-16
 ---
 
-## Reste à faire
+## Livré
 
-`NOTIF-24` **Le JSON générique du webhook d'équipe nomme la personne qui annule ou modifie une sortie** —
-`TeamWebhookMessages.forEvent`, format `GENERIC`, écrit `actorName` ; `NotificationDispatchService`
-ne le laisse vide que pour les publications (`PUBLISHED_TYPES`). Un `RIDE_CANCELLED`, un
-`TRIP_CANCELLED` ou un `RIDE_UPDATED` envoie donc le nom du membre qui a agi à une adresse
-choisie par l'équipe, lue hors de Pédalons — contre la règle « aucun nom de membre vers une
-personne non membre » (`API-144`), que les textes de `NOTIF-21` respectent déjà. Les formats
-Slack, Discord et Mattermost ne sont pas touchés. Relevé par la conception de `NOTIF-23` le
-16 décembre 2026. À faire : ne plus écrire `actorName` dans le JSON du webhook (le champ reste pour
-la boîte et l'e-mail), un test dans `NotificationPhase5UnitTest`.
+`NOTIF-24` **Le JSON générique du webhook d'équipe ne nomme plus la personne qui annule ou modifie une sortie** (2026-12-16, contrat inchangé : ce JSON n'est pas dans l'OpenAPI) — `TeamWebhookMessages.forEvent`, format `GENERIC`, écrivait `actorName` ; un `RIDE_CANCELLED`, un `TRIP_CANCELLED` ou un `RIDE_UPDATED` envoyait donc le nom d'un membre à une adresse lue hors de Pédalons, contre la règle d'`API-144`. La clé n'est plus écrite du tout, comme dans le webhook des commentaires (`NOTIF-23`) ; le champ reste sur l'événement, pour la boîte et l'e-mail. Les messages déjà en file en profitent aussi, le JSON étant écrit à l'envoi. Test : `NotificationPhase5UnitTest.webhook_neverNamesWhoActed_inAnyFormat` (les quatre formats, les deux langues), écrit et compilé, pas encore lancé. **À ne pas défaire** : aucun texte `<TYPE>.webhook.*` ne doit contenir `{actor}`.

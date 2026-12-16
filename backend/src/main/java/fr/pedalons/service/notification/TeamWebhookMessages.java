@@ -45,6 +45,9 @@ public class TeamWebhookMessages {
    * <p>Its date reads in the subject's own zone, named when it is not the team's — the webhook's
    * audience is the team, and nobody's « chez vous » applies (docs/LEDGER_*.md API-60).
    * {@code teamTimezone} also dates a row fanned out before the subject's zone was frozen.
+   *
+   * <p>No format names who acted: the address is the team's choice and may be read by people who
+   * are not members (docs/LEDGER_*.md NOTIF-24, API-144).
    */
   public String forEvent(
       NotificationEventEntry event, URI url, String language, @Nullable String teamTimezone) {
@@ -105,7 +108,6 @@ public class TeamWebhookMessages {
         if (event.getSubjectEndDate() != null) {
           subject.put("endDate", event.getSubjectEndDate().toString());
         }
-        root.put("actorName", event.getActorName());
         ArrayNode changes = root.putArray("changes");
         for (NotificationChange change : webhookChanges(event)) {
           changes.add(change.name());

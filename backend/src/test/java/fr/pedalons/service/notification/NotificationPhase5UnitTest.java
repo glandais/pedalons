@@ -275,6 +275,33 @@ class NotificationPhase5UnitTest {
     assertFalse(tripSubject.has("groups"));
   }
 
+  /** The channel may be read by people who are not members: no format says who acted (NOTIF-24). */
+  @Test
+  void webhook_neverNamesWhoActed_inAnyFormat() {
+    var mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+    var rideCancelled =
+        event(
+            NotificationType.RIDE_CANCELLED, NotificationSubjectType.RIDE, "2026-12-20T07:00:00Z");
+    var tripCancelled =
+        event(
+            NotificationType.TRIP_CANCELLED, NotificationSubjectType.TRIP, "2026-12-20T07:00:00Z");
+    var rideUpdated =
+        event(NotificationType.RIDE_UPDATED, NotificationSubjectType.RIDE, "2026-12-20T07:00:00Z");
+    rideUpdated.setChangeList(List.of(NotificationChange.DATE_TIME));
+    for (var e : List.of(rideCancelled, tripCancelled, rideUpdated)) {
+      e.setActorName("Léa Martin");
+      for (String language : NotificationTexts.languages()) {
+        for (URI url : List.of(MATTERMOST, SLACK, DISCORD, GENERIC)) {
+          String json = messages().forEvent(e, url, language, null);
+          assertFalse(json.contains("Léa"), json);
+          assertFalse(json.contains("Martin"), json);
+        }
+        var root = mapper.readTree(messages().forEvent(e, GENERIC, language, null));
+        assertFalse(root.has("actorName"), root.toString());
+      }
+    }
+  }
+
   /** A new ride abroad names its zone: the title's time alone would read as the team's. */
   @Test
   void webhookNewRide_abroad_namesTheZone() {
