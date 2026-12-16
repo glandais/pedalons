@@ -984,6 +984,13 @@ body {
 html:has(.sticky-actions--page) {
   scroll-padding-bottom: 120px;
 }
+/* Not while a calendar, a menu or a list is open over the page: reaching something low in it would
+   scroll the page, and the calendar closes once its field is out of sight. */
+html:has(.sticky-actions--page):has(
+    :is([data-mantine-escape-popover], input[aria-expanded='true'])
+  ) {
+  scroll-padding-bottom: 0;
+}
 /* The bar itself sits in that reserve: without the opposite margin, each of its buttons reached with
    the keyboard scrolled the page by half a screen. */
 .sticky-actions--modal * {

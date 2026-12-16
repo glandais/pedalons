@@ -778,3 +778,33 @@ test.describe('answers in place', () => {
     expect((await getRoute(organizer, team.slug, route.slug)).deleted).toBe(false)
   })
 })
+
+test.describe('the stuck bar of the sheet (WEB-336)', () => {
+  test('the calendar stays open when its time, low on the screen, takes the focus', async ({
+    context,
+    page,
+  }) => {
+    const { team, organizer } = await menuTeam('barre calendrier')
+    const { ride } = await menuRide(organizer, team.slug, {})
+    await openSheet(page, context, organizer, team.slug, ride)
+
+    // The field placed so that the calendar's last line stands just above the bar: there, the room
+    // the page keeps for the bar scrolled it away, and the calendar closed with its field
+    const field = main(page).getByRole('button', { name: 'Départ' })
+    await field.evaluate((el) =>
+      window.scrollBy(0, el.getBoundingClientRect().bottom - (window.innerHeight - 400))
+    )
+    const y = () => page.evaluate(() => Math.round(window.scrollY))
+    await field.click()
+    const calendar = page.getByRole('dialog').filter({ has: page.getByRole('table') })
+    const hour = calendar.getByRole('spinbutton').first()
+    await expect(hour).toBeInViewport()
+    const before = await y()
+    await hour.evaluate((el: HTMLElement) => el.focus())
+    await expect(hour).toBeFocused()
+    // The scroll came a frame after the focus, and the closing after it
+    await page.waitForTimeout(400)
+    expect(await y(), 'the page did not move').toBe(before)
+    await expect(calendar).toBeVisible()
+  })
+})
