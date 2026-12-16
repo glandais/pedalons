@@ -4,9 +4,9 @@ title: "Visiteurs non connectés"
 status: open
 kind: recette
 priority: P2
-e2e: web:written
+e2e: web:green
 recette: browser:done prod:todo
-verified: 2026-12-15
+verified: 2026-12-16
 ---
 
 ## Livré
@@ -56,7 +56,7 @@ calcule avant le masquage propre aux visiteurs, sinon un membre et un visiteur a
   `quarkus.rest-client.github.disable-default-mapper=true`, et `call()` convertit quand même.
 - La cadence du worker est `pedalons.feedback.github.every` (30 s ; 2 s sur la pile e2e).
 
-**Ce que les tests prouvent** (écrits le 2026-12-15, pas encore lancés) — avec un faux GitHub HTTP derrière le vrai
+**Ce que les tests prouvent** (écrits le 2026-12-15, verts le 2026-12-16) — avec un faux GitHub HTTP derrière le vrai
 `GitHubIssueClient`, sans appel réel ni identifiant (jetons `fake-token-for-tests`, `fake-e2e-github-token`) :
 
 - `GitHubIssueClientTest` : sur le fil, `POST /repos/{owner}/{repo}/issues` avec `Authorization: Bearer …`,
@@ -81,10 +81,6 @@ est aussi par domaine, et le domaine vient de `X-Forwarded-Host` : vérifier que
 multiplierait son quota par le nombre de domaines.
 
 ## Reste à faire
-
-0. **Lancer les tests écrits le 2026-12-15** : `cd backend && mvn test -Dtest='GitHubIssueClientTest,FeedbackVisitorJourneyTest,FeedbackVisitorResourceTest,FeedbackResourceTest'`,
-   puis `scripts/e2e.sh build all && scripts/e2e.sh up && scripts/e2e.sh test feedback-visitor` (pile
-   reconstruite : le backend lit la nouvelle cadence, `fake-github` est nouveau). Verts, passer `e2e` à `web:green`.
 
 Recette en production (ou sur staging pour le 8), là où les seuils ne sont pas relevés comme sur la pile e2e
 (`docker-compose.e2e.yml` les porte à 1 000) et où l'IP vient du vrai Traefik :
