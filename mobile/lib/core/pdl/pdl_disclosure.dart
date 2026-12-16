@@ -112,22 +112,28 @@ class _PdlDisclosureState extends State<PdlDisclosure> {
       ),
     );
 
+    final Widget body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        header,
+        if (_expanded)
+          Padding(padding: widget.contentPadding, child: widget.child),
+      ],
+    );
+
     return PdlCard(
       padding: PdlCardPadding.none,
-      child: AnimatedSize(
-        duration: reduceMotion ? Duration.zero : PdlMotion.stateChange,
-        curve: PdlMotion.stateChangeCurve,
-        alignment: Alignment.topCenter,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            header,
-            if (_expanded)
-              Padding(padding: widget.contentPadding, child: widget.child),
-          ],
-        ),
-      ),
+      // Pas d'`AnimatedSize` de durée nulle : il finit son animation pendant
+      // sa propre mise en page, et Flutter lève (ledger `MOB-263`).
+      child: reduceMotion
+          ? body
+          : AnimatedSize(
+              duration: PdlMotion.stateChange,
+              curve: PdlMotion.stateChangeCurve,
+              alignment: Alignment.topCenter,
+              child: body,
+            ),
     );
   }
 }

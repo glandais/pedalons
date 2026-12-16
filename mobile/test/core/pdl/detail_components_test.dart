@@ -70,6 +70,31 @@ void main() {
       expect(changes, <bool>[true, false]);
     });
 
+    testWidgets('animations réduites : déplier et replier ne lève pas', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        Builder(
+          builder: (BuildContext context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: const PdlDisclosure(
+              title: 'Cols et montées',
+              child: SizedBox(height: 200, child: Text('Roc’h Trévezel')),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(InkWell));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Roc’h Trévezel'), findsOneWidget);
+      await tester.tap(find.byType(InkWell));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Roc’h Trévezel'), findsNothing);
+    });
+
     testWidgets('initiallyExpanded montre le contenu d’emblée', (
       WidgetTester tester,
     ) async {
