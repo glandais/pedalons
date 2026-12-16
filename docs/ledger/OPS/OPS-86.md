@@ -32,8 +32,13 @@ garder `quarkus.shutdown.delay` et le drain de `server.js` au-dessus de `refresh
 Le service goatcounter garde son health check (pas de rolling update, `stop-first`). Vérifié :
 `docker compose config`. Pas de test automatisé.
 
+Mesuré en staging le 2026-12-16 (déploiement de `4cec2fa3c266` par `scripts/deploy.sh`) : une
+sonde sur le serveur, à travers Caddy, interrogeait `/api/version` et `/robots.txt` toutes les
+250 ms environ. Sur la minute du roulement du backend et du frontend, 220 requêtes, toutes en 200,
+la plus lente à 0,18 s.
+
 ## Reste à faire
 
-Au prochain déploiement en staging puis en production, interroger `/api/version` en boucle
+Au prochain déploiement en production, interroger `/api/version` en boucle
 (toutes les 200 ms) pendant `scripts/deploy.sh` : aucun 5xx attendu pendant le roulement du
 backend comme du frontend.
