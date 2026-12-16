@@ -1,6 +1,6 @@
 import type { TraceLegendContent } from '@/lib/traceLegend'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { stubOnScreen } from '@/test/onScreen'
@@ -278,7 +278,10 @@ describe('RouteDetailView — the climbs (WEB-339)', () => {
     expect(screen.queryByTestId('climb-detail')).toBeNull()
     expect(screen.getByTestId('search').textContent).not.toContain('montee')
     expect(state.map.focus).toBeNull()
-    expect(document.activeElement).toBe(screen.getAllByTestId('route-climb-row')[0])
+    // The row is looked for on the next frame, the list being mounted again by then
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getAllByTestId('route-climb-row')[0])
+    )
   })
 
   it('leaves the focus on the row it is on when the detail came from the map', async () => {
@@ -290,7 +293,7 @@ describe('RouteDetailView — the climbs (WEB-339)', () => {
     expect(await screen.findByTestId('climb-detail')).toBeTruthy()
     fireEvent.click(screen.getByTestId('climb-back'))
     expect(screen.queryByTestId('climb-detail')).toBeNull()
-    expect(document.activeElement).toBe(row)
+    await waitFor(() => expect(document.activeElement).toBe(row))
   })
 
   it('opens on the climb the address names, and ignores a number the route has not', async () => {

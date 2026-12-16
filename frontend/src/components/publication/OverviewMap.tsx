@@ -1,4 +1,6 @@
 import { lazy } from 'react'
+import type { RouteClimbLayer } from '@/components/route/RouteMapView'
+import type { ClimbFocus } from '@/lib/climbSections'
 import { useTranslation } from 'react-i18next'
 import { Box, Stack, Text } from '@mantine/core'
 import {
@@ -87,6 +89,8 @@ export interface OverviewMapProps {
   onItemHover: (itemId: string | null) => void
   selectedItemId: string | null
   onItemSelect: (itemId: string) => void
+  /** The chosen child's climbs (WEB-340): the map's layer and the zoom on the open one. */
+  climbs?: { layer: RouteClimbLayer; focus: ClimbFocus | null }
 }
 
 /**
@@ -117,6 +121,7 @@ export function OverviewMap({
   onItemHover,
   selectedItemId,
   onItemSelect,
+  climbs,
 }: OverviewMapProps) {
   const { t } = useTranslation()
   // Always called: on « Tous » only its `options` are read, the layers it can offer
@@ -140,6 +145,8 @@ export function OverviewMap({
         fullscreenPath: layerChild?.fullscreenPath(mode.colorBy),
         waypointSelection: selection,
         onWaypointSelectionChange: setSelection,
+        climbLayer: climbs?.layer,
+        focus: climbs?.focus,
       }
     : undefined
 

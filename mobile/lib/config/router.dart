@@ -1072,6 +1072,10 @@ GoRoute _teamTree(String locale) {
           showAll: state.uri.queryParameters['vue'] == kRideAllGroupsView,
           scrollToWeather:
               state.uri.queryParameters['tab'] == kRideGroupWeatherTab,
+          // Le même `?montee=N` que la fiche d'un parcours ; sur l'adresse nue
+          // d'une sortie à plusieurs groupes il est ignoré, le site réécrit
+          // l'adresse avec le groupe (ledger `MOB-266`).
+          initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
         ),
         routes: [_rideGroupRoute(locale), _rideEditRoute(locale)],
       ),
@@ -1462,6 +1466,8 @@ GoRoute _rideGroupRoute(String locale) {
       rideSlug: state.pathParameters['rideSlug']!,
       groupId: state.pathParameters['groupId']!,
       scrollToWeather: state.uri.queryParameters['tab'] == kRideGroupWeatherTab,
+      // Le même `?montee=N` que la fiche d'un parcours (ledger `MOB-266`).
+      initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
     ),
   );
 }
@@ -1491,6 +1497,8 @@ GoRoute _tripShellRoute(String locale, String teamBase) {
           teamSlug: state.pathParameters['teamSlug']!,
           tripSlug: state.pathParameters['tripSlug']!,
           stageSlug: state.pathParameters['stageSlug']!,
+          // Le même `?montee=N` que la fiche d'un parcours (ledger `MOB-266`).
+          initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
         ),
       ),
       // L'éditeur du voyage, sous son écran : ouvert par un lien, l'écran se

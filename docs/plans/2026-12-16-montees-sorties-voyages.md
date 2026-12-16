@@ -11,7 +11,7 @@ Maquette : https://claude.ai/artifact/C7bApKtMTXntjcBRgfMcWp (sortie et voyage i
 
 > Affichage des montées sur les groupes d'une sortie et les étapes d'un voyage.
 
-**Avancement** : rien n'est codé.
+**Avancement** : lot 1 (le site, groupe ou étape choisis) codé le 2026-12-16, tests Vitest verts, e2e écrits non lancés (`WEB-340`) ; lot 2 (« Tous » du site, aide) non commencé ; lot 3 (l'app) codé le 2026-12-16, tests unitaires verts, Patrol écrit pour la sortie solo et l'étape, à étendre aux groupes et à « Tous » puis à lancer (`MOB-266`) ; recette à faire partout.
 
 ## 1. Constat
 

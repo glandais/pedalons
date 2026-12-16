@@ -17,6 +17,8 @@ import { useMapHeight, type MapHeightVariant } from '@/hooks/useResponsive'
 import { useWaypointSelection } from '@/hooks/useWaypointSelection'
 import { useWindColorMode } from '@/hooks/useWindColorMode'
 import { paths } from '@/config/paths'
+import type { ClimbFocus } from '@/lib/climbSections'
+import type { RouteClimbLayer } from '@/components/route/RouteMapView'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
 
 /**
@@ -55,6 +57,8 @@ export function RouteMapPanel({
   fullscreenPath,
   heightVariant,
   subject = 'group',
+  climbLayer,
+  focus,
 }: {
   teamSlug: string
   routeSlug: string
@@ -82,6 +86,10 @@ export function RouteMapPanel({
   heightVariant?: MapHeightVariant
   /** Whose speed the wind legend says the passages assume by default: a group's or a stage's. */
   subject?: Extract<WindLegendSubject, 'group' | 'stage'>
+  /** The route's climbs as a layer of the map, switched in its legend (WEB-340). */
+  climbLayer?: RouteClimbLayer
+  /** The stretch of the route the map and the profile zoom on (an open climb's). */
+  focus?: ClimbFocus | null
 }) {
   const { t } = useTranslation()
   const mode = useWindColorMode({
@@ -116,6 +124,8 @@ export function RouteMapPanel({
                   // A ride's map keeps its profile laid over it, unlike a route's sheet
                   profilePlacement="overlay"
                   heightVariant={heightVariant}
+                  climbLayer={climbLayer}
+                  focus={focus}
                 />
               </DeferredMap>
             </Box>

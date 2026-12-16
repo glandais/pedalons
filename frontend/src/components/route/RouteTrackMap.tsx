@@ -23,7 +23,7 @@ import { routeArrowLayout } from '../map/routeArrowLayout'
 import { HideTrackControl } from '../map/HideTrackControl'
 import { WAYPOINT_HIT_LAYER, WaypointLayer } from '../map/WaypointLayer'
 import { ClimbLayer } from './climbs/ClimbLayer'
-import { CLIMB_LAYERS } from './climbs/climbLayers'
+import { CLIMB_LAYERS, isClimbFeature } from './climbs/climbLayers'
 import type { ClimbRef } from '@/lib/climbSections'
 import { useMapStyle } from '@/hooks/useMapStyle'
 import { slopeColor, useMapPalette } from '@/lib/mapPalette'
@@ -33,9 +33,6 @@ import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import type { MappableRoute } from './RouteMapView'
 import { DASHED_FILTER } from './routesMapWind'
 // maplibre-gl CSS is provided by maplibre-theme in index.css
-
-const isClimbFeature = (feature: { layer?: { id?: string } }) =>
-  (CLIMB_LAYERS as readonly string[]).includes(feature.layer?.id ?? '')
 
 const EMPTY_FEATURES: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 

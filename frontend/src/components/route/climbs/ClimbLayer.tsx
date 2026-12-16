@@ -16,6 +16,8 @@ interface ClimbLayerProps {
   visible: boolean
   open: number | null
   onOpen: (number: number) => void
+  /** The layer the halos go under; the route's own casing when left out. */
+  beforeId?: string
 }
 
 /**
@@ -23,7 +25,14 @@ interface ClimbLayerProps {
  * summit, the category or, without one, the number. A press on either opens the climb's detail.
  * Render inside the map, after the route's own line, whose casing the halos go under.
  */
-export function ClimbLayer({ tracks, refs, visible, open, onOpen }: ClimbLayerProps) {
+export function ClimbLayer({
+  tracks,
+  refs,
+  visible,
+  open,
+  onOpen,
+  beforeId = ROUTE_CASING_LAYER,
+}: ClimbLayerProps) {
   const { t } = useTranslation()
   const palette = useMapPalette()
 
@@ -69,14 +78,14 @@ export function ClimbLayer({ tracks, refs, visible, open, onOpen }: ClimbLayerPr
           stroke="climb"
           color={palette.roles.climb}
           filter={['!', ['get', 'selected']]}
-          beforeId={ROUTE_CASING_LAYER}
+          beforeId={beforeId}
         />
         <TraceLayers
           id="route-climbs-selected"
           stroke="climbSelected"
           color={palette.roles.climbSelected}
           filter={['get', 'selected']}
-          beforeId={ROUTE_CASING_LAYER}
+          beforeId={beforeId}
         />
       </Source>
       {drawn.map(({ ref, summit }) => {

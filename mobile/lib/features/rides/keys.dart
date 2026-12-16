@@ -37,6 +37,14 @@ class RideDetailKeys {
   /// « Parcours à venir », sur une sortie solo publiée sans parcours.
   final routePending = const _RideDetailKey('routePending');
 
+  /// « Cols et montées » de la vue « Tous » d'une sortie à plusieurs groupes :
+  /// une colonne par parcours, une ligne par montée (ledger `MOB-266`).
+  final climbsOverview = const _RideDetailKey('climbsOverview');
+  ValueKey<String> climbsColumn(String id) =>
+      _RideDetailKey('climbsColumn_$id');
+  ValueKey<String> climbsRow(String id, int n) =>
+      _RideDetailKey('climbsRow_${id}_$n');
+
   /// La pastille de la carte des groupes, qui nomme le groupe sélectionné.
   final groupsMapPill = const _RideDetailKey('groupsMapPill');
 
@@ -338,6 +346,9 @@ class RideRouteSectionKeys {
 
   /// « Points du parcours », replié.
   final waypoints = const _RideRouteKey('waypoints');
+
+  /// « Cols et montées » du parcours du groupe, replié (ledger `MOB-266`).
+  final climbs = const _RideRouteKey('climbs');
 }
 
 class _RideEditorKey extends ValueKey<String> {

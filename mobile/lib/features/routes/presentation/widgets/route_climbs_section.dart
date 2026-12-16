@@ -25,6 +25,7 @@ class RouteClimbsSection extends ConsumerWidget {
     required this.climbs,
     this.onOpenClimb,
     this.showHeader = true,
+    this.rowKey,
   });
 
   final List<ClimbDto> climbs;
@@ -36,6 +37,11 @@ class RouteClimbsSection extends ConsumerWidget {
   /// Ouvre le détail de la montée n°[number] (à partir de 1, dans l'ordre de
   /// [climbs]) : docs/LEDGER_*.md MOB-264.
   final ValueChanged<int>? onOpenClimb;
+
+  /// La clé de la ligne n°n ; `keys.routeDetail.climbRow` par défaut. Les
+  /// sections empilées de « Tous » (ledger `MOB-266`) en donnent à chacune les
+  /// siennes : deux listes d'une même page n'ont pas de clés en double.
+  final ValueKey<String> Function(int n)? rowKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +60,7 @@ class RouteClimbsSection extends ConsumerWidget {
           ),
         for (int i = 0; i < climbs.length; i++)
           PdlClimbRow(
-            key: keys.routeDetail.climbRow(i + 1),
+            key: (rowKey ?? keys.routeDetail.climbRow)(i + 1),
             // Les badges de catégorie sont la **seule** série rendue en aplat
             // de la charte : HC raisin jusqu'à Cat.4 vert, Cat.3 à texte
             // sombre parce que le jaune ne porte pas de blanc.

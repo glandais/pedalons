@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
@@ -63,6 +63,11 @@ import { RideOverviewMap } from '@/components/ride/RideOverviewMap'
 import { GroupParticipantsSection } from '@/components/ride/group/GroupParticipantsSection'
 import { RouteMapPanel, type RouteMapColorBy } from '@/components/route/RouteMapPanel'
 import type { ColorByOption } from '@/components/route/ColorByControl'
+import { useClimbView } from '@/hooks/useClimbView'
+import { withClimb } from '@/hooks/filters/climbFilters'
+import { ClimbDetail } from '@/components/route/climbs/ClimbDetail'
+import { ClimbList } from '@/components/route/climbs/ClimbList'
+import { ClimbPanel, PUBLICATION_COLUMN_WIDE } from '@/components/route/climbs/ClimbPanel'
 import { GroupStats } from '@/components/ride/group/GroupStats'
 import { useScrollToAnchor } from '@/hooks/useScrollToAnchor'
 import {
@@ -170,6 +175,30 @@ export function RideDetailPage() {
   // a group's hover goes with the view (docs/LEDGER_*.md WEB-328, WEB-310).
   const highlight = useTraceHighlight((id) => itemIdByGroupId.get(id), shown?.id)
 
+  const { colorBy } = readUrlFilters(searchParams, {
+    schema: mapColorFiltersSchema,
+    alias: mapColorFiltersAlias,
+  })
+
+  // The climbs of the route in view (WEB-340): the group chosen in the bar, or the solo ride's. None
+  // on « Tous », where `?montee` is ignored. On the bare address of a reader whose group it shows,
+  // opening a climb goes to that group's address, or the link would mean another group's climb.
+  const climbRoute = one?.routeSlug ? groupRoutesBySlug.get(one.routeSlug) : undefined
+  const mapBoxRef = useRef<HTMLDivElement>(null)
+  const sideRef = useRef<HTMLDivElement>(null)
+  const climbs = useClimbView({
+    tracks: climbRoute?.tracks,
+    distance: climbRoute?.distance,
+    wideQuery: PUBLICATION_COLUMN_WIDE,
+    mapBoxRef,
+    sideRef,
+    openAt:
+      !groupId && shown
+        ? (n) =>
+            withClimb(withMapColor(paths.rideGroup(teamSlug!, rideSlug!, shown.id), colorBy), n)
+        : undefined,
+  })
+
   const team = ride?.team
   // A group's address of a ride with at most one group (WEB-79): it is the ride's, the URL is
   // replaced — the page is already the right one, no skeleton. Not through `useCanonicalPath`, which
@@ -241,10 +270,6 @@ export function RideDetailPage() {
   const hasMap = !!soloRouteSlug || mapItems.length > 0
 
   // Where the bar leads: the group's address keeps the map's colour mode, `?q`, `?p` and `?vue` fall away.
-  const { colorBy } = readUrlFilters(searchParams, {
-    schema: mapColorFiltersSchema,
-    alias: mapColorFiltersAlias,
-  })
   const groupTo = (id: string) => withMapColor(paths.rideGroup(team.slug, ride.slug, id), colorBy)
   // « Tous » at the bare URL is `?vue=tous` for a reader whose group the bare URL shows — and right
   // after leaving, when it is the same address (WEB-310).
@@ -437,152 +462,196 @@ export function RideDetailPage() {
           className={hasMap ? 'detail-layout' : 'detail-layout detail-layout--no-map'}
           mb={{ base: 'md', sm: 'lg' }}
         >
-          <Stack className="detail-side" gap="lg">
-            {/* The organiser's instructions, only when there are some — under a chosen group's own block,
+          <Stack
+            ref={sideRef}
+            className="detail-side"
+            gap="lg"
+            style={{ scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN }}
+          >
+            {/* An open climb's detail takes the whole column, on a computer (a sheet on a phone) */}
+            <ClimbPanel
+              placement="column"
+              wideQuery={PUBLICATION_COLUMN_WIDE}
+              opened={!!climbs.openRef}
+              label={climbs.label}
+              focusOnOpen={climbs.fromList}
+              onClose={climbs.close}
+            >
+              {climbs.openRef && climbRoute && (
+                <ClimbDetail
+                  climb={climbs.openRef}
+                  tracks={climbRoute.tracks}
+                  onBack={climbs.close}
+                />
+              )}
+            </ClimbPanel>
+            {!(climbs.wide && climbs.openRef) && (
+              <>
+                {/* The organiser's instructions, only when there are some — under a chosen group's own block,
               which they would push far down a phone (WEB-310) */}
-            {!shown && <InstructionsBlock media={ride.media} testId="ride-instructions" />}
+                {!shown && <InstructionsBlock media={ride.media} testId="ride-instructions" />}
 
-            {/* Groups list — or, for a solo ride, its one group in full (WEB-79) */}
-            <Box data-testid="ride-groups">
-              {one ? (
-                <Stack gap="md">
-                  <RideGroupPanel
-                    group={one}
-                    solo={!!solo}
-                    action={groupAction(ride, one)}
-                    membership={membership}
-                    canSwitch={!!shown && canSwitchTo(ride, shown)}
-                    joinOnWideOnly={stuckAction}
-                    canLeave={
-                      solo ? groupAction(ride, one) === 'leave' : canLeaveFromGroupPage(ride, one)
-                    }
-                    elsewhere={
-                      otherGroup
-                        ? { name: otherGroup.name, to: groupTo(otherGroup.id), replace: !!groupId }
-                        : undefined
-                    }
-                    // On the map the group's trace is graded, not a coloured one: the bar would match nothing.
-                    trackStroke={one.routeSlug ? undefined : trackStrokeOf(one.id)}
-                    gps={shown ? gpsButton : undefined}
-                    error={groupError?.groupId === one.id ? groupError.message : undefined}
-                  />
-                  <GroupStats
-                    ride={ride}
-                    group={one}
-                    arrival={leg && hasForecast(leg.status) ? leg.arrivalTime : undefined}
-                    routeToCome={routeToCome(
-                      ride,
-                      one,
-                      teamUsesRoutes(ride, teamQuery?.data?.enableRoutes)
-                    )}
-                  />
-                  {shown && <InstructionsBlock media={ride.media} testId="ride-instructions" />}
-                  <GroupParticipantsSection
-                    key={one.id}
-                    teamSlug={teamSlug!}
-                    ride={ride}
-                    group={one}
-                    titleId="ride-participants-title"
-                    canSeeParticipants={canSeeParticipants}
-                  />
-                </Stack>
-              ) : (
-                <>
-                  <Title order={2} size="h4" mb="md">
-                    {t('rides.detail.groups.title')}
-                  </Title>
-                  {ride.groups && ride.groups.length > 0 ? (
-                    <Stack gap="sm">
-                      {groupsRegisteredFirst(ride.groups, ride.registeredGroupId).map(
-                        (group, index) => {
-                          return (
-                            <Fragment key={group.id}>
-                              {index === 1 && isRegisteredInGroup && (
-                                <Divider
-                                  label={t('rides.detail.groups.others')}
-                                  labelPosition="left"
-                                  mt="xs"
-                                />
-                              )}
-                              <RideGroupCard
-                                group={group}
-                                rideTimezone={ride.timezone}
-                                rideDateTime={ride.dateTime}
-                                showStartTime={someGroupLeavesAtOwnTime(ride.groups, ride.dateTime)}
-                                teamSlug={teamSlug!}
-                                teamName={ride.team.name}
-                                rideSlug={ride.slug}
-                                trackStroke={trackStrokeOf(group.id)}
-                                weatherLeg={
-                                  weather.data && hasForecast(weather.data.status)
-                                    ? weather.data.legs.find((leg) => leg.groupId === group.id)
-                                    : undefined
-                                }
-                                action={groupAction(ride, group)}
-                                canSwitch={canSwitchTo(ride, group)}
-                                canSeeParticipants={canSeeParticipants}
-                                routeToCome={routeToCome(
-                                  ride,
-                                  group,
-                                  teamUsesRoutes(ride, teamQuery?.data?.enableRoutes)
-                                )}
-                                onJoin={() => handleJoinGroup(group.id)}
-                                onLeave={() => handleLeaveGroup(group.id)}
-                                onSwitch={() => membership.switchTo(group.id)}
-                                onHover={highlight.hoverChild}
-                                isHighlighted={highlight.isChildLit(group.id)}
-                                isLoading={membership.isPending}
-                                error={
-                                  groupError?.groupId === group.id ? groupError.message : undefined
-                                }
-                              />
-                            </Fragment>
-                          )
+                {/* Groups list — or, for a solo ride, its one group in full (WEB-79) */}
+                <Box data-testid="ride-groups">
+                  {one ? (
+                    <Stack gap="md">
+                      <RideGroupPanel
+                        group={one}
+                        solo={!!solo}
+                        action={groupAction(ride, one)}
+                        membership={membership}
+                        canSwitch={!!shown && canSwitchTo(ride, shown)}
+                        joinOnWideOnly={stuckAction}
+                        canLeave={
+                          solo
+                            ? groupAction(ride, one) === 'leave'
+                            : canLeaveFromGroupPage(ride, one)
                         }
-                      )}
-                    </Stack>
-                  ) : (
-                    <EmptyState
-                      icon={<IconUsersGroup size={48} />}
-                      title={t('rides.detail.groups.emptyTitle')}
-                      description={t('rides.detail.groups.empty')}
-                    />
-                  )}
-                  {/* Everyone on the ride, under its groups — the solo ride's section, ride-wide. */}
-                  {ride.groups && ride.groups.length > 0 && (
-                    <Box mt="lg">
+                        elsewhere={
+                          otherGroup
+                            ? {
+                                name: otherGroup.name,
+                                to: groupTo(otherGroup.id),
+                                replace: !!groupId,
+                              }
+                            : undefined
+                        }
+                        // On the map the group's trace is graded, not a coloured one: the bar would match nothing.
+                        trackStroke={one.routeSlug ? undefined : trackStrokeOf(one.id)}
+                        gps={shown ? gpsButton : undefined}
+                        error={groupError?.groupId === one.id ? groupError.message : undefined}
+                      />
+                      <GroupStats
+                        ride={ride}
+                        group={one}
+                        arrival={leg && hasForecast(leg.status) ? leg.arrivalTime : undefined}
+                        routeToCome={routeToCome(
+                          ride,
+                          one,
+                          teamUsesRoutes(ride, teamQuery?.data?.enableRoutes)
+                        )}
+                      />
+                      <ClimbList
+                        refs={climbs.refs}
+                        open={climbs.open}
+                        onOpen={climbs.openFromList}
+                        sectionRef={climbs.listRef}
+                        scrollMarginTop={CHILD_VIEW_SCROLL_MARGIN}
+                      />
+                      {shown && <InstructionsBlock media={ride.media} testId="ride-instructions" />}
                       <GroupParticipantsSection
-                        key="all"
+                        key={one.id}
                         teamSlug={teamSlug!}
                         ride={ride}
+                        group={one}
                         titleId="ride-participants-title"
                         canSeeParticipants={canSeeParticipants}
                       />
-                    </Box>
+                    </Stack>
+                  ) : (
+                    <>
+                      <Title order={2} size="h4" mb="md">
+                        {t('rides.detail.groups.title')}
+                      </Title>
+                      {ride.groups && ride.groups.length > 0 ? (
+                        <Stack gap="sm">
+                          {groupsRegisteredFirst(ride.groups, ride.registeredGroupId).map(
+                            (group, index) => {
+                              return (
+                                <Fragment key={group.id}>
+                                  {index === 1 && isRegisteredInGroup && (
+                                    <Divider
+                                      label={t('rides.detail.groups.others')}
+                                      labelPosition="left"
+                                      mt="xs"
+                                    />
+                                  )}
+                                  <RideGroupCard
+                                    group={group}
+                                    rideTimezone={ride.timezone}
+                                    rideDateTime={ride.dateTime}
+                                    showStartTime={someGroupLeavesAtOwnTime(
+                                      ride.groups,
+                                      ride.dateTime
+                                    )}
+                                    teamSlug={teamSlug!}
+                                    teamName={ride.team.name}
+                                    rideSlug={ride.slug}
+                                    trackStroke={trackStrokeOf(group.id)}
+                                    weatherLeg={
+                                      weather.data && hasForecast(weather.data.status)
+                                        ? weather.data.legs.find((leg) => leg.groupId === group.id)
+                                        : undefined
+                                    }
+                                    action={groupAction(ride, group)}
+                                    canSwitch={canSwitchTo(ride, group)}
+                                    canSeeParticipants={canSeeParticipants}
+                                    routeToCome={routeToCome(
+                                      ride,
+                                      group,
+                                      teamUsesRoutes(ride, teamQuery?.data?.enableRoutes)
+                                    )}
+                                    onJoin={() => handleJoinGroup(group.id)}
+                                    onLeave={() => handleLeaveGroup(group.id)}
+                                    onSwitch={() => membership.switchTo(group.id)}
+                                    onHover={highlight.hoverChild}
+                                    isHighlighted={highlight.isChildLit(group.id)}
+                                    isLoading={membership.isPending}
+                                    error={
+                                      groupError?.groupId === group.id
+                                        ? groupError.message
+                                        : undefined
+                                    }
+                                  />
+                                </Fragment>
+                              )
+                            }
+                          )}
+                        </Stack>
+                      ) : (
+                        <EmptyState
+                          icon={<IconUsersGroup size={48} />}
+                          title={t('rides.detail.groups.emptyTitle')}
+                          description={t('rides.detail.groups.empty')}
+                        />
+                      )}
+                      {/* Everyone on the ride, under its groups — the solo ride's section, ride-wide. */}
+                      {ride.groups && ride.groups.length > 0 && (
+                        <Box mt="lg">
+                          <GroupParticipantsSection
+                            key="all"
+                            teamSlug={teamSlug!}
+                            ride={ride}
+                            titleId="ride-participants-title"
+                            canSeeParticipants={canSeeParticipants}
+                          />
+                        </Box>
+                      )}
+                    </>
                   )}
-                </>
-              )}
-            </Box>
-            {/* Weather at the meeting point; each group's route follows the group chosen in the bar (WEB-310).
+                </Box>
+                {/* Weather at the meeting point; each group's route follows the group chosen in the bar (WEB-310).
               A solo ride has its group's « Météo du parcours » instead, full width below. */}
-            {!one && (
-              <Box
-                id={CHILD_WEATHER_ANCHOR}
-                style={{
-                  scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN,
-                }}
-              >
-                <ErrorBoundary variant="inline">
-                  <RideWeatherSection
-                    ride={ride}
-                    weather={weather.data}
-                    isLoading={weather.isLoading}
-                    isFetching={weather.isFetching}
-                    onRetry={() => void weather.refetch()}
-                    canEdit={canEdit}
-                  />
-                </ErrorBoundary>
-              </Box>
+                {!one && (
+                  <Box
+                    id={CHILD_WEATHER_ANCHOR}
+                    style={{
+                      scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN,
+                    }}
+                  >
+                    <ErrorBoundary variant="inline">
+                      <RideWeatherSection
+                        ride={ride}
+                        weather={weather.data}
+                        isLoading={weather.isLoading}
+                        isFetching={weather.isFetching}
+                        onRetry={() => void weather.refetch()}
+                        canEdit={canEdit}
+                      />
+                    </ErrorBoundary>
+                  </Box>
+                )}
+              </>
             )}
           </Stack>
 
@@ -590,6 +659,7 @@ export function RideDetailPage() {
             reading follow the visual order, moved first below md by the grid areas */}
           {hasMap && (
             <Box
+              ref={mapBoxRef}
               // Room under the map: --solo for the colour modes and the surface under it, on a solo
               // ride and on every view of a ride of several groups — « Tous » included, so the height
               // does not change from one view to the next (WEB-310).
@@ -617,6 +687,8 @@ export function RideDetailPage() {
                     withMapColor(paths.rideMap(team.slug, ride.slug), color)
                   }
                   heightVariant="sticky"
+                  climbLayer={climbs.layer}
+                  focus={climbs.focus}
                 />
               ) : (
                 // Several groups: one map, the same instance whatever the view (WEB-310)
@@ -635,6 +707,7 @@ export function RideDetailPage() {
                   onItemHover={highlight.hoverItem}
                   selectedItemId={highlight.selectedItemId}
                   onItemSelect={highlight.chooseItem}
+                  climbs={shown ? { layer: climbs.layer, focus: climbs.focus } : undefined}
                 />
               )}
             </Box>

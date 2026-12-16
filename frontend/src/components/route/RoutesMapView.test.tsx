@@ -7,6 +7,7 @@ import { difficultyColor, multiTrackStroke } from '@/lib/mapPalette'
 import { DIFFICULTY_EASY_AT, difficultyOf } from '@/lib/routeDifficulty'
 import { rampColors } from '@/lib/traceLegend'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
+import type { ClimbRef } from '@/lib/climbSections'
 import { weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 
 const state = vi.hoisted(() => ({
@@ -26,6 +27,7 @@ const state = vi.hoisted(() => ({
   fitted: [] as unknown[][],
   resets: 0,
   waypointLayer: {} as Record<string, unknown>,
+  climbLayer: {} as Record<string, unknown>,
 }))
 
 vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: state.dark }) }))
@@ -98,6 +100,13 @@ vi.mock('../map/PedalonsMap', async () => {
     },
   }
 })
+// The climbs' halos and badges are ClimbLayer's own test: here, what it is handed (WEB-340)
+vi.mock('./climbs/ClimbLayer', () => ({
+  ClimbLayer: (props: Record<string, unknown>) => {
+    state.climbLayer = props
+    return <span data-testid="climb-layer" />
+  },
+}))
 vi.mock('../map/HideTrackControl', () => ({
   HideTrackControl: ({ onToggle }: { onToggle: () => void }) => {
     state.toggleTracks = onToggle
@@ -716,6 +725,81 @@ describe('RoutesMapView', () => {
       expect(picked).toHaveBeenLastCalledWith(null)
       // A click on a trace picks nothing: the choice is the page's bar
       expect(state.map.onMouseEnter).toBeTypeOf('function')
+    })
+
+    describe('its climbs (WEB-340)', () => {
+      const REF = {
+        number: 1,
+        trackIndex: 0,
+        climb: { startDistance: 1000, endDistance: 3000 },
+      } as unknown as ClimbRef
+      const climbLayer = (): NonNullable<ChosenTrace['climbLayer']> => ({
+        refs: [REF],
+        visible: false,
+        open: null,
+        onOpen: vi.fn(),
+        onToggle: vi.fn(),
+      })
+      const layersOption = () => (state.legend.layers as { id: string }[] | undefined)?.[0]?.id
+
+      it('offers the layer in the legend of the chosen child, never on « Tous »', () => {
+        render(tree(undefined))
+        expect(state.legend.layers).toBeUndefined()
+        cleanup()
+        render(tree(chosenOn('s1', { climbLayer: climbLayer() })))
+        expect(layersOption()).toBe('climbs')
+        expect(screen.getByTestId('climb-layer')).toBeTruthy()
+        expect(state.climbLayer.beforeId).toBe('line-s1-casing')
+      })
+
+      it('offers nothing for a child without route, or a route without climb', () => {
+        render(tree(chosenOn(null, { climbLayer: climbLayer() })))
+        expect(state.legend.layers).toBeUndefined()
+        expect(screen.queryByTestId('climb-layer')).toBeNull()
+        cleanup()
+        render(tree(chosenOn('s1', { climbLayer: { ...climbLayer(), refs: [] } })))
+        expect(state.legend.layers).toBeUndefined()
+      })
+
+      it('keeps the halos right under the chosen casing after a change of child', () => {
+        const { rerender } = render(tree(chosenOn('s1', { climbLayer: climbLayer() })))
+        state.moved = []
+        rerender(tree(chosenOn('s2', { climbLayer: climbLayer() })))
+        expect(state.climbLayer.beforeId).toBe('line-s2-casing')
+        // The halos go up first, then the casing over them, then the line
+        expect(state.moved.slice(0, 4)).toEqual([
+          'route-climbs',
+          'route-climbs-selected',
+          'line-s2-casing',
+          'line-s2',
+        ])
+      })
+
+      it('queries no climb layer while the traces are hidden, nor for a route without climb', () => {
+        render(tree(chosenOn('s1', { climbLayer: { ...climbLayer(), refs: [] } })))
+        expect(state.map.interactiveLayerIds).toEqual(['route-waypoints-hit'])
+        expect(screen.queryByTestId('climb-layer')).toBeNull()
+      })
+
+      it('makes the climbs pickable, a waypoint winning over a climb under it', () => {
+        const layer = climbLayer()
+        const picked = vi.fn()
+        render(tree(chosenOn('s1', { climbLayer: layer, onWaypointSelectionChange: picked })))
+        expect(state.map.interactiveLayerIds).toEqual([
+          'route-waypoints-hit',
+          'route-climbs',
+          'route-climbs-selected',
+        ])
+        const click = state.map.onClick as (event: unknown) => void
+        const climbFeature = { layer: { id: 'route-climbs' }, properties: { number: 1 } }
+        click({ features: [climbFeature] })
+        expect(layer.onOpen).toHaveBeenCalledWith(1)
+        click({ features: [climbFeature, { id: 0, layer: { id: 'route-waypoints-hit' } }] })
+        expect(picked).toHaveBeenLastCalledWith({ waypoint: WAYPOINT, from: 'map' })
+        expect(layer.onOpen).toHaveBeenCalledTimes(1)
+        click({ features: [] })
+        expect(picked).toHaveBeenLastCalledWith(null)
+      })
     })
 
     it('draws no waypoint without a chosen trace', () => {

@@ -40,6 +40,7 @@ import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/presentation/gps_export_runner.dart';
+import '../../../routes/presentation/widgets/climb_detail_sheet.dart';
 import '../../../routes/presentation/widgets/gps_button.dart';
 import '../../../routes/presentation/widgets/route_climbs_section.dart';
 import '../../../routes/presentation/widgets/route_cursor_controller.dart';
@@ -84,12 +85,18 @@ class StageDetailPage extends ConsumerWidget {
     required this.teamSlug,
     required this.tripSlug,
     required this.stageSlug,
+    this.initialClimb,
     this.now,
   });
 
   final String teamSlug;
   final String tripSlug;
   final String stageSlug;
+
+  /// `?montee=N` : la feuille de cette montée de l'étape (à partir de 1), le
+  /// même lien que le site (ledger `MOB-266`). Hors liste : rien. Ne survit
+  /// pas à un changement d'étape : le rail ouvre l'autre sans requête.
+  final int? initialClimb;
 
   /// Un instant, pour les tests ; maintenant sinon.
   final DateTime? now;
@@ -113,6 +120,7 @@ class StageDetailPage extends ConsumerWidget {
               trip: trip,
               stages: stages,
               stage: stages[index],
+              initialClimb: initialClimb,
               now: now,
             );
           },
@@ -178,6 +186,7 @@ class _StageDetailContent extends ConsumerStatefulWidget {
     required this.trip,
     required this.stages,
     required this.stage,
+    this.initialClimb,
     this.now,
   });
 
@@ -185,6 +194,7 @@ class _StageDetailContent extends ConsumerStatefulWidget {
   final TripDto trip;
   final List<TripStageDto> stages;
   final TripStageDto stage;
+  final int? initialClimb;
   final DateTime? now;
 
   @override
@@ -214,9 +224,19 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
   /// L'`index` du point de la frise météo dont le réticule est sur la carte.
   int? _checkpoint;
 
+  /// `?montee=N` n'ouvre la feuille qu'une fois.
+  bool _initialClimbOpened = false;
+
   TripKey get tripKey => widget.tripKey;
   TripDto get trip => widget.trip;
   TripStageDto get stage => widget.stage;
+
+  @override
+  void didUpdateWidget(_StageDetailContent old) {
+    super.didUpdateWidget(old);
+    // Un autre `?montee=N` sur la même page (un lien rouvert) ouvre sa feuille.
+    if (old.initialClimb != widget.initialClimb) _initialClimbOpened = false;
+  }
 
   @override
   void dispose() {
@@ -263,10 +283,13 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
     if (!off) _afterFrame(_revealMap);
   }
 
-  /// Une montée touchée : le réticule à son pied, la carte à l'écran.
-  void _focusClimb(ClimbDto climb) {
-    _cursor?.moveTo(climb.startDistance.toDouble());
-    _afterFrame(_revealMap);
+  /// Une montée touchée : le réticule à son pied, et sa feuille de détail —
+  /// qui couvre la carte, il n'y a pas à la remonter (ledger `MOB-266`). Le
+  /// réticule se pose à `startDistance` de **sa** piste : la limite connue de
+  /// `MOB-265` pour un parcours à plusieurs pistes.
+  void _openClimb(RouteDetailDto route, RouteKey key, int n) {
+    _cursor?.moveTo(route.allClimbs[n - 1].startDistance.toDouble());
+    showClimbDetail(context, route: route.shown, number: n, trackKey: key);
   }
 
   /// Un point touché dans la liste : la carte revient à l'écran, puis s'y
@@ -295,6 +318,16 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
     final RouteCursorController? cursor = route == null
         ? null
         : _cursorFor(route);
+    final int? initialClimb = widget.initialClimb;
+    if (!_initialClimbOpened &&
+        route != null &&
+        routeKey != null &&
+        initialClimb != null &&
+        initialClimb >= 1 &&
+        initialClimb <= route.allClimbs.length) {
+      _initialClimbOpened = true;
+      _afterFrame(() => _openClimb(route, routeKey, initialClimb));
+    }
 
     // Le mode de la carte de l'étape (ledgers `MOB-94`, `MOB-105`), partagé
     // avec la carte d'ensemble du voyage : gardé en vie tant que la page est
@@ -429,8 +462,9 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
                         colorBySwitchKey: keys.trip.stageMapColorBy,
                         showDetailsAction: true,
                         mapKey: _mapAnchor,
+                        climbs: true,
                       ),
-                      if (route != null) ..._routeLists(route),
+                      if (route != null) ..._routeLists(route, routeKey),
                     ],
                   ),
           ),
@@ -702,7 +736,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
   /// « Points du parcours » et « Cols et montées », repliés sous les actions
   /// de la carte (maquette `etape-mobile-cible` ; KIT §8 : les points, sur un
   /// écran qui montre un seul parcours).
-  List<Widget> _routeLists(RouteDetailDto route) {
+  List<Widget> _routeLists(RouteDetailDto route, RouteKey key) {
     final List<ClimbDto> climbs = route.allClimbs;
     final bool waypoints = route.hasGeometry && route.waypoints.isNotEmpty;
     if (!waypoints && climbs.isEmpty) return const <Widget>[];
@@ -738,9 +772,10 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
                 child: RouteClimbsSection(
                   climbs: climbs,
                   showHeader: false,
-                  // Taper une montée y amène le réticule : le lien entre la
-                  // liste, le profil et la carte est toujours une distance.
-                  onOpenClimb: (int n) => _focusClimb(climbs[n - 1]),
+                  // Taper une montée y amène le réticule et ouvre son détail :
+                  // le lien entre la liste, le profil et la carte est toujours
+                  // une distance.
+                  onOpenClimb: (int n) => _openClimb(route, key, n),
                 ),
               ),
             ],

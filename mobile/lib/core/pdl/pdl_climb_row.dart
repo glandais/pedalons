@@ -87,35 +87,51 @@ class PdlClimbRow extends StatelessWidget {
 
     final Widget content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              PdlBadge(
-                label: categoryLabel,
-                tone: categoryTone,
-                filled: true,
-                size: PdlBadgeSize.lg,
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: identity),
-              if (!scaled && columns.isNotEmpty) ...<Widget>[
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                PdlBadge(
+                  label: categoryLabel,
+                  tone: categoryTone,
+                  filled: true,
+                  size: PdlBadgeSize.lg,
+                ),
                 const SizedBox(width: 10),
-                for (int i = 0; i < columns.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(width: 12),
-                  columns[i],
+                Expanded(child: identity),
+                if (!scaled && columns.isNotEmpty) ...<Widget>[
+                  const SizedBox(width: 10),
+                  // Dans une carte étroite, les chiffres se réduisent plutôt que de
+                  // déborder : jamais plus de 60 % de la ligne.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          for (int i = 0; i < columns.length; i++) ...<Widget>[
+                            if (i > 0) const SizedBox(width: 12),
+                            columns[i],
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ],
+            ),
+            if (scaled && columns.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 8),
+              Wrap(spacing: 16, runSpacing: 4, children: columns),
             ],
-          ),
-          if (scaled && columns.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 8),
-            Wrap(spacing: 16, runSpacing: 4, children: columns),
           ],
-        ],
+        ),
       ),
     );
 

@@ -8,7 +8,7 @@ import { MapControlButton, MapControlGroup } from '@/components/map/MapControl'
 import type { RouteDetailDto } from '@/api/dto'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
 import { useMapHeight, type MapHeightVariant } from '@/hooks/useResponsive'
-import { TraceLegendControl, type MapLayerOption } from '@/components/map/TraceLegend'
+import { TraceLegendControl } from '@/components/map/TraceLegend'
 import type { TraceLegendContent, WindLegendContent } from '@/lib/traceLegend'
 import { TraceScale } from './TraceScale'
 import { BELOW_PROFILE_HEIGHT } from './routeMapLayout'
@@ -16,6 +16,8 @@ import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { useRouteSurfaceColors } from '@/hooks/useRouteSurfaceColors'
 import { useMapChartZoomSync } from '@/hooks/useMapChartZoomSync'
+import { useClimbLegendLayers } from './climbs/useClimbLegendLayers'
+import type { ClimbFocus } from '@/lib/climbSections'
 import { RouteTrackMap, type ClimbLayerProps } from './RouteTrackMap'
 import { ElevationChart, type ElevationChartProps } from './ElevationChart'
 import type { ProfileWind } from './windBand'
@@ -89,7 +91,7 @@ export interface RouteMapViewProps {
    * The stretch of the route (m) the map and the profile are zoomed on, e.g. an open climb's; null
    * or absent for the whole route. The map is resized first: its box may have just changed.
    */
-  focus?: { min: number; max: number; trackIndex?: number } | null
+  focus?: ClimbFocus | null
 }
 
 export function RouteMapView({
@@ -170,6 +172,8 @@ export function RouteMapView({
     onChange: onWaypointSelectionChange,
   })
 
+  const layers = useClimbLegendLayers(climbLayer)
+
   const trackPoints = route.tracks.flatMap((track) => track.line.coordinates)
 
   const { surfaceAt, surfaceLabelAt, lineColorAt } = useRouteSurfaceColors(route.tracks, colorBy)
@@ -186,17 +190,6 @@ export function RouteMapView({
     )
   }
 
-  const layers: MapLayerOption[] | undefined =
-    climbLayer && climbLayer.refs.length > 0
-      ? [
-          {
-            id: 'climbs',
-            label: t('routes.climbLayer.label', { n: climbLayer.refs.length }),
-            checked: climbLayer.visible,
-            onChange: climbLayer.onToggle,
-          },
-        ]
-      : undefined
   const overlayBg = getOverlayBg(colorScheme, true)
   const legend: TraceLegendContent =
     windLegend ?? (surfaceAt ? { mode: 'surface', tracks: route.tracks } : { mode: 'grade' })

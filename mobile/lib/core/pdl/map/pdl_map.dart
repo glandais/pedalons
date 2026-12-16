@@ -774,7 +774,10 @@ class _PdlMapState extends State<PdlMap> {
                               onTap: widget.onMarkerTapped == null
                                   ? null
                                   : () {
-                                      if (widget.revealTappedMarker) {
+                                      // Une pastille de montée cadre déjà la
+                                      // montée : pas de second mouvement.
+                                      if (widget.revealTappedMarker &&
+                                          !m.id.startsWith('climb:')) {
                                         _revealMarker(point);
                                       }
                                       widget.onMarkerTapped!(m.id);

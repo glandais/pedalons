@@ -237,3 +237,16 @@ export async function mainNavLink(page: Page, name: string): Promise<Locator> {
   await hydrated(link)
   return link
 }
+
+/**
+ * Reaches `path` by a client-side navigation, after the home page hydrated: the only way a read of
+ * the page goes through the browser (a `page.route` stub), the SSR server's own prefetch does not.
+ */
+export async function clientNavigate(page: Page, path: string) {
+  await page.goto('/')
+  await pageHydrated(page)
+  await page.evaluate((to) => {
+    window.history.pushState(null, '', to)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, path)
+}

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { TripDto, TripWeatherDto } from '@/api/dto'
 import {
   OverviewMap,
+  type OverviewMapProps,
   type OverviewAllModes,
   type OverviewLayerChild,
 } from '@/components/publication/OverviewMap'
@@ -63,6 +64,8 @@ export function TripOverviewMap({
   /** The stage chosen by a click on its trace, lit on its card too, as on a ride (WEB-155). */
   selectedItemId: string | null
   onItemSelect: (itemId: string) => void
+  /** The chosen stage's climbs (WEB-340). */
+  climbs?: OverviewMapProps['climbs']
 }) {
   const [chosenMode, setMode] = useState<TripMapMode>('stages')
   const winds = useMemo(() => tripMapWinds(trip, weather), [trip, weather])

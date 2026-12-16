@@ -255,3 +255,27 @@ function interpolated(points: readonly ClimbPoint[], m: number): ClimbPoint | un
   if (next === 0 || points[next].d === m) return points[next]
   return lerp(points[next - 1], points[next], m)
 }
+
+/** The stretch of a route (m) the map and the profile zoom on, e.g. an open climb's. */
+export interface ClimbFocus {
+  min: number
+  max: number
+  trackIndex?: number
+}
+
+/** The least margin (m) the zoom on a climb leaves on each side. */
+export const CLIMB_FOCUS_MIN_MARGIN = 300
+
+/**
+ * The zoom on a climb: a margin of 5 % of the climb around it (at least a few hundred metres, so a
+ * short one is not on the edge), kept inside the route.
+ */
+export function climbFocusRange(ref: ClimbRef, routeDistance: number): ClimbFocus {
+  const { startDistance: S, endDistance: E } = ref.climb
+  const margin = Math.max(CLIMB_FOCUS_MIN_MARGIN, 0.05 * (E - S))
+  return {
+    min: Math.max(0, S - margin),
+    max: Math.min(routeDistance, E + margin),
+    trackIndex: ref.trackIndex,
+  }
+}

@@ -69,6 +69,16 @@ vi.mock('@/components/route/RouteMapPanel', () => ({
     return <div data-testid="route-map-panel" />
   },
 }))
+// The climb's detail is ClimbDetail's own test: a stand-in with its back button (WEB-340)
+vi.mock('@/components/route/climbs/ClimbDetail', () => ({
+  ClimbDetail: ({ climb, onBack }: { climb: { number: number }; onBack: () => void }) => (
+    <div data-testid="climb-detail" data-climb={climb.number}>
+      <button data-testid="climb-back" onClick={onBack}>
+        ← Montées
+      </button>
+    </div>
+  ),
+}))
 vi.mock('@/components/team/TeamContextBanner', () => ({ TeamContextBanner: () => null }))
 vi.mock('@/components/moderation/ContentActionsMenu', () => ({
   ContentActionsMenu: ({ targetType }: { targetType: unknown }) => {
@@ -892,5 +902,133 @@ describe("TripDetailPage — the stages' weather on « Tous » (WEB-329)", () =>
   it('falls back to « Tous », table included, for a stage the trip no longer has', () => {
     renderPage(paths.stage('np', 'voyage', 'etape-inconnue'))
     expect(screen.getByTestId('stage-weather-table')).toBeTruthy()
+  })
+})
+
+describe('TripDetailPage — the climbs of the stage in view (WEB-340)', () => {
+  const line = {
+    type: 'LineString',
+    coordinates: Array.from({ length: 6 }, (_, i) => [5, 45 + i * 0.09, 300, i * 10_000]),
+  }
+  const withClimbs = (slug: string, n: number) =>
+    ({
+      slug,
+      distance: 50_000,
+      waypoints: [],
+      tracks: [
+        {
+          line,
+          climbs: Array.from({ length: n }, (_, i) => ({
+            startDistance: 5000 + i * 20_000,
+            endDistance: 10_000 + i * 20_000,
+          })),
+        },
+      ],
+    }) as unknown as RouteDetailDto
+  const wide = (on: boolean) =>
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: on && query.includes('min-width: 64em'),
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    )
+  const rows = () => screen.queryAllByTestId('route-climb-row')
+  const stagePath = (id: string, suffix = '') => paths.stage('np', 'voyage', `etape-${id}`) + suffix
+
+  beforeEach(() => {
+    state.overview = undefined
+    state.map = undefined
+    state.section = undefined
+    state.table = undefined
+    state.teamLoading = false
+    state.stageRoute = undefined
+    state.routes = new Map([
+      ['r1', withClimbs('r1', 2)],
+      ['r2', withClimbs('r2', 0)],
+    ])
+    wide(true)
+  })
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  it('opens the detail in the column of the stage the address names, the list back on « ← Montées »', () => {
+    state.trip = trip(['1', '2'])
+    state.weather = weatherFor(['1', '2'])
+    renderPage(stagePath('1', '?montee=1'))
+    expect(screen.getByTestId('climb-detail').getAttribute('data-climb')).toBe('1')
+    expect(screen.queryByTestId('stage-panel')).toBeNull()
+    expect(state.overview?.climbs.layer.open).toBe(1)
+    fireEvent.click(screen.getByTestId('climb-back'))
+    expect(screen.queryByTestId('climb-detail')).toBeNull()
+    expect(screen.getByTestId('stage-panel')).toBeTruthy()
+    expect(rows()).toHaveLength(2)
+    expect(screen.getByTestId('location').textContent).toBe(stagePath('1'))
+  })
+
+  it('has no « montee » in the bar’s addresses', () => {
+    state.trip = trip(['1', '2'])
+    state.weather = weatherFor(['1', '2'])
+    renderPage(stagePath('1', '?montee=1'))
+    const links = screen
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('href') ?? '')
+      .filter((href) => href.includes('/etapes/') || href.includes('/stages/'))
+    expect(links.length).toBeGreaterThan(0)
+    for (const href of links) expect(href).not.toContain('montee')
+  })
+
+  it('has no list for a stage without route, nor for a route without climb', () => {
+    state.trip = trip(['1', '2'])
+    state.weather = weatherFor(['1', '2'])
+    renderPage(stagePath('2', '?montee=1'))
+    expect(rows()).toHaveLength(0)
+    expect(screen.queryByTestId('climb-detail')).toBeNull()
+    cleanup()
+    const noRoute = trip(['1', '2'])
+    ;(noRoute.stages[0] as unknown as { route?: unknown }).route = undefined
+    state.trip = noRoute
+    renderPage(stagePath('1', '?montee=1'))
+    expect(rows()).toHaveLength(0)
+    expect(screen.queryByTestId('climb-detail')).toBeNull()
+  })
+
+  it('has neither a list nor a layer on « Tous », and ignores ?montee there', () => {
+    state.trip = trip(['1', '2'])
+    state.weather = weatherFor(['1', '2'])
+    renderPage(`${paths.trip('np', 'voyage')}?montee=1`)
+    expect(rows()).toHaveLength(0)
+    expect(screen.queryByTestId('climb-detail')).toBeNull()
+    expect(state.overview?.climbs).toBeUndefined()
+  })
+
+  it('opens a stage’s climb from the map layer, bringing the column into view', () => {
+    state.trip = trip(['1', '2'])
+    state.weather = weatherFor(['1', '2'])
+    renderPage(stagePath('1'))
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: -200 } as DOMRect)
+    act(() => state.overview?.climbs.layer.onOpen(2))
+    expect(screen.getByTestId('climb-detail').getAttribute('data-climb')).toBe('2')
+    expect(screen.getByTestId('location').textContent).toBe(stagePath('1', '?montee=2'))
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }))
+  })
+
+  it('has the list and the layer on a trip of one stage, drawn as a solo ride', () => {
+    state.trip = trip(['1'])
+    state.weather = weatherFor(['1'])
+    renderPage()
+    expect(rows()).toHaveLength(2)
+    expect(state.map?.climbLayer).toBeTruthy()
+    fireEvent.click(rows()[0])
+    expect(screen.getByTestId('climb-detail')).toBeTruthy()
+    expect(screen.getByTestId('location').textContent).toBe(
+      `${paths.trip('np', 'voyage')}?montee=1`
+    )
   })
 })

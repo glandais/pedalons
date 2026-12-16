@@ -40,6 +40,9 @@ import { useHideTrackKey } from '@/hooks/useHideTrackKey'
 import { getOverlayBg } from '@/lib/colors'
 import { multiTrackStroke, slopeColor, useMapPalette } from '@/lib/mapPalette'
 import { TraceLegendControl, type TraceOption } from '../map/TraceLegend'
+import { ClimbLayer } from './climbs/ClimbLayer'
+import { CLIMB_LAYERS, isClimbFeature } from './climbs/climbLayers'
+import { useClimbLegendLayers } from './climbs/useClimbLegendLayers'
 import { TraceLayers } from '../map/TraceLayers'
 // maplibre-gl CSS is provided by maplibre-theme in index.css
 
@@ -98,6 +101,8 @@ export interface ChosenTrace extends Pick<
   | 'forecastWinds'
   | 'windLegend'
   | 'overlays'
+  | 'climbLayer'
+  | 'focus'
   | 'kmMarkers'
   | 'fullscreenPath'
   | 'waypointSelection'
@@ -207,6 +212,8 @@ export function RoutesMapView({
   const [cursor, setCursor] = useState<string>('grab')
   // The waypoint under the pointer, with a chosen trace
   const [hoveredWaypoint, setHoveredWaypoint] = useState<number | null>(null)
+  // A climb's halo or badge under the pointer, with a chosen trace
+  const [overClimb, setOverClimb] = useState(false)
 
   // Press "h" (or the map control) to hide the traces and their markers, revealing the basemap
   const [tracksHidden, toggleTracksHidden] = useHideTrackKey()
@@ -320,6 +327,8 @@ export function RoutesMapView({
     onMapMoveEnd,
     onChartMoveStart,
     onChartMoveComplete,
+    focusRange,
+    resetRange,
   } = useMapChartZoomSync(chosenRoute?.route ?? NO_ROUTE, ROUTES_FIT_PADDING)
   // « Tous » must not keep the interval the previous group's profile was zoomed on. The profile
   // carries `chartRef` in both branches, so the handle is still there when the chosen trace goes away;
@@ -345,6 +354,43 @@ export function RoutesMapView({
       mapRef.current?.fitBounds(frameBounds, { padding: ROUTES_FIT_PADDING, duration: 300 })
     }
   }, [frameId, frameBounds, mapRef])
+
+  // The climbs of the chosen child's route (WEB-340): a layer in the legend, and the zoom on the open
+  // one. None on « Tous », for a child without route or for a route without climb.
+  const climbLayer = chosenRoute ? chosen?.climbLayer : undefined
+  const climbLayerOptions = useClimbLegendLayers(climbLayer)
+  // Mounted (layers and hits) only for a route that has climbs
+  const hasClimbLayer = !!climbLayer && climbLayer.refs.length > 0
+  const climbFocus = chosenRoute ? chosen?.focus : undefined
+  // Declared after the framing and the profile's reset, which a change of child plays first. The map
+  // is created asynchronously: a climb open from the start (`?montee=2`) waits for `onLoad`.
+  const [mapReady, setMapReady] = useState(false)
+  // The loading branch unmounts the map: a map created afterwards has not loaded
+  useEffect(() => {
+    if (isLoading) setMapReady(false)
+  }, [isLoading])
+  const zoom = useRef({ focusRange, resetRange })
+  zoom.current = { focusRange, resetRange }
+  const focusedFor = useRef<string | null>(null)
+  const focusMin = climbFocus?.min
+  const focusMax = climbFocus?.max
+  const focusTrack = climbFocus?.trackIndex
+  useEffect(() => {
+    if (!mapReady) return
+    if (focusMin === undefined || focusMax === undefined) {
+      // The child changed: the framing has already redone the camera, no second fit
+      const reset = focusedFor.current !== null && focusedFor.current === chosenItemId
+      focusedFor.current = null
+      if (!reset) return
+      const frame = requestAnimationFrame(() => zoom.current.resetRange())
+      return () => cancelAnimationFrame(frame)
+    }
+    focusedFor.current = chosenItemId
+    const frame = requestAnimationFrame(() =>
+      zoom.current.focusRange(focusMin, focusMax, focusTrack)
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [mapReady, chosenItemId, focusMin, focusMax, focusTrack])
 
   const visibleRoutes = useMemo(
     () => routesData.filter((r) => !hiddenItemIds.has(r.itemId)),
@@ -413,9 +459,19 @@ export function RoutesMapView({
     (event: MapLayerMouseEvent) => {
       // With a chosen trace a click picks a waypoint or nothing: the choice is made in the page's bar
       if (hasChosen) {
-        const id = event.features?.[0]?.id
+        // A waypoint wins over a climb under it
+        const id = event.features?.find((f) => !isClimbFeature(f))?.id
         const waypoint = typeof id === 'number' ? chosenWaypoints[id] : undefined
-        onWaypointSelect?.(waypoint ? { waypoint, from: 'map' } : null)
+        if (waypoint) {
+          onWaypointSelect?.({ waypoint, from: 'map' })
+          return
+        }
+        const number = event.features?.find(isClimbFeature)?.properties?.number
+        if (climbLayer && typeof number === 'number') {
+          climbLayer.onOpen(number)
+          return
+        }
+        onWaypointSelect?.(null)
         return
       }
       if (!mapRef.current) return
@@ -428,7 +484,15 @@ export function RoutesMapView({
         handlePolylineClick(clickedId)
       }
     },
-    [hasChosen, chosenWaypoints, onWaypointSelect, routesData, handlePolylineClick, mapRef]
+    [
+      hasChosen,
+      chosenWaypoints,
+      onWaypointSelect,
+      climbLayer,
+      routesData,
+      handlePolylineClick,
+      mapRef,
+    ]
   )
 
   // Handle mouse enter on route layers
@@ -442,6 +506,7 @@ export function RoutesMapView({
   const handleMouseLeave = useCallback(() => {
     if (hasChosen) {
       setHoveredWaypoint(null)
+      setOverClimb(false)
       return
     }
     setCursor('grab')
@@ -455,9 +520,10 @@ export function RoutesMapView({
   const handleMapMouseMove = useCallback(
     (event: MapLayerMouseEvent) => {
       if (hasChosen) {
-        const featureId = event.features?.[0]?.id
+        const featureId = event.features?.find((f) => !isClimbFeature(f))?.id
         const hovered = typeof featureId === 'number' ? featureId : null
         setHoveredWaypoint((previous) => (previous === hovered ? previous : hovered))
+        setOverClimb(!!event.features?.some(isClimbFeature))
       }
       // A zoom or pan the other view drives (the profile's gesture, its induced move) is no hover
       if (mapMoving.current || chartMoving.current) return
@@ -501,6 +567,9 @@ export function RoutesMapView({
     // The casing first, so the trace is drawn over it, then the chevrons over both.
     // With a chosen trace the waypoints' symbol layers go up with it, or it would cover them.
     for (const layerId of [
+      // The chosen child's climb halos go first, so they stay right under its casing: Layer's
+      // `beforeId` is applied during render, while the trace is still where the previous child left it
+      ...(hasChosen && hasClimbLayer ? CLIMB_LAYERS : []),
       `line-${highlightedItemIdOnMap}-casing`,
       `line-${highlightedItemIdOnMap}`,
       // The dashed layer exists for the chosen trace only
@@ -511,7 +580,7 @@ export function RoutesMapView({
     ]) {
       if (map.getLayer(layerId)) map.moveLayer(layerId)
     }
-  }, [highlightedItemIdOnMap, hasChosen, mapRef])
+  }, [highlightedItemIdOnMap, hasChosen, hasClimbLayer, mapRef])
 
   // The lit trace's profile, as every profile of the site (docs/LEDGER_*.md WEB-283): coloured by
   // the grade in the theme's tone — never by the trace's colour, which is the basemap's —, with the
@@ -650,9 +719,12 @@ export function RoutesMapView({
   // Interactive layer IDs for hover detection
   const interactiveLayerIds = useMemo(() => {
     // A chosen trace is not picked on the map: only its waypoints are
-    if (hasChosen) return chosenRoute ? [WAYPOINT_HIT_LAYER] : []
+    if (hasChosen)
+      return chosenRoute && !tracksHidden
+        ? [WAYPOINT_HIT_LAYER, ...(hasClimbLayer ? CLIMB_LAYERS : [])]
+        : []
     return routesData.map((r) => `line-${r.itemId}`)
-  }, [hasChosen, chosenRoute, routesData])
+  }, [hasChosen, chosenRoute, hasClimbLayer, tracksHidden, routesData])
 
   if (isLoading) {
     return (
@@ -739,7 +811,10 @@ export function RoutesMapView({
             bounds: frameBounds ?? undefined,
             fitBoundsOptions: { padding: ROUTES_FIT_PADDING },
           }}
-          cursor={hasChosen ? (hoveredWaypoint !== null ? 'pointer' : undefined) : cursor}
+          cursor={
+            hasChosen ? (hoveredWaypoint !== null || overClimb ? 'pointer' : undefined) : cursor
+          }
+          onLoad={() => setMapReady(true)}
           // The camera and the profile follow one another with a chosen trace
           onMoveStart={chosenRoute ? onMapMoveStart : undefined}
           onMoveEnd={chosenRoute ? onMapMoveEnd : undefined}
@@ -754,6 +829,7 @@ export function RoutesMapView({
             content={hasChosen ? chosenLegend : winds ? windLegend : undefined}
             traces={traceOptions}
             onTraceToggle={toggleTrace}
+            layers={climbLayerOptions}
             subject={
               chosen?.label && chosenRoute && traceOptions
                 ? { label: chosen.label, distance: chosenRoute.distance }
@@ -831,6 +907,15 @@ export function RoutesMapView({
                   </Fragment>
                 )
               })}
+
+              {/* The chosen child's climbs, their halos under the chosen trace's casing */}
+              {chosenRoute && climbLayer && hasClimbLayer && (
+                <ClimbLayer
+                  tracks={chosenRoute.route.tracks}
+                  {...climbLayer}
+                  beforeId={`line-${chosenRoute.itemId}-casing`}
+                />
+              )}
 
               {/* The credit of what colours the traces, on a source of its own (as RouteTrackMap) */}
               {creditHtml && (

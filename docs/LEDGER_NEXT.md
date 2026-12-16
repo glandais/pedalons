@@ -26,7 +26,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
-- [ ] **P2** [`MOB-266`](ledger/MOB/MOB-266.md) Sortie et étape dans l'app : couche des montées et détail, montées sur « Tous » (M)
+- [ ] **P2** [`MOB-266`](ledger/MOB/MOB-266.md) Sortie et étape dans l'app : couche des montées et détail, montées sur « Tous » (M) · *tests*
 - [ ] **P2** [`MOB-264`](ledger/MOB/MOB-264.md) Fiche parcours : couche des montées dans la légende du plein écran et détail d'une montée (M) · *tests*
 - [ ] **P2** [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page (L)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
@@ -458,7 +458,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
-- **P2** [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous »
 - **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes
 - **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés
 - **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie)
@@ -471,11 +470,11 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
 
+- **P2** [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous »
 - **P2** [`WEB-339`](ledger/WEB/WEB-339.md) Page d'un parcours : couche des montées dans la légende et détail d'une montée
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
-- **P2** [`MOB-266`](ledger/MOB/MOB-266.md) Sortie et étape dans l'app : couche des montées et détail, montées sur « Tous »
 - **P2** [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage
 - **P2** [`MOB-256`](ledger/MOB/MOB-256.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
@@ -485,6 +484,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
+- **P2** [`MOB-266`](ledger/MOB/MOB-266.md) Sortie et étape dans l'app : couche des montées et détail, montées sur « Tous »
 - **P2** [`MOB-264`](ledger/MOB/MOB-264.md) Fiche parcours : couche des montées dans la légende du plein écran et détail d'une montée
 
 ## Recettes à faire

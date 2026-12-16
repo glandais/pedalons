@@ -1,16 +1,9 @@
 import type { Page } from '@playwright/test'
-import type { ClimbDto, TrackDto } from '../src/api/dto'
+import type { TrackDto } from '../src/api/dto'
 import { newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
-import {
-  newRoute,
-  routePath,
-  showMap,
-  stubBasemap,
-  trackLength,
-  windingTrack,
-} from './support/routes'
-import { pageHydrated } from './support/ui'
+import { climbsOf, newRoute, routePath, showMap, stubBasemap, windingTrack } from './support/routes'
+import { clientNavigate } from './support/ui'
 
 /**
  * The climbs of a route's page (docs/LEDGER_*.md WEB-339): the « Cols et montées » layer of the
@@ -25,47 +18,6 @@ import { pageHydrated } from './support/ui'
 test.beforeEach(async ({ page }) => {
   await stubBasemap(page)
 })
-
-async function clientNavigate(page: Page, path: string) {
-  await page.goto('/')
-  await pageHydrated(page)
-  await page.evaluate((to) => {
-    window.history.pushState(null, '', to)
-    window.dispatchEvent(new PopStateEvent('popstate'))
-  }, path)
-}
-
-/** Two climbs on the track: 20 to 40 % of its length at 6 %, then 60 to 80 % at 4 then 9 %. */
-function climbsOf(track: TrackDto): ClimbDto[] {
-  const length = trackLength(track)
-  const at = (share: number) => Math.round(length * share)
-  const part = (from: number, to: number, grade: number) => ({
-    startDistance: at(from),
-    endDistance: at(to),
-    elevationGain: Math.round((grade * (at(to) - at(from))) / 100),
-    grade,
-  })
-  return [
-    {
-      startDistance: at(0.2),
-      endDistance: at(0.4),
-      elevationGain: 120,
-      averageGradient: 6,
-      maxGradient: 7,
-      category: 'CAT3',
-      name: 'Col des Essais',
-      parts: [part(0.2, 0.4, 6)],
-    },
-    {
-      startDistance: at(0.6),
-      endDistance: at(0.8),
-      elevationGain: 130,
-      averageGradient: 6.5,
-      maxGradient: 10,
-      parts: [part(0.6, 0.7, 4), part(0.7, 0.8, 9)],
-    },
-  ]
-}
 
 async function routeWithClimbs(page: Page, label: string) {
   const owner = await newUser(unique('Admin montées'))

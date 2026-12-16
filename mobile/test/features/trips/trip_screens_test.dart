@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/config/paths.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
@@ -25,6 +27,8 @@ import 'package:pedalons/features/trips/presentation/pages/stage_detail_page.dar
 import 'package:pedalons/features/trips/presentation/pages/trip_detail_page.dart';
 import 'package:pedalons/features/trips/presentation/widgets/stage_card.dart';
 import 'package:pedalons/features/trips/presentation/widgets/trip_map.dart';
+import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
+import 'package:pedalons/features/trips/providers/trip_tracks_provider.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,6 +37,17 @@ import '../../support/localization.dart';
 import '../rides/ride_fixtures.dart';
 import '../routes/route_fixtures.dart';
 import 'trip_fixtures.dart';
+
+/// Des géométries données d'avance, à la place du chargement par lots.
+class _FixedTracks extends TripTracksController {
+  _FixedTracks(super.ref, super.key, Map<String, RouteDetailDto> geometries) {
+    state = TripTracksState(
+      geometries: geometries,
+      requested: geometries.length,
+      total: geometries.length,
+    );
+  }
+}
 
 /// S24-1, S24-6, S25-2 et S25-4 — les deux écrans montés en entier.
 ///
@@ -1573,6 +1588,317 @@ void main() {
       expect(inWeather(find.textContaining('Prévision du')), findsOneWidget);
       expect(find.text('Voir la fiche complète'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  // ───────────────────────────── « Cols et montées » (ledger `MOB-266`)
+
+  group('cols et montées', () {
+    setUp(() => RouteMap.debugSkipNativeMap = true);
+    tearDown(() => RouteMap.debugSkipNativeMap = false);
+
+    ClimbDto climbOf(int from, {String? name, int gain = 120}) => ClimbDto(
+      startDistance: from,
+      endDistance: from + 2000,
+      elevationGain: gain,
+      averageGradient: 5,
+      maxGradient: 8,
+      parts: const <ClimbPartDto>[],
+      name: name,
+    );
+
+    RouteDetailDto routeOf(String slug, List<ClimbDto> climbs) =>
+        fixtureRouteDetail(
+          slug: slug,
+          tracks: <TrackDto>[
+            TrackDto(
+              line: GeoJsonLineString(
+                type: GeoJsonLineStringTypeType.lineString,
+                coordinates: <List<double>>[
+                  for (int i = 0; i <= 20; i++)
+                    <double>[
+                      4,
+                      47 + i * 0.009,
+                      300 + (i % 10) * 20,
+                      i * 1000.0,
+                    ],
+                ],
+              ),
+              climbs: climbs,
+            ),
+          ],
+        );
+
+    final Map<String, RouteDetailDto> routes = <String, RouteDetailDto>{
+      'gtmc-j1': routeOf('gtmc-j1', <ClimbDto>[
+        climbOf(2000, name: 'Folin', gain: 130),
+        climbOf(8000),
+      ]),
+      'gtmc-j2': routeOf('gtmc-j2', <ClimbDto>[climbOf(4000, gain: 110)]),
+    };
+
+    // Trois étapes : deux avec parcours, la dernière sans.
+    final TripDto trip = fixtureTrip(
+      stages: <TripStageDto>[
+        fixtureStage(index: 1, route: fixtureStageRoute(slug: 'gtmc-j1')),
+        fixtureStage(index: 2, route: fixtureStageRoute(slug: 'gtmc-j2')),
+        fixtureStage(index: 3),
+      ],
+    );
+
+    List<Override> overrides() => <Override>[
+      for (final MapEntry<String, RouteDetailDto> e in routes.entries)
+        routeDetailProvider(RouteKey(teamSlug: 'n-peloton', routeSlug: e.key))
+            .overrideWith((Ref ref) async => e.value),
+      appConfigProvider.overrideWith(
+        (Ref ref) => Completer<ConfigDto>().future,
+      ),
+      mapStyleProvider.overrideWith(
+        (Ref ref, Brightness b) =>
+            const AsyncValue<ResolvedMapStyle?>.data(null),
+      ),
+    ];
+
+    Future<void> openStageAt(
+      WidgetTester tester,
+      String stageSlug, {
+      int? initialClimb,
+    }) async {
+      tester.view.physicalSize = const Size(402 * 3, 6000 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        app(
+          trip,
+          overrides: overrides(),
+          home: StageDetailPage(
+            teamSlug: trip.team.slug,
+            tripSlug: trip.slug,
+            stageSlug: stageSlug,
+            initialClimb: initialClimb,
+          ),
+        ),
+      );
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    testWidgets('l\'étape : une ligne ouvre la feuille de détail', (
+      WidgetTester tester,
+    ) async {
+      await openStageAt(tester, 'j1');
+      final Finder disclosure = find.byKey(keys.trip.stageClimbs);
+      expect(disclosure, findsOneWidget);
+      await tester.tap(
+        find.descendant(of: disclosure, matching: find.text('Cols et montées')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.byKey(keys.routeDetail.climbRow(1)));
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+    });
+
+    testWidgets('l\'étape : ?montee=N ouvre la feuille ; hors liste, rien', (
+      WidgetTester tester,
+    ) async {
+      await openStageAt(tester, 'j1', initialClimb: 2);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+    });
+
+    testWidgets('l\'étape : un numéro hors de la liste n\'ouvre rien', (
+      WidgetTester tester,
+    ) async {
+      await openStageAt(tester, 'j1', initialClimb: 7);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
+    });
+
+    group('« Tous » du voyage', () {
+      Future<GoRouter> openAll(WidgetTester tester, TripDto t) async {
+        tester.view.physicalSize = const Size(402 * 3, 8000 * 3);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final TripKey tripKey = TripKey(
+          teamSlug: t.team.slug,
+          tripSlug: t.slug,
+        );
+        final GoRouter router = GoRouter(
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/',
+              builder: (BuildContext _, GoRouterState _) =>
+                  TripDetailPage(teamSlug: t.team.slug, tripSlug: t.slug),
+            ),
+            for (final TripStageDto st in t.stages)
+              GoRoute(
+                path: Paths.stage(t.team.slug, t.slug, st.slug),
+                builder: (BuildContext _, GoRouterState state) =>
+                    Text('étape ${state.uri}', key: const Key('stagePage')),
+              ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              ...overrides(),
+              commentRepositoryProvider.overrideWithValue(
+                _StubCommentRepository(),
+              ),
+              sharedPreferencesProvider.overrideWithValue(prefs),
+              tripRepositoryProvider.overrideWithValue(
+                _StubTripRepository(t)
+                  ..permissions = permissionsFor(member: true),
+              ),
+              teamRepositoryProvider.overrideWithValue(
+                _StubTeamRepository(member: true),
+              ),
+              tripTracksProvider.overrideWith(
+                (Ref ref, TripKey k) => _FixedTracks(
+                  ref,
+                  k,
+                  <String, RouteDetailDto>{
+                    for (final String slug in routes.keys) slug: routes[slug]!,
+                  },
+                ),
+              ),
+            ],
+            child: MaterialApp.router(
+              theme: PedalonsTheme.build(Brightness.light),
+              routerConfig: router,
+            ),
+          ),
+        );
+        for (int i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(tripKey.tripSlug, t.slug);
+        return router;
+      }
+
+      testWidgets('le résumé, une carte par étape, « Pas de parcours »', (
+        WidgetTester tester,
+      ) async {
+        await openAll(tester, trip);
+
+        final Finder overview = find.byKey(keys.trip.climbsOverview);
+        expect(overview, findsOneWidget);
+        expect(
+          find.descendant(
+            of: overview,
+            matching: find.text('Cols et montées du voyage'),
+          ),
+          findsOneWidget,
+        );
+        // 3 montées, 1 nommée, 130 + 120 + 110 de dénivelé en montée.
+        final String summary = tester
+            .widget<Text>(find.byKey(keys.trip.climbsSummary))
+            .data!;
+        expect(summary, contains('3 montées'));
+        expect(summary, contains('1 col'));
+        expect(summary, contains('360'));
+
+        expect(find.byKey(keys.trip.climbsStage('s1')), findsOneWidget);
+        expect(find.byKey(keys.trip.climbsStage('s2')), findsOneWidget);
+        expect(find.byKey(keys.trip.climbsRow('s1', 2)), findsOneWidget);
+        expect(find.byKey(keys.trip.climbsRow('s2', 1)), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(keys.trip.climbsStage('s3')),
+            matching: find.text('Pas de parcours'),
+          ),
+          findsOneWidget,
+        );
+        // Après les étapes, avant les personnes inscrites.
+        final double top = tester.getTopLeft(overview).dy;
+        expect(
+          top,
+          greaterThan(
+            tester.getTopLeft(find.byKey(keys.trip.stagesSection)).dy,
+          ),
+        );
+        expect(
+          top,
+          lessThan(tester.getTopLeft(find.byKey(keys.trip.participants)).dy),
+        );
+      });
+
+      testWidgets('toucher une montée pousse l\'étape, avec ?montee=N', (
+        WidgetTester tester,
+      ) async {
+        await openAll(tester, trip);
+        await tester.tap(find.byKey(keys.trip.climbsRow('s1', 2)));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('stagePage')), findsOneWidget);
+        expect(
+          find.text(
+            'étape ${Paths.stage('n-peloton', trip.slug, 'j1')}?montee=2',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('un voyage d\'une étape : pas de section', (
+        WidgetTester tester,
+      ) async {
+        await openAll(
+          tester,
+          fixtureTrip(
+            stages: <TripStageDto>[
+              fixtureStage(
+                index: 1,
+                stageCount: 1,
+                route: fixtureStageRoute(slug: 'gtmc-j1'),
+              ),
+            ],
+          ),
+        );
+        expect(find.byKey(keys.trip.climbsOverview), findsNothing);
+      });
+
+      testWidgets('une étape sans géométrie n\'affiche pas « Aucune montée »', (
+        WidgetTester tester,
+      ) async {
+        final RouteDetailDto removed = routes.remove('gtmc-j2')!;
+        addTearDown(() => routes['gtmc-j2'] = removed);
+        await openAll(tester, trip);
+        expect(find.byKey(keys.trip.climbsStage('s1')), findsOneWidget);
+        expect(find.byKey(keys.trip.climbsStage('s2')), findsNothing);
+        expect(find.text('Aucune montée'), findsNothing);
+      });
+
+      testWidgets('texte agrandi : les cartes empilées ne débordent pas', (
+        WidgetTester tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await openAll(tester, trip);
+        expect(find.byKey(keys.trip.climbsRow('s1', 2)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('aucune montée : pas de section', (
+        WidgetTester tester,
+      ) async {
+        routes
+          ..['gtmc-j1'] = routeOf('gtmc-j1', const <ClimbDto>[])
+          ..['gtmc-j2'] = routeOf('gtmc-j2', const <ClimbDto>[]);
+        addTearDown(() {
+          routes['gtmc-j1'] = routeOf('gtmc-j1', <ClimbDto>[
+            climbOf(2000, name: 'Folin', gain: 130),
+            climbOf(8000),
+          ]);
+          routes['gtmc-j2'] = routeOf('gtmc-j2', <ClimbDto>[
+            climbOf(4000, gain: 110),
+          ]);
+        });
+        await openAll(tester, trip);
+        expect(find.byKey(keys.trip.climbsOverview), findsNothing);
+      });
     });
   });
 }

@@ -33,10 +33,15 @@ import '../../../participants/providers/participant_list_provider.dart';
 import '../../../participants/presentation/widgets/participants_sheet.dart';
 import '../../../routes/presentation/gps_export_runner.dart';
 import '../../../routes/presentation/widgets/gps_button.dart';
+import '../../../routes/domain/route_climbs.dart';
+import '../../../routes/domain/shown_route.dart';
+import '../../../routes/domain/track_key.dart';
 import '../../../routes/domain/track_surfaces.dart';
+import '../../../routes/presentation/widgets/climb_detail_sheet.dart';
 import '../../../tags/presentation/content_tags.dart';
 import '../../../teams/domain/publication_timing.dart';
 import '../../domain/group_title.dart';
+import '../../domain/ride_climb_columns.dart';
 import '../../domain/ride_weather_display.dart';
 import '../../domain/ride_weather_map.dart';
 import '../../domain/ride_form.dart' show practiceOf;
@@ -49,6 +54,7 @@ import '../../providers/ride_registration_controller.dart';
 import '../../providers/ride_scroll_target_provider.dart';
 import '../../providers/ride_weather_provider.dart';
 import '../widgets/registration_failure_banner.dart';
+import '../widgets/ride_climbs_overview.dart';
 import '../widgets/ride_departure_block.dart';
 import '../widgets/ride_group_bar.dart';
 import '../widgets/ride_group_participants_section.dart';
@@ -116,6 +122,7 @@ class RideDetailPage extends ConsumerWidget {
     this.groupId,
     this.showAll = false,
     this.scrollToWeather = false,
+    this.initialClimb,
     this.now,
   });
 
@@ -132,6 +139,12 @@ class RideDetailPage extends ConsumerWidget {
   /// `?tab=weather` ([kRideGroupWeatherTab]) : défiler jusqu'à la météo une
   /// fois la page chargée.
   final bool scrollToWeather;
+
+  /// `?montee=N` : la feuille de cette montée (à partir de 1) du parcours de
+  /// la vue, le même lien que le site (ledger `MOB-266`). Sur une sortie à
+  /// plusieurs groupes il ne vaut qu'avec [groupId] — le site réécrit
+  /// l'adresse nue avec le groupe —, et ne survit pas à un changement de vue.
+  final int? initialClimb;
 
   /// Un instant, pour les tests ; maintenant sinon.
   final DateTime? now;
@@ -150,6 +163,7 @@ class RideDetailPage extends ConsumerWidget {
         groupId: groupId,
         showAll: showAll,
         scrollToWeather: scrollToWeather,
+        initialClimb: initialClimb,
         now: now,
       ),
       loading: () => const _RideDetailSkeleton(),
@@ -168,6 +182,7 @@ class _RideDetailContent extends ConsumerStatefulWidget {
     this.groupId,
     this.showAll = false,
     this.scrollToWeather = false,
+    this.initialClimb,
     this.now,
   });
 
@@ -176,6 +191,7 @@ class _RideDetailContent extends ConsumerStatefulWidget {
   final String? groupId;
   final bool showAll;
   final bool scrollToWeather;
+  final int? initialClimb;
   final DateTime? now;
 
   @override
@@ -216,6 +232,10 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// Le lien ouvrait un groupe que la sortie n'a pas (ou plus) : « Tous »,
   /// sous un bandeau, jusqu'au premier choix.
   bool _unknownGroup = false;
+
+  /// `?montee=N` n'ouvre la feuille qu'une fois, et jamais après un choix de
+  /// vue : il ne survit pas à un changement de groupe (ledger `MOB-266`).
+  bool _initialClimbOpened = false;
 
   /// `?tab=weather` : le défilement vers la météo reste à faire.
   late bool _weatherScrollPending = widget.scrollToWeather;
@@ -261,9 +281,75 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   }
 
   @override
+  void didUpdateWidget(_RideDetailContent old) {
+    super.didUpdateWidget(old);
+    // Un autre `?montee=N` sur la même page (un lien rouvert) ouvre sa feuille.
+    if (old.initialClimb != widget.initialClimb) _initialClimbOpened = false;
+  }
+
+  @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Le parcours que `?montee=N` désigne : celui du groupe du lien (sortie à
+  /// plusieurs groupes, tant que la vue est restée sur lui), ou l'unique
+  /// parcours d'une sortie solo ou sans groupe. `null` sur l'adresse nue d'une
+  /// sortie à plusieurs groupes : le numéro y désignerait la montée d'un autre
+  /// groupe pour toute autre personne.
+  String? get _initialClimbSlug {
+    if (ride.groups.length < 2) return rideClimbSlug(ride, null);
+    final String? asked = widget.groupId;
+    final RideGroupDto? view = _viewGroup;
+    if (asked == null || view == null || view.id != asked) return null;
+    return view.routeSlug;
+  }
+
+  /// Ouvre une fois la feuille de `?montee=N`, après le cadre, quand le
+  /// parcours est chargé et que le numéro est dans sa liste.
+  void _maybeOpenInitialClimb() {
+    final int? n = widget.initialClimb;
+    final String? slug = _initialClimbSlug;
+    if (_initialClimbOpened || n == null || slug == null) return;
+    final RouteDetailDto? route = ref
+        .watch(rideRouteGeometryProvider(_climbRouteRef(slug)))
+        .value;
+    if (route == null) return;
+    if (n < 1 || n > routeClimbRefs(route.tracks).length) return;
+    _initialClimbOpened = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _showClimb(route, slug, n);
+    });
+  }
+
+  RouteRef _climbRouteRef(String slug) => RouteRef(
+    teamSlug: ride.team.slug,
+    rideSlug: rideKey.rideSlug,
+    routeSlug: slug,
+  );
+
+  void _showClimb(RouteDetailDto route, String slug, int n) => showClimbDetail(
+    context,
+    route: route.shown,
+    number: n,
+    trackKey: RouteKey(teamSlug: ride.team.slug, routeSlug: slug),
+  );
+
+  /// Une montée touchée sur « Tous » : la vue de son groupe, puis, une fois
+  /// la page sur elle, la feuille de la montée (ledger `MOB-266`). La vue est
+  /// un état de la page : le retour système quitte la page, comme `MOB-244`.
+  void _openClimbOfGroup(RideGroupDto group, int n) {
+    final String? slug = group.routeSlug;
+    if (slug == null) return;
+    _selectView(group.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final RouteDetailDto? route = ref
+          .read(rideRouteGeometryProvider(_climbRouteRef(slug)))
+          .value;
+      if (route != null) _showClimb(route, slug, n);
+    });
   }
 
   /// La météo se demande-t-elle ? Toujours, sauf pour une sortie annulée.
@@ -368,6 +454,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     final String? shown = _viewGroup?.id;
     if (id == shown && !_unknownGroup) return;
     final bool viaAll = id == null || shown == null;
+    _initialClimbOpened = true;
     setState(() {
       _view = id;
       _cursor = null;
@@ -388,6 +475,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// la personne regarde la carte qu'elle vient de recolorer (le site garde
   /// la position).
   void _openLayer(RideGroupDto group) {
+    _initialClimbOpened = true;
     setState(() {
       _view = group.id;
       _cursor = null;
@@ -484,6 +572,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       }
     }
     _maybeScrollToWeather();
+    _maybeOpenInitialClimb();
     // Captures des stores seulement : le détail cadré sur ses cartes de
     // groupe, que la météo au départ pousse sous la carte.
     if (screenshotTakePush('rideGroups')) _scrollToGroups = true;
@@ -1024,6 +1113,14 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             onViewTeam: teamLinkOf(context, ride.team),
             now: widget.now,
           ),
+        ),
+      ),
+      // Les montées de chaque parcours, avant la météo (ledger `MOB-266`).
+      SliverToBoxAdapter(
+        child: RideClimbsOverview(
+          rideKey: rideKey,
+          ride: ride,
+          onOpen: _openClimbOfGroup,
         ),
       ),
       if (weatherState != null)

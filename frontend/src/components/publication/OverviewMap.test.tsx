@@ -90,6 +90,7 @@ function show(
     childChosen?: boolean
     kmMarkers?: boolean
     onLayer?: (c: string) => void
+    climbs?: React.ComponentProps<typeof OverviewMap>['climbs']
   } = {}
 ) {
   const onLayer = props.onLayer ?? vi.fn()
@@ -112,6 +113,7 @@ function show(
           onItemHover={() => {}}
           selectedItemId={null}
           onItemSelect={() => {}}
+          climbs={props.climbs}
         />
       </MemoryRouter>
     </MantineProvider>
@@ -131,6 +133,19 @@ describe('OverviewMap (WEB-328)', () => {
     expect(plain(screen.getByTestId('trip-map-mode').textContent)).toBe(
       'ÉtapesMétéoDifficultéPenteRevêtement'
     )
+  })
+
+  it("hands the child's climbs to the map with a child chosen only (WEB-340)", async () => {
+    const climbs = { layer: { refs: [] } as never, focus: { min: 1, max: 2 } }
+    show({ childChosen: true, climbs })
+    await screen.findByTestId('routes-map')
+    const chosen = state.map.chosen as Record<string, unknown>
+    expect(chosen.climbLayer).toBe(climbs.layer)
+    expect(chosen.focus).toBe(climbs.focus)
+    cleanup()
+    show({ childChosen: false, climbs })
+    await screen.findByTestId('routes-map')
+    expect(state.map.chosen).toBeUndefined()
   })
 
   it('keeps a mode of « Tous » to the page, and sends a layer to the child', async () => {

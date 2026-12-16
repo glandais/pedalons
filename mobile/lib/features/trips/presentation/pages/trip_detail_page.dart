@@ -41,6 +41,7 @@ import '../../../routes/presentation/widgets/route_section.dart';
 import '../../../routes/providers/route_detail_provider.dart';
 import '../../../teams/domain/publication_timing.dart';
 import '../../domain/trip_weather_map.dart';
+import '../widgets/trip_climbs_overview.dart';
 import '../../providers/trip_detail_provider.dart';
 import '../../providers/trip_participation_controller.dart';
 import '../../providers/trip_stage_selection_provider.dart';
@@ -442,6 +443,10 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
               _stageSummaries(ref, phase),
             ),
           ),
+        ),
+        // Les montées des étapes, sous les étapes (ledger `MOB-266`).
+        SliverToBoxAdapter(
+          child: TripClimbsOverview(tripKey: tripKey, trip: trip),
         ),
         SliverToBoxAdapter(
           child: KeyedSubtree(

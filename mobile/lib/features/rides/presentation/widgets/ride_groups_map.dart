@@ -20,14 +20,17 @@ import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/trace_legend.dart';
+import '../../../routes/domain/track_key.dart';
 import '../../../routes/domain/track_slope_colors.dart';
 import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/presentation/widgets/drawer_cursor.dart';
+import '../../../routes/presentation/widgets/route_climb_overlay.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
 import '../../../routes/presentation/widgets/trace_legend.dart';
 import '../../../routes/presentation/widgets/trace_profile.dart';
 import '../../../routes/presentation/widgets/waypoint_selection.dart';
 import '../../../routes/presentation/widgets/waypoint_sheet.dart';
+import '../../domain/ride_climb_columns.dart';
 import '../../domain/ride_route_layers.dart';
 import '../../domain/ride_weather_map.dart';
 import '../../domain/solo_group.dart';
@@ -293,6 +296,26 @@ class RideGroupsMap extends ConsumerWidget {
       neutral: (windMode && !likeRoute) || focus != null,
     );
 
+    // La couche « Cols et montées » du parcours de la vue (ledger `MOB-266`) :
+    // ses liserés passent sous le tracé, ses pastilles s'ajoutent aux autres.
+    final String? climbSlug = rideClimbSlug(ride, focus);
+    final RouteDetailDto? climbRoute = climbSlug == null
+        ? null
+        : geometries[climbSlug];
+    final RouteClimbOverlay climbs = climbRoute == null
+        ? RouteClimbOverlay.none
+        : watchRouteClimbOverlay(
+            context,
+            ref,
+            route: climbRoute.shown,
+            trackKey: RouteKey(teamSlug: ride.team.slug, routeSlug: climbSlug!),
+            palette: palette,
+          );
+    if (climbs.tracks.isNotEmpty) {
+      final int at = tracks.indexWhere((PdlMapTrack t) => t.id == climbSlug);
+      tracks.insertAll(at < 0 ? 0 : at, climbs.tracks);
+    }
+
     // L'emprise vient du serveur (`RoutesBulkResponse.extent`), pas d'un
     // parcours des sommets : elle arrive **avec** le premier lot, et couvre
     // déjà tous les parcours demandés — y compris ceux dont la géométrie est
@@ -390,6 +413,13 @@ class RideGroupsMap extends ConsumerWidget {
                 );
                 c.state = TraceOption.toggled(c.state, slug);
               },
+              layers: <TraceLayerOption>[
+                if (climbSlug != null)
+                  ?climbs.legendOption(
+                    ref,
+                    RouteKey(teamSlug: ride.team.slug, routeSlug: climbSlug),
+                  ),
+              ],
             )
           : null,
       // En plein écran, le tiroir « Profil » et le même interrupteur que sous
@@ -423,6 +453,8 @@ class RideGroupsMap extends ConsumerWidget {
         _cursor(geometries[selectedSlug]),
         tone,
         controller,
+        climbs,
+        climbRoute,
       ),
     );
 
@@ -532,6 +564,8 @@ class RideGroupsMap extends ConsumerWidget {
     PdlMapPoint? cursor,
     MapTone tone,
     PdlMapController? controller,
+    RouteClimbOverlay climbs,
+    RouteDetailDto? climbRoute,
   ) {
     // **La carte encastrée ne se manipule pas.** Elle vit au milieu d'une liste
     // qui défile : un pan y dispute le doigt au défilement de la page, et le
@@ -595,19 +629,55 @@ class RideGroupsMap extends ConsumerWidget {
             );
           },
           kmMarkers: kmMarkers,
-          markers: weatherMarkers,
+          markers: <PdlMapMarker>[...weatherMarkers, ...climbs.markers],
           revealTappedMarker: fullscreen,
-          onMarkerTapped: weatherMarkers.isEmpty
+          onMarkerTapped: weatherMarkers.isEmpty && climbs.markers.isEmpty
               ? null
-              : fullscreen
-              ? (String id) => openWeatherMapMarker(
-                  context,
-                  id,
-                  leg: windLeg!,
-                  units: units,
-                  timezone: ride.timezone,
-                )
-              : (String _) => PdlMapHero.openFullscreen(context),
+              : (String id) {
+                  // Une pastille de montée : la vignette n'a que « Agrandir »,
+                  // le plein écran ouvre le détail (ledger `MOB-266`).
+                  final int? climb = RouteClimbOverlay.markerNumber(id);
+                  if (climb != null) {
+                    if (!fullscreen) {
+                      PdlMapHero.openFullscreen(context);
+                    } else if (climbRoute != null) {
+                      openRouteClimbOnMap(
+                        context,
+                        ref,
+                        route: climbRoute.shown,
+                        trackKey: _climbKey(climbRoute),
+                        number: climb,
+                        fitController: controller,
+                      );
+                    }
+                    return;
+                  }
+                  if (!fullscreen) {
+                    PdlMapHero.openFullscreen(context);
+                  } else if (windLeg != null) {
+                    openWeatherMapMarker(
+                      context,
+                      id,
+                      leg: windLeg,
+                      units: units,
+                      timezone: ride.timezone,
+                    );
+                  }
+                },
+          onHighlightTapped: !fullscreen || climbs.tracks.isEmpty
+              ? null
+              : (String id) {
+                  final int? climb = RouteClimbOverlay.trackNumber(id);
+                  if (climb == null || climbRoute == null) return;
+                  openRouteClimbOnMap(
+                    context,
+                    ref,
+                    route: climbRoute.shown,
+                    trackKey: _climbKey(climbRoute),
+                    number: climb,
+                    fitController: controller,
+                  );
+                },
           cursor: cursor,
           styleUrl: styleUrl,
           credit: credit,
@@ -631,12 +701,24 @@ class RideGroupsMap extends ConsumerWidget {
           onTrackSelected: focusGroup != null
               ? (fullscreen ? null : (String? slug) => _tapFocused(slug))
               : (String? slug) {
-                  if (slug != null) selectRideRoute(ref, rideKey, ride, slug);
+                  if (slug == null) return;
+                  // Un liseré de montée n'est pas un parcours : sur la
+                  // vignette il ouvre le plein écran, il ne sélectionne rien.
+                  if (RouteClimbOverlay.trackNumber(slug) != null) {
+                    if (!fullscreen) PdlMapHero.openFullscreen(context);
+                    return;
+                  }
+                  selectRideRoute(ref, rideKey, ride, slug);
                 },
         ),
       ),
     );
   }
+
+  /// La clé d'état du parcours des montées : celle de sa fiche (ledger
+  /// `MOB-266`).
+  RouteKey _climbKey(RouteDetailDto route) =>
+      RouteKey(teamSlug: ride.team.slug, routeSlug: route.slug);
 
   /// Le toucher d'un tracé sur la vue d'un groupe : le groupe qui le roule,
   /// s'il n'est pas déjà celui de la vue.

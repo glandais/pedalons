@@ -1194,7 +1194,13 @@
     },
     "groupSwitchTo": "Switch to {group}",
     "groupLeaveLong": "Leave the group",
-    "privateTeamBanner": "This ride belongs to a private team: only its members can register and see who takes part."
+    "privateTeamBanner": "This ride belongs to a private team: only its members can register and see who takes part.",
+    "climbs": {
+      "title": "Climbs",
+      "byRouteHint": "In route order; tap one to open it in its group",
+      "none": "No climbs",
+      "noRoute": "No route"
+    }
   },
   "posts": {
     "title": "Posts",
@@ -1513,6 +1519,16 @@
       "purgeTitle": "Permanently delete the trip?",
       "purgeMessage": "Its stages, registrations, comments and files will be erased. This cannot be undone.",
       "purged": "Trip permanently deleted"
+    },
+    "climbs": {
+      "title": "Climbs on this trip",
+      "namedCount": {
+        "one": "{} named",
+        "other": "{} named"
+      },
+      "gain": "{gain} climbed",
+      "none": "No climbs",
+      "noRoute": "No route"
     }
   },
   "routes": {

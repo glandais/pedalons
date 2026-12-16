@@ -11,9 +11,16 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/widgets/detail_section.dart';
 import '../../../../keys.dart';
 import '../../../routes/domain/route_color_mode.dart';
+import '../../../routes/domain/route_climbs.dart';
+import '../../../routes/domain/shown_route.dart';
+import '../../../routes/domain/track_key.dart';
 import '../../../routes/domain/track_surfaces.dart';
+import '../../../routes/presentation/widgets/climb_detail_sheet.dart';
+import '../../../routes/presentation/widgets/route_climbs_section.dart';
+import '../../../routes/providers/route_detail_provider.dart' show RouteClimbs;
 import '../../../routes/presentation/widgets/route_waypoints_section.dart';
 import '../../../routes/presentation/widgets/waypoint_selection.dart';
+import '../../domain/ride_climb_columns.dart';
 import '../../domain/ride_route_layers.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
@@ -276,6 +283,7 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
                     _actions(ride, routeSlug),
                   ],
                   ..._waypoints(ride, routeSlug),
+                  ..._climbs(ride, rideClimbSlug(ride, focus)),
                 ],
               ),
             ),
@@ -333,6 +341,48 @@ class _RideRouteSectionState extends ConsumerState<RideRouteSection> {
           showHeader: false,
           onSelect: (String key, WaypointDto _) =>
               selection.select(key, move: PdlWaypointMove.center),
+        ),
+      ),
+    ];
+  }
+
+  /// « Cols et montées » du parcours de la vue, replié (ledger `MOB-266`) :
+  /// rien sans parcours, sans montée ni géométrie chargée, et rien sur
+  /// « Tous » ([climbSlug] nul), qui les range par parcours. Taper une ligne
+  /// ouvre sa feuille de détail ; l'état de la montée ouverte est celui de la
+  /// fiche du même parcours.
+  List<Widget> _climbs(RideDto ride, String? climbSlug) {
+    if (climbSlug == null) return const <Widget>[];
+    final RouteDetailDto? route = ref
+        .watch(
+          rideRouteGeometryProvider(
+            RouteRef(
+              teamSlug: ride.team.slug,
+              rideSlug: widget.rideKey.rideSlug,
+              routeSlug: climbSlug,
+            ),
+          ),
+        )
+        .value;
+    if (route == null) return const <Widget>[];
+    final ShownRoute shown = route.shown;
+    final int count = routeClimbRefs(shown.tracks).length;
+    if (count == 0) return const <Widget>[];
+    final RouteKey key = RouteKey(
+      teamSlug: ride.team.slug,
+      routeSlug: climbSlug,
+    );
+    return <Widget>[
+      const SizedBox(height: PdlSpacing.chipGap),
+      PdlDisclosure(
+        key: keys.rideRoute.climbs,
+        title: 'routes.climbsTitle'.tr(),
+        subtitles: <String>['routes.climbCount'.plural(count)],
+        child: RouteClimbsSection(
+          climbs: route.allClimbs,
+          showHeader: false,
+          onOpenClimb: (int n) =>
+              showClimbDetail(context, route: shown, number: n, trackKey: key),
         ),
       ),
     ];

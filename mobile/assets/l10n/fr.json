@@ -1194,7 +1194,13 @@
     },
     "groupSwitchTo": "Changer pour {group}",
     "groupLeaveLong": "Quitter le groupe",
-    "privateTeamBanner": "Cette sortie appartient à une équipe privée : seules ses personnes membres peuvent s'y inscrire et voir qui y participe."
+    "privateTeamBanner": "Cette sortie appartient à une équipe privée : seules ses personnes membres peuvent s'y inscrire et voir qui y participe.",
+    "climbs": {
+      "title": "Cols et montées",
+      "byRouteHint": "Dans l'ordre du parcours ; touchez une montée pour l'ouvrir dans son groupe",
+      "none": "Aucune montée",
+      "noRoute": "Pas de parcours"
+    }
   },
   "posts": {
     "title": "Publications",
@@ -1513,6 +1519,16 @@
       "purgeTitle": "Supprimer définitivement le voyage ?",
       "purgeMessage": "Ses étapes, les inscriptions, les commentaires et les fichiers seront effacés. Cette action est irréversible.",
       "purged": "Voyage supprimé définitivement"
+    },
+    "climbs": {
+      "title": "Cols et montées du voyage",
+      "namedCount": {
+        "one": "{} col",
+        "other": "{} cols"
+      },
+      "gain": "{gain} de dénivelé en montée",
+      "none": "Aucune montée",
+      "noRoute": "Pas de parcours"
     }
   },
   "routes": {

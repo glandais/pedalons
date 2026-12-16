@@ -114,6 +114,15 @@ class TripDetailKeys {
   final stageWaypoints = const _TripKey('stageWaypoints');
   final stageClimbs = const _TripKey('stageClimbs');
 
+  /// « Cols et montées du voyage » sur « Tous » (ledger `MOB-266`) : le
+  /// résumé, une carte par étape, une ligne par montée.
+  final climbsOverview = const _TripKey('climbsOverview');
+  final climbsSummary = const _TripKey('climbsSummary');
+  ValueKey<String> climbsStage(String stageId) =>
+      _TripKey('climbsStage_$stageId');
+  ValueKey<String> climbsRow(String stageId, int n) =>
+      _TripKey('climbsRow_${stageId}_$n');
+
   /// Les lieux de départ et d'arrivée du bloc de départ d'une étape, en liens
   /// d'itinéraire.
   final stageStartPlaceLink = const _TripKey('stageStartPlaceLink');

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { ClimbDto, TrackDto } from '@/api/dto'
 import {
+  CLIMB_FOCUS_MIN_MARGIN,
+  climbFocusRange,
   climbPoints,
   climbRefs,
   climbSections,
+  type ClimbRef,
   elevationAt,
   pointAt,
   roundGrade,
@@ -204,5 +207,34 @@ describe('climb geometry', () => {
       [2, 0, b],
       [3, 2, c],
     ])
+  })
+})
+
+describe('climbFocusRange (WEB-340)', () => {
+  const ref = (S: number, E: number, trackIndex = 0) =>
+    ({ number: 1, trackIndex, climb: { startDistance: S, endDistance: E } }) as ClimbRef
+
+  it('leaves at least the minimal margin around a short climb', () => {
+    expect(climbFocusRange(ref(5000, 6000), 50_000)).toEqual({
+      min: 5000 - CLIMB_FOCUS_MIN_MARGIN,
+      max: 6000 + CLIMB_FOCUS_MIN_MARGIN,
+      trackIndex: 0,
+    })
+  })
+
+  it('leaves 5 % of a long climb on each side', () => {
+    expect(climbFocusRange(ref(10_000, 30_000), 50_000)).toEqual({
+      min: 9_000,
+      max: 31_000,
+      trackIndex: 0,
+    })
+  })
+
+  it('stays inside the route, and keeps the track', () => {
+    expect(climbFocusRange(ref(100, 49_900, 2), 50_000)).toEqual({
+      min: 0,
+      max: 50_000,
+      trackIndex: 2,
+    })
   })
 })

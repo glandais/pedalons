@@ -10,3 +10,8 @@ export const climbFiltersSchema = z.object({
 })
 
 export const climbFiltersAlias = { climb: 'montee' } as const
+
+/** A path with `?montee=N` (or `&montee=N` when it already has a query). */
+export function withClimb(path: string, number: number): string {
+  return `${path}${path.includes('?') ? '&' : '?'}montee=${number}`
+}

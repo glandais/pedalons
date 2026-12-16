@@ -13,19 +13,21 @@ interface ClimbListProps {
   onOpen: (number: number) => void
   /** The section, for the page to bring into view when the detail closes. */
   sectionRef?: Ref<HTMLDivElement>
+  /** Room the page's sticky bar takes, so the section is not scrolled under it. */
+  scrollMarginTop?: string
 }
 
 /**
  * The climbs of a route, compact, on its page. Each row opens the climb's detail (ledger WEB-339):
  * a button, so the keyboard and assistive technology reach it.
  */
-export function ClimbList({ refs, open, onOpen, sectionRef }: ClimbListProps) {
+export function ClimbList({ refs, open, onOpen, sectionRef, scrollMarginTop }: ClimbListProps) {
   const { t } = useTranslation()
   const { elevation, formatDistance, config, grade } = useUnits()
   if (refs.length === 0) return null
 
   return (
-    <Box ref={sectionRef} data-testid="route-climbs">
+    <Box ref={sectionRef} data-testid="route-climbs" style={{ scrollMarginTop }}>
       <Title order={2} size="h4" mb="sm">
         {t('routes.detail.climbs.title')} ({refs.length})
       </Title>

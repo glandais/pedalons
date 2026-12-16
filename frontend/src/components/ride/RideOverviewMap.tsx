@@ -3,6 +3,7 @@ import type { ColorByOption } from '@/components/route/ColorByControl'
 import type { MapRouteItem } from '@/components/route/RoutesMapView'
 import {
   OverviewMap,
+  type OverviewMapProps,
   type OverviewAllModes,
   type OverviewLayerChild,
 } from '@/components/publication/OverviewMap'
@@ -40,6 +41,8 @@ export function RideOverviewMap({
   layerGroup?: RideMapLayerGroup
   /** On « Tous », a layer was asked for: the page goes to that group's address in this mode. */
   onLayer: (colorBy: ColorByOption) => void
+  /** The chosen group's climbs (WEB-340). */
+  climbs?: OverviewMapProps['climbs']
   /** The forecast's credit, owed while the wind colours the line. */
   attribution?: WeatherAttributionDto
   /** The ride's zone: the passages of the forecast's points read in it. */

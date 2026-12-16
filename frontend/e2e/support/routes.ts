@@ -1,5 +1,6 @@
 import type { Locator, Page, Response } from '@playwright/test'
 import type {
+  ClimbDto,
   LineElevationRequest,
   LineElevationResponse,
   RouterRequest,
@@ -509,6 +510,77 @@ export async function withTrackSurfaces(
       return route.fulfill({ response, json: body })
     }
   )
+}
+
+/**
+ * Two climbs on a track: 20 to 40 % of its length at 6 %, then 60 to 80 % at 4 then 9 %. The stack's
+ * routes have none (the worker that finds them is off): the browser is handed what it would have
+ * stored (docs/LEDGER_*.md WEB-339, WEB-340).
+ */
+export function climbsOf(track: TrackDto): ClimbDto[] {
+  const length = trackLength(track)
+  const at = (share: number) => Math.round(length * share)
+  const part = (from: number, to: number, grade: number) => ({
+    startDistance: at(from),
+    endDistance: at(to),
+    elevationGain: Math.round((grade * (at(to) - at(from))) / 100),
+    grade,
+  })
+  return [
+    {
+      startDistance: at(0.2),
+      endDistance: at(0.4),
+      elevationGain: 120,
+      averageGradient: 6,
+      maxGradient: 7,
+      category: 'CAT3',
+      name: 'Col des Essais',
+      parts: [part(0.2, 0.4, 6)],
+    },
+    {
+      startDistance: at(0.6),
+      endDistance: at(0.8),
+      elevationGain: 130,
+      averageGradient: 6.5,
+      maxGradient: 10,
+      parts: [part(0.6, 0.7, 4), part(0.7, 0.8, 9)],
+    },
+  ]
+}
+
+/**
+ * Hands the browser the routes of `routeSlugs` with the two climbs of `climbsOf`: the bulk read the
+ * ride and trip pages make (`/routes/bulk?slug=…`) and the single read of each (a stage's). Only a
+ * read the browser sends is touched: reach the page by a client-side navigation (`clientNavigate`).
+ */
+export async function withRoutesClimbs(page: Page, teamSlug: string, routeSlugs: string[]) {
+  const withClimbs = (route: RouteDetailDto): RouteDetailDto =>
+    routeSlugs.includes(route.slug)
+      ? { ...route, tracks: route.tracks.map((track) => ({ ...track, climbs: climbsOf(track) })) }
+      : route
+  const bulk = `/api/teams/${teamSlug}/routes/bulk`
+  await page.route(
+    (url) => url.pathname === bulk,
+    async (handler) => {
+      if (handler.request().method() !== 'GET') return handler.continue()
+      const response = await handler.fetch()
+      const body = (await response.json()) as RoutesBulkResponse
+      body.routes = body.routes.map(withClimbs)
+      return handler.fulfill({ response, json: body })
+    }
+  )
+  for (const slug of routeSlugs) {
+    const single = `/api/teams/${teamSlug}/routes/${slug}`
+    await page.route(
+      (url) => url.pathname === single,
+      async (handler) => {
+        if (handler.request().method() !== 'GET') return handler.continue()
+        const response = await handler.fetch()
+        const body = (await response.json()) as RouteDetailDto
+        return handler.fulfill({ response, json: withClimbs(body) })
+      }
+    )
+  }
 }
 
 /** The length of a track: the measure (4th ordinate) of its last point. */

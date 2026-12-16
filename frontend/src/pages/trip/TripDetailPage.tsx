@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useNavigate, useParams, useSearchParams, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../../config/paths'
@@ -21,6 +21,10 @@ import { TripStageBar } from '@/components/trip/TripStageBar'
 import { TRIP_COMMENTS_ANCHOR, TripThreadLinks } from '@/components/trip/TripThreadLinks'
 import { ChildPanel } from '@/components/publication/ChildPanel'
 import { PlacesLine } from '@/components/publication/PlacesLine'
+import { useClimbView } from '@/hooks/useClimbView'
+import { ClimbDetail } from '@/components/route/climbs/ClimbDetail'
+import { ClimbList } from '@/components/route/climbs/ClimbList'
+import { ClimbPanel, PUBLICATION_COLUMN_WIDE } from '@/components/route/climbs/ClimbPanel'
 import { StatsCard } from '@/components/publication/StatsCard'
 import { CHILD_VIEW_SCROLL_MARGIN, useChildView } from '@/components/publication/useChildView'
 import { hasForecast } from '@/components/weather/weatherDisplay'
@@ -146,6 +150,27 @@ export function TripDetailPage() {
     : undefined
   const leg = shownStage ? stageWeather?.leg : singleLeg?.leg
   const weatherFocus = useWeatherFocus(shownStage?.id ?? onlyStage?.id ?? trip?.id, leg)
+
+  // The climbs of the route in view (WEB-340): the stage's, else a lone route's. A stage is shown by
+  // its address only, so the link needs no rewriting. The bulk read first, which the map draws the
+  // halos, badges and zoom from: the numbers and the geometry must come from the same read (the
+  // stage's own read, re-read by the change channel, may be ahead of it for a moment).
+  const climbRoute = shownStage
+    ? shownStage.route?.slug
+      ? (routesBySlug.get(shownStage.route.slug) ?? stageRoute.data)
+      : undefined
+    : solo
+      ? routesBySlug.get(solo.routeSlug)
+      : undefined
+  const mapBoxRef = useRef<HTMLDivElement>(null)
+  const sideRef = useRef<HTMLDivElement>(null)
+  const climbs = useClimbView({
+    tracks: climbRoute?.tracks,
+    distance: climbRoute?.distance,
+    wideQuery: PUBLICATION_COLUMN_WIDE,
+    mapBoxRef,
+    sideRef,
+  })
 
   // `#meteo`: a stage's view, and a trip of one stage (or none), unroll their weather below the map;
   // the link to it (a card, the app, `…/etapes/{slug}#meteo`) lands once the trip is read and the
@@ -383,134 +408,180 @@ export function TripDetailPage() {
           className={hasMap ? 'detail-layout' : 'detail-layout detail-layout--no-map'}
           mb={{ base: 'md', sm: 'lg' }}
         >
-          <Stack className="detail-side" gap="lg">
-            {shownStage ? (
-              <Box data-testid="trip-stage-view">
-                <Stack gap="md">
-                  <ChildPanel
-                    testId="stage-panel"
-                    title={shownStage.name}
-                    eyebrow={
-                      view.multiple
-                        ? t('trips.stage.position', {
-                            index: stages.findIndex((s) => s.id === shownStage.id) + 1,
-                            total: stages.length,
-                          })
-                        : t('trips.stage.label')
-                    }
-                    badges={
-                      trip.registered && (
-                        <Badge size="sm" color="primary" variant="light" style={{ flexShrink: 0 }}>
-                          {t('trips.stage.joined')}
-                        </Badge>
-                      )
-                    }
-                    // « GPS » first, for whoever reads, even once over or cancelled (WEB-286, WEB-327)
-                    gps={
-                      stageRouteSlug && (
-                        <GpsMenuButton
-                          teamSlug={team.slug}
-                          routeSlug={stageRouteSlug}
-                          route={stageRoute.data ?? routesBySlug.get(stageRouteSlug)}
-                          size="sm"
-                        />
-                      )
-                    }
-                  >
-                    <DepartureBlock
-                      date={shownStage.dateTime}
-                      zone={shownStage.timezone}
-                      place={shownStage.startPlace}
-                      placeAction={
-                        shownStage.startPlace && (
-                          <PlaceNotesInfo
-                            teamSlug={team.slug}
-                            placeId={shownStage.startPlace.id}
-                            placeName={shownStage.startPlace.name}
-                            enabled={shownStage.permissions.canEdit}
-                          />
-                        )
-                      }
-                    />
-                    <PlacesLine
-                      end={shownStage.endPlace}
-                      endAction={
-                        shownStage.endPlace && (
-                          <PlaceNotesInfo
-                            teamSlug={team.slug}
-                            placeId={shownStage.endPlace.id}
-                            placeName={shownStage.endPlace.name}
-                            enabled={shownStage.permissions.canEdit}
-                          />
-                        )
-                      }
-                    />
-                  </ChildPanel>
-                  <StatsCard
-                    timezone={shownStage.timezone}
-                    averageSpeed={shownStage.averageSpeed}
-                    distance={shownStage.route?.distance}
-                    elevationGain={shownStage.route?.elevationGain}
-                    arrival={leg && hasForecast(leg.status) ? leg.arrivalTime : undefined}
-                    testId="stage-stats"
-                  />
-                  <InstructionsBlock media={shownStage.media} testId="stage-instructions" />
-                </Stack>
-              </Box>
-            ) : (
+          <Stack
+            ref={sideRef}
+            className="detail-side"
+            gap="lg"
+            style={{ scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN }}
+          >
+            {/* An open climb's detail takes the whole column, on a computer (a sheet on a phone) */}
+            <ClimbPanel
+              placement="column"
+              wideQuery={PUBLICATION_COLUMN_WIDE}
+              opened={!!climbs.openRef}
+              label={climbs.label}
+              focusOnOpen={climbs.fromList}
+              onClose={climbs.close}
+            >
+              {climbs.openRef && climbRoute && (
+                <ClimbDetail
+                  climb={climbs.openRef}
+                  tracks={climbRoute.tracks}
+                  onBack={climbs.close}
+                />
+              )}
+            </ClimbPanel>
+            {!(climbs.wide && climbs.openRef) && (
               <>
-                <InstructionsBlock media={trip.media} testId="trip-instructions" />
-
-                <Box data-testid="trip-stages">
-                  <Title order={2} size="h4" mb="md">
-                    {t('trips.detail.stages.title')}
-                  </Title>
-                  {stages.length > 0 ? (
-                    <Stack gap="sm">
-                      {stages.map((stage, index) => (
-                        <TripStageCard
-                          key={stage.id}
-                          stage={stage}
-                          index={index}
-                          teamSlug={teamSlug!}
-                          tripSlug={trip.slug}
-                          onHover={solo ? undefined : highlight.hoverChild}
-                          isHighlighted={!solo && highlight.isChildLit(stage.id)}
-                          weather={
-                            weatherQuery.data?.stages.find((w) => w.stageId === stage.id)?.summary
+                {shownStage ? (
+                  <Box data-testid="trip-stage-view">
+                    <Stack gap="md">
+                      <ChildPanel
+                        testId="stage-panel"
+                        title={shownStage.name}
+                        eyebrow={
+                          view.multiple
+                            ? t('trips.stage.position', {
+                                index: stages.findIndex((s) => s.id === shownStage.id) + 1,
+                                total: stages.length,
+                              })
+                            : t('trips.stage.label')
+                        }
+                        badges={
+                          trip.registered && (
+                            <Badge
+                              size="sm"
+                              color="primary"
+                              variant="light"
+                              style={{ flexShrink: 0 }}
+                            >
+                              {t('trips.stage.joined')}
+                            </Badge>
+                          )
+                        }
+                        // « GPS » first, for whoever reads, even once over or cancelled (WEB-286, WEB-327)
+                        gps={
+                          stageRouteSlug && (
+                            <GpsMenuButton
+                              teamSlug={team.slug}
+                              routeSlug={stageRouteSlug}
+                              route={stageRoute.data ?? routesBySlug.get(stageRouteSlug)}
+                              size="sm"
+                            />
+                          )
+                        }
+                      >
+                        <DepartureBlock
+                          date={shownStage.dateTime}
+                          zone={shownStage.timezone}
+                          place={shownStage.startPlace}
+                          placeAction={
+                            shownStage.startPlace && (
+                              <PlaceNotesInfo
+                                teamSlug={team.slug}
+                                placeId={shownStage.startPlace.id}
+                                placeName={shownStage.startPlace.name}
+                                enabled={shownStage.permissions.canEdit}
+                              />
+                            )
                           }
-                          // A lone route's map is graded, not coloured: the bar would match nothing (WEB-324).
-                          trackStroke={solo ? undefined : trackStrokeOf(stage.id)}
                         />
-                      ))}
+                        <PlacesLine
+                          end={shownStage.endPlace}
+                          endAction={
+                            shownStage.endPlace && (
+                              <PlaceNotesInfo
+                                teamSlug={team.slug}
+                                placeId={shownStage.endPlace.id}
+                                placeName={shownStage.endPlace.name}
+                                enabled={shownStage.permissions.canEdit}
+                              />
+                            )
+                          }
+                        />
+                      </ChildPanel>
+                      <StatsCard
+                        timezone={shownStage.timezone}
+                        averageSpeed={shownStage.averageSpeed}
+                        distance={shownStage.route?.distance}
+                        elevationGain={shownStage.route?.elevationGain}
+                        arrival={leg && hasForecast(leg.status) ? leg.arrivalTime : undefined}
+                        testId="stage-stats"
+                      />
+                      <ClimbList
+                        refs={climbs.refs}
+                        open={climbs.open}
+                        onOpen={climbs.openFromList}
+                        sectionRef={climbs.listRef}
+                        scrollMarginTop={CHILD_VIEW_SCROLL_MARGIN}
+                      />
+                      <InstructionsBlock media={shownStage.media} testId="stage-instructions" />
                     </Stack>
-                  ) : (
-                    <Text c="dimmed">{t('trips.detail.stages.empty')}</Text>
-                  )}
-                </Box>
-              </>
-            )}
+                  </Box>
+                ) : (
+                  <>
+                    <InstructionsBlock media={trip.media} testId="trip-instructions" />
 
-            {/* Everyone who takes part in the trip, in every view: one joins the trip, not a stage */}
-            {trip.participantCount > 0 && (
-              <ParticipantsSection
-                source={{
-                  kind: 'trip',
-                  teamSlug: teamSlug!,
-                  tripSlug: trip.slug,
-                  teamName: trip.team.name,
-                }}
-                count={trip.participantCount}
-                titleId="trip-participants-title"
-                canSeeParticipants={!!permissions.canSeeParticipants}
-              />
+                    <Box data-testid="trip-stages">
+                      <Title order={2} size="h4" mb="md">
+                        {t('trips.detail.stages.title')}
+                      </Title>
+                      {stages.length > 0 ? (
+                        <Stack gap="sm">
+                          {stages.map((stage, index) => (
+                            <TripStageCard
+                              key={stage.id}
+                              stage={stage}
+                              index={index}
+                              teamSlug={teamSlug!}
+                              tripSlug={trip.slug}
+                              onHover={solo ? undefined : highlight.hoverChild}
+                              isHighlighted={!solo && highlight.isChildLit(stage.id)}
+                              weather={
+                                weatherQuery.data?.stages.find((w) => w.stageId === stage.id)
+                                  ?.summary
+                              }
+                              // A lone route's map is graded, not coloured: the bar would match nothing (WEB-324).
+                              trackStroke={solo ? undefined : trackStrokeOf(stage.id)}
+                            />
+                          ))}
+                        </Stack>
+                      ) : (
+                        <Text c="dimmed">{t('trips.detail.stages.empty')}</Text>
+                      )}
+                    </Box>
+                    <ClimbList
+                      refs={climbs.refs}
+                      open={climbs.open}
+                      onOpen={climbs.openFromList}
+                      sectionRef={climbs.listRef}
+                      scrollMarginTop={CHILD_VIEW_SCROLL_MARGIN}
+                    />
+                  </>
+                )}
+
+                {/* Everyone who takes part in the trip, in every view: one joins the trip, not a stage */}
+                {trip.participantCount > 0 && (
+                  <ParticipantsSection
+                    source={{
+                      kind: 'trip',
+                      teamSlug: teamSlug!,
+                      tripSlug: trip.slug,
+                      teamName: trip.team.name,
+                    }}
+                    count={trip.participantCount}
+                    titleId="trip-participants-title"
+                    canSeeParticipants={!!permissions.canSeeParticipants}
+                  />
+                )}
+              </>
             )}
           </Stack>
 
           {/* One box in every view, `--solo` throughout so the height does not change from one view
             to the next, as on a ride (WEB-310, WEB-329). */}
           {hasMap && (
-            <Box className="detail-map detail-map--fill detail-map--solo">
+            <Box ref={mapBoxRef} className="detail-map detail-map--fill detail-map--solo">
               {lone ? (
                 // A lone route: its map, its profile, its Météo mode, and its own fullscreen map in
                 // the mode the line is in — the stage's, or the trip's when it has no stage (WEB-324).
@@ -534,6 +605,8 @@ export function TripDetailPage() {
                     )
                   }
                   heightVariant="sticky"
+                  climbLayer={climbs.layer}
+                  focus={climbs.focus}
                 />
               ) : (
                 <TripOverviewMap
@@ -551,6 +624,7 @@ export function TripDetailPage() {
                   onItemHover={highlight.hoverItem}
                   selectedItemId={highlight.selectedItemId}
                   onItemSelect={highlight.chooseItem}
+                  climbs={shownStage ? { layer: climbs.layer, focus: climbs.focus } : undefined}
                 />
               )}
             </Box>

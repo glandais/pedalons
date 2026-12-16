@@ -142,6 +142,16 @@ vi.mock('@/components/weather/WeatherCheckpointMarkers', () => ({
     </>
   ),
 }))
+// The climb's detail is ClimbDetail's own test: a stand-in with its back button (WEB-340)
+vi.mock('@/components/route/climbs/ClimbDetail', () => ({
+  ClimbDetail: ({ climb, onBack }: { climb: { number: number }; onBack: () => void }) => (
+    <div data-testid="climb-detail" data-climb={climb.number}>
+      <button data-testid="climb-back" onClick={onBack}>
+        ← Montées
+      </button>
+    </div>
+  ),
+}))
 vi.mock('@/components/comment', () => ({
   CommentSection: () => <div data-testid="comment-section" />,
 }))
@@ -1663,5 +1673,162 @@ describe('RideDetailPage — the join button stuck at the foot of a phone (WEB-3
     state.ride = ride({ groups: [group()] })
     renderPage()
     expect(stuck()).toBeNull()
+  })
+})
+
+describe('RideDetailPage — the climbs of the group in view (WEB-340)', () => {
+  const line = {
+    type: 'LineString',
+    coordinates: Array.from({ length: 6 }, (_, i) => [5, 45 + i * 0.09, 300, i * 10_000]),
+  }
+  const climbs = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      startDistance: 5000 + i * 20_000,
+      endDistance: 10_000 + i * 20_000,
+      length: 5000,
+      elevationGain: 300,
+      averageGrade: 6,
+      maxGrade: 9,
+    }))
+  const boucle = {
+    slug: 'boucle',
+    distance: 50_000,
+    waypoints: [],
+    tracks: [{ line, climbs: climbs(2) }],
+  }
+  const plat = { slug: 'plat', distance: 50_000, waypoints: [], tracks: [{ line, climbs: [] }] }
+
+  const wide = (on: boolean) =>
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: on && query.includes('min-width: 64em'),
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    )
+  const layer = () =>
+    (state.mapProps.chosen as { climbLayer?: { refs: unknown[]; open: number | null } } | undefined)
+      ?.climbLayer
+  const rows = () => screen.queryAllByTestId('route-climb-row')
+
+  beforeEach(() => {
+    state.team = member
+    state.weather = okWeather
+    state.join = vi.fn()
+    state.routes = new Map<string, unknown>([
+      ['boucle', boucle],
+      ['plat', plat],
+    ])
+    state.mapProps = {}
+    wide(true)
+  })
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  it('opens the detail in the column of the group the address names, the list back on « ← Montées »', async () => {
+    state.ride = two()
+    renderPage(groupUrl('g2', '?montee=2'))
+    expect(await screen.findByTestId('climb-detail')).toBeTruthy()
+    expect(screen.getByTestId('climb-detail').getAttribute('data-climb')).toBe('2')
+    // The detail takes the column's place
+    expect(screen.queryByTestId('group-panel')).toBeNull()
+    expect(layer()?.open).toBe(2)
+    fireEvent.click(screen.getByTestId('climb-back'))
+    expect(screen.queryByTestId('climb-detail')).toBeNull()
+    expect(screen.getByTestId('group-panel')).toBeTruthy()
+    expect(rows()).toHaveLength(2)
+    expect(router.location).toBe(groupUrl('g2'))
+  })
+
+  it('opens a row in the URL, and hands the map the layer', async () => {
+    state.ride = two()
+    renderPage(groupUrl('g1'))
+    await screen.findByTestId('routes-map')
+    expect(layer()?.refs).toHaveLength(2)
+    fireEvent.click(rows()[0])
+    expect(await screen.findByTestId('climb-detail')).toBeTruthy()
+    expect(router.location).toBe(groupUrl('g1', '?montee=1'))
+  })
+
+  it('leaves no « montee » in the bar’s addresses', () => {
+    state.ride = two()
+    renderPage(groupUrl('g1', '?montee=1'))
+    const hrefs = barLinks().map((a) => a.getAttribute('href'))
+    expect(hrefs.length).toBeGreaterThan(0)
+    for (const href of hrefs) expect(href).not.toContain('montee')
+  })
+
+  it('has the list on a solo ride', async () => {
+    state.ride = ride({ groups: [group()] })
+    renderPage()
+    await screen.findByTestId('route-map')
+    expect(rows()).toHaveLength(2)
+  })
+
+  it('has neither a list nor a layer on « Tous », and ignores ?montee there', async () => {
+    state.ride = two()
+    renderPage(`${paths.ride('np', 'sortie')}?montee=1`)
+    await screen.findByTestId('routes-map')
+    expect(rows()).toHaveLength(0)
+    expect(screen.queryByTestId('climb-detail')).toBeNull()
+    expect(layer()).toBeUndefined()
+  })
+
+  it('has no list for a group without route, nor for a route without climb', async () => {
+    state.ride = two({
+      groups: [
+        group({ routeSlug: undefined }),
+        group({ id: 'g2', name: 'Cool', routeSlug: 'plat' }),
+      ],
+    })
+    renderPage(groupUrl('g1', '?montee=1'))
+    await screen.findByTestId('routes-map')
+    expect(rows()).toHaveLength(0)
+    expect(screen.queryByTestId('climb-detail')).toBeNull()
+    cleanup()
+    renderPage(groupUrl('g2'))
+    await screen.findByTestId('routes-map')
+    expect(rows()).toHaveLength(0)
+  })
+
+  it('opens the reader’s group at its own address when a row is pressed on the bare one', async () => {
+    state.ride = registeredIn('g2')
+    renderPage()
+    expect(screen.getByTestId('group-panel')).toBeTruthy()
+    fireEvent.click(rows()[1])
+    expect(await screen.findByTestId('climb-detail')).toBeTruthy()
+    expect(router.location).toBe(groupUrl('g2', '?montee=2'))
+    // A replace: back does not return to the bare address
+    act(() => router.navigate(-1))
+    expect(router.location).toBe(groupUrl('g2', '?montee=2'))
+  })
+
+  it('brings the column into view when a climb opens from the map, as from the list', async () => {
+    state.ride = two()
+    renderPage(groupUrl('g1'))
+    await screen.findByTestId('routes-map')
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    // The column's top is above the screen
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: -200 } as DOMRect)
+    const onOpen = (state.mapProps.chosen as { climbLayer: { onOpen: (n: number) => void } })
+      .climbLayer.onOpen
+    act(() => onOpen(1))
+    expect(await screen.findByTestId('climb-detail')).toBeTruthy()
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }))
+  })
+
+  it('opens a sheet over the page, without zoom, below the column’s width', async () => {
+    wide(false)
+    state.ride = two()
+    renderPage(groupUrl('g1', '?montee=1'))
+    expect(await screen.findByTestId('climb-detail')).toBeTruthy()
+    // The page keeps its column behind the sheet
+    expect(screen.getByTestId('group-panel')).toBeTruthy()
+    expect((state.mapProps.chosen as { focus?: unknown }).focus).toBeNull()
   })
 })

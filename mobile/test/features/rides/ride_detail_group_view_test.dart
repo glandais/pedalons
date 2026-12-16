@@ -279,6 +279,7 @@ void main() {
     String? role,
     bool membershipPending = false,
     bool scrollToWeather = false,
+    int? initialClimb,
     DateTime? now,
     double height = 6000,
     List overrides = const [],
@@ -331,6 +332,7 @@ void main() {
             groupId: groupId,
             showAll: showAll,
             scrollToWeather: scrollToWeather,
+            initialClimb: initialClimb,
             now: now ?? _now,
           ),
         ),
@@ -2887,6 +2889,358 @@ void main() {
 
       expect(find.byKey(keys.rideGroup.notFound), findsOneWidget);
       expect(chipSelected(tester, keys.rideGroup.allChip), isTrue);
+    });
+  });
+  // ───────────────────────────── « Cols et montées » (ledger `MOB-266`)
+
+  group('cols et montées', () {
+    setUp(() => RideGroupsMap.debugSkipNativeMap = true);
+    tearDown(() => RideGroupsMap.debugSkipNativeMap = false);
+
+    ClimbDto climbOf(int from, {String? name}) => ClimbDto(
+      startDistance: from,
+      endDistance: from + 1000,
+      elevationGain: 80,
+      averageGradient: 5,
+      maxGradient: 8,
+      parts: const <ClimbPartDto>[],
+      name: name,
+    );
+
+    /// Un parcours de 30 km avec des montées nommées (ou non).
+    RouteDetailDto climbRoute(String slug, List<ClimbDto> climbs) =>
+        route().copyWith(
+          slug: slug,
+          id: 'r-$slug',
+          name: 'Parcours $slug',
+          tracks: <TrackDto>[
+            TrackDto(
+              line: GeoJsonLineString(
+                type: GeoJsonLineStringTypeType.lineString,
+                coordinates: <List<double>>[
+                  for (int i = 0; i <= 30; i++)
+                    <double>[5, 45 + i * 0.009, 300, i * 1000.0],
+                ],
+              ),
+              climbs: climbs,
+            ),
+          ],
+        );
+
+    final Map<String, RouteDetailDto> routes = <String, RouteDetailDto>{
+      'a': climbRoute('a', <ClimbDto>[
+        climbOf(2000, name: 'Col commun'),
+        climbOf(6000, name: 'Col Alpha'),
+      ]),
+      'b': climbRoute('b', <ClimbDto>[climbOf(3000, name: 'Col commun')]),
+      'plat': climbRoute('plat', const <ClimbDto>[]),
+    };
+
+    List climbOverrides(Map<String, RouteDetailDto> geometries) => [
+      // Le fond et le style de `mapOverrides`, sans son seul parcours.
+      ...mapOverrides().take(2),
+      rideRouteGeometryProvider.overrideWith(
+        (Ref ref, RouteRef r) => geometries[r.routeSlug] == null
+            ? const AsyncValue<RouteDetailDto>.loading()
+            : AsyncValue<RouteDetailDto>.data(geometries[r.routeSlug]!),
+      ),
+    ];
+
+    RideDto ride3({String? registeredGroupId}) => fixtureRide(
+      registeredGroupId: registeredGroupId,
+      groups: <RideGroupDto>[
+        fixtureGroup(id: 'g1', name: 'Rapide', routeSlug: 'a'),
+        fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1, routeSlug: 'a'),
+        fixtureGroup(
+          id: 'g3',
+          name: 'Tranquille',
+          sortOrder: 2,
+          routeSlug: 'b',
+        ),
+        fixtureGroup(id: 'g4', name: 'Balade', sortOrder: 3),
+      ],
+    );
+
+    Future<void> expandClimbs(WidgetTester tester) async {
+      final Finder disclosure = find.byKey(keys.rideRoute.climbs);
+      expect(disclosure, findsOneWidget);
+      await tester.tap(
+        find.descendant(of: disclosure, matching: find.text('Cols et montées')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    testWidgets('la vue d\'un groupe : liste repliée, une ligne ouvre la '
+        'feuille de détail', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather(),
+        ride: ride3(),
+        groupId: 'g1',
+        overrides: climbOverrides(routes),
+      );
+
+      final Finder disclosure = find.byKey(keys.rideRoute.climbs);
+      expect(disclosure, findsOneWidget);
+      expect(
+        find.descendant(of: disclosure, matching: find.text('2 montées')),
+        findsOneWidget,
+      );
+      // Repliée : les lignes ne sont pas construites.
+      expect(find.byKey(keys.routeDetail.climbRow(1)), findsNothing);
+
+      await expandClimbs(tester);
+      expect(find.text('Col Alpha'), findsOneWidget);
+      await tester.tap(find.byKey(keys.routeDetail.climbRow(2)));
+      await settle(tester);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+
+      await tester.tap(find.byKey(keys.routeDetail.climbDetailBack));
+      await settle(tester);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
+    });
+
+    testWidgets('un groupe sans parcours, ou un parcours sans montée : rien', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather(),
+        ride: ride3(),
+        groupId: 'g4',
+        overrides: climbOverrides(routes),
+      );
+      expect(find.byKey(keys.rideRoute.climbs), findsNothing);
+    });
+
+    testWidgets('un parcours sans montée : pas de liste', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather(),
+        ride: fixtureRide(
+          groups: <RideGroupDto>[
+            fixtureGroup(id: 'g1', name: 'Rapide', routeSlug: 'plat'),
+            fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1),
+          ],
+        ),
+        groupId: 'g1',
+        overrides: climbOverrides(routes),
+      );
+      expect(find.byKey(keys.rideRoute.climbs), findsNothing);
+    });
+
+    testWidgets('?montee=N sur le lien d\'un groupe ouvre la feuille, une '
+        'fois : changer de vue ne la rouvre pas', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather(),
+        ride: ride3(),
+        groupId: 'g1',
+        initialClimb: 2,
+        overrides: climbOverrides(routes),
+      );
+      await settle(tester);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+
+      await tester.tap(find.byKey(keys.routeDetail.climbDetailBack));
+      await settle(tester);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
+
+      await tapChip(tester, keys.rideGroup.groupChip('g3'));
+      await settle(tester);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
+      await tapChip(tester, keys.rideGroup.groupChip('g1'));
+      await settle(tester);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
+    });
+
+    testWidgets('?montee=N hors de la liste : rien', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather(),
+        ride: ride3(),
+        groupId: 'g1',
+        initialClimb: 9,
+        overrides: climbOverrides(routes),
+      );
+      await settle(tester);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
+    });
+
+    testWidgets('?montee=N sur l\'adresse nue d\'une sortie à plusieurs '
+        'groupes est ignoré', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather(),
+        ride: ride3(),
+        groupId: null,
+        showAll: true,
+        initialClimb: 1,
+        overrides: climbOverrides(routes),
+      );
+      await settle(tester);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
+    });
+
+    testWidgets('sortie solo : la liste et ?montee=N', (
+      WidgetTester tester,
+    ) async {
+      final RideDto solo = fixtureRide(
+        groups: <RideGroupDto>[
+          fixtureGroup(id: 'g1', name: 'Rapide', routeSlug: 'a'),
+        ],
+      );
+      await open(
+        tester,
+        weather(legs: <WeatherLegDto>[]),
+        ride: solo,
+        groupId: null,
+        initialClimb: 1,
+        overrides: climbOverrides(routes),
+      );
+      await settle(tester);
+      expect(find.byKey(keys.rideRoute.climbs), findsOneWidget);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+    });
+
+    group('« Tous »', () {
+      Future<void> openAll(
+        WidgetTester tester, {
+        RideDto? ride,
+        Map<String, RouteDetailDto>? geometries,
+      }) => open(
+        tester,
+        weather(),
+        ride: ride ?? ride3(),
+        groupId: null,
+        showAll: true,
+        overrides: climbOverrides(geometries ?? routes),
+      );
+
+      testWidgets('une section par parcours : groupes joints, col commun '
+          'dans chaque, « Pas de parcours »', (WidgetTester tester) async {
+        await openAll(tester);
+
+        final Finder overview = find.byKey(keys.ride.climbsOverview);
+        expect(overview, findsOneWidget);
+        Finder inOverview(Finder f) =>
+            find.descendant(of: overview, matching: f);
+        expect(inOverview(find.text('Cols et montées')), findsOneWidget);
+
+        // Deux groupes sur le même parcours : une seule colonne.
+        expect(find.byKey(keys.ride.climbsColumn('a')), findsOneWidget);
+        expect(inOverview(find.text('Rapide · Cool')), findsOneWidget);
+        expect(find.byKey(keys.ride.climbsColumn('b')), findsOneWidget);
+        // Le col commun apparaît dans chaque parcours : aucun rapprochement.
+        expect(inOverview(find.text('Col commun')), findsNWidgets(2));
+        expect(find.byKey(keys.ride.climbsRow('a', 2)), findsOneWidget);
+        expect(find.byKey(keys.ride.climbsRow('b', 1)), findsOneWidget);
+        // Un groupe sans parcours dit qu'il n'en a pas.
+        expect(find.byKey(keys.ride.climbsColumn('g4')), findsOneWidget);
+        expect(inOverview(find.text('Pas de parcours')), findsOneWidget);
+        // Aucun nom de membre.
+        expect(inOverview(find.textContaining('Membre')), findsNothing);
+        // Avant la météo, après les groupes.
+        expect(
+          tester.getTopLeft(overview).dy,
+          lessThan(tester.getTopLeft(find.byKey(keys.ride.weatherBlock)).dy),
+        );
+      });
+
+      testWidgets('un parcours sans montée : « Aucune montée »', (
+        WidgetTester tester,
+      ) async {
+        await openAll(
+          tester,
+          ride: fixtureRide(
+            groups: <RideGroupDto>[
+              fixtureGroup(id: 'g1', name: 'Rapide', routeSlug: 'a'),
+              fixtureGroup(
+                id: 'g2',
+                name: 'Cool',
+                sortOrder: 1,
+                routeSlug: 'plat',
+              ),
+            ],
+          ),
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(keys.ride.climbsColumn('plat')),
+            matching: find.text('Aucune montée'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('aucune montée nulle part, ou géométries pas chargées : pas '
+          'de section', (WidgetTester tester) async {
+        await openAll(
+          tester,
+          geometries: <String, RouteDetailDto>{'a': routes['plat']!},
+        );
+        expect(find.byKey(keys.ride.climbsOverview), findsNothing);
+      });
+
+      testWidgets('un parcours encore en chargement n\'a pas de colonne, ni '
+          '« Aucune montée »', (WidgetTester tester) async {
+        await openAll(
+          tester,
+          geometries: <String, RouteDetailDto>{'a': routes['a']!},
+        );
+        expect(find.byKey(keys.ride.climbsColumn('a')), findsOneWidget);
+        expect(find.byKey(keys.ride.climbsColumn('b')), findsNothing);
+        expect(find.text('Aucune montée'), findsNothing);
+      });
+
+      testWidgets('texte agrandi : les sections empilées ne débordent pas', (
+        WidgetTester tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await openAll(tester);
+        expect(find.byKey(keys.ride.climbsRow('a', 2)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('toucher une montée ouvre le premier groupe du parcours et '
+          'sa feuille', (WidgetTester tester) async {
+        await openAll(tester);
+        await tester.tap(find.byKey(keys.ride.climbsRow('b', 1)));
+        await settle(tester);
+        await settle(tester);
+
+        expect(
+          tester
+              .widget<PdlChip>(find.byKey(keys.rideGroup.groupChip('g3')))
+              .selected,
+          isTrue,
+        );
+        expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+      });
+
+      testWidgets(
+        'mon groupe, s\'il roule le parcours, plutôt que le premier',
+        (WidgetTester tester) async {
+          await openAll(tester, ride: ride3(registeredGroupId: 'g2'));
+          await tester.tap(find.byKey(keys.ride.climbsRow('a', 1)));
+          await settle(tester);
+          await settle(tester);
+
+          expect(
+            tester
+                .widget<PdlChip>(find.byKey(keys.rideGroup.groupChip('g2')))
+                .selected,
+            isTrue,
+          );
+          expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+        },
+      );
     });
   });
 }
