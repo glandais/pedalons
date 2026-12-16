@@ -368,6 +368,440 @@ export const useDeleteTeamWebhook = <TError = ErrorType<void | ErrorResponse>, T
   return useMutation(getDeleteTeamWebhookMutationOptions(options), queryClient)
 }
 /**
+ * Same rules as the announcements webhook: format read from the URL, https to a public address only, no URL keeps the current one. Posts the comments of the team's rides and trips (stages and replies included), never their author.
+ * @summary Create or change the team's comments webhook
+ */
+export const saveTeamCommentWebhook = (
+  teamSlug: string,
+  teamWebhookRequest: BodyType<TeamWebhookRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<TeamWebhookDto>(
+    {
+      url: `/api/teams/${teamSlug}/webhook/comments`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: teamWebhookRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSaveTeamCommentWebhookMutationKey = () => ['saveTeamCommentWebhook'] as const
+
+export const getSaveTeamCommentWebhookMutationOptions = <
+  TError = ErrorType<ErrorResponse | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveTeamCommentWebhook>>,
+    TError,
+    SaveTeamCommentWebhookMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveTeamCommentWebhook>>,
+  TError,
+  SaveTeamCommentWebhookMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSaveTeamCommentWebhookMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveTeamCommentWebhook>>,
+    SaveTeamCommentWebhookMutationVariables
+  > = (props) => {
+    const { teamSlug, data } = props ?? {}
+
+    return saveTeamCommentWebhook(teamSlug, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SaveTeamCommentWebhookMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveTeamCommentWebhook>>
+>
+export type SaveTeamCommentWebhookMutationBody = BodyType<TeamWebhookRequest>
+export type SaveTeamCommentWebhookMutationError = ErrorType<ErrorResponse | void>
+export type SaveTeamCommentWebhookMutationVariables = {
+  teamSlug: string
+  data: BodyType<TeamWebhookRequest>
+}
+
+/**
+ * Same rules as the announcements webhook: format read from the URL, https to a public address only, no URL keeps the current one. Posts the comments of the team's rides and trips (stages and replies included), never their author.
+ * @summary Create or change the team's comments webhook
+ */
+export const useSaveTeamCommentWebhook = <
+  TError = ErrorType<ErrorResponse | void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof saveTeamCommentWebhook>>,
+      TError,
+      SaveTeamCommentWebhookMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof saveTeamCommentWebhook>>,
+  TError,
+  SaveTeamCommentWebhookMutationVariables,
+  TContext
+> => {
+  return useMutation(getSaveTeamCommentWebhookMutationOptions(options), queryClient)
+}
+/**
+ * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
+ * @summary Get the team's comments webhook
+ */
+export const getTeamCommentWebhook = (
+  teamSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<TeamWebhookDto>(
+    { url: `/api/teams/${teamSlug}/webhook/comments`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getGetTeamCommentWebhookQueryKey = (teamSlug: string) => {
+  return [`/api/teams/${teamSlug}/webhook/comments`] as const
+}
+
+export const getGetTeamCommentWebhookQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetTeamCommentWebhookQueryKey(teamSlug)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTeamCommentWebhook>>> = ({ signal }) =>
+    getTeamCommentWebhook(teamSlug, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: teamSlug !== null && teamSlug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type GetTeamCommentWebhookQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTeamCommentWebhook>>
+>
+export type GetTeamCommentWebhookQueryError = ErrorType<void | ErrorResponse>
+
+/**
+ * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
+ * @summary Get the team's comments webhook
+ */
+export function useGetTeamCommentWebhook<
+  TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+          TError,
+          Awaited<ReturnType<typeof getTeamCommentWebhook>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
+ * @summary Get the team's comments webhook
+ */
+export function useGetTeamCommentWebhook<
+  TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+          TError,
+          Awaited<ReturnType<typeof getTeamCommentWebhook>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
+ * @summary Get the team's comments webhook
+ */
+export function useGetTeamCommentWebhook<
+  TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
+ * @summary Get the team's comments webhook
+ */
+export function useGetTeamCommentWebhook<
+  TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetTeamCommentWebhookQueryOptions(teamSlug, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
+ * @summary Get the team's comments webhook
+ */
+export const prefetchGetTeamCommentWebhookQuery = async <
+  TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  teamSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getGetTeamCommentWebhookQueryOptions(teamSlug, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
+/**
+ * @summary Remove the team's comments webhook
+ */
+export const deleteTeamCommentWebhook = (
+  teamSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/teams/${teamSlug}/webhook/comments`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getDeleteTeamCommentWebhookMutationKey = () => ['deleteTeamCommentWebhook'] as const
+
+export const getDeleteTeamCommentWebhookMutationOptions = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTeamCommentWebhook>>,
+    TError,
+    DeleteTeamCommentWebhookMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTeamCommentWebhook>>,
+  TError,
+  DeleteTeamCommentWebhookMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteTeamCommentWebhookMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTeamCommentWebhook>>,
+    DeleteTeamCommentWebhookMutationVariables
+  > = (props) => {
+    const { teamSlug } = props ?? {}
+
+    return deleteTeamCommentWebhook(teamSlug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeleteTeamCommentWebhookMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteTeamCommentWebhook>>
+>
+
+export type DeleteTeamCommentWebhookMutationError = ErrorType<void | ErrorResponse>
+export type DeleteTeamCommentWebhookMutationVariables = { teamSlug: string }
+
+/** @summary Remove the team's comments webhook */
+export const useDeleteTeamCommentWebhook = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteTeamCommentWebhook>>,
+      TError,
+      DeleteTeamCommentWebhookMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTeamCommentWebhook>>,
+  TError,
+  DeleteTeamCommentWebhookMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteTeamCommentWebhookMutationOptions(options), queryClient)
+}
+/**
+ * Posts a test message now and reports how the endpoint answered.
+ * @summary Send a test message to the team's comments webhook
+ */
+export const testTeamCommentWebhook = (
+  teamSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<TeamWebhookTestDto>(
+    { url: `/api/teams/${teamSlug}/webhook/comments/test`, method: 'POST', signal },
+    options
+  )
+}
+
+export const getTestTeamCommentWebhookMutationKey = () => ['testTeamCommentWebhook'] as const
+
+export const getTestTeamCommentWebhookMutationOptions = <
+  TError = ErrorType<ErrorResponse | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof testTeamCommentWebhook>>,
+    TError,
+    TestTeamCommentWebhookMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof testTeamCommentWebhook>>,
+  TError,
+  TestTeamCommentWebhookMutationVariables,
+  TContext
+> => {
+  const mutationKey = getTestTeamCommentWebhookMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof testTeamCommentWebhook>>,
+    TestTeamCommentWebhookMutationVariables
+  > = (props) => {
+    const { teamSlug } = props ?? {}
+
+    return testTeamCommentWebhook(teamSlug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type TestTeamCommentWebhookMutationResult = NonNullable<
+  Awaited<ReturnType<typeof testTeamCommentWebhook>>
+>
+
+export type TestTeamCommentWebhookMutationError = ErrorType<ErrorResponse | void>
+export type TestTeamCommentWebhookMutationVariables = { teamSlug: string }
+
+/**
+ * Posts a test message now and reports how the endpoint answered.
+ * @summary Send a test message to the team's comments webhook
+ */
+export const useTestTeamCommentWebhook = <
+  TError = ErrorType<ErrorResponse | void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof testTeamCommentWebhook>>,
+      TError,
+      TestTeamCommentWebhookMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof testTeamCommentWebhook>>,
+  TError,
+  TestTeamCommentWebhookMutationVariables,
+  TContext
+> => {
+  return useMutation(getTestTeamCommentWebhookMutationOptions(options), queryClient)
+}
+/**
  * Posts a test message now and reports how the endpoint answered.
  * @summary Send a test message to the team's webhook
  */

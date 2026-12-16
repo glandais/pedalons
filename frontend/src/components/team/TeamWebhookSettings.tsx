@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import type { UseMutationResult, QueryKey } from '@tanstack/react-query'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -23,9 +24,14 @@ import {
   useDeleteTeamWebhook,
   useTestTeamWebhook,
   getGetTeamWebhookQueryKey,
+  useGetTeamCommentWebhook,
+  useSaveTeamCommentWebhook,
+  useDeleteTeamCommentWebhook,
+  useTestTeamCommentWebhook,
+  getGetTeamCommentWebhookQueryKey,
 } from '@/api/endpoints/team-webhook/team-webhook'
 import { NotificationDeliveryStatus, TeamWebhookKind } from '@/api/dto'
-import type { TeamWebhookDto, TeamWebhookTestDto } from '@/api/dto'
+import type { TeamWebhookDto, TeamWebhookRequest, TeamWebhookTestDto } from '@/api/dto'
 import { languageNames, supportedLanguages, type SupportedLanguage } from '@/i18n'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { FormattedDateTime } from '@/components/common/FormattedDate'
@@ -57,34 +63,100 @@ interface TeamWebhookSettingsProps {
  * and an empty input on save keeps the current URL — the request simply omits it.
  */
 export function TeamWebhookSettings({ teamSlug }: TeamWebhookSettingsProps) {
-  const { t } = useTranslation()
   const { data } = useGetTeamWebhook(teamSlug)
+  const api: WebhookApi = {
+    save: useSaveTeamWebhook(),
+    remove: useDeleteTeamWebhook(),
+    test: useTestTeamWebhook(),
+    queryKey: getGetTeamWebhookQueryKey(teamSlug),
+  }
+  return <WebhookSection purpose="announcements" teamSlug={teamSlug} webhook={data} api={api} />
+}
+
+/**
+ * The team's optional second webhook, for the comments on its rides and trips
+ * (`/api/teams/{teamSlug}/webhook/comments`, ledger NOTIF-23). Same rules as the announcements'
+ * one, and the message never names whoever wrote the comment.
+ */
+export function TeamCommentWebhookSettings({ teamSlug }: TeamWebhookSettingsProps) {
+  const { data } = useGetTeamCommentWebhook(teamSlug)
+  const api: WebhookApi = {
+    save: useSaveTeamCommentWebhook(),
+    remove: useDeleteTeamCommentWebhook(),
+    test: useTestTeamCommentWebhook(),
+    queryKey: getGetTeamCommentWebhookQueryKey(teamSlug),
+  }
+  return <WebhookSection purpose="comments" teamSlug={teamSlug} webhook={data} api={api} />
+}
+
+type WebhookPurpose = 'announcements' | 'comments'
+
+interface WebhookApi {
+  save: UseMutationResult<TeamWebhookDto, unknown, { teamSlug: string; data: TeamWebhookRequest }>
+  remove: UseMutationResult<void, unknown, { teamSlug: string }>
+  test: UseMutationResult<TeamWebhookTestDto, unknown, { teamSlug: string }>
+  queryKey: QueryKey
+}
+
+interface WebhookSectionProps {
+  purpose: WebhookPurpose
+  teamSlug: string
+  webhook: TeamWebhookDto | undefined
+  api: WebhookApi
+}
+
+function WebhookSection({ purpose, teamSlug, webhook, api }: WebhookSectionProps) {
+  const { t } = useTranslation()
+  const comments = purpose === 'comments'
+  const titleId = useId()
 
   return (
-    <Box mt="xl" pt="xl" style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}>
-      <Title order={2} size="lg">
-        {t('teams.settings.webhook.title')}
+    // A named region: both blocks share their field labels, the title tells them apart.
+    <Box
+      component="section"
+      aria-labelledby={titleId}
+      mt="xl"
+      pt="xl"
+      style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
+    >
+      <Title order={2} size="lg" id={titleId}>
+        {comments ? t('teams.settings.commentWebhook.title') : t('teams.settings.webhook.title')}
       </Title>
       <Text size="sm" c="dimmed" mt="xs">
-        {t('teams.settings.webhook.description')}
+        {comments
+          ? t('teams.settings.commentWebhook.description')
+          : t('teams.settings.webhook.description')}
       </Text>
 
       {/* Keyed on the saved state so the form restarts from it after a save or a removal. */}
-      {data && (
+      {webhook && (
         <WebhookForm
-          key={`${data.configured}-${data.language}-${data.enabled}`}
+          key={`${webhook.configured}-${webhook.language}-${webhook.enabled}`}
+          purpose={purpose}
           teamSlug={teamSlug}
-          webhook={data}
+          webhook={webhook}
+          api={api}
         />
       )}
     </Box>
   )
 }
 
-function WebhookForm({ teamSlug, webhook }: { teamSlug: string; webhook: TeamWebhookDto }) {
+function WebhookForm({
+  purpose,
+  teamSlug,
+  webhook,
+  api,
+}: {
+  purpose: WebhookPurpose
+  teamSlug: string
+  webhook: TeamWebhookDto
+  api: WebhookApi
+}) {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
-  const queryKey = getGetTeamWebhookQueryKey(teamSlug)
+  const queryKey = api.queryKey
+  const comments = purpose === 'comments'
 
   const [url, setUrl] = useState('')
   const [language, setLanguage] = useState<SupportedLanguage>(
@@ -99,9 +171,9 @@ function WebhookForm({ teamSlug, webhook }: { teamSlug: string; webhook: TeamWeb
   const [testResult, setTestResult] = useState<TeamWebhookTestDto | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
-  const saveMutation = useSaveTeamWebhook()
-  const deleteMutation = useDeleteTeamWebhook()
-  const testMutation = useTestTeamWebhook()
+  const saveMutation = api.save
+  const deleteMutation = api.remove
+  const testMutation = api.test
 
   const trimmedUrl = url.trim()
   // The first save needs a URL; afterwards an empty field means "keep the current one".
@@ -202,7 +274,11 @@ function WebhookForm({ teamSlug, webhook }: { teamSlug: string; webhook: TeamWeb
       <Switch
         checked={enabled}
         onChange={(event) => setEnabled(event.currentTarget.checked)}
-        label={t('teams.settings.webhook.enabledLabel')}
+        label={
+          comments
+            ? t('teams.settings.commentWebhook.enabledLabel')
+            : t('teams.settings.webhook.enabledLabel')
+        }
         description={t('teams.settings.webhook.enabledHint')}
       />
 
@@ -279,8 +355,16 @@ function WebhookForm({ teamSlug, webhook }: { teamSlug: string; webhook: TeamWeb
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDelete}
-        title={t('teams.settings.webhook.removeTitle')}
-        message={t('teams.settings.webhook.removeWarning')}
+        title={
+          comments
+            ? t('teams.settings.commentWebhook.removeTitle')
+            : t('teams.settings.webhook.removeTitle')
+        }
+        message={
+          comments
+            ? t('teams.settings.commentWebhook.removeWarning')
+            : t('teams.settings.webhook.removeWarning')
+        }
         confirmText={t('teams.settings.webhook.remove')}
         variant="danger"
         isLoading={deleteMutation.isPending}

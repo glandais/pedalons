@@ -4,6 +4,7 @@ import fr.pedalons.dto.teams.response.MemberListResponse;
 import fr.pedalons.dto.teams.response.TeamWebhookDto;
 import fr.pedalons.dto.validation.ValidateSchema;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The « Administration » panel. The member split per role is on {@code team.memberCountByRole} and
@@ -26,4 +27,10 @@ public record TeamDashboardAdminDto(
                 "The team's webhook: configured, kind, enabled, lastStatus, lastAttemptAt. The URL"
                     + " only comes masked.",
             required = true)
-        TeamWebhookDto webhook) {}
+        TeamWebhookDto webhook,
+    @Schema(
+            description =
+                "The team's comments webhook (NOTIF-23), only when one is configured: same shape"
+                    + " as webhook. Absent: none.",
+            required = false)
+        @Nullable TeamWebhookDto commentWebhook) {}

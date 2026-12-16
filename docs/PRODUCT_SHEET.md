@@ -27,7 +27,7 @@
 | Agenda & publications | Rides and trips in an agenda ("Upcoming", "Earlier", "All"), posts in their own list; thumbnails, rows or map |
 | Team time zone | Events are entered and shown in the team's time zone |
 | Member directory | Team roster, opened to members by the admins |
-| Team webhook | Announcements posted to Slack, Discord, Mattermost or any https address |
+| Team webhook | Announcements posted to Slack, Discord, Mattermost or any https address; optionally, ride and trip comments to a second channel, without their author |
 | Domain aliases | A team served on its own hostname; signing in happens on the main site, then back to the team's site |
 | Free tier | A new team is free: up to 25 members (pending invitations count) and 20 saves a month of a route drawn in the planner (creations and edits; copies and GPX imports are not counted). Outside any unlocked team, 10 saves a month per person in the GPX tools. The platform admin unlocks a team by hand; teams that existed before the limits are unlocked. No payment yet |
 

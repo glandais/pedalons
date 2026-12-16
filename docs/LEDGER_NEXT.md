@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **159 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **161 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-74 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (18) et par surface de [recette](#recettes-à-faire) (61) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (19) et par surface de [recette](#recettes-à-faire) (62) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -283,9 +283,11 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 
+- [ ] **P2** [`NOTIF-24`](ledger/NOTIF/NOTIF-24.md) Le JSON générique du webhook d'équipe nomme la personne qui annule ou modifie une sortie (XS)
 - [ ] **P2** [`NOTIF-22`](ledger/NOTIF/NOTIF-22.md) L'annonce d'une sortie dans le canal d'équipe ne nomme pas ses groupes, celle d'un voyage pas sa fin (M) · *recette*
 - [ ] **P2** [`NOTIF-21`](ledger/NOTIF/NOTIF-21.md) Le webhook d'équipe parle au canal avec les phrases de l'e-mail d'une personne inscrite (S) · *recette*
-- [ ] **P3** [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam (M)
+- [ ] **P3** [`NOTIF-25`](ledger/NOTIF/NOTIF-25.md) Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe (S) · *decision*
+- [ ] **P3** [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam (M) · *tests*
 - [ ] **P3** [`NOTIF-11`](ledger/NOTIF/NOTIF-11.md) Rejouer `CoalesceRace` sur le correctif exact de `NOTIF-10`
 - [ ] **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail · *decision*
 - [ ] **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe · *recette*
@@ -448,6 +450,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours
 - **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
+- **P3** [`NOTIF-25`](ledger/NOTIF/NOTIF-25.md) Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe
 - **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
 - **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
 
@@ -472,6 +475,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 - **P2** [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous »
 - **P2** [`WEB-339`](ledger/WEB/WEB-339.md) Page d'un parcours : couche des montées dans la légende et détail d'une montée
+- **P3** [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
@@ -500,6 +504,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
+- **P3** [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
@@ -526,6 +531,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
+- **P3** [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
 
@@ -599,6 +605,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
 - **P2** [`NOTIF-22`](ledger/NOTIF/NOTIF-22.md) L'annonce d'une sortie dans le canal d'équipe ne nomme pas ses groupes, celle d'un voyage pas sa fin
 - **P2** [`NOTIF-21`](ledger/NOTIF/NOTIF-21.md) Le webhook d'équipe parle au canal avec les phrases de l'e-mail d'une personne inscrite
+- **P3** [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam
 - **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe
 - **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…

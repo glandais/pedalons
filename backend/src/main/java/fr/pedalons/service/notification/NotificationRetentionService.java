@@ -4,6 +4,7 @@ import fr.pedalons.enums.NotificationType;
 import fr.pedalons.repository.notification.NotificationDeliveryRepository;
 import fr.pedalons.repository.notification.NotificationEventRepository;
 import fr.pedalons.repository.notification.NotificationRepository;
+import fr.pedalons.repository.notification.TeamCommentWebhookDeliveryRepository;
 import fr.pedalons.repository.notification.TeamWebhookDeliveryRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -31,6 +32,7 @@ public class NotificationRetentionService {
   @Inject NotificationRepository notificationRepository;
   @Inject NotificationDeliveryRepository deliveryRepository;
   @Inject TeamWebhookDeliveryRepository webhookDeliveryRepository;
+  @Inject TeamCommentWebhookDeliveryRepository commentWebhookDeliveryRepository;
 
   /**
    * How long after its rendezvous an expired reminder stays in the inbox: long enough to be seen
@@ -89,6 +91,7 @@ public class NotificationRetentionService {
                 }
                 deliveryRepository.deleteByEventIds(ids);
                 webhookDeliveryRepository.deleteByEventIds(ids);
+                commentWebhookDeliveryRepository.deleteByEventIds(ids);
                 notificationRepository.deleteByEventIds(ids);
                 eventRepository.delete("id in ?1", ids);
                 return ids.size();

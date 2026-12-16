@@ -23,7 +23,7 @@ public record TeamWebhookDto(
     @Schema(description = "Message format, read from the URL") @Nullable TeamWebhookKind kind,
     @Schema(description = "Language the messages are written in", examples = "fr")
         @Nullable String language,
-    @Schema(description = "Whether announcements are posted", required = true) boolean enabled,
+    @Schema(description = "Whether messages are posted", required = true) boolean enabled,
     @Schema(description = "Outcome of the latest attempt")
         @Nullable NotificationDeliveryStatus lastStatus,
     @Schema(description = "Why the latest attempt failed, when it did") @Nullable String lastError,

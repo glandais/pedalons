@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$TeamWebhookDto {
 
 /// Whether the team has a webhook at all
- bool get configured;/// Whether announcements are posted
+ bool get configured;/// Whether messages are posted
  bool get enabled;/// The URL, masked: scheme, host and the last characters only
  String? get maskedUrl;/// Message format, read from the URL
  String? get kind;/// Language the messages are written in
@@ -235,7 +235,7 @@ class _TeamWebhookDto implements TeamWebhookDto {
 
 /// Whether the team has a webhook at all
 @override final  bool configured;
-/// Whether announcements are posted
+/// Whether messages are posted
 @override final  bool enabled;
 /// The URL, masked: scheme, host and the last characters only
 @override final  String? maskedUrl;

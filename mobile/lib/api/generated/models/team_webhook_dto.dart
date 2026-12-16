@@ -18,7 +18,7 @@ abstract class TeamWebhookDto with _$TeamWebhookDto {
     /// Whether the team has a webhook at all
     required bool configured,
 
-    /// Whether announcements are posted
+    /// Whether messages are posted
     required bool enabled,
 
     /// The URL, masked: scheme, host and the last characters only

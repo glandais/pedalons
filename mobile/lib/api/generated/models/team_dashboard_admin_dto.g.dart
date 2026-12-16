@@ -13,6 +13,9 @@ _TeamDashboardAdminDto _$TeamDashboardAdminDtoFromJson(
     json['newestMembers'] as Map<String, dynamic>,
   ),
   webhook: TeamWebhookDto.fromJson(json['webhook'] as Map<String, dynamic>),
+  commentWebhook: json['commentWebhook'] == null
+      ? null
+      : TeamWebhookDto.fromJson(json['commentWebhook'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$TeamDashboardAdminDtoToJson(
@@ -20,4 +23,5 @@ Map<String, dynamic> _$TeamDashboardAdminDtoToJson(
 ) => <String, dynamic>{
   'newestMembers': instance.newestMembers.toJson(),
   'webhook': instance.webhook.toJson(),
+  'commentWebhook': instance.commentWebhook?.toJson(),
 };

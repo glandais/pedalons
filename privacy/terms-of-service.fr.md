@@ -1,6 +1,6 @@
 # Conditions d'utilisation
 
-**Dernière mise à jour : 14 décembre 2026**
+**Dernière mise à jour : 16 décembre 2026**
 
 ## 1. Acceptation des conditions
 
@@ -19,7 +19,7 @@ Pedalons est une plateforme de gestion d'équipes cyclistes permettant de :
 - Publier des petites annonces au sein de votre équipe (objets à vendre, à louer ou recherchés), lorsque cette fonction est activée pour votre équipe. Pedalons ne fait qu'héberger l'annonce : il n'est partie à aucune vente ou location, ne traite aucun paiement et ne vérifie ni les annonces ni les objets
 - Vous abonner à vos sorties et voyages depuis une application de calendrier externe, via un lien personnel. Quiconque détient ce lien peut lire ces événements sans se connecter : ne le partagez pas, et régénérez-le s'il a circulé
 - Connecter des appareils et services GPS (Hammerhead Karoo, Garmin, Wahoo) et y envoyer vos itinéraires
-- Recevoir des notifications sur l'activité de vos équipes, dans l'application et, selon vos réglages, par e-mail ou en push. Les personnes qui administrent une équipe peuvent aussi relayer ses annonces vers un service de messagerie externe, comme Slack ou Discord
+- Recevoir des notifications sur l'activité de vos équipes, dans l'application et, selon vos réglages, par e-mail ou en push. Les personnes qui administrent une équipe peuvent aussi relayer ses annonces et les commentaires de ses sorties et voyages vers un service de messagerie externe, comme Slack ou Discord
 - Inviter des personnes dans votre équipe par e-mail, si vous y avez le rôle Administrateur. N'invitez que des personnes qui s'attendent à être contactées par votre équipe. Personne ne devient membre sans avoir accepté l'invitation
 
 Selon les réglages de votre équipe, les autres membres peuvent voir la liste des membres de l'équipe (noms et photos, et, si l'équipe ouvre son trombinoscope, rôles et dates d'arrivée).

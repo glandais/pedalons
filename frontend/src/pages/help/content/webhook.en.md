@@ -1,6 +1,6 @@
 You need the Administrator role. A webhook is an address that Slack, Discord or Mattermost gives you to receive messages in a channel: the team then posts its announcements there by itself. First create this address in your chat app (its help explains how) and keep it at hand.
 
-What is announced: new rides, new trips and new posts, cancellations of rides and trips, and changes of a ride's date or start place. Nothing else is sent.
+What is announced: new rides, new trips and new posts, cancellations of rides and trips, and changes of a ride's date or start place. Nothing else is sent. Comments have their own optional webhook: see below.
 
 ## Connect the webhook
 
@@ -21,7 +21,18 @@ Tap **Send a test message**: a message goes to the channel right away, and the r
 
 ![the result of a successful test message](webhook-test)
 
-The **Last attempt** line (**Last delivery:** on the site) tells you how the last announcement went: **Delivered**, **Failed**, **Pending**, **Sending** or **Skipped**. On a failure, the cause is shown below. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
+The **Last attempt** line (**Last delivery:** on the site) tells you how the last message sent by this webhook went: **Delivered**, **Failed**, **Pending**, **Sending** or **Skipped**. On a failure, the cause is shown below. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
+
+## Relay comments to another channel
+
+A second, optional webhook posts the comments to a separate channel. It is set up like the first: on the site, the **Comments webhook** section follows the **Webhook** section; in the app, it is the **Comments webhook** row. The settings are the same: **Webhook URL**, **Language**, **Send comments**, **Save** and **Send a test message**.
+
+- Comments on rides, trips and their stages are relayed, replies included. Posts, routes and drafts are not.
+- Each message gives the ride or trip (with its date), the comment's text and a link to reply. The name of whoever wrote it is never sent: the channel may be read outside the team.
+- The text is sent as is, even for a private team, cut at 1,500 characters.
+- The message goes out about two minutes after it is written: a comment deleted before then is not sent. Once sent, it stays in the channel, even if it is deleted or hidden by moderation afterwards.
+
+<!-- capture: webhook-comments-form — The Comments webhook section, with the address masked -->
 
 ## The address stays secret
 
@@ -29,8 +40,8 @@ Anyone who knows the address can write in your channel, so it is never shown in 
 
 ## Pause or delete
 
-- To pause the announcements, turn off **Send announcements**, then save: the address is kept, but nothing is sent. The team's dashboard then shows **Disabled**, on the site and in the app.
-- To remove it, tap **Remove webhook** (**Delete the webhook** in the app), then confirm. You will have to paste the address again to restore it.
+- To pause a webhook, turn off **Send announcements** or **Send comments**, then save: the address is kept, but nothing is sent. The team's dashboard then shows **Disabled**, on the site and in the app.
+- Each webhook is deleted on its own: tap **Remove webhook** (**Delete the webhook** in the app), then confirm. You will have to paste the address again to restore it.
 
 ## If the action is refused
 
@@ -44,4 +55,4 @@ The channel answered with an error, whose HTTP code is shown: the address may ha
 
 ### I do not see the Webhook section
 
-Only the Administrator role sees it. See [manage roles](/help/manage-roles).
+Only the Administrator role sees the **Webhook** and **Comments webhook** sections. See [manage roles](/help/manage-roles).

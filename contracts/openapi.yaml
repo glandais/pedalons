@@ -9230,6 +9230,11 @@ components:
             \ lastAttemptAt. The URL only comes masked."
           type: object
           $ref: "#/components/schemas/TeamWebhookDto"
+        commentWebhook:
+          description: "The team's comments webhook (NOTIF-23), only when one is configured:\
+            \ same shape as webhook. Absent: none."
+          type: object
+          $ref: "#/components/schemas/TeamWebhookDto"
     TeamDashboardDto:
       description: "A team's dashboard for one of its members, or its public part\
         \ for a visitor. Each section is a short page (at most 5 rows) of the matching\
@@ -10207,7 +10212,7 @@ components:
           - fr
         enabled:
           type: boolean
-          description: Whether announcements are posted
+          description: Whether messages are posted
         lastStatus:
           description: Outcome of the latest attempt
           type: string
@@ -12015,7 +12020,8 @@ tags:
 - name: Team Pages
   description: Team page management operations
 - name: Team Webhook
-  description: Post a team's announcements to a chat channel
+  description: "Post a team's announcements, and optionally its comments, to chat\
+    \ channels"
 - name: Teams
   description: Team management operations
 - name: Tiles
@@ -26102,6 +26108,150 @@ paths:
       security:
       - SecurityScheme:
         - user
+  /api/teams/{teamSlug}/webhook/comments:
+    put:
+      summary: Create or change the team's comments webhook
+      description: "Same rules as the announcements webhook: format read from the\
+        \ URL, https to a public address only, no URL keeps the current one. Posts\
+        \ the comments of the team's rides and trips (stages and replies included),\
+        \ never their author."
+      operationId: saveTeamCommentWebhook
+      tags:
+      - Team Webhook
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamWebhookRequest"
+        required: true
+      responses:
+        "200":
+          description: The comments webhook as saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamWebhookDto"
+        "400":
+          description: "URL missing, not https, or pointing at a private address (WEBHOOK_URL_INVALID)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not an administrator of the team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+      security:
+      - SecurityScheme:
+        - user
+    get:
+      summary: Get the team's comments webhook
+      description: "The optional second webhook, for the comments of the team's rides\
+        \ and trips (stages and replies included), never their author. URL masked,\
+        \ as for the first one; `configured` is false when the team has none."
+      operationId: getTeamCommentWebhook
+      tags:
+      - Team Webhook
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The comments webhook
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamWebhookDto"
+        "403":
+          description: Not an administrator of the team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+      security:
+      - SecurityScheme:
+        - user
+    delete:
+      summary: Remove the team's comments webhook
+      operationId: deleteTeamCommentWebhook
+      tags:
+      - Team Webhook
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: "Removed, or there was none"
+        "403":
+          description: Not an administrator of the team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+      security:
+      - SecurityScheme:
+        - user
+  /api/teams/{teamSlug}/webhook/comments/test:
+    post:
+      summary: Send a test message to the team's comments webhook
+      description: Posts a test message now and reports how the endpoint answered.
+      operationId: testTeamCommentWebhook
+      tags:
+      - Team Webhook
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The endpoint's answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamWebhookTestDto"
+        "400":
+          description: The team has no comments webhook (WEBHOOK_URL_INVALID)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not an administrator of the team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+      security:
+      - SecurityScheme:
+        - user
   /api/teams/{teamSlug}/webhook/test:
     post:
       summary: Send a test message to the team's webhook
@@ -27146,7 +27296,7 @@ paths:
                 $ref: "#/components/schemas/VersionDto"
 info:
   title: Pedalons API
-  version: 21.7.0
+  version: 21.8.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

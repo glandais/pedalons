@@ -206,7 +206,19 @@ class DashboardAdmin extends ConsumerWidget {
                 ],
               ),
             const SizedBox(height: PdlSpacing.section),
-            _Webhook(webhook: data.webhook),
+            _Webhook(
+              webhook: data.webhook,
+              titleKey: 'teams.dashboard.admin.webhook.title',
+              fallbackTitleKey: 'teams.editor.webhook.title',
+            ),
+            if (data.commentWebhook?.configured ?? false) ...<Widget>[
+              const SizedBox(height: PdlSpacing.chipGap),
+              _Webhook(
+                webhook: data.commentWebhook!,
+                titleKey: 'teams.dashboard.admin.commentWebhook.title',
+                fallbackTitleKey: 'teams.editor.commentWebhook.title',
+              ),
+            ],
             const SizedBox(height: PdlSpacing.section),
             Wrap(
               spacing: PdlSpacing.chipGap,
@@ -344,9 +356,17 @@ class _RoleSplit extends StatelessWidget {
 
 /// « Webhook Discord · dernier envoi le 2 oct. », et son état.
 class _Webhook extends StatelessWidget {
-  const _Webhook({required this.webhook});
+  const _Webhook({
+    required this.webhook,
+    required this.titleKey,
+    required this.fallbackTitleKey,
+  });
 
   final TeamWebhookDto webhook;
+
+  /// Le titre avec son `{kind}`, et celui de repli quand `kind` est nul.
+  final String titleKey;
+  final String fallbackTitleKey;
 
   @override
   Widget build(BuildContext context) {
@@ -387,9 +407,11 @@ class _Webhook extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                'teams.dashboard.admin.webhook.title'
-                    .tr(namedArgs: <String, String>{'kind': kind})
-                    .trim(),
+                webhook.kind == null
+                    ? fallbackTitleKey.tr()
+                    : titleKey
+                          .tr(namedArgs: <String, String>{'kind': kind})
+                          .trim(),
                 style: t.bodyStrong,
               ),
               Text(

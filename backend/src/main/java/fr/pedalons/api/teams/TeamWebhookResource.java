@@ -22,14 +22,17 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
- * A team's outgoing webhook: its announcements posted to Slack, Discord or any HTTPS endpoint.
- * Administrators only — the right to edit the team's settings.
+ * A team's outgoing webhooks: its announcements posted to Slack, Discord or any HTTPS endpoint, and,
+ * optionally, a second one for the comments of its rides and trips (NOTIF-23). Administrators only
+ * — the right to edit the team's settings.
  */
 @Path("/api/teams/{teamSlug}/webhook")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @RolesAllowed("user")
-@Tag(name = "Team Webhook", description = "Post a team's announcements to a chat channel")
+@Tag(
+    name = "Team Webhook",
+    description = "Post a team's announcements, and optionally its comments, to chat channels")
 public class TeamWebhookResource {
 
   private static final String PRIVATE = "private, no-store";
@@ -133,5 +136,110 @@ public class TeamWebhookResource {
   public Response test(
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug) {
     return Response.ok(webhookService.test(teamSlug)).build();
+  }
+
+  @GET
+  @Path("/comments")
+  @MemberSessionOnly
+  @Operation(
+      operationId = "getTeamCommentWebhook",
+      summary = "Get the team's comments webhook",
+      description =
+          "The optional second webhook, for the comments of the team's rides and trips (stages and"
+              + " replies included), never their author. URL masked, as for the first one;"
+              + " `configured` is false when the team has none.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The comments webhook",
+        content = @Content(schema = @Schema(implementation = TeamWebhookDto.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Not an administrator of the team",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response getComments(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug) {
+    return Response.ok(webhookService.getComments(teamSlug))
+        .header(HttpHeaders.CACHE_CONTROL, PRIVATE)
+        .build();
+  }
+
+  @PUT
+  @Path("/comments")
+  @MemberSessionOnly
+  @Operation(
+      operationId = "saveTeamCommentWebhook",
+      summary = "Create or change the team's comments webhook",
+      description =
+          "Same rules as the announcements webhook: format read from the URL, https to a public"
+              + " address only, no URL keeps the current one. Posts the comments of the team's"
+              + " rides and trips (stages and replies included), never their author.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The comments webhook as saved",
+        content = @Content(schema = @Schema(implementation = TeamWebhookDto.class))),
+    @APIResponse(
+        responseCode = "400",
+        description =
+            "URL missing, not https, or pointing at a private address (WEBHOOK_URL_INVALID)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Not an administrator of the team",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response saveComments(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Valid TeamWebhookRequest request) {
+    return Response.ok(webhookService.saveComments(teamSlug, request))
+        .header(HttpHeaders.CACHE_CONTROL, PRIVATE)
+        .build();
+  }
+
+  @DELETE
+  @Path("/comments")
+  @MemberSessionOnly
+  @Operation(
+      operationId = "deleteTeamCommentWebhook",
+      summary = "Remove the team's comments webhook")
+  @APIResponses({
+    @APIResponse(responseCode = "204", description = "Removed, or there was none"),
+    @APIResponse(
+        responseCode = "403",
+        description = "Not an administrator of the team",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response deleteComments(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug) {
+    webhookService.deleteComments(teamSlug);
+    return Response.noContent().build();
+  }
+
+  @POST
+  @Path("/comments/test")
+  @MemberSessionOnly
+  @Operation(
+      operationId = "testTeamCommentWebhook",
+      summary = "Send a test message to the team's comments webhook",
+      description = "Posts a test message now and reports how the endpoint answered.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The endpoint's answer",
+        content = @Content(schema = @Schema(implementation = TeamWebhookTestDto.class))),
+    @APIResponse(
+        responseCode = "400",
+        description = "The team has no comments webhook (WEBHOOK_URL_INVALID)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Not an administrator of the team",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response testComments(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug) {
+    return Response.ok(webhookService.testComments(teamSlug)).build();
   }
 }

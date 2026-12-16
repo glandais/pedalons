@@ -5,6 +5,7 @@ import fr.pedalons.domain.notification.Notification;
 import fr.pedalons.domain.notification.NotificationDelivery;
 import fr.pedalons.domain.notification.NotificationEventEntry;
 import fr.pedalons.domain.notification.NotificationPreference;
+import fr.pedalons.domain.notification.TeamCommentWebhookDelivery;
 import fr.pedalons.domain.notification.TeamWebhookDelivery;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.team.Team;
@@ -12,6 +13,7 @@ import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationChannel;
 import fr.pedalons.enums.NotificationEventStatus;
+import fr.pedalons.enums.NotificationSubjectType;
 import fr.pedalons.enums.NotificationType;
 import fr.pedalons.repository.notification.NotificationDeliveryRepository;
 import fr.pedalons.repository.notification.NotificationEventRepository;
@@ -19,12 +21,16 @@ import fr.pedalons.repository.notification.NotificationPreferenceRepository;
 import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.notification.NotificationSettingsRepository;
 import fr.pedalons.repository.notification.NotificationTeamMuteRepository;
+import fr.pedalons.repository.notification.TeamCommentWebhookDeliveryRepository;
+import fr.pedalons.repository.notification.TeamCommentWebhookRepository;
 import fr.pedalons.repository.notification.TeamWebhookDeliveryRepository;
 import fr.pedalons.repository.notification.TeamWebhookRepository;
 import fr.pedalons.repository.platform.DomainAliasRepository;
 import fr.pedalons.repository.platform.DomainRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.notification.NotificationRecipientResolver.Resolution;
+import fr.pedalons.service.notification.event.CommentOnPublication;
+import fr.pedalons.service.notification.event.CommentReplied;
 import fr.pedalons.service.notification.event.NotificationEvent;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -83,6 +89,8 @@ public class NotificationDispatchService {
   @Inject NotificationSettingsRepository settingsRepository;
   @Inject TeamWebhookRepository webhookRepository;
   @Inject TeamWebhookDeliveryRepository webhookDeliveryRepository;
+  @Inject TeamCommentWebhookRepository commentWebhookRepository;
+  @Inject TeamCommentWebhookDeliveryRepository commentWebhookDeliveryRepository;
   @Inject NotificationRecipientResolver resolver;
   @Inject NotificationChannels channels;
   @Inject UserRepository userRepository;
@@ -103,6 +111,16 @@ public class NotificationDispatchService {
 
   @ConfigProperty(name = "pedalons.notifications.stuck-after-minutes", defaultValue = "15")
   int stuckAfterMinutes;
+
+  /**
+   * How long a comment waits before the team's comments webhook posts it (NOTIF-23): there is no
+   * edit, so a typo is fixed by deleting and writing again — and a comment deleted within the grace
+   * never leaves.
+   */
+  @ConfigProperty(
+      name = "pedalons.notifications.comment-webhook.delay-seconds",
+      defaultValue = "120")
+  int commentDelaySeconds;
 
   /**
    * Claims and fans out at most one pending event. Returns whether one was claimed, so the
@@ -232,6 +250,7 @@ public class NotificationDispatchService {
       }
     }
     boolean relayed = queueWebhook(entry, resolution.get(), now);
+    boolean commented = queueCommentWebhook(event, entry, resolution.get(), now);
 
     entry.setStatus(NotificationEventStatus.DONE);
     entry.setProcessedAt(now);
@@ -242,7 +261,10 @@ public class NotificationDispatchService {
     }
     LOG.infof(
         "Notification %s: %d recipient(s), %d delivery(ies)%s",
-        entry.getDedupKey(), notifications.size(), deliveries, relayed ? ", team webhook" : "");
+        entry.getDedupKey(),
+        notifications.size(),
+        deliveries,
+        (relayed ? ", team webhook" : "") + (commented ? ", comments webhook" : ""));
   }
 
   /**
@@ -259,6 +281,37 @@ public class NotificationDispatchService {
         .filter(webhook -> webhook.isEnabled())
         .map(webhook -> {
           webhookDeliveryRepository.persist(new TeamWebhookDelivery(entry, webhook, now));
+          return true;
+        })
+        .orElse(false);
+  }
+
+  /**
+   * Queues a comment for the team's comments webhook (NOTIF-23), when it was written on a ride or a
+   * trip (a stage's thread is its trip's) and the team has an enabled one. Independent of the
+   * recipients, like {@link #queueWebhook}: a comment on one's own ride is still news in the chat.
+   * One query per event. The text is not copied: it is read again when the post is made.
+   */
+  private boolean queueCommentWebhook(
+      NotificationEvent event, NotificationEventEntry entry, Resolution resolution, Instant now) {
+    Long commentId =
+        switch (event) {
+          case CommentReplied e -> e.commentId();
+          case CommentOnPublication e -> e.commentId();
+          default -> null;
+        };
+    if (commentId == null
+        || (resolution.subjectType() != NotificationSubjectType.RIDE
+            && resolution.subjectType() != NotificationSubjectType.TRIP)) {
+      return false;
+    }
+    return commentWebhookRepository
+        .findByTeam(resolution.team().getId())
+        .filter(webhook -> webhook.isEnabled())
+        .map(webhook -> {
+          commentWebhookDeliveryRepository.persist(
+              new TeamCommentWebhookDelivery(
+                  entry, webhook, commentId, now, now.plusSeconds(commentDelaySeconds)));
           return true;
         })
         .orElse(false);

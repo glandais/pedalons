@@ -4,6 +4,7 @@ import fr.pedalons.domain.notification.Notification;
 import fr.pedalons.domain.notification.NotificationDelivery;
 import fr.pedalons.domain.notification.NotificationEventEntry;
 import fr.pedalons.domain.notification.NotificationPreference;
+import fr.pedalons.domain.notification.TeamCommentWebhookDelivery;
 import fr.pedalons.domain.notification.TeamWebhookDelivery;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
@@ -16,6 +17,7 @@ import fr.pedalons.repository.notification.NotificationDeliveryRepository;
 import fr.pedalons.repository.notification.NotificationEventRepository;
 import fr.pedalons.repository.notification.NotificationPreferenceRepository;
 import fr.pedalons.repository.notification.NotificationRepository;
+import fr.pedalons.repository.notification.TeamCommentWebhookDeliveryRepository;
 import fr.pedalons.repository.notification.TeamWebhookDeliveryRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.notification.event.RidePublished;
@@ -39,6 +41,7 @@ public class NotificationTestData {
   @Inject NotificationDeliveryRepository deliveryRepository;
   @Inject NotificationPreferenceRepository preferenceRepository;
   @Inject TeamWebhookDeliveryRepository webhookDeliveryRepository;
+  @Inject TeamCommentWebhookDeliveryRepository commentWebhookDeliveryRepository;
   @Inject UserTeamRepository userTeamRepository;
   @Inject ObjectMapper objectMapper;
 
@@ -260,5 +263,25 @@ public class NotificationTestData {
     return webhookDeliveryRepository.list("order by createdAt").stream()
         .map(TeamWebhookDelivery::getStatus)
         .toList();
+  }
+
+  /** The statuses of the team comments webhook queue (NOTIF-23), in creation order. */
+  @Transactional
+  public List<NotificationDeliveryStatus> commentWebhookDeliveryStatuses() {
+    return commentWebhookDeliveryRepository.list("order by createdAt").stream()
+        .map(TeamCommentWebhookDelivery::getStatus)
+        .toList();
+  }
+
+  /** Moves every comment delivery's event back in time, as if it had waited that long. */
+  @Transactional
+  public void ageCommentWebhookEvents(java.time.Duration age) {
+    commentWebhookDeliveryRepository
+        .getEntityManager()
+        .createNativeQuery(
+            "update notification_events set created_at = created_at - cast(:secs || ' seconds' as"
+                + " interval) where id in (select event_id from team_comment_webhook_deliveries)")
+        .setParameter("secs", String.valueOf(age.toSeconds()))
+        .executeUpdate();
   }
 }

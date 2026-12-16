@@ -27078,7 +27078,7 @@ export const GetTeamDashboardResponse = zod
               .optional()
               .describe('Message format, read from the URL'),
             language: zod.string().optional().describe('Language the messages are written in'),
-            enabled: zod.boolean().describe('Whether announcements are posted'),
+            enabled: zod.boolean().describe('Whether messages are posted'),
             lastStatus: zod
               .enum(['PENDING', 'SENDING', 'SENT', 'SKIPPED', 'FAILED'])
               .optional()
@@ -27094,6 +27094,36 @@ export const GetTeamDashboardResponse = zod
           })
           .describe(
             "The team's webhook: configured, kind, enabled, lastStatus, lastAttemptAt. The URL only comes masked."
+          ),
+        commentWebhook: zod
+          .object({
+            configured: zod.boolean().describe('Whether the team has a webhook at all'),
+            maskedUrl: zod
+              .string()
+              .optional()
+              .describe('The URL, masked: scheme, host and the last characters only'),
+            kind: zod
+              .enum(['SLACK', 'DISCORD', 'MATTERMOST', 'GENERIC'])
+              .optional()
+              .describe('Message format, read from the URL'),
+            language: zod.string().optional().describe('Language the messages are written in'),
+            enabled: zod.boolean().describe('Whether messages are posted'),
+            lastStatus: zod
+              .enum(['PENDING', 'SENDING', 'SENT', 'SKIPPED', 'FAILED'])
+              .optional()
+              .describe('Outcome of the latest attempt'),
+            lastError: zod
+              .string()
+              .optional()
+              .describe('Why the latest attempt failed, when it did'),
+            lastAttemptAt: zod.iso
+              .datetime({ offset: true })
+              .optional()
+              .describe('When the latest attempt was made'),
+          })
+          .optional()
+          .describe(
+            "The team's comments webhook (NOTIF-23), only when one is configured: same shape as webhook. Absent: none."
           ),
       })
       .optional()

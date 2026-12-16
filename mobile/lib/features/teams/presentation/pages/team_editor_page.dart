@@ -36,6 +36,7 @@ import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
 import '../widgets/team_timezone_change_sheet.dart';
 import '../widgets/team_visibility_sheet.dart';
+import '../../data/team_webhook_repository.dart';
 import '../widgets/team_webhook_sheet.dart';
 
 /// Créer une équipe ([teamSlug] nul) ou en modifier les paramètres — le
@@ -1050,15 +1051,37 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                 if (team != null)
                   EditorSection(
                     title: 'teams.editor.webhook.title'.tr(),
-                    child: PdlSettingRow(
-                      key: keys.teamEditor.webhookRow,
-                      padding: EdgeInsets.zero,
-                      icon: PdlIcons.webhook,
-                      title: 'teams.editor.webhook.title'.tr(),
-                      subtitle: 'teams.editor.webhook.rowHint'.tr(),
-                      onTap: busy
-                          ? null
-                          : () => showTeamWebhookSheet(context, team.slug),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        PdlSettingRow(
+                          key: keys.teamEditor.webhookRow,
+                          padding: EdgeInsets.zero,
+                          icon: PdlIcons.webhook,
+                          title: 'teams.editor.webhook.title'.tr(),
+                          subtitle: 'teams.editor.webhook.rowHint'.tr(),
+                          onTap: busy
+                              ? null
+                              : () => showTeamWebhookSheet(context, team.slug),
+                        ),
+                        const SizedBox(height: 8),
+                        // NOTIF-23 : le second webhook, celui des commentaires.
+                        PdlSettingRow(
+                          key: keys.teamEditor.commentWebhookRow,
+                          padding: EdgeInsets.zero,
+                          icon: PdlIcons.webhook,
+                          title: 'teams.editor.commentWebhook.title'.tr(),
+                          subtitle: 'teams.editor.commentWebhook.rowHint'.tr(),
+                          onTap: busy
+                              ? null
+                              : () => showTeamWebhookSheet(
+                                  context,
+                                  team.slug,
+                                  purpose: TeamWebhookPurpose.comments,
+                                ),
+                        ),
+                      ],
                     ),
                   ),
 

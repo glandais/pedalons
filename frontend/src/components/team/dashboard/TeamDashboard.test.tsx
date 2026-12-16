@@ -353,6 +353,38 @@ describe('team dashboard, by role', () => {
     expect(heading('teams.dashboard.todo.title')).toBeInTheDocument()
   })
 
+  it('shows the comments webhook line only when it is configured (NOTIF-23)', () => {
+    const base = dashboard('ADMIN')
+    const withComments = {
+      ...base,
+      admin: {
+        ...base.admin!,
+        commentWebhook: { configured: true, kind: 'SLACK', enabled: true, lastStatus: 'SENT' },
+      },
+    } as TeamDashboardDto
+    renderDashboard(withComments)
+    const admin = screen.getByRole('region', { name: 'teams.dashboard.admin.title' })
+    expect(within(admin).getByText('teams.dashboard.admin.commentWebhook')).toBeInTheDocument()
+    expect(within(admin).getAllByText('teams.dashboard.admin.webhookActive')).toHaveLength(2)
+    cleanup()
+
+    // Only the comments webhook configured: no « none configured » line beside it.
+    renderDashboard({
+      ...withComments,
+      admin: { ...withComments.admin!, webhook: { configured: false, enabled: false } },
+    } as TeamDashboardDto)
+    const only = screen.getByRole('region', { name: 'teams.dashboard.admin.title' })
+    expect(within(only).getByText('teams.dashboard.admin.commentWebhook')).toBeInTheDocument()
+    expect(within(only).queryByText('teams.dashboard.admin.webhookNone')).not.toBeInTheDocument()
+    cleanup()
+
+    renderDashboard(base)
+    const plain = screen.getByRole('region', { name: 'teams.dashboard.admin.title' })
+    expect(
+      within(plain).queryByText('teams.dashboard.admin.commentWebhook')
+    ).not.toBeInTheDocument()
+  })
+
   it('an administrator of a team with a limit sees « N / 25 », and Inviter works with room left', () => {
     renderDashboard(
       dashboard('ADMIN', { team: team({ role: 'ADMIN', memberCount: 20, memberLimit: 25 }) })

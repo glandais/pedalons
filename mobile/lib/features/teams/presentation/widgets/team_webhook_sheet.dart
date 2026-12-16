@@ -23,10 +23,15 @@ const List<String> kTeamWebhookLanguages = <String>['fr', 'en'];
 
 /// Ouvre la feuille du webhook de [teamSlug], depuis les paramètres de
 /// l'équipe (docs/LEDGER_*.md MOB-166).
-Future<void> showTeamWebhookSheet(BuildContext context, String teamSlug) {
+Future<void> showTeamWebhookSheet(
+  BuildContext context,
+  String teamSlug, {
+  TeamWebhookPurpose purpose = TeamWebhookPurpose.announcements,
+}) {
   return PdlFullSheet.show<void>(
     context: context,
-    builder: (BuildContext _) => TeamWebhookSheet(teamSlug: teamSlug),
+    builder: (BuildContext _) =>
+        TeamWebhookSheet(teamSlug: teamSlug, purpose: purpose),
   );
 }
 
@@ -41,9 +46,16 @@ Future<void> showTeamWebhookSheet(BuildContext context, String teamSlug) {
 /// vide, l'adresse actuelle ne se lit que masquée, et un champ laissé vide
 /// **garde** l'adresse — la requête n'en porte alors pas.
 class TeamWebhookSheet extends ConsumerStatefulWidget {
-  const TeamWebhookSheet({super.key, required this.teamSlug});
+  const TeamWebhookSheet({
+    super.key,
+    required this.teamSlug,
+    this.purpose = TeamWebhookPurpose.announcements,
+  });
 
   final String teamSlug;
+
+  /// Les annonces de l'équipe, ou ses commentaires (NOTIF-23).
+  final TeamWebhookPurpose purpose;
 
   @override
   ConsumerState<TeamWebhookSheet> createState() => _TeamWebhookSheetState();
@@ -64,6 +76,30 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
   String? _error;
   String? _notice;
   TeamWebhookTestDto? _testResult;
+
+  bool get _comments => widget.purpose == TeamWebhookPurpose.comments;
+
+  TeamWebhookRepository get _repository => ref.read(
+    _comments
+        ? teamCommentWebhookRepositoryProvider
+        : teamWebhookRepositoryProvider,
+  );
+
+  /// Les textes propres à chaque webhook ; le reste est commun.
+  String _text(String name) =>
+      (_comments && _specific.contains(name)
+              ? 'teams.editor.commentWebhook.$name'
+              : 'teams.editor.webhook.$name')
+          .tr();
+
+  static const Set<String> _specific = <String>{
+    'title',
+    'description',
+    'loadError',
+    'enabledLabel',
+    'removeTitle',
+    'removeWarning',
+  };
 
   bool get _busy => _saving || _testing || _removing;
 
@@ -99,9 +135,7 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
   Future<void> _load() async {
     setState(() => _loadError = null);
     try {
-      final TeamWebhookDto webhook = await ref
-          .read(teamWebhookRepositoryProvider)
-          .get(widget.teamSlug);
+      final TeamWebhookDto webhook = await _repository.get(widget.teamSlug);
       if (mounted) setState(() => _adopt(webhook));
     } catch (error) {
       if (mounted) setState(() => _loadError = error);
@@ -124,9 +158,7 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
       _error = null;
       _notice = null;
     });
-    final TeamWebhookRepository repository = ref.read(
-      teamWebhookRepositoryProvider,
-    );
+    final TeamWebhookRepository repository = _repository;
     // Pris avant l'`await` : la feuille peut être fermée avant la réponse.
     final ProviderContainer container = ProviderScope.containerOf(
       context,
@@ -168,9 +200,7 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
       _notice = null;
       _testResult = null;
     });
-    final TeamWebhookRepository repository = ref.read(
-      teamWebhookRepositoryProvider,
-    );
+    final TeamWebhookRepository repository = _repository;
     final ProviderContainer container = ProviderScope.containerOf(
       context,
       listen: false,
@@ -204,8 +234,8 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
     if (_busy) return;
     final bool confirmed = await confirmDestructive(
       context,
-      title: 'teams.editor.webhook.removeTitle'.tr(),
-      message: 'teams.editor.webhook.removeWarning'.tr(),
+      title: _text('removeTitle'),
+      message: _text('removeWarning'),
       confirmLabel: 'teams.editor.webhook.remove'.tr(),
     );
     if (!confirmed || !mounted) return;
@@ -214,9 +244,7 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
       _error = null;
       _notice = null;
     });
-    final TeamWebhookRepository repository = ref.read(
-      teamWebhookRepositoryProvider,
-    );
+    final TeamWebhookRepository repository = _repository;
     final ProviderContainer container = ProviderScope.containerOf(
       context,
       listen: false,
@@ -266,7 +294,7 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: PdlFullSheet(
         key: keys.teamWebhook.sheet,
-        title: 'teams.editor.webhook.title'.tr(),
+        title: _text('title'),
         headerAction: PdlButton(
           key: keys.teamWebhook.closeButton,
           label: 'common.close'.tr(),
@@ -323,7 +351,7 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
       PdlEmptyState(
         key: keys.teamWebhook.loadError,
         variant: PdlEmptyVariant.error,
-        title: 'teams.editor.webhook.loadError'.tr(),
+        title: _text('loadError'),
         message: getErrorMessage(error),
         actions: <Widget>[
           PdlButton(label: 'common.retry'.tr(), onPressed: _load),
@@ -344,10 +372,7 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
     final TeamWebhookTestDto? testResult = _testResult;
 
     return <Widget>[
-      Text(
-        'teams.editor.webhook.description'.tr(),
-        style: t.sub.copyWith(color: c.textDimmed),
-      ),
+      Text(_text('description'), style: t.sub.copyWith(color: c.textDimmed)),
       const SizedBox(height: PdlSpacing.section),
 
       if (_error != null) ...<Widget>[
@@ -443,12 +468,12 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
       // ── Envoyer les annonces ──
       PdlSettingRow(
         padding: EdgeInsets.zero,
-        title: 'teams.editor.webhook.enabledLabel'.tr(),
+        title: _text('enabledLabel'),
         subtitle: 'teams.editor.webhook.enabledHint'.tr(),
         trailing: PdlSwitch(
           key: keys.teamWebhook.enabledSwitch,
           value: _enabled,
-          semanticLabel: 'teams.editor.webhook.enabledLabel'.tr(),
+          semanticLabel: _text('enabledLabel'),
           onChanged: _busy
               ? null
               : (bool enabled) => setState(() => _enabled = enabled),

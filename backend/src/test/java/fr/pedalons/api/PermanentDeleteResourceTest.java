@@ -17,6 +17,8 @@ import fr.pedalons.domain.common.TeamEntity;
 import fr.pedalons.domain.notification.Notification;
 import fr.pedalons.domain.notification.NotificationDelivery;
 import fr.pedalons.domain.notification.NotificationEventEntry;
+import fr.pedalons.domain.notification.TeamCommentWebhook;
+import fr.pedalons.domain.notification.TeamCommentWebhookDelivery;
 import fr.pedalons.domain.notification.TeamWebhook;
 import fr.pedalons.domain.notification.TeamWebhookDelivery;
 import fr.pedalons.domain.platform.Domain;
@@ -362,10 +364,27 @@ class PermanentDeleteResourceTest extends AbstractResourceTest {
           em.persist(
               new TeamWebhookDelivery(
                   em.getReference(NotificationEventEntry.class, ownEvent), hook, Instant.now()));
+          // And of the team's comments webhook (NOTIF-23).
+          TeamCommentWebhook commentHook =
+              new TeamCommentWebhook(
+                  em.getReference(Team.class, team1.getId()), "https://example.org/c", "fr", true);
+          em.persist(commentHook);
+          em.persist(
+              new TeamCommentWebhookDelivery(
+                  em.getReference(NotificationEventEntry.class, ownEvent),
+                  commentHook,
+                  1L,
+                  Instant.now(),
+                  Instant.now()));
         });
     pop.rows()
         .add(
             new Row("select count(*) from team_webhook_deliveries where event_id = :id", ownEvent));
+    pop.rows()
+        .add(
+            new Row(
+                "select count(*) from team_comment_webhook_deliveries where event_id = :id",
+                ownEvent));
 
     softDelete("rides", ride.getSlug());
     purge(USER1, "rides", ride.getSlug()).statusCode(204);

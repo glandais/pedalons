@@ -1,6 +1,7 @@
 package fr.pedalons.service.notification;
 
 import fr.pedalons.enums.NotificationChange;
+import fr.pedalons.enums.NotificationSubjectType;
 import fr.pedalons.enums.NotificationType;
 import fr.pedalons.service.timezone.ZoneLabels;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -366,6 +367,53 @@ public class NotificationTexts {
         Map.of("team", teamName, "site", siteName));
   }
 
+  /**
+   * The title of a relayed comment (NOTIF-23): the ride, the trip, or the stage and its trip, with
+   * the day when there is one. The day is the stage's own, in its own zone, else the subject's.
+   */
+  public String webhookCommentTitle(
+      String languageTag,
+      NotificationSubjectType subjectType,
+      String subjectName,
+      @Nullable Instant subjectDateTime,
+      @Nullable String stageName,
+      @Nullable Instant stageDateTime,
+      @Nullable String stageTimezone,
+      Zones zones) {
+    String language = language(languageTag);
+    boolean stage = stageName != null;
+    Instant when = stage ? stageDateTime : subjectDateTime;
+    ZoneId zone = stage ? zoneOr(stageTimezone, zones.subject()) : zones.subject();
+    String kind = stage ? "STAGE" : subjectType == NotificationSubjectType.TRIP ? "TRIP" : "RIDE";
+    Map<String, String> values = new HashMap<>();
+    values.put("subject", subjectName);
+    if (stageName != null) {
+      values.put("stage", stageName);
+    }
+    if (when != null) {
+      values.put(
+          "day", formatDay(when.atZone(zone).toLocalDate(), language, zone, clock.instant()));
+    }
+    return fill(
+        bundle(language),
+        "webhook.comment.title." + kind + (when == null ? ".noDate" : ""),
+        values);
+  }
+
+  /** A fixed line of a relayed comment: {@code reply}, {@code cta} or {@code ctaLine}. */
+  public String webhookCommentText(String languageTag, String key, Map<String, String> values) {
+    return fill(bundle(language(languageTag)), "webhook.comment." + key, values);
+  }
+
+  /** The test message of a team comments webhook: its {@code title} or {@code body}. */
+  public String webhookCommentsTestText(
+      String languageTag, String key, String teamName, String siteName) {
+    return fill(
+        bundle(language(languageTag)),
+        "webhook.comments.test." + key,
+        Map.of("team", teamName, "site", siteName));
+  }
+
   /** A line of the daily digest's frame: its subject and its heading. */
   public String digestText(@Nullable String languageTag, String key, int count) {
     return fill(
@@ -541,7 +589,18 @@ public class NotificationTexts {
           "digest.intro",
           "webhook.test.title",
           "webhook.test.body",
-          "webhook.groups"
+          "webhook.groups",
+          "webhook.comment.title.RIDE",
+          "webhook.comment.title.RIDE.noDate",
+          "webhook.comment.title.TRIP",
+          "webhook.comment.title.TRIP.noDate",
+          "webhook.comment.title.STAGE",
+          "webhook.comment.title.STAGE.noDate",
+          "webhook.comment.reply",
+          "webhook.comment.cta",
+          "webhook.comment.ctaLine",
+          "webhook.comments.test.title",
+          "webhook.comments.test.body"
         }) {
       if (texts.getProperty(key) == null) {
         return false;

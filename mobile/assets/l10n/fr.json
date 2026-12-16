@@ -385,6 +385,15 @@
         "removeWarning": "Les annonces de l'équipe ne seront plus publiées à cette adresse. Pour la rétablir, il faudra saisir l'URL de nouveau.",
         "removed": "Webhook supprimé"
       },
+      "commentWebhook": {
+        "title": "Webhook des commentaires",
+        "rowHint": "Publier les commentaires des sorties et des voyages dans un salon à part.",
+        "description": "Facultatif : publiez les commentaires des sorties et des voyages (étapes et réponses comprises) dans un salon à part, sur Slack, Discord, Mattermost ou n'importe quelle adresse https. Chaque message donne la sortie ou le voyage, le texte du commentaire et le lien pour répondre, jamais le nom de la personne qui l'a écrit. Le texte part tel quel, environ deux minutes après avoir été écrit, même pour une équipe privée.",
+        "loadError": "Impossible de lire le webhook des commentaires.",
+        "enabledLabel": "Envoyer les commentaires",
+        "removeTitle": "Supprimer le webhook des commentaires ?",
+        "removeWarning": "Les commentaires ne seront plus publiés à cette adresse. Pour la rétablir, il faudra saisir l'URL de nouveau."
+      },
       "createTitle": "Créer une équipe",
       "create": "Créer l'équipe",
       "created": "Équipe créée",
@@ -750,6 +759,9 @@
             "SKIPPED": "Ignoré",
             "FAILED": "Échec"
           }
+        },
+        "commentWebhook": {
+          "title": "Webhook {kind} des commentaires"
         },
         "invite": "Inviter",
         "manageMembers": "Gérer les membres",

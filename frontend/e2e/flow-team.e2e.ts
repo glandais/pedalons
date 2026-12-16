@@ -971,7 +971,7 @@ test.describe('the team webhook', () => {
     // The webhook's own block, below the team form — which has an « Enregistrer » of its own.
     const section = main(page)
       .locator('div')
-      .filter({ has: page.getByRole('heading', { level: 2, name: 'Webhook' }) })
+      .filter({ has: page.getByRole('heading', { level: 2, name: 'Webhook', exact: true }) })
       .filter({ has: page.getByRole('textbox', { name: 'URL du webhook' }) })
       .last()
     const url = section.getByRole('textbox', { name: 'URL du webhook' })
@@ -1081,5 +1081,86 @@ test.describe('the team webhook', () => {
     await expect(section.getByText('Adresse actuelle :', { exact: true })).toHaveCount(0)
     await expect(remove).toHaveCount(0)
     expect(await webhookOf(owner, team.slug)).toMatchObject({ configured: false })
+  })
+
+  test('the comments webhook is its own section: saved masked, a language-only change keeps it, a private address is refused, removing asks first (NOTIF-23)', async ({
+    context,
+    page,
+  }) => {
+    test.setTimeout(90_000)
+    const owner = await newUser('Flow team comment webhook owner')
+    const team = await newTeam(owner, unique('Webhook comments'))
+    const secret = discordWebhook()
+    const masked = `https://discord.com/…${secret.token.slice(-4)}`
+    const commentsPath = `/api/teams/${team.slug}/webhook/comments`
+    await signIn(context, owner)
+
+    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    const section = main(page)
+      .locator('div')
+      .filter({ has: page.getByRole('heading', { level: 2, name: 'Webhook des commentaires' }) })
+      .filter({ has: page.getByRole('textbox', { name: 'URL du webhook' }) })
+      .last()
+    const url = section.getByRole('textbox', { name: 'URL du webhook' })
+    const save = section.getByRole('button', { name: 'Enregistrer' })
+    await hydrated(url)
+    await expect(url).toHaveValue('')
+    await expect(save).toBeDisabled()
+
+    // 1. Saved: shown masked, the announcements' webhook untouched.
+    await url.fill(secret.url)
+    const saved = page.waitForResponse(
+      (r) => r.url().endsWith(commentsPath) && r.request().method() === 'PUT'
+    )
+    await save.click()
+    expect((await saved).ok()).toBe(true)
+    await expect(section.getByText(masked, { exact: true })).toBeVisible()
+    await expect(section.getByText('Envoyer les commentaires', { exact: true })).toBeVisible()
+    expect((await webhookOf(owner, team.slug)).configured).toBe(false)
+    expect(await page.content()).not.toContain(secret.token)
+
+    // 2. A language-only change carries no URL.
+    await section.getByRole('combobox', { name: 'Langue' }).click()
+    await page
+      .getByRole('listbox', { name: 'Langue' })
+      .getByRole('option', { name: 'English' })
+      .click()
+    const kept = page.waitForResponse(
+      (r) => r.url().endsWith(commentsPath) && r.request().method() === 'PUT'
+    )
+    await save.click()
+    const keptResponse = await kept
+    expect(keptResponse.ok()).toBe(true)
+    expect(keptResponse.request().postDataJSON()).toEqual({ language: 'en', enabled: true })
+
+    // 3. The server-rendered document never holds the secret.
+    const document = await rawDocument(`/equipes/${team.slug}/admin/parametres`, {
+      cookie: sessionCookie(owner),
+    })
+    expect(document.status).toBe(200)
+    expect(document.html).not.toContain(secret.token)
+    expect(JSON.stringify(reactQueryState(document.html))).not.toContain(secret.token)
+
+    // 4. A private address is refused.
+    await url.fill('http://127.0.0.1/hook')
+    const refused = page.waitForResponse(
+      (r) => r.url().endsWith(commentsPath) && r.request().method() === 'PUT'
+    )
+    await save.click()
+    expect((await refused).status()).toBe(400)
+
+    // 5. Removing asks first, then the section is back to its first state.
+    const remove = section.getByRole('button', { name: 'Supprimer le webhook', exact: true })
+    await remove.click()
+    const dialog = page.getByRole('dialog', { name: 'Supprimer le webhook des commentaires' })
+    await dialog.getByRole('button', { name: 'Annuler' }).click()
+    await expect(dialog).toBeHidden()
+    await remove.click()
+    const deleted = page.waitForResponse(
+      (r) => r.url().endsWith(commentsPath) && r.request().method() === 'DELETE'
+    )
+    await dialog.getByRole('button', { name: 'Supprimer le webhook', exact: true }).click()
+    expect((await deleted).ok()).toBe(true)
+    await expect(remove).toHaveCount(0)
   })
 })

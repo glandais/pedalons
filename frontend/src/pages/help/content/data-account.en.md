@@ -22,6 +22,7 @@ You can make one request an hour.
 - Your personal data is erased at once: profile, teams, upcoming registrations, ads, comments and notifications.
 - The rides, routes and posts created for a team stay online, credited to a former member.
 - A comment that received replies stays in place, empty.
+- A comment already relayed to a team's chat channel stays there.
 - A team of which you are the only member is deleted with your account.
 
 The [privacy policy](/privacy) gives the details.

@@ -11,6 +11,7 @@ import fr.pedalons.dto.publications.response.PublicationType;
 import fr.pedalons.dto.ridetemplates.response.RideTemplateListResponse;
 import fr.pedalons.dto.routes.response.RouteListResponse;
 import fr.pedalons.dto.teams.response.TeamDetailDto;
+import fr.pedalons.dto.teams.response.TeamWebhookDto;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.ListViewMode;
@@ -30,6 +31,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -186,6 +188,10 @@ public class TeamDashboardService {
             null,
             MemberSortBy.JOINED_AT,
             SortDirection.DESC),
-        teamWebhookService.get(teamSlug));
+        teamWebhookService.get(teamSlug),
+        // Absent unless configured: a client built before the field must read the same panel.
+        Optional.of(teamWebhookService.getComments(teamSlug))
+            .filter(TeamWebhookDto::configured)
+            .orElse(null));
   }
 }

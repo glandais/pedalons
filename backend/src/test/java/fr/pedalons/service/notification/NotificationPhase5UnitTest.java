@@ -308,4 +308,227 @@ class NotificationPhase5UnitTest {
             null);
     assertEquals("Nouvelle sortie publiée.", home.body());
   }
+
+  // ------------------------------------------------------- team comments webhook (NOTIF-23)
+
+  private static final URI DISCORD = URI.create("https://discord.com/api/webhooks/1/abc");
+  private static final URI GENERIC = URI.create("https://example.org/h");
+
+  private static fr.pedalons.domain.notification.NotificationEventEntry commentEvent(
+      NotificationType type, NotificationSubjectType subjectType) {
+    var e = event(type, subjectType, "2026-12-20T07:00:00Z");
+    e.setSubjectName("N-Peloton #685");
+    e.setSubjectSlug("n-peloton-685");
+    // The author is on the event for the inbox; the comments webhook must never read it.
+    e.setActorName("Léa Martin");
+    return e;
+  }
+
+  private static TeamWebhookMessages.RelayedComment comment(String text, boolean reply) {
+    return new TeamWebhookMessages.RelayedComment(
+        7L, text, reply, Instant.parse("2026-12-16T08:59:00Z"), null, null, null, null);
+  }
+
+  private static TeamWebhookMessages.RelayedComment stageComment(String text) {
+    return new TeamWebhookMessages.RelayedComment(
+        7L,
+        text,
+        false,
+        Instant.parse("2026-12-16T08:59:00Z"),
+        "etape-2",
+        "Annecy - Chambéry",
+        Instant.parse("2026-12-21T07:00:00Z"),
+        "Europe/Paris");
+  }
+
+  private String commentJson(URI url, String language, TeamWebhookMessages.RelayedComment comment) {
+    var e = commentEvent(NotificationType.COMMENT_ON_MY_PUBLICATION, NotificationSubjectType.RIDE);
+    return messages().forComment(e, comment, url, language, null);
+  }
+
+  @Test
+  void commentWebhook_slack_quotesTheText_linksToReply_neverNamesTheAuthor() {
+    for (URI url : List.of(SLACK, MATTERMOST, DISCORD, GENERIC)) {
+      for (String language : List.of("fr", "en")) {
+        String json =
+            commentJson(url, language, comment("Je prends des chambres\nqui en veut ?", false));
+        assertFalse(json.contains("Léa"), json);
+        assertFalse(json.contains("Martin"), json);
+        assertFalse(json.toLowerCase().contains("vous"), json);
+        assertFalse(json.contains("you"), json);
+      }
+    }
+    String slack =
+        text(commentJson(SLACK, "fr", comment("Je prends des chambres\nqui en veut ?", false)));
+    assertEquals(
+        "*Nouveau commentaire sur la sortie « N-Peloton #685 » du dim. 20 déc.*\n"
+            + "> Je prends des chambres\n"
+            + "> qui en veut ?\n"
+            + "<https://www.pedalons.fr/teams/n-peloton/rides/n-peloton-685|Répondre>",
+        slack);
+  }
+
+  @Test
+  void commentWebhook_mattermost_breaksMentions_escapesMarkdown_keepsUrls() {
+    String text =
+        text(
+            commentJson(
+                MATTERMOST,
+                "fr",
+                comment(
+                    "Salut @channel, *gras* et https://ex.com/a_b?x=1&y=2 voilà"
+                        + " https://www.google.com/maps/place/Col/@45.89,6.12,15z",
+                    false)));
+    assertTrue(text.contains("@\u200Bchannel"), text);
+    assertFalse(text.contains("@channel"), text);
+    assertTrue(text.contains("\\*gras\\*"), text);
+    // The address is left whole, its underscore unescaped: the link still works.
+    assertTrue(text.contains("https://ex.com/a_b?x=1&amp;y=2"), text);
+    // A coordinate "@" is not a mention: the map link stays clickable.
+    assertTrue(text.contains("/maps/place/Col/@45.89,6.12,15z"), text);
+  }
+
+  @Test
+  void commentWebhook_discord_escapesMaskedLinksAndHeadings_keepsUrls_noMentions() {
+    String json =
+        commentJson(
+            DISCORD,
+            "fr",
+            comment(
+                "[Résultats](https://phishing.example/x)\n# TITRE\nvoir https://ex.com/a_b",
+                false));
+    var root = tools.jackson.databind.json.JsonMapper.builder().build().readTree(json);
+    String content = root.get("content").asString();
+    assertTrue(content.contains("\\[Résultats\\]("), content);
+    assertTrue(content.contains("> \\# TITRE"), content);
+    assertTrue(content.contains("https://ex.com/a_b"), content);
+    assertEquals(0, root.get("allowed_mentions").get("parse").size());
+    // The link to reply is wrapped so Discord shows no preview.
+    assertTrue(
+        content.endsWith(
+            "Pour répondre : <https://www.pedalons.fr/teams/n-peloton/rides/n-peloton-685>"),
+        content);
+  }
+
+  @Test
+  void commentWebhook_discord_staysUnder2000_withTheLinkWhole() {
+    String long5000 = "Bonne route 🚴 ".repeat(400);
+    String json = commentJson(DISCORD, "fr", comment(long5000, true));
+    String content =
+        tools.jackson.databind.json.JsonMapper.builder()
+            .build()
+            .readTree(json)
+            .get("content")
+            .asString();
+    assertTrue(content.length() <= 2000, "length " + content.length());
+    assertTrue(content.contains("…"), content);
+    assertTrue(
+        content.endsWith("<https://www.pedalons.fr/teams/n-peloton/rides/n-peloton-685>"), content);
+  }
+
+  @Test
+  void commentWebhook_userQuoteMarker_cannotOpenAQuote() {
+    for (URI url : List.of(SLACK, MATTERMOST)) {
+      String text = text(commentJson(url, "fr", comment("> citation\nfin", false)));
+      assertTrue(text.contains("> &gt; citation\n> fin"), text);
+    }
+  }
+
+  @Test
+  void commentWebhook_reply_saysSo() {
+    String slack = text(commentJson(SLACK, "fr", comment("Ok", true)));
+    assertTrue(slack.contains("\n_En réponse à un commentaire_\n> Ok\n"), slack);
+    String none = text(commentJson(SLACK, "fr", comment("Ok", false)));
+    assertFalse(none.contains("En réponse"), none);
+    String discord = commentJson(DISCORD, "fr", comment("Ok", true));
+    assertTrue(discord.contains("*En réponse à un commentaire*"), discord);
+  }
+
+  @Test
+  void commentWebhook_stage_namesStageAndTrip_andLinksToTheStage() {
+    var e = commentEvent(NotificationType.COMMENT_ON_MY_PUBLICATION, NotificationSubjectType.TRIP);
+    e.setSubjectSlug("alpes");
+    e.setSubjectName("Alpes");
+    String text = text(messages().forComment(e, stageComment("Beau profil"), SLACK, "fr", null));
+    assertTrue(
+        text.startsWith(
+            "*Nouveau commentaire sur l'étape « Annecy - Chambéry » du lun. 21 déc., voyage « Alpes"
+                + " »*"),
+        text);
+    assertTrue(
+        text.contains(
+            "<https://www.pedalons.fr/teams/n-peloton/trips/alpes/stages/etape-2|Répondre>"),
+        text);
+  }
+
+  @Test
+  void commentWebhook_english() {
+    String slack = text(commentJson(SLACK, "en", comment("Count me in!", true)));
+    assertEquals(
+        "*New comment on the ride \"N-Peloton #685\" (Sun, Dec 20)*\n"
+            + "_In reply to a comment_\n"
+            + "> Count me in!\n"
+            + "<https://www.pedalons.fr/teams/n-peloton/rides/n-peloton-685|Reply>",
+        slack);
+    String discord = commentJson(DISCORD, "en", comment("Count me in!", false));
+    assertTrue(discord.contains("To reply: <https://"), discord);
+  }
+
+  @Test
+  void commentWebhook_noDate() {
+    var e = commentEvent(NotificationType.COMMENT_ON_MY_PUBLICATION, NotificationSubjectType.RIDE);
+    e.setSubjectDateTime(null);
+    String text = text(messages().forComment(e, comment("Ok", false), SLACK, "fr", null));
+    assertTrue(text.startsWith("*Nouveau commentaire sur la sortie « N-Peloton #685 »*"), text);
+  }
+
+  @Test
+  void commentText_cutsAt1500CodePoints_withoutSplittingAnEmoji() {
+    String emojis = "🚴".repeat(1600);
+    String cut = TeamWebhookMessages.commentText(emojis, TeamWebhookMessages.COMMENT_TEXT_MAX);
+    assertEquals(1501, cut.codePointCount(0, cut.length()));
+    assertTrue(cut.endsWith("🚴…"), cut.substring(cut.length() - 6));
+    assertEquals("a\n\nb", TeamWebhookMessages.commentText("  a\r\n\r\n\r\n\n\nb \n", 1500));
+  }
+
+  @Test
+  void commentWebhook_genericJson_hasNoAuthorKey_andCarriesTheWholeText() {
+    String whole = "x".repeat(3000);
+    String json = commentJson(GENERIC, "fr", comment(whole, true));
+    var root = tools.jackson.databind.json.JsonMapper.builder().build().readTree(json);
+    assertEquals("COMMENT", root.get("type").asString());
+    assertFalse(root.has("actorName"), json);
+    assertFalse(json.contains("Léa"), json);
+    assertEquals(3000, root.get("text").asString().length());
+    assertTrue(root.get("comment").get("reply").asBoolean());
+    assertEquals(
+        "https://www.pedalons.fr/teams/n-peloton/rides/n-peloton-685",
+        root.get("comment").get("url").asString());
+    assertEquals("RIDE", root.get("subject").get("type").asString());
+    assertFalse(root.has("stage"), json);
+    String staged =
+        messages()
+            .forComment(
+                commentEvent(NotificationType.COMMENT_REPLY, NotificationSubjectType.TRIP),
+                stageComment("Ok"),
+                GENERIC,
+                "fr",
+                null);
+    var stage =
+        tools.jackson.databind.json.JsonMapper.builder().build().readTree(staged).get("stage");
+    assertEquals("etape-2", stage.get("slug").asString());
+  }
+
+  @Test
+  void commentsTest_message_inEachFormat() {
+    for (URI url : List.of(SLACK, MATTERMOST, DISCORD, GENERIC)) {
+      String json = messages().commentsTest(url, "fr", "N-Peloton", "Pédalons");
+      assertTrue(json.contains("Webhook des commentaires de N-Peloton branché"), json);
+      assertFalse(json.toLowerCase().contains("vous"), json);
+    }
+    assertTrue(
+        messages()
+            .commentsTest(GENERIC, "en", "N-Peloton", "Pédalons")
+            .contains("\"type\":\"TEST\""));
+  }
 }

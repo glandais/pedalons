@@ -22,6 +22,7 @@ Vous pouvez faire une demande par heure.
 - Vos données personnelles sont effacées tout de suite : profil, équipes, inscriptions à venir, annonces, commentaires et notifications.
 - Les sorties, parcours et publications créés pour une équipe restent en ligne, attribués à « Ancien membre ».
 - Un commentaire qui a reçu des réponses reste affiché, vide.
+- Un commentaire déjà relayé dans le salon de discussion d'une équipe y reste.
 - Une équipe dont vous êtes l'unique membre est supprimée avec votre compte.
 
 La [politique de confidentialité](/confidentialite) donne le détail.

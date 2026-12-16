@@ -19,6 +19,9 @@ abstract class TeamDashboardAdminDto with _$TeamDashboardAdminDto {
 
     /// The team's webhook: configured, kind, enabled, lastStatus, lastAttemptAt. The URL only comes masked.
     required TeamWebhookDto webhook,
+
+    /// The team's comments webhook (NOTIF-23), only when one is configured: same shape as webhook. Absent: none.
+    TeamWebhookDto? commentWebhook,
   }) = _TeamDashboardAdminDto;
 
   factory TeamDashboardAdminDto.fromJson(Map<String, Object?> json) =>

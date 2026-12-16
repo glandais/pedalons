@@ -41,4 +41,12 @@ final class NotificationLinks {
         };
     return segment == null ? TEAMS_PATH : "/teams/" + teamSlug + "/" + segment + "/" + slug;
   }
+
+  /**
+   * A stage's own page: {@code stage} in routes.yaml. Its view carries the stage's comment thread
+   * (NOTIF-23).
+   */
+  static String stagePath(String teamSlug, String tripSlug, String stageSlug) {
+    return "/teams/" + teamSlug + "/trips/" + tripSlug + "/stages/" + stageSlug;
+  }
 }

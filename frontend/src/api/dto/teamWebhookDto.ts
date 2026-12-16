@@ -14,7 +14,7 @@ export interface TeamWebhookDto {
   kind?: TeamWebhookKind
   /** Language the messages are written in */
   language?: string
-  /** Whether announcements are posted */
+  /** Whether messages are posted */
   enabled: boolean
   /** Outcome of the latest attempt */
   lastStatus?: NotificationDeliveryStatus

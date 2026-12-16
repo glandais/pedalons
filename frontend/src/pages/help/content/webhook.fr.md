@@ -1,6 +1,6 @@
 Il faut le rôle Administrateur. Le webhook est une adresse que Slack, Discord ou Mattermost vous donne pour recevoir des messages dans un salon : l'équipe y publie ses annonces toute seule. Créez d'abord cette adresse dans votre messagerie (son aide dit comment) et gardez-la sous la main.
 
-Ce qui est annoncé : les nouvelles sorties, les nouveaux voyages et les nouvelles publications, les annulations de sorties et de voyages, et les changements de date ou de point de départ d'une sortie. Rien d'autre n'est envoyé.
+Ce qui est annoncé : les nouvelles sorties, les nouveaux voyages et les nouvelles publications, les annulations de sorties et de voyages, et les changements de date ou de point de départ d'une sortie. Rien d'autre n'est envoyé. Les commentaires ont leur propre webhook, facultatif : voir plus bas.
 
 ## Brancher le webhook
 
@@ -21,7 +21,18 @@ Touchez **Envoyer un message de test** : un message part tout de suite vers le s
 
 ![le résultat d'un message de test réussi](webhook-test)
 
-La ligne **Dernier envoi** indique l'état du dernier message d'annonce : **Réussi**, **Échec**, **En attente**, **En cours** ou **Ignoré**. En cas d'échec, la cause s'affiche dessous. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
+La ligne **Dernier envoi** indique l'état du dernier message envoyé par ce webhook : **Réussi**, **Échec**, **En attente**, **En cours** ou **Ignoré**. En cas d'échec, la cause s'affiche dessous. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
+
+## Relayer les commentaires dans un autre salon
+
+Un second webhook, facultatif, publie les commentaires dans un salon à part. Il se règle comme le premier : sur le site, la section **Webhook des commentaires** suit la section **Webhook** ; dans l'application, c'est la ligne **Webhook des commentaires**. Les réglages sont les mêmes : **URL du webhook**, **Langue**, **Envoyer les commentaires**, **Enregistrer** et **Envoyer un message de test**.
+
+- Sont relayés les commentaires des sorties, des voyages et de leurs étapes, réponses comprises. Les publications, les parcours et les brouillons ne le sont pas.
+- Chaque message donne la sortie ou le voyage (avec sa date), le texte du commentaire et un lien pour y répondre. Le nom de la personne qui a écrit n'est jamais envoyé : le salon peut être lu hors de l'équipe.
+- Le texte part tel quel, même pour une équipe privée, coupé à 1 500 caractères.
+- Le message part environ deux minutes après l'écriture : un commentaire supprimé avant ne part pas. Une fois parti, il reste dans le salon, même supprimé ou masqué ensuite par la modération.
+
+<!-- capture: webhook-comments-form — La section Webhook des commentaires, avec l'adresse masquée -->
 
 ## L'adresse reste secrète
 
@@ -29,8 +40,8 @@ Quiconque connaît l'adresse peut écrire dans votre salon : elle n'est donc jam
 
 ## Suspendre ou supprimer
 
-- Pour suspendre les annonces, désactivez **Envoyer les annonces**, puis enregistrez : l'adresse est conservée, mais plus rien n'est envoyé. Le tableau de bord de l'équipe indique alors **Désactivé**, sur le site comme dans l'application.
-- Pour l'enlever, touchez **Supprimer le webhook**, puis confirmez. Il faudra coller l'adresse de nouveau pour le rétablir.
+- Pour suspendre un webhook, désactivez **Envoyer les annonces** ou **Envoyer les commentaires**, puis enregistrez : l'adresse est conservée, mais plus rien n'est envoyé. Le tableau de bord de l'équipe indique alors **Désactivé**, sur le site comme dans l'application.
+- Chaque webhook se supprime de son côté : touchez **Supprimer le webhook**, puis confirmez. Il faudra coller l'adresse de nouveau pour le rétablir.
 
 ## Si l'opération est refusée
 
@@ -44,4 +55,4 @@ Le salon a répondu par une erreur, dont le code HTTP est indiqué : l'adresse a
 
 ### Je ne vois pas la section Webhook
 
-Seul le rôle Administrateur la voit. Voyez [gérer les rôles](/aide/gerer-les-roles).
+Seul le rôle Administrateur voit les sections **Webhook** et **Webhook des commentaires**. Voyez [gérer les rôles](/aide/gerer-les-roles).

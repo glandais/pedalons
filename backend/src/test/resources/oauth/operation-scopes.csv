@@ -26,6 +26,7 @@ DELETE;/api/teams/{teamSlug}/tags/{tagId};TEAM_ADMIN
 DELETE;/api/teams/{teamSlug}/trips/{entitySlug}/comments/{commentId};PARTICIPATE
 DELETE;/api/teams/{teamSlug}/trips/{tripSlug}/permanent;MSO
 DELETE;/api/teams/{teamSlug}/trips/{tripSlug};CONTENT
+DELETE;/api/teams/{teamSlug}/webhook/comments;MSO
 DELETE;/api/teams/{teamSlug}/webhook;MSO
 DELETE;/api/teams/{teamSlug};MSO
 DELETE;/api/users/me/authorized-applications/{clientId};MSO
@@ -148,6 +149,7 @@ GET;/api/teams/{teamSlug}/trips/{tripSlug}/participants;READ
 GET;/api/teams/{teamSlug}/trips/{tripSlug}/weather;READ
 GET;/api/teams/{teamSlug}/trips/{tripSlug};READ
 GET;/api/teams/{teamSlug}/weather/departure;READ
+GET;/api/teams/{teamSlug}/webhook/comments;MSO
 GET;/api/teams/{teamSlug}/webhook;MSO
 GET;/api/teams/{teamSlug};READ
 GET;/api/teams;READ
@@ -276,6 +278,7 @@ POST;/api/teams/{teamSlug}/trips/{tripSlug}/join;PARTICIPATE
 POST;/api/teams/{teamSlug}/trips/{tripSlug}/leave;PARTICIPATE
 POST;/api/teams/{teamSlug}/trips/{tripSlug}/undelete;CONTENT
 POST;/api/teams/{teamSlug}/trips;CONTENT
+POST;/api/teams/{teamSlug}/webhook/comments/test;MSO
 POST;/api/teams/{teamSlug}/webhook/test;MSO
 POST;/api/teams;TEAM_ADMIN
 POST;/api/tiles/token;READ
@@ -300,6 +303,7 @@ PUT;/api/teams/{teamSlug}/ride-templates/{templateSlug};CONTENT
 PUT;/api/teams/{teamSlug}/rides/{rideSlug};CONTENT
 PUT;/api/teams/{teamSlug}/routes/{routeSlug};CONTENT
 PUT;/api/teams/{teamSlug}/trips/{tripSlug};CONTENT
+PUT;/api/teams/{teamSlug}/webhook/comments;MSO
 PUT;/api/teams/{teamSlug}/webhook;MSO
 PUT;/api/teams/{teamSlug};TEAM_ADMIN
 PUT;/api/users/me/blocks/{userId};PARTICIPATE

@@ -62,7 +62,21 @@ export function AdminPanel({ team, admin }: AdminPanelProps) {
         <RoleSplit team={team} />
         <NewestMembers admin={admin} />
         <Features team={team} />
-        <WebhookStatus webhook={admin.webhook} />
+        {/* No « none configured » line beside a comments webhook: it would contradict it. */}
+        {(admin.webhook.configured || admin.commentWebhook?.configured !== true) && (
+          <WebhookStatus
+            webhook={admin.webhook}
+            kindLabelKey="teams.dashboard.admin.webhook"
+            fallbackKey="teams.settings.webhook.title"
+          />
+        )}
+        {admin.commentWebhook?.configured === true && (
+          <WebhookStatus
+            webhook={admin.commentWebhook}
+            kindLabelKey="teams.dashboard.admin.commentWebhook"
+            fallbackKey="teams.settings.commentWebhook.title"
+          />
+        )}
         <Group gap="xs">
           {inviteBlocked ? (
             // A plain button: a disabled link still navigates on click.
@@ -218,7 +232,15 @@ function Features({ team }: { team: TeamDetailDto }) {
   )
 }
 
-function WebhookStatus({ webhook }: { webhook: TeamDashboardAdminDto['webhook'] }) {
+function WebhookStatus({
+  webhook,
+  kindLabelKey,
+  fallbackKey,
+}: {
+  webhook: TeamDashboardAdminDto['webhook']
+  kindLabelKey: 'teams.dashboard.admin.webhook' | 'teams.dashboard.admin.commentWebhook'
+  fallbackKey: 'teams.settings.webhook.title' | 'teams.settings.commentWebhook.title'
+}) {
   const { t } = useTranslation()
 
   if (!webhook.configured) {
@@ -243,7 +265,7 @@ function WebhookStatus({ webhook }: { webhook: TeamDashboardAdminDto['webhook'] 
     <Group gap="xs" wrap="nowrap" align="flex-start">
       <IconWebhook size={18} style={{ flexShrink: 0, marginTop: 2 }} />
       <Text size="sm" style={{ flex: 1, minWidth: 0 }}>
-        {kind ? t('teams.dashboard.admin.webhook', { kind }) : t('teams.settings.webhook.title')}
+        {kind ? t(kindLabelKey, { kind }) : t(fallbackKey)}
         {webhook.lastAttemptAt && (
           <Text span size="sm" c="dimmed">
             {' · '}

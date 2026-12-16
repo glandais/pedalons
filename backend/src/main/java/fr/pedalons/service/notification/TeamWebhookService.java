@@ -1,7 +1,9 @@
 package fr.pedalons.service.notification;
 
 import fr.pedalons.common.exception.BadRequestException;
+import fr.pedalons.domain.notification.TeamCommentWebhook;
 import fr.pedalons.domain.notification.TeamWebhook;
+import fr.pedalons.domain.notification.TeamWebhookBase;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.teams.request.TeamWebhookRequest;
@@ -11,6 +13,8 @@ import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.TeamWebhookKind;
 import fr.pedalons.infrastructure.webhook.WebhookHttpClient;
+import fr.pedalons.repository.notification.TeamCommentWebhookDeliveryRepository;
+import fr.pedalons.repository.notification.TeamCommentWebhookRepository;
 import fr.pedalons.repository.notification.TeamWebhookDeliveryRepository;
 import fr.pedalons.repository.notification.TeamWebhookRepository;
 import fr.pedalons.repository.platform.DomainAliasRepository;
@@ -35,6 +39,8 @@ public class TeamWebhookService {
 
   @Inject TeamWebhookRepository webhookRepository;
   @Inject TeamWebhookDeliveryRepository deliveryRepository;
+  @Inject TeamCommentWebhookRepository commentWebhookRepository;
+  @Inject TeamCommentWebhookDeliveryRepository commentDeliveryRepository;
   @Inject TeamWebhookDeliveryService deliveryService;
   @Inject TeamWebhookMessages messages;
   @Inject TeamService teamService;
@@ -56,30 +62,68 @@ public class TeamWebhookService {
   public TeamWebhookDto save(String teamSlug, TeamWebhookRequest request) {
     Team team = teamService.getTeam(teamSlug);
     TeamWebhook webhook = webhookRepository.findByTeam(team.getId()).orElse(null);
+    String url = validatedUrl(request, webhook != null);
+    if (webhook == null) {
+      webhook = new TeamWebhook(team, url, request.language(), request.enabled());
+      webhookRepository.persist(webhook);
+    } else {
+      update(webhook, url, request);
+    }
+    return toDto(webhook);
+  }
+
+  /** The comments webhook (NOTIF-23), as {@link #get}: none is the common case. */
+  @Transactional
+  @CheckAccess(entityType = EntityType.TEAM, action = ActionType.UPDATE)
+  public TeamWebhookDto getComments(String teamSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    return commentWebhookRepository
+        .findByTeam(team.getId())
+        .map(TeamWebhookService::toDto)
+        .orElse(TeamWebhookDto.none());
+  }
+
+  /** Creates or changes the comments webhook; same rules as {@link #save}. */
+  @Transactional
+  @CheckAccess(entityType = EntityType.TEAM, action = ActionType.UPDATE)
+  public TeamWebhookDto saveComments(String teamSlug, TeamWebhookRequest request) {
+    Team team = teamService.getTeam(teamSlug);
+    TeamCommentWebhook webhook = commentWebhookRepository.findByTeam(team.getId()).orElse(null);
+    String url = validatedUrl(request, webhook != null);
+    if (webhook == null) {
+      webhook = new TeamCommentWebhook(team, url, request.language(), request.enabled());
+      commentWebhookRepository.persist(webhook);
+    } else {
+      update(webhook, url, request);
+    }
+    return toDto(webhook);
+  }
+
+  /** The request's URL, checked; null when it keeps the one in place. */
+  private static @Nullable String validatedUrl(TeamWebhookRequest request, boolean exists) {
     String url = request.url() == null || request.url().isBlank() ? null : request.url().strip();
     if (url != null) {
       URI parsed = TeamWebhookDeliveryService.parse(url);
       if (parsed == null || !WebhookHttpClient.isAcceptable(parsed)) {
         throw new BadRequestException(ErrorCode.WEBHOOK_URL_INVALID);
       }
-    } else if (webhook == null) {
+    } else if (!exists) {
       throw new BadRequestException(ErrorCode.WEBHOOK_URL_INVALID);
     }
-    if (webhook == null) {
-      webhook = new TeamWebhook(team, url, request.language(), request.enabled());
-      webhookRepository.persist(webhook);
-    } else {
-      if (url != null && !url.equals(webhook.getUrl())) {
-        webhook.setUrl(url);
-        // A new endpoint starts with a clean slate: the last error was the old one's.
-        webhook.setLastStatus(null);
-        webhook.setLastError(null);
-        webhook.setLastAttemptAt(null);
-      }
-      webhook.setLanguage(request.language());
-      webhook.setEnabled(request.enabled());
+    return url;
+  }
+
+  private static void update(
+      TeamWebhookBase webhook, @Nullable String url, TeamWebhookRequest request) {
+    if (url != null && !url.equals(webhook.getUrl())) {
+      webhook.setUrl(url);
+      // A new endpoint starts with a clean slate: the last error was the old one's.
+      webhook.setLastStatus(null);
+      webhook.setLastError(null);
+      webhook.setLastAttemptAt(null);
     }
-    return toDto(webhook);
+    webhook.setLanguage(request.language());
+    webhook.setEnabled(request.enabled());
   }
 
   @Transactional
@@ -128,7 +172,51 @@ public class TeamWebhookService {
     return new TeamWebhookTestDto(outcome.success(), outcome.statusCode(), outcome.error());
   }
 
-  private static TeamWebhookDto toDto(TeamWebhook webhook) {
+  @Transactional
+  @CheckAccess(entityType = EntityType.TEAM, action = ActionType.UPDATE)
+  public void deleteComments(String teamSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    commentWebhookRepository
+        .findByTeam(team.getId())
+        .ifPresent(webhook -> {
+          // Explicitly, rather than by the migration's cascade: the test schema has none.
+          commentDeliveryRepository.deleteByWebhook(webhook.getId());
+          commentWebhookRepository.delete(webhook);
+        });
+  }
+
+  /** As {@link #test}, for the comments webhook. */
+  @CheckAccess(entityType = EntityType.TEAM, action = ActionType.UPDATE)
+  public TeamWebhookTestDto testComments(String teamSlug) {
+    record Target(URI url, String language, String teamName, String siteName) {}
+    Target target =
+        QuarkusTransaction.requiringNew()
+            .call(() -> {
+              Team team = teamService.getTeam(teamSlug);
+              TeamCommentWebhook webhook =
+                  commentWebhookRepository
+                      .findByTeam(team.getId())
+                      .orElseThrow(() -> new BadRequestException(ErrorCode.WEBHOOK_URL_INVALID));
+              URI url = TeamWebhookDeliveryService.parse(webhook.getUrl());
+              if (url == null) {
+                throw new BadRequestException(ErrorCode.WEBHOOK_URL_INVALID);
+              }
+              String siteName =
+                  domainAliasRepository
+                      .findActiveByPinnedTeam(team.getId())
+                      .map(alias -> alias.getName())
+                      .orElse(team.getDomain().getName());
+              return new Target(url, webhook.getLanguage(), team.getName(), siteName);
+            });
+    TeamWebhookDeliveryService.Outcome outcome =
+        deliveryService.post(
+            target.url(),
+            messages.commentsTest(
+                target.url(), target.language(), target.teamName(), target.siteName()));
+    return new TeamWebhookTestDto(outcome.success(), outcome.statusCode(), outcome.error());
+  }
+
+  private static TeamWebhookDto toDto(TeamWebhookBase webhook) {
     URI url = TeamWebhookDeliveryService.parse(webhook.getUrl());
     return new TeamWebhookDto(
         true,

@@ -64,6 +64,11 @@ public class NotificationScheduler {
     } catch (Exception e) {
       LOG.error("Team webhook delivery tick failed", e);
     }
+    try {
+      webhookDeliveryService.sendDueComments();
+    } catch (Exception e) {
+      LOG.error("Team comment webhook delivery tick failed", e);
+    }
   }
 
   /**

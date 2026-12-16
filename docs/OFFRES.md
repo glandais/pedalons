@@ -22,7 +22,7 @@ Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et
 | Météo d'une sortie, d'un voyage ou d'un aperçu | sortie ou voyage : prévision attendue au plus environ 6 min après la publication ; aperçu : planifié à l'enregistrement, récupéré dans la minute | prévision en quelques secondes : planifiée et récupérée dès la publication, et pour les aperçus de qui organise ou administre une équipe Illimitée (RG-46) |
 | Calculs d'itinéraire par personne et par jour | 300 | 300 |
 | Enregistrements d'un aperçu GPX daté qui demandent une nouvelle météo, par personne et par jour | 50 | 50 |
-| Tout le reste : sorties, groupes, voyages, import GPX, publications, annonces, calendrier, notifications, applis, envoi vers les compteurs, webhook | ✓ | ✓ |
+| Tout le reste : sorties, groupes, voyages, import GPX, publications, annonces, calendrier, notifications, applis, envoi vers les compteurs, webhooks (annonces, commentaires) | ✓ | ✓ |
 
 Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La facturation viendra avec
 `BILL-1` ; l'offre Illimitée deviendra l'offre payante, sans changer de nom.

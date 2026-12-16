@@ -144,7 +144,12 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester tester, _Webhooks webhooks) async {
+  Future<void> open(
+    WidgetTester tester,
+    _Webhooks webhooks, {
+    _Webhooks? comments,
+    TeamWebhookPurpose purpose = TeamWebhookPurpose.announcements,
+  }) async {
     // Une feuille haute : tout son contenu est construit.
     tester.view.physicalSize = const Size(1200, 3600);
     tester.view.devicePixelRatio = 1;
@@ -155,6 +160,9 @@ void main() {
       retry: (int _, Object _) => null,
       overrides: [
         teamWebhookRepositoryProvider.overrideWithValue(webhooks),
+        teamCommentWebhookRepositoryProvider.overrideWithValue(
+          comments ?? _Webhooks(_none),
+        ),
         teamRepositoryProvider.overrideWithValue(teams),
       ],
     );
@@ -174,7 +182,11 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (BuildContext context) => TextButton(
-                onPressed: () => showTeamWebhookSheet(context, 'n-peloton'),
+                onPressed: () => showTeamWebhookSheet(
+                  context,
+                  'n-peloton',
+                  purpose: purpose,
+                ),
                 child: const Text('ouvrir'),
               ),
             ),
@@ -448,5 +460,64 @@ void main() {
 
     expect(find.byKey(keys.teamWebhook.loadError), findsNothing);
     expect(find.byKey(keys.teamWebhook.urlField), findsOneWidget);
+  });
+
+  group('commentaires (NOTIF-23)', () {
+    testWidgets('la feuille lit et écrit le webhook des commentaires, pas '
+        'celui des annonces', (WidgetTester tester) async {
+      final _Webhooks announcements = _Webhooks(_slack);
+      final _Webhooks comments = _Webhooks(_none);
+      await open(
+        tester,
+        announcements,
+        comments: comments,
+        purpose: TeamWebhookPurpose.comments,
+      );
+
+      expect(find.text('Webhook des commentaires'), findsOneWidget);
+      expect(find.text('Envoyer les commentaires'), findsWidgets);
+      expect(find.text('Envoyer les annonces'), findsNothing);
+      expect(announcements.reads, 0);
+      expect(comments.reads, 1);
+
+      await tester.enterText(
+        find.byKey(keys.teamWebhook.urlField),
+        'https://hooks.slack.com/services/T000/B000/SECRETWXYZ',
+      );
+      await tester.pump();
+      await save(tester);
+
+      expect(comments.saves, hasLength(1));
+      expect(announcements.saves, isEmpty);
+    });
+
+    testWidgets('test et suppression visent le webhook des commentaires', (
+      WidgetTester tester,
+    ) async {
+      final _Webhooks announcements = _Webhooks(_slack);
+      final _Webhooks comments = _Webhooks(_slack);
+      await open(
+        tester,
+        announcements,
+        comments: comments,
+        purpose: TeamWebhookPurpose.comments,
+      );
+
+      await tester.tap(find.byKey(keys.teamWebhook.testButton));
+      await settle(tester);
+      expect(comments.tests, 1);
+      expect(announcements.tests, 0);
+
+      await tester.tap(find.byKey(keys.teamWebhook.removeButton));
+      await settle(tester);
+      expect(
+        find.text('Supprimer le webhook des commentaires ?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(comments.deletes, 1);
+      expect(announcements.deletes, 0);
+    });
   });
 }

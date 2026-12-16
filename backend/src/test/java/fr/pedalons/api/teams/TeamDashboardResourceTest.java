@@ -296,6 +296,28 @@ class TeamDashboardResourceTest extends AbstractResourceTest {
         .body("admin.newestMembers.members[0].role", equalTo("MEMBER"))
         .body("admin.newestMembers.members[0].joinedAt", notNullValue())
         .body("admin.newestMembers.total", equalTo(3))
+        .body("admin.webhook.configured", equalTo(false))
+        // Absent unless configured: a client built before the field reads the same panel.
+        .body("admin.commentWebhook", nullValue());
+  }
+
+  /** NOTIF-23: the comments webhook shows on the panel once the team has one. */
+  @Test
+  void admin_shouldGetTheCommentsWebhook_onceConfigured() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(
+            new fr.pedalons.dto.teams.request.TeamWebhookRequest(
+                "https://hooks.slack.com/services/T0/B0/secretsecret", "fr", true))
+        .when()
+        .put("/api/teams/" + team1Slug + "/webhook/comments")
+        .then()
+        .statusCode(200);
+    dashboardAs(USER1)
+        .body("admin.commentWebhook.configured", equalTo(true))
+        .body("admin.commentWebhook.kind", equalTo("SLACK"))
         .body("admin.webhook.configured", equalTo(false));
   }
 

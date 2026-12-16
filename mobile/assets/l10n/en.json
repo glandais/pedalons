@@ -385,6 +385,15 @@
         "removeWarning": "The team's announcements will no longer be posted to this address. To restore it, the URL will have to be entered again.",
         "removed": "Webhook deleted"
       },
+      "commentWebhook": {
+        "title": "Comments webhook",
+        "rowHint": "Post the comments on rides and trips to a separate channel.",
+        "description": "Optional: post the comments on rides and trips (stages and replies included) to a separate channel, on Slack, Discord, Mattermost or any https address. Each message gives the ride or trip, the comment's text and the link to reply, never the name of whoever wrote it. The text is sent as is, about two minutes after it was written, even for a private team.",
+        "loadError": "The comments webhook could not be read.",
+        "enabledLabel": "Send comments",
+        "removeTitle": "Delete the comments webhook?",
+        "removeWarning": "Comments will no longer be posted to this address. To restore it, the URL will have to be entered again."
+      },
       "createTitle": "Create a team",
       "create": "Create the team",
       "created": "Team created",
@@ -750,6 +759,9 @@
             "SKIPPED": "Skipped",
             "FAILED": "Failed"
           }
+        },
+        "commentWebhook": {
+          "title": "{kind} comments webhook"
         },
         "invite": "Invite",
         "manageMembers": "Manage members",

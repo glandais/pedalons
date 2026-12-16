@@ -33,6 +33,41 @@ import org.hibernate.Hibernate;
 @ApplicationScoped
 public class CommentRepository implements BaseRepository<Comment> {
 
+  /**
+   * The comments a team comment webhook is about to post (NOTIF-23), with their support, in one
+   * query. By id and without a domain clause: the caller checks the comment's team against the
+   * webhook's own.
+   */
+  public List<Comment> findForWebhook(Collection<Long> ids) {
+    if (ids.isEmpty()) {
+      return List.of();
+    }
+    return getEntityManager()
+        .createQuery(
+            "select c from Comment c join fetch c.teamEntity where c.id in :ids", Comment.class)
+        .setParameter("ids", ids)
+        .getResultList();
+  }
+
+  /**
+   * Among the given trips, the ones still published: not deleted, not back to draft. A stage keeps
+   * its own flags when its trip is deleted, so a stage comment is checked against its trip too.
+   */
+  public Set<Long> findLivePublishedTripIds(Collection<Long> tripIds) {
+    if (tripIds.isEmpty()) {
+      return Set.of();
+    }
+    return new HashSet<>(
+        getEntityManager()
+            .createQuery(
+                "select t.id from Trip t where t.id in :ids and t.deleted = false"
+                    + " and t.status <> :draft",
+                Long.class)
+            .setParameter("ids", tripIds)
+            .setParameter("draft", fr.pedalons.enums.Status.DRAFT)
+            .getResultList());
+  }
+
   public List<Comment> findByTeamEntityId(Long teamEntityId) {
     return find(
             // The id tie-breaks equal timestamps: two comments posted in the same microsecond used

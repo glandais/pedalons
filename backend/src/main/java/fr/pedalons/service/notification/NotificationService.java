@@ -61,6 +61,10 @@ public class NotificationService {
   @Inject
   fr.pedalons.repository.notification.TeamWebhookDeliveryRepository webhookDeliveryRepository;
 
+  @Inject
+  fr.pedalons.repository.notification.TeamCommentWebhookDeliveryRepository
+      commentWebhookDeliveryRepository;
+
   @Inject PushDeviceRepository pushDeviceRepository;
   @Inject NotificationTeamMuteRepository teamMuteRepository;
   @Inject NotificationSettingsRepository settingsRepository;
@@ -318,6 +322,7 @@ public class NotificationService {
     }
     deliveryRepository.deleteByEventIds(ids);
     webhookDeliveryRepository.deleteByEventIds(ids);
+    commentWebhookDeliveryRepository.deleteByEventIds(ids);
     notificationRepository.deleteByEventIds(ids);
     eventRepository.delete("id in ?1", ids);
   }

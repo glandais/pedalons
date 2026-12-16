@@ -9,4 +9,6 @@ export interface TeamDashboardAdminDto {
   newestMembers: MemberListResponse
   /** The team's webhook: configured, kind, enabled, lastStatus, lastAttemptAt. The URL only comes masked. */
   webhook: TeamWebhookDto
+  /** The team's comments webhook (NOTIF-23), only when one is configured: same shape as webhook. Absent: none. */
+  commentWebhook?: TeamWebhookDto
 }

@@ -443,6 +443,7 @@ class TeamEditorKeys {
   final timezoneChangeConfirm = const _TeamEditorKey('timezoneChangeConfirm');
 
   final webhookRow = const _TeamEditorKey('webhookRow');
+  final commentWebhookRow = const _TeamEditorKey('commentWebhookRow');
 
   /// « Supprimer l'équipe », dans la zone de danger.
   final deleteButton = const _TeamEditorKey('deleteButton');

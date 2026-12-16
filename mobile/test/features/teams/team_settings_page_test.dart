@@ -187,9 +187,13 @@ class _Rides implements RideRepository {
 }
 
 class _Webhooks implements TeamWebhookRepository {
+  int reads = 0;
+
   @override
-  Future<TeamWebhookDto> get(String teamSlug) async =>
-      const TeamWebhookDto(configured: false, enabled: false);
+  Future<TeamWebhookDto> get(String teamSlug) async {
+    reads++;
+    return const TeamWebhookDto(configured: false, enabled: false);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -266,11 +270,15 @@ void main() {
 
   late SharedPreferences prefs;
   late _Rides rides;
+  late _Webhooks announcementWebhooks;
+  late _Webhooks commentWebhooks;
   setUp(() async {
     setCurrentLocale('fr');
     SharedPreferences.setMockInitialValues(<String, Object>{});
     prefs = await SharedPreferences.getInstance();
     rides = _Rides();
+    announcementWebhooks = _Webhooks();
+    commentWebhooks = _Webhooks();
   });
 
   Future<void> settle(WidgetTester tester) async {
@@ -322,7 +330,8 @@ void main() {
         teamRepositoryProvider.overrideWithValue(teams),
         rideRepositoryProvider.overrideWithValue(rides),
         rideEditorRepositoryProvider.overrideWithValue(_Editor()),
-        teamWebhookRepositoryProvider.overrideWithValue(_Webhooks()),
+        teamWebhookRepositoryProvider.overrideWithValue(announcementWebhooks),
+        teamCommentWebhookRepositoryProvider.overrideWithValue(commentWebhooks),
         isPlatformAdminProvider.overrideWithValue(platformAdmin),
       ],
     );
@@ -1222,6 +1231,23 @@ void main() {
     await settle(tester);
 
     expect(find.byKey(keys.teamWebhook.sheet), findsOneWidget);
+    expect(announcementWebhooks.reads, 1);
+    expect(commentWebhooks.reads, 0);
+  });
+
+  testWidgets('« Webhook des commentaires » ouvre sa feuille', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, _Teams(_team()));
+
+    await tester.tap(find.byKey(keys.teamEditor.commentWebhookRow));
+    await settle(tester);
+
+    expect(find.byKey(keys.teamWebhook.sheet), findsOneWidget);
+    expect(find.text('Envoyer les commentaires'), findsWidgets);
+    // La feuille lit le dépôt des commentaires, jamais celui des annonces.
+    expect(commentWebhooks.reads, 1);
+    expect(announcementWebhooks.reads, 0);
   });
 
   // Ledger MOB-172 : la fiche de l'équipe n'est jamais libérée. Rouvrir les

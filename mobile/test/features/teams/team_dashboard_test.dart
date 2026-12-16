@@ -617,6 +617,31 @@ void main() {
       expect(find.text('Gérer les membres'), findsOneWidget);
     });
 
+    // NOTIF-23 : le webhook des commentaires n'a sa ligne que s'il existe.
+    testWidgets('le webhook des commentaires a sa ligne quand il existe', (
+      WidgetTester tester,
+    ) async {
+      final TeamDashboardDto d = _dashboard(role: 'ADMIN');
+      expect(d.admin!.commentWebhook, isNull);
+      await renderBody(tester, d);
+      expect(find.text('Webhook Discord des commentaires'), findsNothing);
+
+      await renderBody(
+        tester,
+        d.copyWith(
+          admin: d.admin!.copyWith(
+            commentWebhook: const TeamWebhookDto(
+              configured: true,
+              enabled: true,
+              kind: 'MATTERMOST',
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Webhook Mattermost des commentaires'), findsOneWidget);
+      expect(find.text('Webhook Discord'), findsOneWidget);
+    });
+
     // KIT §9, ledger `MOB-139` : un seul badge, « Désactivé », « Échec » ou
     // « Actif » ; le format générique se nomme « JSON ».
     testWidgets('le webhook porte un seul badge d\'état', (

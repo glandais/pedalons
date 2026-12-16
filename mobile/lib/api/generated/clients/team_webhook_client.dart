@@ -47,6 +47,47 @@ abstract class TeamWebhookClient {
     @Path('teamSlug') required String teamSlug,
   });
 
+  /// Create or change the team's comments webhook.
+  ///
+  /// Same rules as the announcements webhook: format read from the URL, https to a public address only, no URL keeps the current one. Posts the comments of the team's rides and trips (stages and replies included), never their author.
+  ///
+  /// [teamSlug] - Team URL slug.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @PUT('/api/teams/{teamSlug}/webhook/comments')
+  Future<TeamWebhookDto> saveTeamCommentWebhook({
+    @Path('teamSlug') required String teamSlug,
+    @Body() required TeamWebhookRequest body,
+  });
+
+  /// Get the team's comments webhook.
+  ///
+  /// The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @GET('/api/teams/{teamSlug}/webhook/comments')
+  Future<TeamWebhookDto> getTeamCommentWebhook({
+    @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Remove the team's comments webhook.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @DELETE('/api/teams/{teamSlug}/webhook/comments')
+  Future<void> deleteTeamCommentWebhook({
+    @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Send a test message to the team's comments webhook.
+  ///
+  /// Posts a test message now and reports how the endpoint answered.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @POST('/api/teams/{teamSlug}/webhook/comments/test')
+  Future<TeamWebhookTestDto> testTeamCommentWebhook({
+    @Path('teamSlug') required String teamSlug,
+  });
+
   /// Send a test message to the team's webhook.
   ///
   /// Posts a test message now and reports how the endpoint answered.
