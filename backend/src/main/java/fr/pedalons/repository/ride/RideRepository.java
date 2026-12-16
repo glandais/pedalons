@@ -94,11 +94,13 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
   /**
    * Published rides starting in {@code [from, to)} that someone registered to, on every domain —
    * what {@code RideReminderScheduler} reminds. Riderless rides are left out: their reminder would
-   * reach nobody.
+   * reach nobody. So are those of a team that turned its rides or its routes off: the ride answers
+   * 404 then, by the same rule as {@code TeamEntityRepository} (docs/LEDGER_*.md API-286).
    */
   public List<Ride> findToRemind(Instant from, Instant to) {
     return list(
         "from Ride r where r.status = ?1 and r.deleted = false and r.team.deleted = false"
+            + " and r.team.enableRides = true and r.team.enableRoutes = true"
             + " and r.dateTime >= ?2 and r.dateTime < ?3 and exists (select 1 from"
             + " RideParticipation p where p.rideGroup.ride = r)",
         Status.PUBLISHED,

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **161 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **160 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -214,7 +214,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Modules d'une équipe : audit du 15 décembre 2026
 
 - [ ] **P2** [`API-287`](ledger/API/API-287.md) Une publication programmée est publiée et notifiée après la coupure de son module (S)
-- [ ] **P2** [`API-286`](ledger/API/API-286.md) Le rappel 24 h part pour une sortie d'une équipe dont les sorties sont coupées (XS)
 - [ ] **P2** [`API-285`](ledger/API/API-285.md) Compteurs GPS et synchro GPS : les sorties et étapes d'un module coupé continuent d'être poussées (S)
 - [ ] **P3** [`API-290`](ledger/API/API-290.md) Module coupé : l'administrateur de la plateforme crée du contenu aussitôt invisible, et LIST répond 403 ou liste vide selon le module (S)
 - [ ] **P3** [`API-289`](ledger/API/API-289.md) Générateur : les traitements de nuit tournent pour les équipes sans parcours (XS)
