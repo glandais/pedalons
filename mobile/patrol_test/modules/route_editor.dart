@@ -228,8 +228,11 @@ final class RouteEditor extends Module {
     );
   }
 
-  /// « Restaurer le parcours », on the page of a deleted route.
+  /// « Restaurer le parcours », on the page of a deleted route. The banner first: the page may
+  /// open on the route as it was cached before the deletion, whose menu does not restore.
   Future<void> restoreFromMenu() async {
+    await $(keys.routeManage.deletedBanner)
+        .waitUntilVisible(timeout: const Duration(seconds: 20));
     await $(keys.routeManage.editButton).tap();
     await $(keys.routeManage.restore).waitUntilExists();
     await $(keys.routeManage.restore).tap();
