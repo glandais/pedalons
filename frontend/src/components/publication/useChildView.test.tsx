@@ -88,6 +88,12 @@ describe('useChildView (WEB-328)', () => {
     expect(view.shown).toBeUndefined()
   })
 
+  it("shows a lone child the address names, without a bar (a trip's single stage)", () => {
+    renderAt({ children: [G1] }, '/p?c=g1')
+    expect(view.multiple).toBe(false)
+    expect(view.shown).toBe(G1)
+  })
+
   it('keeps the view at the bare URL when the arrival rule changes', () => {
     let rule: Child | undefined = G1
     const { rerender } = render(

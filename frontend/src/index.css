@@ -596,7 +596,7 @@ body {
 @media (min-width: 64em) {
   .detail-map {
     position: sticky;
-    /* + the group bar of a ride with several groups (`.ride-groups-page`, WEB-310), sticky above it */
+    /* + the group bar of a ride with several groups, or the stage bar of a trip (`.ride-groups-page`, `.trip-stages-page`, WEB-310, WEB-329), sticky above it */
     /* The header's visible height, not its height: 0 once it folds away (WEB-311) */
     top: calc(
       var(--pdl-header-offset, 60px) + var(--mantine-spacing-md) + var(--group-bar-height, 0px)
@@ -840,7 +840,8 @@ body {
 /* Group bar of a ride's page (docs/LEDGER_*.md WEB-310), sticky under the header: one scrolling row
    on a phone, a grid of as many rows as it takes on a wider screen.
    Global, not a module: the stylesheet of a lazy page's module arrives after the first server render. */
-.ride-groups-page {
+.ride-groups-page,
+.trip-stages-page {
   --group-bar-height: 73px; /* 10 + 52 + 10 + 1: one row, until `RideGroupBar` measures it */
 }
 .group-bar {

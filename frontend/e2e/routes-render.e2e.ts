@@ -581,7 +581,15 @@ const screens: Record<string, Screen> = {
     denied: denies(BELOW_ORGANIZER, teamHome(NOT_ORGANIZER)),
     guards: titled('Créer un voyage'),
   },
-  trip: { roles: EVERYONE, sees: (main, d) => heading(d.trip.name)(main) },
+  trip: {
+    roles: EVERYONE,
+    sees: async (main, d) => {
+      await heading(d.trip.name)(main)
+      // « Tous » is the chosen view, and the stage cards carry no « GPS » any more (WEB-329).
+      await expect(main.getByTestId('stage-bar-all')).toHaveAttribute('aria-current', 'true')
+      await expect(main.getByTestId('gps-button')).toHaveCount(0)
+    },
+  },
   tripEdit: {
     roles: ORGANIZERS,
     sees: heading('Modifier le voyage'),
@@ -594,10 +602,18 @@ const screens: Record<string, Screen> = {
   },
   stage: {
     roles: EVERYONE,
-    sees: async (main, d) => {
-      await expect(main.getByRole('heading', { name: d.trip.stages[0].name }).first()).toBeVisible()
-      // Its route is reached through « GPS » in the header since the route card went (WEB-203).
-      await expect(main.getByTestId('gps-button')).toBeVisible()
+    sees: async (main, d, page) => {
+      // The trip's page opened on the stage: its name is the h2 of the stage's panel (WEB-329).
+      const panel = main.getByTestId('stage-panel')
+      await expect(
+        panel.getByRole('heading', { level: 2, name: d.trip.stages[0].name, exact: true })
+      ).toBeVisible()
+      await expect(page.getByTestId('stage-bar-item').first()).toHaveAttribute(
+        'aria-current',
+        'true'
+      )
+      // Its route is reached through « GPS » beside the stage's name (WEB-203, WEB-329).
+      await expect(panel.getByTestId('gps-button')).toBeVisible()
     },
   },
   // A trip without stages riding its own route (WEB-324): the shared `tripSlug` names a trip of three

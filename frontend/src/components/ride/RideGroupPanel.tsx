@@ -2,14 +2,14 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { groupTitle } from '@/utils/groupTitle'
 import { IconAlertTriangle } from '@tabler/icons-react'
-import { Alert, Anchor, Badge, Box, Group, Paper, Stack, Text, Title } from '@mantine/core'
+import { Alert, Anchor, Badge, Box, Text } from '@mantine/core'
 import type { RideGroupDto } from '@/api/dto'
 import { PracticeBadge } from '@/components/ride/PracticeBadge'
 import { GroupJoinActions } from '@/components/ride/group/GroupJoinActions'
 import { GroupLeader } from '@/components/ride/group/GroupLeader'
 import { GroupPlaces } from '@/components/ride/group/GroupPlaces'
 import { LeaveGroupLink } from '@/components/ride/group/LeaveGroupLink'
-import { TraceSwatch } from '@/components/map/TraceSwatch'
+import { ChildPanel } from '@/components/publication/ChildPanel'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { withKeptScroll } from '@/lib/reveal'
 import type { TrackStroke } from '@/lib/routeColors'
@@ -71,100 +71,68 @@ export function RideGroupPanel({
   const { t } = useTranslation()
 
   return (
-    <Paper
-      withBorder
-      p="md"
-      data-testid={solo ? 'solo-group' : 'group-panel'}
-      style={
-        group.registered
-          ? {
-              borderColor: 'var(--mantine-primary-color-filled)',
-              boxShadow: '0 0 0 1px var(--mantine-primary-color-filled)',
-            }
-          : undefined
+    <ChildPanel
+      testId={solo ? 'solo-group' : 'group-panel'}
+      emphasized={group.registered}
+      eyebrow={solo ? t('rides.detail.groups.soloLabel') : undefined}
+      stroke={trackStroke}
+      strokeTestId="group-track-color"
+      title={groupTitle(group.name, t)}
+      badges={
+        <>
+          <PracticeBadge practice={group.practice} />
+          {group.registered && (
+            <Badge size="sm" color="primary" variant="light" style={{ flexShrink: 0 }}>
+              {t('rides.detail.groups.joined')}
+            </Badge>
+          )}
+        </>
+      }
+      gps={gps}
+      actions={
+        <Box className={joinOnWideOnly ? 'ride-wide-only' : undefined} style={{ minWidth: 0 }}>
+          <GroupJoinActions
+            action={action}
+            group={group}
+            membership={membership}
+            canSwitch={canSwitch}
+          />
+        </Box>
       }
     >
-      <Stack gap="sm">
-        <Group justify="space-between" wrap={gps ? 'wrap' : 'nowrap'} align="flex-start" gap="sm">
-          <Stack gap={0} style={{ minWidth: 0 }}>
-            {solo && (
-              <Text size="xs" tt="uppercase" fw={600} c="dimmed">
-                {t('rides.detail.groups.soloLabel')}
-              </Text>
-            )}
-            <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-              {trackStroke && (
-                <Box
-                  component="span"
-                  data-testid="group-track-color"
-                  style={{ display: 'inline-flex' }}
-                >
-                  <TraceSwatch
-                    variant="bar"
-                    size={20}
-                    color={trackStroke.color}
-                    dashed={trackStroke.dashed}
-                  />
-                </Box>
-              )}
-              <Title order={2} size="h4" style={{ minWidth: 0 }} lineClamp={1}>
-                {groupTitle(group.name, t)}
-              </Title>
-              <PracticeBadge practice={group.practice} />
-              {group.registered && (
-                <Badge size="sm" color="primary" variant="light" style={{ flexShrink: 0 }}>
-                  {t('rides.detail.groups.joined')}
-                </Badge>
-              )}
-            </Group>
-          </Stack>
-          <Group gap="xs" wrap="wrap" style={{ minWidth: 0, maxWidth: '100%' }}>
-            {gps}
-            <Box className={joinOnWideOnly ? 'ride-wide-only' : undefined} style={{ minWidth: 0 }}>
-              <GroupJoinActions
-                action={action}
-                group={group}
-                membership={membership}
-                canSwitch={canSwitch}
-              />
-            </Box>
-          </Group>
-        </Group>
+      <GroupPlaces group={group} />
 
-        <GroupPlaces group={group} />
+      <GroupLeader group={group} framed={false} />
 
-        <GroupLeader group={group} framed={false} />
+      {elsewhere && (
+        <Text size="sm" data-testid="registered-elsewhere">
+          {t('rides.group.registeredElsewhere', { group: elsewhere.name })}{' '}
+          <Anchor
+            component={PrefetchLink}
+            to={elsewhere.to}
+            replace={elsewhere.replace}
+            state={withKeptScroll()}
+            fw={500}
+          >
+            {t('rides.group.view')}
+          </Anchor>
+        </Text>
+      )}
 
-        {elsewhere && (
-          <Text size="sm" data-testid="registered-elsewhere">
-            {t('rides.group.registeredElsewhere', { group: elsewhere.name })}{' '}
-            <Anchor
-              component={PrefetchLink}
-              to={elsewhere.to}
-              replace={elsewhere.replace}
-              state={withKeptScroll()}
-              fw={500}
-            >
-              {t('rides.group.view')}
-            </Anchor>
-          </Text>
-        )}
+      {canLeave && (
+        <Box>
+          <LeaveGroupLink
+            onLeave={() => membership.leave(group.id)}
+            pending={membership.isPending}
+          />
+        </Box>
+      )}
 
-        {canLeave && (
-          <Box>
-            <LeaveGroupLink
-              onLeave={() => membership.leave(group.id)}
-              pending={membership.isPending}
-            />
-          </Box>
-        )}
-
-        {error && (
-          <Alert color="red" variant="light" icon={<IconAlertTriangle size={16} />}>
-            {error}
-          </Alert>
-        )}
-      </Stack>
-    </Paper>
+      {error && (
+        <Alert color="red" variant="light" icon={<IconAlertTriangle size={16} />}>
+          {error}
+        </Alert>
+      )}
+    </ChildPanel>
   )
 }

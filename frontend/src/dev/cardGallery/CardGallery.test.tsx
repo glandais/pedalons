@@ -55,7 +55,7 @@ const BRIEF: Record<string, string[]> = {
   ],
   // `etape-lieux`, `commentaire-markdown` and `equipe-decouverte-membre`: the app's cases for R11,
   // R12 and R13, added after the brief; `equipe-sur-invitation`, the R13 board's second case.
-  etapes: ['etapes', 'etape-inscrite', 'etape-lieux', 'etape-sans-parcours', 'etape-alerte-pluie'],
+  etapes: ['etapes', 'etape-lieux', 'etape-sans-parcours', 'etape-alerte-pluie'],
   parcours: ['parcours', 'parcours-sans-vignette', 'parcours-supprime', 'parcours-ligne', 'usages'],
   annonces: ['annonce-vente', 'annonce-location', 'annonce-recherche', 'annonce-brouillon'],
   equipes: [

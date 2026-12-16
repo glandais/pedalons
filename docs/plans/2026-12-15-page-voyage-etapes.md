@@ -36,7 +36,7 @@ Chaque lot se livre seul, avec ses tests unitaires au vert.
 |---|---|---|
 | 0. Écarts | `WEB-324` à `WEB-327` | Les quatre défauts de l'audit, corrigés sur la page actuelle. Ils ne dépendent pas de la suite : le code de `WEB-324` et `WEB-325` devient ensuite le « seul enfant » partagé du lot 1. **Codé le 2026-12-15** (route `tripMap` ajoutée), tests unitaires verts, e2e écrits non lancés |
 | 1. Code commun | `WEB-328` | Les pièces partagées du §3, la page de la sortie y passe **sans aucun changement visible** (e2e `ride-groups`, `flow-rides`, `weather`, `routes-render` inchangés et verts). **Codé le 2026-12-15** : DOM de la sortie identique (instantanés de ses 100 tests), e2e à relancer |
-| 2. Barre et vue d'étape | `WEB-329` | `trip-detail` et `stage-detail` montent `TripDetailPage` ; la barre ; la colonne d'une étape ; préchargement réuni ; `StageDetailPage` supprimée. La carte reste celle d'aujourd'hui (`TripOverviewMap` sur « Tous », `RouteMapPanel` sur une étape) |
+| 2. Barre et vue d'étape | `WEB-329` | `trip-detail` et `stage-detail` montent `TripDetailPage` ; la barre ; la colonne d'une étape ; préchargement réuni ; `StageDetailPage` supprimée. La carte reste celle d'aujourd'hui (`TripOverviewMap` sur « Tous », `RouteMapPanel` sur une étape). **Codé le 2026-12-16** : `ChildPanel` découpé dans `RideGroupPanel` (DOM de la sortie identique), `TripStageBar`, `TripThreadLinks`, `stageDetailData.ts`, `ChildDetailShell` et `SiblingNav` supprimés, e2e adaptés et `trip-stages` écrit, non lancés |
 | 3. Une seule carte | `WEB-329` | La carte d'ensemble commune pour le voyage, la même instance pour toutes les vues |
 | 4. Météo et téléphone | `WEB-329` | Tableau comparatif des étapes sur « Tous », section complète de l'étape, barre défilante |
 | 5. Fin | `WEB-329` | e2e, pages d'aide « Rejoindre un voyage » et « Organiser un voyage » et leurs captures (`scripts/help-captures.mjs`), page Fonctionnalités (`TripVisual`) |
@@ -59,7 +59,7 @@ ou `TripDto`.
 | ~~`SoloRouteMap`~~ | Branche `soloRouteSlug` de `RideDetailPage` | **Écarté au lot 1** : `RouteMapPanel` est déjà la pièce commune (`WEB-324`) ; l'état de `useWeatherFocus`, partagé avec la section météo, et la classe de la boîte restent à la page |
 | `ChildWeatherTable` (une ligne par enfant : départ, verdicts, lien vers sa météo) | `GroupWeatherTable` | Sortie (groupes, même jour), voyage (étapes, la date de chacune) |
 | Ancre `#meteo` : une constante, `useScrollToAnchor` et son `settleMs` | `WEATHER_ANCHOR` de la page sortie, `CHILD_WEATHER_ANCHOR` de `useWeatherFocus` | Les deux pages (`WEB-325`) |
-| `ChildPanel` (titre de l'enfant, sa couleur, ses badges, « GPS » à côté du nom, puis `StatsCard`) | `RideGroupPanel` + `GroupStats` | Groupe (avec inscription, capitaine), étape (sans inscription). **Reporté au lot 2**, découpé avec la colonne de l'étape sous les yeux |
+| `ChildPanel` (titre de l'enfant, sa couleur, ses badges, « GPS » à côté du nom, puis `StatsCard`) | `RideGroupPanel` + `GroupStats` | Groupe (avec inscription, capitaine), étape (sans inscription). Fait au lot 2 (`components/publication/ChildPanel.tsx`) |
 
 Ce qui disparaît au lot 2 : `StageDetailPage`, `stageDetailData.ts` (réuni dans `tripDetailData.ts`), et
 `ChildDetailShell` et `SiblingNav`, que seule la page d'étape utilise encore. `StatsCard` reste, `GroupStats` s'en sert.
@@ -80,14 +80,14 @@ les e2e de la sortie s'en servent. La barre du voyage reçoit les siens en param
 | Adresse de l'étape d'un voyage d'une étape | Pas de redirection vers le voyage, à la différence d'une sortie solo (`WEB-79`) : l'adresse montre l'unique étape choisie, son fil compris |
 | Plein écran d'un voyage sans étape | Une nouvelle route `tripMap` (`…/voyages/{voyage}/carte`, site seul, comme `rideMap`) dans `contracts/routes.yaml` (`WEB-324`) |
 | Étape supprimée | « Tous », avec un message au-dessus, comme un groupe supprimé |
-| Colonne d'une étape | Départ et lieux, chiffres (`StatsCard`, arrivée estimée), consignes de l'étape, « GPS » à côté de son nom |
+| Colonne d'une étape | Départ et lieux, chiffres (`StatsCard`, arrivée estimée), consignes de l'étape, « GPS » à côté de son nom. Les consignes du voyage restent sur « Tous » (lot 2) ; sur « Tous », un lien vers le fil de chaque étape déjà commentée |
 | Carte d'une étape | Son tracé au calque choisi (Pente par défaut), les autres étapes masquées et cochables dans la légende, le profil, le plein écran `stageMap` |
 | Calques sur « Tous » | Comme la sortie : « Étapes \| Météo \| Difficulté » restent sur toutes les étapes à la fois (`WEB-118`, `WEB-247`) ; Pente et Revêtement sont aussi offerts et ouvrent une étape dans ce calque : l'étape du jour pendant le voyage, sinon la première qui a un parcours |
 | Météo | « Tous » : un tableau, une ligne par étape, un clic ouvre l'étape sur sa « Météo du parcours ». Étape : la section complète, point partagé avec la carte (`WEB-117`) |
 | Commentaires | Étape choisie : le fil de l'étape (`trip-stage-comments`). « Tous » : le fil du voyage. Un lien de l'un vers l'autre |
 | Personnes | Tout le voyage, dans toutes les vues |
 | Rejoindre / Quitter | Dans l'en-tête, comme aujourd'hui. Rien de collé en bas sur téléphone |
-| « GPS » | « Tous » : dans l'en-tête si le voyage roule sa propre route sans étapes, sinon rien. Étape choisie : à côté de son nom, pour toute personne qui lit, même une fois finie (`WEB-286`, la règle de `WEB-327`). Plus de « GPS » sur les cartes d'étape |
+| « GPS » | « Tous » : dans l'en-tête si le voyage n'a qu'une route (sa propre route sans étapes, ou son unique étape lue à l'adresse nue, comme une sortie solo ; précisé le 2026-12-16 au lot 2, faute de quoi cette adresse n'aurait plus de « GPS »), sinon rien. Étape choisie : à côté de son nom, pour toute personne qui lit, même une fois finie (`WEB-286`, la règle de `WEB-327`). Plus de « GPS » sur les cartes d'étape |
 | Signaler | Le voyage, depuis toutes les vues (une étape n'a pas de `ReportTargetType`, `WEB-206`) |
 
 Ni contrat d'API, ni backend. Seul `contracts/routes.yaml` change (`tripMap`).

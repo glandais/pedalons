@@ -11,6 +11,11 @@ import {
   getGetTripWeatherQueryKey,
   prefetchGetTripParticipantsQuery,
 } from '@/api/endpoints/trips/trips'
+import { useGetRoute, prefetchGetRouteQuery } from '@/api/endpoints/routes/routes'
+import {
+  listTripStageComments,
+  getListTripStageCommentsQueryKey,
+} from '@/api/endpoints/trip-stage-comments/trip-stage-comments'
 import {
   listTripComments,
   getListTripCommentsQueryKey,
@@ -77,6 +82,19 @@ export function soloTripRoute(
 }
 
 /**
+ * The route slug for a given stage, looked up inside its parent trip's own stages. Undefined when
+ * the trip hasn't resolved yet, the stage doesn't exist, or the stage has no route. One lookup for
+ * the page, its prefetch and the stage's map (`stageMapData.ts`): a divergence would server-render
+ * the wrong route, or none.
+ */
+export function stageRouteSlug(
+  trip: TripDto | undefined,
+  stageSlug: string | undefined
+): string | undefined {
+  return trip?.stages?.find((s) => s.slug === stageSlug)?.route?.slug
+}
+
+/**
  * The weather's request options, one object for the hooks and the prefetches of the trip and the
  * stage pages. No toast: the blocks say « unavailable, retry » in place, as for a ride.
  */
@@ -105,10 +123,14 @@ export function invalidateTripWeather(
  * is read again after hydration. It serves the fullscreen map of a trip without stages
  * (`TripFullscreenMapPage`, route `trip-map`) too: same hook, and {@link prefetchTripMap}.
  *
+ * On a stage's address (`stage-detail`, docs/LEDGER_*.md WEB-329) `stageRoute` is that stage's
+ * route read on its own, as the stage's page always did (`useGetRoute`, read again when the change
+ * channel signals its new elevation); the bulk stays read in every view.
+ *
  * Auth deliberately stays out: the page reads it through `useAuth()`, the prefetch through
  * `useAuthStore.getState()` (the server can't use the hook), so no shared hook can hold it.
  */
-export function useTripDetailData(teamSlug?: string, tripSlug?: string) {
+export function useTripDetailData(teamSlug?: string, tripSlug?: string, stageSlug?: string) {
   const trip = useGetTrip(teamSlug!, tripSlug!, {
     query: { enabled: !!teamSlug && !!tripSlug },
   })
@@ -132,7 +154,13 @@ export function useTripDetailData(teamSlug?: string, tripSlug?: string) {
     return map
   }, [routes.data])
 
-  return { team, trip, weather, routes, routesBySlug }
+  // `routeSlug ?? ''` keeps the hook call unconditional (consistent hook order); `enabled` is what
+  // actually gates the fetch.
+  const stageRoute = useGetRoute(teamSlug!, stageRouteSlug(trip.data, stageSlug) ?? '', {
+    query: { enabled: !!teamSlug && !!stageRouteSlug(trip.data, stageSlug) },
+  })
+
+  return { team, trip, weather, routes, routesBySlug, stageRoute }
 }
 
 /**
@@ -149,7 +177,9 @@ export async function prefetchTripDetail(
   queryClient: QueryClient,
   teamSlug: string,
   tripSlug: string,
-  url: URL
+  url: URL,
+  /** `stage-detail`: the trip opened on that stage (docs/LEDGER_*.md WEB-329). */
+  stageSlug?: string
 ): Promise<void> {
   await Promise.all([
     prefetchGetTripQuery(queryClient, teamSlug, tripSlug),
@@ -162,20 +192,35 @@ export async function prefetchTripDetail(
     schema: groupParticipantFiltersSchema,
     alias: groupParticipantFiltersAlias,
   })
+  // The stage the address names: its thread and its route follow it, as the page's `shown` will.
+  // An unknown stage shows « Tous », so the trip's own thread is read.
+  const stage = stageSlug ? trip?.stages?.find((s) => s.slug === stageSlug) : undefined
+  const routeSlug = stage ? stageRouteSlug(trip, stage.slug) : undefined
   await Promise.all([
     // Only when the trip says the team answers the reader (docs/LEDGER_*.md WEB-166).
     prefetchEntityTeam(queryClient, teamSlug, trip?.team),
-    prefetchMemberComments(
-      queryClient,
-      teamSlug,
-      tripSlug,
-      listTripComments,
-      getListTripCommentsQueryKey,
-      trip?.permissions.canComment
-    ),
+    stage
+      ? prefetchMemberComments(
+          queryClient,
+          teamSlug,
+          stage.slug,
+          listTripStageComments,
+          getListTripStageCommentsQueryKey,
+          stage.permissions.canComment
+        )
+      : prefetchMemberComments(
+          queryClient,
+          teamSlug,
+          tripSlug,
+          listTripComments,
+          getListTripCommentsQueryKey,
+          trip?.permissions.canComment
+        ),
+    routeSlug ? prefetchGetRouteQuery(queryClient, teamSlug, routeSlug) : Promise.resolve(),
     prefetchRoutesBulkChunked(queryClient, teamSlug, tripRouteSlugs(trip)),
-    // The stage cards' route actions (« Envoyer vers… ») read the services for a signed-in reader,
-    // as a ride's group cards do (docs/LEDGER_*.md WEB-155).
+    // The « GPS » of the chosen stage and of the header, and the stage cards' route actions
+    // (« Envoyer vers… »), read the services for a signed-in reader, as a ride's group cards do
+    // (docs/LEDGER_*.md WEB-155).
     useAuthStore.getState().isAuthenticated
       ? prefetchGetAvailableServicesQuery(queryClient)
       : Promise.resolve(queryClient),

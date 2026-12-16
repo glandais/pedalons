@@ -101,7 +101,11 @@ test.describe('a stage of a team that switched its trips off', () => {
 
       // Before: the stage is there.
       await page.goto(stagePath(team.slug, trip.slug, stage.slug))
-      await expect(main(page).getByRole('heading', { level: 1, name: stageName })).toBeVisible()
+      // The lone stage's view, at its own address, without a redirect (WEB-329).
+      await expect(page).toHaveURL(new RegExp(`${stagePath(team.slug, trip.slug, stage.slug)}$`))
+      await expect(
+        main(page).getByTestId('stage-panel').getByRole('heading', { level: 2, name: stageName })
+      ).toBeVisible()
 
       await apiPut(
         await roleSession('admin'),

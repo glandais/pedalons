@@ -29,11 +29,12 @@ test('join-trip', async ({ page, club, label, signInAs, shot }) => {
   })
 
   await join.click()
-  const gps = main.getByRole('button', { name: label('routes.gps.button') })
-  await gps.first().waitFor()
+  // The stage cards no longer carry « GPS » (docs/LEDGER_*.md WEB-329): the join is done once the
+  // trip's action turns into « leave ». The stages' picture and text are redone with the help page.
+  await main.getByRole('button', { name: label('trips.detail.actions.leave') }).waitFor()
   await shot('join-trip-stages', {
     region: [stages, stageList],
-    highlight: gps.first(),
+    highlight: stageList.getByRole('link').first(),
   })
   await apiPost(viewer, `/api/teams/${club.team}/trips/${club.trip}/leave`)
 })

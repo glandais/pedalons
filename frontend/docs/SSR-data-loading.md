@@ -127,8 +127,7 @@ added to the page and forgotten in the prefetch. Don't reintroduce the exception
 | `pages/ad/adListData.ts` | `ads` | ad filters schema/alias, page window |
 | `pages/ride/rideDetailData.ts` | `ride-detail`, `ride-map` | `rideRouteSlugs`, two-phase prefetch; the solo ride's map reads the same keys minus the children's (`prefetchRideMap`) |
 | `pages/ride/rideGroupData.ts` | `ride-group`, `ride-group-map` | the ride page's own reads (shared keys), the group's participants from the URL (`groupParticipantsParams`, the page only); the group's map is `prefetchRideMap` |
-| `pages/trip/tripDetailData.ts` | `trip-detail`, `trip-map` | `tripRouteSlugs` (deduped and sorted, as `rideRouteSlugs`), two-phase prefetch; the map of a trip without stages reads the same keys minus the children's (`prefetchTripMap`) |
-| `pages/trip/stageDetailData.ts` | `stage-detail` | `stageRouteSlug` (the stage's route, looked up inside the trip) |
+| `pages/trip/tripDetailData.ts` | `trip-detail`, `stage-detail`, `trip-map` | `tripRouteSlugs` (deduped and sorted, as `rideRouteSlugs`), two-phase prefetch; on a stage's address, its route (`stageRouteSlug`) and its own thread instead of the trip's; the map of a trip without stages reads the same keys minus the children's (`prefetchTripMap`) |
 | `pages/post/postDetailData.ts` | `post-detail` | two-phase prefetch (comments for the child) |
 | `pages/route/routeDetailData.ts` | `route-detail`, `route-map` | team+route pair, usages, comments, GPS services |
 | `pages/profile/profileData.ts` | `profile` and its sub-pages | prefetch-only: the summary, and each section's parameterless query |

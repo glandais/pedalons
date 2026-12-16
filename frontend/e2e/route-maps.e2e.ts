@@ -203,10 +203,12 @@ test('stage detail draws the complete trace', async ({ page }) => {
   const w = await sharedWorld()
   const watcher = watchRouteReads(page, w.team.slug, w.route.slug)
   await page.goto(stagePath(w.team.slug, w.trip.slug, w.trip.stageSlug))
-  // One header, the stage its only h1 (docs/LEDGER_*.md WEB-155).
-  await expect(page.getByRole('heading', { level: 1, name: w.trip.stageName })).toBeVisible()
-  // The route's card left with WEB-203: its GPS sits in the stage's header.
-  await expect(page.getByTestId('gps-button')).toBeVisible()
+  // The trip's page on its lone stage, at the stage's address: the stage is the h2 of its panel (docs/LEDGER_*.md WEB-329).
+  await expect(
+    page.getByTestId('stage-panel').getByRole('heading', { level: 2, name: w.trip.stageName })
+  ).toBeVisible()
+  // The route's card left with WEB-203: its GPS sits beside the stage's name.
+  await expect(page.getByTestId('stage-panel').getByTestId('gps-button')).toBeVisible()
   await showMap(page)
   await expectFullTrace(page, watcher, w, 'single')
 })
@@ -236,6 +238,10 @@ test("a trip of one stage draws its stage's route, with its stage's fullscreen m
   await showMap(page)
   await expectFullTrace(page, watcher, w, 'bulk')
   await expect(page.getByTestId('stage-track-color')).toHaveCount(0)
+  // The lone stage's « GPS » sits in the trip's header at its bare address (WEB-329).
+  await expect(
+    page.getByRole('main').getByTestId('detail-header-actions').getByTestId('gps-button')
+  ).toBeVisible()
   const fullscreen = page.getByRole('main').getByRole('link', { name: 'Carte plein écran' })
   await expect(fullscreen).toHaveAttribute(
     'href',

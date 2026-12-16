@@ -2,11 +2,11 @@ import { Badge, Box, Group, Text } from '@mantine/core'
 import { IconRoute2 } from '@tabler/icons-react'
 import type { RideWeatherSummaryDto, TripStageDto } from '@/api/dto'
 import { RideWeatherSummaryLine } from '@/components/weather'
-import { GpsMenuButton } from '@/components/route/GpsMenuButton'
 import { ChildCard, ChildFacts } from '@/components/publication/ChildCard'
 import { DepartureLine } from '../common/DepartureLine'
 import { EntityLogo } from '../common/EntityLogo'
 import { paths } from '@/config/paths'
+import { withKeptScroll } from '@/lib/reveal'
 import { TraceSwatch } from '@/components/map/TraceSwatch'
 import type { TrackStroke } from '@/lib/routeColors'
 
@@ -37,10 +37,10 @@ function stageRouteLabel(stage: Pick<TripStageDto, 'startPlace' | 'endPlace'>) {
 
 /**
  * A stage in its trip's list: the shared `ChildCard` (docs/LEDGER_*.md WEB-155) — its number or
- * logo, its name linking to its page over the whole card, its departure and its places under it,
- * pace, distance and climb, its weather line, and its route's « GPS » button as soon as it has a
- * route, whoever reads and even once the stage is over or the trip cancelled (docs/LEDGER_*.md
- * WEB-286, WEB-327 — the stage page's rule). Its description is its page's, not the card's.
+ * logo, its name linking to the stage's view on the trip's page, the scroll kept (WEB-329), over
+ * the whole card, its departure and its places under it, pace, distance and climb, its weather
+ * line. Its « GPS » is beside its name there, no longer on the card (§4). Its description is its
+ * view's, not the card's.
  */
 export function TripStageCard({
   stage,
@@ -56,6 +56,7 @@ export function TripStageCard({
   return (
     <ChildCard
       href={paths.stage(teamSlug, tripSlug, stage.slug)}
+      linkState={withKeptScroll()}
       name={stage.name}
       marker={
         stage.media.assets.logo ? (
@@ -94,16 +95,6 @@ export function TripStageCard({
         />
       }
       weather={weather && <RideWeatherSummaryLine summary={weather} timezone={stage.timezone} />}
-      routeActions={
-        stage.route && (
-          <GpsMenuButton
-            teamSlug={teamSlug}
-            routeSlug={stage.route.slug}
-            route={stage.route}
-            subtitle={stage.name}
-          />
-        )
-      }
     >
       {/* The name has the whole line; the date comes under it, « sam. 12 avr. · 09:00 » in 700,
           then « Autun → Château-Chinon » — once: not when the name already says it word for word

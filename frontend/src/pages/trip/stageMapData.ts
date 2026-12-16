@@ -8,7 +8,7 @@ import {
   prefetchGetTripWeatherQuery,
 } from '@/api/endpoints/trips/trips'
 import { useGetRoute, prefetchGetRouteQuery } from '@/api/endpoints/routes/routes'
-import { stageRouteSlug } from './stageDetailData'
+import { stageRouteSlug } from './tripDetailData'
 import { TRIP_WEATHER_REQUEST } from './tripDetailData'
 import type { TripDto } from '@/api/dto'
 
@@ -18,7 +18,7 @@ import type { TripDto } from '@/api/dto'
  * route in `routes.config.ts` calls {@link prefetchStageMap} for the same data server-side. Same
  * contract as `pages/route/routeDetailData.ts`'s `route-map` — a strict subset of `stage-detail`
  * (team + trip + the trip's weather + the stage's route, no GPS export options, no comments), so it
- * reuses {@link stageRouteSlug} from `stageDetailData.ts` instead of re-deriving the lookup, and the
+ * reuses {@link stageRouteSlug} from `tripDetailData.ts` instead of re-deriving the lookup, and the
  * weather's request options of `tripDetailData.ts` (same key as the stage's page). The weather
  * feeds the stage's Météo mode (ledger WEB-118). Public route: no team-scoped auth gate,
  * unconditional prefetch.
@@ -53,8 +53,8 @@ export function useStageMapData(teamSlug?: string, tripSlug?: string, stageSlug?
 }
 
 /**
- * Server-side counterpart of {@link useStageMapData}, in two phases like `stageDetailData.ts`'s
- * `prefetchStageDetail`: the route slug only exists once the trip query has resolved into the
+ * Server-side counterpart of {@link useStageMapData}, in two phases like `tripDetailData.ts`'s
+ * `prefetchTripDetail`: the route slug only exists once the trip query has resolved into the
  * cache; the weather only needs the slugs, so it rides in the first. No GPS export options here —
  * this screen mounts no export menu, unlike stage detail. The colour mode (`?color=`) reads nothing.
  */

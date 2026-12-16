@@ -4,7 +4,7 @@ import { useLocation, useNavigationType } from 'react-router-dom'
 export interface ChildViewOptions<C extends { id: string }> {
   /** The publication whose view this is (its slug): a view kept on one is never another's. */
   parentKey: string | undefined
-  /** Its children; with fewer than two there is no bar and nothing to show apart: `shown` is undefined. */
+  /** Its children; fewer than two: no bar, and nothing kept apart — `shown` is then only what the address names (a trip's lone stage at its own address, docs/LEDGER_*.md WEB-329). */
   children: readonly C[] | undefined
   /**
    * The address names no child and asks for no view — a ride's: no group, no `?vue=tous`; a trip's: no

@@ -59,6 +59,7 @@ async function tripTeam(label: string) {
  */
 const stageCards = (main: Locator) =>
   main
+    .getByTestId('trip-stages')
     .locator('a[href*="/etapes/"]')
     .locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " mantine-Paper-root ")][1]')
 
@@ -69,8 +70,8 @@ async function expectStageCard(card: Locator, index: number, name: string) {
 }
 
 /**
- * A stage with a route gives its distance on its card; its « GPS » button is there for any reader,
- * even once the stage is over (docs/LEDGER_*.md WEB-327, the rule of WEB-286).
+ * A stage with a route gives its distance on its card; its « GPS » button is beside its name in its
+ * view, no longer on the card (docs/LEDGER_*.md WEB-329).
  */
 const routeFiles = (card: Locator) => card.getByText(/^[\d\s\u00a0\u202f,.]+[\s\u00a0]km$/)
 
@@ -240,8 +241,10 @@ test('a team admin creates a trip and its two stages with the form; the calendar
   // A stage event leads to its stage.
   await calendarEvent(page, first.name).click()
   await expect(page).toHaveURL(new RegExp(`/voyages/${tripSlug}/etapes/${trip!.stages[0].slug}$`))
-  // Its name heads the page, its one header (docs/LEDGER_*.md WEB-155).
-  await expect(main.getByRole('heading', { level: 1, name: first.name })).toBeVisible()
+  // The trip's page opened on the stage: its name is the h2 of the stage's panel (WEB-329).
+  await expect(
+    main.getByTestId('stage-panel').getByRole('heading', { level: 2, name: first.name })
+  ).toBeVisible()
 
   // The trip's event leads to the trip; over two weeks its bar is two buttons.
   await openCalendar(page, team.slug, parisWallClock(trip!.dateTime))
@@ -375,7 +378,9 @@ test('a team admin edits a stage, deletes the other one, then deletes the trip',
   expect(saved!.stages.map((s) => [s.id, s.name])).toEqual([[keptStage.id, renamed]])
   expect(parisWallClock(saved!.stages[0].dateTime)).toEqual(rescheduled)
   await page.goto(stagePath(team.slug, trip.slug, droppedStage.slug))
-  await expect(main.getByRole('heading', { name: 'Étape introuvable' })).toBeVisible()
+  await expect(main.getByTestId('stage-not-found')).toContainText('Étape introuvable')
+  // Back on « Tous »: one stage left, so no bar, and its card.
+  await expect(stageCards(main)).toHaveCount(1)
 
   // Delete the trip, from its page's actions menu.
   main = await openTrip(page, team.slug, trip.slug, trip.name)
@@ -819,7 +824,14 @@ test('a member comments on a stage: its own thread, the trip author is told and 
   await signIn(page.context(), member)
   await page.goto(stagePath(team.slug, trip.slug, stage.slug))
   const main = page.getByRole('main')
-  await expect(main.getByRole('heading', { level: 1, name: stage.name })).toBeVisible()
+  // The trip's page opened on the stage: the trip is the h1, the stage the h2 of its panel (WEB-329).
+  await expect(
+    main.getByTestId('stage-panel').getByRole('heading', { level: 2, name: stage.name })
+  ).toBeVisible()
+  await expect(main.getByTestId('trip-thread-link').getByRole('link')).toHaveAttribute(
+    'href',
+    new RegExp(`${tripPath(team.slug, trip.slug)}(\\?|$)`)
+  )
   await expect(main.getByRole('heading', { name: 'Commentaires (0)' })).toBeVisible()
   const commentBox = main.getByRole('textbox', { name: /Écrivez un commentaire/ })
   await hydrated(commentBox)
@@ -838,7 +850,9 @@ test('a member comments on a stage: its own thread, the trip author is told and 
   expect(saved!.commentCount).toBe(0)
   expect(saved!.stages.map((s) => s.commentCount)).toEqual([1, 0])
 
-  await page.goto(stagePath(team.slug, trip.slug, quiet.slug))
+  // The other stage, chosen in the bar: no reload, and its own, empty thread.
+  await page.getByTestId('stage-bar-item').filter({ hasText: quiet.name }).click()
+  await expect(page).toHaveURL(new RegExp(`/etapes/${quiet.slug}$`))
   await expect(main.getByRole('heading', { name: 'Commentaires (0)' })).toBeVisible()
   await expect(main.getByText(comment, { exact: true })).toHaveCount(0)
 

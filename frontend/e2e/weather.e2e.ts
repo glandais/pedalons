@@ -770,14 +770,15 @@ test("a trip's map colours its stages by the difficulty, and back (WEB-247)", as
   await expect(legend).toHaveCount(0)
 })
 
-test('a stage page shows the whole weather of its route', async ({ page, context }) => {
+test("a stage's view shows the whole weather of its route", async ({ page, context }) => {
   const { user, team, trip, names } = await tripOfTwoStages()
-  const [first, second] = trip.stages
+  const [first] = trip.stages
 
   await signIn(context, user)
   await page.goto(stagePath(team.slug, trip.slug, first.slug))
   const main = page.getByRole('main')
-  await expect(main.getByRole('heading', { level: 1, name: names.first })).toBeVisible()
+  const panel = main.getByTestId('stage-panel')
+  await expect(panel.getByRole('heading', { level: 2, name: names.first })).toBeVisible()
   const section = main.getByRole('region', { name: WEATHER_TITLE })
   await expect(section).toBeVisible()
   await expect(section).toContainText('11 °C au départ, ressenti 9 °C')
@@ -788,9 +789,10 @@ test('a stage page shows the whole weather of its route', async ({ page, context
   await expect(section.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
 
   // The other stage has its own forecast, and no pace of its own: the default one, said.
-  await page.goto(stagePath(team.slug, trip.slug, second.slug))
-  await expect(main.getByRole('heading', { level: 1, name: names.second })).toBeVisible()
+  await page.getByTestId('stage-bar-item').filter({ hasText: names.second }).click()
+  await expect(panel.getByRole('heading', { level: 2, name: names.second })).toBeVisible()
   const other = main.getByRole('region', { name: WEATHER_TITLE })
+  await expect(other).toHaveCount(1)
   await expect(other).toContainText('19 °C au départ')
   await expect(other).toContainText('vitesse par défaut')
   await expect(other).not.toContainText('Dès 08:00')

@@ -187,24 +187,6 @@ export const stagesSection: GallerySection = {
       render: () => <StageCards list={stages()} weather />,
     },
     {
-      id: 'etape-inscrite',
-      label: 'étape 1 avec « GPS »',
-      layout: 'side',
-      render: () => {
-        const [first] = stages()
-        return (
-          <TripStageCard
-            stage={first}
-            index={0}
-            teamSlug={VCM_SLUG}
-            tripSlug={TRIP_SLUG}
-            weather={weatherSummary(false, 10)}
-            trackStroke={strokeOf(0)}
-          />
-        )
-      },
-    },
-    {
       id: 'etape-lieux',
       label:
         'étape 1 au titre qui ne nomme pas ses lieux : « Autun → Château-Chinon » sous la date',

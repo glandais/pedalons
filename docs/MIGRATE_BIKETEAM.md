@@ -278,7 +278,7 @@ Places carry no date in biketeam, so theirs is the migration time.
 
 `trip_stage` holds a bare `date` and no time at all — a biketeam trip's only time is
 `trip.meeting_time`, the rendezvous of the whole trip. Tribly's `TripStage.dateTime` is an `Instant`
-that `TripStageCard` and `StageDetailPage` both render down to the minute, so leaving it at the
+that `TripStageCard` and the stage's view of `TripDetailPage` both render down to the minute, so leaving it at the
 day's start would print "à 00:00" on every migrated stage.
 
 The **first** stage therefore takes `trip.meeting_time`, which is precisely what that column meant,

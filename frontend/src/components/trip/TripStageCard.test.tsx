@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { TripStageDto } from '@/api/dto'
@@ -13,11 +13,6 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
   }
 })
-vi.mock('@/components/route/GpsMenuButton', () => ({
-  GpsMenuButton: ({ routeSlug }: { routeSlug: string }) => (
-    <div data-testid="gps-button" data-route={routeSlug} />
-  ),
-}))
 vi.mock('../common/MediaDisplay', () => ({
   MediaDisplay: () => <div data-testid="media" />,
 }))
@@ -41,6 +36,12 @@ const stage = {
   stageCount: 3,
 } as unknown as TripStageDto
 
+/** Shows the navigation state the last click carried. */
+function LocationProbe() {
+  const location = useLocation()
+  return <div data-testid="state">{JSON.stringify(location.state)}</div>
+}
+
 function renderCard(
   overrides: Partial<TripStageDto> = {},
   trackStroke?: { color: string; dashed: boolean }
@@ -49,6 +50,7 @@ function renderCard(
     <MantineProvider>
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
+          <LocationProbe />
           <TripStageCard
             stage={{ ...stage, ...overrides }}
             index={1}
@@ -112,19 +114,18 @@ describe('TripStageCard (WEB-155)', () => {
     expect(screen.getByTestId('stage-places').textContent).toBe('Gîte du Kalblin')
   })
 
-  // docs/LEDGER_*.md WEB-286, WEB-327: « GPS » to whoever reads, once the stage has a route, over or not.
-  it('offers « GPS » for its route to any reader, even once the stage is over', () => {
+  it("carries no « GPS »: it is beside the stage's name in its view (WEB-329)", () => {
     renderCard()
-    expect(screen.getByTestId('gps-button').getAttribute('data-route')).toBe('schlucht')
-    expect(screen.queryByText('GPX')).toBeNull()
+    expect(screen.queryByTestId('gps-button')).toBeNull()
     cleanup()
-    renderCard({ dateTime: '2020-05-15T06:30:00Z' })
-    expect(screen.getByTestId('gps-button').getAttribute('data-route')).toBe('schlucht')
-  })
-
-  it('offers no export for a stage without a route', () => {
     renderCard({ route: undefined })
     expect(screen.queryByTestId('gps-button')).toBeNull()
+  })
+
+  it('keeps the scroll when its link is followed (WEB-329)', () => {
+    renderCard()
+    fireEvent.click(screen.getAllByRole('link')[0])
+    expect(JSON.parse(screen.getByTestId('state').textContent!)).toEqual({ keepScroll: true })
   })
 
   it('ends a stage at its estimated arrival, else three hours after its departure', () => {

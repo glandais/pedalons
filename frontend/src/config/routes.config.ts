@@ -22,7 +22,6 @@ import {
   prefetchTripMap,
   tripMapDataRedirect,
 } from '@/pages/trip/tripDetailData'
-import { prefetchStageDetail } from '@/pages/trip/stageDetailData'
 import { prefetchPostDetail } from '@/pages/post/postDetailData'
 import { prefetchRouteDetail, prefetchRouteMap } from '@/pages/route/routeDetailData'
 import {
@@ -1006,16 +1005,18 @@ export const routesConfig: RoutesConfig = [
   {
     id: 'stage-detail',
     paths: pathVariants.stage(':teamSlug', ':tripSlug', ':stageSlug'),
-    component: pages.StageDetailPage,
+    // A stage of a trip (ledger WEB-329): the trip's page opened on that stage. The same component
+    // reference as `trip-detail` keeps the page mounted from one address to the other (WEB-310 §4).
+    // No dataRedirect: a lone stage's address shows it, its thread included.
+    component: pages.TripDetailPage,
     auth: 'public',
     parentId: 'trip-detail',
     breadcrumb: { type: 'dynamic', entity: 'stage' },
-    // StageDetailPage reads the team and the parent trip, then looks up the stage by
-    // `stageSlug` within the trip's own stages to find its route — same lookup here, once the
-    // trip is in cache. GPS export options are authenticated-only, resolved the same way as
-    // route-detail's own prefetch above.
-    prefetch: (queryClient, params) =>
-      prefetchStageDetail(queryClient, params.teamSlug!, params.tripSlug!, params.stageSlug!),
+    // The trip's page opened on a stage (docs/LEDGER_*.md WEB-329): the trip's reads, plus the
+    // stage's thread and route, looked up by `stageSlug` within the trip's own stages once the
+    // trip is in cache.
+    prefetch: (queryClient, params, url) =>
+      prefetchTripDetail(queryClient, params.teamSlug!, params.tripSlug!, url, params.stageSlug),
     meta: stageMeta,
   },
   {

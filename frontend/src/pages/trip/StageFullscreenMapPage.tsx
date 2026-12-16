@@ -10,7 +10,7 @@ import { useStageMapData } from './stageMapData'
 
 /**
  * Fullscreen map for a trip stage's route (`.../map`). Bare layout (no AppShell), so it owns its own
- * `document.title`. Mirrors {@link StageDetailPage}'s data flow (`useGetTrip` → stage → `useGetRoute`);
+ * `document.title`. Mirrors the stage's view of `TripDetailPage` for its data flow (`useGetTrip` → stage → `useGetRoute`);
  * a stage with no route falls back to the stage detail page.
  *
  * With the stage's forecast, the Météo mode of its page (ledger WEB-118, `stageWindLeg`: not for a
