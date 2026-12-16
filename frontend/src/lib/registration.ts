@@ -13,12 +13,21 @@ import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
  * « Ma prochaine sortie », the team dashboard « Vos prochaines sorties » and the fill of each group,
  * the calendars their registration. Left out, each stayed stale until a
  * reload: leaving from the home card kept the badge on the feed right below it.
+ *
+ * A list still on its way to a screen not shown yet (« Je participe » just tapped) has no observer:
+ * the invalidation does not refetch it, and its answer, from before the change, would land as fresh.
+ * It is cancelled first, so the screen reads it anew (docs/LEDGER_*.md WEB-338).
  */
 export function invalidateRegistration(queryClient: QueryClient, teamSlug: string): void {
-  void queryClient.invalidateQueries({ queryKey: getListAllPublicationsQueryKey() })
-  void queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug) })
-  void queryClient.invalidateQueries({ queryKey: getListMyParticipationsQueryKey() })
-  void queryClient.invalidateQueries({ queryKey: getGetEventsQueryKey() })
-  void queryClient.invalidateQueries({ queryKey: getGetTeamEventsQueryKey(teamSlug) })
-  void queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug) })
+  for (const queryKey of [
+    getListAllPublicationsQueryKey(),
+    getListPublicationsQueryKey(teamSlug),
+    getListMyParticipationsQueryKey(),
+    getGetEventsQueryKey(),
+    getGetTeamEventsQueryKey(teamSlug),
+    getGetTeamDashboardQueryKey(teamSlug),
+  ]) {
+    void queryClient.cancelQueries({ queryKey, type: 'inactive' })
+    void queryClient.invalidateQueries({ queryKey })
+  }
 }

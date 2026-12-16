@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **929 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
+Index des **930 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -240,6 +240,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-338`](ledger/WEB/WEB-338.md) Une sortie quittée reste sous « Je participe » si la liste était en route — 2026-12-16
 - [x] [`WEB-337`](ledger/WEB/WEB-337.md) Gestion d'équipe au téléphone : un bouton « Retour à l'équipe » — 2026-12-16
 - [x] [`WEB-336`](ledger/WEB/WEB-336.md) Longs formulaires : « Annuler » et « Enregistrer » toujours visibles en bas — 2026-12-16
 - [x] [`WEB-335`](ledger/WEB/WEB-335.md) Feuille de sortie : « Changer » perd le focus quand l'offre de variante arrive — 2026-12-15
