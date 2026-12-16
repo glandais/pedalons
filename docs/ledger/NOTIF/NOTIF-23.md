@@ -6,7 +6,7 @@ size: "M"
 kind: recette
 priority: P3
 e2e: web:green
-recette: browser:done android:todo prod:todo
+recette: browser:done android:done prod:todo
 verified: 2026-12-16
 ---
 
@@ -60,8 +60,7 @@ Décidé le 16 décembre 2026 :
   `DelegatedTokenResourceTest` verts le 16 décembre 2026 ; Vitest (`TeamWebhookSettings.test.tsx`,
   `TeamDashboard.test.tsx`) et suite Flutter verts ; e2e `flow-team.e2e.ts` vert le 16 décembre 2026.
 
-Capture `webhook-comments-form` de l'aide prise. Réglages du site vus le 16 décembre 2026 (bureau et
+Capture `webhook-comments-form` de l'aide prise. Réglages vus le 16 décembre 2026 dans l'application (Pixel 6a) et sur le site (bureau et
 téléphone émulé) : section à part, adresses en http, locale ou privée refusées. Reste : faire relire
-les textes légaux avant la mise en production, la recette de l'application et celle d'un vrai salon
-Mattermost (délai de 2 min, emojis, lien collé, `@channel`).
+les textes légaux avant la mise en production, et la recette dans un vrai salon Mattermost (délai de 2 min, emojis, lien collé, `@channel`).
 Suites ouvertes : `NOTIF-24`, `NOTIF-25`.

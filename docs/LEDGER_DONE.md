@@ -2,13 +2,14 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **942 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
+Index des **944 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
-- [x] [`MOB-266`](ledger/MOB/MOB-266.md) Sortie et étape dans l'app : couche des montées et détail, montées sur « Tous » — en partie, le reste est ouvert
+- [x] [`MOB-266`](ledger/MOB/MOB-266.md) Sortie et étape dans l'app : couche des montées et détail, montées sur « Tous » — 2026-12-16
+- [x] [`MOB-264`](ledger/MOB/MOB-264.md) Fiche parcours : couche des montées dans la légende du plein écran et détail d'une montée — 2026-12-16
 - [x] [`MOB-263`](ledger/MOB/MOB-263.md) Animations réduites : ouvrir un volet lève une erreur de mise en page — 2026-12-16
 - [x] [`MOB-262`](ledger/MOB/MOB-262.md) App en anglais : l'heure coupée en deux dans la météo le long du parcours — 2026-12-16
 - [x] [`MOB-260`](ledger/MOB/MOB-260.md) Un encart de clavier aberrant pousse la notification hors de l'écran — 2026-12-16
