@@ -32,7 +32,7 @@ A second, optional webhook posts the comments to a separate channel. It is set u
 - The text is sent as is, even for a private team, cut at 1,500 characters.
 - The message goes out about two minutes after it is written: a comment deleted before then is not sent. Once sent, it stays in the channel, even if it is deleted or hidden by moderation afterwards.
 
-<!-- capture: webhook-comments-form — The Comments webhook section, with the address masked -->
+![The Comments webhook section, with the address masked](webhook-comments-form)
 
 ## The address stays secret
 

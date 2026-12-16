@@ -24,4 +24,16 @@ test('webhook', async ({ page, label, signInAs, shot, openInTeam }) => {
     .filter({ hasText: label('teams.settings.webhook.testSuccess', { status: '200' }) })
   await received.waitFor()
   await shot('webhook-test', { region: [received, save, test], highlight: received })
+
+  // The optional second hook, for the comments (NOTIF-23).
+  const comments = main.getByRole('region', { name: label('teams.settings.commentWebhook.title') })
+  const masked = comments.getByText('https://mattermost.example.com/…k3fd')
+  await masked.waitFor()
+  await shot('webhook-comments-form', {
+    region: [
+      comments.getByRole('heading', { name: label('teams.settings.commentWebhook.title') }),
+      comments.getByRole('button', { name: label('teams.settings.webhook.test') }),
+    ],
+    highlight: masked,
+  })
 })

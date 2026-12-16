@@ -32,6 +32,10 @@ test('join-trip', async ({ page, club, label, signInAs, shot }) => {
     highlight: join,
   })
 
+  // The trip's climbs, all stages end to end (WEB-340).
+  const climbs = main.getByRole('region', { name: label('publication.climbs.tripTitle') })
+  await shot('join-trip-climbs-all', { region: climbs, padding: 0 })
+
   await join.click()
   await main.getByRole('button', { name: label('trips.detail.actions.leave') }).waitFor()
 

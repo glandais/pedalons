@@ -143,6 +143,18 @@ function hook(team: string, language: string): Answers {
     [`POST /api/teams/${team}/webhook/test`]: {
       replace: (): TeamWebhookTestDto => ({ success: true, statusCode: 200 }),
     },
+    // The comments' own hook (NOTIF-23): another service, another channel.
+    [`GET /api/teams/${team}/webhook/comments`]: {
+      replace: (): TeamWebhookDto => ({
+        configured: true,
+        maskedUrl: 'https://mattermost.example.com/…k3fd',
+        kind: 'MATTERMOST',
+        language,
+        enabled: true,
+        lastStatus: 'SENT',
+        lastAttemptAt: '2026-06-01T07:12:00Z',
+      }),
+    },
   }
 }
 

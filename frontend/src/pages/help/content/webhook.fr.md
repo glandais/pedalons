@@ -32,7 +32,7 @@ Un second webhook, facultatif, publie les commentaires dans un salon à part. Il
 - Le texte part tel quel, même pour une équipe privée, coupé à 1 500 caractères.
 - Le message part environ deux minutes après l'écriture : un commentaire supprimé avant ne part pas. Une fois parti, il reste dans le salon, même supprimé ou masqué ensuite par la modération.
 
-<!-- capture: webhook-comments-form — La section Webhook des commentaires, avec l'adresse masquée -->
+![La section Webhook des commentaires, avec l'adresse masquée](webhook-comments-form)
 
 ## L'adresse reste secrète
 

@@ -42,6 +42,21 @@ test('join-ride', async ({ page, club, label, signInAs, shot }) => {
       card(intermediate).getByText(label('rides.detail.groups.leaveGroup')),
     ],
   })
+
+  // The climbs on « Tous », then the longest opened from it, in its group's view (WEB-340).
+  const main = page.getByRole('main')
+  const climbs = main.getByTestId('ride-climbs-overview')
+  const last = climbs.getByRole('link').last()
+  await hydrated(last)
+  await shot('join-ride-climbs-all', { region: climbs, padding: 0, highlight: last })
+
+  await last.click()
+  const panel = main.getByTestId('climb-panel')
+  await panel.waitFor()
+  await shot('join-ride-climb-detail', {
+    region: [page.locator('canvas.maplibregl-canvas').first(), panel],
+    highlight: panel.getByTestId('climb-back'),
+  })
 })
 
 async function leaveEveryGroup(who: AuthResponse, team: string, slug: string) {

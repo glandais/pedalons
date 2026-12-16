@@ -455,6 +455,22 @@
     "width": 1072,
     "height": 200
   },
+  "join-ride-climb-detail.site.en": {
+    "width": 1071,
+    "height": 620
+  },
+  "join-ride-climb-detail.site.fr": {
+    "width": 1071,
+    "height": 620
+  },
+  "join-ride-climbs-all.site.en": {
+    "width": 1056,
+    "height": 340
+  },
+  "join-ride-climbs-all.site.fr": {
+    "width": 1056,
+    "height": 340
+  },
   "join-ride-groups.app.en": {
     "width": 411,
     "height": 840
@@ -518,6 +534,14 @@
   "join-team-list.site.fr": {
     "width": 1104,
     "height": 477
+  },
+  "join-trip-climbs-all.site.en": {
+    "width": 1056,
+    "height": 552
+  },
+  "join-trip-climbs-all.site.fr": {
+    "width": 1056,
+    "height": 552
   },
   "join-trip-detail.app.en": {
     "width": 411,
@@ -918,6 +942,14 @@
   "sign-in-team-site.site.fr": {
     "width": 440,
     "height": 694
+  },
+  "webhook-comments-form.site.en": {
+    "width": 688,
+    "height": 503
+  },
+  "webhook-comments-form.site.fr": {
+    "width": 688,
+    "height": 523
   },
   "webhook-form.app.en": {
     "width": 411,

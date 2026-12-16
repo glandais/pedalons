@@ -32,7 +32,7 @@ On the website, under **All**, when a stage has at least one climb, **Climbs on 
 
 Tap a climb, in its stage's card or its mark on the profile, to open the stage on that climb's detail. ← **Climbs** stays on the stage, and the browser's Back button returns to **All**. A trip of a single stage has no such section: its climbs are on its page.
 
-<!-- capture: join-trip-climbs-all — A trip's « All »: summary, stages end to end, one card per stage -->
+![A trip's « All »: summary, stages end to end, one card per stage](join-trip-climbs-all)
 
 On a stage, **Climbs** lists its climbs under its figures, and the map's **Legend** offers the **Climbs** layer. Tap a climb, in the list or on the map, to open its detail in place of the column (a sheet from the bottom on a phone); see [Find and read a route](/help/find-and-read-a-route). The address keeps the open climb.
 
