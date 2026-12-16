@@ -103,7 +103,7 @@ class TeamHomePage extends ConsumerWidget {
     return teamAsync.when(
       data: (TeamDetailDto team) => _TeamSectionScaffold(
         team: team,
-        section: section,
+        requested: section,
         agendaType: agendaType,
         agendaScope: agendaScope,
         agendaView: agendaView,
@@ -196,7 +196,7 @@ class _TeamChrome extends StatelessWidget {
 class _TeamSectionScaffold extends ConsumerWidget {
   const _TeamSectionScaffold({
     required this.team,
-    required this.section,
+    required this.requested,
     required this.agendaType,
     required this.agendaScope,
     required this.agendaView,
@@ -204,7 +204,9 @@ class _TeamSectionScaffold extends ConsumerWidget {
   });
 
   final TeamDetailDto team;
-  final TeamSectionKind section;
+
+  /// La section que demande l'adresse ; pas forcément celle qui s'affiche.
+  final TeamSectionKind requested;
   final PublicationType? agendaType;
   final AgendaScope agendaScope;
   final AgendaView agendaView;
@@ -224,6 +226,15 @@ class _TeamSectionScaffold extends ConsumerWidget {
       team,
       platformAdmin: platformAdmin,
     );
+    // Une section que l'équipe n'offre pas — module coupé, Membres refusés à
+    // qui n'y a pas droit — montre le tableau de bord, sa puce en avant
+    // (docs/LEDGER_*.md MOB-258) : un lien profond, une ancienne adresse ou le
+    // retour après une suppression y mènent encore. **Sur place**, jamais par
+    // un `context.go` : l'équipe se relit toute seule (MOB-257), et un `go`
+    // fermerait le détail ou l'éditeur ouvert par-dessus, saisie comprise.
+    final TeamSectionKind section = indexOfSection(requested, sections) < 0
+        ? TeamSectionKind.dashboard
+        : requested;
     final bool canCreatePost =
         section == TeamSectionKind.posts &&
         (ref.watch(canManagePostsProvider(team.slug)) ?? false);

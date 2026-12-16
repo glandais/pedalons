@@ -251,7 +251,7 @@ List<TeamSection> buildTeamSections(
 
 /// Index of [kind] in [sections], or `-1` when that section is not visible for
 /// this team — the members section reached by a link while not a member, say.
-/// No chip is then highlighted, which is truer than highlighting another.
+/// `TeamHomePage` then shows the dashboard instead (docs/LEDGER_*.md MOB-258).
 ///
 /// The active section follows the URL because the router names the section of
 /// every team route: no second parsing of the location, and therefore no way
