@@ -1,10 +1,10 @@
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconChevronRight } from '@tabler/icons-react'
-import { Badge, Box, Group, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { Box, Group, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import { useUnits } from '@/hooks/useUnits'
-import { BADGE_VARIANTS, CLIMB_CATEGORY_COLORS } from '@/lib/badgeColors.generated'
 import type { ClimbRef } from '@/lib/climbSections'
+import { ClimbCategoryBadge } from './ClimbCategoryBadge'
 
 interface ClimbListProps {
   refs: readonly ClimbRef[]
@@ -53,17 +53,7 @@ export function ClimbList({ refs, open, onOpen, sectionRef, scrollMarginTop }: C
             <Group justify="space-between" wrap="nowrap" gap="xs">
               <Group justify="space-between" wrap="wrap" gap="xs" style={{ flex: 1 }}>
                 <Group gap="xs">
-                  {climb.category && (
-                    <Badge
-                      color={CLIMB_CATEGORY_COLORS[climb.category]}
-                      variant={BADGE_VARIANTS.ClimbCategory}
-                      size="sm"
-                    >
-                      {t(
-                        `routes.climbCategory.${climb.category satisfies 'HC' | 'CAT1' | 'CAT2' | 'CAT3' | 'CAT4'}`
-                      )}
-                    </Badge>
-                  )}
+                  {climb.category && <ClimbCategoryBadge category={climb.category} />}
                   <Text size="sm" fw={500}>
                     {/* docs/LEDGER_*.md API-10: the waypoint at the top, else « Montée N ». */}
                     {climb.name ?? t('routes.detail.climbs.unnamed', { number })}

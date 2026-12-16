@@ -26,6 +26,18 @@ Sur le site, le bouton **GPS** d'une étape est à côté de son nom quand vous 
 
 Sur le site, chaque étape a son propre fil de commentaires, sous sa vue ; celui du voyage est sous **Tous**. Un lien mène de l'un à l'autre, et **Tous** liste les étapes déjà commentées.
 
+## Les cols et montées du voyage
+
+Sur le site, sous **Tous**, quand une étape a au moins une montée, **Cols et montées du voyage** résume le voyage : le nombre de montées, combien sont des cols nommés, et leur dénivelé en montée. C'est la somme du dénivelé des montées seules, pas le dénivelé positif des étapes, qui compte aussi les petites bosses. Un profil met les étapes bout à bout, chacune sous un trait de sa couleur ; chaque montée y est marquée sous l'axe, à la couleur de sa catégorie. Ce profil est un résumé : il ne suit pas la carte, et la pente se lit dans le détail d'une montée. Dessous, une carte par étape donne sa distance, son dénivelé et ses montées dans l'ordre de son parcours.
+
+Touchez une montée, dans la carte de son étape ou sa marque sur le profil, pour ouvrir l'étape sur le détail de cette montée. ← **Montées** laisse sur l'étape, et le bouton Retour du navigateur ramène à **Tous**. Un voyage d'une seule étape n'a pas cette section : ses montées sont sur sa page.
+
+<!-- capture: join-trip-climbs-all — « Tous » d'un voyage : résumé, profil des étapes bout à bout, une carte par étape -->
+
+Sur une étape, **Cols et montées** liste ses montées sous ses chiffres, et la **Légende** de la carte propose la couche **Cols et montées**. Touchez une montée, dans la liste ou sur la carte, pour ouvrir son détail à la place de la colonne (sur téléphone, une feuille depuis le bas) ; voir [Trouver et lire un parcours](/aide/trouver-et-lire-un-parcours). L'adresse retient la montée ouverte.
+
+Dans l'application, le résumé et les montées de chaque étape s'affichent sous les étapes, sans le profil ; sur la page d'une étape, toucher une montée ouvre son détail.
+
 ## Se désinscrire
 
 Sur le site, touchez **Quitter le voyage**. Dans l'application, touchez **Se désinscrire** sous **Personnes inscrites** ; ce lien n'apparaît plus une fois le voyage annulé. Il n'y a pas de confirmation, et vous pouvez vous réinscrire tant que le voyage n'est pas terminé.

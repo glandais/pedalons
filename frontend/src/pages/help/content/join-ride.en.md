@@ -12,6 +12,20 @@ When the ride has several groups, a bar above the ride offers **All** then one b
 
 The **Joined** badge (**Registered** in the app) appears on your group.
 
+## Compare the climbs
+
+On the website, under **All**, when at least one of the ride's routes has a climb, the **Climbs** section follows the groups: one column per route, in the bar's order. At its head, the colour of its trace, the group or groups that ride it, the route's name (a link to its page), its distance, its elevation gain and its number of climbs. Below, its climbs in route order: category, name, then "at 12.4 km · 13.6 km · 760 m · 5.6%", that is where it starts, its length, its elevation gain and its average gradient. A pass that two routes take appears in each of their columns. A group without a route shows **No route**, a route without a climb **No climbs**. On a phone, the columns show one under the other.
+
+Tap a climb to open its group on that climb's detail; the browser's Back button returns to **All**. When several groups ride the same route, yours opens if you are in one of them, otherwise the column's first.
+
+<!-- capture: join-ride-climbs-all — A ride's « All »: the Climbs section, one column per route -->
+
+On a group, **Climbs** lists its climbs under its figures, and the map's **Legend** offers the **Climbs** layer. Tap a climb, in the list or on the map, to open its detail in place of the column (a sheet from the bottom on a phone): its profile by sections, its steep stretches, its figures and its surface; see [Find and read a route](/help/find-and-read-a-route). The address keeps the open climb: copy it to share it. ← **Climbs** gives the group's column back.
+
+<!-- capture: join-ride-climb-detail — A chosen group, a climb's detail in place of its column -->
+
+In the app, the routes show one under the other under **All**, and tapping a climb also opens its group.
+
 ## Switch to another group
 
 Tap **Switch to…** on the other group. Your registration moves in one go. If that group is full, you keep your current place.

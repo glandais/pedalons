@@ -19,7 +19,7 @@ import { clientNavigate } from './support/ui'
  * bar, the list under its figures, the detail taking the place of the column (a sheet on a phone),
  * `?montee=` in the address, none in the bar's links. A trip of two stages on two routes, each with
  * the two climbs the worker would have found; the page is reached by a client-side navigation. The
- * links from « Tous » are lot 2's.
+ * links from « Tous » are lot 2's (the tests below).
  */
 
 test.beforeEach(async ({ page }) => {
@@ -125,4 +125,52 @@ test('on a phone the detail is a sheet from the bottom', async ({ page, context 
   await sheet.getByRole('button', { name: 'Revenir à la liste des montées' }).click()
   await expect(sheet).toBeHidden()
   await expect(page).not.toHaveURL(/montee=/)
+})
+
+test('« Tous » sums the trip up, a card’s link and a profile mark open the stage on the climb', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  const { member, team, trip, stageOf } = await world(page)
+  await signIn(context, member)
+  await clientNavigate(page, tripPath(team.slug, trip.slug))
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { level: 1, name: trip.name })).toBeVisible()
+
+  await expect(main.getByTestId('trip-climbs-summary')).toContainText(
+    '4 montées · 2 cols · 500 m de dénivelé en montée'
+  )
+  await expect(main.getByTestId('trip-climbs-profile')).toBeVisible()
+  await expect(main.getByTestId('trip-climbs-mark')).toHaveCount(4)
+  await expect(main.getByTestId('trip-climbs-stage')).toHaveCount(2)
+
+  const second = main.getByTestId('trip-climbs-stage').nth(1)
+  await second.getByTestId('child-climb-link').nth(1).click()
+  await expect(page).toHaveURL(new RegExp(`${stageOf(1)}\\?montee=2$`))
+  await expect(main.getByTestId('climb-detail')).toBeVisible()
+  await page.goBack()
+  await expect(main.getByTestId('trip-climbs-overview')).toBeVisible()
+  await expect(main.getByTestId('climb-detail')).toHaveCount(0)
+
+  const slug = trip.stages[0].slug
+  await main
+    .locator(`[data-testid="trip-climbs-mark"][data-stage="${slug}"][data-climb="1"]`)
+    .click()
+  await expect(page).toHaveURL(new RegExp(`${stageOf(0)}\\?montee=1$`))
+})
+
+test('a trip of one stage has no « Cols et montées du voyage »', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  const owner = await newUser(unique('Admin voyage une étape'))
+  const team = await newTeam(owner, unique('Montées une étape'))
+  const route = await newRoute(owner, team.slug, unique('Boucle'), windingTrack(200))
+  await withRoutesClimbs(page, team.slug, [route.slug!])
+  const trip = await newTrip(owner, team.slug, unique('Voyage seul'), [
+    { name: unique('Seule'), routeSlug: route.slug },
+  ])
+  await signIn(context, owner)
+  await clientNavigate(page, tripPath(team.slug, trip.slug))
+  await expect(page.getByRole('heading', { level: 1, name: trip.name })).toBeVisible()
+  await expect(page.getByTestId('trip-climbs-overview')).toHaveCount(0)
 })

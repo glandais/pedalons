@@ -26,6 +26,7 @@ import { EmptyState } from '../../components/common/EmptyState'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
 import { GroupJoinActions } from '../../components/ride/group/GroupJoinActions'
+import { ChildClimbsTable } from '@/components/publication/ChildClimbsTable'
 import { GroupWeatherTable } from '@/components/weather/GroupWeatherTable'
 import { RideGroupCard } from '../../components/ride/RideGroupCard'
 import { TeamContextBanner } from '../../components/team/TeamContextBanner'
@@ -713,6 +714,21 @@ export function RideDetailPage() {
             </Box>
           )}
         </Box>
+
+        {/* « Tous »: the climbs of each group's route, one column each (docs/LEDGER_*.md WEB-340) */}
+        {multiple && !shown && (
+          <Box mb="lg">
+            <ErrorBoundary variant="inline">
+              <ChildClimbsTable
+                ride={ride}
+                routesBySlug={groupRoutesBySlug}
+                teamSlug={team.slug}
+                groupTo={groupTo}
+                trackStrokeOf={trackStrokeOf}
+              />
+            </ErrorBoundary>
+          </Box>
+        )}
 
         {/* The groups' weather side by side: full width under the column and the map, the column (440 px
           beside a map) is too narrow for the table's six columns (WEB-310). */}

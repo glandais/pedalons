@@ -94,7 +94,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
-- [ ] **P2** [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous » (M)
+- [ ] **P2** [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous » (M) · *tests*
 - [ ] **P2** [`WEB-339`](ledger/WEB/WEB-339.md) Page d'un parcours : couche des montées dans la légende et détail d'une montée (M) · *tests*
 - [ ] **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché (S) · *recette*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *decision*

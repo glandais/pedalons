@@ -26,6 +26,18 @@ On the website, a stage's **GPS** button is beside its name when you choose it, 
 
 On the website, each stage has its own comment thread, under its view; the trip's is under **All**. A link leads from one to the other, and **All** lists the stages that already have comments.
 
+## The trip's climbs
+
+On the website, under **All**, when a stage has at least one climb, **Climbs on this trip** sums the trip up: the number of climbs, how many are named passes, and how much they climb. That is the sum of the climbs' own elevation gain, not the stages' elevation gain, which also counts the small bumps. A profile lays the stages end to end, each under a stroke of its colour; every climb is marked under the axis in its category's colour. This profile is a summary: it does not follow the map, and the gradient is read in a climb's detail. Below, one card per stage gives its distance, its elevation gain and its climbs in route order.
+
+Tap a climb, in its stage's card or its mark on the profile, to open the stage on that climb's detail. ← **Climbs** stays on the stage, and the browser's Back button returns to **All**. A trip of a single stage has no such section: its climbs are on its page.
+
+<!-- capture: join-trip-climbs-all — A trip's « All »: summary, stages end to end, one card per stage -->
+
+On a stage, **Climbs** lists its climbs under its figures, and the map's **Legend** offers the **Climbs** layer. Tap a climb, in the list or on the map, to open its detail in place of the column (a sheet from the bottom on a phone); see [Find and read a route](/help/find-and-read-a-route). The address keeps the open climb.
+
+In the app, the summary and each stage's climbs show under the stages, without the profile; on a stage's page, tapping a climb opens its detail.
+
 ## Leave the trip
 
 On the website, tap **Leave Trip**. In the app, tap **Leave** under **Participants**; this link no longer appears once the trip is cancelled. There is no confirmation, and you can sign up again as long as the trip is not over.

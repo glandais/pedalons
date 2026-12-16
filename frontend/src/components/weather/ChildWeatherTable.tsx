@@ -85,7 +85,7 @@ export function ChildWeatherTable({
       data-testid={testId}
     >
       <Stack gap="sm">
-        <Title order={3} size="h4" id={titleId}>
+        <Title order={2} size="h4" id={titleId}>
           {title}
         </Title>
         <Box style={{ overflowX: 'auto' }}>

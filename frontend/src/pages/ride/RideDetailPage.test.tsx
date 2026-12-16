@@ -1822,6 +1822,60 @@ describe('RideDetailPage — the climbs of the group in view (WEB-340)', () => {
     expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }))
   })
 
+  describe('« Cols et montées » on « Tous »', () => {
+    const apart = () =>
+      two({
+        groups: [group(), group({ id: 'g2', name: 'Cool', routeSlug: 'plat' })],
+      })
+    const overview = () => screen.queryByTestId('ride-climbs-overview')
+
+    it('is a column per route, with the climbs of the route that has any', async () => {
+      state.ride = apart()
+      renderPage(ALL)
+      await screen.findByTestId('routes-map')
+      expect(overview()).toBeTruthy()
+      expect(screen.getAllByTestId('ride-climbs-column')).toHaveLength(2)
+      expect(screen.getAllByTestId('child-climb-link')).toHaveLength(2)
+      expect(screen.getByTestId('ride-climbs-none')).toBeTruthy()
+    })
+
+    it('is absent on a group, on a solo ride, and when no route has a climb', async () => {
+      state.ride = apart()
+      renderPage(groupUrl('g1'))
+      await screen.findByTestId('routes-map')
+      expect(overview()).toBeNull()
+      cleanup()
+      state.ride = ride({ groups: [group()] })
+      renderPage()
+      await screen.findByTestId('route-map')
+      expect(overview()).toBeNull()
+      cleanup()
+      state.ride = two({
+        groups: [
+          group({ routeSlug: 'plat' }),
+          group({ id: 'g2', name: 'Cool', routeSlug: 'plat' }),
+        ],
+      })
+      renderPage(ALL)
+      await screen.findByTestId('routes-map')
+      expect(overview()).toBeNull()
+    })
+
+    it('opens the group on the climb with a push, and Back returns to « Tous »', async () => {
+      state.ride = apart()
+      renderPage(ALL)
+      await screen.findByTestId('routes-map')
+      fireEvent.click(screen.getAllByTestId('child-climb-link')[1])
+      expect(await screen.findByTestId('climb-detail')).toBeTruthy()
+      expect(screen.getByTestId('climb-detail').getAttribute('data-climb')).toBe('2')
+      expect(router.location).toBe(groupUrl('g1', '?montee=2'))
+      expect(overview()).toBeNull()
+      act(() => router.navigate(-1))
+      expect(await screen.findByTestId('ride-climbs-overview')).toBeTruthy()
+      expect(screen.queryByTestId('climb-detail')).toBeNull()
+    })
+  })
+
   it('opens a sheet over the page, without zoom, below the column’s width', async () => {
     wide(false)
     state.ride = two()

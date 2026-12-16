@@ -52,6 +52,7 @@ import {
 import { readUrlFilters } from '@/hooks/useUrlFilters'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { RouteWeatherSection } from '@/components/weather/RouteWeatherSection'
+import { StageClimbsOverview } from '@/components/publication/StageClimbsOverview'
 import { StageWeatherTable } from '@/components/weather/StageWeatherTable'
 import { soloTripWindLeg, stageWindLeg, tripOffersWind } from '@/lib/tripWeatherOnMap'
 import { useTripMembership } from '@/hooks/useTripMembership'
@@ -630,6 +631,21 @@ export function TripDetailPage() {
             </Box>
           )}
         </Box>
+
+        {/* « Tous »: the trip's climbs, summed up, on a profile and by stage (WEB-340) */}
+        {view.multiple && !shownStage && (
+          <Box mb="lg">
+            <ErrorBoundary variant="inline">
+              <StageClimbsOverview
+                stages={stages}
+                routesBySlug={routesBySlug}
+                stageTo={stageTo}
+                trackStrokeOf={trackStrokeOf}
+                trackIndexOf={(id) => trackIndexes.get(id)}
+              />
+            </ErrorBoundary>
+          </Box>
+        )}
 
         {/* The stages' weather side by side on « Tous »: full width under the column and the map, the
           column (440 px beside a map) is too narrow for the table's six columns; a row opens its

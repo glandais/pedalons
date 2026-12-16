@@ -1031,4 +1031,56 @@ describe('TripDetailPage — the climbs of the stage in view (WEB-340)', () => {
       `${paths.trip('np', 'voyage')}?montee=1`
     )
   })
+  describe('« Cols et montées du voyage » on « Tous »', () => {
+    const overview = () => screen.queryByTestId('trip-climbs-overview')
+    const sized = (slug: string, n: number) => {
+      const route = withClimbs(slug, n) as unknown as {
+        tracks: { climbs: Record<string, unknown>[] }[]
+      }
+      route.tracks[0].climbs.forEach((c) => {
+        c.elevationGain = 150
+        c.averageGradient = 6
+      })
+      return route as unknown as RouteDetailDto
+    }
+    beforeEach(() => {
+      state.routes = new Map([
+        ['r1', sized('r1', 2)],
+        ['r2', sized('r2', 1)],
+      ])
+      state.trip = trip(['1', '2'])
+      state.weather = weatherFor(['1', '2'])
+    })
+
+    it('sums the trip up and has a card per stage', () => {
+      renderPage()
+      expect(overview()).toBeTruthy()
+      expect(screen.getByTestId('trip-climbs-summary').textContent?.replace(/\s/g, ' ')).toBe(
+        '3 montées · 450 m de dénivelé en montée'
+      )
+      expect(screen.getAllByTestId('trip-climbs-stage')).toHaveLength(2)
+      expect(screen.getAllByTestId('child-climb-link')).toHaveLength(3)
+    })
+
+    it('is absent on a stage, and on a trip of one stage', () => {
+      renderPage(stagePath('1'))
+      expect(overview()).toBeNull()
+      cleanup()
+      state.trip = trip(['1'])
+      state.weather = weatherFor(['1'])
+      renderPage()
+      expect(overview()).toBeNull()
+    })
+
+    it('opens the stage on the climb with a push, and Back returns to « Tous »', () => {
+      renderPage()
+      fireEvent.click(screen.getAllByTestId('child-climb-link')[2])
+      expect(screen.getByTestId('location').textContent).toBe(stagePath('2', '?montee=1'))
+      expect(screen.getByTestId('climb-detail').getAttribute('data-climb')).toBe('1')
+      expect(overview()).toBeNull()
+      fireEvent.click(screen.getByTestId('back'))
+      expect(overview()).toBeTruthy()
+      expect(screen.queryByTestId('climb-detail')).toBeNull()
+    })
+  })
 })

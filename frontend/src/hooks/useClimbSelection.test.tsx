@@ -47,4 +47,18 @@ describe('useClimbSelection (WEB-339, WEB-340)', () => {
     expect(setup('/p?montee=3', 3).result.current.selection.open).toBe(3)
     expect(setup('/p?montee=1', 0).result.current.selection.open).toBeNull()
   })
+
+  it('reads the origin a followed link carries, once per history entry', () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <MemoryRouter
+        initialEntries={[{ pathname: '/p', search: '?montee=1', state: { climbOrigin: 'list' } }]}
+      >
+        {children}
+      </MemoryRouter>
+    )
+    const { result } = renderHook(() => useClimbSelection(3), { wrapper })
+    expect(result.current.origin.current).toBe('list')
+    act(() => result.current.close())
+    expect(result.current.origin.current).toBeNull()
+  })
 })

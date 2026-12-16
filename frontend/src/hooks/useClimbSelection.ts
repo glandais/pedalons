@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { climbFiltersAlias, climbFiltersSchema } from './filters/climbFilters'
 import { useUrlFilters } from './useUrlFilters'
 
@@ -29,6 +29,16 @@ export function useClimbSelection(
   const open = climb !== undefined && climb >= 1 && climb <= count ? climb : null
   /** Where the last opening came from: the page scrolls to the map for the list's only. */
   const origin = useRef<ClimbOrigin | null>(null)
+  // A link followed from « Tous » says it comes from a list (`ClimbLinkList`): the detail takes the focus
+  // on arrival and « ← Montées » returns to the list. Read once per history entry, during the render, so
+  // the panel has it from its first one.
+  const location = useLocation()
+  const seenKey = useRef<string | null>(null)
+  if (seenKey.current !== location.key) {
+    seenKey.current = location.key
+    const from = (location.state as { climbOrigin?: ClimbOrigin } | null)?.climbOrigin
+    if (from) origin.current = from
+  }
 
   const openClimb = useCallback(
     (number: number, from: ClimbOrigin) => {

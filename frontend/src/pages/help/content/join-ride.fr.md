@@ -12,6 +12,20 @@ Quand la sortie a plusieurs groupes, une barre au-dessus de la sortie propose **
 
 Le badge **J'y vais** apparaît sur votre groupe.
 
+## Comparer les cols et montées
+
+Sur le site, sous **Tous**, quand au moins un parcours de la sortie a une montée, la section **Cols et montées** suit les groupes : une colonne par parcours, dans l'ordre de la barre. En tête, la couleur de son tracé, le ou les groupes qui le roulent, le nom du parcours (un lien vers sa page), sa distance, son dénivelé et son nombre de montées. Dessous, ses montées dans l'ordre du parcours : catégorie, nom, puis « au 12,4 km · 13,6 km · 760 m · 5,6 % », c'est-à-dire où elle commence, sa longueur, son dénivelé et sa pente moyenne. Un col que deux parcours empruntent figure dans chacune de leurs colonnes. Un groupe sans parcours affiche **Pas de parcours**, un parcours sans montée **Aucune montée**. Sur téléphone, les colonnes s'affichent l'une sous l'autre.
+
+Touchez une montée pour ouvrir son groupe sur le détail de cette montée ; le bouton Retour du navigateur ramène à **Tous**. Quand plusieurs groupes roulent le même parcours, c'est le vôtre qui s'ouvre si vous en faites partie, sinon le premier de la colonne.
+
+<!-- capture: join-ride-climbs-all — « Tous » d'une sortie : la section Cols et montées, une colonne par parcours -->
+
+Sur un groupe, **Cols et montées** liste ses montées sous ses chiffres, et la **Légende** de la carte propose la couche **Cols et montées**. Touchez une montée, dans la liste ou sur la carte, pour ouvrir son détail à la place de la colonne (sur téléphone, une feuille depuis le bas) : son profil par tranches, ses passages raides, ses chiffres et son revêtement ; voir [Trouver et lire un parcours](/aide/trouver-et-lire-un-parcours). L'adresse retient la montée ouverte : copiez-la pour la partager. ← **Montées** rend la colonne du groupe.
+
+<!-- capture: join-ride-climb-detail — Un groupe choisi, le détail d'une montée à la place de sa colonne -->
+
+Dans l'application, les parcours s'affichent l'un sous l'autre sous **Tous**, et toucher une montée ouvre aussi son groupe.
+
 ## Changer de groupe
 
 Touchez **Changer pour…** sur l'autre groupe. Votre inscription y passe d'un coup. Si ce groupe est complet, vous gardez votre place actuelle.

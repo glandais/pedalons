@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconArrowLeft } from '@tabler/icons-react'
-import { Badge, Box, Button, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Box, Button, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { TrackSurfaceState, type TrackDto } from '@/api/dto'
 import { RouteSurfaceSummary } from '@/components/route/RouteSurfaceSummary'
 import { useUnits } from '@/hooks/useUnits'
-import { BADGE_VARIANTS, CLIMB_CATEGORY_COLORS } from '@/lib/badgeColors.generated'
 import {
   climbPoints,
   climbSections,
@@ -15,6 +14,7 @@ import {
 } from '@/lib/climbSections'
 import { pointGrades } from '@/lib/routeDifficulty'
 import { surfaceShares } from '@/lib/trackSurface'
+import { ClimbCategoryBadge } from './ClimbCategoryBadge'
 import { ClimbProfile } from './ClimbProfile'
 
 interface ClimbDetailProps {
@@ -85,17 +85,7 @@ export function ClimbDetail({ climb: ref, tracks, onBack }: ClimbDetailProps) {
 
       <Box>
         <Group gap="xs" wrap="wrap">
-          {climb.category && (
-            <Badge
-              color={CLIMB_CATEGORY_COLORS[climb.category]}
-              variant={BADGE_VARIANTS.ClimbCategory}
-              size="sm"
-            >
-              {t(
-                `routes.climbCategory.${climb.category satisfies 'HC' | 'CAT1' | 'CAT2' | 'CAT3' | 'CAT4'}`
-              )}
-            </Badge>
-          )}
+          {climb.category && <ClimbCategoryBadge category={climb.category} />}
           <Title order={2} size="h4">
             {climb.name ?? t('routes.detail.climbs.unnamed', { number })}
           </Title>

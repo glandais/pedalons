@@ -18,14 +18,14 @@ import { clientNavigate } from './support/ui'
  * bottom on a phone. Its number is in the address (`?montee=`), and the bar's links carry none. A
  * ride of two groups on two routes, each with the two climbs the worker would have found (as
  * `route-climbs.e2e.ts`); the page is reached by a client-side navigation. The links from « Tous »
- * are lot 2's.
+ * are lot 2's (the tests below).
  */
 
 test.beforeEach(async ({ page }) => {
   await stubBasemap(page)
 })
 
-async function world(page: import('@playwright/test').Page) {
+async function world(page: import('@playwright/test').Page, extra = false) {
   const owner = await newUser(unique('Admin montées sortie'))
   const team = await newTeam(owner, unique('Montées sortie'))
   const north = await newRoute(owner, team.slug, unique('Boucle nord'), windingTrack(200))
@@ -37,10 +37,12 @@ async function world(page: import('@playwright/test').Page) {
   )
   await withRoutesClimbs(page, team.slug, [north.slug!, south.slug!])
   const [first, second] = [unique('Chill'), unique('Rapide')]
+  // `extra`: a third group on the first group's route, and a fourth without any (the « Tous » table)
   const ride = await newRide(owner, team.slug, unique('Sortie des cols'), {
     groups: [
       { name: first, routeSlug: north.slug },
       { name: second, routeSlug: south.slug },
+      ...(extra ? [{ name: 'Balade', routeSlug: north.slug }, { name: 'Sans parcours' }] : []),
     ],
   })
   const secondId = ride.groups.find((g) => g.name === second)!.id
@@ -141,4 +143,85 @@ test('on a phone the detail is a sheet from the bottom', async ({ page, context 
   await sheet.getByRole('button', { name: 'Revenir à la liste des montées' }).click()
   await expect(sheet).toBeHidden()
   await expect(page).not.toHaveURL(/montee=/)
+})
+
+test('« Tous » lists one column per route, a climb opens its group on it, Back returns to « Tous »', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  const { owner, team, ride, first, secondId, groupPath } = await world(page, true)
+  await signIn(context, owner)
+  await clientNavigate(page, `${ridePath(team.slug, ride.slug)}?vue=tous`)
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { level: 1, name: ride.name })).toBeVisible()
+
+  const overview = main.getByTestId('ride-climbs-overview')
+  await expect(overview).toBeVisible()
+  const columns = overview.getByTestId('ride-climbs-column')
+  await expect(columns).toHaveCount(3)
+  await expect(columns.nth(0).getByRole('heading', { level: 3 })).toHaveText(`${first} · Balade`)
+  await expect(columns.nth(0).getByTestId('child-climb-link')).toHaveCount(2)
+  await expect(columns.nth(0).getByTestId('child-climb-link').first()).toContainText(
+    'Col des Essais'
+  )
+  await expect(overview.getByTestId('ride-climbs-no-route')).toHaveText('Pas de parcours')
+
+  const link = columns.nth(1).getByTestId('child-climb-link').first()
+  await expect(link).toContainText('Col des Essais')
+  await expect(link).toHaveAttribute('href', new RegExp(`/groupes/${secondId}\\?montee=1$`))
+  await link.click()
+  await expect(page).toHaveURL(new RegExp(`${groupPath(secondId)}\\?montee=1$`))
+  const detail = main.getByTestId('climb-detail')
+  await expect(detail.getByRole('heading', { name: 'Col des Essais' })).toBeVisible()
+  await expect(overview).toHaveCount(0)
+
+  await page.goBack()
+  await expect(page).toHaveURL(/vue=tous/)
+  await expect(main.getByTestId('ride-climbs-overview')).toBeVisible()
+  await expect(main.getByTestId('climb-detail')).toHaveCount(0)
+})
+
+test('« ← Montées » after a link from « Tous » stays on the group, the focus on the row', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  const { owner, team, ride, secondId, groupPath } = await world(page, true)
+  await signIn(context, owner)
+  await clientNavigate(page, `${ridePath(team.slug, ride.slug)}?vue=tous`)
+  const main = page.getByRole('main')
+  await main
+    .getByTestId('ride-climbs-column')
+    .nth(1)
+    .getByTestId('child-climb-link')
+    .first()
+    .click()
+  const detail = main.getByTestId('climb-detail')
+  await expect(detail).toBeVisible()
+  await detail.getByRole('button', { name: 'Revenir à la liste des montées' }).click()
+  await expect(page).toHaveURL(new RegExp(`${groupPath(secondId)}$`))
+  await expect(main.locator('[data-testid="route-climb-row"][data-climb="1"]')).toBeFocused()
+})
+
+test('on a phone the columns are stacked and a link opens the sheet', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  const { owner, team, ride } = await world(page, true)
+  await signIn(context, owner)
+  await clientNavigate(page, `${ridePath(team.slug, ride.slug)}?vue=tous`)
+  const columns = page.getByTestId('ride-climbs-column')
+  await expect(columns.first()).toBeVisible()
+  const [a, b] = [await columns.nth(0).boundingBox(), await columns.nth(1).boundingBox()]
+  expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height - 1)
+  await columns.nth(1).getByTestId('child-climb-link').first().click()
+  await expect(page.getByRole('dialog').getByTestId('climb-detail')).toBeVisible()
+})
+
+test('a chosen group has no « Cols et montées » of the ride', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  const { owner, firstId, groupPath } = await world(page, true)
+  await signIn(context, owner)
+  await clientNavigate(page, groupPath(firstId))
+  await expect(page.getByTestId('route-climb-row').first()).toBeVisible()
+  await expect(page.getByTestId('ride-climbs-overview')).toHaveCount(0)
 })
