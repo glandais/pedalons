@@ -34,7 +34,7 @@ export function TripThreadLinks({
 
   if (shownStage) {
     return (
-      <Text size="sm" data-testid="trip-thread-link">
+      <Text size="sm" mb="xs" data-testid="trip-thread-link">
         {t('trips.comments.stageThread')}{' '}
         <Anchor component={PrefetchLink} to={allTo} replace state={state}>
           {t('trips.comments.tripThread', { count: tripCount ?? 0 })}
@@ -49,7 +49,7 @@ export function TripThreadLinks({
   if (commented.length === 0) return null
 
   return (
-    <Text size="sm" data-testid="stage-thread-links">
+    <Text size="sm" mb="xs" data-testid="stage-thread-links">
       {t('trips.comments.stageThreads')}{' '}
       {commented.map(({ stage, index }, i) => (
         <span key={stage.id}>
