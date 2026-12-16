@@ -13,6 +13,7 @@ import '../../../../keys.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../feed/presentation/widgets/publication_feed_view.dart';
+import '../../../feed/providers/feed_type_options.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../../teams/presentation/widgets/pending_invitations_card.dart';
 import '../../../teams/providers/team_providers.dart';
@@ -50,6 +51,8 @@ class HomePage extends ConsumerWidget {
         // « Tout / Je participe » (règle RL3), et « À venir » puis « Plus
         // tôt » dès que le fil montre des sorties ou des voyages (RL15).
         showPeriod: true,
+        // Pas de puce pour un type qu'aucune de mes équipes ne publie.
+        typeOptions: ref.watch(homeFeedTypeOptionsProvider),
         datedSections: true,
         // Un filtre touché garde le fil à l'écran : pas de retour au-dessus
         // des trois blocs qui le précèdent.
