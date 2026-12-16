@@ -3090,7 +3090,7 @@
   "routes.gps.loadingFiles": "Chargement des fichiers…",
   "routes.gps.noFile": "Aucun fichier pour ce parcours",
   "routes.gps.toDevice": "Vers un appareil",
-  "routes.heat.atLeast": "{{rides}} et +",
+  "routes.heat.atLeast": "{{rides}}+",
   "routes.heat.legend": "Sorties et voyages par parcours",
   "routes.heat.mode.heat": "Chaleur",
   "routes.heat.mode.traces": "Tracés",

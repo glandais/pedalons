@@ -162,7 +162,7 @@ describe('RoutesTileMap, heat map (API-216)', () => {
   it('explains the ramp, and that a route nothing rode is not there', () => {
     show('heat')
     const legend = screen.getByRole('group', { name: 'Sorties et voyages par parcours' })
-    for (const tick of ['1', '2', '5', '10', '20 et +']) expect(legend).toHaveTextContent(tick)
+    for (const tick of ['1', '2', '5', '10', '20+']) expect(legend).toHaveTextContent(tick)
     expect(legend).toHaveTextContent('Seuls les parcours déjà roulés apparaissent.')
   })
 
