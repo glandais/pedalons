@@ -119,6 +119,49 @@ void main() {
     return repository;
   }
 
+  // Ledger `MOB-257`: « Mes équipes » is read again on its own.
+  testWidgets('a failed re-read of my teams keeps the teams already read', (
+    WidgetTester tester,
+  ) async {
+    bool fail = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (int _, Object _) => null,
+        overrides: [
+          myTeamsProvider.overrideWith((Ref ref) async {
+            if (fail) throw StateError('offline');
+            return <TeamDetailDto>[fixtureRouteTeam(role: 'ORGANIZER')];
+          }),
+        ],
+        child: MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: Scaffold(
+            body: Builder(
+              builder: (BuildContext context) => TextButton(
+                onPressed: () =>
+                    showGpxPreviewSaveAsRouteSheet(context, _preview()),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final Finder row = find.byKey(keys.gpxTools.saveAsRouteTeam('n-peloton'));
+    expect(row, findsOneWidget);
+
+    fail = true;
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(row),
+    );
+    container.invalidate(myTeamsProvider);
+    await tester.pumpAndSettle();
+    expect(container.read(myTeamsProvider).hasError, isTrue);
+    expect(row, findsOneWidget);
+  });
+
   testWidgets('403 PLANNER_QUOTA_REACHED (TEAM): the quota sheet, then the '
       'save sheet still open', (WidgetTester tester) async {
     final _FakeRepository repository = await openAndSave(

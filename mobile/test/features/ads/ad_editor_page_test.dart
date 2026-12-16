@@ -12,6 +12,7 @@ import 'package:pedalons/features/ads/presentation/pages/ad_editor_page.dart';
 import 'package:pedalons/features/geocoding/data/place_search_repository.dart';
 import 'package:pedalons/features/tags/providers/team_tags_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
+import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -106,8 +107,15 @@ class _StubTeams implements TeamRepository {
 
   final TeamDetailDto team;
 
+  /// Les lectures de la fiche après la première échouent.
+  static bool failRereads = false;
+  int _reads = 0;
+
   @override
-  Future<TeamDetailDto> getTeam(String slug) async => team;
+  Future<TeamDetailDto> getTeam(String slug) async {
+    if (failRereads && _reads++ > 0) throw StateError('réseau coupé');
+    return team;
+  }
 
   @override
   Future<List<TeamDetailDto>> getMyTeams() async =>
@@ -214,6 +222,29 @@ void main() {
   }
 
   group('qui entre', () {
+    // Ledger `MOB-257` : la fiche se relit toute seule au retour au premier plan.
+    testWidgets('une relecture de l\'équipe en échec garde la saisie', (
+      WidgetTester tester,
+    ) async {
+      _StubTeams.failRereads = true;
+      addTearDown(() => _StubTeams.failRereads = false);
+      await open(tester, ads: _StubAds());
+      await tester.enterText(
+        find.byKey(keys.adEditor.nameField),
+        'Vélo de route',
+      );
+
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(AdEditorPage)),
+      );
+      container.invalidate(teamDetailProvider('n-peloton'));
+      await settle(tester);
+
+      expect(container.read(teamDetailProvider('n-peloton')).hasError, isTrue);
+      expect(find.byKey(keys.adEditor.loadError), findsNothing);
+      expect(find.text('Vélo de route'), findsOneWidget);
+    });
+
     testWidgets('un simple membre publie : le formulaire, pas un refus', (
       WidgetTester tester,
     ) async {

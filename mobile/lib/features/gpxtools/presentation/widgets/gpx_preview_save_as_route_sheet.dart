@@ -127,6 +127,8 @@ class _GpxPreviewSaveAsRouteSheetState
     );
 
     final Widget body = teams.when(
+      // Une relecture en échec garde les équipes, et le choix en cours.
+      skipError: true,
       loading: () => const Padding(
         padding: EdgeInsets.all(PdlSpacing.section),
         child: Center(child: CircularProgressIndicator()),

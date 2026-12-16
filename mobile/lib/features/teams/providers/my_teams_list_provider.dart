@@ -18,7 +18,10 @@ import 'team_providers.dart';
 /// voyait qu'elles.
 ///
 /// Tout ce qui invalide [myTeamsProvider] — rejoindre, quitter, accepter une
-/// invitation — recharge aussi cette liste : elle écoute son rechargement.
+/// invitation, revenir au premier plan — recharge aussi cette liste : elle
+/// écoute son rechargement. **Sur place** (`reloadInPlace`) : au-delà de vingt
+/// équipes, repartir de la première page à chaque réveil de l'app ferait perdre
+/// sa place à la personne (docs/LEDGER_*.md MOB-257).
 final myTeamsListProvider = StateNotifierProvider.autoDispose
     .family<MyTeamsListNotifier, PagedListState<TeamDetailDto>, String?>((
       ref,
@@ -45,7 +48,7 @@ final myTeamsListProvider = StateNotifierProvider.autoDispose
         unawaited(
           Future<void>.microtask(() async {
             if (notifier.mounted && !notifier.isRefreshing) {
-              await notifier.refresh();
+              await notifier.reloadInPlace();
             }
           }),
         );

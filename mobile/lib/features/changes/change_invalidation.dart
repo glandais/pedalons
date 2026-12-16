@@ -12,6 +12,7 @@ import '../routes/providers/route_list_provider.dart';
 import '../routes/providers/route_retouch_provider.dart';
 import '../tags/providers/team_tags_provider.dart';
 import '../teams/providers/team_dashboard_provider.dart';
+import '../teams/providers/team_providers.dart';
 import '../trips/providers/trip_detail_provider.dart';
 import '../trips/providers/trip_editor_providers.dart';
 import '../trips/providers/trip_weather_provider.dart';
@@ -178,10 +179,17 @@ void _invalidateThumbnails(Invalidate invalidate) {
 /// perdus, toutes les familles « calculées » sont relues (détails, météo,
 /// géométries, parcours, aperçus, fils). Invalider ce que personne n'écoute ne
 /// coûte rien ; ce qui est affiché se relit.
+///
+/// La fiche des équipes et « Mes équipes » aussi (docs/LEDGER_*.md MOB-257) :
+/// le canal ne porte aucun événement de réglages d'équipe, et ces deux
+/// providers ne sont jamais libérés — un module coupé depuis le site restait
+/// affiché jusqu'au redémarrage.
 void invalidateAllComputed(
   Invalidate invalidate, {
   required void Function(String? routeSlug) reloadGeometries,
 }) {
+  invalidate(teamDetailProvider);
+  invalidate(myTeamsProvider);
   invalidateRideChanged(invalidate);
   invalidate(rideDetailProvider);
   invalidate(rideWeatherProvider);

@@ -552,13 +552,15 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
         saved.slug,
         // Le contenu déjà lu porte une visibilité, des droits ou des heures
         // d'avant ; une sortie, la taille de ses groupes et leurs capitaines,
-        // que le serveur masque selon ces réglages (docs/LEDGER_*.md API-237).
+        // que le serveur masque selon ces réglages (docs/LEDGER_*.md API-237) ;
+        // et un module coupé ou rouvert, tout ce qu'il contient.
         contentScopeChanged:
             visibilityChanged ||
             zoneChanged ||
             (team != null &&
                 (team.enableGroupCapacity != saved.enableGroupCapacity ||
-                    team.enableGroupLeader != saved.enableGroupLeader)),
+                    team.enableGroupLeader != saved.enableGroupLeader ||
+                    _modulesChanged(team, saved))),
       );
       if (!mounted) return;
       _saved = true;
@@ -583,6 +585,15 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
       });
     }
   }
+
+  /// L'un des cinq modules qui portent du contenu a été coupé ou rouvert. Ni le
+  /// trombinoscope ni le planificateur : ils ne retirent rien d'une liste.
+  static bool _modulesChanged(TeamDetailDto before, TeamDetailDto after) =>
+      before.enableRides != after.enableRides ||
+      before.enableTrips != after.enableTrips ||
+      before.enableRoutes != after.enableRoutes ||
+      before.enablePosts != after.enablePosts ||
+      before.enableAds != after.enableAds;
 
   // ── Adresse (slug) ─────────────────────────────────────────────────────
 

@@ -63,6 +63,8 @@ class MyTeamsSection extends ConsumerWidget {
         ref.watch(appConfigProvider).value?.singleTeam == false;
 
     return teams.when(
+      // Une relecture en échec garde les équipes déjà lues.
+      skipError: true,
       loading: () => _frame(
         context,
         const PdlSkeletonCardList(

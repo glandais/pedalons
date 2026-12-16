@@ -527,6 +527,44 @@ void main() {
       expect(find.byKey(keys.home.findTeamButton), findsNothing);
     });
 
+    // Ledger `MOB-257`.
+    testWidgets('une relecture en échec garde les équipes déjà lues', (
+      WidgetTester tester,
+    ) async {
+      bool fail = false;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: providerRetry,
+          overrides: [
+            myTeamsProvider.overrideWith((Ref ref) async {
+              if (fail) throw StateError('réseau coupé');
+              return <TeamDetailDto>[fixtureTeam(role: 'MEMBER')];
+            }),
+            appConfigProvider.overrideWith(
+              (Ref ref) async => _config(singleTeam: false),
+            ),
+          ],
+          child: MaterialApp(
+            theme: PedalonsTheme.build(Brightness.light),
+            home: const Scaffold(body: MyTeamsSection()),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(find.byKey(keys.home.teamRow('n-peloton')), findsOneWidget);
+
+      fail = true;
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(MyTeamsSection)),
+      );
+      container.invalidate(myTeamsProvider);
+      for (int i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(container.read(myTeamsProvider).hasError, isTrue);
+      expect(find.byKey(keys.home.teamRow('n-peloton')), findsOneWidget);
+    });
+
     testWidgets('un échec masque le bloc entier', (WidgetTester tester) async {
       await _pump(
         tester,

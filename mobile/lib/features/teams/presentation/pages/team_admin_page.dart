@@ -81,7 +81,9 @@ class TeamAdminPage extends ConsumerWidget {
     if (error != null && isTeamAccessRefusal(error)) {
       return forbidden(teamReadable: false);
     }
-    if (error != null) {
+    // Une fiche déjà lue reste l'écran en cours : une relecture en échec ne le
+    // remplace pas par une erreur.
+    if (error != null && !team.hasValue) {
       return shell(
         body: PdlEmptyState(
           key: keys.teamAdmin.loadError,

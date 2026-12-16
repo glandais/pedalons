@@ -12,6 +12,7 @@ import 'package:pedalons/core/utils/link_launcher.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/teams/presentation/pages/team_admin_page.dart';
 import 'package:pedalons/features/teams/providers/team_permission_providers.dart';
+import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/keys.dart';
 
 import '../../support/localization.dart';
@@ -26,7 +27,7 @@ class _Teams implements TeamRepository {
   bool fail;
 
   /// Si posé, `getTeam` répond ce statut HTTP : l'équipe se refuse.
-  final int? refusedWith;
+  int? refusedWith;
   int myTeamsReads = 0;
 
   @override
@@ -200,6 +201,27 @@ void main() {
     await settle(tester);
     expect(find.text('équipe'), findsOneWidget);
     expect(find.byKey(keys.teamAdmin.forbidden), findsNothing);
+  });
+
+  // Ledger `MOB-257`.
+  testWidgets('une relecture en échec garde le hub ; un refus s\'affiche', (
+    WidgetTester tester,
+  ) async {
+    final _Teams teams = await open(tester, role: 'ADMIN');
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(TeamAdminPage)),
+    );
+
+    teams.fail = true;
+    container.invalidate(teamDetailProvider('n-peloton'));
+    await settle(tester);
+    expect(find.byKey(keys.teamAdmin.loadError), findsNothing);
+    expect(find.byKey(keys.teamAdmin.settings), findsOneWidget);
+
+    teams.refusedWith = 404;
+    container.invalidate(teamDetailProvider('n-peloton'));
+    await settle(tester);
+    expect(find.byKey(keys.teamAdmin.forbidden), findsOneWidget);
   });
 
   testWidgets('hors de l\'équipe : le même refus', (WidgetTester tester) async {

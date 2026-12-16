@@ -21,6 +21,7 @@ import '../../../../keys.dart';
 import '../../../gpxtools/presentation/widgets/gpx_tools_hub.dart';
 import '../../../tags/presentation/tag_filter.dart';
 import '../../../teams/providers/team_permission_providers.dart';
+import '../../../teams/providers/team_change.dart';
 import '../../../teams/providers/team_providers.dart';
 import '../../domain/route_filter_labels.dart';
 import '../../domain/route_filters.dart';
@@ -292,7 +293,11 @@ class _RoutesPageState extends ConsumerState<RoutesPage> {
     );
 
     return PdlRefresh(
-      onRefresh: notifier.refresh,
+      onRefresh: () => Future.wait<void>(<Future<void>>[
+        notifier.refresh(),
+        // La section Parcours d'une équipe ; l'onglet n'en a pas.
+        if (widget.teamSlug case final String slug) rereadTeam(ref, slug),
+      ]),
       child: CustomScrollView(
         // La clé de stockage est ce qui rend l'offset de défilement à
         // l'identique au retour de la vue Carte comme au retour d'un détail :

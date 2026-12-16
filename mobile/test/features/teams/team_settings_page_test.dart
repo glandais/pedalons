@@ -106,6 +106,12 @@ class _Teams implements TeamRepository {
       about: request.media,
       visibility: request.visibility,
       timezone: request.timezone ?? team.timezone,
+      enableRides: request.enableRides,
+      enableTrips: request.enableTrips,
+      enableRoutes: request.enableRoutes,
+      enablePosts: request.enablePosts,
+      enableAds: request.enableAds,
+      enableMemberDirectory: request.enableMemberDirectory,
     );
     return team;
   }
@@ -543,6 +549,35 @@ void main() {
       expect(sent.enableTrips, isFalse);
       expect(sent.postsAsTeamByDefault, isFalse);
     });
+
+    // Ledger `MOB-257`. Les voyages partent coupés : les rouvrir compte aussi.
+    for (final (String name, Key toggle, int reads) in <(String, Key, int)>[
+      ('sorties', keys.teamEditor.enableRides, 2),
+      ('voyages', keys.teamEditor.enableTrips, 2),
+      ('parcours', keys.teamEditor.enableRoutes, 2),
+      ('publications', keys.teamEditor.enablePosts, 2),
+      ('annonces', keys.teamEditor.enableAds, 2),
+      // Ne retire rien d'une liste : le contenu n'est pas relu.
+      ('trombinoscope', keys.teamEditor.enableMemberDirectory, 1),
+    ]) {
+      testWidgets('module $name changé : le contenu est lu $reads fois', (
+        WidgetTester tester,
+      ) async {
+        // Couper les parcours coupe aussi les sorties dans le formulaire : sans
+        // sorties au départ, seul l'interrupteur touché change.
+        final _Teams teams = _Teams(
+          name == 'parcours' ? _team().copyWith(enableRides: false) : _team(),
+        );
+        await open(tester, teams);
+
+        await tester.tap(find.byKey(toggle));
+        await tester.pump();
+        await save(tester);
+
+        expect(teams.updates, hasLength(1));
+        expect(rides.reads, reads);
+      });
+    }
 
     testWidgets('un départ par défaut : sa position est proposée, et prise '
         'seulement si on l\'accepte', (WidgetTester tester) async {

@@ -12,6 +12,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../keys.dart';
 import '../../../../screenshots/screenshot_mode.dart';
+import '../../../teams/providers/team_change.dart';
 import '../../providers/calendar_month_provider.dart';
 import '../widgets/agenda_card.dart';
 import '../widgets/calendar_subscription_card.dart';
@@ -243,7 +244,11 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   Future<void> _refresh(CalendarMonthKey monthKey) async {
     ref.invalidate(calendarMonthProvider(monthKey));
     try {
-      await ref.read(calendarMonthProvider(monthKey).future);
+      await Future.wait<void>(<Future<void>>[
+        ref.read(calendarMonthProvider(monthKey).future),
+        // L'Agenda d'une équipe relit l'équipe, comme ses autres sections.
+        if (widget.teamSlug case final String slug) rereadTeam(ref, slug),
+      ]);
     } catch (_) {
       // L'échec se rend par l'état d'erreur de l'écran.
     }

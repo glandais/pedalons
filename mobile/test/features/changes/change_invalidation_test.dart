@@ -7,6 +7,7 @@ import 'package:pedalons/features/gpxtools/providers/gpx_preview_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
 import 'package:pedalons/features/routes/providers/route_detail_provider.dart';
+import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
 import 'package:pedalons/features/trips/providers/trip_weather_provider.dart';
 import 'package:pedalons/features/feed/providers/publication_feed_provider.dart';
@@ -265,6 +266,9 @@ void main() {
         publicationFeedProvider,
         routeListProvider,
         myGpxPreviewsProvider,
+        // Aucun événement ne dit un module coupé (ledger `MOB-257`).
+        teamDetailProvider,
+        myTeamsProvider,
       ]),
     );
   });

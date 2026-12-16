@@ -19,6 +19,7 @@ import '../../../feed/presentation/widgets/publication_feed_view.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
 import '../../../posts/providers/post_providers.dart';
 import '../../../routes/presentation/pages/routes_page.dart';
+import '../../providers/team_change.dart';
 import '../../providers/team_membership_controller.dart';
 import '../../providers/team_providers.dart';
 import '../widgets/team_header.dart';
@@ -273,6 +274,7 @@ class _TeamSectionScaffold extends ConsumerWidget {
           ],
           typeOptions: const <PublicationType?>[],
           selectedType: PublicationType.post,
+          onRefreshExtras: () => rereadTeam(ref, team.slug),
           searchHint: 'teams.posts.searchPlaceholder'.tr(),
           // Un compteur sur chaque liste paginée (règle RL8).
           countLabel: (int total) =>

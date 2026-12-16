@@ -11,6 +11,7 @@ import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/teams/presentation/pages/teams_page.dart';
 import 'package:pedalons/features/teams/presentation/widgets/team_discovery_card.dart';
+import 'package:pedalons/features/teams/providers/my_teams_list_provider.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/keys.dart';
 
@@ -248,6 +249,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.calls.length, before + 1);
+  });
+
+  // Ledger `MOB-257` : « Mes équipes » se relit à chaque retour au premier
+  // plan ; la personne garde les pages qu'elle a chargées.
+  testWidgets('au-delà de vingt équipes, la liste se recharge sur place', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 12000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final _StubTeamRepository repository = _StubTeamRepository(
+      fixtureTeams(25),
+    );
+    final ProviderContainer container = await openWith(tester, repository);
+    expect(container.read(myTeamsListProvider(null)).items, hasLength(25));
+
+    final List<int> loaded = <int>[];
+    container.listen(
+      myTeamsListProvider(null),
+      (_, PagedListState<TeamDetailDto> next) => loaded.add(next.items.length),
+    );
+    container.invalidate(myTeamsProvider);
+    await tester.pumpAndSettle();
+
+    expect(loaded, isNotEmpty);
+    expect(loaded, everyElement(25));
   });
 
   testWidgets('DL10 — une panne porte le titre d\'erreur des listes', (

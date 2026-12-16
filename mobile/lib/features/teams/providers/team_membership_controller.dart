@@ -6,6 +6,7 @@ import '../../../api/generated/export.dart';
 import '../../../core/utils/api_error_handler.dart';
 import '../data/team_repository.dart';
 import 'membership_scoped_content.dart';
+import 'team_access_probe.dart';
 import 'team_providers.dart';
 
 /// L'état d'adhésion à **une** équipe, du point de vue de sa page.
@@ -100,6 +101,12 @@ class TeamMembershipController extends StateNotifier<TeamMembershipState> {
     // adhésion, l'équipe est réinterrogée, et repasser par l'état de chargement
     // ferait clignoter tout l'écran pour un seul champ qui change.
     if (detail.isLoading && state.team.hasValue) return;
+    // Une relecture en échec non plus : la fiche se relit toute seule au retour
+    // au premier plan, et un réseau coupé remplacerait la page par « Erreur »
+    // (docs/LEDGER_*.md MOB-257). Sauf un refus (403, 404) : c'est une réponse.
+    final Object? error = detail.error;
+    final bool shown = state.team.hasValue && !state.team.hasError;
+    if (error != null && shown && !isTeamAccessRefusal(error)) return;
     state = state.copyWith(team: detail);
   }
 
