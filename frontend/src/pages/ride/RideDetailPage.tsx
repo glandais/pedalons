@@ -532,13 +532,6 @@ export function RideDetailPage() {
                           teamUsesRoutes(ride, teamQuery?.data?.enableRoutes)
                         )}
                       />
-                      <ClimbList
-                        refs={climbs.refs}
-                        open={climbs.open}
-                        onOpen={climbs.openFromList}
-                        sectionRef={climbs.listRef}
-                        scrollMarginTop={CHILD_VIEW_SCROLL_MARGIN}
-                      />
                       {shown && <InstructionsBlock media={ride.media} testId="ride-instructions" />}
                       <GroupParticipantsSection
                         key={one.id}
@@ -547,6 +540,13 @@ export function RideDetailPage() {
                         group={one}
                         titleId="ride-participants-title"
                         canSeeParticipants={canSeeParticipants}
+                      />
+                      <ClimbList
+                        refs={climbs.refs}
+                        open={climbs.open}
+                        onOpen={climbs.openFromList}
+                        sectionRef={climbs.listRef}
+                        scrollMarginTop={CHILD_VIEW_SCROLL_MARGIN}
                       />
                     </Stack>
                   ) : (

@@ -509,13 +509,6 @@ export function TripDetailPage() {
                         arrival={leg && hasForecast(leg.status) ? leg.arrivalTime : undefined}
                         testId="stage-stats"
                       />
-                      <ClimbList
-                        refs={climbs.refs}
-                        open={climbs.open}
-                        onOpen={climbs.openFromList}
-                        sectionRef={climbs.listRef}
-                        scrollMarginTop={CHILD_VIEW_SCROLL_MARGIN}
-                      />
                       <InstructionsBlock media={shownStage.media} testId="stage-instructions" />
                     </Stack>
                   </Box>
@@ -551,13 +544,6 @@ export function TripDetailPage() {
                         <Text c="dimmed">{t('trips.detail.stages.empty')}</Text>
                       )}
                     </Box>
-                    <ClimbList
-                      refs={climbs.refs}
-                      open={climbs.open}
-                      onOpen={climbs.openFromList}
-                      sectionRef={climbs.listRef}
-                      scrollMarginTop={CHILD_VIEW_SCROLL_MARGIN}
-                    />
                   </>
                 )}
 
@@ -575,6 +561,15 @@ export function TripDetailPage() {
                     canSeeParticipants={!!permissions.canSeeParticipants}
                   />
                 )}
+
+                {/* The chosen stage's climbs, or a lone route's, under the people (WEB-340) */}
+                <ClimbList
+                  refs={climbs.refs}
+                  open={climbs.open}
+                  onOpen={climbs.openFromList}
+                  sectionRef={climbs.listRef}
+                  scrollMarginTop={CHILD_VIEW_SCROLL_MARGIN}
+                />
               </>
             )}
           </Stack>
