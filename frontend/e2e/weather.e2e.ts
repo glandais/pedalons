@@ -704,8 +704,49 @@ test('the stage cards of a trip carry their own weather line', async ({ page, co
   await expect(secondLine).toContainText('19 °C')
   await expect(secondLine).toContainText('Pluie 10 %')
   await expect(secondLine.getByTestId('ride-weather-rain-alert')).toHaveCount(0)
-  // Two stages: the whole weather is on each stage's page, not unrolled on the trip's.
+  // Two stages: the whole weather is on each stage's view; « Tous » compares them in a table.
   await expect(main.getByRole('region', { name: WEATHER_TITLE })).toHaveCount(0)
+})
+
+test('a trip of several stages compares their weather on « Tous », and a row opens the stage on its route weather', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  const { user, team, trip, names } = await tripOfTwoStages()
+
+  await signIn(context, user)
+  await page.goto(tripPath(team.slug, trip.slug))
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { level: 1, name: trip.name })).toBeVisible()
+
+  // On a wide screen, one table with a row per stage, each dated; on a phone the cards' lines are enough.
+  const table = main.getByRole('region', { name: 'Météo des étapes' })
+  if (isMobile) {
+    await expect(table).toBeHidden()
+    return
+  }
+  await expect(table.getByRole('row')).toHaveCount(3)
+  const rows = table.getByTestId('stage-weather-row')
+  await expect(rows.first()).toContainText(names.first)
+  await expect(rows.first()).toContainText('08:00')
+  await expect(rows.first()).toContainText('80 %')
+  const second = rows.filter({ hasText: names.second })
+  await expect(second).toContainText('09:30')
+  await expect(second).toContainText('19 °C')
+
+  // A row opens its stage, down on its « Météo du parcours » (#meteo), on the same page.
+  const link = second.getByRole('link')
+  await hydrated(link)
+  await link.click()
+  await expect(page).toHaveURL(new RegExp(`/etapes/${trip.stages[1].slug}$`))
+  await expect(
+    page.getByTestId('stage-bar-item').filter({ hasText: names.second })
+  ).toHaveAttribute('aria-current', 'true')
+  const section = main.getByRole('region', { name: WEATHER_TITLE })
+  await expect(section).toContainText('19 °C au départ')
+  await expect(section).toBeInViewport()
+  await expect(table).toHaveCount(0)
 })
 
 test("a trip's map says the wind of its stages in its legend and above its profile", async ({

@@ -48,6 +48,7 @@ import {
 import { readUrlFilters } from '@/hooks/useUrlFilters'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { RouteWeatherSection } from '@/components/weather/RouteWeatherSection'
+import { StageWeatherTable } from '@/components/weather/StageWeatherTable'
 import { soloTripWindLeg, stageWindLeg, tripOffersWind } from '@/lib/tripWeatherOnMap'
 import { useTripMembership } from '@/hooks/useTripMembership'
 import { AccessAlerts } from '@/components/publication/AccessAlerts'
@@ -148,7 +149,9 @@ export function TripDetailPage() {
 
   // `#meteo`: a stage's view, and a trip of one stage (or none), unroll their weather below the map;
   // the link to it (a card, the app, `…/etapes/{slug}#meteo`) lands once the trip is read and the
-  // weather no longer loads (WEB-325, WEB-329).
+  // weather no longer loads. « Tous » of several stages has no anchor: its table is hidden on a
+  // phone, so the table's rows lead to the stage's (WEB-325, WEB-329). A row carries no hash: it
+  // reaches the stage's `#meteo` through `useChildView` (`state.scrollTo`), not through this hook.
   useScrollToAnchor(CHILD_WEATHER_ANCHOR, !!trip && !!team && !weatherQuery.isLoading, {
     settleMs: WEATHER_ANCHOR_SETTLE_MS,
   })
@@ -553,6 +556,23 @@ export function TripDetailPage() {
             </Box>
           )}
         </Box>
+
+        {/* The stages' weather side by side on « Tous »: full width under the column and the map, the
+          column (440 px beside a map) is too narrow for the table's six columns; a row opens its
+          stage on its « Météo du parcours ». On a phone the stage cards' lines are enough
+          (WEB-329, as a ride's groups, WEB-310). No `#meteo` here: it stays the stage's. */}
+        {view.multiple && !shownStage && (
+          <Box mb="lg">
+            <ErrorBoundary variant="inline">
+              <StageWeatherTable
+                trip={trip}
+                weather={weatherQuery.data}
+                stageTo={stageTo}
+                trackStrokeOf={trackStrokeOf}
+              />
+            </ErrorBoundary>
+          </Box>
+        )}
 
         {/* A stage's view, and a trip of one stage — or of none, riding its own route, unroll that
           leg's whole weather here, full width before the comments, as a solo ride does its

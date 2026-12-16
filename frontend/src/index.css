@@ -831,12 +831,12 @@ body {
   }
 }
 
-/* Group bar of a ride's page (docs/LEDGER_*.md WEB-310), sticky under the header: one scrolling row
+/* The bar of a ride's groups or a trip's stages (docs/LEDGER_*.md WEB-310, WEB-329), sticky under the header: one scrolling row
    on a phone, a grid of as many rows as it takes on a wider screen.
    Global, not a module: the stylesheet of a lazy page's module arrives after the first server render. */
 .ride-groups-page,
 .trip-stages-page {
-  --group-bar-height: 73px; /* 10 + 52 + 10 + 1: one row, until `RideGroupBar` measures it */
+  --group-bar-height: 73px; /* 10 + 52 + 10 + 1: one row, until `PublicationChildBar` measures it */
 }
 .group-bar {
   position: sticky;
@@ -925,7 +925,8 @@ body {
 }
 
 /* A ride's page, groups chosen in place (docs/LEDGER_*.md WEB-310): what only the side-by-side layout
-   (64em, as `.detail-layout`) shows — the groups' weather table, a join button that is stuck at the
+   (64em, as `.detail-layout`) shows — the groups' weather table (and the stages' one of a trip's page,
+   docs/LEDGER_*.md WEB-329), a join button that is stuck at the
    foot of the screen below it instead. CSS, not a media query in React: the server's render is the
    page's, with no jump when it hydrates. */
 .ride-wide-only {

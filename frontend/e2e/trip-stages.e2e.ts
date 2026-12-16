@@ -218,3 +218,33 @@ test('each view has its own thread, one link away from the other', async ({ page
   await expect(page.getByRole('heading', { name: 'Commentaires (0)' })).toBeVisible()
   await expect(page.getByText(comment, { exact: true })).toHaveCount(0)
 })
+
+test('on a phone, the bar scrolls under the header and keeps the chosen stage in sight', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the scrolling row is the phone layout')
+  const { team, member, trip, names } = await world()
+  await signIn(context, member)
+  // The last stage's address: the row is wider than the screen, scrolled so that the stage shows.
+  await page.goto(stagePath(team.slug, trip.slug, trip.stages[2].slug))
+  await expect(page.getByRole('heading', { level: 1, name: trip.name })).toBeVisible()
+  const bar = page.getByTestId('stage-bar')
+  await expect(barItem(page, names[2])).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => bar.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+  await expect.poll(() => bar.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  await expect(barItem(page, names[2])).toBeInViewport({ ratio: 1 })
+  // Another stage chosen: the row follows it.
+  await hydrated(barItem(page, names[0]))
+  await barItem(page, names[0]).click()
+  await expect(barItem(page, names[0])).toHaveAttribute('aria-current', 'true')
+  await expect(barItem(page, names[0])).toBeInViewport({ ratio: 1 })
+  // Down the page, the bar stays on screen at the top: nothing is stuck at the bottom, « Rejoindre » is in the header.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(bar).toBeInViewport()
+  await expect
+    .poll(() => bar.evaluate((el) => el.getBoundingClientRect().top))
+    .toBeLessThanOrEqual(80)
+  await expect(page.getByTestId('group-join-bar')).toHaveCount(0)
+})

@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
   stageRoute: undefined as unknown,
   comments: undefined as Record<string, unknown> | undefined,
   reportTarget: undefined as unknown,
+  table: undefined as Record<string, any> | undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
 }))
 
 const scrollToAnchor = vi.hoisted(() => vi.fn())
@@ -96,6 +97,13 @@ vi.mock('@/components/weather/RouteWeatherSection', () => ({
   RouteWeatherSection: (props: Record<string, unknown>) => {
     state.section = props
     return <div data-testid="route-weather" />
+  },
+}))
+
+vi.mock('@/components/weather/StageWeatherTable', () => ({
+  StageWeatherTable: (props: Record<string, unknown>) => {
+    state.table = props
+    return <div data-testid="stage-weather-table" />
   },
 }))
 
@@ -193,6 +201,7 @@ describe('TripDetailPage — the weather of a trip of one stage (WEB-155)', () =
     state.teamLoading = false
     state.stageRoute = undefined
     state.comments = undefined
+    state.table = undefined
   })
   afterEach(cleanup)
 
@@ -231,11 +240,12 @@ describe('TripDetailPage — the weather of a trip of one stage (WEB-155)', () =
     expect(container.querySelector('.detail-side #meteo')).toBeNull()
   })
 
-  it('keeps no weather block for a trip of several stages: their cards and the map say it', () => {
+  it('unrolls no route weather on « Tous » of several stages: the table compares them', () => {
     state.trip = trip(['s1', 's2'])
     state.weather = weatherFor(['s1', 's2'])
     renderPage()
     expect(screen.queryByTestId('route-weather')).toBeNull()
+    expect(screen.getByTestId('stage-weather-table')).toBeTruthy()
   })
 })
 
@@ -459,6 +469,7 @@ function resetStageState() {
   state.stageRoute = { slug: 'aller', name: 'Aller' } as RouteDetailDto
   state.comments = undefined
   state.reportTarget = undefined
+  state.table = undefined
 }
 
 describe("TripDetailPage — a stage's view (WEB-329)", () => {
@@ -572,6 +583,22 @@ describe("TripDetailPage — a stage's view (WEB-329)", () => {
     expect(state.reportTarget).toBe(ReportTargetType.TRIP)
     const actions = screen.getByTestId('detail-header-actions')
     expect(within(actions).getByRole('button', { name: /Rejoindre le voyage/ })).toBeTruthy()
+    expect(
+      within(screen.getByTestId('stage-panel')).queryByRole('button', { name: /Rejoindre/ })
+    ).toBeNull()
+  })
+
+  it('keeps the bar a direct child of .trip-stages-page, with nothing stuck at the foot', () => {
+    for (const path of [TRIP_PATH, STAGE_1]) {
+      renderPage(path)
+      // PublicationChildBar writes --group-bar-height on its parent: a wrapper would break it.
+      expect(
+        screen.getByTestId('stage-bar').parentElement?.classList.contains('trip-stages-page')
+      ).toBe(true)
+      expect(screen.queryByTestId('group-join-bar')).toBeNull()
+      expect(document.querySelector('.group-join-bar')).toBeNull()
+      cleanup()
+    }
   })
 
   it('links the stage thread to the trip’s, and « Tous » to the stages that have comments', () => {
@@ -726,6 +753,7 @@ describe('TripDetailPage — the bar and the history of the two addresses (WEB-3
     state.weather = undefined
     renderPage(TRIP_PATH)
     expect(screen.queryByTestId('stage-bar')).toBeNull()
+    expect(document.querySelector('.trip-stages-page')).toBeNull()
     cleanup()
 
     renderPage(paths.stage('np', 'voyage', 'inconnue'))
@@ -810,5 +838,59 @@ describe('TripDetailPage — a trip of one stage, at its two addresses (WEB-329)
     expect(within(panel).getByText('Étape')).toBeTruthy()
     expect(state.comments?.entityType).toBe('stages')
     expect(screen.getByTestId('location').textContent).toBe(paths.stage('np', 'voyage', 'etape-1'))
+  })
+})
+
+describe("TripDetailPage — the stages' weather on « Tous » (WEB-329)", () => {
+  beforeEach(resetStageState)
+  afterEach(cleanup)
+
+  it("compares the stages in a table fed with the page's trip and weather", () => {
+    renderPage(TRIP_PATH)
+    expect(screen.getByTestId('stage-weather-table')).toBeTruthy()
+    expect(state.table!.trip).toBe(state.trip)
+    expect(state.table!.weather).toBe(state.weather)
+    expect(state.table!.trackStrokeOf('1')).toBeDefined()
+  })
+
+  it("leads a row to the stage's address, the map's colour mode kept", () => {
+    const stageTwo = (state.trip as TripDto).stages[1]
+    renderPage(TRIP_PATH)
+    expect(state.table!.stageTo(stageTwo)).toBe(paths.stage('np', 'voyage', 'etape-2'))
+    cleanup()
+    renderPage(`${TRIP_PATH}?color=wind`)
+    expect(state.table!.stageTo(stageTwo)).toContain('color=wind')
+  })
+
+  it('sits full width after the layout, before the comments, with no #meteo of its own', () => {
+    const { container } = renderPage(TRIP_PATH)
+    const table = screen.getByTestId('stage-weather-table')
+    expect(container.querySelector('.detail-side')?.contains(table)).toBe(false)
+    const layout = container.querySelector('.detail-layout')!
+    expect(layout.contains(table)).toBe(false)
+    expect(layout.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      table.compareDocumentPosition(screen.getByTestId('comments')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(container.querySelector('#meteo')).toBeNull()
+  })
+
+  it("has no table in a stage's view, nor for a trip of one stage or of none", () => {
+    renderPage(STAGE_1)
+    expect(screen.queryByTestId('stage-weather-table')).toBeNull()
+    cleanup()
+    state.trip = trip(['1'])
+    renderPage(TRIP_PATH)
+    expect(screen.queryByTestId('stage-weather-table')).toBeNull()
+    cleanup()
+    state.trip = trip([])
+    renderPage(TRIP_PATH)
+    expect(screen.queryByTestId('stage-weather-table')).toBeNull()
+  })
+
+  it('falls back to « Tous », table included, for a stage the trip no longer has', () => {
+    renderPage(paths.stage('np', 'voyage', 'etape-inconnue'))
+    expect(screen.getByTestId('stage-weather-table')).toBeTruthy()
   })
 })

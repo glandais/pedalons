@@ -156,4 +156,25 @@ describe('ChildWeatherTable (docs/LEDGER_*.md WEB-328)', () => {
     expect(paris.textContent).toMatch(/12 avr\.?.*09:00/)
     expect(lisbon.textContent).toMatch(/13 avr\.?.*09:30/)
   })
+
+  it('shows the day and the hour of each zone with departure="day", the hour alone with "time"', () => {
+    const rows = [
+      row('paris', okLeg('paris', { startTime: '2026-04-12T07:00:00Z' }), {
+        timezone: 'Europe/Paris',
+      }),
+      row('tokyo', okLeg('tokyo', { startTime: '2026-04-12T07:00:00Z' }), {
+        timezone: 'Asia/Tokyo',
+      }),
+    ]
+    const { unmount } = renderTable(rows, { departure: 'day' })
+    const [paris, tokyo] = screen.getAllByTestId('the-row')
+    expect(paris.textContent).toMatch(/12 avr\.?.*09:00/)
+    expect(tokyo.textContent).toMatch(/12 avr\.?.*16:00/)
+    unmount()
+    renderTable(rows)
+    const [p2, t2] = screen.getAllByTestId('the-row')
+    expect(p2.textContent).toContain('09:00')
+    expect(p2.textContent).not.toMatch(/avr/)
+    expect(t2.textContent).toContain('16:00')
+  })
 })
