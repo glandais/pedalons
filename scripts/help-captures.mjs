@@ -109,10 +109,13 @@ async function app() {
   }
 
   // Nothing of the phone's owner may show: no heads-up notification over the app; the status bar is
-  // cropped out. Both settings are given back at the end, interrupted or not.
+  // cropped out. Nothing may move for ever either: an empty state's icon floats, unless the phone
+  // asks for no animations, which Flutter reads in `transition_animation_scale`. These settings are
+  // given back at the end, interrupted or not.
   const settings = [
     ['heads_up_notifications_enabled', '0'],
     ['stay_on_while_plugged_in', '7'],
+    ['transition_animation_scale', '0'],
   ].map(([key, value]) => ({ key, value, before: shell('settings', 'get', 'global', key) }))
   const restore = () => {
     for (const { key, before } of settings) {

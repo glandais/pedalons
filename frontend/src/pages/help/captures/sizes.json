@@ -41,11 +41,11 @@
   },
   "ads-contact.site.en": {
     "width": 456,
-    "height": 442
+    "height": 451
   },
   "ads-contact.site.fr": {
     "width": 456,
-    "height": 464
+    "height": 473
   },
   "ads-editor.app.en": {
     "width": 411,
@@ -241,11 +241,11 @@
   },
   "edit-ride-sheet.site.en": {
     "width": 944,
-    "height": 230
+    "height": 227
   },
   "edit-ride-sheet.site.fr": {
     "width": 944,
-    "height": 247
+    "height": 244
   },
   "external-apps-authorized.site.en": {
     "width": 776,
@@ -273,11 +273,11 @@
   },
   "find-route-detail.site.en": {
     "width": 1071,
-    "height": 766
+    "height": 733
   },
   "find-route-detail.site.fr": {
     "width": 1071,
-    "height": 766
+    "height": 733
   },
   "find-route-list.app.en": {
     "width": 411,
@@ -657,11 +657,11 @@
   },
   "places-tags-pages-places.site.en": {
     "width": 1072,
-    "height": 576
+    "height": 675
   },
   "places-tags-pages-places.site.fr": {
     "width": 1072,
-    "height": 576
+    "height": 675
   },
   "places-tags-pages-tags.app.en": {
     "width": 411,
@@ -753,11 +753,11 @@
   },
   "retouch-route-resize.site.en": {
     "width": 796,
-    "height": 664
+    "height": 725
   },
   "retouch-route-resize.site.fr": {
     "width": 796,
-    "height": 664
+    "height": 725
   },
   "ride-templates-base.site.en": {
     "width": 944,
@@ -854,6 +854,14 @@
   "send-to-gps-services.site.fr": {
     "width": 776,
     "height": 462
+  },
+  "sign-in-continue-as.site.en": {
+    "width": 440,
+    "height": 438
+  },
+  "sign-in-continue-as.site.fr": {
+    "width": 440,
+    "height": 438
   },
   "sign-in-login.app.en": {
     "width": 411,

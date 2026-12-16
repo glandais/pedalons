@@ -119,7 +119,8 @@ and on a capture still to take whose file already exists, or that differs betwee
   locale, the browser in the machine's language — a French machine, then.
 - **Addresses on screen are `@example.com`**.
 - **The phone's owner does not appear.** The status bar is cropped out and heads-up notifications are
-  held off during the run; that setting and « stay awake » are given back at the end. `app` refuses
+  held off during the run, and animations are off (an empty state's icon floats for ever); these
+  settings and « stay awake » are given back at the end. `app` refuses
   to run over the store's app, which Patrol would uninstall.
 - **The pictures are in Git LFS** (`.gitattributes`). Whoever builds the site needs the files, not
   their pointers: `build.sh` stops otherwise and says what to run, `recette.sh` sends them to the

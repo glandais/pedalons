@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **152 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **151 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -140,7 +140,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
-- [ ] **P2** [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins (S)
 - [ ] **P2** [`API-267`](ledger/API/API-267.md) Supprimer un lieu utilisé par une sortie ou une étape échoue (erreur 500) (S) · *decision*
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
 - [ ] **P3** [`API-284`](ledger/API/API-284.md) Clé d'accès déjà enregistrée : un code d'erreur à elle (S)

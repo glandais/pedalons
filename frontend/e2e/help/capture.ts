@@ -95,14 +95,21 @@ export async function settled(page: Page) {
   await page.waitForTimeout(500)
 }
 
-/** Scrolls the page so that `region` sits in the middle of what the sticky header leaves. */
+/**
+ * Scrolls the page so that `region` sits in the middle of what the sticky header leaves. True when
+ * the page moved.
+ */
 async function centre(page: Page, region: Locator[]) {
   const boxes = await Promise.all(region.map(boxOf))
   const top = Math.min(...boxes.map((b) => b.y))
   const bottom = Math.max(...boxes.map((b) => b.y + b.height))
   const header = 60
-  await page.evaluate(
-    (by) => window.scrollBy({ top: by, behavior: 'instant' }),
+  return page.evaluate(
+    (by) => {
+      const before = window.scrollY
+      window.scrollBy({ top: by, behavior: 'instant' })
+      return Math.abs(window.scrollY - before) > 1
+    },
     (top + bottom) / 2 - (page.viewportSize()!.height + header) / 2
   )
 }
@@ -209,6 +216,8 @@ export const test = base.extend<HelpFixtures>({
     await provide(async (id, { region, highlight, padding = 8 }) => {
       await centre(page, list(region))
       await settled(page)
+      // The page may have grown while it settled (a ride sheet's routes): framed again, then.
+      if (await centre(page, list(region))) await settled(page)
       const boxes = await Promise.all(list(region).map(boxOf))
       const rings = await Promise.all(list(highlight).map(boxOf))
       const viewport = page.viewportSize()!

@@ -34,7 +34,7 @@ Certaines équipes ont leur propre adresse. Votre compte y est le même, et la c
 
 ![L'écran « Se connecter à … » ouvert depuis le site d'une équipe](sign-in-team-site)
 
-<!-- capture: sign-in-continue-as — La carte « Continuer en tant que … » -->
+![La carte « Continuer en tant que … »](sign-in-continue-as)
 
 Créer un compte et retrouver un mot de passe se font aussi sur le site principal ; le lien reçu par e-mail vous ramène ensuite sur le site de l'équipe. Ouvert dans l'app, il propose **Continuer vers…**, qui ouvre ce site dans votre navigateur. Les clés d'accès se gèrent sur le site principal, dans **Connexion et sécurité**.
 

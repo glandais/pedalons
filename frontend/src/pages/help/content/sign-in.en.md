@@ -34,7 +34,7 @@ Some teams have their own address. Your account is the same there, and signing i
 
 ![The « Sign in to … » screen opened from a team's own site](sign-in-team-site)
 
-<!-- capture: sign-in-continue-as — The « Continue as … » card -->
+![The « Continue as … » card](sign-in-continue-as)
 
 Creating an account and recovering a password also happen on the main site; the link you receive by e-mail then brings you back to the team's site. Opened in the app, it offers **Continue to…**, which opens that site in your browser. Passkeys are managed on the main site, in **Sign-in and security**.
 
