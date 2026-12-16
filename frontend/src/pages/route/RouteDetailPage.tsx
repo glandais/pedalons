@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Navigate, useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
@@ -62,7 +62,9 @@ export function RouteDetailPage() {
   const { route: routeQuery, team: teamQuery } = useRouteDetailData(teamSlug, routeSlug)
   const { data: route, isLoading: routeLoading, error, refetch } = routeQuery
   // The route's embedded team: the page never waits for `GET team`, which a reader of a private
-  // team's public route by link does not get (docs/LEDGER_*.md WEB-166).
+  // team's public route by link does not get (docs/LEDGER_*.md WEB-166). The team counts only when the
+  // route is refused: one that switched routes off refuses them all, and the reader goes back to the
+  // team (WEB-332).
   const team = route?.team
   const deleteRouteMutation = useDeleteRoute()
   const undeleteRouteMutation = useUndeleteRoute()
@@ -193,12 +195,16 @@ export function RouteDetailPage() {
     )
   }
 
+  if (teamQuery.data && !teamQuery.data.enableRoutes) {
+    return <Navigate to={paths.team(teamSlug!)} replace />
+  }
+
   if (routeLoading || error || !route || !team) {
     return (
       <Box maw={1280} mx="auto" px="md" py="xl">
         <QueryStateBoundary
           replacesPage
-          isLoading={routeLoading}
+          isLoading={routeLoading || (!!error && teamQuery.isLoading)}
           isError={!!error}
           error={error}
           isNotFound={!route || !team}

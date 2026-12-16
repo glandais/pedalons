@@ -218,7 +218,13 @@ const ride = (overrides: Partial<RideDto> = {}): RideDto =>
     ...overrides,
   }) as unknown as RideDto
 
-const member = { slug: 'np', name: 'N Peloton', role: 'MEMBER' } as TeamDetailDto
+const member = {
+  slug: 'np',
+  name: 'N Peloton',
+  role: 'MEMBER',
+  enableRides: true,
+  enableRoutes: true,
+} as TeamDetailDto
 const OUTSIDER_RIGHTS = {
   canEdit: false,
   canDelete: false,

@@ -37,8 +37,9 @@ export function useRouteTeamAndRoute(teamSlug?: string, routeSlug?: string) {
     query: { enabled: !!teamSlug && !!routeSlug },
   })
   // Behind the route, and only when it says the team answers the reader (docs/LEDGER_*.md
-  // WEB-166): the pages render from its embedded summary.
-  const team = useEntityTeam(teamSlug, route.data?.team)
+  // WEB-166): the pages render from its embedded summary. A refused route reads it too, so the page
+  // can tell a module switched off from a missing route (WEB-332).
+  const team = useEntityTeam(teamSlug, route.data?.team, !!route.error)
   return { team, route }
 }
 

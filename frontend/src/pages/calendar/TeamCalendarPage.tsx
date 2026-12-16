@@ -18,6 +18,7 @@ import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { useTeamCalendarData } from '@/pages/calendar/teamCalendarData'
 import { keepCalendarEvent, teamCalendarFilterOptions } from '@/hooks/filters/calendarFilters'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { hasAgenda } from '@/lib/teamModules'
 
 /**
  * The agenda's calendar view, kept on its own path for the links already out there (ledger
@@ -55,6 +56,12 @@ export function TeamCalendarPage(): React.ReactElement {
         onRetry={() => void team.refetch()}
       />
     )
+  }
+
+  // Neither rides nor trips for this team (docs/LEDGER_*.md WEB-332). Before the reader's own check:
+  // the agenda it leads to would only send them on to the team.
+  if (!hasAgenda(teamData)) {
+    return <Navigate to={paths.team(teamData.slug)} replace />
   }
 
   // The calendar and its ICS feed are for the team's members (CalendarAccessChecker) — and a

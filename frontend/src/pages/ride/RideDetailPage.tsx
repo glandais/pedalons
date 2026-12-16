@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
 import { IconTemplate, IconUsersGroup } from '@tabler/icons-react'
@@ -22,6 +22,7 @@ import {
 } from './rideGroupData'
 import { ReportTargetType, Status, type RideGroupDto } from '@/api/dto'
 import { useAuth } from '../../hooks/useAuth'
+import { hasRides } from '@/lib/teamModules'
 import { EmptyState } from '../../components/common/EmptyState'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
@@ -103,8 +104,10 @@ export function RideDetailPage() {
   const { distance } = useUnits()
   const [saveAsTemplate, setSaveAsTemplate] = useState(false)
 
-  // No `GET team` here: the ride embeds its team's summary, and the reader of a private team's
-  // public ride by link does not get the team (docs/LEDGER_*.md WEB-166).
+  // The page never waits for `GET team`: the ride embeds its team's summary, and the reader of a
+  // private team's public ride by link does not get the team (docs/LEDGER_*.md WEB-166). The team
+  // counts only when the ride is refused: one that switched rides or routes off refuses them all, and
+  // the reader goes back to the team (WEB-332).
   const {
     team: teamQuery,
     ride: { data: ride, isLoading: isLoadingRide, error, refetch },
@@ -222,12 +225,16 @@ export function RideDetailPage() {
     settleMs: WEATHER_ANCHOR_SETTLE_MS,
   })
 
+  if (teamQuery.data && !hasRides(teamQuery.data)) {
+    return <Navigate to={paths.team(teamSlug!)} replace />
+  }
+
   if (isLoadingRide || error || !ride || !team) {
     return (
       <Container size="xl" py="xl">
         <QueryStateBoundary
           replacesPage
-          isLoading={isLoadingRide}
+          isLoading={isLoadingRide || (!!error && teamQuery.isLoading)}
           isError={!!error}
           error={error}
           isNotFound={!ride || !team}

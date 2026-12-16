@@ -39,6 +39,12 @@ export function RoutesMapPage() {
     return <Navigate to={paths.teams()} replace />
   }
 
+  // The module is off for this team: the API lists no route, so there is nothing to show here
+  // (docs/LEDGER_*.md WEB-332).
+  if (!team.enableRoutes) {
+    return <Navigate to={paths.team(team.slug)} replace />
+  }
+
   return (
     <TeamLayout team={team} currentTab="routes">
       <Stack py="lg">

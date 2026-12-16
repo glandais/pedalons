@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Box, Button, Group, SimpleGrid, Stack, Title } from '@mantine/core'
 import { IconArticle, IconPlus } from '@tabler/icons-react'
@@ -64,7 +64,13 @@ export function TeamPostsPage() {
     )
   }
 
-  const canCreate = teamAccess(teamData, isPlatformAdmin).isOrganizer && !!teamData.enablePosts
+  // The module is off for this team: the API lists no post, so there is nothing to show here
+  // (docs/LEDGER_*.md WEB-332).
+  if (!teamData.enablePosts) {
+    return <Navigate to={paths.team(teamData.slug)} replace />
+  }
+
+  const canCreate = teamAccess(teamData, isPlatformAdmin).isOrganizer
   const hasTagFilter = !!filters.tags?.length
   const hasFilters = !!filters.search || hasTagFilter
   const activeFilters = [...(filters.search ? [searchFilter(t, filters.search)] : []), ...tagLabels]
