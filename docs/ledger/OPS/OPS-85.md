@@ -31,7 +31,8 @@ done: 2026-12-16
   échecs de timing augmentent. Noté dans `frontend/e2e/README.md`.
 - **CI** (`.github/workflows/e2e.yml`) : les quatre shards communs duraient 32, 18, 32 et 18 min, Playwright coupant
   au nombre de tests et non à la durée. `routes-render.e2e.ts` (1 200 tests) a désormais deux jobs à lui, le reste
-  (1 402 tests) quatre, grâce à `E2E_IGNORE` qui exclut un fichier. Six runners au lieu de quatre. Premier
-  passage, le 2026-12-16 : des jobs de 10 à 17 min (le plus long, suite 1/4), contre 18 à 32 min.
+  (1 402 tests) quatre, grâce à `E2E_IGNORE` qui exclut un fichier. Six runners au lieu de quatre. Premier passage sur
+  GitHub le 16 décembre : images 3 min, puis 17, 13, 14 et 11 min pour le reste, 14 et 10 min pour
+  `routes-render` ; le job le plus long passe de 32 à 17 min.
 - **Rapports d'échec en CI** : `upload-artifact` laissait de côté les dossiers cachés `.report` et `.results`, seul le
   journal de la pile arrivait. `include-hidden-files: true` les rend.
