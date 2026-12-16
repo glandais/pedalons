@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **919 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
+Index des **920 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-260`](ledger/MOB/MOB-260.md) Un encart de clavier aberrant pousse la notification hors de l'écran — 2026-12-16
 - [x] [`MOB-255`](ledger/MOB/MOB-255.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en feuille — en partie, le reste est ouvert
 - [x] [`MOB-253`](ledger/MOB/MOB-253.md) Une feuille tombe sur un encart de clavier aberrant — 2026-12-15
 - [x] [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site — en partie, le reste est ouvert

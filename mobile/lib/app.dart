@@ -9,6 +9,7 @@ import 'core/preferences/user_preferences_provider.dart';
 import 'core/theme/theme.dart';
 import 'core/utils/formatters.dart';
 import 'core/utils/rebuild_all.dart';
+import 'core/widgets/plausible_view_insets.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/changes/change_stream_provider.dart';
 
@@ -126,6 +127,8 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       routerConfig: router,
+      builder: (BuildContext context, Widget? child) =>
+          PlausibleViewInsets(child: child!),
       debugShowCheckedModeBanner: false,
     );
   }

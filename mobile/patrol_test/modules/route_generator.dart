@@ -33,6 +33,10 @@ final class RouteGenerator extends Module {
 
   /// The team's dashboard → the chevron of « Créer » → « Générer un parcours ».
   Future<void> openFromDashboard() async {
+    // The link may still be on its way: [scrolledTo] would scroll the home's list, then the
+    // dashboard past its « Créer », and it never scrolls back up (ledger MOB-254).
+    await $(keys.teamDashboard.summary)
+        .waitUntilVisible(timeout: const Duration(seconds: 20));
     await (await scrolledTo(keys.teamDashboard.createMenuButton)).tap();
     await $(keys.teamDashboard.createGeneratedRouteButton).waitUntilVisible();
     await $(keys.teamDashboard.createGeneratedRouteButton).tap();
