@@ -32,15 +32,16 @@ export function ImageUploadControl({ onImageUpload, isUploading }: ImageUploadCo
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !editor) return
+    const refuse = () => notifications.show({ message: t('editor.imageInTable'), color: 'yellow' })
     // The caret may have moved into a table while the file picker was open: upload nothing,
     // the net would refuse the image and the file would stay orphaned on the server.
     if (posInTableCell(editor.state.doc, editor.state.selection.to)) {
-      notifications.show({ message: t('editor.imageInTable'), color: 'yellow' })
+      refuse()
       e.target.value = ''
       return
     }
 
-    await uploadAndInsert(editor, editor.state.selection.to, [file], onImageUpload)
+    await uploadAndInsert(editor, editor.state.selection.to, [file], onImageUpload, refuse)
     // Reset input to allow selecting the same file again
     e.target.value = ''
   }
