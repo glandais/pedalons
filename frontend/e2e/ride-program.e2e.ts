@@ -1,16 +1,24 @@
 import type { Page } from '@playwright/test'
-import type { RideTemplateDto, RideTemplateRequest } from '../src/api/dto'
+import type {
+  RideSeriesRequest,
+  RideSeriesResponse,
+  RideTemplateDto,
+  RideTemplateRequest,
+} from '../src/api/dto'
 import { apiPost } from './support/api'
 import { addMember, newTeam, newUser, roleSession, signIn } from './support/data'
+import { wallTimeOf } from './support/dates'
 import { expect, test, unique } from './support/fixtures'
-import { readTemplates } from './support/rides'
+import { newRide, readRide, readTemplates } from './support/rides'
 import { rideTitle, sheetReady } from './support/rideSheet'
+import { newRoute, windingTrack } from './support/routes'
 import { hydrated, toasts } from './support/ui'
 
 /**
  * A programme of rides from a template (docs/LEDGER_*.md WEB-254): an organizer schedules four
  * dates in one go, reads them in the table « dates × groupes » with their routes to come, and opens
- * the first one's sheet. The team is built by the platform admin, who alone adds members directly.
+ * the first one's sheet; then gives a group its route from the table, the one ridden the longest ago
+ * being offered first. The team is built by the platform admin, who alone adds members directly.
  */
 
 const main = (page: Page) => page.getByRole('main')
@@ -66,6 +74,74 @@ test('an organizer programmes four dates from a template', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/[^/]+/modifier`))
   await sheetReady(page)
   await expect(rideTitle(page)).toHaveValue(`${templateName} #12`)
+})
+
+test('an organizer chooses a route from the table, the one ridden the longest ago first', async ({
+  page,
+}) => {
+  const owner = await roleSession('admin')
+  const team = await newTeam(owner, unique('Programme parcours'))
+  const organizer = await newUser(unique('Organisatrice'))
+  await addMember(team.slug, organizer, 'ORGANIZER')
+  const day = 24 * 3600 * 1000
+  const recent = await newRoute(organizer, team.slug, unique('Les monts'), windingTrack(120))
+  const old = await newRoute(organizer, team.slug, unique('Le lac'), windingTrack(120))
+  for (const [route, weeks] of [
+    [recent, 1],
+    [old, 3],
+  ] as const) {
+    await newRide(organizer, team.slug, unique('Sortie passée'), {
+      dateTime: wallTimeOf(Date.now() - weeks * 7 * day),
+      groups: [{ name: 'Rapide', routeSlug: route.slug }],
+    })
+  }
+  // No start place: the whole library is offered, wherever the routes leave from.
+  const template = await apiPost<RideTemplateDto>(
+    organizer,
+    `/api/teams/${team.slug}/ride-templates`,
+    {
+      name: unique('Sortie du dimanche'),
+      markdown: '',
+      visibility: 'TEAM',
+      status: 'PUBLISHED',
+      nextNumber: 1,
+      groups: [{ name: 'Rapide' }, { name: 'Tranquille' }],
+    } satisfies RideTemplateRequest
+  )
+  const { rides } = await apiPost<RideSeriesResponse>(
+    organizer,
+    `/api/teams/${team.slug}/ride-templates/${template.slug}/rides`,
+    { dateTimes: [wallTimeOf(Date.now() + 7 * day)] } satisfies RideSeriesRequest
+  )
+
+  await signIn(page.context(), organizer)
+  await page.goto(`/equipes/${team.slug}/admin/programme-sorties?template=${template.slug}`)
+  const row = page.getByTestId('ride-program-row')
+  const choose = row.getByRole('button', { name: /^Choisir un parcours pour Tranquille/ })
+  await hydrated(choose)
+  await choose.click()
+
+  const panel = page.getByTestId('programme-route-panel')
+  const offered = panel.locator('[data-testid^="sheet-panel-row-"]')
+  await expect(offered).toHaveCount(2)
+  await expect(offered.first()).toContainText(old.name)
+  await expect(offered.first()).toContainText('Roulé il y a 3 semaines')
+  await expect(offered.last()).toContainText(recent.name)
+  await page.getByTestId(`sheet-panel-use-${old.slug}`).click()
+
+  await expect(panel).toBeHidden()
+  await expect(row.getByRole('link', { name: old.name })).toBeVisible()
+  // The other group still waits for its own.
+  await expect(row.getByText('Parcours à venir')).toHaveCount(1)
+  await expect(row.getByRole('button', { name: /^Choisir un parcours pour Rapide/ })).toBeVisible()
+
+  const saved = await readRide(organizer, team.slug, rides[0].slug)
+  expect(saved.status).toBe('DRAFT')
+  expect(saved.publishAt ?? null).toBeNull()
+  expect(saved.groups.map((g) => [g.name, g.routeSlug ?? null])).toEqual([
+    ['Rapide', null],
+    ['Tranquille', old.slug],
+  ])
 })
 
 test('a plain member has no programme', async ({ page }) => {

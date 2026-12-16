@@ -5,13 +5,11 @@ import { keepPreviousData } from '@tanstack/react-query'
 import { useDebouncedValue } from '@mantine/hooks'
 import {
   Button,
-  Chip,
   Divider,
   Drawer,
   Group,
   Loader,
   NativeSelect,
-  NumberInput,
   Stack,
   Switch,
   Text,
@@ -19,7 +17,7 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { IconFileUpload, IconMap, IconSearchOff, IconSparkles } from '@tabler/icons-react'
-import { Practice, WindDirection, type RouteDto } from '@/api/dto'
+import { WindDirection, type Practice, type RouteDto } from '@/api/dto'
 import { useListRoutes } from '@/api/endpoints/routes/routes'
 import { PlannerQuotaMessage } from '@/components/planner/PlannerQuotaModal'
 import { useMediaMatch } from '@/hooks/useResponsive'
@@ -29,14 +27,12 @@ import { windDirectionToCompass } from '@/lib/routePickerContext'
 import { EmptyState } from '../../common/EmptyState'
 import { Pagination } from '../../common/Pagination'
 import { SearchInput } from '../../common/SearchInput'
+import { DistanceFilter, PracticeFilter } from './RouteFilters'
 import { SheetRouteRow } from './SheetRouteRow'
 import { SHEET_LIST_SIZE, sheetRoutesParams, type SheetSort } from './sheetRoutes'
+import { useDistanceChoice } from './useDistanceChoice'
 import type { PanelRequest, SheetRouteCore } from './useSheetRouteActions'
 
-const MILE_M = 1609.344
-const METRIC_CHOICES = [40, 60, 80, 100, 120]
-const IMPERIAL_CHOICES = [25, 35, 50, 60, 75]
-const PRACTICES = [Practice.ROAD, Practice.GRAVEL, Practice.MTB]
 const WIND_SECTORS = Object.values(WindDirection)
 const DEFAULT_GENERATOR_KM = 50
 
@@ -118,23 +114,15 @@ export function RouteChoicePanel({
   childOpen = false,
 }: RouteChoicePanelProps) {
   const { t, i18n } = useTranslation()
-  const { distance, distanceFromDisplay, unitSystem, config } = useUnits()
+  const { distance, unitSystem } = useUnits()
   const isMobile = useMediaMatch('(max-width: 48em)')
   const { target, intent } = request
   const { context, creation } = routes
   const info = routes.targetInfo(target)
-  const imperial = config.distanceUnit === 'mi'
 
   // --- The distance wanted: one choice, « Toutes » by default ---
-  const [choice, setChoice] = useState('any')
-  const [otherValue, setOtherValue] = useState<string | number>('')
-  let targetM: number | undefined
-  if (choice === 'other') {
-    const meters = otherValue === '' ? undefined : distanceFromDisplay(otherValue)
-    targetM = meters !== undefined && Number.isFinite(meters) && meters > 0 ? meters : undefined
-  } else if (choice !== 'any') {
-    targetM = Number(choice) * (imperial ? MILE_M : 1000)
-  }
+  const wanted = useDistanceChoice()
+  const { targetM } = wanted
 
   // --- The team's routes: one list, filtered; panel-local state (a drawer in a form, not a list page) ---
   const [practices, setPractices] = useState<Practice[]>(() =>
@@ -168,8 +156,7 @@ export function RouteChoicePanel({
   const clearFilters = () => {
     setPractices([])
     setWind('')
-    setChoice('any')
-    setOtherValue('')
+    wanted.clear()
     setSearchInput('')
     setPage(0)
   }
@@ -222,8 +209,6 @@ export function RouteChoicePanel({
     .filter(Boolean)
     .join(' · ')
 
-  const choices = imperial ? IMPERIAL_CHOICES : METRIC_CHOICES
-
   return (
     <Drawer
       closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
@@ -243,44 +228,7 @@ export function RouteChoicePanel({
           </Text>
         )}
         <Section title={t('rides.sheet.panel.distance')}>
-          <Chip.Group
-            multiple={false}
-            value={choice}
-            onChange={(v) => {
-              setChoice(v)
-              setPage(0)
-            }}
-          >
-            <Group gap="xs" role="group" aria-label={t('rides.sheet.panel.distance')}>
-              <Chip value="any" data-testid="sheet-panel-distance-any">
-                {t('rides.sheet.panel.distanceAny')}
-              </Chip>
-              {choices.map((n) => (
-                <Chip key={n} value={String(n)} data-testid={`sheet-panel-distance-${n}`}>
-                  {wholeDistanceText(n * (imperial ? MILE_M : 1000), unitSystem, i18n.language)}
-                </Chip>
-              ))}
-              <Chip value="other" data-testid="sheet-panel-distance-other">
-                {t('rides.sheet.panel.distanceOther')}
-              </Chip>
-            </Group>
-          </Chip.Group>
-          {choice === 'other' && (
-            <NumberInput
-              aria-label={t('rides.sheet.panel.distance')}
-              value={otherValue}
-              onChange={(v) => {
-                setOtherValue(v)
-                setPage(0)
-              }}
-              min={1}
-              decimalScale={1}
-              rightSection={<Text size="sm">{imperial ? 'mi' : 'km'}</Text>}
-              rightSectionWidth={36}
-              w={160}
-              data-testid="sheet-panel-distance-input"
-            />
-          )}
+          <DistanceFilter wanted={wanted} onChange={() => setPage(0)} />
         </Section>
 
         {sameAs.length > 0 && (
@@ -322,25 +270,13 @@ export function RouteChoicePanel({
             }}
             placeholder={t('rides.sheet.panel.search')}
           />
-          <Chip.Group
-            multiple
+          <PracticeFilter
             value={practices}
-            onChange={(v) => {
-              setPractices(v as Practice[])
+            onChange={(value) => {
+              setPractices(value)
               setPage(0)
             }}
-          >
-            <Text size="sm" fw={500} id="sheet-panel-practice-label">
-              {t('rides.sheet.panel.practice')}
-            </Text>
-            <Group gap="xs" role="group" aria-labelledby="sheet-panel-practice-label">
-              {PRACTICES.map((p) => (
-                <Chip key={p} value={p} data-testid={`sheet-panel-practice-${p}`}>
-                  {t(`practice.${p}`)}
-                </Chip>
-              ))}
-            </Group>
-          </Chip.Group>
+          />
           <Group gap="sm" grow align="flex-end">
             <NativeSelect
               label={t('rides.sheet.panel.windLabel')}
