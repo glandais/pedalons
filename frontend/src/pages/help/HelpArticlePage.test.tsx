@@ -42,7 +42,9 @@ it('holds both sides of every capture, with their size, and leaves the choice to
   const { container } = open('/aide/participer-a-une-sortie')
   expect(choices(container)).toEqual(['device', 'device'])
   const pictures = [...container.querySelectorAll('img')]
-  expect(pictures.map((image) => image.dataset.view)).toEqual(['site', 'app', 'site', 'app'])
+  // The two of the climbs (WEB-340) are the site's alone: shown whatever the device
+  const views = ['site', 'app', 'site', 'site', 'site', 'app']
+  expect(pictures.map((image) => image.dataset.view)).toEqual(views)
   for (const image of pictures) {
     expect(image.alt).not.toBe('')
     expect(Number(image.getAttribute('width'))).toBeGreaterThan(0)

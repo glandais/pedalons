@@ -34,7 +34,7 @@ Touchez une montée, dans la carte de son étape ou sa marque sur le profil, pou
 
 ![« Tous » d'un voyage : résumé, profil des étapes bout à bout, une carte par étape](join-trip-climbs-all)
 
-Sur une étape, **Cols et montées** liste ses montées sous ses chiffres, et la **Légende** de la carte propose la couche **Cols et montées**. Touchez une montée, dans la liste ou sur la carte, pour ouvrir son détail à la place de la colonne (sur téléphone, une feuille depuis le bas) ; voir [Trouver et lire un parcours](/aide/trouver-et-lire-un-parcours). L'adresse retient la montée ouverte.
+Sur une étape, **Cols et montées** liste ses montées au bas de sa colonne, et la **Légende** de la carte propose la couche **Cols et montées**. Touchez une montée, dans la liste ou sur la carte, pour ouvrir son détail à la place de la colonne (sur téléphone, une feuille depuis le bas) ; voir [Trouver et lire un parcours](/aide/trouver-et-lire-un-parcours). L'adresse retient la montée ouverte.
 
 Dans l'application, le résumé et les montées de chaque étape s'affichent sous les étapes, sans le profil ; sur la page d'une étape, toucher une montée ouvre son détail.
 

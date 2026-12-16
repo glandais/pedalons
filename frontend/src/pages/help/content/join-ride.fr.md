@@ -20,7 +20,7 @@ Touchez une montée pour ouvrir son groupe sur le détail de cette montée ; le 
 
 ![« Tous » d'une sortie : la section Cols et montées, une colonne par parcours](join-ride-climbs-all)
 
-Sur un groupe, **Cols et montées** liste ses montées sous ses chiffres, et la **Légende** de la carte propose la couche **Cols et montées**. Touchez une montée, dans la liste ou sur la carte, pour ouvrir son détail à la place de la colonne (sur téléphone, une feuille depuis le bas) : son profil par tranches, ses passages raides, ses chiffres et son revêtement ; voir [Trouver et lire un parcours](/aide/trouver-et-lire-un-parcours). L'adresse retient la montée ouverte : copiez-la pour la partager. ← **Montées** rend la colonne du groupe.
+Sur un groupe, **Cols et montées** liste ses montées au bas de sa colonne, et la **Légende** de la carte propose la couche **Cols et montées**. Touchez une montée, dans la liste ou sur la carte, pour ouvrir son détail à la place de la colonne (sur téléphone, une feuille depuis le bas) : son profil par tranches, ses passages raides, ses chiffres et son revêtement ; voir [Trouver et lire un parcours](/aide/trouver-et-lire-un-parcours). L'adresse retient la montée ouverte : copiez-la pour la partager. ← **Montées** rend la colonne du groupe.
 
 ![Un groupe choisi, le détail d'une montée à la place de sa colonne](join-ride-climb-detail)
 
