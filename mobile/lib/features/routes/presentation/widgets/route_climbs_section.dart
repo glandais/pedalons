@@ -9,6 +9,7 @@ import '../../../../core/theme/enum_colors.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../keys.dart';
+import '../../domain/route_climbs.dart';
 
 /// « Cols et montées (N) », au singulier pour une seule montée (`MOB-45`).
 ///
@@ -22,20 +23,22 @@ import '../../../../keys.dart';
 class RouteClimbsSection extends ConsumerWidget {
   const RouteClimbsSection({
     super.key,
-    required this.climbs,
+    required this.refs,
     this.onOpenClimb,
     this.showHeader = true,
     this.rowKey,
   });
 
-  final List<ClimbDto> climbs;
+  /// Les montées du parcours (`routeClimbRefs`) : leur numéro, et leurs km
+  /// comptés depuis son départ, même sur une deuxième piste (ledger `MOB-265`).
+  final List<RouteClimbRef> refs;
 
   /// Le titre « Cols et montées (N) » ; faux quand l'écran le pose déjà
   /// (`DetailSection` de la fiche parcours, compte à droite).
   final bool showHeader;
 
   /// Ouvre le détail de la montée n°[number] (à partir de 1, dans l'ordre de
-  /// [climbs]) : docs/LEDGER_*.md MOB-264.
+  /// [refs]) : docs/LEDGER_*.md MOB-264.
   final ValueChanged<int>? onOpenClimb;
 
   /// La clé de la ligne n°n ; `keys.routeDetail.climbRow` par défaut. Les
@@ -45,7 +48,7 @@ class RouteClimbsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (climbs.isEmpty) return const SizedBox.shrink();
+    if (refs.isEmpty) return const SizedBox.shrink();
 
     final PdlColors c = context.pdl;
     final UnitSystem units = ref.watch(unitSystemProvider);
@@ -55,54 +58,48 @@ class RouteClimbsSection extends ConsumerWidget {
       children: <Widget>[
         if (showHeader)
           PdlSectionHeader(
-            title: 'routes.climbs'.plural(climbs.length),
+            title: 'routes.climbs'.plural(refs.length),
             padding: const EdgeInsets.only(bottom: 4),
           ),
-        for (int i = 0; i < climbs.length; i++)
+        for (final RouteClimbRef r in refs)
           PdlClimbRow(
-            key: (rowKey ?? keys.routeDetail.climbRow)(i + 1),
+            key: (rowKey ?? keys.routeDetail.climbRow)(r.number),
             // Les badges de catégorie sont la **seule** série rendue en aplat
             // de la charte : HC raisin jusqu'à Cat.4 vert, Cat.3 à texte
             // sombre parce que le jaune ne porte pas de blanc.
-            categoryLabel: climbCategoryLabel(climbs[i].category),
-            categoryTone: ClimbCategory.fromJson(climbs[i].category ?? '')
+            categoryLabel: climbCategoryLabel(r.climb.category),
+            categoryTone: ClimbCategory.fromJson(r.climb.category ?? '')
                 .tone(c),
             name:
-                climbs[i].name ??
+                r.climb.name ??
                 'routes.climbNumber'.tr(
-                  namedArgs: <String, String>{'index': '${i + 1}'},
+                  namedArgs: <String, String>{'index': '${r.number}'},
                 ),
             range: 'routes.climbRange'.tr(
               namedArgs: <String, String>{
-                'from': AppFormatters.formatDistance(
-                  climbs[i].startDistance.toDouble(),
-                  units,
-                ),
-                'to': AppFormatters.formatDistance(
-                  climbs[i].endDistance.toDouble(),
-                  units,
-                ),
+                'from': AppFormatters.formatDistance(r.routeStart, units),
+                'to': AppFormatters.formatDistance(r.routeEnd, units),
               },
             ),
             figures: <PdlClimbFigure>[
               PdlClimbFigure(
                 value: AppFormatters.formatElevation(
-                  climbs[i].elevationGain.toDouble(),
+                  r.climb.elevationGain.toDouble(),
                   units,
                 ),
                 label: 'units.elevationGain'.tr(),
               ),
               PdlClimbFigure(
-                value: AppFormatters.formatGrade(climbs[i].averageGradient),
+                value: AppFormatters.formatGrade(r.climb.averageGradient),
                 label: 'routes.gradeAverage'.tr(),
               ),
               PdlClimbFigure(
-                value: AppFormatters.formatGrade(climbs[i].maxGradient),
+                value: AppFormatters.formatGrade(r.climb.maxGradient),
                 label: 'routes.gradeMax'.tr(),
               ),
             ],
-            showDivider: i < climbs.length - 1,
-            onTap: onOpenClimb == null ? null : () => onOpenClimb!(i + 1),
+            showDivider: r != refs.last,
+            onTap: onOpenClimb == null ? null : () => onOpenClimb!(r.number),
           ),
       ],
     );

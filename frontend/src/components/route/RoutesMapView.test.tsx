@@ -731,6 +731,7 @@ describe('RoutesMapView', () => {
       const REF = {
         number: 1,
         trackIndex: 0,
+        offset: 0,
         climb: { startDistance: 1000, endDistance: 3000 },
       } as unknown as ClimbRef
       const climbLayer = (): NonNullable<ChosenTrace['climbLayer']> => ({

@@ -123,6 +123,7 @@ class TripMap extends ConsumerWidget {
     );
     final TripTracksState tracks = ref.watch(tripTracksProvider(tripKey));
     final List<TripStageDto> stages = trip.orderedStages;
+    final Map<String, int> paletteIndexes = trip.stagePaletteIndexes;
     // Les étapes décochées dans la légende : ni tracé, ni bornes, ni pastilles.
     final Set<String> hidden = ref.watch(hiddenTripStagesProvider(tripKey));
     final List<TripStageDto> visible = <TripStageDto>[
@@ -155,11 +156,13 @@ class TripMap extends ConsumerWidget {
     final List<PdlMapTrack> mapTracks = _tracks(
       visible,
       tracks,
+      paletteIndexes,
       windMode ? windLegs : const <String, WeatherLegDto>{},
       palette,
       coloring: coloring,
     );
     final TripStageDto? selected = _selectedStage(visible);
+    final int? selectedIndex = paletteIndexes[selected?.id];
     final UnitSystem units = ref.watch(unitSystemProvider);
     final List<PdlMapMarker> weatherMarkers = fullscreen && windMode
         ? _weatherMarkers(visible, tracks, windLegs, units)
@@ -227,6 +230,7 @@ class TripMap extends ConsumerWidget {
                     traces: _traces(
                       stages,
                       tracks,
+                      paletteIndexes,
                       hidden,
                       windLegs,
                       palette,
@@ -268,25 +272,25 @@ class TripMap extends ConsumerWidget {
                 ? null
                 : PdlMapPill(
                     label: _pillLabel(selected),
-                    leading: PdlColorTrack(
-                      color: windMode
-                          ? palette.slopeNeutral
-                          : palette
-                                .multiTrackStroke(selected.paletteIndex)
-                                .color,
-                      dashed:
-                          !windMode &&
-                          palette
-                              .multiTrackStroke(selected.paletteIndex)
-                              .dashed,
-                      ramp: windMode && windLegs.containsKey(selected.id)
-                          ? windColoringRamp(coloring, palette)
-                          : null,
-                      casing: palette.casing,
-                      shape: windMode && windLegs.containsKey(selected.id)
-                          ? PdlColorTrackShape.sample
-                          : PdlColorTrackShape.legend,
-                    ),
+                    // Sans parcours, pas de tracé sur la carte, donc pas de
+                    // trait, quel que soit le mode (ledger `MOB-267`).
+                    leading: selectedIndex == null
+                        ? null
+                        : PdlColorTrack(
+                            color: windMode
+                                ? palette.slopeNeutral
+                                : palette.multiTrackStroke(selectedIndex).color,
+                            dashed:
+                                !windMode &&
+                                palette.multiTrackStroke(selectedIndex).dashed,
+                            ramp: windMode && windLegs.containsKey(selected.id)
+                                ? windColoringRamp(coloring, palette)
+                                : null,
+                            casing: palette.casing,
+                            shape: windMode && windLegs.containsKey(selected.id)
+                                ? PdlColorTrackShape.sample
+                                : PdlColorTrackShape.legend,
+                          ),
                   ),
             mapBuilder: (BuildContext context) => _native(
               PdlMap(
@@ -450,8 +454,8 @@ class TripMap extends ConsumerWidget {
   );
 
   /// Un tracé par **étape**, pas par parcours : deux étapes qui partagent un
-  /// parcours doivent chacune être sélectionnables, et chacune porte la couleur
-  /// de son rang.
+  /// parcours doivent chacune être sélectionnables, et chacune porte sa couleur
+  /// ([paletteIndexes], `TripDto.stagePaletteIndexes`).
   ///
   /// En Météo ou en Difficulté ([coloring]), une étape de [windLegs] est
   /// colorée par son propre vent, ou par sa pente et son vent ensemble ; les
@@ -460,6 +464,7 @@ class TripMap extends ConsumerWidget {
   List<PdlMapTrack> _tracks(
     List<TripStageDto> stages,
     TripTracksState state,
+    Map<String, int> paletteIndexes,
     Map<String, WeatherLegDto> windLegs,
     MapPalette palette, {
     required WindColoring? coloring,
@@ -471,9 +476,10 @@ class TripMap extends ConsumerWidget {
       final RouteDetailDto? route = slug == null
           ? null
           : state.geometries[slug];
-      if (route == null) continue;
+      final int? index = paletteIndexes[stage.id];
+      if (route == null || index == null) continue;
       final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
-        stage.paletteIndex,
+        index,
       );
       final WeatherLegDto? leg = windLegs[stage.id];
       tracks.add(
@@ -498,10 +504,10 @@ class TripMap extends ConsumerWidget {
     }
     // L'étape sélectionnée est dessinée **en dernier** : MapLibre n'a pas de
     // `zIndex` sur les lignes, c'est l'ordre d'ajout qui décide.
-    final int index = tracks.indexWhere(
+    final int last = tracks.indexWhere(
       (PdlMapTrack t) => t.id == selectedStageId,
     );
-    if (index >= 0) tracks.add(tracks.removeAt(index));
+    if (last >= 0) tracks.add(tracks.removeAt(last));
     return tracks;
   }
 
@@ -589,23 +595,25 @@ class TripMap extends ConsumerWidget {
   List<TraceOption> _traces(
     List<TripStageDto> stages,
     TripTracksState state,
+    Map<String, int> paletteIndexes,
     Set<String> hidden,
     Map<String, WeatherLegDto> windLegs,
     MapPalette palette, {
     required WindColoring? coloring,
   }) => <TraceOption>[
     for (final TripStageDto stage in stages)
-      if (state.geometries[stage.route?.slug] case final RouteDetailDto route)
+      if ((state.geometries[stage.route?.slug], paletteIndexes[stage.id]) case (
+        final RouteDetailDto route,
+        final int index,
+      ))
         TraceOption(
           id: stage.id,
           label: stage.name,
           distance: route.distance,
           color: coloring != null
               ? palette.slopeNeutral
-              : palette.multiTrackStroke(stage.paletteIndex).color,
-          dashed:
-              coloring == null &&
-              palette.multiTrackStroke(stage.paletteIndex).dashed,
+              : palette.multiTrackStroke(index).color,
+          dashed: coloring == null && palette.multiTrackStroke(index).dashed,
           ramp: coloring != null && windLegs.containsKey(stage.id)
               ? windColoringRamp(coloring, palette)
               : null,

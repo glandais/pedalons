@@ -54,6 +54,7 @@ class ClimbProfile extends ConsumerWidget {
     required this.points,
     required this.sections,
     this.ramps = const <SteepRamp>[],
+    this.offset = 0,
     this.height = 160,
   });
 
@@ -66,6 +67,10 @@ class ClimbProfile extends ConsumerWidget {
   final List<ClimbElevationPoint> points;
   final List<ClimbSection> sections;
   final List<SteepRamp> ramps;
+
+  /// De la mesure `M` au km du parcours (`RouteClimbRef.offset`), ajouté aux
+  /// distances **écrites** seulement : le tracé reste dans le repère de sa piste.
+  final double offset;
   final double height;
 
   /// Largeur minimale pour écrire un pourcentage dans une tranche.
@@ -118,8 +123,8 @@ class ClimbProfile extends ConsumerWidget {
       for (final ClimbSection s in sections)
         'routes.climbDetail.section'.tr(
           namedArgs: <String, String>{
-            'from': AppFormatters.formatDistance(s.from, units),
-            'to': AppFormatters.formatDistance(s.to, units),
+            'from': AppFormatters.formatDistance(s.from + offset, units),
+            'to': AppFormatters.formatDistance(s.to + offset, units),
             'grade': gradeLabel(s.grade),
           },
         ),
@@ -151,10 +156,10 @@ class ClimbProfile extends ConsumerWidget {
               axisStyle: t.xs.copyWith(color: c.textDimmed),
               textScaler: MediaQuery.textScalerOf(context),
               footLabel:
-                  '${AppFormatters.formatDistance(start, units)}\n'
+                  '${AppFormatters.formatDistance(start + offset, units)}\n'
                   '${real ? AppFormatters.formatAltitude(profile.first.z, units) : ''}',
               topLabel:
-                  '${AppFormatters.formatDistance(end, units)}\n'
+                  '${AppFormatters.formatDistance(end + offset, units)}\n'
                   '${real ? AppFormatters.formatAltitude(profile.last.z, units) : ''}',
               gradeLabels: <ClimbSection, String>{
                 for (final ClimbSection s in sections) s: gradeLabel(s.grade),

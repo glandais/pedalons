@@ -879,6 +879,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     ValueChanged<String> select,
     Map<String, RideWeatherSummaryDto> summaries,
   ) {
+    final Map<String, int> paletteIndexes = trip.stagePaletteIndexes;
     return DetailSection(
       title: 'trips.stages'.tr(),
       count: stages.isEmpty ? null : 'trips.stageCount'.plural(stages.length),
@@ -900,6 +901,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
                 child: StageCard(
                   key: keys.trip.stageCard(stages[i].slug),
                   stage: stages[i],
+                  paletteIndex: paletteIndexes[stages[i].id],
                   weather: summaries[stages[i].id],
                   exportable: stageExportable(trip, stages[i], now: now),
                   selected: stages[i].id == selected,

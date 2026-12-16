@@ -218,6 +218,27 @@ void main() {
       trip.orderedStages.map((TripStageDto s) => s.stageIndex).toList(),
       <int>[1, 2, 3],
     );
-    expect(trip.orderedStages.first.paletteIndex, 0);
+  });
+
+  test('la couleur compte les étapes avec parcours, dans l\'ordre du voyage, '
+      'et rien sans parcours (MOB-267)', () {
+    final TripDto trip = fixtureTrip(
+      stages: <TripStageDto>[
+        fixtureStage(index: 3, route: fixtureStageRoute(slug: 'c')),
+        fixtureStage(index: 1, route: fixtureStageRoute(slug: 'a')),
+        fixtureStage(index: 2),
+      ],
+    );
+    expect(trip.stagePaletteIndexes, <String, int>{'s1': 0, 's3': 1});
+  });
+
+  test('deux étapes sur un même parcours ont deux couleurs (MOB-267)', () {
+    final TripDto trip = fixtureTrip(
+      stages: <TripStageDto>[
+        fixtureStage(index: 1, route: fixtureStageRoute()),
+        fixtureStage(index: 2, route: fixtureStageRoute()),
+      ],
+    );
+    expect(trip.stagePaletteIndexes, <String, int>{'s1': 0, 's2': 1});
   });
 }

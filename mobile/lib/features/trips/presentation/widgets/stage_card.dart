@@ -37,9 +37,9 @@ import '../../providers/trip_detail_provider.dart';
 /// **Ni nom de parcours ni vignette** (KIT §8) : le titre de l'étape dit déjà
 /// où elle va, et la carte du voyage, juste au-dessus, la dessine.
 ///
-/// La couleur du repère est celle du tracé sur la carte, indexée sur le
-/// **rang** de l'étape (`stageIndex`), pas sur sa géographie : la carte n'a
-/// pas de légende, c'est ce repère qui la remplace (KIT §8).
+/// La couleur du repère est celle du tracé sur la carte ([paletteIndex]) : la
+/// carte n'a pas de légende, c'est ce repère qui la remplace (KIT §8). Une
+/// étape sans parcours n'a pas de tracé, donc pas de repère.
 ///
 /// Au-delà de dix étapes la palette cycle. Ce n'est pas idéal — deux étapes
 /// portent alors la même couleur — mais la maquette ne dit rien de ce cas et
@@ -53,6 +53,7 @@ class StageCard extends ConsumerStatefulWidget {
   const StageCard({
     super.key,
     required this.stage,
+    required this.paletteIndex,
     required this.selected,
     required this.onTap,
     this.onSelect,
@@ -61,6 +62,10 @@ class StageCard extends ConsumerStatefulWidget {
   });
 
   final TripStageDto stage;
+
+  /// L'indice de couleur de l'étape (`TripDto.stagePaletteIndexes`), `null`
+  /// sans parcours : ni trait, ni l'espace qui le précède (ledger `MOB-267`).
+  final int? paletteIndex;
 
   /// Le résumé météo de l'étape (`TripStageWeatherDto.summary`), apparié par
   /// `stageId` par l'écran du voyage. Absent — ou sans rien à montrer —, la
@@ -122,9 +127,10 @@ class _StageCardState extends ConsumerState<StageCard>
     final PdlTypography t = context.pdlText;
     final UnitSystem units = ref.watch(unitSystemProvider);
     final MapPalette palette = watchMapTrackPalette(context, ref);
-    final ({Color color, bool dashed}) trackStroke = palette.multiTrackStroke(
-      stage.paletteIndex,
-    );
+    final int? paletteIndex = widget.paletteIndex;
+    final ({Color color, bool dashed})? trackStroke = paletteIndex == null
+        ? null
+        : palette.multiTrackStroke(paletteIndex);
     final RouteDto? route = stage.route;
     final DateTime? instant = DateTime.tryParse(stage.dateTime);
 
@@ -174,13 +180,15 @@ class _StageCardState extends ConsumerState<StageCard>
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    PdlColorTrack(
-                      color: trackStroke.color,
-                      dashed: trackStroke.dashed,
-                      casing: palette.casing,
-                      shape: PdlColorTrackShape.legend,
-                    ),
+                    if (trackStroke != null) ...<Widget>[
+                      const SizedBox(width: 6),
+                      PdlColorTrack(
+                        color: trackStroke.color,
+                        dashed: trackStroke.dashed,
+                        casing: palette.casing,
+                        shape: PdlColorTrackShape.legend,
+                      ),
+                    ],
                   ],
                 ),
                 if (instant != null) ...<Widget>[

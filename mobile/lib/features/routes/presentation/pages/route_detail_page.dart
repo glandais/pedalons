@@ -30,6 +30,7 @@ import '../../../feedback/presentation/report_problem_button.dart';
 import '../../domain/route_retouch.dart' show retouchEntryOf;
 import '../../domain/shown_route.dart';
 import '../../../tags/presentation/content_tags.dart';
+import '../../domain/route_climbs.dart';
 import '../../providers/route_detail_provider.dart';
 import '../../providers/route_retouch_provider.dart';
 import '../widgets/climb_detail_sheet.dart';
@@ -169,7 +170,7 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
   Widget _content(RouteDetailDto route) {
     final RouteCursorController cursor = _cursorFor(route);
     final UnitSystem units = ref.watch(unitSystemProvider);
-    final List<ClimbDto> climbs = route.allClimbs;
+    final List<RouteClimbRef> climbs = routeClimbRefs(route.tracks);
     final int? initialClimb = widget.initialClimb;
     if (!_initialClimbOpened &&
         initialClimb != null &&
@@ -296,13 +297,17 @@ class _RouteDetailPageState extends ConsumerState<RouteDetailPage>
               title: 'routes.climbsTitle'.tr(),
               count: 'routes.climbCount'.plural(climbs.length),
               child: RouteClimbsSection(
-                climbs: climbs,
+                refs: climbs,
                 showHeader: false,
                 // Taper une montée y amène le réticule (le lien entre la
                 // liste, le profil et la carte est toujours une distance),
                 // puis ouvre son détail (docs/LEDGER_*.md MOB-264).
                 onOpenClimb: (int n) {
-                  cursor.moveTo(climbs[n - 1].startDistance.toDouble());
+                  final RouteClimbRef climb = climbs[n - 1];
+                  cursor.moveToTrack(
+                    climb.trackIndex,
+                    climb.climb.startDistance.toDouble(),
+                  );
                   _openClimb(route, n);
                 },
               ),

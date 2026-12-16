@@ -279,5 +279,22 @@ void main() {
       expect(index.length, 5);
       expect(index.positionAt(0), const LngLat(2.35, 48.85));
     });
+
+    test('lineStarts keeps one entry per received line, the gap counted', () {
+      final first = _meridianLine(count: 5);
+      final second = _meridianLine(lat: 48.90, count: 5);
+      final index = PolylineIndex.fromLineStrings([
+        first,
+        <List<double>>[],
+        second,
+      ]);
+
+      expect(index.lineStarts, hasLength(3));
+      expect(index.lineStarts[0], 0);
+      expect(index.lineStarts[1], index.cumulativeDistances[4]);
+      expect(index.lineStarts[2], index.cumulativeDistances[5]);
+      expect(index.lineStarts[2], greaterThan(index.lineStarts[1]));
+      expect(PolylineIndex.fromLineStrings([]).lineStarts, isEmpty);
+    });
   });
 }

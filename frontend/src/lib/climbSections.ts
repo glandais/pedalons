@@ -3,8 +3,10 @@
 // The same algorithm, with the same test cases, runs in the app (`climb_sections.dart`).
 //
 // Distances are metres in the M frame (`point[3]`) of the track that carries the climb, the frame of
-// `ClimbDto.startDistance` / `endDistance`. `ClimbPartDto` distances are absolute. Grades are in %.
+// `ClimbDto.startDistance` / `endDistance`; `ClimbRef.offset` turns them into the route's km, to be
+// written only (ledger MOB-265). `ClimbPartDto` distances are absolute. Grades are in %.
 import type { ClimbDto, TrackDto } from '@/api/dto'
+import { chainedDistances } from './weatherOnRoute'
 
 /** A section is never shorter than this, nor than a twentieth of the climb. */
 export const SECTION_MIN_FLOOR = 200
@@ -168,13 +170,22 @@ export interface ClimbRef {
   number: number
   trackIndex: number
   climb: ClimbDto
+  /**
+   * What turns a distance of the climb's track into the route's, as the API counts it: the tracks
+   * end to end, the gap between them counting for nothing. For labels only: sections, steep
+   * stretches, surface and zoom read the track's own frame (ledger MOB-265).
+   */
+  offset: number
 }
 
 export function climbRefs(tracks: readonly TrackDto[] | undefined): ClimbRef[] {
   const refs: ClimbRef[] = []
-  ;(tracks ?? []).forEach((track, trackIndex) => {
+  if (!tracks?.some((track) => track.climbs?.length)) return refs
+  const chained = chainedDistances([...tracks])
+  tracks.forEach((track, trackIndex) => {
+    const offset = (chained[trackIndex][0] ?? 0) - (track.line.coordinates[0]?.[3] ?? 0)
     for (const climb of track.climbs ?? []) {
-      refs.push({ number: refs.length + 1, trackIndex, climb })
+      refs.push({ number: refs.length + 1, trackIndex, climb, offset })
     }
   })
   return refs

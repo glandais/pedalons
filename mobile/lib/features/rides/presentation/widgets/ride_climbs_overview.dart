@@ -15,8 +15,8 @@ import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/detail_section.dart';
 import '../../../../keys.dart';
+import '../../../routes/domain/route_climbs.dart';
 import '../../../routes/presentation/widgets/route_climbs_section.dart';
-import '../../../routes/providers/route_detail_provider.dart' show RouteClimbs;
 import '../../domain/group_title.dart';
 import '../../domain/ride_climb_columns.dart';
 import '../../providers/ride_detail_provider.dart';
@@ -132,7 +132,9 @@ class _Column extends ConsumerWidget {
     final String? slug = column.routeSlug;
     final RouteDetailDto? r = route;
     final String id = slug ?? column.groups.first.id;
-    final List<ClimbDto> climbs = r == null ? const <ClimbDto>[] : r.allClimbs;
+    final List<RouteClimbRef> climbs = r == null
+        ? const <RouteClimbRef>[]
+        : routeClimbRefs(r.tracks);
     final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
       column.colorIndex,
     );
@@ -204,7 +206,7 @@ class _Column extends ConsumerWidget {
           )
         else
           RouteClimbsSection(
-            climbs: climbs,
+            refs: climbs,
             showHeader: false,
             rowKey: (int n) => keys.ride.climbsRow(slug, n),
             onOpenClimb: onOpen,

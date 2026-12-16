@@ -18,6 +18,7 @@ const refs = [
   {
     number: 1,
     trackIndex: 0,
+    offset: 0,
     climb: {
       name: 'Col des Essais',
       category: 'CAT2',
@@ -29,7 +30,8 @@ const refs = [
   },
   {
     number: 2,
-    trackIndex: 0,
+    trackIndex: 1,
+    offset: 40_000,
     climb: { startDistance: 30_000, endDistance: 31_000, elevationGain: 80, averageGradient: 8 },
   },
 ] as unknown as ClimbRef[]
@@ -66,6 +68,8 @@ describe('ClimbLinkList (WEB-340)', () => {
     expect(links[0].textContent).toContain('Cat. 2')
     expect(links[0].textContent).toContain('au 12,4')
     expect(links[1].textContent).toContain('Montée 2')
+    // On the second track: counted from the start of the route (MOB-265)
+    expect(links[1].textContent).toContain('au 70')
     expect(links[1].getAttribute('data-child')).toBe('g1')
   })
 

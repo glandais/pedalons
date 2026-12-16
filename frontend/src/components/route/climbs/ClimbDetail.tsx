@@ -46,7 +46,7 @@ export function ClimbDetail({ climb: ref, tracks, onBack }: ClimbDetailProps) {
   const { t } = useTranslation()
   const { distance, elevation, grade, shortDistance, wholeGrade, formatDistance, config } =
     useUnits()
-  const { climb, trackIndex, number } = ref
+  const { climb, trackIndex, number, offset } = ref
   const S = climb.startDistance
   const E = climb.endDistance
   const track = tracks[trackIndex]
@@ -92,8 +92,8 @@ export function ClimbDetail({ climb: ref, tracks, onBack }: ClimbDetailProps) {
         </Group>
         <Text size="sm" c="dimmed">
           {t('routes.detail.climbs.distance', {
-            start: formatDistance(S),
-            end: formatDistance(E),
+            start: formatDistance(S + offset),
+            end: formatDistance(E + offset),
             unit: config.distanceUnit,
           })}
         </Text>
@@ -103,7 +103,14 @@ export function ClimbDetail({ climb: ref, tracks, onBack }: ClimbDetailProps) {
         <Title order={3} size="h5" mb="xs">
           {t('routes.climbDetail.profile')}
         </Title>
-        <ClimbProfile points={points} sections={sections} ramps={ramps} S={S} E={E} />
+        <ClimbProfile
+          points={points}
+          sections={sections}
+          ramps={ramps}
+          S={S}
+          E={E}
+          offset={offset}
+        />
         <Text size="xs" c="dimmed" mt={4}>
           {t('routes.climbDetail.profileHint')}
         </Text>
@@ -120,7 +127,7 @@ export function ClimbDetail({ climb: ref, tracks, onBack }: ClimbDetailProps) {
                 {t('routes.climbDetail.ramp', {
                   grade: t('routes.climbDetail.sectionGrade', { grade: wholeGrade(r.maxGrade) }),
                   length: shortDistance(r.end - r.start),
-                  at: distance(r.at),
+                  at: distance(r.at + offset),
                 })}
               </Text>
             ))}

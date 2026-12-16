@@ -10,7 +10,6 @@ import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/track_key.dart';
 import '../../../routes/presentation/widgets/climb_detail_sheet.dart';
 import '../../../routes/presentation/widgets/route_climbs_section.dart';
-import '../../../routes/providers/route_detail_provider.dart' show RouteClimbs;
 import '../../domain/ride_climb_columns.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
@@ -55,8 +54,8 @@ class RideClimbsSection extends ConsumerWidget {
         .value;
     if (route == null) return const SizedBox.shrink();
     final ShownRoute shown = route.shown;
-    final int count = routeClimbRefs(shown.tracks).length;
-    if (count == 0) return const SizedBox.shrink();
+    final List<RouteClimbRef> climbs = routeClimbRefs(shown.tracks);
+    if (climbs.isEmpty) return const SizedBox.shrink();
     final RouteKey key = RouteKey(
       teamSlug: ride.team.slug,
       routeSlug: climbSlug,
@@ -66,9 +65,9 @@ class RideClimbsSection extends ConsumerWidget {
       child: PdlDisclosure(
         key: keys.rideRoute.climbs,
         title: 'routes.climbsTitle'.tr(),
-        subtitles: <String>['routes.climbCount'.plural(count)],
+        subtitles: <String>['routes.climbCount'.plural(climbs.length)],
         child: RouteClimbsSection(
-          climbs: route.allClimbs,
+          refs: climbs,
           showHeader: false,
           onOpenClimb: (int n) =>
               showClimbDetail(context, route: shown, number: n, trackKey: key),

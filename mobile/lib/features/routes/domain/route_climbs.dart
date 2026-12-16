@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../api/generated/export.dart';
+import '../../rides/domain/ride_weather_map.dart' show chainedMeasures;
 import 'climb_sections.dart';
 
 /// Une montée d'un parcours, avec son numéro et la piste qui la porte
@@ -8,13 +9,15 @@ import 'climb_sections.dart';
 ///
 /// `startDistance` / `endDistance` sont des mesures `M` de **cette** piste :
 /// la géométrie, la pente et le revêtement de la montée se lisent sur
-/// `tracks[trackIndex]`.
+/// `tracks[trackIndex]`. [offset] les ramène au km du parcours, **seulement
+/// pour les écrire** (ledger `MOB-265`).
 @immutable
 class RouteClimbRef {
   const RouteClimbRef({
     required this.number,
     required this.trackIndex,
     required this.climb,
+    this.offset = 0,
   });
 
   /// À partir de 1, dans l'ordre de la liste des montées — celui de
@@ -22,6 +25,15 @@ class RouteClimbRef {
   final int number;
   final int trackIndex;
   final ClimbDto climb;
+
+  /// Ce qu'il faut ajouter à une mesure `M` de la piste pour dire le km du
+  /// parcours, celui de `RouteDto.distance` et des points du parcours : les
+  /// pistes bout à bout, saut nul ([chainedMeasures]). 0 sur la première
+  /// piste d'un parcours dont les mesures partent de 0.
+  final double offset;
+
+  double get routeStart => climb.startDistance.toDouble() + offset;
+  double get routeEnd => climb.endDistance.toDouble() + offset;
 }
 
 final Expando<List<RouteClimbRef>> _refsOf = Expando<List<RouteClimbRef>>(
@@ -48,10 +60,22 @@ List<List<double>> climbLine(TrackDto track, ClimbDto climb) =>
 
 List<RouteClimbRef> _computeRefs(List<TrackDto> tracks) {
   final List<RouteClimbRef> refs = <RouteClimbRef>[];
+  final List<List<double>> chained = chainedMeasures(<List<List<double>>>[
+    for (final TrackDto track in tracks) track.line.coordinates,
+  ]);
   for (int t = 0; t < tracks.length; t++) {
+    final List<List<double>> line = tracks[t].line.coordinates;
+    final double offset = line.isEmpty
+        ? 0
+        : chained[t].first - (line.first.length >= 4 ? line.first[3] : 0);
     for (final ClimbDto climb in tracks[t].climbs) {
       refs.add(
-        RouteClimbRef(number: refs.length + 1, trackIndex: t, climb: climb),
+        RouteClimbRef(
+          number: refs.length + 1,
+          trackIndex: t,
+          climb: climb,
+          offset: offset,
+        ),
       );
     }
   }

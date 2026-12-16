@@ -32,6 +32,8 @@ interface ClimbProfileProps {
   /** Foot and summit, m in the track's frame. */
   S: number
   E: number
+  /** From the track's frame to the route's km (`ClimbRef.offset`): added to the labels alone. */
+  offset?: number
 }
 
 /**
@@ -40,7 +42,7 @@ interface ClimbProfileProps {
  * to a colour-blind eye), the steep stretches marked under the axis. The curve is the track's
  * altitude; a climb without any is drawn from its sections' grades.
  */
-export function ClimbProfile({ points, sections, ramps, S, E }: ClimbProfileProps) {
+export function ClimbProfile({ points, sections, ramps, S, E, offset = 0 }: ClimbProfileProps) {
   const { t } = useTranslation()
   const { distance, elevation, wholeGrade } = useUnits()
   const palette = useThemePalette()
@@ -93,8 +95,8 @@ export function ClimbProfile({ points, sections, ramps, S, E }: ClimbProfileProp
 
   const sectionText = (s: ClimbSection) =>
     t('routes.climbDetail.section', {
-      from: distance(s.from),
-      to: distance(s.to),
+      from: distance(s.from + offset),
+      to: distance(s.to + offset),
       grade: t('routes.climbDetail.sectionGrade', { grade: wholeGrade(s.grade) }),
     })
 
@@ -188,7 +190,7 @@ export function ClimbProfile({ points, sections, ramps, S, E }: ClimbProfileProp
             textAnchor="start"
             style={{ fill: 'var(--mantine-color-dimmed)' }}
           >
-            {distance(S)}
+            {distance(S + offset)}
             {footZ !== undefined && ` · ${elevation(footZ)}`}
           </text>
           <text
@@ -198,7 +200,7 @@ export function ClimbProfile({ points, sections, ramps, S, E }: ClimbProfileProp
             textAnchor="end"
             style={{ fill: 'var(--mantine-color-dimmed)' }}
           >
-            {distance(E)}
+            {distance(E + offset)}
             {topZ !== undefined && ` · ${elevation(topZ)}`}
           </text>
         </svg>

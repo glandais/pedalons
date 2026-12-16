@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/localization.dart';
 import 'route_fixtures.dart';
+import 'two_track_route.dart';
 
 /// La fiche parcours en page qui défile (ledger `MOB-134`, lot 10, maquette
 /// `parcours-mobile-cible`, KIT §8) : l'ordre des sections, un seul bouton
@@ -334,6 +335,20 @@ void main() {
       );
       expect(section.cursor!.distance.value, 10000);
       expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+    });
+
+    testWidgets('une montée de la deuxième piste : le réticule à son pied, les '
+        'km depuis le départ du parcours (MOB-265)', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, twoTrackRoute(_route()));
+      expect(find.textContaining(kTwoTrackClimbRange), findsOneWidget);
+      await tester.tap(find.byKey(keys.routeDetail.climbRow(1)));
+      await tester.pump(const Duration(seconds: 1));
+      final RouteSection section = tester.widget<RouteSection>(
+        find.byType(RouteSection),
+      );
+      expectAtTwoTrackClimbFoot(section.cursor!);
     });
   });
 }

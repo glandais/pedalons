@@ -565,6 +565,7 @@ Widget _stage(
   d,
   StageCard(
     stage: stage,
+    paletteIndex: stage.route == null ? null : stage.stageIndex - 1,
     selected: false,
     onTap: _noop,
     weather: weather,

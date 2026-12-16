@@ -4,10 +4,12 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/features/routes/domain/route_climbs.dart';
 import 'package:pedalons/features/routes/presentation/widgets/route_climbs_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/localization.dart';
+import 'two_track_route.dart';
 
 /// S13/S25 — une montée porte le nom du waypoint posé à son sommet
 /// (`ClimbDto.name`, docs/LEDGER_*.md API-10) ; sans lui, « Montée N ».
@@ -27,7 +29,7 @@ void main() {
     name: name,
   );
 
-  Future<void> pumpSection(WidgetTester tester, List<ClimbDto> climbs) async {
+  Future<void> pumpRefs(WidgetTester tester, List<RouteClimbRef> refs) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
@@ -36,15 +38,26 @@ void main() {
         child: MaterialApp(
           theme: PedalonsTheme.build(Brightness.light),
           home: Scaffold(
-            body: SingleChildScrollView(
-              child: RouteClimbsSection(climbs: climbs),
-            ),
+            body: SingleChildScrollView(child: RouteClimbsSection(refs: refs)),
           ),
         ),
       ),
     );
     await tester.pump();
   }
+
+  Future<void> pumpSection(WidgetTester tester, List<ClimbDto> climbs) =>
+      pumpRefs(tester, <RouteClimbRef>[
+        for (int i = 0; i < climbs.length; i++)
+          RouteClimbRef(number: i + 1, trackIndex: 0, climb: climbs[i]),
+      ]);
+
+  testWidgets('les km se comptent depuis le départ du parcours (MOB-265)', (
+    WidgetTester tester,
+  ) async {
+    await pumpRefs(tester, routeClimbRefs(twoTracks()));
+    expect(find.textContaining(kTwoTrackClimbRange), findsOneWidget);
+  });
 
   testWidgets('une montée nommée rend son nom, les autres leur numéro', (
     WidgetTester tester,
