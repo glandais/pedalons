@@ -19,6 +19,7 @@ import { useWaypointSelection } from '@/hooks/useWaypointSelection'
 import { useWindColorMode } from '@/hooks/useWindColorMode'
 import { useUnits } from '@/hooks/useUnits'
 import { scrollBehavior, useClimbView } from '@/hooks/useClimbView'
+import { HEADER_OFFSET } from '@/hooks/useScrollToListTop'
 import { ClimbDetail } from './climbs/ClimbDetail'
 import { ClimbList } from './climbs/ClimbList'
 import { CLIMB_PANEL_WIDE, ClimbPanel } from './climbs/ClimbPanel'
@@ -91,7 +92,14 @@ export function RouteDetailView({
   return (
     <Stack>
       {/* Interactive Map with Elevation Chart */}
-      <Group ref={mapBoxRef} wrap="nowrap" align="stretch" gap="md">
+      {/* Scrolled to when a climb or a waypoint of the lists is chosen: under the sticky header, not behind */}
+      <Group
+        ref={mapBoxRef}
+        wrap="nowrap"
+        align="stretch"
+        gap="md"
+        style={{ scrollMarginTop: HEADER_OFFSET }}
+      >
         <Box style={{ flex: 1, minWidth: 0 }}>
           <ErrorBoundary variant="inline">
             <DeferredMap height={framedMapWithProfileHeight(mapHeight)}>

@@ -2,6 +2,7 @@ import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconChevronRight } from '@tabler/icons-react'
 import { Box, Group, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { HEADER_OFFSET } from '@/hooks/useScrollToListTop'
 import { useUnits } from '@/hooks/useUnits'
 import type { ClimbRef } from '@/lib/climbSections'
 import { ClimbCategoryBadge } from './ClimbCategoryBadge'
@@ -13,15 +14,21 @@ interface ClimbListProps {
   onOpen: (number: number) => void
   /** The section, for the page to bring into view when the detail closes. */
   sectionRef?: Ref<HTMLDivElement>
-  /** Room the page's sticky bar takes, so the section is not scrolled under it. */
-  scrollMarginTop?: string
+  /** Room the page's sticky bar takes, so the section is not scrolled under it. Default: the header's. */
+  scrollMarginTop?: string | number
 }
 
 /**
  * The climbs of a route, compact, on its page. Each row opens the climb's detail (ledger WEB-339):
  * a button, so the keyboard and assistive technology reach it.
  */
-export function ClimbList({ refs, open, onOpen, sectionRef, scrollMarginTop }: ClimbListProps) {
+export function ClimbList({
+  refs,
+  open,
+  onOpen,
+  sectionRef,
+  scrollMarginTop = HEADER_OFFSET,
+}: ClimbListProps) {
   const { t } = useTranslation()
   const { elevation, formatDistance, config, grade } = useUnits()
   if (refs.length === 0) return null

@@ -102,7 +102,12 @@ export function ClimbPanel({
       size="auto"
       withCloseButton={false}
       title={<VisuallyHidden>{label}</VisuallyHidden>}
-      styles={{ content: { maxHeight: '85dvh' }, header: { minHeight: 0, padding: 0 } }}
+      styles={{
+        content: { maxHeight: '85dvh' },
+        header: { minHeight: 0, padding: 0 },
+        // Room for the focus ring of « ← Montées », the sheet's first control
+        body: { paddingTop: 'var(--mantine-spacing-md)' },
+      }}
     >
       <div data-testid="climb-panel">{children}</div>
     </Drawer>
