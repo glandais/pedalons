@@ -16,7 +16,8 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * What a team webhook receives, in the shape its URL calls for — see {@link TeamWebhookKind}. Texts
- * are the same as the e-mail's and the push's, in the webhook's language.
+ * are the webhook's own where {@code TYPE.webhook.*} keys exist (NOTIF-21), else the e-mail's,
+ * in the webhook's language.
  */
 @ApplicationScoped
 public class TeamWebhookMessages {
@@ -41,7 +42,7 @@ public class TeamWebhookMessages {
     String teamName = Objects.requireNonNull(event.getTeamName());
     String subjectName = Objects.requireNonNull(event.getSubjectName());
     NotificationTexts.Rendered rendered =
-        texts.render(
+        texts.renderForWebhook(
             event.getType(),
             language,
             zones,
@@ -51,7 +52,10 @@ public class TeamWebhookMessages {
             event.getSubjectDateTime(),
             event.getExcerpt(),
             Objects.requireNonNull(event.getSiteName()),
-            webhookChanges(event));
+            webhookChanges(event),
+            event.getSubjectEndDate());
+    java.util.List<String> groups = announcedGroups(event);
+    String groupsLine = groups.size() >= 2 ? texts.webhookGroupsLine(language, groups) : null;
     String link =
         event.getBaseUrl()
             + NotificationLinks.subjectPath(
@@ -59,9 +63,12 @@ public class TeamWebhookMessages {
                 Objects.requireNonNull(event.getTeamSlug()),
                 Objects.requireNonNull(event.getSubjectSlug()));
     return switch (TeamWebhookKind.of(url)) {
-      case SLACK -> slack(rendered.title(), rendered.body(), link, rendered.cta());
-      case MATTERMOST -> mattermost(rendered.title(), rendered.body(), link, rendered.cta());
-      case DISCORD -> discord(rendered.title(), rendered.body(), link);
+      case SLACK ->
+          slack(rendered.title(), withGroups(rendered.body(), groupsLine), link, rendered.cta());
+      case MATTERMOST ->
+          mattermost(
+              rendered.title(), withGroups(rendered.body(), groupsLine), link, rendered.cta());
+      case DISCORD -> discord(rendered.title(), withGroups(rendered.body(), groupsLine), link);
       case GENERIC -> {
         ObjectNode root = objectMapper.createObjectNode();
         root.put("type", event.getType().name());
@@ -80,6 +87,13 @@ public class TeamWebhookMessages {
         subject.put(
             "timezone", event.getSubjectDateTime() == null ? null : zones.subject().getId());
         subject.put("url", link);
+        if (!groups.isEmpty()) {
+          ArrayNode names = subject.putArray("groups");
+          groups.forEach(names::add);
+        }
+        if (event.getSubjectEndDate() != null) {
+          subject.put("endDate", event.getSubjectEndDate().toString());
+        }
         root.put("actorName", event.getActorName());
         ArrayNode changes = root.putArray("changes");
         for (NotificationChange change : webhookChanges(event)) {
@@ -90,6 +104,20 @@ public class TeamWebhookMessages {
         yield write(root);
       }
     };
+  }
+
+  /**
+   * The group names a new ride's announcement lists; empty for any other type and for an event
+   * fanned out before they were frozen.
+   */
+  private static java.util.List<String> announcedGroups(NotificationEventEntry event) {
+    return event.getType() == fr.pedalons.enums.NotificationType.RIDE_PUBLISHED
+        ? event.groupNameList()
+        : java.util.List.of();
+  }
+
+  private static String withGroups(String body, @Nullable String groupsLine) {
+    return groupsLine == null ? body : body + "\n" + groupsLine;
   }
 
   /**

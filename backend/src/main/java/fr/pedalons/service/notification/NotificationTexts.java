@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -157,6 +158,77 @@ public class NotificationTexts {
       @Nullable String excerpt,
       String siteName,
       List<NotificationChange> changes) {
+    return render(
+        type,
+        languageTag,
+        zones,
+        actorName,
+        teamName,
+        subjectName,
+        subjectDateTime,
+        excerpt,
+        siteName,
+        changes,
+        false,
+        null);
+  }
+
+  /**
+   * The wording of the team's channel (docs/LEDGER_*.md NOTIF-21): read by everyone, so it never
+   * says « vous » and a publication names no author. Each text is looked up from the most specific
+   * key to the common one — {@code TYPE.webhook.key.noEnd} (a trip whose end is unknown or the
+   * day it leaves), {@code TYPE.webhook.key.VARIANT}, {@code TYPE.webhook.key}, then the
+   * e-mail's own {@code TYPE.key.VARIANT} and {@code TYPE.key}. {@code endDate} fills {@code
+   * {end}} for a trip. The {@code change.*} clauses stay common.
+   */
+  public Rendered renderForWebhook(
+      NotificationType type,
+      @Nullable String languageTag,
+      Zones zones,
+      @Nullable String actorName,
+      String teamName,
+      String subjectName,
+      @Nullable Instant subjectDateTime,
+      @Nullable String excerpt,
+      String siteName,
+      List<NotificationChange> changes,
+      @Nullable LocalDate endDate) {
+    return render(
+        type,
+        languageTag,
+        zones,
+        actorName,
+        teamName,
+        subjectName,
+        subjectDateTime,
+        excerpt,
+        siteName,
+        changes,
+        true,
+        endDate);
+  }
+
+  /** The groups line of a new ride's announcement: « Groupes : G1, G2 ». */
+  public String webhookGroupsLine(@Nullable String languageTag, List<String> groups) {
+    return fill(
+        bundle(language(languageTag)),
+        "webhook.groups",
+        Map.of("groups", String.join(", ", groups)));
+  }
+
+  private Rendered render(
+      NotificationType type,
+      @Nullable String languageTag,
+      Zones zones,
+      @Nullable String actorName,
+      String teamName,
+      String subjectName,
+      @Nullable Instant subjectDateTime,
+      @Nullable String excerpt,
+      String siteName,
+      List<NotificationChange> changes,
+      boolean webhook,
+      @Nullable LocalDate endDate) {
     String language = language(languageTag);
     Properties texts = bundle(language);
     Instant now = clock.instant();
@@ -164,6 +236,7 @@ public class NotificationTexts {
     values.put("actor", actorName != null ? actorName : teamName);
     values.put("team", teamName);
     values.put("subject", subjectName);
+    values.put("end", endDate == null ? "" : formatDay(endDate, language, zones.subject(), now));
     if (subjectDateTime == null) {
       values.put("date", "");
       values.put("when", "");
@@ -173,6 +246,19 @@ public class NotificationTexts {
       values.put("when", formatDeparture(subjectDateTime, language, zones.subject(), now));
       values.put("soon", formatSoon(subjectDateTime, language, zones.subject(), now));
     }
+    boolean abroad =
+        subjectDateTime != null
+            && !ZoneLabels.sameOffsetAt(subjectDateTime, zones.subject(), zones.reference());
+    values.put(
+        "zone",
+        abroad
+            ? fill(
+                texts,
+                "zone.name",
+                Map.of(
+                    "city", ZoneLabels.cityName(zones.subject().getId(), language),
+                    "ofCity", ZoneLabels.cityOf(zones.subject().getId(), language)))
+            : "");
     values.put("excerpt", excerpt != null ? excerpt : "");
     values.put("site", siteName);
     // Each change is a clause of its own, filled with the same values, then the clauses joined.
@@ -184,17 +270,67 @@ public class NotificationTexts {
     String prefix = type.name() + ".";
     // A new time is news enough to lead the title: RIDE_UPDATED.title.DATE_TIME over .title.
     String variant = changes.contains(NotificationChange.DATE_TIME) ? ".DATE_TIME" : "";
-    String title = fill(texts, variantKey(texts, prefix + "title", variant), values);
+    boolean noEnd = endDate == null;
+    String abroadTag = abroad ? ".ABROAD" : "";
+    String title =
+        fill(texts, key(texts, prefix, "title", variant, webhook, noEnd, abroadTag), values);
     return new Rendered(
-        fill(texts, variantKey(texts, prefix + "subject", variant), values),
+        fill(texts, key(texts, prefix, "subject", variant, webhook, noEnd, abroadTag), values),
         title,
-        fill(texts, prefix + "body", values),
-        fill(texts, prefix + "cta", values),
+        fill(texts, key(texts, prefix, "body", variant, webhook, noEnd, abroadTag), values),
+        fill(texts, key(texts, prefix, "cta", variant, webhook, noEnd, abroadTag), values),
         isRendezvous(type) && subjectDateTime != null ? fill(texts, "heading", values) : title);
   }
 
-  private static String variantKey(Properties texts, String key, String variant) {
-    return !variant.isEmpty() && texts.getProperty(key + variant) != null ? key + variant : key;
+  /**
+   * The first existing key, most specific first: for the webhook, when the rendezvous is in a zone
+   * other than the team's, {@code P.webhook.name.noEnd.ABROAD} then {@code P.webhook.name.ABROAD}
+   * (they carry {@code {zone}}, a body without {@code {date}} having no other room to name it);
+   * then {@code P.webhook.name.noEnd},
+   * {@code P.webhook.name.VARIANT}, {@code P.webhook.name}; then, always, {@code P.name.VARIANT}
+   * and {@code P.name}.
+   */
+  private static String key(
+      Properties texts,
+      String prefix,
+      String name,
+      String variant,
+      boolean webhook,
+      boolean noEnd,
+      String abroadTag) {
+    List<String> candidates = new java.util.ArrayList<>();
+    if (webhook) {
+      String own = prefix + "webhook." + name;
+      if (!abroadTag.isEmpty()) {
+        if (noEnd) {
+          candidates.add(own + ".noEnd" + abroadTag);
+        }
+        candidates.add(own + abroadTag);
+      }
+      if (noEnd) {
+        candidates.add(own + ".noEnd");
+      }
+      if (!variant.isEmpty()) {
+        candidates.add(own + variant);
+      }
+      candidates.add(own);
+    }
+    if (!variant.isEmpty()) {
+      candidates.add(prefix + name + variant);
+    }
+    candidates.add(prefix + name);
+    for (String candidate : candidates) {
+      if (texts.getProperty(candidate) != null) {
+        return candidate;
+      }
+    }
+    return prefix + name;
+  }
+
+  /** A day alone, as {@link #formatDeparture} writes it, in the subject's zone: « sam. 12 avr. ». */
+  static String formatDay(LocalDate day, String language, ZoneId zone, Instant now) {
+    boolean thisYear = day.getYear() == now.atZone(zone).getYear();
+    return (thisYear ? DAY_FORMATS : DAY_WITH_YEAR_FORMATS).get(language).format(day);
   }
 
   /**
@@ -404,7 +540,8 @@ public class NotificationTexts {
           "digest.title",
           "digest.intro",
           "webhook.test.title",
-          "webhook.test.body"
+          "webhook.test.body",
+          "webhook.groups"
         }) {
       if (texts.getProperty(key) == null) {
         return false;

@@ -3,7 +3,7 @@ id: NOTIF-21
 title: "Le webhook d'équipe parle au canal avec les phrases de l'e-mail d'une personne inscrite"
 status: open
 size: "S"
-kind: code
+kind: recette
 priority: P2
 e2e: none
 recette: prod:todo
@@ -39,3 +39,17 @@ en double), en français et en anglais, épicènes. Les clauses `change.*` ne di
 restent communes. Un test unitaire par type relayé dans `NotificationPhase5UnitTest` (aucun ne couvre
 aujourd'hui le texte webhook d'une annulation ou d'une modification), puis un coup d'œil au canal
 de recette.
+
+## Codé le 16 décembre 2026 (branche `feat/webhook-annonces`)
+
+`NotificationTexts.renderForWebhook` lit `<TYPE>.webhook.*` avant les clés communes (ordre :
+webhook + `.noEnd`, webhook + `.ABROAD`, webhook + variante `.DATE_TIME`, webhook, puis les clés
+communes) ; l'e-mail, le push et la boîte ne changent pas. Textes fr/en sans « vous » ni auteur :
+« Nouvelle sortie publiée. », « Nouveau voyage publié, jusqu'au {end}. », « « {subject} » vient
+d'être publié. », « La sortie du {date} est annulée. », « Le voyage du {date} est annulé. »,
+« Cette sortie a changé : {changes}. ». La date ne figure plus qu'au titre ; la zone, que le titre
+ne nomme jamais, revient dans le texte (`.ABROAD`, « (heure de Tokyo) ») quand l'écart avec l'équipe
+le demande. Décision : une publication reste annoncée sans auteur (`0ab444d60`). Tests verts le 16 décembre 2026 (les trois classes, 83 tests) :
+  `NotificationPhase5UnitTest.webhook_*`, `NotificationPhase5Test.webhook_relaysAnnouncements_inTheFormatOfItsUrl`
+et `webhook_writesTheRideInItsZone_namedWhenNotTheTeams` mis à jour, `NotificationTextsTest` (parité
+des bundles). Reste : la recette en production dans le canal Mattermost (`NOTIF-1`).

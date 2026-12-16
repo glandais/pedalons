@@ -318,6 +318,8 @@ public class NotificationDispatchService {
     entry.setSubjectTimezone(resolution.subjectTimezone());
     entry.setExcerpt(resolution.excerpt());
     entry.setChangeList(resolution.changes());
+    entry.setGroupNameList(resolution.groupNames());
+    entry.setSubjectEndDate(resolution.endDate());
     // A publication speaks for the team: the API never names its author, so neither does its
     // announcement. The actor id stays — it still keeps the publisher out of the audience.
     if (entry.getActorId() != null && !PUBLISHED_TYPES.contains(entry.getType())) {

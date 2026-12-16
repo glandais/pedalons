@@ -8,6 +8,8 @@ import fr.pedalons.infrastructure.hibernate.JsonNodeMutabilityPlan;
 import fr.pedalons.infrastructure.hibernate.Tsid;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -19,6 +21,8 @@ import org.hibernate.annotations.Mutability;
 import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * One business event waiting to be — or having been — turned into notifications: the outbox.
@@ -190,6 +194,47 @@ public class NotificationEventEntry {
 
   public void setChangeList(List<NotificationChange> list) {
     this.changes = joinChanges(list);
+  }
+
+  /**
+   * A ride's group names, in the ride's display order, as a JSON array of strings — frozen for the
+   * team webhook's announcement of a new ride (docs/LEDGER_*.md NOTIF-22). Null: not frozen, on a
+   * row fanned out before the column existed or for any other type.
+   */
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Mutability(JsonNodeMutabilityPlan.class)
+  @Column(name = "group_names", columnDefinition = "jsonb")
+  private @Nullable JsonNode groupNames;
+
+  /**
+   * The last day of a trip, in the subject's zone, frozen for its announcement; null when unknown
+   * or when it is the day the trip leaves.
+   */
+  @Column(name = "subject_end_date")
+  private @Nullable LocalDate subjectEndDate;
+
+  /** The frozen group names; empty when none were frozen. */
+  public List<String> groupNameList() {
+    if (groupNames == null || !groupNames.isArray()) {
+      return List.of();
+    }
+    List<String> names = new ArrayList<>();
+    for (JsonNode name : groupNames) {
+      if (name.isString()) {
+        names.add(name.asString());
+      }
+    }
+    return List.copyOf(names);
+  }
+
+  public void setGroupNameList(List<String> names) {
+    if (names.isEmpty()) {
+      this.groupNames = null;
+      return;
+    }
+    ArrayNode array = JsonNodeFactory.instance.arrayNode();
+    names.forEach(array::add);
+    this.groupNames = array;
   }
 
   @Version private Long version;

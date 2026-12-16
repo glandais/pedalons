@@ -47,7 +47,10 @@ import fr.pedalons.service.notification.event.TripPublished;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -134,7 +137,17 @@ public class NotificationRecipientResolver {
        * When the notification stops counting as unread whatever its type says: an invitation's own
        * end (docs/LEDGER_*.md NOTIF-18). Null: the type decides.
        */
-      @Nullable Instant expiresAt) {
+      @Nullable Instant expiresAt,
+      /**
+       * A ride's group names in the ride's display order, frozen for the team webhook's
+       * announcement (docs/LEDGER_*.md NOTIF-22); empty for any other subject.
+       */
+      List<String> groupNames,
+      /**
+       * The last day of a trip, in its own zone, when it is not the day it leaves; null otherwise
+       * (docs/LEDGER_*.md NOTIF-22).
+       */
+      @Nullable LocalDate endDate) {
 
     Resolution(
         Team team,
@@ -159,7 +172,29 @@ public class NotificationRecipientResolver {
           Map.of(),
           true,
           Map.of(),
+          null,
+          List.of(),
           null);
+    }
+
+    /** The same, with what the team webhook's announcement adds. */
+    Resolution withWebhookDetails(List<String> names, @Nullable LocalDate end) {
+      return new Resolution(
+          team,
+          subjectType,
+          subjectSlug,
+          subjectName,
+          subjectDateTime,
+          subjectTimezone,
+          excerpt,
+          changes,
+          recipients,
+          recipientDateTimes,
+          relayedToTeam,
+          recipientChanges,
+          expiresAt,
+          names,
+          end);
     }
 
     /** The same, no longer counted as unread from {@code expiry} on. */
@@ -177,7 +212,9 @@ public class NotificationRecipientResolver {
           recipientDateTimes,
           relayedToTeam,
           recipientChanges,
-          expiry);
+          expiry,
+          groupNames,
+          endDate);
     }
 
     /** The same, about another start: the one every recipient shares, a group's. */
@@ -195,7 +232,9 @@ public class NotificationRecipientResolver {
           recipientDateTimes,
           relayedToTeam,
           recipientChanges,
-          expiresAt);
+          expiresAt,
+          groupNames,
+          endDate);
     }
 
     /** The start each recipient reads: their own if they have one, else the subject's. */
@@ -228,12 +267,16 @@ public class NotificationRecipientResolver {
     return switch (event) {
       case RidePublished e ->
           live(rideRepository.findById(e.rideId()), Status.PUBLISHED, now)
-              .map(ride -> toTeam(ride, NotificationSubjectType.RIDE));
+              .map(ride ->
+                  toTeam(ride, NotificationSubjectType.RIDE)
+                      .withWebhookDetails(groupNames(ride), null));
       case RideCancelled e ->
           live(rideRepository.findById(e.rideId()), Status.CANCELLED, now).map(this::toRegistered);
       case TripPublished e ->
           live(tripRepository.findById(e.tripId()), Status.PUBLISHED, now)
-              .map(trip -> toTeam(trip, NotificationSubjectType.TRIP));
+              .map(trip ->
+                  toTeam(trip, NotificationSubjectType.TRIP)
+                      .withWebhookDetails(List.of(), endDate(trip)));
       case TripCancelled e ->
           live(tripRepository.findById(e.tripId()), Status.CANCELLED, now)
               .map(trip ->
@@ -266,6 +309,28 @@ public class NotificationRecipientResolver {
       case TeamInvited e -> resolveInvitation(invitationRepository.findById(e.invitationId()));
       case ContentReported e -> resolveReport(contentReportRepository.findById(e.reportId()));
     };
+  }
+
+  /** The ride's group names, in the order the API lists its groups (RideDto sorts on it). */
+  private static List<String> groupNames(Ride ride) {
+    return ride.getGroups().stream()
+        .sorted(Comparator.comparingInt(RideGroup::getSortOrder))
+        .map(RideGroup::getName)
+        .toList();
+  }
+
+  /**
+   * The day the trip's last live stage leaves, in the trip's zone; null without stage or when it is
+   * the day the trip leaves.
+   */
+  private static @Nullable LocalDate endDate(Trip trip) {
+    ZoneId zone = trip.zone();
+    return trip.getStages().stream()
+        .filter(s -> !s.isDeleted())
+        .map(s -> s.getDateTime().atZone(zone).toLocalDate())
+        .max(Comparator.naturalOrder())
+        .filter(end -> !end.equals(trip.getDateTime().atZone(zone).toLocalDate()))
+        .orElse(null);
   }
 
   private Resolution toTeam(TeamEntity subject, NotificationSubjectType type) {
@@ -302,6 +367,8 @@ public class NotificationRecipientResolver {
         ownStarts(ride, registered),
         true,
         Map.of(),
+        null,
+        List.of(),
         null);
   }
 
@@ -424,6 +491,8 @@ public class NotificationRecipientResolver {
             base.recipientDateTimes(),
             rideMoved || placeMoved,
             recipientChanges,
+            null,
+            List.of(),
             null));
   }
 

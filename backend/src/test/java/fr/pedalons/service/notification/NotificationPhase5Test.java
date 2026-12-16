@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -41,6 +42,7 @@ import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.webhook.WebhookHttpClient;
 import fr.pedalons.service.notification.event.RideUpdated;
+import fr.pedalons.service.notification.event.TripPublished;
 import fr.pedalons.util.NotificationTestData;
 import fr.pedalons.util.WallTimes;
 import io.quarkus.mailer.Mail;
@@ -1186,7 +1188,8 @@ class NotificationPhase5Test extends AbstractResourceTest {
             argThat((String json) ->
                 json.startsWith("{\"text\":\"*")
                     && json.contains(" : Sortie du dimanche*")
-                    && json.contains("Nouvelle sortie publiée par")));
+                    && json.contains("Nouvelle sortie publiée.")
+                    && !json.contains("publiée par")));
   }
 
   /**
@@ -1210,6 +1213,10 @@ class NotificationPhase5Test extends AbstractResourceTest {
             .findFirst()
             .orElseThrow();
     assertEquals("Asia/Tokyo", event.getSubjectTimezone());
+    // The group names are frozen with the event at the fan-out (NOTIF-22); a trip-only field is
+    // not.
+    assertEquals(List.of("G1"), event.groupNameList());
+    assertNull(event.getSubjectEndDate());
 
     assertEquals(1, webhookDeliveryService.sendDue());
     verify(webhookHttp)
@@ -1217,8 +1224,73 @@ class NotificationPhase5Test extends AbstractResourceTest {
             any(),
             argThat((String json) ->
                 json.contains("\"timezone\":\"Asia/Tokyo\"")
-                    && json.contains(", heure de Tokyo")
+                    && json.contains("heure de Tokyo")
                     && !json.contains("chez vous")));
+  }
+
+  /**
+   * A trip's end is frozen at fan-out: its last live stage's day in the trip's zone, a deleted
+   * stage not counting (NOTIF-22); a trip has no group names.
+   */
+  @Test
+  void webhook_freezesATripsEndDate_atFanOut() {
+    saveWebhook(USER1, "https://example.org/hook", 200);
+    Trip trip = dataService.createTrip(team1, user1, "Voyage", nextWeek);
+    Instant last = nextWeek.plus(3, ChronoUnit.DAYS);
+    dataService.createTripStage(user1, trip, "Etape 1", nextWeek);
+    dataService.createTripStage(user1, trip, "Etape 2", last);
+    TripStage gone =
+        dataService.createTripStage(user1, trip, "Etape 3", nextWeek.plus(9, ChronoUnit.DAYS));
+    dataService.deleteTripStage(gone);
+    QuarkusTransaction.requiringNew()
+        .run(() -> publisher.publish(new TripPublished(trip.getId()), team1, user1, Duration.ZERO));
+    notifications.makeEventsDue();
+    drain();
+
+    NotificationEventEntry event =
+        notifications.eventEntries().stream()
+            .filter(e -> e.getType() == NotificationType.TRIP_PUBLISHED)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(
+        last.atZone(java.time.ZoneId.of(event.getSubjectTimezone())).toLocalDate(),
+        event.getSubjectEndDate());
+    assertTrue(event.groupNameList().isEmpty());
+  }
+
+  /** The groups are frozen in the rides's display order, not alphabetical (NOTIF-22). */
+  @Test
+  void webhook_freezesGroupNames_inDisplayOrder() {
+    saveWebhook(USER1, "https://example.org/hook", 200);
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .contentType("application/json")
+        .body(
+            new RideRequest(
+                "Sortie",
+                MediaDto.builder().build(),
+                wall(nextWeek),
+                Status.PUBLISHED,
+                Visibility.PUBLIC,
+                null,
+                null,
+                null,
+                List.of(
+                    new GroupRequest(null, "Zèbres", null, null, null, null),
+                    new GroupRequest(null, "Alpha", null, null, null, null)),
+                null))
+        .when()
+        .post("/api/teams/" + team1Slug + "/rides")
+        .then()
+        .statusCode(201);
+    drain();
+    NotificationEventEntry event =
+        notifications.eventEntries().stream()
+            .filter(e -> e.getType() == NotificationType.RIDE_PUBLISHED)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(List.of("Zèbres", "Alpha"), event.groupNameList());
   }
 
   @Test
