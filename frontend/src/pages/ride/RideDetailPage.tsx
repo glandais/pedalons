@@ -153,8 +153,8 @@ export function RideDetailPage() {
   // colour, the bar in front of their names. Must be before early returns to maintain hook order.
   const {
     items: mapItems,
-    itemIdByGroupId,
-    indexByGroupId: trackIndexes,
+    itemIdByChildId: itemIdByGroupId,
+    indexByChildId: trackIndexes,
   } = useMemo(() => rideMapRoutes(ride), [ride])
   const palette = useMapPalette()
   const trackStrokeOf = (groupId: string) => {

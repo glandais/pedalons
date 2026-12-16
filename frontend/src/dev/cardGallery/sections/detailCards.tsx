@@ -34,7 +34,7 @@ function GroupCards({
   fullOn?: string
 }) {
   const { t } = useTranslation()
-  const { indexByGroupId } = useMemo(() => rideMapRoutes(theRide), [theRide])
+  const { indexByChildId } = useMemo(() => rideMapRoutes(theRide), [theRide])
   const groups = only
     ? theRide.groups.filter((g) => g.name === only.name).map(only.reshape ?? ((g) => g))
     : groupsRegisteredFirst(theRide.groups, theRide.registeredGroupId)
@@ -54,7 +54,7 @@ function GroupCards({
             showStartTime={someGroupLeavesAtOwnTime(theRide.groups, theRide.dateTime)}
             teamSlug={VCM_SLUG}
             rideSlug={theRide.slug}
-            trackStroke={strokeOf(indexByGroupId.get(group.id))}
+            trackStroke={strokeOf(indexByChildId.get(group.id))}
             weatherLeg={withWeather ? weatherLeg(group) : undefined}
             action={groupAction(theRide, group)}
             canSwitch={canSwitchTo(theRide, group)}

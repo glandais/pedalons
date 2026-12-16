@@ -62,10 +62,10 @@ export interface MapItemWind {
  * wind forecast — a stage gone, beyond the horizon or without a route has none, and its trace keeps
  * the line's default colour.
  *
- * A trip drawn on its own route (`trip.routeSlug`) has a single trace: it takes the single leg of a
- * trip without stages (no `stageId`, the trip's route at its own time). Its stages, if it has any,
- * are forecast along *their* routes, which the overview does not draw — so none of them is laid on
- * the trip's line, where its distances would land anywhere.
+ * A trip without stages drawn on its own route (`trip.routeSlug`) has a single trace: it takes the
+ * single leg of a trip without stages (no `stageId`, the trip's route at its own time). With
+ * stages, the stages are what the map draws (`tripMapStages`, WEB-329), each with its own leg: the
+ * trip's own route counts for nothing.
  */
 export function tripMapWinds(
   trip: TripDto,
@@ -73,7 +73,7 @@ export function tripMapWinds(
 ): Map<string, MapItemWind> {
   const winds = new Map<string, MapItemWind>()
   if (!weather || !tripOffersWind(trip)) return winds
-  if (trip.routeSlug) {
+  if ((trip.stages ?? []).length === 0 && trip.routeSlug) {
     const only = weather.stages.length === 1 ? weather.stages[0] : undefined
     if (only && !only.stageId && hasWindForecast(only.leg)) {
       winds.set(trip.id, { leg: only.leg, timezone: trip.timezone })

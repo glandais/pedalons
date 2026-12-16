@@ -124,8 +124,8 @@ describe('tripMapWinds (WEB-118)', () => {
       leg: single.stages[0].leg,
       timezone: 'Europe/Paris',
     })
-    // A trip drawn on its route but forecast stage by stage, along routes the map does not draw
-    expect(tripMapWinds(trip({ routeSlug: 'grand-tour' }), tripWeather).size).toBe(0)
+    // With stages, the stages are what is drawn: their legs, on their routes (WEB-329)
+    expect(tripMapWinds(trip({ routeSlug: 'grand-tour' }), tripWeather).size).toBe(2)
   })
 })
 

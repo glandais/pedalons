@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -21,6 +21,7 @@ const state = vi.hoisted(() => ({
   weather: undefined as unknown,
   section: undefined as Record<string, unknown> | undefined,
   map: undefined as Record<string, unknown> | undefined,
+  overview: undefined as Record<string, any> | undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
   routes: new Map<string, RouteDetailDto>(),
   teamLoading: false,
   stageRoute: undefined as unknown,
@@ -56,7 +57,10 @@ vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ isAuthenticated: true, user: { id: 'u' } }),
 }))
 vi.mock('@/components/trip/TripOverviewMap', () => ({
-  TripOverviewMap: () => <div data-testid="trip-overview-map" />,
+  TripOverviewMap: (props: Record<string, unknown>) => {
+    state.overview = props
+    return <div data-testid="trip-overview-map" />
+  },
 }))
 vi.mock('@/components/route/RouteMapPanel', () => ({
   RouteMapPanel: (props: Record<string, unknown>) => {
@@ -374,7 +378,28 @@ describe('TripDetailPage — a lone route drawn like a solo ride (WEB-324)', () 
     expect(state.map?.onSelectCheckpoint).toBeTypeOf('function')
   })
 
-  it('keeps the overview map for a trip of several stages, and for a stage without a route', () => {
+  it("draws a trip of one stage on its stage's route even when the trip has its own (WEB-329)", () => {
+    state.trip = { ...trip(['s1']), routeSlug: 'mon-parcours' }
+    state.weather = undefined
+    state.routes = new Map([['rs1', route]])
+    renderPage()
+    expect(screen.getByTestId('route-map-panel')).toBeTruthy()
+    expect(state.map?.routeSlug).toBe('rs1')
+    const actions = screen.getByTestId('detail-header-actions')
+    expect(within(actions).getByTestId('gps-button').getAttribute('data-route')).toBe('rs1')
+  })
+
+  it('gives no colour in the bar to a stage without a route (WEB-329)', () => {
+    state.weather = undefined
+    const base = trip(['s1', 's2'])
+    state.trip = { ...base, stages: [base.stages[0], { ...base.stages[1], route: undefined }] }
+    renderPage()
+    const [first, second] = screen.getAllByTestId('stage-bar-item')
+    expect(first.firstElementChild?.classList.contains('group-bar-text')).toBe(false)
+    expect(second.firstElementChild?.classList.contains('group-bar-text')).toBe(true)
+  })
+
+  it('keeps the overview map for a trip of several stages, and none for a lone stage without route', () => {
     state.weather = undefined
     state.trip = trip(['s1', 's2'])
     renderPage()
@@ -384,8 +409,10 @@ describe('TripDetailPage — a lone route drawn like a solo ride (WEB-324)', () 
 
     const base = trip(['s1'])
     state.trip = { ...base, stages: [{ ...base.stages[0], route: undefined }] }
-    renderPage()
+    const { container } = renderPage()
     expect(screen.queryByTestId('route-map-panel')).toBeNull()
+    expect(screen.queryByTestId('trip-overview-map')).toBeNull()
+    expect(container.querySelector('.detail-layout--no-map')).toBeTruthy()
   })
 })
 
@@ -426,7 +453,8 @@ function resetStageState() {
   state.weather = stageWeatherOf()
   state.section = undefined
   state.map = undefined
-  state.routes = new Map()
+  state.overview = undefined
+  state.routes = new Map([['aller', { slug: 'aller', name: 'Bulk' } as RouteDetailDto]])
   state.teamLoading = false
   state.stageRoute = { slug: 'aller', name: 'Aller' } as RouteDetailDto
   state.comments = undefined
@@ -569,17 +597,22 @@ describe("TripDetailPage — the Météo mode of a stage's map (WEB-118, WEB-329
   beforeEach(resetStageState)
   afterEach(cleanup)
 
-  const fullscreen = (color: string) => (state.map!.fullscreenPath as (c: string) => string)(color)
+  const layer = () => state.overview!.layerStage
+  const fullscreen = (color: string) => layer().fullscreenPath(color) as string
 
   it("hands its map the stage's own route read, its leg in the stage's zone, with the credit", () => {
     state.routes = new Map([['aller', { slug: 'aller', name: 'Bulk' } as RouteDetailDto]])
     renderPage(STAGE_1)
-    expect(screen.getByTestId('route-map-panel')).toBeTruthy()
-    expect(state.map?.route).toBe(state.stageRoute)
-    expect(state.map?.leg).toBe((state.weather as TripWeatherDto).stages[0].leg)
-    expect(state.map?.attribution).toEqual((state.weather as TripWeatherDto).attribution)
-    expect(state.map?.timezone).toBe('Europe/Lisbon')
-    expect(state.map?.subject).toBe('stage')
+    expect(screen.getByTestId('trip-overview-map')).toBeTruthy()
+    expect(screen.queryByTestId('route-map-panel')).toBeNull()
+    expect(state.overview?.staged).toBe(true)
+    expect(layer().route).toBe(state.stageRoute)
+    expect(layer().leg).toBe((state.weather as TripWeatherDto).stages[0].leg)
+    expect(state.overview?.weather?.attribution).toEqual(
+      (state.weather as TripWeatherDto).attribution
+    )
+    expect(state.overview?.timezone).toBe('Europe/Lisbon')
+    expect(state.overview?.subject).toBeUndefined()
   })
 
   it("opens the stage's fullscreen map in the mode its line is in", () => {
@@ -591,13 +624,19 @@ describe("TripDetailPage — the Météo mode of a stage's map (WEB-118, WEB-329
   it('offers no Météo mode for a stage gone, nor on a cancelled trip', () => {
     state.weather = stageWeatherOf(weatherLeg(undefined, { status: WeatherStatus.OUT_OF_RANGE }))
     renderPage(STAGE_1)
-    expect(state.map?.leg).toBeUndefined()
-    expect(state.map?.attribution).toBeUndefined()
+    expect(layer().leg).toBeUndefined()
     cleanup()
     state.weather = stageWeatherOf()
     state.trip = twoStages({ status: Status.CANCELLED })
     renderPage(STAGE_1)
-    expect(state.map?.leg).toBeUndefined()
+    expect(layer().leg).toBeUndefined()
+  })
+
+  it("shares the map's point with the stage's « Heure par heure » (WEB-117)", () => {
+    renderPage(STAGE_1)
+    expect(state.overview?.selectedCheckpoint).toBeNull()
+    act(() => state.overview!.onSelectCheckpoint(1))
+    expect(state.section?.selection).toMatchObject({ position: 1, fromMap: true })
   })
 })
 
@@ -650,6 +689,38 @@ describe('TripDetailPage — the bar and the history of the two addresses (WEB-3
     }
   })
 
+  it('opens « Tous » on the first stage with a route, its layers on offer (WEB-329)', () => {
+    renderPage(TRIP_PATH)
+    const layer = state.overview!.layerStage
+    expect(state.overview!.staged).toBe(false)
+    expect(layer.itemId).toBe('1')
+    expect(layer.route).toBe(state.routes.get('aller'))
+    expect(state.overview!.timezone).toBe('Europe/Lisbon')
+    expect(layer.fullscreenPath('wind')).toBe(
+      `${paths.stageMap('np', 'voyage', 'etape-1')}?color=wind`
+    )
+  })
+
+  it('opens the stage on the layer asked for, a push that keeps the scroll', () => {
+    renderPage(TRIP_PATH)
+    act(() => state.overview!.onLayer('grade'))
+    expect(screen.getByTestId('location').textContent).toBe(STAGE_1)
+    expect(JSON.parse(screen.getByTestId('nav-state').textContent!).keepScroll).toBe(true)
+    cleanup()
+    renderPage(TRIP_PATH)
+    act(() => state.overview!.onLayer('surface'))
+    expect(screen.getByTestId('location').textContent).toBe(`${STAGE_1}?color=surface`)
+    fireEvent.click(screen.getByTestId('back'))
+    expect(screen.getByTestId('location').textContent).toBe(TRIP_PATH)
+  })
+
+  it('offers no layer when no stage has a route', () => {
+    const base = twoStages()
+    state.trip = { ...base, stages: base.stages.map((st) => ({ ...st, route: undefined })) }
+    renderPage(TRIP_PATH)
+    expect(state.overview?.layerStage).toBeUndefined()
+  })
+
   it('draws no bar for a trip without stages, and says a stage is missing at an unknown one', () => {
     state.trip = trip([])
     state.weather = undefined
@@ -678,22 +749,37 @@ describe('TripDetailPage — the bar and the history of the two addresses (WEB-3
     expect(JSON.parse(screen.getByTestId('nav-state').textContent!).keepScroll).toBe(true)
   })
 
-  it('draws one overview map on « Tous », the stage’s map in its view, none for a stage without route', () => {
-    renderPage(TRIP_PATH)
-    expect(screen.getAllByTestId('trip-overview-map')).toHaveLength(1)
-    expect(screen.queryByTestId('route-map-panel')).toBeNull()
-    cleanup()
+  it('keeps the very same map from « Tous » to a stage, to a stage without route and back', () => {
+    const { container } = renderPage(TRIP_PATH)
+    const map = screen.getByTestId('trip-overview-map')
+    const box = () => container.querySelector('.detail-map')
+    const click = (testId: string) => fireEvent.click(screen.getByTestId(testId))
+    const items = () => screen.getAllByTestId('stage-bar-item')
+    expect(state.overview!.staged).toBe(false)
+    expect(box()?.classList.contains('detail-map--solo')).toBe(true)
 
-    const { container, unmount } = renderPage(STAGE_1)
-    expect(screen.getByTestId('route-map-panel')).toBeTruthy()
-    expect(screen.queryByTestId('trip-overview-map')).toBeNull()
+    fireEvent.click(items()[0])
+    expect(screen.getByTestId('trip-overview-map')).toBe(map)
+    expect(state.overview!.staged).toBe(true)
+    expect(state.overview!.layerStage.itemId).toBe('1')
+
+    fireEvent.click(items()[1])
+    expect(screen.getByTestId('trip-overview-map')).toBe(map)
+    expect(state.overview!.staged).toBe(true)
+    expect(state.overview!.layerStage).toBeUndefined()
     expect(container.querySelector('.detail-layout--no-map')).toBeNull()
-    unmount()
+    expect(box()?.classList.contains('detail-map--solo')).toBe(true)
 
-    const second = renderPage(STAGE_2)
+    click('stage-bar-all')
+    expect(screen.getByTestId('trip-overview-map')).toBe(map)
+    expect(state.overview!.staged).toBe(false)
     expect(screen.queryByTestId('route-map-panel')).toBeNull()
-    expect(screen.queryByTestId('trip-overview-map')).toBeNull()
-    expect(second.container.querySelector('.detail-layout--no-map')).toBeTruthy()
+  })
+
+  it('draws the stages of a trip that has its own route too, not that route (WEB-329)', () => {
+    state.trip = { ...trip(['1', '2']), routeSlug: 'mon-parcours' }
+    renderPage(TRIP_PATH)
+    expect(state.overview!.items.map((i: { id: string }) => i.id)).toEqual(['1', '2'])
   })
 })
 

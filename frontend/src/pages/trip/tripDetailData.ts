@@ -33,6 +33,7 @@ import type { RouteParams } from '@/config/routes.types'
 import { paths } from '@/config/paths'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
 import { useAuthStore } from '@/store/authStore'
+import { tripMapStages } from './tripMapStages'
 
 /**
  * The one description of what the trip detail screen reads, consumed two ways: `TripDetailPage`
@@ -50,22 +51,21 @@ import { useAuthStore } from '@/store/authStore'
 
 /**
  * The route slug(s) of this trip, deduped and **sorted** — the order is canonical because the slug
- * array goes into `useRoutesBulk`'s query key: the trip's own `routeSlug` when it has one, otherwise
- * every stage's route slug. One set for three call sites: the page (a lone route's map, WEB-324),
- * `RoutesMapView` (which derives this exact set from its items, sort included) and the prefetch
- * (`prefetchRoutesBulkChunked` dedupes and sorts too): one key, one `/routes/bulk` request.
+ * array goes into `useRoutesBulk`'s query key: the routes of its map (`tripMapStages`: every stage's
+ * route, or the trip's own without stages). One set for three call sites: the page (a lone route's
+ * map, WEB-324), `RoutesMapView` (which derives this exact set from its items, sort included) and
+ * the prefetch (`prefetchRoutesBulkChunked` dedupes and sorts too): one key, one `/routes/bulk`
+ * request.
  */
 export function tripRouteSlugs(trip: TripDto | undefined): string[] {
-  if (!trip) return []
-  const slugs = trip.routeSlug
-    ? [trip.routeSlug]
-    : (trip.stages ?? []).flatMap((stage) => (stage.route?.slug ? [stage.route.slug] : []))
+  const slugs = tripMapStages(trip).items.map((item) => item.routeSlug!)
   return Array.from(new Set(slugs)).sort()
 }
 
 /**
  * The lone route of a trip drawn like a solo ride (docs/LEDGER_*.md WEB-324, WEB-79): a trip of one
- * stage that has a route (`stage` set), or a trip without stages riding its own route (`stage`
+ * stage that has a route (`stage` set, even when the trip has its own route: with stages, the
+ * trip's own counts for nothing, WEB-329), or a trip without stages riding its own route (`stage`
  * absent). Anything else — several stages, none with a route — keeps the overview map.
  */
 export function soloTripRoute(
@@ -75,7 +75,7 @@ export function soloTripRoute(
   const stages = trip.stages ?? []
   if (stages.length === 0) return trip.routeSlug ? { routeSlug: trip.routeSlug } : undefined
   const only = stages[0]
-  if (stages.length === 1 && !trip.routeSlug && only.route?.slug) {
+  if (stages.length === 1 && only.route?.slug) {
     return { routeSlug: only.route.slug, stage: only }
   }
   return undefined

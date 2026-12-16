@@ -53,6 +53,8 @@ interface World {
   gpx: GpxPoint[]
   route: RouteDetailDto
   trip: { slug: string; stageSlug: string; stageName: string }
+  /** A trip of two stages on the same route: its pages draw on the trip's one map (WEB-329). */
+  multiTrip: { slug: string; stage1Slug: string; stage1Name: string }
   /** A trip without stages, riding its own route (WEB-324). */
   soloTrip: { slug: string; name: string }
   ride: Awaited<ReturnType<typeof newRide>>
@@ -81,6 +83,14 @@ function sharedWorld(): Promise<World> {
     const stage = trip.stages.find((s) => s.name === stageName)
     if (!stage) throw new Error(`trip ${trip.slug} has no stage named ${stageName}`)
 
+    const [multiOne, multiTwo] = [unique('Étape multi une'), unique('Étape multi deux')]
+    const multi = await newTrip(owner, team.slug, unique('Voyage en deux étapes'), [
+      { name: multiOne, routeSlug: route.slug },
+      { name: multiTwo, routeSlug: route.slug },
+    ])
+    const multiFirst = multi.stages.find((s) => s.name === multiOne)
+    if (!multiFirst) throw new Error(`trip ${multi.slug} has no stage named ${multiOne}`)
+
     const soloTripName = unique('Voyage sans étape')
     const soloTrip = await newTrip(owner, team.slug, soloTripName, [], { routeSlug: route.slug })
 
@@ -93,6 +103,7 @@ function sharedWorld(): Promise<World> {
       gpx,
       route,
       trip: { slug: trip.slug, stageSlug: stage.slug, stageName },
+      multiTrip: { slug: multi.slug, stage1Slug: multiFirst.slug, stage1Name: multiOne },
       soloTrip: { slug: soloTrip.slug, name: soloTripName },
       ride,
     }
@@ -211,6 +222,25 @@ test('stage detail draws the complete trace', async ({ page }) => {
   await expect(page.getByTestId('stage-panel').getByTestId('gps-button')).toBeVisible()
   await showMap(page)
   await expectFullTrace(page, watcher, w, 'single')
+})
+
+test("a stage of a trip of several draws its complete trace on the trip's one map", async ({
+  page,
+}) => {
+  const w = await sharedWorld()
+  const watcher = watchRouteReads(page, w.team.slug, w.route.slug)
+  const { slug, stage1Slug, stage1Name } = w.multiTrip
+  await page.goto(stagePath(w.team.slug, slug, stage1Slug))
+  await expect(
+    page.getByTestId('stage-panel').getByRole('heading', { level: 2, name: stage1Name })
+  ).toBeVisible()
+  await showMap(page)
+  // The page still reads the stage's route by `useGetRoute`; every read, the map's bulk included, is whole.
+  await expectFullTrace(page, watcher, w, 'single')
+  await expect(page.getByRole('link', { name: 'Carte plein écran' })).toHaveAttribute(
+    'href',
+    stageMapPath(w.team.slug, slug, stage1Slug)
+  )
 })
 
 test("the stage's full-screen map draws the complete trace", async ({ page }) => {

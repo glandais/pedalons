@@ -60,6 +60,29 @@ async function expectSamePage(page: Page) {
     .toBe(true)
 }
 
+/** Keeps a handle on the map's canvas element: a remounted map is another node. */
+async function markCanvas(page: Page) {
+  const canvas = page.locator('canvas.maplibregl-canvas')
+  await expect(canvas).toHaveCount(1, { timeout: 20_000 })
+  await canvas.evaluate((el) => {
+    ;(window as unknown as { __canvasProbe?: Element }).__canvasProbe = el
+  })
+}
+
+/** Still the very canvas `markCanvas` held, and still the only one. */
+async function expectSameCanvas(page: Page) {
+  await expect(page.locator('canvas.maplibregl-canvas')).toHaveCount(1)
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __canvasProbe?: Element }).__canvasProbe ===
+          document.querySelector('canvas.maplibregl-canvas')
+      )
+    )
+    .toBe(true)
+}
+
 const barItem = (page: Page, name: string) =>
   page.getByTestId('stage-bar-item').filter({ hasText: name })
 const barAll = (page: Page) => page.getByTestId('stage-bar-all')
@@ -71,7 +94,7 @@ test.beforeEach(async ({ page }) => {
   await stubBasemap(page)
 })
 
-test('choosing a stage, changing it and going back never reload the page', async ({
+test('choosing a stage, changing it and going back keep the same page and the same map', async ({
   page,
   context,
 }) => {
@@ -80,6 +103,8 @@ test('choosing a stage, changing it and going back never reload the page', async
   await page.goto(tripPath(team.slug, trip.slug))
   await expect(page.getByRole('heading', { level: 1, name: trip.name })).toBeVisible()
   await markHeading(page)
+  await showMap(page)
+  await markCanvas(page)
   await expect(barAll(page)).toHaveAttribute('aria-current', 'true')
   // On « Tous », the cards carry no « GPS ».
   await expect(page.getByTestId('gps-button')).toHaveCount(0)
@@ -92,15 +117,15 @@ test('choosing a stage, changing it and going back never reload the page', async
   await expect(stageTitle(page, names[0])).toBeVisible()
   await expect(panel(page).getByTestId('gps-button')).toBeVisible()
   await expectSamePage(page)
+  await expectSameCanvas(page)
 
-  // From one stage to the other: the entry is replaced. Both have a route, so the map stays.
-  await showMap(page)
-  await expect(page.locator('canvas.maplibregl-canvas')).toHaveCount(1, { timeout: 20_000 })
+  // From one stage to the other: the entry is replaced, and the one map stays.
   await barItem(page, names[1]).click()
   await expect(barItem(page, names[1])).toHaveAttribute('aria-current', 'true')
   await expect(stageTitle(page, names[1])).toBeVisible()
   await expect(stageTitle(page, names[0])).toHaveCount(0)
   await expectSamePage(page)
+  await expectSameCanvas(page)
 
   // So « back » leaves the stages for the trip's « Tous », not for the first stage.
   await page.goBack()
@@ -108,13 +133,44 @@ test('choosing a stage, changing it and going back never reload the page', async
   await expect(barAll(page)).toHaveAttribute('aria-current', 'true')
   await expect(panel(page)).toHaveCount(0)
   await expectSamePage(page)
+  await expectSameCanvas(page)
 
-  // The stage without a route: no map, no figures.
+  // The stage without a route: the one map stays (every trace neutral, no layer), no figures (WEB-329).
   await barItem(page, names[2]).click()
   await expect(stageTitle(page, names[2])).toBeVisible()
-  await expect(page.locator('canvas.maplibregl-canvas')).toHaveCount(0)
+  await expectSameCanvas(page)
   await expect(page.getByTestId('stage-stats')).toHaveCount(0)
+  await expect(panel(page).getByTestId('gps-button')).toHaveCount(0)
   await expectSamePage(page)
+})
+
+test('« Pente » on « Tous » opens the first stage with a route in that layer, on the same map', async ({
+  page,
+  context,
+}) => {
+  const { team, member, trip, names } = await world()
+  await signIn(context, member)
+  await page.goto(tripPath(team.slug, trip.slug))
+  await expect(page.getByRole('heading', { level: 1, name: trip.name })).toBeVisible()
+  await showMap(page)
+  await markCanvas(page)
+
+  const mode = page.getByTestId('trip-map-mode')
+  await hydrated(mode)
+  await expect(mode).toContainText('Étapes')
+  await expect(mode).toContainText('Pente')
+
+  // Slope is the default mode, so the address carries no `?color=`.
+  await mode.getByText('Pente', { exact: true }).click()
+  await expect(page).toHaveURL(new RegExp(`/etapes/${trip.stages[0].slug}$`))
+  await expect(barItem(page, names[0])).toHaveAttribute('aria-current', 'true')
+  await expectSameCanvas(page)
+  // On a stage the route's only mode is the slope: no switch.
+  await expect(mode).toHaveCount(0)
+
+  await page.goBack()
+  await expect(barAll(page)).toHaveAttribute('aria-current', 'true')
+  await expectSameCanvas(page)
 })
 
 test("the stage's address opened from scratch is the trip on that stage, and an unknown stage falls back to « Tous »", async ({

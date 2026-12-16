@@ -27,7 +27,7 @@ interface TripStageBarProps {
   stageTo: (stage: TripStageDto) => string
   /** The page is on a stage's address: moving to another stage replaces the entry. */
   onStageUrl: boolean
-  /** The stroke of the stage's trace on the overview map (`stageStrokes`). */
+  /** The stroke of the stage's trace on the overview map (`tripMapStages`). */
   trackStrokeOf: (stageId: string) => TrackStroke | undefined
 }
 

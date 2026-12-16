@@ -661,12 +661,6 @@ body {
     max-height: var(--detail-map-visible);
     overflow-y: auto;
   }
-
-  /* A trip's map of several routes leaves room for its « Étapes | Météo » switch;
-     its legend is in the map's panel (docs/LEDGER_*.md WEB-283). */
-  .detail-map--switch {
-    --detail-map-height: max(420px, calc(var(--detail-map-visible) - 2px - 40px));
-  }
 }
 
 /* MapLibre's fullscreen where the Fullscreen API is missing (iPhone Safari) is a `position: fixed`

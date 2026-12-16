@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { stubOnScreen } from '@/test/onScreen'
-import type { TripDto, TripStageDto, TripWeatherDto } from '@/api/dto'
+import type { RouteDetailDto, TripDto, TripStageDto, TripWeatherDto } from '@/api/dto'
 import { Status, WeatherStatus } from '@/api/dto'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
 import { plain, weatherLeg } from '@/test/weatherFixtures'
@@ -25,7 +26,14 @@ vi.mock('@/components/route/RoutesMapView', () => ({
   },
 }))
 
-import { TripOverviewMap } from './TripOverviewMap'
+vi.mock('@/components/route/RouteSurfaceSummary', () => ({
+  RouteSurfaceSummary: () => <div data-testid="surface-summary" />,
+}))
+vi.mock('@/components/route/RouteWaypointList', () => ({
+  RouteWaypointList: () => <div data-testid="waypoint-list" />,
+}))
+
+import { TripOverviewMap, type TripMapLayerStage } from './TripOverviewMap'
 
 // The map mounts once on screen (`DeferredMap`, WEB-96)
 beforeEach(stubOnScreen)
@@ -73,21 +81,86 @@ const weather: TripWeatherDto = {
 const items = (t: TripDto) =>
   t.stages.map((s) => ({ id: s.id, name: s.name, routeSlug: s.route?.slug }))
 
-function show(t: TripDto = trip(), w: TripWeatherDto | null = weather) {
-  return render(
-    <MantineProvider>
-      <TripOverviewMap
-        trip={t}
-        items={items(t)}
-        teamSlug="np"
-        weather={w ?? undefined}
-        highlightedItemId={null}
-        onItemHover={() => {}}
-      />
-    </MantineProvider>
-  )
+const route = {
+  slug: 'route-s1',
+  distance: 20_000,
+  tracks: [
+    {
+      line: {
+        type: 'LineString',
+        coordinates: Array.from({ length: 5 }, (_, i) => [5, 45 + i * 0.009, 100, i * 5000]),
+      },
+      climbs: [],
+    },
+  ],
+  waypoints: [],
+} as unknown as RouteDetailDto
+
+const layerStageOf = (overrides: Partial<TripMapLayerStage> = {}): TripMapLayerStage => ({
+  label: 's1',
+  itemId: 's1',
+  route,
+  leg: weather.stages[0].leg,
+  fullscreenPath: (color) => `/stage-map?color=${color}`,
+  ...overrides,
+})
+
+function Probe() {
+  const location = useLocation()
+  return <span data-testid="location">{location.pathname + location.search}</span>
 }
 
+function show({
+  t = trip(),
+  w = weather,
+  staged = false,
+  layerStage,
+  entry = '/x',
+  onLayer = vi.fn(),
+}: {
+  t?: TripDto
+  w?: TripWeatherDto | null
+  staged?: boolean
+  layerStage?: TripMapLayerStage
+  entry?: string
+  onLayer?: (colorBy: string) => void
+} = {}) {
+  const view = (wx: TripWeatherDto | null, isStaged: boolean) => (
+    <MantineProvider>
+      <MemoryRouter initialEntries={[entry]}>
+        <Probe />
+        <TripOverviewMap
+          trip={t}
+          items={items(t)}
+          teamSlug="np"
+          weather={wx ?? undefined}
+          staged={isStaged}
+          layerStage={layerStage}
+          onLayer={onLayer}
+          timezone="Europe/Paris"
+          highlightedItemId={null}
+          onItemHover={() => {}}
+          selectedItemId={null}
+          onItemSelect={() => {}}
+        />
+      </MemoryRouter>
+    </MantineProvider>
+  )
+  const { rerender, ...rest } = render(view(w, staged))
+  return {
+    ...rest,
+    onLayer,
+    again: ({
+      w: wx = w,
+      staged: isStaged = staged,
+    }: {
+      w?: TripWeatherDto | null
+      staged?: boolean
+    }) => rerender(view(wx, isStaged)),
+  }
+}
+
+const chosen = () => state.map.chosen as Record<string, unknown> | undefined
 const winds = () => state.map.winds as ReadonlyMap<string, MapItemWind> | undefined
 
 describe('TripOverviewMap (WEB-118)', () => {
@@ -157,13 +230,13 @@ describe('TripOverviewMap (WEB-118)', () => {
 
   it('offers no Météo mode on a cancelled trip, nor without a forecast', async () => {
     for (const t of [trip({ status: Status.CANCELLED })]) {
-      show(t)
+      show({ t })
       await screen.findByTestId('routes-map')
       expect(screen.queryByLabelText('Météo')).toBeNull()
       expect(winds()).toBeUndefined()
       cleanup()
     }
-    show(trip(), null)
+    show({ w: null })
     await screen.findByTestId('routes-map')
     expect(screen.queryByLabelText('Météo')).toBeNull()
   })
@@ -171,26 +244,82 @@ describe('TripOverviewMap (WEB-118)', () => {
   it.each(['Météo', 'Difficulté'])(
     'falls back on the stages when a refetch loses the forecast, from %s',
     async (chosen) => {
-      const { rerender } = show()
+      const { again } = show()
       await screen.findByTestId('routes-map')
       fireEvent.click(screen.getByLabelText(chosen))
       expect(winds()).toBeDefined()
-      const t = trip()
-      rerender(
-        <MantineProvider>
-          <TripOverviewMap
-            trip={t}
-            items={items(t)}
-            teamSlug="np"
-            weather={{ ...weather, stages: [] }}
-            highlightedItemId={null}
-            onItemHover={() => {}}
-          />
-        </MantineProvider>
-      )
+      again({ w: { ...weather, stages: [] } })
       expect(winds()).toBeUndefined()
       expect(screen.queryByTestId('trip-map-mode')).toBeNull()
       expect(state.map.windLegend).toBeUndefined()
     }
   )
+
+  describe('the layers of a stage', () => {
+    it('completes « Tous » with the stage’s layers', async () => {
+      show({ layerStage: layerStageOf() })
+      await screen.findByTestId('routes-map')
+      expect(plain(screen.getByTestId('trip-map-mode').textContent)).toBe(
+        'ÉtapesMétéoDifficultéPente'
+      )
+      expect(chosen()).toBeUndefined()
+      cleanup()
+      show({
+        layerStage: layerStageOf({
+          route: {
+            ...route,
+            tracks: [
+              {
+                ...route.tracks[0],
+                surfaceState: 'READY',
+                surfaces: [{ from: 0, to: 20000, surface: 'ASPHALT' }],
+              },
+            ],
+          } as unknown as RouteDetailDto,
+        }),
+      })
+      await screen.findByTestId('routes-map')
+      expect(plain(screen.getByTestId('trip-map-mode').textContent)).toMatch(/PenteRevêtement$/)
+    })
+
+    it('sends the stage to the page for Pente, Météo staying a mode of « Tous »', async () => {
+      const { onLayer } = show({ layerStage: layerStageOf() })
+      await screen.findByTestId('routes-map')
+      fireEvent.click(screen.getByLabelText('Pente'))
+      expect(onLayer).toHaveBeenCalledExactlyOnceWith('grade')
+      fireEvent.click(screen.getByLabelText('Météo'))
+      expect(onLayer).toHaveBeenCalledOnce()
+      expect(winds()).toBeDefined()
+    })
+
+    it('with a stage chosen: its trace on the grade, no « Étapes », no wind of « Tous »', async () => {
+      show({ staged: true, layerStage: layerStageOf() })
+      await screen.findByTestId('routes-map')
+      expect(chosen()).toMatchObject({ itemId: 's1' })
+      expect(winds()).toBeUndefined()
+      expect(plain(screen.getByTestId('trip-map-mode').textContent)).toBe('PenteMétéoDifficulté')
+    })
+
+    it('reads ?color= for the stage, its fullscreen map in that mode', async () => {
+      show({ staged: true, layerStage: layerStageOf(), entry: '/x?color=wind' })
+      await screen.findByTestId('routes-map')
+      expect(chosen()?.fullscreenPath).toBe('/stage-map?color=wind')
+    })
+
+    it('draws every trace neutral and offers no switch for a stage without a route', async () => {
+      show({ staged: true })
+      await screen.findByTestId('routes-map')
+      expect(chosen()).toMatchObject({ itemId: null })
+      expect(screen.queryByTestId('trip-map-mode')).toBeNull()
+    })
+
+    it('keeps the mode of « Tous » across a stage and back', async () => {
+      const { again } = show({ layerStage: layerStageOf() })
+      await screen.findByTestId('routes-map')
+      fireEvent.click(screen.getByLabelText('Météo'))
+      again({ staged: true })
+      again({ staged: false })
+      expect((screen.getByLabelText('Météo') as HTMLInputElement).checked).toBe(true)
+    })
+  })
 })

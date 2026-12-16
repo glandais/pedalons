@@ -23,7 +23,7 @@ vi.mock('@/store/authStore', () => ({
   selectIsPlatformAdmin: () => false,
 }))
 
-import { prefetchTripDetail, stageRouteSlug } from './tripDetailData'
+import { prefetchTripDetail, soloTripRoute, stageRouteSlug, tripRouteSlugs } from './tripDetailData'
 
 const MEMBER = { canEdit: false, canDelete: false, canComment: true, canSeeParticipants: true }
 const OUTSIDER = { canEdit: false, canDelete: false, canComment: false, canSeeParticipants: false }
@@ -69,6 +69,27 @@ describe('stageRouteSlug', () => {
     expect(stageRouteSlug(trip(), 'inconnue')).toBeUndefined()
     expect(stageRouteSlug(trip(), 'etape-2')).toBeUndefined()
     expect(stageRouteSlug(undefined, 'etape-1')).toBeUndefined()
+  })
+})
+
+describe('tripRouteSlugs and soloTripRoute (WEB-329)', () => {
+  const own = (stages: ReturnType<typeof stage>[]) =>
+    ({ ...trip(MEMBER, stages), routeSlug: 'propre' }) as unknown as TripDto
+
+  it("are the stages' routes, not the trip's own, as soon as it has stages", () => {
+    expect(tripRouteSlugs(own([stage('a', 'zeta'), stage('b', 'alpha')]))).toEqual([
+      'alpha',
+      'zeta',
+    ])
+    expect(tripRouteSlugs(own([]))).toEqual(['propre'])
+  })
+
+  it("draws a trip of one stage on its stage's route even when the trip has its own", () => {
+    expect(soloTripRoute(own([stage('a', 'etape')]))).toEqual({
+      routeSlug: 'etape',
+      stage: expect.objectContaining({ slug: 'a' }),
+    })
+    expect(soloTripRoute(own([]))).toEqual({ routeSlug: 'propre' })
   })
 })
 

@@ -20,7 +20,7 @@ export interface TraceHighlight {
  * cards until a card's hover replaces the choice: the map stays on the last route hovered. Shared by
  * a ride's page and a trip's (docs/LEDGER_*.md WEB-328, WEB-155).
  *
- * @param itemIdOf the map item a child rides (a ride: its route's, `rideMapRoutes`; a trip: the stage itself)
+ * @param itemIdOf the map item a child rides (a ride: its route's, `rideMapRoutes`; a trip: the stage's, `tripMapStages`)
  * @param view the view on screen (the child chosen in the bar): when it changes the hover goes, the card
  *   hovered when it was clicked being unmounted without a `mouseleave` (WEB-310). Left out: never.
  */

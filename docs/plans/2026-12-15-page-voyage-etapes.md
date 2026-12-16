@@ -37,7 +37,7 @@ Chaque lot se livre seul, avec ses tests unitaires au vert.
 | 0. Écarts | `WEB-324` à `WEB-327` | Les quatre défauts de l'audit, corrigés sur la page actuelle. Ils ne dépendent pas de la suite : le code de `WEB-324` et `WEB-325` devient ensuite le « seul enfant » partagé du lot 1. **Codé le 2026-12-15** (route `tripMap` ajoutée), tests unitaires verts, e2e écrits non lancés |
 | 1. Code commun | `WEB-328` | Les pièces partagées du §3, la page de la sortie y passe **sans aucun changement visible** (e2e `ride-groups`, `flow-rides`, `weather`, `routes-render` inchangés et verts). **Codé le 2026-12-15** : DOM de la sortie identique (instantanés de ses 100 tests), e2e à relancer |
 | 2. Barre et vue d'étape | `WEB-329` | `trip-detail` et `stage-detail` montent `TripDetailPage` ; la barre ; la colonne d'une étape ; préchargement réuni ; `StageDetailPage` supprimée. La carte reste celle d'aujourd'hui (`TripOverviewMap` sur « Tous », `RouteMapPanel` sur une étape). **Codé le 2026-12-16** : `ChildPanel` découpé dans `RideGroupPanel` (DOM de la sortie identique), `TripStageBar`, `TripThreadLinks`, `stageDetailData.ts`, `ChildDetailShell` et `SiblingNav` supprimés, e2e adaptés et `trip-stages` écrit, non lancés |
-| 3. Une seule carte | `WEB-329` | La carte d'ensemble commune pour le voyage, la même instance pour toutes les vues |
+| 3. Une seule carte | `WEB-329` | La carte d'ensemble commune pour le voyage, la même instance pour toutes les vues. **Codé le 2026-12-16** : `MapTraces` (`src/lib/mapTraces.ts`) sous `rideMapRoutes` et `tripMapStages`, `TripOverviewMap` sur `OverviewMap`, Pente et Revêtement ouvrent une étape, `.detail-map--switch` supprimé ; DOM de la sortie identique, e2e écrits non lancés |
 | 4. Météo et téléphone | `WEB-329` | Tableau comparatif des étapes sur « Tous », section complète de l'étape, barre défilante |
 | 5. Fin | `WEB-329` | e2e, pages d'aide « Rejoindre un voyage » et « Organiser un voyage » et leurs captures (`scripts/help-captures.mjs`), page Fonctionnalités (`TripVisual`) |
 
@@ -88,6 +88,8 @@ les e2e de la sortie s'en servent. La barre du voyage reçoit les siens en param
 | Personnes | Tout le voyage, dans toutes les vues |
 | Rejoindre / Quitter | Dans l'en-tête, comme aujourd'hui. Rien de collé en bas sur téléphone |
 | « GPS » | « Tous » : dans l'en-tête si le voyage n'a qu'une route (sa propre route sans étapes, ou son unique étape lue à l'adresse nue, comme une sortie solo ; précisé le 2026-12-16 au lot 2, faute de quoi cette adresse n'aurait plus de « GPS »), sinon rien. Étape choisie : à côté de son nom, pour toute personne qui lit, même une fois finie (`WEB-286`, la règle de `WEB-327`). Plus de « GPS » sur les cartes d'étape |
+| Route propre d'un voyage qui a des étapes | Précisé le 2026-12-16 au lot 3 : elle ne compte que si le voyage n'a aucune étape, déjà la règle de `TripFullscreenMapPage` et de `tripMapDataRedirect`. Sur « Tous », la carte dessine alors les étapes, et un voyage d'une étape qui a aussi sa route devient solo sur la route de l'étape. Sinon, la vue d'une étape n'aurait aucun tracé choisi sur la carte unique |
+| Étape sans parcours | La carte reste, tous les tracés en neutre, comme un groupe sans parcours (lot 3) |
 | Signaler | Le voyage, depuis toutes les vues (une étape n'a pas de `ReportTargetType`, `WEB-206`) |
 
 Ni contrat d'API, ni backend. Seul `contracts/routes.yaml` change (`tripMap`).

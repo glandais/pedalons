@@ -20,7 +20,7 @@ interface TripStageCardProps {
   /** The stage's weather line, from `GET …/trips/{tripSlug}/weather` (docs/LEDGER_*.md API-76). */
   weather?: RideWeatherSummaryDto
   /**
-   * The stroke of the stage's trace on the trip's map (`routeIndexById` over the map's items, the
+   * The stroke of the stage's trace on the trip's map (`tripMapStages`, the
    * ride page's rule, then `multiTrackStroke`), recalled by a short bar after its name as in the app (KIT §8 « la couleur
    * est sur chaque carte d'étape », docs/LEDGER_*.md WEB-167 R10); absent when it rides no route.
    */

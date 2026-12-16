@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useParams, useSearchParams, Navigate } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../../config/paths'
 import { Alert, Badge, Box, Button, Container, Stack, Title, Text } from '@mantine/core'
@@ -10,11 +10,9 @@ import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
 import { TripStageCard } from '../../components/trip/TripStageCard'
 import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
-import { routeIndexById } from '@/lib/routeColors'
 import { TeamContextBanner } from '../../components/team/TeamContextBanner'
 
 import { GpsMenuButton } from '../../components/route/GpsMenuButton'
-import type { MapRouteItem } from '../../components/route/RoutesMapView'
 import { formatPublicationSpan } from '../../utils/publicationTiming'
 import { useEffectiveTimezone } from '../../utils/dateFormat'
 import { DepartureBlock } from '../../components/common/DepartureBlock'
@@ -33,9 +31,14 @@ import {
   WEATHER_ANCHOR_SETTLE_MS,
   useWeatherFocus,
 } from '@/components/publication/useWeatherFocus'
+import { tripMapStages } from './tripMapStages'
+import { tripLayerStage } from './tripLayerStage'
 import { useTraceHighlight } from '@/components/publication/useTraceHighlight'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { TripOverviewMap } from '@/components/trip/TripOverviewMap'
+import { withKeptScroll } from '@/lib/reveal'
+import type { ColorByOption } from '@/components/route/ColorByControl'
+import type { RouteMapColorBy } from '@/components/route/RouteMapPanel'
 import { RouteMapPanel } from '@/components/route/RouteMapPanel'
 import {
   mapColorFiltersAlias,
@@ -65,6 +68,7 @@ export function TripDetailPage() {
     stageSlug?: string
   }>()
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const { isAuthenticated, user } = useAuth()
   const {
     team: teamQuery,
@@ -99,7 +103,7 @@ export function TripDetailPage() {
   const shownStage = view.shown
   // The hovered stage, and the one chosen by a click on its trace — lit on the map and on its card
   // until a card's hover replaces it, as on a ride; the hover goes with the view (WEB-155, WEB-328).
-  const highlight = useTraceHighlight((id) => id, shownStage?.id)
+  const highlight = useTraceHighlight((id) => itemIdByChildId.get(id), shownStage?.id)
 
   useCanonicalPath(
     team && trip
@@ -109,30 +113,21 @@ export function TripDetailPage() {
       : undefined
   )
 
-  // Stable reference so hovering a stage (which re-renders this page) doesn't re-trigger the
-  // map's route-loading effect — that would refetch every route and refit the map on each hover.
-  const mapItems: MapRouteItem[] = useMemo(() => {
-    if (!trip) return []
-    if (trip.routeSlug) {
-      return [{ id: trip.id, name: trip.name, routeSlug: trip.routeSlug }]
-    }
-    return (trip.stages ?? []).map((stage) => ({
-      id: stage.id,
-      name: stage.name,
-      routeSlug: stage.route?.slug,
-    }))
-  }, [trip])
-
-  // The stroke of each stage's trace on the map, by stage id: the map's own rule (R10), in the
-  // palette of the basemap on screen.
+  // One layer per stage that has a route (the trip's own route only without stages, WEB-329); a
+  // stable reference so hovering a stage (which re-renders this page) doesn't re-trigger the map's
+  // route-loading effect — that would refetch every route and refit the map on each hover.
+  const {
+    items: mapItems,
+    itemIdByChildId,
+    indexByChildId: trackIndexes,
+  } = useMemo(() => tripMapStages(trip), [trip])
+  // The stroke of each stage's trace on the map: the map's own rule (R10), in the palette of the
+  // basemap on screen.
   const palette = useMapPalette()
-  const stageStrokes = useMemo(() => {
-    const strokes = new Map<string, ReturnType<typeof multiTrackStroke>>()
-    for (const [id, index] of routeIndexById(mapItems)) {
-      strokes.set(id, multiTrackStroke(palette, index))
-    }
-    return strokes
-  }, [mapItems, palette])
+  const trackStrokeOf = (stageId: string) => {
+    const index = trackIndexes.get(stageId)
+    return index === undefined ? undefined : multiTrackStroke(palette, index)
+  }
 
   // One leg in all: the trip's only stage, or the trip's own route without stages.
   const stageCount = trip?.stages?.length ?? 0
@@ -209,27 +204,52 @@ export function TripDetailPage() {
   const stageNotFound = !!stageSlug && !shownStage
   const stages = trip.stages ?? []
   const stageRouteSlug = shownStage?.route?.slug
-  // The one route drawn in full, on one map for both cases — the solo view and the view of the
-  // trip's only stage — so the map stays the same panel (WEB-324, WEB-329). Its Météo mode by the
-  // stage's own rule (WEB-118).
-  const lone = shownStage
-    ? stageRouteSlug
+  // A trip of several stages draws one map whatever the view (WEB-310, WEB-329); a lone route (no
+  // stage, or one) keeps the solo ride's map (WEB-324). Its Météo mode by the stage's own rule
+  // (WEB-118).
+  const lone = view.multiple
+    ? undefined
+    : shownStage
+      ? stageRouteSlug
+        ? {
+            routeSlug: stageRouteSlug,
+            stage: shownStage,
+            route: stageRoute.data ?? routesBySlug.get(stageRouteSlug),
+            leg: stageWindLeg(trip, weatherQuery.data, shownStage.id),
+          }
+        : undefined
+      : solo
+        ? {
+            routeSlug: solo.routeSlug,
+            stage: solo.stage,
+            route: routesBySlug.get(solo.routeSlug),
+            leg: soloTripWindLeg(trip, weatherQuery.data),
+          }
+        : undefined
+  // The stage whose layers the one map offers on « Tous » (WEB-329): today's, else the first with a route.
+  const layerStageDto = tripLayerStage(trip, shownStage)
+  const layerRouteSlug = layerStageDto?.route?.slug
+  const layerStage =
+    layerStageDto && layerRouteSlug
       ? {
-          routeSlug: stageRouteSlug,
-          stage: shownStage,
-          route: stageRoute.data ?? routesBySlug.get(stageRouteSlug),
-          leg: stageWindLeg(trip, weatherQuery.data, shownStage.id),
+          label: layerStageDto.name,
+          itemId: layerStageDto.id,
+          // The stage shown: its own read, which the change channel reads again (WEB-329), the bulk meanwhile
+          route: (shownStage ? stageRoute.data : undefined) ?? routesBySlug.get(layerRouteSlug),
+          leg: stageWindLeg(trip, weatherQuery.data, layerStageDto.id),
+          fullscreenPath: (color: RouteMapColorBy) =>
+            withMapColor(paths.stageMap(team.slug, trip.slug, layerStageDto.slug), color),
         }
       : undefined
-    : solo
-      ? {
-          routeSlug: solo.routeSlug,
-          stage: solo.stage,
-          route: routesBySlug.get(solo.routeSlug),
-          leg: soloTripWindLeg(trip, weatherQuery.data),
-        }
-      : undefined
-  const hasMap = !!lone || (!shownStage && mapItems.length > 0)
+  // « Tous »: a layer asked for opens that stage in this mode. A PUSH — « Tous » is the trip's address.
+  const goToLayer = (color: ColorByOption) => {
+    if (!layerStageDto) return
+    void navigate(withMapColor(paths.stage(team.slug, trip.slug, layerStageDto.slug), color), {
+      state: withKeptScroll(),
+    })
+  }
+  const overview = view.multiple && mapItems.length > 0
+  const hasMap = !!lone || overview
 
   // The thread on screen: the stage's own in its view, the trip's on « Tous » (WEB-329).
   const thread = shownStage
@@ -347,7 +367,7 @@ export function TripDetailPage() {
               allTo={allTo}
               stageTo={stageTo}
               onStageUrl={!!stageSlug}
-              trackStrokeOf={(id) => stageStrokes.get(id)}
+              trackStrokeOf={trackStrokeOf}
             />
           </>
         )}
@@ -457,7 +477,7 @@ export function TripDetailPage() {
                             weatherQuery.data?.stages.find((w) => w.stageId === stage.id)?.summary
                           }
                           // A lone route's map is graded, not coloured: the bar would match nothing (WEB-324).
-                          trackStroke={solo ? undefined : stageStrokes.get(stage.id)}
+                          trackStroke={solo ? undefined : trackStrokeOf(stage.id)}
                         />
                       ))}
                     </Stack>
@@ -484,50 +504,53 @@ export function TripDetailPage() {
             )}
           </Stack>
 
-          {/* With a forecast, its Météo mode: every stage by its own wind (WEB-118). Its
-            switch sits under the map: the --switch height keeps room for it. */}
-          {lone ? (
-            // A lone route: its map, its profile, its Météo mode, and its own fullscreen map in the
-            // mode the line is in — the stage's, or the trip's when it has no stage (WEB-324).
+          {/* One box in every view, `--solo` throughout so the height does not change from one view
+            to the next, as on a ride (WEB-310, WEB-329). */}
+          {hasMap && (
             <Box className="detail-map detail-map--fill detail-map--solo">
-              <RouteMapPanel
-                teamSlug={teamSlug!}
-                routeSlug={lone.routeSlug}
-                route={lone.route}
-                leg={lone.leg}
-                attribution={lone.leg ? weatherQuery.data?.attribution : undefined}
-                timezone={lone.stage?.timezone ?? trip.timezone}
-                subject="stage"
-                // The point shared with the « Heure par heure » below (WEB-117)
-                selectedCheckpoint={weatherFocus.open}
-                onSelectCheckpoint={weatherFocus.selectFromMap}
-                fullscreenPath={(color) =>
-                  withMapColor(
-                    lone.stage
-                      ? paths.stageMap(team.slug, trip.slug, lone.stage.slug)
-                      : paths.tripMap(team.slug, trip.slug),
-                    color
-                  )
-                }
-                heightVariant="sticky"
-              />
-            </Box>
-          ) : (
-            !shownStage &&
-            mapItems.length > 0 && (
-              <Box className="detail-map detail-map--fill detail-map--switch">
+              {lone ? (
+                // A lone route: its map, its profile, its Météo mode, and its own fullscreen map in
+                // the mode the line is in — the stage's, or the trip's when it has no stage (WEB-324).
+                <RouteMapPanel
+                  teamSlug={teamSlug!}
+                  routeSlug={lone.routeSlug}
+                  route={lone.route}
+                  leg={lone.leg}
+                  attribution={lone.leg ? weatherQuery.data?.attribution : undefined}
+                  timezone={lone.stage?.timezone ?? trip.timezone}
+                  subject="stage"
+                  // The point shared with the « Heure par heure » below (WEB-117)
+                  selectedCheckpoint={weatherFocus.open}
+                  onSelectCheckpoint={weatherFocus.selectFromMap}
+                  fullscreenPath={(color) =>
+                    withMapColor(
+                      lone.stage
+                        ? paths.stageMap(team.slug, trip.slug, lone.stage.slug)
+                        : paths.tripMap(team.slug, trip.slug),
+                      color
+                    )
+                  }
+                  heightVariant="sticky"
+                />
+              ) : (
                 <TripOverviewMap
                   trip={trip}
                   items={mapItems}
                   teamSlug={teamSlug!}
                   weather={weatherQuery.data}
+                  staged={!!shownStage}
+                  layerStage={layerStage}
+                  onLayer={goToLayer}
+                  timezone={layerStageDto?.timezone ?? trip.timezone}
+                  selectedCheckpoint={weatherFocus.open}
+                  onSelectCheckpoint={weatherFocus.selectFromMap}
                   highlightedItemId={highlight.litItemId}
                   onItemHover={highlight.hoverItem}
                   selectedItemId={highlight.selectedItemId}
                   onItemSelect={highlight.chooseItem}
                 />
-              </Box>
-            )
+              )}
+            </Box>
           )}
         </Box>
 

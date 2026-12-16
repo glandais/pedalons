@@ -787,6 +787,11 @@ test("a stage's view shows the whole weather of its route", async ({ page, conte
   await expect(section).toContainText('Passages estimés à 20 km/h')
   await expect(section).not.toContainText('vitesse par défaut')
   await expect(section.getByRole('link', { name: 'Open-Meteo.com' })).toBeVisible()
+  // The stage's view is the trip's one map: slope and weather, no « Étapes » (WEB-329).
+  const modes = main.getByTestId('trip-map-mode')
+  await expect(modes).toContainText('Pente')
+  await expect(modes).toContainText('Météo')
+  await expect(modes).not.toContainText('Étapes')
 
   // The other stage has its own forecast, and no pace of its own: the default one, said.
   await page.getByTestId('stage-bar-item').filter({ hasText: names.second }).click()

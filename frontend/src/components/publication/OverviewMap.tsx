@@ -39,7 +39,7 @@ export interface OverviewLayerChild {
   label: string
   /** Its map item. */
   itemId: string
-  /** From the page's `/routes/bulk` read; undefined while it loads. */
+  /** From the page's `/routes/bulk` read, or the child's own read when the page has one (a trip's stage, WEB-329); undefined while it loads. */
   route: RouteDetailDto | undefined
   /** Its leg, only when the wind modes are on offer (the page decides). */
   leg: WeatherLegDto | undefined

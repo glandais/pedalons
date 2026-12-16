@@ -64,8 +64,8 @@ interface OpenBadge {
   index: number
 }
 
-// One item, one layer. The ride page passes one item per distinct route (`rideMapRoutes`); a trip
-// stage carries the whole RouteDto, so TripDetailPage narrows it down to the slug.
+// One item, one layer. The ride page passes one item per distinct route (`rideMapRoutes`), a trip
+// page one per stage with a route (`tripMapStages`).
 export interface MapRouteItem {
   id: string
   name: string
@@ -85,7 +85,7 @@ interface RouteData {
 }
 
 /**
- * The group chosen on a ride's page (docs/LEDGER_*.md WEB-310): its trace in a colour mode, with its
+ * The child chosen (a ride's group, a trip's stage; docs/LEDGER_*.md WEB-310, WEB-329): its trace in a colour mode, with its
  * profile, its waypoints and its way to full screen; the others turn neutral. These are the
  * `mapProps` of `useWindColorMode`, the page's map of one route being the same.
  */
@@ -148,7 +148,7 @@ export interface RoutesMapViewProps {
    */
   kmMarkers?: boolean
   /**
-   * A group is chosen (a ride of several groups, WEB-310): its trace is lit and unmasked, drawn in its
+   * A child is chosen (a ride's group, a trip's stage; WEB-310, WEB-329): its trace is lit and unmasked, drawn in its
    * colour mode with its profile, waypoints and full screen, the others hidden until ticked in the
    * legend, then neutral — the map of the one
    * group, on the very same instance as « Tous ». Never with `winds`. A new object each render is
