@@ -34,6 +34,7 @@ import { TagFormModal } from '@/components/tag/TagFormModal'
 import { useTeamTagsData, teamTagsTabOptions } from './teamTagsData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { hasRides, hasTrips } from '@/lib/teamModules'
 
 /** At most this many tags per team and kind — the API refuses more (plan D16, `TAG_LIMIT_REACHED`). */
 const MAX_TAGS_PER_KIND = 100
@@ -50,11 +51,11 @@ const KINDS: TagTarget[] = [
 function kindEnabled(team: TeamDetailDto, kind: TagTarget): boolean {
   switch (kind) {
     case TagTarget.RIDE:
-      return team.enableRides
+      return hasRides(team)
     case TagTarget.POST:
       return team.enablePosts
     case TagTarget.TRIP:
-      return team.enableTrips
+      return hasTrips(team)
     case TagTarget.ROUTE:
       return team.enableRoutes
     case TagTarget.AD:

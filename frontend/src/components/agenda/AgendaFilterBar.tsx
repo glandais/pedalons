@@ -80,7 +80,7 @@ interface AgendaTypeControlProps {
 
 /**
  * The kind selector « Tout / Sorties / Voyages » alone — the agenda bar's, and the personal
- * calendar's (`CalendarPage`), which spans every team and so offers both kinds.
+ * calendar's (`CalendarPage`), which spans every team and offers the kinds they have together.
  */
 export function AgendaTypeControl({ rides, trips, value, onChange }: AgendaTypeControlProps) {
   const { t } = useTranslation()

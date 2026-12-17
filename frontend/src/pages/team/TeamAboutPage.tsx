@@ -13,6 +13,7 @@ import { FormattedDate } from '../../components/common/FormattedDate'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { hasRides } from '@/lib/teamModules'
 
 export function TeamAboutPage() {
   const { t } = useTranslation()
@@ -64,7 +65,7 @@ export function TeamAboutPage() {
             </Text>
           )}
 
-          {/* Stats */}
+          {/* Stats — a module's only when the team has it (docs/LEDGER_*.md WEB-333) */}
           <Box
             mt="lg"
             pt="md"
@@ -79,37 +80,41 @@ export function TeamAboutPage() {
                 membersStat
               )}
 
-              <UnstyledButton component={PrefetchLink} to={paths.team(team.slug)}>
-                <Group gap="sm">
-                  <Box style={{ flexShrink: 0 }}>
-                    <IconBike size={20} color="var(--mantine-color-dimmed)" />
-                  </Box>
-                  <Stack gap={0}>
-                    <Text size="sm" c="dimmed">
-                      {t('teams.detail.about.upcomingRides')}
-                    </Text>
-                    <Text size="lg" fw={500}>
-                      {team.upcomingRideCount}
-                    </Text>
-                  </Stack>
-                </Group>
-              </UnstyledButton>
+              {hasRides(team) && (
+                <UnstyledButton component={PrefetchLink} to={paths.team(team.slug)}>
+                  <Group gap="sm">
+                    <Box style={{ flexShrink: 0 }}>
+                      <IconBike size={20} color="var(--mantine-color-dimmed)" />
+                    </Box>
+                    <Stack gap={0}>
+                      <Text size="sm" c="dimmed">
+                        {t('teams.detail.about.upcomingRides')}
+                      </Text>
+                      <Text size="lg" fw={500}>
+                        {team.upcomingRideCount}
+                      </Text>
+                    </Stack>
+                  </Group>
+                </UnstyledButton>
+              )}
 
-              <UnstyledButton component={PrefetchLink} to={paths.routes(team.slug)}>
-                <Group gap="sm">
-                  <Box style={{ flexShrink: 0 }}>
-                    <IconMap size={20} color="var(--mantine-color-dimmed)" />
-                  </Box>
-                  <Stack gap={0}>
-                    <Text size="sm" c="dimmed">
-                      {t('teams.detail.about.routes')}
-                    </Text>
-                    <Text size="lg" fw={500}>
-                      {team.routeCount}
-                    </Text>
-                  </Stack>
-                </Group>
-              </UnstyledButton>
+              {team.enableRoutes && (
+                <UnstyledButton component={PrefetchLink} to={paths.routes(team.slug)}>
+                  <Group gap="sm">
+                    <Box style={{ flexShrink: 0 }}>
+                      <IconMap size={20} color="var(--mantine-color-dimmed)" />
+                    </Box>
+                    <Stack gap={0}>
+                      <Text size="sm" c="dimmed">
+                        {t('teams.detail.about.routes')}
+                      </Text>
+                      <Text size="lg" fw={500}>
+                        {team.routeCount}
+                      </Text>
+                    </Stack>
+                  </Group>
+                </UnstyledButton>
+              )}
 
               {team.createdAt && (
                 <Group gap="sm">

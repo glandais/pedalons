@@ -12,8 +12,27 @@ import { getInitialCalendarRange, useCalendarDateRange } from '@/hooks/useCalend
 import { readUrlFilters, useUrlFilters } from '@/hooks/useUrlFilters'
 import { useAuthStore } from '@/store/authStore'
 import { LIST_REQUEST } from '@/lib/listQuery'
+import { hasRides, hasTrips } from '@/lib/teamModules'
+import type { TeamListResponse } from '@/api/dto'
 
 const EVENTS_QUERY = { staleTime: 1000 * 60 * 5, placeholderData: keepPreviousData } as const
+
+/**
+ * The kinds the personal calendar offers (docs/LEDGER_*.md WEB-333): the chosen team's, else those at
+ * least one of the reader's teams has. Both whenever that cannot be told — the list not read (a
+ * single-team site never reads it), empty, cut at its first page, or without the chosen team: a
+ * choice too many is better than a kind hidden by mistake.
+ */
+export function calendarKinds(
+  list: Pick<TeamListResponse, 'teams' | 'total'> | undefined,
+  teamSlug: string | undefined
+): { rides: boolean; trips: boolean } {
+  const all = list?.teams ?? []
+  const complete = all.length > 0 && (list?.total ?? 0) <= all.length
+  const teams = teamSlug ? all.filter((team) => team.slug === teamSlug) : complete ? all : []
+  if (teams.length === 0) return { rides: true, trips: true }
+  return { rides: teams.some(hasRides), trips: teams.some(hasTrips) }
+}
 
 /**
  * What `CalendarPage` reads: its filters, the reader's teams (the team selector's choices — the
@@ -28,7 +47,9 @@ const EVENTS_QUERY = { staleTime: 1000 * 60 * 5, placeholderData: keepPreviousDa
 export function useCalendarData() {
   const { dateRange, handleDateRangeChange } = useCalendarDateRange()
   const { filters, setFilters } = useUrlFilters(calendarFilterOptions)
-  const teams = useTeamSwitcherTeams().data?.teams ?? []
+  const teamList = useTeamSwitcherTeams().data
+  const teams = teamList?.teams ?? []
+  const kinds = calendarKinds(teamList, filters.team)
   const range = { from: dateRange.from, to: dateRange.to }
   const mine = useGetEvents(range, {
     query: { ...EVENTS_QUERY, enabled: !filters.team },
@@ -42,6 +63,7 @@ export function useCalendarData() {
     filters,
     setFilters,
     teams,
+    kinds,
     events: filters.team ? team : mine,
     dateRange,
     handleDateRangeChange,

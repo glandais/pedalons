@@ -21,11 +21,28 @@ import { useCalendarData } from './calendarData'
  * The personal calendar: every team's rides, trips and their stages, or one team's (`?team=`, RL2 and RL3)
  * — read through that team's own endpoint, as the app does. Its kind « Tout / Sorties / Voyages »
  * (`?type=`) filters the loaded window client-side, as the team calendar does — the API takes
- * `from`/`to` only, and the query key does not depend on the kind.
+ * `from`/`to` only, and the query key does not depend on the kind. Only the kinds the chosen team
+ * has are offered, or those of the reader's teams together (docs/LEDGER_*.md WEB-333).
  */
 export function CalendarPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { filters, setFilters, teams, events, dateRange, handleDateRangeChange } = useCalendarData()
+  const {
+    filters: urlFilters,
+    setFilters,
+    teams,
+    kinds,
+    events,
+    dateRange,
+    handleDateRangeChange,
+  } = useCalendarData()
+  // A kind in the address that is not offered is « Tout »: no segment would be picked, and the grid
+  // would be empty for no reason shown. The address keeps it, for a team that has the kind.
+  const { filter: urlKind, team: teamFilter } = urlFilters
+  const offered = urlKind === 'ride' ? kinds.rides : urlKind === 'trip' ? kinds.trips : true
+  const filters = useMemo(
+    () => ({ filter: offered ? urlKind : ('all' as const), team: teamFilter }),
+    [offered, urlKind, teamFilter]
+  )
   const { data: eventsData } = events
   const team = teams.find((candidate) => candidate.slug === filters.team)
 
@@ -43,12 +60,14 @@ export function CalendarPage(): React.ReactElement {
       </Group>
 
       <Group gap="sm" wrap="wrap">
-        <AgendaTypeControl
-          rides
-          trips
-          value={filters.filter}
-          onChange={(filter) => setFilters({ filter })}
-        />
+        {(kinds.rides || kinds.trips) && (
+          <AgendaTypeControl
+            rides={kinds.rides}
+            trips={kinds.trips}
+            value={filters.filter}
+            onChange={(filter) => setFilters({ filter })}
+          />
+        )}
         {teams.length > 1 && (
           <TeamScopeSelect
             teams={teams}
