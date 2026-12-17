@@ -41,7 +41,9 @@ export function ImageUploadControl({ onImageUpload, isUploading }: ImageUploadCo
       return
     }
 
-    await uploadAndInsert(editor, editor.state.selection.to, [file], onImageUpload, refuse)
+    const moved = () =>
+      notifications.show({ message: t('editor.imageAfterTable'), color: 'yellow' })
+    await uploadAndInsert(editor, editor.state.selection.to, [file], onImageUpload, moved)
     // Reset input to allow selecting the same file again
     e.target.value = ''
   }

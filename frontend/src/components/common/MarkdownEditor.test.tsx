@@ -304,7 +304,7 @@ describe('MarkdownEditor in a table cell (WEB-315)', () => {
     expect(markdownOf(editor)).toBe(DOC)
   })
 
-  it('says so when the place of a pasted image has become a cell while it uploaded', async () => {
+  it('puts an image after the table when its place has become a cell while it uploaded', async () => {
     const { view, onImageUpload } = openWithUpload(DOC)
     const editor = await editorOf(view.container)
     let uploaded = (_: { id: string; fileName: string }) => {}
@@ -322,8 +322,12 @@ describe('MarkdownEditor in a table cell (WEB-315)', () => {
     expect(notifications.show).not.toHaveBeenCalled()
     await act(async () => uploaded({ id: 'a1', fileName: 'capture.png' }))
     expect(notifications.show).toHaveBeenCalledWith(
-      expect.objectContaining({ message: fr['editor.imageInTable'] })
+      expect.objectContaining({ message: fr['editor.imageAfterTable'] })
     )
-    expect(markdownOf(editor)).not.toContain('a1')
+    expect(notifications.show).toHaveBeenCalledTimes(1)
+    const blocks: string[] = []
+    editor.state.doc.forEach((node) => blocks.push(node.type.name))
+    expect(blocks.slice(0, 3)).toEqual(['table', 'asset', 'table'])
+    expect(markdownOf(editor)).toContain('a1')
   })
 })

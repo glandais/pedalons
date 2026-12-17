@@ -213,6 +213,19 @@ export function posInTableCell(doc: ProseMirrorNode, pos: number): boolean {
 }
 
 /**
+ * The position right after the outermost table [pos] lies in, before what follows it; `null` when
+ * [pos] is in no table. Where an image already uploaded goes once its place has become a cell,
+ * which cannot hold it (docs/LEDGER_*.md WEB-315).
+ */
+export function afterTable(doc: ProseMirrorNode, pos: number): number | null {
+  const $pos = doc.resolve(Math.max(0, Math.min(pos, doc.content.size)))
+  for (let depth = 1; depth <= $pos.depth; depth++) {
+    if ($pos.node(depth).type.name === 'table') return $pos.after(depth)
+  }
+  return null
+}
+
+/**
  * True when the selection touches a cell — one end in it, or a cell between both ends (a selection
  * running from a paragraph into a table, a `CellSelection`). A block a cell cannot hold would then
  * reach that cell too, and the net would refuse it: the site's toolbar greys those buttons

@@ -1,5 +1,5 @@
 import type { Editor, EditorEvents } from '@tiptap/react'
-import { posInTableCell } from './tables'
+import { afterTable } from './tables'
 
 export type ImageUploadHandler = (file: File) => Promise<{ id: string; fileName: string } | null>
 
@@ -47,29 +47,35 @@ export function imageFiles(files: FileList | null | undefined): File[] {
  *
  * The person goes on editing while a file uploads, so the place is followed through every change of
  * the text; what is typed at that very place goes after the image. Should it end up in a table cell,
- * which cannot hold an image, nothing more is inserted nor uploaded and `onRefused` tells the
- * person (docs/LEDGER_*.md WEB-315).
+ * which cannot hold an image, the file is already on the server: the image goes right after the
+ * table rather than being lost, the next ones after it, and `onMovedAfterTable` tells the person,
+ * once (docs/LEDGER_*.md WEB-315). A gesture made in a cell is refused by the callers, before any
+ * upload.
  */
 export async function uploadAndInsert(
   editor: Editor,
   pos: number,
   files: File[],
   onImageUpload: ImageUploadHandler,
-  onRefused: () => void
+  onMovedAfterTable: () => void
 ): Promise<void> {
   let at = pos
+  let moved = false
   const follow = ({ transaction, appendedTransactions }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions]) at = tr.mapping.map(at, -1)
   }
-  const inCell = () => posInTableCell(editor.state.doc, at)
 
   editor.on('transaction', follow)
   try {
     for (const file of files) {
-      if (inCell()) return onRefused()
       const result = await onImageUpload(file)
       if (!result || editor.isDestroyed) continue
-      if (inCell()) return onRefused()
+      const after = afterTable(editor.state.doc, at)
+      if (after !== null) {
+        at = after
+        if (!moved) onMovedAfterTable()
+        moved = true
+      }
       at = insertAsset(editor, at, result)
     }
   } finally {

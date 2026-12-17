@@ -145,7 +145,8 @@ export function MarkdownEditor({
    *
    * In a table cell nothing is uploaded: the net would refuse the image and the file would stay
    * orphaned on the server (docs/LEDGER_*.md WEB-315). A message says why; a paste goes on so its
-   * text, if any, reaches `TableRails`, a drop is taken so the browser does not open the file.
+   * text, if any, reaches `TableRails`, a drop is taken so the browser does not open the file. An
+   * image whose place becomes a cell while it uploads goes after the table, and a message says so.
    */
   const uploadFiles = (
     view: EditorView,
@@ -163,7 +164,9 @@ export function MarkdownEditor({
       refuse()
       return mode === 'drop'
     }
-    void uploadAndInsert(current, pos, images, upload, refuse)
+    const moved = () =>
+      notifications.show({ message: tRef.current('editor.imageAfterTable'), color: 'yellow' })
+    void uploadAndInsert(current, pos, images, upload, moved)
     return true
   }
 
