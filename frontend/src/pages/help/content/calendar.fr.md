@@ -4,7 +4,7 @@ Il faut être membre d'au moins une équipe : le calendrier ne montre que les so
 
 Sur le site, **Calendrier** (menu principal, une fois la session ouverte) rassemble les sorties, les voyages et leurs étapes de toutes vos équipes. Pour une seule équipe, ouvrez son **Agenda** puis choisissez **Calendrier** dans le sélecteur d'affichage. Dans l'application, l'onglet **Calendrier** fait de même, et l'Agenda d'une équipe s'ouvre aussi en vue **Calendrier**.
 
-1. Choisissez l'affichage : **Mois**, **Semaine**, **Jour** ou **Année** sur le site, le mois dans l'application ; les flèches et **Aujourd'hui** pour naviguer.
+1. Choisissez l'affichage : **Mois**, **Semaine**, **Jour** ou **Année** sur le site, le mois dans l'application ; les flèches et **Aujourd'hui** pour naviguer. Sur un téléphone, le site n'affiche que le mois : touchez l'année, en haut, pour en choisir un autre.
 2. Filtrez par type : **Tout**, **Sorties** ou **Voyages**.
 3. Si vous avez plusieurs équipes, changez la portée : **Toutes mes équipes** ou une équipe précise.
 4. Touchez un événement pour ouvrir sa page. Le badge **J'y vais** marque ceux auxquels vous participez ; pour une sortie, l'heure affichée est celle du départ de votre groupe.

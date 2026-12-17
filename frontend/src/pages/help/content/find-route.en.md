@@ -2,7 +2,7 @@ No role is needed to read a route: it only has to be visible to you. A route set
 
 ## Find a route
 
-On the website, open **Routes** on a team's page, or **Explore** to browse the routes of every team. In the app, open the team's **Routes** tab, or **Explore**.
+On the website, open **Routes** on a team's page, or **Explore** to browse those of your teams and the public routes of public teams. In the app, open the team's **Routes** tab, or **Explore**.
 
 1. Type a word in the search: "Search routes…".
 2. Tap **Filters** to narrow down: **Distance**, **Elevation gain**, **Hilliness** (**Flat**, **Hilly** or **Mountainous**), **Wind direction**, **Surface type** (**Surface** in the app). In a team's routes, its tags narrow it down too: on the website, they are picked below the **Filters** button; in the app, in the same window.
@@ -17,7 +17,7 @@ Beyond 200 results, the list switches to **Rows** on its own: you can go back to
 
 ## Read a route
 
-Tap a route to open its page: map, elevation profile, distance, elevation gain and loss, then the route's points and **Climbs**.
+Tap a route to open its page: map, elevation profile, distance, elevation gain (and loss on the website), then the route's points and **Climbs**.
 
 ![a route's page: map, elevation profile and the Grade / Surface switch](find-route-detail)
 
@@ -31,7 +31,7 @@ On the website, the map's **Legend** button opens a panel that explains the colo
 
 Under the ramp, the panel offers layers to show: tick **Climbs** to outline every climb with a thick line and place a badge with its category (or its number) at its top. The layer is off when the page opens.
 
-![The « Climbs » layer ticked in the legend, badges at the tops](find-route-climbs-layer)
+![The "Climbs" layer ticked in the legend, badges at the tops](find-route-climbs-layer)
 
 ## Open a climb's detail
 
@@ -46,7 +46,7 @@ The page's address keeps the open climb: copy it to share it. ← **Climbs** (or
 
 ![A climb's detail beside the map](find-route-climb-detail)
 
-In the app, there is no **Legend** button on the route's page: it appears in **Fullscreen**, where the profile folds into a **Profile** drawer. On the page, the colour switch and the surface breakdown are enough.
+In the app, there is no **Legend** button on the route's page: it appears once the map is enlarged (the **Expand** button), where the profile folds into a **Profile** drawer. On the page, the colour switch and the surface breakdown are enough.
 
 ## If you cannot find the route
 

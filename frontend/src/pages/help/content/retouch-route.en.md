@@ -23,7 +23,7 @@ The suggestions differ: **The smallest change** keeps as much of the route as po
 
 ## Read the suggestions
 
-Up to three suggestions appear, each with its distance before and after, its elevation gain and the share of the route kept. On the map, **Current track** shows the original, **Kept** what does not move and **New stretch** what changes. Tap a suggestion to see it on the map; **Other suggestions** looks for more.
+Up to three suggestions appear, each with its distance before and after, its elevation gain and the share of the route kept. On the map, **Current track** shows the original, **Kept** what does not move and **New stretch** what changes. Tap a suggestion (in the app, swipe to it) to see it on the map; **Other suggestions** looks for more.
 
 ![a suggestion, the new stretch highlighted on the map](retouch-route-proposals)
 
@@ -32,7 +32,7 @@ Up to three suggestions appear, each with its distance before and after, its ele
 Nothing is saved yet. To keep one:
 
 - **Open in the editor** makes it a new route, named after the original with "(adjusted)": check it, then tap **Create route**.
-- **Replace the track** opens this route in its editor with the suggested track; tap **Save changes**. This button appears only if you can edit the route and it has a single track. The rides that use this route then follow the new track.
+- **Replace the track** opens this route in its editor with the suggested track; tap **Save changes** (**Save** in the app). This button appears only if you can edit the route and it has a single track. The rides that use this route then follow the new track.
 
 Suggesting does not count in the team's saves of the month; saving a suggestion does (see [Add a route](/help/add-a-route) and [Understand the plans](/help/understand-the-plans)).
 
@@ -40,7 +40,7 @@ Suggesting does not count in the team's saves of the month; saving a suggestion 
 
 ### Adjust is greyed out
 
-The **Adjust** line of the menu stays greyed out while the route is being analysed: the retouch will be possible afterwards. Try again later.
+The **Adjust** line of the menu (**Retouch** in the app) stays greyed out while the route is being analysed: the retouch will be possible afterwards. Try again later.
 
 ### No suggestion
 

@@ -23,7 +23,7 @@ Les propositions se distinguent : **Le moins de changement** garde le plus possi
 
 ## Lire les propositions
 
-Jusqu'à trois propositions apparaissent, chacune avec sa distance avant et après, son dénivelé positif et la part du parcours gardée. Sur la carte, **Tracé actuel** montre l'original, **Gardé** ce qui ne bouge pas et **Nouveau tronçon** ce qui change. Touchez une proposition pour la voir sur la carte ; **Autres propositions** en cherche d'autres.
+Jusqu'à trois propositions apparaissent, chacune avec sa distance avant et après, son dénivelé positif et la part du parcours gardée. Sur la carte, **Tracé actuel** montre l'original, **Gardé** ce qui ne bouge pas et **Nouveau tronçon** ce qui change. Touchez une proposition (dans l'application, faites glisser jusqu'à elle) pour la voir sur la carte ; **Autres propositions** en cherche d'autres.
 
 ![une proposition, le tronçon nouveau mis en évidence sur la carte](retouch-route-proposals)
 

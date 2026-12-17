@@ -1,8 +1,8 @@
-You need the Organizer or Administrator role. Reports are filed by members: see [report or block](/help/report-or-block) for their side. Who reported something is never disclosed to you.
+You need the Organizer or Administrator role. Reports come from members, and from any signed-in person who can read one of the team's rides, trips, posts or routes: see [report or block](/help/report-or-block) for their side. Who reported something is never disclosed to you.
 
 ## Where reports arrive
 
-- A "New report" notification warns each person who organizes or administers the team: in the app, as a push notification and by email, depending on their settings (see [set up notifications](/help/set-up-notifications)). The email leaves at once, even with the **Daily email digest**, and only when the site sends notification emails: their settings then have an **E-mail** column. It never names the person who reported, and neither the person concerned nor those who reported receive it. When the reported content belongs to someone with the Organizer or Administrator role, only the Administrator role is warned.
+- A "New report" notification warns each person who organizes or administers the team: in the app, as a push notification and by email, depending on their settings (see [set up notifications](/help/set-up-notifications)). The email leaves at once, even with the **Daily email digest**, and only when the site sends notification emails: their settings then have an **E-mail** column. It never names the person who reported, and neither the person concerned nor those who reported receive it. When the reported content belongs to someone with the Organizer or Administrator role, only the Administrator role is warned within the team. Every report also goes to the Pédalons team.
 - The team's dashboard, on the site and in the app, shows a **Reports** tile with a **Review** button as long as some are waiting.
 - The full list is in **Reports**: on the site, tap **Manage** (the cog on a phone) then the **Reports** tab; in the app, tap the cog (**Manage the team**) then **Reports**.
 
@@ -13,7 +13,7 @@ Reports about you or your own content are not shown to you: they stay in the lis
 1. Open **Reports**. The **To review** tab lists everything waiting for a decision, one card per content.
 2. Read the card: the kind of content, the number of reports, the reason, the details from the reporters and an excerpt. Tap the title to open the whole content.
 3. Decide:
-   - **Remove the content**: it disappears for everyone and its reports are closed. Confirm with **Remove the content**.
+   - **Remove the content**: it disappears for everyone and its reports are closed. Nobody in the team can restore it afterwards. Confirm with **Remove the content**.
    - **Dismiss the report**: the content stays visible, or becomes visible again if it was hidden.
 
 ![the list of reports to review, with the two buttons of a card](handle-report-queue)

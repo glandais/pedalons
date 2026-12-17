@@ -21,15 +21,15 @@ Tap **Send a test message**: a message goes to the channel right away, and the r
 
 ![the result of a successful test message](webhook-test)
 
-The **Last attempt** line (**Last delivery:** on the site) tells you how the last message sent by this webhook went: **Delivered**, **Failed**, **Pending**, **Sending** or **Skipped**. On a failure, the cause is shown below. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
+The **Last attempt** line (**Last delivery:** on the site) tells you how the last message sent by this webhook went: **Delivered**, **Failed** or **Pending** (another attempt is planned). On a failure, the cause is shown below. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
 
 ## Relay comments to another channel
 
-A second, optional webhook posts the comments to a separate channel. It is set up like the first: on the site, the **Comments webhook** section follows the **Webhook** section; in the app, it is the **Comments webhook** row. The settings are the same: **Webhook URL**, **Language**, **Send comments**, **Save** and **Send a test message**.
+A second, optional webhook posts the comments to a separate channel. It is set up like the first: on the site, the **Comments webhook** section follows the **Webhook** section; in the app, it is the **Comments webhook** row. The settings are the same: **Webhook URL**, **Language**, **Send comments**, **Save changes** (**Save** in the app) and **Send a test message**.
 
 - Comments on rides, trips and their stages are relayed, replies included. Posts, routes and drafts are not.
 - Each message gives the ride or trip (with its date), the comment's text and a link to reply. The name of whoever wrote it is never sent: the channel may be read outside the team.
-- The text is sent as is, even for a private team, cut at 1,500 characters.
+- The text is sent as is, even for a private team, cut at 1,500 characters at most; in the JSON format, it is sent in full.
 - The message goes out about two minutes after it is written: a comment deleted before then is not sent. Once sent, it stays in the channel, even if it is deleted or hidden by moderation afterwards.
 
 ![The Comments webhook section, with the address masked](webhook-comments-form)

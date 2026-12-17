@@ -2,7 +2,7 @@ Anyone who can read the ride sees its weather, registered or not. The forecast c
 
 ## When the weather is available
 
-The weather appears seven days before the start. Before that, the page says « The forecast will be available from … » (« Forecast available from … » in the app), and a group's card shows **Weather from…**. It disappears at the end of the day the ride ends, or if the ride is cancelled.
+The weather appears seven days before the start. Before that, the page says "The forecast will be available from …" ("Forecast available from …" in the app), and the ride's card, in the lists, shows **Weather from…**. It disappears at the end of the day the ride ends, or if the ride is cancelled.
 
 A forecast that could not be refreshed keeps its display, with the **Old forecast** badge.
 
@@ -12,7 +12,7 @@ On the ride's page, under **All**:
 
 - **Weather at the start**: the sky, the temperature and the felt temperature, the rain, the wind and its gusts, sunrise and sunset, at the meeting point at the start time.
 - On each group, a line sums up its weather: temperatures, wind and rain.
-- On a large screen, the **Weather by group** table compares the groups row by row: **Start**, **Arrival**, **Temperature**, **Wind** and **Rain**. Your group comes first, and « – » replaces what is not known. At least two groups need a route. Tap a group: the ride switches to that group, at its **Route weather**. On a phone, the groups' lines are enough.
+- On a large screen, the **Weather by group** table compares the groups row by row: **Start**, **Arrival**, **Temperature**, **Wind** and **Rain**. Your group comes first, and "–" replaces what is not known. At least two groups need a route. Tap a group: the ride switches to that group, at its **Route weather**. On a phone, the groups' lines are enough.
 
 ![the Weather by group table on the page of a ride with several groups](ride-weather-groups)
 
@@ -28,11 +28,11 @@ On the map, the **Weather** mode colours the trace by the wind. The stronger the
 
 ## The estimated arrival time
 
-Each point is read at the time the group passes it. That time is computed with the group's average speed, with no stop. When the group gives none, the page takes 25 km/h and says so: « Passages estimated at …, the default speed (the group gives none) ». Rain is announced from a 50 % probability: « … likely (…) around … ».
+Each point is read at the time the group passes it. That time is computed with the group's average speed, with no stop. When the group gives none, the page takes 25 km/h and says so: "Passages estimated at …, the default speed (the group gives none)". Rain is announced from a 50 % probability: "… likely (…) around …".
 
 ## In the app
 
-On a ride's page, **Weather at the…** gives the conditions at the start, your group's when you take part, and each group's card sums up its weather in one line. Tap a group: its page has a **Weather** section with the rain alert, **Wind exposure** and **Weather along the route** (each point, from the start time to the arrival). A ride with a single group shows all of this on its own page. Tap a point: it is marked on the map. The map's **Weather** mode colours the trace as on the website. The ⓘ button names the source of the forecasts.
+On a ride's page, **Weather at the…** gives the conditions at the start, your group's when you take part, and each group's card sums up its weather in one line. Tap a group: the **Weather** section then gives the rain alert, **Wind exposure** and **Weather along the route** (each point, from the start time to the arrival). A ride with a single group shows all of this directly. Tap a point: it is marked on the map. The map's **Weather** mode colours the trace as on the website. The ⓘ button names the source of the forecasts.
 
 The app has no table that compares the groups: open them one by one, or use the website.
 
@@ -56,4 +56,4 @@ Without a route, the weather is only known at the start. A person who organizes 
 
 ### A ride with no meeting point and no route
 
-It has no weather. Only the people who organize see a message asking them to add one of the two. In the app, the others read « There is no forecast to show for this ride. »
+It has no weather. Only the people who organize see a message asking them to add one of the two. In the app, the others read "There is no forecast to show for this ride."

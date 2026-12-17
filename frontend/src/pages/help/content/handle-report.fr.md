@@ -1,8 +1,8 @@
-Il faut le rôle Organisateur ou Administrateur. Les signalements sont faits par les membres : voyez [signaler ou bloquer](/aide/signaler-ou-bloquer) pour leur côté. L'identité des personnes qui signalent ne vous est jamais communiquée.
+Il faut le rôle Organisateur ou Administrateur. Les signalements viennent des membres, et de toute personne connectée qui peut lire une sortie, un voyage, une publication ou un parcours de l'équipe : voyez [signaler ou bloquer](/aide/signaler-ou-bloquer) pour leur côté. L'identité des personnes qui signalent ne vous est jamais communiquée.
 
 ## Où arrivent les signalements
 
-- Une notification « Nouveau signalement » prévient chaque personne qui organise ou administre l'équipe : dans l'application, en notification poussée et par e-mail, selon ses réglages (voyez [régler ses notifications](/aide/regler-ses-notifications)). L'e-mail part tout de suite, même avec le **Résumé quotidien par e-mail**, et seulement quand le site envoie des e-mails de notification : leurs réglages ont alors une colonne **E-mail**. Elle ne nomme jamais la personne qui signale, et ni la personne visée ni celles qui ont signalé ne la reçoivent. Quand le contenu signalé appartient à une personne qui a le rôle Organisateur ou Administrateur, seul le rôle Administrateur est prévenu.
+- Une notification « Nouveau signalement » prévient chaque personne qui organise ou administre l'équipe : dans l'application, en notification poussée et par e-mail, selon ses réglages (voyez [régler ses notifications](/aide/regler-ses-notifications)). L'e-mail part tout de suite, même avec le **Résumé quotidien par e-mail**, et seulement quand le site envoie des e-mails de notification : leurs réglages ont alors une colonne **E-mail**. Elle ne nomme jamais la personne qui signale, et ni la personne visée ni celles qui ont signalé ne la reçoivent. Quand le contenu signalé appartient à une personne qui a le rôle Organisateur ou Administrateur, seul le rôle Administrateur est prévenu dans l'équipe. Chaque signalement est aussi transmis à l'équipe Pédalons.
 - Le tableau de bord de l'équipe, sur le site comme dans l'application, montre une tuile **Signalements** avec un bouton **Examiner** tant qu'il en reste à traiter.
 - La liste complète est dans **Signalements** : sur le site, touchez **Gérer** (la roue dentée sur téléphone) puis l'onglet **Signalements** ; dans l'application, touchez la roue dentée (**Gérer l'équipe**) puis **Signalements**.
 
@@ -13,7 +13,7 @@ Les signalements qui vous visent, vous ou votre propre contenu, ne vous sont pas
 1. Ouvrez **Signalements**. L'onglet **À traiter** liste, une carte par contenu, tout ce qui attend une décision.
 2. Lisez la carte : le type de contenu, le nombre de signalements, le motif, les précisions des signalements et un extrait. Touchez le titre pour ouvrir le contenu en entier.
 3. Décidez :
-   - **Supprimer le contenu** : il disparaît pour tout le monde et ses signalements sont clos. Confirmez avec **Supprimer le contenu**.
+   - **Supprimer le contenu** : il disparaît pour tout le monde et ses signalements sont clos. Personne dans l'équipe ne peut ensuite le restaurer. Confirmez avec **Supprimer le contenu**.
    - **Rejeter le signalement** : le contenu reste visible, ou le redevient s'il était masqué.
 
 ![la liste des signalements à traiter, avec les deux boutons d'une carte](handle-report-queue)

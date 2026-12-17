@@ -17,30 +17,30 @@ Retirer un groupe où des personnes sont inscrites supprime leurs inscriptions :
 
 ![Le menu de gestion d'une sortie publiée](edit-ride-menu)
 
-Pour la rouvrir, touchez **Restaurer la sortie** sur le site : elle repasse en brouillon, à publier de nouveau. Dans l'application, **Rétablir** la publie directement, et toute l'équipe en est de nouveau prévenue, comme pour une publication.
+Pour la rouvrir, touchez **Restaurer la sortie** sur le site : elle repasse en brouillon, à publier de nouveau. Dans l'application, **Rétablir** la publie directement. Dans les deux cas, l'équipe n'est pas prévenue une seconde fois : dites-le vous-même aux personnes inscrites.
 
 ## Dépublier ou supprimer
 
 - **Dépublier** remet une sortie publiée en brouillon : les membres ne la voient plus. Personne n'est prévenu.
 - **Supprimer** (dans l'application, **Supprimer la sortie**) la retire des listes, après confirmation. Aucune notification n'est envoyée : si des personnes sont inscrites, annulez plutôt la sortie.
-- Une sortie supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** ou la **Supprimer définitivement**. Ce dernier geste efface ses groupes, les inscriptions, les commentaires et les fichiers, sans retour possible.
+- Une sortie supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** (**Restaurer la sortie** dans l'application) ou la **Supprimer définitivement**. Ce dernier geste efface ses groupes, les inscriptions, les commentaires et les fichiers, sans retour possible.
 
 ## Qui est prévenu
 
 Seules les personnes inscrites à la sortie, et encore membres de l'équipe, sont prévenues d'un changement. Chacune reçoit l'heure de départ de son groupe. La notification arrive dans la boîte de réception et, si le type est activé, en push. Chacune règle cela dans [Régler ses notifications](/aide/regler-ses-notifications).
 
-| Ce que vous faites                                                                                                                                    | Qui est prévenu                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Annuler une sortie publiée                                                                                                                            | Toutes les personnes inscrites                                          |
-| Changer le lieu de départ                                                                                                                             | Toutes les personnes inscrites                                          |
-| Changer l'heure de la sortie                                                                                                                          | Les personnes inscrites à un groupe qui part à une autre heure qu'avant |
-| Changer l'heure d'un seul groupe                                                                                                                      | Les personnes inscrites à ce groupe                                     |
-| Donner un parcours à un groupe qui n'en avait pas                                                                                                     | Les personnes inscrites à ce groupe                                     |
-| Retirer un groupe                                                                                                                                     | Les personnes qui y étaient inscrites                                   |
-| Publier une sortie (ou la publier à l'heure programmée)                                                                                               | Toute l'équipe, pas seulement les personnes inscrites                   |
-| Dépublier, supprimer, changer le nom, le texte, les tags, le lieu d'arrivée, un parcours déjà choisi, la vitesse, les places ou la personne capitaine | Personne                                                                |
+| Ce que vous faites                                                                                                                                                                                 | Qui est prévenu                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Annuler une sortie publiée                                                                                                                                                                         | Toutes les personnes inscrites                                          |
+| Changer le lieu de départ                                                                                                                                                                          | Toutes les personnes inscrites                                          |
+| Changer l'heure de la sortie                                                                                                                                                                       | Les personnes inscrites à un groupe qui part à une autre heure qu'avant |
+| Changer l'heure d'un seul groupe                                                                                                                                                                   | Les personnes inscrites à ce groupe                                     |
+| Donner un parcours à un groupe qui n'en avait pas                                                                                                                                                  | Les personnes inscrites à ce groupe                                     |
+| Retirer un groupe                                                                                                                                                                                  | Les personnes qui y étaient inscrites                                   |
+| Publier une sortie à venir pour la première fois (ou la laisser paraître à l'heure programmée)                                                                                                     | Toute l'équipe, pas seulement les personnes inscrites                   |
+| Dépublier, supprimer, changer le nom, le texte, les tags, le lieu d'arrivée, un parcours déjà choisi, la vitesse, les places ou la personne capitaine, modifier un brouillon ou une sortie annulée | Personne                                                                |
 
-Un changement d'heure, de lieu ou de parcours n'est envoyé qu'après 5 minutes : plusieurs modifications de suite font une seule notification, et un changement annulé entre-temps n'en fait aucune. Une notification qui arriverait après le départ de la sortie n'est plus envoyée : elle apparaît seulement dans la boîte de réception, déjà marquée lue. Si l'équipe annonce dans une messagerie ([Annoncer dans une messagerie](/aide/annoncer-dans-une-messagerie)), l'annulation, la publication et tout changement d'heure, de lieu ou de parcours y sont aussi relayés.
+Un changement d'heure, de lieu ou de parcours n'est envoyé qu'après 5 minutes : plusieurs modifications de suite font une seule notification, et un changement annulé entre-temps n'en fait aucune. Une fois la sortie partie, plus personne n'est prévenu, même d'un changement enregistré juste avant le départ. Si l'équipe annonce dans une messagerie ([Annoncer dans une messagerie](/aide/annoncer-dans-une-messagerie)), la publication, l'annulation et un changement de l'heure ou du lieu de départ de la sortie y sont aussi relayés ; l'heure d'un seul groupe ou l'arrivée d'un parcours ne le sont pas.
 
 ## Si la modification est refusée
 

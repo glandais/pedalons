@@ -15,7 +15,7 @@ Sans modèle ni sortie passée dans l'équipe, la question est sautée : la feui
 
 La feuille tient en une page : le nom en haut, puis **Quand et où**, **Groupes et parcours** et **Annonce**.
 
-1. Donnez un nom à la sortie, de 3 à 200 caractères. Dès qu'elle a un nom, un brouillon est créé, et la feuille l'enregistre seule environ deux secondes après votre dernière modification. Le pied de page dit **Brouillon**, puis **Enregistré à…**, ou ce qui manque.
+1. Donnez un nom à la sortie, de 3 à 200 caractères. Un brouillon est créé quand vous quittez le champ du nom, après une modification ; ensuite, la feuille l'enregistre seule environ deux secondes après votre dernière modification. Le pied de page dit **Enregistré à…**, ou ce qui manque. Une sortie ouverte depuis un modèle a déjà un nom, mais son brouillon naît de la même façon.
 2. Dans **Quand et où**, réglez la date et l'heure, le **Lieu de départ** et le **Lieu d'arrivée**. Les lieux viennent de ceux de l'équipe ([Gérer les lieux](/aide/gerer-les-lieux-les-tags-et-les-pages)).
 3. Dans **Groupes et parcours**, chaque groupe a un nom, une heure de départ (vide : celle de la sortie), une allure et une pratique. Quand l'équipe l'a activé, il a aussi un nombre de places et une personne capitaine. Touchez **Modifier le groupe** pour les régler, puis **Terminé**. **Ajouter un groupe** en crée un autre ; une sortie a toujours au moins un groupe. Les groupes qui roulent le même parcours sont réunis dans un même bloc.
 4. Dans **Annonce**, écrivez la description, choisissez les **Tags** et la **Visibilité**. Sur un brouillon, **Publication programmée** le publie seul à la date choisie.
@@ -50,7 +50,7 @@ Touchez **Publier** : la sortie devient visible des membres et l'équipe est pr�
 
 L'éditeur de l'application est un formulaire simple : il n'a ni choix de la base, ni brouillon enregistré au fil de l'eau, ni arrivée proposée.
 
-1. Touchez **Créer une sortie** dans l'agenda de l'équipe.
+1. Touchez **Créer** dans l'agenda de l'équipe.
 2. Pour partir d'un modèle, touchez **Charger un modèle** en haut ; refaire une sortie récente n'existe pas dans l'application, passez par le site. Le statut du modèle est repris : vérifiez-le avant d'enregistrer.
 3. Remplissez le nom (de 3 à 200 caractères), la date et l'heure, les lieux, les tags, la **Visibilité** et le **Statut** : **Brouillon**, **Publié** ou **Annulé**. Pour un brouillon, **Publication programmée** le publie seul.
 4. Sous **Groupes**, touchez **Ajouter un groupe**, puis réglez le nom, la vitesse, la pratique et l'heure de départ ; **Places max** et la personne capitaine quand l'équipe les a activés ; touchez **Parcours du groupe** pour en choisir un parmi ceux de l'équipe. Proposer, tracer ou recaler un parcours n'existe pas dans l'éditeur : passez par le site.
@@ -68,7 +68,7 @@ Une personne qui administre l'équipe doit les activer dans ses réglages.
 
 ### Non enregistré : il manque…
 
-Le pied de page nomme le nom, la date et l'heure, le lieu de départ ou les groupes qui manquent. Corrigez-les : l'enregistrement reprend seul.
+Le pied de page nomme ce qui manque : le nom, la date et l'heure ou les groupes. Corrigez-le : l'enregistrement reprend seul.
 
 ### Cette sortie a été modifiée ailleurs
 

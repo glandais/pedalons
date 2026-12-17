@@ -1,9 +1,9 @@
-Il faut le rôle Organisateur ou Administrateur dans l'équipe ; pour créer une sortie depuis un modèle, l'équipe doit aussi avoir activé les sorties et les parcours. Un modèle garde ce qui se répète d'une sortie à l'autre : les groupes et leurs horaires, les lieux, le texte de l'annonce, les tags et la visibilité. Il ne garde ni parcours, ni personne capitaine, ni date : chaque sortie les choisit.
+Il faut le rôle Organisateur ou Administrateur dans l'équipe ; pour créer une sortie depuis un modèle, ou pour ouvrir les modèles dans l'application, l'équipe doit aussi avoir activé les sorties et les parcours. Un modèle garde ce qui se répète d'une sortie à l'autre : les groupes et leurs horaires, les lieux, le texte de l'annonce, les tags et la visibilité. Il ne garde ni parcours, ni personne capitaine, ni date : chaque sortie les choisit.
 
 ## Créer un modèle
 
 1. Sur le site, touchez **Gérer** (la roue dentée sur téléphone), puis **Modèles de sortie**. Dans l'application, touchez la roue dentée (**Gérer l'équipe**), puis **Modèles de sortie**.
-2. Touchez **Créer un modèle**.
+2. Touchez **Créer un modèle** (**Créer** dans l'application).
 3. Donnez-lui un **Nom du modèle**, un texte, des lieux de départ et d'arrivée, des tags et une visibilité.
 4. Ajoutez les groupes avec **Ajouter un groupe** : nom, heure de départ, vitesse, places si l'équipe gère la taille des groupes, pratique.
 5. Réglez au besoin le **Numéro de la prochaine sortie** (voir plus bas), puis touchez **Créer le modèle** (**Enregistrer** dans l'application).
@@ -29,7 +29,7 @@ La sortie s'ouvre remplie : le nom numéroté, les groupes sans parcours, le tex
 ## La numérotation
 
 - Avec un numéro, la sortie est titrée « Nom #42 » ; sans numéro (champ vide), elle porte le nom du modèle.
-- Le numéro du modèle augmente de un dès qu'une sortie est créée depuis lui, c'est-à-dire dès que son brouillon a un nom, quel que soit le nom gardé ensuite. Il ne redescend pas si vous supprimez le brouillon.
+- Le numéro du modèle augmente de un dès qu'une sortie est créée depuis lui, c'est-à-dire dès que son brouillon existe, quel que soit le nom gardé ensuite. Il ne redescend pas si vous supprimez le brouillon.
 - Refaire une sortie qui vient d'un modèle la numérote avec le numéro suivant de ce modèle, tant que le modèle existe et compte ses sorties.
 - Pour corriger la suite, ouvrez le modèle et changez le **Numéro de la prochaine sortie**. Les sorties déjà créées gardent leur nom.
 
