@@ -152,6 +152,32 @@ void main() {
       }
     });
 
+    test('the upcoming dated GPX files limit has its own text (WEB-133)', () {
+      const Map<String, String> expected = <String, String>{
+        'fr':
+            'Vous avez déjà 20 fichiers GPX avec un départ à venir, le '
+            "maximum. Retirez cette date de départ, ou celle d'un autre "
+            'fichier, puis réessayez.',
+        'en':
+            'You already have 20 GPX files with an upcoming departure, which '
+            'is the maximum. Remove this departure date, or the one on '
+            'another file, then try again.',
+      };
+      for (final MapEntry<String, String> e in expected.entries) {
+        _loadLocale(e.key);
+        final resolved = resolveApiError(
+          _dio(
+            DioExceptionType.badResponse,
+            response: _errorResponse(<String, dynamic>{
+              'code': 'PREVIEW_UPCOMING_DATED_LIMIT_REACHED',
+            }),
+          ),
+        );
+        expect(resolved.kind, ApiErrorKind.api, reason: e.key);
+        expect(resolved.message, e.value);
+      }
+    });
+
     test('an unknown business code falls back but keeps the code', () {
       _loadLocale('fr');
       final resolved = resolveApiError(

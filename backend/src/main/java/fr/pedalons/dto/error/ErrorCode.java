@@ -100,6 +100,12 @@ public enum ErrorCode {
    */
   PREVIEW_FORECAST_DAILY_LIMIT_REACHED,
   /**
+   * The save would date one more GPX preview than the departures to come an account may hold on this
+   * domain — HTTP 400 (docs/LEDGER_*.md WEB-133). Past departures do not count. Unlike the daily
+   * limit above, waiting until tomorrow does not help: a date has to go.
+   */
+  PREVIEW_UPCOMING_DATED_LIMIT_REACHED,
+  /**
    * Route generator (docs/LEDGER_*.md API-198, lot 3), HTTP 400: no road of the team that the type
    * admits lies within 2 km of the start.
    */

@@ -847,6 +847,7 @@
   "errors.api.PLANNER_QUOTA_REACHED": "Les enregistrements de tracés sur la carte de ce mois sont tous utilisés ({{limit}}). L'import de GPX reste disponible.",
   "errors.api.PLANNER_STATE_INVALID": "L'état d'édition du tracé est invalide.",
   "errors.api.PREVIEW_FORECAST_DAILY_LIMIT_REACHED": "Trop de traces datées enregistrées aujourd'hui pour en demander la météo. Retirez la date de départ ou réessayez demain.",
+  "errors.api.PREVIEW_UPCOMING_DATED_LIMIT_REACHED": "Vous avez déjà 20 fichiers GPX avec un départ à venir, le maximum. Retirez cette date de départ, ou celle d'un autre fichier, puis réessayez.",
   "errors.api.PUBLIC_RIDE_PRIVATE_ROUTE": "Une sortie publique ne peut pas utiliser un parcours privé",
   "errors.api.PUBLIC_TRIP_PRIVATE_ROUTE": "Un voyage public ne peut pas utiliser un parcours privé",
   "errors.api.RENTAL_PERIOD_MISSING": "La période de location est requise pour ce type d'annonce",

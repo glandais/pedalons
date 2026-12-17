@@ -13,6 +13,9 @@ import jakarta.ws.rs.core.MediaType;
 import java.io.File;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,6 +40,8 @@ class GpxPreviewDepartureResourceTest extends AbstractResourceTest {
   // cold on a slow machine — the HTTP client's read timeout.
   private static final String TOKYO_POINTS =
       "[{\"lng\":137.6000,\"lat\":36.2000},{\"lng\":137.6180,\"lat\":36.2100}]";
+
+  private static final String LIMIT_REACHED = "PREVIEW_UPCOMING_DATED_LIMIT_REACHED";
 
   @Override
   @BeforeEach
@@ -81,6 +86,14 @@ class GpxPreviewDepartureResourceTest extends AbstractResourceTest {
 
   private String createDated() {
     return upload("2026-11-10T08:30:00", "27.5").statusCode(201).extract().path("id");
+  }
+
+  /** Dated previews of user1, written straight to the database: no pipeline to run for each. */
+  private void createDatedRows(int count, Instant departureAt) {
+    for (int i = 0; i < count; i++) {
+      dataService.createGpxPreview(
+          domain, user1, UUID.randomUUID(), List.of(), 0L, departureAt, "Europe/Paris", null);
+    }
   }
 
   // ------------------------------------------------------------------ creation
@@ -218,9 +231,24 @@ class GpxPreviewDepartureResourceTest extends AbstractResourceTest {
       String id = upload(upcoming, null).statusCode(201).extract().path("id");
       first = first == null ? id : first;
     }
-    upload(upcoming, null).statusCode(400);
-    upload(null, null).statusCode(201);
+    upload(upcoming, null).statusCode(400).body("code", equalTo(LIMIT_REACHED));
+    String undated = upload(null, null).statusCode(201).extract().path("id");
+    put(undated, "{\"name\":\"Dated\",\"departure\":\"" + upcoming + "\"}")
+        .statusCode(400)
+        .body("code", equalTo(LIMIT_REACHED));
     put(first, "{\"name\":\"Moved\",\"departure\":\"" + upcoming + "\"}").statusCode(200);
+  }
+
+  /** As many past departures as the maximum take none of the places of the ones to come. */
+  @Test
+  void pastDepartures_doNotCountTowardsTheQuota() {
+    createDatedRows(GpxLimits.MAX_UPCOMING_DATED_PREVIEWS, Instant.now().minus(3, ChronoUnit.DAYS));
+    createDatedRows(
+        GpxLimits.MAX_UPCOMING_DATED_PREVIEWS - 1, Instant.now().plus(30, ChronoUnit.DAYS));
+    String upcoming = LocalDate.now().plusDays(3) + "T08:30:00";
+
+    upload(upcoming, null).statusCode(201);
+    upload(upcoming, null).statusCode(400).body("code", equalTo(LIMIT_REACHED));
   }
 
   @Test

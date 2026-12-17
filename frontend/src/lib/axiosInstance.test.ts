@@ -1,5 +1,5 @@
 import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const show = vi.hoisted(() => vi.fn())
 vi.mock('@mantine/notifications', () => ({ notifications: { show } }))
@@ -13,6 +13,7 @@ vi.mock('../store/authStore', async (importOriginal) => ({
 import { AXIOS_INSTANCE, axiosMutator } from './axiosInstance'
 import { ApiClientError } from './apiError'
 import { useAuthStore } from '../store/authStore'
+import i18n, { i18nReady } from '../i18n'
 
 /** An adapter answering every request with this refusal, as the backend would. */
 function refusing(status: number, code: string): AxiosAdapter {
@@ -55,6 +56,45 @@ describe('axiosMutator error toast', () => {
     ).rejects.toBeInstanceOf(ApiClientError)
     expect(show).toHaveBeenCalledTimes(1)
     expect(show.mock.calls[0][0]).toMatchObject({ color: 'red' })
+  })
+})
+
+/**
+ * The twenty-first GPX file with a departure to come: the real catalogues say the maximum and what
+ * to do, rather than « Requête invalide » (docs/LEDGER_*.md WEB-133).
+ */
+describe('the toast of PREVIEW_UPCOMING_DATED_LIMIT_REACHED', () => {
+  let language: string
+
+  beforeAll(async () => {
+    await i18nReady
+    language = i18n.language
+  })
+  beforeEach(() => show.mockClear())
+  afterAll(async () => {
+    await i18n.changeLanguage(language)
+  })
+
+  it.each([
+    [
+      'fr',
+      "Vous avez déjà 20 fichiers GPX avec un départ à venir, le maximum. Retirez cette date de départ, ou celle d'un autre fichier, puis réessayez.",
+    ],
+    [
+      'en',
+      'You already have 20 GPX files with an upcoming departure, which is the maximum. Remove this departure date, or the one on another file, then try again.',
+    ],
+  ])('gives the limit and the way out (%s)', async (lng, message) => {
+    await i18n.changeLanguage(lng)
+    await expect(
+      axiosMutator({
+        url: '/api/gpx-previews',
+        method: 'post',
+        adapter: refusing(400, 'PREVIEW_UPCOMING_DATED_LIMIT_REACHED'),
+      })
+    ).rejects.toBeInstanceOf(ApiClientError)
+    expect(show).toHaveBeenCalledTimes(1)
+    expect(show.mock.calls[0][0]).toMatchObject({ color: 'red', message })
   })
 })
 

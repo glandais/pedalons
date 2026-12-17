@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **949 entrées livrées**, et des 53 entrées encore ouvertes dont une part l'est.
+Index des **950 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -450,7 +450,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-136`](ledger/WEB/WEB-136.md) « L'heure qui me concerne » a une source unique — 2026-11-07
 - [x] [`WEB-135`](ledger/WEB/WEB-135.md) L'en-tête d'une page de groupe donne l'heure du groupe — 2026-11-07
 - [x] [`WEB-134`](ledger/WEB/WEB-134.md) La carte d'une sortie n'est plus repoussée par le texte libre (variante A) — 2026-11-07
-- [x] [`WEB-133`](ledger/WEB/WEB-133.md) La météo des aperçus GPX : recette navigateur — en partie, le reste est ouvert
+- [x] [`WEB-133`](ledger/WEB/WEB-133.md) La météo des aperçus GPX : recette navigateur — 2026-12-17
 - [x] [`WEB-132`](ledger/WEB/WEB-132.md) Les outils GPX saisissent une date de départ et une vitesse moyenne, et montrent la météo du tracé — 2026-11-06
 - [x] [`WEB-131`](ledger/WEB/WEB-131.md) Les pastilles météo restent sur la carte quand elles sont nombreuses à se toucher — 2026-11-06
 - [x] [`WEB-130`](ledger/WEB/WEB-130.md) Survoler un groupe allume sa route sur la carte, relief 3D activé — 2026-11-05

@@ -3,19 +3,25 @@ package fr.pedalons.service.gpx;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.domain.gpx.GpxPreview;
 import fr.pedalons.domain.gpx.GpxPreview.PreviewTrack;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.route.GpxTrack.TrackPoint;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.common.EventDateTime;
+import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.gpx.request.PreviewDepartureEdit;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
+import fr.pedalons.service.route.GpxLimits;
 import fr.pedalons.service.timezone.EventTimezoneResolver;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -190,6 +196,39 @@ class PreviewDeparturesTest {
 
     departures.apply(preview, new PreviewDepartureEdit(null, false, null, true));
     assertNull(preview.getAverageSpeed());
+  }
+
+  /** The other previews of the account whose departure is still to come. */
+  private void othersToCome(long count) {
+    when(departures.repository.countUpcomingDated(eq(1L), eq(2L), any(), any())).thenReturn(count);
+  }
+
+  @Test
+  void apply_aDatePastTheMaximumToCome_isRefusedWithItsOwnCode_andChangesNothing() {
+    othersToCome(GpxLimits.MAX_UPCOMING_DATED_PREVIEWS);
+    GpxPreview preview = preview(track(45.76, 4.83));
+
+    BadRequestException refusal =
+        assertThrows(
+            BadRequestException.class,
+            () ->
+                departures.apply(
+                    preview, PreviewDepartureEdit.of(at("2026-11-10T08:00:00"), 28.5f)));
+
+    assertEquals(ErrorCode.PREVIEW_UPCOMING_DATED_LIMIT_REACHED, refusal.getErrorCode());
+    assertNull(preview.getDepartureAt());
+    assertNull(preview.getDepartureZone());
+    assertNull(preview.getAverageSpeed());
+  }
+
+  @Test
+  void apply_theLastDateUnderTheMaximumToCome_isAccepted() {
+    othersToCome(GpxLimits.MAX_UPCOMING_DATED_PREVIEWS - 1);
+    GpxPreview preview = preview(track(45.76, 4.83));
+
+    departures.apply(preview, date("2026-11-10T08:00:00"));
+
+    assertEquals(Instant.parse("2026-11-10T07:00:00Z"), preview.getDepartureAt());
   }
 
   @Test

@@ -98,6 +98,8 @@ enum ErrorCode {
   routingDailyLimitReached('ROUTING_DAILY_LIMIT_REACHED'),
   @JsonValue('PREVIEW_FORECAST_DAILY_LIMIT_REACHED')
   previewForecastDailyLimitReached('PREVIEW_FORECAST_DAILY_LIMIT_REACHED'),
+  @JsonValue('PREVIEW_UPCOMING_DATED_LIMIT_REACHED')
+  previewUpcomingDatedLimitReached('PREVIEW_UPCOMING_DATED_LIMIT_REACHED'),
   @JsonValue('GENERATOR_START_TOO_FAR')
   generatorStartTooFar('GENERATOR_START_TOO_FAR'),
   @JsonValue('GENERATOR_END_TOO_FAR')
