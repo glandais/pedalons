@@ -322,6 +322,82 @@ describe('createConfigOriginResolver', () => {
     expect(fetchStyle).toHaveBeenCalledTimes(4)
   })
 
+  describe('when a raster map provider changes', () => {
+    const HOUR = 3600_000
+    const osm = { mapStyles: [{ id: 'osm', url: '/api/map/styles/osm.json' }] }
+    const styleOn = (host) => ({ sources: { raster: { tiles: [`https://${host}/{z}/{x}/{y}`] } } })
+
+    /** A resolver on the default delays, whose backend serves `state.host`, or fails without one. */
+    const changing = () => {
+      const state = { host: 'old.example', clock: 0 }
+      const configOrigins = createConfigOriginResolver({
+        fetchStyle: async () => {
+          if (!state.host) throw new Error('backend restarting')
+          return styleOn(state.host)
+        },
+        now: () => state.clock,
+      })
+      return { state, origins: () => configOrigins(osm) }
+    }
+
+    it('allows the new host within ten seconds, without a restart', async () => {
+      const { state, origins } = changing()
+      expect(await origins()).toEqual(['https://old.example'])
+      state.host = 'new.example'
+      state.clock = 10_000
+      expect(await origins()).toContain('https://new.example')
+    })
+
+    it('keeps the old host for the day browsers hold the old document, then drops it', async () => {
+      const { state, origins } = changing()
+      await origins()
+      // Nobody came for two days: the day runs from the read that saw the change.
+      state.host = 'new.example'
+      state.clock = 48 * HOUR
+      expect(new Set(await origins())).toEqual(
+        new Set(['https://old.example', 'https://new.example'])
+      )
+      state.clock = 72 * HOUR - 1
+      expect(await origins()).toContain('https://old.example')
+      state.clock = 72 * HOUR + 10_000
+      expect(await origins()).toEqual(['https://new.example'])
+    })
+
+    it('keeps a host that comes back (two backends during a rolling update)', async () => {
+      const { state, origins } = changing()
+      for (const host of ['old.example', 'new.example', 'old.example']) {
+        state.host = host
+        await origins()
+        state.clock += 10_000
+      }
+      state.clock += 48 * HOUR
+      expect(await origins()).toEqual(['https://old.example'])
+    })
+
+    it('keeps the known hosts while the backend restarts, and takes the new one right after', async () => {
+      const { state, origins } = changing()
+      await origins()
+      state.host = undefined
+      state.clock = 10_000
+      expect(await origins()).toEqual(['https://old.example'])
+      state.host = 'new.example'
+      state.clock = 20_000
+      expect(await origins()).toContain('https://new.example')
+    })
+
+    it('keeps the old host as long as the backend lets browsers cache the document', () => {
+      const resource = fs.readFileSync(
+        path.resolve(
+          import.meta.dirname,
+          '../../backend/src/main/java/fr/pedalons/api/config/MapStyleResource.java'
+        ),
+        'utf-8'
+      )
+      // `retiredTtlMs` in csp.js is this max-age: change them together.
+      expect(resource).toContain('CACHE_CONTROL = "public, max-age=86400"')
+    })
+  })
+
   it('never fetches an /api path that is not a generated style', async () => {
     const { fetchStyle, configOrigins } = resolver()
     await configOrigins({ mapStyles: [{ url: '/api/admin/../users/me' }, { url: '/api/x' }] })

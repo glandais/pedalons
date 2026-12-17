@@ -629,26 +629,34 @@ sandbox policy of downloads (`UploadedContentHeaders`, ledger `SEC-1`) and stop 
 The full policy allows scripts from the site and by nonce only, styles inline (Mantine), images from
 any `https:` host (markdown), and `connect-src` to the site plus the hosts `/api/config` names: style
 documents and dark variants, the tile hosts of the raster basemaps the backend wraps
-(`/api/map/styles/{id}.json`, read by `server.js` and kept ten minutes), the terrain TileJSON, and
+(`/api/map/styles/{id}.json`, read by `server.js` and kept ten seconds), the terrain TileJSON, and
 Firebase when web push is configured. A third-party style is assumed to keep its sprite, glyphs and
 tiles on its own host (true of VersaTiles and IGN); one that does not needs its hosts in
 `CSP_CONNECT_SRC_EXTRA` (space-separated origins, in `.env`).
 
 **Violations** are posted by browsers to `POST /csp-report` (a `server.js` route, under the site
 router, not the API) and logged as one JSON line each — URLs without query or fragment, at most
-120 lines a minute for all senders together, then a `{"dropped":n}` line:
+20 lines a minute per client and 120 for all senders together, then a `{"dropped":n}` line:
 
 ```
 {stack="pedalons-prod", service="frontend"} |= "[csp-report]"
 ```
 
-Anyone can post to that route, so a report is not proof on its own: read for a pattern across many
-clients and pages. A flood of forged reports can also use up the shared 120-line budget and hide
-real ones for the rest of the minute (ledger `SEC-40`).
+A violation is logged at its first occurrence. Identical ones in the same minute, whoever sends them,
+are only counted, and the minute ends with the same line plus `"repeated":n` (the occurrences **after**
+the first) and `"clients":m` (how many distinct clients sent it, the first included; `100` reads « 100
+or more »). A client is counted as the backend does (`ClientAddress`: the second hop from the right of
+`X-Forwarded-For`, an IPv6 by its /64), held in memory for a minute at most and never logged.
 
-**Changing a map provider** under `CSP_MODE=enforce`: the raster tile hosts are cached ten minutes by
-`server.js`, so restart the frontend service with the backend (`docker service update --force
-<stack>_frontend`), or the new basemap stays blocked until the cache expires.
+Anyone can post to that route, so a report is not proof on its own: read for a pattern across many
+clients (`clients`) and pages. One sender cannot hide the others' reports; it takes six networks or
+more to use up the shared 120 lines (ledger `SEC-40`).
+
+**Changing a map provider**: nothing to restart. `server.js` reads the raster styles again every ten
+seconds, so pages allow the new tile host at once (under `CSP_MODE=enforce`, one rendered in those ten
+seconds needs a reload). It keeps allowing the old host for 24 hours, as browsers hold the previous
+style document for a day (`max-age=86400`, `MapStyleResource`). That memory is the process's: if a
+deploy replaces the frontend during that day, put the old host in `CSP_CONNECT_SRC_EXTRA` for a day.
 
 **Going to enforce**: leave report-only in place on staging and prod long enough to see every page
 and basemap used, read the reports (an empty week, or only browser extensions — `blockedURL` of

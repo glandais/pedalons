@@ -4,19 +4,26 @@
 //
 // Anyone can post here, so the route must not become a way to flood or forge the log:
 // - bodies over `limitBytes` are refused before being parsed, and only report content types are read;
-// - a global budget of `maxLinesPerWindow` lines per `windowMs`, whatever the sender — Traefik already
-//   limits each client, and an address can be forged, so this bounds the total — then one line saying
-//   how many were dropped;
+// - each client has `maxLinesPerClient` lines per `windowMs`, so one sender cannot use up the log and
+//   hide the real reports, and everyone together `maxLinesPerWindow`, whatever the sender — then one
+//   line says how many were dropped;
+// - a violation already logged in the window is counted, whoever sends it, and the window ends with one
+//   line carrying the count: `repeated` occurrences after the first, from `clients` distinct clients;
+// - a client is remembered only once it has cost a line, until the window closes: the memory is bounded
+//   by `maxLinesPerWindow`, with no eviction to play with. Its address never reaches the log;
 // - only known fields are logged, each a short string or an integer, URLs without their query or
 //   fragment (a page URL can carry a token), and the line is JSON, so a newline cannot start a
 //   forged one. No script sample is kept: the policy does not ask for one ('report-sample').
 
 import express from 'express'
+import { clientKey } from './clientAddress.js'
 import { REPORT_PATH } from './csp.js'
 
 const REPORT_TYPES = ['application/csp-report', 'application/reports+json', 'application/json']
 const MAX_FIELD = 256
 const MAX_REPORTS_PER_REQUEST = 20
+/** Distinct clients remembered per violation: `"clients":100` reads « 100 or more ». */
+const MAX_CLIENTS_COUNTED = 100
 
 /** A URL without its query and fragment; keywords such as `inline` or `eval` stay as they are. */
 function stripUrl(value) {
@@ -80,39 +87,85 @@ export function violationsOf(payload) {
   })
 }
 
-/** Mounts POST /csp-report on `app`. `log` and `now` are there for the tests. */
+/**
+ * Mounts POST /csp-report on `app`. `log` is there for the tests. Returns `flush()`, which closes the
+ * window at once: for the process's exit, so the pending counts are not lost.
+ */
 export function mountCspReportRoute(
   app,
   {
     log = (line) => console.log(line),
-    now = Date.now,
     windowMs = 60_000,
     maxLinesPerWindow = 120,
+    // One full request of a real browser passes whole.
+    maxLinesPerClient = MAX_REPORTS_PER_REQUEST,
     limitBytes = 16 * 1024,
   } = {}
 ) {
-  let windowStart = now()
-  let budget = maxLinesPerWindow
+  // The window opens with its first line and a timer closes it: a lone burst gets its counts without
+  // waiting for another report, and no client outlives its window in memory.
+  let timer = null
+  let lines = 0
   let dropped = 0
+  const linesByClient = new Map()
+  const seen = new Map() // the JSON of a violation → its repetitions
 
-  const rollWindow = () => {
-    if (now() - windowStart < windowMs) return
-    if (dropped > 0) log(`[csp-report] ${JSON.stringify({ dropped })}`)
-    windowStart = now()
-    budget = maxLinesPerWindow
+  const write = (entry) => log(`[csp-report] ${JSON.stringify(entry)}`)
+
+  const flush = () => {
+    clearTimeout(timer)
+    timer = null
+    for (const { violation, repeated, clients } of seen.values()) {
+      if (repeated > 0) write({ ...violation, repeated, clients: clients.size })
+    }
+    if (dropped > 0) write({ dropped })
+    lines = 0
     dropped = 0
+    linesByClient.clear()
+    seen.clear()
+  }
+
+  const exhausted = (client) =>
+    lines >= maxLinesPerWindow || (linesByClient.get(client) ?? 0) >= maxLinesPerClient
+
+  /** Takes one line from both budgets, or counts a drop. */
+  const takeLine = (client) => {
+    if (exhausted(client)) {
+      dropped += 1
+      return false
+    }
+    lines += 1
+    linesByClient.set(client, (linesByClient.get(client) ?? 0) + 1)
+    timer ??= setTimeout(flush, windowMs).unref()
+    return true
+  }
+
+  const record = (violation, client) => {
+    const key = JSON.stringify(violation)
+    const known = seen.get(key)
+    if (!known) {
+      if (!takeLine(client)) return
+      seen.set(key, { violation, repeated: 0, clients: new Set([client]) })
+      write(violation)
+      return
+    }
+    // The first repetition pays for the count line, the next ones are free: the cap stays true.
+    if (known.repeated === 0 && !takeLine(client)) return
+    known.repeated += 1
+    if (known.clients.size < MAX_CLIENTS_COUNTED) known.clients.add(client)
   }
 
   app.post(
     REPORT_PATH,
     (req, res, next) => {
-      rollWindow()
+      const client = clientKey(req)
       // Out of budget: refuse before reading anything.
-      if (budget <= 0) {
+      if (exhausted(client)) {
         dropped += 1
         res.status(429).set('Cache-Control', 'no-store').end()
         return
       }
+      res.locals.cspReportClient = client
       next()
     },
     express.text({ type: REPORT_TYPES, limit: limitBytes }),
@@ -129,14 +182,7 @@ export function mountCspReportRoute(
         res.status(400).end()
         return
       }
-      for (const violation of violationsOf(payload)) {
-        if (budget <= 0) {
-          dropped += 1
-          continue
-        }
-        budget -= 1
-        log(`[csp-report] ${JSON.stringify(violation)}`)
-      }
+      for (const violation of violationsOf(payload)) record(violation, res.locals.cspReportClient)
       res.status(204).end()
     },
     // The body parser's refusals (413 too large, 400 bad encoding): a status, never a stack.
@@ -147,4 +193,6 @@ export function mountCspReportRoute(
         .end()
     }
   )
+
+  return { flush }
 }
