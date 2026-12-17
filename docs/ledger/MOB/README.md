@@ -73,7 +73,8 @@ Patrol par scénario sous `mobile/patrol_test/` (tableau « Coverage » de son R
 sept défauts de l'app, tous corrigés le même jour et nommés dans les entrées qui les ont trouvés,
 plus un huitième hors scénario : un appui au-dessus d'une `PdlSheet` ne la refermait pas (la feuille
 couvrait la barrière modale, dd207d81). Ce que chaque entrée laisse de côté est dit en « Non
-couvert » ; les tests ne tournent qu'en local (`MOB-37`).
+couvert ». Depuis décembre 2026, un workflow nocturne les lance aussi sur un émulateur Android ; son
+premier passage reste à voir (`MOB-37`).
 
 
 

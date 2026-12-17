@@ -1,0 +1,6 @@
+# Test files the nightly Android emulator run leaves out (.github/workflows/patrol.yml, read by
+# tool/patrol_ci.sh; `bash e2e.sh` ignores this file). One per line: the file, then why.
+#
+# A test belongs here only if it can hang the whole shard, or if an emulator cannot pass it. Never
+# because it is flaky: the nightly run is there to show that.
+ride_participants_map_test.dart  Opens the system share sheet: on a saturated emulator the chooser comes late, stays in front and the instrumentation never resumes, which loses the rest of the shard (README.md, « On Android »).

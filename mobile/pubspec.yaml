@@ -127,6 +127,8 @@ dev_dependencies:
 
 patrol:
   app_name: Pédalons
+  # Android only: a failed test leaves its screen in patrol_test/screenshots/.
+  screenshot_on_failure: true
   android:
     package_name: fr.pedalons.mobile
   ios:

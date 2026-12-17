@@ -46,6 +46,30 @@ names. Don't `reset`, `down` or `build` the stack while the other one runs. The 
 stack's HTTP and mailpit ports. Plain HTTP to `localhost` is allowed by
 `android/app/src/debug/res/xml/network_security_config.xml`, debug builds only.
 
+### In CI
+
+`.github/workflows/patrol.yml` runs the suite on an Android emulator **every night on `develop`** and
+**on demand** (Actions › Patrol › Run workflow), never on pull requests. One job builds the stack's
+images, then four GitHub-hosted runners each build their own APK, start the stack and an emulator
+(Pixel 7, API 36, x86_64, 4 cores) and run a quarter of the files. It uses no secret. iOS still runs
+on a workstation only.
+
+`tool/patrol_ci.sh` does the splitting, and runs locally too:
+
+```bash
+bash tool/patrol_ci.sh list 1/4    # the files of a shard (build and test take the same n/m)
+```
+
+- **Left out**: the files of `emulator_exclude.txt`, each with its reason. A test goes there only if
+  it can hang the whole shard or if an emulator cannot pass it, never because it is flaky. `e2e.sh`
+  ignores that list.
+- **On a failure**, the shard uploads `patrol-report-<n>` for 14 days: Gradle's HTML report and JUnit
+  files, the failed tests' screens (`screenshot_on_failure` in `pubspec.yaml`, local Android runs
+  included), Patrol's output, the logcat and the stack's logs.
+- **A shard that runs no test is red**, and Patrol is stopped after 55 minutes: past the job's own
+  timeout GitHub would cancel it and publish nothing.
+- Nothing is retried: a flaky test shows.
+
 ### From an agent (Patrol MCP)
 
 `../.mcp.json` registers a `patrol` server (`tool/patrol_mcp.sh`, the `patrol_mcp` package): an
@@ -191,8 +215,8 @@ left today.
 
 ## Not covered yet
 
-Tracked in the ledger: passkeys (`MOB-26`, blocked on the e2e stack's plain-HTTP `localhost`) and
-running this suite in CI (`MOB-37`). The expired access token (`MOB-38`) is now
+Tracked in the ledger: passkeys (`MOB-26`, blocked on the e2e stack's plain-HTTP `localhost`). The
+nightly run in CI is written, its first run still to be seen (`MOB-37`). The expired access token (`MOB-38`) is now
 `expired_access_token_test`, above. What each
 scenario above leaves aside is listed under « Non couvert » in its ledger entry
 (`docs/ledger/MOB/<ID>.md`). A test that closes an open entry sets it to `status: done` in the same
