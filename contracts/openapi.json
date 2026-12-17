@@ -3057,7 +3057,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -11639,7 +11639,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/.well-known/openid-configuration" : {
@@ -11669,7 +11670,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/admin/domains" : {
@@ -11724,7 +11726,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "post" : {
         "summary" : "Create domain",
@@ -11778,7 +11781,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/activation" : {
@@ -11824,7 +11828,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/platform-stats" : {
@@ -11878,7 +11883,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/stats" : {
@@ -11914,7 +11920,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/{domainId}" : {
@@ -11982,7 +11989,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "get" : {
         "summary" : "Get domain details",
@@ -12035,7 +12043,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/{domainId}/aliases" : {
@@ -12093,7 +12102,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "post" : {
         "summary" : "Create domain alias",
@@ -12176,7 +12186,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/{domainId}/aliases/{aliasId}" : {
@@ -12259,7 +12270,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "delete" : {
         "summary" : "Delete domain alias",
@@ -12313,7 +12325,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/{domainId}/aliases/{aliasId}/toggle-active" : {
@@ -12376,7 +12389,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/{domainId}/gps-credentials" : {
@@ -12434,7 +12448,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "post" : {
         "summary" : "Create GPS credential",
@@ -12517,7 +12532,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/{domainId}/gps-credentials/{credentialId}" : {
@@ -12600,7 +12616,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "delete" : {
         "summary" : "Delete GPS credential",
@@ -12654,7 +12671,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains/{domainId}/toggle-active" : {
@@ -12709,7 +12727,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/elevation-refresh/retry" : {
@@ -12766,7 +12785,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/oauth-clients" : {
@@ -12835,7 +12855,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/oauth-clients/{oauthClientId}" : {
@@ -12883,7 +12904,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/reports" : {
@@ -12927,7 +12949,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/reports/resolve" : {
@@ -12986,7 +13009,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/route-generator/catalog/refresh" : {
@@ -13045,7 +13069,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/route-generator/overlays/refresh" : {
@@ -13104,7 +13129,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/teams" : {
@@ -13173,7 +13199,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/teams/{teamId}" : {
@@ -13228,7 +13255,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/teams/{teamId}/attributes" : {
@@ -13293,7 +13321,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/teams/{teamId}/toggle-deleted" : {
@@ -13348,7 +13377,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/thumbnails/catch-up" : {
@@ -13392,7 +13422,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/thumbnails/regenerate" : {
@@ -13456,7 +13487,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/users" : {
@@ -13532,7 +13564,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/users/{userId}" : {
@@ -13587,7 +13620,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/users/{userId}/platform-role" : {
@@ -13655,7 +13689,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/auth/central/authorize" : {
@@ -13720,7 +13755,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       },
       "post" : {
         "summary" : "Sign a team site in as the current member",
@@ -13781,7 +13817,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/auth/central/callback" : {
@@ -13837,7 +13874,8 @@
           "302" : {
             "description" : "To the page signing in started from, or to the sign-in page with signin_error=expired|failed"
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/central/start" : {
@@ -13863,7 +13901,8 @@
           "302" : {
             "description" : "To the main site's sign-in screen"
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/confirm-email-change" : {
@@ -13916,7 +13955,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/email/change-request" : {
@@ -13982,7 +14022,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/auth/forgot-password" : {
@@ -14025,7 +14066,8 @@
           "400" : {
             "description" : "Bad Request"
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/login" : {
@@ -14098,7 +14140,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/logout" : {
@@ -14124,7 +14167,8 @@
           "204" : {
             "description" : "Logged out successfully"
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/logout-all" : {
@@ -14153,7 +14197,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/auth/otp" : {
@@ -14196,7 +14241,8 @@
           "400" : {
             "description" : "Bad Request"
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/otp/verify" : {
@@ -14259,7 +14305,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/passkeys" : {
@@ -14305,7 +14352,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/auth/passkeys/authenticate" : {
@@ -14362,7 +14410,8 @@
           "400" : {
             "description" : "Bad Request"
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/passkeys/authentication-options" : {
@@ -14403,7 +14452,8 @@
           "400" : {
             "description" : "Bad Request"
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/passkeys/register" : {
@@ -14474,7 +14524,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/auth/passkeys/registration-options" : {
@@ -14515,7 +14566,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/auth/passkeys/{id}" : {
@@ -14562,7 +14614,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/auth/refresh" : {
@@ -14617,7 +14670,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/register" : {
@@ -14677,7 +14731,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/reset-password" : {
@@ -14740,7 +14795,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/verify-email" : {
@@ -14803,7 +14859,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/auth/verify-email/preview" : {
@@ -14853,7 +14910,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/calendar/events" : {
@@ -14904,7 +14962,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/calendar/ics" : {
@@ -14938,7 +14997,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/calendar/token" : {
@@ -14974,7 +15034,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/calendar/token/regenerate" : {
@@ -15010,7 +15071,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/config" : {
@@ -15030,7 +15092,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/device/me" : {
@@ -15063,7 +15126,8 @@
         },
         "security" : [ {
           "bearerAuth" : [ ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/device/oauth/complete" : {
@@ -15127,7 +15191,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/device/oauth/deny" : {
@@ -15191,7 +15256,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/device/oauth/device" : {
@@ -15232,7 +15298,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/device/oauth/token" : {
@@ -15272,7 +15339,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/device/oauth/verify" : {
@@ -15319,7 +15387,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/device/routes" : {
@@ -15385,7 +15454,8 @@
         },
         "security" : [ {
           "bearerAuth" : [ ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/device/routes/{teamSlug}/{routeSlug}/fit" : {
@@ -15451,7 +15521,8 @@
         },
         "security" : [ {
           "bearerAuth" : [ ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/device/routes/{teamSlug}/{routeSlug}/gpx" : {
@@ -15517,7 +15588,8 @@
         },
         "security" : [ {
           "bearerAuth" : [ ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/device/routes/{teamSlug}/{routeSlug}/sync" : {
@@ -15615,7 +15687,8 @@
         },
         "security" : [ {
           "bearerAuth" : [ ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/download/public/assets/{teamSlug}/{assetId}/{fileName}" : {
@@ -15669,7 +15742,8 @@
             "description" : "No such asset",
             "content" : { }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/download/public/avatars/{fileId}/{size}" : {
@@ -15712,7 +15786,8 @@
             "description" : "No such avatar",
             "content" : { }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/download/public/images/{teamSlug}/{assetId}/{size}" : {
@@ -15767,7 +15842,8 @@
             "description" : "No such asset",
             "content" : { }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/download/public_unlisted/assets/{teamSlug}/{assetId}/{fileName}" : {
@@ -15821,7 +15897,8 @@
             "description" : "No such asset",
             "content" : { }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/download/public_unlisted/images/{teamSlug}/{assetId}/{size}" : {
@@ -15876,7 +15953,8 @@
             "description" : "No such asset",
             "content" : { }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/download/team/assets/{teamSlug}/{assetId}/{fileName}" : {
@@ -15930,7 +16008,8 @@
             "description" : "No such asset",
             "content" : { }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/download/team/images/{teamSlug}/{assetId}/{size}" : {
@@ -15985,7 +16064,8 @@
             "description" : "No such asset",
             "content" : { }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/export/download" : {
@@ -16033,7 +16113,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "never"
       }
     },
     "/api/feedback" : {
@@ -16097,7 +16178,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/feedback/errors" : {
@@ -16143,7 +16225,8 @@
           "413" : {
             "description" : "Body too large"
           }
-        }
+        },
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/geocode/place" : {
@@ -16201,7 +16284,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/geocode/search" : {
@@ -16240,7 +16324,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/gps/available" : {
@@ -16272,7 +16357,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/gps/callback/{serviceType}" : {
@@ -16328,7 +16414,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/gps/complete/{serviceType}" : {
@@ -16386,7 +16473,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/gps/connect/{serviceType}" : {
@@ -16455,7 +16543,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/gps/connections/{serviceType}/auto-sync" : {
@@ -16527,7 +16616,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/gps/disconnect/{serviceType}" : {
@@ -16575,7 +16665,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/gps/upload/{serviceType}/{teamSlug}/{routeSlug}" : {
@@ -16686,7 +16777,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/gpx-previews" : {
@@ -16741,7 +16833,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Analyse a GPX file",
@@ -16782,7 +16875,7 @@
             }
           },
           "400" : {
-            "description" : "Missing, oversized (FILE_TOO_LARGE), too long (GPX_TOO_LONG) or unparseable GPX file, or a date past the number of previews with a departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)",
+            "description" : "Missing, oversized (FILE_TOO_LARGE), too long (GPX_TOO_LONG) or unparseable GPX file",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -16817,7 +16910,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/gpx-previews/from-points" : {
@@ -16848,7 +16942,7 @@
             }
           },
           "400" : {
-            "description" : "Invalid request, or a date past the number of previews with a departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)",
+            "description" : "Invalid request",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -16890,7 +16984,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/gpx-previews/merge" : {
@@ -16936,7 +17031,7 @@
             }
           },
           "400" : {
-            "description" : "No file (FILE_REQUIRED), fewer than 2 or more than 10 files (GPX_MERGE_FILE_COUNT), more than 16 tracks together (GPX_MERGE_TOO_MANY_TRACKS), a file without any point (GPX_EMPTY), oversized — one file or all of them together over 10 MB (FILE_TOO_LARGE), too long (GPX_TOO_LONG) or unparseable (GPX_FAILURE), or a date past the number of previews with a departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)",
+            "description" : "No file (FILE_REQUIRED), fewer than 2 or more than 10 files (GPX_MERGE_FILE_COUNT), more than 16 tracks together (GPX_MERGE_TOO_MANY_TRACKS), a file without any point (GPX_EMPTY), oversized — one file or all of them together over 10 MB (FILE_TOO_LARGE), too long (GPX_TOO_LONG) or unparseable (GPX_FAILURE)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -16971,7 +17066,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/gpx-previews/{previewId}" : {
@@ -17025,7 +17121,7 @@
             }
           },
           "400" : {
-            "description" : "Invalid request or GPX file, or a date past the number of previews with a departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)",
+            "description" : "Invalid request or GPX file",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -17077,7 +17173,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "get" : {
         "summary" : "Get an analysed GPX file",
@@ -17114,7 +17211,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       },
       "delete" : {
         "summary" : "Delete an analysed GPX file",
@@ -17167,7 +17265,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/gpx-previews/{previewId}/copy" : {
@@ -17242,7 +17341,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/gpx-previews/{previewId}/fit" : {
@@ -17282,7 +17382,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/gpx-previews/{previewId}/gps/{serviceType}" : {
@@ -17385,7 +17486,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/gpx-previews/{previewId}/gpx" : {
@@ -17425,7 +17527,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/gpx-previews/{previewId}/planner-state" : {
@@ -17487,7 +17590,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/gpx-previews/{previewId}/routes/{teamSlug}" : {
@@ -17577,7 +17681,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/gpx-previews/{previewId}/thumbnail/{size}" : {
@@ -17626,7 +17731,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/gpx-previews/{previewId}/weather" : {
@@ -17668,7 +17774,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/invitations/accept" : {
@@ -17741,7 +17848,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/invitations/preview" : {
@@ -17781,7 +17889,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/map/styles/{id}.json" : {
@@ -17813,7 +17922,8 @@
           "404" : {
             "description" : "No generated style with this id"
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/me/changes" : {
@@ -17849,7 +17959,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/notifications" : {
@@ -17912,7 +18023,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/notifications/preferences" : {
@@ -17968,7 +18080,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "profile"
       },
       "get" : {
         "summary" : "Get my notification preferences",
@@ -18002,7 +18115,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/notifications/read-all" : {
@@ -18030,7 +18144,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/notifications/unread-count" : {
@@ -18066,7 +18181,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/notifications/{notificationId}/read" : {
@@ -18113,7 +18229,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/oauth/authorize" : {
@@ -18169,7 +18286,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "get" : {
         "summary" : "Read an OAuth authorization request before showing it",
@@ -18284,7 +18402,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "never"
       }
     },
     "/api/oauth/jwks" : {
@@ -18304,7 +18423,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/oauth/revoke" : {
@@ -18353,7 +18473,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/oauth/token" : {
@@ -18416,7 +18537,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/oauth/userinfo" : {
@@ -18459,7 +18581,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "openid"
       },
       "get" : {
         "summary" : "Identity of the signed-in user (OpenID Connect UserInfo)",
@@ -18500,7 +18623,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "openid"
       }
     },
     "/api/publications" : {
@@ -18625,7 +18749,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/publications/count" : {
@@ -18711,7 +18836,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/push-devices" : {
@@ -18760,7 +18886,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/push-devices/unregister" : {
@@ -18809,7 +18936,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/reports" : {
@@ -18868,7 +18996,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/router" : {
@@ -18954,7 +19083,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/router/elevation" : {
@@ -19027,7 +19157,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/router/engines" : {
@@ -19098,7 +19229,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/router/import-gpx" : {
@@ -19181,7 +19313,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/routes" : {
@@ -19364,7 +19497,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/routes/bounds" : {
@@ -19486,7 +19620,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/routes/count" : {
@@ -19608,7 +19743,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/routes/tiles/{z}/{x}/{y}.mvt" : {
@@ -19766,7 +19902,8 @@
           "401" : {
             "description" : "Invalid or expired tile token"
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/sitemap" : {
@@ -19786,7 +19923,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/teams" : {
@@ -19860,7 +19998,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create team",
@@ -19914,7 +20053,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}" : {
@@ -19996,7 +20136,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       },
       "get" : {
         "summary" : "Get team by slug",
@@ -20043,7 +20184,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "delete" : {
         "summary" : "Delete team",
@@ -20106,7 +20248,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/assets" : {
@@ -20201,7 +20344,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/calendar/events" : {
@@ -20254,7 +20398,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/calendar/ics" : {
@@ -20306,7 +20451,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     },
     "/api/teams/{teamSlug}/classifieds" : {
@@ -20476,7 +20622,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create ad",
@@ -20556,7 +20703,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/classifieds/count" : {
@@ -20680,7 +20828,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/classifieds/{slug}" : {
@@ -20770,7 +20919,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       },
       "get" : {
         "summary" : "Get ad details",
@@ -20824,7 +20974,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "delete" : {
         "summary" : "Delete ad",
@@ -20885,7 +21036,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/classifieds/{slug}/contact" : {
@@ -20996,7 +21148,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/classifieds/{slug}/edit" : {
@@ -21052,7 +21205,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/classifieds/{slug}/permanent" : {
@@ -21125,7 +21279,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/classifieds/{slug}/slug" : {
@@ -21225,7 +21380,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/classifieds/{slug}/status" : {
@@ -21315,7 +21471,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/classifieds/{slug}/undelete" : {
@@ -21385,7 +21542,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/dashboard" : {
@@ -21434,7 +21592,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/invitations" : {
@@ -21521,7 +21680,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "post" : {
         "summary" : "Invite an e-mail address",
@@ -21639,7 +21799,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/invitations/{invitationId}" : {
@@ -21712,7 +21873,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/members" : {
@@ -21820,7 +21982,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Add team member",
@@ -21910,7 +22073,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/members/join" : {
@@ -21985,7 +22149,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/members/leave" : {
@@ -22043,7 +22208,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/members/{memberId}" : {
@@ -22133,7 +22299,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "delete" : {
         "summary" : "Remove team member",
@@ -22194,7 +22361,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/pages" : {
@@ -22236,7 +22404,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create page",
@@ -22316,7 +22485,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}/pages/reorder" : {
@@ -22401,7 +22571,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}/pages/{pageSlug}" : {
@@ -22491,7 +22662,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       },
       "get" : {
         "summary" : "Get page details",
@@ -22546,7 +22718,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "delete" : {
         "summary" : "Delete page",
@@ -22607,7 +22780,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}/pages/{pageSlug}/permanent" : {
@@ -22680,7 +22854,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/pages/{pageSlug}/slug" : {
@@ -22780,7 +22955,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}/pages/{pageSlug}/undelete" : {
@@ -22860,7 +23036,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}/places" : {
@@ -22949,7 +23126,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "post" : {
         "summary" : "Create place",
@@ -23029,7 +23207,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/places/{placeId}" : {
@@ -23119,7 +23298,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "get" : {
         "summary" : "Get place details",
@@ -23173,7 +23353,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "delete" : {
         "summary" : "Delete place",
@@ -23234,7 +23415,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/posts" : {
@@ -23316,7 +23498,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/posts/{entitySlug}/comments" : {
@@ -23399,7 +23582,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create post comment",
@@ -23462,7 +23646,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/posts/{entitySlug}/comments/{commentId}" : {
@@ -23515,7 +23700,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/posts/{postSlug}" : {
@@ -23605,7 +23791,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "get" : {
         "summary" : "Get post details",
@@ -23650,7 +23837,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "delete" : {
         "summary" : "Delete post",
@@ -23711,7 +23899,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/posts/{postSlug}/permanent" : {
@@ -23784,7 +23973,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/posts/{postSlug}/slug" : {
@@ -23860,7 +24050,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/posts/{postSlug}/status" : {
@@ -23950,7 +24141,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/posts/{postSlug}/undelete" : {
@@ -24020,7 +24212,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/publications" : {
@@ -24189,7 +24382,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/publications/count" : {
@@ -24319,7 +24513,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/reports" : {
@@ -24388,7 +24583,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/reports/resolve" : {
@@ -24463,7 +24659,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/ride-templates" : {
@@ -24550,7 +24747,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "post" : {
         "summary" : "Create ride template",
@@ -24630,7 +24828,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/ride-templates/{templateSlug}" : {
@@ -24720,7 +24919,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "get" : {
         "summary" : "Get ride template",
@@ -24788,7 +24988,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "delete" : {
         "summary" : "Delete ride template",
@@ -24849,7 +25050,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/ride-templates/{templateSlug}/rides" : {
@@ -24939,7 +25141,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/rides" : {
@@ -25021,7 +25224,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/rides/{entitySlug}/comments" : {
@@ -25104,7 +25308,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create ride comment",
@@ -25167,7 +25372,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/rides/{entitySlug}/comments/{commentId}" : {
@@ -25220,7 +25426,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}" : {
@@ -25320,7 +25527,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "get" : {
         "summary" : "Get ride details",
@@ -25365,7 +25573,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "delete" : {
         "summary" : "Delete ride",
@@ -25426,7 +25635,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/join" : {
@@ -25507,7 +25717,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/leave" : {
@@ -25571,7 +25782,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/switch" : {
@@ -25679,7 +25891,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/ics" : {
@@ -25726,7 +25939,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/participants" : {
@@ -25828,7 +26042,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/permanent" : {
@@ -25901,7 +26116,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/slug" : {
@@ -26001,7 +26217,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/status" : {
@@ -26091,7 +26308,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/undelete" : {
@@ -26171,7 +26389,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/weather" : {
@@ -26221,7 +26440,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/route-generator" : {
@@ -26322,7 +26542,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/route-generator/catalog" : {
@@ -26408,7 +26629,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/routes" : {
@@ -26612,7 +26834,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create route",
@@ -26706,7 +26929,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/routes/bounds" : {
@@ -26849,7 +27073,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/routes/bulk" : {
@@ -26916,7 +27141,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/routes/count" : {
@@ -27059,7 +27285,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/routes/tiles/heat/{z}/{x}/{y}.mvt" : {
@@ -27248,7 +27475,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/routes/tiles/{z}/{x}/{y}.mvt" : {
@@ -27427,7 +27655,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/routes/{entitySlug}/comments" : {
@@ -27510,7 +27739,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create route comment",
@@ -27573,7 +27803,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/routes/{entitySlug}/comments/{commentId}" : {
@@ -27626,7 +27857,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}" : {
@@ -27730,7 +27962,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "get" : {
         "summary" : "Get route details",
@@ -27775,7 +28008,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "delete" : {
         "summary" : "Delete route",
@@ -27836,7 +28070,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}/duplicate" : {
@@ -27926,7 +28161,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}/permanent" : {
@@ -27999,7 +28235,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}/planner-state" : {
@@ -28069,7 +28306,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}/preview" : {
@@ -28132,7 +28370,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}/retouch" : {
@@ -28240,7 +28479,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "get" : {
         "summary" : "Whether a route can be retouched by the caller, and within which bounds",
@@ -28299,7 +28539,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}/slug" : {
@@ -28399,7 +28640,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}/undelete" : {
@@ -28469,7 +28711,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/routes/{routeSlug}/usages" : {
@@ -28516,7 +28759,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/slug" : {
@@ -28608,7 +28852,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/stages/{entitySlug}/comments" : {
@@ -28691,7 +28936,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create trip stage comment",
@@ -28754,7 +29000,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/stages/{entitySlug}/comments/{commentId}" : {
@@ -28807,7 +29054,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/tags" : {
@@ -28866,7 +29114,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create a team tag",
@@ -28956,7 +29205,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}/tags/{tagId}" : {
@@ -29056,7 +29306,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       },
       "delete" : {
         "summary" : "Delete a team tag",
@@ -29124,7 +29375,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}/timezone" : {
@@ -29216,7 +29468,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/timezone/change-preview" : {
@@ -29298,7 +29551,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "team_admin"
       }
     },
     "/api/teams/{teamSlug}/trips" : {
@@ -29380,7 +29634,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/trips/{entitySlug}/comments" : {
@@ -29463,7 +29718,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       },
       "post" : {
         "summary" : "Create trip comment",
@@ -29526,7 +29782,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/trips/{entitySlug}/comments/{commentId}" : {
@@ -29579,7 +29836,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}" : {
@@ -29669,7 +29927,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       },
       "get" : {
         "summary" : "Get trip details",
@@ -29714,7 +29973,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       },
       "delete" : {
         "summary" : "Delete trip",
@@ -29775,7 +30035,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/ics" : {
@@ -29822,7 +30083,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/join" : {
@@ -29895,7 +30157,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/leave" : {
@@ -29951,7 +30214,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/participants" : {
@@ -30046,7 +30310,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/permanent" : {
@@ -30119,7 +30384,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/slug" : {
@@ -30219,7 +30485,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/status" : {
@@ -30309,7 +30576,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/undelete" : {
@@ -30389,7 +30657,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "content"
       }
     },
     "/api/teams/{teamSlug}/trips/{tripSlug}/weather" : {
@@ -30439,7 +30708,8 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/weather/departure" : {
@@ -30554,7 +30824,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/teams/{teamSlug}/webhook" : {
@@ -30619,7 +30890,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "get" : {
         "summary" : "Get the team's webhook",
@@ -30662,7 +30934,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "delete" : {
         "summary" : "Remove the team's webhook",
@@ -30697,7 +30970,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/webhook/comments" : {
@@ -30762,7 +31036,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "get" : {
         "summary" : "Get the team's comments webhook",
@@ -30805,7 +31080,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "delete" : {
         "summary" : "Remove the team's comments webhook",
@@ -30840,7 +31116,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/webhook/comments/test" : {
@@ -30895,7 +31172,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/webhook/test" : {
@@ -30950,7 +31228,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/tiles/token" : {
@@ -30986,7 +31265,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/users/me" : {
@@ -31042,7 +31322,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "profile email"
       },
       "get" : {
         "summary" : "Get current user",
@@ -31076,7 +31357,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "profile email"
       },
       "delete" : {
         "summary" : "Delete current user",
@@ -31113,7 +31395,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/authorized-applications" : {
@@ -31159,7 +31442,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/authorized-applications/{clientId}" : {
@@ -31214,7 +31498,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/avatar" : {
@@ -31276,7 +31561,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "profile email"
       },
       "delete" : {
         "summary" : "Delete user avatar",
@@ -31310,7 +31596,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "profile email"
       }
     },
     "/api/users/me/blocks" : {
@@ -31346,7 +31633,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/users/me/blocks/{userId}" : {
@@ -31404,7 +31692,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       },
       "put" : {
         "summary" : "Block a member",
@@ -31460,7 +31749,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/users/me/deletion-impact" : {
@@ -31503,7 +31793,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/devices" : {
@@ -31549,7 +31840,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/devices/{deviceId}" : {
@@ -31597,7 +31889,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/export" : {
@@ -31651,7 +31944,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "get" : {
         "summary" : "Get the latest data export",
@@ -31695,7 +31989,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/export/{exportId}" : {
@@ -31757,7 +32052,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/invitations" : {
@@ -31793,7 +32089,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/users/me/invitations/{invitationId}/accept" : {
@@ -31875,7 +32172,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "participate"
       }
     },
     "/api/users/me/oauth-clients" : {
@@ -31918,7 +32216,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "post" : {
         "summary" : "Declare an application",
@@ -31989,7 +32288,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/oauth-clients/{oauthClientId}" : {
@@ -32071,7 +32371,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       },
       "delete" : {
         "summary" : "Delete an application",
@@ -32124,7 +32425,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/users/me/participations" : {
@@ -32214,7 +32516,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/users/me/preferences" : {
@@ -32270,7 +32573,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "profile email"
       }
     },
     "/api/users/me/profile-summary" : {
@@ -32306,7 +32610,8 @@
         },
         "security" : [ {
           "SecurityScheme" : [ "user" ]
-        } ]
+        } ],
+        "x-oauth-scope" : "read"
       }
     },
     "/api/version" : {
@@ -32326,13 +32631,14 @@
               }
             }
           }
-        }
+        },
+        "x-oauth-scope" : "none"
       }
     }
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.9.0",
+    "version" : "21.10.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

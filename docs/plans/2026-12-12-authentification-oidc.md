@@ -212,6 +212,8 @@ Les chiffres sont ceux des annotations écrites, sur les 306 méthodes JAX-RS du
   qui répondent 403.
   Le bloc d'équipe `TeamDetailDto.permissions` (créer une sortie, un voyage, un parcours, une publication, une
   annonce ; modifier l'équipe) fait de même depuis le contrat `21.4.0` (`API-279`).
+- **Le contrat dit le scope de chaque opération** depuis la version `21.10.0` : `x-oauth-scope`, écrit au build depuis
+  ces annotations (`API-278`).
 - **Profil > Appareils et services** montre les scopes de chaque application.
 - **La politique de confidentialité** décrit aujourd'hui ce qu'une application peut faire (`LEGAL-28`) : elle change
   avec ce lot.
