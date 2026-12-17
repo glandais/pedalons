@@ -54,6 +54,8 @@ jobs:
               - 'contracts/**'
               - 'scripts/check-map-colors.mjs'
               - 'scripts/generate-map-colors.mjs'
+              # frontend/scripts/helpCaptures.test.mjs runs it.
+              - 'scripts/help-captures.mjs'
               - 'scripts/lib/**'
             mobile:
               - *ci
