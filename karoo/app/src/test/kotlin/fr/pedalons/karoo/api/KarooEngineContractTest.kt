@@ -8,12 +8,14 @@ import fr.pedalons.karoo.support.ShadowKarooSystemService
 import fr.pedalons.karoo.support.header
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.OnHttpResponse
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -349,20 +351,44 @@ class KarooEngineContractTest {
     }
 
     /**
-     * CHARACTERIZATION: a request the service never answers ends after the engine's default 10 s as
-     * a failure holding a `TimeoutCancellationException` — a `CancellationException`, which every
-     * caller of the client rethrows on purpose (docs/LEDGER_*.md API-283). Waits the real 10 s: the
-     * engine's timeout cannot be shortened without touching `src/main`.
+     * A timeout of the caller's own (`withTimeout` around the call) is the caller's cancellation,
+     * not a request without an answer: it is rethrown, never turned into a network failure
+     * (docs/LEDGER_*.md API-283). The app sets none today; this keeps the translation honest.
      */
     @Test
-    fun noAnswer_isACancellationAfterTenSeconds_andTheConsumerIsRemoved() {
+    fun callerOwnTimeout_isRethrown_notANetworkFailure() {
+        answer(KarooHttpAnswer.Silent)
+        var returned: Result<RoutesResponse>? = null
+        val started = System.nanoTime()
+        val thrown = runCatching {
+            runBlocking { withTimeout(300) { returned = client.getRoutes("tok") } }
+        }
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000
+
+        assertNull("the client returned instead of rethrowing: $returned", returned)
+        assertTrue(
+            "${thrown.exceptionOrNull()}",
+            thrown.exceptionOrNull() is TimeoutCancellationException,
+        )
+        assertTrue("the caller's 300 ms, not the engine's 10 s: $elapsedMs ms", elapsedMs < 5_000)
+    }
+
+    /**
+     * A request the service never answers ends after the engine's default 10 s as a network
+     * failure, an `IOException`, no longer a cancellation the callers would rethrow
+     * (docs/LEDGER_*.md API-283). Waits the real 10 s: the engine's timeout is not changed.
+     */
+    @Test
+    fun noAnswer_isANetworkFailureAfterTenSeconds_andTheConsumerIsRemoved() {
         answer(KarooHttpAnswer.Silent)
         val started = System.nanoTime()
         val e = runBlocking { client.getRoutes("tok") }.failure()
         val elapsedMs = (System.nanoTime() - started) / 1_000_000
 
-        assertTrue("$e", e is TimeoutCancellationException)
-        assertTrue("$e", e is CancellationException)
+        assertTrue("$e", e is IOException)
+        assertFalse("$e", e is CancellationException)
+        assertEquals(PedalonsApiClient.NO_ANSWER, e.message)
+        assertTrue("the engine's own timeout: ${e.cause}", e.cause is TimeoutCancellationException)
         assertTrue("waited the engine's 10 s: $elapsedMs ms", elapsedMs in 9_500..15_000)
         assertConsumersPaired(1)
     }

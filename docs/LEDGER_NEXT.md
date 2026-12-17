@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **159 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **158 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 78 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (60) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (59) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -189,7 +189,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger
 
-- [ ] **P2** [`API-283`](ledger/API/API-283.md) Karoo : une requête sans réponse laisse la synchro « en cours » pour toujours (S)
 - [ ] **P2** [`API-263`](ledger/API/API-263.md) Karoo : une synchro échoue sans envoyer de requête (« Envoi impossible ») quand le jeton d'accès a expiré (S)
 - [ ] **P2** [`API-190`](ledger/API/API-190.md) Karoo : finir le filet de tests (S) · *recette*
 - [ ] **P2** [`API-189`](ledger/API/API-189.md) Karoo : l'étape Hammerhead ne rend jamais la main (S)
@@ -544,7 +543,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Karoo (`karoo`)
 
-- **P2** [`API-283`](ledger/API/API-283.md) Karoo : une requête sans réponse laisse la synchro « en cours » pour toujours
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-263`](ledger/API/API-263.md) Karoo : une synchro échoue sans envoyer de requête (« Envoi impossible ») quand le jeton d'accès a expiré
 - **P2** [`API-190`](ledger/API/API-190.md) Karoo : finir le filet de tests

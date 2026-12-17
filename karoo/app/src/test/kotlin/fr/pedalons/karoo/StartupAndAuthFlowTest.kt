@@ -6,6 +6,7 @@ import fr.pedalons.karoo.support.AppTestBase
 import fr.pedalons.karoo.support.Fixtures
 import fr.pedalons.karoo.support.Reply
 import fr.pedalons.karoo.support.ShadowKarooSystemService
+import fr.pedalons.karoo.support.noAnswer
 import fr.pedalons.karoo.support.ok
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
@@ -248,7 +249,7 @@ class StartupAndAuthFlowTest : AppTestBase() {
     }
 
     // API-188: an account that could not be read is not taken for a linked one.
-    private fun assertErrorAfterFailedAccountCheck(reply: () -> Reply, reason: String) {
+    private fun assertErrorAfterFailedAccountCheck(reply: suspend () -> Reply, reason: String) {
         backend.me = { reply() }
         signIn()
         launch()
@@ -269,6 +270,10 @@ class StartupAndAuthFlowTest : AppTestBase() {
     @Test
     fun accountCheckOffline_showsTheNetworkError_andLoadsNothing() =
         assertErrorAfterFailedAccountCheck({ throw java.io.IOException() }, NO_NETWORK)
+
+    @Test
+    fun accountCheckNeverAnswered_showsTheNetworkError_andLoadsNothing() =
+        assertErrorAfterFailedAccountCheck({ noAnswer() }, NO_NETWORK)
 
     @Test
     fun accountCheck401_signsOut() {
@@ -409,6 +414,17 @@ class StartupAndAuthFlowTest : AppTestBase() {
     }
 
     @Test
+    fun refreshNeverAnswered_keepsTheTokens_andShowsTheNetworkError() {
+        // API-283: the engine's timeout is no answer, not a refused session nor a cancellation.
+        backend.refresh = { noAnswer() }
+        signIn(expiresIn = -10)
+        launch()
+        waitForText(NO_NETWORK)
+        assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
+        assertTrue(backend.requests.none { it.path == "/api/device/routes" })
+    }
+
+    @Test
     fun routes401_signsOut() {
         backend.routes = { Reply(401, "{}") }
         signIn()
@@ -449,6 +465,24 @@ class StartupAndAuthFlowTest : AppTestBase() {
         waitForText("Could not load")
         assertShown(NO_NETWORK)
         assertNotShown(SERVER_DOWN)
+    }
+
+    @Test
+    fun routesNeverAnswered_showsTheNetworkError_andRetryRecovers() {
+        // API-283: it used to leave the skeleton on screen for good.
+        var answering = false
+        backend.routes = { if (answering) ok(Fixtures.routesJson()) else noAnswer() }
+        signIn()
+        launch()
+
+        waitForText("Could not load")
+        assertShown("Try again", NO_NETWORK)
+        assertNotShown(SERVER_DOWN)
+
+        answering = true
+        click("Try again")
+        waitForHome()
+        assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
     }
 
     @Test

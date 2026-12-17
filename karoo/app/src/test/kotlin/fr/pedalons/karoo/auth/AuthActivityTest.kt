@@ -6,6 +6,7 @@ import fr.pedalons.karoo.support.AppTestBase
 import fr.pedalons.karoo.support.Fixtures
 import fr.pedalons.karoo.support.Reply
 import fr.pedalons.karoo.support.ShadowKarooSystemService
+import fr.pedalons.karoo.support.noAnswer
 import fr.pedalons.karoo.support.ok
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -136,6 +137,34 @@ class AuthActivityTest : AppTestBase() {
         assertEquals(2, pollRequests().size)
         assertNotShown("Authentication failed")
         assertEquals("device-refresh", runBlocking { AuthManager(context).getRefreshToken() })
+    }
+
+    @Test
+    fun pollNeverAnswered_isRetriedAtTheNextInterval_thenSignsIn() {
+        // API-283: a poll without an answer is a network failure, retried like a 5xx; it used to
+        // end the loop silently, the code left on screen with nothing polling behind it.
+        var polls = 0
+        backend.devicePoll = {
+            polls++
+            if (polls < 2) noAnswer() else ok(Fixtures.tokenJson("device-access", "device-refresh"))
+        }
+        start()
+
+        waitForText("Connected", 20_000)
+        assertEquals(2, pollRequests().size)
+        assertNotShown("Authentication failed")
+        assertEquals("device-refresh", runBlocking { AuthManager(context).getRefreshToken() })
+    }
+
+    @Test
+    fun codeRequestNeverAnswered_showsTheError() {
+        backend.deviceCode = { noAnswer() }
+        start()
+        waitForText("Authentication failed")
+        assertShown("No answer from the Karoo system service")
+        assertTrue(pollRequests().isEmpty())
+        click("Close")
+        assertEquals(AuthActivity.RESULT_CANCELLED, result())
     }
 
     @Test

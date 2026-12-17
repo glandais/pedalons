@@ -20,7 +20,11 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
@@ -51,6 +55,9 @@ private constructor(
     ) : this(baseUrl, buildClient(engine))
 
     companion object {
+        /** The failure of a request left without an answer (docs/LEDGER_*.md API-283). */
+        internal const val NO_ANSWER = "No answer from the Karoo system service"
+
         private val json = Json {
             ignoreUnknownKeys = true
             isLenient = true
@@ -81,7 +88,7 @@ private constructor(
 
     // === Device Code Flow ===
 
-    suspend fun requestDeviceCode(): Result<DeviceCodeResponse> = runCatching {
+    suspend fun requestDeviceCode(): Result<DeviceCodeResponse> = request {
         val response =
             client.post("$baseUrl/api/device/oauth/device") {
                 setBody(DeviceCodeRequest(clientId = "karoo"))
@@ -93,7 +100,7 @@ private constructor(
         }
     }
 
-    suspend fun pollForToken(deviceCode: String): Result<TokenResponse> = runCatching {
+    suspend fun pollForToken(deviceCode: String): Result<TokenResponse> = request {
         val response =
             client.post("$baseUrl/api/device/oauth/token") {
                 setBody(
@@ -120,7 +127,7 @@ private constructor(
         }
     }
 
-    suspend fun refreshToken(refreshToken: String): Result<TokenResponse> = runCatching {
+    suspend fun refreshToken(refreshToken: String): Result<TokenResponse> = request {
         val response =
             client.post("$baseUrl/api/device/oauth/token") {
                 setBody(
@@ -139,7 +146,7 @@ private constructor(
 
     // === User Status ===
 
-    suspend fun getUserStatus(accessToken: String): Result<UserStatusResponse> = runCatching {
+    suspend fun getUserStatus(accessToken: String): Result<UserStatusResponse> = request {
         val response =
             client.get("$baseUrl/api/device/me") {
                 bearerAuth(accessToken)
@@ -159,7 +166,7 @@ private constructor(
         accessToken: String,
         lat: Double? = null,
         lon: Double? = null,
-    ): Result<RoutesResponse> = runCatching {
+    ): Result<RoutesResponse> = request {
         val response =
             client.get("$baseUrl/api/device/routes") {
                 bearerAuth(accessToken)
@@ -187,7 +194,7 @@ private constructor(
         accessToken: String,
         teamSlug: String,
         routeSlug: String,
-    ): Result<SyncResponse> = runCatching {
+    ): Result<SyncResponse> = request {
         val response =
             client.post("$baseUrl/api/device/routes/$teamSlug/$routeSlug/sync?type=hammerhead") {
                 bearerAuth(accessToken)
@@ -201,6 +208,26 @@ private constructor(
             throw ApiException(body, response.status.value, errorCode(body))
         }
     }
+
+    /**
+     * Runs one call as a [Result]. A request the Karoo system service never answers ends in the
+     * engine's own timeout (10 s, a `TimeoutCancellationException`): while the caller is still
+     * active that is no answer, a network failure like any other, never a cancellation — the
+     * callers rethrow those, which left a sync « sending » and a load on its skeleton for good
+     * (docs/LEDGER_*.md API-283). A real cancellation of the caller is rethrown as is.
+     */
+    private suspend fun <T> request(block: suspend () -> T): Result<T> =
+        try {
+            Result.success(block())
+        } catch (e: TimeoutCancellationException) {
+            // The caller cancelled meanwhile: that cancellation wins.
+            currentCoroutineContext().ensureActive()
+            Result.failure(IOException(NO_ANSWER, e))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Result.failure(e)
+        }
 
     /** The `code` of an [ErrorResponse] body; null when the body is not one. */
     private fun errorCode(body: String): String? =

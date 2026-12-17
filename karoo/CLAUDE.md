@@ -220,10 +220,11 @@ through one command, which is also the end of `check.sh` and the karoo job of `c
 | Layer | Where (`app/src/test/kotlin/fr/pedalons/karoo/`) | Pins |
 |---|---|---|
 | API contract | `api/PedalonsApiClientTest`, `api/ModelsTest` | method, URL, bearer, JSON body (API-65 `clientId`), status -> result mapping, older-backend payloads (Ktor MockEngine) |
-| Pure logic | `HomeEntriesTest`, `FormattersTest`, `FormatCasesTest`, `ZoneLabelAndGroupTitleTest`, `ItemPhaseTest`, `ModelsTest`, `auth/QrCodeTest` | `homeEntries`, `startOf`, `registeredItems`, sync states, units, departures in the ride's zone, the formats shared with the app and the site (`contracts/format-cases.json`) |
+| Pure logic | `HomeEntriesTest`, `FormattersTest`, `FormatCasesTest`, `ZoneLabelAndGroupTitleTest`, `ItemPhaseTest` (with `nextRegistered`), `ModelsTest`, `auth/QrCodeTest` | `homeEntries`, `startOf`, `registeredItems`, sync states, units, departures in the ride's zone, the formats shared with the app and the site (`contracts/format-cases.json`) |
 | Plain JVM | `browse/BrowseStateTest`, `browse/MainUiStateTest`, `browse/MainViewModelTest`, `browse/RouteDetailFactoryTest`, `auth/SessionTest`, `auth/DeviceCodeLoginTest`, `auth/HammerheadLinkWatcherTest`, `auth/TokenExpiryTest`, `data/PedalonsRepositoryTest` (with `support/FakeTokenStore`, `support/TestClock`) | reducer, screen precedence, startup/sign-in sequence (one session per sign-in), single-flight refresh, RFC 8628 loop, repository result mapping |
+| Token storage | `auth/AuthManagerTest` | the real `AuthManager` on its DataStore (Robolectric, a clock moved by hand): the 5-minute margin, the refresh token kept or rotated (SEC-11), what « signed in » needs |
 | Behaviour | `StartupAndAuthFlowTest`, `NavigationTest`, `SyncTest`, `auth/*ActivityTest` | the real activities driven by the Karoo keys and touch against a `FakeBackend`: texts shown, HTTP requests made, tokens stored, activities started |
-| Karoo engine | `api/KarooEngineContractTest`, `KarooEngineFlowTest` | the real `ktor-client-karoo` engine against `ShadowKarooSystemService`: the `MakeHttpRequest` the system service receives for each call, how its `HttpResponseState` comes back, one consumer added and removed per request, what the rider sees when the service is disconnected, answers in error or never answers (API-190, API-283) |
+| Karoo engine | `api/KarooEngineContractTest`, `KarooEngineFlowTest` | the real `ktor-client-karoo` engine against `ShadowKarooSystemService`: the `MakeHttpRequest` the system service receives for each call, how its `HttpResponseState` comes back, one consumer added and removed per request, what the rider sees when the service is disconnected, answers in error or never answers (a network failure after 10 s, API-283), and a caller that gives up (still a cancellation) (API-190) |
 | Pixels | `screenshots/ScreenshotCases` (run in `en` and `fr`) | every screen on 480x800 px at 300 dpi (the Karoo's own `wm size` / `wm density`), Android 12 |
 | Listing | `screenshots/StoreScreenshotsTest` | the screenshots published with a release (`metadata/screenshots/`, all but `qrcode.png`): the real screens on demo data, goldens too — a visual change fails until they are re-recorded |
 
@@ -243,7 +244,11 @@ through one command, which is also the end of `check.sh` and the karoo job of `c
   with a `KarooHttpAnswer` (`Complete`, `Staged`, `Failed`, `Silent`), `connected = false` makes the
   engine refuse. The same `FakeBackend` levers and `backend.requests` work on both engines; assert
   that `httpRequests` is not empty, or a test may have slipped back onto the mock. A request left
-  unanswered waits the engine's real 10 s timeout (not configurable from the tests).
+  unanswered waits the engine's real 10 s timeout (not configurable from the tests), then fails
+  as an `IOException` (`PedalonsApiClient.NO_ANSWER`, API-283) — never a cancellation, which the
+  callers rethrow. On the `MockEngine`, a lever calls `noAnswer()` (`support/FakeBackend.kt`) to get
+  the same `TimeoutCancellationException` at once: test the « no answer » cases there, keep the
+  real-engine 10 s tests to the two that exist.
 - Test seams in `src/main` (no behaviour): `PedalonsApiClient` takes any Ktor engine through an
   `internal` constructor and `engineFactoryForTests` (null in production); the screens and
   formatters the tests call are `internal` rather than `private`. The screenshot test calls the screens

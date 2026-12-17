@@ -208,38 +208,31 @@ class KarooEngineFlowTest : AppTestBase() {
     }
 
     /**
-     * CHARACTERIZATION: a sync the service never answers ends, after the engine's 10 s, in a
-     * `TimeoutCancellationException` the app rethrows as a cancellation: the row stays on «
-     * Sending… » and the route cannot be sent again — a defect, docs/LEDGER_*.md API-283. The
-     * engine does remove its consumer. Waits the real 10 s.
+     * A sync the service never answers ends after the engine's 10 s as a network failure
+     * (docs/LEDGER_*.md API-283): the row says « Could not send » and the route can be sent again.
+     * It used to stay on « Sending… » for good. Waits the real 10 s.
      */
     @Test
-    fun syncNeverAnswered_theRowStaysSending() {
+    fun syncNeverAnswered_showsCouldNotSend_andCanBeSentAgain() {
         home()
+        var silent = true
         ShadowKarooSystemService.http = { request ->
-            if (request.url.contains("/sync?")) KarooHttpAnswer.Silent
+            if (silent && request.url.contains("/sync?")) KarooHttpAnswer.Silent
             else backend.karooAnswer(request)
         }
         openRegistered()
 
         select()
         waitForText("Sending…")
-        // Past the engine's timeout, its consumer removed.
-        compose.waitUntil(20_000) {
-            ShadowKarooSystemService.liveHttpConsumers().isEmpty() &&
-                ShadowKarooSystemService.calls.contains(
-                    "remove:${ShadowKarooSystemService.httpConsumerIds.last()}",
-                )
-        }
-        Thread.sleep(500)
-        compose.waitForIdle()
+        waitForText("Could not send", 20_000)
+        assertNotShown("Route sent", "Sending…")
+        assertHttpConsumersAllRemoved()
 
-        assertShown("Sending…")
-        assertNotShown("Could not send", "Route sent")
-        // Select again: the sync still counts as running, nothing more is sent.
+        // Select again: a new sync goes out, and this time it is answered.
+        silent = false
         select()
-        compose.waitForIdle()
-        assertEquals(1, syncRequests().size)
+        waitForText("Route sent")
+        assertEquals(2, syncRequests().size)
         assertHttpConsumersAllRemoved()
     }
 
