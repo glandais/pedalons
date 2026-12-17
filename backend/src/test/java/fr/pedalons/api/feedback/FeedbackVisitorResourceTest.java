@@ -297,6 +297,48 @@ class FeedbackVisitorResourceTest extends AbstractResourceTest {
     assertEquals(5, reports().size());
   }
 
+  /** The site reads {@code Retry-After} as whole seconds: « Réessayez dans N minutes ». */
+  @Test
+  void theRefusal_saysInSecondsWhenToRetry() {
+    for (int i = 0; i < 3; i++) {
+      sendFeedback(from(ip(1))).statusCode(204);
+    }
+    String retryAfter = sendFeedback(from(ip(1))).statusCode(429).extract().header("Retry-After");
+
+    long seconds = Long.parseLong(retryAfter);
+    assertTrue(seconds > 0 && seconds <= 3600, retryAfter);
+  }
+
+  /**
+   * A team domain is the same site for the counters: the count is keyed by the parent domain, so
+   * an alias does not add a quota of its own.
+   */
+  @Test
+  void aTeamDomain_sharesItsSitesCounter() {
+    String aliasHost = "club-retours.localhost";
+    dataService.createDomainAlias(aliasHost, domain, team1, "Club", "http://" + aliasHost);
+    for (int i = 0; i < 3; i++) {
+      sendFeedback(from(ip(1))).statusCode(204);
+    }
+    sendFeedback(from(ip(1)).header("X-Forwarded-Host", aliasHost)).statusCode(429);
+
+    assertEquals(3, reports().size());
+    assertTrue(reports().stream().allMatch(r -> r.getDomain().getId().equals(domain.getId())));
+  }
+
+  /** A host that names no site is refused before anything is counted or stored. */
+  @Test
+  void anUnknownHost_isRefused_andCountsNothing() {
+    sendFeedback(from(ip(1)).header("X-Forwarded-Host", "inconnu.example.net"))
+        .statusCode(404)
+        .body("code", equalTo("DOMAIN_NOT_FOUND"));
+    assertTrue(reports().isEmpty());
+
+    for (int i = 0; i < 3; i++) {
+      sendFeedback(from(ip(1))).statusCode(204);
+    }
+  }
+
   @Test
   void theEleventhErrorOfAnAddress_isDroppedSilently() {
     for (int i = 0; i < 11; i++) {
