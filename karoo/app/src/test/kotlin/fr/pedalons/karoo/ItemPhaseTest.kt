@@ -1,9 +1,15 @@
 package fr.pedalons.karoo
 
+import fr.pedalons.karoo.api.DeviceRegisteredGroup
+import fr.pedalons.karoo.api.RoutesResponse
 import fr.pedalons.karoo.browse.ItemPhase
 import fr.pedalons.karoo.browse.itemPhase
+import fr.pedalons.karoo.browse.nextRegistered
+import fr.pedalons.karoo.support.Fixtures
 import java.time.Instant
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
@@ -60,5 +66,62 @@ class ItemPhaseTest {
     @Test
     fun anOlderServerWithoutStatus_isReadAsPublished() {
         assertEquals(ItemPhase.UNDER_WAY, phase("2026-11-11T10:00:00Z", status = null))
+    }
+
+    // === nextRegistered: the one « My next rides » names on the home screen ===
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private fun registered(vararg groups: String) =
+        json.decodeFromString<RoutesResponse>(Fixtures.routesJson(groups = groups.toList()))
+
+    private fun RoutesResponse.nextName() =
+        (nextRegistered(now) as DeviceRegisteredGroup?)?.groupName
+
+    @Test
+    fun nextRegistered_isTheFirstOneStillToCome() {
+        val response =
+            registered(
+                Fixtures.group("A", start = "2026-11-14T08:30:00Z"),
+                Fixtures.group("B", start = "2026-11-15T08:30:00Z"),
+            )
+        assertEquals("A", response.nextName())
+    }
+
+    @Test
+    fun nextRegistered_keepsOneUnderWay() {
+        val response =
+            registered(
+                Fixtures.group("A", start = "2026-11-11T10:00:00Z", end = "2026-11-11T15:00:00Z"),
+                Fixtures.group("B", start = "2026-11-14T08:30:00Z"),
+            )
+        assertEquals("A", response.nextName())
+    }
+
+    @Test
+    fun nextRegistered_skipsTheCancelledAndTheFinished() {
+        val response =
+            registered(
+                Fixtures.group(
+                    "Done",
+                    start = "2026-11-11T06:00:00Z",
+                    end = "2026-11-11T09:00:00Z",
+                ),
+                // Cancelled before its departure: still listed, never named.
+                Fixtures.group("Off", start = "2026-11-13T08:30:00Z", status = "CANCELLED"),
+                Fixtures.group("Next", start = "2026-11-14T08:30:00Z"),
+            )
+        assertEquals("Next", response.nextName())
+    }
+
+    @Test
+    fun nextRegistered_isNullWhenNothingIsLeft() {
+        assertNull(registered().nextName())
+        val response =
+            registered(
+                Fixtures.group("Done", start = "2026-11-10T06:00:00Z"),
+                Fixtures.group("Off", start = "2026-11-13T08:30:00Z", status = "CANCELLED"),
+            )
+        assertNull(response.nextName())
     }
 }

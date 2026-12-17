@@ -321,6 +321,34 @@ class KarooEngineContractTest {
     }
 
     /**
+     * The caller giving up — a screen closed, a sign-in cancelled — is a real cancellation: the
+     * caller's job ends cancelled at once, without waiting for the engine's 10 s, and the engine
+     * removes its consumer. What must stay true when a request without an answer becomes a network
+     * failure (docs/LEDGER_*.md API-283).
+     */
+    @Test
+    fun callerCancelled_isACancellation_andTheConsumerIsRemoved() {
+        answer(KarooHttpAnswer.Silent)
+        val started = System.nanoTime()
+        runBlocking {
+            val call = async { client.getRoutes("tok") }
+            while (ShadowKarooSystemService.httpRequests.isEmpty()) delay(10)
+            call.cancel()
+            call.join()
+            assertTrue("the caller's job is cancelled", call.isCancelled)
+            // The engine removes its consumer from its own coroutine: give it a moment.
+            repeat(200) {
+                if (ShadowKarooSystemService.liveHttpConsumers().isEmpty()) return@runBlocking
+                delay(10)
+            }
+        }
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000
+
+        assertTrue("did not wait for the engine's timeout: $elapsedMs ms", elapsedMs < 5_000)
+        assertConsumersPaired(1)
+    }
+
+    /**
      * CHARACTERIZATION: a request the service never answers ends after the engine's default 10 s as
      * a failure holding a `TimeoutCancellationException` — a `CancellationException`, which every
      * caller of the client rethrows on purpose (docs/LEDGER_*.md API-283). Waits the real 10 s: the
