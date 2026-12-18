@@ -6,9 +6,9 @@ Index des **158 entrées ouvertes** et des 81 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-82 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+86 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (17) et par surface de [recette](#recettes-à-faire) (71) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (71) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -20,7 +20,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
 - **P1** [`OPS-86`](ledger/OPS/OPS-86.md) Un rolling update ne laisse plus /api sans serveur (S) · *recette*
-- **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *tests*
+- **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé · *recette*
 
 ## MOB — Application mobile
@@ -96,7 +96,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
-- [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *tests*
+- [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - [ ] **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché (S) · *recette*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *decision*
 - [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S) · *decision*
@@ -114,8 +114,8 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Modules d'une équipe : audit du 15 décembre 2026
 
 - [ ] **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes (S)
-- [ ] **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés (S) · *tests*
-- [ ] **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) (S) · *tests*
+- [ ] **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés (S) · *recette*
+- [ ] **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) (S) · *recette*
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
@@ -153,7 +153,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
-- [ ] **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe (M) · *tests*
+- [ ] **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe (M) · *recette*
 - [ ] **P2** [`API-273`](ledger/API/API-273.md) Retirer l'ancienne forme des jetons et le réglage pedalons.auth.jwt.oidc-form (v3) (S)
 - [ ] **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé (L) · *recette*
 - [ ] **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code (L) · *recette*
@@ -383,12 +383,16 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS
 - **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
+- **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché
 - **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
+- **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés
+- **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie)
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
+- **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe
 - **P2** [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet)
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
@@ -468,15 +472,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
-
-### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
-
-- **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
-- **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés
-- **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie)
-- **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
-- **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe
-- **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 

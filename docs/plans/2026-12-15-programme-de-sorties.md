@@ -17,8 +17,8 @@ leur parcours. Le plan du 1er décembre le dit en une phrase : « ce modèle, ce
 | Lot | Contenu | État |
 |---|---|---|
 | 1 | Créer une série de brouillons depuis un modèle, en un geste ; tableau « dates × groupes » des sorties à venir du modèle, en lecture, chaque ligne ouvrant la feuille de la sortie | codé le 2026-12-15 (contrat 21.5.0) |
-| 2 | Choisir un parcours dans une case du tableau ; les parcours les moins roulés à côté | codé le 2026-12-17 (site seul, §7), e2e écrit non lancé, recette à faire |
-| 3 | La liste « à étudier » des propositions du générateur, relues par un Organisateur avant d'entrer au programme | codé le 2026-12-18 (site seul, §8), e2e écrit non lancé, recette à faire |
+| 2 | Choisir un parcours dans une case du tableau ; les parcours les moins roulés à côté | codé le 2026-12-17 (site seul, §7), e2e vert le 2026-12-18, recette à faire |
+| 3 | La liste « à étudier » des propositions du générateur, relues par un Organisateur avant d'entrer au programme | codé le 2026-12-18 (site seul, §8), e2e vert le 2026-12-18, recette à faire |
 
 Hors des trois lots : publier une série d'un geste, supprimer ou décaler une série, un lien vivant
 modèle → sorties (plan du 1er décembre §4.1), l'application mobile (l'endpoint lui reste ouvert), la page
@@ -98,7 +98,7 @@ Codé le 17 décembre 2026, sans changement d'API : `PUT …/rides/{slug}` avec 
 
 Vérification : `programmeRouteChoice.test.ts`, `ProgrammeRoutePanel.test.tsx`, `rideProgram.test.ts`,
 `RideProgramPage.test.tsx` ; e2e « an organizer chooses a route from the table » dans
-`ride-program.e2e.ts`, à lancer.
+`ride-program.e2e.ts`, vert le 2026-12-18.
 
 ## 8. Lot 3 — les propositions du générateur « à étudier »
 

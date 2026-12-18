@@ -224,7 +224,8 @@ test('an organizer puts a proposal of the night into the programme', async ({ pa
   await choose.click()
 
   const panel = page.getByTestId('programme-route-panel')
-  await panel.getByRole('radio', { name: 'À étudier' }).click()
+  // The label: the segmented control hides its radio inputs.
+  await panel.getByText('À étudier', { exact: true }).click()
   await expect(panel.getByText('Boucles préparées cette nuit')).toBeVisible()
   expect(queries.at(-1)?.get('type')).toBe('ROAD')
   await panel.getByRole('button', { name: /^Est/ }).click()
