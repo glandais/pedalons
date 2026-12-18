@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **965 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
+Index des **967 entrées livrées**, et des 53 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -137,6 +137,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-139`](ledger/MOB/MOB-139.md) Cartes homogènes entre l'app et le site, côté app — 2026-11-12
 - [x] [`MOB-138`](ledger/MOB/MOB-138.md) « Connecter un compteur » ouvrait un écran vide — 2026-11-11
 - [x] [`MOB-137`](ledger/MOB/MOB-137.md) Contenu public d'une équipe privée : éditeurs et écrans de détail sur les droits calculés — 2026-11-16
+- [x] [`MOB-135`](ledger/MOB/MOB-135.md) Refonte des écrans de détail : recette sur appareil de `MOB-134` — 2026-12-18
 - [x] [`MOB-134`](ledger/MOB/MOB-134.md) Refonte des écrans de détail : sortie, groupe, voyage, étape, parcours — 2026-11-10
 - [x] [`MOB-133`](ledger/MOB/MOB-133.md) Afficher l'état `gpsSyncStatuses` près de l'action d'envoi — 2026-11-17
 - [x] [`MOB-132`](ledger/MOB/MOB-132.md) L'interrupteur d'envoi automatique parle aussi des étapes de voyage — 2026-11-10
@@ -343,7 +344,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-263`](ledger/WEB/WEB-263.md) Feuille de sortie : une sortie créée depuis un modèle garde les identifiants des groupes du modèle — 2026-12-03
 - [x] [`WEB-262`](ledger/WEB/WEB-262.md) Feuille de sortie : l'ancien formulaire et l'application écrasent sans erreur un brouillon tenu par la feuille — 2026-12-08
 - [x] [`WEB-261`](ledger/WEB/WEB-261.md) Feuille de sortie : une seule liste de parcours dans le panneau, filtrée par distance, pratique et vent, triée par récence ou réutilisation — 2026-12-08
-- [x] [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation) — en partie, le reste est ouvert
+- [x] [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation) — 2026-12-18
 - [x] [`WEB-259`](ledger/WEB/WEB-259.md) Les formulaires de modèle et les réglages d'équipe préchargent leurs lieux — 2026-12-03
 - [x] [`WEB-258`](ledger/WEB/WEB-258.md) Le calendrier vide cherche six mois après la fin du mois, sans déborder en décembre — 2026-12-03
 - [x] [`WEB-257`](ledger/WEB/WEB-257.md) « Ma position » centre de nouveau la carte avec maplibre-gl 6.20 — 2026-12-03

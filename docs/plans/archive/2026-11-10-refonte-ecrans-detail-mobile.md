@@ -1,12 +1,11 @@
 # Refonte des écrans de détail mobiles (sortie, groupe, voyage, étape, parcours)
 
-> **État (2026-11-10)** : lots 0 à 12 exécutés, sauf la recette (Patrol iOS et Android, captures, passe sur
-> appareil), ouverte sous ledger `MOB-135` — ce plan reste dans `docs/plans/` jusqu'à ce qu'elle soit faite.
-> Livré : `MOB-134`, `API-169` à `API-172`, `WEB-164` ; restes : `API-173`, `MOB-136`, et `WEB-165` hors périmètre.
+> **État (2026-12-18)** : exécuté, recette comprise (`MOB-135`, close le 2026-12-18).
+> Livré : `MOB-134`, `API-169` à `API-172`, `WEB-164`, `API-173` ; écarté : `MOB-136` ; `WEB-165` hors périmètre.
 
 ## Contexte
 
-L'état des lieux du 2026-11-10 ([2026-11-10-etat-des-lieux-affichage/](2026-11-10-etat-des-lieux-affichage/SYNTHESE.md)) a montré que les cinq écrans de
+L'état des lieux du 2026-11-10 ([2026-11-10-etat-des-lieux-affichage/](../2026-11-10-etat-des-lieux-affichage/SYNTHESE.md)) a montré que les cinq écrans de
 détail mobiles n'ont ni la même ossature ni les mêmes formats, et s'écartent du web. Dix maquettes cibles et une
 feuille « GPS » ont été dessinées et validées écran par écran ; leurs règles sont dans `maquettes/KIT.md` §8.
 Ce plan les implémente dans l'app Flutter, par lots, chaque lot étant confié à un sous-agent **Opus**.
@@ -14,7 +13,7 @@ Ce plan les implémente dans l'app Flutter, par lots, chaque lot étant confié 
 Résultat attendu : cinq pages qui défilent, même ordre de blocs, mêmes formats, un bouton « GPS » unique,
 une inscription lisible, la météo en section.
 
-Plan validé le 2026-11-10. Entrée de ledger : `MOB-134`. Maquettes et règles : [maquettes/](2026-11-10-etat-des-lieux-affichage/maquettes/README.md), rendus PNG dans `maquettes/png/`.
+Plan validé le 2026-11-10. Entrée de ledger : `MOB-134`. Maquettes et règles : [maquettes/](../2026-11-10-etat-des-lieux-affichage/maquettes/README.md), rendus PNG dans `maquettes/png/`.
 
 ## Décisions déjà prises (à ne pas rouvrir)
 

@@ -36,7 +36,7 @@ import '../../support/localization.dart';
 import '../rides/ride_fixtures.dart';
 import 'route_fixtures.dart';
 
-/// docs/plans/2026-11-10-refonte-ecrans-detail-mobile.md, lot 4 : un seul
+/// docs/plans/archive/2026-11-10-refonte-ecrans-detail-mobile.md, lot 4 : un seul
 /// bouton « GPS » et une seule feuille partout où un parcours s'exporte, et
 /// un seul contrôleur d'export (`GpsExportRunner`).
 
