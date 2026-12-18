@@ -14,9 +14,10 @@
 # Every service has a memory limit, under `deploy.resources.limits`, which both tools apply. Figures,
 # what each one covers and what a host must hold: docs/OPERATIONS.md, « Memory ».
 services:
-  # Reverse proxy
+  # Reverse proxy. Pinned by digest, never a floating tag: traefik is stop-first, so every new
+  # image the tag resolves to at deploy time cuts the whole site for ~8 s (ledger OPS-88).
   traefik:
-    image: traefik:v3.8
+    image: traefik:v3.8.3@sha256:1701c98c915dcfb1e7b38d2aac9b0ac9e0383c7f6fbc5a41bea5a8b5bef183ec
     container_name: ${ENV_NAME}-traefik
     restart: unless-stopped
     networks:

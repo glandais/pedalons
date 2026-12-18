@@ -66,6 +66,14 @@ docker stack ps "$ENV_NAME"        # what is running, and why a task was rejecte
 docker stack rm "$ENV_NAME"
 ```
 
+`./build.sh` needs Maven and Java from SDKMAN, which only `~/.bashrc` loads. An interactive session
+finds them. A command passed to `ssh` does not, and neither does `bash -lc` (`~/.profile` does not
+source `~/.bashrc`): the build stops at once with `mvn: command not found`. Load SDKMAN first:
+
+```bash
+ssh <host> 'source ~/.sdkman/bin/sdkman-init.sh && cd ~/prod && ./build.sh && scripts/deploy.sh'
+```
+
 Swarm ignores `depends_on`. The backend therefore waits for its dependencies at boot: Flyway retries
 the database for about a minute, and the S3 bucket check retries MinIO for as long. That covers a
 stack's first deploy, and every deploy that changes postgres's or minio's spec, since Swarm stops
@@ -96,6 +104,11 @@ build, healthy, and exits non-zero on a rollback or after `DEPLOY_TIMEOUT` secon
 imgproxy and varnish keep the default stop-first: each owns a volume, one instance at a time. So does
 goatcounter, spelled out in its file: it migrates its own database at start (`-automigrate`), and two
 instances would migrate it at once. `deploy.sh` does not wait for it.
+
+A stop-first service whose image is a floating tag restarts whenever the registry moves that tag,
+since `docker stack deploy` resolves it on every deploy. For traefik that is the whole site answering
+Caddy's `502` for about 8 s (ledger `OPS-88`): its image is pinned by version and digest, and moving
+it is a commit of its own, deployed off-peak.
 
 ```bash
 docker service ps "${ENV_NAME}_backend"           # the rollout, and why a task failed
