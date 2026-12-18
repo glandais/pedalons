@@ -51,6 +51,8 @@ class TripTracksState {
     this.requested = 0,
     this.total = 0,
     this.extent,
+    this.onDemand = const <String, RouteDetailDto>{},
+    this.onDemandFailed = const <String>{},
   });
 
   /// Les géométries chargées, par `routeSlug`. **Dédoublonnées** : deux étapes
@@ -77,6 +79,23 @@ class TripTracksState {
   /// tracés connus recadrait la carte à chaque lot, étape après étape.
   final BoundsDto? extent;
 
+  /// Les géométries chargées **à la demande** (`ensure`), par `routeSlug` :
+  /// celles des étapes au-delà du plafond que la page a choisi de montrer
+  /// (ledger `MOB-261`).
+  ///
+  /// **À part du lot, exprès** : ni [geometries], ni [extent], ni [requested],
+  /// ni [total], ni [isLoading] ne les voient, si bien que « Tous » — sa carte,
+  /// son profil, ses montées — garde son plafond. Seul [geometryOf] les lit.
+  final Map<String, RouteDetailDto> onDemand;
+
+  /// Les parcours demandés à la demande dont l'appel a échoué ; `retryFailed`
+  /// les reprend avec ceux du lot.
+  final Set<String> onDemandFailed;
+
+  /// La géométrie de [slug], qu'elle vienne du lot ou d'une demande à part —
+  /// la seule lecture qui voit [onDemand].
+  RouteDetailDto? geometryOf(String slug) => geometries[slug] ?? onDemand[slug];
+
   bool get truncated => total > requested;
 
   bool get isLoading => geometries.length + failed.length < requested;
@@ -87,12 +106,16 @@ class TripTracksState {
     int? requested,
     int? total,
     BoundsDto? extent,
+    Map<String, RouteDetailDto>? onDemand,
+    Set<String>? onDemandFailed,
   }) => TripTracksState(
     geometries: geometries ?? this.geometries,
     failed: failed ?? this.failed,
     requested: requested ?? this.requested,
     total: total ?? this.total,
     extent: extent ?? this.extent,
+    onDemand: onDemand ?? this.onDemand,
+    onDemandFailed: onDemandFailed ?? this.onDemandFailed,
   );
 }
 
@@ -148,73 +171,165 @@ class TripTracksController extends StateNotifier<TripTracksState> {
   /// géométries parce qu'un compteur de participants a bougé serait absurde.
   final Set<String> _requestedSlugs = <String>{};
 
+  /// Les slugs du lot, tels que le dernier [loadFor] les a fixés ; `null` tant
+  /// que le voyage n'est pas arrivé.
+  Set<String>? _lotSlugs;
+
+  /// Les slugs demandés à la demande, en vol, chargés ou en échec.
+  final Set<String> _onDemandSlugs = <String>{};
+
+  /// Ce qu'[ensure] a reçu avant que le voyage n'arrive : on ne sait pas
+  /// encore si ces slugs sont du lot, et les demander à part risquerait de
+  /// les payer deux fois.
+  final Set<String> _pendingEnsure = <String>{};
+
   void loadFor(TripDto trip) {
     final List<String> ordered = _distinctRouteSlugs(trip);
 
     final List<String> wanted = ordered.take(kTripTrackStageCap).toList();
+    _lotSlugs = wanted.toSet();
     state = state.copyWith(total: ordered.length, requested: wanted.length);
 
     final List<String> todo = wanted
         .where((String slug) => !_requestedSlugs.contains(slug))
         .toList();
-    if (todo.isEmpty) return;
-    _requestedSlugs.addAll(todo);
-    unawaited(_load(todo));
+    if (todo.isNotEmpty) {
+      _requestedSlugs.addAll(todo);
+      unawaited(_load(lot: todo));
+    }
+
+    if (_pendingEnsure.isNotEmpty) {
+      final List<String> pending = _pendingEnsure.toList();
+      _pendingEnsure.clear();
+      pending.forEach(ensure);
+    }
+  }
+
+  /// Charge le parcours [routeSlug] **à la demande**, hors du lot (ledger
+  /// `MOB-261`) : l'étape qu'une page montre au-delà du plafond.
+  ///
+  /// Sans effet pour un slug du lot, déjà demandé ou déjà chargé : la page
+  /// peut l'appeler à chaque fois qu'une vue s'installe. Un échec rejoint
+  /// [TripTracksState.onDemandFailed] et se reprend par [retryFailed], pas par
+  /// un second `ensure`.
+  void ensure(String routeSlug) {
+    final Set<String>? lot = _lotSlugs;
+    if (lot == null) {
+      _pendingEnsure.add(routeSlug);
+      return;
+    }
+    if (lot.contains(routeSlug) ||
+        _requestedSlugs.contains(routeSlug) ||
+        _onDemandSlugs.contains(routeSlug)) {
+      return;
+    }
+    _onDemandSlugs.add(routeSlug);
+    unawaited(_load(onDemand: <String>[routeSlug]));
   }
 
   /// Relit en place les géométries détenues ([slug], ou toutes si null) : le
   /// canal de changements (ledger `MOB-210`). Les anciennes géométries restent
-  /// à l'écran le temps de la relecture.
+  /// à l'écran le temps de la relecture. Celles chargées à la demande sont
+  /// relues de même, et y restent.
   void reload([String? slug]) {
-    final Set<String> held = <String>{
-      ...state.geometries.keys,
-      ...state.failed,
-    };
-    final List<String> slugs = slug == null
-        ? held.toList()
-        : (held.contains(slug) ? <String>[slug] : <String>[]);
-    if (slugs.isEmpty) return;
-    unawaited(_load(slugs));
+    final Set<String> lot = <String>{...state.geometries.keys, ...state.failed};
+    final Set<String> onDemand = <String>{
+      ...state.onDemand.keys,
+      ...state.onDemandFailed,
+    }.difference(lot);
+    bool wanted(String s) => slug == null || s == slug;
+    final List<String> lotSlugs = lot.where(wanted).toList();
+    final List<String> onDemandSlugs = onDemand.where(wanted).toList();
+    if (lotSlugs.isEmpty && onDemandSlugs.isEmpty) return;
+    unawaited(_load(lot: lotSlugs, onDemand: onDemandSlugs));
   }
 
-  /// Charge [slugs] en **un seul appel groupé**, au lieu d'un `getRouteDetail`
-  /// par étape.
+  /// Charge [lot] ou [onDemand] en **un appel groupé**, au lieu d'un
+  /// `getRouteDetail` par étape (un appel par côté quand les deux sont
+  /// demandés) ; chaque réponse retourne du côté de l'état qui l'a demandée.
   ///
   /// Un slug absent de `response.routes` (inconnu, ou illisible par
   /// l'appelant — le lot ne fait jamais 404 pour ça) rejoint [failed] comme
   /// l'aurait fait un appel individuel en échec ; un échec du lot entier (réseau,
-  /// équipe introuvable) y met tous les slugs demandés.
-  Future<void> _load(List<String> slugs) async {
+  /// équipe introuvable) y met tous les slugs demandés. L'emprise d'une demande
+  /// à part n'entre pas dans [TripTracksState.extent] : le cadrage de « Tous »
+  /// reste celui du lot.
+  Future<void> _load({
+    List<String> lot = const <String>[],
+    List<String> onDemand = const <String>[],
+  }) async {
+    // Deux appels quand les deux côtés sont demandés ensemble (relecture,
+    // « Réessayer ») : l'emprise d'une réponse mêlée couvrirait aussi les
+    // parcours à la demande, et « Tous » se recadrerait sur eux.
+    if (lot.isNotEmpty && onDemand.isNotEmpty) {
+      await Future.wait(<Future<void>>[
+        _load(lot: lot),
+        _load(onDemand: onDemand),
+      ]);
+      return;
+    }
     try {
       final RoutesBulkResponse response = await _ref
           .read(routeRepositoryProvider)
-          .getRoutesBulk(_key.teamSlug, slugs);
+          .getRoutesBulk(_key.teamSlug, <String>[...lot, ...onDemand]);
       if (!mounted) return;
       final Map<String, RouteDetailDto> loaded = <String, RouteDetailDto>{
         for (final RouteDetailDto route in response.routes) route.slug: route,
       };
-      final Set<String> missing = slugs
-          .where((String slug) => !loaded.containsKey(slug))
-          .toSet();
+      final Map<String, RouteDetailDto> lotLoaded = <String, RouteDetailDto>{
+        for (final String slug in lot)
+          if (loaded[slug] case final RouteDetailDto route) slug: route,
+      };
+      final Map<String, RouteDetailDto> onDemandLoaded =
+          <String, RouteDetailDto>{
+            for (final String slug in onDemand)
+              if (loaded[slug] case final RouteDetailDto route) slug: route,
+          };
       state = state.copyWith(
-        geometries: <String, RouteDetailDto>{...state.geometries, ...loaded},
-        failed: <String>{
-          ...state.failed.where((String s) => !loaded.containsKey(s)),
-          ...missing,
-        },
-        extent: unionExtents(state.extent, response.extent),
+        geometries: lot.isEmpty
+            ? null
+            : <String, RouteDetailDto>{...state.geometries, ...lotLoaded},
+        failed: lot.isEmpty
+            ? null
+            : <String>{
+                ...state.failed.where((String s) => !loaded.containsKey(s)),
+                ...lot.where((String s) => !loaded.containsKey(s)),
+              },
+        extent: lot.isEmpty
+            ? null
+            : unionExtents(state.extent, response.extent),
+        onDemand: onDemand.isEmpty
+            ? null
+            : <String, RouteDetailDto>{...state.onDemand, ...onDemandLoaded},
+        onDemandFailed: onDemand.isEmpty
+            ? null
+            : <String>{
+                ...state.onDemandFailed.where(
+                  (String s) => !loaded.containsKey(s),
+                ),
+                ...onDemand.where((String s) => !loaded.containsKey(s)),
+              },
       );
     } catch (_) {
       if (!mounted) return;
-      state = state.copyWith(failed: <String>{...state.failed, ...slugs});
+      state = state.copyWith(
+        failed: lot.isEmpty ? null : <String>{...state.failed, ...lot},
+        onDemandFailed: onDemand.isEmpty
+            ? null
+            : <String>{...state.onDemandFailed, ...onDemand},
+      );
     }
   }
 
-  /// Réessaie ce qui a échoué.
+  /// Réessaie ce qui a échoué, dans le lot comme à la demande.
   void retryFailed() {
     final List<String> failed = state.failed.toList();
-    if (failed.isEmpty) return;
-    state = state.copyWith(failed: const <String>{});
-    unawaited(_load(failed));
+    final List<String> onDemandFailed = state.onDemandFailed.toList();
+    if (failed.isEmpty && onDemandFailed.isEmpty) return;
+    state = state.copyWith(
+      failed: const <String>{},
+      onDemandFailed: const <String>{},
+    );
+    unawaited(_load(lot: failed, onDemand: onDemandFailed));
   }
 }
