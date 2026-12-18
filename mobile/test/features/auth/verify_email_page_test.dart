@@ -151,6 +151,18 @@ void main() {
     );
     const String site = 'alias:0kx2a3b4c5d6e';
 
+    DioException refusal(int status, String code) {
+      final RequestOptions options = RequestOptions(path: '/');
+      return DioException(
+        requestOptions: options,
+        response: Response<Map<String, dynamic>>(
+          requestOptions: options,
+          statusCode: status,
+          data: <String, dynamic>{'code': code},
+        ),
+      );
+    }
+
     testWidgets('propose de recommencer l\'inscription sur ce site', (
       WidgetTester tester,
     ) async {
@@ -162,6 +174,7 @@ void main() {
       addTearDown(() => debugLinkOpener = null);
       final _FakeAuthRepository repository = _FakeAuthRepository(
         restart: restart,
+        previewError: refusal(400, 'TOKEN_INVALID'),
       );
 
       await open(tester, repository, token: 't0k3n', site: site);
@@ -180,17 +193,9 @@ void main() {
     testWidgets('une adresse déjà prise : se connecter sur ce site', (
       WidgetTester tester,
     ) async {
-      final RequestOptions options = RequestOptions(path: '/');
       final _FakeAuthRepository repository = _FakeAuthRepository(
         restart: restart,
-        previewError: DioException(
-          requestOptions: options,
-          response: Response<Map<String, dynamic>>(
-            requestOptions: options,
-            statusCode: 400,
-            data: <String, dynamic>{'code': 'EMAIL_ALREADY_EXISTS'},
-          ),
-        ),
+        previewError: refusal(400, 'EMAIL_ALREADY_EXISTS'),
       );
 
       await open(tester, repository, token: 't0k3n', site: site);
@@ -200,11 +205,26 @@ void main() {
       expect(find.text('auth.restartOnSite.signIn'), findsOneWidget);
     });
 
+    testWidgets('une panne qui ne dit rien du lien n\'invite pas à '
+        'recommencer', (WidgetTester tester) async {
+      final _FakeAuthRepository repository = _FakeAuthRepository(
+        restart: restart,
+        previewError: refusal(500, 'INTERNAL_ERROR'),
+      );
+
+      await open(tester, repository, token: 't0k3n', site: site);
+
+      expect(find.byKey(keys.login.verifyError), findsOneWidget);
+      expect(repository.restartAsked, isEmpty);
+      expect(find.byKey(keys.login.restartOnSiteButton), findsNothing);
+    });
+
     testWidgets('sans indice, rien n\'est demandé', (
       WidgetTester tester,
     ) async {
       final _FakeAuthRepository repository = _FakeAuthRepository(
         restart: restart,
+        previewError: refusal(400, 'TOKEN_INVALID'),
       );
 
       await open(tester, repository, token: 't0k3n');

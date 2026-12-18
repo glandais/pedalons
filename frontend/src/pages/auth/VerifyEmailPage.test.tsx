@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MantineProvider } from '@mantine/core'
@@ -22,11 +22,11 @@ vi.mock('@/components/team/useAcceptPendingInvitation', () => ({
 }))
 vi.mock('@/api/endpoints/invitations/invitations', () => ({ listMyInvitations: vi.fn() }))
 
-const mocks = vi.hoisted(() => ({ restart: vi.fn(), preview: vi.fn() }))
+const mocks = vi.hoisted(() => ({ restart: vi.fn(), preview: vi.fn(), activate: vi.fn() }))
 vi.mock('@/api/endpoints/authentication/authentication', async () => {
   const { useQuery } = await import('@tanstack/react-query')
   return {
-    activateAccount: vi.fn(),
+    activateAccount: (...args: unknown[]) => mocks.activate(...args),
     confirmEmailChange: vi.fn(),
     refresh: vi.fn(),
     previewEmailLink: (...args: unknown[]) => mocks.preview(...args),
@@ -89,6 +89,34 @@ describe('VerifyEmailPage, a dead link from a team site (docs/LEDGER_*.md API-29
     await screen.findByText('auth.verifyEmail.error.title')
     expect(mocks.restart).not.toHaveBeenCalled()
     expect(screen.queryByTestId('restart-on-team-site')).toBeNull()
+  })
+
+  it('a failure that says nothing of the link (5xx): never offers to start again', async () => {
+    mocks.preview.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
+    renderAt(`?token=T&site=${SITE}`)
+    await screen.findByText('auth.verifyEmail.error.title')
+    expect(mocks.restart).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('restart-on-team-site')).toBeNull()
+  })
+
+  it.each([
+    { code: 'TOKEN_INVALID', status: 400, offered: true },
+    { code: 'INTERNAL_ERROR', status: 500, offered: false },
+  ])('an activation refused with $code: start again offered, $offered', async (failure) => {
+    mocks.preview.mockResolvedValue({ kind: 'SIGN_UP', email: 'lea@example.fr' })
+    mocks.activate.mockRejectedValue(apiError(failure.status, failure.code))
+    renderAt(`?token=T&site=${SITE}`)
+    const button = await screen.findByRole('button', { name: 'auth.verifyEmail.activate.button' })
+    fireEvent.change(screen.getByLabelText('auth.form.password'), {
+      target: { value: 'motdepasse' },
+    })
+    fireEvent.change(screen.getByLabelText('auth.form.confirmPassword'), {
+      target: { value: 'motdepasse' },
+    })
+    fireEvent.click(button)
+    await screen.findByText('auth.verifyEmail.error.title')
+    if (failure.offered) await screen.findByTestId('restart-on-team-site')
+    expect(mocks.restart).toHaveBeenCalledTimes(failure.offered ? 1 : 0)
   })
 
   it('a live sign-up link asks nothing', async () => {

@@ -59,6 +59,9 @@ export function VerifyEmailPage() {
   const { user: currentUser, isAuthenticated, setAccessToken, setUser } = useAuthStore()
 
   const [state, setState] = useState<VerificationState>(() => (token ? 'loading' : 'error'))
+  // The server refused the link itself, or there is none. Any other failure (network, 5xx) says nothing
+  // of the link, which may still work: starting the sign-up again would kill it.
+  const [isLinkDead, setIsLinkDead] = useState(!token)
   const [email, setEmail] = useState<string | null>(null)
   // An account created from a team site: where the mailed link leads on (docs/LEDGER_*.md API-269).
   const [continueTo, setContinueTo] = useState<CentralContinuationDto | null>(null)
@@ -73,7 +76,7 @@ export function VerifyEmailPage() {
   const restart = useTeamSiteRestart(
     site,
     state === 'error' ? 'register' : undefined,
-    state === 'error' || state === 'emailTaken'
+    (state === 'error' && isLinkDead) || state === 'emailTaken'
   )
 
   const form = useForm({
@@ -115,7 +118,9 @@ export function VerifyEmailPage() {
           }
         }
       } catch (error: unknown) {
-        setState(apiErrorCode(error) === 'EMAIL_ALREADY_EXISTS' ? 'emailTaken' : 'error')
+        const code = apiErrorCode(error)
+        setIsLinkDead(code === 'TOKEN_INVALID')
+        setState(code === 'EMAIL_ALREADY_EXISTS' ? 'emailTaken' : 'error')
       }
     }
 
@@ -140,7 +145,8 @@ export function VerifyEmailPage() {
       } else {
         setState((await showInvitations()) ? 'invited' : 'activated')
       }
-    } catch {
+    } catch (error: unknown) {
+      setIsLinkDead(apiErrorCode(error) === 'TOKEN_INVALID')
       setState('error')
     } finally {
       setIsSubmitting(false)

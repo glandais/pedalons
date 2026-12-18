@@ -3094,6 +3094,7 @@ components:
       - PLANNER_QUOTA_REACHED
       - ROUTING_DAILY_LIMIT_REACHED
       - PREVIEW_FORECAST_DAILY_LIMIT_REACHED
+      - PREVIEW_UPCOMING_DATED_LIMIT_REACHED
       - GENERATOR_START_TOO_FAR
       - GENERATOR_END_TOO_FAR
       - GENERATOR_DISTANCE_TOO_SHORT
@@ -12060,6 +12061,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /.well-known/openid-configuration:
     get:
       summary: OpenID Connect discovery document
@@ -12081,6 +12083,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/admin/domains:
     get:
       summary: List all domains
@@ -12121,6 +12124,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     post:
       summary: Create domain
       description: Create a new domain
@@ -12157,6 +12161,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/activation:
     get:
       summary: Activation of new accounts
@@ -12193,6 +12198,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/platform-stats:
     get:
       summary: Usage statistics of the platform
@@ -12232,6 +12238,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/stats:
     get:
       summary: Get platform statistics
@@ -12257,6 +12264,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/{domainId}:
     put:
       summary: Update domain
@@ -12303,6 +12311,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     get:
       summary: Get domain details
       description: Get detailed domain information
@@ -12340,6 +12349,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/{domainId}/aliases:
     get:
       summary: List domain aliases
@@ -12380,6 +12390,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     post:
       summary: Create domain alias
       description: Create a dedicated hostname pinned to a team of the domain
@@ -12435,6 +12446,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/{domainId}/aliases/{aliasId}:
     put:
       summary: Update domain alias
@@ -12491,6 +12503,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     delete:
       summary: Delete domain alias
       description: Delete a dedicated hostname
@@ -12530,6 +12543,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/{domainId}/aliases/{aliasId}/toggle-active:
     post:
       summary: Toggle domain alias active status
@@ -12574,6 +12588,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/{domainId}/gps-credentials:
     get:
       summary: List GPS credentials
@@ -12614,6 +12629,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     post:
       summary: Create GPS credential
       description: Create a new GPS credential for a domain
@@ -12669,6 +12685,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/{domainId}/gps-credentials/{credentialId}:
     put:
       summary: Update GPS credential
@@ -12725,6 +12742,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     delete:
       summary: Delete GPS credential
       description: Delete a GPS credential for a domain
@@ -12764,6 +12782,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/domains/{domainId}/toggle-active:
     post:
       summary: Toggle domain active status
@@ -12802,6 +12821,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/elevation-refresh/retry:
     post:
       summary: Retry abandoned HD elevation recomputations
@@ -12845,6 +12865,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/oauth-clients:
     get:
       summary: List the declared OAuth applications
@@ -12895,6 +12916,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/oauth-clients/{oauthClientId}:
     delete:
       summary: Delete a declared OAuth application
@@ -12930,6 +12952,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/reports:
     get:
       summary: List the platform moderation queue
@@ -12963,6 +12986,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/reports/resolve:
     post:
       summary: "Decide about a reported target, in any team"
@@ -13005,6 +13029,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/route-generator/catalog/refresh:
     post:
       summary: Prepare the route generator's catalog now
@@ -13051,6 +13076,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/route-generator/overlays/refresh:
     post:
       summary: Prepare the teams' roads for the route generator now
@@ -13096,6 +13122,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/teams:
     get:
       summary: List all teams
@@ -13149,6 +13176,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/teams/{teamId}:
     get:
       summary: Get team details
@@ -13187,6 +13215,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/teams/{teamId}/attributes:
     patch:
       summary: Update team governance attributes
@@ -13231,6 +13260,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/teams/{teamId}/toggle-deleted:
     post:
       summary: Toggle team deleted
@@ -13269,6 +13299,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/thumbnails/catch-up:
     get:
       summary: State of the automatic thumbnail catch-up
@@ -13302,6 +13333,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/thumbnails/regenerate:
     post:
       summary: Regenerate map thumbnails
@@ -13347,6 +13379,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/users:
     get:
       summary: List all users
@@ -13402,6 +13435,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/users/{userId}:
     get:
       summary: Get user details
@@ -13440,6 +13474,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/admin/users/{userId}/platform-role:
     put:
       summary: Assign platform role
@@ -13486,6 +13521,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/auth/central/authorize:
     get:
       summary: Read a team site's sign-in request
@@ -13532,6 +13568,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
     post:
       summary: Sign a team site in as the current member
       description: "The member confirmed on the main site: mints a two-minute, single-use\
@@ -13575,6 +13612,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/auth/central/callback:
     get:
       summary: Finish signing in on a team's own domain
@@ -13619,6 +13657,7 @@ paths:
         "302":
           description: "To the page signing in started from, or to the sign-in page\
             \ with signin_error=expired|failed"
+      x-oauth-scope: none
   /api/auth/central/restart:
     get:
       summary: Where to start again on the team site a dead e-mailed link came from
@@ -13655,6 +13694,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/auth/central/start:
     get:
       summary: Start signing in on a team's own domain
@@ -13677,6 +13717,7 @@ paths:
       responses:
         "302":
           description: To the main site's sign-in screen
+      x-oauth-scope: none
   /api/auth/confirm-email-change:
     post:
       summary: Confirm a new address
@@ -13713,6 +13754,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/auth/email/change-request:
     post:
       summary: Request email change
@@ -13758,6 +13800,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/auth/forgot-password:
     post:
       summary: Request password reset
@@ -13787,6 +13830,7 @@ paths:
                 $ref: "#/components/schemas/MessageResponse"
         "400":
           description: Bad Request
+      x-oauth-scope: none
   /api/auth/login:
     post:
       summary: Login with password
@@ -13836,6 +13880,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/auth/logout:
     post:
       summary: Logout
@@ -13855,6 +13900,7 @@ paths:
       responses:
         "204":
           description: Logged out successfully
+      x-oauth-scope: none
   /api/auth/logout-all:
     post:
       summary: Logout all sessions
@@ -13876,6 +13922,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/auth/otp:
     post:
       summary: Request OTP
@@ -13905,6 +13952,7 @@ paths:
                 $ref: "#/components/schemas/MessageResponse"
         "400":
           description: Bad Request
+      x-oauth-scope: none
   /api/auth/otp/verify:
     post:
       summary: Verify OTP
@@ -13947,6 +13995,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/auth/passkeys:
     get:
       summary: List passkeys
@@ -13978,6 +14027,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/auth/passkeys/authenticate:
     post:
       summary: Authenticate with passkey
@@ -14016,6 +14066,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "400":
           description: Bad Request
+      x-oauth-scope: none
   /api/auth/passkeys/authentication-options:
     post:
       summary: Get authentication options
@@ -14044,6 +14095,7 @@ paths:
               schema: {}
         "400":
           description: Bad Request
+      x-oauth-scope: none
   /api/auth/passkeys/register:
     post:
       summary: Register passkey
@@ -14092,6 +14144,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/auth/passkeys/registration-options:
     get:
       summary: Get registration options
@@ -14121,6 +14174,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/auth/passkeys/{id}:
     delete:
       summary: Delete passkey
@@ -14154,6 +14208,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/auth/refresh:
     post:
       summary: Refresh access token
@@ -14197,6 +14252,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/auth/register:
     post:
       summary: Register new user
@@ -14237,6 +14293,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/auth/reset-password:
     post:
       summary: Reset password
@@ -14279,6 +14336,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/auth/verify-email:
     post:
       summary: Activate an account
@@ -14322,6 +14380,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/auth/verify-email/preview:
     post:
       summary: Read a verification link
@@ -14357,6 +14416,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/calendar/events:
     get:
       summary: Get calendar events
@@ -14393,6 +14453,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/calendar/ics:
     get:
       summary: Get global ICS feed
@@ -14417,6 +14478,7 @@ paths:
             text/calendar:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/calendar/token:
     get:
       summary: Get calendar token
@@ -14442,6 +14504,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/calendar/token/regenerate:
     post:
       summary: Regenerate calendar token
@@ -14467,6 +14530,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/config:
     get:
       summary: Get application configuration
@@ -14481,6 +14545,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ConfigDto"
+      x-oauth-scope: none
   /api/device/me:
     get:
       summary: Get current user status
@@ -14503,6 +14568,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security:
       - bearerAuth: []
+      x-oauth-scope: read
   /api/device/oauth/complete:
     post:
       summary: Complete device authorization
@@ -14547,6 +14613,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/device/oauth/deny:
     post:
       summary: Deny device authorization
@@ -14592,6 +14659,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/device/oauth/device:
     post:
       summary: Request device code
@@ -14619,6 +14687,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/device/oauth/token:
     post:
       summary: Exchange code for tokens
@@ -14651,6 +14720,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/device/oauth/verify:
     get:
       summary: Check user code validity
@@ -14683,6 +14753,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/device/routes:
     get:
       summary: List routes for user
@@ -14735,6 +14806,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security:
       - bearerAuth: []
+      x-oauth-scope: read
   /api/device/routes/{teamSlug}/{routeSlug}/fit:
     get:
       summary: Download FIT file
@@ -14780,6 +14852,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security:
       - bearerAuth: []
+      x-oauth-scope: read
   /api/device/routes/{teamSlug}/{routeSlug}/gpx:
     get:
       summary: Download GPX file
@@ -14825,6 +14898,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security:
       - bearerAuth: []
+      x-oauth-scope: read
   /api/device/routes/{teamSlug}/{routeSlug}/sync:
     post:
       summary: Sync route to cloud service
@@ -14894,6 +14968,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security:
       - bearerAuth: []
+      x-oauth-scope: participate
   /api/download/public/assets/{teamSlug}/{assetId}/{fileName}:
     get:
       summary: Download a file
@@ -14938,6 +15013,7 @@ paths:
         "404":
           description: No such asset
           content: {}
+      x-oauth-scope: read
   /api/download/public/avatars/{fileId}/{size}:
     get:
       summary: Download a user's avatar
@@ -14972,6 +15048,7 @@ paths:
         "404":
           description: No such avatar
           content: {}
+      x-oauth-scope: none
   /api/download/public/images/{teamSlug}/{assetId}/{size}:
     get:
       summary: Download an image
@@ -15016,6 +15093,7 @@ paths:
         "404":
           description: No such asset
           content: {}
+      x-oauth-scope: read
   /api/download/public_unlisted/assets/{teamSlug}/{assetId}/{fileName}:
     get:
       summary: Download a file
@@ -15060,6 +15138,7 @@ paths:
         "404":
           description: No such asset
           content: {}
+      x-oauth-scope: read
   /api/download/public_unlisted/images/{teamSlug}/{assetId}/{size}:
     get:
       summary: Download an image
@@ -15104,6 +15183,7 @@ paths:
         "404":
           description: No such asset
           content: {}
+      x-oauth-scope: read
   /api/download/team/assets/{teamSlug}/{assetId}/{fileName}:
     get:
       summary: Download a file
@@ -15148,6 +15228,7 @@ paths:
         "404":
           description: No such asset
           content: {}
+      x-oauth-scope: read
   /api/download/team/images/{teamSlug}/{assetId}/{size}:
     get:
       summary: Download an image
@@ -15192,6 +15273,7 @@ paths:
         "404":
           description: No such asset
           content: {}
+      x-oauth-scope: read
   /api/export/download:
     get:
       summary: Download a personal data export
@@ -15228,6 +15310,7 @@ paths:
             application/zip:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: never
   /api/feedback:
     post:
       summary: Report a bug or suggest something
@@ -15278,6 +15361,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: participate
   /api/feedback/errors:
     post:
       summary: Report an unhandled error
@@ -15313,6 +15397,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "413":
           description: Body too large
+      x-oauth-scope: participate
   /api/geocode/place:
     get:
       summary: Resolve the position of a picked place
@@ -15360,6 +15445,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/geocode/search:
     get:
       summary: Search places by name
@@ -15394,6 +15480,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/gps/available:
     get:
       summary: Get available GPS services
@@ -15417,6 +15504,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/gps/callback/{serviceType}:
     get:
       summary: OAuth callback
@@ -15459,6 +15547,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/gps/complete/{serviceType}:
     post:
       summary: Complete a connection started by the mobile app
@@ -15502,6 +15591,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/gps/connect/{serviceType}:
     get:
       summary: Get OAuth authorization URL
@@ -15554,6 +15644,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/gps/connections/{serviceType}/auto-sync:
     put:
       summary: Turn the automatic route sync on or off
@@ -15606,6 +15697,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/gps/disconnect/{serviceType}:
     delete:
       summary: Disconnect GPS service
@@ -15640,6 +15732,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/gps/upload/{serviceType}/{teamSlug}/{routeSlug}:
     post:
       summary: Upload route to GPS service
@@ -15717,6 +15810,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/gpx-previews:
     get:
       summary: List the current user's analysed GPX files
@@ -15758,6 +15852,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     post:
       summary: Analyse a GPX file
       description: "Uploads a GPX file, runs the elevation and climb pipeline, and\
@@ -15788,7 +15883,8 @@ paths:
                 $ref: "#/components/schemas/GpxPreviewDto"
         "400":
           description: "Missing, oversized (FILE_TOO_LARGE), too long (GPX_TOO_LONG)\
-            \ or unparseable GPX file"
+            \ or unparseable GPX file, or a date past the number of previews with\
+            \ a departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)"
           content:
             application/json:
               schema:
@@ -15812,6 +15908,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/gpx-previews/from-points:
     post:
       summary: Create an analysed GPX file from planner points
@@ -15835,7 +15932,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/GpxPreviewDto"
         "400":
-          description: Invalid request
+          description: "Invalid request, or a date past the number of previews with\
+            \ a departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)"
           content:
             application/json:
               schema:
@@ -15866,6 +15964,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/gpx-previews/merge:
     post:
       summary: Merge several GPX files into one analysed GPX file
@@ -15905,7 +16004,8 @@ paths:
             \ (GPX_MERGE_FILE_COUNT), more than 16 tracks together (GPX_MERGE_TOO_MANY_TRACKS),\
             \ a file without any point (GPX_EMPTY), oversized — one file or all of\
             \ them together over 10 MB (FILE_TOO_LARGE), too long (GPX_TOO_LONG) or\
-            \ unparseable (GPX_FAILURE)"
+            \ unparseable (GPX_FAILURE), or a date past the number of previews with\
+            \ a departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)"
           content:
             application/json:
               schema:
@@ -15929,6 +16029,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/gpx-previews/{previewId}:
     put:
       summary: Update an analysed GPX file
@@ -15968,7 +16069,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/GpxPreviewDto"
         "400":
-          description: Invalid request or GPX file
+          description: "Invalid request or GPX file, or a date past the number of\
+            \ previews with a departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)"
           content:
             application/json:
               schema:
@@ -16004,6 +16106,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     get:
       summary: Get an analysed GPX file
       description: "Anyone holding the link may read the preview: the unguessable\
@@ -16031,6 +16134,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
     delete:
       summary: Delete an analysed GPX file
       description: Only the creator may delete
@@ -16068,6 +16172,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/gpx-previews/{previewId}/copy:
     post:
       summary: Copy an analysed GPX file
@@ -16123,6 +16228,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/gpx-previews/{previewId}/fit:
     get:
       summary: Download an analysed GPX file as FIT
@@ -16151,6 +16257,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/gpx-previews/{previewId}/gps/{serviceType}:
     post:
       summary: Send an analysed GPX file to a GPS service
@@ -16223,6 +16330,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/gpx-previews/{previewId}/gpx:
     get:
       summary: Download an analysed GPX file as GPX
@@ -16251,6 +16359,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/gpx-previews/{previewId}/planner-state:
     get:
       summary: Get the planner state of an analysed GPX file
@@ -16295,6 +16404,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/gpx-previews/{previewId}/routes/{teamSlug}:
     post:
       summary: Save an analysed GPX file as a route
@@ -16360,6 +16470,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/gpx-previews/{previewId}/thumbnail/{size}:
     get:
       summary: Download the map thumbnail of an analysed GPX file
@@ -16397,6 +16508,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/gpx-previews/{previewId}/weather:
     get:
       summary: Get the weather of an analysed GPX file
@@ -16432,6 +16544,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/invitations/accept:
     post:
       summary: Accept an invitation
@@ -16487,6 +16600,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/invitations/preview:
     post:
       summary: Read an invitation
@@ -16517,6 +16631,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/map/styles/{id}.json:
     get:
       summary: Get a generated map style
@@ -16542,6 +16657,7 @@ paths:
                 type: object
         "404":
           description: No generated style with this id
+      x-oauth-scope: none
   /api/me/changes:
     get:
       summary: Stream change signals
@@ -16573,6 +16689,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/notifications:
     get:
       summary: List my notifications
@@ -16621,6 +16738,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/notifications/preferences:
     put:
       summary: Update my notification preferences
@@ -16660,6 +16778,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: profile
     get:
       summary: Get my notification preferences
       description: "Every notification type on every channel this server can deliver\
@@ -16685,6 +16804,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/notifications/read-all:
     post:
       summary: Mark all my notifications read
@@ -16705,6 +16825,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/notifications/unread-count:
     get:
       summary: Count my unread notifications
@@ -16731,6 +16852,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/notifications/{notificationId}/read:
     post:
       summary: Mark a notification read
@@ -16764,6 +16886,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/oauth/authorize:
     post:
       summary: Approve an OAuth authorization request
@@ -16813,6 +16936,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     get:
       summary: Read an OAuth authorization request before showing it
       description: "Called by the consent screens of the site and the app with the\
@@ -16904,6 +17028,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: never
   /api/oauth/jwks:
     get:
       summary: The public keys that verify the tokens
@@ -16920,6 +17045,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JsonWebKeySetDto"
+      x-oauth-scope: none
   /api/oauth/revoke:
     post:
       summary: Revoke an application's access
@@ -16956,6 +17082,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OAuthErrorResponse"
+      x-oauth-scope: none
   /api/oauth/token:
     post:
       summary: "Exchange an authorization code, or refresh an access token"
@@ -17007,6 +17134,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OAuthErrorResponse"
+      x-oauth-scope: none
   /api/oauth/userinfo:
     post:
       summary: "Identity of the signed-in user, by POST (OpenID Connect Core §5.3.1)"
@@ -17038,6 +17166,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: openid
     get:
       summary: Identity of the signed-in user (OpenID Connect UserInfo)
       description: "Takes the access token as a bearer, which needs the openid scope.\
@@ -17069,6 +17198,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: openid
   /api/publications:
     get:
       summary: List all publications
@@ -17206,6 +17336,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PublicationListResponse"
+      x-oauth-scope: read
   /api/publications/count:
     get:
       summary: Count all publications
@@ -17294,6 +17425,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CountResponse"
+      x-oauth-scope: read
   /api/push-devices:
     post:
       summary: Register a device for push notifications
@@ -17329,6 +17461,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/push-devices/unregister:
     post:
       summary: Stop sending push notifications to a device
@@ -17364,6 +17497,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/reports:
     post:
       summary: Report content or a member
@@ -17408,6 +17542,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/router:
     post:
       summary: Calculate route
@@ -17480,6 +17615,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/router/elevation:
     post:
       summary: Read the relief of straight lines
@@ -17534,6 +17670,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/router/engines:
     get:
       summary: List the routing engines on offer
@@ -17588,6 +17725,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/router/import-gpx:
     post:
       summary: Load a GPX file into the route editor
@@ -17650,6 +17788,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/routes:
     get:
       summary: List all routes
@@ -17814,6 +17953,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RouteListResponse"
+      x-oauth-scope: read
   /api/routes/bounds:
     get:
       summary: All routes bounding box
@@ -17907,6 +18047,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RouteBoundsResponse"
+      x-oauth-scope: read
   /api/routes/count:
     get:
       summary: Count all routes
@@ -18002,6 +18143,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CountResponse"
+      x-oauth-scope: read
   /api/routes/tiles/{z}/{x}/{y}.mvt:
     get:
       summary: All routes vector tile
@@ -18127,6 +18269,7 @@ paths:
           description: Invalid tile coordinates
         "401":
           description: Invalid or expired tile token
+      x-oauth-scope: read
   /api/sitemap:
     get:
       summary: Get the indexable pages of this site
@@ -18144,6 +18287,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SitemapDto"
+      x-oauth-scope: none
   /api/teams:
     get:
       summary: List public teams
@@ -18202,6 +18346,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TeamListResponse"
+      x-oauth-scope: read
     post:
       summary: Create team
       description: Create a new team. The current user will be set as the team owner.
@@ -18238,6 +18383,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}:
     put:
       summary: Update team
@@ -18292,6 +18438,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
     get:
       summary: Get team by slug
       description: Get detailed team information by URL slug
@@ -18324,6 +18471,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     delete:
       summary: Delete team
       description: Soft delete a team. Requires OWNER role.
@@ -18369,6 +18517,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/assets:
     post:
       summary: Create asset
@@ -18432,6 +18581,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/calendar/events:
     get:
       summary: Get team calendar events
@@ -18469,6 +18619,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/calendar/ics:
     get:
       summary: Get team ICS feed
@@ -18505,6 +18656,7 @@ paths:
             text/calendar:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/teams/{teamSlug}/classifieds:
     get:
       summary: List ads
@@ -18651,6 +18803,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     post:
       summary: Create ad
       description: Create a new ad. Any team member can create ads.
@@ -18704,6 +18857,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/classifieds/count:
     get:
       summary: Count ads
@@ -18802,6 +18956,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/teams/{teamSlug}/classifieds/{slug}:
     put:
       summary: Update ad
@@ -18862,6 +19017,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
     get:
       summary: Get ad details
       description: Get detailed ad information
@@ -18901,6 +19057,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     delete:
       summary: Delete ad
       description: Soft delete an ad. Only the creator or an admin can delete.
@@ -18944,6 +19101,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/classifieds/{slug}/contact:
     post:
       summary: Contact an ad's author
@@ -19029,6 +19187,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/classifieds/{slug}/edit:
     get:
       summary: Get ad details for edit
@@ -19069,6 +19228,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/teams/{teamSlug}/classifieds/{slug}/permanent:
     delete:
       summary: Permanently delete ad
@@ -19122,6 +19282,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/classifieds/{slug}/slug:
     patch:
       summary: Change ad slug
@@ -19188,6 +19349,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/classifieds/{slug}/status:
     patch:
       summary: Change ad status
@@ -19250,6 +19412,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/classifieds/{slug}/undelete:
     post:
       summary: Restore ad
@@ -19298,6 +19461,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/dashboard:
     get:
       summary: Get the team dashboard
@@ -19340,6 +19504,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/invitations:
     get:
       summary: List a team's invitations
@@ -19403,6 +19568,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     post:
       summary: Invite an e-mail address
       description: "Sends an invitation to join the team. The response is the same\
@@ -19488,6 +19654,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/invitations/{invitationId}:
     delete:
       summary: Revoke an invitation
@@ -19540,6 +19707,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/members:
     get:
       summary: Get team members
@@ -19629,6 +19797,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     post:
       summary: Add team member
       description: "Add a member to the team directly, without their consent: platform\
@@ -19690,6 +19859,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/members/join:
     post:
       summary: Join team
@@ -19742,6 +19912,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/members/leave:
     post:
       summary: Leave team
@@ -19782,6 +19953,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/members/{memberId}:
     put:
       summary: Update member role
@@ -19842,6 +20014,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     delete:
       summary: Remove team member
       description: Remove a member from the team. Requires ADMIN role.
@@ -19885,6 +20058,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/pages:
     get:
       summary: List team pages
@@ -19914,6 +20088,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     post:
       summary: Create page
       description: Create a new team page. Requires admin permissions. Maximum 3 additional
@@ -19968,6 +20143,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}/pages/reorder:
     put:
       summary: Reorder pages
@@ -20024,6 +20200,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}/pages/{pageSlug}:
     put:
       summary: Update page
@@ -20084,6 +20261,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
     get:
       summary: Get page details
       description: Get detailed page information
@@ -20122,6 +20300,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     delete:
       summary: Delete page
       description: Delete a team page. Requires admin permissions.
@@ -20165,6 +20344,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}/pages/{pageSlug}/permanent:
     delete:
       summary: Permanently delete team page
@@ -20218,6 +20398,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/pages/{pageSlug}/slug:
     patch:
       summary: Change page slug
@@ -20284,6 +20465,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}/pages/{pageSlug}/undelete:
     post:
       summary: Restore page
@@ -20338,6 +20520,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}/places:
     get:
       summary: List places
@@ -20403,6 +20586,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     post:
       summary: Create place
       description: Create a new place for the team
@@ -20456,6 +20640,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/places/{placeId}:
     put:
       summary: Update place
@@ -20516,6 +20701,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     get:
       summary: Get place details
       description: Get a specific place by ID
@@ -20555,6 +20741,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     delete:
       summary: Delete place
       description: Soft delete a place
@@ -20598,6 +20785,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/posts:
     post:
       summary: Create post
@@ -20652,6 +20840,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/posts/{entitySlug}/comments:
     get:
       summary: List post comments
@@ -20717,6 +20906,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     post:
       summary: Create post comment
       operationId: createPostComment
@@ -20761,6 +20951,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/posts/{entitySlug}/comments/{commentId}:
     delete:
       summary: Delete post comment
@@ -20800,6 +20991,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/posts/{postSlug}:
     put:
       summary: Update post
@@ -20860,6 +21052,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     get:
       summary: Get post details
       description: Get detailed post information including groups
@@ -20892,6 +21085,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     delete:
       summary: Delete post
       description: Soft delete a post. Requires organizer permissions.
@@ -20935,6 +21129,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/posts/{postSlug}/permanent:
     delete:
       summary: Permanently delete post
@@ -20988,6 +21183,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/posts/{postSlug}/slug:
     patch:
       summary: Change post slug
@@ -21040,6 +21236,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/posts/{postSlug}/status:
     patch:
       summary: Change post status
@@ -21102,6 +21299,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/posts/{postSlug}/undelete:
     post:
       summary: Restore post
@@ -21150,6 +21348,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/publications:
     get:
       summary: List publications
@@ -21325,6 +21524,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/publications/count:
     get:
       summary: Count publications
@@ -21452,6 +21652,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/reports:
     get:
       summary: List the team's moderation queue
@@ -21502,6 +21703,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/reports/resolve:
     post:
       summary: Decide about a reported target
@@ -21554,6 +21756,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/ride-templates:
     get:
       summary: List ride templates
@@ -21615,6 +21818,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     post:
       summary: Create ride template
       description: Create a new ride template. Requires organizer permissions.
@@ -21668,6 +21872,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/ride-templates/{templateSlug}:
     put:
       summary: Update ride template
@@ -21728,6 +21933,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     get:
       summary: Get ride template
       description: Get detailed ride template information
@@ -21775,6 +21981,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     delete:
       summary: Delete ride template
       description: Soft delete a ride template. Requires organizer permissions.
@@ -21818,6 +22025,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/ride-templates/{templateSlug}/rides:
     post:
       summary: Create rides from a ride template
@@ -21883,6 +22091,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/rides:
     post:
       summary: Create ride
@@ -21937,6 +22146,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/rides/{entitySlug}/comments:
     get:
       summary: List ride comments
@@ -22002,6 +22212,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     post:
       summary: Create ride comment
       operationId: createRideComment
@@ -22046,6 +22257,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/rides/{entitySlug}/comments/{commentId}:
     delete:
       summary: Delete ride comment
@@ -22085,6 +22297,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/rides/{rideSlug}:
     put:
       summary: Update ride
@@ -22152,6 +22365,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     get:
       summary: Get ride details
       description: Get detailed ride information including groups
@@ -22184,6 +22398,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     delete:
       summary: Delete ride
       description: Soft delete a ride. Requires organizer permissions.
@@ -22227,6 +22442,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/join:
     post:
       summary: Join ride group
@@ -22283,6 +22499,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/leave:
     post:
       summary: Leave ride group
@@ -22329,6 +22546,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/switch:
     post:
       summary: Switch ride group
@@ -22407,6 +22625,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/rides/{rideSlug}/ics:
     get:
       summary: Download ride as a calendar file
@@ -22443,6 +22662,7 @@ paths:
             text/calendar:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/rides/{rideSlug}/participants:
     get:
       summary: List ride participants
@@ -22520,6 +22740,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/teams/{teamSlug}/rides/{rideSlug}/permanent:
     delete:
       summary: Permanently delete ride
@@ -22573,6 +22794,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/rides/{rideSlug}/slug:
     patch:
       summary: Change ride slug
@@ -22639,6 +22861,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/rides/{rideSlug}/status:
     patch:
       summary: Change ride status
@@ -22701,6 +22924,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/rides/{rideSlug}/undelete:
     post:
       summary: Restore ride
@@ -22756,6 +22980,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/rides/{rideSlug}/weather:
     get:
       summary: Get ride weather
@@ -22797,6 +23022,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/route-generator:
     post:
       summary: Propose routes that favour the team's own roads
@@ -22887,6 +23113,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/route-generator/catalog:
     get:
       summary: The loops the generator prepared during the night from the team's usual
@@ -22961,6 +23188,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/routes:
     get:
       summary: List routes
@@ -23140,6 +23368,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     post:
       summary: Create route
       description: Create a new route by uploading a GPX file
@@ -23205,6 +23434,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/routes/bounds:
     get:
       summary: Team routes bounding box
@@ -23313,6 +23543,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/routes/bulk:
     get:
       summary: Get several routes' details at once
@@ -23380,6 +23611,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/routes/count:
     get:
       summary: Count routes
@@ -23490,6 +23722,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/routes/tiles/heat/{z}/{x}/{y}.mvt:
     get:
       summary: Team routes heat tile
@@ -23639,6 +23872,7 @@ paths:
             application/vnd.mapbox-vector-tile:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/routes/tiles/{z}/{x}/{y}.mvt:
     get:
       summary: Team routes vector tile
@@ -23779,6 +24013,7 @@ paths:
             application/vnd.mapbox-vector-tile:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/routes/{entitySlug}/comments:
     get:
       summary: List route comments
@@ -23844,6 +24079,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     post:
       summary: Create route comment
       operationId: createRouteComment
@@ -23888,6 +24124,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/routes/{entitySlug}/comments/{commentId}:
     delete:
       summary: Delete route comment
@@ -23927,6 +24164,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/routes/{routeSlug}:
     put:
       summary: Update route
@@ -24001,6 +24239,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     get:
       summary: Get route details
       description: "Get detailed route information including GPS coordinates and statistics.\
@@ -24038,6 +24277,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     delete:
       summary: Delete route
       description: Soft delete a route. Requires route creator or team admin permissions.
@@ -24081,6 +24321,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/routes/{routeSlug}/duplicate:
     post:
       summary: Duplicate route
@@ -24147,6 +24388,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/routes/{routeSlug}/permanent:
     delete:
       summary: Permanently delete route
@@ -24202,6 +24444,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/routes/{routeSlug}/planner-state:
     get:
       summary: Get the planner state of a route
@@ -24254,6 +24497,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/teams/{teamSlug}/routes/{routeSlug}/preview:
     post:
       summary: Create an analysed GPX file from a route
@@ -24301,6 +24545,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/routes/{routeSlug}/retouch:
     post:
       summary: "Propose changes to a saved route: a total distance, or a new finish"
@@ -24396,6 +24641,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     get:
       summary: "Whether a route can be retouched by the caller, and within which bounds"
       description: "Answers 200 whatever the outcome: `available` and, when not, `unavailableReason`\
@@ -24443,6 +24689,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/routes/{routeSlug}/slug:
     patch:
       summary: Change route slug
@@ -24509,6 +24756,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/routes/{routeSlug}/undelete:
     post:
       summary: Restore route
@@ -24558,6 +24806,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/routes/{routeSlug}/usages:
     get:
       summary: List route usages
@@ -24592,6 +24841,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/slug:
     patch:
       summary: Change team slug
@@ -24652,6 +24902,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/stages/{entitySlug}/comments:
     get:
       summary: List trip stage comments
@@ -24717,6 +24968,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     post:
       summary: Create trip stage comment
       operationId: createTripStageComment
@@ -24761,6 +25013,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/stages/{entitySlug}/comments/{commentId}:
     delete:
       summary: Delete trip stage comment
@@ -24800,6 +25053,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/tags:
     get:
       summary: List team tags
@@ -24841,6 +25095,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     post:
       summary: Create a team tag
       description: Requires team admin permissions.
@@ -24902,6 +25157,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}/tags/{tagId}:
     patch:
       summary: Rename or recolour a team tag
@@ -24970,6 +25226,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
     delete:
       summary: Delete a team tag
       description: Detaches the tag from every content and deletes it for good. Requires
@@ -25018,6 +25275,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}/timezone:
     get:
       summary: Zone of a point for the team
@@ -25085,6 +25343,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/timezone/change-preview:
     get:
       summary: Preview a change of the team's zone
@@ -25144,6 +25403,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: team_admin
   /api/teams/{teamSlug}/trips:
     post:
       summary: Create trip
@@ -25198,6 +25458,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/trips/{entitySlug}/comments:
     get:
       summary: List trip comments
@@ -25263,6 +25524,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
     post:
       summary: Create trip comment
       operationId: createTripComment
@@ -25307,6 +25569,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/trips/{entitySlug}/comments/{commentId}:
     delete:
       summary: Delete trip comment
@@ -25346,6 +25609,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/trips/{tripSlug}:
     put:
       summary: Update trip
@@ -25406,6 +25670,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
     get:
       summary: Get trip details
       description: Get detailed trip information including stages and participants
@@ -25438,6 +25703,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
     delete:
       summary: Delete trip
       description: Soft delete a trip. Requires organizer permissions.
@@ -25481,6 +25747,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/trips/{tripSlug}/ics:
     get:
       summary: Download trip as a calendar file
@@ -25516,6 +25783,7 @@ paths:
             text/calendar:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/trips/{tripSlug}/join:
     post:
       summary: Join trip
@@ -25566,6 +25834,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/trips/{tripSlug}/leave:
     post:
       summary: Leave trip
@@ -25606,6 +25875,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/teams/{teamSlug}/trips/{tripSlug}/participants:
     get:
       summary: List trip participants
@@ -25677,6 +25947,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/teams/{teamSlug}/trips/{tripSlug}/permanent:
     delete:
       summary: Permanently delete trip
@@ -25730,6 +26001,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/trips/{tripSlug}/slug:
     patch:
       summary: Change trip slug
@@ -25796,6 +26068,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/trips/{tripSlug}/status:
     patch:
       summary: Change trip status
@@ -25858,6 +26131,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/trips/{tripSlug}/undelete:
     post:
       summary: Restore trip
@@ -25913,6 +26187,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: content
   /api/teams/{teamSlug}/trips/{tripSlug}/weather:
     get:
       summary: Get trip weather
@@ -25954,6 +26229,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: read
   /api/teams/{teamSlug}/weather/departure:
     get:
       summary: Get the weather at a point and time
@@ -26040,6 +26316,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/teams/{teamSlug}/webhook:
     put:
       summary: Create or change the team's webhook
@@ -26086,6 +26363,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     get:
       summary: Get the team's webhook
       description: The webhook with its URL masked — the URL is a secret. `configured`
@@ -26118,6 +26396,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     delete:
       summary: Remove the team's webhook
       operationId: deleteTeamWebhook
@@ -26144,6 +26423,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/webhook/comments:
     put:
       summary: Create or change the team's comments webhook
@@ -26191,6 +26471,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     get:
       summary: Get the team's comments webhook
       description: "The optional second webhook, for the comments of the team's rides\
@@ -26224,6 +26505,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     delete:
       summary: Remove the team's comments webhook
       operationId: deleteTeamCommentWebhook
@@ -26250,6 +26532,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/webhook/comments/test:
     post:
       summary: Send a test message to the team's comments webhook
@@ -26288,6 +26571,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/webhook/test:
     post:
       summary: Send a test message to the team's webhook
@@ -26326,6 +26610,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/tiles/token:
     post:
       summary: Mint a tile token
@@ -26355,6 +26640,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/users/me:
     put:
       summary: Update current user
@@ -26392,6 +26678,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: profile email
     get:
       summary: Get current user
       description: Get the current authenticated user's profile.
@@ -26416,6 +26703,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: profile email
     delete:
       summary: Delete current user
       description: Delete the current user's account. The teams they administer and
@@ -26445,6 +26733,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/authorized-applications:
     get:
       summary: List the applications I authorized
@@ -26478,6 +26767,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/authorized-applications/{clientId}:
     delete:
       summary: Withdraw an application's access
@@ -26519,6 +26809,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/avatar:
     post:
       summary: Upload user avatar
@@ -26561,6 +26852,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: profile email
     delete:
       summary: Delete user avatar
       description: Remove the current user's avatar
@@ -26585,6 +26877,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: profile email
   /api/users/me/blocks:
     get:
       summary: List the members I blocked
@@ -26610,6 +26903,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/users/me/blocks/{userId}:
     delete:
       summary: Unblock a member
@@ -26650,6 +26944,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
     put:
       summary: Block a member
       description: "Hides the member's comments, posts and ads from the caller, and\
@@ -26690,6 +26985,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/users/me/deletion-impact:
     get:
       summary: Preview the deletion of the current user
@@ -26722,6 +27018,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/devices:
     get:
       summary: List paired devices
@@ -26756,6 +27053,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/devices/{deviceId}:
     delete:
       summary: Unpair a device
@@ -26791,6 +27089,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/export:
     post:
       summary: Request a personal data export
@@ -26829,6 +27128,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     get:
       summary: Get the latest data export
       description: "Status of the current user's most recent export request, if any."
@@ -26859,6 +27159,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/export/{exportId}:
     get:
       summary: Get a data export
@@ -26901,6 +27202,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/invitations:
     get:
       summary: My pending invitations
@@ -26927,6 +27229,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/users/me/invitations/{invitationId}/accept:
     post:
       summary: Accept one of my invitations
@@ -26984,6 +27287,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: participate
   /api/users/me/oauth-clients:
     get:
       summary: List the applications I declared
@@ -27015,6 +27319,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     post:
       summary: Declare an application
       description: "Generates its client_id. Ten applications per account at most,\
@@ -27065,6 +27370,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/oauth-clients/{oauthClientId}:
     put:
       summary: Change an application's name or return addresses
@@ -27121,6 +27427,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
     delete:
       summary: Delete an application
       description: "Ends every access it opened and deletes the codes it issued, at\
@@ -27159,6 +27466,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: never
   /api/users/me/participations:
     get:
       summary: List my participations
@@ -27244,6 +27552,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/users/me/preferences:
     patch:
       summary: Update display preferences
@@ -27285,6 +27594,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: profile email
   /api/users/me/profile-summary:
     get:
       summary: Summarise the current user's profile
@@ -27315,6 +27625,7 @@ paths:
       security:
       - SecurityScheme:
         - user
+      x-oauth-scope: read
   /api/version:
     get:
       summary: Get server version
@@ -27330,6 +27641,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VersionDto"
+      x-oauth-scope: none
 info:
   title: Pedalons API
   version: 21.11.0

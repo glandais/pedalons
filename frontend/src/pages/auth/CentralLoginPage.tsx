@@ -192,9 +192,11 @@ export function CentralLoginPage() {
               variant="subtle"
               onClick={() => {
                 queryClient.clear()
-                void useAuthStore
-                  .getState()
-                  .logout({ redirectTo: location.pathname + location.search })
+                // Back to the sign-in form of this page: `mode=forgot` would hand over to the
+                // forgotten-password one (docs/LEDGER_*.md API-291).
+                const search =
+                  ctx.mode === 'forgot' ? `?${centralQuery(withoutMode(ctx))}` : location.search
+                void useAuthStore.getState().logout({ redirectTo: location.pathname + search })
               }}
             >
               {t('auth.central.otherAccount')}

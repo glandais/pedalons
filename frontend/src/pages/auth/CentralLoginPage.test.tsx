@@ -146,6 +146,13 @@ describe('CentralLoginPage (docs/LEDGER_*.md API-269, WEB-317)', () => {
     )
   })
 
+  it('mode=forgot, « Utiliser un autre compte »: back to the sign-in form, without the mode (API-291)', async () => {
+    mocks.isAuthenticated = true
+    renderAt(`${GOOD}&mode=forgot`)
+    fireEvent.click(await screen.findByRole('button', { name: 'auth.central.otherAccount' }))
+    expect(mocks.logout).toHaveBeenCalledWith({ redirectTo: `/connexion/site${GOOD}` })
+  })
+
   it('mode=forgot: waits to know the session before choosing (API-291)', () => {
     mocks.isLoading = true
     renderAt(`${GOOD}&mode=forgot`)

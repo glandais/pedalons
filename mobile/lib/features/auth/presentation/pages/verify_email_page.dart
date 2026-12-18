@@ -45,9 +45,11 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
   /// d'équipe plutôt que d'y recommencer l'inscription.
   bool _emailTaken = false;
 
-  /// Le compte vient d'être activé : une clé d'accès qui échoue ensuite
-  /// n'invite pas à recommencer l'inscription (docs/LEDGER_*.md API-291).
-  bool _activated = false;
+  /// Le serveur a refusé le lien lui-même, ou il n'y en a pas. Une autre panne
+  /// (réseau, 5xx, clé d'accès après l'activation) ne dit rien du lien, qui
+  /// marche peut-être encore : recommencer l'inscription le tuerait
+  /// (docs/LEDGER_*.md API-291).
+  bool _linkDead = false;
   bool _isSubmitting = false;
   bool _showPasskeyPrompt = false;
 
@@ -90,6 +92,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
   Future<void> _readLink() async {
     final token = widget.token;
     if (token == null || token.isEmpty) {
+      _linkDead = true;
       _fail('auth.verifyEmail.tokenMissing'.tr());
       return;
     }
@@ -126,6 +129,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
       return 'auth.verifyEmail.emailTaken'.tr();
     }
     if (code == 'TOKEN_INVALID') {
+      _linkDead = true;
       return 'auth.verifyEmail.invalidLink'.tr();
     }
     return getErrorMessage(e);
@@ -139,7 +143,6 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
       final continueTo = await ref
           .read(authProvider.notifier)
           .activateAccount(widget.token!, _passwordController.text);
-      _activated = true;
       TextInput.finishAutofillContext();
       final supported = await ref.read(passkeyServiceProvider).isSupported();
       if (mounted) {
@@ -447,7 +450,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
           style: TextStyle(color: theme.colorScheme.error),
         ),
         const SizedBox(height: 24),
-        if (!_activated)
+        if (_emailTaken || _linkDead)
           RestartOnTeamSiteButton(
             site: readSiteHint(widget.site),
             kind: _emailTaken ? RestartOnSite.signIn : RestartOnSite.signUp,
