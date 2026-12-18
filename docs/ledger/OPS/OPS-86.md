@@ -1,13 +1,11 @@
 ---
 id: OPS-86
 title: "Un rolling update ne laisse plus /api sans serveur"
-status: open
+status: done
+done: 2026-12-18
 size: "S"
-kind: recette
-priority: P1
 e2e: none
-recette: prod:todo
-verified: 2026-12-16
+recette: prod:done
 ---
 
 ## Livré
@@ -37,8 +35,7 @@ sonde sur le serveur, à travers Caddy, interrogeait `/api/version` et `/robots.
 250 ms environ. Sur la minute du roulement du backend et du frontend, 220 requêtes, toutes en 200,
 la plus lente à 0,18 s.
 
-## Reste à faire
-
-Au prochain déploiement en production, interroger `/api/version` en boucle
-(toutes les 200 ms) pendant `scripts/deploy.sh` : aucun 5xx attendu pendant le roulement du
-backend comme du frontend.
+Recette en production le 2026-12-18 (déploiement de `1e50f040f`, même sonde sur `www.pedalons.fr`) :
+les anciennes tâches du frontend et du backend se sont arrêtées vers 16:24:37 et 16:24:44 UTC, et
+aucune requête n'a échoué pendant leur roulement. Les 56 requêtes en `502` de ce déploiement, de
+16:24:13 à 16:24:20, sont le redémarrage de traefik (`OPS-88`), pas ce roulement.

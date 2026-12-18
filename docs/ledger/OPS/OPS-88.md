@@ -1,13 +1,11 @@
 ---
 id: OPS-88
 title: "Un déploiement ne redémarre plus traefik à l'improviste"
-status: open
+status: done
+done: 2026-12-18
 size: "S"
-kind: recette
-priority: P1
 e2e: none
-recette: prod:todo
-verified: 2026-12-18
+recette: prod:done
 ---
 
 ## Livré
@@ -28,8 +26,8 @@ PostGIS ou de Postgres, et un postgres stop-first arrêté pendant un déploieme
 de version est un commit, déployé à une heure creuse (traefik : le site coupé ~8 s ; postgres : la
 base, le temps de son redémarrage).
 
-## Reste à faire
-
-Déployer en production ce commit (qui passe la prod de traefik v3.8.2 à v3.8.3, une seule coupure
-attendue), puis vérifier qu'un déploiement suivant sans changement du fichier ne relance plus traefik
-(`docker service ps <stack>_traefik`).
+Le premier déploiement de l'épinglage relance traefik encore une fois, même à condensat égal : Swarm
+compare la référence écrite (`traefik:v3.8` devenu `traefik:v3.8.3`), pas l'image. Staging l'a fait à
+16:22:44 UTC, puis un redéploiement sans changement n'a relancé ni traefik ni postgres (112 requêtes,
+toutes en 200). La production, déployée à 16:24 UTC (`1e50f040f`), est passée de v3.8.2 à v3.8.3 avec
+la coupure attendue, 16:24:13 → 16:24:20 ; postgres n'a pas redémarré, sa référence étant inchangée.
