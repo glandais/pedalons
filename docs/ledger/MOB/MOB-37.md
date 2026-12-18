@@ -24,9 +24,20 @@ Troisième passage (run 50334593809), avec le relevé de la machine que `patrol_
 noyau). L'émulateur se fige d'un coup à l'ouverture d'une page à carte, reste inactif environ une minute, puis se
 ferme. Premier suspect : le rendu logiciel (`-gpu swiftshader_indirect`, le défaut de l'action).
 
-`patrol.yml` prend donc, au lancement à la main, le rendu (`gpu`), les cœurs (`cores`) et les lots (`shards`). À faire :
-comparer `swangle` et 2 cœurs, garder ce qui tient, puis **remettre le passage de nuit**, suspendu en attendant. Si
-rien ne tient, écarter les tests à carte de GitHub.
+`patrol.yml` prend donc, au lancement à la main, le rendu (`gpu`), les cœurs (`cores`), le build de l'émulateur
+(`emulator_build`) et les lots (`shards`). Deux réglages essayés le 2026-12-18, aucun ne tient :
+
+- **`swangle`, 4 cœurs** (run 50343873216, lots 1 et 2) : pire, figé en moins de 2 minutes, aucun test vert.
+- **`swiftshader_indirect`, 2 cœurs** (run 50343878792) : lot 3 figé après 11 minutes et 15 tests verts, avec 5,7 Go
+  libres. Le lot 4 n'a rien exécuté (téléchargement d'une image Docker en panne).
+
+Le lien avec la carte n'est pas prouvé : dans trois des neuf gels en `swiftshader_indirect`, le logcat montre MapLibre
+démarré 0 à 5 secondes plus tôt ; dans les six autres, rien juste avant.
+
+À faire : essayer l'émulateur 37.1.11 (build 15917651 ; GitHub installe le dernier, 37.3.10) et le rendu `lavapipe`,
+garder ce qui tient, puis **remettre le passage de nuit**, suspendu en attendant. Si rien ne tient, classer le passage
+sur GitHub comme écarté et garder Patrol sur le Pixel et le simulateur : écarter les seuls tests à carte viderait la
+suite, presque toutes les pages de sortie, de parcours et d'annonce en ont une.
 
 Autre défaut vu ce jour-là : le premier test d'un lot peut échouer sur « A SemanticsHandle was active at the end of the
 test » (`account_deletion_test`, `ad_contact_delivery_failed_test`), toutes ses étapes vertes. Explication probable, non

@@ -23,6 +23,10 @@ on:
         type: choice
         default: '4'
         options: ['4', '2']
+      emulator_build:
+        description: "Build de l'émulateur, vide pour le dernier (15917651 = 37.1.11)"
+        type: string
+        default: ''
       shards:
         description: 'Lots à lancer, en JSON'
         type: string
@@ -33,7 +37,7 @@ permissions:
 
 concurrency:
   # Deux réglages se comparent côte à côte : seul un passage identique remplace le précédent.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.gpu }}-${{ inputs.cores }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.gpu }}-${{ inputs.cores }}-${{ inputs.emulator_build }}
   cancel-in-progress: true
 
 jobs:
@@ -196,6 +200,7 @@ jobs:
           profile: pixel_7
           cores: ${{ inputs.cores || 4 }}
           ram-size: 4096M
+          emulator-build: ${{ inputs.emulator_build }}
           disable-animations: false
           # Les options par défaut de l'action, au rendu près.
           emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
