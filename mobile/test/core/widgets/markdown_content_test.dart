@@ -99,4 +99,63 @@ void main() {
     expect(find.textContaining('Photo du départ'), findsOneWidget);
     expect(find.byType(AuthenticatedImage), findsNothing);
   });
+
+  /// `markdown_widget` lit le texte par `package:markdown` (GFM, sans directive
+  /// ni emoji) : le défaut du site (WEB-318) n'y existe pas, et ce groupe le
+  /// tient si le moteur change.
+  group('une heure ou un mot après deux-points reste entier (WEB-318)', () {
+    for (final (String markdown, String expected) in <(String, String)>[
+      ('Départ 8:30.', 'Départ 8:30.'),
+      ('Retour à 18:45', 'Retour à 18:45'),
+      ('Départ à 8h30.', 'Départ à 8h30.'),
+      ('Les sorties partent à **8:30**.', '8:30'),
+      ('Note:important', 'Note:important'),
+      ('Bravo :tada: et :+1:', 'Bravo :tada: et :+1:'),
+    ]) {
+      testWidgets('« $markdown »', (WidgetTester tester) async {
+        await pump(tester, MarkdownContent(data: markdown));
+        expect(
+          find.textContaining(expected, findRichText: true),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('un deux-points collé après un lien', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const MarkdownContent(data: 'Voir [le site](https://example.org):ici'),
+      );
+      // `markdown_widget` ajoute une espace après chaque lien (`link.dart`,
+      // docs/LEDGER_*.md MOB-269) : on tient ce que WEB-318 perdait, la suite `:ici`.
+      expect(
+        find.textContaining(
+          RegExp(r'^Voir le site ?:ici$'),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('une image ::asset et une heure dans le même texte', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        MarkdownContent(
+          data: 'Départ 8:30.\n\n::asset{id="a1" alt="Le col"}',
+          images: <AssetDto>[
+            asset(id: 'a1', imageUrl: '/api/images/a1/{size}.webp'),
+          ],
+        ),
+      );
+      expect(find.byType(AuthenticatedImage), findsOneWidget);
+      expect(
+        find.textContaining('Départ 8:30.', findRichText: true),
+        findsOneWidget,
+      );
+    });
+  });
 }

@@ -5,7 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MarkdownDisplay } from './MarkdownDisplay'
 
-vi.mock('./AssetImage', () => ({ AssetImage: () => null }))
+const assetImage = vi.hoisted(() => vi.fn((_props: { assetId: string }) => null))
+vi.mock('./AssetImage', () => ({ AssetImage: assetImage }))
 
 function renderMd(
   markdown: string,
@@ -93,7 +94,7 @@ describe('MarkdownDisplay tables (WEB-308)', () => {
   })
 })
 
-describe('MarkdownDisplay text that looks like a directive', () => {
+describe('MarkdownDisplay text that looks like a directive (WEB-318)', () => {
   it('keeps a time written with a colon, bold or not', () => {
     const { container } = renderMd(
       'Saturday rides leave at **8:30**.\n\nMeet at 8:30 sharp, back by 12:15.'
@@ -105,5 +106,85 @@ describe('MarkdownDisplay text that looks like a directive', () => {
   it('keeps a word after a colon', () => {
     const { container } = renderMd('Note:important, see :bike[here] and a:b{c}')
     expect(container.textContent).toContain('Note:important, see :bike[here] and a:b{c}')
+  })
+
+  it('keeps « Départ 8:30. » in a single paragraph, with no empty block', () => {
+    const { container } = renderMd('Départ 8:30.')
+    const paragraphs = container.querySelectorAll('p')
+    expect(paragraphs).toHaveLength(1)
+    expect(paragraphs[0].textContent).toBe('Départ 8:30.')
+    expect(paragraphs[0].parentElement?.children).toHaveLength(1)
+  })
+
+  it('keeps a time at the end of a paragraph', () => {
+    const { container } = renderMd('Retour à 18:45')
+    expect(container.querySelector('p')?.textContent).toBe('Retour à 18:45')
+  })
+
+  it('leaves « 8h30 » alone', () => {
+    const { container } = renderMd('Départ à 8h30.')
+    expect(container.querySelector('p')?.textContent).toBe('Départ à 8h30.')
+  })
+
+  it('keeps a range and an English suffix', () => {
+    const { container } = renderMd('Open 8:30-12:15, start 8:30am.')
+    expect(container.querySelector('p')?.textContent).toBe('Open 8:30-12:15, start 8:30am.')
+  })
+
+  it('keeps a time in a heading', () => {
+    renderMd('## Départ 8:30')
+    expect(screen.getByRole('heading', { name: 'Départ 8:30' })).toBeTruthy()
+  })
+
+  it('keeps a time in a table cell', () => {
+    renderMd('| Groupe | Départ |\n| --- | --- |\n| A | 8:30 |')
+    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['A', '8:30'])
+  })
+
+  it('keeps a time in the label of a link', () => {
+    renderMd('[RDV 8:30](https://example.org)')
+    expect(screen.getByRole('link', { name: 'RDV 8:30' })).toHaveAttribute(
+      'href',
+      'https://example.org'
+    )
+  })
+
+  it('keeps a word glued after a link, and the link whole', () => {
+    const { container } = renderMd('Voir [le site](https://example.org):ici')
+    expect(screen.getByRole('link', { name: 'le site' })).toHaveAttribute(
+      'href',
+      'https://example.org'
+    )
+    expect(container.querySelector('p')?.textContent).toBe('Voir le site:ici')
+  })
+
+  it('keeps a colon and a space after a link', () => {
+    const { container } = renderMd('[lien](https://example.org): suite')
+    expect(screen.getByRole('link', { name: 'lien' })).toHaveAttribute(
+      'href',
+      'https://example.org'
+    )
+    expect(container.querySelector('p')?.textContent).toBe('lien: suite')
+  })
+
+  it('keeps an URL with a port as one link', () => {
+    renderMd('https://example.org:8080/a')
+    expect(screen.getByRole('link', { name: 'https://example.org:8080/a' })).toHaveAttribute(
+      'href',
+      'https://example.org:8080/a'
+    )
+  })
+
+  it('leaves emoji shortcodes as written', () => {
+    const { container } = renderMd('Bravo :tada: et :+1:')
+    expect(container.querySelector('p')?.textContent).toBe('Bravo :tada: et :+1:')
+  })
+
+  it('still renders an ::asset picture beside a time', () => {
+    assetImage.mockClear()
+    const { container } = renderMd('Départ 8:30.\n\n::asset{id="a1" size="medium" alt="Le col"}')
+    expect(assetImage).toHaveBeenCalled()
+    expect(assetImage.mock.calls[0][0].assetId).toBe('a1')
+    expect(container.querySelector('p')?.textContent).toBe('Départ 8:30.')
   })
 })
