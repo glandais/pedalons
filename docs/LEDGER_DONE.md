@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **944 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
+Index des **946 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -244,6 +244,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-341`](ledger/WEB/WEB-341.md) Accueil : erreur d'hydratation quand l'heure change entre le serveur et le navigateur — 2026-12-17
 - [x] [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous » — 2026-12-16
 - [x] [`WEB-339`](ledger/WEB/WEB-339.md) Page d'un parcours : couche des montées dans la légende et détail d'une montée — 2026-12-16
 - [x] [`WEB-338`](ledger/WEB/WEB-338.md) Une sortie quittée reste sous « Je participe » si la liste était en route — 2026-12-16
@@ -258,6 +259,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-326`](ledger/WEB/WEB-326.md) Page d'un voyage : attend l'équipe avant de s'afficher, à l'inverse de la page d'une sortie — 2026-12-16
 - [x] [`WEB-325`](ledger/WEB/WEB-325.md) Page d'un voyage : un lien #meteo n'y descend pas — 2026-12-15
 - [x] [`WEB-324`](ledger/WEB/WEB-324.md) Voyage d'une seule étape : la carte d'une sortie solo (profil, calques, plein écran, point partagé avec la météo) — 2026-12-16
+- [x] [`WEB-323`](ledger/WEB/WEB-323.md) Quitter le voyage offert sur un voyage annulé — 2026-12-17
 - [x] [`WEB-321`](ledger/WEB/WEB-321.md) Supprimer son compte mène à /login?next=/connexion au lieu de la connexion — 2026-12-15
 - [x] [`WEB-320`](ledger/WEB/WEB-320.md) Chaque page échoue à s'hydrater depuis Mantine 9.9.1 — 2026-12-15
 - [x] [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site — 2026-12-16

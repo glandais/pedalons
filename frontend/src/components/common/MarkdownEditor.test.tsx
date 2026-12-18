@@ -4,6 +4,7 @@ import { MantineProvider } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import type { Editor } from '@tiptap/core'
 import { MarkdownEditor } from './MarkdownEditor'
+import type { ImageUploadHandler } from './tiptap'
 import fr from '@/locales/fr/common.json'
 import en from '@/locales/en/common.json'
 
@@ -163,7 +164,7 @@ describe('MarkdownEditor placeholder (WEB-313)', () => {
 // before it is uploaded — it used to reach the server, then be refused by the net, orphaned.
 
 function openWithUpload(value: string) {
-  const onImageUpload = vi.fn(async () => null)
+  const onImageUpload = vi.fn<ImageUploadHandler>(async () => null)
   const view = render(
     <MantineProvider>
       <MarkdownEditor value={value} onChange={vi.fn()} onImageUpload={onImageUpload} />
@@ -301,5 +302,28 @@ describe('MarkdownEditor in a table cell (WEB-315)', () => {
     expect(onImageUpload).not.toHaveBeenCalled()
     expect(notifications.show).toHaveBeenCalledTimes(1)
     expect(markdownOf(editor)).toBe(DOC)
+  })
+
+  it('says so when the place of a pasted image has become a cell while it uploaded', async () => {
+    const { view, onImageUpload } = openWithUpload(DOC)
+    const editor = await editorOf(view.container)
+    let uploaded = (_: { id: string; fileName: string }) => {}
+    onImageUpload.mockReturnValueOnce(new Promise((resolve) => (uploaded = resolve)))
+    caretAfter(editor, 'texte')
+    paste(editor, [png()])
+    expect(onImageUpload).toHaveBeenCalledTimes(1)
+    const { doc, tr, schema } = editor.state
+    tr.wrap(doc.resolve(editor.state.selection.to).blockRange()!, [
+      { type: schema.nodes.table },
+      { type: schema.nodes.tableRow },
+      { type: schema.nodes.tableHeader },
+    ])
+    act(() => editor.view.dispatch(tr))
+    expect(notifications.show).not.toHaveBeenCalled()
+    await act(async () => uploaded({ id: 'a1', fileName: 'capture.png' }))
+    expect(notifications.show).toHaveBeenCalledWith(
+      expect.objectContaining({ message: fr['editor.imageInTable'] })
+    )
+    expect(markdownOf(editor)).not.toContain('a1')
   })
 })

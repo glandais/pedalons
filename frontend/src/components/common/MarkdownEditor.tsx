@@ -157,11 +157,13 @@ export function MarkdownEditor({
     const current = editorRef.current
     const images = imageFiles(files)
     if (!upload || !current || !view.editable || images.length === 0) return false
-    if (posInTableCell(view.state.doc, pos)) {
+    const refuse = () =>
       notifications.show({ message: tRef.current('editor.imageInTable'), color: 'yellow' })
+    if (posInTableCell(view.state.doc, pos)) {
+      refuse()
       return mode === 'drop'
     }
-    void uploadAndInsert(current, pos, images, upload)
+    void uploadAndInsert(current, pos, images, upload, refuse)
     return true
   }
 

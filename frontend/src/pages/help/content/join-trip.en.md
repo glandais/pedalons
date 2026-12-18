@@ -40,7 +40,7 @@ In the app, the summary and each stage's climbs show under the stages, without t
 
 ## Leave the trip
 
-On the website, tap **Leave Trip**. In the app, tap **Leave** under **Participants**. Once the trip is cancelled, you can no longer leave it, on the website or in the app. There is no confirmation, and you can sign up again as long as the trip is not over.
+On the website, tap **Leave Trip**. In the app, tap **Leave** under **Participants**. Neither appears once the trip is cancelled. There is no confirmation, and you can sign up again as long as the trip is not over.
 
 ## If you cannot join a trip
 

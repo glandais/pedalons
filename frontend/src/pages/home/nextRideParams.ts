@@ -10,7 +10,8 @@ import type { ListMyParticipationsParams } from '@/api/dto'
  *
  * Shared with the `home` route's `prefetch` — its own module rather than an export of
  * `HomePage.tsx`, which `routes.config.ts` must not pull out of its lazy chunk. `from` stays a
- * parameter: it is `hourAlignedNowIso()`, computed on each side at render/prefetch time.
+ * parameter: the prefetch computes it, and the hydration finds it back in the key of the query that
+ * has these params (`useHomeNowIso`, docs/LEDGER_*.md WEB-341).
  */
 export const NEXT_RIDE_PARAMS = {
   status: Status.PUBLISHED,

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { paths } from '../../config/paths'
 import { Alert, Badge, Box, Button, Container, Stack, Title, Text } from '@mantine/core'
 import { soloTripRoute, useTripDetailData } from './tripDetailData'
-import { ReportTargetType, type TripStageDto } from '@/api/dto'
+import { ReportTargetType, Status, type TripStageDto } from '@/api/dto'
 import { useAuth } from '../../hooks/useAuth'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
@@ -218,9 +218,11 @@ export function TripDetailPage() {
   // Told by the server: `participants` is only a preview of the first few (ledger API-12).
   const hasJoined = !!user && trip.registered
   // Not once it is over: the server refuses it (TRIP_FINISHED, docs/LEDGER_*.md API-161), as a ride
-  // that has left (RIDE_PAST). Leaving stays open.
+  // that has left (RIDE_PAST). Leaving stays open, but for a cancelled trip: the server refuses it
+  // (docs/LEDGER_*.md WEB-323), as a ride's.
   // `canRegister` is exact on a detail: a member, the trip published and not finished.
   const canJoinTrip = !!permissions.canRegister && !hasJoined
+  const canLeaveTrip = hasJoined && trip.status !== Status.CANCELLED
   // The stage's bar and its addresses: the map's colour mode is kept, `?q`, `?p` fall away.
   const { colorBy } = readUrlFilters(searchParams, {
     schema: mapColorFiltersSchema,
@@ -350,7 +352,7 @@ export function TripDetailPage() {
                   {t('trips.detail.actions.join')}
                 </Button>
               )}
-              {hasJoined && (
+              {canLeaveTrip && (
                 <Button
                   variant="outline"
                   onClick={membership.leave}

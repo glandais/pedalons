@@ -1,20 +1,24 @@
-import { useCallback, useMemo } from 'react'
-import type { QueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo, useState } from 'react'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import {
   useListAllPublications,
   listAllPublications,
   getListAllPublicationsQueryKey,
   prefetchListAllPublicationsQuery,
 } from '@/api/endpoints/publications/publications'
-import { prefetchListMyParticipationsQuery } from '@/api/endpoints/users/users'
+import {
+  getListMyParticipationsQueryKey,
+  prefetchListMyParticipationsQuery,
+} from '@/api/endpoints/users/users'
 import { useGetEvents, prefetchGetEventsQuery } from '@/api/endpoints/calendar/calendar'
 import { useListTeams, prefetchListTeamsQuery } from '@/api/endpoints/teams/teams'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
 import { prefetchListMyInvitationsQuery } from '@/api/endpoints/invitations/invitations'
-import { MinRole } from '@/api/dto'
+import { MinRole, type ListMyParticipationsParams } from '@/api/dto'
 import { useAuth } from '@/hooks/useAuth'
 import { useUrlFilters, readUrlFilters } from '@/hooks/useUrlFilters'
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery'
+import { useHydrated } from '@/hooks/useHydrated'
 import { useMembershipDefault } from '@/hooks/useMembershipDefault'
 import { useMyParticipations } from '@/hooks/useMyParticipations'
 import {
@@ -38,11 +42,11 @@ import { NEXT_RIDE_PARAMS } from './nextRideParams'
  * doesn't pull `HomePage` out of its lazy chunk.
  *
  * Two things have to agree byte-for-byte across the two sides:
- * - `hourAlignedNowIso()` — the `from` boundary of "ma prochaine sortie" (the feed's « À venir »
- *   is `when=UPCOMING`, no clock in its key). Each
- *   side calls it itself (it isn't threaded through as a parameter): computed a few hundred ms
- *   apart, on the same clock, it lands on the same hour almost always — that's the whole point of
- *   rounding it. Threading a value through instead would just move the divergence risk elsewhere.
+ * - the hour — the `from` boundary of "ma prochaine sortie" and of « Cette semaine » (the feed's
+ *   « À venir » is `when=UPCOMING`, no clock in its key). The prefetch computes it once
+ *   (`hourAlignedNowIso()`); the server render and the hydration read it back from the prefetched
+ *   query ({@link useHomeNowIso}). Computed on each side, it differed when the hour turned in
+ *   between, and React threw #418 (docs/LEDGER_*.md WEB-341).
  * - the membership default that seeds `makeHomeFiltersSchema` — `useMembershipDefault` client-side
  *   (a `useListTeams` probe), `resolveMembershipDefault` server-side (its prefetch-then-read
  *   counterpart). Different mechanisms by construction, so this stays out of the shared hook,
@@ -61,9 +65,8 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 /**
  * « Cette semaine »: the user's calendar from the hour-aligned `now` to seven days later. Both
- * bounds derive from `hourAlignedNowIso()`, so the SSR prefetch and the client compute the same
- * key (see the note on `hourAlignedNowIso` above) — a local « today 00:00 » would differ between
- * the server's zone and the visitor's.
+ * bounds derive from the one hour the SSR prefetch and the client share (see the note above) — a
+ * local « today 00:00 » would differ between the server's zone and the visitor's.
  */
 export function weekWindow(nowIso: string) {
   return { from: nowIso, to: new Date(new Date(nowIso).getTime() + WEEK_MS).toISOString() }
@@ -85,6 +88,32 @@ export function homeFeedFilterOptions(membershipDefault: MembershipFilterValue) 
   return { schema: makeHomeFiltersSchema(membershipDefault), alias: homeFiltersAlias } as const
 }
 
+/** The hour the home's prefetch used, read in the key of the participations it left in the cache. */
+function prefetchedNowIso(queryClient: QueryClient): string | undefined {
+  const query = queryClient.getQueryCache().find({
+    queryKey: getListMyParticipationsQueryKey(NEXT_RIDE_PARAMS),
+    exact: false, // Whatever its `from`: that is what we are after.
+  })
+  return (query?.queryKey[1] as ListMyParticipationsParams | undefined)?.from
+}
+
+/**
+ * The hour the home's queries start from, frozen per mount: a `from` that changed on every render
+ * would defeat the query cache.
+ *
+ * On the server and while hydrating, the prefetch's own (docs/LEDGER_*.md WEB-341). On any other
+ * mount, the current one: the cache keeps an answer ten minutes, and coming back to the home at
+ * 15:05 must not bring 14:00 back.
+ */
+function useHomeNowIso(): string {
+  const queryClient = useQueryClient()
+  const hydrated = useHydrated()
+  const [nowIso] = useState(
+    () => (hydrated ? undefined : prefetchedNowIso(queryClient)) ?? hourAlignedNowIso()
+  )
+  return nowIso
+}
+
 /**
  * Every query `HomePage` itself owns: the filtered feed page the URL asks for (plus the
  * neighbours `usePaginatedQuery` fetches ahead), and the signed-in visitor's next participations
@@ -100,9 +129,7 @@ export function useHomeFeedData() {
     alwaysSerialize: homeFiltersAlwaysSerialize,
   })
 
-  // Hour-aligned and frozen per mount (for « ma prochaine sortie »): a `from` that changed on every render, or that disagreed
-  // with the SSR prefetch computed a few hundred ms earlier, would defeat the query cache.
-  const nowIso = useMemo(() => hourAlignedNowIso(), [])
+  const nowIso = useHomeNowIso()
 
   const apiParams = useMemo(
     () => ({
@@ -156,12 +183,14 @@ export function useHomeFeedData() {
 export async function prefetchHomeFeed(queryClient: QueryClient, url: URL): Promise<void> {
   const membershipDefault = await resolveMembershipDefault(queryClient)
   if (useAuthStore.getState().isAuthenticated) {
+    // Once for both: the hour may turn while the first is awaited.
+    const nowIso = hourAlignedNowIso()
     await prefetchListMyParticipationsQuery(queryClient, {
-      from: hourAlignedNowIso(),
+      from: nowIso,
       ...NEXT_RIDE_PARAMS,
     })
     await Promise.all([
-      prefetchGetEventsQuery(queryClient, weekWindow(hourAlignedNowIso())),
+      prefetchGetEventsQuery(queryClient, weekWindow(nowIso)),
       prefetchListTeamsQuery(queryClient, MY_TEAMS_PARAMS),
       // `NextRideCard`'s « Envoyer vers l'appareil » goes through `useGpsConnections()`.
       prefetchGetAvailableServicesQuery(queryClient),
