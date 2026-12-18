@@ -10,13 +10,30 @@ on:
   #   schedule:
   #     # 03:47 UTC : après e2e.yml (02:17), hors de l'heure pile.
   #     - cron: '47 3 * * *'
+  # Réglages de l'émulateur à essayer (docs/LEDGER_*.md MOB-37) ; sans eux, ceux du passage normal.
   workflow_dispatch:
+    inputs:
+      gpu:
+        description: "Rendu de l'émulateur (-gpu)"
+        type: choice
+        default: swiftshader_indirect
+        options: [swiftshader_indirect, swangle, lavapipe]
+      cores:
+        description: "Cœurs de l'émulateur"
+        type: choice
+        default: '4'
+        options: ['4', '2']
+      shards:
+        description: 'Lots à lancer, en JSON'
+        type: string
+        default: '[1, 2, 3, 4]'
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Deux réglages se comparent côte à côte : seul un passage identique remplace le précédent.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.gpu }}-${{ inputs.cores }}
   cancel-in-progress: true
 
 jobs:
@@ -65,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(inputs.shards || '[1, 2, 3, 4]') }}
     env:
       GRADLE_OPTS: -Dorg.gradle.caching=true
       PATROL_ANALYTICS_ENABLED: 'false'
@@ -177,9 +194,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          cores: 4
+          cores: ${{ inputs.cores || 4 }}
           ram-size: 4096M
           disable-animations: false
+          # Les options par défaut de l'action, au rendu près.
+          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           working-directory: ./mobile
           script: bash tool/patrol_ci.sh test ${{ matrix.shard }}/4
 

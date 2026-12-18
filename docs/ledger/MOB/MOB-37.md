@@ -19,11 +19,18 @@ les quatre lots : 15, 3, 14 et 1 tests verts, 33 sur 113, aucun échec d'un test
 carte (parcours, sortie, sortie, annonce). Les mêmes tests passent le même jour sur le Pixel et le simulateur iOS,
 sauf `rich_editor_table_test` (`MOB-271`).
 
-Cause non établie : le rendu logiciel (`-gpu swiftshader_indirect`, le défaut de l'action) est le premier suspect, la
-mémoire du runner le second ; ni le logcat ni le journal du job ne tranchent. `patrol_ci.sh` relève depuis la mémoire
-de la machine (`host.txt`) et, en cas d'échec, les processus de l'émulateur et le journal du noyau
-(`host-post-mortem.txt`). À faire : lire ce relevé, corriger (autre rendu, ou émulateur moins gourmand), puis
-**remettre le passage de nuit**, suspendu dans `patrol.yml` en attendant.
+Troisième passage (run 50334593809), avec le relevé de la machine que `patrol_ci.sh` écrit depuis (`host.txt`, et
+`host-post-mortem.txt` en cas d'échec) : **la mémoire est hors de cause** (plus de 5 Go libres, rien de tué par le
+noyau). L'émulateur se fige d'un coup à l'ouverture d'une page à carte, reste inactif environ une minute, puis se
+ferme. Premier suspect : le rendu logiciel (`-gpu swiftshader_indirect`, le défaut de l'action).
+
+`patrol.yml` prend donc, au lancement à la main, le rendu (`gpu`), les cœurs (`cores`) et les lots (`shards`). À faire :
+comparer `swangle` et 2 cœurs, garder ce qui tient, puis **remettre le passage de nuit**, suspendu en attendant. Si
+rien ne tient, écarter les tests à carte de GitHub.
+
+Autre défaut vu ce jour-là : le premier test d'un lot peut échouer sur « A SemanticsHandle was active at the end of the
+test » (`account_deletion_test`, `ad_contact_delivery_failed_test`), toutes ses étapes vertes. Explication probable, non
+vérifiée : Android active l'accessibilité pendant ce premier test.
 
 À regarder au premier passage complet :
 
