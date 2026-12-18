@@ -78,7 +78,7 @@ class DelegatedScopeInventoryTest {
     return lines.stream().sorted().collect(Collectors.toList());
   }
 
-  private static String verb(Method method) {
+  static String verb(Method method) {
     if (method.isAnnotationPresent(GET.class)) return "GET";
     if (method.isAnnotationPresent(POST.class)) return "POST";
     if (method.isAnnotationPresent(PUT.class)) return "PUT";
@@ -87,7 +87,7 @@ class DelegatedScopeInventoryTest {
     return null;
   }
 
-  private static String path(Class<?> type, Method method) {
+  static String path(Class<?> type, Method method) {
     StringBuilder path = new StringBuilder();
     for (String part :
         List.of(
@@ -121,7 +121,7 @@ class DelegatedScopeInventoryTest {
     return found.size() == 1 ? found.get(0) : "INVALID(" + String.join(",", found) + ")";
   }
 
-  private static List<String> fromTheFile() throws IOException {
+  static List<String> fromTheFile() throws IOException {
     try (InputStream in = DelegatedScopeInventoryTest.class.getResourceAsStream(FILE)) {
       assertTrue(in != null, FILE + " is missing");
       return new String(in.readAllBytes(), StandardCharsets.UTF_8)

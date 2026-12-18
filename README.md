@@ -294,6 +294,8 @@ application can call it for a member all the same:
   `/api/openapi.yaml`, on every site. It is `contracts/openapi.yaml`, file downloads included
   (tag `Downloads`: GPX, FIT, documents, images, avatars — follow the URLs the API returns rather
   than build them).
+- **Each operation of the contract says which scope it needs**, in `x-oauth-scope` (ledger `API-278`, contract
+  `21.10.0`): see [below](#the-scope-of-each-operation).
 - **Every secured operation takes `Authorization: Bearer <access token>`**, and an application
   gets that token through OAuth 2.0, authorization code flow with PKCE (ledger `API-199`).
 
@@ -414,6 +416,29 @@ account. To end its access an application calls
 /api/auth/logout` with `X-Refresh-Token` still works. The access token carries `sub` (the member's id), `iss`,
 `aud` (`<site>/api`) and `typ: at+jwt`, so a third party can verify it (RFC 9068) **once the second deployment of
 `API-268` is in production** (`docs/OPERATIONS.md` « Token form »); until then it is the previous form.
+
+#### The scope of each operation
+
+Every operation of the contract carries `x-oauth-scope` (ledger `API-278`), a string that says what an
+**application's token** needs there:
+
+| Value | Meaning |
+|---|---|
+| `read`, `profile email`… | the scopes needed, space-separated, **all of them**: the value a 403 gives in `WWW-Authenticate`. A higher step of the ladder does too (`content` includes `read`) |
+| `none` | no scope is needed |
+| `never` | an application's token is refused, whatever its scopes |
+
+```yaml
+/api/users/me:
+  get:
+    x-oauth-scope: profile email
+```
+
+Read it with `security`, which says whether the operation needs a token at all: a public read is `read` without
+`security`, so it answers without a token, but refuses a token that does not hold `read`. It is a **floor**: the
+member's real role still decides, and acting on someone else's object can need more (deleting another person's comment
+needs `content`, not only `participate`). The session of a paired Karoo or Garmin holds no scope and is not described
+here.
 
 What an application should know:
 

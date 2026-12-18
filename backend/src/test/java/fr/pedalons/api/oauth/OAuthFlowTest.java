@@ -867,4 +867,19 @@ class OAuthFlowTest extends AbstractResourceTest {
         .body("components.securitySchemes", not(hasKey("oauth2")))
         .body("components.securitySchemes", not(hasKey("openIdConnect")));
   }
+
+  /** The served document, not only the stored one, says what a token needs (API-278). */
+  @Test
+  void theContractSaysTheScopeOfEachOperation() {
+    given()
+        .when()
+        .get("/api/openapi?format=json")
+        .then()
+        .statusCode(200)
+        .body("paths.'/api/users/me'.get.'x-oauth-scope'", equalTo("profile email"))
+        .body("paths.'/api/teams/{teamSlug}/rides/{rideSlug}'.get.'x-oauth-scope'", equalTo("read"))
+        .body("paths.'/api/version'.get.'x-oauth-scope'", equalTo("none"))
+        .body("paths.'/api/oauth/authorize'.get.'x-oauth-scope'", equalTo("never"))
+        .body("paths.'/api/admin/oauth-clients'.get.'x-oauth-scope'", equalTo("never"));
+  }
 }

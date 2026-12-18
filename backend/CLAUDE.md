@@ -147,6 +147,9 @@ Repository methods follow: `findByTeamAndSlug(domainId, teamId, userId, slug)`, 
   version: it feeds `info.version` in `contracts/openapi.yaml` and `GET /api/version` (which also
   reports the git commit, injected at build time into `git.properties` by git-commit-id-maven-plugin).
   Bump it with every contract change — see the `contract-first-api` skill for the semver rules.
+- **`x-oauth-scope`** on every operation is written at build by `OAuthScopeOpenApiFilter` from the scope annotations
+  (`@RequiresScope`, `@NoScopeRequired`, `@MemberSessionOnly`, `@Admin`), never by hand. `OpenApiScopeContractTest` reads the
+  **committed** contract: a new or reclassified endpoint fails it until the contract is regenerated (ledger `API-278`).
 
 ## Error Handling
 
