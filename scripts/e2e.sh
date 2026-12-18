@@ -69,6 +69,9 @@ ensure_routing_key() {
   if [ -z "${STADIAMAPS_API_KEY:-}" ]; then
     echo "e2e: STADIAMAPS_API_KEY not set (environment or .env) — the planner simulates the router" >&2
     export E2E_NO_ROUTING=1
+    # docker-compose.yml refuses an empty key at interpolation, before docker-compose.e2e.yml makes
+    # it optional: a placeholder, which Stadia Maps refuses (docs/LEDGER_*.md OPS-87).
+    export STADIAMAPS_API_KEY=e2e-no-routing
   fi
 }
 

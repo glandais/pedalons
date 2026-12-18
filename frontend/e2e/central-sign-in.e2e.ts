@@ -312,11 +312,12 @@ test('a dead reset link still leads back to the alias, signed in on the main sit
   // Without a session, the same button leads to the forgotten-password form.
   await context.clearCookies()
   await page.goto(restartUrl)
-  await expect(page).toHaveURL(new RegExp(`^${MAIN_ORIGIN}/[^?]+\\?client_id=alias`))
-  expect(page.url()).not.toContain('mode=forgot')
+  // The form first: the sign-in screen it is handed over from has the same context in its URL.
   await expect(
     page.getByRole('main').getByRole('button', { name: 'Envoyer le lien' })
   ).toBeVisible()
+  await expect(page).toHaveURL(new RegExp(`^${MAIN_ORIGIN}/[^?]+\\?client_id=alias`))
+  expect(page.url()).not.toContain('mode=forgot')
 })
 
 test('a dead activation link offers to sign up again on the alias', async ({ page }) => {

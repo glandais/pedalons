@@ -365,7 +365,14 @@ test('the platform admin sees who declared an application and can delete it', as
   await expect(row).toContainText(owner.user.email)
 
   await row.getByRole('button', { name: "Supprimer l'application" }).click()
+  // The row alone proves nothing: it also goes while the search typed above reloads the list.
+  const deleted = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'DELETE' &&
+      response.url().includes('/api/admin/oauth-clients/')
+  )
   await page.getByTestId('admin-oauth-client-delete-confirm').click()
+  expect((await deleted).status()).toBe(204)
   await expect(row).toHaveCount(0)
 
   expect((await myClients(owner)).items).toHaveLength(0)

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **951 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
+Index des **952 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -795,6 +795,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-87`](ledger/OPS/OPS-87.md) e2e.sh sans clé Stadia échoue à l'interpolation au lieu de simuler le routeur — 2026-12-18
 - [x] [`OPS-86`](ledger/OPS/OPS-86.md) Un rolling update ne laisse plus /api sans serveur — en partie, le reste est ouvert
 - [x] [`OPS-85`](ledger/OPS/OPS-85.md) Durée des e2e : verdict de l'audit de prefetch sans attente, WebGL sur le GPU, shards équilibrés en CI — 2026-12-16
 - [x] [`OPS-84`](ledger/OPS/OPS-84.md) osm-route-details : cols, selles et sommets nommés le long d'un parcours — 2026-12-15
