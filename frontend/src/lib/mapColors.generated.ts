@@ -14,6 +14,8 @@ export interface MapTonePalette {
   surface: Record<TrackSurface, string>
   wind: Record<RelativeWind, string>
   slope: { neutral: string; stops: readonly { grade: number; color: string }[] }
+  /** The heat map of a team: the colour of a route ridden that many times, the last stop for more. */
+  heat: readonly { rides: number; color: string }[]
 }
 
 export const MAP_PALETTE = {
@@ -58,6 +60,13 @@ export const MAP_PALETTE = {
         { grade: 18, color: '#5f3dc4' },
       ],
     },
+    heat: [
+      { rides: 1, color: '#f76707' },
+      { rides: 2, color: '#e03131' },
+      { rides: 5, color: '#a61e4d' },
+      { rides: 10, color: '#862e9c' },
+      { rides: 20, color: '#3b0a57' },
+    ],
   },
   dark: {
     casing: '#101113',
@@ -100,6 +109,13 @@ export const MAP_PALETTE = {
         { grade: 18, color: '#cc5de8' },
       ],
     },
+    heat: [
+      { rides: 1, color: '#9775fa' },
+      { rides: 2, color: '#f06595' },
+      { rides: 5, color: '#ff922b' },
+      { rides: 10, color: '#ffe066' },
+      { rides: 20, color: '#ffffff' },
+    ],
   },
 } as const satisfies Record<MapTone, MapTonePalette>
 
@@ -120,6 +136,13 @@ export const MAP_STROKE = {
 /** Zoom → width, for an `interpolate` expression (the map of every route). */
 export const MAP_STROKE_MASS = {
   stops: [[6, 1], [10, 2.5], [14, 4]],
+  casing: 1,
+  opacity: 1,
+} as const
+
+/** Zoom → width at the first and at the last stop of `heat` (the heat map of a team). */
+export const MAP_STROKE_HEAT = {
+  stops: [[6, 1, 2.5], [10, 2, 4.5], [14, 3.5, 7]],
   casing: 1,
   opacity: 1,
 } as const

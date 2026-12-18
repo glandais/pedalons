@@ -8,6 +8,9 @@ import {
 /** Layer name given to ST_AsMVT by the backend; MapLibre needs it as `source-layer`. */
 export const ROUTES_SOURCE_LAYER = 'routes'
 
+/** The same for a team's heat tile (docs/LEDGER_*.md API-216), whose features carry `rides`. */
+export const ROUTES_HEAT_SOURCE_LAYER = 'heat'
+
 /**
  * The subset of the route filters a tile understands. Sorting and pagination are deliberately left
  * out: a tile holds every matching route, and its projection is an aggregate that an ORDER BY would
@@ -72,6 +75,10 @@ export const allRoutesTilesUrl = (filters?: RouteTileFilters) =>
 
 export const teamRoutesTilesUrl = (teamSlug: string, filters?: RouteTileFilters) =>
   tilesUrl(`/api/teams/${encodeURIComponent(teamSlug)}/routes/tiles/{z}/{x}/{y}.mvt`, filters)
+
+/** The team's ridden routes with their `rides`: members and platform admins only, 403 otherwise. */
+export const teamRoutesHeatTilesUrl = (teamSlug: string, filters?: RouteTileFilters) =>
+  tilesUrl(`/api/teams/${encodeURIComponent(teamSlug)}/routes/tiles/heat/{z}/{x}/{y}.mvt`, filters)
 
 /**
  * Framing of a route set, applied as the map's `initialViewState` so it opens already framed. The

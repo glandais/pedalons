@@ -8,6 +8,8 @@ import { RouteFilterPanel } from '../../components/route/RouteFilterPanel'
 import { RoutesTileMap } from '../../components/route/RoutesTileMap'
 import { RouteViewSwitch } from '@/components/route/RouteViewSwitch'
 import { RoutesListHeader } from '@/components/route/RoutesListHeader'
+import { teamAccess } from '@/lib/teamAccess'
+import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useRoutesMapData } from './routesMapData'
 import { TagFilter } from '../../components/tag'
@@ -26,9 +28,13 @@ export function RoutesMapPage() {
     clearFilters,
     team: { data: team, isLoading },
     tilesUrl,
+    heatTilesUrl,
+    mode,
+    setMode,
     bounds,
   } = useRoutesMapData(teamSlug)
 
+  const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   useCanonicalPath(team ? paths.routesMap(team.slug) : undefined)
 
   if (isLoading) {
@@ -44,6 +50,9 @@ export function RoutesMapPage() {
   if (!team.enableRoutes) {
     return <Navigate to={paths.team(team.slug)} replace />
   }
+
+  // Whom the heat tile answers (403 otherwise): for anyone else `?color=heat` is just the traces.
+  const canSeeHeat = teamAccess(team, isPlatformAdmin).isMember || isPlatformAdmin
 
   return (
     <TeamLayout team={team} currentTab="routes">
@@ -76,6 +85,11 @@ export function RoutesMapPage() {
           tilesUrl={tilesUrl}
           bounds={bounds.data?.bounds}
           boundsPending={bounds.isLoading}
+          heat={
+            canSeeHeat && heatTilesUrl
+              ? { tilesUrl: heatTilesUrl, teamSlug: team.slug, mode, onModeChange: setMode }
+              : undefined
+          }
         />
       </Stack>
     </TeamLayout>

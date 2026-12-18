@@ -121,6 +121,8 @@ for (const [toneName, tone] of Object.entries(palette.tones)) {
       for (let j = i + 1; j < keys.length; j++) {
         const [a, b] = [colors[keys[i]], colors[keys[j]]]
         if (group.ordered && Math.abs(i - j) > 1) continue // a ramp: neighbours only
+        // One colour laid over the others (a hover): only its own pairs are in question.
+        if (group.against && keys[i] !== group.against && keys[j] !== group.against) continue
         const d = dE(a, b)
         const cvd = Math.min(dEcvd(a, b, 'protan'), dEcvd(a, b, 'deutan'))
         const min = group.minDeltaE ?? T.together

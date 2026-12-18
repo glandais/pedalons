@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Layer, Popup, Source } from 'react-map-gl/maplibre'
 import type { MapLayerMouseEvent } from 'react-map-gl/maplibre'
-import { Anchor, Box, Group, Skeleton, Stack, Text } from '@mantine/core'
+import { Anchor, Box, Group, SegmentedControl, Skeleton, Stack, Text } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import type { BoundsDto } from '@/api/dto'
 import { paths } from '@/config/paths'
 import { useMapHeight } from '@/hooks/useResponsive'
@@ -10,33 +11,70 @@ import { useUnits } from '@/hooks/useUnits'
 import { useDefaultMapView } from '@/hooks/useDefaultMapView'
 import { useMapViewParam } from '@/hooks/useMapViewParam'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
+import type { RoutesMapMode } from '@/hooks/filters/routesMapFilters'
 import { PedalonsMap } from '../map/PedalonsMap'
 import { MapSearchControl } from '../map/MapSearchControl'
 import { LocateControl } from '../map/LocateControl'
 import { routeArrowLayout } from '../map/routeArrowLayout'
-import { TraceLayers } from '../map/TraceLayers'
+import { HEAT_SORT_KEY, TraceLayers, heatColor } from '../map/TraceLayers'
 import { useMapPalette } from '@/lib/mapPalette'
-import { ROUTES_FIT_OPTIONS, ROUTES_SOURCE_LAYER } from '../map/mapConstants'
+import { formatNumber } from '@/utils/unitFormat'
+import {
+  ROUTES_FIT_OPTIONS,
+  ROUTES_HEAT_SOURCE_LAYER,
+  ROUTES_SOURCE_LAYER,
+} from '../map/mapConstants'
+import { RoutesHeatLegend } from './RoutesHeatLegend'
 
-const SOURCE_ID = 'routes-tiles'
-const LINES_LAYER = 'routes-lines'
-/** The hovered route, redrawn above the mass. */
-const HOVER_LAYER = 'routes-hover'
-/** Wide transparent copy of the lines: thin tracks are near impossible to click otherwise. */
-const HIT_LAYER = 'routes-hit'
+/**
+ * The ids of each mode's source and layers. None is shared: the two sources swap in one render, and
+ * MapLibre refuses a second source or layer under an id the first still holds.
+ */
+const MAP_IDS = {
+  traces: {
+    source: 'routes-tiles',
+    lines: 'routes-lines',
+    /** The hovered route, redrawn above the mass. */
+    hover: 'routes-hover',
+    /** Wide transparent copy of the lines: thin tracks are near impossible to click otherwise. */
+    hit: 'routes-hit',
+  },
+  heat: {
+    source: 'routes-heat-tiles',
+    lines: 'routes-heat-lines',
+    hover: 'routes-heat-hover',
+    hit: 'routes-heat-hit',
+  },
+} as const satisfies Record<RoutesMapMode, Record<string, string>>
 
-/** Feature properties encoded in the tile by ST_AsMVT (see `route_mvt_row`). */
+/**
+ * Feature properties encoded in the tile by ST_AsMVT: `route_mvt_row`, or `route_heat_mvt_row`,
+ * which knows how often the route was ridden and neither its team nor its figures.
+ */
 interface RouteFeature {
   slug: string
   name: string
-  team_slug: string
-  distance: number | null
-  elevation_gain: number | null
+  team_slug?: string
+  distance?: number | null
+  elevation_gain?: number | null
+  rides?: number
 }
 
 interface SelectedRoute extends RouteFeature {
   longitude: number
   latitude: number
+}
+
+/**
+ * The heat map of one team (docs/LEDGER_*.md API-216). Passed only for someone the tile answers: a
+ * member or a platform admin, 403 for anyone else.
+ */
+export interface RoutesHeat {
+  tilesUrl: string
+  /** The heat tile does not name the team its routes belong to. */
+  teamSlug: string
+  mode: RoutesMapMode
+  onModeChange: (mode: RoutesMapMode) => void
 }
 
 const featureOf = (event: MapLayerMouseEvent): RouteFeature | null => {
@@ -58,9 +96,12 @@ export interface RoutesTileMapProps {
    * the flash this avoids.
    */
   boundsPending: boolean
+  /** Offers « Tracés / Chaleur » above the map; without it the map only draws the traces. */
+  heat?: RoutesHeat
 }
 
-export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMapProps) {
+export function RoutesTileMap({ tilesUrl, bounds, boundsPending, heat }: RoutesTileMapProps) {
+  const { t, i18n } = useTranslation()
   const { distance, elevation } = useUnits()
   const colorScheme = useResolvedColorScheme()
   const palette = useMapPalette()
@@ -73,7 +114,21 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMap
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null)
   const [selected, setSelected] = useState<SelectedRoute | null>(null)
 
-  const tiles = useMemo(() => [tilesUrl], [tilesUrl])
+  const mode: RoutesMapMode = heat?.mode ?? 'traces'
+  const heated = mode === 'heat'
+  const ids = MAP_IDS[mode]
+  const sourceLayer = heated ? ROUTES_HEAT_SOURCE_LAYER : ROUTES_SOURCE_LAYER
+
+  // The route under the pointer or in the popup may not exist in the other mode.
+  const [shownMode, setShownMode] = useState(mode)
+  if (shownMode !== mode) {
+    setShownMode(mode)
+    setHoveredSlug(null)
+    setSelected(null)
+  }
+
+  const currentUrl = heated && heat ? heat.tilesUrl : tilesUrl
+  const tiles = useMemo(() => [currentUrl], [currentUrl])
 
   const handleMouseMove = useCallback((event: MapLayerMouseEvent) => {
     setHoveredSlug(featureOf(event)?.slug ?? null)
@@ -104,7 +159,7 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMap
     return defaultView ?? undefined
   }, [urlView, bounds, defaultView])
 
-  const container = (children: ReactNode) => (
+  const framed = (children: ReactNode) => (
     <Box
       pos="relative"
       w="100%"
@@ -121,16 +176,43 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMap
     </Box>
   )
 
+  // One tree with or without `heat`: the reader's role may arrive after the first render, and the map
+  // would be mounted again if its place in the tree moved.
+  const container = (children: ReactNode) => (
+    <Stack gap="xs">
+      {heat && (
+        <Group gap="md" align="flex-start">
+          <SegmentedControl
+            size="xs"
+            w="fit-content"
+            value={mode}
+            onChange={(next) => heat.onModeChange(next as RoutesMapMode)}
+            aria-label={t('routes.heat.modeLabel')}
+            data-testid="routes-map-mode"
+            data={[
+              { value: 'traces', label: t('routes.heat.mode.traces') },
+              { value: 'heat', label: t('routes.heat.mode.heat') },
+            ]}
+          />
+          {heated && <RoutesHeatLegend />}
+        </Group>
+      )}
+      {framed(children)}
+    </Stack>
+  )
+
   // Nothing to frame on yet. The placeholder is the map's own size, so the page doesn't jump.
   if ((boundsPending && !urlView) || !initialViewState) {
     return container(<Skeleton h="100%" w="100%" radius={0} />)
   }
 
+  const selectedTeam = selected?.team_slug ?? heat?.teamSlug
+
   return container(
     <PedalonsMap
       initialViewState={initialViewState}
       cursor={hoveredSlug ? 'pointer' : 'grab'}
-      interactiveLayerIds={[HIT_LAYER]}
+      interactiveLayerIds={[ids.hit]}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={handleClick}
@@ -138,40 +220,43 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMap
     >
       <MapSearchControl />
       <LocateControl />
-      <Source id={SOURCE_ID} type="vector" tiles={tiles} minzoom={0} maxzoom={14}>
+      <Source key={ids.source} id={ids.source} type="vector" tiles={tiles} minzoom={0} maxzoom={14}>
         <TraceLayers
-          id={LINES_LAYER}
-          stroke="mass"
-          color={palette.roles.trackMass}
-          sourceLayer={ROUTES_SOURCE_LAYER}
+          id={ids.lines}
+          stroke={heated ? 'heat' : 'mass'}
+          color={heated ? heatColor(palette.heat) : palette.roles.trackMass}
+          sortKey={heated ? HEAT_SORT_KEY : undefined}
+          sourceLayer={sourceLayer}
         />
         {/* The route under the pointer, above the others: drawn in the mass layer it would pass
-            under its neighbours' casing. Matches nothing while no route is hovered. */}
+            under its neighbours' casing. Matches nothing while no route is hovered. Over the heat
+            ramp it takes the cursor's colour: the usual pink is one of the ramp's neighbours. */}
         <TraceLayers
-          id={HOVER_LAYER}
-          stroke="mass"
-          color={palette.roles.trackHover}
-          sourceLayer={ROUTES_SOURCE_LAYER}
+          id={ids.hover}
+          stroke={heated ? 'heat' : 'mass'}
+          color={heated ? palette.roles.cursor : palette.roles.trackHover}
+          sourceLayer={sourceLayer}
           filter={['==', ['get', 'slug'], hoveredSlug ?? '']}
         />
         {/* Direction chevrons on the route under the pointer (or whose popup is open) only:
             on every trace at once they would bury the map. */}
         <Layer
-          id={`${LINES_LAYER}-arrows`}
+          id={`${ids.lines}-arrows`}
           type="symbol"
-          source-layer={ROUTES_SOURCE_LAYER}
+          source-layer={sourceLayer}
           filter={['==', ['get', 'slug'], hoveredSlug ?? selected?.slug ?? '']}
           layout={routeArrowLayout}
         />
         <Layer
-          id={HIT_LAYER}
+          id={ids.hit}
           type="line"
-          source-layer={ROUTES_SOURCE_LAYER}
+          source-layer={sourceLayer}
+          {...(heated && { layout: { 'line-sort-key': HEAT_SORT_KEY } })}
           paint={{ 'line-color': palette.roles.trackMass, 'line-opacity': 0, 'line-width': 12 }}
         />
       </Source>
 
-      {selected && (
+      {selected && selectedTeam && (
         <Popup
           longitude={selected.longitude}
           latitude={selected.latitude}
@@ -180,16 +265,24 @@ export function RoutesTileMap({ tilesUrl, bounds, boundsPending }: RoutesTileMap
           onClose={() => setSelected(null)}
         >
           <Stack gap={2}>
-            <Anchor href={paths.route(selected.team_slug, selected.slug)} fw={600} size="sm">
+            <Anchor href={paths.route(selectedTeam, selected.slug)} fw={600} size="sm">
               {selected.name}
             </Anchor>
+            {selected.rides !== undefined && (
+              <Text size="xs" c="dimmed">
+                {t('list.count.ridesAndTrips', {
+                  count: selected.rides,
+                  formatted: formatNumber(selected.rides, i18n.language),
+                })}
+              </Text>
+            )}
             <Group gap="xs">
-              {selected.distance !== null && (
+              {selected.distance != null && (
                 <Text size="xs" c="dimmed">
                   {distance(selected.distance)}
                 </Text>
               )}
-              {selected.elevation_gain !== null && (
+              {selected.elevation_gain != null && (
                 <Text size="xs" c="dimmed">
                   {elevation(selected.elevation_gain)}
                 </Text>
