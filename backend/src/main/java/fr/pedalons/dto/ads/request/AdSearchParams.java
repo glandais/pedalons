@@ -34,4 +34,7 @@ public record AdSearchParams(
     @Nullable List<String> tags,
     // Only the ads whose own content was last written at or after this instant, inclusive
     // (docs/LEDGER_*.md API-23).
-    @Nullable Instant updatedSince) {}
+    @Nullable Instant updatedSince,
+    // Leave out the soft-deleted ads even for a team admin, who otherwise gets them flagged
+    // `deleted` (docs/LEDGER_*.md API-254): the dashboard's section is not the trash.
+    boolean excludeDeleted) {}

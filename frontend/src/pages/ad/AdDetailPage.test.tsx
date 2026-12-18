@@ -139,6 +139,15 @@ describe('AdDetailPage — publishing changes the status alone, never the ad (WE
       data: { status: Status.DRAFT },
     })
   })
+
+  // A draft ad is read by its author alone (docs/LEDGER_*.md API-292).
+  it("does not offer « Dépublier » on someone else's ad, but still « Supprimer »", async () => {
+    state.ad = { ...ad(Status.PUBLISHED), createdById: 'someone-else' }
+    renderPage()
+    await openMenu()
+    expect(screen.queryByRole('menuitem', { name: 'Dépublier', hidden: true })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Supprimer', hidden: true })).toBeTruthy()
+  })
 })
 
 // The detail header (docs/LEDGER_*.md WEB-206, D5): title as the page's h1, contact as its main

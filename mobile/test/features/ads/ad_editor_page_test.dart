@@ -440,6 +440,20 @@ void main() {
   });
 
   group('modification', () {
+    // Un brouillon d'annonce n'est lu que de son auteur ou autrice : le serveur
+    // refuse qu'une autre personne y ramène une annonce en ligne
+    // (docs/LEDGER_*.md API-292).
+    testWidgets(
+      "l'annonce en ligne d'une autre personne n'offre pas de statut",
+      (WidgetTester tester) async {
+        final _StubAds ads = _StubAds(edit: fixtureAdEdit());
+        await open(tester, ads: ads, role: 'ADMIN', adSlug: 'velo-a-vendre');
+
+        expect(find.text("Modifier l'annonce"), findsOneWidget);
+        expect(find.byKey(keys.adEditor.status), findsNothing);
+      },
+    );
+
     testWidgets('le formulaire reprend l\'annonce ; la position reçue repart '
         'inchangée', (WidgetTester tester) async {
       // Pour qui n'est pas l'auteur, ce point est flouté : le renvoyer tel

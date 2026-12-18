@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { IconCalendar, IconCurrencyEuro } from '@tabler/icons-react'
 import { Group, Box, Stack, Text } from '@mantine/core'
 import { Card, CardContent, CardTitle, CardDescription, CardImage } from './common'
-import { TypeBadge, StateBadge, Stat, StatGroup, CardSkeleton } from './common'
+import { DeletedBadge, TypeBadge, StateBadge, Stat, StatGroup, CardSkeleton } from './common'
 import { cardState } from '@/utils/cardState'
 import { EntityLogo } from '../common/EntityLogo'
 import { FormattedDateTime } from '../common/FormattedDate'
@@ -44,6 +44,8 @@ export function AdCard({ ad, actions }: AdCardProps) {
             </Box>
           </Group>
           <Stack gap={4} align="flex-end" ml="sm" style={{ flexShrink: 0 }}>
+            {/* Deleted ads are listed to the team's admins only, to restore them (API-254). */}
+            {ad.deleted && <DeletedBadge />}
             <TypeBadge type={ad.adType}>
               {t(`ads.adType.${ad.adType satisfies 'SALE' | 'RENTAL' | 'WANTED'}`)}
             </TypeBadge>

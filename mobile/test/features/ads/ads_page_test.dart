@@ -427,7 +427,7 @@ void main() {
       await openAds(tester, repository: _StubAdRepository(), canCreate: true);
 
       expect(find.byKey(keys.adsList.createButton), findsOneWidget);
-      expect(find.bySemanticsLabel('Publier une annonce'), findsOneWidget);
+      expect(find.bySemanticsLabel('Créer une annonce'), findsOneWidget);
     });
 
     testWidgets('la liste vide le propose aussi', (WidgetTester tester) async {

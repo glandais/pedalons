@@ -10,7 +10,10 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.platform.Domain;
+import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.team.Team;
+import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.places.request.PlaceRequest;
 import fr.pedalons.dto.places.response.PlaceListResponse;
@@ -23,6 +26,7 @@ import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import java.time.Instant;
 import org.geolatte.geom.G2D;
 import org.geolatte.geom.Point;
 import org.junit.jupiter.api.BeforeEach;
@@ -295,6 +299,25 @@ class PlaceServiceTest extends AbstractBaseTest {
 
       queryContext.setUserForTest(organizer);
       assertThrows(PedalonsException.class, () -> placeService.getPlace(team.getSlug(), placeId));
+    }
+
+    /** The foreign keys had no ON DELETE: the deletion ended in a 500 (ledger API-267). */
+    @Test
+    void shouldLeaveRidesAndStagesWithoutThePlace() {
+      Place place = dataService.createPlace(team, admin, "Used");
+      Ride ride = dataService.createRide(team, admin, "Ride", "ride-with-place", Instant.now());
+      Trip trip = dataService.createTrip(team, admin, "Trip", Instant.now());
+      TripStage stage = dataService.createTripStage(admin, trip, "Stage 1");
+      dataService.setStartAndEndPlace(ride, place);
+      dataService.setStartAndEndPlace(stage, place);
+      assertEquals(4, dataService.countPlaceUses(place));
+
+      queryContext.setUserForTest(organizer);
+      placeService.deletePlace(team.getSlug(), TsidUtils.toString(place.getId()));
+
+      assertEquals(0, dataService.countPlaceUses(place));
+      assertTrue(dataService.teamEntityExists(ride));
+      assertTrue(dataService.teamEntityExists(stage));
     }
 
     @Test

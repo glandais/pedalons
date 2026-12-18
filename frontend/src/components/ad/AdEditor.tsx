@@ -22,6 +22,8 @@ interface AdEditorProps {
   currentSlug?: string
   onSlugChange?: (newSlug: string) => Promise<void>
   canEditSlug?: boolean
+  /** False hides the status: nothing the caller may change it to. */
+  canChangeStatus?: boolean
 }
 
 export function AdEditor({
@@ -35,6 +37,7 @@ export function AdEditor({
   currentSlug,
   onSlugChange,
   canEditSlug = false,
+  canChangeStatus = true,
 }: AdEditorProps) {
   const { t } = useTranslation()
   // A picked place whose position is still being looked up (docs/LEDGER_*.md API-129).
@@ -186,12 +189,14 @@ export function AdEditor({
           disabled={isPending}
         />
 
-        <Radio.Group label={t('form.status')} {...form.getInputProps('status')}>
-          <Stack gap="xs" mt="xs">
-            <Radio value="DRAFT" label={t('status.DRAFT')} />
-            <Radio value="PUBLISHED" label={t('status.PUBLISHED')} />
-          </Stack>
-        </Radio.Group>
+        {canChangeStatus && (
+          <Radio.Group label={t('form.status')} {...form.getInputProps('status')}>
+            <Stack gap="xs" mt="xs">
+              <Radio value="DRAFT" label={t('status.DRAFT')} />
+              <Radio value="PUBLISHED" label={t('status.PUBLISHED')} />
+            </Stack>
+          </Radio.Group>
+        )}
 
         <Group justify="flex-end" pt="md">
           <Button variant="default" onClick={onCancel}>

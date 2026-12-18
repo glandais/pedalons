@@ -117,7 +117,7 @@ void main() {
     });
 
     // The app reads the team, then deletes its default start place from « Lieux » — a place no
-    // ride uses: the server fails to delete one that a ride does (ledger `API-267`).
+    // ride uses; one that a ride does is detached from it (ledger `API-267`).
     await openAppSignedIn($, owner);
     await openLink($, Paths.team(slug));
     await modules.teams.waitUntilTeamIsShown();

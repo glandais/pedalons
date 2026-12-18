@@ -155,8 +155,7 @@ class _AdDetailContentState extends ConsumerState<_AdDetailContent> {
                 context,
                 ref,
                 ad,
-                canReport:
-                    currentUserId != null && currentUserId != ad.createdById,
+                isAuthor: currentUserId == ad.createdById,
               ),
             )
           // Sa propre annonce ne se signale pas et son auteur ne se bloque

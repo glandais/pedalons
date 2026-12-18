@@ -16,7 +16,7 @@ import {
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { AdEditor } from '../../components/ad/AdEditor'
 import { paths } from '@/config/paths'
-import { AdRequest } from '@/api/dto'
+import { AdRequest, Status } from '@/api/dto'
 import { useEditAdFormData } from './adFormData'
 import { useAuth } from '../../hooks/useAuth'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
@@ -117,6 +117,8 @@ export function EditAdPage() {
         currentSlug={adSlug!}
         onSlugChange={handleSlugChange}
         canEditSlug={isAdmin}
+        // Only the author takes a live ad back to draft (docs/LEDGER_*.md API-292).
+        canChangeStatus={ad.status !== Status.PUBLISHED || ad.createdById === user?.id}
       />
     </Container>
   )

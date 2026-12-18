@@ -144,6 +144,9 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
    * <p>The filters live in {@link AdSearchParams} rather than in the signature so that adding one
    * does not ripple through every caller — the route search learnt the same lesson at fifteen
    * parameters.
+   *
+   * <p>A team admin also gets the deleted ads, flagged {@code deleted}, as in the route and
+   * publication lists: it is the only way back to one to restore it (docs/LEDGER_*.md API-254).
    */
   @CheckAccess(entityType = EntityType.AD, action = ActionType.LIST)
   public AdListResponse listAds(
@@ -171,6 +174,7 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
                 .sortDir(params.sortDir())
                 .page(page)
                 .size(size)
+                .includeDeleted(!params.excludeDeleted() && isIncludeDeleted(team))
                 .platformAdmin(isPlatformAdmin())
                 .build());
     // One query for the tags of the whole page, none for an empty one.
@@ -211,6 +215,7 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
                 .nearLon(params.nearLon())
                 .nearRadius(params.nearRadius())
                 .tagIds(tagFilter(team, params))
+                .includeDeleted(!params.excludeDeleted() && isIncludeDeleted(team))
                 .platformAdmin(isPlatformAdmin())
                 .build()));
   }
@@ -256,6 +261,7 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
     Ad ad = findBySlug(team, adSlug);
 
     verifyAd(team, request);
+    requireMayUnpublish(ad, request.status());
 
     // Read before setProperties overwrites it: a non-author was served the blurred point, and
     // saving the form unchanged must not swap the seller's exact point for the cell centre.
@@ -274,6 +280,19 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
     return toDto(ad);
   }
 
+  /**
+   * Only the author takes a live ad back to draft (docs/LEDGER_*.md API-292). A draft ad is read by
+   * its author alone, so an admin who unpublished someone else's could neither see it nor publish
+   * it again; what an admin has to take an ad down is deletion, which they can undo.
+   */
+  private void requireMayUnpublish(Ad ad, Status status) {
+    if (status == Status.DRAFT
+        && ad.getStatus() != Status.DRAFT
+        && !ad.getCreatedBy().getId().equals(pedalonsContext.getUserIdNullable())) {
+      throw new ForbiddenException();
+    }
+  }
+
   /** Changes the status alone. An ad is a draft or published, never cancelled (see verifyAd). */
   @Transactional
   @CheckAccess(entityType = EntityType.AD, action = ActionType.UPDATE)
@@ -283,6 +302,7 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
     }
     Team team = teamService.getTeam(teamSlug);
     Ad ad = findBySlug(team, adSlug);
+    requireMayUnpublish(ad, status);
     ad.setStatus(status);
     adRepository.persist(ad);
     return toDto(ad);

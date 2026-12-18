@@ -58,6 +58,7 @@ import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useAdDetailData } from './adDetailData'
 import { AD_TYPE_COLORS, STATUS_COLORS } from '@/lib/badgeColors.generated'
 import { TagList } from '@/components/tag'
+import { DeletedBadge } from '@/components/card/common'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 
 export function AdDetailPage() {
@@ -138,6 +139,9 @@ export function AdDetailPage() {
   // The author or a team admin, as AdAccessChecker decides — the backend's answer for this ad
   // (docs/LEDGER_*.md WEB-166, decision D7).
   const canEdit = ad.permissions.canEdit
+  // A draft ad is read by its author alone: the API refuses to let anyone else take one back to
+  // draft, they would lose it (docs/LEDGER_*.md API-292).
+  const canUnpublish = ad.createdById === user?.id
 
   const formattedDate = <FormattedDateTime date={ad.createdAt} />
 
@@ -228,6 +232,7 @@ export function AdDetailPage() {
         title={ad.name}
         badges={
           <>
+            {ad.deleted && <DeletedBadge />}
             <Badge color={AD_TYPE_COLORS[ad.adType]} variant="light">
               {t(`ads.adType.${ad.adType satisfies 'SALE' | 'RENTAL' | 'WANTED'}`)}
             </Badge>
@@ -259,7 +264,7 @@ export function AdDetailPage() {
                   {t('actions.publish')}
                 </Menu.Item>
               )}
-              {ad.status === Status.PUBLISHED && (
+              {ad.status === Status.PUBLISHED && canUnpublish && (
                 <Menu.Item onClick={() => setShowUnpublishConfirm(true)} color="warning">
                   {t('actions.unpublish')}
                 </Menu.Item>

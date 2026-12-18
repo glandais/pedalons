@@ -18660,7 +18660,8 @@ paths:
   /api/teams/{teamSlug}/classifieds:
     get:
       summary: List ads
-      description: Get paginated list of ads for a team with optional filtering
+      description: "Get paginated list of ads for a team with optional filtering.\
+        \ A team admin also gets the soft-deleted ads, flagged 'deleted'."
       operationId: listAds
       tags:
       - Ads
@@ -19355,7 +19356,8 @@ paths:
       summary: Change ad status
       description: Change the ad's status and nothing else — what a list row can do
         without the full ad. Same side effects as a status change through the update.
-        Requires the team admin or the ad's author.
+        Requires the team admin or the ad's author; only the author may take a published
+        ad back to DRAFT.
       operationId: changeAdStatus
       tags:
       - Ads
@@ -27644,7 +27646,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.11.0
+  version: 21.12.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

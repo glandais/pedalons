@@ -159,6 +159,16 @@ class AdEditorPage extends ConsumerWidget {
         platformAdmin ||
         ref.watch(teamRoleProvider(teamSlug)) == TeamRole.admin;
 
+    // Seule la personne qui l'a écrite remet en brouillon une annonce en ligne
+    // (docs/LEDGER_*.md API-292) : pour l'administration, rien à choisir.
+    final String? userId = ref.watch(
+      authProvider.select((AuthState s) => s.user?.id),
+    );
+    final bool canChangeStatus =
+        ad == null ||
+        ad.status != Status.published.json ||
+        ad.createdById == userId;
+
     return _AdEditorForm(
       // Une annonce rechargée sous l'écran ne réécrit pas un formulaire en
       // cours : la clé ne suit que son id.
@@ -167,6 +177,7 @@ class AdEditorPage extends ConsumerWidget {
       ad: ad,
       title: title,
       canEditSlug: canEditSlug,
+      canChangeStatus: canChangeStatus,
     );
   }
 }
@@ -178,12 +189,14 @@ class _AdEditorForm extends ConsumerStatefulWidget {
     required this.ad,
     required this.title,
     required this.canEditSlug,
+    required this.canChangeStatus,
   });
 
   final TeamDetailDto team;
   final AdEditDto? ad;
   final String title;
   final bool canEditSlug;
+  final bool canChangeStatus;
 
   @override
   ConsumerState<_AdEditorForm> createState() => _AdEditorFormState();
@@ -726,23 +739,25 @@ class _AdEditorFormState extends ConsumerState<_AdEditorForm>
                   ),
 
                 // ── Statut ──
-                EditorSection(
-                  title: 'rides.editor.status'.tr(),
-                  hint: 'ads.editor.statusHint'.tr(),
-                  child: PdlSegmented<Status>(
-                    key: keys.adEditor.status,
-                    value: _form.status,
-                    onChanged: (Status s) => _update(_form.copyWith(status: s)),
-                    segments: <PdlSegment<Status>>[
-                      for (final Status s in statuses)
-                        PdlSegment<Status>(
-                          key: keys.adEditor.statusOption(s.json!),
-                          value: s,
-                          label: 'status.${s.json!.toLowerCase()}'.tr(),
-                        ),
-                    ],
+                if (widget.canChangeStatus)
+                  EditorSection(
+                    title: 'rides.editor.status'.tr(),
+                    hint: 'ads.editor.statusHint'.tr(),
+                    child: PdlSegmented<Status>(
+                      key: keys.adEditor.status,
+                      value: _form.status,
+                      onChanged: (Status s) =>
+                          _update(_form.copyWith(status: s)),
+                      segments: <PdlSegment<Status>>[
+                        for (final Status s in statuses)
+                          PdlSegment<Status>(
+                            key: keys.adEditor.statusOption(s.json!),
+                            value: s,
+                            label: 'status.${s.json!.toLowerCase()}'.tr(),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),

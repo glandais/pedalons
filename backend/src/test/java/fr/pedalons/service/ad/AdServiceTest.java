@@ -9,17 +9,20 @@ import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.common.CoarseLocation;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.common.exception.ConflictException;
+import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.domain.ad.Ad;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.ads.request.AdRequest;
+import fr.pedalons.dto.ads.request.AdSearchParams;
 import fr.pedalons.dto.ads.response.AdDto;
 import fr.pedalons.dto.ads.response.AdEditDto;
 import fr.pedalons.dto.ads.response.AdListResponse;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.enums.AdType;
+import fr.pedalons.enums.ListViewMode;
 import fr.pedalons.enums.RentalPeriod;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.TeamRole;
@@ -229,6 +232,33 @@ class AdServiceTest extends AbstractBaseTest {
       AdListResponse result = adService.listAds(team.getSlug(), null, null, null, null, 0, 10);
 
       assertEquals(2, result.ads().size());
+    }
+
+    /** An admin's only way back to a deleted ad, hence to restoring it (ledger API-254). */
+    @Test
+    void shouldListDeletedAdsForAdminOnly() {
+      dataService.createAd(team, member, "Live", AdType.SALE);
+      Ad gone = dataService.createAd(team, member, "Gone", AdType.SALE);
+      dataService.deleteAd(gone);
+
+      userService.setUserForTest(admin);
+      AdListResponse forAdmin = adService.listAds(team.getSlug(), null, null, null, null, 0, 10);
+      assertEquals(2, forAdmin.total());
+      assertTrue(
+          forAdmin.ads().stream()
+              .filter(ad -> ad.slug().equals(gone.getSlug()))
+              .findFirst()
+              .orElseThrow()
+              .deleted());
+      assertEquals(2, adService.countAds(team.getSlug(), AdSearchParams.builder().build()).total());
+      AdSearchParams live = AdSearchParams.builder().excludeDeleted(true).build();
+      assertEquals(1, adService.listAds(team.getSlug(), live, ListViewMode.COMPACT, 0, 10).total());
+
+      // The author included: the list says « Supprimé » to the admins only.
+      for (User reader : List.of(organizer, member)) {
+        userService.setUserForTest(reader);
+        assertEquals(1, adService.listAds(team.getSlug(), null, null, null, null, 0, 10).total());
+      }
     }
 
     @Test
@@ -597,6 +627,50 @@ class AdServiceTest extends AbstractBaseTest {
       userService.setUserForTest(admin);
       assertThrows(
           PedalonsException.class, () -> adService.deleteAd(team.getSlug(), "nonexistent"));
+    }
+  }
+
+  /** Only the author takes a live ad back to draft, which an admin could not read (API-292). */
+  @Nested
+  class UnpublishAd {
+
+    private AdRequest draftRequest() {
+      return new AdRequest(
+          "Back to draft",
+          MediaDto.builder().build(),
+          Status.DRAFT,
+          AdType.SALE,
+          null,
+          null,
+          null,
+          null);
+    }
+
+    @Test
+    void authorUnpublishesAndPublishesAgain() {
+      Ad ad = dataService.createAd(team, member, "Mine", AdType.SALE);
+
+      userService.setUserForTest(member);
+      assertEquals(
+          Status.DRAFT,
+          adService.updateStatus(team.getSlug(), ad.getSlug(), Status.DRAFT).status());
+      assertEquals(
+          Status.PUBLISHED,
+          adService.updateStatus(team.getSlug(), ad.getSlug(), Status.PUBLISHED).status());
+    }
+
+    @Test
+    void adminCannotUnpublishSomeoneElsesAd() {
+      Ad ad = dataService.createAd(team, member, "Theirs", AdType.SALE);
+
+      userService.setUserForTest(admin);
+      assertThrows(
+          ForbiddenException.class,
+          () -> adService.updateStatus(team.getSlug(), ad.getSlug(), Status.DRAFT));
+      assertThrows(
+          ForbiddenException.class,
+          () -> adService.updateAd(team.getSlug(), ad.getSlug(), draftRequest()));
+      assertEquals(Status.PUBLISHED, adService.getDto(team.getSlug(), ad.getSlug()).status());
     }
   }
 

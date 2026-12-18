@@ -13,6 +13,8 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.jspecify.annotations.Nullable;
 
 @Setter
@@ -34,11 +36,15 @@ public class TripStage extends TeamEntity {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "place_start_id")
+  // As in V132: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   @Nullable
   private Place startPlace;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "place_end_id")
+  // As in V132: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   @Nullable
   private Place endPlace;
 

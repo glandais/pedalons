@@ -62,18 +62,19 @@ void main() {
   group('adManageActions', () {
     test('selon le statut, comme le menu du site', () {
       expect(
-        adManageActions(_mine(status: 'DRAFT'), canReport: false),
+        adManageActions(_mine(status: 'DRAFT'), isAuthor: true),
         <AdManageAction>[AdManageAction.publish, AdManageAction.delete],
       );
-      expect(adManageActions(_mine(), canReport: false), <AdManageAction>[
+      expect(adManageActions(_mine(), isAuthor: true), <AdManageAction>[
         AdManageAction.unpublish,
         AdManageAction.delete,
       ]);
     });
 
-    test('l\'administration de l\'équipe peut aussi signaler', () {
-      expect(adManageActions(_mine(), canReport: true), <AdManageAction>[
-        AdManageAction.unpublish,
+    // Un brouillon d'annonce n'est lu que de son auteur ou autrice
+    // (docs/LEDGER_*.md API-292).
+    test('l\'administration de l\'équipe peut signaler, pas dépublier', () {
+      expect(adManageActions(_mine(), isAuthor: false), <AdManageAction>[
         AdManageAction.delete,
         AdManageAction.report,
       ]);
@@ -81,7 +82,7 @@ void main() {
 
     test("une annonce supprimée n'offre que sa restauration ou sa suppression définitive", () {
       expect(
-        adManageActions(_mine(deleted: true), canReport: true),
+        adManageActions(_mine(deleted: true), isAuthor: false),
         <AdManageAction>[AdManageAction.restore, AdManageAction.purge],
       );
     });
@@ -90,7 +91,7 @@ void main() {
     // (docs/LEDGER_*.md MOB-137).
     test('sans aucun droit : le signalement seul, et pas de « Gérer »', () {
       final AdDto ad = fixtureAd(permissions: kNoPermissions);
-      expect(adManageActions(ad, canReport: true), <AdManageAction>[
+      expect(adManageActions(ad, isAuthor: false), <AdManageAction>[
         AdManageAction.report,
       ]);
       expect(adHasManageActions(ad), isFalse);
@@ -129,7 +130,7 @@ void main() {
                   Scaffold(
                     body: TextButton(
                       onPressed: () =>
-                          showAdManageMenu(context, ref, ad, canReport: false),
+                          showAdManageMenu(context, ref, ad, isAuthor: true),
                       child: const Text('ouvrir'),
                     ),
                   ),

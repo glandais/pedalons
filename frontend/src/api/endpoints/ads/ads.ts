@@ -49,7 +49,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 }
 
 /**
- * Get paginated list of ads for a team with optional filtering
+ * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
  */
 export const listAds = (
@@ -100,7 +100,7 @@ export type ListAdsQueryResult = NonNullable<Awaited<ReturnType<typeof listAds>>
 export type ListAdsQueryError = ErrorType<void | ErrorResponse>
 
 /**
- * Get paginated list of ads for a team with optional filtering
+ * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
  */
 export function useListAds<
@@ -124,7 +124,7 @@ export function useListAds<
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get paginated list of ads for a team with optional filtering
+ * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
  */
 export function useListAds<
@@ -148,7 +148,7 @@ export function useListAds<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get paginated list of ads for a team with optional filtering
+ * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
  */
 export function useListAds<
@@ -164,7 +164,7 @@ export function useListAds<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Get paginated list of ads for a team with optional filtering
+ * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
  */
 export function useListAds<
@@ -189,7 +189,7 @@ export function useListAds<
 }
 
 /**
- * Get paginated list of ads for a team with optional filtering
+ * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
  */
 export const prefetchListAdsQuery = async <
@@ -1232,7 +1232,7 @@ export const useChangeAdSlug = <TError = ErrorType<ErrorResponse>, TContext = un
   return useMutation(getChangeAdSlugMutationOptions(options), queryClient)
 }
 /**
- * Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author.
+ * Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author; only the author may take a published ad back to DRAFT.
  * @summary Change ad status
  */
 export const changeAdStatus = (
@@ -1302,7 +1302,7 @@ export type ChangeAdStatusMutationVariables = {
 }
 
 /**
- * Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author.
+ * Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author; only the author may take a published ad back to DRAFT.
  * @summary Change ad status
  */
 export const useChangeAdStatus = <TError = ErrorType<ErrorResponse>, TContext = unknown>(

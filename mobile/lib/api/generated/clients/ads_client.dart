@@ -27,7 +27,7 @@ abstract class AdsClient {
 
   /// List ads.
   ///
-  /// Get paginated list of ads for a team with optional filtering.
+  /// Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
   ///
   /// [teamSlug] - Team URL slug.
   ///
@@ -238,7 +238,7 @@ abstract class AdsClient {
 
   /// Change ad status.
   ///
-  /// Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author.
+  /// Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author; only the author may take a published ad back to DRAFT.
   ///
   /// [slug] - Ad URL slug.
   ///

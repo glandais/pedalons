@@ -22,12 +22,14 @@ import '../../providers/ad_providers.dart';
 enum AdManageAction { publish, unpublish, delete, restore, purge, report }
 
 /// Les gestes offerts pour [ad], dans l'ordre du menu. Une annonce supprimée
-/// n'offre que sa restauration ou sa suppression définitive ; [canReport] est faux pour sa propre annonce,
-/// qu'on ne se signale pas à soi-même.
+/// n'offre que sa restauration ou sa suppression définitive ; [isAuthor] dit si
+/// c'est sa propre annonce : on ne se la signale pas à soi-même, et on est seul
+/// à pouvoir la dépublier — un brouillon n'est lu que de son auteur ou autrice
+/// (docs/LEDGER_*.md API-292).
 ///
 /// Chaque geste suit le droit que le backend calcule pour **cette** annonce
 /// (`permissions`, docs/LEDGER_*.md MOB-137).
-List<AdManageAction> adManageActions(AdDto ad, {required bool canReport}) {
+List<AdManageAction> adManageActions(AdDto ad, {required bool isAuthor}) {
   final bool edit = ad.permissions.canEdit;
   final bool delete = ad.permissions.canDelete;
   if (ad.deleted) {
@@ -40,9 +42,10 @@ List<AdManageAction> adManageActions(AdDto ad, {required bool canReport}) {
   }
   return <AdManageAction>[
     if (edit && ad.status == Status.draft.json) AdManageAction.publish,
-    if (edit && ad.status == Status.published.json) AdManageAction.unpublish,
+    if (edit && isAuthor && ad.status == Status.published.json)
+      AdManageAction.unpublish,
     if (delete) AdManageAction.delete,
-    if (canReport) AdManageAction.report,
+    if (!isAuthor) AdManageAction.report,
   ];
 }
 
@@ -56,12 +59,9 @@ Future<void> showAdManageMenu(
   BuildContext context,
   WidgetRef ref,
   AdDto ad, {
-  required bool canReport,
+  required bool isAuthor,
 }) async {
-  final List<AdManageAction> actions = adManageActions(
-    ad,
-    canReport: canReport,
-  );
+  final List<AdManageAction> actions = adManageActions(ad, isAuthor: isAuthor);
   final AdManageAction? action = await PdlSheet.show<AdManageAction>(
     context: context,
     builder: (BuildContext sheetContext) => PdlSheet(

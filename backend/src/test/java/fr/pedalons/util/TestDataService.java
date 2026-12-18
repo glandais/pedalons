@@ -1934,6 +1934,38 @@ public class TestDataService {
     reloaded.setModerationHiddenAt(Instant.now());
   }
 
+  /** Names {@code place} as both ends of a ride or a trip stage, in the columns themselves. */
+  @Transactional
+  public void setStartAndEndPlace(TeamEntity entity, Place place) {
+    postRepository
+        .getEntityManager()
+        .createNativeQuery(
+            "update team_entities set place_start_id = :place, place_end_id = :place where id ="
+                + " :id")
+        .setParameter("place", place.getId())
+        .setParameter("id", entity.getId())
+        .executeUpdate();
+  }
+
+  /** How many start and end columns of rides and stages name {@code place}. */
+  @Transactional
+  public long countPlaceUses(Place place) {
+    return ((Number)
+            postRepository
+                .getEntityManager()
+                .createNativeQuery(
+                    "select count(*) filter (where place_start_id = :place)"
+                        + " + count(*) filter (where place_end_id = :place) from team_entities")
+                .setParameter("place", place.getId())
+                .getSingleResult())
+        .longValue();
+  }
+
+  @Transactional
+  public boolean teamEntityExists(TeamEntity entity) {
+    return postRepository.getEntityManager().find(TeamEntity.class, entity.getId()) != null;
+  }
+
   /** Sets the status of a persisted team entity (route, ride…) in place, without a merge. */
   @Transactional
   public void setTeamEntityStatus(TeamEntity entity, Status status) {

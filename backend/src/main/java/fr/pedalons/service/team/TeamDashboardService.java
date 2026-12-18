@@ -123,7 +123,11 @@ public class TeamDashboardService {
     AdListResponse latestAds =
         member && team.isEnableAds()
             ? adService.listAds(
-                teamSlug, AdSearchParams.builder().build(), ListViewMode.COMPACT, 0, LATEST_SIZE)
+                teamSlug,
+                AdSearchParams.builder().excludeDeleted(true).build(),
+                ListViewMode.COMPACT,
+                0,
+                LATEST_SIZE)
             : null;
 
     TeamDashboardOrganizerDto organizer =

@@ -4,6 +4,7 @@ import fr.pedalons.domain.common.Publication;
 import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.enums.Status;
 import fr.pedalons.repository.common.AllPublicationRepository;
 import fr.pedalons.service.change.ChangeNature;
@@ -68,6 +69,14 @@ public class PublicationPublishScheduler {
       // again all the same — a draft an older backend wrote may have none (docs/LEDGER_*.md
       // API-85). Writes only when the value changes.
       publicationEndCalculator.refresh(publication);
+      // The stages follow, as TripService.updateStatus makes them do: the calendar and its ICS
+      // feeds
+      // read a stage's own status (docs/LEDGER_*.md API-293).
+      if (publication instanceof Trip trip) {
+        for (TripStage stage : trip.getStages()) {
+          stage.setStatus(Status.PUBLISHED);
+        }
+      }
       published++;
       // A ride or a trip published at its scheduled time plans its weather at once on the Illimitée
       // plan, like one published by hand (docs/LEDGER_*.md API-242); posts have none.

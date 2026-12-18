@@ -7,12 +7,14 @@ import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.repository.post.PostRepository;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.trip.TripRepository;
+import fr.pedalons.repository.trip.TripStageRepository;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.test.junit.QuarkusTest;
@@ -31,6 +33,7 @@ class PublicationPublishSchedulerTest extends AbstractBaseTest {
   @Inject RideRepository rideRepository;
   @Inject PostRepository postRepository;
   @Inject TripRepository tripRepository;
+  @Inject TripStageRepository tripStageRepository;
   @Inject TestDataService dataService;
   @Inject TestDataCleaner dataCleaner;
 
@@ -263,6 +266,27 @@ class PublicationPublishSchedulerTest extends AbstractBaseTest {
     Trip updated = tripRepository.findById(trip.getId());
     assertEquals(Status.PUBLISHED, updated.getStatus());
     assertNull(updated.getPublishAt());
+  }
+
+  /** The calendar reads a stage's own status: left in draft, each stage showed « Brouillon ». */
+  @Test
+  void autoPublish_shouldPublishTheStagesOfTheTrip() {
+    Trip trip =
+        dataService.createTrip(
+            team,
+            user,
+            "Staged Trip",
+            Instant.now(),
+            Visibility.PUBLIC,
+            Status.DRAFT,
+            Instant.now().minusSeconds(3600));
+    TripStage stage = dataService.createTripStage(user, trip, "Stage 1");
+    dataService.setTeamEntityStatus(stage, Status.DRAFT);
+
+    publishScheduler.autoPublishPublications();
+
+    assertEquals(Status.PUBLISHED, tripRepository.findById(trip.getId()).getStatus());
+    assertEquals(Status.PUBLISHED, tripStageRepository.findById(stage.getId()).getStatus());
   }
 
   @Test

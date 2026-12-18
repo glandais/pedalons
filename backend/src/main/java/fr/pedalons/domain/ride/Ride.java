@@ -30,11 +30,15 @@ public class Ride extends Publication {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "place_start_id")
+  // As in V132: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   @Nullable
   private Place start;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "place_end_id")
+  // As in V132: the tests' schema is Hibernate's, not Flyway's.
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   @Nullable
   private Place end;
 

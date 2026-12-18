@@ -1,7 +1,7 @@
 import * as zod from 'zod'
 
 /**
- * Get paginated list of ads for a team with optional filtering
+ * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
  */
 export const ListAdsParams = zod.object({
@@ -3818,7 +3818,7 @@ export const ChangeAdSlugResponse = zod
   .describe('Ad data')
 
 /**
- * Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author.
+ * Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author; only the author may take a published ad back to DRAFT.
  * @summary Change ad status
  */
 export const ChangeAdStatusParams = zod.object({
