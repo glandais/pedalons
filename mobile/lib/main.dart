@@ -7,6 +7,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_driver/driver_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:maplibre/maplibre.dart' show MapLibreLog;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
@@ -161,6 +162,10 @@ String _loggable(Uri uri) =>
 void _installErrorHandlers(ErrorReporter reporter) {
   // Une erreur de MapLibre ne casse pas l'écran : au journal seulement.
   PdlMap.errorSink = (String message) => AppLog.instance.warn('map', message);
+  // Jalons de la carte et journal du moteur natif, pour qu'une carte restée
+  // vide dise pourquoi (docs/LEDGER_*.md MOB-198).
+  PdlMap.traceSink = (String message) => AppLog.instance.info('map', message);
+  MapLibreLog.onMessage = PdlMap.reportLog;
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
     if (details.silent) {

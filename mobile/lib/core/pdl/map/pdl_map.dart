@@ -238,6 +238,40 @@ class PdlMap extends StatefulWidget {
     }
   }
 
+  /// Où vont les jalons de la carte, au niveau info : le rendu mis en pause
+  /// ou repris, le style chargé, le premier repos. `main.dart` le branche sur
+  /// `AppLog`, source `map`.
+  ///
+  /// Une carte figée sur le fond de son style (docs/LEDGER_*.md MOB-198)
+  /// laisse alors une signature lisible : « style chargé » sans « premier
+  /// repos » dit que l'`idle` n'est jamais venu, « rendu en pause » sans
+  /// « rendu repris » que le moteur s'est arrêté de dessiner.
+  static void Function(String message)? traceSink;
+
+  /// Remet un message du journal du moteur natif (`MapLibreLog.onMessage`) :
+  /// erreurs et avertissements à [errorSink] (ou `debugPrint`), les messages
+  /// d'information jetés — ils pousseraient hors du journal de l'app ce qui
+  /// précède une carte vide. `main.dart` le passe à `MapLibreLog.onMessage`.
+  static void reportLog(MapLogMessage log) {
+    if (log.severity == MapLogSeverity.info) return;
+    final String message = '${log.category.name}: ${log.message}';
+    final void Function(String)? sink = errorSink;
+    if (sink == null) {
+      debugPrint('PdlMap: $message');
+    } else {
+      sink(message);
+    }
+  }
+
+  /// Remet un jalon à [traceSink] ; rien sans lui.
+  @visibleForTesting
+  static void trace(String message) => traceSink?.call(message);
+
+  /// Remet une pause ou une reprise du rendu à [traceSink].
+  @visibleForTesting
+  static void reportRendering(MapEventRenderingChanged event) =>
+      trace(event.paused ? 'rendu en pause' : 'rendu repris');
+
   @override
   State<PdlMap> createState() => _PdlMapState();
 }
@@ -627,12 +661,19 @@ class _PdlMapState extends State<PdlMap> {
       _settled = true;
       final Size? size = _lastSize;
       if (size != null) _controller.calibrate(size);
+      PdlMap.trace(
+        size == null
+            ? 'premier repos, taille inconnue'
+            : 'premier repos, '
+                  '${size.width.round()}×${size.height.round()}',
+      );
     }
     if (_resized && mounted) setState(() => _resized = false);
     _fit();
   }
 
   Future<void> _onStyleLoaded(StyleController style) async {
+    PdlMap.trace('style chargé : ${widget.styleUrl}');
     _injectColors();
     _controller.select(widget.selectedTrackId);
     // Avant `attachStyle` : le contrôleur repose *toutes* les couches à
@@ -717,6 +758,7 @@ class _PdlMapState extends State<PdlMap> {
       onCameraMoveEnd: _onCameraMoveEnd,
       onIdle: (_) => _settle(),
       onError: PdlMap.reportError,
+      onRenderingChanged: PdlMap.reportRendering,
       children: <Widget>[
         if (widget.kmMarkers.isNotEmpty)
           // Reconstruite à chaque mouvement de la caméra : les bornes qui se
