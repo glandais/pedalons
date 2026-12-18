@@ -466,6 +466,72 @@ describe('ProgrammeRoutePanel (WEB-254)', () => {
       )
     })
 
+    it('a save that failed is tried again with the same route, never a second one', async () => {
+      state.catalog = CATALOG
+      state.save = vi
+        .fn()
+        .mockRejectedValueOnce(new ApiClientError(500, { code: 'INTERNAL_ERROR' } as never))
+        .mockResolvedValue({})
+      const { onChosen } = open()
+      study()
+      await put()
+      expect(onChosen).not.toHaveBeenCalled()
+      // The save may have gone through: the ride is read again before the next try
+      expect(state.refetch).toHaveBeenCalledTimes(1)
+      expect(screen.queryByTestId('programme-route-conflict')).toBeNull()
+
+      await put()
+      expect(state.create).toHaveBeenCalledTimes(1)
+      expect(state.save).toHaveBeenCalledTimes(2)
+      expect(state.save.mock.calls[1][0].data).toMatchObject({ createdRouteSlugs: ['boucle-n'] })
+      expect(onChosen).toHaveBeenCalledTimes(1)
+    })
+
+    it('another loop after a failed save makes its own route', async () => {
+      state.catalog = {
+        ...CATALOG,
+        routes: [
+          CATALOG.routes[0],
+          { bearing: 'E', route: { ...LOOP, polyline: '_yhdvA__~cH_qR_pR' } },
+        ],
+      }
+      state.save = vi.fn().mockRejectedValue(new ApiClientError(500, {} as never))
+      open()
+      study()
+      await put()
+      fireEvent.click(screen.getByRole('button', { name: /^Est/ }))
+      await put()
+      expect(state.create).toHaveBeenCalledTimes(2)
+    })
+
+    it('two clicks at once make one route', async () => {
+      state.catalog = CATALOG
+      open()
+      study()
+      const button = screen.getByRole('button', { name: 'Mettre au programme' })
+      await act(async () => {
+        fireEvent.click(button)
+        fireEvent.click(button)
+      })
+      expect(state.create).toHaveBeenCalledTimes(1)
+      expect(state.save).toHaveBeenCalledTimes(1)
+    })
+
+    it('stays on the study while filters leave no loop, and waits for those loading', () => {
+      state.catalog = CATALOG
+      open()
+      study()
+      state.catalog = { ...CATALOG, stale: true }
+      fireEvent.click(screen.getByTestId('sheet-panel-distance-80'))
+      expect(screen.getByRole('button', { name: 'Mettre au programme' })).toBeDisabled()
+      state.catalog = null
+      fireEvent.click(screen.getByTestId('sheet-panel-distance-60'))
+      expect(screen.getByTestId('programme-study-none')).toBeInTheDocument()
+      expect(screen.queryByTestId('programme-route-list')).toBeNull()
+      fireEvent.click(screen.getByRole('radio', { name: "Parcours de l'équipe" }))
+      expect(screen.getByTestId('programme-route-list')).toBeInTheDocument()
+    })
+
     it('a refused creation gives nothing to the group', async () => {
       state.catalog = CATALOG
       state.create = vi

@@ -121,10 +121,10 @@ carte des boucles et leur rose, une par direction, avec leurs chiffres et le co�
 | F7 | Pas de section sans départ, ni avec un départ à plus de 200 m du départ des boucles | `useRouteGeneratorCatalog` ; l'indisponible ne s'affiche pas |
 | F8 | Type = filtre de pratique (préréglé par le groupe) ; aucun → route ; plusieurs → route puis gravel ; VTT seul → pas de section | le catalogue n'a rien en VTT |
 | F9 | Distance = filtre du panneau, bornée à 10–200 km ; « Toutes » → 50 km (défaut du serveur), la bande servie est écrite | un seul réglage |
-| F10 | Catalogue éteint, vide, en erreur, ou quota épuisé → pas de section | « A failure says nothing » |
+| F10 | Catalogue éteint, vide, en erreur, ou quota épuisé → pas de section à l'ouverture ; une fois sur « À étudier », des filtres sans boucle le disent sur place | « A failure says nothing », mais le panneau ne saute pas sous la main |
 | F11 | `POST …/routes` (points de la boucle, compté dans le quota) puis `PUT …/rides/{slug}` avec `createdRouteSlugs: [slug]` | le parcours est fait pour la sortie (`API-246`) |
 | F12 | Nom « {sortie} – {groupe} », visibilité de la sortie jamais publique, revêtement de la pratique du groupe sinon du type, `excludedFromGenerator: false` — par `sheetRouteName` et `sheetRouteVisibility`, les règles de la feuille | une seule règle |
-| F13 | Échec de l'écriture après création : le parcours reste dans la banque, un message le dit, la sortie est relue ; jamais supprimé | quota déjà tiré |
+| F13 | Échec de l'écriture après création : le parcours reste dans la banque, un message le dit, la sortie est relue ; jamais supprimé. Un nouvel essai depuis le panneau ouvert redonne ce même parcours, sans en créer un second | quota déjà tiré |
 | F14 | Pas de bouton « Écarter » | rien à enregistrer |
 | F15 | Brouillons et cases vides seulement | hérité du lot 2 |
 

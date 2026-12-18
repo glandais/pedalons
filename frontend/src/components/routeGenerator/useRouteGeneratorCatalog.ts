@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type {
   CompassPoint,
   GeoPoint,
@@ -26,6 +26,8 @@ export interface RouteGeneratorCatalog {
   /** The distance band served, in km: the one nearest the distance asked. */
   band: number
   preparedAt?: Instant
+  /** The loops of the previous type or distance, kept on screen while the new ones load. */
+  stale?: true
 }
 
 interface CatalogOptions {
@@ -34,6 +36,8 @@ interface CatalogOptions {
   /** The start on screen: the loops are shown only when it is the team's usual start. */
   start: GeoPoint | undefined
   enabled: boolean
+  /** Keeps the previous loops, marked `stale`, while those of another type or distance load. */
+  keepPrevious?: boolean
 }
 
 /**
@@ -44,7 +48,7 @@ interface CatalogOptions {
  */
 export function useRouteGeneratorCatalog(
   team: TeamDetailDto,
-  { type, distanceKm, start, enabled }: CatalogOptions
+  { type, distanceKm, start, enabled, keepPrevious = false }: CatalogOptions
 ): RouteGeneratorCatalog | null {
   const params = { type, distanceKm }
   const query = useQuery({
@@ -52,6 +56,7 @@ export function useRouteGeneratorCatalog(
     queryFn: ({ signal }) =>
       getRouteGeneratorCatalog(team.slug, params, { skipErrorToast: true }, signal),
     enabled,
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
     staleTime: 10 * 60_000,
     retry: false,
     refetchOnWindowFocus: false,
@@ -61,7 +66,12 @@ export function useRouteGeneratorCatalog(
   if (!data || !start || !data.start || data.routes.length === 0) return null
   const gap = distance(start.lng, start.lat, data.start.lng, data.start.lat)
   if (gap > CATALOG_START_TOLERANCE_M) return null
-  return { routes: data.routes, band: data.distanceKm, preparedAt: data.preparedAt }
+  return {
+    routes: data.routes,
+    band: data.distanceKm,
+    preparedAt: data.preparedAt,
+    ...(query.isPlaceholderData && { stale: true as const }),
+  }
 }
 
 /**

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -130,6 +130,11 @@ export function ProgrammeRoutePanel({ team, target, onClose, onChosen }: Program
   const [asking, setAsking] = useState(false)
   const [conflict, setConflict] = useState(false)
   const date = formatDepartureDay(target.ride.dateTime)
+  // The routes already made from a proposal here, by loop: a retry after a failed save gives the
+  // same route again, never a second one counted in the quota.
+  const made = useRef(new Map<string, ChosenRoute>())
+  // Taken at the click: `saving` is a render late, and two clicks would make two routes
+  const putting = useRef(false)
 
   /**
    * Gives the route to the group. `created`: it was just made from a proposal, and is marked as
@@ -172,6 +177,8 @@ export function ProgrammeRoutePanel({ team, target, onClose, onChosen }: Program
       if (!asked) {
         setAsking(false)
         if (created) unused(route)
+        // The save may have gone through, its answer lost: the next try starts from what is stored
+        void ride.refetch()
       }
       return
     }
@@ -205,7 +212,22 @@ export function ProgrammeRoutePanel({ team, target, onClose, onChosen }: Program
    * the planner quota), then the group's route, at the version read. Two calls, as in the sheet.
    */
   const put = async (proposal: GeneratedRouteDto, type: RouteGeneratorType) => {
-    if (saving || !ride.data || programmeChoiceRefusal(ride.data, target.group.id)) return
+    if (putting.current || saving) return
+    putting.current = true
+    try {
+      const route = await routeOf(proposal, type)
+      if (route) await give(route, undefined, true)
+    } finally {
+      putting.current = false
+    }
+  }
+
+  /** The team's route of a proposal, made at the first try; undefined when it cannot be. */
+  const routeOf = async (proposal: GeneratedRouteDto, type: RouteGeneratorType) => {
+    if (!ride.data || programmeChoiceRefusal(ride.data, target.group.id)) return undefined
+    const loop = `${type}:${proposal.polyline}`
+    const known = made.current.get(loop)
+    if (known) return known
     const request = proposalRouteRequest({
       ride: ride.data,
       groupId: target.group.id,
@@ -216,17 +238,19 @@ export function ProgrammeRoutePanel({ team, target, onClose, onChosen }: Program
       language: i18n.language,
       t,
     })
-    let made
+    let answer
     try {
-      made = await createRoute.mutateAsync({ teamSlug, data: { route: request } })
+      answer = await createRoute.mutateAsync({ teamSlug, data: { route: request } })
     } catch (error) {
       // PLANNER_QUOTA_REACHED has no toast: the dialog says it; any other error was announced
       quotaRefusal.offer(error)
-      return
+      return undefined
     }
     invalidateRouteQueries(queryClient, teamSlug)
     invalidatePlannerQuota(queryClient, teamSlug)
-    await give({ slug: made.slug, name: made.name }, undefined, true)
+    const route: ChosenRoute = { slug: answer.slug, name: answer.name }
+    made.current.set(loop, route)
+    return route
   }
 
   return (
@@ -238,7 +262,7 @@ export function ProgrammeRoutePanel({ team, target, onClose, onChosen }: Program
         onClose={() => {
           if (!saving) onClose()
         }}
-        closeOnEscape={!asking}
+        closeOnEscape={!asking && !quotaRefusal.opened}
         position="right"
         size={isMobile ? '100%' : 620}
         title={t('rideProgram.panel.title', { group: target.group.name, date })}
@@ -336,14 +360,18 @@ function RouteChoice({
   // distance filtered on. No section while there is nothing to study (F7, F8, F10): no start, a
   // start elsewhere, MTB only, the catalog off, empty or failing, the quota spent.
   const type = proposalType(practices)
+  const [targetM] = useDebouncedValue(wanted.targetM, 300)
+  const studyable = !!start && !refusal && !quotaSpent
   const catalog = useRouteGeneratorCatalog(team, {
     type: type ?? RouteGeneratorType.ROAD,
-    distanceKm: proposalDistanceKm(wanted.targetM),
+    distanceKm: proposalDistanceKm(targetM),
     start,
-    enabled: !!type && !!start && !refusal && !quotaSpent,
+    enabled: !!type && studyable,
+    keepPrevious: true,
   })
   const [view, setView] = useState<'team' | 'study'>('team')
-  const studying = view === 'study' && catalog !== null && type !== undefined
+  // Once there, filters that leave no loop say so rather than showing the team's routes instead
+  const studying = view === 'study' && studyable
   const filtered = practices.length > 0 || wanted.targetM !== undefined || search.length > 0
   const clearFilters = () => {
     setPractices([])
@@ -385,7 +413,7 @@ function RouteChoice({
         )
       )}
 
-      {catalog && (
+      {(catalog || studying) && (
         <SegmentedControl
           fullWidth
           data-testid="programme-route-view"
@@ -405,7 +433,7 @@ function RouteChoice({
         <DistanceFilter wanted={wanted} onChange={() => setPage(0)} />
       </Stack>
 
-      {studying && catalog && type ? (
+      {studying ? (
         <Stack gap="xs" component="section" aria-label={t('rideProgram.study.viewStudy')}>
           <PracticeFilter
             value={practices}
@@ -414,14 +442,21 @@ function RouteChoice({
               setPage(0)
             }}
           />
-          <ProgrammeStudyList
-            catalog={catalog}
-            type={type}
-            start={start}
-            cost={cost}
-            disabled={busy || !!refusal}
-            onPut={(proposal) => onPut(proposal, type)}
-          />
+          {catalog && type ? (
+            <ProgrammeStudyList
+              catalog={catalog}
+              type={type}
+              start={start}
+              cost={cost}
+              // The loops on screen are the previous filters' while the new ones load
+              disabled={busy || catalog.stale === true}
+              onPut={(proposal) => onPut(proposal, type)}
+            />
+          ) : (
+            <Text size="sm" c="dimmed" role="status" data-testid="programme-study-none">
+              {t('rideProgram.study.none')}
+            </Text>
+          )}
         </Stack>
       ) : (
         <Stack gap="xs" component="section" aria-label={t('rides.sheet.panel.listTitle')}>
