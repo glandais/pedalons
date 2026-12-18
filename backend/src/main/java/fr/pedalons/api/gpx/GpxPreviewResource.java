@@ -79,7 +79,9 @@ public class GpxPreviewResource {
     @APIResponse(
         responseCode = "400",
         description =
-            "Missing, oversized (FILE_TOO_LARGE), too long (GPX_TOO_LONG) or unparseable GPX file",
+            "Missing, oversized (FILE_TOO_LARGE), too long (GPX_TOO_LONG) or unparseable GPX file,"
+                + " or a date past the number of previews with a departure to come an account may"
+                + " hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
@@ -133,7 +135,8 @@ public class GpxPreviewResource {
                 + " more than 16 tracks together (GPX_MERGE_TOO_MANY_TRACKS), a file without any"
                 + " point (GPX_EMPTY), oversized — one file or all of them together over 10 MB"
                 + " (FILE_TOO_LARGE), too long (GPX_TOO_LONG) or"
-                + " unparseable (GPX_FAILURE)",
+                + " unparseable (GPX_FAILURE), or a date past the number of previews with a"
+                + " departure to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
@@ -195,7 +198,9 @@ public class GpxPreviewResource {
         content = @Content(schema = @Schema(implementation = GpxPreviewDto.class))),
     @APIResponse(
         responseCode = "400",
-        description = "Invalid request",
+        description =
+            "Invalid request, or a date past the number of previews with a departure to come an"
+                + " account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
@@ -472,7 +477,9 @@ public class GpxPreviewResource {
         content = @Content(schema = @Schema(implementation = GpxPreviewDto.class))),
     @APIResponse(
         responseCode = "400",
-        description = "Invalid request or GPX file",
+        description =
+            "Invalid request or GPX file, or a date past the number of previews with a departure"
+                + " to come an account may hold (PREVIEW_UPCOMING_DATED_LIMIT_REACHED)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",

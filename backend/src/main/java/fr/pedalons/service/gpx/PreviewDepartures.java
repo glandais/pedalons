@@ -71,7 +71,7 @@ public class PreviewDepartures {
             Instant.now(),
             preview.getId());
     if (others >= GpxLimits.MAX_UPCOMING_DATED_PREVIEWS) {
-      throw new BadRequestException(ErrorCode.BAD_REQUEST);
+      throw new BadRequestException(ErrorCode.PREVIEW_UPCOMING_DATED_LIMIT_REACHED);
     }
   }
 

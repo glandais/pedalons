@@ -162,6 +162,11 @@ public final class GpxLimits {
    * Most dated previews to come one account may hold. Each asks the shared weather cache for one
    * cell per forecast point of its track (one every {@code pedalons.weather.sample-step-km}, no cap),
    * so this bounds what one account takes from the daily provider budget (docs/LEDGER_*.md SEC-48).
+   *
+   * <p>The number is written in full in the texts people read, to change with it: {@code
+   * errors.api.PREVIEW_UPCOMING_DATED_LIMIT_REACHED} in the site's and the app's catalogues
+   * ({@code frontend/src/locales}, {@code mobile/assets/l10n}) and the help page {@code
+   * gpx-tools} (docs/LEDGER_*.md WEB-133).
    */
   public static final int MAX_UPCOMING_DATED_PREVIEWS = 20;
 
