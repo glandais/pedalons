@@ -11,7 +11,10 @@ const seen = vi.hoisted(() => ({
 }))
 
 vi.mock('@/api/endpoints/teams/teams', () => ({
-  useGetTeam: () => ({ data: { slug: 'les-vagabonds', role: seen.role }, isLoading: false }),
+  useGetTeam: () => ({
+    data: { slug: 'les-vagabonds', role: seen.role, enableRoutes: true },
+    isLoading: false,
+  }),
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
   useGetRoutesBounds: () => ({ data: undefined, isLoading: false }),
