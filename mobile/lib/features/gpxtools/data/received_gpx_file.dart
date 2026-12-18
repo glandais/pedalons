@@ -32,18 +32,38 @@ abstract interface class ReceivedFileReader {
 ///   `ReceivedFilePlugin` (AppDelegate.swift) l'a copié pendant l'événement,
 ///   le canal `received_file` en rend la copie.
 class DeviceReceivedFileReader implements ReceivedFileReader {
-  const DeviceReceivedFileReader();
+  /// Les paramètres ne servent qu'aux tests : par défaut, la plateforme de
+  /// l'appareil, le dossier temporaire de l'app et le canal de
+  /// `ReceivedFilePlugin`.
+  const DeviceReceivedFileReader({
+    this._android,
+    this._temporaryDirectory = getTemporaryDirectory,
+    this._channel = receivedFileChannel,
+  });
 
-  static const MethodChannel _channel = MethodChannel(
+  /// Le canal de `ReceivedFilePlugin` (AppDelegate.swift).
+  static const MethodChannel receivedFileChannel = MethodChannel(
     'fr.pedalons.mobile/received_file',
   );
+
+  final bool? _android;
+  final Future<Directory> Function() _temporaryDirectory;
+  final MethodChannel _channel;
 
   @override
   Future<GpxFile?> read(Uri uri) async {
     if (uri.scheme != 'file') return null;
-    if (Platform.isAndroid) {
-      final Directory cache = await getTemporaryDirectory();
-      final File file = File(uri.toFilePath());
+    if (_android ?? Platform.isAndroid) {
+      final Directory cache = await _temporaryDirectory();
+      final String path;
+      try {
+        path = uri.toFilePath();
+      } on UnsupportedError {
+        // Un `%2F` dans un segment : aucun fichier de la copie ne s'appelle
+        // ainsi, l'adresse n'est pas la nôtre.
+        return null;
+      }
+      final File file = File(path);
       if (!file.path.startsWith('${cache.path}/received/') ||
           !await file.exists()) {
         return null;
