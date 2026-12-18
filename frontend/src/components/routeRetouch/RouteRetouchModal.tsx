@@ -14,6 +14,7 @@ import {
   Skeleton,
   Stack,
   Text,
+  useMantineTheme,
 } from '@mantine/core'
 import { IconAlertTriangle, IconInfoCircle, IconRefresh } from '@tabler/icons-react'
 import type {
@@ -135,8 +136,12 @@ export function RouteRetouchModal({
   onChoose,
 }: RouteRetouchModalProps) {
   const { t } = useTranslation()
-  const { distance, distanceToDisplay, distanceFromDisplay, config, percent } = useUnits()
+  const { distance, distanceToDisplay, distanceFromDisplay, config, percent, decimalSeparator } =
+    useUnits()
   const isMobile = useMediaMatch('(max-width: 48em)')
+  // The grid's own threshold: on one column the map comes first, as planned (lot 7c §7.2, WEB-201)
+  const theme = useMantineTheme()
+  const twoColumns = useMediaMatch(`(min-width: ${theme.breakpoints.md})`)
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const quotaSpent = isPlannerQuotaSpent(plannerQuota, isPlatformAdmin)
   const bounds = useMemo(() => retouchBounds(offer), [offer])
@@ -290,6 +295,8 @@ export function RouteRetouchModal({
           min={minShown}
           max={maxShown}
           decimalScale={1}
+          // « 5,7 » in French, not « 57 » (WEB-201)
+          decimalSeparator={decimalSeparator}
           rightSection={<Text size="sm">{unitLabel}</Text>}
           rightSectionWidth={36}
           error={
@@ -449,6 +456,20 @@ export function RouteRetouchModal({
     </Stack>
   )
 
+  const form = (
+    <Stack gap="md">
+      {fields}
+      <Button
+        onClick={submit}
+        disabled={!canSubmit}
+        loading={retouch.isFetching && !retouch.isPlaceholder}
+      >
+        {t('routeRetouch.submit')}
+      </Button>
+      {results}
+    </Stack>
+  )
+
   return (
     <Modal
       closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
@@ -473,18 +494,8 @@ export function RouteRetouchModal({
           />
         )}
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-          <Stack gap="md">
-            {fields}
-            <Button
-              onClick={submit}
-              disabled={!canSubmit}
-              loading={retouch.isFetching && !retouch.isPlaceholder}
-            >
-              {t('routeRetouch.submit')}
-            </Button>
-            {results}
-          </Stack>
-          <Box>
+          {twoColumns && form}
+          <Box data-testid="route-retouch-map-box">
             <MapPanelContext.Provider value={mapPanel}>
               <RouteRetouchMap
                 original={original}
@@ -503,6 +514,7 @@ export function RouteRetouchModal({
               />
             </MapPanelContext.Provider>
           </Box>
+          {!twoColumns && form}
         </SimpleGrid>
         {/* Out of the results: on a phone the proposals push them off the screen, and the map follows */}
         {!error && candidates.length > 0 && answer && (

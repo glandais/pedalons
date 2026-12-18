@@ -258,7 +258,8 @@ export function RouteRetouchMap({
         </PedalonsMap>
       )}
 
-      {placing && (
+      {/* Until a finish is placed: the form's help already says another tap moves it (WEB-201) */}
+      {placing && !end && (
         <Paper
           shadow="md"
           withBorder

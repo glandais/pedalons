@@ -207,6 +207,31 @@ describe('RouteRetouchMap legend (WEB-284)', () => {
     vi.useRealTimers()
   })
 
+  it('shows the tap hint until a finish is placed, not after (WEB-201)', () => {
+    const at = (end?: { lat: number; lng: number }) => (
+      <MantineProvider>
+        <RouteRetouchMap
+          original={[
+            [5, 45],
+            [5.3, 45.3],
+          ]}
+          candidates={[]}
+          selected={0}
+          hovered={null}
+          end={end}
+          endSnapM={500}
+          placing
+          onPick={() => undefined}
+          height="400px"
+        />
+      </MantineProvider>
+    )
+    const { rerender, queryByRole } = render(at())
+    expect(queryByRole('status')).not.toBeNull()
+    rerender(at({ lat: 45.2, lng: 5.2 }))
+    expect(queryByRole('status')).toBeNull()
+  })
+
   it('opens on the whole route, then frames the proposals with it (WEB-231)', () => {
     const { rerender } = render(map([]))
     expect(seen.initialViewState).toMatchObject({

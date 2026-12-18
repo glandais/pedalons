@@ -186,7 +186,9 @@ describe('RouteRetouchModal, adjust the distance', () => {
 
   it('refuses a target in the dead zone, with the minimum change', () => {
     renderModal()
-    type('82.9')
+    // The French decimal comma: « 82,9 », not « 829 » (WEB-201)
+    type('82,9')
+    expect(field().value).toBe('82,9')
     expect(screen.getByText(/Visez au moins 1.*km de plus ou de moins/)).toBeTruthy()
     expect(submit().disabled).toBe(true)
   })
@@ -497,5 +499,31 @@ describe('RouteRetouchModal in the ride form (WEB-242)', () => {
     fireEvent.click(screen.getByTestId('retouch-distance-step-5'))
     fireEvent.click(submit())
     expect(await screen.findByRole('button', { name: "Ouvrir dans l'éditeur" })).toBeTruthy()
+  })
+})
+
+describe('RouteRetouchModal, layout (WEB-201)', () => {
+  const mapFirst = () =>
+    !!(
+      screen.getByTestId('map').compareDocumentPosition(field()) & Node.DOCUMENT_POSITION_FOLLOWING
+    )
+
+  it('puts the map above the fields on one column', () => {
+    renderModal()
+    expect(mapFirst()).toBe(true)
+  })
+
+  it('keeps the fields first on two columns', () => {
+    const original = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      ...original(query),
+      matches: query.startsWith('(min-width'),
+    })) as typeof window.matchMedia
+    try {
+      renderModal()
+      expect(mapFirst()).toBe(false)
+    } finally {
+      window.matchMedia = original
+    }
   })
 })
