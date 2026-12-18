@@ -6,6 +6,7 @@ import android.view.KeyEvent
 import fr.pedalons.karoo.support.AppTestBase
 import fr.pedalons.karoo.support.Reply
 import fr.pedalons.karoo.support.ShadowKarooSystemService
+import fr.pedalons.karoo.support.noAnswer
 import fr.pedalons.karoo.support.ok
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -203,6 +204,26 @@ class GpsConnectActivityTest : AppTestBase() {
         compose.waitForIdle()
         assertFalse(gps.isFinishing)
         assertShown("Waiting for Hammerhead…")
+    }
+
+    @Test
+    fun accountReadNeverAnswered_isReadAgain_thenSucceeds() {
+        // API-283: an account read without an answer waits for the next round like any failure;
+        // it used to end the watch, the step left waiting for nothing.
+        signIn()
+        var reads = 0
+        backend.me = {
+            reads++
+            if (reads < 2) noAnswer() else ok("""{"connectedGpsServices":["HAMMERHEAD"]}""")
+        }
+        start()
+        waitForText("Waiting for Hammerhead…")
+        compose.waitUntil(10_000) { meRequests().size == 1 }
+        assertFalse(gps.isFinishing)
+
+        assertEquals(GpsConnectActivity.RESULT_SUCCESS, advanceUntilFinishing())
+        assertEquals(2, meRequests().size)
+        assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
     }
 
     @Test

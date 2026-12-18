@@ -11,6 +11,8 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withTimeout
 
 /** One request as the app sent it. */
 data class RecordedRequest(
@@ -32,6 +34,13 @@ data class RecordedRequest(
 data class Reply(val status: Int = 200, val body: String = "{}")
 
 fun ok(body: String) = Reply(200, body)
+
+/**
+ * No answer, in any endpoint lever: throws at once the `TimeoutCancellationException` the real
+ * `ktor-client-karoo` engine throws once its 10 s are over (docs/LEDGER_*.md API-283) — a timeout
+ * of its own, not a cancellation of the caller, which stays active.
+ */
+suspend fun noAnswer(): Nothing = withTimeout(1) { awaitCancellation() }
 
 /**
  * The Pédalons API as the Karoo sees it: every endpoint is a replaceable (suspending, so a test can
