@@ -8,6 +8,7 @@ import { markdownEditorExtensions } from '@/components/common/tiptap/markdownExt
 import { markdownToEditor } from '@/components/common/tiptap/markdownUtils'
 import {
   TableRails,
+  afterTable,
   posInTableCell,
   runTableCommand,
   selectionTouchesTable,
@@ -489,5 +490,31 @@ describe('the net', () => {
     const before = markdown()
     editor.commands.toggleBulletList()
     expect(markdown()).toBe(before)
+  })
+})
+
+// docs/LEDGER_*.md WEB-315: where an image already uploaded goes when its place has become a cell.
+describe('afterTable', () => {
+  const textPos = (text: string) => {
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.isText && node.text === text) at = pos + 1
+    })
+    return at
+  }
+
+  it('right after the table a cell position is in, before what follows', () => {
+    load(`avant\n\n${TABLE}\n\naprès`)
+    const at = afterTable(editor.state.doc, textPos('c'))
+    expect(at).not.toBeNull()
+    const $at = editor.state.doc.resolve(at!)
+    expect($at.depth).toBe(0)
+    expect($at.nodeBefore?.type.name).toBe('table')
+    expect($at.nodeAfter?.textContent).toBe('après')
+  })
+
+  it('null outside a table', () => {
+    load(`avant\n\n${TABLE}`)
+    expect(afterTable(editor.state.doc, textPos('avant'))).toBeNull()
   })
 })

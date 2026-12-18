@@ -171,24 +171,36 @@ describe('uploadAndInsert while the text changes (WEB-315)', () => {
     expect(blocks()).toEqual([' encore', 'cible', '[une]', '[deux]', 'après'])
   })
 
-  it('inserts nothing once its place is in a cell, says so, and uploads no further image', async () => {
+  /** The paragraph [text] is in made the only cell of a new table. */
+  const wrapInCell = (text: string) => {
+    const { doc, tr, schema } = editor.state
+    tr.wrap(doc.resolve(start(text)).blockRange()!, [
+      { type: schema.nodes.table },
+      { type: schema.nodes.tableRow },
+      { type: schema.nodes.tableHeader },
+    ])
+    editor.view.dispatch(tr)
+  }
+
+  it('goes after the table once its place is in a cell, says so once, and keeps the order', async () => {
     load(`cible\n\n${TABLE}`)
     const pasted = end('cible')
     // The paragraph it was pasted in is made a table's cell.
-    const upload = uploadWhile(() => {
-      const { doc, tr, schema } = editor.state
-      tr.wrap(doc.resolve(pasted).blockRange()!, [
-        { type: schema.nodes.table },
-        { type: schema.nodes.tableRow },
-        { type: schema.nodes.tableHeader },
-      ])
-      editor.view.dispatch(tr)
-    })
-    const onRefused = vi.fn()
-    await uploadAndInsert(editor, pasted, images('une', 'deux'), upload, onRefused)
-    expect(blocks()).toEqual(['table', 'table'])
-    expect(upload).toHaveBeenCalledTimes(1)
-    expect(onRefused).toHaveBeenCalledTimes(1)
+    const upload = uploadWhile(() => wrapInCell('cible'))
+    const onMoved = vi.fn()
+    await uploadAndInsert(editor, pasted, images('une', 'deux'), upload, onMoved)
+    expect(blocks()).toEqual(['table', '[une]', '[deux]', 'table'])
+    expect(upload).toHaveBeenCalledTimes(2)
+    expect(onMoved).toHaveBeenCalledTimes(1)
+  })
+
+  it('goes after the table, before the text that follows it', async () => {
+    load('cible\n\naprès')
+    const upload = uploadWhile(() => wrapInCell('cible'))
+    const onMoved = vi.fn()
+    await uploadAndInsert(editor, end('cible'), images('photo'), upload, onMoved)
+    expect(blocks()).toEqual(['table', '[photo]', 'après'])
+    expect(onMoved).toHaveBeenCalledTimes(1)
   })
 
   it('stops following the text once done, even when an upload throws', async () => {
