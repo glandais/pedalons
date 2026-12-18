@@ -13,7 +13,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../keys.dart';
 import '../../domain/team_page_badge.dart';
-import '../../providers/team_providers.dart';
+import '../../providers/team_change.dart';
 import '../widgets/team_description.dart';
 
 /// A team's About section: its presentation and its free pages.
@@ -63,14 +63,7 @@ class TeamAboutPage extends ConsumerWidget {
     // Le détail de l'équipe porte tout ce que la section affiche : c'est lui
     // qu'on relit. `TeamHomePage` garde l'écran en place pendant l'aller-retour.
     return PdlRefresh(
-      onRefresh: () async {
-        ref.invalidate(teamDetailProvider(team.slug));
-        try {
-          await ref.read(teamDetailProvider(team.slug).future);
-        } catch (_) {
-          // L'échec se rend par l'état d'erreur de l'écran.
-        }
-      },
+      onRefresh: () => rereadTeam(ref, team.slug),
       child: CustomScrollView(
         primary: true,
         slivers: <Widget>[

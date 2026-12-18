@@ -251,7 +251,7 @@ List<TeamSection> buildTeamSections(
 
 /// Index of [kind] in [sections], or `-1` when that section is not visible for
 /// this team — the members section reached by a link while not a member, say.
-/// No chip is then highlighted, which is truer than highlighting another.
+/// `TeamHomePage` then shows the dashboard instead (docs/LEDGER_*.md MOB-258).
 ///
 /// The active section follows the URL because the router names the section of
 /// every team route: no second parsing of the location, and therefore no way
@@ -268,8 +268,19 @@ int indexOfSection(TeamSectionKind kind, List<TeamSection> sections) {
 /// tableau de bord sinon. L'adresse est nue — ni période, ni type, ni vue de
 /// l'Agenda ne passent d'une équipe à l'autre. Pendant du site :
 /// `teamSwitchPath` (`frontend/src/hooks/useNavItems.ts`).
-TeamSection switchTargetSection(TeamDetailDto team, TeamSectionKind current) {
-  final List<TeamSection> sections = buildTeamSections(team);
+///
+/// [platformAdmin] est obligatoire : oublié, il renvoyait un administrateur de
+/// la plateforme d'Annonces ou de Membres au tableau de bord
+/// (docs/LEDGER_*.md MOB-259).
+TeamSection switchTargetSection(
+  TeamDetailDto team,
+  TeamSectionKind current, {
+  required bool platformAdmin,
+}) {
+  final List<TeamSection> sections = buildTeamSections(
+    team,
+    platformAdmin: platformAdmin,
+  );
   final int i = indexOfSection(current, sections);
   // Le tableau de bord est toujours la première section.
   return sections[i < 0 ? 0 : i];

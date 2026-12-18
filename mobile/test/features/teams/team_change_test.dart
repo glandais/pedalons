@@ -1,6 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/features/ads/data/ad_repository.dart';
+import 'package:pedalons/features/ads/domain/ad_filters.dart';
+import 'package:pedalons/features/ads/providers/ad_list_provider.dart';
+import 'package:pedalons/features/calendar/providers/calendar_month_provider.dart';
+import 'package:pedalons/features/feed/providers/publication_feed_provider.dart';
+import 'package:pedalons/features/home/providers/next_ride_provider.dart';
+import 'package:pedalons/features/home/providers/week_events_provider.dart';
+import 'package:pedalons/features/routes/data/route_repository.dart';
+import 'package:pedalons/features/routes/domain/route_filters.dart';
+import 'package:pedalons/features/routes/providers/route_list_provider.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
@@ -129,4 +140,105 @@ void main() {
     expect(teams.teamReads, 3);
     expect(rides.reads, 2);
   });
+
+  // Ledger `MOB-257` : un module coupé retire son contenu de partout.
+  group('les listes déjà chargées', () {
+    late Map<String, int> builds;
+    late ProviderContainer lists;
+
+    setUp(() async {
+      builds = <String, int>{};
+      void count(String name) => builds[name] = (builds[name] ?? 0) + 1;
+      const PublicationFeedKey feed = (
+        teamSlug: null,
+        type: null,
+        search: null,
+        minRole: null,
+        tags: null,
+        when: null,
+        participating: false,
+        datedOnly: false,
+      );
+      const RouteFilters routes = RouteFilters();
+      const AdFilters ads = AdFilters(teamSlug: 'n-peloton');
+      const CalendarMonthKey month = CalendarMonthKey(year: 2026, month: 12);
+      lists = ProviderContainer(
+        retry: (int _, Object _) => null,
+        overrides: [
+          teamRepositoryProvider.overrideWithValue(teams),
+          publicationFeedProvider.overrideWith((ref, key) {
+            count('fil');
+            return _Feed(key);
+          }),
+          calendarMonthProvider.overrideWith((ref, key) async {
+            count('calendrier');
+            return CalendarMonth.empty;
+          }),
+          nextRideProvider.overrideWith((ref) async {
+            count('prochaine sortie');
+            return null;
+          }),
+          weekEventsProvider.overrideWith((ref) async {
+            count('semaine');
+            return const <CalendarEventDto>[];
+          }),
+          routeListProvider.overrideWith((ref, key) {
+            count('parcours');
+            return RouteListNotifier(_NoRoutes(), key);
+          }),
+          adListProvider.overrideWith((ref, key) {
+            count('annonces');
+            return AdListNotifier(_NoAds(), key);
+          }),
+        ],
+      );
+      addTearDown(lists.dispose);
+      lists.listen(publicationFeedProvider(feed), (_, _) {});
+      lists.listen(calendarMonthProvider(month), (_, _) {});
+      lists.listen(nextRideProvider, (_, _) {});
+      lists.listen(weekEventsProvider, (_, _) {});
+      lists.listen(routeListProvider(routes), (_, _) {});
+      lists.listen(adListProvider(ads), (_, _) {});
+      await settle();
+    });
+
+    const List<String> all = <String>[
+      'fil',
+      'calendrier',
+      'prochaine sortie',
+      'semaine',
+      'parcours',
+      'annonces',
+    ];
+
+    test('contenu changé : toutes relues', () async {
+      notifyTeamChanged(lists, 'n-peloton', contentScopeChanged: true);
+      await settle();
+      expect(builds, <String, int>{for (final String n in all) n: 2});
+    });
+
+    test('un simple nom changé : aucune', () async {
+      notifyTeamChanged(lists, 'n-peloton');
+      await settle();
+      expect(builds, <String, int>{for (final String n in all) n: 1});
+    });
+  });
+}
+
+class _NoRoutes implements RouteRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoAds implements AdRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Feed extends PublicationFeedNotifier {
+  _Feed(PublicationFeedKey key) : super(PublicationsClient(Dio()), key);
+
+  @override
+  Future<PageResult<PublicationDto>> fetchPage(int page) async =>
+      const PageResult<PublicationDto>(items: <PublicationDto>[], total: 0);
 }

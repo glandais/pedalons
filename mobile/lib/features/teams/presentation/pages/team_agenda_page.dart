@@ -18,6 +18,7 @@ import '../../../feed/presentation/widgets/publication_feed_view.dart';
 import '../../../rides/presentation/ride_editor_location.dart';
 import '../../../rides/providers/ride_editor_providers.dart';
 import '../../../trips/providers/trip_editor_providers.dart';
+import '../../providers/team_change.dart';
 import '../widgets/team_header.dart';
 import '../widgets/team_sections.dart';
 import '../widgets/team_sections_bar.dart';
@@ -106,11 +107,15 @@ class _TeamAgendaPageState extends ConsumerState<TeamAgendaPage> {
   /// Les types offerts : ceux des modules de l'équipe.
   List<PublicationType?> get _typeOptions => agendaTypeOptions(widget.team);
 
-  /// Le type du lien, s'il est offert : `?type=trip` sur une équipe sans
-  /// voyages s'ouvre sur « Tout », pas sur une chip absente.
-  late PublicationType? _type = _typeOptions.contains(widget.initialType)
-      ? widget.initialType
-      : null;
+  /// Le type choisi, d'abord celui du lien.
+  late PublicationType? _chosenType = widget.initialType;
+
+  /// Le type qui filtre : celui choisi, **s'il est offert**. `?type=trip` sur
+  /// une équipe sans voyages s'ouvre sur « Tout », pas sur une chip absente ;
+  /// de même quand le module est coupé pendant que l'Agenda est ouvert, la
+  /// fiche étant relue toute seule (docs/LEDGER_*.md MOB-257).
+  PublicationType? get _type =>
+      _typeOptions.contains(_chosenType) ? _chosenType : null;
   late AgendaScope _scope = widget.initialScope;
   late AgendaView _view = widget.initialView;
 
@@ -121,9 +126,7 @@ class _TeamAgendaPageState extends ConsumerState<TeamAgendaPage> {
   void didUpdateWidget(TeamAgendaPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialType != oldWidget.initialType) {
-      _type = _typeOptions.contains(widget.initialType)
-          ? widget.initialType
-          : null;
+      _chosenType = widget.initialType;
     }
     if (widget.initialScope != oldWidget.initialScope) {
       _scope = widget.initialScope;
@@ -212,7 +215,7 @@ class _TeamAgendaPageState extends ConsumerState<TeamAgendaPage> {
                     _calendarType(type),
                 ],
                 onTypeChanged: (CalendarTypeFilter next) =>
-                    setState(() => _type = _publicationType(next)),
+                    setState(() => _chosenType = _publicationType(next)),
                 registeredOnly: _scope == AgendaScope.participating,
                 onClearRegisteredOnly: () =>
                     setState(() => _scope = AgendaScope.all),
@@ -249,7 +252,9 @@ class _TeamAgendaPageState extends ConsumerState<TeamAgendaPage> {
         rows: view == AgendaView.rows,
         typeOptions: _typeOptions,
         selectedType: _type,
-        onTypeChanged: (PublicationType? next) => setState(() => _type = next),
+        onTypeChanged: (PublicationType? next) =>
+            setState(() => _chosenType = next),
+        onRefreshExtras: () => rereadTeam(ref, slug),
         datedSections: true,
         datedOnly: true,
         selectedPeriod: _scope,

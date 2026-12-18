@@ -15,8 +15,11 @@ import 'package:pedalons/features/changes/sse_parser.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
+import 'package:pedalons/features/teams/data/team_repository.dart';
+import 'package:pedalons/features/teams/providers/team_providers.dart';
 
 import '../rides/ride_fixtures.dart';
+import '../teams/team_fixtures.dart';
 
 /// Le cycle de vie du canal de changements (ledger `MOB-210`), sur un flux
 /// simulé : un événement invalide, la fin du flux rouvre, `paused` ferme,
@@ -79,12 +82,33 @@ class _CountingRides implements RideRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _CountingTeams implements TeamRepository {
+  int teamCalls = 0;
+  int myTeamsCalls = 0;
+
+  @override
+  Future<TeamDetailDto> getTeam(String slug) async {
+    teamCalls++;
+    return fixtureTeam(slug: slug);
+  }
+
+  @override
+  Future<List<TeamDetailDto>> getMyTeams() async {
+    myTeamsCalls++;
+    return const <TeamDetailDto>[];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const RideKey key = RideKey(teamSlug: 'n-peloton', rideSlug: 'np-665');
 
   late List<StreamController<SseEvent>> streams;
   late _CountingRides rides;
+  late _CountingTeams teams;
   late ProviderContainer container;
   late _Auth auth;
   late DateTime clock;
@@ -101,6 +125,7 @@ void main() {
   }) async {
     streams = <StreamController<SseEvent>>[];
     rides = _CountingRides();
+    teams = _CountingTeams();
     clock = DateTime(2026, 12, 9, 10);
     container = ProviderContainer(
       overrides: [
@@ -108,6 +133,7 @@ void main() {
           (Ref ref) => auth = _Auth(ref, signedIn: signedIn),
         ),
         rideRepositoryProvider.overrideWithValue(rides),
+        teamRepositoryProvider.overrideWithValue(teams),
         changeBatchWindowProvider.overrideWithValue(batch),
         changeStreamClockProvider.overrideWithValue(() => clock),
         changeStreamOpenerProvider.overrideWithValue((CancelToken _) async {
@@ -213,6 +239,32 @@ void main() {
     expect(streams.last.hasListener, isTrue);
     expect(rides.detailCalls, before + 1);
   });
+
+  // Ledger `MOB-257` : un module coupé depuis le site se voit au retour.
+  test(
+    'le retour au premier plan relit l\'équipe ouverte et « Mes équipes »',
+    () async {
+      await boot();
+      container.listen(teamDetailProvider('n-peloton'), (_, _) {});
+      container.listen(myTeamsProvider, (_, _) {});
+      await settle();
+      expect((teams.teamCalls, teams.myTeamsCalls), (1, 1));
+
+      final WidgetsBinding binding = WidgetsBinding.instance;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await settle();
+      expect((teams.teamCalls, teams.myTeamsCalls), (1, 1));
+
+      clock = clock.add(const Duration(minutes: 1));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle();
+      expect((teams.teamCalls, teams.myTeamsCalls), (2, 2));
+    },
+  );
 
   test('un aller-retour, même bref, en arrière-plan relit : l\'app n\'a rien entendu pendant (MOB-237)', () async {
     await boot();

@@ -80,7 +80,9 @@ class PostEditorPage extends ConsumerWidget {
     final AsyncValue<TeamDetailDto> team = ref.watch(
       teamDetailProvider(teamSlug),
     );
-    final Object? teamError = team.error;
+    // Une relecture qui échoue sous un formulaire ouvert ne le démonte pas
+    // (docs/LEDGER_*.md MOB-257).
+    final Object? teamError = team.hasValue ? null : team.error;
     if (teamError != null) {
       return loadError(
         teamError,

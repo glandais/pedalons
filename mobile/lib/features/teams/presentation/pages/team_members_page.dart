@@ -19,6 +19,7 @@ import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../moderation/presentation/moderation_menu.dart';
 import '../../domain/member_filters.dart';
+import '../../providers/team_change.dart';
 import '../../providers/team_members_provider.dart';
 
 /// Le trombinoscope d'une équipe.
@@ -122,7 +123,10 @@ class _TeamMembersPageState extends ConsumerState<TeamMembersPage> {
     );
 
     return PdlRefresh(
-      onRefresh: notifier.refresh,
+      onRefresh: () => Future.wait<void>(<Future<void>>[
+        notifier.refresh(),
+        rereadTeam(ref, widget.teamSlug),
+      ]),
       child: CustomScrollView(
         key: PageStorageKey<String>('members-${widget.teamSlug}'),
         primary: true,

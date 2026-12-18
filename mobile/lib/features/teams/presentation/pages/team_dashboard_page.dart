@@ -17,10 +17,10 @@ import '../../../../core/utils/api_error_handler.dart';
 import '../../../../keys.dart';
 import '../../../rides/presentation/ride_editor_location.dart';
 import '../../../routes/presentation/route_create_actions.dart';
+import '../../providers/team_change.dart';
 import '../../providers/team_dashboard_provider.dart';
 import '../../providers/team_past_rides_provider.dart';
 import '../../providers/team_permission_providers.dart';
-import '../../providers/team_providers.dart';
 import '../widgets/dashboard/dashboard_admin.dart';
 import '../widgets/dashboard/dashboard_first_steps.dart';
 import '../widgets/dashboard/dashboard_content.dart';
@@ -68,12 +68,12 @@ class TeamDashboardPage extends ConsumerWidget {
     );
 
     return PdlRefresh(
-      onRefresh: () {
-        // L'en-tête lit l'équipe, pas le tableau de bord : « Rejoindre » ou
-        // « Équipe complète » se relisent aussi (docs/LEDGER_*.md MOB-211).
-        ref.invalidate(teamDetailProvider(team.slug));
-        return ref.refresh(teamDashboardProvider(team.slug).future);
-      },
+      // L'en-tête lit l'équipe, pas le tableau de bord : « Rejoindre » ou
+      // « Équipe complète » se relisent aussi (docs/LEDGER_*.md MOB-211).
+      onRefresh: () => Future.wait<void>(<Future<void>>[
+        ref.refresh(teamDashboardProvider(team.slug).future),
+        rereadTeam(ref, team.slug),
+      ]),
       child: CustomScrollView(
         // Défileur primaire de la route : le tap sur la barre d'état remonte
         // en haut, et le geste de rafraîchissement marche sur une page courte.

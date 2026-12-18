@@ -14,8 +14,15 @@ void main() {
 
   final TeamDetailDto member = fixtureTeam(slug: 'pilat', role: 'MEMBER');
 
-  String target(TeamDetailDto team, TeamSectionKind current) =>
-      switchTargetSection(team, current).currentPath;
+  String target(
+    TeamDetailDto team,
+    TeamSectionKind current, {
+    bool platformAdmin = false,
+  }) => switchTargetSection(
+    team,
+    current,
+    platformAdmin: platformAdmin,
+  ).currentPath;
 
   test('le tableau de bord reste le tableau de bord', () {
     expect(target(member, TeamSectionKind.dashboard), Paths.team('pilat'));
@@ -78,6 +85,33 @@ void main() {
         TeamSectionKind.members,
       ),
       Paths.teamMembers('pilat'),
+    );
+  });
+
+  // Ledger `MOB-259`.
+  test('un admin de plateforme garde Annonces et Membres, sans être membre ni '
+      'organiser', () {
+    for (final TeamDetailDto team in <TeamDetailDto>[
+      fixtureTeam(slug: 'pilat'),
+      member,
+    ]) {
+      expect(
+        target(team, TeamSectionKind.ads, platformAdmin: true),
+        Paths.teamAds('pilat'),
+      );
+      expect(
+        target(team, TeamSectionKind.members, platformAdmin: true),
+        Paths.teamMembers('pilat'),
+      );
+    }
+    // Son rôle ne rouvre pas un module coupé.
+    expect(
+      target(
+        member.copyWith(enableAds: false),
+        TeamSectionKind.ads,
+        platformAdmin: true,
+      ),
+      Paths.team('pilat'),
     );
   });
 

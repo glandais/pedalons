@@ -13,6 +13,7 @@ import 'package:pedalons/features/posts/data/post_repository.dart';
 import 'package:pedalons/features/posts/presentation/pages/post_editor_page.dart';
 import 'package:pedalons/features/tags/providers/team_tags_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
+import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,8 +71,15 @@ class _StubTeams implements TeamRepository {
 
   final TeamDetailDto team;
 
+  /// Les lectures de la fiche après la première échouent.
+  static bool failRereads = false;
+  int _reads = 0;
+
   @override
-  Future<TeamDetailDto> getTeam(String slug) async => team;
+  Future<TeamDetailDto> getTeam(String slug) async {
+    if (failRereads && _reads++ > 0) throw StateError('réseau coupé');
+    return team;
+  }
 
   @override
   Future<List<TeamDetailDto>> getMyTeams() async =>
@@ -161,6 +169,29 @@ void main() {
     router.push('/editor');
     await settle(tester);
   }
+
+  // Ledger `MOB-257` : la fiche se relit toute seule au retour au premier plan.
+  testWidgets('une relecture de l\'équipe en échec garde la saisie', (
+    WidgetTester tester,
+  ) async {
+    _StubTeams.failRereads = true;
+    addTearDown(() => _StubTeams.failRereads = false);
+    await open(tester, posts: _StubPosts());
+    await tester.enterText(
+      find.byKey(keys.postEditor.nameField),
+      'Retour du dimanche',
+    );
+
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(PostEditorPage)),
+    );
+    container.invalidate(teamDetailProvider('n-peloton'));
+    await settle(tester);
+
+    expect(container.read(teamDetailProvider('n-peloton')).hasError, isTrue);
+    expect(find.byKey(keys.postEditor.loadError), findsNothing);
+    expect(find.text('Retour du dimanche'), findsOneWidget);
+  });
 
   testWidgets('un simple membre lit un refus, pas un formulaire', (
     WidgetTester tester,

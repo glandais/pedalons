@@ -18,6 +18,7 @@ import '../../../tags/providers/team_tags_provider.dart';
 import '../../../teams/presentation/widgets/publication_card.dart';
 import '../../../teams/presentation/widgets/team_sections.dart';
 import '../../../teams/providers/team_providers.dart';
+import '../../providers/feed_type_options.dart';
 import '../../providers/publication_feed_provider.dart';
 
 /// A publication feed: search, type chips, infinite scroll, pull-to-refresh
@@ -89,6 +90,10 @@ class PublicationFeedView extends ConsumerStatefulWidget {
 
   /// Les types proposés en chips, `null` valant « Tout ». Vide : pas de chip
   /// de type du tout — les Publications, dont le type est [selectedType].
+  ///
+  /// Un type choisi qui n'y est plus (le module coupé, la portée changée) vaut
+  /// « Tout » **sans être effacé** : un filtre sans puce resterait actif sans
+  /// se voir, et il revient avec sa puce (docs/LEDGER_*.md MOB-256).
   final List<PublicationType?> typeOptions;
 
   /// Le type **piloté par l'appelant**, quand [onTypeChanged] est donné.
@@ -178,14 +183,6 @@ class PublicationFeedView extends ConsumerStatefulWidget {
   ConsumerState<PublicationFeedView> createState() =>
       _PublicationFeedViewState();
 }
-
-/// Les chips de type du fil d'accueil : Tout, Sorties, Publications, Voyages.
-const List<PublicationType?> kFeedTypeOptions = <PublicationType?>[
-  null,
-  PublicationType.ride,
-  PublicationType.post,
-  PublicationType.trip,
-];
 
 class _PublicationFeedViewState extends ConsumerState<PublicationFeedView> {
   /// La clé des providers de filtres de ce fil.
@@ -297,9 +294,14 @@ class _PublicationFeedViewState extends ConsumerState<PublicationFeedView> {
       if (previous != next) _scrollToTop();
     });
 
+    final PublicationType? sharedType = ref.watch(
+      publicationFeedTypeProvider(_scope),
+    );
     final PublicationType? type = _typeControlled || widget.typeOptions.isEmpty
         ? widget.selectedType
-        : ref.watch(publicationFeedTypeProvider(_scope));
+        : widget.typeOptions.contains(sharedType)
+        ? sharedType
+        : null;
     final search = ref.watch(publicationFeedSearchProvider(_scope));
     // La portée n'existe que sur le fil d'accueil : un fil d'équipe *est* déjà
     // une portée.

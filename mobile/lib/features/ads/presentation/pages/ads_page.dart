@@ -14,6 +14,7 @@ import '../../../../core/utils/api_error_handler.dart';
 import '../../../../keys.dart';
 import '../../../tags/presentation/tag_filter.dart';
 import '../../../tags/providers/team_tags_provider.dart';
+import '../../../teams/providers/team_change.dart';
 import '../../domain/ad_filters.dart';
 import '../../providers/ad_list_provider.dart';
 import '../../providers/ad_providers.dart';
@@ -76,7 +77,10 @@ class _AdsPageState extends ConsumerState<AdsPage> {
     final AdListNotifier notifier = ref.read(adListProvider(filters).notifier);
 
     return PdlRefresh(
-      onRefresh: notifier.refresh,
+      onRefresh: () => Future.wait<void>(<Future<void>>[
+        notifier.refresh(),
+        rereadTeam(ref, widget.teamSlug),
+      ]),
       child: CustomScrollView(
         key: PageStorageKey<String>('ads-list-${widget.teamSlug}'),
         primary: true,
