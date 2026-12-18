@@ -23,6 +23,7 @@ import '../../../../core/widgets/detail_section.dart';
 import '../../../../core/widgets/detail_stat_tiles.dart';
 import '../../../../core/widgets/markdown_content.dart';
 import '../../../../core/widgets/media_attachments.dart';
+import '../../../../core/widgets/stable_section_sliver.dart';
 import '../../../../core/widgets/team_banner.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
@@ -48,8 +49,8 @@ import '../../providers/trip_stage_selection_provider.dart';
 import '../../providers/trip_weather_provider.dart';
 import '../widgets/stage_card.dart';
 import '../widgets/trip_manage_menu.dart';
-import '../widgets/trip_elevation.dart';
 import '../widgets/trip_map.dart';
+import '../widgets/trip_route_section.dart';
 
 /// L'écran du voyage, **le même pour une ou plusieurs étapes** (ledger
 /// `MOB-134`, lot 9, KIT §8, maquettes `voyage-etapes-mobile-cible`,
@@ -388,30 +389,17 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
               child: DetailStatTiles(key: keys.trip.statTiles, tiles: tiles),
             ),
           ),
+        // « Parcours » : la section de toutes les vues (ledger `MOB-261`),
+        // ici sur « Tous ».
         if (TripMap.shows(trip))
-          SliverToBoxAdapter(
-            child: KeyedSubtree(
-              key: keys.trip.routeSection,
-              child: DetailSection(
-                title: 'rides.routeSection.title'.tr(),
-                bleed: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    TripMap(
-                      tripKey: tripKey,
-                      trip: trip,
-                      selectedStageId: selected,
-                      onSelect: select,
-                    ),
-                    Padding(
-                      padding: block(),
-                      child: TripElevationSection(tripKey: tripKey, trip: trip),
-                    ),
-                  ],
-                ),
-              ),
+          stableSectionSliver(
+            id: 'tripRouteSectionSliver',
+            key: keys.trip.routeSection,
+            section: TripRouteSection(
+              tripKey: tripKey,
+              trip: trip,
+              selectedStageId: selected,
+              onSelect: select,
             ),
           ),
         if (_ownRoute case final RouteKey route)

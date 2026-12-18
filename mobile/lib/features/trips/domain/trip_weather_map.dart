@@ -128,3 +128,20 @@ void listenTripMapWindMode(
     }
   });
 }
+
+/// Les modes de la carte d'une étape choisie sur la page du voyage (ledger
+/// `MOB-261`) — ceux de son interrupteur, de son plein écran et de son profil :
+/// la pente toujours, le revêtement quand [route] (sa géométrie, chargée) l'a,
+/// Météo et Difficulté quand [legs] ([tripMapWindLegs]) porte une prévision de
+/// l'étape. Une étape sans parcours n'a que la pente : pas d'interrupteur.
+List<RouteColorBy> tripStageColorModes(
+  TripStageDto stage,
+  RouteDetailDto? route,
+  Map<String, WeatherLegDto> legs,
+) {
+  if (stage.route == null) return const <RouteColorBy>[RouteColorBy.grade];
+  return routeColorModes(
+    surfaces: route != null && hasTrackSurfaces(route.tracks),
+    wind: legs.containsKey(stage.id),
+  );
+}
