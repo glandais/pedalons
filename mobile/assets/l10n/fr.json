@@ -2604,6 +2604,10 @@
         "title": "Administrer vos équipes en votre nom",
         "description": "Là où vous administrez : réglages, pages, étiquettes ; créer une équipe",
         "short": "Administration"
+      },
+      "unknown": {
+        "title": "Une autre autorisation",
+        "description": "Cette version de l'app ne sait pas la décrire. Mettez l'app à jour pour savoir ce qu'elle ouvre avant d'autoriser."
       }
     },
     "returning": {

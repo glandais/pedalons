@@ -47,6 +47,10 @@ class OAuthConsentKeys {
   Key scope(OAuthScope scope) => _OAuthConsentKey('scope_${scope.json}');
   Key scopeNew(OAuthScope scope) => _OAuthConsentKey('scopeNew_${scope.json}');
 
+  /// La ligne générique des scopes que cette version de l'app ne sait pas
+  /// nommer, une seule quel que soit leur nombre (docs/LEDGER_*.md MOB-248).
+  final scopeUnknown = const _OAuthConsentKey('scopeUnknown');
+
   /// Ce que l'application ne pourra jamais faire, et ce que Pédalons retient.
   final limits = const _OAuthConsentKey('limits');
   final remember = const _OAuthConsentKey('remember');

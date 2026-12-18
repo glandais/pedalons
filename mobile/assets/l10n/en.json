@@ -2604,6 +2604,10 @@
         "title": "Administer your teams on your behalf",
         "description": "Where you administer: settings, pages, tags; create a team",
         "short": "Administer"
+      },
+      "unknown": {
+        "title": "Another permission",
+        "description": "This version of the app cannot describe it. Update the app to see what it opens before authorizing."
       }
     },
     "returning": {

@@ -298,8 +298,68 @@ void main() {
     expect(find.byKey(keys.oauth.unknownClient), findsOneWidget);
     expect(find.text('Application inconnue'), findsOneWidget);
     expect(find.byKey(keys.oauth.authorizeButton), findsNothing);
+    // Rien de ce que le lien prétend n'est repris : ni question, ni
+    // identifiant, ni liste d'autorisations.
+    expect(find.byKey(keys.oauth.question), findsNothing);
+    expect(find.byKey(keys.oauth.clientId), findsNothing);
+    expect(find.byKey(keys.oauth.scopeList), findsNothing);
+    expect(find.textContaining('Mon appli'), findsNothing);
     expect(launched, isEmpty);
   });
+
+  testWidgets('client connu : son nom et ses scopes en clair', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, _FakeOAuth(response: 'x'));
+
+    expect(
+      find.text(
+        'L\'application « Mon appli » demande à accéder au compte Léa.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(keys.oauth.scopeList), findsOneWidget);
+    expect(find.byKey(keys.oauth.scope(OAuthScope.openid)), findsOneWidget);
+    expect(find.byKey(keys.oauth.scope(OAuthScope.read)), findsOneWidget);
+    expect(find.text('Vous reconnaître'), findsOneWidget);
+    expect(find.text('Lire vos équipes'), findsOneWidget);
+    expect(find.byKey(keys.oauth.scopeUnknown), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is Text && (w.data ?? '').startsWith('oauth.scopes.'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'un scope sans libellé : la ligne générique, et Autoriser reste possible',
+    (WidgetTester tester) async {
+      const String serverRedirect =
+          'https://app.example.org/callback?from=x&code=c0d3&state=a+b';
+      final _FakeOAuth oauth = _FakeOAuth(
+        response: serverRedirect,
+        description: _described.copyWith(
+          scopes: <OAuthScope>[OAuthScope.openid, OAuthScope.$unknown],
+          newScopes: <OAuthScope>[OAuthScope.openid, OAuthScope.$unknown],
+        ),
+      );
+      await open(tester, oauth, location: '${_link()}&scope=openid+futur');
+
+      expect(find.byKey(keys.oauth.scope(OAuthScope.openid)), findsOneWidget);
+      expect(find.byKey(keys.oauth.scopeUnknown), findsOneWidget);
+      expect(find.text('Une autre autorisation'), findsOneWidget);
+      // Le nom brut tiré du lien n'est jamais montré.
+      expect(find.textContaining('futur'), findsNothing);
+      expect(button(tester, keys.oauth.authorizeButton).onPressed, isNotNull);
+
+      await tester.tap(find.byKey(keys.oauth.authorizeButton));
+      await settle(tester);
+
+      expect(oauth.calls.single.scope, 'openid futur');
+      expect(launched, <Uri>[Uri.parse(serverRedirect)]);
+    },
+  );
 
   testWidgets('adresse non enregistrée : dit sur place', (
     WidgetTester tester,

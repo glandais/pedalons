@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:pedalons/core/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
@@ -84,12 +87,94 @@ void main() {
     expect(find.text('NOUVEAU'), findsNothing);
   });
 
-  testWidgets('une valeur inconnue de cette version n\'est pas montrée', (
-    WidgetTester tester,
-  ) async {
-    await pump(tester, <OAuthScope>[OAuthScope.openid, OAuthScope.$unknown]);
+  testWidgets('un scope sans libellé : une ligne générique, jamais une clé '
+      'brute', (WidgetTester tester) async {
+    await pump(tester, <OAuthScope>[OAuthScope.$unknown, OAuthScope.openid]);
 
     expect(find.byKey(keys.oauth.scope(OAuthScope.openid)), findsOneWidget);
-    expect(find.byKey(keys.oauth.scope(OAuthScope.$unknown)), findsNothing);
+    expect(find.byKey(keys.oauth.scopeUnknown), findsOneWidget);
+    expect(find.text('Une autre autorisation'), findsOneWidget);
+    expect(
+      find.text(
+        'Cette version de l\'app ne sait pas la décrire. Mettez l\'app à jour '
+        'pour savoir ce qu\'elle ouvre avant d\'autoriser.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is Text && (w.data ?? '').startsWith('oauth.scopes.'),
+      ),
+      findsNothing,
+    );
+    // En fin de liste, après les scopes nommés, quel que soit l'ordre reçu.
+    expect(
+      tester.getTopLeft(find.byKey(keys.oauth.scopeUnknown)).dy,
+      greaterThan(
+        tester.getTopLeft(find.byKey(keys.oauth.scope(OAuthScope.openid))).dy,
+      ),
+    );
+  });
+
+  testWidgets('deux scopes sans libellé : une seule ligne', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, <OAuthScope>[
+      OAuthScope.$unknown,
+      OAuthScope.read,
+      OAuthScope.$unknown,
+    ]);
+
+    expect(find.byKey(keys.oauth.scopeUnknown), findsOneWidget);
+    expect(find.text('Une autre autorisation'), findsOneWidget);
+  });
+
+  testWidgets('un scope sans libellé ajouté à un accord : « Nouveau »', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      <OAuthScope>[OAuthScope.openid, OAuthScope.$unknown],
+      <OAuthScope>[OAuthScope.$unknown],
+    );
+
+    expect(
+      find.byKey(keys.oauth.scopeNew(OAuthScope.$unknown)),
+      findsOneWidget,
+    );
+    expect(find.byKey(keys.oauth.scopeNew(OAuthScope.openid)), findsNothing);
+    expect(find.text('NOUVEAU'), findsOneWidget);
+  });
+
+  test('chaque scope a ses libellés en français et en anglais', () {
+    for (final String lang in <String>['fr', 'en']) {
+      final Map<String, dynamic> data = json.decode(
+        File('assets/l10n/$lang.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final Map<String, dynamic> scopes =
+          (data['oauth'] as Map<String, dynamic>)['scopes']
+              as Map<String, dynamic>;
+      final List<(String, bool)> expected = <(String, bool)>[
+        for (final OAuthScope s in OAuthScope.$valuesDefined)
+          (oauthScopeKey(s)!, true),
+        ('unknown', false),
+      ];
+      for (final (String key, bool hasShort) in expected) {
+        final Map<String, dynamic>? entry =
+            scopes[key] as Map<String, dynamic>?;
+        expect(entry, isNotNull, reason: '$lang $key');
+        for (final String field in <String>[
+          'title',
+          'description',
+          if (hasShort) 'short',
+        ]) {
+          expect(
+            entry![field],
+            allOf(isA<String>(), isNotEmpty),
+            reason: '$lang oauth.scopes.$key.$field',
+          );
+        }
+      }
+    }
   });
 }
