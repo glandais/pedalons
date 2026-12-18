@@ -18,6 +18,8 @@ import { paths } from '@/config/paths'
 import { useAuthStore } from '@/store/authStore'
 import { isPasskeySupported, registerNewPasskey } from '@/lib/passkeys'
 import { apiErrorCode } from '@/lib/apiError'
+import { readSiteHint } from '@/lib/centralSignIn'
+import { useTeamSiteRestart } from '@/components/auth/useTeamSiteRestart'
 import type { CentralContinuationDto, MyInvitationDto } from '@/api/dto'
 import { listMyInvitations } from '@/api/endpoints/invitations/invitations'
 import { useAcceptPendingInvitation } from '@/components/team/useAcceptPendingInvitation'
@@ -65,6 +67,14 @@ export function VerifyEmailPage() {
   const [invitations, setInvitations] = useState<MyInvitationDto[]>([])
   const { acceptInvitation, isPending: isAccepting } = useAcceptPendingInvitation()
   const hasRead = useRef(false)
+  // Asked from a team site: a dead link still offers to go back there (docs/LEDGER_*.md API-291).
+  // A dead sign-up starts again there; an address already taken signs in there.
+  const site = readSiteHint(searchParams.toString())
+  const restart = useTeamSiteRestart(
+    site,
+    state === 'error' ? 'register' : undefined,
+    state === 'error' || state === 'emailTaken'
+  )
 
   const form = useForm({
     initialValues: { password: '', confirmPassword: '' },
@@ -349,7 +359,27 @@ export function VerifyEmailPage() {
               ? t('auth.verifyEmail.emailChanged.taken')
               : t('auth.verifyEmail.error.message')
           }
-          actions={toLogin}
+          actions={
+            restart ? (
+              <>
+                <Button
+                  component="a"
+                  href={restart.url}
+                  fullWidth
+                  data-testid="restart-on-team-site"
+                >
+                  {state === 'emailTaken'
+                    ? t('auth.verifyEmail.error.signInOnSite', { site: restart.siteName })
+                    : t('auth.verifyEmail.error.signUpOnSite', { site: restart.siteName })}
+                </Button>
+                <Button component={PrefetchLink} to={paths.login()} fullWidth variant="subtle">
+                  {t('auth.verifyEmail.success.login')}
+                </Button>
+              </>
+            ) : (
+              toLogin
+            )
+          }
         />
       )
   }

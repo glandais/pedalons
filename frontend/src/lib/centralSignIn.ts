@@ -122,7 +122,8 @@ export interface CentralContext {
   state: string
   codeChallenge: string
   next: string
-  mode?: 'register'
+  /** `forgot`: `CentralLoginPage` hands over to the forgotten-password form (docs/LEDGER_*.md API-291). */
+  mode?: 'register' | 'forgot'
 }
 
 const CLIENT_ID = /^alias:[0-9a-z]{13}$/
@@ -144,6 +145,7 @@ export function readCentralContext(search: string): CentralContext | null {
     codeChallenge,
     next: safeNextPath(params.get('next')) ?? '/',
     ...(params.get('mode') === 'register' && { mode: 'register' as const }),
+    ...(params.get('mode') === 'forgot' && { mode: 'forgot' as const }),
   }
 }
 
@@ -158,6 +160,23 @@ export function centralQuery(ctx: CentralContext): string {
   })
   if (ctx.mode) params.set('mode', ctx.mode)
   return params.toString()
+}
+
+/** The context without its mode: what a page reached from the sign-in screen links back with. */
+export function withoutMode(ctx: CentralContext): CentralContext {
+  const rest = { ...ctx }
+  delete rest.mode
+  return rest
+}
+
+/**
+ * The `site` hint of an e-mailed link (`alias:<tsid>`, docs/LEDGER_*.md API-291), or null when it
+ * is absent or malformed. It names the team site the request came from, never a path: the page of a
+ * dead link asks `GET /api/auth/central/restart` where to start again there.
+ */
+export function readSiteHint(search: string): string | null {
+  const site = new URLSearchParams(search).get('site')
+  return site !== null && CLIENT_ID.test(site) ? site : null
 }
 
 /** What a sign-up or a password reset sends so the e-mailed link leads back to the team site. */

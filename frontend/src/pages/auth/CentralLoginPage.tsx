@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
@@ -21,7 +21,7 @@ import {
   useCentralSignInRequest,
 } from '@/api/endpoints/authentication/authentication'
 import { apiErrorCode, apiErrorStatus } from '@/lib/apiError'
-import { centralQuery, centralReturnOf, readCentralContext } from '@/lib/centralSignIn'
+import { centralQuery, centralReturnOf, readCentralContext, withoutMode } from '@/lib/centralSignIn'
 
 /**
  * A long name or a narrow phone: the label wraps instead of running out of the card (seen on a
@@ -63,7 +63,13 @@ export function CentralLoginPage() {
       : undefined,
     {
       // The page renders every error itself: no toast, no retry, nothing kept.
-      query: { enabled: ctx !== null, retry: false, staleTime: Infinity, gcTime: 0 },
+      // Nothing to read when the page hands over to the forgotten-password form (API-291).
+      query: {
+        enabled: ctx !== null && (ctx.mode !== 'forgot' || isAuthenticated),
+        retry: false,
+        staleTime: Infinity,
+        gcTime: 0,
+      },
       request: { skipErrorToast: true },
     }
   )
@@ -96,6 +102,14 @@ export function CentralLoginPage() {
   )
 
   if (!ctx || invalid) return invalidCard
+
+  // « Demander un nouveau lien sur … » of a dead reset link: straight to the forgotten-password
+  // form, its context without the mode, so that its « Retour » comes back to the sign-in form
+  // (docs/LEDGER_*.md API-291). Not when signed in here, which a reset just did: that form is closed
+  // to a member and would lead to this site's home, « Continuer » leads to the team's.
+  if (ctx.mode === 'forgot' && !isLoading && !isAuthenticated) {
+    return <Navigate replace to={`${paths.forgotPassword()}?${centralQuery(withoutMode(ctx))}`} />
+  }
 
   if (request.isPending || isLoading) {
     return (
@@ -198,7 +212,7 @@ export function CentralLoginPage() {
     <TransactionalCardShell data-testid="central-login-form">
       <Stack>
         <LoginForm
-          initialMode={ctx.mode ?? 'login'}
+          initialMode={ctx.mode === 'register' ? 'register' : 'login'}
           title={t('auth.central.loginTitle', { siteName })}
           subtitle={t('auth.central.loginSubtitle', { appName, siteHost })}
           titleOrder={1}

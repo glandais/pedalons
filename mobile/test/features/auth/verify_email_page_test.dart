@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:pedalons/features/auth/data/auth_repository.dart';
 import 'package:pedalons/features/auth/domain/auth_state.dart';
 import 'package:pedalons/features/auth/presentation/pages/verify_email_page.dart';
 import 'package:pedalons/features/auth/providers/auth_provider.dart';
+import 'package:pedalons/features/auth/presentation/widgets/continue_to_team_site.dart';
 import 'package:pedalons/features/auth/services/passkey_service.dart';
 import 'package:pedalons/keys.dart';
 
@@ -23,7 +25,30 @@ import '../../support/localization.dart';
 /// lien : rien n'est activé tant que le mot de passe n'est pas choisi
 /// (docs/LEDGER_*.md SEC-9 et SEC-24).
 class _FakeAuthRepository implements AuthRepository {
-  _FakeAuthRepository({this.preview, this.activation});
+  _FakeAuthRepository({
+    this.preview,
+    this.activation,
+    this.previewError,
+    this.restart,
+  });
+
+  /// L'erreur de l'aperçu quand il échoue ; par défaut, une exception nue.
+  final Object? previewError;
+
+  /// La réponse de `restart` (docs/LEDGER_*.md API-291) ; nulle, il échoue.
+  final CentralContinuationDto? restart;
+  final List<(String, String?)> restartAsked = <(String, String?)>[];
+
+  @override
+  Future<CentralContinuationDto> restartOnTeamSite(
+    String site,
+    String? mode,
+  ) async {
+    restartAsked.add((site, mode));
+    final CentralContinuationDto? answer = restart;
+    if (answer == null) throw Exception('404');
+    return answer;
+  }
 
   /// La réponse de l'aperçu ; nulle, il échoue.
   final EmailLinkPreviewResponse? preview;
@@ -38,7 +63,7 @@ class _FakeAuthRepository implements AuthRepository {
   Future<EmailLinkPreviewResponse> previewEmailLink(String token) async {
     previewed.add(token);
     final EmailLinkPreviewResponse? response = preview;
-    if (response == null) throw Exception('lien expiré');
+    if (response == null) throw previewError ?? Exception('lien expiré');
     return response;
   }
 
@@ -87,12 +112,15 @@ void main() {
     WidgetTester tester,
     _FakeAuthRepository repository, {
     String? token,
+    String? site,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authRepositoryProvider.overrideWithValue(repository)],
         child: MaterialApp(
-          home: _AuthListener(child: VerifyEmailPage(token: token)),
+          home: _AuthListener(
+            child: VerifyEmailPage(token: token, site: site),
+          ),
         ),
       ),
     );
@@ -115,6 +143,76 @@ void main() {
       expect(find.byKey(keys.login.verifyBackToLoginButton), findsOneWidget);
     },
   );
+
+  group('un lien mort demandé depuis le site d\'une équipe (API-291)', () {
+    const CentralContinuationDto restart = CentralContinuationDto(
+      siteName: 'Les Rouleurs',
+      url: 'https://rouleurs.example/api/auth/central/start?next=%2F',
+    );
+    const String site = 'alias:0kx2a3b4c5d6e';
+
+    testWidgets('propose de recommencer l\'inscription sur ce site', (
+      WidgetTester tester,
+    ) async {
+      final List<Uri> opened = <Uri>[];
+      debugLinkOpener = (Uri url) async {
+        opened.add(url);
+        return true;
+      };
+      addTearDown(() => debugLinkOpener = null);
+      final _FakeAuthRepository repository = _FakeAuthRepository(
+        restart: restart,
+      );
+
+      await open(tester, repository, token: 't0k3n', site: site);
+      await tester.pump(const Duration(milliseconds: 10));
+
+      expect(repository.restartAsked, <(String, String?)>[(site, 'register')]);
+      // Ce fichier ne charge pas les traductions : la clé fait foi.
+      expect(find.text('auth.restartOnSite.signUp'), findsOneWidget);
+      expect(find.byKey(keys.login.verifyBackToLoginButton), findsOneWidget);
+
+      await tester.tap(find.byKey(keys.login.restartOnSiteButton));
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(opened, <Uri>[Uri.parse(restart.url)]);
+    });
+
+    testWidgets('une adresse déjà prise : se connecter sur ce site', (
+      WidgetTester tester,
+    ) async {
+      final RequestOptions options = RequestOptions(path: '/');
+      final _FakeAuthRepository repository = _FakeAuthRepository(
+        restart: restart,
+        previewError: DioException(
+          requestOptions: options,
+          response: Response<Map<String, dynamic>>(
+            requestOptions: options,
+            statusCode: 400,
+            data: <String, dynamic>{'code': 'EMAIL_ALREADY_EXISTS'},
+          ),
+        ),
+      );
+
+      await open(tester, repository, token: 't0k3n', site: site);
+      await tester.pump(const Duration(milliseconds: 10));
+
+      expect(repository.restartAsked, <(String, String?)>[(site, null)]);
+      expect(find.text('auth.restartOnSite.signIn'), findsOneWidget);
+    });
+
+    testWidgets('sans indice, rien n\'est demandé', (
+      WidgetTester tester,
+    ) async {
+      final _FakeAuthRepository repository = _FakeAuthRepository(
+        restart: restart,
+      );
+
+      await open(tester, repository, token: 't0k3n');
+
+      expect(repository.restartAsked, isEmpty);
+      expect(find.byKey(keys.login.restartOnSiteButton), findsNothing);
+    });
+  });
 
   testWidgets(
     'un lien d\'inscription montre son adresse et n\'active rien avant le '
@@ -180,6 +278,7 @@ void main() {
       WidgetTester tester, {
       required CentralContinuationDto? continueTo,
       required bool passkeys,
+      String? site,
     }) async {
       final _FakeAuthRepository repository = _FakeAuthRepository(
         preview: const EmailLinkPreviewResponse(
@@ -194,8 +293,9 @@ void main() {
           GoRoute(path: '/', builder: (_, _) => const Text('accueil')),
           GoRoute(
             path: '/lien',
-            builder: (_, _) =>
-                const _AuthListener(child: VerifyEmailPage(token: 't0k3n')),
+            builder: (_, _) => _AuthListener(
+              child: VerifyEmailPage(token: 't0k3n', site: site),
+            ),
           ),
         ],
       );
@@ -312,6 +412,23 @@ void main() {
 
       expect(find.byKey(keys.login.continueToSiteButton), findsOneWidget);
       expect(find.text('accueil'), findsNothing);
+    });
+
+    testWidgets('une clé d\'accès en échec après l\'activation n\'invite pas à '
+        'recommencer l\'inscription (API-291)', (WidgetTester tester) async {
+      await activate(
+        tester,
+        continueTo: continuation,
+        passkeys: true,
+        site: 'alias:0kx2a3b4c5d6e',
+      );
+
+      // `_Passkeys.register` lève.
+      await tester.tap(find.byIcon(Icons.fingerprint).last);
+      await _pumpFew(tester);
+
+      expect(find.byKey(keys.login.verifyError), findsOneWidget);
+      expect(find.byType(RestartOnTeamSiteButton), findsNothing);
     });
   });
 }

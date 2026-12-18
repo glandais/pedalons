@@ -74,6 +74,13 @@ async function onCentralScreen(page: Page) {
   return page.getByRole('main')
 }
 
+/** The e-mailed link whole, its `site` hint kept (`mailLinkTo` stops at the token). */
+function fullMailLink(text: string, path: string): string {
+  const token = mailLinkTo(text, path)
+  const match = text.slice(text.indexOf(token)).match(/^[^\s"<>]+/)
+  return (match ? match[0] : token).replaceAll('&amp;', '&')
+}
+
 async function typePassword(main: Locator, email: string, password: string) {
   const submit = main.getByRole('button', { name: 'Se connecter', exact: true })
   await hydrated(submit)
@@ -253,6 +260,95 @@ test('a forgotten password, reset from the main-site screen, leads back to the a
   await main.getByRole('button', { name: `Continuer en tant que ${user.user.displayName}` }).click()
   await expect(page).toHaveURL(`${ALIAS_ORIGIN}${ridePath}`)
   expect((await aliasSessionOf(context))?.user.id).toBe(user.user.id)
+})
+
+test('a dead reset link still leads back to the alias, signed in on the main site or not', async ({
+  page,
+  context,
+}) => {
+  // docs/LEDGER_*.md API-291: the link names its site (`site=alias:…`), the page asks /restart.
+  const user = await newUser(unique('Lien mort central'))
+  const newPassword = 'e2e-new-password'
+  await page.goto(aliasLogin())
+  let main = await onCentralScreen(page)
+  const forgot = main.getByRole('link', { name: 'Mot de passe oublié ?' })
+  await hydrated(forgot)
+  await forgot.click()
+  const send = main.getByRole('button', { name: 'Envoyer le lien' })
+  await hydrated(send)
+  await main.getByRole('textbox', { name: 'Adresse e-mail' }).fill(user.user.email)
+  const seen = await mailbox(user.user.email)
+  await send.click()
+  await expect(main.getByRole('heading', { name: 'E-mail envoyé' })).toBeVisible()
+  const link = fullMailLink(await waitForNewMail(user.user.email, seen), '/reset-password')
+  expect(link).toContain('site=alias')
+
+  // Served once…
+  for (let i = 0; i < 2; i++) {
+    await page.goto(link)
+    main = page.getByRole('main')
+    const submit = main.getByRole('button', { name: 'Réinitialiser le mot de passe' })
+    await hydrated(submit)
+    await main.getByRole('textbox', { name: 'Nouveau mot de passe' }).fill(newPassword)
+    await main.getByRole('textbox', { name: 'Confirmer le mot de passe' }).fill(newPassword)
+    await submit.click()
+    if (i === 0) {
+      await expect(
+        main.getByRole('heading', { name: `Continuer sur ${PINNED_NAME}` })
+      ).toBeVisible()
+    }
+  }
+
+  // …then dead: the page offers a new link on the alias, through the alias's own start.
+  const again = main.getByRole('link', { name: `Demander un nouveau lien sur ${PINNED_NAME}` })
+  await hydrated(again)
+  const restartUrl = (await again.getAttribute('href'))!
+  await again.click()
+  // The reset signed in on the main site: no new link needed, « Continuer » leads to the alias.
+  await expect(
+    page.getByRole('main').getByRole('heading', { name: `Continuer sur ${PINNED_NAME}` })
+  ).toBeVisible()
+
+  // Without a session, the same button leads to the forgotten-password form.
+  await context.clearCookies()
+  await page.goto(restartUrl)
+  await expect(page).toHaveURL(new RegExp(`^${MAIN_ORIGIN}/[^?]+\\?client_id=alias`))
+  expect(page.url()).not.toContain('mode=forgot')
+  await expect(
+    page.getByRole('main').getByRole('button', { name: 'Envoyer le lien' })
+  ).toBeVisible()
+})
+
+test('a dead activation link offers to sign up again on the alias', async ({ page }) => {
+  const email = freshAddress('central dead signup')
+  await page.goto(aliasLogin('&mode=register'))
+  const main = await onCentralScreen(page)
+  await main.getByRole('textbox', { name: 'Adresse e-mail' }).fill(email)
+  await main.getByRole('textbox', { name: 'Nom affiché' }).fill(unique('Inscrite morte'))
+  await main.getByRole('checkbox').check()
+  let seen = await mailbox(email)
+  await main.getByRole('button', { name: 'Créer un compte' }).click()
+  const first = fullMailLink(await waitForNewMail(email, seen), '/verify-email')
+  expect(first).toContain('site=alias')
+
+  // A second sign-up invalidates the first link.
+  await page.goto(aliasLogin('&mode=register'))
+  const again = await onCentralScreen(page)
+  await again.getByRole('textbox', { name: 'Adresse e-mail' }).fill(email)
+  await again.getByRole('textbox', { name: 'Nom affiché' }).fill(unique('Inscrite morte'))
+  await again.getByRole('checkbox').check()
+  seen = await mailbox(email)
+  await again.getByRole('button', { name: 'Créer un compte' }).click()
+  await waitForNewMail(email, seen)
+
+  await page.goto(first)
+  const restart = page
+    .getByRole('main')
+    .getByRole('link', { name: `Recommencer l'inscription sur ${PINNED_NAME}` })
+  await hydrated(restart)
+  await restart.click()
+  const back = await onCentralScreen(page)
+  await expect(back.getByRole('heading', { name: 'Créer un compte' })).toBeVisible()
 })
 
 test('a callback without its cookie opens nothing and says so', async ({ page, context }) => {

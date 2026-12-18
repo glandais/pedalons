@@ -15,6 +15,8 @@ import {
   centralReturnOf,
   centralStartUrl,
   readCentralContext,
+  readSiteHint,
+  withoutMode,
 } from './centralSignIn'
 
 const MAIN = { name: 'Pédalons', url: 'https://www.pedalons.fr' }
@@ -157,6 +159,32 @@ describe('the central context', () => {
     const ctx = readCentralContext(search + '&mode=register')!
     expect(readCentralContext('?' + centralQuery(ctx))).toEqual(ctx)
     expect(centralReturnOf(ctx)).toEqual({ clientId: 'alias:0kx2a3b4c5d6e', next: '/sorties/x' })
+  })
+})
+
+describe('the forgot mode and the site hint (docs/LEDGER_*.md API-291)', () => {
+  const search = `?client_id=alias%3A0kx2a3b4c5d6e&state=${S}&code_challenge=${C}&code_challenge_method=S256&next=%2F`
+
+  it('reads the forgot mode, round-trips it, and drops it with withoutMode', () => {
+    const ctx = readCentralContext(search + '&mode=forgot')!
+    expect(ctx.mode).toBe('forgot')
+    expect(readCentralContext('?' + centralQuery(ctx))).toEqual(ctx)
+    const bare = withoutMode(ctx)
+    expect(bare.mode).toBeUndefined()
+    expect(centralQuery(bare)).not.toContain('mode=')
+    expect(ctx.mode).toBe('forgot')
+  })
+
+  it('ignores any other mode', () => {
+    expect(readCentralContext(search + '&mode=admin')?.mode).toBeUndefined()
+  })
+
+  it('reads a well-formed site hint only', () => {
+    expect(readSiteHint('?token=T&site=alias%3A0kx2a3b4c5d6e')).toBe('alias:0kx2a3b4c5d6e')
+    expect(readSiteHint('?token=T')).toBeNull()
+    expect(readSiteHint('?site=https%3A%2F%2Fevil.example')).toBeNull()
+    expect(readSiteHint('?site=alias%3A0kx2')).toBeNull()
+    expect(readSiteHint('?site=pdl_0123')).toBeNull()
   })
 })
 

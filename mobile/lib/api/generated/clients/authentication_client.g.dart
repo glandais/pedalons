@@ -125,6 +125,37 @@ class _AuthenticationClient implements AuthenticationClient {
   }
 
   @override
+  Future<CentralContinuationDto> restartOnTeamSite({
+    String? mode,
+    String? site,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'mode': mode, r'site': site};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<CentralContinuationDto>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/auth/central/restart',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late CentralContinuationDto _value;
+    try {
+      _value = CentralContinuationDto.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<void> startCentralSignIn({String? mode, String? next}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'mode': mode, r'next': next};

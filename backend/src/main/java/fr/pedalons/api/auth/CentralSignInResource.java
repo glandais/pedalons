@@ -3,6 +3,7 @@ package fr.pedalons.api.auth;
 import fr.pedalons.dto.auth.central.CentralSignInAuthorizeRequest;
 import fr.pedalons.dto.auth.central.CentralSignInRedirectDto;
 import fr.pedalons.dto.auth.central.CentralSignInRequestDto;
+import fr.pedalons.dto.auth.response.CentralContinuationDto;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.service.auth.CentralSignInCookie;
 import fr.pedalons.service.auth.CentralSignInService;
@@ -119,6 +120,43 @@ public class CentralSignInResource {
       @QueryParam("code_challenge_method") @Nullable String codeChallengeMethod) {
     return Response.ok(
             centralSignInService.describe(clientId, state, codeChallenge, codeChallengeMethod))
+        .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        .build();
+  }
+
+  @GET
+  @NoScopeRequired
+  @Path("/restart")
+  @PermitAll
+  @MainSiteOnly
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(
+      operationId = "restartOnTeamSite",
+      summary = "Where to start again on the team site a dead e-mailed link came from",
+      description =
+          "Called by the page of an e-mailed link (activation, password reset) that no longer works"
+              + " — expired, already used or invalid — with the link's site parameter: the team"
+              + " site's name and the URL of its /api/auth/central/start, at the site's root, in"
+              + " the given mode (register or forgot). 404 when the link named no site or the site"
+              + " is no longer usable. Anonymous. Refused on a team's own domain"
+              + " (SIGN_IN_ON_MAIN_SITE).")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "Where to start again",
+        content = @Content(schema = @Schema(implementation = CentralContinuationDto.class))),
+    @APIResponse(responseCode = "404", description = "No team site to go back to"),
+    @APIResponse(
+        responseCode = "403",
+        description = "SIGN_IN_ON_MAIN_SITE",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response restart(
+      @QueryParam("site") @Nullable String site, @QueryParam("mode") @Nullable String mode) {
+    return centralSignInService
+        .restart(site, mode)
+        .map(Response::ok)
+        .orElseGet(() -> Response.status(Response.Status.NOT_FOUND))
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
         .build();
   }

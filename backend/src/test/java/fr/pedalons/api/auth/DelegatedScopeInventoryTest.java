@@ -40,8 +40,8 @@ class DelegatedScopeInventoryTest {
   private static final String FILE = "/oauth/operation-scopes.csv";
 
   /**
-   * The totals of the design (§3.1), the 304 operations of the lot's start, the two it adds and the
-   * programme of rides (docs/LEDGER_*.md WEB-254).
+   * The totals of the design (§3.1), the 304 operations of the lot's start, the two it adds, the
+   * programme of rides (docs/LEDGER_*.md WEB-254) and the restart of a dead link (API-291).
    */
   private static final Map<String, Integer> TOTALS =
       Map.ofEntries(
@@ -54,7 +54,7 @@ class DelegatedScopeInventoryTest {
           Map.entry("TEAM_ADMIN", 12),
           Map.entry("MSO", 57),
           Map.entry("ADMIN", 33),
-          Map.entry("NONE", 41));
+          Map.entry("NONE", 42));
 
   private static List<String> fromTheCode() {
     List<String> lines = new ArrayList<>();
@@ -167,6 +167,6 @@ class DelegatedScopeInventoryTest {
     }
 
     assertEquals(new TreeMap<>(TOTALS), counted);
-    assertEquals(311, fromTheCode().size());
+    assertEquals(312, fromTheCode().size());
   }
 }

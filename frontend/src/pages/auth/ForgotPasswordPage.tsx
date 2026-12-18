@@ -8,7 +8,7 @@ import { IconMail } from '@tabler/icons-react'
 import { Stack, Button, TextInput } from '@mantine/core'
 import { paths } from '@/config/paths'
 import { forgotPassword } from '@/api/endpoints/authentication/authentication'
-import { centralQuery, centralReturnOf, readCentralContext } from '@/lib/centralSignIn'
+import { centralQuery, centralReturnOf, readCentralContext, withoutMode } from '@/lib/centralSignIn'
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation()
@@ -42,7 +42,8 @@ export function ForgotPasswordPage() {
 
   const back = {
     label: t('auth.forgotPassword.backToLogin'),
-    to: ctx ? `${paths.centralLogin()}?${centralQuery(ctx)}` : paths.login(),
+    // Without its mode: `mode=forgot` would send « Retour » straight back here (API-291).
+    to: ctx ? `${paths.centralLogin()}?${centralQuery(withoutMode(ctx))}` : paths.login(),
   }
 
   if (sent) {

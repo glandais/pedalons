@@ -30,6 +30,28 @@ class _FakeAuthRepository implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Un lien mort : la réinitialisation est refusée, `restart` répond ou non.
+class _DeadLinkRepository implements AuthRepository {
+  _DeadLinkRepository(this.restart);
+
+  final CentralContinuationDto? restart;
+  final List<(String, String?)> asked = <(String, String?)>[];
+
+  @override
+  Future<CentralContinuationDto> restartOnTeamSite(
+    String site,
+    String? mode,
+  ) async {
+    asked.add((site, mode));
+    final CentralContinuationDto? answer = restart;
+    if (answer == null) throw Exception('404');
+    return answer;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// Un mot de passe oublié demandé sur le site d'une équipe : la
 /// réinitialisation rend `continueTo`, et l'app propose d'y revenir au lieu de
 /// partir sur son accueil (docs/LEDGER_*.md MOB-251).
@@ -133,6 +155,105 @@ void main() {
 
     expect(find.byKey(keys.login.continueToSiteButton), findsNothing);
     expect(find.text('accueil'), findsOneWidget);
+  });
+
+  group('lien mort', _deadLinkTests);
+}
+
+/// Un lien mort demandé depuis le site d'une équipe : la page propose de
+/// redemander un lien sur ce site, dans le navigateur, et garde ses actions
+/// (docs/LEDGER_*.md API-291).
+void _deadLinkTests() {
+  const CentralContinuationDto restart = CentralContinuationDto(
+    siteName: 'Les Rouleurs',
+    url: 'https://rouleurs.example/api/auth/central/start?next=%2F&mode=forgot',
+  );
+
+  Future<_DeadLinkRepository> open(
+    WidgetTester tester, {
+    String? site,
+    CentralContinuationDto? answer,
+  }) async {
+    final _DeadLinkRepository repository = _DeadLinkRepository(answer);
+    final GoRouter router = GoRouter(
+      initialLocation: '/lien',
+      routes: <RouteBase>[
+        GoRoute(path: '/', builder: (_, _) => const Text('accueil')),
+        GoRoute(
+          path: '/lien',
+          builder: (_, _) => ResetPasswordPage(token: '', site: site),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          routerProvider.overrideWithValue(router),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await _pumpFew(tester);
+    expect(tester.takeException(), isNull);
+    return repository;
+  }
+
+  testWidgets('avec un site connu : « Demander un nouveau lien sur … »', (
+    WidgetTester tester,
+  ) async {
+    final List<Uri> opened = <Uri>[];
+    debugLinkOpener = (Uri url) async {
+      opened.add(url);
+      return true;
+    };
+    final _DeadLinkRepository repository = await open(
+      tester,
+      site: 'alias:0kx2a3b4c5d6e',
+      answer: restart,
+    );
+
+    expect(repository.asked, <(String, String?)>[
+      ('alias:0kx2a3b4c5d6e', 'forgot'),
+    ]);
+    expect(
+      find.text('Demander un nouveau lien sur Les Rouleurs'),
+      findsOneWidget,
+    );
+    // Les actions de l'app restent.
+    expect(find.byKey(keys.login.resetRequestNewButton), findsOneWidget);
+
+    await tester.tap(find.byKey(keys.login.restartOnSiteButton));
+    await _pumpFew(tester);
+    expect(opened, <Uri>[Uri.parse(restart.url)]);
+  });
+
+  testWidgets('sans indice, ou un indice mal formé : rien n\'est demandé', (
+    WidgetTester tester,
+  ) async {
+    final _DeadLinkRepository none = await open(tester);
+    expect(none.asked, isEmpty);
+    expect(find.byKey(keys.login.restartOnSiteButton), findsNothing);
+
+    final _DeadLinkRepository bad = await open(
+      tester,
+      site: 'https://evil.example',
+    );
+    expect(bad.asked, isEmpty);
+    expect(find.byKey(keys.login.restartOnSiteButton), findsNothing);
+  });
+
+  testWidgets('un site devenu inutilisable (404) : rien, sans erreur', (
+    WidgetTester tester,
+  ) async {
+    final _DeadLinkRepository repository = await open(
+      tester,
+      site: 'alias:0kx2a3b4c5d6e',
+    );
+    expect(repository.asked, hasLength(1));
+    expect(find.byKey(keys.login.restartOnSiteButton), findsNothing);
+    expect(find.byKey(keys.login.resetRequestNewButton), findsOneWidget);
   });
 }
 

@@ -86,6 +86,22 @@ export const CompleteCentralSignInHeader = zod.object({
 export const CompleteCentralSignInResponse = zod.void()
 
 /**
+ * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Where to start again on the team site a dead e-mailed link came from
+ */
+export const RestartOnTeamSiteQueryParams = zod.object({
+  mode: zod.string().optional(),
+  site: zod.string().optional(),
+})
+
+export const RestartOnTeamSiteResponse = zod
+  .object({
+    siteName: zod.string().describe("The team site's name"),
+    url: zod.string().describe('Open it to sign the team site in'),
+  })
+  .describe('Where to continue on a team site after an activation or a password reset')
+
+/**
  * On a team's own domain (an alias): sets a short cookie binding this browser to the sign-in, and sends it to the main site's sign-in screen, which hands a code back to /api/auth/central/callback. A navigation, never an API call. On the main site: sends the browser to its sign-in page.
  * @summary Start signing in on a team's own domain
  */

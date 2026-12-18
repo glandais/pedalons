@@ -17,6 +17,7 @@ import type {
 import type {
   ActivateAccountRequest,
   AuthResponse,
+  CentralContinuationDto,
   CentralSignInAuthorizeRequest,
   CentralSignInRedirectDto,
   CentralSignInRequestDto,
@@ -31,6 +32,7 @@ import type {
   OtpRequest,
   RegisterRequest,
   ResetPasswordRequest,
+  RestartOnTeamSiteParams,
   StartCentralSignInParams,
   VerifyOtpRequest,
   VerifyTokenRequest,
@@ -475,6 +477,161 @@ export const prefetchCompleteCentralSignInQuery = async <
   }
 ): Promise<QueryClient> => {
   const queryOptions = getCompleteCentralSignInQueryOptions(params, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
+/**
+ * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Where to start again on the team site a dead e-mailed link came from
+ */
+export const restartOnTeamSite = (
+  params?: RestartOnTeamSiteParams,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<CentralContinuationDto>(
+    { url: `/api/auth/central/restart`, method: 'GET', params, signal },
+    options
+  )
+}
+
+export const getRestartOnTeamSiteQueryKey = (params?: RestartOnTeamSiteParams) => {
+  return [`/api/auth/central/restart`, ...(params ? [params] : [])] as const
+}
+
+export const getRestartOnTeamSiteQueryOptions = <
+  TData = Awaited<ReturnType<typeof restartOnTeamSite>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params?: RestartOnTeamSiteParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof restartOnTeamSite>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getRestartOnTeamSiteQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof restartOnTeamSite>>> = ({ signal }) =>
+    restartOnTeamSite(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof restartOnTeamSite>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RestartOnTeamSiteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof restartOnTeamSite>>
+>
+export type RestartOnTeamSiteQueryError = ErrorType<ErrorResponse | void>
+
+/**
+ * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Where to start again on the team site a dead e-mailed link came from
+ */
+export function useRestartOnTeamSite<
+  TData = Awaited<ReturnType<typeof restartOnTeamSite>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params: undefined | RestartOnTeamSiteParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof restartOnTeamSite>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof restartOnTeamSite>>,
+          TError,
+          Awaited<ReturnType<typeof restartOnTeamSite>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Where to start again on the team site a dead e-mailed link came from
+ */
+export function useRestartOnTeamSite<
+  TData = Awaited<ReturnType<typeof restartOnTeamSite>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params?: RestartOnTeamSiteParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof restartOnTeamSite>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof restartOnTeamSite>>,
+          TError,
+          Awaited<ReturnType<typeof restartOnTeamSite>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Where to start again on the team site a dead e-mailed link came from
+ */
+export function useRestartOnTeamSite<
+  TData = Awaited<ReturnType<typeof restartOnTeamSite>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params?: RestartOnTeamSiteParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof restartOnTeamSite>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Where to start again on the team site a dead e-mailed link came from
+ */
+export function useRestartOnTeamSite<
+  TData = Awaited<ReturnType<typeof restartOnTeamSite>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  params?: RestartOnTeamSiteParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof restartOnTeamSite>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getRestartOnTeamSiteQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+ * @summary Where to start again on the team site a dead e-mailed link came from
+ */
+export const prefetchRestartOnTeamSiteQuery = async <
+  TData = Awaited<ReturnType<typeof restartOnTeamSite>>,
+  TError = ErrorType<ErrorResponse | void>,
+>(
+  queryClient: QueryClient,
+  params?: RestartOnTeamSiteParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof restartOnTeamSite>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getRestartOnTeamSiteQueryOptions(params, options)
 
   await queryClient.query(queryOptions).catch(() => {})
 

@@ -69,6 +69,18 @@ class CentralSignInStartTest extends AbstractCentralSignInTest {
     assertFalse(other.containsKey("mode"));
   }
 
+  @Test
+  void modeForgotIsPassedOn() {
+    Map<String, String> forgot = query(startOn(ALIAS_HOST, "/", "forgot").getHeader("Location"));
+    assertEquals("forgot", forgot.get("mode"));
+  }
+
+  @Test
+  void onTheMainSite_modeForgotIsNotTurnedIntoAnything() {
+    String location = startOn(null, "/", "forgot").getHeader("Location");
+    assertEquals(issuer() + "/connexion?next=%2F", location);
+  }
+
   @ParameterizedTest
   @ValueSource(
       strings = {"//evil.example", "/\\evil.example", "https://evil.example", "/%zz", "evil"})

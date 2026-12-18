@@ -1,6 +1,7 @@
 package fr.pedalons.service.auth;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 
@@ -37,7 +38,7 @@ class RegisterMailFailureTest extends AbstractBaseTest {
     // The SMTP relay timing out (EmailService gives up after 15 s).
     doThrow(new RuntimeException("mail timeout"))
         .when(authEmailService)
-        .sendVerificationEmail(anyString(), anyString(), anyString());
+        .sendVerificationEmail(anyString(), anyString(), anyString(), any());
   }
 
   @Test

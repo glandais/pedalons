@@ -1594,7 +1594,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       ..._perLocale(
         PathVariants.verifyEmail(),
-        (ctx, st) => VerifyEmailPage(token: st.uri.queryParameters['token']),
+        (ctx, st) => VerifyEmailPage(
+          token: st.uri.queryParameters['token'],
+          site: st.uri.queryParameters['site'],
+        ),
       ),
       ..._perLocale(
         PathVariants.forgotPassword(),
@@ -1608,8 +1611,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       ..._perLocale(
         PathVariants.resetPassword(),
-        (ctx, st) =>
-            ResetPasswordPage(token: st.uri.queryParameters['token'] ?? ''),
+        (ctx, st) => ResetPasswordPage(
+          token: st.uri.queryParameters['token'] ?? '',
+          site: st.uri.queryParameters['site'],
+        ),
       ),
 
       // Device verification routes (brand names, no fr variants)

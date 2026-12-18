@@ -8,6 +8,7 @@ import 'package:retrofit/error_logger.dart';
 
 import '../models/activate_account_request.dart';
 import '../models/auth_response.dart';
+import '../models/central_continuation_dto.dart';
 import '../models/central_sign_in_authorize_request.dart';
 import '../models/central_sign_in_redirect_dto.dart';
 import '../models/central_sign_in_request_dto.dart';
@@ -61,6 +62,15 @@ abstract class AuthenticationClient {
     @Query('state') String? state,
     @Header('X-Forwarded-For') String? xForwardedFor,
     @Header('X-Real-IP') String? xRealIp,
+  });
+
+  /// Where to start again on the team site a dead e-mailed link came from.
+  ///
+  /// Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
+  @GET('/api/auth/central/restart')
+  Future<CentralContinuationDto> restartOnTeamSite({
+    @Query('mode') String? mode,
+    @Query('site') String? site,
   });
 
   /// Start signing in on a team's own domain.

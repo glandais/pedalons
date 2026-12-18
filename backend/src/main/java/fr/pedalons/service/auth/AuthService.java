@@ -115,30 +115,37 @@ public class AuthService {
    */
   @Public
   public void register(RegisterRequest request) {
-    String token =
+    IssuedLink link =
         QuarkusTransaction.joiningExisting().call(() -> createPendingRegistration(request));
-    if (token == null) {
+    if (link == null) {
       // Over the limit: answered like an accepted sign-up, nothing sent (docs/LEDGER_*.md SEC-59).
       return;
     }
-    sendVerification(request.email(), request.displayName(), token);
+    sendVerification(request.email(), request.displayName(), link.token(), link.returnSite());
   }
+
+  /**
+   * A token to mail, and the {@code alias:<tsid>} of the team site to name on its link, if the
+   * request asked for a usable one (docs/LEDGER_*.md API-291).
+   */
+  private record IssuedLink(String token, @Nullable String returnSite) {}
 
   /**
    * The verification mail of a sign-up or an address change, whose failure the visitor must hear
    * about — named, not as a bare 500: nothing was created (the account only exists once the address
    * is verified), and trying again works, the new token replacing the orphaned one.
    */
-  private void sendVerification(String email, String displayName, String token) {
+  private void sendVerification(
+      String email, String displayName, String token, @Nullable String returnSite) {
     try {
-      authEmailService.sendVerificationEmail(email, displayName, token);
+      authEmailService.sendVerificationEmail(email, displayName, token, returnSite);
     } catch (RuntimeException e) {
       throw new InternalException(ErrorCode.EMAIL_NOT_SENT, e);
     }
   }
 
   /** Null when no link is issued: three in the window already, as for a code or a reset. */
-  private @Nullable String createPendingRegistration(RegisterRequest request) {
+  private @Nullable IssuedLink createPendingRegistration(RegisterRequest request) {
     Domain domain = domainResolver.getDomain();
 
     // Check if email already exists in this domain
@@ -198,7 +205,7 @@ public class AuthService {
       authToken.setReturnPath(back.path());
     }
     authTokenRepository.persist(authToken);
-    return token;
+    return new IssuedLink(token, back == null ? null : back.site());
   }
 
   /**
@@ -344,7 +351,7 @@ public class AuthService {
     EmailChange change =
         QuarkusTransaction.joiningExisting().call(() -> createEmailChangeToken(normalized));
     if (change != null) {
-      sendVerification(normalized, change.displayName(), change.token());
+      sendVerification(normalized, change.displayName(), change.token(), null);
     }
   }
 
@@ -566,13 +573,13 @@ public class AuthService {
   /** As above, the e-mailed link bringing back to a team site (docs/LEDGER_*.md API-269). */
   @Public
   public void requestPasswordReset(String email, @Nullable CentralReturnRequest returnTo) {
-    String token =
+    IssuedLink link =
         QuarkusTransaction.joiningExisting().call(() -> createPasswordResetToken(email, returnTo));
-    if (token == null) {
+    if (link == null) {
       return;
     }
     try {
-      authEmailService.sendPasswordResetEmail(email, token);
+      authEmailService.sendPasswordResetEmail(email, link.token(), link.returnSite());
     } catch (Exception e) {
       Log.errorf(
           e,
@@ -583,7 +590,7 @@ public class AuthService {
   }
 
   /** Null when no token is issued: unknown or unverified address, or rate limit. */
-  private @Nullable String createPasswordResetToken(
+  private @Nullable IssuedLink createPasswordResetToken(
       String email, @Nullable CentralReturnRequest returnTo) {
     Domain domain = domainResolver.getDomain();
     // Locked until the commit, as in createOtp: the count, the invalidation and the insert below
@@ -625,7 +632,7 @@ public class AuthService {
       authToken.setReturnPath(back.path());
     }
     authTokenRepository.persist(authToken);
-    return token;
+    return new IssuedLink(token, back == null ? null : back.site());
   }
 
   @Transactional

@@ -11,12 +11,16 @@ import { useAuthStore } from '../../store/authStore'
 import { paths } from '@/config/paths'
 import { resetPassword as resetPasswordApi } from '@/api/endpoints/authentication/authentication'
 import { apiErrorCode } from '@/lib/apiError'
+import { readSiteHint } from '@/lib/centralSignIn'
+import { useTeamSiteRestart } from '@/components/auth/useTeamSiteRestart'
 
 export function ResetPasswordPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
+  // Asked from a team site: a dead link still offers to start again there (docs/LEDGER_*.md API-291).
+  const site = readSiteHint(searchParams.toString())
   const { setAccessToken, setUser } = useAuthStore()
 
   const [isLoading, setIsLoading] = useState(false)
@@ -32,17 +36,31 @@ export function ResetPasswordPage() {
   })
 
   const back = { label: t('auth.forgotPassword.backToLogin'), to: paths.login() }
+  const dead = !token || error === 'invalid'
+  const restart = useTeamSiteRestart(site, 'forgot', dead)
 
-  if (!token || error === 'invalid') {
+  if (dead) {
     return (
       <TransactionalCard
         icon={<IconX size={48} color="var(--mantine-color-red-6)" />}
         title={t('auth.resetPassword.error.title')}
         description={t('auth.resetPassword.error.message')}
         actions={
-          <Button component={PrefetchLink} to={paths.forgotPassword()} fullWidth>
-            {t('auth.resetPassword.error.requestNew')}
-          </Button>
+          <>
+            {restart && (
+              <Button component="a" href={restart.url} fullWidth data-testid="restart-on-team-site">
+                {t('auth.resetPassword.error.requestNewOnSite', { site: restart.siteName })}
+              </Button>
+            )}
+            <Button
+              component={PrefetchLink}
+              to={paths.forgotPassword()}
+              fullWidth
+              variant={restart ? 'subtle' : 'filled'}
+            >
+              {t('auth.resetPassword.error.requestNew')}
+            </Button>
+          </>
         }
         back={back}
       />

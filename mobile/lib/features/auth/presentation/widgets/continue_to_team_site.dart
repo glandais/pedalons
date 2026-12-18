@@ -6,6 +6,7 @@ import '../../../../config/router.dart';
 import '../../../../core/material.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../keys.dart';
+import '../../data/auth_repository.dart';
 
 /// L'adresse du site d'équipe où continuer, ou `null` si [continuation] est
 /// absent ou ne mérite pas d'être ouvert.
@@ -107,6 +108,120 @@ class _ContinueToTeamSiteState extends ConsumerState<ContinueToTeamSite> {
           child: Text('auth.continueToSite.stay'.tr()),
         ),
       ],
+    );
+  }
+}
+
+final RegExp _siteHint = RegExp(r'^alias:[0-9a-z]{13}$');
+
+/// L'indice `site` d'un lien e-mailé (`alias:<tsid>`), ou `null` s'il est
+/// absent ou mal formé (docs/LEDGER_*.md API-291). Il nomme le site d'équipe
+/// d'où venait la demande, jamais un chemin.
+String? readSiteHint(String? site) =>
+    site != null && _siteHint.hasMatch(site) ? site : null;
+
+/// Ce que propose la page d'un lien mort demandé depuis le site d'une équipe.
+enum RestartOnSite {
+  /// Réinitialisation morte : redemander un lien sur le site.
+  requestNew('forgot'),
+
+  /// Activation morte : recommencer l'inscription sur le site.
+  signUp('register'),
+
+  /// Adresse déjà prise : se connecter sur le site.
+  signIn(null);
+
+  const RestartOnSite(this.mode);
+
+  /// Le `mode` passé à `GET /api/auth/central/restart`.
+  final String? mode;
+}
+
+/// Sur la page d'un lien e-mailé mort (expiré, servi, invalide) demandé depuis
+/// le site d'une équipe : **recommencer sur ce site**, ouvert dans le
+/// navigateur de l'appareil comme [ContinueToTeamSite] (docs/LEDGER_*.md
+/// API-291, MOB-251). Les actions de l'app restent à côté.
+///
+/// Ne montre rien tant que le serveur n'a pas répondu, ni quand il ne connaît
+/// plus le site : un confort manqué n'est pas une erreur.
+class RestartOnTeamSiteButton extends ConsumerStatefulWidget {
+  const RestartOnTeamSiteButton({
+    super.key,
+    required this.site,
+    required this.kind,
+  });
+
+  /// L'indice lu par [readSiteHint] ; `null` : rien à proposer.
+  final String? site;
+  final RestartOnSite kind;
+
+  @override
+  ConsumerState<RestartOnTeamSiteButton> createState() =>
+      _RestartOnTeamSiteButtonState();
+}
+
+class _RestartOnTeamSiteButtonState
+    extends ConsumerState<RestartOnTeamSiteButton> {
+  CentralContinuationDto? _restart;
+  Uri? _uri;
+  bool _opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final String? site = widget.site;
+    if (site == null) return;
+    // Après la première image : lire un provider pendant `initState` est
+    // permis, mais l'appel réseau n'a rien à faire dans la construction.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      try {
+        final CentralContinuationDto restart = await ref
+            .read(authRepositoryProvider)
+            .restartOnTeamSite(site, widget.kind.mode);
+        final Uri? uri = teamSiteUri(restart);
+        if (!mounted || uri == null) return;
+        setState(() {
+          _restart = restart;
+          _uri = uri;
+        });
+      } catch (_) {
+        // Site inconnu, désactivé ou réseau absent : rien à proposer.
+      }
+    });
+  }
+
+  Future<void> _open() async {
+    final Uri uri = _uri!;
+    setState(() => _opening = true);
+    final bool opened = await openExternally(uri);
+    if (!mounted) return;
+    setState(() => _opening = false);
+    if (!opened) showUnopenableLinkBanner(context, uri.toString());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final CentralContinuationDto? restart = _restart;
+    if (restart == null) return const SizedBox.shrink();
+    final Map<String, String> args = {'siteName': restart.siteName};
+    final String label = switch (widget.kind) {
+      RestartOnSite.requestNew => 'auth.restartOnSite.requestNew'.tr(
+        namedArgs: args,
+      ),
+      RestartOnSite.signUp => 'auth.restartOnSite.signUp'.tr(namedArgs: args),
+      RestartOnSite.signIn => 'auth.restartOnSite.signIn'.tr(namedArgs: args),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: FilledButton(
+        key: keys.login.restartOnSiteButton,
+        onPressed: _opening ? null : _open,
+        style: FilledButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+        ),
+        child: Text(label, textAlign: TextAlign.center),
+      ),
     );
   }
 }
