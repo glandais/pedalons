@@ -90,9 +90,62 @@ void main() {
         isA<GpxAccepted>(),
       );
     });
+
+    // « Ouvrir avec Pédalons » (ledger `MOB-191`) : ce qu'une autre app peut
+    // remettre sous le nom d'un .gpx.
+    test('refuse des blancs seuls', () {
+      final GpxCheck check = checkGpx(file('vide.gpx'), '  \n\t \r\n');
+      expect((check as GpxRefused).refusal, GpxRefusal.notGpx);
+    });
+
+    test(
+      'accepte en local un <gpx/> sans trace : le serveur juge (GPX_EMPTY)',
+      () {
+        // Le contrôle local n'est qu'un garde-fou, partagé avec les outils GPX
+        // et l'éditeur (`MOB-79`) : il ne compte pas les traces.
+        for (final String head in <String>[
+          '<gpx version="1.1"/>',
+          '<gpx version="1.1"></gpx>',
+        ]) {
+          final GpxCheck check = checkGpx(file('vide.gpx'), head);
+          expect(check, isA<GpxAccepted>(), reason: head);
+          expect((check as GpxAccepted).trackName, isNull);
+        }
+      },
+    );
+
+    test('accepte en local un XML tronqué : le serveur juge (GPX_FAILURE)', () {
+      expect(
+        checkGpx(
+          file('coupe.gpx'),
+          '<gpx version="1.1"><trk><trkseg><trkpt lat="45.1"',
+        ),
+        isA<GpxAccepted>(),
+      );
+    });
   });
 
   group('gpxTrackName', () {
+    test('plusieurs pistes sans <metadata> : le nom de la première', () {
+      expect(
+        gpxTrackName(
+          '<gpx><trk><name>Aller</name><trkseg></trkseg></trk>'
+          '<trk><name>Retour</name><trkseg></trkseg></trk></gpx>',
+        ),
+        'Aller',
+      );
+    });
+
+    test('première piste sans nom : null, jamais le nom de la deuxième', () {
+      expect(
+        gpxTrackName(
+          '<gpx><trk><trkseg><trkpt lat="1" lon="1"/></trkseg></trk>'
+          '<trk><name>Retour</name><trkseg></trkseg></trk></gpx>',
+        ),
+        isNull,
+      );
+    });
+
     test('le nom de <metadata> passe avant celui de la trace', () {
       expect(
         gpxTrackName(
@@ -299,6 +352,17 @@ void main() {
       );
       expect(check, isA<GpxRefused>());
       expect((check as GpxRefused).refusal, GpxRefusal.notGpx);
+    });
+
+    test('un binaire nommé .gpx est refusé comme « pas un GPX »', () async {
+      final GpxFile f = await write('photo.gpx', <int>[
+        0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, //
+        for (int i = 0; i < 256; i++) i,
+      ]);
+      expect(
+        (await inspectGpxFile(f) as GpxRefused).refusal,
+        GpxRefusal.notGpx,
+      );
     });
 
     test('un .txt est refusé', () async {
