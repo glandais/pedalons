@@ -9,7 +9,9 @@ import { apiPost } from './support/api'
 import { addMember, newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
 import {
+  coordinatesOf,
   drawnWidthShare,
+  getRoute,
   newRoute,
   routePath,
   stubBasemap,
@@ -18,18 +20,20 @@ import {
   traceMapPixels,
   windingTrack,
 } from './support/routes'
-import { openActionsMenu } from './support/ui'
+import { hydrated, openActionsMenu } from './support/ui'
 import type { Page } from '@playwright/test'
 
 /**
  * Retouching a saved route from its page (ledger API-212, plan
  * docs/plans/2026-11-24-retouche-parcours-lot7c.md): « Retoucher » menu, the dialog, the proposals
- * over the original, « Ouvrir dans l'éditeur ».
+ * over the original, « Ouvrir dans l'éditeur » and « Remplacer le tracé ».
  *
- * Green with the full suite on the e2e stack on 2026-11-25 (ledger WEB-201). The e2e
- * stack's engine has no graph, so the real offer answers ENGINE_UNAVAILABLE: one test makes that
- * real call, the others stub GET and POST .../routes/{slug}/retouch as route-generator.e2e.ts stubs
- * the generator.
+ * Green with the full suite on the e2e stack on 2026-11-25 (ledger WEB-201); the tests of the
+ * distance's bounds, the finish tapped on the map, « Remplacer le tracé » saved and the phone's
+ * layout added and green on 2026-12-18. The e2e stack's engine has no graph, so the real offer
+ * answers ENGINE_UNAVAILABLE: one test makes that real call, the others stub GET and POST
+ * .../routes/{slug}/retouch as route-generator.e2e.ts stubs the generator — the proposals are the
+ * route's own shape, shifted north, so no test here sees a real splice by the engine.
  */
 
 test.setTimeout(120_000)
@@ -75,8 +79,13 @@ const OFFER: RouteRetouchOfferDto = {
   rideType: 'ROAD',
 }
 
-/** Three proposals shaped like the winding track, `shift` degrees of latitude apart. */
-function proposals(): RetouchedRouteDto[] {
+const VARIANTS = ['BEST', 'KEEP_ALL', 'NEAREST'] as const
+
+/**
+ * Three proposals shaped like the winding track, `shift` degrees of latitude apart; a moved finish
+ * names its variants.
+ */
+function proposals(operation: 'RESIZE' | 'MOVE_END' = 'RESIZE'): RetouchedRouteDto[] {
   return [0, 0.002, 0.004].map((shift, i) => {
     const line = windingTrack(120).map(([lat, lon]) => [lon, lat + shift])
     const lons = line.map((c) => c[0])
@@ -86,7 +95,8 @@ function proposals(): RetouchedRouteDto[] {
       distanceM: 5_000 + i * 300,
       ascentM: 40 + i * 10,
       descentM: 40 + i * 10,
-      kind: 'SHORTEN',
+      kind: operation === 'MOVE_END' ? 'MOVE_END' : 'SHORTEN',
+      ...(operation === 'MOVE_END' ? { variant: VARIANTS[i] } : {}),
       keptShare: 0.8,
       unmatchedM: 0,
       changed: {
@@ -116,7 +126,10 @@ async function stubOffer(page: Page, offer: RouteRetouchOfferDto) {
   })
 }
 
-/** Answers the POST with `proposals()`, or with the given refusal, and records each body. */
+/**
+ * Answers the POST with `proposals()`, or with the given refusal, and records each body. A body with
+ * an `end` is answered as a moved finish (MOVE_END, its three variants).
+ */
 async function stubRetouch(page: Page, refusal?: { status: number; code: string }) {
   const bodies: RouteRetouchRequest[] = []
   await page.route('**/api/teams/*/routes/*/retouch', async (route) => {
@@ -129,13 +142,15 @@ async function stubRetouch(page: Page, refusal?: { status: number; code: string 
       })
       return
     }
+    const body = route.request().postDataJSON() as RouteRetouchRequest
+    const operation = body.end ? 'MOVE_END' : 'RESIZE'
     const response: RouteRetouchResponse = {
-      operation: 'RESIZE',
+      operation,
       originalDistanceM: 5_900,
       originalAscentM: 60,
       originalDescentM: 60,
-      targetDistanceM: 5_000,
-      candidates: proposals(),
+      ...(operation === 'RESIZE' ? { targetDistanceM: 5_000 } : {}),
+      candidates: proposals(operation),
     }
     await route.fulfill({ json: response })
   })
@@ -353,4 +368,188 @@ test('an order anomaly has its own message', async ({ context, page }) => {
   await dialog.getByLabel('Distance visée').fill('7')
   await dialog.getByRole('button', { name: 'Proposer' }).click()
   await expect(dialog.getByText(/repasse sur elle-même/)).toBeVisible()
+})
+
+test('adjust the distance: the dead zone and the range are judged before any call, a shortening says its odds', async ({
+  context,
+  page,
+}) => {
+  const { owner, team, route } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  await stubOffer(page, OFFER)
+  const bodies = await stubRetouch(page)
+
+  await page.goto(routePath(team.slug, route.slug))
+  await openActionsMenu(page)
+  await page.getByRole('menuitem', { name: 'Ajuster la distance' }).click()
+  const dialog = page.getByRole('dialog')
+  const field = dialog.getByLabel('Distance visée')
+  const submit = dialog.getByRole('button', { name: 'Proposer' })
+  await expect(dialog.getByText(/Entre 4,2.*km et 7,6.*km/)).toBeVisible()
+
+  // 5.9 km today, 0.5 km at least: 5.7 km is no change
+  await field.fill('5,7')
+  await expect(dialog.getByText(/Visez au moins 0,5.*km de plus ou de moins/)).toBeVisible()
+  await expect(submit).toBeDisabled()
+
+  await field.fill('9')
+  await expect(dialog.getByText(/doit être comprise entre 4,2.*km et 7,6.*km/)).toBeVisible()
+  await expect(submit).toBeDisabled()
+
+  await field.fill('5')
+  await expect(dialog.getByText(/Raccourcir réussit un peu plus d'une fois sur deux/)).toBeVisible()
+  await expect(submit).toBeEnabled()
+  expect(bodies, 'nothing asked while the target was refused').toHaveLength(0)
+  await submit.click()
+  await expect(cards(page)).toHaveCount(3)
+  expect(bodies).toHaveLength(1)
+  expect(bodies[0]).toMatchObject({ targetDistanceKm: 5, seed: 0 })
+})
+
+test('move the finish by a tap on the map: the hint goes, the request carries the point, the variants are named', async ({
+  context,
+  page,
+}) => {
+  const { owner, team, route } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  await stubOffer(page, OFFER)
+  const bodies = await stubRetouch(page)
+
+  await page.goto(routePath(team.slug, route.slug))
+  await openActionsMenu(page)
+  await page.getByRole('menuitem', { name: "Déplacer l'arrivée" }).click()
+  const dialog = page.getByRole('dialog')
+  const submit = dialog.getByRole('button', { name: 'Proposer' })
+  const map = dialog.getByTestId('route-retouch-map')
+  const hint = map.getByText('Touchez la carte pour poser la nouvelle arrivée')
+  await expect(hint).toBeVisible()
+  await expect(submit).toBeDisabled()
+
+  const canvas = map.locator('canvas.maplibregl-canvas').first()
+  await expect.poll(() => drawnWidthShare(page, canvas)).toBeGreaterThan(0.6)
+  const box = await canvas.boundingBox()
+  if (!box) throw new Error('the map has no box')
+  await canvas.click({ position: { x: box.width * 0.6, y: box.height * 0.6 } })
+  // The finish is placed: the hint goes (WEB-201), the form's help still says a tap moves it
+  await expect(hint).toHaveCount(0)
+  await expect(
+    dialog.getByText(/Touchez la carte pour poser la nouvelle arrivée, ou choisissez/)
+  ).toBeVisible()
+  await expect(submit).toBeEnabled()
+  await submit.click()
+
+  await expect(cards(page)).toHaveCount(3)
+  expect(bodies).toHaveLength(1)
+  expect(bodies[0].targetDistanceKm).toBeUndefined()
+  expect(bodies[0].end?.placeId).toBeUndefined()
+  const point = bodies[0].end?.point
+  expect(point, 'the tapped point').toBeDefined()
+  // On the map, round the route (a line heading east from 1.4875, about 6 km long)
+  expect(point!.lat).toBeGreaterThan(48.43)
+  expect(point!.lat).toBeLessThan(48.46)
+  expect(point!.lng).toBeGreaterThan(1.48)
+  expect(point!.lng).toBeLessThan(1.58)
+  await expect(cards(page).nth(0)).toContainText('Le moins de changement')
+  await expect(cards(page).nth(1)).toContainText("Tout le parcours, puis l'arrivée")
+  await expect(cards(page).nth(2)).toContainText("Quitter au plus près de l'arrivée")
+
+  // Another tap moves the finish and drops the proposals, still without the hint
+  await canvas.click({ position: { x: box.width * 0.4, y: box.height * 0.4 } })
+  await expect(cards(page)).toHaveCount(0)
+  await expect(hint).toHaveCount(0)
+})
+
+test('« Remplacer le tracé » opens the same route on the proposal: nothing saved until « Enregistrer »', async ({
+  context,
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "the planner of the form is the mouse's inline map")
+  const { owner, team } = await seeded()
+  // A route of its own: this test saves it
+  const route = await newRoute(owner, team.slug, unique('Boucle à remplacer'), windingTrack(120))
+  const before = coordinatesOf(await getRoute(owner, team.slug, route.slug))
+  await signIn(context, owner)
+  await stubBasemap(page)
+  await stubElevation(page)
+  const routerRequests = await stubRouter(page)
+  await stubOffer(page, OFFER)
+  await stubRetouch(page)
+
+  await page.goto(routePath(team.slug, route.slug))
+  await openActionsMenu(page)
+  await page.getByRole('menuitem', { name: 'Ajuster la distance' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Distance visée').fill('5')
+  await dialog.getByRole('button', { name: 'Proposer' }).click()
+  await expect(cards(page)).toHaveCount(3)
+  // The third proposal: the track 0.004° (about 445 m) further north
+  await cards(page).nth(2).click()
+  await dialog.getByRole('button', { name: 'Remplacer le tracé' }).click()
+
+  await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/parcours/${route.slug}/modifier$`))
+  const main = page.getByRole('main')
+  await hydrated(main.getByLabel(/^Nom/))
+  await expect(main.getByLabel(/^Nom/)).toHaveValue(route.name)
+  await expect(main.locator('canvas.maplibregl-canvas').first()).toBeVisible()
+  expect(routerRequests).toHaveLength(0)
+  expect(coordinatesOf(await getRoute(owner, team.slug, route.slug))[0]).toEqual(before[0])
+
+  // Leaving asks first: « Rester » keeps the editor and its track
+  await main.getByRole('button', { name: 'Annuler', exact: true }).click()
+  const guard = page.getByRole('dialog', { name: 'Quitter sans enregistrer ?' })
+  await expect(guard).toBeVisible()
+  await guard.getByRole('button', { name: 'Rester' }).click()
+  await expect(guard).toHaveCount(0)
+  await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/parcours/${route.slug}/modifier$`))
+
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && r.url().endsWith(`/routes/${route.slug}`)
+  )
+  await main.getByRole('button', { name: 'Enregistrer' }).click()
+  expect((await saved).ok()).toBe(true)
+  const after = await getRoute(owner, team.slug, route.slug)
+  expect(after.name).toBe(route.name)
+  const [lng, lat] = coordinatesOf(after)[0]
+  expect(lng).toBeCloseTo(before[0][0], 4)
+  expect(lat).toBeCloseTo(before[0][1] + 0.004, 3)
+})
+
+test('on a phone: a full-screen dialog, the map above the field, the hand-off buttons in view after « Proposer »', async ({
+  context,
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the layout of one column')
+  const { owner, team, route } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  await stubOffer(page, OFFER)
+  await stubRetouch(page)
+
+  await page.goto(routePath(team.slug, route.slug))
+  await openActionsMenu(page)
+  await page.getByRole('menuitem', { name: 'Ajuster la distance' }).click()
+  const dialog = page.getByRole('dialog')
+  const field = dialog.getByLabel('Distance visée')
+  const map = dialog.getByTestId('route-retouch-map')
+  await expect(map).toBeVisible()
+
+  // Full screen: the dialog's content fills the viewport's width
+  const viewport = page.viewportSize()!
+  const content = await dialog.boundingBox()
+  expect(content!.width).toBeGreaterThan(viewport.width - 2)
+
+  // The map first (plan lot 7c §7.2, WEB-201)
+  const mapBox = (await map.boundingBox())!
+  const fieldBox = (await field.boundingBox())!
+  expect(mapBox.y + mapBox.height).toBeLessThanOrEqual(fieldBox.y)
+
+  await field.fill('5')
+  await dialog.getByRole('button', { name: 'Proposer' }).click()
+  await expect(cards(page)).toHaveCount(3)
+  await expect(dialog.getByRole('button', { name: 'Remplacer le tracé' })).toBeInViewport()
+  await expect(dialog.getByRole('button', { name: "Ouvrir dans l'éditeur" })).toBeInViewport()
 })
