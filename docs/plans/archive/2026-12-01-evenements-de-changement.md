@@ -1,5 +1,7 @@
 # Un événement de changement unique, poussé aux clients
 
+> **Archivé le 18 décembre 2026.** Exécuté, recettes closes le 8 décembre 2026 — `MOB-209`, `API-242`, `API-243`, `OPS-74`, `WEB-248`, `MOB-210`.
+
 Plan du 2026-12-01, décidé le même jour (§4). Lots 0 (`MOB-209`), 1 (`API-242`) et 2 (`API-243`, contrat
 `16.20.0`) livrés le même jour, avec les écarts notés aux entrées ; recette derrière Traefik `OPS-74` ;
 lots 3 (`WEB-248`) et 4 (`MOB-210`) codés le même jour, e2e, Patrol et recettes à faire. Point de départ : la lecture du code du même jour sur la

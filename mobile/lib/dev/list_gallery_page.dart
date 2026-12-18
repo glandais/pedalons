@@ -2,7 +2,7 @@
 //
 // Elle monte **les vraies pages de liste** de production avec les données
 // fixes du cahier commun à l'app et au site
-// (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`),
+// (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`),
 // dans chacun de leurs états, pour les capturer et les comparer. Rien ne part
 // sur le réseau : chaque cas a son conteneur Riverpod (celui de la galerie des
 // cartes, `card_gallery/gallery_scope.dart`, session de Camille Durand), dont

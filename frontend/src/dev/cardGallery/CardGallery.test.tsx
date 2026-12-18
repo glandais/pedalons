@@ -8,7 +8,7 @@ import { unservedRequests } from './fakeApi'
 
 /**
  * The brief's sections and cases, copied from
- * `docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md` (« Sections et cas »),
+ * `docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md` (« Sections et cas »),
  * in its order. The app's gallery is built from the same table: a case is mounted, or listed as
  * omitted with its reason — never silently dropped.
  */

@@ -575,7 +575,7 @@ Loire, une équipe hors région n'a plus de générateur du tout.
 
 ## 12 quinquies. Lot 3b : le backend appelle le moteur (16 novembre 2026)
 
-Note de conception et écarts : [`2026-11-16-generateur-parcours-osm-lot3b.md`](2026-11-16-generateur-parcours-osm-lot3b.md) ;
+Note de conception et écarts : [`2026-11-16-generateur-parcours-osm-lot3b.md`](archive/2026-11-16-generateur-parcours-osm-lot3b.md) ;
 registre `API-206` et `OPS-60` (livrés), `WEB-179`, `SEC-52` (ouverts).
 
 - **Fait** : `POST /api/teams/{teamSlug}/route-generator` appelle le moteur d'osm-route-details

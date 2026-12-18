@@ -8,7 +8,7 @@ done: 2026-09-29
 ## Livré
 
 `LEGAL-13` **Gouvernance : âge déclaré, violation de données, responsable unique** (2026-09-29)
-— quatre décisions ([opportunités](../../plans/2026-07-25-privacy-improvement-opportunities.md) #15 à
+— quatre décisions ([opportunités](../../plans/archive/2026-07-25-privacy-improvement-opportunities.md) #15 à
 #17 et #19). **Âge** : la case d'inscription dit désormais « J'ai au moins 16 ans et j'accepte… »
 (`auth.register.acceptTerms` au web, `auth.terms.accept` au mobile) ; la déclaration est horodatée
 par le `termsAcceptedAt` existant, sans champ ni changement de contrat. Le §10 de la politique le

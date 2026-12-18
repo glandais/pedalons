@@ -723,8 +723,8 @@ quand l'icône est en `leftSection`.
 
 **Les cartes de l'app et du site suivent les mêmes règles.** Décidées les 11 et 12 novembre 2026
 après l'audit d'homogénéité des cartes, elles sont écrites dans
-[`KIT.md` §9](plans/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md) (arbitrages et options
-écartées : [`tri.md`](plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/tri.md), R1 à R14) et
+[`KIT.md` §9](plans/archive/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md) (arbitrages et options
+écartées : [`tri.md`](plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/tri.md), R1 à R14) et
 mises en œuvre sous les ledgers `MOB-139` et `WEB-167`. Les sections qui suivent les reprennent ;
 quand une carte du site ou de l'app s'en écarte encore, c'est la carte qui est en retard.
 
@@ -1034,8 +1034,8 @@ Mêmes règles sur l'app et le site (KIT §9, R12 et R13 ; décidé le 12 novemb
 
 **Les listes de l'app et du site suivent les mêmes règles.** Décidées le 12 novembre 2026 après
 l'audit d'homogénéité des listes et de leurs filtres, elles sont écrites sous leur forme vérifiable
-dans [`KIT.md` §10](plans/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md) (arbitrages et
-options écartées : [`tri.md`](plans/2026-11-10-etat-des-lieux-affichage/audit-listes/tri.md), RL1 à
+dans [`KIT.md` §10](plans/archive/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md) (arbitrages et
+options écartées : [`tri.md`](plans/archive/2026-11-10-etat-des-lieux-affichage/audit-listes/tri.md), RL1 à
 RL15 ; planches `cible-listes-rl*`) et mises en œuvre sous les ledgers `MOB-143`, `WEB-175` et
 `API-185`. Ce qui tient au support reste différent : feuille dans l'app et panneau sur le site,
 défilement infini et numéros de page, filtres en mémoire et filtres dans l'adresse.

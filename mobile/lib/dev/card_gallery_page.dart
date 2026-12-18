@@ -2,7 +2,7 @@
 //
 // Elle rend les **vraies cartes** de production avec les données fixes du
 // cahier commun à l'app et au site
-// (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`),
+// (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`),
 // pour les capturer et les comparer. Aucun appel réseau : chaque cas a son
 // conteneur Riverpod, Dio coupé, session de Camille Durand
 // (`card_gallery/gallery_scope.dart`).

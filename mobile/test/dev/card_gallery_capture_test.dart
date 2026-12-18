@@ -27,7 +27,7 @@ import 'support/gallery_fonts.dart';
 /// n'écrit jamais dans le dépôt de lui-même.
 ///
 /// ```bash
-/// CARD_GALLERY_CAPTURE_DIR=$PWD/../docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/captures/app \
+/// CARD_GALLERY_CAPTURE_DIR=$PWD/../docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/captures/app \
 ///   flutter test test/dev/card_gallery_capture_test.dart
 /// # puis, pour une capture de plus de ~1 Mo (le fil) :
 /// magick fil.png -strip -dither None -colors 256 PNG8:fil.png

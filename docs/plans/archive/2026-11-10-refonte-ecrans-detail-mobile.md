@@ -5,7 +5,7 @@
 
 ## Contexte
 
-L'état des lieux du 2026-11-10 ([2026-11-10-etat-des-lieux-affichage/](../2026-11-10-etat-des-lieux-affichage/SYNTHESE.md)) a montré que les cinq écrans de
+L'état des lieux du 2026-11-10 ([2026-11-10-etat-des-lieux-affichage/](2026-11-10-etat-des-lieux-affichage/SYNTHESE.md)) a montré que les cinq écrans de
 détail mobiles n'ont ni la même ossature ni les mêmes formats, et s'écartent du web. Dix maquettes cibles et une
 feuille « GPS » ont été dessinées et validées écran par écran ; leurs règles sont dans `maquettes/KIT.md` §8.
 Ce plan les implémente dans l'app Flutter, par lots, chaque lot étant confié à un sous-agent **Opus**.
@@ -13,7 +13,7 @@ Ce plan les implémente dans l'app Flutter, par lots, chaque lot étant confié 
 Résultat attendu : cinq pages qui défilent, même ordre de blocs, mêmes formats, un bouton « GPS » unique,
 une inscription lisible, la météo en section.
 
-Plan validé le 2026-11-10. Entrée de ledger : `MOB-134`. Maquettes et règles : [maquettes/](../2026-11-10-etat-des-lieux-affichage/maquettes/README.md), rendus PNG dans `maquettes/png/`.
+Plan validé le 2026-11-10. Entrée de ledger : `MOB-134`. Maquettes et règles : [maquettes/](2026-11-10-etat-des-lieux-affichage/maquettes/README.md), rendus PNG dans `maquettes/png/`.
 
 ## Décisions déjà prises (à ne pas rouvrir)
 

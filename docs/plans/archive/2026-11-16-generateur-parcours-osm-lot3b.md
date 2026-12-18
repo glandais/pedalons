@@ -1,8 +1,10 @@
 # Générateur de parcours sur graphe OSM, lot 3b : le backend appelle le moteur, dépôt nocturne, retrait de la recherche Java
 
-Lot 3b du plan [`2026-11-15-generateur-parcours-osm.md`](2026-11-15-generateur-parcours-osm.md) (§11, §12 quater et décisions du 16 novembre 2026, qui priment).
+> **Archivé le 18 décembre 2026.** Exécuté le 16 novembre 2026, contrat `15.0.0` — `API-206` ; le plan parent reste actif (`API-207`, `SEC-52`).
+
+Lot 3b du plan [`2026-11-15-generateur-parcours-osm.md`](../2026-11-15-generateur-parcours-osm.md) (§11, §12 quater et décisions du 16 novembre 2026, qui priment).
 Entrée : le lot 3a d'osm-route-details, api **1.9** (`docs/design/technique/ord-loops-lot3a.md`, `…-lot3a-mesures.md` et `contract/openapi.json` de ce dépôt).
-Remplace le générateur d'`API-198` ([`…-lot3.md`](archive/2026-11-13-generateur-boucles-equipe-lot3.md), [`…-lot4.md`](archive/2026-11-13-generateur-boucles-equipe-lot4.md)).
+Remplace le générateur d'`API-198` ([`…-lot3.md`](2026-11-13-generateur-boucles-equipe-lot3.md), [`…-lot4.md`](2026-11-13-generateur-boucles-equipe-lot4.md)).
 
 Écrit le 16 novembre 2026. Statut : **codé le 16 novembre 2026** (backend, site, configuration, registre : `API-206`) ; tests backend et e2e
 **pas encore lancés**, rien de déployé (§16, §17). Contrat `14.15.0` → **`15.0.0`** (cassant ; version relue dans `application.properties` le 16

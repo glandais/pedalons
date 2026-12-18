@@ -30,7 +30,7 @@ Pour republier : `python3 gen_canvas.py` depuis ce dossier, puis envoyer `projec
 ## Ce qui reste ouvert
 
 - Les décisions de `KIT.md` §8 sont dans le code de l'app depuis le 10 novembre 2026 (ledger `MOB-134`, plan
-  [2026-11-10-refonte-ecrans-detail-mobile.md](../../archive/2026-11-10-refonte-ecrans-detail-mobile.md)) ;
+  [2026-11-10-refonte-ecrans-detail-mobile.md](../../2026-11-10-refonte-ecrans-detail-mobile.md)) ;
   la recette sur appareil est close (ledger `MOB-135`).
 - Revêtement du parcours d'exemple : quatre catégories sur la fiche parcours, deux sur la sortie et le groupe.
 - États non dessinés : inscrit sur la sortie solo et sur l'étape ; sortie annulée ; sortie à plusieurs groupes sur un même parcours (avec « Points du parcours ») ; encadré déplacé sur un autre groupe que le mien ; feuille « GPS » sur iOS ; écrans sans description.

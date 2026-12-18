@@ -1,6 +1,6 @@
 /**
  * The gallery's data, built from the shared brief
- * (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`, « Données »), as DTOs
+ * (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`, « Données »), as DTOs
  * of the generated client. Every date is relative to the day the gallery is opened (J = today,
  * Europe/Paris), so a capture taken the same day as the app's reads the same « Demain », « En
  * cours » and « Terminée »; the capture script pins the clock at J 12:00.

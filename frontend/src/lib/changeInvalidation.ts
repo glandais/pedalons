@@ -227,7 +227,7 @@ function targetsOfSlug(change: ChangeEventDto): Target[] | 'computed' {
 
 /**
  * The single table from change signals to the React Query invalidations they call for (ledger
- * `WEB-248`, plan `docs/plans/2026-12-01-evenements-de-changement.md` §2.2). A signal carries no
+ * `WEB-248`, plan `docs/plans/archive/2026-12-01-evenements-de-changement.md` §2.2). A signal carries no
  * content: whatever it names is read again, with the person's own authentication. Orval's keys are
  * arrays whose first element is the URL.
  *

@@ -1,5 +1,5 @@
 // The profile of a trip's stages end to end, with their climbs marked (ledger WEB-340, plan
-// docs/plans/2026-12-16-montees-sorties-voyages.md §2). Pure: the component only draws it.
+// docs/plans/archive/2026-12-16-montees-sorties-voyages.md §2). Pure: the component only draws it.
 import type { RouteDetailDto } from '@/api/dto'
 import { sampleProfile } from '@/components/route/profileSampling'
 import { climbRefs, type ClimbRef } from './climbSections'

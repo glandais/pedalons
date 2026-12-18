@@ -1,6 +1,6 @@
 /**
  * The list gallery: the site's real list pages, mounted with fixed answers from the brief shared
- * with the app's gallery (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`).
+ * with the app's gallery (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`).
  * A development tool: served by `pnpm dev` at `/dev/lists.html`, never part of the production
  * build — see `main.tsx`.
  *

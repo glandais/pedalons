@@ -1,7 +1,7 @@
 // Les sections et les cas de la galerie de cartes — page de DEBUG.
 //
 // Même ordre que le cahier commun
-// (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`,
+// (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`,
 // § Sections et cas). Chaque cas monte la **carte de production**, dans son
 // propre conteneur Riverpod ([GalleryScope]) quand elle lit un fournisseur.
 

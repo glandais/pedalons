@@ -1,7 +1,9 @@
 # Étendre le coupe-file de l'offre Illimitée à la météo — étude
 
-Étude du 2026-12-01, rien de codé. Point de départ : le coupe-file `API-236` (RG-45 de
-[OFFRES.md](../OFFRES.md)) fait démarrer le rattrapage HD dès l'enregistrement pour l'offre
+> **Archivé le 18 décembre 2026.** Exécuté, recette close le 7 décembre 2026 — `API-239`, `API-240`, `API-241`, `WEB-243`, `MOB-208`.
+
+Étude du 2026-12-01, exécutée depuis. Point de départ : le coupe-file `API-236` (RG-45 de
+[OFFRES.md](../../OFFRES.md)) fait démarrer le rattrapage HD dès l'enregistrement pour l'offre
 Illimitée. La météo n'en a pas l'équivalent : aucune ligne de `service/weather/` ne lit l'offre.
 
 ## 1. Le chemin d'une prévision aujourd'hui

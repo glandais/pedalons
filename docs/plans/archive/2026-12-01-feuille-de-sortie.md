@@ -1,6 +1,8 @@
 # Créer et modifier une sortie : la feuille de sortie
 
-Écrit le 1er décembre 2026. **État : proposition de conception arbitrée le 1er décembre 2026 (§10), rien de codé.** Périmètre : le formulaire de sortie du site (`frontend/`), sans se limiter à l'API
+> **Archivé le 18 décembre 2026.** Exécuté le 9 décembre 2026 — `WEB-249` à `WEB-253`, `WEB-256`, `API-244`, `API-245`, `API-247` ; `WEB-255` écartée ; le programme sur plusieurs dates (`WEB-254`) a son propre plan.
+
+Écrit le 1er décembre 2026. **État : proposition de conception arbitrée le 1er décembre 2026 (§10), exécutée depuis.** Périmètre : le formulaire de sortie du site (`frontend/`), sans se limiter à l'API
 d'aujourd'hui.
 
 **Maquette** : [Création et édition d'une sortie — refonte](https://claude.ai/artifact/R6ieEw8mwfjMsz5XDC4kwA),

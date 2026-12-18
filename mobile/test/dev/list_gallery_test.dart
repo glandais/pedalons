@@ -11,7 +11,7 @@ import '../support/localization.dart';
 import 'support/list_gallery_harness.dart';
 
 /// La galerie des listes monte chaque cas du cahier commun
-/// (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`,
+/// (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`,
 /// § Cas, par liste), dans l'ordre, sans exception, sans requête que son
 /// serveur factice ne connaisse.
 ///

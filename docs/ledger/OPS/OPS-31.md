@@ -9,7 +9,7 @@ done: 2026-10-16
 
 `OPS-31` **Le cache de tuiles et le débit vers l'IGN et Mapterhorn tiennent** (2026-10-16,
 recette sur l'hôte, contrat inchangé ; §11 de
-[`plans/2026-07-28-migration-vcyclist.md`](../../plans/2026-07-28-migration-vcyclist.md)) — la
+[`plans/archive/2026-07-28-migration-vcyclist.md`](../../plans/archive/2026-07-28-migration-vcyclist.md)) — la
 récupération d'élévation devenue concurrente (10 tuiles en parallèle) puis l'IGN en premier
 (`API-104`, MNT + MNS en zoom 15) faisaient craindre un ×10 vers `tiles.mapterhorn.com`, des 429
 de `data.geopf.fr` et un disque qui se remplit. Constaté le 16 octobre : aucun 429 lié à

@@ -1,5 +1,7 @@
 # Le détail d'une montée, et les montées sur la carte
 
+> **Archivé le 18 décembre 2026.** Exécuté, recette faite le 16 décembre 2026 — `WEB-339`, `MOB-264` ; reste la recette de `MOB-265` (parcours à plusieurs pistes).
+
 Plan du 2026-12-16, sur une demande du même jour arbitrée le même jour (§2). Ledger `WEB-339` (site) et
 `MOB-264` (app). Ni contrat d'API ni backend : tout se lit dans `ClimbDto` tel qu'il est
 servi ; seul `contracts/map-colors.yaml` gagne deux traits et deux rôles (§4.1).

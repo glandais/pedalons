@@ -1,7 +1,7 @@
 // Les données fixes de la galerie de cartes — page de DEBUG.
 //
 // Elles suivent le cahier commun à l'app et au site
-// (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`,
+// (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`,
 // § Données) : mêmes équipes, mêmes personnes, mêmes chiffres. Les dates sont
 // relatives au jour d'exécution (J), à l'heure de Paris, pour que les cartes
 // calculent « Demain », « En cours » ou « Terminée » d'après l'horloge.

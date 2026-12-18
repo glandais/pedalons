@@ -1,7 +1,7 @@
 # Programme de sorties sur plusieurs dates (`WEB-254`)
 
 Écrit le 15 décembre 2026. Le plan à part qu'annonçaient l'entrée `WEB-254` et le plan
-[« Feuille de sortie »](2026-12-01-feuille-de-sortie.md) (§5, §7 et §10). L'esquisse est l'écran 5 de
+[« Feuille de sortie »](archive/2026-12-01-feuille-de-sortie.md) (§5, §7 et §10). L'esquisse est l'écran 5 de
 sa maquette : [Programme du club](https://claude.ai/artifact/R6ieEw8mwfjMsz5XDC4kwA#artboard-Programme-club)
 (non consulté pendant l'écriture du lot 1, faute de navigateur : la mise en page est à comparer pendant
 la recette).

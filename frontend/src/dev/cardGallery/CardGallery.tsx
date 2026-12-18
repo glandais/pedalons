@@ -1,7 +1,7 @@
 /**
  * The card gallery (ledger `WEB-167`): the site's real card components, mounted with fixed data
  * from the brief shared with the app's gallery
- * (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`). A development tool:
+ * (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`). A development tool:
  * served by `pnpm dev` at `/dev/cards.html`, never part of the production build — see `main.tsx`.
  *
  * One URL per section, `?section=<id>`; without one, the table of contents.

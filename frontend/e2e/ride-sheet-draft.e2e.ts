@@ -15,7 +15,7 @@ import { gpxOf, newRoute, stubBasemap, windingTrack } from './support/routes'
 import { hydrated, toasts } from './support/ui'
 
 /**
- * The ride sheet saved as it goes (ledger WEB-253, plan docs/plans/2026-12-01-feuille-de-sortie.md
+ * The ride sheet saved as it goes (ledger WEB-253, plan docs/plans/archive/2026-12-01-feuille-de-sortie.md
  * §4.6): a draft created at the first name and saved by itself, « Publier » in one pass, a published ride
  * changed only when asked, the version conflict between two sessions, what the foot says when a
  * change is not saved (an emptied name, ledger WEB-268; a lost connection is in ride-sheet-edge),

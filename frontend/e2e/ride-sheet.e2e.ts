@@ -30,7 +30,7 @@ import { hydrated, toasts } from './support/ui'
 
 /**
  * The ride sheet, « la feuille de sortie » (ledger WEB-249, WEB-250 and WEB-256, plan
- * docs/plans/2026-12-01-feuille-de-sortie.md): the ride form, groups and their routes in blocks, and
+ * docs/plans/archive/2026-12-01-feuille-de-sortie.md): the ride form, groups and their routes in blocks, and
  * one panel to choose a route.
  *
  * The e2e engine has no graph and the stack no forecast: the forecast, the generator and the retouch

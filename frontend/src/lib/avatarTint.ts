@@ -1,6 +1,6 @@
 /**
  * The colour of a person's avatar, the one rule of the site (docs/LEDGER_*.md WEB-167, R5 of
- * `docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/tri.md`): a stable hash of the
+ * `docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/tri.md`): a stable hash of the
  * displayed name picks one of eleven accents, the reader is always the primary colour. The app does
  * exactly the same (`PdlAvatar.tintFor`, `PdlColors.avatarAccents` in
  * `mobile/lib/core/theme/pdl_colors.dart`) — same hash, same accents in the same order — so a person

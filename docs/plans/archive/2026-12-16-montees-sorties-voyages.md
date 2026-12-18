@@ -1,5 +1,7 @@
 # Les montées d'une sortie et d'un voyage
 
+> **Archivé le 18 décembre 2026.** Exécuté, recette faite le 16 décembre 2026 — `WEB-340`, `MOB-266`.
+
 Plan du 2026-12-16, à partir d'une maquette faite et revue le même jour (§2). Ledger `WEB-340` (site) et
 `MOB-266` (app). Il prolonge à la page d'une sortie et à celle d'un voyage ce que
 [`2026-12-16-detail-des-montees.md`](2026-12-16-detail-des-montees.md) a livré sur la page d'un parcours

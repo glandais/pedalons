@@ -6,7 +6,7 @@ N'applique PAS la section « Décisions prises » de `SYNTHESE.md` (c'est l'éta
 
 ## 1. Sources
 
-- Rapports : `docs/plans/2026-11-10-etat-des-lieux-affichage/` (dans le dépôt). Ton prompt nomme les tiens.
+- Rapports : `docs/plans/archive/2026-11-10-etat-des-lieux-affichage/` (dans le dépôt). Ton prompt nomme les tiens.
   Suis leur section 2 (ordre des blocs), 3 (variantes), 4 (dates) et 5 (wireframes ASCII).
 - Rendu exact d'un bloc : lis le code cité `fichier:ligne` dans le rapport quand tu hésites
   (web : `frontend/src/…`, mobile : `mobile/lib/…`, widgets `mobile/lib/core/pdl/`).
@@ -303,7 +303,7 @@ inscription, export, image d'en-tête, lieu et groupe, champs propres, actions) 
 ### Ce qui vaut pour l'app Karoo (2026-11-13)
 
 L'extension Karoo charge un parcours avant de rouler : quatre touches, un écran de 480 × 800, pas de clavier. Elle
-suit les règles de **format et de vocabulaire**, pas celles de structure ([plan](../../archive/2026-11-13-karoo-alignement.md),
+suit les règles de **format et de vocabulaire**, pas celles de structure ([plan](../../2026-11-13-karoo-alignement.md),
 ledger `API-191`, `API-168`).
 
 - **Structure d'une ligne (`API-194`)** : boîte du jour à gauche, le titre (la sortie, ou l'étape), un badge d'état

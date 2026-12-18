@@ -1,7 +1,7 @@
 // Les sections et les cas de la galerie des listes — page de DEBUG.
 //
 // Recopiés du cahier commun à l'app et au site
-// (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`,
+// (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`,
 // § Cas, par liste), dans son ordre. Chaque cas monte **la page de
 // production** et ne pose que trois choses :
 //

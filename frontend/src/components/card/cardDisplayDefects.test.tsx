@@ -1,6 +1,6 @@
 /**
  * The card defects the gallery captures showed on the site (docs/LEDGER_*.md WEB-167; identifiers of
- * `docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/constat-captures.md`). Each test
+ * `docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/constat-captures.md`). Each test
  * renders the production component.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'

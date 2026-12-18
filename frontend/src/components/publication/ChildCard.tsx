@@ -162,7 +162,7 @@ export function AboveLink({ children }: { children: ReactNode }) {
 
 /**
  * The facts every child card shows first, in the same order as the app's: distance, climb, speed
- * (docs/plans/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md §8, ledger WEB-165).
+ * (docs/plans/archive/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md §8, ledger WEB-165).
  */
 export function ChildFacts({
   averageSpeed,

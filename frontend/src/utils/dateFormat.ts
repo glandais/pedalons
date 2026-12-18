@@ -88,7 +88,7 @@ export function formatDayMonth(
 
 /**
  * The month and the year, inside a sentence: « mars 2024 » (fr), « March 2024 » (en) — « Membre
- * depuis mars 2024 » (docs/plans/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md §9).
+ * depuis mars 2024 » (docs/plans/archive/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md §9).
  */
 export function formatMonthYear(
   date: Date | string | null | undefined,
@@ -271,7 +271,7 @@ export function formatLongDay(
 const RELATIVE_ABSOLUTE_THRESHOLD_DAYS = 7
 
 /**
- * A moment relative to now, the app's way (docs/plans/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md
+ * A moment relative to now, the app's way (docs/plans/archive/2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md
  * §9, docs/LEDGER_*.md WEB-167): « à l'instant » under a minute, then « il y a 5 minutes », « il y a
  * 2 heures », « il y a 3 jours » — whole units, never « environ » — and, beyond 7 days, the date
  * (« 3 novembre 2026 », in `timeZone`). The future reads « dans 2 heures ». Same cut-offs as

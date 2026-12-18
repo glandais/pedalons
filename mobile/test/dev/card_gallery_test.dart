@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/localization.dart';
 
 /// Ledger `MOB-139` — la galerie des cartes rend chaque cas du cahier commun
-/// (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`,
+/// (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/galerie.md`,
 /// § Sections et cas), dans l'ordre, sans exception de rendu.
 ///
 /// La liste ci-dessous est recopiée du cahier, pas de la galerie : un cas qui

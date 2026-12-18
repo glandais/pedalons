@@ -43,7 +43,7 @@ interface DetailHeaderProps {
 }
 
 /**
- * The one header of every detail page (docs/LEDGER_*.md WEB-206, docs/plans/2026-11-25-en-tetes-de-pages.md §1):
+ * The one header of every detail page (docs/LEDGER_*.md WEB-206, docs/plans/archive/2026-11-25-en-tetes-de-pages.md §1):
  *
  * 1. the title is the page's single `h1`, wrapping on two lines then ending with an ellipsis, with
  *    its full text in a tooltip when (and only when) it is cut; a tap unfolds it, as no tooltip

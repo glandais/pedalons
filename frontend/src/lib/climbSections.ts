@@ -1,4 +1,4 @@
-// The detail of a climb (docs/plans/2026-12-16-detail-des-montees.md §3, ledger WEB-339): the sections
+// The detail of a climb (docs/plans/archive/2026-12-16-detail-des-montees.md §3, ledger WEB-339): the sections
 // its profile is cut into, the steep stretches inside them, and the part of a track a climb covers.
 // The same algorithm, with the same test cases, runs in the app (`climb_sections.dart`).
 //

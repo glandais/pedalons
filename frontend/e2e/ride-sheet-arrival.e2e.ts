@@ -28,7 +28,7 @@ import { getRoute, stubBasemap, windingTrack } from './support/routes'
 import { hydrated } from './support/ui'
 
 /**
- * The ride sheet's finish (ledger WEB-251, plan docs/plans/2026-12-01-feuille-de-sortie.md §4.5 and
+ * The ride sheet's finish (ledger WEB-251, plan docs/plans/archive/2026-12-01-feuille-de-sortie.md §4.5 and
  * §4.7): the finish place is a choice of the ride (shortcuts on the team's latest finishes, « Retour
  * au départ ») that touches no route; each route says where it ends against it; « Recaler
  * l'arrivée » is a proposal per route (before → after, accepted as a new route or kept as it is);

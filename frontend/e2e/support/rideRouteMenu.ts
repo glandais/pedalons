@@ -23,7 +23,7 @@ import { newRide } from './rides'
 import { newRoute, windingTrack, type GpxPoint } from './routes'
 
 /**
- * What the ride form's route menu needs (ledger WEB-232, plan docs/plans/2026-11-29-sortie-choix-du-parcours.md
+ * What the ride form's route menu needs (ledger WEB-232, plan docs/plans/archive/2026-11-29-sortie-choix-du-parcours.md
  * §4 and §10): a team with an organizer, a start place, routes whose starts are known, a ride with
  * two groups to edit, and the stubs of the three engines the menu reaches (the forecast, the route
  * generator, the retouch). The e2e stack's engine has no graph and no forecast: nothing here is

@@ -1,5 +1,7 @@
 # En-têtes de pages : six règles, cinq lots
 
+> **Archivé le 18 décembre 2026.** Exécuté, dernière recette close le 9 décembre 2026 — `WEB-205` à `WEB-209`, `MOB-184`.
+
 Écrit le 25 novembre 2026. **État : décidé ; lots 1 à 5 codés le 25 novembre 2026 (`WEB-205` à `WEB-209` ; recette des lots 2, 4 et 5 à faire).** Source : l'audit des en-têtes du
 25 novembre 2026 (89 pages du site, lu dans le code, rien vu dans un navigateur), ses corrections
 immédiates (`WEB-204`), une planche de design des suggestions, et les arbitrages du propriétaire du même

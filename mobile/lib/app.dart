@@ -97,7 +97,7 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
     // 12 h ou 24 h : la langue décide (français 24 h, anglais 12 h), comme
     // le web — `AppFormatters.formatTime` lit le motif `jm` de la locale
     // posée ci-dessus. Le réglage du téléphone n'est plus lu (décision du
-    // 2026-11-10, docs/plans/2026-11-10-etat-des-lieux-affichage §6.7).
+    // 2026-11-10, docs/plans/archive/2026-11-10-etat-des-lieux-affichage §6.7).
 
     final lightTheme = PedalonsTheme.build(Brightness.light);
     final darkTheme = PedalonsTheme.build(Brightness.dark);

@@ -1,5 +1,7 @@
 # État des lieux de l'affichage — web ↔ mobile (2026-11-10)
 
+> **Archivé le 18 décembre 2026.** Document de référence — il décrit l'état de novembre 2026 ; ses suites sont livrées (`MOB-134`, `MOB-139`, `WEB-165`) ou écartées (`WEB-171`).
+
 Synthèse de 12 rapports produits par lecture du code (branche `feat/mobile-review`, `ef1fc9a99`).
 **Rien n'a été rendu** : ni navigateur, ni simulateur. Les ordres de blocs et formats viennent du code ;
 les problèmes de recouvrement signalés sur le mobile sont déduits de la mise en page et restent à confirmer à l'écran.

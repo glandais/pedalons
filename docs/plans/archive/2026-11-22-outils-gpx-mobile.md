@@ -1,5 +1,7 @@
 # Les outils GPX dans l'application mobile
 
+> **Archivé le 18 décembre 2026.** Exécuté, recette close le 8 décembre 2026 — `MOB-178`.
+
 Plan du 22 novembre 2026, ledger `MOB-178`. Branche `feat/mobile-outils-gpx`, un commit par lot.
 
 ## 1. En une page

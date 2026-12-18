@@ -177,10 +177,10 @@ restent ouvertes :
 - [`plans/archive/2026-09-security-audit.md`](../plans/archive/2026-09-security-audit.md) : audit de
   sécurité de septembre 2026, archivé le 9 octobre 2026 ; ses ouverts sont suivis sous `SEC`, qui
   fait foi.
-- [`plans/2026-07-28-migration-vcyclist.md`](../plans/2026-07-28-migration-vcyclist.md) : gpx2web
+- [`plans/archive/2026-07-28-migration-vcyclist.md`](../plans/archive/2026-07-28-migration-vcyclist.md) : gpx2web
   remplacé par vcyclist dans le backend, exécuté (fusionné le 14 octobre 2026) et déployé. Suivi
-  sous `OPS-31` ; plan à archiver.
-- [`plans/2026-07-25-privacy-improvement-opportunities.md`](../plans/2026-07-25-privacy-improvement-opportunities.md) :
+  clos sous `OPS-31` ; plan archivé.
+- [`plans/archive/2026-07-25-privacy-improvement-opportunities.md`](../plans/archive/2026-07-25-privacy-improvement-opportunities.md) :
   les options d'amélioration de la vie privée ; ce qui en reste ouvert, le chiffrement des jetons
   Karoo, est suivi sous `SEC-12`.
 

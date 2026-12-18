@@ -25,7 +25,7 @@ import 'support/list_gallery_harness.dart';
 /// n'écrit jamais dans le dépôt de lui-même.
 ///
 /// ```bash
-/// LIST_GALLERY_CAPTURE_DIR=$PWD/../docs/plans/2026-11-10-etat-des-lieux-affichage/audit-listes/captures/app \
+/// LIST_GALLERY_CAPTURE_DIR=$PWD/../docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-listes/captures/app \
 ///   flutter test test/dev/list_gallery_capture_test.dart
 /// ```
 ///

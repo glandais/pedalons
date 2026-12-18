@@ -1,6 +1,8 @@
 # Formulaire de sortie : météo au départ, choix du parcours, pratique du groupe
 
-Écrit le 29 novembre 2026. **État : plan, rien de codé.** Ledger `API-232` (contrat et backend),
+> **Archivé le 18 décembre 2026.** Exécuté, recette close le 9 décembre 2026 — `API-232`, `WEB-232`, `MOB-199` ; le formulaire du site a depuis été remplacé par la feuille de sortie (`WEB-256`).
+
+Écrit le 29 novembre 2026. **État : exécuté.** Ledger `API-232` (contrat et backend),
 `WEB-232` (site), `MOB-199` (application).
 
 Marques : **(lu)** relu dans le code le 29 novembre 2026 ; **(supposé)** à vérifier pendant le codage ;
@@ -261,7 +263,7 @@ the generator; a client maps one to the other. ». Aucun nom en collision dans l
 `ride_groups` pour `RideGroup`, `ride_template_groups` pour `RideTemplateGroup`) :
 
 ```sql
--- docs/LEDGER_*.md API-232 (plan docs/plans/2026-11-29-sortie-choix-du-parcours.md §3.4, §8.1):
+-- docs/LEDGER_*.md API-232 (plan docs/plans/archive/2026-11-29-sortie-choix-du-parcours.md §3.4, §8.1):
 -- the practice of a ride group and of a template group. Nullable without default: the previous
 -- release neither reads nor writes it during the start-first deploy.
 alter table ride_groups

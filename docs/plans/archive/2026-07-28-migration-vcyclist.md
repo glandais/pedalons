@@ -1,12 +1,13 @@
 # Migrer le backend de gpx2web vers vcyclist
 
+> **Archivé le 18 décembre 2026.** Exécuté — fusionné le 14 octobre 2026 et déployé, contrat inchangé ; suivi clos sous `OPS-31`.
+>
 > **Exécuté le 28 juillet 2026.** Les 4 commits du §9 sont livrés : `ClimbData`/`ClimbPartData` +
 > swap DTO/entités, `WindEstimator` + test de référence, le gros commit (pom, `VcyclistProducer`,
 > `DemTileFetcher`, `GpxPipeline`, réécriture des 5 services, propagation de `sourceFile`), puis
 > tests + docs/config. Contrat d'API inchangé par construction (§2), aucune migration Flyway. Les
 > changements de comportement du §11 sont à surveiller après déploiement — repris dans
-> `docs/NEXT.md`. Ce document garde son statut de plan de référence, pas archivé pour l'instant
-> (décision utilisateur).
+> `docs/NEXT.md`.
 >
 > **L'arbitrage 2 (`original.gpx` = octets uploadés verbatim) est annulé** au rebase sur `develop`
 > du 29 septembre 2026 : ledger `API-44` avait entre-temps décidé qu'aucun fichier stocké ne sort

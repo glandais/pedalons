@@ -1,7 +1,7 @@
 # Aligner l'app Karoo sur l'app mobile — formats, mots, fuseau, étapes de voyage (2026-11-13)
 
 L'app et le site suivent depuis le 12 novembre les mêmes règles de cartes et de listes
-([`KIT.md`](../2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md) §9 et §10). L'extension Karoo n'a pas été passée à
+([`KIT.md`](2026-11-10-etat-des-lieux-affichage/maquettes/KIT.md) §9 et §10). L'extension Karoo n'a pas été passée à
 l'audit : ses lignes écrivent « 14/11/2026 09:30 », « ↑600m », « 1 routes », et elle ignore les voyages. Ce plan
 l'aligne, sans toucher à la structure de ses écrans. L'app Garmin reste de côté.
 

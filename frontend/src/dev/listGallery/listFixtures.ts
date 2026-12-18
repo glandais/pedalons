@@ -1,7 +1,7 @@
 /**
  * The list gallery's data: the card gallery's objects (`../cardGallery/fixtures.ts`, same people,
  * same rides, same routes), arranged into the pages the list brief asks for
- * (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`, « Données »): three
+ * (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`, « Données »): three
  * items on each list at rest, a total larger than the page.
  *
  * What the list brief changes: Camille is an **organizer** of the Vélo Club des Monts and a plain

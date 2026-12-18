@@ -1,6 +1,6 @@
 /**
  * The list brief's sections and cases
- * (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`, « Cas, par liste »),
+ * (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-listes/galerie.md`, « Cas, par liste »),
  * in its order. A case is the address the real page is opened at (its filters, page and view in
  * the query string, as `useUrlFilters` reads them) and the answers the fake API gives it
  * (`listFakeApi.ts`); a `-criteres` or `-tri` case adds the clicks that open the panel or the

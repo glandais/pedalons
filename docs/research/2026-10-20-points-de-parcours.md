@@ -607,7 +607,7 @@ vcyclist est la bibliothèque de traitement GPX et FIT de Pédalons (`backend/po
   distance le long du tracé ou de cap est trop grand. C'est exactement le critère dont la
   ré-accroche a besoin (§11.3).
 - **UI** : la démo Vue n'affiche pas les waypoints, ne les édite pas, et le profil ne les montre pas.
-- **Lien avec Pédalons** : le plan [`2026-07-28-migration-vcyclist.md`](../plans/2026-07-28-migration-vcyclist.md)
+- **Lien avec Pédalons** : le plan [`2026-07-28-migration-vcyclist.md`](../plans/archive/2026-07-28-migration-vcyclist.md)
   porte sur la migration gpx2web → vcyclist du backend ; il ne cite les waypoints que pour la
   collision de nom avec l'entité `GpxWaypoint` (`:194`) et leur réinjection dans `filtered.gpx`
   (`:358`, `:382`). Il ne dit rien des course points ; le ledger acte la perte (`API-55` :

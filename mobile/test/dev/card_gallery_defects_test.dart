@@ -20,7 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/localization.dart';
 
 /// Ledger `MOB-139` — les défauts que les captures de la galerie des cartes
-/// ont montrés (`docs/plans/2026-11-10-etat-des-lieux-affichage/audit-cartes/
+/// ont montrés (`docs/plans/archive/2026-11-10-etat-des-lieux-affichage/audit-cartes/
 /// constat-captures.md`, N1…N20, D26), vérifiés sur les vraies cartes de la
 /// galerie : un test par défaut.
 void main() {

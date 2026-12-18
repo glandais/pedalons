@@ -1,5 +1,7 @@
 # Une seule légende des tracés, site et app
 
+> **Archivé le 18 décembre 2026.** Exécuté, recette close le 11 décembre 2026 — `WEB-281` à `WEB-285`, `MOB-222` à `MOB-224`.
+
 Plan du 2026-12-07, arbitré le même jour sur maquette (§2) ; l'avancement est dans le ledger. Maquette interactive :
 https://claude.ai/artifact/6GSgsn6YBQfLjaWLQ65Str (parcours, vent et groupes inventés, couleurs de
 `contracts/map-colors.yaml`). Ledger `WEB-281` à `WEB-285`, `MOB-222` à `MOB-224`.

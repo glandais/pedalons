@@ -1,5 +1,7 @@
 # Flux des parcours : constats de l'audit du 25 novembre 2026
 
+> **Archivé le 18 décembre 2026.** Exécuté le 25 novembre 2026 — `WEB-212` à `WEB-215`, `MOB-187`.
+
 Écrit le 25 novembre 2026. **État : constats arbitrés le 25 novembre 2026 (§7) ; corrections nettes et lots D1 à D6 codés le même jour (§7), rien vu dans un navigateur ni sur un appareil.** Source : deux passes
 d'audit lues dans le code (aucun navigateur, aucun appareil, aucun test lancé), la première avant
 `fe8c76ab1`, la seconde à `21654fb59` (17 commits plus tard : menus « Créer ▾ » et « Modifier ▾ »,
