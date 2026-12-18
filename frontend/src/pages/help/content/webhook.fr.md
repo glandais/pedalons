@@ -21,7 +21,7 @@ Touchez **Envoyer un message de test** : un message part tout de suite vers le s
 
 ![le résultat d'un message de test réussi](webhook-test)
 
-La ligne **Dernier envoi** indique l'état du dernier message envoyé par ce webhook : **Réussi**, **Échec**, **En attente**, **En cours** ou **Ignoré**. En cas d'échec, la cause s'affiche dessous. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
+La ligne **Dernier envoi** indique l'état du dernier message envoyé par ce webhook : **Réussi**, **Échec** ou **En attente** (une nouvelle tentative est prévue). En cas d'échec, la cause s'affiche dessous. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
 
 ## Relayer les commentaires dans un autre salon
 
@@ -29,7 +29,7 @@ Un second webhook, facultatif, publie les commentaires dans un salon à part. Il
 
 - Sont relayés les commentaires des sorties, des voyages et de leurs étapes, réponses comprises. Les publications, les parcours et les brouillons ne le sont pas.
 - Chaque message donne la sortie ou le voyage (avec sa date), le texte du commentaire et un lien pour y répondre. Le nom de la personne qui a écrit n'est jamais envoyé : le salon peut être lu hors de l'équipe.
-- Le texte part tel quel, même pour une équipe privée, coupé à 1 500 caractères.
+- Le texte part tel quel, même pour une équipe privée, coupé à 1 500 caractères au plus ; au format JSON, il part en entier.
 - Le message part environ deux minutes après l'écriture : un commentaire supprimé avant ne part pas. Une fois parti, il reste dans le salon, même supprimé ou masqué ensuite par la modération.
 
 ![La section Webhook des commentaires, avec l'adresse masquée](webhook-comments-form)

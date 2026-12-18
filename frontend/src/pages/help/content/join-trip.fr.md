@@ -40,7 +40,7 @@ Dans l'application, le résumé et les montées de chaque étape s'affichent sou
 
 ## Se désinscrire
 
-Sur le site, touchez **Quitter le voyage**. Dans l'application, touchez **Se désinscrire** sous **Personnes inscrites** ; ce lien n'apparaît plus une fois le voyage annulé. Il n'y a pas de confirmation, et vous pouvez vous réinscrire tant que le voyage n'est pas terminé.
+Sur le site, touchez **Quitter le voyage**. Dans l'application, touchez **Se désinscrire** sous **Personnes inscrites**. Une fois le voyage annulé, la désinscription n'est plus possible, sur le site comme dans l'application. Il n'y a pas de confirmation, et vous pouvez vous réinscrire tant que le voyage n'est pas terminé.
 
 ## Si vous ne pouvez pas rejoindre un voyage
 

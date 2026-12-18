@@ -1,12 +1,12 @@
-You need the Organizer or Administrator role in the team; to create a ride from a template, the team must also have rides and routes turned on. A template keeps what repeats from one ride to the next: the groups and their times, the places, the announcement text, the tags and the visibility. It keeps no route, no captain and no date: each ride picks its own.
+You need the Organizer or Administrator role in the team; to create a ride from a template, or to open the templates in the app, the team must also have rides and routes turned on. A template keeps what repeats from one ride to the next: the groups and their times, the places, the announcement text, the tags and the visibility. It keeps no route, no captain and no date: each ride picks its own.
 
 ## Create a template
 
 1. On the website, tap **Manage** (the cog on a phone), then **Ride Templates**. In the app, tap the cog (**Manage the team**), then **Ride templates**.
-2. Tap **Create a template**.
+2. Tap **Create a template** (**Create** in the app).
 3. Give it a **Template Name**, a text, start and end places, tags and a visibility.
 4. Add the groups with **Add group**: name, departure time, speed, capacity if the team manages group sizes, discipline.
-5. If you wish, set the **Number of the next ride** (see below), then tap **Create Template** (**Save** in the app).
+5. If you wish, set the **Number of the next ride** (**Next ride number** in the app; see below), then tap **Create Template** (**Save** in the app).
 
 ![The form of a template, with the number of the next ride and its groups](ride-templates-form)
 
@@ -29,7 +29,7 @@ The ride opens filled in: the numbered name, the groups with no route, the templ
 ## Numbering
 
 - With a number, the ride is titled “Name #42”; with no number (empty field), it carries the template's name.
-- The template's number goes up by one as soon as a ride is created from it, that is, as soon as its draft has a name, whatever name is kept afterwards. It does not come back down if you delete the draft.
+- The template's number goes up by one as soon as a ride is created from it, that is, as soon as its draft exists, whatever name is kept afterwards. It does not come back down if you delete the draft.
 - Redoing a ride that came from a template numbers it with that template's next number, as long as the template exists and counts its rides.
 - To correct the sequence, open the template and change the **Number of the next ride**. Rides already created keep their name.
 

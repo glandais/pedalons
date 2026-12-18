@@ -15,7 +15,7 @@ With no template and no past ride in the team, the question is skipped: the shee
 
 The sheet fits on one page: the name at the top, then **When and where**, **Groups and routes** and **Announcement**.
 
-1. Name the ride, from 3 to 200 characters. As soon as it has a name, a draft is created, and the sheet saves it by itself about two seconds after your last change. The foot of the sheet says **Draft**, then **Saved at…**, or what is missing.
+1. Name the ride, from 3 to 200 characters. A draft is created when you leave the name field, after a change; from then on, the sheet saves it by itself about two seconds after your last change. The foot of the sheet says **Saved at…**, or what is missing. A ride opened from a template already has a name, but its draft comes about in the same way.
 2. In **When and where**, set the date and time, the **Start Location** and the **End Location**. Places come from the team's ([Manage places](/help/manage-places-tags-and-pages)).
 3. In **Groups and routes**, each group has a name, a departure time (empty: the ride's), a pace and a discipline. When the team has turned them on, it also has a capacity and a captain. Tap **Edit group** to set them, then **Done**. **Add group** creates another one; a ride always has at least one group. Groups riding the same route are shown together in one block.
 4. In **Announcement**, write the description, pick the **Tags** and the **Visibility**. On a draft, **Schedule Publication** publishes it by itself on the chosen date.
@@ -50,7 +50,7 @@ Tap **Publish**: the ride becomes visible to members and the team is told. The b
 
 The app's editor is a plain form: it has no choice of base, no draft saved as you go, no proposed finish.
 
-1. Tap **Create a ride** in the team's agenda.
+1. Tap **Create** in the team's agenda.
 2. To start from a template, tap **Load a template** at the top; redoing a recent ride does not exist in the app, use the website. The template's status is carried over: check it before saving.
 3. Fill in the name (3 to 200 characters), date and time, places, tags, **Visibility** and **Status**: **Draft**, **Published** or **Cancelled**. For a draft, **Scheduled publication** publishes it by itself.
 4. Under **Groups**, tap **Add a group**, then set the name, speed, discipline and start time; **Max riders** and the captain when the team has turned them on; tap **Group route** to pick one among the team's. Suggesting, drawing or realigning a route does not exist in the editor: use the website.
@@ -68,7 +68,7 @@ Someone who administers the team must turn them on in its settings.
 
 ### Not saved: … missing
 
-The foot of the sheet names the name, date and time, start place or groups that are missing. Fix them: saving resumes by itself.
+The foot of the sheet says what is missing: the name, the date and time or the groups. Fix it: saving resumes by itself.
 
 ### This ride was changed elsewhere
 

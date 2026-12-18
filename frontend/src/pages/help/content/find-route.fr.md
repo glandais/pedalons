@@ -2,7 +2,7 @@ Aucun rôle n'est nécessaire pour lire un parcours : il suffit qu'il vous soit 
 
 ## Trouver un parcours
 
-Sur le site, ouvrez **Parcours** sur la page d'une équipe, ou **Explorer** pour parcourir ceux de toutes les équipes. Dans l'application, ouvrez l'onglet **Parcours** de l'équipe, ou **Explorer**.
+Sur le site, ouvrez **Parcours** sur la page d'une équipe, ou **Explorer** pour parcourir ceux de vos équipes et les parcours publics des équipes publiques. Dans l'application, ouvrez l'onglet **Parcours** de l'équipe, ou **Explorer**.
 
 1. Saisissez un mot dans la recherche : « Rechercher un parcours… ».
 2. Touchez **Filtres** pour affiner : **Distance**, **Dénivelé positif**, **Relief** (**Plat**, **Vallonné** ou **Montagneux**), **Direction du vent**, **Type de revêtement** (**Revêtement** dans l'application). Dans les parcours d'une équipe, ses tags affinent aussi : sur le site, ils se choisissent sous le bouton **Filtres** ; dans l'application, dans la même fenêtre.
@@ -17,7 +17,7 @@ Au-delà de 200 résultats, la liste passe d'elle-même en **Lignes** : vous pou
 
 ## Lire un parcours
 
-Touchez un parcours pour ouvrir sa page : carte, profil d'altitude, distance, dénivelé positif et négatif, puis les points du parcours et **Cols et montées**.
+Touchez un parcours pour ouvrir sa page : carte, profil d'altitude, distance, dénivelé positif (et négatif sur le site), puis les points du parcours et **Cols et montées**.
 
 ![la page d'un parcours : carte, profil d'altitude et sélecteur Pente / Revêtement](find-route-detail)
 
@@ -46,7 +46,7 @@ L'adresse de la page retient la montée ouverte : copiez-la pour la partager. �
 
 ![Le détail d'une montée à côté de la carte](find-route-climb-detail)
 
-Dans l'application, il n'y a pas de bouton **Légende** sur la page du parcours : il apparaît en **Plein écran**, où le profil se replie dans un tiroir **Profil**. Sur la page, le sélecteur de couleur et la répartition du revêtement suffisent.
+Dans l'application, il n'y a pas de bouton **Légende** sur la page du parcours : il apparaît une fois la carte agrandie (bouton **Agrandir**), où le profil se replie dans un tiroir **Profil**. Sur la page, le sélecteur de couleur et la répartition du revêtement suffisent.
 
 ## Si vous ne trouvez pas le parcours
 

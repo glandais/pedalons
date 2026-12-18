@@ -2,7 +2,7 @@ Les annonces sont réservées aux membres de l'équipe : tout rôle suffit pour 
 
 ## Publier une annonce
 
-1. Ouvrez **Annonces** dans l'équipe, puis touchez **Créer une annonce** (**Publier une annonce** dans l'application).
+1. Ouvrez **Annonces** dans l'équipe, puis touchez **Créer une annonce** (**Créer** dans l'application).
 2. Donnez un **Titre**, choisissez le **Type d'annonce** (**Vente**, **Location** ou **Recherche**) et, si vous le souhaitez, un **Prix**. Laissez-le vide si le prix est à négocier. Pour une **Location**, la **Période de location** est obligatoire : jour, semaine ou mois.
 3. Décrivez l'annonce dans **Description** ; les images s'y ajoutent comme dans une publication.
 4. Indiquez où elle se trouve : quelques mots dans **Description du lieu** (**Lieu, en quelques mots** dans l'application) et, si vous le souhaitez, une adresse dans **Localisation**.
@@ -33,7 +33,7 @@ Chaque personne peut envoyer 10 messages par heure.
 
 Sur l'annonce, touchez **Modifier** (le menu à côté sur le site) ; dans l'application, touchez **Modifier l'annonce** ou **Gérer l'annonce**. Vous y trouvez aussi **Publier**, **Dépublier** et **Supprimer** (**Supprimer l'annonce** dans l'application). Une annonce supprimée disparaît des listes ; le rôle Administrateur peut la **Restaurer** (**Restaurer l'annonce** dans l'application) ou la **Supprimer définitivement** (ses photos sont alors effacées, c'est irréversible).
 
-Une annonce se modifie par la personne qui l'a publiée, tant qu'elle est membre, ou par le rôle Administrateur de l'équipe, pour toutes les annonces.
+Une annonce se modifie par la personne qui l'a publiée, tant qu'elle est membre, ou par le rôle Administrateur de l'équipe, pour toutes les annonces, sauf les brouillons des autres.
 
 ## Si l'opération est refusée
 
@@ -43,7 +43,7 @@ Le message doit compter au moins 10 caractères et au plus 2 000. Si l'envoi éc
 
 ### Trop de messages
 
-Au-delà de 10 messages en une heure, la fenêtre indique dans combien de minutes réessayer.
+Au-delà de 10 messages en une heure, la fenêtre indique combien de temps attendre avant de réessayer.
 
 ### Cette personne ne reçoit pas de messages
 

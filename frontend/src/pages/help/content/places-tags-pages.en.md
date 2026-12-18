@@ -42,13 +42,13 @@ These are free pages (rules, FAQ, equipment) added to the team's presentation: a
 
 ![the team's list of pages, their visibility and their actions](places-tags-pages-pages)
 
-To edit a page, tap the pencil on its row, then **Save changes**. To change the order of the tabs, drag a page on the site; in the app, tap the arrows on its row. To delete a page, tap the bin, then **Delete**: members no longer see it, but it stays in the list. Tap **Restore** to bring it back, or **Delete permanently** to erase it for good.
+To edit a page, tap the pencil on its row, then **Save changes** (**Save** in the app). To change the order of the tabs, drag a page on the site; in the app, tap the arrows on its row. To delete a page, tap the bin, then **Delete**: members no longer see it, but it stays in the list. Tap **Restore** to bring it back, or **Delete permanently** to erase it for good.
 
 ## If the action is refused
 
 ### You do not see Tags or Pages
 
-Only the Administrator role sees them, on the site and in the app. An Organizer sees only **Places**, the ride templates and the reports. Ask a person who administers the team, or read [manage roles](/help/manage-roles).
+Only the Administrator role sees them, on the site and in the app. An Organizer sees only **Places**, the ride templates, the reports and, on the site, **Programme**. Ask a person who administers the team, or read [manage roles](/help/manage-roles).
 
 ### A tag already has this label
 

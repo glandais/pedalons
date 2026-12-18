@@ -2,7 +2,7 @@ Toute personne qui peut lire la sortie en voit la météo, inscrite ou non. La p
 
 ## Quand la météo est disponible
 
-La météo apparaît sept jours avant le départ. Avant, la page dit « La météo sera disponible à partir du … » (« Prévision disponible à partir du … » dans l'application), et la carte d'un groupe affiche **Météo dès le…**. Elle disparaît à la fin du jour où la sortie se termine, ou si la sortie est annulée.
+La météo apparaît sept jours avant le départ. Avant, la page dit « La météo sera disponible à partir du … » (« Prévision disponible à partir du … » dans l'application), et la carte de la sortie, dans les listes, affiche **Météo dès le…**. Elle disparaît à la fin du jour où la sortie se termine, ou si la sortie est annulée.
 
 Une prévision qui n'a pas pu être rafraîchie garde son affichage, avec le badge **Prévision ancienne**.
 
@@ -32,7 +32,7 @@ Chaque point est lu à l'heure où le groupe y passe. Cette heure se calcule ave
 
 ## Dans l'application
 
-Sur la page d'une sortie, **Météo au départ de…** donne les conditions au départ, celui de votre groupe quand vous participez, et la carte de chaque groupe résume sa météo en une ligne. Touchez un groupe : sa page a une section **Météo** avec l'alerte pluie, **Exposition au vent** et **Météo le long du parcours** (chaque point, de l'heure de départ à l'arrivée). Une sortie à un seul groupe montre tout cela sur sa propre page. Touchez un point : il est repéré sur la carte. Le mode **Météo** de la carte colore le tracé comme sur le site. Le bouton ⓘ nomme la source des prévisions.
+Sur la page d'une sortie, **Météo au départ de…** donne les conditions au départ, celui de votre groupe quand vous participez, et la carte de chaque groupe résume sa météo en une ligne. Touchez un groupe : la section **Météo** donne alors l'alerte pluie, **Exposition au vent** et **Météo le long du parcours** (chaque point, de l'heure de départ à l'arrivée). Une sortie à un seul groupe montre tout cela directement. Touchez un point : il est repéré sur la carte. Le mode **Météo** de la carte colore le tracé comme sur le site. Le bouton ⓘ nomme la source des prévisions.
 
 L'application n'a pas de tableau qui compare les groupes : ouvrez-les un par un, ou passez par le site.
 

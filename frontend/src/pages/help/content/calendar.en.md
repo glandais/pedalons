@@ -4,7 +4,7 @@ You must be a member of at least one team: the calendar only shows the rides and
 
 On the website, **Calendar** (main menu, once signed in) gathers the rides, trips and their stages from all your teams. For a single team, open its **Agenda** and choose **Calendar** in the view selector. In the app, the **Calendar** tab does the same, and a team's Agenda also opens in the **Calendar** view.
 
-1. Choose the view: **Month**, **Week**, **Day** or **Year** on the website, the month in the app; use the arrows and **Today** to move around.
+1. Choose the view: **Month**, **Week**, **Day** or **Year** on the website, the month in the app; use the arrows and **Today** to move around. On a phone, the website only shows the month: tap the year, at the top, to choose another one.
 2. Filter by type: **All**, **Rides** or **Trips**.
 3. If you have several teams, change the scope: **All my teams** or one team.
 4. Tap an event to open its page. The **Registered** badge marks those you take part in; for a ride, the time shown is your group's start.

@@ -2,11 +2,11 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 
 ## Écrire une publication
 
-1. Ouvrez **Publications** dans l'équipe, puis touchez **Créer une publication**.
+1. Ouvrez **Publications** dans l'équipe, puis touchez **Créer une publication** (**Créer** dans l'application).
 2. Saisissez le **Titre**.
-3. Écrivez le texte dans **Description** (**Texte** dans l'application). Sur le site, une barre d'outils propose les titres, le gras, l'italique, les listes, la citation et le lien.
+3. Écrivez le texte dans **Description** (**Texte** dans l'application). Une barre d'outils propose les titres, le gras, l'italique, les listes, la citation et le lien.
 4. Choisissez la **Visibilité** : **Équipe uniquement**, **Non répertorié** ou **Public**. Dans une équipe privée, **Public** et **Non répertorié** donnent un contenu lisible par toute personne qui a le lien, sans aucune liste ni moteur de recherche.
-5. Cochez **Publier au nom de…** pour signer au nom de l'équipe : le public voit l'équipe, pas votre nom (le rôle Administrateur sait toujours qui a écrit).
+5. Choisissez la signature avec **Publier au nom de…** : cochée, l'option montre aux membres l'équipe, pas votre nom (le rôle Administrateur sait toujours qui a écrit) ; décochée, ils voient votre nom. Hors de l'équipe, votre nom n'est jamais montré.
 6. Réglez le **Statut**, puis touchez **Créer la publication**.
 
 ![la visibilité et le statut d'une publication, et sa signature au nom de l'équipe](write-post-editor)
@@ -28,7 +28,7 @@ Une date passée est refusée : « La date de publication doit être dans le fut
 
 ## Modifier, retirer, supprimer
 
-Sur la publication, touchez **Modifier** puis **Enregistrer**. Le menu propose aussi **Publier** pour un brouillon, **Dépublier** (elle redevient un brouillon), **Annuler la publication** (elle reste lisible, marquée annulée, et **Réactiver**, **Rétablir** dans l'application, la remet en ligne) et **Supprimer**. Une publication supprimée disparaît des listes, et le rôle Administrateur peut la **Restaurer**.
+Sur la publication, touchez **Modifier** puis **Enregistrer**. Le menu propose aussi **Publier** pour un brouillon, **Dépublier** (elle redevient un brouillon), **Annuler la publication** (elle reste lisible, marquée annulée, et **Réactiver**, **Rétablir** dans l'application, la remet en ligne) et **Supprimer** (**Supprimer la publication** dans l'application). Une publication supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** (**Restaurer la publication** dans l'application).
 
 ![le menu d'une publication : modifier, dépublier, annuler, supprimer](write-post-menu)
 

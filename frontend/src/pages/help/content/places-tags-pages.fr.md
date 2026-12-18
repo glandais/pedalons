@@ -48,7 +48,7 @@ Pour modifier une page, touchez le crayon sur sa ligne, puis **Enregistrer**. Po
 
 ### Vous ne voyez pas Tags ni Pages
 
-Seul le rôle Administrateur les voit, sur le site comme dans l'application. Un Organisateur ne voit que **Lieux**, les modèles de sortie et les signalements. Demandez à une personne qui administre l'équipe, ou voyez [gérer les rôles](/aide/gerer-les-roles).
+Seul le rôle Administrateur les voit, sur le site comme dans l'application. Un Organisateur ne voit que **Lieux**, les modèles de sortie, les signalements et, sur le site, **Programme**. Demandez à une personne qui administre l'équipe, ou voyez [gérer les rôles](/aide/gerer-les-roles).
 
 ### Un tag porte déjà ce libellé
 
