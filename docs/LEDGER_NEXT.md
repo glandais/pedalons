@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **157 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **158 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -114,6 +114,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Modules d'une équipe : audit du 15 décembre 2026
 
 - [ ] **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes (S)
+- [ ] **P3** [`WEB-342`](ledger/WEB/WEB-342.md) Changement d'équipe : le rôle d'administrateur de la plateforme est oublié (XS)
 - [ ] **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés (S) · *recette*
 - [ ] **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) (S) · *recette*
 
