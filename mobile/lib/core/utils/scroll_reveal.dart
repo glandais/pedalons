@@ -37,3 +37,57 @@ Future<void> revealInScroll(
     curve: PdlMotion.stateChangeCurve,
   );
 }
+
+/// [revealInScroll] pour une ancre loin dans la page, peut-être pas encore
+/// posée : sans elle, on saute d'abord au bas de la page pour qu'elle le soit,
+/// puis on la cale en haut — trois essais au plus, un cadre entre chacun.
+/// Rien ne bouge une fois [context] démonté.
+Future<void> revealFarInScroll(
+  BuildContext context,
+  ScrollController scroll,
+  GlobalKey anchor,
+) async {
+  for (int attempt = 0; attempt < 3; attempt++) {
+    if (!context.mounted || !scroll.hasClients) return;
+    final RenderObject? box = anchor.currentContext?.findRenderObject();
+    if (box == null || !box.attached) {
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await WidgetsBinding.instance.endOfFrame;
+      continue;
+    }
+    await revealInScroll(context, scroll, anchor);
+    return;
+  }
+}
+
+/// Amène le sliver de [sliverKey] — une barre épinglée — en haut de la page.
+/// Déjà atteinte ou dépassée, la page ne bouge pas, sauf [always] : changer
+/// de vue d'une manière qui refait tout le contenu sous la barre y ramène
+/// (plan 2026-12-11-page-sortie-groupes §3). Sans sliver posé, rien ne bouge.
+void scrollToPinnedSliver(
+  BuildContext context,
+  ScrollController scroll,
+  GlobalKey sliverKey, {
+  required bool always,
+}) {
+  if (!context.mounted || !scroll.hasClients) return;
+  final RenderObject? bar = sliverKey.currentContext?.findRenderObject();
+  if (bar is! RenderSliver || !bar.attached) return;
+  final double top = bar.constraints.precedingScrollExtent;
+  final ScrollPosition position = scroll.position;
+  if (position.pixels >= top - 0.5 && !always) return;
+  final double target = top.clamp(
+    position.minScrollExtent,
+    position.maxScrollExtent,
+  );
+  if ((position.pixels - target).abs() < 0.5) return;
+  if (PdlMotion.reducedOf(context)) {
+    scroll.jumpTo(target);
+  } else {
+    scroll.animateTo(
+      target,
+      duration: PdlMotion.stateChange,
+      curve: PdlMotion.stateChangeCurve,
+    );
+  }
+}

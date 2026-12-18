@@ -75,6 +75,49 @@ void main() {
     expect(tester.getSize(find.byType(PdlChipRow)).height, 80);
   });
 
+  // Une pastille à la forme courte (« 2 · sam. 14 ») se lit en entier au
+  // lecteur d'écran (plan 2026-12-18-voyage-etapes-app §3) : le libellé
+  // sémantique remplace le libellé visible, sans rien ôter du bouton.
+  testWidgets('PdlChip : semanticLabel remplace le libellé lu', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    int taps = 0;
+    await pump(
+      tester,
+      PdlChip(
+        label: '2 · sam. 14',
+        semanticLabel: 'Étape 2, Annecy – Albertville, samedi 14 juin',
+        selected: true,
+        onTap: () => taps++,
+      ),
+    );
+
+    expect(find.text('2 · sam. 14'), findsOneWidget);
+    expect(find.bySemanticsLabel('2 · sam. 14'), findsNothing);
+    final Finder chip = find.bySemanticsLabel(
+      'Étape 2, Annecy – Albertville, samedi 14 juin',
+    );
+    expect(chip, findsOneWidget);
+    expect(
+      tester.getSemantics(chip),
+      isSemantics(
+        label: 'Étape 2, Annecy – Albertville, samedi 14 juin',
+        isButton: true,
+        isSelected: true,
+        hasSelectedState: true,
+        hasTapAction: true,
+      ),
+    );
+    await tester.tap(find.byType(PdlChip));
+    expect(taps, 1);
+
+    // Sans lui, le libellé visible est celui qu'on lit.
+    await pump(tester, PdlChip(label: 'Tous', onTap: () {}));
+    expect(find.bySemanticsLabel('Tous'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('PdlPagedListFooter affiche le compteur avec son total', (
     WidgetTester tester,
   ) async {

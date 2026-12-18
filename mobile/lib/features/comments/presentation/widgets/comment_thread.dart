@@ -32,6 +32,7 @@ class CommentThread extends ConsumerStatefulWidget {
     required this.target,
     this.canComment = true,
     this.countAtEnd = false,
+    this.title,
   });
 
   final CommentTarget target;
@@ -43,6 +44,11 @@ class CommentThread extends ConsumerStatefulWidget {
   /// Le compte à droite du titre, en 12 gris (« 2 commentaires ») : le
   /// gabarit `DetailSection` des écrans de détail refaits (ledger `MOB-134`).
   final bool countAtEnd;
+
+  /// Le titre du fil ; nul : « Commentaires » (`rides.comments`). Une page
+  /// qui porte deux fils — celui d'une étape et celui de son voyage — titre
+  /// chacun.
+  final String? title;
 
   @override
   ConsumerState<CommentThread> createState() => _CommentThreadState();
@@ -99,7 +105,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         PdlSectionHeader(
-          title: 'rides.comments'.tr(),
+          title: widget.title ?? 'rides.comments'.tr(),
           count: state.total == null
               ? null
               : listCountLabel('comments.count', state.total!),
