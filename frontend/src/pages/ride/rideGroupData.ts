@@ -157,6 +157,7 @@ export function teamUsesRoutes(
  * « Parcours à venir » (docs/LEDGER_*.md WEB-253): a published ride that is still to come, in a team
  * that works with routes, and a group that has none yet — the organiser has not given it one.
  * Computed by every client from what it reads; a draft, a cancelled or a finished ride says nothing.
+ * A trip's stage follows the same rule (`stageRouteToCome`, `tripDetailData.ts`).
  */
 export function routeToCome(
   ride: Pick<RideDto, 'status' | 'endDateTime'>,

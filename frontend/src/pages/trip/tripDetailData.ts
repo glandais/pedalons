@@ -28,6 +28,8 @@ import {
   participantsPageParams,
 } from '@/hooks/filters/groupParticipantFilters'
 import type { RouteDetailDto, TripStageDto, TripDto } from '@/api/dto'
+import { Status } from '@/api/dto'
+import { stageIsOver } from '@/utils/publicationEnd'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import type { RouteParams } from '@/config/routes.types'
 import { paths } from '@/config/paths'
@@ -92,6 +94,19 @@ export function stageRouteSlug(
   stageSlug: string | undefined
 ): string | undefined {
   return trip?.stages?.find((s) => s.slug === stageSlug)?.route?.slug
+}
+
+/**
+ * « Parcours à venir » on a stage (docs/LEDGER_*.md WEB-346), the rule of a ride's group
+ * (`routeToCome`, WEB-253): a published trip, a stage still to come, and no route yet. A trip needs a
+ * team that works with routes (the page leaves otherwise), so that is not asked again.
+ */
+export function stageRouteToCome(
+  trip: Pick<TripDto, 'status'>,
+  stage: TripStageDto,
+  now: number = Date.now()
+): boolean {
+  return trip.status === Status.PUBLISHED && !stage.route?.slug && !stageIsOver(stage, now)
 }
 
 /**
@@ -224,7 +239,8 @@ export async function prefetchTripDetail(
     useAuthStore.getState().isAuthenticated
       ? prefetchGetAvailableServicesQuery(queryClient)
       : Promise.resolve(queryClient),
-    (trip?.participantCount ?? 0) > 0 && trip?.permissions.canSeeParticipants
+    // Nobody yet included: the section is drawn all the same (WEB-346).
+    trip?.permissions.canSeeParticipants
       ? prefetchGetTripParticipantsQuery(
           queryClient,
           teamSlug,

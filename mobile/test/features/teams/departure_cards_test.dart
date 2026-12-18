@@ -8,6 +8,7 @@ import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
+import 'package:pedalons/core/theme/pdl_colors.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
@@ -17,6 +18,7 @@ import 'package:pedalons/features/auth/data/secure_storage.dart';
 import 'package:pedalons/features/auth/domain/auth_state.dart';
 import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/calendar/presentation/widgets/agenda_card.dart';
+import 'package:pedalons/features/home/presentation/widgets/week_agenda_section.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_group_place_line.dart';
 import 'package:pedalons/features/rides/providers/participation_changes.dart';
 import 'package:pedalons/features/teams/presentation/widgets/publication_card.dart';
@@ -317,6 +319,32 @@ void main() {
       expect(find.textContaining('10\u00a0personnes'), findsOneWidget);
     });
 
+    // Ledger `MOB-277` : les places, comme sur le site.
+    testWidgets('une sortie plafonnée : « 10/16 personnes » et la barre, '
+        'rouge une fois pleine ; sans plafond, ni l’un ni l’autre', (
+      WidgetTester tester,
+    ) async {
+      final Finder bar = find.byKey(keys.feed.seatsBar(ride().slug));
+      await pump(
+        tester,
+        PublicationCard(publication: ride().copyWith(maxParticipants: 16)),
+      );
+      expect(find.text('10/16\u00a0personnes'), findsOneWidget);
+      expect(tester.widget<PdlProgressBar>(bar).value, 10 / 16);
+      final Color? open = tester.widget<PdlProgressBar>(bar).color;
+
+      await pump(
+        tester,
+        PublicationCard(
+          publication: ride().copyWith(maxParticipants: 10, full: true),
+        ),
+      );
+      expect(tester.widget<PdlProgressBar>(bar).color, isNot(open));
+
+      await pump(tester, PublicationCard(publication: ride()));
+      expect(bar, findsNothing);
+    });
+
     testWidgets('boîte du jour posée sur l’image, « Départ 21:30 » en 700 '
         'sous le titre, et plus de date dans les statistiques', (
       WidgetTester tester,
@@ -500,6 +528,53 @@ void main() {
       finished: false,
       startPlaceName: 'Parking du lac de la Cassière, côté plage',
     );
+
+    // Ledger `MOB-277` : l'état complet, comme sur le site ; `BRAND-13` pour
+    // la couleur unique d'un voyage et de ses étapes.
+    testWidgets('un état au plus, « En cours » et « Terminée » compris', (
+      WidgetTester tester,
+    ) async {
+      String at(int minutes) => DateTime.now()
+          .toUtc()
+          .add(Duration(minutes: minutes))
+          .toIso8601String();
+      final CalendarEventDto underWay = event.copyWith(
+        start: at(-60),
+        end: at(60),
+      );
+      final CalendarEventDto over = event.copyWith(
+        start: at(-60),
+        end: at(-5),
+        finished: true,
+      );
+      for (final (CalendarEventDto e, List<String> expected)
+          in <(CalendarEventDto, List<String>)>[
+            (event, <String>[]),
+            (underWay, <String>['En cours']),
+            (over, <String>['Terminée']),
+            (over.copyWith(type: 'TRIP'), <String>['Terminé']),
+            // Sans fin, le serveur dit qu'elle est passée.
+            (event.copyWith(finished: true), <String>['Terminée']),
+            (underWay.copyWith(status: 'CANCELLED'), <String>['Annulé']),
+            (underWay.copyWith(status: 'DRAFT'), <String>['Brouillon']),
+          ]) {
+        await pump(tester, AgendaCard(event: e));
+        expect(badgeLabels(tester), expected);
+        await pump(tester, WeekAgendaRow(event: e));
+        expect(badgeLabels(tester), expected);
+      }
+    });
+
+    test('une étape a la couleur du voyage', () {
+      for (final PdlColors c in <PdlColors>[PdlColors.light, PdlColors.dark]) {
+        expect(
+          calendarEventColor(c, 'TRIP_STAGE'),
+          calendarEventColor(c, 'TRIP'),
+        );
+        expect(calendarEventColor(c, 'TRIP'), c.accentTeal);
+        expect(calendarEventColor(c, 'RIDE'), c.accentBlue);
+      }
+    });
 
     testWidgets('l’heure en tête et en gras, jamais tronquée, même étroit', (
       WidgetTester tester,

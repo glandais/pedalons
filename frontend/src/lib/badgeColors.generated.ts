@@ -2,7 +2,7 @@
 // The family of each enum value (docs/BRANDING.md §3.6). How it renders is up to the component:
 // badges use Mantine's `light` variant, except where the series' variant says `filled`.
 
-import type { PublicationType, AdType, Status, TeamRole, SurfaceType, Practice, TrackSurface, Visibility, RelativeWind, ClimbCategory, WaypointType } from '@/api/dto'
+import type { PublicationType, CalendarEventType, AdType, Status, TeamRole, SurfaceType, Practice, TrackSurface, Visibility, RelativeWind, ClimbCategory, WaypointType } from '@/api/dto'
 
 export type BadgeFamily = 'indigo' | 'blue' | 'green' | 'red' | 'yellow' | 'orange' | 'grape' | 'teal' | 'gray'
 
@@ -11,6 +11,12 @@ export const PUBLICATION_TYPE_COLORS = {
   POST: 'grape',
   TRIP: 'teal',
 } as const satisfies Record<PublicationType, BadgeFamily>
+
+export const CALENDAR_EVENT_TYPE_COLORS = {
+  RIDE: 'blue',
+  TRIP: 'teal',
+  TRIP_STAGE: 'teal',
+} as const satisfies Record<CalendarEventType, BadgeFamily>
 
 export const AD_TYPE_COLORS = {
   SALE: 'green',
@@ -99,6 +105,7 @@ export const WAYPOINT_TYPE_COLORS = {
 /** The Mantine badge variant of each series. */
 export const BADGE_VARIANTS = {
   PublicationType: 'light',
+  CalendarEventType: 'light',
   AdType: 'light',
   Status: 'light',
   TeamRole: 'light',

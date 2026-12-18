@@ -32,7 +32,7 @@ import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { MapThumbnail } from '@/components/common/MapThumbnail'
 import { StateBadge } from '@/components/card/common'
 import { eventState } from '@/utils/cardState'
-import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
+import { CALENDAR_EVENT_TYPE_COLORS } from '@/lib/badgeColors.generated'
 import type { CalendarEventDto, CalendarEventType } from '@/api/dto'
 
 dayjs.extend(utc)
@@ -67,8 +67,8 @@ interface CalendarEventPayload {
 }
 
 /**
- * Mantine palette *names*, not hex values — same hues as before (`blue`/`green` are the shades the
- * literals `#228be6`/`#40c057` came from), but they survive dark mode.
+ * Mantine palette *names*, not hex values: they survive dark mode. From the shared colour code
+ * (`contracts/brand-colors.yaml`): a trip and its stages are one colour (docs/LEDGER_*.md BRAND-13).
  *
  * `@mantine/schedule` runs this through `theme.variantColorResolver` with the `light` variant. Given
  * a name it resolves to `--mantine-color-blue-light` / `-light-color`, which are defined per colour
@@ -76,11 +76,7 @@ interface CalendarEventPayload {
  * the text colour — a pair computed for a white surface, which in dark mode painted mid-blue text on
  * a near-transparent tint and made every event unreadable.
  */
-const EVENT_COLORS: Record<CalendarEventType, string> = {
-  RIDE: 'blue',
-  TRIP: PUBLICATION_TYPE_COLORS.TRIP,
-  TRIP_STAGE: 'green',
-}
+const EVENT_COLORS: Record<CalendarEventType, string> = CALENDAR_EVENT_TYPE_COLORS
 
 const SEPARATOR = ' · '
 
@@ -411,7 +407,7 @@ export function CalendarView({
                 {dto.title}
               </Text>
               {/* The cards' one state (docs/LEDGER_*.md WEB-167, R1, D18): never « Publié ». */}
-              <StateBadge state={eventState(dto)} />
+              <StateBadge state={eventState(dto)} subject={dto.type === 'TRIP' ? 'trip' : 'ride'} />
             </Group>
             <Text size="xs" c="dimmed">
               {buildSummary(dto)}

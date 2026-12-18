@@ -399,29 +399,29 @@ class _CardShell extends StatelessWidget {
   }
 }
 
-/// Grappe d'avatars et barre de places : la « ligne sociale ».
+/// Grappe d'avatars et, pour une sortie plafonnée, barre de places : la
+/// « ligne sociale ».
 ///
 /// La personne qui lit y est en primaire, comme sur toute grappe (règle R5,
 /// KIT §9) ; la carte ne nomme pas de capitaine, la grappe garde tout le
 /// monde.
 class _SocialLine extends ConsumerWidget {
-  const _SocialLine({required this.people, required this.count});
+  const _SocialLine({required this.people, required this.count, this.seats});
 
   final List<PublicUserDto> people;
   final int count;
+
+  /// La barre de places d'une sortie (`RideDto.maxParticipants`, ledger
+  /// `MOB-277`) ; nulle sans plafond et pour un voyage.
+  final Widget? seats;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String? currentUserId = ref.watch(
       authProvider.select((AuthState s) => s.user?.id),
     );
-    // **Pas de barre de places ici.** Le compteur brut est dans la rangée de
-    // statistiques ; la barre est sur la carte « Ma prochaine sortie », qui
-    // connaît le groupe et donc sa capacité. La capacité de la sortie entière
-    // existe sur la ligne de liste (`RideDto.maxParticipants`,
-    // `docs/LEDGER_*.md API-5`).
-    if (people.isEmpty) return const SizedBox.shrink();
-    return PdlAvatarStack(
+    if (people.isEmpty) return seats ?? const SizedBox.shrink();
+    final Widget stack = PdlAvatarStack(
       people: <PdlAvatarEntry>[
         for (final PublicUserDto p in people)
           PdlAvatarEntry(
@@ -432,6 +432,14 @@ class _SocialLine extends ConsumerWidget {
       ],
       total: count,
       semanticLabel: '$count',
+    );
+    if (seats == null) return stack;
+    return Row(
+      children: <Widget>[
+        stack,
+        const SizedBox(width: PdlSpacing.cardTight),
+        Expanded(child: seats!),
+      ],
     );
   }
 }
@@ -577,6 +585,21 @@ class _RideBody extends ConsumerWidget {
           icon: PdlIcons.check,
         ),
     ];
+    // « 8/12 personnes » quand la sortie est plafonnée, comme au site
+    // (règle R5, KIT §9, ledger `MOB-277`) ; « 8 personnes » sinon.
+    final int max = ride.maxParticipants ?? 0;
+    final String people = max > 0
+        ? 'rides.participantsOf'.plural(
+            max,
+            namedArgs: <String, String>{
+              'count': '${ride.participantCount}',
+              'max': '$max',
+            },
+          )
+        : 'rides.participants'.plural(
+            ride.participantCount,
+            namedArgs: <String, String>{'count': '${ride.participantCount}'},
+          );
     // La date n'est plus une statistique (BRANDING §7.1, ledger `BRAND-8`) :
     // elle est la boîte du jour et la ligne de départ, en haut.
     final List<PdlStat> stats = <PdlStat>[
@@ -590,13 +613,7 @@ class _RideBody extends ConsumerWidget {
       // Sans groupe, personne ne peut s'inscrire : pas de compteur ; et un
       // compteur à zéro ne s'affiche pas (règle R4, KIT §9).
       if (ride.groupCount > 0 && ride.participantCount > 0)
-        PdlStat(
-          value: 'rides.participants'.plural(
-            ride.participantCount,
-            namedArgs: <String, String>{'count': '${ride.participantCount}'},
-          ),
-          icon: PdlIcons.people,
-        ),
+        PdlStat(value: people, icon: PdlIcons.people),
       if (ride.groupCount > 0)
         PdlStat(
           value: 'rides.groupCount'.plural(ride.groupCount),
@@ -645,6 +662,14 @@ class _RideBody extends ConsumerWidget {
       social: _SocialLine(
         people: ride.topParticipants,
         count: ride.participantCount,
+        seats: max > 0
+            ? PdlProgressBar(
+                key: keys.feed.seatsBar(ride.slug),
+                value: ride.participantCount / max,
+                semanticLabel: people,
+                color: ride.full ? c.danger : c.primary,
+              )
+            : null,
       ),
       footer:
           RideWeatherSummaryLine.shows(

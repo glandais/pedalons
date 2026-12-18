@@ -55,7 +55,8 @@ function LocationState() {
 
 function renderTable(
   weather: TripWeatherDto | undefined,
-  trackStrokeOf: (id: string) => never | undefined = () => undefined
+  trackStrokeOf: (id: string) => never | undefined = () => undefined,
+  read: { trip?: TripDto; isLoading?: boolean; onRetry?: () => void } = {}
 ) {
   return render(
     <MantineProvider>
@@ -63,10 +64,13 @@ function renderTable(
         <MemoryRouter>
           <LocationState />
           <StageWeatherTable
-            trip={trip}
+            trip={read.trip ?? trip}
             weather={weather}
             stageTo={(stage) => `/trip/${stage.id}?color=1`}
             trackStrokeOf={trackStrokeOf}
+            isLoading={read.isLoading ?? false}
+            isFetching={false}
+            onRetry={read.onRetry ?? (() => {})}
           />
         </MemoryRouter>
       </QueryClientProvider>
@@ -83,6 +87,38 @@ const allOk = () =>
 
 describe('StageWeatherTable (docs/LEDGER_*.md WEB-329)', () => {
   afterEach(cleanup)
+
+  it('says the weather is unavailable, with a retry: told so, or the read failed (WEB-343)', () => {
+    for (const weather of [tripWeather([], WeatherStatus.UNAVAILABLE), undefined]) {
+      const onRetry = vi.fn()
+      renderTable(weather, undefined, { onRetry })
+      const notice = screen.getByRole('region', { name: 'Météo des étapes' })
+      expect(notice.textContent).toContain("La météo n'est pas disponible pour le moment.")
+      // On a phone too: no stage card says it.
+      expect(notice.classList.contains('ride-wide-only')).toBe(false)
+      fireEvent.click(within(notice).getByRole('button', { name: 'Réessayer' }))
+      expect(onRetry).toHaveBeenCalledTimes(1)
+      cleanup()
+    }
+  })
+
+  it('says nothing while it loads, on a cancelled trip, nor for the other states', () => {
+    const cancelled = { ...trip, status: 'CANCELLED' } as TripDto
+    renderTable(undefined, undefined, { isLoading: true })
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull()
+    cleanup()
+    renderTable(undefined, undefined, { trip: cancelled })
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull()
+    for (const status of [
+      WeatherStatus.NOT_YET_AVAILABLE,
+      WeatherStatus.NO_LOCATION,
+      WeatherStatus.OUT_OF_RANGE,
+    ]) {
+      cleanup()
+      renderTable(tripWeather([], status))
+      expect(screen.queryByRole('region')).toBeNull()
+    }
+  })
 
   it('has one row per stage in the trip order, led by its address', () => {
     renderTable(allOk())

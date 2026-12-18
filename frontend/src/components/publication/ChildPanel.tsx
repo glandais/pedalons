@@ -6,7 +6,7 @@ export interface ChildPanelProps {
   title: string
   /** Above the title, in small capitals: a solo ride's « Groupe », a stage's « Étape 2 sur 3 ». */
   eyebrow?: string
-  /** After the title: a group's practice and « Vous participez », a stage's « J'y vais ». */
+  /** After the title: a group's practice and « Vous participez ». A stage has none: one joins the trip (WEB-346). */
   badges?: ReactNode
   /** On the right of the head, first: the child's « GPS » (docs/LEDGER_*.md WEB-286). */
   gps?: ReactNode

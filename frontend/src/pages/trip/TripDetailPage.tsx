@@ -2,8 +2,8 @@ import { useMemo, useRef } from 'react'
 import { useNavigate, useParams, useSearchParams, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../../config/paths'
-import { Alert, Badge, Box, Button, Container, Stack, Title, Text } from '@mantine/core'
-import { soloTripRoute, useTripDetailData } from './tripDetailData'
+import { Alert, Box, Button, Container, Stack, Title, Text } from '@mantine/core'
+import { soloTripRoute, stageRouteToCome, useTripDetailData } from './tripDetailData'
 import { ReportTargetType, Status, type TripStageDto } from '@/api/dto'
 import { useAuth } from '../../hooks/useAuth'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
@@ -16,16 +16,13 @@ import { GpsMenuButton } from '../../components/route/GpsMenuButton'
 import { formatPublicationSpan } from '../../utils/publicationTiming'
 import { useEffectiveTimezone } from '../../utils/dateFormat'
 import { DepartureBlock } from '../../components/common/DepartureBlock'
-import { PlaceNotesInfo } from '@/components/common/PlaceNotesInfo'
+import { TripStagePanel } from '@/components/trip/TripStagePanel'
 import { TripStageBar } from '@/components/trip/TripStageBar'
 import { TRIP_COMMENTS_ANCHOR, TripThreadLinks } from '@/components/trip/TripThreadLinks'
-import { ChildPanel } from '@/components/publication/ChildPanel'
-import { PlacesLine } from '@/components/publication/PlacesLine'
 import { useClimbView } from '@/hooks/useClimbView'
 import { ClimbDetail } from '@/components/route/climbs/ClimbDetail'
 import { ClimbList } from '@/components/route/climbs/ClimbList'
 import { ClimbPanel, PUBLICATION_COLUMN_WIDE } from '@/components/route/climbs/ClimbPanel'
-import { StatsCard } from '@/components/publication/StatsCard'
 import { CHILD_VIEW_SCROLL_MARGIN, useChildView } from '@/components/publication/useChildView'
 import { hasForecast } from '@/components/weather/weatherDisplay'
 import { CommentSection } from '../../components/comment'
@@ -153,6 +150,7 @@ export function TripDetailPage() {
     ? weatherQuery.data?.stages.find((w) => w.stageId === shownStage.id)
     : undefined
   const leg = shownStage ? stageWeather?.leg : singleLeg?.leg
+  const arrival = leg && hasForecast(leg.status) ? leg.arrivalTime : undefined
   const weatherFocus = useWeatherFocus(shownStage?.id ?? onlyStage?.id ?? trip?.id, leg)
 
   // The climbs of the route in view (WEB-340): the stage's, else a lone route's. A stage is shown by
@@ -334,11 +332,11 @@ export function TripDetailPage() {
           reportTargetType={ReportTargetType.TRIP}
           statusActions={canEdit ? statusActions : null}
           editPath={paths.tripEdit(teamSlug!, tripSlug!)}
+          registered={trip.registered}
           error={membership.error}
           // The route a lone trip is drawn on, at its bare address: the trip's own route without
-          // stages (D6, docs/LEDGER_*.md WEB-206), or its only stage's (the stage cards carry no
-          // « GPS » any more, WEB-329) — for whoever reads, joined or not, even once over or
-          // cancelled, as a solo ride (WEB-286). A stage's view has it beside its name.
+          // stages (D6, docs/LEDGER_*.md WEB-206), or its only stage's — for whoever reads, joined
+          // or not, even once over or cancelled, as a solo ride (WEB-286). A stage's view has it beside its name.
           gps={
             !shownStage && solo ? (
               <GpsMenuButton
@@ -441,132 +439,91 @@ export function TripDetailPage() {
             {!(climbs.wide && climbs.openRef) && (
               <>
                 {shownStage ? (
-                  <Box data-testid="trip-stage-view">
-                    <Stack gap="md">
-                      <ChildPanel
-                        testId="stage-panel"
-                        title={shownStage.name}
-                        eyebrow={
-                          view.multiple
-                            ? t('trips.stage.position', {
-                                index: stages.findIndex((s) => s.id === shownStage.id) + 1,
-                                total: stages.length,
-                              })
-                            : t('trips.stage.label')
-                        }
-                        badges={
-                          trip.registered && (
-                            <Badge
-                              size="sm"
-                              color="primary"
-                              variant="light"
-                              style={{ flexShrink: 0 }}
-                            >
-                              {t('trips.stage.joined')}
-                            </Badge>
-                          )
-                        }
-                        // « GPS » first, for whoever reads, even once over or cancelled (WEB-286, WEB-327)
-                        gps={
-                          stageRouteSlug && (
-                            <GpsMenuButton
-                              teamSlug={team.slug}
-                              routeSlug={stageRouteSlug}
-                              route={stageRoute.data ?? routesBySlug.get(stageRouteSlug)}
-                              size="sm"
-                            />
-                          )
-                        }
-                      >
-                        <DepartureBlock
-                          date={shownStage.dateTime}
-                          zone={shownStage.timezone}
-                          place={shownStage.startPlace}
-                          placeAction={
-                            shownStage.startPlace && (
-                              <PlaceNotesInfo
-                                teamSlug={team.slug}
-                                placeId={shownStage.startPlace.id}
-                                placeName={shownStage.startPlace.name}
-                                enabled={shownStage.permissions.canEdit}
-                              />
-                            )
-                          }
+                  <TripStagePanel
+                    teamSlug={team.slug}
+                    stage={shownStage}
+                    eyebrow={
+                      view.multiple
+                        ? t('trips.stage.position', {
+                            index: stages.findIndex((s) => s.id === shownStage.id) + 1,
+                            total: stages.length,
+                          })
+                        : t('trips.stage.label')
+                    }
+                    // « GPS » first, for whoever reads, even once over or cancelled (WEB-286, WEB-327)
+                    gps={
+                      stageRouteSlug && (
+                        <GpsMenuButton
+                          teamSlug={team.slug}
+                          routeSlug={stageRouteSlug}
+                          route={stageRoute.data ?? routesBySlug.get(stageRouteSlug)}
+                          size="sm"
                         />
-                        <PlacesLine
-                          end={shownStage.endPlace}
-                          endAction={
-                            shownStage.endPlace && (
-                              <PlaceNotesInfo
-                                teamSlug={team.slug}
-                                placeId={shownStage.endPlace.id}
-                                placeName={shownStage.endPlace.name}
-                                enabled={shownStage.permissions.canEdit}
-                              />
-                            )
-                          }
-                        />
-                      </ChildPanel>
-                      <StatsCard
-                        timezone={shownStage.timezone}
-                        averageSpeed={shownStage.averageSpeed}
-                        distance={shownStage.route?.distance}
-                        elevationGain={shownStage.route?.elevationGain}
-                        arrival={leg && hasForecast(leg.status) ? leg.arrivalTime : undefined}
-                        testId="stage-stats"
-                      />
-                      <InstructionsBlock media={shownStage.media} testId="stage-instructions" />
-                    </Stack>
-                  </Box>
+                      )
+                    }
+                    arrival={arrival}
+                    routeToCome={stageRouteToCome(trip, shownStage)}
+                  />
                 ) : (
                   <>
                     <InstructionsBlock media={trip.media} testId="trip-instructions" />
 
-                    <Box data-testid="trip-stages">
-                      <Title order={2} size="h4" mb="md">
-                        {t('trips.detail.stages.title')}
-                      </Title>
-                      {stages.length > 0 ? (
-                        <Stack gap="sm">
-                          {stages.map((stage, index) => (
-                            <TripStageCard
-                              key={stage.id}
-                              stage={stage}
-                              index={index}
-                              teamSlug={teamSlug!}
-                              tripSlug={trip.slug}
-                              onHover={solo ? undefined : highlight.hoverChild}
-                              isHighlighted={!solo && highlight.isChildLit(stage.id)}
-                              weather={
-                                weatherQuery.data?.stages.find((w) => w.stageId === stage.id)
-                                  ?.summary
-                              }
-                              // A lone route's map is graded, not coloured: the bar would match nothing (WEB-324).
-                              trackStroke={solo ? undefined : trackStrokeOf(stage.id)}
-                            />
-                          ))}
-                        </Stack>
-                      ) : (
-                        <Text c="dimmed">{t('trips.detail.stages.empty')}</Text>
-                      )}
-                    </Box>
+                    {onlyStage ? (
+                      // The only stage in full, as a solo ride's group (WEB-346): its « GPS » is in
+                      // the header, as a solo ride's.
+                      <TripStagePanel
+                        teamSlug={team.slug}
+                        stage={onlyStage}
+                        eyebrow={t('trips.stage.label')}
+                        arrival={arrival}
+                        routeToCome={stageRouteToCome(trip, onlyStage)}
+                      />
+                    ) : (
+                      <Box data-testid="trip-stages">
+                        <Title order={2} size="h4" mb="md">
+                          {t('trips.detail.stages.title')}
+                        </Title>
+                        {stages.length > 0 ? (
+                          <Stack gap="sm">
+                            {stages.map((stage, index) => (
+                              <TripStageCard
+                                key={stage.id}
+                                stage={stage}
+                                index={index}
+                                teamSlug={teamSlug!}
+                                tripSlug={trip.slug}
+                                onHover={highlight.hoverChild}
+                                isHighlighted={highlight.isChildLit(stage.id)}
+                                weather={
+                                  weatherQuery.data?.stages.find((w) => w.stageId === stage.id)
+                                    ?.summary
+                                }
+                                trackStroke={trackStrokeOf(stage.id)}
+                                routeToCome={stageRouteToCome(trip, stage)}
+                              />
+                            ))}
+                          </Stack>
+                        ) : (
+                          <Text c="dimmed">{t('trips.detail.stages.empty')}</Text>
+                        )}
+                      </Box>
+                    )}
                   </>
                 )}
 
-                {/* Everyone who takes part in the trip, in every view: one joins the trip, not a stage */}
-                {trip.participantCount > 0 && (
-                  <ParticipantsSection
-                    source={{
-                      kind: 'trip',
-                      teamSlug: teamSlug!,
-                      tripSlug: trip.slug,
-                      teamName: trip.team.name,
-                    }}
-                    count={trip.participantCount}
-                    titleId="trip-participants-title"
-                    canSeeParticipants={!!permissions.canSeeParticipants}
-                  />
-                )}
+                {/* Everyone who takes part in the trip, in every view, nobody yet included (WEB-346): one
+                    joins the trip, not a stage */}
+                <ParticipantsSection
+                  source={{
+                    kind: 'trip',
+                    teamSlug: teamSlug!,
+                    tripSlug: trip.slug,
+                    teamName: trip.team.name,
+                  }}
+                  count={trip.participantCount}
+                  titleId="trip-participants-title"
+                  canSeeParticipants={!!permissions.canSeeParticipants}
+                />
 
                 {/* The chosen stage's climbs, or a lone route's, under the people (WEB-340) */}
                 <ClimbList
@@ -660,6 +617,9 @@ export function TripDetailPage() {
                 weather={weatherQuery.data}
                 stageTo={stageTo}
                 trackStrokeOf={trackStrokeOf}
+                isLoading={weatherQuery.isLoading}
+                isFetching={weatherQuery.isFetching}
+                onRetry={() => void weatherQuery.refetch()}
               />
             </ErrorBoundary>
           </Box>

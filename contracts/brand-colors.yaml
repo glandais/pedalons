@@ -24,6 +24,11 @@ enums:
   PublicationType:
     style: soft
     values: { RIDE: blue, POST: grape, TRIP: teal }
+  # Les événements du calendrier (ledger BRAND-13) : une seule couleur pour le voyage et ses étapes,
+  # celle de PublicationType.TRIP. Le vert reste au marqueur de départ des cartes.
+  CalendarEventType:
+    style: soft
+    values: { RIDE: blue, TRIP: teal, TRIP_STAGE: teal }
   AdType:
     style: soft
     values: { SALE: green, RENTAL: indigo, WANTED: orange }

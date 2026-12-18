@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Badge, Box, Group, Text } from '@mantine/core'
 import { IconRoute2 } from '@tabler/icons-react'
 import type { RideWeatherSummaryDto, TripStageDto } from '@/api/dto'
@@ -25,6 +26,8 @@ interface TripStageCardProps {
    * est sur chaque carte d'étape », docs/LEDGER_*.md WEB-167 R10); absent when it rides no route.
    */
   trackStroke?: TrackStroke
+  /** No route yet on a stage still to come (`stageRouteToCome`): says « Parcours à venir ». */
+  routeToCome?: boolean
 }
 
 /** « Autun → Château-Chinon », or the one place it has; undefined with neither. */
@@ -51,7 +54,9 @@ export function TripStageCard({
   isHighlighted = false,
   weather,
   trackStroke,
+  routeToCome = false,
 }: TripStageCardProps) {
+  const { t } = useTranslation()
   const route = stageRouteLabel(stage)
   return (
     <ChildCard
@@ -88,11 +93,18 @@ export function TripStageCard({
       highlighted={isHighlighted}
       onHover={(hovering) => onHover?.(hovering ? stage.id : null)}
       meta={
-        <ChildFacts
-          averageSpeed={stage.averageSpeed}
-          distance={stage.route?.distance}
-          elevationGain={stage.route?.elevationGain}
-        />
+        <>
+          <ChildFacts
+            averageSpeed={stage.averageSpeed}
+            distance={stage.route?.distance}
+            elevationGain={stage.route?.elevationGain}
+          />
+          {routeToCome && (
+            <Text size="sm" c="dimmed" data-testid="stage-route-to-come">
+              {t('rides.detail.groups.routeToCome')}
+            </Text>
+          )}
+        </>
       }
       weather={weather && <RideWeatherSummaryLine summary={weather} timezone={stage.timezone} />}
     >

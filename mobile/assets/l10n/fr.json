@@ -681,11 +681,6 @@
         "title": "Sorties à venir",
         "noRoute": "Aucun parcours associé",
         "groupStart": "départ {time}",
-        "registeredCount": {
-          "zero": "Aucune inscription",
-          "one": "{} inscription",
-          "other": "{} inscriptions"
-        },
         "groupFill": {
           "zero": "{} inscription sur {max}",
           "one": "{} inscription sur {max}",

@@ -251,6 +251,98 @@ void main() {
     });
   });
 
+  // Ledger `MOB-277` : la carte s'aligne sur celle du site.
+  group('la carte « Sorties à venir », comme le site', () {
+    List<String> badges(WidgetTester tester) => tester
+        .widgetList<PdlBadge>(find.byType(PdlBadge))
+        .map((PdlBadge b) => b.label)
+        .toList();
+    String at(Duration fromNow) =>
+        DateTime.now().toUtc().add(fromNow).toIso8601String();
+
+    testWidgets('une coche sur le groupe de la personne, et lui seul', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final PublicationDtoRide mine = row(
+        registered: true,
+        registeredGroup: groupB,
+      );
+      await pump(tester, DashboardRideCard(ride: mine, canEdit: false));
+      expect(find.byKey(keys.teamDashboard.groupFillMine('g-b')), findsOne);
+      expect(find.byKey(keys.teamDashboard.groupFillMine('g-a')), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp("Groupe B.*J'y vais")),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets(
+      'une désinscription faite depuis le chargement enlève la coche',
+      (WidgetTester tester) async {
+        await pump(
+          tester,
+          DashboardRideCard(
+            ride: row(registered: true, registeredGroup: groupB),
+            canEdit: false,
+          ),
+          overrides: <String, bool>{'r1': false},
+        );
+        expect(
+          find.byKey(keys.teamDashboard.groupFillMine('g-b')),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets('un seul état : à venir rien, puis En cours, Terminée ; '
+        'Annulé avant tout', (WidgetTester tester) async {
+      Future<List<String>> of(PublicationDtoRide ride) async {
+        await pump(tester, DashboardRideCard(ride: ride, canEdit: false));
+        return badges(tester);
+      }
+
+      expect(await of(row()), isEmpty);
+      expect(find.text("S'inscrire"), findsOneWidget);
+
+      final PublicationDtoRide underWay = row().copyWith(
+        dateTime: at(const Duration(hours: -1)),
+        endDateTime: at(const Duration(hours: 1)),
+      );
+      expect(await of(underWay), <String>['En cours']);
+
+      final PublicationDtoRide over = underWay.copyWith(
+        endDateTime: at(const Duration(minutes: -5)),
+      );
+      expect(await of(over), <String>['Terminée']);
+      expect(find.text('Voir la sortie'), findsOneWidget);
+
+      expect(await of(row().copyWith(status: 'CANCELLED')), <String>['Annulé']);
+      expect(find.text("S'inscrire"), findsNothing);
+    });
+
+    testWidgets('un groupe sans plafond compte des personnes', (
+      WidgetTester tester,
+    ) async {
+      final PublicationDtoRide ride = row();
+      await pump(
+        tester,
+        DashboardRideCard(
+          ride: ride.copyWith(
+            groupSummaries: <RideGroupSummaryDto>[
+              ride.groupSummaries.first.copyWith(maxParticipants: null),
+              ride.groupSummaries.last,
+            ],
+          ),
+          canEdit: false,
+        ),
+      );
+      expect(find.text('5\u00a0personnes'), findsOneWidget);
+      expect(find.text('5/16'), findsOneWidget);
+    });
+  });
+
   group('« Vos prochaines sorties »', () {
     Widget section(PublicationDtoRide ride) => DashboardMyUpcoming(
       list: PublicationListResponse(

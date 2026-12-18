@@ -8,7 +8,7 @@ Only members of the team can sign up, and only if the team has turned trips on. 
 
 ![a trip's page with its stages and the Join Trip button](join-trip-detail)
 
-A trip has no maximum number of people and no waiting list. A trip that has already started stays open: there are stages left to ride. In the app, the **Registered** badge replaces the button. On the website, the button becomes **Leave Trip**, and each stage, when you choose it, shows the **Joined** badge beside its name.
+A trip has no maximum number of people and no waiting list. A trip that has already started stays open: there are stages left to ride. In the app, the **Registered** badge replaces the button. On the website, the button becomes **Leave Trip**, and the **Registered** badge shows beside the trip's name.
 
 ## The stages
 

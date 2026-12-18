@@ -6,6 +6,7 @@
 import 'package:flutter/painting.dart';
 
 import '../../api/generated/models/publication_type.dart';
+import '../../api/generated/models/calendar_event_type.dart';
 import '../../api/generated/models/ad_type.dart';
 import '../../api/generated/models/status.dart';
 import '../../api/generated/models/team_role.dart';
@@ -29,6 +30,17 @@ extension PublicationTypeTone on PublicationType {
     PublicationType.post => PdlFamily.grape,
     PublicationType.trip => PdlFamily.teal,
     PublicationType.$unknown => PdlFamily.gray,
+  };
+
+  PdlTone tone(PdlColors c) => family.soft(c);
+}
+
+extension CalendarEventTypeTone on CalendarEventType {
+  PdlFamily get family => switch (this) {
+    CalendarEventType.ride => PdlFamily.blue,
+    CalendarEventType.trip => PdlFamily.teal,
+    CalendarEventType.tripStage => PdlFamily.teal,
+    CalendarEventType.$unknown => PdlFamily.gray,
   };
 
   PdlTone tone(PdlColors c) => family.soft(c);

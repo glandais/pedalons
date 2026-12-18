@@ -134,6 +134,21 @@ describe('NextRideCard', () => {
     expect(screen.queryByRole('button', { name: 'Se désinscrire' })).toBeNull()
   })
 
+  // docs/LEDGER_*.md MOB-277: the app's badges.
+  it('says its type, one state and a visibility out of the ordinary', () => {
+    const badges = () =>
+      Array.from(screen.getByTestId('next-ride-badges').children, (b) => b.textContent)
+    renderCard(ride({ visibility: 'PUBLIC' }))
+    expect(badges()).toEqual(['Sortie'])
+    cleanup()
+    renderCard(ride({ status: 'CANCELLED' }))
+    expect(badges()).toEqual(['Sortie', 'Annulé', 'Équipe uniquement'])
+    cleanup()
+    vi.setSystemTime(new Date('2026-04-11T08:00:00Z'))
+    renderCard(ride({ visibility: 'PUBLIC' }))
+    expect(badges()).toEqual(['Sortie', 'En cours'])
+  })
+
   it('offers no leaving on a cancelled ride', () => {
     renderCard(ride({ status: 'CANCELLED' }))
     expect(screen.queryByRole('button', { name: 'Se désinscrire' })).toBeNull()

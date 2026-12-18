@@ -20,7 +20,16 @@ import { IconCheck, IconUsers } from '@tabler/icons-react'
 import type { RideDto } from '@/api/dto'
 import { Status } from '@/api/dto'
 import { useLeaveGroup } from '@/api/endpoints/rides/rides'
-import { CardDayOverlay, CardImage, CardTeamLink, Stat, cardBanner } from '../card/common'
+import {
+  CardDayOverlay,
+  CardImage,
+  CardTeamLink,
+  Stat,
+  StateBadge,
+  TypeBadge,
+  VisibilityBadge,
+  cardBanner,
+} from '../card/common'
 import { DepartureLine } from '../common/DepartureLine'
 import { GroupPlaceLine } from '../common/GroupPlaceLine'
 import { paths } from '@/config/paths'
@@ -29,6 +38,8 @@ import { useUnits } from '@/hooks/useUnits'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { registeredGroupOf, startFor } from '@/utils/groupStart'
 import { isOver } from '@/utils/publicationEnd'
+import { cardState } from '@/utils/cardState'
+import { visibilityIsException } from '@/utils/visibilityException'
 import { GpsMenuButton } from '@/components/route/GpsMenuButton'
 import { GroupPeopleRow } from '@/components/ride/group/GroupPeopleRow'
 import { useParticipantsLabel } from '@/hooks/useParticipantsLabel'
@@ -158,6 +169,22 @@ export function NextRideCard({ ride, headingId }: NextRideCardProps) {
               {ride.name}
             </Anchor>
           </Title>
+
+          {/* The app's badges: type, one state, the visibility when it is an exception
+              (docs/LEDGER_*.md MOB-277). « J'y vais » is on the picture. */}
+          <Group gap="xs" wrap="wrap" data-testid="next-ride-badges">
+            <TypeBadge type="RIDE">{t('publicationType.ride')}</TypeBadge>
+            <StateBadge
+              state={cardState({
+                status: ride.status,
+                start: ride.dateTime,
+                end: ride.endDateTime,
+              })}
+            />
+            {visibilityIsException(ride.visibility, ride.team) && (
+              <VisibilityBadge visibility={ride.visibility} />
+            )}
+          </Group>
 
           <CardTeamLink teamSlug={ride.team.slug} teamName={ride.team.name} />
 

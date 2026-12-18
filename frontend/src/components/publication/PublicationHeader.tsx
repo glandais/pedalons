@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, Group, Loader, Menu, Text } from '@mantine/core'
-import { IconCalendar } from '@tabler/icons-react'
+import { IconCalendar, IconCheck } from '@tabler/icons-react'
 import { Status, type MediaDto, type ReportTargetType, type TagDto } from '@/api/dto'
 import { EntityLogo } from '@/components/common/EntityLogo'
 import { Rendezvous } from '@/components/common/Rendezvous'
@@ -33,6 +33,11 @@ interface PublicationHeaderProps {
   /** The organiser's menu; null for a reader who may not edit. */
   statusActions: PublicationStatusActions | null
   editPath: string
+  /**
+   * « J'y vais »: the reader has joined the trip, which is joined as a whole (docs/LEDGER_*.md
+   * WEB-346). A ride says it on the reader's group instead.
+   */
+  registered?: boolean
   /** « Rejoindre le voyage » / « Quitter le voyage »: a trip is joined from its header. */
   primary?: ReactNode
   /** « GPS »: the reader's group's route on a ride, the trip's own route on a trip without stages. */
@@ -57,6 +62,7 @@ export function PublicationHeader({
   reportTargetType,
   statusActions,
   editPath,
+  registered = false,
   primary,
   gps,
   error,
@@ -79,6 +85,16 @@ export function PublicationHeader({
           {publication.finished && (
             <Badge color="gray" variant="light">
               {t(labels.finished)}
+            </Badge>
+          )}
+          {registered && (
+            <Badge
+              color="primary"
+              variant="light"
+              leftSection={<IconCheck size={12} aria-hidden />}
+              data-testid="header-registered"
+            >
+              {t('publications.registered')}
             </Badge>
           )}
         </>

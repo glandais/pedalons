@@ -681,11 +681,6 @@
         "title": "Upcoming rides",
         "noRoute": "No route attached",
         "groupStart": "leaves at {time}",
-        "registeredCount": {
-          "zero": "Nobody registered",
-          "one": "{} registered",
-          "other": "{} registered"
-        },
         "groupFill": {
           "zero": "{} registered out of {max}",
           "one": "{} registered out of {max}",

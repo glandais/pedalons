@@ -24,6 +24,9 @@ class FeedKeys {
   /// Le badge « En cours » d'une sortie ou d'un voyage, par son slug.
   ValueKey<String> underWayBadge(String slug) => _FeedKey('underWay_$slug');
 
+  /// La barre de places d'une sortie plafonnée, sur la carte du fil.
+  ValueKey<String> seatsBar(String slug) => _FeedKey('seatsBar_$slug');
+
   /// Le badge « Terminée » d'un voyage, par son slug.
   ValueKey<String> finishedBadge(String slug) => _FeedKey('finished_$slug');
 

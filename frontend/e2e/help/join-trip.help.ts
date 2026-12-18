@@ -39,12 +39,11 @@ test('join-trip', async ({ page, club, label, signInAs, shot }) => {
   await join.click()
   await main.getByRole('button', { name: label('trips.detail.actions.leave') }).waitFor()
 
-  // A stage chosen in the bar, on the same page: its name with « J'y vais » and « GPS », the one map.
+  // A stage chosen in the bar, on the same page: its name with « GPS », the one map.
   const item = bar.getByTestId('stage-bar-item').filter({ hasText: second.name })
   await item.click()
   const panel = main.getByTestId('stage-panel')
   await panel.getByRole('heading', { level: 2, name: second.name, exact: true }).waitFor()
-  await panel.getByText(label('trips.stage.joined'), { exact: true }).waitFor()
   const gps = panel.getByTestId('gps-button')
   await hydrated(gps)
   await shot('join-trip-stages', {

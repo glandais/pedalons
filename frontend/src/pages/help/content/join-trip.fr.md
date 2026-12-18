@@ -8,7 +8,7 @@ L'inscription est réservée aux membres de l'équipe, et seulement si l'équipe
 
 ![la page d'un voyage avec ses étapes et le bouton Rejoindre le voyage](join-trip-detail)
 
-Le voyage n'a pas de nombre maximum de personnes ni de liste d'attente. Un voyage déjà commencé reste ouvert : il reste des étapes à rouler. Dans l'application, le badge **J'y vais** remplace le bouton. Sur le site, le bouton devient **Quitter le voyage**, et chaque étape, quand vous la choisissez, affiche le badge **J'y vais** à côté de son nom.
+Le voyage n'a pas de nombre maximum de personnes ni de liste d'attente. Un voyage déjà commencé reste ouvert : il reste des étapes à rouler. Dans l'application, le badge **J'y vais** remplace le bouton. Sur le site, le bouton devient **Quitter le voyage**, et le badge **J'y vais** s'affiche à côté du nom du voyage.
 
 ## Les étapes
 

@@ -70,7 +70,7 @@ async function expectStageCard(card: Locator, index: number, name: string) {
 }
 
 /**
- * A stage with a route gives its distance on its card; its « GPS » button is beside its name in its
+ * A stage with a route gives its distance on its card, a trip's only one in its figures; its « GPS » button is beside its name in its
  * view, no longer on the card (docs/LEDGER_*.md WEB-329).
  */
 const routeFiles = (card: Locator) => card.getByText(/^[\d\s\u00a0\u202f,.]+[\s\u00a0]km$/)
@@ -110,7 +110,12 @@ async function openTrip(page: Page, teamSlug: string, tripSlug: string, name: st
   await page.goto(tripPath(teamSlug, tripSlug))
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { level: 1, name })).toBeVisible()
-  await expect(main.getByRole('heading', { level: 2, name: 'Étapes' })).toBeVisible()
+  // The stages' cards, or a trip's only stage in full (docs/LEDGER_*.md WEB-346).
+  await expect(
+    main
+      .getByRole('heading', { level: 2, name: 'Étapes', exact: true })
+      .or(main.getByTestId('stage-panel'))
+  ).toBeVisible()
   return main
 }
 
@@ -281,8 +286,10 @@ test.describe('registration', () => {
 
     await signIn(page.context(), member)
     let main = await openTrip(page, team.slug, trip.slug, trip.name)
-    await expect(main.getByText('0 personne', { exact: true })).toBeVisible()
-    await expect(main.getByRole('heading', { name: 'Personnes inscrites' })).toHaveCount(0)
+    // Nobody yet: the section is there and says so, as on a ride (docs/LEDGER_*.md WEB-346).
+    const people = main.getByRole('region', { name: 'Personnes inscrites' })
+    await expect(people.getByText('0 personne', { exact: true })).toBeVisible()
+    await expect(main.getByTestId('header-registered')).toHaveCount(0)
     // A member is no organizer: no way to edit.
     await expect(main.getByRole('link', { name: 'Modifier' })).toHaveCount(0)
 
@@ -293,7 +300,9 @@ test.describe('registration', () => {
     await expect(main.getByRole('button', { name: 'Quitter le voyage' })).toBeVisible()
     await expect(join).toHaveCount(0)
     await expect(main.getByText('1 personne', { exact: true }).first()).toBeVisible()
-    await expect(main.getByRole('heading', { level: 2, name: 'Personnes inscrites' })).toBeVisible()
+    await expect(people.getByText('1 personne', { exact: true })).toBeVisible()
+    // One joins the trip: its header says so.
+    await expect(main.getByTestId('header-registered')).toHaveText("J'y vais")
 
     let saved = await fetchTrip(member, team.slug, trip.slug)
     expect(saved!.participants?.map((p) => p.id)).toEqual([member.user.id])
@@ -307,8 +316,8 @@ test.describe('registration', () => {
       toasts(page).filter({ hasText: 'Désinscription du voyage confirmée' })
     ).toBeVisible()
     await expect(main.getByRole('button', { name: 'Rejoindre le voyage' })).toBeVisible()
-    await expect(main.getByText('0 personne', { exact: true })).toBeVisible()
-    await expect(main.getByRole('heading', { name: 'Personnes inscrites' })).toHaveCount(0)
+    await expect(people.getByText('0 personne', { exact: true })).toBeVisible()
+    await expect(main.getByTestId('header-registered')).toHaveCount(0)
 
     saved = await fetchTrip(member, team.slug, trip.slug)
     expect(saved!.participants ?? []).toEqual([])
@@ -369,10 +378,14 @@ test('a team admin edits a stage, deletes the other one, then deletes the trip',
   await expect(page).toHaveURL(new RegExp(`${tripPath(team.slug, trip.slug)}$`))
   await expect(main.getByRole('heading', { level: 1, name: trip.name })).toBeVisible()
   await expect(main.getByText('1 étape', { exact: true })).toBeVisible()
-  const cards = stageCards(main)
-  await expect(cards).toHaveCount(1)
-  await expectStageCard(cards.first(), 1, renamed)
-  await expect(cards.first()).toContainText(frenchDeparture(rescheduled))
+  // One stage left: shown in full at the trip's address, as a solo ride's group (WEB-346).
+  const only = main.getByTestId('stage-panel')
+  await expect(stageCards(main)).toHaveCount(0)
+  await expect(only.getByRole('heading', { level: 2, name: renamed })).toBeVisible()
+  // Its day in the day box, its time on the departure line.
+  const [day, time] = frenchDeparture(rescheduled).split(' · ')
+  await expect(only).toContainText(`Départ ${time}`)
+  await expect(only).toContainText(day.replaceAll(' ', ''))
   await expect(main.getByText(dropped)).toHaveCount(0)
 
   // The same stage was edited in place, the other one is gone.
@@ -380,9 +393,9 @@ test('a team admin edits a stage, deletes the other one, then deletes the trip',
   expect(saved!.stages.map((s) => [s.id, s.name])).toEqual([[keptStage.id, renamed]])
   expect(parisWallClock(saved!.stages[0].dateTime)).toEqual(rescheduled)
   await page.goto(stagePath(team.slug, trip.slug, droppedStage.slug))
-  await expect(main.getByTestId('stage-not-found')).toContainText('Étape introuvable')
-  // Back on « Tous »: one stage left, so no bar, and its card.
-  await expect(stageCards(main)).toHaveCount(1)
+  await expect(main.getByTestId('stage-not-found')).toContainText("Cette étape n'existe plus")
+  // Back on the trip: one stage left, so no bar, and its panel.
+  await expect(only.getByRole('heading', { level: 2, name: renamed })).toBeVisible()
 
   // Delete the trip, from its page's actions menu.
   main = await openTrip(page, team.slug, trip.slug, trip.name)
@@ -643,7 +656,7 @@ test.describe('publication states', () => {
 
       const memberMain = await openTrip(reader.page, team.slug, trip.slug, trip.name)
       await expect(memberMain.getByText('Annulé', { exact: true })).toBeVisible()
-      await expect(memberMain.getByText('0 personne', { exact: true })).toBeVisible()
+      await expect(memberMain.getByText('0 personne', { exact: true }).first()).toBeVisible()
       await expect(memberMain.getByRole('button', { name: 'Rejoindre le voyage' })).toHaveCount(0)
       // Nor through the API.
       const refused = await apiPost(
@@ -702,7 +715,7 @@ test.describe('regressions', () => {
     const main = await openTrip(page, team.slug, trip.slug, trip.name)
     // Preconditions: a draft whose stage has its route.
     await expect(main.getByText('Brouillon', { exact: true })).toBeVisible()
-    await expect(routeFiles(stageCards(main).first())).toBeVisible()
+    await expect(routeFiles(main.getByTestId('stage-stats'))).toBeVisible()
 
     const menu = await openActionsMenu(page)
     await menu.getByRole('menuitem', { name: 'Publier' }).click()
@@ -929,7 +942,7 @@ test.describe('restoring', () => {
       const memberMain = await openTrip(reader.page, team.slug, trip.slug, trip.name)
       await expect(memberMain.getByRole('heading', { level: 2, name: 'Programme' })).toBeVisible()
       await expect(memberMain.locator('strong', { hasText: 'à 8 h' })).toBeVisible()
-      await expect(routeFiles(stageCards(memberMain).first())).toBeVisible()
+      await expect(routeFiles(memberMain.getByTestId('stage-stats'))).toBeVisible()
     } finally {
       await reader.context.close()
     }

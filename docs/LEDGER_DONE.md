@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **967 entrées livrées**, et des 53 entrées encore ouvertes dont une part l'est.
+Index des **971 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-277`](ledger/MOB/MOB-277.md) Cartes de sortie : l'app et le site alignés — 2026-12-18
 - [x] [`MOB-276`](ledger/MOB/MOB-276.md) Sortie dans l'app : rideScrollToWeatherProvider sans écrivain, docs périmées depuis MOB-244 — 2026-12-18
 - [x] [`MOB-275`](ledger/MOB/MOB-275.md) Carte d'un voyage dans l'app : textes du tracé partiel, bornes d'une étape décochée — 2026-12-18
 - [x] [`MOB-274`](ledger/MOB/MOB-274.md) Cartes de sortie et de voyage dans l'app : la météo disparaît dès le départ — 2026-12-18
@@ -261,9 +262,10 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## WEB — Site web
 
 - [x] [`WEB-347`](ledger/WEB/WEB-347.md) Accueil « Les 7 prochains jours » : voyages et étapes à la couleur des sorties — 2026-12-18
+- [x] [`WEB-346`](ledger/WEB/WEB-346.md) Page d'un voyage : alignée sur celle d'une sortie — 2026-12-18
 - [x] [`WEB-345`](ledger/WEB/WEB-345.md) Page d'une sortie : trait de couleur du panneau de groupe jamais dessiné, showDeparture jamais passée — 2026-12-18
 - [x] [`WEB-344`](ledger/WEB/WEB-344.md) Agenda en lignes : un voyage sans distance ni dénivelé — 2026-12-18
-- [x] [`WEB-343`](ledger/WEB/WEB-343.md) « Tous » d'un voyage : aucun avis quand la météo est indisponible — en partie, le reste est ouvert
+- [x] [`WEB-343`](ledger/WEB/WEB-343.md) Voyage : la météo indisponible ne se disait pas — 2026-12-18
 - [x] [`WEB-342`](ledger/WEB/WEB-342.md) Changement d'équipe : le rôle d'administrateur de la plateforme est oublié — 2026-12-18
 - [x] [`WEB-341`](ledger/WEB/WEB-341.md) Accueil : erreur d'hydratation quand l'heure change entre le serveur et le navigateur — 2026-12-17
 - [x] [`WEB-340`](ledger/WEB/WEB-340.md) Sortie et voyage : montées des groupes et des étapes, détail sur place, vue « Tous » — 2026-12-16
@@ -930,6 +932,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## BRAND — Charte
 
+- [x] [`BRAND-13`](ledger/BRAND/BRAND-13.md) Calendrier : une étape de la couleur du voyage — 2026-12-18
 - [x] [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes — 2026-12-11
 - [x] [`BRAND-11`](ledger/BRAND/BRAND-11.md) Un design system Pédalons pour /design — en partie, le reste est ouvert
 - [x] [`BRAND-10`](ledger/BRAND/BRAND-10.md) Charte : les contrôles de carte — 2026-11-10

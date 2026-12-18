@@ -174,9 +174,12 @@ class WeekAgendaRow extends StatelessWidget {
         ? PublicationType.ride
         : PublicationType.trip;
     final PdlTone tone = type.tone(c);
-    final bool cancelled = event.status == 'CANCELLED';
-    // Un brouillon le dit, comme dans le fil (docs/LEDGER_*.md MOB-139, N6).
-    final bool draft = event.status == 'DRAFT';
+    // Un état au plus : « En cours » compris, comme au site (ledger `MOB-277`).
+    final PdlBadge? state = calendarEventStateBadge(
+      c,
+      event,
+      draftKey: keys.home.weekDraftBadge(event.entitySlug),
+    );
 
     // L'heure est celle du groupe rejoint (BRANDING §7.8) : la ligne le
     // nomme, comme le site (ledger `MOB-139`, D8) — « Groupe B » par
@@ -213,7 +216,7 @@ class WeekAgendaRow extends StatelessWidget {
                 meta,
                 if (!event.allDay)
                   ?ZoneMentionLine.maybe(event.start, event.timezone),
-                if (event.registered || cancelled || draft) ...<Widget>[
+                if (event.registered || state != null) ...<Widget>[
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: PdlSpacing.badgeGap,
@@ -221,18 +224,7 @@ class WeekAgendaRow extends StatelessWidget {
                     // L'ordre des cartes (règle R1, KIT §9) : un état,
                     // puis J'y vais.
                     children: <Widget>[
-                      if (cancelled)
-                        PdlBadge(
-                          label: 'calendar.cancelled'.tr(),
-                          icon: PdlIcons.cancelled,
-                          tone: Status.cancelled.tone(c),
-                        )
-                      else if (draft)
-                        PdlBadge(
-                          key: keys.home.weekDraftBadge(event.entitySlug),
-                          label: 'status.draft'.tr(),
-                          tone: Status.draft.tone(c),
-                        ),
+                      ?state,
                       if (event.registered)
                         PdlBadge(
                           key: keys.home.weekRegisteredBadge(event.entitySlug),

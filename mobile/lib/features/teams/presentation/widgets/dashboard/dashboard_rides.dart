@@ -497,6 +497,17 @@ class DashboardRideCard extends ConsumerWidget {
     final String path = Paths.ride(ride.team.slug, ride.slug);
     final bool allFull =
         groups.isNotEmpty && groups.every((RideGroupSummaryDto g) => g.full);
+    // Un état au plus, comme au site (`UpcomingRideCard`, ledger `MOB-277`).
+    final bool cancelled = ride.status == 'CANCELLED';
+    final PublicationPhase phase = finished
+        ? PublicationPhase.finished
+        : publicationPhase(
+            start: ride.dateTime,
+            end: ride.endDateTime,
+            status: ride.status,
+          );
+    // Annulée ou rentrée, on ne s'y inscrit plus : « Voir la sortie ».
+    final bool closed = cancelled || phase == PublicationPhase.finished;
 
     return PdlCard(
       key: keys.teamDashboard.rideCard(ride.slug),
@@ -514,7 +525,20 @@ class DashboardRideCard extends ConsumerWidget {
                   label: AppFormatters.surfaceName(ride.surfaceType!),
                   tone: SurfaceType.fromJson(ride.surfaceType!).tone(c),
                 ),
-              if (finished)
+              if (cancelled)
+                PdlBadge(
+                  label: 'status.cancelled'.tr(),
+                  tone: Status.cancelled.tone(c),
+                )
+              else if (ride.status == 'DRAFT')
+                PdlBadge(label: 'status.draft'.tr(), tone: Status.draft.tone(c))
+              else if (phase == PublicationPhase.underWay)
+                PdlBadge(
+                  label: 'teams.agenda.underWay'.tr(),
+                  tone: PdlDerivedTones.underWay(c),
+                  dot: true,
+                )
+              else if (phase == PublicationPhase.finished)
                 PdlBadge(
                   label: 'rides.finished'.tr(),
                   tone: PdlDerivedTones.done(c),
@@ -572,6 +596,7 @@ class DashboardRideCard extends ConsumerWidget {
             for (final RideGroupSummaryDto g in groups)
               _GroupFill(
                 group: g,
+                mine: registered && g.id == ride.registeredGroupId,
                 units: units,
                 timezone: ride.timezone,
                 showStartTime: someGroupLeavesAtOwnTime(
@@ -599,7 +624,7 @@ class DashboardRideCard extends ConsumerWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: registered || finished
+                child: registered || closed
                     ? PdlButton(
                         label: 'home.viewRide'.tr(),
                         variant: PdlButtonVariant.outline,
@@ -654,12 +679,16 @@ class DashboardRideCard extends ConsumerWidget {
 class _GroupFill extends StatelessWidget {
   const _GroupFill({
     required this.group,
+    required this.mine,
     required this.units,
     required this.timezone,
     required this.showStartTime,
   });
 
   final RideGroupSummaryDto group;
+
+  /// Le groupe de la personne qui lit : une coche devant son nom.
+  final bool mine;
   final UnitSystem units;
   final String timezone;
   final bool showStartTime;
@@ -670,8 +699,9 @@ class _GroupFill extends StatelessWidget {
     final PdlTypography t = context.pdlText;
     final int? max = group.maxParticipants;
     final String count = max == null
-        ? 'teams.dashboard.upcomingRides.registeredCount'.plural(
+        ? 'rides.participants'.plural(
             group.countParticipants,
+            namedArgs: <String, String>{'count': '${group.countParticipants}'},
           )
         // « 8/12 », la forme du compte partout ailleurs (règle R5, KIT §9).
         : '${group.countParticipants}/$max';
@@ -695,6 +725,7 @@ class _GroupFill extends StatelessWidget {
     // texte « 11 / 16 » lus chacun pour soi, sans dire de quel groupe.
     final String semantics = <String>[
       name,
+      if (mine) 'rides.registered'.tr(),
       if (max == null)
         count
       else
@@ -721,11 +752,27 @@ class _GroupFill extends StatelessWidget {
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
-                  Text(
-                    label,
-                    style: t.xs.copyWith(color: c.text),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (mine) ...<Widget>[
+                        Icon(
+                          PdlIcons.check,
+                          key: keys.teamDashboard.groupFillMine(group.id),
+                          size: 14,
+                          color: c.primary,
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: t.xs.copyWith(color: c.text),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                   if (departure != null)
                     Text(

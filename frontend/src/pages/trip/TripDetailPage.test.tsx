@@ -397,12 +397,20 @@ describe('TripDetailPage — a lone route drawn like a solo ride (WEB-324)', () 
     expect(fullscreen('wind')).toBe(`${paths.stageMap('np', 'voyage', 'etape-s1')}?color=wind`)
   })
 
-  it("keeps no trace colour on the lone stage's card: the map is graded", () => {
-    state.trip = trip(['s1'])
+  it("shows the lone stage in full, not a card, at the trip's address (WEB-346)", () => {
+    const base = trip(['s1'])
+    state.trip = { ...base, stages: [{ ...base.stages[0], averageSpeed: 25 }] }
     state.weather = weatherFor(['s1'])
     state.routes = new Map([['rs1', route]])
     renderPage()
-    expect(screen.queryByTestId('stage-track-color')).toBeNull()
+    expect(screen.queryByTestId('trip-stages')).toBeNull()
+    const panel = screen.getByTestId('stage-panel')
+    expect(within(panel).getByRole('heading', { level: 2, name: 'Étape s1' })).toBeTruthy()
+    expect(screen.getByTestId('stage-stats').textContent).toContain('60')
+    expect(screen.getByTestId('stage-stats').textContent).toMatch(/[Aa]rrivée/)
+    // Its « GPS » is the header's alone, as a solo ride's.
+    expect(screen.getAllByTestId('gps-button')).toHaveLength(1)
+    expect(within(panel).queryByTestId('gps-button')).toBeNull()
   })
 
   it('draws a trip without stages on its own route, its fullscreen map the trip map', () => {
@@ -758,10 +766,48 @@ describe('TripDetailPage — the bar and the history of the two addresses (WEB-3
     expect(screen.getByTestId('location').textContent).toBe(TRIP_PATH)
   })
 
-  it('shows « J’y vais » on the stage’s panel for who has joined the trip', () => {
+  it('shows one « J’y vais », in the header, in every view, for who has joined (WEB-346)', () => {
     state.trip = twoStages({ registered: true })
-    renderPage(STAGE_1)
-    expect(within(screen.getByTestId('stage-panel')).getByText("J'y vais")).toBeTruthy()
+    for (const path of [TRIP_PATH, STAGE_1]) {
+      renderPage(path)
+      expect(screen.getAllByText("J'y vais")).toEqual([
+        within(screen.getByTestId('header-registered')).getByText("J'y vais"),
+      ])
+      cleanup()
+    }
+    state.trip = twoStages()
+    renderPage(TRIP_PATH)
+    expect(screen.queryByTestId('header-registered')).toBeNull()
+  })
+
+  it('shows « Personnes inscrites » in every view, nobody yet included (WEB-346)', () => {
+    for (const path of [TRIP_PATH, STAGE_1]) {
+      renderPage(path)
+      const people = screen.getByRole('region', { name: 'Personnes inscrites' })
+      expect(within(people).getByText(/^0 personnes?$/)).toBeTruthy()
+      cleanup()
+    }
+  })
+
+  it('says « Parcours à venir » on a stage to come without a route, card and view (WEB-346)', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-10-20T08:00:00Z'))
+      for (const path of [TRIP_PATH, STAGE_2]) {
+        renderPage(path)
+        expect(screen.getAllByText('Parcours à venir')).toHaveLength(1)
+        cleanup()
+      }
+      renderPage(STAGE_1)
+      expect(screen.queryByText('Parcours à venir')).toBeNull()
+      cleanup()
+      // Over, it has nothing to come.
+      vi.setSystemTime(new Date('2026-10-27T08:00:00Z'))
+      renderPage(STAGE_2)
+      expect(screen.queryByText('Parcours à venir')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('keeps the map’s colour mode in the stages’ addresses', () => {
@@ -878,11 +924,11 @@ describe('TripDetailPage — a trip of one stage, at its two addresses (WEB-329)
   })
   afterEach(cleanup)
 
-  it('has, at its bare address, no bar, the stage’s map and the trip’s thread', () => {
+  it('has, at its bare address, no bar, the stage’s panel and map, and the trip’s thread', () => {
     renderPage(TRIP_PATH)
     expect(screen.queryByTestId('stage-bar')).toBeNull()
     expect(screen.getByTestId('route-map-panel')).toBeTruthy()
-    expect(screen.queryByTestId('stage-panel')).toBeNull()
+    expect(screen.getByTestId('stage-panel')).toBeTruthy()
     expect(state.comments?.entityType).toBe('trips')
   })
 
@@ -905,6 +951,8 @@ describe("TripDetailPage — the stages' weather on « Tous » (WEB-329)", () =>
     expect(screen.getByTestId('stage-weather-table')).toBeTruthy()
     expect(state.table!.trip).toBe(state.trip)
     expect(state.table!.weather).toBe(state.weather)
+    expect(state.table!.isLoading).toBe(false)
+    expect(state.table!.onRetry).toBeTypeOf('function')
     expect(state.table!.trackStrokeOf('1')).toBeDefined()
   })
 

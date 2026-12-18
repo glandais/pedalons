@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **157 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **153 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -31,7 +31,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 - [ ] **P2** [`MOB-273`](ledger/MOB/MOB-273.md) Notification d'un commentaire d'étape : l'app ouvre le voyage, pas l'étape (S)
 - [ ] **P2** [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page (L)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
-- [ ] **P3** [`MOB-277`](ledger/MOB/MOB-277.md) Cartes de sortie de l'app : ni « En cours », ni coche sur son groupe, ni places, à la différence du site (S)
 - [ ] **P3** [`MOB-267`](ledger/MOB/MOB-267.md) Voyage dans l'app : une étape sans parcours prend une couleur de tracé, décalée du site (XS) · *recette*
 - [ ] **P3** [`MOB-265`](ledger/MOB/MOB-265.md) Fiche parcours à plusieurs pistes : réticule et km d'une montée dans le repère de sa piste (S) · *recette*
 - [ ] **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application (M) · *decision*
@@ -99,8 +98,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - [ ] **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché (S) · *recette*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *decision*
-- [ ] **P3** [`WEB-346`](ledger/WEB/WEB-346.md) Page d'un voyage : « Personnes inscrites » masquée à zéro, aucun signe d'inscription sur « Tous » (S)
-- [ ] **P3** [`WEB-343`](ledger/WEB/WEB-343.md) « Tous » d'un voyage : aucun avis quand la météo est indisponible (XS)
 - [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S) · *decision*
 - [ ] **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script (S) · *decision*
 
@@ -316,7 +313,6 @@ Contexte du domaine : [`ledger/MIG/README.md`](ledger/MIG/README.md).
 
 Contexte du domaine : [`ledger/BRAND/README.md`](ledger/BRAND/README.md).
 
-- [ ] **P3** [`BRAND-13`](ledger/BRAND/BRAND-13.md) Calendrier : une étape verte sur le site, turquoise dans l'app (XS)
 - [ ] **P3** [`BRAND-11`](ledger/BRAND/BRAND-11.md) Un design system Pédalons pour /design (S) · *externe*
 
 ## SEC — Sécurité applicative

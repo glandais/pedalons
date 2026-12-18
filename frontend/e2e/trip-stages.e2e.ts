@@ -140,6 +140,7 @@ test('choosing a stage, changing it and going back keep the same page and the sa
   await expect(stageTitle(page, names[2])).toBeVisible()
   await expectSameCanvas(page)
   await expect(page.getByTestId('stage-stats')).toHaveCount(0)
+  await expect(page.getByTestId('trip-stage-view').getByText('Parcours à venir')).toBeVisible()
   await expect(panel(page).getByTestId('gps-button')).toHaveCount(0)
   await expectSamePage(page)
 })

@@ -21,15 +21,60 @@ import '../../../teams/domain/publication_timing.dart';
 
 /// La couleur d'un événement de calendrier.
 ///
-/// **Une seule couleur de voyage, étapes comprises** (§3.2) : celle de `PublicationType.trip`
-/// (`#12b886` clair / `#099268` sombre). Le `#40c057` que la maquette employait
-/// aussi reste réservé au marqueur de départ cartographique — deux verts
-/// voisins sur deux plans différents ne se distinguent pas.
-Color calendarEventColor(PdlColors c, String type) => switch (type) {
-  'RIDE' => PublicationType.ride.tone(c).fill,
-  'TRIP' || 'TRIP_STAGE' => PublicationType.trip.tone(c).fill,
-  _ => c.neutral,
-};
+/// **Une seule couleur de voyage, étapes comprises** : le code partagé avec le
+/// site (`contracts/brand-colors.yaml`, ledger `BRAND-13`). Le vert reste
+/// réservé au marqueur de départ cartographique.
+Color calendarEventColor(PdlColors c, String type) =>
+    CalendarEventType.fromJson(type).tone(c).fill;
+
+/// L'état d'un événement, un seul, dans l'ordre des cartes (règle R1, KIT §9) :
+/// Annulé, Brouillon, En cours, Terminée — rien dans le cas ordinaire. Même
+/// règle que `eventState` au site (`utils/cardState.ts`, ledger `MOB-277`).
+///
+/// Sans `end`, c'est le `finished` du serveur qui dit la fin ; « En cours » ne
+/// se devine pas. [now] ne sert qu'aux tests.
+PdlBadge? calendarEventStateBadge(
+  PdlColors c,
+  CalendarEventDto event, {
+  Key? draftKey,
+  DateTime? now,
+}) {
+  if (event.status == 'CANCELLED') {
+    return PdlBadge(
+      label: 'calendar.cancelled'.tr(),
+      icon: PdlIcons.cancelled,
+      tone: Status.cancelled.tone(c),
+    );
+  }
+  if (event.status == 'DRAFT') {
+    return PdlBadge(
+      key: draftKey,
+      label: 'status.draft'.tr(),
+      tone: Status.draft.tone(c),
+    );
+  }
+  final String? end = event.end;
+  final PublicationPhase phase = end == null
+      ? (event.finished ? PublicationPhase.finished : PublicationPhase.upcoming)
+      : publicationPhase(
+          start: event.start,
+          end: end,
+          status: event.status,
+          now: now,
+        );
+  return switch (phase) {
+    PublicationPhase.upcoming => null,
+    PublicationPhase.underWay => PdlBadge(
+      label: 'teams.agenda.underWay'.tr(),
+      tone: PdlDerivedTones.underWay(c),
+      dot: true,
+    ),
+    PublicationPhase.finished => PdlBadge(
+      label: (event.type == 'TRIP' ? 'trips.finished' : 'rides.finished').tr(),
+      tone: PdlDerivedTones.done(c),
+    ),
+  };
+}
 
 IconData calendarEventIcon(String type) => switch (type) {
   'RIDE' => PdlIcons.ride,
@@ -102,8 +147,6 @@ class AgendaCard extends ConsumerWidget {
   /// Dit par le serveur (`docs/LEDGER_*.md API-16`) : fin de l'événement, ou
   /// son début quand il n'a pas de fin.
   bool get _isPast => event.finished;
-
-  bool get _isCancelled => event.status == 'CANCELLED';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,26 +276,18 @@ class AgendaCard extends ConsumerWidget {
     return _isPast ? Opacity(opacity: 0.55, child: card) : card;
   }
 
-  /// Dans l'ordre des cartes (règle R1, KIT §9) : un état (Annulé,
-  /// Brouillon), puis J'y vais. Pas de type : la boîte et l'icône le disent.
-  /// Une ligne passée s'estompe au lieu de porter « Terminée » : un mois se
-  /// lit d'un bloc, et la moitié de ses lignes porteraient le même badge.
+  /// Dans l'ordre des cartes (règle R1, KIT §9) : un état, « En cours » et
+  /// « Terminée » compris comme au site (ledger `MOB-277`), puis J'y vais. Pas
+  /// de type : la boîte et l'icône le disent.
   List<Widget> _badges(PdlColors c) => <Widget>[
     // Oublié par la maquette, ajouté depuis `CalendarEventDto.status` (§3.2) :
     // une sortie annulée qui se rend comme les autres est un rendez-vous
     // manqué.
-    if (_isCancelled)
-      PdlBadge(
-        label: 'calendar.cancelled'.tr(),
-        icon: PdlIcons.cancelled,
-        tone: Status.cancelled.tone(c),
-      )
-    else if (event.status == 'DRAFT')
-      PdlBadge(
-        key: keys.calendar.agendaDraftBadge(event.entitySlug),
-        label: 'status.draft'.tr(),
-        tone: Status.draft.tone(c),
-      ),
+    ?calendarEventStateBadge(
+      c,
+      event,
+      draftKey: keys.calendar.agendaDraftBadge(event.entitySlug),
+    ),
     if (event.registered)
       PdlBadge(
         key: keys.calendar.agendaRegisteredBadge(event.entitySlug),

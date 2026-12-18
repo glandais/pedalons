@@ -397,7 +397,7 @@ l'opacité de tous les tracés vaut 1 : un tracé translucide prend la couleur d
 | Départ ; arrivée ; curseur (marqueur survolé) | `#2b8a3e` ; `#c92a2a` ; `#1c7ed6` | `#69db7c` ; `#ff8787` ; `#74c0fc` |
 | Point de parcours | famille de son type (§3.6) | idem |
 | Événement calendrier « Sortie » | `blue`, variante `light` | idem |
-| Événement calendrier « Étape » | `green`, variante `light` | idem |
+| Événement calendrier « Voyage » et « Étape » (`CalendarEventType`, `BRAND-13`) | `teal`, variante `light` | idem |
 
 Au planificateur, la ligne tracée à la main entre deux points (« ligne droite ») garde les couleurs et la
 largeur du tracé (`track`) **en tiretés** ; le tracé s'y colore comme son profil, par la pente ou par le

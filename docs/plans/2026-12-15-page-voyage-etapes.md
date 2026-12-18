@@ -80,7 +80,7 @@ les e2e de la sortie s'en servent. La barre du voyage reçoit les siens en param
 | Adresse de l'étape d'un voyage d'une étape | Pas de redirection vers le voyage, à la différence d'une sortie solo (`WEB-79`) : l'adresse montre l'unique étape choisie, son fil compris |
 | Plein écran d'un voyage sans étape | Une nouvelle route `tripMap` (`…/voyages/{voyage}/carte`, site seul, comme `rideMap`) dans `contracts/routes.yaml` (`WEB-324`) |
 | Étape supprimée | « Tous », avec un message au-dessus, comme un groupe supprimé |
-| Colonne d'une étape | Départ et lieux, chiffres (`StatsCard`, arrivée estimée), consignes de l'étape, « GPS » à côté de son nom. Les consignes du voyage restent sur « Tous » (lot 2) ; sur « Tous », un lien vers le fil de chaque étape déjà commentée |
+| Colonne d'une étape | (Aussi à l'adresse nue d'un voyage d'une étape, et « J'y vais » dans l'en-tête du voyage seul, depuis `WEB-346`.) Départ et lieux, chiffres (`StatsCard`, arrivée estimée), consignes de l'étape, « GPS » à côté de son nom. Les consignes du voyage restent sur « Tous » (lot 2) ; sur « Tous », un lien vers le fil de chaque étape déjà commentée |
 | Carte d'une étape | Son tracé au calque choisi (Pente par défaut), les autres étapes masquées et cochables dans la légende, le profil, le plein écran `stageMap` |
 | Calques sur « Tous » | Comme la sortie : « Étapes \| Météo \| Difficulté » restent sur toutes les étapes à la fois (`WEB-118`, `WEB-247`) ; Pente et Revêtement sont aussi offerts et ouvrent une étape dans ce calque : l'étape du jour pendant le voyage, sinon la première qui a un parcours |
 | Météo | « Tous » : un tableau, une ligne par étape, un clic ouvre l'étape sur sa « Météo du parcours ». Étape : la section complète, point partagé avec la carte (`WEB-117`) |
