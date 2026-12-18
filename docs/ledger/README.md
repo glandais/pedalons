@@ -154,7 +154,7 @@ node scripts/ledger.mjs stale 30                               # entrées ouvert
 | `MIG` | Migration biketeam → Pédalons |
 | `BRAND` | Charte, code couleur métier |
 | `SEC` | Sécurité applicative, dont les suites de l'audit de septembre 2026 ([`plans/archive/2026-09-security-audit.md`](../plans/archive/2026-09-security-audit.md)) |
-| `AUD` | Suivi de l'audit d'infrastructure de février ([`plans/2026-02-14-project-audit.md`](../plans/2026-02-14-project-audit.md)) |
+| `AUD` | Suivi de l'audit d'infrastructure de février ([`plans/archive/2026-02-14-project-audit.md`](../plans/archive/2026-02-14-project-audit.md), archivé) |
 | `LEGAL` | Politique de confidentialité, CGU, déclarations des stores |
 | `BILL` | Monétisation : paliers, facturation Qonto, suivi des abonnements, droits par équipe ([`plans/2026-10-17-monetisation.md`](../plans/2026-10-17-monetisation.md)) |
 
@@ -172,8 +172,9 @@ restent ouvertes :
 - [`plans/archive/`](../plans/archive/) : les plans exécutés, qui gardent le **pourquoi** détaillé
   des décisions ; [`plans/archive/audit-ux/BRIEF.md`](../plans/archive/audit-ux/BRIEF.md) est
   l'entrant de design de la v2.
-- [`plans/2026-02-14-project-audit.md`](../plans/2026-02-14-project-audit.md) : audit
-  d'infrastructure, CI/CD et qualité des modules. Ses lignes ouvertes sont suivies sous `AUD`.
+- [`plans/archive/2026-02-14-project-audit.md`](../plans/archive/2026-02-14-project-audit.md) : audit
+  d'infrastructure, CI/CD et qualité des modules, archivé le 18 décembre 2026 avec ses statuts figés ;
+  ses lignes ouvertes sont suivies sous `AUD`, qui fait foi.
 - [`plans/archive/2026-09-security-audit.md`](../plans/archive/2026-09-security-audit.md) : audit de
   sécurité de septembre 2026, archivé le 9 octobre 2026 ; ses ouverts sont suivis sous `SEC`, qui
   fait foi.

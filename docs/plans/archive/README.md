@@ -59,12 +59,7 @@ grep -rn "TeamShell" lib                                   # seuls des commentai
 
 ## Ce qui n'est *pas* archivé
 
-[`../2026-02-14-project-audit.md`](../2026-02-14-project-audit.md) reste dans `docs/plans/` : son
-plan d'action a encore des lignes ouvertes, suivies sous le préfixe `AUD` de `LEDGER_NEXT.md`. Ses statuts ont été rafraîchis en partie le 29
-septembre 2026 ; les backups, notamment, existent. La sécurité applicative est suivie à part, sous le préfixe `SEC`
-du ledger ; l'audit de septembre 2026 qui l'a ouverte est archivé ici.
-
-Le plan de [migration biketeam en direct](../2026-09-22-biketeam-live-migration.md) reste aussi dans
+Le plan de [migration biketeam en direct](../2026-09-22-biketeam-live-migration.md) reste dans
 `docs/plans/` : c'est le contrat en vigueur avec biketeam, jusqu'à la mise en production et l'arrêt
 de biketeam (`LEDGER_NEXT.md`, préfixe `MIG`).
 
@@ -85,3 +80,4 @@ feuille de style, toujours de référence, vivent dans [`../../BRANDING.md`](../
 | [`2026-12-01-vignettes-versatiles.md`](2026-12-01-vignettes-versatiles.md) | Vignettes de carte rendues par static-map (`@versatiles/png-renderer`, un service Node par environnement) à la place de tileserver-gl + vcyclist : évaluation, règle « carte entière ou rien » (`502`), tracé à la palette BRAND-12, cadrage, décisions du §8 | **Exécuté** le 1er décembre 2026 — lots 0 à 4, staging et prod, parc redessiné le jour même, tileserver-gl retiré de la pile partagée — `OPS-72`, `API-238`, `OPS-73` dans `LEDGER_DONE.md` ; la montée en 2.10.0 de versatiles n'a pas d'entrée |
 | [`2026-10-20-quarkus-4.md`](2026-10-20-quarkus-4.md) | Passage du backend à Quarkus 4, Hibernate 8 et Jackson 3 : `@Tsid` et JSONB maison à la place de hypersistence-utils, réglages qui gardent le JSON de l'API et des colonnes identique à celui de Quarkus 3.40 | **Exécuté** — en production le 27 novembre 2026 en 4.0.1, vérifié le 7 décembre 2026 ; `API-219`, `API-220`, `API-221` dans `LEDGER_DONE.md`. Son §10 liste ce qu'il ne faut pas défaire |
 | [`2026-11-10-refonte-ecrans-detail-mobile.md`](2026-11-10-refonte-ecrans-detail-mobile.md) | Refonte des cinq écrans de détail de l'app (sortie, groupe, voyage, étape, parcours) : même ossature, mêmes formats que le site, feuille « GPS », lots 0 à 12 | **Exécuté** le 10 novembre 2026, recette close le 18 décembre 2026 — `MOB-134`, `MOB-135`, `API-169` à `API-173` dans `LEDGER_DONE.md` ; `MOB-136` écartée |
+| [`2026-02-14-project-audit.md`](2026-02-14-project-audit.md) | Audit d'infrastructure, de CI/CD et de qualité des modules (février 2026) : constats B, F, M, K, G, I, S et D, plan d'action P0 → P3 | **Archivé** le 18 décembre 2026, statuts recalés ce jour-là sur le ledger puis figés. Quatorze constats restent ouverts, suivis par onze entrées de `LEDGER_NEXT.md`, qui fait seul foi : `AUD-6`, `AUD-20`, `AUD-21`, `AUD-24` à `AUD-27`, `AUD-30`, `AUD-35`, `OPS-89` (exercice de restauration, cité à tort `OPS-8` jusque-là) et `SEC-12`. Écartés avec leur raison : `AUD-1`, `AUD-8`, `AUD-33`. La sécurité (S2 à S12) est passée dans l'audit de septembre |

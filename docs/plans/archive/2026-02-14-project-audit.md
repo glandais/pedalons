@@ -1,21 +1,19 @@
 # Audit Pedalons — Février 2026
 
-> **Mise à jour : 1er avril 2026** — Vérification de chaque point sur le codebase actuel. Statut : ✅ Corrigé | ⚠️ Partiel | *(sans annotation)* = Ouvert
+> **Archivé le 18 décembre 2026.** Statuts recalés ce jour-là sur le ledger, ligne par ligne, puis
+> figés. Ce document ne se met plus à jour : ses quatorze constats encore ouverts sont suivis par
+> onze entrées de [`LEDGER_NEXT.md`](../../LEDGER_NEXT.md), qui fait seul foi — sous `AUD` (`AUD-6`, `AUD-20`,
+> `AUD-21`, `AUD-24` à `AUD-27`, `AUD-30`, `AUD-35`), `OPS` (I20 : `OPS-89`) et `SEC` (K12 = S13 :
+> `SEC-12`). Les lignes écartées à dessein le sont sous `AUD-1` (I3, déploiement automatique),
+> `AUD-8` (I15, Varnish) et `AUD-33` (K10, pagination Karoo), avec leur raison. Statuts :
+> ✅ corrigé (ou conforme) | ⚠️ partiel | Ouvert | Écarté.
 >
-> **Mise à jour partielle : 29 septembre 2026** — statuts rafraîchis pour les lignes revérifiées dans
-> le code ce jour-là (backups, tests frontend et mobile, SSR, staging, déconnexion Garmin, image
-> frontend, BACKLOG_old, documentation Garmin, dépendances mobile…) ; les autres gardent leur statut
-> d'avril. Les comptages de fin de document sont recalculés à partir de ces statuts. Restent ouverts, entre autres : rate limiting de
-> `/api/device/oauth/complete`, URL Garmin en dur,
-> `forwardedHeaders.insecure`, pipeline CD, healthchecks. La sécurité applicative est désormais
-> suivie sous le préfixe `SEC` du ledger, ouvert par l'[audit de sécurité de septembre 2026](archive/2026-09-security-audit.md) ; ce document reste la
-> référence pour l'infrastructure, la CI/CD et la qualité des modules.
->
-> **Suivi** : les lignes ouvertes de sécurité (S2 à S12) sont versées dans
-> l'[audit de sécurité de septembre](archive/2026-09-security-audit.md) (H5, M7 à M10, L12 à L14), donc sous le préfixe `SEC` du ledger ;
-> les autres lignes ouvertes sont reprises, une par une, sous le préfixe `AUD` de
-> [`LEDGER_NEXT.md`](../LEDGER_NEXT.md) (I13 et I20 : `OPS-7` et `OPS-8`), revérifiées dans le code le
-> 29 septembre 2026. Une ligne corrigée se coche ici **et** quitte le ledger.
+> Historique : vérifié dans le code le 1er avril 2026, rafraîchi en partie le 29 septembre 2026 (la
+> sécurité applicative passant alors sous `SEC`, ouvert par l'[audit de sécurité de
+> septembre 2026](2026-09-security-audit.md), qui a repris S2 à S12) ; les autres lignes ont été
+> reprises une par une sous `AUD`. Avant l'archivage, I20 renvoyait à un `OPS-8` jamais créé :
+> c'est `OPS-89`. Les textes des sections « État actuel » datent de février 2026, complétés en
+> septembre ; ils ne décrivent pas le code actuel.
 
 ## Résumé exécutif
 
@@ -31,10 +29,10 @@ Pedalons est une plateforme multi-tenant mature pour equipes cyclistes, comprena
 | 4 | **Ajouter des tests frontend** — 0 tests malgre Vitest installe | Frontend | CRITIQUE | L | ✅ |
 | 5 | **Ajouter des tests mobile** — 0 tests, pas meme de repertoire test/ | Mobile | CRITIQUE | M | ✅ |
 | 6 | **Corriger le bug `TeamEntityType.AD` hardcode dans `updateSlug()`** — slug redirects ne fonctionnent pas pour les non-ads | Backend | CRITIQUE | S | ✅ |
-| 7 | **Ajouter rate limiting sur `/api/device/oauth/complete`** — brute force possible sur les user codes | Securite | CRITIQUE | S | |
-| 8 | **Creer un pipeline CD** — aucun deploiement automatise, images tagguees `:latest` | Infra | CRITIQUE | L | |
+| 7 | **Ajouter rate limiting sur `/api/device/oauth/complete`** — brute force possible sur les user codes | Securite | CRITIQUE | S | ✅ (ledger `SEC-4`) |
+| 8 | **Creer un pipeline CD** — aucun deploiement automatise, images tagguees `:latest` | Infra | CRITIQUE | L | Écarté (ledger `AUD-1`) |
 | 9 | **Retirer `maximum-scale=1.0`** du viewport — bloque le zoom pour les malvoyants | Frontend | CRITIQUE | S | ✅ (30 sept. 2026) |
-| 10 | **Ajouter des healthchecks Docker** a tous les services | Infra | CRITIQUE | M | *(ouvert : backend, frontend et postgres en ont un)* |
+| 10 | **Ajouter des healthchecks Docker** a tous les services | Infra | CRITIQUE | M | ✅ (ledger `AUD-5`) |
 
 ---
 
@@ -79,9 +77,9 @@ En février 2026 : backend Quarkus 3.31.2, Java 21 (compile en Java 25), ~90 fic
 | B6 | ~5 `RuntimeException` dans le code prod au lieu d'exceptions metier | Important | M | `RouteService`, `GarminClient`, `TokenEncryptionService`, etc. | ✅ |
 | B7 | Traitement GPX complet dans une seule transaction (connexion DB longue) | Important | L | `GpxProcessingService.java` | ✅ |
 | B8 | Etat OAuth stocke en `ConcurrentHashMap` (pas multi-instance, fuite memoire) | Important | M | `GpsService.java:52` | ✅ |
-| B9 | Requetes N+1 sur les listings (pas de JOIN FETCH) | Important | L | `TeamEntityRepository.java` | ⚠️ (lookups résolus par page — `ParticipationLookup`, `CommentCountLookup`, `ThumbnailLookup` — et tests `…QueryCountTest` depuis 3bb01f32, juillet 2026 ; `FetchType.EAGER` toujours présent, voir B11) |
+| B9 | Requetes N+1 sur les listings (pas de JOIN FETCH) | Important | L | `TeamEntityRepository.java` | ✅ (ledger `AUD-15`, 8 déc. 2026 : plus aucune association chargée d'office ; lookups par page — `ParticipationLookup`, `CommentCountLookup`, `ThumbnailLookup` — gardés par les `…QueryCountTest`) |
 | B10 | `PedalonsQueryContext.getUserNullable()` re-requete la DB a chaque appel | Important | S | `PedalonsQueryContext.java:92-95` | ✅ (mémorisé pour la requête, 3bb01f32, juillet 2026) |
-| B11 | `FetchType.EAGER` sur plusieurs `@ManyToOne` (Ride.route, Ride.start, etc.) | Important | M | `Ride.java`, `RideGroup.java`, `Team.java` | |
+| B11 | `FetchType.EAGER` sur plusieurs `@ManyToOne` (Ride.route, Ride.start, etc.) | Important | M | `Ride.java`, `RideGroup.java`, `Team.java` | ✅ (ledger `AUD-15`, 8 déc. 2026) |
 | B12 | Pas de test pour `DeviceAuthService` (device code flow) | Important | M | Nouveau fichier test | ✅ (1er oct. 2026, `DeviceOAuthFlowTest`) |
 | B13 | Code commente dans `PedalonsException` (~40 lignes) | Mineur | S | `PedalonsException.java:23-65` | ✅ |
 | B14 | Logique cle S3 dupliquee (`AssetService` vs `AssetRemoveListener`) | Mineur | S | `AssetService.java`, `AssetRemoveListener.java` | ✅ |
@@ -114,7 +112,7 @@ En février 2026 : React 19, TypeScript 5.9, Vite 7, Mantine 8, ~97 composants T
 | F5 | FullCalendar 7.0.0-beta.6 — API instable, pas de support prod | Important | M | `package.json` | ✅ |
 | F6 | Pas de titres de page dynamiques (titre statique partout) | Important | M | Toutes les pages | ✅ |
 | F7 | Skip-to-content non implemente (cle i18n existe) | Important | S | `Layout.tsx` | ✅ (30 sept. 2026 : lien « Aller au contenu principal » en tête de `Layout.tsx`, vers `<main>` ; `frontend/e2e/smoke.e2e.ts`) |
-| F8 | Images sans `loading="lazy"` | Important | S | `CardImage.tsx`, `AssetImage.tsx` | ⚠️ (`CardImage.tsx` fait ; `AssetImage.tsx` n'a pas `loading` — peut-être voulu : l'image est masquée pendant son chargement, et une image `lazy` masquée ne se charge pas) |
+| F8 | Images sans `loading="lazy"` | Important | S | `CardImage.tsx`, `AssetImage.tsx` | ✅ (16 oct. 2026 : `loading="lazy"` sur `AssetImage`, les miniatures et les images du markdown, place réservée par `imageDimensions` — ledger `WEB-97`) |
 | F9 | "Groupe" hardcode en francais dans RideEditor | Important | S | `RideEditor.tsx:96` | ✅ |
 | F10 | Message validation Zod hardcode en anglais | Important | S | `RideEditor.tsx:42` | ✅ |
 | F11 | Liens `/terms` et `/privacy` vers pages inexistantes | Important | M | `LoginPage.tsx:280-281` | ✅ |
@@ -152,9 +150,9 @@ Flutter, Dart 3.10+, Riverpod 3, GoRouter 17. 8 features (auth, home, teams, rid
 | M8 | Pas de renderer Markdown pour les descriptions | Important | M | `ride_detail_page.dart`, `route_detail_page.dart` | ✅ |
 | M9 | Feature parity manquante : Posts, Comments, Publications feed | Important | XL | Nouveaux features | ✅ (`features/posts`, `comments`, `feed`) |
 | M10 | 6 TODOs non implementes (discover teams, delete account, notifications) | Important | L | `profile_page.dart`, `teams_page.dart` | ✅ |
-| M11 | Lint rules trop minimales (`analysis_options.yaml`) | Important | S | `analysis_options.yaml` | |
-| M12 | `debugPrint` au lieu de `dart:developer.log` | Mineur | S | `main.dart` | ⚠️ (`main.dart` propre ; restent des `debugPrint` dans `core/utils/link_launcher.dart` et `screenshots/screenshot_mode.dart`) |
-| M13 | Pas de gestion offline | Mineur | XL | Transversal | |
+| M11 | Lint rules trop minimales (`analysis_options.yaml`) | Important | S | `analysis_options.yaml` | Ouvert — ledger `AUD-20` |
+| M12 | `debugPrint` au lieu de `dart:developer.log` | Mineur | S | `main.dart` | ⚠️ (`main.dart` propre ; restent des `debugPrint` dans `core/` — ledger `AUD-35`) |
+| M13 | Pas de gestion offline | Mineur | XL | Transversal | Ouvert — ledger `AUD-21` |
 
 ---
 
@@ -182,10 +180,10 @@ Extension Kotlin/Compose pour Hammerhead Karoo. Package `fr.pedalons.karoo`. 7 f
 | K6 | `startActivityForResult` deprece | Important | S | `MainActivity.kt` | ✅ (`registerForActivityResult`, 7e2d710f, juin 2026) |
 | K7 | Logique refresh token dupliquee dans 3 endroits | Important | S | `MainActivity.kt`, `GpsConnectActivity.kt` | ✅ (`auth/Session.kt` : ledger `AUD-34`) |
 | K8 | `generateQrCode` dupliquee entre 2 fichiers | Important | S | `AuthActivity.kt`, `GpsConnectActivity.kt` | ✅ |
-| K9 | Pas de gestion `slow_down` RFC 8628 | Important | S | `AuthActivity.kt` | |
-| K10 | Pas de pagination des routes — risque depassement 100KB | Important | M | `PedalonsApiClient.kt` | |
+| K9 | Pas de gestion `slow_down` RFC 8628 | Important | S | `AuthActivity.kt` | Ouvert — ledger `AUD-24` (le backend émet `SLOW_DOWN` depuis le contrat 21.3.0) |
+| K10 | Pas de pagination des routes — risque depassement 100KB | Important | M | `PedalonsApiClient.kt` | Écarté — ledger `AUD-33` (réponse bornée côté serveur à 20 éléments par type) |
 | K11 | Package `fr.pedalons.karoo` vs `com.tribly.karoo` dans CLAUDE.md | Mineur | S | Documentation | ✅ |
-| K12 | DataStore non chiffre (tokens en clair) | Mineur | M | `AuthManager.kt` | |
+| K12 | DataStore non chiffre (tokens en clair) | Mineur | M | `AuthManager.kt` | Ouvert — ledger `SEC-12` (L10 de l'[audit de sécurité de septembre](2026-09-security-audit.md)) |
 | K13 | Navigation Compose non utilisee malgre la dependance | Mineur | S | `build.gradle.kts` | ✅ (dépendance retirée : ledger `AUD-32`) |
 
 ---
@@ -207,16 +205,16 @@ App Connect IQ Monkey C pour GPS Edge Garmin. 15 fichiers source, 1838 lignes. 1
 
 | # | Probleme | Severite | Effort | Fichiers | Statut |
 |---|----------|----------|--------|----------|--------|
-| G1 | URL production hardcodee `https://www.pedalons.fr` — bloque le multi-tenant | Critique | M | `ApiClient.mc:12` | |
+| G1 | URL production hardcodee `https://www.pedalons.fr` — bloque le multi-tenant | Critique | M | `ApiClient.mc:12` | Ouvert — ledger `AUD-25` |
 | G2 | Pas de fonctionnalite de deconnexion | Critique | S | `HomeMenuDelegate.mc`, `AuthManager.mc` | ✅ |
 | G3 | Documentation CLAUDE.md incorrecte : `/api/garmin/routes` vs `/api/device/routes` | Critique | S | `garmin-app/CLAUDE.md` | ✅ (corrigé le 29 septembre 2026, 6bb56ab2) |
-| G4 | `loadResource()` appele dans `onUpdate()` — performances | Important | S | `RouteDetailView.mc`, `FormatUtils.mc` | |
-| G5 | AM/PM hardcodes au lieu d'utiliser les strings i18n | Important | S | `FormatUtils.mc:105-106` | ⚠️ |
+| G4 | `loadResource()` appele dans `onUpdate()` — performances | Important | S | `RouteDetailView.mc`, `FormatUtils.mc` | Ouvert — ledger `AUD-26` |
+| G5 | AM/PM hardcodes au lieu d'utiliser les strings i18n | Important | S | `FormatUtils.mc:105-106` | ✅ (12 nov. 2026 : `Rez.Strings.AM` / `PM` dans `FormatUtils.mc`) |
 | G6 | SDK version hardcodee dans Makefile Docker (connectiq-sdk-lin-8.4.0) | Important | S | `Makefile:123,141` | ✅ (chemin dérivé de `CIQ_HOME` : ledger `AUD-31`) |
-| G7 | Comparaison d'etat par chaine localisee — fragile | Important | S | `RouteDetailView.mc:114` | |
-| G8 | Pas de gestion `slow_down` RFC 8628 | Important | S | `ApiClient.mc` | |
-| G9 | Layouts a offsets fixes — mal adaptes aux 3 resolutions d'ecran | Important | M | `LoginView.mc`, `RouteDetailView.mc` | ⚠️ |
-| G10 | Collision potentielle sur `_tokenCallback` (refresh vs poll) | Important | S | `ApiClient.mc` | |
+| G7 | Comparaison d'etat par chaine localisee — fragile | Important | S | `RouteDetailView.mc:114` | Ouvert — ledger `AUD-26` |
+| G8 | Pas de gestion `slow_down` RFC 8628 | Important | S | `ApiClient.mc` | Ouvert — ledger `AUD-27` (le backend émet `SLOW_DOWN` depuis le contrat 21.3.0) |
+| G9 | Layouts a offsets fixes — mal adaptes aux 3 resolutions d'ecran | Important | M | `LoginView.mc`, `RouteDetailView.mc` | ⚠️ Ouvert — ledger `AUD-27` |
+| G10 | Collision potentielle sur `_tokenCallback` (refresh vs poll) | Important | S | `ApiClient.mc` | Ouvert — ledger `AUD-26` |
 | G11 | Code debug commente (`System.println`) | Mineur | S | `ApiClient.mc`, `AuthManager.mc`, `PedalonsApp.mc` | ✅ (retirés le 30 septembre 2026) |
 | G12 | 4 strings non utilisees (Back, Logout, AM, PM) | Mineur | S | `resources/strings.xml` | ✅ (`Logout` utilisée depuis G2 ; `Back` retirée le 30 septembre 2026 ; `AM`/`PM` gardées : ce sont les chaînes que la correction de G5 doit lire) |
 | G13 | BUILD.md liste 7 devices, manifest en a 13 | Mineur | S | `BUILD.md` | ✅ (fusionne dans `garmin-app/README.md` le 29 septembre 2026 : 13 appareils) |
@@ -241,24 +239,24 @@ Docker Compose : 7 services par environnement (`docker-compose.yml`) + 2 partag�
 |---|----------|----------|--------|----------|--------|
 | I1 | CI desactivee sur `develop` — branches ciblees = `['tmp']` | Critique | S | `ci.yml` | ✅ |
 | I2 | Aucun backup PostgreSQL ni MinIO | Critique | M | Scripts cron | ✅ (`scripts/backup.sh`, `scripts/restore.sh`, procedure dans `docs/OPERATIONS.md`) |
-| I3 | Aucun pipeline CD — images poussees manuellement | Critique | L | Nouveau `cd.yml` | |
+| I3 | Aucun pipeline CD — images poussees manuellement | Critique | L | Nouveau `cd.yml` | Écarté — ledger `AUD-1` (déploiement manuel par `scripts/deploy.sh` ; tag par commit et retour arrière : I4) |
 | I4 | Tag `:latest` sur images backend/frontend — pas de rollback. Depuis, tag par environnement (`pedalons-backend:${ENV_NAME}`) : chaque build écrase la précédente, toujours pas de rollback par version | Critique | S | `docker-compose.yml`, `build.sh` | ✅ (Docker Swarm : `build.sh` tague aussi `${ENV_NAME}-<sha12>`, `scripts/deploy.sh --rev` et `docker service rollback` — voir `docs/OPERATIONS.md`, Rolling updates) |
 | I5 | Pas de healthchecks Docker (sauf PostgreSQL) | Critique | M | `docker-compose.yml` | ✅ (tous les services de `docker-compose.yml` : ledger `AUD-5`) |
 | I6 | Aucune collecte de metriques (pas de Prometheus/Micrometer) | Critique | M | `pom.xml`, config | ✅ (ledger `AUD-11`) |
 | I7 | Aucun alerting | Critique | XL | Infrastructure | ✅ (ledger `AUD-12`) |
 | I8 | Tests frontend commentes dans le CI | Important | S | `ci.yml` | ✅ |
 | I9 | Version Node CI (24) vs Dockerfile frontend (26.9.0) — mismatch | Important | S | `ci.yml` | ✅ (la CI lit `frontend/.nvmrc`, 26.9.0 comme le Dockerfile) |
-| I10 | `forwardedHeaders.insecure=true` sur Traefik | Important | S | `docker-compose.yml` | |
+| I10 | `forwardedHeaders.insecure=true` sur Traefik | Important | S | `docker-compose.yml` | Ouvert — ledger `AUD-6` (atténué : seul Caddy joint Traefik) |
 | I11 | Frontend Dockerfile : `pnpm install` sans `--frozen-lockfile` | Important | S | `frontend/Dockerfile` | ✅ |
 | I12 | Image nginx tierce `steebchen/nginx-spa:stable` | Important | M | `frontend/Dockerfile` | ✅ (plus de nginx : image `node`, `server.js`) |
-| I13 | Access logs Traefik non persistes (volume manquant) | Important | S | `docker-compose.yml` | (suivi : ledger `OPS-7`) |
+| I13 | Access logs Traefik non persistes (volume manquant) | Important | S | `docker-compose.yml` | ✅ (ledger `OPS-7` : journal d'accès de Traefik coupé, celui de Caddy fait foi) |
 | I14 | Aucune limite de ressources sur les containers | Important | S | `docker-compose.yml` | ⚠️ (mémoire bornée : ledger `AUD-7` ; CPU : `AUD-30`) |
-| I15 | VCL Varnish minimale (pas de purge, grace, ban) | Important | M | `varnish.vcl` | |
+| I15 | VCL Varnish minimale (pas de purge, grace, ban) | Important | M | `varnish.vcl` | Écarté — ledger `AUD-8` (purge et ban sans objet, une image remplacée change d'URL) |
 | I16 | `backend/.env` tracke dans git avec MAPBOX_API_KEY | Important | S | `backend/.env` | ✅ |
 | I17 | imgproxy sans signature URL (IMGPROXY_KEY/SALT) | Important | M | `docker-compose.yml` | ✅ (ledger `AUD-9`) |
 | I18 | PRs Dependabot non testees (CI desactivee sur develop) | Critique | S | `ci.yml` | ✅ |
-| I19 | Pas de procedure de rotation des secrets | Important | M | Documentation | |
-| I20 | Pas de test de recovery documente | Critique | L | Documentation + scripts | ⚠️ (procédure documentée : `docs/OPERATIONS.md`, « Restore drill from another machine » ; exercice jamais mené — suivi : ledger `OPS-8`) |
+| I19 | Pas de procedure de rotation des secrets | Important | M | Documentation | ✅ (ledger `AUD-10`, 8 déc. 2026 : procédure dans `docs/OPERATIONS.md`) |
+| I20 | Pas de test de recovery documente | Critique | L | Documentation + scripts | ⚠️ (procédure documentée : `docs/OPERATIONS.md`, « Restore drill from another machine » ; exercice jamais mené — ledger `OPS-89`) |
 
 ---
 
@@ -283,18 +281,18 @@ Multi-tenancy par domaine HTTP avec filtrage SQL. Auth JWT 15min (web) / 60min (
 | # | Probleme | Severite | Effort | Fichiers | Statut |
 |---|----------|----------|--------|----------|--------|
 | S1 | **Endpoint `/api/device/oauth/complete` sans authentification** — userId fourni par le client, permet usurpation d'identite | Critique | S | `DeviceOAuthResource.java:79` | ✅ |
-| S2 | **Aucun rate limiting sur `/complete`** — user code 6 chars bruteforcable | Critique | S | `DeviceOAuthResource.java` | ✅ → [audit de sécurité de septembre](archive/2026-09-security-audit.md) H5 (ledger `SEC-4`) |
-| S3 | Pas de rotation du refresh token au refresh — vol exploitable 30/90 jours | Important | M | `AuthService.java:211-243` | → [audit de sécurité de septembre](archive/2026-09-security-audit.md) M7 |
-| S4 | `UserRepository.findActiveById()` sans filtre domainId — pattern fragile | Important | S | `UserRepository.java:22-24` | → [audit de sécurité de septembre](archive/2026-09-security-audit.md) M8 |
-| S5 | `PasskeyRepository.findByCredentialId()` sans filtre domainId | Important | S | `PasskeyRepository.java:12-14` | → [audit de sécurité de septembre](archive/2026-09-security-audit.md) M8 |
-| S6 | Device JWT 60min — genereux pour un token non-revocable | Important | S | `application.properties` | → [audit de sécurité de septembre](archive/2026-09-security-audit.md) M9 |
-| S7 | Rate limiting global HTTP absent | Important | M | Configuration infra | → [audit de sécurité de septembre](archive/2026-09-security-audit.md) M10 |
-| S8 | CORS origines dev en defaut (controllable via variable d'env) | Mineur | S | `application.properties` | ⚠️ → [audit de sécurité de septembre](archive/2026-09-security-audit.md) contrôles conformes |
-| S9 | LIKE wildcards non echappees dans la recherche | Mineur | S | `UserRepository.java` | ✅ → [audit de sécurité de septembre](archive/2026-09-security-audit.md) L12 (ledger `SEC-22`) |
-| S10 | Header injection potentielle dans Content-Disposition | Mineur | S | `DeviceRoutesResource.java` | ✅ → [audit de sécurité de septembre](archive/2026-09-security-audit.md) L13 (ledger `SEC-22`) |
-| S11 | Logs insuffisants pour detecter les tentatives de brute force | Mineur | S | `AuthService.java` | ✅ → [audit de sécurité de septembre](archive/2026-09-security-audit.md) L14 (ledger `SEC-23`) |
-| S12 | Cookie `secure=false` par defaut en dev, `true` en prod | Mineur | S | `application.properties` | ⚠️ → [audit de sécurité de septembre](archive/2026-09-security-audit.md) contrôles conformes |
-| S13 | DataStore Karoo non chiffre (tokens en clair) | Mineur | M | `AuthManager.kt` | |
+| S2 | **Aucun rate limiting sur `/complete`** — user code 6 chars bruteforcable | Critique | S | `DeviceOAuthResource.java` | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) H5 (ledger `SEC-4`) |
+| S3 | Pas de rotation du refresh token au refresh — vol exploitable 30/90 jours | Important | M | `AuthService.java:211-243` | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) M7 (ledger `SEC-27`) |
+| S4 | `UserRepository.findActiveById()` sans filtre domainId — pattern fragile | Important | S | `UserRepository.java:22-24` | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) M8 (ledger `SEC-25`) |
+| S5 | `PasskeyRepository.findByCredentialId()` sans filtre domainId | Important | S | `PasskeyRepository.java:12-14` | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) M8 (ledger `SEC-25`) |
+| S6 | Device JWT 60min — genereux pour un token non-revocable | Important | S | `application.properties` | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) M9 (ledger `SEC-11`) |
+| S7 | Rate limiting global HTTP absent | Important | M | Configuration infra | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) M10 (ledger `SEC-28`) |
+| S8 | CORS origines dev en defaut (controllable via variable d'env) | Mineur | S | `application.properties` | ✅ (conforme : défaut de développement surchargé en `%prod`) → [audit de sécurité de septembre](2026-09-security-audit.md) |
+| S9 | LIKE wildcards non echappees dans la recherche | Mineur | S | `UserRepository.java` | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) L12 (ledger `SEC-22`) |
+| S10 | Header injection potentielle dans Content-Disposition | Mineur | S | `DeviceRoutesResource.java` | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) L13 (ledger `SEC-22`) |
+| S11 | Logs insuffisants pour detecter les tentatives de brute force | Mineur | S | `AuthService.java` | ✅ → [audit de sécurité de septembre](2026-09-security-audit.md) L14 (ledger `SEC-23`) |
+| S12 | Cookie `secure=false` par defaut en dev, `true` en prod | Mineur | S | `application.properties` | ✅ (conforme : défaut de développement surchargé en `%prod`) → [audit de sécurité de septembre](2026-09-security-audit.md) |
+| S13 | DataStore Karoo non chiffre (tokens en clair) | Mineur | M | `AuthManager.kt` | Ouvert — ledger `SEC-12` (= K12) |
 | S14 | Pas de validation/scanning des fichiers uploades | Mineur | L | `AssetService.java` | ✅ |
 
 ---
@@ -339,16 +337,16 @@ Documentation dispersee entre CLAUDE.md (racine + 5 modules), README.md, docs/PR
 | Backend | ~210 fichiers de test (~90 en février) | Ajouter DeviceAuth, Admin, Router | M |
 | Frontend | 21 fichiers Vitest + 33 specs e2e (1 test fictif en février) | Phase 1 : utils/hooks/stores | L |
 | Mobile | 77 fichiers de test + Patrol (0 en février) | Phase 1 : AuthNotifier, AuthInterceptor, repos | M |
-| Karoo | 0 | AuthManager, Models, formatage | M |
+| Karoo | Tests unitaires et `ViewModel` depuis novembre 2026 (0 en février, ledger `AUD-23`) | AuthManager, Models, formatage | M |
 | Garmin | 0 (pas de framework) | Non applicable | - |
 
 ### 9.2 Device Code Flow (Karoo + Garmin)
 
 Les deux clients partagent des problemes communs :
-- Pas de gestion `slow_down` RFC 8628
+- Pas de gestion `slow_down` RFC 8628 — le backend l'émet depuis le contrat 21.3.0 ; les clients restent à faire (`AUD-24`, `AUD-27`)
 - Reprise de flow interrompu non implementee
-- Resilience reseau insuffisante pendant le polling
-- URL hardcodee dans Garmin (`pedalons.fr`)
+- Resilience reseau insuffisante pendant le polling — ✅ (`AUD-29`, `karoo.1.0.17` et `garmin.1.0.4`)
+- URL hardcodee dans Garmin (`pedalons.fr`) — `AUD-25`
 
 ### 9.3 Logging et monitoring
 
@@ -365,7 +363,7 @@ Les deux clients partagent des problemes communs :
 | # | Action | Composant | Statut |
 |---|--------|-----------|--------|
 | 1 | Securiser `/api/device/oauth/complete` : `@RolesAllowed("user")` + userId du JWT | Securite | ✅ |
-| 2 | Ajouter rate limiting sur `/api/device/oauth/complete` | Securite | |
+| 2 | Ajouter rate limiting sur `/api/device/oauth/complete` | Securite | ✅ (ledger `SEC-4`) |
 | 3 | Changer `branches: ['tmp']` en `['develop']` dans `ci.yml` | Infra | ✅ |
 | 4 | Corriger le bug `TeamEntityType.AD` dans `TeamEntityService.updateSlug()` | Backend | ✅ |
 | 5 | Retirer `maximum-scale=1.0` de `index.html` | Frontend | ✅ |
@@ -379,10 +377,10 @@ Les deux clients partagent des problemes communs :
 | # | Action | Composant | Statut |
 |---|--------|-----------|--------|
 | 10 | Mettre en place les backups PostgreSQL et MinIO | Infra | ✅ |
-| 11 | Ajouter des healthchecks Docker a tous les services | Infra | |
-| 12 | Creer le pipeline CD (build, tag, push images) | Infra |
-| 13 | Ajouter `quarkus-micrometer-registry-prometheus` | Backend |
-| 14 | Implementer la rotation des refresh tokens | Securite |
+| 11 | Ajouter des healthchecks Docker a tous les services | Infra | ✅ (ledger `AUD-5`) |
+| 12 | Creer le pipeline CD (build, tag, push images) | Infra | Écarté (ledger `AUD-1`) |
+| 13 | Ajouter `quarkus-micrometer-registry-prometheus` | Backend | ✅ (ledger `AUD-11`) |
+| 14 | Implementer la rotation des refresh tokens | Securite | ✅ (ledger `SEC-27`) |
 | 15 | Aligner `<release>` Java (21 ou 25) dans le POM | Backend | ✅ |
 | 16 | Retirer `@Transactional` des Resources | Backend | ✅ |
 | 17 | Passer les logs 4xx en WARN dans GlobalExceptionMapper | Backend | ✅ |
@@ -391,9 +389,9 @@ Les deux clients partagent des problemes communs :
 | 20 | Ajouter des tests mobile Phase 1 (AuthNotifier, interceptor, repos) | Mobile | ✅ |
 | 21 | Supprimer les dependances inutilisees (mobile : hooks_riverpod) | Mobile | ✅ (874a3288) |
 | 22 | Internationaliser les labels de navigation mobile | Mobile | ✅ |
-| 23 | Ajouter filtre domainId a `findActiveById` et passkey queries | Securite |
+| 23 | Ajouter filtre domainId a `findActiveById` et passkey queries | Securite | ✅ (ledger `SEC-25`) |
 | 24 | Implementer le logout dans l'app Garmin | Garmin | ✅ |
-| 25 | Configurer `trustedIPs` Traefik et `--frozen-lockfile` pnpm dans Dockerfile | Infra | ⚠️ (`--frozen-lockfile` fait ; Traefik toujours en `forwardedHeaders.insecure`) |
+| 25 | Configurer `trustedIPs` Traefik et `--frozen-lockfile` pnpm dans Dockerfile | Infra | ⚠️ (`--frozen-lockfile` fait ; Traefik toujours en `forwardedHeaders.insecure` — ledger `AUD-6`) |
 
 ### P2 — Moyen terme (1-3 mois)
 
@@ -401,52 +399,58 @@ Les deux clients partagent des problemes communs :
 |---|--------|-----------|--------|
 | 26 | Refactorer `MainActivity.kt` Karoo (extraire screens, ajouter ViewModel) | Karoo | ✅ (ledger `AUD-22`) |
 | 27 | Mettre a jour les dependances Karoo (core-ktx) | Karoo | ✅ (core-ktx 1.19.1, Compose BOM 2026.09.00, ktor 3.6.0) |
-| 28 | Rendre l'URL Garmin configurable (Properties Connect IQ) | Garmin |
+| 28 | Rendre l'URL Garmin configurable (Properties Connect IQ) | Garmin | Ouvert — ledger `AUD-25` |
 | 29 | Ajouter des titres de page dynamiques (frontend) | Frontend | ✅ |
 | 30 | Ajouter skip-to-content et aria-labels manquants | Frontend | ⚠️ (skip-to-content fait le 30 sept. 2026 ; aria-labels traités au fil de la suite e2e) |
 | 31 | Ajouter `loading="lazy"` sur les images | Frontend | ✅ |
-| 32 | Ajouter JOIN FETCH / entity graphs pour les listings | Backend | ⚠️ (lookups par page, voir B9) |
+| 32 | Ajouter JOIN FETCH / entity graphs pour les listings | Backend | ✅ (ledger `AUD-15`) |
 | 33 | Extraire le traitement fichier/S3 hors transaction GPX | Backend | ✅ |
 | 34 | Migrer l'etat OAuth en DB/Redis | Backend | ✅ |
 | 35 | Ajouter renderer Markdown dans le mobile | Mobile | ✅ |
 | 36 | Extraire widgets dupliques dans le mobile | Mobile | ✅ |
 | 37 | Generer un sitemap.xml dynamique | Frontend/Backend | ✅ |
-| 38 | Securiser imgproxy (KEY/SALT) | Infra |
-| 39 | Enrichir la config VCL Varnish | Infra |
+| 38 | Securiser imgproxy (KEY/SALT) | Infra | ✅ (ledger `AUD-9`) |
+| 39 | Enrichir la config VCL Varnish | Infra | Écarté (ledger `AUD-8`) |
 | 40 | Ajouter des tests Karoo (AuthManager, Models) | Karoo | ✅ (ledger `AUD-23`) |
-| 41 | Adapter les layouts Garmin aux differentes resolutions | Garmin |
-| 42 | Cacher les `loadResource()` dans les constructeurs Garmin | Garmin |
-| 43 | Procedure de rotation des secrets | Infra |
-| 44 | Ajouter headers de securite HTTP (CSP, HSTS) | Infra |
+| 41 | Adapter les layouts Garmin aux differentes resolutions | Garmin | Ouvert — ledger `AUD-27` |
+| 42 | Cacher les `loadResource()` dans les constructeurs Garmin | Garmin | Ouvert — ledger `AUD-26` |
+| 43 | Procedure de rotation des secrets | Infra | ✅ (ledger `AUD-10`) |
+| 44 | Ajouter headers de securite HTTP (CSP, HSTS) | Infra | ✅ (ledger `SEC-30`, CSP complète `SEC-31`) |
 
 ### P3 — Long terme
 
 | # | Action | Composant | Statut |
 |---|--------|-----------|--------|
 | 45 | Feature parity mobile : Posts, Comments, Publications feed | Mobile | ✅ |
-| 46 | Gestion offline mobile | Mobile |
+| 46 | Gestion offline mobile | Mobile | Ouvert — ledger `AUD-21` |
 | 47 | SSR/SSG pour le SEO | Frontend | ✅ |
 | 48 | Environnement staging | Infra | ✅ |
-| 49 | Monitoring complet (Prometheus + Grafana + alerting) | Infra |
-| 50 | Logging centralise (JSON structure, ELK/Loki) | Infra |
-| 51 | Rate limiting global HTTP | Infra |
+| 49 | Monitoring complet (Prometheus + Grafana + alerting) | Infra | ✅ (métriques `AUD-11`, alertes `AUD-12`) |
+| 50 | Logging centralise (JSON structure, ELK/Loki) | Infra | ✅ (ledger `AUD-13`) |
+| 51 | Rate limiting global HTTP | Infra | ✅ (ledger `SEC-28`) |
 | 52 | Pre-rendering meta tags OG dynamiques | Frontend | ✅ |
-| 53 | Pagination des routes Karoo | Karoo/Backend |
-| 54 | Tests frontend Phase 2-3 (composants, pages) | Frontend |
-| 55 | Tests mobile Phase 2-3 (widgets, integration) | Mobile |
+| 53 | Pagination des routes Karoo | Karoo/Backend | Écarté (ledger `AUD-33`) |
+| 54 | Tests frontend Phase 2-3 (composants, pages) | Frontend | ✅ (sans objet à l'archivage : suite e2e Playwright nocturne en CI ; ce qui manque se suit au ledger, `kind: tests`) |
+| 55 | Tests mobile Phase 2-3 (widgets, integration) | Mobile | ✅ (sans objet à l'archivage : suite Patrol ; ce qui manque se suit au ledger, `kind: tests`) |
 
 ---
 
-## Comptage par sévérité (recalculé le 30 septembre 2026 à partir des statuts ci-dessus ; colonne Karoo le 13 novembre 2026)
+## Comptage par sévérité (recalculé le 18 décembre 2026, à l'archivage)
 
 ### Problèmes restants ouverts ou partiels
 
+K12 et S13 sont le même constat (jetons du Karoo en clair, `SEC-12`) : il n'est compté qu'une fois,
+sous Sécurité.
+
 | Severite | Backend | Frontend | Mobile | Karoo | Garmin | Infra | Securite | Docs | Total |
 |----------|---------|----------|--------|-------|--------|-------|----------|------|-------|
-| Critique | 0 | 0 | 0 | 0 | 1 | 6 | 1 | 0 | **8** |
-| Important | 3 | 2 | 1 | 2 | 7 | 6 | 5 | 0 | **26** |
-| Mineur | 0 | 0 | 2 | 2 | 0 | 0 | 6 | 0 | **10** |
-| **Total** | **3** | **2** | **3** | **4** | **8** | **12** | **12** | **0** | **44** |
+| Critique | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | **2** |
+| Important | 0 | 0 | 1 | 1 | 5 | 2 | 0 | 0 | **9** |
+| Mineur | 0 | 0 | 2 | 0 | 0 | 0 | 1 | 0 | **3** |
+| **Total** | **0** | **0** | **3** | **1** | **6** | **3** | **1** | **0** | **14** |
+
+Quatorze constats, suivis par onze entrées du ledger : G4, G7 et G10 sont `AUD-26`, G8 et G9
+`AUD-27`, et I14 n'a plus que son volet CPU (`AUD-30`), la mémoire étant bornée (`AUD-7`).
 
 ### Points corrigés depuis l'audit initial
 

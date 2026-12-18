@@ -49,7 +49,7 @@
 | V1–V8 | Vérifiés | Faits hors du dépôt, dont la clé JWT présente dans l'historique public | V1 non confirmé (ledger `SEC-5`) ; V2 caduc pour l'avenir ; V3 conforme par Caddy ; V4 traité sauf la CSP des scripts (`SEC-30`, `SEC-31`) ; V5 corrigé (`SEC-32`) ; V6 sans tenants voisins ; V7 non confirmé ; V8 caduc |
 
 H5, M7 à M10 et L12 à L14 viennent de l'audit d'infrastructure de février
-([`plans/2026-02-14-project-audit.md`](../2026-02-14-project-audit.md), lignes S2 à S11), versés ici
+([`plans/archive/2026-02-14-project-audit.md`](2026-02-14-project-audit.md), lignes S2 à S11), versés ici
 le 29 septembre 2026 après revérification dans le code : la sécurité applicative n'est suivie
 qu'ici. S8 et S12 de ce même audit (origines CORS et cookie non `Secure` par défaut) sont des défauts
 de développement surchargés en `%prod`, rangés dans les contrôles conformes.

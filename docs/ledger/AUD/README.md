@@ -6,11 +6,13 @@ ledger. Les entrées elles-mêmes sont à côté, une par fichier ; leur liste e
 
 ## Reste à faire : contexte
 
-[`plans/2026-02-14-project-audit.md`](../../plans/2026-02-14-project-audit.md) fait foi pour le détail et
-les statuts ; cette table les suit, revérifiés dans le code le 16 novembre 2026 (en prod le 16 octobre). Quand une
-ligne est corrigée : ✅ dans l'audit, ligne déplacée dans `LEDGER_DONE.md` sous son identifiant. La
-colonne « Audit » garde l'identifiant de l'audit (section « Problèmes » ; `P…` = plan d'action).
-Deux gestes d'exploitation de l'audit sont sous `OPS` : I13 (`OPS-7`) et I20 (`OPS-8`). I3 (pas de
+[`plans/archive/2026-02-14-project-audit.md`](../../plans/archive/2026-02-14-project-audit.md) garde le
+détail des constats de février ; il est archivé depuis le 18 décembre 2026, ses statuts recalés ce
+jour-là sur ces entrées puis figés. Ce sont désormais les entrées qui font seul foi : une ligne
+corrigée passe en `status: done` ici, sans retoucher l'audit. La colonne « Audit » garde
+l'identifiant de l'audit (section « Problèmes » ; `P…` = plan d'action).
+Deux gestes d'exploitation de l'audit sont sous `OPS` : I13 (`OPS-7`) et I20 (`OPS-89` ; l'audit
+citait un `OPS-8` qui n'a jamais été créé). I3 (pas de
 déploiement automatique, `AUD-1`) et K10 (routes Karoo non paginées, `AUD-33`) sont
 dans « Délibérément dehors ».
 
@@ -23,6 +25,6 @@ V4, tranché sous `SEC-16` et corrigé sous `SEC-30` ; F12 (sitemap) est livré 
 ## Livré : contexte
 
 Les lignes corrigées avant l'ouverture du ledger sont cochées dans
-[`plans/2026-02-14-project-audit.md`](../../plans/2026-02-14-project-audit.md), qui porte aussi le ✅ de
-celles d'ici. Même colonnes que la table de `LEDGER_NEXT.md`, le constat remplacé par ce qui a été
+[`plans/archive/2026-02-14-project-audit.md`](../../plans/archive/2026-02-14-project-audit.md), qui porte
+aussi le ✅ de celles d'ici livrées avant son archivage. Même colonnes que la table de `LEDGER_NEXT.md`, le constat remplacé par ce qui a été
 fait.
