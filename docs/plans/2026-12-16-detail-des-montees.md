@@ -5,9 +5,9 @@ Plan du 2026-12-16, sur une demande du même jour arbitrée le même jour (§2).
 servi ; seul `contracts/map-colors.yaml` gagne deux traits et deux rôles (§4.1).
 
 **Avancement (2026-12-16)** : les lots 0, 1 et 2 sont codés, les défauts de la revue du même jour corrigés
-sur les deux clients ; Vitest, typecheck, lint et i18n verts au site, `flutter test` vert à l'app. Restent
-l'e2e `frontend/e2e/route-climbs.e2e.ts` et le Patrol `mobile/patrol_test/route_climbs_test.dart` (écrits,
-jamais lancés), puis la recette (§7). Points ouverts : à l'app, un même lien `?montee=N` rouvert sur la même
+sur les deux clients ; Vitest, typecheck, lint et i18n verts au site, `flutter test` vert à l'app. L'e2e
+`frontend/e2e/route-climbs.e2e.ts` et le Patrol `mobile/patrol_test/route_climbs_test.dart` sont verts.
+Reste la recette (§7). Points ouverts : à l'app, un même lien `?montee=N` rouvert sur la même
 page ne rouvre pas la feuille. Le réticule et les km d'une montée sur un parcours à plusieurs pistes, défaut
 antérieur, sont corrigés depuis le même jour sur les deux clients (`MOB-265`, recette à faire).
 
