@@ -48,3 +48,6 @@ android/.kotlin
 # Patrol — the bundle is generated at each run, .patrol.env holds dart-defines
 **/test_bundle.dart
 .patrol.env
+
+# Patrol — screens of the failed tests, pulled from the Android device
+/patrol_test/screenshots/
