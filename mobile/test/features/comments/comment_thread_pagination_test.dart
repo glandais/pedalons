@@ -246,4 +246,41 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // Plan 2026-12-18-voyage-etapes-app §4 : une page qui porte deux fils (une
+  // étape et son voyage) titre chacun ; sans titre, « Commentaires ».
+  testWidgets('le titre donné remplace « Commentaires »', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          commentRepositoryProvider.overrideWithValue(
+            _StubCommentRepository(1),
+          ),
+          authProvider.overrideWith((ref) => _StubAuthNotifier(ref)),
+          myTeamsProvider.overrideWith((ref) async => <TeamDetailDto>[]),
+        ],
+        child: MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: Scaffold(
+            body: ListView(
+              children: const <Widget>[
+                CommentThread(
+                  target: _target,
+                  canComment: false,
+                  title: 'Commentaires de l\'étape',
+                ),
+                CommentThread(target: _target, canComment: false),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Commentaires de l\'étape'), findsOneWidget);
+    expect(find.text('Commentaires'), findsOneWidget);
+  });
 }

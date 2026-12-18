@@ -1,5 +1,4 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/rendering.dart' show RenderSliver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -22,6 +21,7 @@ import '../../../../core/widgets/detail_section.dart';
 import '../../../../core/widgets/detail_stat_tiles.dart';
 import '../../../../core/widgets/markdown_content.dart';
 import '../../../../core/widgets/media_attachments.dart';
+import '../../../../core/widgets/stable_section_sliver.dart';
 import '../../../../core/widgets/team_banner.dart';
 import '../../../../keys.dart';
 import '../../../../screenshots/screenshot_mode.dart';
@@ -425,18 +425,11 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// d'abord au bas de la page pour qu'elle le soit, puis on la cale en haut.
   Future<void> _revealWeather() => _revealFar(_weatherAnchor);
 
+  /// Appelée aussi par des minuteries : la page a pu être quittée depuis, et
+  /// son `context` ne se lit plus.
   Future<void> _revealFar(GlobalKey anchor) async {
-    for (int attempt = 0; attempt < 3; attempt++) {
-      if (!mounted || !_scroll.hasClients) return;
-      final RenderObject? box = anchor.currentContext?.findRenderObject();
-      if (box == null || !box.attached) {
-        _scroll.jumpTo(_scroll.position.maxScrollExtent);
-        await WidgetsBinding.instance.endOfFrame;
-        continue;
-      }
-      await revealInScroll(context, _scroll, anchor);
-      return;
-    }
+    if (!mounted) return;
+    await revealFarInScroll(context, _scroll, anchor);
   }
 
   /// Choisit la vue — un groupe, ou « Tous » ([id] `null`) — sans quitter la
@@ -503,26 +496,8 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   }
 
   void _scrollToBar({required bool always}) {
-    if (!mounted || !_scroll.hasClients) return;
-    final RenderObject? bar = _barKey.currentContext?.findRenderObject();
-    if (bar is! RenderSliver || !bar.attached) return;
-    final double top = bar.constraints.precedingScrollExtent;
-    final ScrollPosition position = _scroll.position;
-    if (position.pixels >= top - 0.5 && !always) return;
-    final double target = top.clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    if ((position.pixels - target).abs() < 0.5) return;
-    if (PdlMotion.reducedOf(context)) {
-      _scroll.jumpTo(target);
-    } else {
-      _scroll.animateTo(
-        target,
-        duration: PdlMotion.stateChange,
-        curve: PdlMotion.stateChangeCurve,
-      );
-    }
+    if (!mounted) return;
+    scrollToPinnedSliver(context, _scroll, _barKey, always: always);
   }
 
   /// Pose le réticule d'un point de la frise et remonte jusqu'à la carte ;
@@ -702,9 +677,10 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// clé stable et la même instance ([_routeSectionKey]) dans les deux vues —
   /// la vue native MapLibre survit au changement de vue.
   Widget _routeSliver({required Key key, required RideRouteSection section}) =>
-      SliverToBoxAdapter(
-        key: const ValueKey<String>('rideRouteSectionSliver'),
-        child: KeyedSubtree(key: key, child: section),
+      stableSectionSliver(
+        id: 'rideRouteSectionSliver',
+        key: key,
+        section: section,
       );
 
   // ═════════════════════════════════════ sortie solo, sortie sans groupe

@@ -7,7 +7,7 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_icons.dart';
-import '../../../../core/theme/pdl_tokens.dart';
+import '../../../../core/widgets/reveal_when_selected.dart';
 import '../../../../keys.dart';
 import '../../domain/ride_route_layers.dart';
 import '../../providers/ride_detail_provider.dart';
@@ -26,7 +26,7 @@ import 'map_track_palette.dart';
 ///
 /// Un sliver épinglé ([PdlPinnedToolbar]), posé sous l'identité de la sortie :
 /// il reste joignable tout au long de la page. La rangée défile seule, et la
-/// pastille choisie y est amenée à l'écran ([_RevealWhenSelected]).
+/// pastille choisie y est amenée à l'écran ([RevealWhenSelected]).
 ///
 /// [selectedGroupId] `null` : « Tous ».
 class RideGroupBar extends ConsumerWidget {
@@ -69,7 +69,7 @@ class RideGroupBar extends ConsumerWidget {
         container: true,
         child: PdlChipRow(
           children: <Widget>[
-            _RevealWhenSelected(
+            RevealWhenSelected(
               selected: selectedGroupId == null,
               child: PdlChip(
                 key: keys.rideGroup.allChip,
@@ -79,7 +79,7 @@ class RideGroupBar extends ConsumerWidget {
               ),
             ),
             for (final RideGroupDto g in orderedGroups(ride))
-              _RevealWhenSelected(
+              RevealWhenSelected(
                 selected: g.id == selectedGroupId,
                 child: PdlChip(
                   key: keys.rideGroup.groupChip(g.id),
@@ -109,53 +109,4 @@ class RideGroupBar extends ConsumerWidget {
       casing: palette.casing,
     );
   }
-}
-
-/// Amène la pastille choisie dans la rangée qui défile : sans lui, le
-/// troisième groupe d'une sortie s'ouvrait avec sa pastille hors de l'écran,
-/// à droite (ledger `MOB-175`). Ne fait défiler que la rangée, pas la page.
-class _RevealWhenSelected extends StatefulWidget {
-  const _RevealWhenSelected({required this.selected, required this.child});
-
-  final bool selected;
-  final Widget child;
-
-  @override
-  State<_RevealWhenSelected> createState() => _RevealWhenSelectedState();
-}
-
-class _RevealWhenSelectedState extends State<_RevealWhenSelected> {
-  @override
-  void initState() {
-    super.initState();
-    if (widget.selected) _reveal(animate: false);
-  }
-
-  @override
-  void didUpdateWidget(_RevealWhenSelected old) {
-    super.didUpdateWidget(old);
-    if (widget.selected && !old.selected) _reveal(animate: true);
-  }
-
-  void _reveal({required bool animate}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final RenderObject? box = context.findRenderObject();
-      final ScrollableState? row = Scrollable.maybeOf(context);
-      if (box == null || row == null) return;
-      // La rangée, pas la page : la page est un autre `Scrollable`, plus haut.
-      if (row.position.axis != Axis.horizontal) return;
-      row.position.ensureVisible(
-        box,
-        alignment: 0.5,
-        duration: animate && !PdlMotion.reducedOf(context)
-            ? PdlMotion.stateChange
-            : Duration.zero,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

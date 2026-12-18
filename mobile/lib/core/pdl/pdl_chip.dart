@@ -28,6 +28,8 @@ import '../theme/pdl_typography.dart';
 /// d'un groupe, ledger `MOB-199`) en porte la couleur, comme son badge.
 /// [leading] pose un widget en tête, avant l'icône — l'échantillon de la
 /// couleur d'un tracé (`PdlColorTrack`, ledger `MOB-245`).
+/// [semanticLabel] remplace le libellé lu par un lecteur d'écran, quand la
+/// pastille porte une forme courte (« 2 · sam. 14 ») d'un nom plus long.
 class PdlChip extends StatelessWidget {
   const PdlChip({
     super.key,
@@ -40,6 +42,7 @@ class PdlChip extends StatelessWidget {
     this.trailingIcon,
     this.sortStyle = false,
     this.tone,
+    this.semanticLabel,
   });
 
   final String label;
@@ -64,6 +67,9 @@ class PdlChip extends StatelessWidget {
 
   /// La famille métier de l'état actif ; nulle : le primaire.
   final PdlTone? tone;
+
+  /// Ce qu'un lecteur d'écran lit à la place de [label] ; nul : [label].
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -99,11 +105,14 @@ class PdlChip extends StatelessWidget {
             const SizedBox(width: 6),
           ],
           Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style,
+            child: ExcludeSemantics(
+              excluding: semanticLabel != null,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
             ),
           ),
           if (onRemoved != null) ...<Widget>[
@@ -135,6 +144,7 @@ class PdlChip extends StatelessWidget {
           child: Semantics(
             button: action != null,
             selected: selected,
+            label: semanticLabel,
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(

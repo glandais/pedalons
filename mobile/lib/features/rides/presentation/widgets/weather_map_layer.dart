@@ -6,6 +6,8 @@ import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/map_palette.dart';
 import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/shown_route.dart';
+import '../../../routes/domain/track_slope_colors.dart';
+import '../../../routes/domain/track_surfaces.dart';
 import 'ride_weather_map_markers.dart';
 
 /// Le mode « Météo » d'une carte, **hors de la page d'un groupe** : les
@@ -73,6 +75,37 @@ List<Color> weatherTrackColors(
   _windMemo[leg] = _WindColors(route, colors, palette, coloring);
   return colors;
 }
+
+/// Les couleurs de [route] dans le mode [colorBy] (`PdlMapTrack.segmentColors`)
+/// — déjà résolu par l'appelant : le vent et la difficulté seulement avec
+/// [windLeg], le revêtement seulement s'il est connu. Un mode qui n'a pas de
+/// quoi se dessiner retombe sur la pente.
+///
+/// Partagé par la carte d'une sortie, qui colore le parcours d'un groupe
+/// (`RideGroupsMap`), et celle d'un voyage, qui colore celui d'une étape.
+List<Color> routeLayerSegmentColors(
+  RouteDetailDto route,
+  RouteColorBy colorBy, {
+  WeatherLegDto? windLeg,
+  required MapPalette palette,
+}) => switch (colorBy) {
+  RouteColorBy.wind when windLeg != null => weatherTrackColors(
+    route.shown,
+    windLeg,
+    palette: palette,
+    coloring: WindColoring.wind,
+  ),
+  RouteColorBy.difficulty when windLeg != null => weatherTrackColors(
+    route.shown,
+    windLeg,
+    palette: palette,
+    coloring: WindColoring.difficulty,
+  ),
+  RouteColorBy.surface =>
+    surfaceSegmentColors(route.tracks, palette) ??
+        gradeSegmentColors(route.tracks, palette: palette),
+  _ => gradeSegmentColors(route.tracks, palette: palette),
+};
 
 /// Les pastilles et la goutte de [leg] sur [route] (ledger `MOB-92`), sur la
 /// carte encastrée comme en plein écran (ledger `MOB-107`) : encastrée, leur

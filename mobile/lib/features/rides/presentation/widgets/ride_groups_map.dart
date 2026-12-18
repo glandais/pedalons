@@ -11,7 +11,6 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/map_palette.dart';
-import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/units/unit_system.dart';
@@ -21,7 +20,6 @@ import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/trace_legend.dart';
 import '../../../routes/domain/track_key.dart';
-import '../../../routes/domain/track_slope_colors.dart';
 import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/presentation/widgets/drawer_cursor.dart';
 import '../../../routes/presentation/widgets/route_climb_overlay.dart';
@@ -288,7 +286,6 @@ class RideGroupsMap extends ConsumerWidget {
       groupColorBy,
       windMode ? windLeg : null,
       weatherSlug,
-      context.pdl,
       palette,
       // En Météo ou en Difficulté, une couleur de parcours se lirait comme un
       // vent ou une pente ; sur la vue d'un groupe, les autres tracés sont en
@@ -781,7 +778,6 @@ class RideGroupsMap extends ConsumerWidget {
     RouteColorBy? colorBy,
     WeatherLegDto? windLeg,
     String? weatherSlug,
-    PdlColors c,
     MapPalette palette, {
     required bool neutral,
   }) {
@@ -807,7 +803,12 @@ class RideGroupsMap extends ConsumerWidget {
           // groupes garde une couleur par couche.
           segmentColors: !isColored
               ? null
-              : _segmentColors(route, colorBy, windLeg, c, palette),
+              : routeLayerSegmentColors(
+                  route,
+                  colorBy,
+                  windLeg: windLeg,
+                  palette: palette,
+                ),
           dashedSegments: isColored && colorBy == RouteColorBy.surface
               ? surfaceSegmentDashes(route.tracks)
               : null,
@@ -822,33 +823,6 @@ class RideGroupsMap extends ConsumerWidget {
     if (index >= 0) tracks.add(tracks.removeAt(index));
     return tracks;
   }
-
-  /// Les couleurs du parcours du groupe dans le mode [colorBy] — déjà résolu :
-  /// le vent seulement avec un leg, le revêtement seulement s'il est connu.
-  static List<Color> _segmentColors(
-    RouteDetailDto route,
-    RouteColorBy colorBy,
-    WeatherLegDto? windLeg,
-    PdlColors c,
-    MapPalette palette,
-  ) => switch (colorBy) {
-    RouteColorBy.wind when windLeg != null => weatherTrackColors(
-      route.shown,
-      windLeg,
-      palette: palette,
-      coloring: WindColoring.wind,
-    ),
-    RouteColorBy.difficulty when windLeg != null => weatherTrackColors(
-      route.shown,
-      windLeg,
-      palette: palette,
-      coloring: WindColoring.difficulty,
-    ),
-    RouteColorBy.surface =>
-      surfaceSegmentColors(route.tracks, palette) ??
-          gradeSegmentColors(route.tracks, palette: palette),
-    _ => gradeSegmentColors(route.tracks, palette: palette),
-  };
 
   /// Le réticule de [cursorDistance] sur le parcours, mémorisé par
   /// (parcours, distance) : il chaîne toutes les distances du tracé.
