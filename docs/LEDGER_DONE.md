@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **964 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
+Index des **965 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -849,6 +849,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`OPS-42`](ledger/OPS/OPS-42.md) Envoi automatique des parcours : la recette sur appareil, faite après l'allumage — 2026-12-01
 - [x] [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois — en partie, le reste est ouvert
 - [x] [`OPS-36`](ledger/OPS/OPS-36.md) GoatCounter auto-hébergé pour la mesure d'audience du site — 2026-10-15
+- [x] [`OPS-35`](ledger/OPS/OPS-35.md) Publier l'app Garmin sur le Connect IQ Store — 2026-12-18
 - [x] [`OPS-32`](ledger/OPS/OPS-32.md) Manifest d'extension Karoo, URL stable et lien d'installation — 2026-10-15
 - [x] [`OPS-31`](ledger/OPS/OPS-31.md) Le cache de tuiles et le débit vers l'IGN et Mapterhorn tiennent — 2026-10-16
 - [x] [`OPS-28`](ledger/OPS/OPS-28.md) Rafraîchissement quotidien des données des relecteurs des stores installé — 2026-10-06
