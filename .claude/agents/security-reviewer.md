@@ -107,7 +107,7 @@ This agent should be invoked when changes touch:
 - [ ] A deeplink never silently replaces the current session (login CSRF)
 
 **Karoo (Kotlin)**:
-- [ ] Uses DataStore with encryption
+- [ ] Tokens live only in the app-private DataStore (`AuthManager`, unencrypted by decision), never in logs, files or intents
 - [ ] Tokens cleared on logout
 
 **Garmin (Monkey C)**:

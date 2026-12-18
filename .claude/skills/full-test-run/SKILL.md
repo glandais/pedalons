@@ -5,8 +5,8 @@ description: Recette complète des tests de Pédalons — tous les tests unitair
 
 # Recette complète des tests
 
-Demander « tous les tests » lève l'interdiction du CLAUDE.md de lancer la suite backend : c'est
-une demande explicite. Hors de ce skill, elle tient toujours.
+Demander « tous les tests » est la demande explicite que le CLAUDE.md exige pour lancer la suite
+backend. Hors d'une telle demande, on ne la lance pas.
 
 ## Règles du déroulé
 
@@ -48,7 +48,7 @@ docker ps --format '{{.Names}}' | grep tribly-e2e   # la pile e2e est-elle up ?
 | frontend | `pnpm typecheck`, `pnpm lint`, `pnpm e2e:typecheck`, `pnpm test run` |
 | backend | `mvn test` (~long : en arrière-plan) |
 | mobile | `flutter analyze`, `bash tool/test.sh` |
-| karoo | pas de tests unitaires : `./gradlew --quiet assembleDebug` puis `./gradlew --quiet --stop` |
+| karoo | `./gradlew --quiet testDebugUnitTest` (sans comparaison de pixels : les captures de référence sont enregistrées sous Linux), puis `./gradlew --quiet --stop` |
 | garmin-app | `make simulator; sleep 8; make test` (le simulateur doit tourner avant ; verdict = ligne `PASSED`), puis `pkill -f ConnectIQ.app` |
 
 **Suite backend sur optiplex** : quand la recette se fait avec la pile e2e sur optiplex (skill

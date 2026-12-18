@@ -191,7 +191,7 @@ in production; static switches again, cleared by `reset()`.
 - Always `persistAndFlush()` when ID needed immediately
 - Always call `domainResolver.setDomainForTest(domain)` in setUp
 - Entity updates in `TestDataService` must be in a `@Transactional` method
-- Never run backend tests by yourself — give instructions to the user
+- Run backend tests only on explicit request (root `CLAUDE.md`, « Critical Prohibitions ») — otherwise give the user the command
 
 ## Adding a New Entity (Checklist)
 

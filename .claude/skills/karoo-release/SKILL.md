@@ -58,7 +58,7 @@ either), same shape as the previous version's:
 ## 4. Gate, commit
 
 ```bash
-bash karoo/check.sh          # format + assembleDebug; needs gpruser/gprkey in ~/.gradle/gradle.properties
+bash karoo/check.sh          # format + assembleDebug + verifyRoborazziDebug (tests, goldens); needs gpruser/gprkey in ~/.gradle/gradle.properties
 git add karoo/metadata/version/X.Y.Z
 git commit -m "chore(karoo): notes de version X.Y.Z"
 ```

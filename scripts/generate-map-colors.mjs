@@ -157,7 +157,8 @@ function load() {
 
   const stroke = {}
   for (const key of Object.keys(palette.stroke ?? {}))
-    if (!STROKES.includes(key) && key !== 'trackMass' && key !== 'trackHeat') fail(`stroke.${key} : clé inconnue`)
+    if (!STROKES.includes(key) && key !== 'trackMass' && key !== 'trackHeat')
+      fail(`stroke.${key} : clé inconnue`)
   for (const key of STROKES) {
     const s = palette.stroke?.[key]
     if (!s) fail(`stroke.${key} : manque`)
@@ -277,7 +278,9 @@ function generateTs({ tones, stroke, mass, heatStroke }) {
   out.push('  opacity: 1,')
   out.push('} as const')
   out.push('')
-  out.push('/** Zoom → width at the first and at the last stop of `heat` (the heat map of a team). */')
+  out.push(
+    '/** Zoom → width at the first and at the last stop of `heat` (the heat map of a team). */'
+  )
   out.push('export const MAP_STROKE_HEAT = {')
   out.push(`  stops: [${heatStroke.stops.map(pair).join(', ')}],`)
   out.push(`  casing: ${heatStroke.casing},`)

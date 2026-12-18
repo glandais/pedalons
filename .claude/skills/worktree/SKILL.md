@@ -40,7 +40,7 @@ Ce que chaque étape évite :
 | `backend/keys/*.pem` | tout test backend qui appelle `getAccessToken` échoue avec `JwtSignatureException: SRJWT05009`, alors que le code testé est correct |
 | `karoo/local.properties` | `./gradlew build` échoue avec « SDK location not found ». S'il manque aussi dans `MAIN` : `echo "sdk.dir=$HOME/Android/Sdk" > karoo/local.properties` (`ANDROID_HOME` n'est pas défini dans le shell) |
 | `pnpm install` (`frontend/`) | pas de `node_modules` : rien ne se construit dans `frontend/` |
-| `pnpm copy-legal` | `frontend/src/assets/legal/` (ignoré par git) reste vide. `predev`, `prebuild` et `pretest` le relancent, mais `tsgo`, ESLint ou Vitest lancés directement n'y passent pas |
+| `pnpm copy-legal` | `frontend/src/assets/legal/` (ignoré par git) reste vide. `predev`, `prebuild` et `pretest` le relancent, mais `tsgo`, oxlint ou Vitest lancés directement n'y passent pas |
 
 ## Pile locale depuis un worktree
 

@@ -64,7 +64,7 @@ the generator stops and names the missing model.
 cd frontend && pnpm check
 ```
 
-`pnpm check` expands to: `pnpm install && pnpm generate-api && pnpm generate-routes && pnpm generate-brand-colors && pnpm format && pnpm typecheck && pnpm lint && pnpm build`.
+`pnpm check` expands to: `pnpm install && pnpm generate-api && pnpm generate-routes && pnpm generate-brand-colors && pnpm generate-map-colors && pnpm format && pnpm typecheck && pnpm e2e:typecheck && pnpm lint && pnpm i18n:check && pnpm build`.
 
 - `generate-api` runs Orval → `src/api/dto/`, `src/api/endpoints/`, `src/api/zod/`
 - `generate-routes` regenerates the UI routes contract (`paths.generated.*`, AASA, deeplinks) from `contracts/routes.yaml` — **don't skip this**; it's part of the contract surface
