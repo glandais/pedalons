@@ -1062,6 +1062,95 @@ describe('RideDetailPage — the group bar and the view it chooses (WEB-310)', (
     expect(router.location).toBe(paths.ride('np', 'sortie'))
   })
 
+  // The registration on the page of a group (2026-12-18): the view, the address and the map stay,
+  // only the panel and the bar learn the new state.
+  it("joins from a group's address: same address, same view, same map, the group marked « J'y vais »", () => {
+    state.ride = two()
+    const { container, rerender } = renderPage(groupUrl('g2'))
+    const map = container.querySelector('.detail-map')
+    fireEvent.click(
+      within(screen.getByTestId('group-panel')).getByRole('button', { name: 'Rejoindre' })
+    )
+    expect(state.join).toHaveBeenCalledWith('g2')
+    state.ride = registeredIn('g2')
+    rerender(pageTree())
+    expect(router.location).toBe(groupUrl('g2'))
+    expect(screen.getByRole('heading', { level: 2, name: 'Cool' })).toBeTruthy()
+    expect(container.querySelector('.detail-map')).toBe(map)
+    // The reader's group moves right after « Tous », still the current one, with its badge
+    const links = barLinks()
+    expect(links[1].textContent).toContain('Cool')
+    expect(links[1].getAttribute('aria-current')).toBe('true')
+    expect(links[1].textContent).toContain("J'y vais")
+    expect(
+      within(screen.getByTestId('group-panel')).queryByRole('button', { name: 'Rejoindre' })
+    ).toBeNull()
+  })
+
+  it('« Changer pour » on a chosen group moves the reader there, the address and the view kept', () => {
+    state.ride = registeredIn('g2')
+    const { rerender } = renderPage(groupUrl('g1'))
+    // The panel's button; the phone's sticky bar (`group-join-bar`) carries the same one
+    fireEvent.click(
+      within(screen.getByTestId('group-panel')).getByRole('button', {
+        name: 'Changer pour Rapide',
+      })
+    )
+    expect(state.switchTo).toHaveBeenCalledWith('g1')
+    state.ride = registeredIn('g1')
+    rerender(pageTree())
+    expect(router.location).toBe(groupUrl('g1'))
+    expect(screen.getByRole('heading', { level: 2, name: 'Rapide' })).toBeTruthy()
+    expect(current()[0].textContent).toContain('Rapide')
+    expect(screen.queryByRole('button', { name: /Changer pour/ })).toBeNull()
+  })
+
+  it('stays on the group chosen from « Tous » when the reader joins it', async () => {
+    state.ride = two()
+    const { rerender } = renderPage()
+    fireEvent.click(barLinks()[1])
+    await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+    fireEvent.click(
+      within(screen.getByTestId('group-panel')).getByRole('button', { name: 'Rejoindre' })
+    )
+    expect(state.join).toHaveBeenCalledWith('g1')
+    state.ride = registeredIn('g1')
+    rerender(pageTree())
+    expect(router.location).toBe(groupUrl('g1'))
+    expect(screen.getByRole('heading', { level: 2, name: 'Rapide' })).toBeTruthy()
+  })
+
+  it('goes back to the ride then forward to the last group, on the same map', async () => {
+    state.ride = two()
+    const { container } = renderPage()
+    const map = container.querySelector('.detail-map')
+    fireEvent.click(barLinks()[1])
+    await screen.findByRole('heading', { level: 2, name: 'Rapide' })
+    fireEvent.click(barLinks()[2])
+    await screen.findByRole('heading', { level: 2, name: 'Cool' })
+    act(() => router.navigate(-1))
+    await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie')))
+    expect(onAll()).toBe(true)
+    act(() => router.navigate(1))
+    await waitFor(() => expect(router.location).toBe(groupUrl('g2')))
+    expect(screen.getByRole('heading', { level: 2, name: 'Cool' })).toBeTruthy()
+    expect(current()[0].textContent).toContain('Cool')
+    expect(container.querySelector('.detail-map')).toBe(map)
+  })
+
+  it("goes back to the reader's own group at the bare URL from another group chosen", async () => {
+    state.ride = registeredIn('g1')
+    renderPage()
+    expect(screen.getByRole('heading', { level: 2, name: 'Rapide' })).toBeTruthy()
+    fireEvent.click(barLinks()[2])
+    await screen.findByRole('heading', { level: 2, name: 'Cool' })
+    expect(router.location).toBe(groupUrl('g2'))
+    act(() => router.navigate(-1))
+    await waitFor(() => expect(router.location).toBe(paths.ride('np', 'sortie')))
+    expect(screen.getByRole('heading', { level: 2, name: 'Rapide' })).toBeTruthy()
+    expect(current()[0].textContent).toContain('Rapide')
+  })
+
   it('puts the departure of the shown group in the header', () => {
     state.ride = two({ groups: [group({ startAt: '2026-10-08T07:10:00Z' }), cool()] })
     renderPage(groupUrl('g1'))
