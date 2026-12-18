@@ -1,0 +1,3 @@
+{
+  "whatsNew": "• When the network doesn't answer, the app says so and lets you retry, instead of staying stuck on \"Sending…\" or the loading screen.\n• Buttons act on the screen shown: on an error or empty screen, Back closes the app and Select retries or opens sign-in."
+}
