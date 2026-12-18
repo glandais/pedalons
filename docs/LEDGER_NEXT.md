@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **155 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **158 entrées ouvertes** et des 85 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-84 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+88 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (71) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (72) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -123,9 +123,10 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Parcours : planificateur, retouche et traces
 
+- [ ] **P2** [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app (S) · *recette*
 - [ ] **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul) (L) · *recette*
 - [ ] **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée (M) · *recette*
-- [ ] **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- [ ] **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons (L) · *decision*
 - [ ] **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement (S)
 - [ ] **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse) · *decision*
 
@@ -244,6 +245,8 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 - [ ] **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine (M) · *externe*
 - [ ] **P2** [`OPS-80`](ledger/OPS/OPS-80.md) Borner journald à 14 jours sur l'hôte de production (XS) · *externe*
+- [ ] **P3** [`OPS-91`](ledger/OPS/OPS-91.md) Points de parcours sur un compteur Wahoo (S) · *externe*
+- [ ] **P3** [`OPS-90`](ledger/OPS/OPS-90.md) Points de parcours sur un Garmin Edge par la Courses API, puis le drapeau en production (S) · *recette*
 - [ ] **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette (S)
 - [ ] **P3** [`OPS-76`](ledger/OPS/OPS-76.md) L'alerte SlowResponses compte la durée des flux SSE (S)
 
@@ -381,6 +384,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
+- **P2** [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app
 - **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché
 - **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
@@ -405,6 +409,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web
+- **P3** [`OPS-90`](ledger/OPS/OPS-90.md) Points de parcours sur un Garmin Edge par la Courses API, puis le drapeau en production
 - **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
 - **P2** [`NOTIF-22`](ledger/NOTIF/NOTIF-22.md) L'annonce d'une sortie dans le canal d'équipe ne nomme pas ses groupes, celle d'un voyage pas sa fin
 - **P2** [`NOTIF-21`](ledger/NOTIF/NOTIF-21.md) Le webhook d'équipe parle au canal avec les phrases de l'e-mail d'une personne inscrite
@@ -428,6 +433,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55`
 - **P2** [`OPS-33`](ledger/OPS/OPS-33.md) Publier l'extension Karoo dans l'Extension Library de Hammerhead
 - **P2** [`OPS-30`](ledger/OPS/OPS-30.md) Check Healthchecks du rafraîchissement des données des relecteurs des stores
+- **P3** [`OPS-91`](ledger/OPS/OPS-91.md) Points de parcours sur un compteur Wahoo
 - **P3** [`OPS-46`](ledger/OPS/OPS-46.md) (Optionnel) Alerte sur la taille du cache de tuiles du backend
 - **P3** [`OPS-34`](ledger/OPS/OPS-34.md) Faire revalider la Search Console après `WEB-85`, `WEB-86` et `API-109`
 - **P2** [`MIG-7`](ledger/MIG/MIG-7.md) Avant l'arrêt de biketeam
@@ -441,6 +447,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda
 - **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
 - **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil
+- **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons
 - **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
 - **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
 - **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)
@@ -489,7 +496,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Navigateur de bureau (`browser`)
 
 - **P3** [`MOB-265`](ledger/MOB/MOB-265.md) Fiche parcours à plusieurs pistes : réticule et km d'une montée dans le repère de sa piste
-- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P2** [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app
 - **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés
 - **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie)
 - **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
@@ -505,8 +512,8 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Site sur un téléphone (`phone-web`)
 
+- **P2** [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
-- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
@@ -526,7 +533,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-259`](ledger/MOB/MOB-259.md) Changement d'équipe : le rôle d'administrateur de la plateforme est oublié
 - **P3** [`MOB-258`](ledger/MOB/MOB-258.md) Sections d'un module coupé ouvertes par lien profond, et retour vers Publications après une suppression
 - **P3** [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site
-- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
+- **P2** [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app
 - **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
@@ -576,7 +583,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Garmin (`garmin`)
 
-- **P2** [`WEB-100`](ledger/WEB/WEB-100.md) Éditeur de parcours web, desktop et web mobile (L, en quatre lots)
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-196`](ledger/API/API-196.md) Garmin : fuseau de la sortie, lieu, équipe, état — ce que `details=true` donnerait
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
@@ -584,6 +590,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`API-111`](ledger/API/API-111.md) App Garmin sur les montres qui suivent un parcours
 - **P3** [`API-110`](ledger/API/API-110.md) App Garmin : rendre les Edge plus anciens éligibles
 - **P3** [`API-77`](ledger/API/API-77.md) Météo sur Karoo et Garmin
+- **P3** [`OPS-90`](ledger/OPS/OPS-90.md) Points de parcours sur un Garmin Edge par la Courses API, puis le drapeau en production
 - **P2** [`AUD-26`](ledger/AUD/AUD-26.md) `loadResource()` dans `onUpdate()` ; état comparé à une chaîne localisée ; `_tokenCallback` partagé entre…
 - **P2** [`AUD-25`](ledger/AUD/AUD-25.md) `BASE_URL` de production en dur (`ApiClient.mc`) : bloque le multi-tenant
 - **P3** [`AUD-27`](ledger/AUD/AUD-27.md) Garmin : `SLOW_DOWN` arrête l'appairage au lieu d'allonger l'intervalle ; décalages fixes dans les layouts
@@ -634,6 +641,10 @@ identifiant.
 - [`MOB-24`](ledger/MOB/MOB-24.md) Édition et création de contenu au mobile — hors sorties, modèles de sortie, parcours et publications
 - [`MOB-23`](ledger/MOB/MOB-23.md) Écran de profil public d'un membre
 - [`MOB-22`](ledger/MOB/MOB-22.md) Jeu d'icônes Tabler côté mobile
+- [`WEB-355`](ledger/WEB/WEB-355.md) Un POI de la carte devient un point de parcours
+- [`WEB-354`](ledger/WEB/WEB-354.md) Points de parcours : cas e2e des gestes, flèches du clavier, liste à champ « km »
+- [`WEB-353`](ledger/WEB/WEB-353.md) Zones à éviter, par équipe, dans le planificateur
+- [`WEB-352`](ledger/WEB/WEB-352.md) Popularité interne : surligner les tronçons déjà empruntés par l'équipe
 - [`WEB-255`](ledger/WEB/WEB-255.md) Feuille de sortie : « Qui prépare quoi » et « confié à »
 - [`WEB-191`](ledger/WEB/WEB-191.md) Aperçu GPX : la molette zoome la carte pleine largeur au lieu de faire défiler la page
 - [`WEB-171`](ledger/WEB/WEB-171.md) Mention de fuseau en ligne sur le site, comme dans l'app

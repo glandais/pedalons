@@ -269,7 +269,7 @@ défaut aujourd'hui.) D'où le même principe qu'`API-128` :
   aperçu, la même mention près des boutons de téléchargement : un GPX ou un FIT pris tout de suite
   porte l'altitude rapide.
 - Rien dans le planificateur : il devient simplement rapide. Pour la décision Q5 du plan
-  [éditeur de parcours](../2026-10-17-editeur-parcours-web.md) (D+ affiché pendant l'édition) : le
+  [éditeur de parcours](2026-10-17-editeur-parcours-web.md) (D+ affiché pendant l'édition) : le
   `ascend` serveur des segments sera FAST, comme le parcours juste enregistré ; l'écart avec le HD
   final reste de l'ordre du pourcent.
 

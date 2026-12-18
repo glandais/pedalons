@@ -4,7 +4,7 @@ Lu le 18 octobre 2026 sur `feat/routing-web-mobile`, glisser d'une ancre au doig
 `66932325`). Chemins relatifs à `frontend/src/`. Les mesures chiffrées viennent d'une sonde Vitest
 jetable, avec un routeur simulé et des tracés synthétiques, qui n'est pas versée au dépôt : les cas
 de test à écrire sont décrits au §5. Les décisions du propriétaire qui ont suivi cette étude sont
-dans le plan, tâche B12 : [`../plans/2026-10-17-editeur-parcours-web.md`](../plans/2026-10-17-editeur-parcours-web.md).
+dans le plan, tâche B12 : [`../plans/2026-10-17-editeur-parcours-web.md`](../plans/archive/2026-10-17-editeur-parcours-web.md).
 
 ## 1. Comportement actuel
 

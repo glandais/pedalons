@@ -1,7 +1,7 @@
 # Surface par point chez Stadia : essais du 19 octobre 2026 (C1 de WEB-100)
 
 Essais réels contre l'API Stadia Maps (environ 140 appels, ~2 800 crédits), pour concevoir C1 du
-[plan de l'éditeur de parcours](../plans/2026-10-17-editeur-parcours-web.md). Rapport anonymisé :
+[plan de l'éditeur de parcours](../plans/archive/2026-10-17-editeur-parcours-web.md). Rapport anonymisé :
 ni coordonnées, ni rues ; les traces GPX personnelles utilisées ne sont pas versées, et les parcours
 sont désignés par leur type et leur longueur.
 

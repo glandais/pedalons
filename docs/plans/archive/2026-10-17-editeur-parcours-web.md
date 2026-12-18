@@ -1,24 +1,35 @@
 # Éditeur de parcours web — desktop et web mobile
 
-Écrit le 17 octobre 2026, mis à jour le 12 décembre 2026. **État : lots 1 et 2 livrés le
-17 octobre 2026 (§5 et §6, A10 compris) ; dans le lot 3, B11, B12, B6, B1 (profil d'édition : B1a le 18, B1b le 19 octobre), B7 et B9 sont livrés ;
-le lot 4 est entamé par C2, C4 (C4a et C4b, livrés le 19 octobre) et C1 (C1a, C1b et C1c, livrés le 19 octobre : C1 est entièrement livré) ; dans B2, B2a (« Retour au départ » et menu « Plus d'actions ») est livré le 12 décembre 2026 ; restent le reste du lot 3 (B2b : inverser et aller-retour, avec l'endpoint de recalage) et le lot 4 (C3, conçu le 20 octobre et découpé en C3a à C3h ; C5, C7 ; C6 non attribué).**
-Ledger `WEB-100` (une seule
-entrée, qui pointe ici) : le suivi fin se fait **dans ce plan**, cases à cocher comprises, pas dans
-le ledger. Une tâche n'en sort vers `LEDGER_NEXT.md` que si elle quitte le périmètre du plan
-(backend partagé, autre client) ou si le plan est archivé avec des restes. **Les volets backend
-du lot 3 et du lot 4** (l'endpoint de recalage de B2, l'état d'édition de C4 ; C4a et C4b sont livrés, voir §8) **restent sous
-`WEB-100`**, comme A10 (D4, §10) : les versions de contrat et les migrations seront notées au
-passage dans `LEDGER_DONE.md`.
+Écrit le 17 octobre 2026, mis à jour le 12 décembre 2026. **Archivé le 18 décembre 2026**, avec
+`WEB-100` clos : lots 1 et 2 livrés le 17 octobre 2026 (A10 compris) ; dans le lot 3, B1, B2a, B6,
+B7, B9, B11 et B12 ; dans le lot 4, C1, C2, C4 et C3b à C3f. Ce qui restait a quitté le plan ce
+jour-là, une entrée du ledger chacun, et c'est [`LEDGER_NEXT.md`](../../LEDGER_NEXT.md) qui fait foi :
+
+| Reste | Entrée | Sort |
+|---|---|---|
+| B2b, inverser et aller-retour | `WEB-350` | Ouvert (`decision`) : à reconcevoir sur le routeur vélo Pédalons (`API-217`) avant tout contrat |
+| Recette souris, doigt, clavier, app (lots 2, 3, C3e) | `WEB-351` | Ouvert (`recette`) |
+| C3a, Garmin Edge par la Courses API, puis le drapeau | `OPS-90` | Ouvert (`recette`) |
+| C3a, Wahoo | `OPS-91` | Ouvert (`externe`, faute d'appareil) |
+| C5, popularité interne | `WEB-352` | Écarté |
+| C7, zones à éviter | `WEB-353` | Écarté |
+| Reliquats de C3e (e2e des gestes, flèches, champ « km », placement libre au doigt) | `WEB-354` | Écarté |
+| C3g, un POI de la carte devient un point | `WEB-355` | Écarté |
+| C3h, extension Karoo | — | Sans objet d'après C3a |
+| C6 | — | Jamais attribué |
+
+Les cases ci-dessous sont figées à cette date ; les décisions (§10) et ce qui est délibérément
+dehors (§11) restent la référence. Les volets backend du lot 3 et du lot 4 ont été livrés sous
+`WEB-100`, avec leurs versions de contrat et leurs migrations dans `LEDGER_DONE.md`.
 
 Fait suite aux deux documents de recherche du même jour :
-[l'existant](../research/2026-10-17-editeur-parcours-existant.md) et
-[l'état de l'art](../research/2026-10-17-editeur-parcours-etat-de-l-art.md), dont le §8 numérote
+[l'existant](../../research/2026-10-17-editeur-parcours-existant.md) et
+[l'état de l'art](../../research/2026-10-17-editeur-parcours-etat-de-l-art.md), dont le §8 numérote
 dix-huit propositions (citées ici « §8 n° x »). Ce plan les reprend pour le **web seulement**, les
 vérifie dans le code et ajoute l'ergonomie desktop et web mobile que la recherche ne couvrait pas.
 L'app Flutter (§8 n° 18) est hors périmètre. Deux études plus récentes alimentent le lot 3 :
-[le recalage Stadia](../research/2026-10-17-stadia-map-matching.md) (B2) et
-[la suppression des points et des ancres](../research/2026-10-18-editeur-parcours-suppression.md) (B12).
+[le recalage Stadia](../../research/2026-10-17-stadia-map-matching.md) (B2) et
+[la suppression des points et des ancres](../../research/2026-10-18-editeur-parcours-suppression.md) (B12).
 
 Chemins relatifs à `frontend/src/` sauf mention contraire. Noms et chemins vérifiés dans le code
 le 18 octobre 2026 sur `feat/routing-web-mobile` (base `111acaef`). Les numéros de ligne, qui ne
@@ -493,7 +504,7 @@ servent), puis B6 (la ligne droite visible), puis B1 et B2.
       coûterait une requête facturée, à rouvrir avec B2b) ; seuil de 50 m non mesuré sur de vrais
       tracés ; départ et arrivée superposés après la boucle (l'arrivée est au-dessus, Tab les
       distingue). Recette à faire : navigateur, téléphone, WebView de l'app.
-- [ ] **B2b. Inverser, aller-retour** (reste de B2 ; le texte ci-dessous est la conception
+- [ ] **B2b. Inverser, aller-retour** (→ `WEB-350`, à l'archivage) (reste de B2 ; le texte ci-dessous est la conception
       d'octobre de B2 entier, retour au départ compris, à revoir depuis le moteur de routage
       Pédalons, `API-217`, avant de faire valider l'endpoint de recalage).
       **B2. Inverser, aller-retour, retour au départ** (L, §8 n° 8) — trois opérations dans
@@ -525,7 +536,7 @@ servent), puis B6 (la ligne droite visible), puis B1 et B2.
 
       **Essais du 17 octobre 2026** (37 requêtes, GPX réels de 6 à 197 km, dont Nantes ; rapport
       complet, paramètres et seuils compris :
-      [`../research/2026-10-17-stadia-map-matching.md`](../research/2026-10-17-stadia-map-matching.md),
+      [`../research/2026-10-17-stadia-map-matching.md`](../../research/2026-10-17-stadia-map-matching.md),
       cité « étude » plus bas) :
       - `POST https://api-eu.stadiamaps.com/map_match/v1`, même en-tête `Stadia-Auth` et même
         costing que `/api/router`, `encoded_polyline` en précision 6, `shape_match: "map_snap"`
@@ -732,7 +743,7 @@ servent), puis B6 (la ligne droite visible), puis B1 et B2.
       « Démarrer ici » écartent le geste : une borne kilométrique posée sur une ancre ne
       l'empêche pas. Test : `gpx-planner.e2e.ts`, angle d'un tracé en L.
 - [x] **B12. Bornes d'un geste indépendantes du zoom, et suppression d'une ancre** (M, nouveau) —
-      étude du 18 octobre 2026 ([`../research/2026-10-18-editeur-parcours-suppression.md`](../research/2026-10-18-editeur-parcours-suppression.md)). Aujourd'hui chaque geste recalcule entre le premier point de
+      étude du 18 octobre 2026 ([`../research/2026-10-18-editeur-parcours-suppression.md`](../../research/2026-10-18-editeur-parcours-suppression.md)). Aujourd'hui chaque geste recalcule entre le premier point de
       contrôle ou la **première ancre visible au zoom courant** de part et d'autre
       (`findAnchorStartPoint` / `findAnchorEndPoint`, `hooks/useRoutePlanner.ts`) : le même geste
       donne un autre résultat selon le zoom. Mesures, routeur simulé : supprimer un point
@@ -836,8 +847,8 @@ servent), puis B6 (la ligne droite visible), puis B1 et B2.
 Les parties API sont décrites au §8 de l'état de l'art ; ce plan ne garde que la face web, plus,
 pour C4, le volet backend. **C6 n'est pas attribué.** Les tâches C1, C2, C3, C5 et C7 sont **à concevoir avant de commencer** : leurs
 questions ouvertes viennent du §10 de
-[l'état de l'art](../research/2026-10-17-editeur-parcours-etat-de-l-art.md). C3 est conçu
-(20 octobre 2026, [étude des points de parcours](../research/2026-10-20-points-de-parcours.md)).
+[l'état de l'art](../../research/2026-10-17-editeur-parcours-etat-de-l-art.md). C3 est conçu
+(20 octobre 2026, [étude des points de parcours](../../research/2026-10-20-points-de-parcours.md)).
 
 - [x] **C2. Éviter les côtes, éviter le trafic** (S côté web, §8 n° 14) — **livré le 19 octobre 2026.**
       Deux `Slider` (« Côtes », « Trafic ») dans le panneau de profil (A6), `useHills` / `useRoads`
@@ -1096,7 +1107,7 @@ questions ouvertes viennent du §10 de
         *É4* : le plafond de 100 000 points est contrôlé après le pipeline (risque accepté : coût
         borné par 4 000 km et 10 Mo, limite de débit au proxy, `SEC-28`).
 - [x] **C1. Surface par point** (L, §8 n° 13) — **conçu et livré le 19 octobre 2026** (essais réels :
-      [`../research/2026-10-19-stadia-surfaces.md`](../research/2026-10-19-stadia-surfaces.md) ;
+      [`../research/2026-10-19-stadia-surfaces.md`](../../research/2026-10-19-stadia-surfaces.md) ;
       décisions au §10, « C1 »). Découpé en trois :
       - [x] **C1a — « non revêtu » en direct dans l'éditeur, 0 crédit** (contrat mineur, sans
             migration). Chaque manœuvre de `/route/v1` porte `rough` (compacté et pire) avec ses
@@ -1251,8 +1262,8 @@ questions ouvertes viennent du §10 de
             l'éditeur (elle parle du tracé enregistré). *É6* : au mobile, l'aperçu d'un parcours
             dans une sortie, une étape, un voyage n'ont pas la surface ; « hors réseau » n'est pas
             pointillé (nuance grise seulement).
-- [ ] **C3. Points de parcours d'auteur** (L, §8 n° 15) — **conçu le 20 octobre 2026** dans
-      [l'étude des points de parcours](../research/2026-10-20-points-de-parcours.md) (formats GPX,
+- [x] **C3. Points de parcours d'auteur** (livré sauf C3a → `OPS-90` et `OPS-91` ; C3g → `WEB-355`, écarté) (L, §8 n° 15) — **conçu le 20 octobre 2026** dans
+      [l'étude des points de parcours](../../research/2026-10-20-points-de-parcours.md) (formats GPX,
       FIT, TCX ; Garmin, Wahoo, Karoo ; Komoot, RWGPS, Garmin Connect ; gpx.studio, vcyclist ; POI
       des tuiles VersaTiles). Le détail est là-bas, ce plan ne garde que le découpage et les
       décisions. Réponses aux questions ouvertes de l'état de l'art (§10, n° 2 et 3) : douze types
@@ -1266,7 +1277,7 @@ questions ouvertes viennent du §10 de
       `origin`), contrat additif ; les points survivent aux retouches (aujourd'hui
       `RouteService` les vide). **Questions W1 à W9 de l'étude (§13) : toutes les propositions sont
       validées par le propriétaire le 20 octobre 2026** (§10).
-      - [ ] **C3a. Essais sur appareils** (S, en premier) — parcours de test poussé à Hammerhead
+      - [ ] **C3a. Essais sur appareils** (Karoo vu ; Garmin → `OPS-90`, Wahoo → `OPS-91`) (S, en premier) — parcours de test poussé à Hammerhead
             (GPX actuel, GPX aux neuf types, FIT avec `course_point`), à Wahoo, à un Edge par
             l'app Connect IQ et par la Courses API (`geoPoints[].information`, spécification non
             officielle à confronter à la documentation partenaire) ; troncature des noms.
@@ -1324,7 +1335,7 @@ questions ouvertes viennent du §10 de
             tracé » ; F10 clavier : Menu ou Maj+F10 sur un point de contrôle ouvre le menu de B12,
             Entrée / Suppr sur un point de parcours ; F11 effacer le tracé garde les points (hors
             tracé) ; F12 bogue latent corrigé : seul un `contextmenu` de `button 2` supprime un point
-            de contrôle ; F13 « Ajouter » désactivé à 500. Restent hors de C3e : liste éditable avec
+            de contrôle ; F13 « Ajouter » désactivé à 500. Restent hors de C3e (écartés à l'archivage : `WEB-354` ; recette : `WEB-351`) : liste éditable avec
             un champ « km », placement libre au doigt, déplacement d'un point aux flèches, cas e2e
             dans `gpx-planner.e2e.ts` (les gestes de carte ne se testent pas sous jsdom), recette
             souris / doigt / clavier dans un vrai navigateur — dont l'appui long, qui ouvre
@@ -1337,15 +1348,15 @@ questions ouvertes viennent du §10 de
             parcours, étape, plein écran et sortie. Icônes Material (`PdlIcons.waypoint*`), aucune
             dépendance. Recette sur appareil restante : `MOB-86`. Détail dans `LEDGER_DONE.md`
             (`MOB-84`).
-      - [ ] **C3g. POI de la carte → point de parcours** (S, optionnel, après C3e) — fond « Plan »,
+      - [ ] **C3g. POI de la carte → point de parcours** (écarté : `WEB-355`) (S, optionnel, après C3e) — fond « Plan »,
             zoom ≥ 14, couche `pois` des tuiles VersaTiles (ni cols ni sommets). Le fond « Plan » a
             été retiré (ledger `WEB-177`) : à lire sur les fonds « Route » et « Gravel », qui
             reposent sur les mêmes tuiles.
-      - [ ] **C3h. Extension Karoo** (L) — **seulement si C3a échoue pour Hammerhead** : dessiner
+      - [ ] **C3h. Extension Karoo** (sans objet) (L) — **seulement si C3a échoue pour Hammerhead** : dessiner
             les points et alerter à l'approche (karoo-ext). **Sans objet d'après C3a** (le GPX aux
             neuf types passe, 20 octobre 2026) ; à rouvrir seulement si les alertes du Karoo ne
             suffisent pas.
-- [ ] **C5. Popularité interne** (§8 n° 17) et **C7. zones à éviter** (§8 n° 16) — **à concevoir
+- [ ] **C5. Popularité interne** (§8 n° 17) et **C7. zones à éviter** (§8 n° 16) (écartés : `WEB-352`, `WEB-353`) — **à concevoir
       avant de commencer** ; sans apport UI propre ici. C7 : `exclude_polygons` est **non vérifié**
       chez Stadia (§2), et la forme du stockage par équipe est à concevoir. C5 : surligner les
       tronçons déjà empruntés par les parcours de l'équipe (les tuiles MVT existent) ; le §10 de
@@ -1485,7 +1496,7 @@ questions ouvertes viennent du §10 de
 
 ### Décisions du propriétaire du 20 octobre 2026 (C3)
 
-Les propositions W1 à W9 du §13 de [l'étude des points de parcours](../research/2026-10-20-points-de-parcours.md) sont toutes validées :
+Les propositions W1 à W9 du §13 de [l'étude des points de parcours](../../research/2026-10-20-points-de-parcours.md) sont toutes validées :
 **W1** étendre `gpx_waypoints` (colonne `origin` : importé ou d'auteur), pas de seconde table ;
 **W2** les douze types tels quels ; **W3** le départ réel part en FIT `checkpoint` ; **W4** accroche
 au tracé à 50 m ; **W5** un point hors tracé est gardé, signalé, et n'est exporté qu'en GPX ;

@@ -6,7 +6,7 @@ and no backend change: the generated Dart client already exposes everything the 
 
 Goal: creating and editing a route in the app does what the site does — drawing on the map
 included — **except route generation** (`MOB-154` stays as it is). Reference for the site's
-planner: [`2026-10-17-editeur-parcours-web.md`](2026-10-17-editeur-parcours-web.md) (`WEB-100`).
+planner: [`archive/2026-10-17-editeur-parcours-web.md`](archive/2026-10-17-editeur-parcours-web.md) (`WEB-100`).
 
 This plan reopens one line of `MOB-24`, which kept the map planner out of the app (« il ne vit
 qu'au site »). The reason it gave — the app has no screen, map and pointer fit for placing points —

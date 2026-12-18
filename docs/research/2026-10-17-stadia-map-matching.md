@@ -1,6 +1,6 @@
 # Recalage Stadia Maps (`map_match/v1`) pour inverser un parcours : tests exploratoires
 
-Essais du 17 octobre 2026, sur l'hôte européen de Stadia Maps. Contexte : plan `docs/plans/2026-10-17-editeur-parcours-web.md`, tâche B2, question Q6.
+Essais du 17 octobre 2026, sur l'hôte européen de Stadia Maps. Contexte : plan `docs/plans/archive/2026-10-17-editeur-parcours-web.md`, tâche B2, question Q6.
 **37 requêtes consommées sur 40** : 29 `map_match/v1` et 8 `route/v1`.
 
 Les essais ont porté sur des GPX réels du propriétaire (agglomération nantaise, côte atlantique, Mont Ventoux) et sur deux routes tracées avec le planificateur. Ces fichiers, les scripts d'essai et les réponses brutes **ne sont pas versés au dépôt**, qui est public : ils révéleraient des trajets personnels. Pour la même raison, ce document ne donne aucune coordonnée et décrit les lieux sans nommer les rues. Les noms entre accents graves (`city_rev`, `long_rev_gaps2`…) désignent les cas d'essai.

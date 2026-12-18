@@ -1,7 +1,7 @@
 # Points de parcours d'auteur — étude
 
 *Recherche du 20 octobre 2026 sur `feat/routing-web-mobile` (commit `36835aabc`), pour la tâche C3
-du plan [`../plans/2026-10-17-editeur-parcours-web.md`](../plans/2026-10-17-editeur-parcours-web.md)
+du plan [`../plans/2026-10-17-editeur-parcours-web.md`](../plans/archive/2026-10-17-editeur-parcours-web.md)
 (« à concevoir avant de commencer »). Elle répond aux questions ouvertes n° 2 et 3 du §10 de
 [l'état de l'art](2026-10-17-editeur-parcours-etat-de-l-art.md#10-questions-ouvertes) et détaille
 sa proposition n° 15. Les chemins sans préfixe sont relatifs à la racine du dépôt ; ceux de

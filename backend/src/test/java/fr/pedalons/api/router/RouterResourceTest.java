@@ -35,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * {@code POST /api/router}: who may draw (domain flag, or team flag plus the right to create
- * routes) and the distinct routing errors (docs/plans/2026-10-17-editeur-parcours-web.md, A10).
+ * routes) and the distinct routing errors (docs/plans/archive/2026-10-17-editeur-parcours-web.md, A10).
  * Stadia Maps is mocked: no test calls the billed API.
  */
 @QuarkusTest
