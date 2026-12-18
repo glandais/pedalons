@@ -33,10 +33,10 @@ on:
         default: '36'
         options: ['36', '35', '34']
       profile:
-        description: "Écran de l'émulateur (defaut = celui de l'action)"
+        description: "Écran (pixel_7_reduit = même mise en page, 540 x 1200 ; defaut = 320 x 640)"
         type: choice
         default: pixel_7
-        options: [pixel_7, defaut]
+        options: [pixel_7, pixel_7_reduit, defaut]
       disable_animations:
         description: 'Couper les animations'
         type: boolean
@@ -211,7 +211,7 @@ jobs:
           api-level: ${{ inputs.api_level || 36 }}
           target: google_apis
           arch: x86_64
-          profile: ${{ inputs.profile != 'defaut' && (inputs.profile || 'pixel_7') || '' }}
+          profile: ${{ inputs.profile != 'defaut' && 'pixel_7' || '' }}
           cores: ${{ inputs.cores || 4 }}
           ram-size: 4096M
           emulator-build: ${{ inputs.emulator_build }}
@@ -219,6 +219,9 @@ jobs:
           # Les options par défaut de l'action, au rendu près.
           emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           working-directory: ./mobile
+          # Le Pixel 7 à moitié de sa définition : la même place pour l'app (411 x 914 points), quatre fois
+          # moins de pixels à dessiner par le processeur. Une seule ligne, comme `script`.
+          pre-emulator-launch-script: ${{ inputs.profile == 'pixel_7_reduit' && 'printf "hw.lcd.width=540\nhw.lcd.height=1200\nhw.lcd.density=210\n" >> "$ANDROID_AVD_HOME/test.avd/config.ini"' || '' }}
           script: bash tool/patrol_ci.sh test ${{ matrix.shard }}/4
 
       - name: Stack logs

@@ -26,15 +26,25 @@ ferme. Premier suspect : le rendu logiciel (`-gpu swiftshader_indirect`, le déf
 
 `patrol.yml` prend donc, au lancement à la main, le rendu (`gpu`), les cœurs (`cores`), le build de l'émulateur
 (`emulator_build`), la version d'Android (`api_level`), l'écran (`profile`), les animations (`disable_animations`) et
-les lots (`shards`). Réglages essayés le 2026-12-18, aucun ne tient :
+les lots (`shards`). Réglages essayés le 2026-12-18 qui ne tiennent pas :
 
 - **`swangle`, 4 cœurs** (run 50343873216, lots 1 et 2) : pire, figé en moins de 2 minutes, aucun test vert.
 - **`swiftshader_indirect`, 2 cœurs** (run 50343878792) : lot 3 figé après 11 minutes et 15 tests verts, avec 5,7 Go
   libres. Le lot 4 n'a rien exécuté (téléchargement d'une image Docker en panne).
 - **`lavapipe`, 4 cœurs** (run 50392458036, lots 2 et 4) : figé aussitôt, aucun test vert. L'émulateur passe alors par
   `swangle` pour OpenGL.
-- **Émulateur 37.1.11** (build 15917651, run 50392453862) : lots 2 et 4 figés après 6 et 3 tests verts, plus de 5 Go
-  libres. Le lot 1 n'a rien exécuté (Maven Central a refusé un téléchargement, 429).
+- **Émulateur 37.1.11** (build 15917651, run 50392453862) : lots 2, 3 et 4 figés après 6, 15 et 3 tests verts, plus de
+  5 Go libres. Le lot 1 n'a rien exécuté (Maven Central a refusé un téléchargement, 429).
+- **Android 34** (run 50395989317) : lots 2 et 4 figés aux mêmes tests, après 6 et 3 verts. Les lots 1 et 3 n'ont pas
+  compilé (NDK incomplet sur le runner, 429).
+- **Android 34, écran par défaut (320 × 640)** (run 50399368936) : le gel recule. Lot 4 figé après 17 verts et 3 échecs,
+  lot 2 après 6 verts et 1 échec.
+
+**Premier réglage qui tient : Android 34, écran par défaut, animations coupées** (run 50403056436, lots 2 et 4). Les
+deux lots vont au bout, émulateur vivant : 47 verts, 9 échecs sur 57 tests. Moins il y a à dessiner, plus l'émulateur
+tient. Plusieurs échecs viennent de l'écran de 320 points (élément sorti de l'écran, ligne qui déborde) ; les autres
+n'ont pas été examinés : `calendar`, `profile_preferences`, `route_generator`, `team_invitation_accept`, `post_editor`,
+`ride_group_view`, `route_retouch`, `team_reports`, `user_timezone`.
 
 Le lien avec la carte n'est pas prouvé : dans trois des neuf gels en `swiftshader_indirect`, le logcat montre MapLibre
 démarré 0 à 5 secondes plus tôt ; dans les six autres, rien juste avant.
@@ -44,7 +54,8 @@ GitHub avec le même émulateur 37.3.10 et le même rendu (34 jobs verts, 2 en �
 Ce qui diffère : Android API 34, écran et mémoire par défaut, animations coupées, pas de pile Docker à côté, une seule
 app pour tous les tests, sans Patrol. HCPP est hors de cause : il exige Vulkan, et l'app tourne en OpenGL ES ici.
 
-À faire : essayer dans l'ordre l'API 34, l'écran par défaut, puis les animations coupées,
+À faire : essayer `pixel_7_reduit` (la mise en page du Pixel 7 en 540 × 1200, quatre fois moins de pixels) avec les
+animations coupées et l'API 36,
 garder ce qui tient, puis **remettre le passage de nuit**, suspendu en attendant. Si rien ne tient, classer le passage
 sur GitHub comme écarté et garder Patrol sur le Pixel et le simulateur : écarter les seuls tests à carte viderait la
 suite, presque toutes les pages de sortie, de parcours et d'annonce en ont une.
