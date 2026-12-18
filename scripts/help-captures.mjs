@@ -6,8 +6,10 @@
 //   node scripts/help-captures.mjs               everything below, in order
 //   node scripts/help-captures.mjs seed [--rebuild]      the demo clubs on the e2e stack
 //   node scripts/help-captures.mjs site [page…]  the site's screens (Playwright)
-//   node scripts/help-captures.mjs app  [page…]  the app's screens (Patrol, the Android phone)
-//   node scripts/help-captures.mjs build         raw pictures -> frontend/src/pages/help/captures/
+//   node scripts/help-captures.mjs app  [page…]  the app's screens (Patrol, the Android phone, or
+//                                                the emulator that is up with --emulator)
+//   node scripts/help-captures.mjs build         raw pictures -> frontend/src/pages/help/captures/,
+//                                                and the pages captured whole -> passes.json there
 //   node scripts/help-captures.mjs check [page…] [--git]   which pictures are out of date (exit 1)
 //
 // `site`, `app` and `check` take help page ids (`join-ride`); `--lang fr` keeps one language.
@@ -17,15 +19,26 @@ import { createServer, request as httpRequest } from 'node:http'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import path from 'node:path'
+import {
+  LANGUAGES,
+  androidSdk,
+  capturedPages,
+  chooseDevice,
+  notePasses,
+  pageOf,
+  parsePasses,
+  passInstant,
+  scenarioChangesAfter,
+} from './lib/help-captures.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const raw = path.join(root, '.e2e/help-captures')
 const published = path.join(root, 'frontend/src/pages/help/captures')
+const passesFile = path.join(published, 'passes.json')
 const demoFile = path.join(root, '.e2e/demo.json')
 const PACKAGE = 'fr.pedalons.mobile'
 const APP_PORT = 8199
 const STACK_PORT = 8190
-const LANGUAGES = ['fr', 'en']
 /** The ring around what a step names: brand orange (docs/BRANDING.md §3), clear of the control. */
 const RING = { color: '#e8590c', width: 2.5, gap: 3, radius: 9 }
 /** Fewer than one pixel in two thousand visibly different: the same picture, for `build` and `check`. */
@@ -93,9 +106,20 @@ async function site() {
  */
 async function app() {
   if (!existsSync(demoFile)) fail('no demo clubs yet — node scripts/help-captures.mjs seed')
-  const sdk = process.env.ANDROID_HOME ?? path.join(homedir(), 'Library/Android/sdk')
+  const sdk = androidSdk({ env: process.env, platform: process.platform, home: homedir() })
   const bin = path.join(sdk, 'platform-tools/adb')
-  const serial = process.env.RECETTE_DEVICE ?? onlyPhone(bin)
+  const emulator = rest.includes('--emulator')
+  const serial = chooseDevice({
+    requested: process.env.RECETTE_DEVICE,
+    emulator,
+    listDevices: () => execFileSync(bin, ['devices']).toString(),
+  })
+  if (emulator) {
+    console.warn(
+      `help-captures: on ${serial}, an emulator: \`build\` will rewrite every picture captured there. ` +
+        'Never publish some pages from the phone and others from the emulator.'
+    )
+  }
   const adb = (...args) =>
     execFileSync(bin, ['-s', serial, ...args], { maxBuffer: 64 * 1024 * 1024 })
   const shell = (...args) =>
@@ -236,21 +260,6 @@ async function relay(request, response, answers) {
   response.end(JSON.stringify(answer.change(JSON.parse(body))))
 }
 
-/** Physical devices only, as scripts/recette.sh: never an emulator that happens to be up. */
-function onlyPhone(bin) {
-  const serials = execFileSync(bin, ['devices'])
-    .toString()
-    .split('\n')
-    .slice(1)
-    .map((line) => line.split('\t'))
-    .filter(([serial, state]) => state?.trim() === 'device' && !serial.startsWith('emulator-'))
-    .map(([serial]) => serial)
-  if (serials.length !== 1) {
-    fail(`${serials.length} Android phone(s) plugged in — plug one in, or set RECETTE_DEVICE`)
-  }
-  return serials[0]
-}
-
 /** The first picture identical to the one before it, taken a second apart. */
 async function stillScreen(take) {
   let previous = take()
@@ -272,13 +281,21 @@ async function stillScreen(take) {
 
 /**
  * Crops, rings and encodes every raw picture. A picture that did not really change keeps its file:
- * a new run would otherwise rewrite them all, each time, in the repository's history.
+ * a new run would otherwise rewrite them all, each time, in the repository's history. The pages
+ * captured whole are noted in passes.json, so that `check --git` sees such a run too.
  */
 async function build() {
   const sharp = loadSharp()
   const names = rawNames(raw)
   if (names.length === 0) fail('no raw picture — node scripts/help-captures.mjs site')
   mkdirSync(published, { recursive: true })
+  // Read before anything is written: a file that cannot be read must not be replaced.
+  const passes = readPasses()
+  const runs = capturedPages({
+    captured: names,
+    published: publishedNames(),
+    pageIds: helpContentPages(),
+  })
   const sizesFile = path.join(published, 'sizes.json')
   const sizes = existsSync(sizesFile) ? JSON.parse(readFileSync(sizesFile, 'utf8')) : {}
 
@@ -299,8 +316,30 @@ async function build() {
   }
   const sorted = Object.fromEntries(Object.entries(sizes).sort(([a], [b]) => (a < b ? -1 : 1)))
   writeFileSync(sizesFile, `${JSON.stringify(sorted, null, 2)}\n`)
+  const whole = runs.filter(({ missing }) => missing.length === 0)
+  const noted = notePasses(passes, whole, { instant: passInstant(), pageIds: helpContentPages() })
+  writeFileSync(passesFile, `${JSON.stringify(noted, null, 2)}\n`)
   rmSync(raw, { recursive: true })
   console.log(`help-captures: ${written} picture(s) written, ${names.length - written} unchanged`)
+  for (const { page, surface, missing } of runs) {
+    if (missing.length > 0) {
+      console.log(`help-captures: ${page}  ${surface}: not noted, without ${missing.join(', ')}`)
+    }
+  }
+  if (whole.length > 0) {
+    const list = whole.map(({ page, surface }) => `${page} (${surface})`).join(', ')
+    console.log(`help-captures: captured whole, to commit with passes.json: ${list}`)
+  }
+}
+
+/** When each page was last captured whole, per surface; empty before the first `build` noted one. */
+function readPasses() {
+  if (!existsSync(passesFile)) return {}
+  try {
+    return parsePasses(readFileSync(passesFile, 'utf8'))
+  } catch (error) {
+    throw new Error(`${path.relative(root, passesFile)} cannot be read: ${error.message}`)
+  }
 }
 
 function loadSharp() {
@@ -361,9 +400,9 @@ async function prepare(sharp, dir, name) {
 
 /**
  * Which published pictures are out of date, without touching them (docs/LEDGER_*.md WEB-293). Two
- * signals: a scenario committed after its pictures (git alone: the app's too, with no phone), then,
- * unless `--git`, the site captured again aside and compared as `build` would. Exits 1 on anything
- * found, so that a screen that changed without its scenario failing is no longer missed.
+ * signals: a scenario committed after its last capture run (git alone: the app's too, with no
+ * phone), then, unless `--git`, the site captured again aside and compared as `build` would. Exits 1
+ * on anything found, so that a screen that changed without its scenario failing is no longer missed.
  */
 async function check() {
   const asked = pages.length > 0 ? pages : helpPages()
@@ -382,12 +421,18 @@ async function check() {
       )
       if (pictures.length === 0) continue
       const changed = git('status', '--porcelain', '--', scenario) !== ''
-      const after = scenarioChangesAfter(scenario, pictures)
-      if (changed || after.length > 0) {
+      const { commits, lastPass } = scenarioChangesAfter(git, {
+        scenario,
+        pictures,
+        page,
+        surface,
+        passesFile: path.relative(root, passesFile),
+      })
+      if (changed || commits.length > 0) {
         const when = changed
           ? 'modified in the working tree'
-          : `${after.map((commit) => commit.slice(0, 9)).join(', ')} after ${day(lastCommit(...pictures))}`
-        found.push(`${page}  ${surface}: scenario changed after its pictures (${when})`)
+          : `${commits.map((commit) => commit.slice(0, 9)).join(', ')} not seen by the run of ${lastPass.slice(0, 10)}`
+        found.push(`${page}  ${surface}: scenario changed after its last capture run (${when})`)
       }
     }
   }
@@ -460,7 +505,7 @@ async function check() {
   }
   if (found.length > 0 || failed) {
     console.log(
-      'help-captures: out of date — `site <page…>` then `build`, look at the pictures, commit them'
+      'help-captures: out of date — `site <page…>` then `build`, look at the pictures, commit them with passes.json'
     )
     process.exit(1)
   }
@@ -475,27 +520,20 @@ function helpPages() {
     .sort()
 }
 
-/**
- * The published pictures of a page on one surface, by name (`join-ride-group.site.fr`). A name is
- * `<page>-<picture>.<surface>.<lang>`, and a page id may begin another one (`join` and `join-ride`):
- * a picture belongs to the longest page id it starts with, followed by `-`.
- */
-function publishedPictures(page, surface) {
+/** The published pictures, by name: `<page>-<picture>.<surface>.<lang>` (`join-ride-group.site.fr`). */
+function publishedNames() {
   return readdirSync(published)
     .filter((file) => file.endsWith('.webp'))
     .map((file) => file.slice(0, -'.webp'.length))
-    .filter((name) => {
-      const [stem, pictureSurface] = name.split('.')
-      return pictureSurface === surface && pageOf(stem) === page
-    })
     .sort()
 }
 
-/** The page a picture's stem (`join-ride-group`) belongs to, or `undefined`. */
-function pageOf(stem) {
-  return helpContentPages()
-    .filter((page) => stem.startsWith(`${page}-`))
-    .sort((a, b) => b.length - a.length)[0]
+/** The published pictures of a page on one surface. */
+function publishedPictures(page, surface) {
+  return publishedNames().filter((name) => {
+    const [stem, pictureSurface] = name.split('.')
+    return pictureSurface === surface && pageOf(stem, helpContentPages()) === page
+  })
 }
 
 /** Every help page, by id, from its Markdown (`<page>.<lang>.md`): with a scenario or not. */
@@ -512,37 +550,10 @@ function helpContentPages() {
 }
 
 function git(...args) {
-  return execFileSync('git', args, { cwd: root }).toString().trim()
-}
-
-/** The commit date of the last commit touching these files, as an ISO string. */
-function lastCommit(...files) {
-  return git('log', '-1', '--format=%cI', '--', ...files)
-}
-
-/**
- * The commits that changed a scenario since its pictures last did, but carry none of them: a commit
- * that does was a capture run of this page, whose `build` kept the pictures that looked the same. A
- * capture commit of another page, or of the other surface, proves nothing about this one.
- */
-function scenarioChangesAfter(scenario, pictures) {
-  const since = git('log', '-1', '--format=%H', '--', ...pictures)
-  // Pictures never committed: nothing to compare the scenario's history with.
-  if (since === '') return []
-  const own = new Set(pictures)
-  return git('log', '--format=%H', `${since}..HEAD`, '--', scenario)
-    .split('\n')
-    .filter(Boolean)
-    .filter(
-      (commit) =>
-        !git('diff-tree', '--no-commit-id', '--name-only', '-r', commit)
-          .split('\n')
-          .some((file) => own.has(file))
-    )
-}
-
-function day(iso) {
-  return iso.slice(0, 10)
+  // Its errors are in what it throws, not on screen: a file absent from an old commit is expected.
+  return execFileSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] })
+    .toString()
+    .trim()
 }
 
 /** The published picture and the new one, next to each other, on white. */

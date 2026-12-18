@@ -16,6 +16,12 @@ A whole run takes about ten minutes. The scenarios write on the stack: same cour
 and `app` share their accounts and their ride, so they run one after the other, never together. « Inviter des membres » sends four invitations a run:
 five runs within the hour reach the limit of 20, and its scenario then fails.
 
+**The app on an emulator** has to be asked for, `app --emulator` (the one that is up: the script
+starts none); `RECETTE_DEVICE` names the device when there are several, and must agree with the option.
+An emulator draws every picture a little differently: never publish some pages from the phone and
+others from the emulator. Not tried yet (ledger `WEB-293`). The Android SDK is `ANDROID_HOME`, or else
+Android Studio's default place on macOS or Linux.
+
 Drawing a route (`add-route`, on the site) asks the real router: two billed requests per language.
 
 | Step    | What it does                                                                                                                                                                                                                       |
@@ -37,11 +43,16 @@ node scripts/help-captures.mjs check --git            # git alone: no stack, no 
 ```
 
 - **Git**, always, site and app: a page's scenario (`<page>.help.ts`, `mobile/help_captures/<page>.dart`)
-  changed in a commit after its pictures last did, or modified in the working tree. A commit that
-  carries one of that page's pictures on that surface counts as its capture run, and flags nothing:
-  `build` kept the pictures that looked the same, so their files are older than the scenario. A
-  capture commit of another page, or of the other surface, does not count. Shared files (`capture.ts`, `answers.ts`)
+  changed in a commit that its last capture run has not seen, or modified in the working tree. A
+  capture run is a commit that carries one of that page's pictures on that surface (`build` kept
+  those that looked the same), or that moves the page's own entry of `passes.json` forward. A run of
+  another page, or of the other surface, does not count. Shared files (`capture.ts`, `answers.ts`)
   and the Markdown are not counted.
+- **`passes.json`**, next to the pictures, is written by `build`: when each page was last captured,
+  on the site and in the app. Commit it with the pictures, or **alone when none changed**: that is
+  what settles a page captured again for nothing. Only a page captured whole is noted, every picture
+  in both languages; `build` says which are not, and what they lack. Never edit it by hand. Two
+  branches that both captured conflict there: keep the later instant of each entry.
 - **Pixels**, unless `--git`, the site only: the scenarios run again into
   `.e2e/help-captures-check/raw` (`HELP_CAPTURES_RAW`), never into `.e2e/help-captures/`, so a run
   waiting for `build` is left alone. Each picture is prepared exactly as `build` would and compared
@@ -53,7 +64,8 @@ node scripts/help-captures.mjs check --git            # git alone: no stack, no 
   computer than the last capture run, `check` may flag pictures whose content did not change: look
   at them. `check` itself writes no published picture; it is `site` then `build` that rewrite every
   flagged one. Before committing, restore those that only differ by the drawing
-  (`git checkout -- frontend/src/pages/help/captures/<name>.webp`, and their line of `sizes.json`).
+  (`git checkout -- frontend/src/pages/help/captures/<name>.webp`, and their line of `sizes.json`),
+  but keep `passes.json`: the page was looked at.
   Not run in CI for that reason.
 
 **When the stack's front end is not your code** (another worktree rebuilt it), capture your own
@@ -90,7 +102,8 @@ highlight })`: `region` is what is kept, `highlight` the controls the step names
 3. In `mobile/help_captures/<page>.dart`, the same with the app's keys; a new page is also declared
    in `help_captures_test.dart`. A screen the app does not have is left out: the site's picture is
    then shown to everyone.
-4. Run `site`, `app` and `build` for that page, **look at the pictures**, commit them.
+4. Run `site`, `app` and `build` for that page, **look at the pictures**, commit them with
+   `passes.json`.
 
 `helpPages.test.ts` fails on a picture without a file, missing in one language, or no longer shown;
 and on a capture still to take whose file already exists, or that differs between the two languages.
