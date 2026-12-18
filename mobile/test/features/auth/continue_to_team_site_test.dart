@@ -33,4 +33,22 @@ void main() {
   test('sans continuation, rien', () {
     expect(teamSiteUri(null), isNull);
   });
+
+  test(
+    'l\'indice `site` d\'un lien : un alias bien formé seulement (API-291)',
+    () {
+      expect(readSiteHint('alias:0kx2a3b4c5d6e'), 'alias:0kx2a3b4c5d6e');
+      expect(readSiteHint(null), isNull);
+      expect(readSiteHint(''), isNull);
+      expect(readSiteHint('alias:0kx2'), isNull);
+      expect(readSiteHint('https://evil.example'), isNull);
+      expect(readSiteHint('pdl_0123456789abcdef'), isNull);
+    },
+  );
+
+  test('chaque cas a son mode', () {
+    expect(RestartOnSite.requestNew.mode, 'forgot');
+    expect(RestartOnSite.signUp.mode, 'register');
+    expect(RestartOnSite.signIn.mode, isNull);
+  });
 }

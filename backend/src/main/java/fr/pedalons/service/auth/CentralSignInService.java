@@ -40,6 +40,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -103,7 +104,18 @@ public class CentralSignInService {
   }
 
   /** The alias and the path an e-mailed link brings back to. */
-  public record CentralReturn(Long aliasId, String path) {}
+  public record CentralReturn(Long aliasId, String path) {
+    /**
+     * The hint put on the e-mailed link, {@code alias:<tsid>}: the alias only, never the path,
+     * which may hold a secret such as an invitation's token (docs/LEDGER_*.md API-291).
+     */
+    public String site() {
+      return CLIENT_PREFIX + TsidUtils.toString(aliasId);
+    }
+  }
+
+  /** The modes {@link #start} relays to the main site's sign-in screen. */
+  private static final Set<String> MODES = Set.of("register", "forgot");
 
   private record Validated(DomainAlias alias, String clientId, String callback) {}
 
@@ -156,7 +168,7 @@ public class CentralSignInService {
             + challenge
             + "&code_challenge_method=S256&next="
             + enc(path)
-            + ("register".equals(mode) ? "&mode=register" : "");
+            + modeParam(mode);
     return new Start(URI.create(location), CentralSignInCookie.format(tsid, state, verifier, path));
   }
 
@@ -434,20 +446,7 @@ public class CentralSignInService {
     if (site == null || site.isAlias()) {
       return null;
     }
-    Matcher m = CLIENT_ID.matcher(request.clientId());
-    if (!m.matches()) {
-      return null;
-    }
-    Long aliasId;
-    try {
-      aliasId = TsidUtils.toLong(m.group(1));
-    } catch (IllegalArgumentException e) {
-      return null;
-    }
-    return domainAliasRepository
-        .findActiveById(aliasId)
-        .filter(a -> a.getDomain().getId().equals(site.domain().getId()))
-        .filter(a -> AliasUrls.origin(a.getHostname(), a.getBaseUrl()).isPresent())
+    return usableAlias(request.clientId(), site.domain().getId())
         .map(a -> new CentralReturn(a.getId(), SafeNextPath.orRoot(request.next())))
         .orElse(null);
   }
@@ -465,11 +464,61 @@ public class CentralSignInService {
     return domainAliasRepository
         .findActiveById(aliasId)
         .filter(a -> a.getDomain().getId().equals(token.getDomainId()))
-        .flatMap(a ->
-            AliasUrls.origin(a.getHostname(), a.getBaseUrl())
-                .map(origin ->
-                    new CentralContinuationDto(
-                        a.getName(), origin + "/api/auth/central/start?next=" + enc(path))));
+        .flatMap(a -> startOn(a, path, null));
+  }
+
+  /**
+   * Where the page of a dead e-mailed link (expired, served, invalid) offers to start again: the
+   * root of the team site its {@code site} hint names, in the given mode. Empty when the hint is
+   * absent, malformed, of another domain, or names an alias no longer usable — never an error. The
+   * path the request asked for is not kept: the hint never carries it (docs/LEDGER_*.md API-291).
+   *
+   * @param site the {@code site} parameter of the e-mailed link, {@code alias:<tsid>}
+   * @param mode {@code register} or {@code forgot} to land on that form; anything else is dropped
+   */
+  @Transactional
+  @Public
+  public Optional<CentralContinuationDto> restart(@Nullable String site, @Nullable String mode) {
+    ResolvedSite resolved = domainResolver.getResolvedSiteNullable();
+    if (site == null || resolved == null || resolved.isAlias()) {
+      return Optional.empty();
+    }
+    return usableAlias(site, resolved.domain().getId()).flatMap(a -> startOn(a, "/", mode));
+  }
+
+  /**
+   * An active alias of this domain, named by its client id, whose base URL names its host: the one
+   * rule for « a team site to go back to », whether asked by a request or named by a link.
+   */
+  private Optional<DomainAlias> usableAlias(@Nullable String clientId, Long domainId) {
+    Matcher m = clientId == null ? null : CLIENT_ID.matcher(clientId);
+    if (m == null || !m.matches()) {
+      return Optional.empty();
+    }
+    Long aliasId;
+    try {
+      aliasId = TsidUtils.toLong(m.group(1));
+    } catch (IllegalArgumentException e) {
+      return Optional.empty();
+    }
+    return domainAliasRepository
+        .findActiveById(aliasId)
+        .filter(a -> a.getDomain().getId().equals(domainId))
+        .filter(a -> AliasUrls.origin(a.getHostname(), a.getBaseUrl()).isPresent());
+  }
+
+  /** The alias's {@code start}, rebuilt from the alias as it is now. */
+  private static Optional<CentralContinuationDto> startOn(
+      DomainAlias alias, String path, @Nullable String mode) {
+    return AliasUrls.origin(alias.getHostname(), alias.getBaseUrl())
+        .map(origin ->
+            new CentralContinuationDto(
+                alias.getName(),
+                origin + "/api/auth/central/start?next=" + enc(path) + modeParam(mode)));
+  }
+
+  private static String modeParam(@Nullable String mode) {
+    return mode != null && MODES.contains(mode) ? "&mode=" + mode : "";
   }
 
   private static String randomToken() {

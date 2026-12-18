@@ -13878,6 +13878,53 @@
         "x-oauth-scope" : "none"
       }
     },
+    "/api/auth/central/restart" : {
+      "get" : {
+        "summary" : "Where to start again on the team site a dead e-mailed link came from",
+        "description" : "Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).",
+        "operationId" : "restartOnTeamSite",
+        "tags" : [ "Authentication" ],
+        "parameters" : [ {
+          "name" : "mode",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "site",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Where to start again",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CentralContinuationDto"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No team site to go back to"
+          },
+          "403" : {
+            "description" : "SIGN_IN_ON_MAIN_SITE",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-oauth-scope" : "none"
+      }
+    },
     "/api/auth/central/start" : {
       "get" : {
         "summary" : "Start signing in on a team's own domain",
@@ -32638,7 +32685,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.10.0",
+    "version" : "21.11.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

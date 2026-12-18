@@ -26,6 +26,13 @@ class AuthRepository {
     return _authClient.register(body: request);
   }
 
+  /// Où recommencer sur le site d'équipe nommé par l'indice `site` d'un lien
+  /// e-mailé mort (docs/LEDGER_*.md API-291). Lève une erreur (404) quand le
+  /// site n'est plus utilisable.
+  Future<CentralContinuationDto> restartOnTeamSite(String site, String? mode) {
+    return _authClient.restartOnTeamSite(site: site, mode: mode);
+  }
+
   /// L'adresse et la nature d'un lien de vérification, sans le consommer.
   Future<EmailLinkPreviewResponse> previewEmailLink(String token) {
     return _authClient.previewEmailLink(body: VerifyTokenRequest(token: token));

@@ -15,7 +15,11 @@ import '../widgets/continue_to_team_site.dart';
 class ResetPasswordPage extends ConsumerStatefulWidget {
   final String token;
 
-  const ResetPasswordPage({super.key, required this.token});
+  /// L'indice `site` du lien (`alias:<tsid>`) : sur un lien mort, la page
+  /// propose de recommencer sur ce site (docs/LEDGER_*.md API-291).
+  final String? site;
+
+  const ResetPasswordPage({super.key, required this.token, this.site});
 
   @override
   ConsumerState<ResetPasswordPage> createState() => _ResetPasswordPageState();
@@ -143,6 +147,10 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
+        RestartOnTeamSiteButton(
+          site: readSiteHint(widget.site),
+          kind: RestartOnSite.requestNew,
+        ),
         FilledButton(
           key: keys.login.resetRequestNewButton,
           onPressed: () => context.go(Paths.forgotPassword()),

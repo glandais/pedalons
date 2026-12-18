@@ -177,7 +177,9 @@ Règles :
   (connexion forcée dans le compte d'un autre). Le cookie `refresh_token`, lui, n'a pas ce préfixe : `SEC-61`, à livrer
   avant le premier alias de production.
 - **Le retour survit à l'e-mail** : `returnTo` à l'inscription et au mot de passe oublié, gardé sur le jeton e-mailé,
-  rendu par l'activation et la réinitialisation sous `continueTo`. L'app l'ignore (`MOB-251`).
+  rendu par l'activation et la réinitialisation sous `continueTo`. L'app l'ignore (`MOB-251`). Un lien
+  **mort** porte en plus l'indice `site=alias:<tsid>` (jamais le chemin), que sa page échange contre le `start` de
+  l'alias par `GET /api/auth/central/restart` (`API-291`, 2026-12-17).
 
 ### Lot 4 — scopes et consentement (`API-270`, `WEB-316`, `MOB-248`, `LEGAL-31`)
 

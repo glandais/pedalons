@@ -52,7 +52,7 @@ Une adresse reçoit au plus 3 codes, ou 3 liens de réinitialisation, en 5 minut
 
 ### Le lien ne marche pas
 
-Il ne sert qu'une fois et expire après 24 heures (activation) ou 1 heure (mot de passe). Demandez-en un nouveau : le dernier envoyé annule les précédents.
+Il ne sert qu'une fois et expire après 24 heures (activation) ou 1 heure (mot de passe). Demandez-en un nouveau : le dernier envoyé annule les précédents. Si vous l'aviez demandé depuis le site d'une équipe, la page propose de recommencer sur ce site, par exemple **Demander un nouveau lien sur…**.
 
 ### Un compte existe déjà avec cette adresse
 

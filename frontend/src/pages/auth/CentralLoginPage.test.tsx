@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MantineProvider } from '@mantine/core'
 
@@ -110,6 +110,55 @@ describe('CentralLoginPage (docs/LEDGER_*.md API-269, WEB-317)', () => {
   afterEach(() => {
     cleanup()
     Object.defineProperty(window, 'location', { configurable: true, value: original })
+  })
+
+  it('mode=forgot: straight to the forgotten-password form, the context without its mode (API-291)', async () => {
+    function Where() {
+      const location = useLocation()
+      return <div data-testid="where">{location.pathname + location.search}</div>
+    }
+    render(
+      <MantineProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={[`/connexion/site${GOOD}&mode=forgot`]}>
+            <Routes>
+              <Route path="/connexion/site" element={<CentralLoginPage />} />
+              <Route path="*" element={<Where />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    const where = (await screen.findByTestId('where')).textContent ?? ''
+    expect(where).not.toContain('/connexion/site')
+    expect(where).toContain('client_id=alias%3A0kx2a3b4c5d6e')
+    expect(where).not.toContain('mode=')
+    expect(mocks.read).not.toHaveBeenCalled()
+  })
+
+  it('mode=forgot, signed in here: « Continuer », never the form closed to a member (API-291)', async () => {
+    mocks.isAuthenticated = true
+    renderAt(`${GOOD}&mode=forgot`)
+    await screen.findByTestId('central-login-confirm')
+    fireEvent.click(screen.getByRole('button', { name: 'auth.central.continueAs' }))
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith('https://club.example/api/auth/central/callback?code=K')
+    )
+  })
+
+  it('mode=forgot, « Utiliser un autre compte »: back to the sign-in form, without the mode (API-291)', async () => {
+    mocks.isAuthenticated = true
+    renderAt(`${GOOD}&mode=forgot`)
+    fireEvent.click(await screen.findByRole('button', { name: 'auth.central.otherAccount' }))
+    expect(mocks.logout).toHaveBeenCalledWith({ redirectTo: `/connexion/site${GOOD}` })
+  })
+
+  it('mode=forgot: waits to know the session before choosing (API-291)', () => {
+    mocks.isLoading = true
+    renderAt(`${GOOD}&mode=forgot`)
+    expect(screen.queryByTestId('central-login-confirm')).toBeNull()
+    expect(document.querySelector('.mantine-Loader-root')).toBeTruthy()
+    expect(mocks.read).not.toHaveBeenCalled()
   })
 
   it('without a context: the link is no longer valid, nothing is read', () => {

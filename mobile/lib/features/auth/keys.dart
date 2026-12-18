@@ -67,6 +67,10 @@ class LoginPageKeys {
   final continueToSiteButton = const _LoginPageKey('continueToSiteButton');
   final stayInAppButton = const _LoginPageKey('stayInAppButton');
 
+  /// Sur la page d'un lien mort demandé depuis le site d'une équipe :
+  /// recommencer sur ce site (docs/LEDGER_*.md API-291).
+  final restartOnSiteButton = const _LoginPageKey('restartOnSiteButton');
+
   // Mot de passe oublié.
   final forgotEmailField = const _LoginPageKey('forgotEmailField');
   final forgotSubmitButton = const _LoginPageKey('forgotSubmitButton');

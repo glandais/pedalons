@@ -81,6 +81,11 @@
         "requestNew": "Demander un nouveau lien"
       }
     },
+    "restartOnSite": {
+      "requestNew": "Demander un nouveau lien sur {siteName}",
+      "signUp": "Recommencer l'inscription sur {siteName}",
+      "signIn": "Se connecter sur {siteName}"
+    },
     "continueToSite": {
       "button": "Continuer vers {siteName}",
       "stay": "Rester dans l'app",

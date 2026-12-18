@@ -26,7 +26,11 @@ enum _Step { loading, activate, activated, continueToSite, emailChanged, error }
 class VerifyEmailPage extends ConsumerStatefulWidget {
   final String? token;
 
-  const VerifyEmailPage({super.key, this.token});
+  /// L'indice `site` du lien (`alias:<tsid>`) : sur un lien mort, la page
+  /// propose de recommencer sur ce site (docs/LEDGER_*.md API-291).
+  final String? site;
+
+  const VerifyEmailPage({super.key, this.token, this.site});
 
   @override
   ConsumerState<VerifyEmailPage> createState() => _VerifyEmailPageState();
@@ -36,6 +40,16 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
   _Step _step = _Step.loading;
   String? _email;
   String? _errorMessage;
+
+  /// L'adresse est déjà prise : on propose de se connecter sur le site
+  /// d'équipe plutôt que d'y recommencer l'inscription.
+  bool _emailTaken = false;
+
+  /// Le serveur a refusé le lien lui-même, ou il n'y en a pas. Une autre panne
+  /// (réseau, 5xx, clé d'accès après l'activation) ne dit rien du lien, qui
+  /// marche peut-être encore : recommencer l'inscription le tuerait
+  /// (docs/LEDGER_*.md API-291).
+  bool _linkDead = false;
   bool _isSubmitting = false;
   bool _showPasskeyPrompt = false;
 
@@ -78,6 +92,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
   Future<void> _readLink() async {
     final token = widget.token;
     if (token == null || token.isEmpty) {
+      _linkDead = true;
       _fail('auth.verifyEmail.tokenMissing'.tr());
       return;
     }
@@ -110,9 +125,11 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
   String _messageFor(Object e) {
     final code = resolveApiError(e).code;
     if (code == 'EMAIL_ALREADY_EXISTS') {
+      _emailTaken = true;
       return 'auth.verifyEmail.emailTaken'.tr();
     }
     if (code == 'TOKEN_INVALID') {
+      _linkDead = true;
       return 'auth.verifyEmail.invalidLink'.tr();
     }
     return getErrorMessage(e);
@@ -433,6 +450,11 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
           style: TextStyle(color: theme.colorScheme.error),
         ),
         const SizedBox(height: 24),
+        if (_emailTaken || _linkDead)
+          RestartOnTeamSiteButton(
+            site: readSiteHint(widget.site),
+            kind: _emailTaken ? RestartOnSite.signIn : RestartOnSite.signUp,
+          ),
         FilledButton(
           key: keys.login.verifyBackToLoginButton,
           onPressed: () => context.go(Paths.login()),

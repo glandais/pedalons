@@ -1,0 +1,136 @@
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MantineProvider } from '@mantine/core'
+
+vi.mock('@/lib/prefetch', () => ({ prefetchUrl: vi.fn() }))
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, o?: { site?: string }) => (o?.site ? `${key}:${o.site}` : key),
+    i18n: { language: 'fr' },
+  }),
+  Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
+}))
+vi.mock('@/store/authStore', () => ({
+  useAuthStore: Object.assign(() => ({ isAuthenticated: false, user: null }), {
+    getState: () => ({ isAuthenticated: false }),
+  }),
+}))
+vi.mock('@/components/team/useAcceptPendingInvitation', () => ({
+  useAcceptPendingInvitation: () => ({ acceptInvitation: vi.fn(), isPending: false }),
+}))
+vi.mock('@/api/endpoints/invitations/invitations', () => ({ listMyInvitations: vi.fn() }))
+
+const mocks = vi.hoisted(() => ({ restart: vi.fn(), preview: vi.fn(), activate: vi.fn() }))
+vi.mock('@/api/endpoints/authentication/authentication', async () => {
+  const { useQuery } = await import('@tanstack/react-query')
+  return {
+    activateAccount: (...args: unknown[]) => mocks.activate(...args),
+    confirmEmailChange: vi.fn(),
+    refresh: vi.fn(),
+    previewEmailLink: (...args: unknown[]) => mocks.preview(...args),
+    useRestartOnTeamSite: (params: unknown, options: { query?: { enabled?: boolean } }) =>
+      useQuery({
+        queryKey: ['restart', params],
+        queryFn: () => mocks.restart(params),
+        enabled: options.query?.enabled,
+        retry: false,
+      }),
+  }
+})
+
+import { VerifyEmailPage } from './VerifyEmailPage'
+
+const SITE = 'alias%3A0kx2a3b4c5d6e'
+const START = 'https://club.example/api/auth/central/start?next=%2F'
+
+const apiError = (status: number, code: string) =>
+  Object.assign(new Error('x'), { isAxiosError: true, response: { status, data: { code } } })
+
+function renderAt(search: string) {
+  return render(
+    <MantineProvider>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[`/verify-email${search}`]}>
+          <VerifyEmailPage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </MantineProvider>
+  )
+}
+
+describe('VerifyEmailPage, a dead link from a team site (docs/LEDGER_*.md API-291)', () => {
+  beforeEach(() => {
+    mocks.restart.mockReset().mockResolvedValue({ siteName: 'Club Exemple', url: START })
+    mocks.preview.mockReset().mockRejectedValue(apiError(400, 'TOKEN_INVALID'))
+  })
+  afterEach(cleanup)
+
+  it('a dead sign-up link offers to sign up again on the team site', async () => {
+    renderAt(`?token=T&site=${SITE}`)
+    const button = await screen.findByTestId('restart-on-team-site')
+    expect(button.getAttribute('href')).toBe(START)
+    expect(button.textContent).toBe('auth.verifyEmail.error.signUpOnSite:Club Exemple')
+    expect(mocks.restart).toHaveBeenCalledWith({ site: 'alias:0kx2a3b4c5d6e', mode: 'register' })
+    expect(screen.getByText('auth.verifyEmail.success.login')).toBeTruthy()
+  })
+
+  it('an address already taken offers to sign in on the team site, no mode', async () => {
+    mocks.preview.mockRejectedValue(apiError(400, 'EMAIL_ALREADY_EXISTS'))
+    renderAt(`?token=T&site=${SITE}`)
+    const button = await screen.findByTestId('restart-on-team-site')
+    expect(button.textContent).toBe('auth.verifyEmail.error.signInOnSite:Club Exemple')
+    expect(mocks.restart).toHaveBeenCalledWith({ site: 'alias:0kx2a3b4c5d6e' })
+  })
+
+  it('without a site hint: no call, the sign-in of the main site only', async () => {
+    renderAt('?token=T')
+    await screen.findByText('auth.verifyEmail.error.title')
+    expect(mocks.restart).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('restart-on-team-site')).toBeNull()
+  })
+
+  it('a failure that says nothing of the link (5xx): never offers to start again', async () => {
+    mocks.preview.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
+    renderAt(`?token=T&site=${SITE}`)
+    await screen.findByText('auth.verifyEmail.error.title')
+    expect(mocks.restart).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('restart-on-team-site')).toBeNull()
+  })
+
+  it.each([
+    { code: 'TOKEN_INVALID', status: 400, offered: true },
+    { code: 'INTERNAL_ERROR', status: 500, offered: false },
+  ])('an activation refused with $code: start again offered, $offered', async (failure) => {
+    mocks.preview.mockResolvedValue({ kind: 'SIGN_UP', email: 'lea@example.fr' })
+    mocks.activate.mockRejectedValue(apiError(failure.status, failure.code))
+    renderAt(`?token=T&site=${SITE}`)
+    const button = await screen.findByRole('button', { name: 'auth.verifyEmail.activate.button' })
+    fireEvent.change(screen.getByLabelText('auth.form.password'), {
+      target: { value: 'motdepasse' },
+    })
+    fireEvent.change(screen.getByLabelText('auth.form.confirmPassword'), {
+      target: { value: 'motdepasse' },
+    })
+    fireEvent.click(button)
+    await screen.findByText('auth.verifyEmail.error.title')
+    if (failure.offered) await screen.findByTestId('restart-on-team-site')
+    expect(mocks.restart).toHaveBeenCalledTimes(failure.offered ? 1 : 0)
+  })
+
+  it('a live sign-up link asks nothing', async () => {
+    mocks.preview.mockResolvedValue({ kind: 'SIGN_UP', email: 'lea@example.fr' })
+    renderAt(`?token=T&site=${SITE}`)
+    await screen.findByText('auth.verifyEmail.activate.button')
+    expect(mocks.restart).not.toHaveBeenCalled()
+  })
+
+  it('a site no longer usable: the sign-in of the main site only', async () => {
+    mocks.restart.mockRejectedValue(new Error('404'))
+    renderAt(`?token=T&site=${SITE}`)
+    await vi.waitFor(() => expect(mocks.restart).toHaveBeenCalled())
+    expect(screen.queryByTestId('restart-on-team-site')).toBeNull()
+    expect(screen.getByText('auth.verifyEmail.success.login')).toBeTruthy()
+  })
+})

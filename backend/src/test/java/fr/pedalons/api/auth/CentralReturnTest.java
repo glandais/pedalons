@@ -3,6 +3,7 @@ package fr.pedalons.api.auth;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.common.TsidUtils;
@@ -221,6 +222,59 @@ class CentralReturnTest extends AbstractCentralSignInTest {
     dataService.setDomainAliasActive(alias, false);
 
     reset("oubli@example.com").body("continueTo", nullValue());
+  }
+
+  // --- The site hint on the e-mailed link (docs/LEDGER_*.md API-291) ---
+
+  private String linkIn(String email, String marker) {
+    String body = mailbox.getMailsSentTo(email).getLast().getText();
+    int start = body.indexOf(marker);
+    assertTrue(start >= 0, "no link in the mail to " + email);
+    int end = start;
+    while (end < body.length() && !Character.isWhitespace(body.charAt(end))) {
+      end++;
+    }
+    return body.substring(start, end).replace("&amp;", "&");
+  }
+
+  @Test
+  void signUp_fromAnAlias_theLinkNamesTheSite_neverThePath() {
+    register("neuf@example.com", returnTo(clientId(), "/invitation?token=T_inv"));
+
+    String link = linkIn("neuf@example.com", issuer() + "/verify-email?token=");
+    assertTrue(link.endsWith("&site=" + enc(clientId())), link);
+    assertFalse(link.contains("invitation"), link);
+    assertFalse(link.contains("T_inv"), link);
+  }
+
+  @Test
+  void passwordReset_fromAnAlias_theLinkNamesTheSite() {
+    dataService.createVerifiedUser(domain, "oubli@example.com", "Oubli");
+    forgot("oubli@example.com", returnTo(clientId(), "/sorties/x"));
+
+    String link = linkIn("oubli@example.com", issuer() + "/reset-password?token=");
+    assertTrue(link.endsWith("&site=" + enc(clientId())), link);
+    assertFalse(link.contains("sorties"), link);
+  }
+
+  @Test
+  void withoutAReturn_orWithAnUnusableOne_theLinkNamesNoSite() {
+    register("sans@example.com", null);
+    assertFalse(linkIn("sans@example.com", "/verify-email?token=").contains("site="));
+
+    register("faux@example.com", returnTo("alias:0000000000000", "/"));
+    assertFalse(linkIn("faux@example.com", "/verify-email?token=").contains("site="));
+
+    dataService.createVerifiedUser(domain, "oubli@example.com", "Oubli");
+    forgot("oubli@example.com", null);
+    assertFalse(linkIn("oubli@example.com", "/reset-password?token=").contains("site="));
+  }
+
+  @Test
+  void theSiteHint_neverReplacesTheToken_aSuccessContinuesOnThePathOfTheToken() {
+    register("neuf@example.com", returnTo(clientId(), "/sorties/x"));
+    // The hint names the site; the path still comes from the token alone.
+    activate("neuf@example.com").body("continueTo.url", equalTo(startUrl("/sorties/x")));
   }
 
   @Test

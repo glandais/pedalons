@@ -53,6 +53,7 @@ GET;/api/admin/users/{userId};ADMIN
 GET;/api/admin/users;ADMIN
 GET;/api/auth/central/authorize;NONE
 GET;/api/auth/central/callback;NONE
+GET;/api/auth/central/restart;NONE
 GET;/api/auth/central/start;NONE
 GET;/api/auth/passkeys/registration-options;MSO
 GET;/api/auth/passkeys;MSO

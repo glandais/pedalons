@@ -34,7 +34,8 @@ class AuthEmailServiceTest extends AbstractBaseTest {
 
   @Test
   void sendVerificationEmail_shouldSendEmail() {
-    authEmailService.sendVerificationEmail("test@example.com", "Test User", "verify-token-123");
+    authEmailService.sendVerificationEmail(
+        "test@example.com", "Test User", "verify-token-123", null);
 
     var sent = mailbox.getMailsSentTo("test@example.com");
     assertEquals(1, sent.size());
@@ -61,7 +62,7 @@ class AuthEmailServiceTest extends AbstractBaseTest {
 
   @Test
   void sendVerificationEmail_shouldContainAppName() {
-    authEmailService.sendVerificationEmail("test@example.com", "Test", "token");
+    authEmailService.sendVerificationEmail("test@example.com", "Test", "token", null);
 
     var mail = mailbox.getMailsSentTo("test@example.com").getFirst();
     assertTrue(mail.getSubject().contains("Pedalons"));

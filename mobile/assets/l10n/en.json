@@ -81,6 +81,11 @@
         "requestNew": "Request a new link"
       }
     },
+    "restartOnSite": {
+      "requestNew": "Request a new link on {siteName}",
+      "signUp": "Sign up again on {siteName}",
+      "signIn": "Sign in on {siteName}"
+    },
     "continueToSite": {
       "button": "Continue to {siteName}",
       "stay": "Stay in the app",
