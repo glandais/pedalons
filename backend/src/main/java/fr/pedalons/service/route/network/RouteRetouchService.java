@@ -64,7 +64,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Retouches a saved route by asking the route generator's engine to change one stretch of it
- * (docs/LEDGER_*.md API-212, docs/plans/2026-11-24-retouche-parcours-lot7c.md). Not transactional:
+ * (docs/LEDGER_*.md API-212, docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md). Not transactional:
  * the reads each take a short transaction of their own, none is held while the engine computes.
  *
  * <p>Nothing is computed on the fly: the engine is given the route's raw track and the street edges
@@ -468,7 +468,7 @@ public class RouteRetouchService {
         });
   }
 
-  /** Whether the stored document lets a route be retouched (docs/plans/2026-11-24-retouche-parcours-lot7c.md §4.1). */
+  /** Whether the stored document lets a route be retouched (docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md §4.1). */
   private Readiness readiness(long routeId, EditInfo edit, Availability availability) {
     record Read(List<RetouchHead> heads, @Nullable Long original) {}
     Read read =

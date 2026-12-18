@@ -31,5 +31,5 @@ Le plan fixait le seuil à 200 ms au P90, au-delà duquel le cache des poses dev
 - compléter la section « The route generator » de `docs/OPERATIONS.md` : capacité `edit`, métriques
   `ord_generator_edit_*`, seuils ci-dessus (laissé ouvert par `OPS-69`).
 
-Plan [`2026-11-24-retouche-parcours-lot7c.md`](../../plans/2026-11-24-retouche-parcours-lot7c.md) §11 ;
+Plan [`2026-11-24-retouche-parcours-lot7c.md`](../../plans/archive/2026-11-24-retouche-parcours-lot7c.md) §11 ;
 note du moteur `docs/design/technique/ord-retouche-lot1.md` §15 (dépôt osm-route-details).

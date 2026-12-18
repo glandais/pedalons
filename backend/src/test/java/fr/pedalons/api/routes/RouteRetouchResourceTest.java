@@ -39,7 +39,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * {@code GET} and {@code POST /api/teams/{slug}/routes/{route}/retouch} (docs/LEDGER_*.md API-212,
- * docs/plans/2026-11-24-retouche-parcours-lot7c.md): the engine is faked at the level of the HTTP
+ * docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md): the engine is faked at the level of the HTTP
  * message, so the body it receives (the raw track, the stored document copied as it is), the
  * problems it answers and what the backend makes of them are real. Synthetic coordinates only.
  *

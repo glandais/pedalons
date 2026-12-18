@@ -45,7 +45,7 @@ public class RouteGeneratorMetrics {
   }
 
   /**
-   * A retouch of a saved route (docs/plans/2026-11-24-retouche-parcours-lot7c.md §3.5): {@code
+   * A retouch of a saved route (docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md §3.5): {@code
    * operation} is {@code resize} or {@code move_end}, {@code outcome} {@code ok}, a reason of the
    * engine in lower case, {@code not_ready}, {@code unsupported}, {@code unavailable}, {@code
    * rate_limited} or {@code sanity}. Fixed sets: never a coordinate, a distance or a name.

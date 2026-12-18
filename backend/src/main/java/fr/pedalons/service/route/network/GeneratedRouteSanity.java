@@ -105,7 +105,7 @@ final class GeneratedRouteSanity {
       @Nullable GeoPoint end) {}
 
   /**
-   * The sanity check of a retouched route (docs/plans/2026-11-24-retouche-parcours-lot7c.md §3.4).
+   * The sanity check of a retouched route (docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md §3.4).
    * The route is the person's track with one stretch replaced: its ends are the original's (or the
    * finish asked), its length is the engine's, and only the NEW stretch is searched for a jump,
    * since the kept parts are the person's own GPS trace and a hole in it is not the engine's fault.

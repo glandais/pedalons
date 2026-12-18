@@ -9,7 +9,7 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every refusal of the engine to a retouch as an error code of the API (docs/plans/2026-11-24-retouche-parcours-lot7c.md
+ * Every refusal of the engine to a retouch as an error code of the API (docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md
  * §5). Pure. A refusal is an answer, not a failure: shortening is refused almost half of the
  * time, and says {@code ROUTE_RETOUCH_NO_SHORTER}, whatever the engine's reason.
  */

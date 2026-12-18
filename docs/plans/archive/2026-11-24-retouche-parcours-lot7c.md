@@ -1,10 +1,16 @@
 # Retouche d'un parcours, lot 7c : backend et site
 
-Écrit le 24 novembre 2026. **État : backend et site codés le 24 novembre 2026 (§13 pour le backend, §14 pour le site), tests backend ciblés verts le même jour (167) ; e2e écrits, non lancés ; rien vu dans un navigateur.** Lots 4 (backend) et 5 (site) du plan
-[`2026-11-22-retouche-parcours.md`](2026-11-22-retouche-parcours.md) (§7, §8, décisions D1 à D5 du §9),
-avec les briques du §8 de [`archive/2026-11-23-itineraire-velo-osm.md`](archive/2026-11-23-itineraire-velo-osm.md).
-Ledger `API-212` (backend), une entrée `WEB` (site) et une entrée `OPS` (mise en service du moteur) à
-créer (§11).
+Écrit le 24 novembre 2026. **Archivé le 18 décembre 2026, exécuté** : backend livré (`API-212`, contrat
+`16.6.0`, 29 novembre 2026), moteur `1.18.0` en service (`OPS-69`, 25 novembre 2026), site livré et
+`e2e/route-retouch.e2e.ts` vert (`WEB-201`, qui ne garde que sa recette sur un vrai téléphone et en
+production), défaut de la carte corrigé (`WEB-231`) ; l'app a suivi (`MOB-185`). Lots 4 (backend) et
+5 (site) du plan [`2026-11-22-retouche-parcours.md`](2026-11-22-retouche-parcours.md) (§7, §8,
+décisions D1 à D5 du §9), avec les briques du §8 de
+[`2026-11-23-itineraire-velo-osm.md`](2026-11-23-itineraire-velo-osm.md). Restent au ledger :
+`WEB-201` (recette), `OPS-70` (temps de l'étape `match`) et `API-231` (raccourcir par l'itinéraire).
+Écart au §12 depuis : P1 a changé, « Remplacer le tracé » ouvre la proposition dans l'éditeur du même
+parcours, rien d'enregistré avant « Enregistrer ». Le texte ci-dessous est figé au 24 novembre 2026,
+« non lancé » et « non déployé » compris.
 
 Moteur : osm-route-details **1.18.0, API 1.17**, `POST /v1/generator/routes/edit`, publié le 24 novembre 2026,
 **non déployé** (production en 1.17.1). Sources lues : `contract/openapi.json` (schémas `EditRequestV1`,

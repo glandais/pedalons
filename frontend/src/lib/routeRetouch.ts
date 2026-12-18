@@ -18,7 +18,7 @@ import {
 import { pointToParam, type GeneratedHandoff } from '@/lib/routeGenerator'
 
 /**
- * Retouching a saved route (ledger `API-212`, plan `2026-11-24-retouche-parcours-lot7c.md`): the
+ * Retouching a saved route (ledger `API-212`, plan `archive/2026-11-24-retouche-parcours-lot7c.md`): the
  * pure rules of the dialog — bounds, request, the changed stretch, the hand-off to the planner and
  * the words of each refusal.
  */

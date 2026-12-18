@@ -252,7 +252,7 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
 
   /**
    * What a track says of its street edges document and of its raw line, without reading either (the
-   * offer of the retouch, docs/plans/2026-11-24-retouche-parcours-lot7c.md §4.2): the version and
+   * offer of the retouch, docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md §4.2): the version and
    * the revision of the document, its status, and the raw line's number of points and length on the
    * sphere, in metres (the engine's haversine, to a millionth). Null where the column is.
    */

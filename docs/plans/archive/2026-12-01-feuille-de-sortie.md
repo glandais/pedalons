@@ -283,7 +283,7 @@ lui ([écran 6](https://claude.ai/artifact/R6ieEw8mwfjMsz5XDC4kwA#artboard-Feuil
   affiché), « Finir le tracé à la main » (le planificateur), « Changer » de parcours ;
 - **pas de recalage offert** : le parcours n'est pas retouchable, la feuille ne montre que le constat.
 
-Ce qui existe **(lu)** : `MOVE_END` par parcours (`WEB-242`, plan `2026-11-24-retouche-parcours-lot7c.md`).
+Ce qui existe **(lu)** : `MOVE_END` par parcours (`WEB-242`, plan `archive/2026-11-24-retouche-parcours-lot7c.md`).
 `GET …/retouch` dit si l'action est offerte (`NOT_READY`, `UNSUPPORTED`, `ENGINE_UNAVAILABLE`) ;
 `POST` rend une à trois propositions (`BEST`, `KEEP_ALL`, `NEAREST`) ou refuse
 (`ROUTE_RETOUCH_END_UNREACHABLE`, `ROUTE_RETOUCH_NO_PROPOSAL`). Trois contraintes pèsent sur le

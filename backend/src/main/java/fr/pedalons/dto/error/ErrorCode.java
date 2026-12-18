@@ -152,7 +152,7 @@ public enum ErrorCode {
    */
   DEPARTURE_WEATHER_RATE_LIMITED,
   /**
-   * Route retouch (docs/plans/2026-11-24-retouche-parcours-lot7c.md), HTTP 400: the route's street
+   * Route retouch (docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md), HTTP 400: the route's street
    * edges are not computed for its current track yet (the analysis runs after a save, and every
    * night); try again later.
    */

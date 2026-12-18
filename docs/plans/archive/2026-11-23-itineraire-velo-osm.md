@@ -16,7 +16,7 @@ Les lots 2 à 5 et 1 bis, dits « non commités » au §10 bis, ont été commit
 texte ci-dessous est figé au 24 novembre 2026.
 Suite de [`2026-11-15-generateur-parcours-osm.md`](../2026-11-15-generateur-parcours-osm.md) (`API-207`) :
 même moteur (osm-route-details, crate `ord-loops`), même passerelle côté Pédalons. Recoupe
-[`2026-11-22-retouche-parcours.md`](../2026-11-22-retouche-parcours.md) (`API-212`), §8 ici.
+[`2026-11-22-retouche-parcours.md`](2026-11-22-retouche-parcours.md) (`API-212`), §8 ici.
 
 Ce qui est marqué **(lu)** a été relu dans le code le 23 novembre 2026 (osm-route-details `1.15.1`,
 contrat Pédalons `16.3.0`, Valhalla `src/sif/bicyclecost.cc`) ; **(mesuré)** renvoie à un relevé

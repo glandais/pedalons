@@ -194,7 +194,7 @@ public final class RouteGeneratorV1 {
 
   /**
    * {@code POST /v1/generator/routes/edit} (api 1.17). {@code networkEdges} is the text of the
-   * stored document, copied as it is: neither parsed nor rewritten (docs/plans/2026-11-24-retouche-parcours-lot7c.md §3.1).
+   * stored document, copied as it is: neither parsed nor rewritten (docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md §3.1).
    */
   @JsonInclude(JsonInclude.Include.NON_NULL)
   public record EditRequest(

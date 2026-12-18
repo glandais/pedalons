@@ -175,7 +175,7 @@ public record RouteDetailsCapabilities(
   /**
    * {@code generator.edit} (api 1.17): what the route edit ({@code POST /v1/generator/routes/edit})
    * accepts and the bounds of a {@code resize}. Absent on an engine that cannot edit: the route is
-   * then not called (docs/plans/2026-11-24-retouche-parcours-lot7c.md §6).
+   * then not called (docs/plans/archive/2026-11-24-retouche-parcours-lot7c.md §6).
    */
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record EditInfo(

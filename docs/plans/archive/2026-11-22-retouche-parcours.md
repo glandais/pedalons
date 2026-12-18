@@ -1,9 +1,21 @@
 # Retoucher un parcours existant : viser une distance, déplacer l'arrivée
 
-Écrit le 22 novembre 2026. **État : décidé le 22 novembre 2026 (§9) ; lot 0 mesuré le 22 novembre 2026
-(§10 bis) : aucun critère tenu tel quel, lot 2 non ouvert, lot 1 à ouvrir sous une forme étroite si le
-propriétaire le décide.** Ledger `API-212`.
-Suite de [`2026-11-15-generateur-parcours-osm.md`](2026-11-15-generateur-parcours-osm.md)
+Écrit le 22 novembre 2026. **Archivé le 18 décembre 2026, exécuté** : la retouche (viser une distance,
+déplacer l'arrivée, l'arrivée sur un lieu de l'équipe) est livrée dans les deux dépôts — moteur
+`1.18.0` en service le 25 novembre 2026 (`OPS-69`), backend et contrat `16.6.0` (`API-212`, livré le
+29 novembre 2026), site (`WEB-201`) et app (`MOB-185`). Le lot 0 (§10 bis) a conduit à la forme
+étroite décrite dans [la note du lot 7c](2026-11-24-retouche-parcours-lot7c.md). Le texte ci-dessous
+est figé à la décision ; ce qui reste est dans [`LEDGER_NEXT.md`](../../LEDGER_NEXT.md), qui fait foi :
+
+| Reste | Entrée |
+|---|---|
+| Raccourcir sans la borne de 1,05 et déplacer l'arrivée au cap imposé, par l'itinéraire du moteur | `API-231` |
+| Le temps de l'étape `match` d'une retouche (P90 ≈ 2,1 s pour 200 ms visés) | `OPS-70` |
+| La recette du site sur un vrai téléphone et en production | `WEB-201` |
+
+La désignation du tronçon à la main (D4) n'a pas d'entrée : elle ne viendrait que si le choix
+automatique déçoit, et rien ne l'a montré.
+Suite de [`2026-11-15-generateur-parcours-osm.md`](../2026-11-15-generateur-parcours-osm.md)
 (`API-207`) : même moteur (osm-route-details, crate `ord-loops`), même façade côté Pédalons.
 
 Ce qui est marqué **(lu)** a été relu dans le code le 20 ou le 22 novembre 2026 (osm-route-details
@@ -225,7 +237,7 @@ Site d'abord (le générateur n'a pas d'écran dans l'app) :
   la personne enregistre un nouveau parcours ou remplace l'ancien. Aucun enregistrement direct.
 
 Textes épicènes (BRANDING §8.2). Mobile : après le planificateur mobile
-([`2026-11-15-planificateur-parcours-mobile.md`](2026-11-15-planificateur-parcours-mobile.md)), pas
+([`2026-11-15-planificateur-parcours-mobile.md`](../2026-11-15-planificateur-parcours-mobile.md)), pas
 dans ce plan.
 
 ---
