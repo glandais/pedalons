@@ -3,6 +3,7 @@ import { Group, SegmentedControl } from '@mantine/core'
 import type { TeamDetailDto } from '@/api/dto'
 import type { AgendaTypeValue } from '@/hooks/filters/agendaFilters'
 import { useAuth } from '@/hooks/useAuth'
+import { hasRides, hasTrips } from '@/lib/teamModules'
 
 /** The period the bar offers: « Toutes les dates », « Je participe », and in the list « Plus tôt ». */
 export type AgendaBarScope = 'all' | 'me' | 'earlier'
@@ -46,8 +47,8 @@ export function AgendaFilterBar({
     ...(mode === 'list' ? [{ value: 'earlier', label: t('list.sections.earlier') }] : []),
   ]
 
-  const rides = !!team.enableRides && !!team.enableRoutes
-  const trips = !!team.enableTrips && !!team.enableRoutes
+  const rides = hasRides(team)
+  const trips = hasTrips(team)
 
   return (
     <Group gap="sm" wrap="wrap" align="center">
@@ -79,7 +80,7 @@ interface AgendaTypeControlProps {
 
 /**
  * The kind selector « Tout / Sorties / Voyages » alone — the agenda bar's, and the personal
- * calendar's (`CalendarPage`), which spans every team and so offers both kinds.
+ * calendar's (`CalendarPage`), which spans every team and offers the kinds they have together.
  */
 export function AgendaTypeControl({ rides, trips, value, onChange }: AgendaTypeControlProps) {
   const { t } = useTranslation()

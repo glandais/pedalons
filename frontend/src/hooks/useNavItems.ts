@@ -24,6 +24,7 @@ import { useAuth } from './useAuth'
 import type { NavButtonItem } from '../components/common/NavButtons'
 import type { TeamDetailDto, TeamPageSummaryDto } from '@/api/dto'
 import { teamAccess } from '@/lib/teamAccess'
+import { hasAgenda } from '@/lib/teamModules'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 
 /** A main-navigation entry, tied to the route (routes.config.ts id) that its section starts at. */
@@ -214,7 +215,6 @@ export function teamSectionItems(
   const { isMember, isOrganizer } = teamAccess(team, isPlatformAdmin)
   const canSeeMembers = isOrganizer || (isMember && !!team.enableMemberDirectory)
   const canReadAds = isMember || isPlatformAdmin
-  const hasAgenda = (!!team.enableRides || !!team.enableTrips) && !!team.enableRoutes
   return [
     {
       id: 'dashboard',
@@ -222,7 +222,7 @@ export function teamSectionItems(
       label: t('teams.dashboard.title'),
       icon: IconLayoutDashboard,
     },
-    ...(hasAgenda
+    ...(hasAgenda(team)
       ? [
           {
             id: 'agenda',

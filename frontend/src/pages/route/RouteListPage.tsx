@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../../config/paths'
 import { Group, Stack } from '@mantine/core'
@@ -58,6 +58,12 @@ export function RouteListPage() {
         onRetry={() => void teamQuery.refetch()}
       />
     )
+  }
+
+  // The module is off for this team: the API lists no route, so there is nothing to show here
+  // (docs/LEDGER_*.md WEB-332).
+  if (!team.enableRoutes) {
+    return <Navigate to={paths.team(team.slug)} replace />
   }
 
   const canCreateRoute = teamAccess(team, isPlatformAdmin).isOrganizer

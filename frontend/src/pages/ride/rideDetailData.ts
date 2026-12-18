@@ -119,8 +119,9 @@ export function useRideDetailData(teamSlug?: string, rideSlug?: string) {
     query: { enabled: !!teamSlug && !!rideSlug },
   })
   // Only when the ride says the team answers the reader (docs/LEDGER_*.md WEB-166): the page itself
-  // renders from the ride's embedded summary; the team is the breadcrumb's and the nav's.
-  const team = useEntityTeam(teamSlug, ride.data?.team)
+  // renders from the ride's embedded summary; the team is the breadcrumb's and the nav's. A refused
+  // ride reads it too, so the page can tell a module switched off from a missing ride (WEB-332).
+  const team = useEntityTeam(teamSlug, ride.data?.team, !!ride.error)
 
   // Independent of the ride: same slugs, so it starts with it (and is prefetched in phase 1).
   // Fetched even for a ride that turns out finished or cancelled — the server answers

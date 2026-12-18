@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Box, Button, Group, MultiSelect, SimpleGrid, Stack, Title } from '@mantine/core'
 import { IconBike, IconCalendarEvent, IconLuggage, IconTags } from '@tabler/icons-react'
@@ -33,6 +33,7 @@ import type { TeamDetailDto } from '@/api/dto'
 import { useTeamAgendaData } from './teamAgendaData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { hasAgenda } from '@/lib/teamModules'
 
 /**
  * « Agenda » (`teamAgenda`, ledger `WEB-68`): the team's rides and trips, one list in two sections
@@ -78,6 +79,12 @@ export function TeamAgendaPage() {
     )
   }
 
+  // Neither rides nor trips for this team: the API lists nothing, so there is nothing to show here
+  // (docs/LEDGER_*.md WEB-332).
+  if (!hasAgenda(teamData)) {
+    return <Navigate to={paths.team(teamData.slug)} replace />
+  }
+
   const canCreate = teamAccess(teamData, isPlatformAdmin).isOrganizer
   const createItems: (CreateAction & { to: string })[] = [
     ...(teamData.enableRides && teamData.enableRoutes
@@ -106,8 +113,7 @@ export function TeamAgendaPage() {
 
   // The calendar is the members' (CalendarAccessChecker) and a platform admin's: a visitor only has
   // the two lists.
-  const hasCalendar =
-    (!!teamData.role || isPlatformAdmin) && (!!teamData.enableRides || !!teamData.enableTrips)
+  const hasCalendar = !!teamData.role || isPlatformAdmin
   const views: ListView[] = hasCalendar ? ['card', 'row', 'calendar'] : ['card', 'row']
   const density = filters.density ?? 'card'
   const onViewChange = (view: ListView) => {

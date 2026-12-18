@@ -194,6 +194,21 @@ class NotificationPhase5Test extends AbstractResourceTest {
     assertFalse(notifications.notificationTypesFor(user3).contains(NotificationType.RIDE_REMINDER));
   }
 
+  /** The ride answers 404 once its team has turned rides or routes off (API-286). */
+  @Test
+  void reminder_ofATeamWithoutRidesOrRoutes_isNotQueued() {
+    registeredRide(Instant.now().plus(22, ChronoUnit.HOURS));
+
+    dataService.setTeamFeatureFlags(team1, false, true, true, true, true);
+    assertEquals(0, reminderScheduler.queueReminders(Instant.now()), "rides off");
+
+    dataService.setTeamFeatureFlags(team1, true, false, true, true, true);
+    assertEquals(0, reminderScheduler.queueReminders(Instant.now()), "routes off");
+
+    dataService.setTeamFeatureFlags(team1, true, true, false, true, true);
+    assertEquals(1, reminderScheduler.queueReminders(Instant.now()), "only trips off");
+  }
+
   // ------------------------------------------------------------------ RIDE_GROUP_REMOVED
 
   /** The ride of {@code registered}, its only group replaced by a new one. */
