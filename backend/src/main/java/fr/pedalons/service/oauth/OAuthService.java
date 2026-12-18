@@ -579,7 +579,7 @@ public class OAuthService {
       found =
           accessTokenVerifier
               .tryVerify(presented)
-              .flatMap(t -> Optional.ofNullable(t.sessionId()))
+              .map(t -> t.sessionId())
               .flatMap(authSessionRepository::findByIdOptional);
     } else {
       String hash = hashToken(presented);

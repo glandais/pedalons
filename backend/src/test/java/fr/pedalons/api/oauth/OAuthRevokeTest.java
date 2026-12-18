@@ -8,7 +8,6 @@ import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TokenUtils;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.repository.auth.AuthSessionRepository;
-import fr.pedalons.service.auth.TokenSigner;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -18,7 +17,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,17 +27,11 @@ class OAuthRevokeTest extends AbstractResourceTest {
   private static final String CLIENT = "Mon appli";
 
   @Inject AuthSessionRepository authSessionRepository;
-  @Inject TokenSigner tokenSigner;
 
   @Override
   @BeforeEach
   public void setUp() {
     super.setUp();
-  }
-
-  @AfterEach
-  void restoreForm() {
-    tokenSigner.setOidcFormForTest(true);
   }
 
   /** An application session with a known refresh token; returns its id. */
@@ -86,16 +78,13 @@ class OAuthRevokeTest extends AbstractResourceTest {
   }
 
   @Test
-  void anAccessTokenEndsIt_inTheOldAndTheNewForm() {
-    for (boolean form : new boolean[] {false, true}) {
-      tokenSigner.setOidcFormForTest(form);
-      Long id = applicationSession("rt-" + form, "oauth:" + CLIENT);
-      String access =
-          QuarkusTransaction.requiringNew()
-              .call(() -> testTokens.forSession(user1, authSessionRepository.findById(id)));
-      revoke(Map.of("token", access)).statusCode(200);
-      assertEquals(true, revoked(id), "oidc-form=" + form);
-    }
+  void anAccessTokenEndsIt() {
+    Long id = applicationSession("rt-access", "oauth:" + CLIENT);
+    String access =
+        QuarkusTransaction.requiringNew()
+            .call(() -> testTokens.forSession(user1, authSessionRepository.findById(id)));
+    revoke(Map.of("token", access)).statusCode(200);
+    assertEquals(true, revoked(id));
   }
 
   @Test

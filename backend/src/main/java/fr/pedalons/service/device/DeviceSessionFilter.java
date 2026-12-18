@@ -17,9 +17,9 @@ import jakarta.ws.rs.ext.Provider;
  * unpaired from the profile, or a logout, « Déconnecter tous les appareils », a password reset, an
  * expiry. Without it the JWT kept working until it expired, up to 15 minutes.
  *
- * <p>Every token carrying a {@code sid} is checked — the site's too once the OIDC form is on — with
- * one primary-key lookup, shared with the rest of the request through {@link CallerSession}. A legacy
- * site token without {@code sid} is not checked. A 401, not a 403: Karoo and Garmin both take a 401
+ * <p>Every access token carries a {@code sid} (docs/LEDGER_*.md API-273), so every one is checked —
+ * the site's and the app's too — with one primary-key lookup, shared with the rest of the request
+ * through {@link CallerSession}. A 401, not a 403: Karoo and Garmin both take a 401
  * for « pair again » and drop their tokens.
  */
 @Provider

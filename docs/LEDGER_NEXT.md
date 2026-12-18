@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **159 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **158 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -153,7 +153,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
 - [ ] **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe (M) · *recette*
-- [ ] **P2** [`API-273`](ledger/API/API-273.md) Retirer l'ancienne forme des jetons et le réglage pedalons.auth.jwt.oidc-form (v3) (S)
 - [ ] **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé (L) · *recette*
 - [ ] **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code (L) · *recette*
 - [ ] **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation (M) · *recette*

@@ -6,7 +6,6 @@ import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.auth.JwtKeys;
-import fr.pedalons.service.auth.TokenSigner;
 import io.quarkus.test.junit.QuarkusTest;
 import io.smallrye.jwt.build.Jwt;
 import jakarta.inject.Inject;
@@ -18,15 +17,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * What the API accepts as a bearer (docs/LEDGER_*.md API-268): the target form, the form the site
- * and the devices were given before, and the form of the release before that, whose tokens carry no
- * {@code kid}. Nothing else — an {@code id_token} in particular — opens anything, not even an
- * endpoint anyone may call: the bearer is read before the endpoint is.
+ * What the API accepts as a bearer (docs/LEDGER_*.md API-268, API-273): the target form only. The
+ * previous form ({@code iss: pedalons}, with or without {@code kid}, with or without {@code sid}),
+ * an {@code id_token}, anything else opens nothing, not even an endpoint anyone may call: the bearer
+ * is read before the endpoint is.
  */
 @QuarkusTest
 class AccessTokenVerificationTest extends AbstractResourceTest {
@@ -34,7 +32,6 @@ class AccessTokenVerificationTest extends AbstractResourceTest {
   private static final String OPEN_ENDPOINT = "/api/version";
   private static final String MEMBER_ENDPOINT = "/api/users/me";
 
-  @Inject TokenSigner tokenSigner;
   @Inject JwtKeys jwtKeys;
 
   /** The live session every forged token names: only the defect under test may refuse it. */
@@ -45,11 +42,6 @@ class AccessTokenVerificationTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     liveSessionId = TsidUtils.toString(testTokens.newSession(user1, null).getId());
-  }
-
-  @AfterEach
-  void restoreTheForm() {
-    tokenSigner.setOidcFormForTest(true);
   }
 
   private static int status(String path, String token) {
@@ -106,14 +98,30 @@ class AccessTokenVerificationTest extends AbstractResourceTest {
   }
 
   @Test
-  void aTokenOfThePreviousFormWithAKidOpensTheApi() {
-    tokenSigner.setOidcFormForTest(false);
+  void theForgedTokenWithoutAnyDefectOpensTheApi() {
+    // The witness: every refusal below differs from it by the one defect it names.
+    assertOpens(forge("at+jwt", c -> {}));
+  }
 
-    assertOpens(testTokens.site(user1));
+  // --- What is refused ---
+
+  @Test
+  void aTokenOfThePreviousFormWithAKid_isRefused() {
+    // What the site, the app and the devices were given until API-273.
+    assertRefused(
+        forge(
+            "JWT",
+            c -> {
+              c.put("iss", "pedalons");
+              c.put("sub", EMAIL1);
+              c.put("email", EMAIL1);
+              c.remove("aud");
+              c.remove("sid");
+            }));
   }
 
   @Test
-  void aTokenOfTheReleaseBeforeHasNoKidAndIsVerifiedAgainstEachKey() {
+  void aTokenOfTheReleaseBeforeWithoutAKid_isRefused() {
     String token =
         Jwt.claims()
             .issuer("pedalons")
@@ -126,46 +134,19 @@ class AccessTokenVerificationTest extends AbstractResourceTest {
             .jws()
             .sign(jwtKeys.signingKey());
 
-    assertOpens(token);
+    assertRefused(token);
   }
 
   @Test
-  void theForgedTokenWithoutAnyDefectOpensTheApi() {
-    // The witness: every refusal below differs from it by the one defect it names.
-    assertOpens(forge("at+jwt", c -> {}));
-  }
-
-  @Test
-  void theForgedTokenOfThePreviousFormOpensTheApi() {
-    assertOpens(
+  void aTokenOfThePreviousFormNamingASession_isRefused() {
+    // What a paired device or an application was given until API-273: a live session is not enough.
+    assertRefused(
         forge(
             "JWT",
             c -> {
               c.put("iss", "pedalons");
               c.remove("aud");
-              c.remove("sid");
             }));
-  }
-
-  // --- What is refused ---
-
-  @Test
-  void aTokenOfThePreviousFormNamingASession_isDelegatedWhateverTheSession() {
-    // The previous form only put sid on a device's or an application's token: the member's own
-    // session behind it (device_client null) must not make it a member session.
-    String token =
-        forge(
-            "JWT",
-            c -> {
-              c.put("iss", "pedalons");
-              c.remove("aud");
-            });
-    given()
-        .header("Authorization", "Bearer " + token)
-        .when()
-        .get("/api/auth/passkeys/registration-options")
-        .then()
-        .statusCode(403);
   }
 
   @Test

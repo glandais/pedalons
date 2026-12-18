@@ -106,7 +106,7 @@ and the standalone `Passkey` / `GpsServiceConnection` use hard delete.
 
 ## Security & Authorization
 
-- **JWT**: `JwtService` generates tokens with claims: email, userId, displayName, domainId, groups (and, in the target form, `sub` = the member's id, `iss` = the domain's URL, `aud`, `client_id`, `sid`, header `typ: at+jwt`, `kid`). 15 min expiry, 30-day refresh tokens. `pedalons.auth.jwt.oidc-form` chooses the form **issued**; `AccessTokenPrincipalFactory` accepts both, and keys come from `JwtKeys` (`accepted/` for a rotation). Two deployments, rotation: `docs/OPERATIONS.md` « Token form (API-268) » (ledger `API-268`).
+- **JWT**: `JwtService` generates tokens with claims: userId, domainId, groups, `sub` = the member's id, `iss` = the domain's URL, `aud`, `client_id`, `sid`, header `typ: at+jwt`, `kid` (no e-mail, no name). 15 min expiry, 30-day refresh tokens. One form only, issued and accepted (`AccessTokenPrincipalFactory`); the previous form (`iss: pedalons`) and its setting are gone (ledger `API-273`). Keys come from `JwtKeys` (`accepted/` for a rotation): `docs/OPERATIONS.md` « Token form (API-268, API-273) ».
 - **`@CheckAccess(entityType=..., action=...)`**: Method-level interceptor on services. `CheckAccessInterceptor` extracts parameters (teamSlug, entitySlug) and delegates to `SecurityVerifier`.
 - **Request context**: `PedalonsQueryContext` (RequestScoped) holds current user/domain. `DomainResolver` resolves domain from `X-Forwarded-Host` → `Host` header.
 - **Other annotations**: `@Public` (no login required), `@Admin`, `@Logged`. Every service method a

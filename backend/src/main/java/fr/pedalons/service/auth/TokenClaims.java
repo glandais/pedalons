@@ -19,9 +19,6 @@ public final class TokenClaims {
   /** The scopes of an application's session, space separated; information only (RFC 9068 §2.2.3). */
   public static final String SCOPE = "scope";
 
-  public static final String EMAIL = "email";
-  public static final String DISPLAY_NAME = "displayName";
-
   /** The {@code typ} header of an access token in its target form (RFC 9068). */
   public static final String ACCESS_TOKEN_TYPE = "at+jwt";
 

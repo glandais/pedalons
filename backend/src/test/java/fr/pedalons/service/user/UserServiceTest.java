@@ -56,8 +56,8 @@ class UserServiceTest extends AbstractBaseTest {
     domainResolver.setDomainForTest(domain);
     // A real access token always names the domain that issued it, and is refused anywhere else.
     when(jwt.getClaim("domainId")).thenReturn(TsidUtils.toString(domain.getId()));
-    // The site's token of the previous form: no session named, the issuer every release accepts.
-    when(jwt.getIssuer()).thenReturn(Issuers.LEGACY);
+    // The domain's own issuer; no session named, so no session row to read.
+    when(jwt.getIssuer()).thenReturn(Issuers.of(domain));
   }
 
   // ==================== Get User DTO ====================

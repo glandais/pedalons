@@ -34,20 +34,19 @@ class IssuerResolutionTest extends AbstractResourceTest {
   @Inject JwtKeys jwtKeys;
   @Inject EntityManager em;
 
-  private String forge(String issuer, boolean legacy) {
-    var claims =
-        Jwt.claims()
-            .issuer(issuer)
-            .claim("userId", TsidUtils.toString(user1.getId()))
-            .claim("domainId", TsidUtils.toString(domain.getId()))
-            .groups("user")
-            .expiresIn(600);
-    if (!legacy) {
-      claims.audience(Issuers.apiAudience(issuer));
-      claims.claim("sid", TsidUtils.toString(testTokens.newSession(user1, null).getId()));
-    }
-    var jws = claims.jws().keyId(jwtKeys.signingKid());
-    return (legacy ? jws : jws.type("at+jwt")).sign(jwtKeys.signingKey());
+  private String forge(String issuer) {
+    return Jwt.claims()
+        .issuer(issuer)
+        .audience(Issuers.apiAudience(issuer))
+        .claim("sid", TsidUtils.toString(testTokens.newSession(user1, null).getId()))
+        .claim("userId", TsidUtils.toString(user1.getId()))
+        .claim("domainId", TsidUtils.toString(domain.getId()))
+        .groups("user")
+        .expiresIn(600)
+        .jws()
+        .keyId(jwtKeys.signingKid())
+        .type("at+jwt")
+        .sign(jwtKeys.signingKey());
   }
 
   private static int status(String token) {
@@ -56,17 +55,19 @@ class IssuerResolutionTest extends AbstractResourceTest {
 
   @Test
   void theDomainsOwnIssuerIsAccepted() {
-    assertEquals(200, status(forge(Issuers.of(domain), false)));
+    assertEquals(200, status(forge(Issuers.of(domain))));
   }
 
   @Test
   void anotherIssuerWithTheRightDomainIdIsAnonymous() {
-    assertEquals(403, status(forge("https://elsewhere.example.org", false)));
+    assertEquals(403, status(forge("https://elsewhere.example.org")));
   }
 
   @Test
-  void theLegacyIssuerIsAccepted() {
-    assertEquals(200, status(forge(Issuers.LEGACY, true)));
+  void thePreviousIssuerIsRefused() {
+    // Not a URL: refused by AccessTokenVerifier before the database is read (docs/LEDGER_*.md
+    // API-273).
+    assertEquals(401, status(forge("pedalons")));
   }
 
   @Test
@@ -79,6 +80,6 @@ class IssuerResolutionTest extends AbstractResourceTest {
                 .setParameter("id", domain.getId())
                 .executeUpdate());
 
-    assertEquals(200, status(forge(issuer, false)));
+    assertEquals(200, status(forge(issuer)));
   }
 }

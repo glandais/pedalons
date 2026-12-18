@@ -59,7 +59,6 @@ public class AuthService {
   @Inject AuthTokenRepository authTokenRepository;
   @Inject AuthFailureRepository authFailureRepository;
   @Inject JwtService jwtService;
-  @Inject TokenSigner tokenSigner;
   @Inject AuthEmailService authEmailService;
   @Inject PasskeyService passkeyService;
   @Inject DomainResolver domainResolver;
@@ -710,8 +709,7 @@ public class AuthService {
   public RefreshResult refreshToken(String refreshToken) {
     ResolvedSite site = domainResolver.getResolvedSite();
     RefreshTokenRotation.Refresh refresh =
-        refreshTokenRotation.refresh(
-            refreshToken, session -> checkRefreshable(session, site, tokenSigner.isOidcForm()));
+        refreshTokenRotation.refresh(refreshToken, session -> checkRefreshable(session, site));
     return switch (refresh.outcome()) {
       case ROTATED, IN_GRACE ->
           new RefreshResult(
@@ -730,7 +728,7 @@ public class AuthService {
    * <p>A session opened through an alias's central sign-in refreshes on that alias only, and a
    * session of the main site never refreshes on an alias (docs/LEDGER_*.md API-269).
    */
-  private static void checkRefreshable(AuthSession session, ResolvedSite site, boolean oidcForm) {
+  private static void checkRefreshable(AuthSession session, ResolvedSite site) {
     if (!session.isValid()) {
       throw new BadRequestException(ErrorCode.SESSION_EXPIRED);
     }
@@ -742,12 +740,6 @@ public class AuthService {
     }
     if (!Objects.equals(session.getAliasId(), site.aliasId())) {
       throw new ForbiddenException();
-    }
-    // Its binding to the alias rides on the token's `sid`, which the old form lacks: refreshed
-    // with PEDALONS_AUTH_JWT_OIDC_FORM off it would pass for a plain member's token on the main
-    // site (docs/LEDGER_*.md API-269, review).
-    if (session.getAliasId() != null && !oidcForm) {
-      throw new BadRequestException(ErrorCode.SESSION_EXPIRED);
     }
   }
 

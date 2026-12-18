@@ -5,7 +5,6 @@ import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.LiveSession;
-import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.auth.TokenClaims;
 import fr.pedalons.service.oauth.OAuthScopes;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -33,7 +32,7 @@ public class CallerSession {
   private boolean resolved;
   private @Nullable LiveSession live;
 
-  /** The token's session id ({@code sid}), null without a bearer JWT or for a legacy site token. */
+  /** The token's session id ({@code sid}), null without a bearer JWT: every access token names one. */
   public @Nullable Long sessionId() {
     if (!(identity.getPrincipal() instanceof JsonWebToken jwt)) {
       return null;
@@ -74,18 +73,10 @@ public class CallerSession {
     return site != null && session.aliasId().equals(site.aliasId());
   }
 
-  /**
-   * Closed by default: a token naming a session that is gone counts as delegated. So does any token
-   * of the previous form that names a session at all — that form only ever put {@code sid} on a
-   * device's or an application's token, whatever the row says today.
-   */
+  /** Closed by default: a token naming a session that is gone counts as delegated. */
   public boolean isDelegated() {
     if (sessionId() == null) {
       return false;
-    }
-    if (identity.getPrincipal() instanceof JsonWebToken jwt
-        && Issuers.LEGACY.equals(jwt.getIssuer())) {
-      return true;
     }
     return live().map(l -> l.deviceClient() != null).orElse(true);
   }

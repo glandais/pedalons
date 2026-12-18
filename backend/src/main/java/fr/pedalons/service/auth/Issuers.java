@@ -11,9 +11,6 @@ import java.util.Locale;
  */
 public final class Issuers {
 
-  /** The issuer of the tokens issued before API-268, which are still accepted. */
-  public static final String LEGACY = "pedalons";
-
   private Issuers() {}
 
   /**

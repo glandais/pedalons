@@ -208,7 +208,7 @@ public class PedalonsQueryContext {
       // The issuer is the site's URL; a mismatch (a baseUrl edited since) is an anonymous caller,
       // never a 401 that would unpair a device.
       String issuer = jwt.getIssuer();
-      if (domain != null && !Issuers.LEGACY.equals(issuer) && !Issuers.of(domain).equals(issuer)) {
+      if (domain != null && !Issuers.of(domain).equals(issuer)) {
         return;
       }
       // By id, never by the token's email: an address change would otherwise leave every access

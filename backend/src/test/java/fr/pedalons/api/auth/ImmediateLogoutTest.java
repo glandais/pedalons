@@ -8,7 +8,6 @@ import fr.pedalons.common.TokenUtils;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.repository.auth.AuthSessionRepository;
-import fr.pedalons.service.auth.TokenSigner;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -16,7 +15,6 @@ import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,12 +34,6 @@ class ImmediateLogoutTest extends AbstractResourceTest {
   private static final String ME = "/api/users/me";
 
   @Inject AuthSessionRepository authSessionRepository;
-  @Inject TokenSigner tokenSigner;
-
-  @AfterEach
-  void restoreTheForm() {
-    tokenSigner.setOidcFormForTest(true);
-  }
 
   private record Opened(AuthSession session, String refresh, String access) {}
 
@@ -121,24 +113,5 @@ class ImmediateLogoutTest extends AbstractResourceTest {
     Opened ofUser2 = open(user2);
 
     assertEquals(401, status(testTokens.forSession(user1, ofUser2.session())));
-  }
-
-  @Test
-  void aLegacySiteTokenWithoutSidSurvivesALogout() {
-    tokenSigner.setOidcFormForTest(false);
-    Opened opened = open(user1);
-    String legacy = testTokens.forSession(user1, opened.session());
-    assertEquals(200, status(legacy));
-
-    given()
-        .contentType(ContentType.JSON)
-        .cookie("refresh_token", opened.refresh())
-        .when()
-        .post("/api/auth/logout")
-        .then()
-        .statusCode(204);
-
-    // The previous form carries no sid for the site: nothing to read, as before (documented).
-    assertEquals(200, status(legacy));
   }
 }

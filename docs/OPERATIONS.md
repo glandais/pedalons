@@ -144,7 +144,14 @@ frontend builds: static-map stays at the version of the checked-out file.
 A `.env` value changed on the host takes effect on the next `scripts/deploy.sh`: `env_file` is read
 at deploy time and a new value rolls the backend.
 
-### Token form (API-268)
+### Token form (API-268, API-273)
+
+**Done in production** (steps 1 and 2 of `API-268`, setting on since 2026-12-15 at the latest). `API-273`
+removed the setting and the previous form: the backend now issues and accepts the target form only, and
+`PEDALONS_AUTH_JWT_OIDC_FORM` is ignored (a `.env` may keep it or drop it). **Rolling `API-273` back** goes to the
+release of `API-268` **with the setting on** only (`PEDALONS_AUTH_JWT_OIDC_FORM=true` still in `.env`): with it off,
+that release would issue tokens `API-273` refuses (401, Karoo and Garmin unpaired). What follows is kept for that
+case and for history.
 
 The access tokens of the site and the app change form (ledger `API-268`): `iss` becomes the domain's URL,
 `sub` the member's id, plus `aud`, `typ: at+jwt`, `client_id` and `sid`. The release that brings it accepts
@@ -178,14 +185,16 @@ it becomes `iss`, and the discovery documents say it.
 2. **Step 2**, setting on: `PEDALONS_AUTH_JWT_OIDC_FORM=true` in `.env`, then `scripts/deploy.sh` **of the same
    commit** (a `.env` change rolls the backend). Staging, the recette of `API-268`, then production. From then on a
    third party can verify an access token (RFC 9068); before, it cannot.
-3. **Later** (ledger entry opened by `API-268`): a release removes the setting and the previous form. Its
-   precondition is the setting `true` in production for more than 15 minutes.
+3. **Step 3** (ledger `API-273`, done): a release removes the setting and the previous form. Its
+   precondition was the setting `true` in production for more than 15 minutes.
 
 **Rolling back**:
 
 | From to | Allowed? |
 |---|---|
-| step 2 to step 1 | Yes, always: `PEDALONS_AUTH_JWT_OIDC_FORM=false`, `scripts/deploy.sh` |
+| step 3 (`API-273`) to step 2 | Yes, with `PEDALONS_AUTH_JWT_OIDC_FORM=true` kept in `.env` |
+| **step 3 to step 1** | **No**: the release of `API-268` with the setting off issues the previous form, which `API-273` refuses; there is no going back from step 3 to step 1 in one move |
+| step 2 to step 1 | Yes, before step 3 only: `PEDALONS_AUTH_JWT_OIDC_FORM=false`, `scripts/deploy.sh` |
 | step 1 to the previous release | Yes (`docker service rollback`, `scripts/deploy.sh --rev`): it accepts the previous form. `V121` and `V122` stay, without effect |
 | **step 2 to the previous release** | **No, as it is**: it refuses the new tokens (401) and unpairs the Garmin and Karoo units. Switch the setting off and deploy, wait 15 minutes, then go back |
 | any release older than `API-268`, during a key rotation | **No**: it does not read `accepted/` |
@@ -257,8 +266,7 @@ operation of the host, in this order:
 
 1. **Prerequisites.** The club holds the DNS of the name and watches its expiry (a name bought back by someone else
    receives its members' sign-ins: `backend/SECURITY.md`), and hosts nothing there that the platform does not run. Lot 3
-   is in production. **Step 2 of lot 1 is done** (« Token form »: `grep OIDC_FORM .env` shows `=true`); otherwise
-   `start` answers `signin_error=unavailable` and signs nobody in. `SEC-61` (the `refresh_token` cookie without the
+   is in production. The token form of lot 1 is the target one (« Token form »: always since `API-273`). `SEC-61` (the `refresh_token` cookie without the
    `__Host-` prefix) is delivered.
 2. **DNS**: `A`/`AAAA` (or `CNAME`) of the name to the host.
 3. **Caddy**, a block per alias **that imports the access-log snippet** (without it the `callback`'s `code`, `state`, `next`

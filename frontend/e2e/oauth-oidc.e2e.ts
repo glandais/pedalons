@@ -11,7 +11,7 @@ import { hydrated } from './support/ui'
  * the discovery documents, the key set, the `id_token` of an application that asked for `openid`,
  * `userinfo`, the revocation (RFC 7009) and a sign-out that takes effect at once.
  *
- * The e2e stack runs with `PEDALONS_AUTH_JWT_OIDC_FORM=true` (.env.e2e). The application is played
+ * Access tokens have a single form since API-273. The application is played
  * from Node: its `redirect_uri` is an address the browser never reaches, intercepted by the test.
  */
 

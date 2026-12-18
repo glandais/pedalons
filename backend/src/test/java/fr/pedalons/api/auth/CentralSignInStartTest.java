@@ -124,16 +124,4 @@ class CentralSignInStartTest extends AbstractCentralSignInTest {
         response.getHeader("Location"));
     assertNull(response.detailedCookie(BINDING_COOKIE));
   }
-
-  @Test
-  void whileTheTokenFormIsThePreviousOne_isUnavailable() {
-    tokenSigner.setOidcFormForTest(false);
-
-    Response response = startOn(ALIAS_HOST, "/", null);
-
-    response.then().statusCode(302);
-    assertEquals(
-        ALIAS_ORIGIN + "/connexion?signin_error=unavailable", response.getHeader("Location"));
-    assertNull(response.detailedCookie(BINDING_COOKIE));
-  }
 }

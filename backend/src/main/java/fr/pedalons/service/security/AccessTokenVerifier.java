@@ -8,7 +8,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import org.jose4j.jwa.AlgorithmConstraints;
 import org.jose4j.jwa.AlgorithmConstraints.ConstraintType;
@@ -18,7 +17,6 @@ import org.jose4j.jwt.consumer.JwtConsumer;
 import org.jose4j.jwt.consumer.JwtConsumerBuilder;
 import org.jose4j.jwt.consumer.JwtContext;
 import org.jose4j.keys.resolvers.JwksVerificationKeyResolver;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Decides whether a bearer token is an access token of this backend: the signature on one of the
@@ -26,16 +24,13 @@ import org.jspecify.annotations.Nullable;
  * from the database (the session, the domain, the issuer against the domain's URL) is checked by
  * {@link PedalonsQueryContext}.
  *
- * <p>Two forms are accepted: the target one ({@code typ: at+jwt}, the domain's URL as issuer, the
- * API as audience, a session) and the previous release's ({@code typ: JWT} or none, issuer {@code
- * pedalons}, no audience). Anything else is refused, an {@code id_token} first: its {@code typ} is
- * {@code JWT} with a URL as issuer, and it has no {@code userId}.
+ * <p>One form is accepted ({@code typ: at+jwt}, the domain's URL as issuer, the API as audience, a
+ * session); the previous release's ({@code iss: pedalons}, the e-mail as subject) is refused since
+ * API-273, as is anything else, an {@code id_token} first: its {@code typ} is {@code JWT} with a URL
+ * as issuer, and it has no {@code userId}.
  */
 @ApplicationScoped
 public class AccessTokenVerifier {
-
-  /** Retired by the release that stops issuing the previous form (docs/LEDGER_*.md API-268). */
-  static final boolean ACCEPT_LEGACY = true;
 
   /** The token is not an access token of this backend. */
   public static final class InvalidAccessTokenException extends Exception {
@@ -48,9 +43,8 @@ public class AccessTokenVerifier {
     }
   }
 
-  /** What the token names; {@code sessionId} is null for a token without {@code sid}. */
-  public record VerifiedAccessToken(
-      @Nullable Long sessionId, Long userId, Long domainId, String issuer) {}
+  /** What the token names. */
+  public record VerifiedAccessToken(Long sessionId, Long userId, Long domainId, String issuer) {}
 
   @Inject JwtKeys keys;
 
@@ -59,8 +53,6 @@ public class AccessTokenVerifier {
   @PostConstruct
   void init() {
     JwksVerificationKeyResolver resolver = new JwksVerificationKeyResolver(keys.verificationJwks());
-    // A token without kid (the previous release's) is verified against each key in turn.
-    resolver.setDisambiguateWithVerifySignature(true);
     consumer =
         new JwtConsumerBuilder()
             .setRequireExpirationTime()
@@ -94,10 +86,9 @@ public class AccessTokenVerifier {
   public Optional<VerifiedAccessToken> tryVerify(String raw) {
     try {
       JwtClaims claims = verify(raw).getJwtClaims();
-      String sid = claims.getClaimValue(TokenClaims.SESSION, String.class);
       return Optional.of(
           new VerifiedAccessToken(
-              sid == null ? null : TsidUtils.toLong(sid),
+              TsidUtils.toLong(claims.getClaimValue(TokenClaims.SESSION, String.class)),
               TsidUtils.toLong(claims.getClaimValue(TokenClaims.USER_ID, String.class)),
               TsidUtils.toLong(claims.getClaimValue(TokenClaims.DOMAIN_ID, String.class)),
               claims.getIssuer()));
@@ -112,28 +103,22 @@ public class AccessTokenVerifier {
     requireTsid(claims, TokenClaims.DOMAIN_ID);
 
     String typ = context.getJoseObjects().get(0).getHeader("typ");
-    String issuer = claims.getIssuer();
-    if (typ != null
-        && (typ.equalsIgnoreCase(TokenClaims.ACCESS_TOKEN_TYPE)
+    if (typ == null
+        || !(typ.equalsIgnoreCase(TokenClaims.ACCESS_TOKEN_TYPE)
             || typ.equalsIgnoreCase("application/" + TokenClaims.ACCESS_TOKEN_TYPE))) {
-      if (issuer == null || !(issuer.startsWith("https://") || issuer.startsWith("http://"))) {
-        throw new InvalidAccessTokenException("The issuer is not a URL");
-      }
-      List<String> audience = claims.hasAudience() ? claims.getAudience() : List.of();
-      if (!audience.equals(List.of(Issuers.apiAudience(issuer)))) {
-        throw new InvalidAccessTokenException("The audience is not the API");
-      }
-      requireTsid(claims, TokenClaims.SESSION);
-    } else if (ACCEPT_LEGACY && (typ == null || typ.toUpperCase(Locale.ROOT).equals("JWT"))) {
-      if (!Issuers.LEGACY.equals(issuer) || claims.hasAudience()) {
-        throw new InvalidAccessTokenException("Not an access token");
-      }
-      if (claims.hasClaim(TokenClaims.SESSION)) {
-        requireTsid(claims, TokenClaims.SESSION);
-      }
-    } else {
       throw new InvalidAccessTokenException("Unexpected token type");
     }
+    String issuer = claims.getIssuer();
+    if (issuer == null || !(issuer.startsWith("https://") || issuer.startsWith("http://"))) {
+      throw new InvalidAccessTokenException("The issuer is not a URL");
+    }
+    List<String> audience = claims.hasAudience() ? claims.getAudience() : List.of();
+    if (!audience.equals(List.of(Issuers.apiAudience(issuer)))) {
+      throw new InvalidAccessTokenException("The audience is not the API");
+    }
+    // Every access token names its session, the site's and the app's included (docs/LEDGER_*.md
+    // API-273): DeviceSessionFilter checks them all.
+    requireTsid(claims, TokenClaims.SESSION);
   }
 
   private static void requireTsid(JwtClaims claims, String name) throws Exception {

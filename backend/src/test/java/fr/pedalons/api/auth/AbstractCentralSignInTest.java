@@ -13,7 +13,6 @@ import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
 import fr.pedalons.repository.platform.DomainAliasRepository;
 import fr.pedalons.service.auth.CentralSignInCookie;
 import fr.pedalons.service.auth.Issuers;
-import fr.pedalons.service.auth.TokenSigner;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -29,7 +28,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
@@ -49,7 +47,6 @@ abstract class AbstractCentralSignInTest extends AbstractResourceTest {
   protected static final String AUTHORIZE = "/api/auth/central/authorize";
   protected static final String CALLBACK = "/api/auth/central/callback";
 
-  @Inject protected TokenSigner tokenSigner;
   @Inject protected OAuthAuthorizationCodeRepository codeRepository;
   @Inject protected AuthSessionRepository sessionRepository;
   @Inject protected DomainAliasRepository aliasRepository;
@@ -67,13 +64,7 @@ abstract class AbstractCentralSignInTest extends AbstractResourceTest {
   @BeforeEach
   public void setUp() {
     super.setUp();
-    tokenSigner.setOidcFormForTest(true);
     alias = dataService.createDomainAlias(ALIAS_HOST, domain, team1, ALIAS_NAME, ALIAS_ORIGIN);
-  }
-
-  @AfterEach
-  void restoreOidcForm() {
-    tokenSigner.setOidcFormForTest(true);
   }
 
   protected String aliasTsid() {

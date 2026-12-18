@@ -3,7 +3,6 @@ package fr.pedalons.api.auth;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import fr.pedalons.api.AbstractResourceTest;
@@ -13,7 +12,6 @@ import fr.pedalons.domain.user.User;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.auth.JwtKeys;
-import fr.pedalons.service.auth.TokenSigner;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -25,14 +23,12 @@ import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The access tokens the server hands out, decoded (docs/LEDGER_*.md API-268): the target form with
- * the setting on (the test profile), the previous release's plus a {@code kid} with it off. The
- * site's, a paired device's and an application's, at issue and after a refresh.
+ * The access tokens the server hands out, decoded (docs/LEDGER_*.md API-268, API-273): always the
+ * target form. The site's, a paired device's and an application's, at issue and after a refresh.
  */
 @QuarkusTest
 class AccessTokenFormTest extends AbstractResourceTest {
@@ -45,7 +41,6 @@ class AccessTokenFormTest extends AbstractResourceTest {
   private String application;
 
   @Inject fr.pedalons.util.TestOAuthClients oauthClients;
-  @Inject TokenSigner tokenSigner;
   @Inject JwtKeys jwtKeys;
   @Inject AuthSessionRepository authSessionRepository;
 
@@ -54,13 +49,7 @@ class AccessTokenFormTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
     application = oauthClients.declare(user1, "Mon appli", REDIRECT).getClientId();
-    tokenSigner.setOidcFormForTest(true);
     dataService.setUserPasswordHash(user1, BcryptUtil.bcryptHash(PASSWORD.toCharArray()));
-  }
-
-  @AfterEach
-  void restoreTheForm() {
-    tokenSigner.setOidcFormForTest(true);
   }
 
   // --- Reading a token ---
@@ -166,30 +155,6 @@ class AccessTokenFormTest extends AbstractResourceTest {
     opensTheApi(refreshed);
   }
 
-  @Test
-  void theSitesToken_withTheSettingOff_isThePreviousFormWithAKid() {
-    tokenSigner.setOidcFormForTest(false);
-
-    JsonPath login = login();
-    String token = login.getString("accessToken");
-
-    assertEquals("JWT", header(token).getString("typ"));
-    assertEquals(jwtKeys.signingKid(), header(token).getString("kid"));
-    JsonPath claims = payload(token);
-    assertEquals("pedalons", claims.getString("iss"));
-    assertEquals(EMAIL1, claims.getString("sub"));
-    assertEquals(EMAIL1, claims.getString("email"));
-    assertNotNull(claims.getString("displayName"));
-    assertNull(claims.get("scope"));
-    assertNull(claims.get("aud"));
-    assertNull(claims.get("client_id"));
-    // A token of the site names no session: the previous release reads one as a delegation.
-    assertNull(claims.get("sid"));
-    assertNotNull(claims.getString("userId"));
-    opensTheApi(token);
-    opensTheApi(refreshSite(login.getString("refreshToken")).getString("accessToken"));
-  }
-
   // --- A paired device ---
 
   private JsonPath pair(String clientId) {
@@ -267,21 +232,6 @@ class AccessTokenFormTest extends AbstractResourceTest {
     JsonPath after = payload(refreshed.getString("accessToken"));
     assertEquals("karoo", after.getString("client"));
     assertEquals(sessionId, after.getString("sid"));
-  }
-
-  @Test
-  void aPairedDevicesToken_withTheSettingOff_stillNamesItsSession() {
-    tokenSigner.setOidcFormForTest(false);
-
-    String token = pair("garmin").getString("accessToken");
-
-    assertEquals("JWT", header(token).getString("typ"));
-    JsonPath claims = payload(token);
-    assertEquals("pedalons", claims.getString("iss"));
-    assertEquals("garmin", claims.getString("client"));
-    assertEquals(deviceSessionId("garmin"), claims.getString("sid"));
-    assertNull(claims.get("aud"));
-    opensTheDeviceApi(token);
   }
 
   @Test
@@ -387,12 +337,9 @@ class AccessTokenFormTest extends AbstractResourceTest {
   }
 
   @Test
-  void anApplicationsToken_isInTheTargetForm_whateverTheSetting() throws Exception {
-    // The previous form puts the address in sub and email and the name in displayName: an
-    // application without the email scope would read them in its own token (docs/LEDGER_*.md
-    // API-270). The site's, the app's and a counter's tokens keep the form the setting says.
-    tokenSigner.setOidcFormForTest(false);
-
+  void anApplicationsToken_carriesNeitherTheAddressNorTheName() throws Exception {
+    // An application without the email scope must not read them in its own token
+    // (docs/LEDGER_*.md API-270).
     JsonPath tokens = connect();
     String token = tokens.getString("access_token");
 
@@ -407,8 +354,5 @@ class AccessTokenFormTest extends AbstractResourceTest {
     assertNull(claims.get("displayName"));
     assertEquals(tokens.getString("scope"), claims.getString("scope"));
     opensTheApi(token);
-
-    // The site's token, on the same setting, is still of the previous form.
-    assertEquals("pedalons", payload(login().getString("accessToken")).getString("iss"));
   }
 }

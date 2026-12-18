@@ -284,28 +284,6 @@ class CentralSignInCallbackTest extends AbstractCentralSignInTest {
     assertEquals(0, codeCount());
   }
 
-  /** A session of an alias is tied to it by {@code sid}: without the target form, nothing of it. */
-  @Test
-  void withTheTokenFormSwitchedOff_anAliasSessionNoLongerRefreshes() {
-    String refreshToken = refreshTokenOf(signIn("/", null));
-
-    tokenSigner.setOidcFormForTest(false);
-
-    assertEquals(400, refresh(ALIAS_HOST, refreshToken).statusCode());
-  }
-
-  @Test
-  void withTheTokenFormSwitchedOffBeforeTheCallback_noSessionOpens_andTheCodeIsSpent() {
-    Started s = start("/");
-    String code = issueCodeFor(user1, s);
-
-    tokenSigner.setOidcFormForTest(false);
-
-    assertFailure(callback(code, s), "unavailable", "/");
-    assertEquals(0, codeCount());
-    assertEquals(0, aliasSessionCount());
-  }
-
   @Test
   void aWrongVerifier_failsAsFailed() {
     Started s = start("/");

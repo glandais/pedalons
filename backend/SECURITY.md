@@ -62,16 +62,15 @@ Authentication is handled directly by the backend using database-stored credenti
 The backend issues and validates JWT tokens on every request (ledger `API-268`).
 
 **Token forms.** The access token is an RS256 JWT with a `kid` header (RFC 7638 thumbprint of the signing key).
-Two forms are accepted, whatever `pedalons.auth.jwt.oidc-form` says: the previous one (`iss: pedalons`, `sub` =
-e-mail) and the target one (RFC 9068: header `typ: at+jwt`, `iss` = the domain's URL, `sub` = the member's id,
-`aud` = `<iss>/api`, `client_id`, `sid`, plus `userId`, `domainId`, `groups`). The setting only chooses what is
-**issued**: `false` the previous form, `true` the target one (see `docs/OPERATIONS.md` « Token form (API-268) »,
-two deployments). An `id_token` (`typ: JWT`, `aud` = a `client_id`, no `userId`) matches neither form and is
-refused (401): it never opens the API.
+One form only is issued and accepted (RFC 9068: header `typ: at+jwt`, `iss` = the domain's URL, `sub` = the
+member's id, `aud` = `<iss>/api`, `client_id`, `sid`, plus `userId`, `domainId`, `groups`; neither the e-mail nor
+the name). The previous form (`iss: pedalons`, `sub` = e-mail) and the setting `pedalons.auth.jwt.oidc-form`
+that chose between them were removed by ledger `API-273`: such a token is a 401. An `id_token` (`typ: JWT`,
+`aud` = a `client_id`, no `userId`) is refused (401) too: it never opens the API.
 
 **Key Components:**
 - `AccessTokenPrincipalFactory` / `AccessTokenVerifier` - Replace SmallRye's issuer check: signature against every
-  known key (`JwtKeys`: the signing pair plus `accepted/*.pem`, by `kid` or all of them when there is none), then the
+  known key (`JwtKeys`: the signing pair plus `accepted/*.pem`, by `kid`), then the
   form (`typ`, `iss`, `aud`, `sid`, `userId`, `domainId`). A failure is a 401, never an exception
 - `SecurityIdentity` - Quarkus security context injected from JWT
 - `JsonWebToken` - Contains user claims (email, roles)
@@ -646,7 +645,7 @@ These JAX-RS filters run before the resource method, in `fr.pedalons.service.sec
 | `CrossSiteRequestFilter` | Every request carrying the `refresh_token` cookie and no bearer | Rejects cross-site state-changing requests. The cookie is `SameSite=Lax` (the SSR server must read it on a document request from an external link), so this filter is the CSRF choke point for the cookie-authenticated endpoints |
 | `TileTokenFilter` | Methods annotated `@TileTokenAuth` | Turns a valid `?t=` tile token (short-lived, see `TileTokenService`) into claims `PedalonsQueryContext` picks up. MapLibre fetches tiles itself and cannot send a header |
 | `BiketeamM2MFilter` | Methods annotated `@BiketeamM2M` | Checks `X-Biketeam-Migration-Secret` (constant-time) on `/api/internal/biketeam-migration`; a bare 404 when the feature is disabled |
-| `DeviceSessionFilter` | Every request whose token carries `sid` (the site's and the app's too once `oidc-form` is on; a token of the previous form without `sid` is not checked) | 401 when the session is revoked, expired or missing (the immediate sign-out of `API-268`), and the one that reads it once for the request |
+| `DeviceSessionFilter` | Every request carrying an access token: every one names its session (`sid`), the site's and the app's included (ledger `API-273`) | 401 when the session is revoked, expired or missing (the immediate sign-out of `API-268`), and the one that reads it once for the request |
 | `MemberSessionFilter` | Methods annotated `@MemberSessionOnly` | 403 to a delegated token: a session with a `deviceClient` (OAuth application, Karoo, Garmin) |
 
 `RequestBodyLimitFilter` (`fr.pedalons.infrastructure.http`) is a Vert.x filter that runs after authentication and
@@ -768,9 +767,8 @@ under `/api/auth/central` (`CentralSignInResource`, `CentralSignInService`): `st
   direction only: a main-site token still works on an alias. A successful callback revokes the alias session whose cookie
   it replaces. **No platform right on an alias** (`PedalonsQueryContext.isPlatformAdmin()` is false there).
 - **Passkeys have one RP ID**, the host of the parent domain, and are managed on the main site only.
-- **Prerequisite**: the binding relies on `sid`, which the site's token carries only in the target form of step 2 of
-  `API-268` (`pedalons.auth.jwt.oidc-form`). `start` therefore refuses (`signin_error=unavailable`) while it is off, and
-  no alias is opened before step 2 (`docs/OPERATIONS.md` « Team domains (aliases) »).
+- **The binding relies on `sid`**, which every access token carries since ledger `API-273` (before, only the target form
+  of `API-268` did, and `start` refused while it was off).
 - **Residual risk (accepted, plan question Q1)**: an alias host that escapes the club (hijacked DNS, an expired name bought
   by someone else, a malicious operator) can, by phishing, collect **full sessions** of the account (all its teams of the
   domain). Mitigations: the screen names the host, the return origin can only be the alias's, its sessions and tokens are

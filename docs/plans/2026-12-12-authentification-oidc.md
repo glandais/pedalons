@@ -7,9 +7,9 @@ déploiements à faire) ; le lot 4 l'a été le 2026-12-14 (contrat `21.0.0`, te
 
 **État au 2026-12-19.** Lots 1 à 4 codés et en production (`21.11.0`), le réglage
 `PEDALONS_AUTH_JWT_OIDC_FORM` allumé sur staging (2026-12-14) et en production (au plus tard le 2026-12-15) :
-les deux déploiements du lot 1 sont faits. Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous son
+les deux déploiements du lot 1 sont faits, et l'ancienne forme des jetons est retirée avec le réglage (`API-273`, 2026-12-19, à déployer). Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous son
 entrée : les recettes en production et sur appareils (`API-201`, `API-268`, `API-269`, `API-270`, `MOB-248`,
-`MOB-251`, `SEC-60`, `MOB-250`), le retrait de l'ancienne forme des jetons, désormais possible (`API-273`), le
+`MOB-251`, `SEC-60`, `MOB-250`), le
 cookie sans `__Host-` (`SEC-61`), la fermeture d'un flux SSE à la révocation (`API-274`) et les tests listés dans
 `API-268`. Le ledger fait foi ; les sections ci-dessous gardent la conception.
 

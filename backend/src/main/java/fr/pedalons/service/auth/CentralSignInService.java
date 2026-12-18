@@ -72,7 +72,6 @@ public class CentralSignInService {
   @Inject AuthSessionRepository authSessionRepository;
   @Inject UserRepository userRepository;
   @Inject PedalonsQueryContext pedalonsQueryContext;
-  @Inject TokenSigner tokenSigner;
   @Inject AuthService authService;
 
   /** Where {@link #start} sends the browser, and the value of the binding cookie to set, if any. */
@@ -149,10 +148,6 @@ public class CentralSignInService {
           "Alias %s: its base URL %s does not name its host, central sign-in unavailable",
           host, site.effectiveBaseUrl());
       return new Start(URI.create("https://" + host + "/connexion?signin_error=unavailable"), null);
-    }
-    if (!tokenSigner.isOidcForm()) {
-      Log.errorf("Alias %s: central sign-in needs PEDALONS_AUTH_JWT_OIDC_FORM=true", host);
-      return new Start(URI.create(origin.get() + "/connexion?signin_error=unavailable"), null);
     }
     String tsid = TsidUtils.toString(site.aliasId());
     String state = randomToken();
@@ -269,11 +264,6 @@ public class CentralSignInService {
         || !"S256".equals(codeChallengeMethod)) {
       throw invalid();
     }
-    if (!tokenSigner.isOidcForm()) {
-      Log.errorf(
-          "Alias %s: central sign-in needs PEDALONS_AUTH_JWT_OIDC_FORM=true", alias.getHostname());
-      throw invalid();
-    }
     return new Validated(alias, clientId, callback.get());
   }
 
@@ -350,12 +340,6 @@ public class CentralSignInService {
               return b;
             })
             .orElse(null);
-
-    // 3b. A session of an alias needs the token's `sid`: none opens while the target form is off.
-    // After step 3, so that the code presented is spent all the same (docs/LEDGER_*.md API-269).
-    if (!tokenSigner.isOidcForm()) {
-      return failure(origin, cookieNext, "oidc_form_off", "unavailable", domainId, ipAddress);
-    }
 
     // 4. The binding cookie.
     if (cookie == null) {
