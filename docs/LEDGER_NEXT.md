@@ -6,7 +6,7 @@ Index des **158 entrées ouvertes** et des 81 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-86 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+85 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (71) : ce qui reste à faire.
 
@@ -53,7 +53,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Couverture e2e Patrol — ce que les tests ne couvrent pas encore
 
-- [ ] **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : premier passage sur GitHub à voir · *recette*
+- [ ] **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : l'émulateur meurt sur GitHub, passage de nuit suspendu
 - [ ] **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès · *tests*
 
 ### Dépendances amont
@@ -373,7 +373,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil
 - **P2** [`MOB-135`](ledger/MOB/MOB-135.md) Refonte des écrans de détail : recette sur appareil de `MOB-134`
 - **P2** [`MOB-73`](ledger/MOB/MOB-73.md) Vérifier l'APK sur un Android sans Google Play Services
-- **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : premier passage sur GitHub à voir
 - **P2** [`MOB-20`](ledger/MOB/MOB-20.md) Performance
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
 - **P3** [`MOB-267`](ledger/MOB/MOB-267.md) Voyage dans l'app : une étape sans parcours prend une couleur de tracé, décalée du site
@@ -596,7 +595,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### En production (`prod`)
 
-- **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : premier passage sur GitHub à voir
+- **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : l'émulateur meurt sur GitHub, passage de nuit suspendu
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée

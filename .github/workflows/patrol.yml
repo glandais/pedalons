@@ -1,13 +1,15 @@
 name: Patrol
 
 # Les tests Patrol (mobile/patrol_test/) sur un émulateur Android, contre la même pile tribly-e2e que
-# e2e.yml. La nuit sur develop et à la main, jamais sur les PR, pour les mêmes raisons que lui
+# e2e.yml. À la main, jamais sur les PR, pour les mêmes raisons que lui
 # (docs/LEDGER_*.md AUD-3, MOB-37). Un workflow à part : les deux suites se lancent et échouent
 # séparément. Aucun secret : aucun de ces tests n'appelle le routeur facturé.
 on:
-  schedule:
-    # 03:47 UTC : après e2e.yml (02:17), hors de l'heure pile.
-    - cron: '47 3 * * *'
+  # Passage de nuit suspendu le 2026-12-18 : l'émulateur meurt au bout de quelques minutes sur les
+  # quatre lots (docs/LEDGER_*.md MOB-37). À remettre une fois un passage complet vu :
+  #   schedule:
+  #     # 03:47 UTC : après e2e.yml (02:17), hors de l'heure pile.
+  #     - cron: '47 3 * * *'
   workflow_dispatch:
 
 permissions:

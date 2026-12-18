@@ -48,8 +48,9 @@ stack's HTTP and mailpit ports. Plain HTTP to `localhost` is allowed by
 
 ### In CI
 
-`.github/workflows/patrol.yml` runs the suite on an Android emulator **every night on `develop`** and
-**on demand** (Actions › Patrol › Run workflow), never on pull requests. One job builds the stack's
+`.github/workflows/patrol.yml` runs the suite on an Android emulator **on demand** (Actions › Patrol ›
+Run workflow), never on pull requests; its nightly run is suspended until the emulator survives a whole
+shard (ledger `MOB-37`). One job builds the stack's
 images, then four GitHub-hosted runners each build their own APK, start the stack and an emulator
 (Pixel 7, API 36, x86_64, 4 cores) and run a quarter of the files. It uses no secret. iOS still runs
 on a workstation only.
@@ -65,7 +66,9 @@ bash tool/patrol_ci.sh list 1/4    # the files of a shard (build and test take t
   ignores that list.
 - **On a failure**, the shard uploads `patrol-report-<n>` for 14 days: Gradle's HTML report and JUnit
   files, the failed tests' screens (`screenshot_on_failure` in `pubspec.yaml`, local Android runs
-  included), Patrol's output, the logcat and the stack's logs.
+  included), Patrol's output, the logcat and the stack's logs. `host.txt` and `host-post-mortem.txt` hold the
+  runner's memory along the way and its kernel log at the end: an emulator that dies only shows as
+  `device offline` elsewhere.
 - **A shard that runs no test is red**, and Patrol is stopped after 55 minutes: past the job's own
   timeout GitHub would cancel it and publish nothing.
 - Nothing is retried: a flaky test shows.

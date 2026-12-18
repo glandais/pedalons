@@ -1,20 +1,31 @@
 ---
 id: MOB-37
-title: "Les tests Patrol la nuit sur un émulateur Android : premier passage sur GitHub à voir"
+title: "Les tests Patrol la nuit sur un émulateur Android : l'émulateur meurt sur GitHub, passage de nuit suspendu"
 status: open
 group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
-kind: recette
+kind: code
 priority: P2
 e2e: none
 recette: prod:todo
-verified: 2026-12-17
+verified: 2026-12-18
 ---
 
 ## Reste à faire
 
-`MOB-37` **Voir un premier passage sur GitHub.** Le workflow est écrit mais n'a jamais tourné : GitHub ne planifie et ne
-propose à la main que ce qui est sur `develop`. D'ici là, les tests Patrol ne tournent qu'en local. Une fois fusionné :
-Actions › Patrol › Run workflow, puis regarder ce que rien n'a pu prouver en local :
+`MOB-37` **L'émulateur du workflow meurt au bout de quelques minutes.** Premiers passages le 2026-12-18. Le matin, les
+quatre lots se sont arrêtés au démarrage de la pile, faute de clé Stadia (`OPS-87`, corrigé). Au second
+(run 50328646181), la pile et l'émulateur démarrent, puis l'émulateur passe `device offline` après 2 à 8 minutes sur
+les quatre lots : 15, 3, 14 et 1 tests verts, 33 sur 113, aucun échec d'un test. Chaque fois sur une page qui peut montrer une
+carte (parcours, sortie, sortie, annonce). Les mêmes tests passent le même jour sur le Pixel et le simulateur iOS,
+sauf `rich_editor_table_test` (`MOB-271`).
+
+Cause non établie : le rendu logiciel (`-gpu swiftshader_indirect`, le défaut de l'action) est le premier suspect, la
+mémoire du runner le second ; ni le logcat ni le journal du job ne tranchent. `patrol_ci.sh` relève depuis la mémoire
+de la machine (`host.txt`) et, en cas d'échec, les processus de l'émulateur et le journal du noyau
+(`host-post-mortem.txt`). À faire : lire ce relevé, corriger (autre rendu, ou émulateur moins gourmand), puis
+**remettre le passage de nuit**, suspendu dans `patrol.yml` en attendant.
+
+À regarder au premier passage complet :
 
 - **L'émulateur** : `/dev/kvm` ouvert, démarrage de l'image x86_64, tenue de ses quatre cœurs à côté de la pile, qui
   partage les quatre vCPU du runner.
@@ -31,7 +42,7 @@ Un passage vert ferme l'entrée. iOS n'est pas couvert : il faudrait un runner m
 
 ## Livré
 
-**Le workflow nocturne** (17 décembre 2026) — `.github/workflows/patrol.yml`, la nuit à 03:47 UTC et à la main, jamais
+**Le workflow nocturne** (17 décembre 2026) — `.github/workflows/patrol.yml`, écrit pour la nuit à 03:47 UTC (suspendu) et à la main, jamais
 sur les PR (comme `AUD-3`). Un job construit les images ; quatre jobs construisent chacun leur APK, démarrent la pile
 (`scripts/e2e.sh up`) et un émulateur (Pixel 7, API 36, `google_apis`, x86_64, 4 cœurs, 4 Go). Aucun secret, et la même
 vérification que `e2e.yml` avant tout démarrage : les mails vont à mailpit seulement.

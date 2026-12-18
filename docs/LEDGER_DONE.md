@@ -216,7 +216,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-40`](ledger/MOB/MOB-40.md) Un lien universel ouvrait l'app et Safari — 2026-10-02
 - [x] [`MOB-39`](ledger/MOB/MOB-39.md) Tags d'équipe dans l'application — 2026-10-01
 - [x] [`MOB-38`](ledger/MOB/MOB-38.md) Un jeton d'accès refusé, de bout en bout — 2026-09-30
-- [x] [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : premier passage sur GitHub à voir — en partie, le reste est ouvert
+- [x] [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : l'émulateur meurt sur GitHub, passage de nuit suspendu — en partie, le reste est ouvert
 - [x] [`MOB-36`](ledger/MOB/MOB-36.md) Écrans périphériques — 2026-09-29
 - [x] [`MOB-35`](ledger/MOB/MOB-35.md) Détail d'une sortie : participants et exports — 2026-09-29
 - [x] [`MOB-34`](ledger/MOB/MOB-34.md) Listes : pagination et filtres — 2026-09-29

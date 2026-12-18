@@ -75,8 +75,33 @@ count_executed() {
     awk '{ run += gsub(/<testcase[ >]/, ""); skipped += gsub(/<skipped/, "") } END { print run - skipped }'
 }
 
+# The runner's memory and its heaviest processes, every five seconds: what was left when the emulator
+# went away. Linux only, like the runner.
+watch_host() {
+  while true; do
+    date -u '+== %H:%M:%S'
+    free -m
+    ps -eo pid,stat,rss,pcpu,etimes,comm --sort=-rss | head -8 || true
+    sleep 5
+  done
+}
+
+# Whether the emulator is still there, and what the kernel says of it: a segfault, or the OOM killer.
+# adb only says « device offline » (docs/LEDGER_*.md MOB-37).
+host_post_mortem() {
+  date -u '+== %H:%M:%S'
+  echo "-- emulator processes"
+  pgrep -af 'qemu-system|emulator/emulator' || echo "none left"
+  echo "-- adb devices"
+  "$_e2e_adb" devices || true
+  echo "-- memory"
+  free -m
+  echo "-- kernel log"
+  sudo -n dmesg -T | tail -n 200 || true
+}
+
 test_shard() {
-  local status=0 executed logcat_pid adb
+  local status=0 executed logcat_pid host_pid="" adb
   read_targets "$1"
   command -v timeout >/dev/null || fail "no \`timeout\` command (GNU coreutils)"
   # The settings below, and the app uninstalled at the end, are for a throwaway device.
@@ -95,19 +120,26 @@ test_shard() {
 
   "${adb[@]}" logcat -v threadtime >"$LOG_DIR/logcat.txt" 2>&1 &
   logcat_pid=$!
+  if [[ "$(uname)" == Linux ]]; then
+    watch_host >"$LOG_DIR/host.txt" 2>&1 &
+    host_pid=$!
+  fi
 
   # --verbose: Patrol only prints Gradle's own errors (an APK that does not install) there.
   timeout --kill-after=2m "$TEST_TIMEOUT" bash e2e.sh --verbose "${TARGETS[@]}" 2>&1 |
     tee "$LOG_DIR/patrol.log" || status=$?
 
   if ((status != 0)); then
+    if [[ -n "$host_pid" ]]; then
+      host_post_mortem 2>&1 | tee "$LOG_DIR/host-post-mortem.txt" || true
+    fi
     # A frozen run never reaches Patrol's own pull of its screenshots.
     timeout 30 "${adb[@]}" exec-out screencap -p >"$LOG_DIR/last-screen.png" || true
     if [[ ! -d patrol_test/screenshots ]]; then
       timeout 60 "${adb[@]}" pull /sdcard/Download/screenshots "$LOG_DIR/screenshots" || true
     fi
   fi
-  kill "$logcat_pid" 2>/dev/null || true
+  kill "$logcat_pid" ${host_pid:+"$host_pid"} 2>/dev/null || true
 
   executed="$(count_executed)"
   echo "patrol_ci: shard $1 — $executed tests executed, $((${#TARGETS[@]} / 2)) files"
