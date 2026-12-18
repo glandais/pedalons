@@ -131,7 +131,9 @@ async function createServer() {
   })
 
   // Violation reports of the document policy, one log line each (server/cspReport.js).
-  mountCspReportRoute(app)
+  const cspReports = mountCspReportRoute(app)
+  // The counts of the window under way, on a deploy's SIGTERM as on a crash.
+  process.on('exit', () => cspReports.flush())
 
   // The map and push hosts of a config, for the document policy's connect-src. The generated raster
   // styles are read from the backend directly, as the SSR render reads everything else.

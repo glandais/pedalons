@@ -145,7 +145,10 @@ export function styleDocumentOrigins(style) {
  *   (`CYCLING_STYLE_SPRITE_ORIGIN`);
  * - the raster basemaps the backend wraps itself (`/api/map/styles/{id}.json`, loaded same-origin):
  *   their tile hosts are only in that document, so it is fetched, through `fetchStyle`, and kept
- *   for `ttlMs` — the styles are deployment configuration, the same for every tenant;
+ *   for `ttlMs` — the styles are deployment configuration, the same for every tenant. Nothing in the
+ *   config says that one changed, so the TTL is short: it is how long a page can still be rendered
+ *   without the hosts of a new map provider. A host that leaves a style stays allowed for
+ *   `retiredTtlMs`, as browsers keep asking it while they hold the previous document;
  * - the terrain TileJSON (its tiles assumed on the same host, as Mapterhorn's are);
  * - Firebase, when the config offers web push.
  *
@@ -158,16 +161,35 @@ export function styleDocumentOrigins(style) {
  */
 export function createConfigOriginResolver({
   fetchStyle,
-  ttlMs = 10 * 60_000,
-  failureTtlMs = 60_000,
+  ttlMs = 10_000,
+  // As short: a provider changes with a backend restart, precisely when a read can fail.
+  failureTtlMs = 10_000,
+  // The max-age of the style documents (CACHE_CONTROL in the backend's MapStyleResource): keep equal.
+  retiredTtlMs = 24 * 3600_000,
   now = Date.now,
   onError = () => {},
 }) {
   const cache = new Map()
-  // The origins of each generated style's last successful read: served again when a refetch fails,
-  // so a backend restart (a start-first deploy) does not blank the raster basemaps.
-  const lastGood = new Map()
+  // Per generated style, its origins → when each stops being allowed: never while the last successful
+  // read names it, `retiredTtlMs` after the read that no longer does. Served again when a refetch
+  // fails, so a backend restart (a start-first deploy) does not blank the raster basemaps.
+  const allowedUntil = new Map()
   let lastKnownOrigins = null
+
+  function remember(path, origins) {
+    const known = allowedUntil.get(path) ?? new Map()
+    for (const [origin, until] of known) {
+      if (until === Number.POSITIVE_INFINITY) known.set(origin, now() + retiredTtlMs)
+    }
+    for (const origin of origins) known.set(origin, Number.POSITIVE_INFINITY)
+    allowedUntil.set(path, known)
+  }
+
+  function allowedOrigins(path) {
+    const known = allowedUntil.get(path) ?? new Map()
+    for (const [origin, until] of known) if (until <= now()) known.delete(origin)
+    return [...known.keys()]
+  }
 
   function generatedStyleOrigins(path) {
     const hit = cache.get(path)
@@ -176,15 +198,14 @@ export function createConfigOriginResolver({
       .then(() => fetchStyle(path))
       .then(
         (style) => {
-          const origins = styleDocumentOrigins(style)
-          lastGood.set(path, origins)
+          remember(path, styleDocumentOrigins(style))
           cache.set(path, { promise, expiresAt: now() + ttlMs })
-          return origins
+          return allowedOrigins(path)
         },
         (err) => {
           onError(path, err)
           cache.set(path, { promise, expiresAt: now() + failureTtlMs })
-          return lastGood.get(path) ?? []
+          return allowedOrigins(path)
         }
       )
     // Concurrent requests share the fetch in flight.
