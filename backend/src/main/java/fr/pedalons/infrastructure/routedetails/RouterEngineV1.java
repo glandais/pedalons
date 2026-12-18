@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The wire records of {@code POST /v1/router/route} of osm-route-details, api 1.15 (plan
- * docs/plans/2026-11-23-itineraire-velo-osm.md §5). Only what Pédalons reads or sends; unknown keys
+ * docs/plans/archive/2026-11-23-itineraire-velo-osm.md §5). Only what Pédalons reads or sends; unknown keys
  * are ignored.
  */
 public final class RouterEngineV1 {

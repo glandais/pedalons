@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Replaces {@link RouterEngineGateway} in every {@code @QuarkusTest} (plan
- * docs/plans/2026-11-23-itineraire-velo-osm.md, lot 3): no backend test reaches osm-route-details.
+ * docs/plans/archive/2026-11-23-itineraire-velo-osm.md, lot 3): no backend test reaches osm-route-details.
  * It overrides the two seams, {@link #offered} (the capabilities) and {@link #send} (the bytes), so
  * that the JSON, the headers and the problems of RFC 9457 still run as in production.
  *

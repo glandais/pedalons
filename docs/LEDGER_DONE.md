@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **977 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
+Index des **978 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -642,6 +642,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-220`](ledger/API/API-220.md) Le backend tourne sur Quarkus 4 et Jackson 3 — 2026-11-25
 - [x] [`API-219`](ledger/API/API-219.md) Le backend ne dépend plus de hypersistence-utils — 2026-10-20
 - [x] [`API-218`](ledger/API/API-218.md) Les sélecteurs de parcours n'offrent plus les parcours supprimés — 2026-11-25
+- [x] [`API-217`](ledger/API/API-217.md) Calcul d'itinéraire vélo par le moteur du générateur, en option du planificateur — 2026-12-18
 - [x] [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées — en partie, le reste est ouvert
 - [x] [`API-215`](ledger/API/API-215.md) Générateur : consigne de part de chemins en gravel et VTT, contrat 16.3.0 — 2026-11-23
 - [x] [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours — en partie, le reste est ouvert

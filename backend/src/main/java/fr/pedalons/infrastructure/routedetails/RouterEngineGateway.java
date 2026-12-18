@@ -15,7 +15,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * The point to point engine of osm-route-details (api 1.15, {@code POST /v1/router/route}) for the
- * route planner (plan docs/plans/2026-11-23-itineraire-velo-osm.md, lot 3). It rides on {@link
+ * route planner (plan docs/plans/archive/2026-11-23-itineraire-velo-osm.md, lot 3). It rides on {@link
  * RouteGeneratorGateway}: same url, same namespace key, same problems of RFC 9457, same {@code
  * Ord-Team} header. A call without a team carries neither header (the engine then routes on the
  * common taste); the key is only read when there is a team.

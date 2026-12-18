@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **158 entrées ouvertes** et des 85 entrées écartées. Chaque entrée a son fichier
+Index des **159 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -227,8 +227,9 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet) (M) · *recette*
 - [ ] **P2** [`API-231`](ledger/API/API-231.md) Retouche par l'itinéraire du moteur : raccourcir sans la borne de 1,05 et déplacer l'arrivée au cap imposé (lot 7) (M)
-- [ ] **P2** [`API-217`](ledger/API/API-217.md) Calcul d'itinéraire vélo par le moteur du générateur, en option du planificateur (L)
 - [ ] **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52` (L) · *recette*
+- [ ] **P3** [`API-296`](ledger/API/API-296.md) Itinéraire du moteur : temps au P90, VTT, comparaison avec Stadia et goût d'équipe à mesurer (M)
+- [ ] **P3** [`API-294`](ledger/API/API-294.md) Données de routage dans le graphe du moteur : barrières, feux, restrictions de virage, vitesses, bacs (lot 6) (L)
 - [ ] **P3** [`API-282`](ledger/API/API-282.md) Montées vers une station ou un village, et versant d'une montée (S)
 - [ ] **P3** [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours (S) · *externe*
 - [ ] **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web (S) · *recette*
@@ -663,6 +664,7 @@ identifiant.
 - [`WEB-10`](ledger/WEB/WEB-10.md) Minimum de 44 px sur les boutons web
 - [`WEB-9`](ledger/WEB/WEB-9.md) Gabarits tactiles portés au web
 - [`WEB-8`](ledger/WEB/WEB-8.md) Scroll infini côté web
+- [`API-295`](ledger/API/API-295.md) Typologie de la page d'un parcours tirée du graphe du moteur au lieu des tuiles VersaTiles (lot 8)
 - [`API-248`](ledger/API/API-248.md) Le numéro d'un modèle est consommé dès le brouillon, et la création d'une sortie n'est pas idempotente
 - [`API-205`](ledger/API/API-205.md) Finir le générateur Java d'équipe
 - [`API-192`](ledger/API/API-192.md) Les étapes de voyage dans l'app Garmin

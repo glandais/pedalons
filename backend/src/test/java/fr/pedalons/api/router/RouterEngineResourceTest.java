@@ -41,7 +41,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The planner's second engine (plan docs/plans/2026-11-23-itineraire-velo-osm.md, lot 3): {@code
+ * The planner's second engine (plan docs/plans/archive/2026-11-23-itineraire-velo-osm.md, lot 3): {@code
  * engine = PEDALONS} on {@code POST /api/router}, the silent fallback on Stadia Maps and {@code
  * GET /api/router/engines}. Neither Stadia Maps nor osm-route-details is reached: both are fakes.
  */

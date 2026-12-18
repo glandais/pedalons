@@ -1,11 +1,22 @@
 # Calcul d'itinéraire vélo par le moteur du générateur
 
-Écrit le 23 novembre 2026. **État : décidé le 23 novembre 2026 (§11) ; lots 1 à 5 et 1 bis livrés (§10 bis),
-moteur `1.17.1` en service et recette faite le 24 novembre 2026 (`OPS-68`) ; restent la suite e2e
-(`WEB-198`) et les lots 6, 7 et 8.** Ledger `API-217`.
-Suite de [`2026-11-15-generateur-parcours-osm.md`](2026-11-15-generateur-parcours-osm.md) (`API-207`) :
+Écrit le 23 novembre 2026. **Archivé le 18 décembre 2026**, avec `API-217` clos : lots 1 à 5 et 1 bis
+livrés (§10 bis), moteur `1.17.1` en service et recette faite le 24 novembre 2026 (`OPS-68`), e2e du
+site verts (`WEB-198`). Ce qui restait a quitté le plan ce jour-là, et c'est
+[`LEDGER_NEXT.md`](../../LEDGER_NEXT.md) qui fait foi :
+
+| Reste | Entrée | Sort |
+|---|---|---|
+| Lot 6, données de routage (§9) | `API-294` | Ouvert, P3 |
+| Lot 7, retouche (§8) | `API-231` | Ouvert, inchangé ; sa conception est au §8 ici |
+| Lot 8, typologie par le graphe (§9) | `API-295` | Écarté |
+| Ce que le banc n'a pas mesuré (§10 bis, §12) et D5 (§11) | `API-296` | Ouvert, P3 |
+
+Les lots 2 à 5 et 1 bis, dits « non commités » au §10 bis, ont été commités et publiés depuis. Le
+texte ci-dessous est figé au 24 novembre 2026.
+Suite de [`2026-11-15-generateur-parcours-osm.md`](../2026-11-15-generateur-parcours-osm.md) (`API-207`) :
 même moteur (osm-route-details, crate `ord-loops`), même passerelle côté Pédalons. Recoupe
-[`2026-11-22-retouche-parcours.md`](2026-11-22-retouche-parcours.md) (`API-212`), §8 ici.
+[`2026-11-22-retouche-parcours.md`](../2026-11-22-retouche-parcours.md) (`API-212`), §8 ici.
 
 Ce qui est marqué **(lu)** a été relu dans le code le 23 novembre 2026 (osm-route-details `1.15.1`,
 contrat Pédalons `16.3.0`, Valhalla `src/sif/bicyclecost.cc`) ; **(mesuré)** renvoie à un relevé
