@@ -321,15 +321,18 @@ double drawerProfileHeight(BuildContext context) =>
 /// Le bouton « Légende » d'un plein écran et son panneau, au ton du fond :
 /// les [traces] d'une carte qui en a plusieurs, puis ce qui les colore. `null`
 /// sans rien à expliquer. Masquer l'unique tracé d'une carte n'a pas de sens :
-/// en dessous de deux, pas de liste.
+/// en dessous de deux, pas de liste — sauf avec [minTraces] à 1, quand les
+/// [traces] ne sont que les **autres** tracés, celui de la vue restant
+/// toujours dessiné (la vue d'une étape d'un voyage, ledger `MOB-261`).
 PdlMapLegend? traceMapLegend(
   TraceLegendContent? content,
   MapTone tone, {
   List<TraceOption> traces = const <TraceOption>[],
   ValueChanged<String>? onTraceToggle,
   List<TraceLayerOption> layers = const <TraceLayerOption>[],
+  int minTraces = 2,
 }) {
-  final bool several = traces.length > 1 && onTraceToggle != null;
+  final bool several = traces.length >= minTraces && onTraceToggle != null;
   if (!several && content == null && layers.isEmpty) return null;
   return PdlMapLegend(
     label: 'map.legend.title'.tr(),

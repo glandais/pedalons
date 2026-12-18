@@ -18,13 +18,23 @@ import '../../../../core/units/unit_system.dart';
 import '../../../../keys.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
+import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/route_wind.dart';
 import '../../../routes/domain/trace_legend.dart';
+import '../../../routes/domain/track_key.dart';
+import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/presentation/widgets/drawer_cursor.dart';
+import '../../../routes/presentation/widgets/route_climb_overlay.dart';
 import '../../../routes/presentation/widgets/route_color_mode_switch.dart';
+import '../../../routes/presentation/widgets/route_cursor_controller.dart';
+import '../../../routes/presentation/widgets/route_map.dart'
+    show RouteMapEndpoints;
 import '../../../routes/presentation/widgets/trace_legend.dart';
 import '../../../routes/presentation/widgets/trace_profile.dart';
+import '../../../routes/presentation/widgets/waypoint_selection.dart';
+import '../../../routes/presentation/widgets/waypoint_sheet.dart';
+import '../../../routes/providers/route_elevation_provider.dart';
 import '../../domain/trip_weather_map.dart';
 import '../../providers/trip_detail_provider.dart';
 import '../../providers/trip_elevation_provider.dart';
@@ -66,6 +76,21 @@ import 'trip_profile.dart';
 /// chacune ([hiddenTripStagesProvider]), puis additionne en Météo les parts de
 /// celles qui ont une prévision ; le tiroir « Profil » déroule tout le voyage
 /// ([TripProfile]), comme la page.
+///
+/// **Avec [focusStage]** — l'étape choisie sur la page du voyage (ledger
+/// `MOB-261`, plan `2026-12-18-voyage-etapes-app.md` §3) —, la carte montre
+/// l'étape comme la page d'un parcours : son tracé au calque choisi
+/// ([tripStageColorModes], Pente par défaut ; Revêtement avec ses tirets,
+/// Météo et Difficulté sur son seul leg), ses bornes hors Météo et Difficulté,
+/// ses points ([tripWaypointSelectionProvider]), ses montées, ses pastilles de
+/// vent à l'heure de sa zone, et le réticule de [cursor], partagé avec le
+/// profil. Les autres étapes sont absentes, sauf cochées dans la légende
+/// ([shownTripStagesProvider]), alors en bleu neutre. Pas de pilule : la barre
+/// de la page nomme l'étape. La carte se cadre sur le tracé de l'étape (sa
+/// géométrie, `TripTracksState.geometryOf`, y compris au-delà du plafond) ;
+/// sous elle, `RouteColorModeSwitch` (`keys.trip.stageMapColorBy`). Une
+/// étape **sans parcours** laisse toutes les étapes visibles en bleu neutre,
+/// cadrées sur l'emprise du voyage, sans interrupteur ni profil.
 class TripMap extends ConsumerWidget {
   const TripMap({
     super.key,
@@ -73,6 +98,10 @@ class TripMap extends ConsumerWidget {
     required this.trip,
     required this.selectedStageId,
     required this.onSelect,
+    this.focusStage,
+    this.onStageTapped,
+    this.onOpenLayer,
+    this.cursor,
     this.fullscreen = false,
   });
 
@@ -80,6 +109,24 @@ class TripMap extends ConsumerWidget {
   final TripDto trip;
   final String? selectedStageId;
   final ValueChanged<String> onSelect;
+
+  /// L'étape que la page montre (sa vue, ledger `MOB-261`) ; `null` sur
+  /// « Tous ».
+  final TripStageDto? focusStage;
+
+  /// Sur la vue d'une étape ([focusStage]), le toucher d'un autre tracé : son
+  /// étape. Pas en plein écran, figé au push : la vue changerait dessous.
+  final ValueChanged<TripStageDto>? onStageTapped;
+
+  /// Sur « Tous », un calque d'un parcours (Pente, Revêtement) choisi sous la
+  /// carte ouvre une étape dans ce calque. Reçu ici, branché à l'interrupteur
+  /// au lot 5 du plan (`TripMapColorBy` y gagne `grade` et `surface`).
+  final void Function(TripStageDto stage, RouteColorBy mode)? onOpenLayer;
+
+  /// Le réticule de l'étape montrée, partagé avec son profil, ses montées et
+  /// la frise météo de la page ; ignoré sur « Tous ». En plein écran sans lui,
+  /// la carte tient le sien.
+  final RouteCursorController? cursor;
 
   /// Vrai dans la page plein écran, que ce widget construit lui-même : la
   /// carte y prend la page, sans titre ni légende. Le plein écran reconstruit
@@ -93,8 +140,22 @@ class TripMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Encastrée, la carte n'a pas de tiroir, donc pas de réticule à suivre.
-    if (!fullscreen) return _build(context, ref, null, null);
+    final TripStageDto? focus = focusStage;
+    // Encastrée, la même enveloppe sur « Tous » et sur une étape : changer de
+    // vue ne recrée pas la vue native. Elle tient le contrôleur qui pousse le
+    // réticule de l'étape à la carte, sans reconstruire l'arbre.
+    if (!fullscreen || focus != null) {
+      final RouteDetailDto? route = _focusRoute(ref);
+      return _StageCursor(
+        cursor: route == null ? null : cursor,
+        // En plein écran sans réticule reçu, celui de la carte.
+        ownLines: fullscreen && route != null ? routeLinesOf(route) : null,
+        builder: (
+          PdlMapController controller,
+          RouteCursorController? stageCursor,
+        ) => _build(context, ref, controller, null, stageCursor),
+      );
+    }
     final TripElevation? profile = ref
         .watch(tripElevationProvider(tripKey))
         .value;
@@ -105,7 +166,18 @@ class TripMap extends ConsumerWidget {
             (start: s.start, route: s.route),
       ],
       builder: (PdlMapController controller, ValueNotifier<double?>? cursor) =>
-          _build(context, ref, controller, cursor),
+          _build(context, ref, controller, cursor, null),
+    );
+  }
+
+  /// La géométrie de l'étape montrée, du lot ou chargée à la demande ; `null`
+  /// sur « Tous », pour une étape sans parcours ou tant qu'elle n'est pas là.
+  RouteDetailDto? _focusRoute(WidgetRef ref) {
+    final String? slug = focusStage?.route?.slug;
+    if (slug == null) return null;
+    return ref.watch(
+      tripTracksProvider(tripKey)
+          .select((TripTracksState s) => s.geometryOf(slug)),
     );
   }
 
@@ -114,7 +186,11 @@ class TripMap extends ConsumerWidget {
     WidgetRef ref,
     PdlMapController? controller,
     ValueNotifier<double?>? cursor,
+    RouteCursorController? stageCursor,
   ) {
+    if (focusStage case final TripStageDto focus) {
+      return _buildFocus(context, ref, focus, controller, stageCursor);
+    }
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final Brightness brightness = Theme.of(context).brightness;
@@ -189,38 +265,11 @@ class TripMap extends ConsumerWidget {
 
     final Widget? hero = resolved == null
         ? null
-        : PdlMapHero(
-            tone: tone,
-            height: fullscreen ? null : mapHeight,
-            isFullscreen: fullscreen,
-            // Encastrée, une vignette : « Agrandir » seul, les couches se
-            // règlent en plein écran (ledger `docs/LEDGER_*.md MOB-129`).
-            vignette: !fullscreen,
-            fullscreenBuilder: fullscreen
-                ? null
-                : (BuildContext context) => TripMap(
-                    tripKey: tripKey,
-                    trip: trip,
-                    selectedStageId: selectedStageId,
-                    onSelect: onSelect,
-                    fullscreen: true,
-                  ),
-            labels: PdlMapHeroLabels(
-              enterFullscreen: 'map.enlarge'.tr(),
-              exitFullscreen: 'map.exitFullscreen'.tr(),
-              chooseBackground: 'map.chooseBackground'.tr(),
-              backgroundSheetTitle: 'map.background'.tr(),
-              hillshade: 'map.hillshade'.tr(),
-            ),
-            styles: servedMapStyleOptions(ref),
-            switches: servedLightMapSwitch(ref, brightness),
-            hillshadeEnabled: servedHillshadeEnabled(ref),
-            hillshadeHint: servedHillshadeHint(context, ref),
-            onHillshadeChanged: (bool on) =>
-                ref.read(hillshadeEnabledProvider.notifier).set(on),
-            selectedStyleId: resolved.selectedId,
-            onStyleSelected: (String id) =>
-                ref.read(mapStyleIdProvider.notifier).select(id),
+        : _hero(
+            context,
+            ref,
+            resolved,
+            mapHeight: mapHeight,
             // Les étapes à cocher puis, en Météo, la légende du vent, derrière
             // le bouton (ledgers `MOB-223`, `MOB-224`).
             legend: fullscreen
@@ -292,41 +341,45 @@ class TripMap extends ConsumerWidget {
                                 : PdlColorTrackShape.legend,
                           ),
                   ),
-            mapBuilder: (BuildContext context) => _native(
-              PdlMap(
-                tone: tone,
-                controller: controller,
-                kmMarkers: kmMarkers,
-                markers: weatherMarkers,
-                revealTappedMarker: fullscreen,
-                onMarkerTapped: weatherMarkers.isEmpty
-                    ? null
-                    : (String id) =>
-                          _openMarker(context, id, stages, windLegs, units),
-                hillshade: servedHillshade(context, ref),
-                styleUrl: resolved.url,
-                credit: servedMapCredit(resolved),
-                scale: servedMapScale(ref),
-                // Encastrée dans la page qui défile : ni déplacement ni zoom hors
-                // plein écran. Le tap choisit une autre étape et, partout ailleurs,
-                // ouvre le plein écran (ledger `docs/LEDGER_*.md MOB-227`).
-                interactive: fullscreen,
-                onUnclaimedTap: fullscreen
-                    ? null
-                    : () => PdlMapHero.openFullscreen(context),
-                tracks: mapTracks,
-                start: _point(visible.firstOrNull?.startPlace),
-                end: _point(visible.lastOrNull?.endPlace),
-                initialCenter: _defaultCenter(ref),
-                // L'emprise servie, jamais une boîte recalculée sur les sommets
-                // déjà chargés : elle arrive avec le premier lot et couvre les
-                // étapes encore en vol, là où la seconde recadrait la carte à
-                // chaque étape qui atterrissait.
-                fitBox: _fitBox(tracks.extent) ?? PdlMapBox.ofTracks(mapTracks),
-                selectedTrackId: selectedStageId,
-                onTrackSelected: (String? id) {
-                  if (id != null) onSelect(id);
-                },
+            mapBuilder: (BuildContext context) => _withSelection(
+              ref,
+              (WaypointSelection? _) => _native(
+                PdlMap(
+                  tone: tone,
+                  controller: controller,
+                  kmMarkers: kmMarkers,
+                  markers: weatherMarkers,
+                  revealTappedMarker: fullscreen,
+                  onMarkerTapped: weatherMarkers.isEmpty
+                      ? null
+                      : (String id) =>
+                            _openMarker(context, id, stages, windLegs, units),
+                  hillshade: servedHillshade(context, ref),
+                  styleUrl: resolved.url,
+                  credit: servedMapCredit(resolved),
+                  scale: servedMapScale(ref),
+                  // Encastrée dans la page qui défile : ni déplacement ni zoom hors
+                  // plein écran. Le tap choisit une autre étape et, partout ailleurs,
+                  // ouvre le plein écran (ledger `docs/LEDGER_*.md MOB-227`).
+                  interactive: fullscreen,
+                  onUnclaimedTap: fullscreen
+                      ? null
+                      : () => PdlMapHero.openFullscreen(context),
+                  tracks: mapTracks,
+                  start: _point(visible.firstOrNull?.startPlace),
+                  end: _point(visible.lastOrNull?.endPlace),
+                  initialCenter: _defaultCenter(ref),
+                  // L'emprise servie, jamais une boîte recalculée sur les sommets
+                  // déjà chargés : elle arrive avec le premier lot et couvre les
+                  // étapes encore en vol, là où la seconde recadrait la carte à
+                  // chaque étape qui atterrissait.
+                  fitBox:
+                      _fitBox(tracks.extent) ?? PdlMapBox.ofTracks(mapTracks),
+                  selectedTrackId: selectedStageId,
+                  onTrackSelected: (String? id) {
+                    if (id != null) onSelect(id);
+                  },
+                ),
               ),
             ),
           );
@@ -618,6 +671,518 @@ class TripMap extends ConsumerWidget {
         ),
   ];
 
+  /// La coquille de la carte, **la même sur « Tous » et sur une étape** :
+  /// seuls la légende, le tiroir, la pilule et la carte changent d'une vue à
+  /// l'autre, si bien que le `PdlMap` dessous reste le même élément.
+  PdlMapHero _hero(
+    BuildContext context,
+    WidgetRef ref,
+    ResolvedMapStyle resolved, {
+    required double mapHeight,
+    required PdlMapLegend? legend,
+    required Widget? bottomLayer,
+    required Widget? pill,
+    required WidgetBuilder mapBuilder,
+  }) {
+    final Brightness brightness = Theme.of(context).brightness;
+    return PdlMapHero(
+      tone: resolved.tone,
+      height: fullscreen ? null : mapHeight,
+      isFullscreen: fullscreen,
+      // Encastrée, une vignette : « Agrandir » seul, les couches se
+      // règlent en plein écran (ledger `docs/LEDGER_*.md MOB-129`).
+      vignette: !fullscreen,
+      // Le plein écran est figé au push : la vue d'alors, son réticule.
+      fullscreenBuilder: fullscreen
+          ? null
+          : (BuildContext context) => TripMap(
+              tripKey: tripKey,
+              trip: trip,
+              selectedStageId: selectedStageId,
+              onSelect: onSelect,
+              focusStage: focusStage,
+              onOpenLayer: onOpenLayer,
+              cursor: cursor,
+              fullscreen: true,
+            ),
+      labels: PdlMapHeroLabels(
+        enterFullscreen: 'map.enlarge'.tr(),
+        exitFullscreen: 'map.exitFullscreen'.tr(),
+        chooseBackground: 'map.chooseBackground'.tr(),
+        backgroundSheetTitle: 'map.background'.tr(),
+        hillshade: 'map.hillshade'.tr(),
+      ),
+      styles: servedMapStyleOptions(ref),
+      switches: servedLightMapSwitch(ref, brightness),
+      hillshadeEnabled: servedHillshadeEnabled(ref),
+      hillshadeHint: servedHillshadeHint(context, ref),
+      onHillshadeChanged: (bool on) =>
+          ref.read(hillshadeEnabledProvider.notifier).set(on),
+      selectedStyleId: resolved.selectedId,
+      onStyleSelected: (String id) =>
+          ref.read(mapStyleIdProvider.notifier).select(id),
+      legend: legend,
+      bottomLayer: bottomLayer,
+      pill: pill,
+      mapBuilder: mapBuilder,
+    );
+  }
+
+  /// Écoute le point choisi ([tripWaypointSelectionProvider]) : seule la carte
+  /// se reconstruit quand il change. Sur « Tous » aussi, qui n'a pas de points,
+  /// pour que la carte garde la même place dans l'arbre d'une vue à l'autre.
+  Widget _withSelection(
+    WidgetRef ref,
+    Widget Function(WaypointSelection? picked) builder,
+  ) => ValueListenableBuilder<WaypointSelection?>(
+    valueListenable: ref.watch(tripWaypointSelectionProvider(tripKey)),
+    builder: (BuildContext context, WaypointSelection? picked, _) =>
+        builder(picked),
+  );
+
+  // ── La vue d'une étape (ledger `MOB-261`) ───────────────────────────────
+
+  /// La carte de [focus], choisie sur la page du voyage : son tracé au calque,
+  /// ou, sans parcours, toutes les étapes en bleu neutre. [stageCursor] est le
+  /// réticule de l'étape (celui de [cursor], ou celui que la carte tient en
+  /// plein écran).
+  Widget _buildFocus(
+    BuildContext context,
+    WidgetRef ref,
+    TripStageDto focus,
+    PdlMapController? controller,
+    RouteCursorController? stageCursor,
+  ) {
+    if (!shows(trip)) return const SizedBox.shrink();
+    final PdlColors c = context.pdl;
+    final PdlTypography t = context.pdlText;
+    final Brightness brightness = Theme.of(context).brightness;
+    final ResolvedMapStyle? resolved = ref
+        .watch(mapStyleProvider(brightness))
+        .value;
+    final TripTracksState tracks = ref.watch(tripTracksProvider(tripKey));
+    final List<TripStageDto> stages = trip.orderedStages;
+    final double mapHeight = PdlMetrics.detailMapHeight(
+      MediaQuery.sizeOf(context).height,
+    );
+    final MapTone tone = resolved?.tone ?? MapTone.light;
+    final MapPalette palette = MapPalette.of(tone);
+    final UnitSystem units = ref.watch(unitSystemProvider);
+
+    final String? slug = focus.route?.slug;
+    final RouteDetailDto? route = slug == null ? null : tracks.geometryOf(slug);
+    final TripRouteKey? trackKey = slug == null
+        ? null
+        : TripRouteKey(
+            teamSlug: tripKey.teamSlug,
+            tripSlug: tripKey.tripSlug,
+            routeSlug: slug,
+          );
+
+    // Le calque de l'étape, partagé avec « Tous » et son profil (ledger
+    // `MOB-105`) : un mode qu'elle n'offre pas se lit comme la pente.
+    final TripWeatherDto? weather = watchTripMapWeather(ref, tripKey, trip);
+    final Map<String, WeatherLegDto> windLegs = tripMapWindLegs(trip, weather);
+    final List<RouteColorBy> modes = tripStageColorModes(
+      focus,
+      route,
+      windLegs,
+    );
+    final RouteColorBy colorBy = resolveRouteColorBy(
+      ref.watch(tripMapColorModeProvider(tripKey)),
+      modes,
+    );
+    final WeatherLegDto? leg = windLegs[focus.id];
+    final WeatherLegDto? windLeg = colorBy.usesWind ? leg : null;
+
+    // Les autres étapes cochées dans la légende ; sans parcours, toutes.
+    final Set<String> shown = slug == null
+        ? const <String>{}
+        : ref.watch(shownTripStagesProvider(tripKey));
+    final List<PdlMapTrack> others = <PdlMapTrack>[
+      for (final TripStageDto s in stages)
+        if (s.id != focus.id && (slug == null || shown.contains(s.id)))
+          if (tracks.geometries[s.route?.slug] case final RouteDetailDto r)
+            PdlMapTrack(
+              id: s.id,
+              lines: routeLinesOf(r),
+              color: palette.slopeNeutral,
+              label: s.name,
+            ),
+    ];
+
+    // Ses montées, sous son tracé (ledger `MOB-266`), sur la clé de sa
+    // géométrie : la même que celle de son profil et de sa liste.
+    final RouteClimbOverlay climbs = route == null || trackKey == null
+        ? RouteClimbOverlay.none
+        : watchRouteClimbOverlay(
+            context,
+            ref,
+            route: route.shown,
+            trackKey: trackKey,
+            palette: palette,
+          );
+    final PdlMapTrack? own = route == null
+        ? null
+        : PdlMapTrack(
+            id: focus.id,
+            lines: routeLinesOf(route),
+            color: palette.slopeNeutral,
+            label: focus.name,
+            segmentColors: routeLayerSegmentColors(
+              route,
+              colorBy,
+              windLeg: windLeg,
+              palette: palette,
+            ),
+            dashedSegments: colorBy == RouteColorBy.surface
+                ? surfaceSegmentDashes(route.tracks)
+                : null,
+          );
+    // L'étape est dessinée **en dernier** : MapLibre n'a pas de `zIndex`.
+    final List<PdlMapTrack> mapTracks = <PdlMapTrack>[
+      ...others,
+      ...climbs.tracks,
+      ?own,
+    ];
+
+    final List<PdlMapMarker> weatherMarkers = route != null && windLeg != null
+        ? weatherMarkersOnRoute(
+            route.shown,
+            windLeg,
+            units: units,
+            timezone: focus.timezone,
+            idPrefix: _markerPrefix(focus),
+          )
+        : const <PdlMapMarker>[];
+    // Ses bornes, hors Météo et Difficulté où les pastilles prennent la place.
+    final List<PdlKmMarker> kmMarkers = route == null || windLeg != null
+        ? const <PdlKmMarker>[]
+        : _routeKmMarkers(route, units);
+    final List<WaypointDto> waypoints =
+        route?.waypoints ?? const <WaypointDto>[];
+    final WaypointSelectionController selection = ref.watch(
+      tripWaypointSelectionProvider(tripKey),
+    );
+
+    // Cadrée sur son tracé ; sans lui (pas de parcours, ou pas encore là),
+    // sur l'emprise du voyage (§7, point 3).
+    final PdlMapBox? fitBox = own != null
+        ? _ownBox(route!, own)
+        : _fitBox(tracks.extent) ?? PdlMapBox.ofTracks(mapTracks);
+
+    final bool failed =
+        slug != null &&
+        (tracks.failed.contains(slug) || tracks.onDemandFailed.contains(slug));
+
+    final Widget? hero = resolved == null
+        ? null
+        : _hero(
+            context,
+            ref,
+            resolved,
+            mapHeight: mapHeight,
+            legend: fullscreen && trackKey != null
+                ? traceMapLegend(
+                    route == null
+                        ? null
+                        : traceLegendOf(
+                            colorBy,
+                            route.shown,
+                            windLeg: leg,
+                            attribution: weather?.attribution,
+                          ),
+                    tone,
+                    traces: _otherTraces(stages, focus, tracks, shown, palette),
+                    onTraceToggle: (String id) {
+                      final StateController<Set<String>> s = ref.read(
+                        shownTripStagesProvider(tripKey).notifier,
+                      );
+                      s.state = TraceOption.toggled(s.state, id);
+                    },
+                    // L'étape reste dessinée : une seule autre se coche aussi.
+                    minTraces: 1,
+                    layers: <TraceLayerOption>[
+                      ?climbs.legendOption(ref, trackKey),
+                    ],
+                  )
+                : null,
+            bottomLayer: fullscreen && route != null && trackKey != null
+                ? _focusDrawer(
+                    ref,
+                    route,
+                    trackKey,
+                    modes: modes,
+                    colorBy: colorBy,
+                    windLeg: leg,
+                    cursor: stageCursor,
+                    selection: selection,
+                  )
+                : null,
+            pill: null,
+            mapBuilder: (BuildContext context) => _withSelection(
+              ref,
+              (WaypointSelection? picked) => _native(
+                PdlMap(
+                  tone: tone,
+                  controller: controller,
+                  waypoints: mapWaypointsOf(waypoints),
+                  focusedWaypoint: picked?.focus,
+                  onWaypointTapped: (String key) {
+                    final WaypointDto? w = waypointByKey(waypoints, key);
+                    if (w == null) return;
+                    openWaypoint(
+                      context,
+                      w,
+                      selection,
+                      key,
+                      units: ref.read(unitSystemProvider),
+                    );
+                  },
+                  kmMarkers: kmMarkers,
+                  markers: <PdlMapMarker>[...weatherMarkers, ...climbs.markers],
+                  revealTappedMarker: fullscreen,
+                  onMarkerTapped:
+                      weatherMarkers.isEmpty && climbs.markers.isEmpty
+                      ? null
+                      : (String id) => _tapFocusMarker(
+                          context,
+                          ref,
+                          id,
+                          focus,
+                          route,
+                          trackKey,
+                          windLegs,
+                          units,
+                          controller,
+                        ),
+                  onHighlightTapped:
+                      !fullscreen || climbs.tracks.isEmpty || route == null
+                      ? null
+                      : (String id) {
+                          final int? n = RouteClimbOverlay.trackNumber(id);
+                          if (n == null) return;
+                          openRouteClimbOnMap(
+                            context,
+                            ref,
+                            route: route.shown,
+                            trackKey: trackKey,
+                            number: n,
+                            fitController: controller,
+                          );
+                        },
+                  // Plein écran : un toucher sur le tracé y pose le réticule.
+                  onMapTapped: fullscreen && stageCursor != null
+                      ? (double lon, double lat) => stageCursor.moveTo(
+                          stageCursor.distanceNear(lon, lat),
+                        )
+                      : null,
+                  hillshade: servedHillshade(context, ref),
+                  styleUrl: resolved.url,
+                  credit: servedMapCredit(resolved),
+                  scale: servedMapScale(ref),
+                  interactive: fullscreen,
+                  onUnclaimedTap: fullscreen
+                      ? null
+                      : () => PdlMapHero.openFullscreen(context),
+                  tracks: mapTracks,
+                  start: route == null
+                      ? _point(stages.firstOrNull?.startPlace)
+                      : _point(focus.startPlace) ?? route.shown.firstPoint,
+                  end: route == null
+                      ? _point(stages.lastOrNull?.endPlace)
+                      : _point(focus.endPlace) ?? route.shown.lastPoint,
+                  initialCenter: _defaultCenter(ref),
+                  fitBox: fitBox,
+                  selectedTrackId: own == null ? null : focus.id,
+                  onTrackSelected: fullscreen || onStageTapped == null
+                      ? null
+                      : (String? id) => _tapFocusTrack(context, id, focus),
+                ),
+              ),
+            ),
+          );
+
+    if (fullscreen) return hero ?? const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SizedBox(
+          height: mapHeight,
+          child:
+              hero ??
+              PdlSkeleton(height: mapHeight, borderRadius: PdlRadii.mdAll),
+        ),
+        // L'interrupteur de la carte, de son plein écran et du profil
+        // (ledger `MOB-105`) ; une étape sans parcours n'en a pas.
+        if (slug != null && modes.length > 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              PdlSpacing.section,
+              PdlSpacing.chipGap,
+              PdlSpacing.section,
+              0,
+            ),
+            child: RouteColorModeSwitch(
+              key: keys.trip.stageMapColorBy,
+              modes: modes,
+              value: colorBy,
+              onChanged: (RouteColorBy v) =>
+                  ref.read(tripMapColorModeProvider(tripKey).notifier).state =
+                      v,
+            ),
+          ),
+        if (failed)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Row(
+              children: <Widget>[
+                Icon(PdlIcons.info, size: 15, color: c.textDimmed),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text('trips.missingTracks'.plural(1), style: t.xs),
+                ),
+                PdlButton(
+                  label: 'common.retry'.tr(),
+                  variant: PdlButtonVariant.text,
+                  size: PdlButtonSize.sm,
+                  onPressed: ref
+                      .read(tripTracksProvider(tripKey).notifier)
+                      .retryFailed,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// La boîte du tracé de l'étape, mémorisée par géométrie : la calculer
+  /// parcourt tous ses sommets, et la carte se reconstruit à chaque mode.
+  PdlMapBox? _ownBox(RouteDetailDto route, PdlMapTrack track) =>
+      (_boxMemo[route] ??= (PdlMapBox.ofTracks(<PdlMapTrack>[track]),)).$1;
+
+  static final Expando<(PdlMapBox?,)> _boxMemo = Expando<(PdlMapBox?,)>(
+    'tripMapStageBox',
+  );
+
+  /// Les autres étapes tracées, à cocher dans la légende de la vue d'une
+  /// étape : en bleu neutre, comme la carte les dessine.
+  List<TraceOption> _otherTraces(
+    List<TripStageDto> stages,
+    TripStageDto focus,
+    TripTracksState state,
+    Set<String> shown,
+    MapPalette palette,
+  ) => <TraceOption>[
+    for (final TripStageDto s in stages)
+      if (s.id != focus.id)
+        if (state.geometries[s.route?.slug] case final RouteDetailDto route)
+          TraceOption(
+            id: s.id,
+            label: s.name,
+            distance: route.distance,
+            color: palette.slopeNeutral,
+            visible: shown.contains(s.id),
+          ),
+  ];
+
+  /// Le tiroir du plein écran de l'étape : l'interrupteur de ses calques et
+  /// son profil, sur son réticule — sauf sans altitude exploitable.
+  Widget? _focusDrawer(
+    WidgetRef ref,
+    RouteDetailDto route,
+    TripRouteKey trackKey, {
+    required List<RouteColorBy> modes,
+    required RouteColorBy colorBy,
+    required WeatherLegDto? windLeg,
+    required RouteCursorController? cursor,
+    required WaypointSelectionController selection,
+  }) {
+    final AsyncValue<ElevationSamples?> samples = ref.watch(
+      routeElevationSamplesProvider(trackKey),
+    );
+    final bool flat = samples.hasValue && samples.value == null;
+    return traceMapBottomLayer(
+      cursor: cursor?.distance,
+      modeSwitch: modes.length > 1
+          ? RouteColorModeSwitch(
+              key: keys.routeDetail.fullscreenColorBy,
+              modes: modes,
+              value: colorBy,
+              overMap: true,
+              onChanged: (RouteColorBy v) =>
+                  ref.read(tripMapColorModeProvider(tripKey).notifier).state =
+                      v,
+            )
+          : null,
+      profile: flat
+          ? null
+          : (BuildContext context) => RouteProfile(
+              trackKey: trackKey,
+              route: route.shown,
+              mode: colorBy,
+              cursor: cursor,
+              selection: selection,
+              windLeg: windLeg,
+              height: drawerProfileHeight(context),
+              profileKey: keys.routeDetail.drawerProfile,
+            ),
+    );
+  }
+
+  /// Une pastille touchée sur la carte d'une étape : encastrée, le plein
+  /// écran (ledger `MOB-227`) ; en plein écran, la feuille du vent ou le
+  /// détail de la montée (ledger `MOB-266`).
+  void _tapFocusMarker(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    TripStageDto focus,
+    RouteDetailDto? route,
+    TripRouteKey? trackKey,
+    Map<String, WeatherLegDto> windLegs,
+    UnitSystem units,
+    PdlMapController? controller,
+  ) {
+    if (!fullscreen) {
+      PdlMapHero.openFullscreen(context);
+      return;
+    }
+    final int? climb = RouteClimbOverlay.markerNumber(id);
+    if (climb != null) {
+      if (route == null) return;
+      openRouteClimbOnMap(
+        context,
+        ref,
+        route: route.shown,
+        trackKey: trackKey,
+        number: climb,
+        fitController: controller,
+      );
+      return;
+    }
+    _openMarker(context, id, <TripStageDto>[focus], windLegs, units);
+  }
+
+  /// Le toucher d'un tracé sur la vue d'une étape : une autre étape s'ouvre ;
+  /// un liseré de montée ouvre le plein écran, sans rien sélectionner (ledger
+  /// `MOB-266`).
+  void _tapFocusTrack(BuildContext context, String? id, TripStageDto focus) {
+    if (id == null || id == focus.id) return;
+    if (RouteClimbOverlay.trackNumber(id) != null) {
+      PdlMapHero.openFullscreen(context);
+      return;
+    }
+    for (final TripStageDto s in trip.stages) {
+      if (s.id == id) {
+        onStageTapped?.call(s);
+        return;
+      }
+    }
+  }
+
   /// Vrai dans un test de widget : MapLibre n'y a pas de vue native, et la
   /// carte y est remplacée par [TripMapProbe], qui garde le `PdlMap`
   /// construit pour qu'on lise ses tracés et ses marqueurs.
@@ -676,4 +1241,98 @@ class TripMapProbe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox.expand();
+}
+
+/// L'enveloppe de la carte encastrée — et du plein écran d'une étape — qui
+/// tient son `PdlMapController` et y pousse le réticule de l'étape montrée,
+/// comme `RouteMap` : la distance de [cursor] devient une position de la
+/// source du marqueur, **sans `setState`** ni reconstruction de l'arbre.
+///
+/// Toujours présente sur la carte encastrée, sur « Tous » comme sur une étape :
+/// une enveloppe qui n'apparaîtrait qu'avec une étape recréerait la vue native
+/// à chaque changement de vue. Sans [cursor] ni [ownLines], elle ne pousse
+/// rien (et efface le réticule de la vue d'avant).
+class _StageCursor extends StatefulWidget {
+  const _StageCursor({
+    required this.cursor,
+    required this.ownLines,
+    required this.builder,
+  });
+
+  /// Le réticule de l'étape, reçu de la page ; `null` sur « Tous ».
+  final RouteCursorController? cursor;
+
+  /// Sans [cursor] : les lignes sur lesquelles bâtir le sien (le plein écran
+  /// d'une carte ouverte sans page) ; `null` : aucun.
+  final List<List<List<double>>>? ownLines;
+
+  final Widget Function(
+    PdlMapController controller,
+    RouteCursorController? cursor,
+  )
+  builder;
+
+  @override
+  State<_StageCursor> createState() => _StageCursorState();
+}
+
+class _StageCursorState extends State<_StageCursor> {
+  final PdlMapController _controller = PdlMapController();
+
+  RouteCursorController? _own;
+  int? _ownSignature;
+
+  /// Le réticule écouté, celui de la page ou le sien.
+  RouteCursorController? _listened;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(_StageCursor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _follow();
+  }
+
+  /// Écoute le réticule en vigueur, et lui seul ; le sien se refait quand les
+  /// lignes changent de tracé.
+  void _follow() {
+    final List<List<List<double>>>? lines = widget.cursor == null
+        ? widget.ownLines
+        : null;
+    final int? signature = lines == null ? null : routeLinesSignature(lines);
+    RouteCursorController? stale;
+    if (signature != _ownSignature) {
+      stale = _own;
+      _own = lines == null ? null : RouteCursorController(lines: lines);
+      _ownSignature = signature;
+    }
+    final RouteCursorController? next = widget.cursor ?? _own;
+    if (!identical(next, _listened)) {
+      _listened?.distance.removeListener(_push);
+      _listened = next;
+      next?.distance.addListener(_push);
+      _push();
+    }
+    stale?.dispose();
+  }
+
+  void _push() {
+    final RouteCursorController? cursor = _listened;
+    _controller.setCursor(cursor?.positionFor(cursor.distance.value));
+  }
+
+  @override
+  void dispose() {
+    _listened?.distance.removeListener(_push);
+    _own?.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_controller, _listened);
 }
