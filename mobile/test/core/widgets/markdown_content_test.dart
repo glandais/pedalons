@@ -158,4 +158,43 @@ void main() {
       );
     });
   });
+
+  // docs/LEDGER_*.md MOB-161: le tableau tel que l'éditeur riche l'écrit, un
+  // `|` tapé dans une cellule échappé en `\|` (WEB-308).
+  testWidgets('un tableau markdown devient une table, un `\\|` reste dans sa '
+      'cellule', (WidgetTester tester) async {
+    await pump(
+      tester,
+      const MarkdownContent(
+        data:
+            '| Groupe | Départ |\n'
+            '| --- | --- |\n'
+            '| A | 8 h \\| 8 h 30 |\n'
+            '| B | 9 h |',
+      ),
+    );
+
+    final Table table = tester.widget<Table>(find.byType(Table));
+    expect(find.byType(Table), findsOneWidget);
+    expect(table.children, hasLength(3));
+    for (final TableRow row in table.children) {
+      expect(row.children, hasLength(2));
+    }
+
+    String cell(int row, int column) {
+      final Iterable<RichText> texts = tester.widgetList<RichText>(
+        find.descendant(
+          of: find.byWidget(table.children[row].children[column]),
+          matching: find.byType(RichText),
+        ),
+      );
+      return texts.map((RichText t) => t.text.toPlainText()).join();
+    }
+
+    expect(cell(0, 0), 'Groupe');
+    expect(cell(0, 1), 'Départ');
+    expect(cell(1, 1), '8 h | 8 h 30');
+    expect(cell(2, 0), 'B');
+    expect(find.textContaining('\\', findRichText: true), findsNothing);
+  });
 }

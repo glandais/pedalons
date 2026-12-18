@@ -330,6 +330,53 @@ void main() {
       return page;
     }
 
+    // What the page writes for a table: a header row, and a `|` typed in a
+    // cell escaped as `\|` (WEB-308).
+    const String tableMarkdown =
+        'Départs\n\n'
+        '| Groupe | Départ |\n'
+        '| --- | --- |\n'
+        '| A | 8 h \\| 8 h 30 |\n'
+        '| B | 9 h |';
+
+    testWidgets('a description holding one: the field shows a table, the '
+        'page receives the markdown untouched', (WidgetTester tester) async {
+      final TextEditingController controller = TextEditingController(
+        text: tableMarkdown,
+      );
+      addTearDown(controller.dispose);
+      final _FakeEditorPage page = _FakeEditorPage();
+      await pump(tester, controller: controller, page: page);
+      expect(find.byType(Table), findsOneWidget);
+
+      await openEditor(tester, page);
+      expect(
+        page.callsTo('load').single,
+        startsWith('pedalons.load(${jsonEncode(tableMarkdown)}, '),
+      );
+    });
+
+    testWidgets('a `change` holding one is written byte for byte, and the '
+        'field shows it as a table', (WidgetTester tester) async {
+      final TextEditingController controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final _FakeEditorPage page = _FakeEditorPage();
+      await pump(tester, controller: controller, page: page);
+      await openEditor(tester, page);
+
+      page.emit(<String, dynamic>{'type': 'change', 'markdown': tableMarkdown});
+      await tester.pumpAndSettle();
+      expect(controller.text, tableMarkdown);
+
+      await tester.tap(find.byKey(keys.richEditor.back));
+      await tester.pumpAndSettle();
+      expect(find.byType(Table), findsOneWidget);
+      expect(
+        find.textContaining('8 h | 8 h 30', findRichText: true),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('inserting one', (WidgetTester tester) async {
       final _FakeEditorPage page = await open(tester);
       await tester.ensureVisible(find.byTooltip('Insérer un tableau'));
