@@ -97,6 +97,30 @@ void main() {
     },
   );
 
+  test('after a purge, a new sign-in survives later launches', () async {
+    final p = await prefs();
+    final marker = _Marker(present: true);
+    await purgeKeychainOnFreshInstall(
+      p,
+      tokens: tokens,
+      marker: marker,
+      enabled: true,
+    );
+    expect(tokens.token, isNull);
+    // The person signs in again after the reinstall.
+    tokens.token = 'rt2';
+    for (var i = 0; i < 3; i++) {
+      await purgeKeychainOnFreshInstall(
+        p,
+        tokens: tokens,
+        marker: marker,
+        enabled: true,
+      );
+      expect(tokens.token, 'rt2');
+      expect(marker.present, isTrue);
+    }
+  });
+
   test('Patrol start (keychain wiped, then token saved): token kept', () async {
     final p = await prefs();
     final marker = _Marker(); // clearAll() removed it too
