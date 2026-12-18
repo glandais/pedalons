@@ -13,6 +13,8 @@ export interface PlannerQuotaRefusalHandler {
   offer: (error: unknown, teamSlug?: string) => boolean
   /** The dialog, to render once in the screen. */
   modal: ReactNode
+  /** The dialog is open: Escape belongs to it, not to a panel under it. */
+  opened: boolean
 }
 
 /**
@@ -39,6 +41,7 @@ export function usePlannerQuotaRefusal(
 
   return {
     offer,
+    opened: refusal !== null,
     modal: (
       <PlannerQuotaModal
         refusal={refusal}

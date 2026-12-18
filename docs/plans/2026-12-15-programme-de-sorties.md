@@ -18,7 +18,7 @@ leur parcours. Le plan du 1er décembre le dit en une phrase : « ce modèle, ce
 |---|---|---|
 | 1 | Créer une série de brouillons depuis un modèle, en un geste ; tableau « dates × groupes » des sorties à venir du modèle, en lecture, chaque ligne ouvrant la feuille de la sortie | codé le 2026-12-15 (contrat 21.5.0) |
 | 2 | Choisir un parcours dans une case du tableau ; les parcours les moins roulés à côté | codé le 2026-12-17 (site seul, §7), e2e écrit non lancé, recette à faire |
-| 3 | La liste « à étudier » des propositions du générateur, relues par un Organisateur avant d'entrer au programme | à faire |
+| 3 | La liste « à étudier » des propositions du générateur, relues par un Organisateur avant d'entrer au programme | codé le 2026-12-18 (site seul, §8), e2e écrit non lancé, recette à faire |
 
 Hors des trois lots : publier une série d'un geste, supprimer ou décaler une série, un lien vivant
 modèle → sorties (plan du 1er décembre §4.1), l'application mobile (l'endpoint lui reste ouvert), la page
@@ -99,3 +99,41 @@ Codé le 17 décembre 2026, sans changement d'API : `PUT …/rides/{slug}` avec 
 Vérification : `programmeRouteChoice.test.ts`, `ProgrammeRoutePanel.test.tsx`, `rideProgram.test.ts`,
 `RideProgramPage.test.tsx` ; e2e « an organizer chooses a route from the table » dans
 `ride-program.e2e.ts`, à lancer.
+
+## 8. Lot 3 — les propositions du générateur « à étudier »
+
+Codé dans la nuit du 17 au 18 décembre 2026, sans arbitrage de l'utilisateur : chaque choix ci-dessous
+est à relire. Site seul, contrat inchangé (21.5.0).
+
+Dans le panneau d'une case (§7), quand le générateur a préparé pendant la nuit des boucles depuis le
+départ de la sortie, un choix « Parcours de l'équipe | À étudier » apparaît. « À étudier » montre la
+carte des boucles et leur rose, une par direction, avec leurs chiffres et le coût en quota ;
+« Mettre au programme » crée le parcours puis le donne au groupe.
+
+| # | Arbitrage | Raison |
+|---|---|---|
+| F1 | Pas de nouvelle saisie multi-dates | déjà livrée au lot 1 |
+| F2 | Site seul ; ni backend, ni contrat, ni mobile | tout ce qu'il faut existe |
+| F3 | Les propositions sont les boucles du catalogue de la nuit (`GET …/route-generator/catalog`, `API-207` lot 7) | préparées d'avance, sans moteur ni quota à la lecture |
+| F4 | Aucun état « à étudier » enregistré ; une proposition n'est un parcours qu'une fois mise au programme | arbitrage du 1er décembre : pas d'état brouillon de parcours |
+| F5 | La liste vit dans le panneau de la case, à côté des parcours de l'équipe, avec les mêmes filtres | la case donne la cible |
+| F6 | Relue = vue sur la carte avec ses chiffres, direction par direction ; entrée par « Mettre au programme » seulement, le coût écrit avant | relecture par un Organisateur |
+| F7 | Pas de section sans départ, ni avec un départ à plus de 200 m du départ des boucles | `useRouteGeneratorCatalog` ; l'indisponible ne s'affiche pas |
+| F8 | Type = filtre de pratique (préréglé par le groupe) ; aucun → route ; plusieurs → route puis gravel ; VTT seul → pas de section | le catalogue n'a rien en VTT |
+| F9 | Distance = filtre du panneau, bornée à 10–200 km ; « Toutes » → 50 km (défaut du serveur), la bande servie est écrite | un seul réglage |
+| F10 | Catalogue éteint, vide, en erreur, ou quota épuisé → pas de section à l'ouverture ; une fois sur « À étudier », des filtres sans boucle le disent sur place | « A failure says nothing », mais le panneau ne saute pas sous la main |
+| F11 | `POST …/routes` (points de la boucle, compté dans le quota) puis `PUT …/rides/{slug}` avec `createdRouteSlugs: [slug]` | le parcours est fait pour la sortie (`API-246`) |
+| F12 | Nom « {sortie} – {groupe} », visibilité de la sortie jamais publique, revêtement de la pratique du groupe sinon du type, `excludedFromGenerator: false` — par `sheetRouteName` et `sheetRouteVisibility`, les règles de la feuille | une seule règle |
+| F13 | Échec de l'écriture après création : le parcours reste dans la banque, un message le dit, la sortie est relue ; jamais supprimé. Un nouvel essai depuis le panneau ouvert redonne ce même parcours, sans en créer un second | quota déjà tiré |
+| F14 | Pas de bouton « Écarter » | rien à enregistrer |
+| F15 | Brouillons et cases vides seulement | hérité du lot 2 |
+
+Code : `proposalType`, `proposalDistanceKm`, `proposalRouteRequest` et le drapeau `created` de
+`programmeRouteRequest` dans `pages/ridetemplate/programmeRouteChoice.ts` ;
+`components/ridetemplate/ProgrammeStudyList.tsx` (carte chargée à la demande, `CatalogRose` avec
+un titre et un texte à lui) ; le geste en deux appels dans `ProgrammeRoutePanel.tsx`.
+
+Vérification : `programmeRouteChoice.test.ts`, `ProgrammeRoutePanel.test.tsx` ; e2e « an organizer
+puts a proposal of the night into the programme » dans `ride-program.e2e.ts` (catalogue simulé par
+`page.route`), à lancer. Tant que `ROUTE_GENERATOR_CATALOG_ENABLED` est faux en production, la
+section n'y apparaît jamais.

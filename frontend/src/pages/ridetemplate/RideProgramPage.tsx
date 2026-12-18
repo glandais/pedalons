@@ -200,7 +200,7 @@ export function RideProgramPage() {
       </Stack>
       {choosing && (
         <ProgrammeRoutePanel
-          teamSlug={team.slug}
+          team={team}
           target={choosing}
           onClose={() => closePanel(choosing.group.id)}
           onChosen={() => {

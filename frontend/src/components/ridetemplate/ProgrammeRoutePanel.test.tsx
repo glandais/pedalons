@@ -25,6 +25,9 @@ const state = vi.hoisted(() => ({
   params: [] as unknown[],
   routes: [] as unknown[],
   list: {} as Record<string, unknown>,
+  catalog: null as unknown,
+  catalogCalls: [] as Array<{ type: string; distanceKm: number; enabled: boolean }>,
+  create: vi.fn(),
 }))
 const invalidate = vi.hoisted(() => ({ publications: vi.fn(), routes: vi.fn() }))
 const notify = vi.hoisted(() => vi.fn())
@@ -46,6 +49,7 @@ vi.mock('@/api/endpoints/rides/rides', async (importOriginal) => ({
 }))
 vi.mock('@/api/endpoints/routes/routes', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  useCreateRoute: () => ({ mutateAsync: state.create, isPending: false }),
   useListRoutes: (_team: string, params: unknown) => {
     state.params.push(params)
     return {
@@ -58,6 +62,18 @@ vi.mock('@/api/endpoints/routes/routes', async (importOriginal) => ({
     }
   },
 }))
+vi.mock('@/components/routeGenerator/useRouteGeneratorCatalog', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouteGeneratorCatalog: (
+    _team: unknown,
+    options: { type: string; distanceKm: number; enabled: boolean }
+  ) => {
+    state.catalogCalls.push(options)
+    return options.enabled ? state.catalog : null
+  },
+}))
+// The map is MapLibre's: out of jsdom
+vi.mock('@/components/map/DeferredMap', () => ({ DeferredMap: () => null }))
 vi.mock('@/components/common/PrefetchLink', async () => {
   const { Link } = await import('react-router-dom')
   return { PrefetchLink: Link }
@@ -90,6 +106,35 @@ const route = (slug: string, over: object = {}) => ({
   ...over,
 })
 
+const TEAM = {
+  slug: 'velo',
+  name: 'Vélo',
+  role: 'ORGANIZER',
+  plannerQuota: { limit: 20, used: 5, resetsOn: '2027-01-01' },
+  allowedContentVisibilities: { route: ['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'] },
+  defaultContentVisibility: 'TEAM',
+}
+
+// Two points, encoded at precision 6 (lat, lng): (45.7, 4.8) then (45.71, 4.81)
+const LOOP = {
+  polyline: '_yhdvA__~cH_pR_pR',
+  distanceM: 61_200,
+  ascentM: 700,
+  teamShare: 0.4,
+  unpavedShare: 0.2,
+  sharedM: 0,
+  crossings: 0,
+  bounds: { minLat: 45.7, minLon: 4.8, maxLat: 45.71, maxLon: 4.81 },
+}
+const CATALOG = {
+  routes: [
+    { bearing: 'N', route: LOOP },
+    { bearing: 'E', route: { ...LOOP, distanceM: 58_000 } },
+  ],
+  band: 60,
+  preparedAt: '2026-12-17T03:00:00Z',
+}
+
 function open() {
   const onClose = vi.fn()
   const onChosen = vi.fn()
@@ -99,7 +144,7 @@ function open() {
       <QueryClientProvider client={client}>
         <MemoryRouter>
           <ProgrammeRoutePanel
-            teamSlug="velo"
+            team={TEAM as never}
             target={{ ride: RIDE, group: { id: 'g2', name: 'B' } }}
             onClose={onClose}
             onChosen={onChosen}
@@ -130,6 +175,11 @@ describe('ProgrammeRoutePanel (WEB-254)', () => {
     state.params = []
     state.routes = [route('lac', { lastUsedAt: '2026-10-10T08:00:00Z' }), route('neuf')]
     state.list = {}
+    state.catalog = null
+    state.catalogCalls = []
+    state.create = vi
+      .fn()
+      .mockResolvedValue({ slug: 'boucle-n', name: 'Sortie du dimanche #12 – B' })
     for (const fn of [invalidate.publications, invalidate.routes, notify]) fn.mockClear()
   })
   afterEach(() => {
@@ -300,5 +350,198 @@ describe('ProgrammeRoutePanel (WEB-254)', () => {
     expect(screen.getByTestId('programme-route-empty')).toHaveTextContent(
       'créer un dans la feuille de la sortie'
     )
+  })
+
+  describe('the proposals « à étudier » (lot 3)', () => {
+    const study = () => fireEvent.click(screen.getByRole('radio', { name: 'À étudier' }))
+    const put = () =>
+      act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Mettre au programme' }))
+      })
+
+    it('has no section while the catalog serves nothing: the panel is lot 2’s', () => {
+      open()
+      expect(screen.queryByTestId('programme-route-view')).toBeNull()
+      expect(screen.getByTestId('programme-route-list')).toBeInTheDocument()
+      // Asked for the group's practice, at the server's default distance
+      expect(state.catalogCalls.at(-1)).toMatchObject({
+        type: 'GRAVEL',
+        distanceKm: 50,
+        enabled: true,
+      })
+    })
+
+    it('asks nothing for MTB alone, nor without a start, nor with the quota spent', () => {
+      state.catalog = CATALOG
+      state.ride = { ...RIDE, groups: [RIDE.groups[0], { id: 'g2', name: 'B', practice: 'MTB' }] }
+      open()
+      expect(state.catalogCalls.at(-1)?.enabled).toBe(false)
+      expect(screen.queryByTestId('programme-route-view')).toBeNull()
+      cleanup()
+
+      state.ride = { ...RIDE, startPlace: undefined }
+      open()
+      expect(state.catalogCalls.at(-1)?.enabled).toBe(false)
+      cleanup()
+
+      state.ride = RIDE
+      TEAM.plannerQuota.used = 20
+      try {
+        open()
+        expect(state.catalogCalls.at(-1)?.enabled).toBe(false)
+      } finally {
+        TEAM.plannerQuota.used = 5
+      }
+    })
+
+    it('follows the distance filter and the practice filter', () => {
+      state.catalog = CATALOG
+      open()
+      fireEvent.click(screen.getByTestId('sheet-panel-distance-80'))
+      expect(state.catalogCalls.at(-1)).toMatchObject({ type: 'GRAVEL', distanceKm: 80 })
+      // The practice cleared: road, the catalog's default
+      fireEvent.click(screen.getByTestId('sheet-panel-practice-GRAVEL'))
+      expect(state.catalogCalls.at(-1)).toMatchObject({ type: 'ROAD' })
+    })
+
+    it('shows the night’s loops with their cost, and puts one into the programme', async () => {
+      state.catalog = CATALOG
+      const { onChosen } = open()
+      study()
+      expect(screen.queryByTestId('programme-route-list')).toBeNull()
+      expect(screen.getByText('Boucles préparées cette nuit')).toBeInTheDocument()
+      expect(screen.getByTestId('programme-study-cost')).toHaveTextContent(
+        '1 des 20 enregistrements du mois. Il en reste 15.'
+      )
+      // The east loop chosen on the rose
+      fireEvent.click(screen.getByRole('button', { name: /^Est/ }))
+      await put()
+
+      expect(state.create).toHaveBeenCalledTimes(1)
+      const created = state.create.mock.calls[0][0]
+      expect(created.teamSlug).toBe('velo')
+      expect(created.data.route).toMatchObject({
+        name: 'Sortie du dimanche #12 – B',
+        surfaceType: 'GRAVEL',
+        // A public ride: public by link, never PUBLIC
+        visibility: 'PUBLIC_UNLISTED',
+        excludedFromGenerator: false,
+        points: [
+          { lat: 45.7, lng: 4.8 },
+          { lat: 45.71, lng: 4.81 },
+        ],
+      })
+      expect(state.save).toHaveBeenCalledTimes(1)
+      const sent = state.save.mock.calls[0][0].data
+      expect(sent.groups.map((g: { routeSlug?: string }) => g.routeSlug)).toEqual([
+        'monts',
+        'boucle-n',
+      ])
+      expect(sent).toMatchObject({ createdRouteSlugs: ['boucle-n'], expectedVersion: 7 })
+      expect(onChosen).toHaveBeenCalledTimes(1)
+    })
+
+    it('a team route chosen from the list is not marked as made for the ride', async () => {
+      state.catalog = CATALOG
+      open()
+      await choose('lac')
+      expect(state.save.mock.calls[0][0].data).not.toHaveProperty('createdRouteSlugs')
+    })
+
+    it('when the ride changed meanwhile, the route made stays in the bank and that is said', async () => {
+      state.catalog = CATALOG
+      state.save = vi
+        .fn()
+        .mockRejectedValue(new ApiClientError(409, { code: 'RIDE_VERSION_CONFLICT' } as never))
+      const { onChosen } = open()
+      study()
+      await put()
+      expect(state.create).toHaveBeenCalledTimes(1)
+      expect(onChosen).not.toHaveBeenCalled()
+      expect(screen.getByTestId('programme-route-conflict')).toBeInTheDocument()
+      expect(notify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringContaining("reste dans les parcours de l'équipe"),
+        })
+      )
+    })
+
+    it('a save that failed is tried again with the same route, never a second one', async () => {
+      state.catalog = CATALOG
+      state.save = vi
+        .fn()
+        .mockRejectedValueOnce(new ApiClientError(500, { code: 'INTERNAL_ERROR' } as never))
+        .mockResolvedValue({})
+      const { onChosen } = open()
+      study()
+      await put()
+      expect(onChosen).not.toHaveBeenCalled()
+      // The save may have gone through: the ride is read again before the next try
+      expect(state.refetch).toHaveBeenCalledTimes(1)
+      expect(screen.queryByTestId('programme-route-conflict')).toBeNull()
+
+      await put()
+      expect(state.create).toHaveBeenCalledTimes(1)
+      expect(state.save).toHaveBeenCalledTimes(2)
+      expect(state.save.mock.calls[1][0].data).toMatchObject({ createdRouteSlugs: ['boucle-n'] })
+      expect(onChosen).toHaveBeenCalledTimes(1)
+    })
+
+    it('another loop after a failed save makes its own route', async () => {
+      state.catalog = {
+        ...CATALOG,
+        routes: [
+          CATALOG.routes[0],
+          { bearing: 'E', route: { ...LOOP, polyline: '_yhdvA__~cH_qR_pR' } },
+        ],
+      }
+      state.save = vi.fn().mockRejectedValue(new ApiClientError(500, {} as never))
+      open()
+      study()
+      await put()
+      fireEvent.click(screen.getByRole('button', { name: /^Est/ }))
+      await put()
+      expect(state.create).toHaveBeenCalledTimes(2)
+    })
+
+    it('two clicks at once make one route', async () => {
+      state.catalog = CATALOG
+      open()
+      study()
+      const button = screen.getByRole('button', { name: 'Mettre au programme' })
+      await act(async () => {
+        fireEvent.click(button)
+        fireEvent.click(button)
+      })
+      expect(state.create).toHaveBeenCalledTimes(1)
+      expect(state.save).toHaveBeenCalledTimes(1)
+    })
+
+    it('stays on the study while filters leave no loop, and waits for those loading', () => {
+      state.catalog = CATALOG
+      open()
+      study()
+      state.catalog = { ...CATALOG, stale: true }
+      fireEvent.click(screen.getByTestId('sheet-panel-distance-80'))
+      expect(screen.getByRole('button', { name: 'Mettre au programme' })).toBeDisabled()
+      state.catalog = null
+      fireEvent.click(screen.getByTestId('sheet-panel-distance-60'))
+      expect(screen.getByTestId('programme-study-none')).toBeInTheDocument()
+      expect(screen.queryByTestId('programme-route-list')).toBeNull()
+      fireEvent.click(screen.getByRole('radio', { name: "Parcours de l'équipe" }))
+      expect(screen.getByTestId('programme-route-list')).toBeInTheDocument()
+    })
+
+    it('a refused creation gives nothing to the group', async () => {
+      state.catalog = CATALOG
+      state.create = vi
+        .fn()
+        .mockRejectedValue(new ApiClientError(403, { code: 'PLANNER_QUOTA_REACHED' } as never))
+      const { onChosen } = open()
+      study()
+      await put()
+      expect(state.save).not.toHaveBeenCalled()
+      expect(onChosen).not.toHaveBeenCalled()
+    })
   })
 })
