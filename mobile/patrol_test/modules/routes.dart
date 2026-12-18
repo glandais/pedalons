@@ -98,6 +98,9 @@ final class Routes extends Module {
         .waitUntilVisible(timeout: const Duration(seconds: 20));
   }
 
+  /// Waits until the route page is disposed, its closing transition over.
+  Future<void> waitUntilRouteIsGone() => waitUntilGone(keys.routeDetail.title);
+
   /// Waits until the route page's title reads [name] — after a change made elsewhere, for instance.
   Future<void> waitUntilRouteTitleIs(String name) async {
     await waitUntilRouteIsShown();

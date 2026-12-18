@@ -481,6 +481,15 @@ class _RideBody extends ConsumerWidget {
     );
     final DateTime? at = DateTime.tryParse(start);
     final bool isPast = ride.finished;
+    // Arrivée, et non seulement partie : la météo se garde pendant qu'on roule
+    // (ledger `MOB-274`).
+    final bool over =
+        publicationPhase(
+          start: ride.dateTime,
+          end: ride.endDateTime,
+          status: ride.status,
+        ) ==
+        PublicationPhase.finished;
     // Partie et pas rentrée : « En cours » plutôt que « Terminée », que
     // `finished` (départ passé) aurait affiché (ledger `MOB-60`).
     final bool underWay = isUnderWay(
@@ -640,13 +649,13 @@ class _RideBody extends ConsumerWidget {
       footer:
           RideWeatherSummaryLine.shows(
             ride.weather,
-            finished: isPast,
+            finished: over,
             cancelled: ride.status == 'CANCELLED',
           )
           ? RideWeatherSummaryLine(
               summary: ride.weather,
               timezone: ride.timezone,
-              finished: isPast,
+              finished: over,
               cancelled: ride.status == 'CANCELLED',
             )
           : null,
@@ -755,6 +764,15 @@ class _TripBody extends ConsumerWidget {
     // Un rendez-vous dans le fuseau du voyage ; une ligne de liste ne porte pas
     // les étapes, la fin se lit donc dans le même (docs/LEDGER_*.md API-60).
     final DateTime? instant = DateTime.tryParse(trip.dateTime);
+    // Arrivée, et non seulement partie : la météo se garde pendant qu'on roule
+    // (ledger `MOB-274`).
+    final bool over =
+        publicationPhase(
+          start: trip.dateTime,
+          end: trip.endDateTime,
+          status: trip.status,
+        ) ==
+        PublicationPhase.finished;
     final PdlTone tripTone = PublicationType.trip.tone(c);
     // Le départ du voyage — sa première étape — et, à la suite, sa plage du
     // départ à la fin stockée (`endDateTime`, ledger `API-85`) : « ven. 16 →
@@ -905,13 +923,13 @@ class _TripBody extends ConsumerWidget {
       footer:
           RideWeatherSummaryLine.shows(
             trip.weather,
-            finished: trip.finished,
+            finished: over,
             cancelled: trip.status == 'CANCELLED',
           )
           ? RideWeatherSummaryLine(
               summary: trip.weather,
               timezone: trip.timezone,
-              finished: trip.finished,
+              finished: over,
               cancelled: trip.status == 'CANCELLED',
             )
           : null,

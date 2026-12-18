@@ -186,7 +186,7 @@ class PdlMarkdownBody extends StatelessWidget {
           ],
         );
 
-    return MarkdownBlock(
+    final Widget block = MarkdownBlock(
       data: data,
       selectable: selectable,
       config: config,
@@ -194,8 +194,39 @@ class PdlMarkdownBody extends StatelessWidget {
       // s'applique entre blocs, ce que `PConfig` ne sait pas faire.
       generator: MarkdownGenerator(
         linesMargin: const EdgeInsets.symmetric(vertical: 7),
+        generators: <SpanNodeGeneratorWithTag>[
+          SpanNodeGeneratorWithTag(
+            tag: MarkdownTag.a.name,
+            generator: (e, MarkdownConfig config, _) =>
+                _LinkNode(e.attributes, config.a),
+          ),
+        ],
       ),
     );
+    if (!selectable) return block;
+    // Le texte ne se construit qu'à la mise en page. Une page posée d'emblée
+    // sous une autre (la sortie sous son éditeur, qu'ouvre un lien) est
+    // construite sans jamais être mise en page ; la `SelectionArea` trie
+    // pourtant ses textes à la fin de l'image, et lève « RenderBox was not laid
+    // out » dès qu'il y en a deux (docs/LEDGER_*.md MOB-271).
+    return LayoutBuilder(builder: (_, _) => block);
+  }
+}
+
+/// Un lien sans l'espace que `markdown_widget` ajoute après lui
+/// (docs/LEDGER_*.md MOB-269) : « Voir le site . ». Cette espace évitait qu'un
+/// appui au-delà d'un lien en fin de ligne l'ouvre ; Flutter ne rend plus un
+/// span que sous ses propres glyphes, ce que tient `markdown_content_test`.
+class _LinkNode extends LinkNode {
+  _LinkNode(super.attributes, super.linkConfig);
+
+  @override
+  InlineSpan build() {
+    final InlineSpan span = super.build();
+    if (span is! TextSpan) return span;
+    final List<InlineSpan> parts = span.children ?? const <InlineSpan>[];
+    if (parts.length <= children.length) return span;
+    return TextSpan(children: parts.sublist(0, children.length));
   }
 }
 

@@ -81,7 +81,8 @@ class TripElevationSection extends ConsumerWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'trips.profileGaps'.tr(
+                    'trips.profileGaps'.plural(
+                      gaps.length,
                       namedArgs: <String, String>{'stages': gaps.join(', ')},
                     ),
                     style: t.xs,

@@ -413,9 +413,14 @@ class _DeepLinkHandlerState extends ConsumerState<_DeepLinkHandler> {
     );
     await signedIn.future;
     subscription.close();
-    // La connexion reprend d'abord un éventuel lien en attente : « Fichier
-    // reçu » vient par-dessus l'écran où elle mène.
+    // La connexion reprend d'abord un éventuel lien en attente, sonde de
+    // l'équipe comprise : « Fichier reçu » vient par-dessus l'écran où elle
+    // mène, sans quoi la pile du lien le dépilerait (docs/LEDGER_*.md MOB-270).
     await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    await ref
+        .read(pendingSignInLinkProvider)
+        .whenSettled(() => WidgetsBinding.instance.endOfFrame);
   }
 
   Future<void> _whenAuthInitialized() {

@@ -1464,8 +1464,14 @@
     "leaving": "Désinscription...",
     "participationFailedTitle": "Participation impossible",
     "partialTrack": "Tracé partiel : {shown} étapes sur {total} sont affichées.",
-    "missingTracks": "{count} tracé(s) n'ont pas pu être chargés.",
-    "profileGaps": "Profil incomplet : {stages} n'a pas pu être chargée.",
+    "missingTracks": {
+      "one": "{} tracé n'a pas pu être chargé.",
+      "other": "{} tracés n'ont pas pu être chargés."
+    },
+    "profileGaps": {
+      "one": "Profil incomplet : {stages} n'a pas pu être chargée.",
+      "other": "Profil incomplet : {stages} n'ont pas pu être chargées."
+    },
     "weather": {
       "noLocation": "Ajoutez un parcours à cette étape pour afficher sa météo. Message visible du rôle Organisateur seulement.",
       "emptyMessage": "Aucune prévision n'est à afficher pour cette étape.",

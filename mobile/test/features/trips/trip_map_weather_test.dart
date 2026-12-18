@@ -22,6 +22,7 @@ import 'package:pedalons/features/trips/domain/trip_weather_map.dart';
 import 'package:pedalons/features/trips/presentation/widgets/trip_map.dart';
 import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
 import 'package:pedalons/features/trips/providers/trip_weather_provider.dart';
+import 'package:pedalons/features/trips/providers/trip_stage_selection_provider.dart';
 import 'package:pedalons/keys.dart';
 
 import '../../support/content_permissions.dart';
@@ -313,6 +314,60 @@ void main() {
     await tester.tap(find.byKey(PdlMapLegend.buttonKey));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('une étape décochée emporte ses bornes (MOB-275)', (
+    WidgetTester tester,
+  ) async {
+    PlaceDetailDto place(String name, double lon) => PlaceDetailDto(
+      id: name,
+      name: name,
+      startPlace: true,
+      endPlace: true,
+      geometry: GeoJsonPoint(
+        type: GeoJsonPointTypeType.point,
+        coordinates: <double>[lon, 45],
+      ),
+    );
+    final TripDto base = trip();
+    final TripDto placed = base.copyWith(
+      stages: <TripStageDto>[
+        for (final (int i, TripStageDto s) in base.orderedStages.indexed)
+          s.copyWith(
+            startPlace: place('d${i + 1}', i.toDouble()),
+            endPlace: place('a${i + 1}', i + 0.5),
+          ),
+      ],
+    );
+    final (ProviderContainer container, _) = await pump(tester, trip: placed);
+    expect(map(tester).start?.label, 'd1');
+    expect(map(tester).end?.label, 'a3');
+
+    Future<void> hide(Set<String> ids) async {
+      container.read(hiddenTripStagesProvider(key).notifier).state = ids;
+      await tester.pump();
+    }
+
+    await hide(<String>{'s1', 's3'});
+    expect(map(tester).start?.label, 'd2');
+    expect(map(tester).end?.label, 'a2');
+
+    await hide(<String>{'s1', 's2', 's3'});
+    expect(map(tester).start, isNull);
+    expect(map(tester).end, isNull);
+  });
+
+  testWidgets('des tracés en échec se comptent au pluriel (MOB-275)', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, trip: trip(), served: const <String, RouteDetailDto>{});
+    expect(find.text("2 tracés n'ont pas pu être chargés."), findsOneWidget);
+    await pump(
+      tester,
+      trip: trip(),
+      served: <String, RouteDetailDto>{'gtmc-j2': routes['gtmc-j2']!},
+    );
+    expect(find.text("1 tracé n'a pas pu être chargé."), findsOneWidget);
+  });
 
   testWidgets('encastrée, un toucher que rien ne prend ouvre le plein écran '
       '(MOB-227)', (WidgetTester tester) async {

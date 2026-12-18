@@ -96,7 +96,8 @@ class RideGroupCard extends StatelessWidget {
   /// Couleur du parcours du groupe sur la carte de la sortie
   /// (`groupTrackColorIndex` dans `MapPalette.multiTrack`), partagée par les
   /// groupes qui roulent le même parcours — c'est le lien visuel entre les deux.
-  final Color trackColor;
+  /// `null` sans parcours : pas de trait (ledger `MOB-268`).
+  final Color? trackColor;
 
   /// La couleur reboucle au-delà de la septième : la barre passe en tireté,
   /// comme le tracé sur la carte.
@@ -225,12 +226,10 @@ class RideGroupCard extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        PdlColorTrack(
-          color: trackColor,
-          dashed: trackDashed,
-          casing: trackCasing,
-        ),
-        const SizedBox(width: PdlSpacing.chipGap),
+        if (trackColor case final Color color) ...<Widget>[
+          PdlColorTrack(color: color, dashed: trackDashed, casing: trackCasing),
+          const SizedBox(width: PdlSpacing.chipGap),
+        ],
         Expanded(
           child: Row(
             children: <Widget>[

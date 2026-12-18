@@ -22,6 +22,26 @@ import 'trip_detail_provider.dart';
 /// (`trip_elevation_provider.dart`) et ne fait donc aucun appel à lui.
 const int kTripTrackStageCap = 12;
 
+/// Les parcours distincts des étapes, dans l'ordre du voyage.
+List<String> _distinctRouteSlugs(TripDto trip) {
+  final Set<String> slugs = <String>{};
+  for (final TripStageDto stage in trip.orderedStages) {
+    if (stage.route?.slug case final String slug) slugs.add(slug);
+  }
+  return slugs.toList();
+}
+
+/// Combien d'**étapes** les [routes] premiers parcours distincts tracent —
+/// toutes celles qui ont un parcours, sans [routes]. `requested` et `total`
+/// comptent des parcours, que deux étapes peuvent partager (ledger `MOB-275`).
+int tracedStageCount(TripDto trip, [int? routes]) {
+  final List<String> slugs = _distinctRouteSlugs(trip);
+  final Set<String> drawn = slugs.take(routes ?? slugs.length).toSet();
+  return trip.stages
+      .where((TripStageDto s) => drawn.contains(s.route?.slug))
+      .length;
+}
+
 /// Ce que la carte d'un voyage sait, à un instant donné.
 @immutable
 class TripTracksState {
@@ -129,11 +149,7 @@ class TripTracksController extends StateNotifier<TripTracksState> {
   final Set<String> _requestedSlugs = <String>{};
 
   void loadFor(TripDto trip) {
-    final List<String> ordered = <String>[];
-    for (final TripStageDto stage in trip.orderedStages) {
-      final String? slug = stage.route?.slug;
-      if (slug != null && !ordered.contains(slug)) ordered.add(slug);
-    }
+    final List<String> ordered = _distinctRouteSlugs(trip);
 
     final List<String> wanted = ordered.take(kTripTrackStageCap).toList();
     state = state.copyWith(total: ordered.length, requested: wanted.length);

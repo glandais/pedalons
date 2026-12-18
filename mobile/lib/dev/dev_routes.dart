@@ -17,6 +17,7 @@
 
 import 'package:go_router/go_router.dart';
 
+import '../config/material_page_builder.dart';
 import 'card_gallery_page.dart';
 import 'list_gallery_page.dart';
 import 'pdl_gallery_page.dart';
@@ -37,33 +38,45 @@ String? devInitialPath() {
 }
 
 List<RouteBase> devRoutes() => <RouteBase>[
-  GoRoute(path: kDevComponentsPath, builder: (_, _) => const PdlGalleryPage()),
-  GoRoute(path: kPlannerEmbedPath, builder: (_, _) => const PlannerEmbedPage()),
+  GoRoute(
+    path: kDevComponentsPath,
+    pageBuilder: materialPage((_, _) => const PdlGalleryPage()),
+  ),
+  GoRoute(
+    path: kPlannerEmbedPath,
+    pageBuilder: materialPage((_, _) => const PlannerEmbedPage()),
+  ),
   GoRoute(
     path: kCardGalleryPath,
-    builder: (_, _) => const CardGalleryPage(),
+    pageBuilder: materialPage((_, _) => const CardGalleryPage()),
     routes: <RouteBase>[
       GoRoute(
         path: ':section',
-        builder: (_, GoRouterState state) =>
-            CardGalleryPage(sectionId: state.pathParameters['section']),
+        pageBuilder: materialPage(
+          (_, GoRouterState state) =>
+              CardGalleryPage(sectionId: state.pathParameters['section']),
+        ),
       ),
     ],
   ),
   GoRoute(
     path: kListGalleryPath,
-    builder: (_, _) => const ListGalleryPage(),
+    pageBuilder: materialPage((_, _) => const ListGalleryPage()),
     routes: <RouteBase>[
       GoRoute(
         path: ':section',
-        builder: (_, GoRouterState state) =>
-            ListGalleryPage(sectionId: state.pathParameters['section']),
+        pageBuilder: materialPage(
+          (_, GoRouterState state) =>
+              ListGalleryPage(sectionId: state.pathParameters['section']),
+        ),
         routes: <RouteBase>[
           GoRoute(
             path: ':case',
-            builder: (_, GoRouterState state) => ListGalleryPage(
-              sectionId: state.pathParameters['section'],
-              caseId: state.pathParameters['case'],
+            pageBuilder: materialPage(
+              (_, GoRouterState state) => ListGalleryPage(
+                sectionId: state.pathParameters['section'],
+                caseId: state.pathParameters['case'],
+              ),
             ),
           ),
         ],

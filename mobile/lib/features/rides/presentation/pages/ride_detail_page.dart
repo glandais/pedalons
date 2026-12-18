@@ -51,7 +51,6 @@ import '../../domain/solo_group.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
 import '../../providers/ride_registration_controller.dart';
-import '../../providers/ride_scroll_target_provider.dart';
 import '../../providers/ride_weather_provider.dart';
 import '../widgets/registration_failure_banner.dart';
 import '../widgets/ride_climbs_overview.dart';
@@ -401,8 +400,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// Défile jusqu'à la météo une fois la prévision là — sans elle, le bloc
   /// n'a pas encore sa hauteur, et l'on s'arrêterait au-dessus.
   void _maybeScrollToWeather() {
-    final bool flagged = ref.watch(rideScrollToWeatherProvider(rideKey));
-    if (_scrollScheduled || !(flagged || _weatherScrollPending)) return;
+    if (_scrollScheduled || !_weatherScrollPending) return;
     final bool weatherSettled =
         !_asksWeather || !ref.watch(rideWeatherProvider(rideKey)).isLoading;
     if (!weatherSettled) return;
@@ -411,7 +409,6 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       _scrollScheduled = false;
       if (!mounted) return;
       _weatherScrollPending = false;
-      ref.read(rideScrollToWeatherProvider(rideKey).notifier).state = false;
       _revealWeather();
       // Captures des stores seulement : les blocs au-dessus (personnes,
       // profil) arrivent après la météo et la repoussent — on recadre une
@@ -529,8 +526,8 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   }
 
   /// Pose le réticule d'un point de la frise et remonte jusqu'à la carte ;
-  /// le même point retouché l'ôte, sans défiler (comme la page d'un groupe,
-  /// docs/LEDGER_*.md MOB-134).
+  /// le même point retouché l'ôte, sans défiler
+  /// (docs/LEDGER_*.md MOB-134).
   void _toggleCursor(WeatherCheckpointDto checkpoint) {
     final bool off = _cursor?.index == checkpoint.indexField;
     setState(() {
@@ -790,7 +787,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
         ),
       ),
       // La pratique du groupe d'une sortie solo, à la place qu'elle a sur la
-      // page du groupe : une sortie solo n'en a pas, ce détail en tient lieu
+      // vue d'un groupe : une sortie solo n'en a pas, ce détail en tient lieu
       // (ledger `MOB-199`, vu en recette iOS).
       if (practiceOf(solo?.practice) case final Practice practice)
         SliverPadding(
@@ -1626,11 +1623,7 @@ class _RideDetailError extends ConsumerWidget {
       body: Center(
         child: PdlEmptyState(
           key: keys.ride.loadError,
-          variant: notFound
-              ? PdlEmptyVariant.notFound
-              : (resolved.isOffline
-                    ? PdlEmptyVariant.error
-                    : PdlEmptyVariant.error),
+          variant: notFound ? PdlEmptyVariant.notFound : PdlEmptyVariant.error,
           icon: resolved.isOffline ? PdlIcons.offline : null,
           title: resolved.title ?? 'common.loadError'.tr(),
           message: resolved.message,

@@ -221,9 +221,10 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
     );
     final RegistrationFailure? failure = registration.failure;
     final MapPalette palette = watchMapTrackPalette(context, ref);
-    final ({Color color, bool dashed}) trackStroke = palette.multiTrackStroke(
-      groupTrackColorIndex(ride, group),
-    );
+    final int? trackIndex = groupTrackColorIndex(ride, group);
+    final ({Color color, bool dashed})? trackStroke = trackIndex == null
+        ? null
+        : palette.multiTrackStroke(trackIndex);
     return RideGroupCard(
       key: keys.ride.group(group.id),
       group: group,
@@ -234,9 +235,9 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
       // propose rien — les règles du contrôle de la page d'un groupe.
       action: action,
       // La couleur de son parcours : les groupes qui le partagent portent la
-      // même, celle de leur trace commune.
-      trackColor: trackStroke.color,
-      trackDashed: trackStroke.dashed,
+      // même, celle de leur trace commune ; aucune sans parcours.
+      trackColor: trackStroke?.color,
+      trackDashed: trackStroke?.dashed ?? false,
       trackCasing: palette.casing,
       units: units,
       routePending: groupRoutePending(ride, group),

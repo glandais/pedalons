@@ -25,7 +25,6 @@ import 'package:pedalons/features/rides/presentation/widgets/ride_group_card.dar
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
-import 'package:pedalons/features/rides/providers/ride_scroll_target_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
@@ -2112,42 +2111,6 @@ void main() {
       fetchedAt: '2099-07-29T17:00:00Z',
       legs: <WeatherLegDto>[fixtureLeg()],
     );
-
-    ProviderContainer containerOf(WidgetTester tester) =>
-        ProviderScope.containerOf(tester.element(find.byType(RideDetailPage)));
-
-    const RideKey key = RideKey(teamSlug: 'n-peloton', rideSlug: 'np-665');
-
-    testWidgets('?tab=weather d\'une sortie solo : le détail défile jusqu\'à '
-        'sa section Météo', (WidgetTester tester) async {
-      final RideDto ride = fixtureRide(
-        groups: <RideGroupDto>[fixtureGroup(routeSlug: 'court')],
-      );
-      await open(
-        tester,
-        ride,
-        repository: _StubRideRepository(ride, weather: served()),
-      );
-      expect(find.byKey(keys.ride.weatherBlock), findsNothing);
-
-      containerOf(tester)
-              .read(rideScrollToWeatherProvider(key).notifier)
-              .state =
-          true;
-      for (int i = 0; i < 6; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      final Finder weather = find.byKey(keys.ride.weatherBlock);
-      expect(weather, findsOneWidget);
-      final Size screen =
-          tester.view.physicalSize / tester.view.devicePixelRatio;
-      expect(tester.getTopLeft(weather).dy, lessThan(screen.height));
-      expect(
-        containerOf(tester).read(rideScrollToWeatherProvider(key)),
-        isFalse,
-      );
-    });
 
     testWidgets('toucher un point de la frise remonte jusqu\'à la carte ; le '
         'retoucher ôte le réticule sans défiler', (WidgetTester tester) async {

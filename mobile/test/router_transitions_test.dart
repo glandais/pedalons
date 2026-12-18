@@ -1,0 +1,87 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pedalons/config/material_page_builder.dart';
+import 'package:pedalons/config/router.dart';
+import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/theme/pedalons_theme.dart';
+
+/// docs/LEDGER_*.md MOB-272 : une route en `builder:` s'ouvrait sans
+/// transition ni retour par balayage, `go_router` 18 ne reconnaissant pas le
+/// `MaterialApp` du SDK. Ces tests garderont aussi la bascule vers
+/// `material_ui` (MOB-149), où `MaterialPage` et `MaterialApp` doivent changer
+/// de paquet ensemble.
+void main() {
+  test('aucune route du routeur ne laisse go_router choisir sa page', () {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+    final GoRouter router = container.read(routerProvider);
+
+    int seen = 0;
+    void visit(List<RouteBase> routes) {
+      for (final RouteBase route in routes) {
+        switch (route) {
+          case GoRoute():
+            seen++;
+            expect(route.builder, isNull, reason: route.path);
+            expect(
+              route.pageBuilder != null || route.redirect != null,
+              isTrue,
+              reason: route.path,
+            );
+          case StatefulShellRoute():
+            expect(route.builder, isNull);
+            expect(route.pageBuilder, isNotNull);
+          default:
+            fail('route inattendue : $route');
+        }
+        visit(route.routes);
+      }
+    }
+
+    visit(router.configuration.routes);
+    expect(seen, greaterThan(40));
+  });
+
+  testWidgets('une page posée est un MaterialPage, avec la transition du '
+      'thème et le retour par balayage', (WidgetTester tester) async {
+    final GoRouter router = GoRouter(
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          pageBuilder: materialPage((_, _) => const Scaffold(body: Text('a'))),
+        ),
+        GoRoute(
+          path: '/b/:id',
+          pageBuilder: materialPage(
+            (_, GoRouterState s) =>
+                Scaffold(body: Text('b${s.pathParameters['id']}')),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: PedalonsTheme.build(Brightness.light)
+            .copyWith(platform: TargetPlatform.iOS),
+        routerConfig: router,
+      ),
+    );
+    router.push('/b/1');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final ModalRoute<dynamic> route = ModalRoute.of(
+      tester.element(find.text('b1')),
+    )!;
+    expect(route.settings, isA<MaterialPage<void>>());
+    expect(route.animation!.value, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+
+    await tester.dragFrom(const Offset(5, 300), const Offset(600, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('b1'), findsNothing);
+    expect(find.text('a'), findsOneWidget);
+  });
+}

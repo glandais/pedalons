@@ -190,6 +190,8 @@ Future<void> _reopenRoute(
 ) async {
   await openLink($, Paths.home());
   await modules.home.waitUntilShown();
+  // The route's page slides out: the offer is disposed with it, once the transition is over.
+  await modules.routes.waitUntilRouteIsGone();
   await openLink($, Paths.route(teamSlug, routeSlug));
   await modules.routes.waitUntilRouteIsShown();
 }

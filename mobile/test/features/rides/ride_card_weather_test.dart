@@ -29,6 +29,8 @@ void main() {
 
   PublicationDtoRide row({
     bool finished = false,
+    String dateTime = '2099-07-29T07:30:00Z',
+    String endDateTime = '2099-07-29T22:30:00Z',
     String status = 'PUBLISHED',
   }) => PublicationDtoRide(
     updatedAt: '2026-01-01T00:00:00Z',
@@ -52,8 +54,8 @@ void main() {
       markdown: '',
       assets: AssetsDto(images: <AssetDto>[], attachments: <AssetDto>[]),
     ),
-    dateTime: '2099-07-29T19:30:00Z',
-    endDateTime: '2099-07-29T22:30:00Z',
+    dateTime: dateTime,
+    endDateTime: endDateTime,
     status: status,
     visibility: 'PUBLIC',
     participantCount: 4,
@@ -69,6 +71,8 @@ void main() {
 
   PublicationDtoTrip trip({
     bool finished = false,
+    String dateTime = '2099-07-29T07:30:00Z',
+    String endDateTime = '2099-07-29T22:30:00Z',
     String status = 'PUBLISHED',
   }) => PublicationDtoTrip(
     updatedAt: '2026-01-01T00:00:00Z',
@@ -90,8 +94,8 @@ void main() {
       markdown: '',
       assets: AssetsDto(images: <AssetDto>[], attachments: <AssetDto>[]),
     ),
-    dateTime: '2099-07-29T07:30:00Z',
-    endDateTime: '2099-07-29T10:30:00Z',
+    dateTime: dateTime,
+    endDateTime: endDateTime,
     status: status,
     finished: finished,
     visibility: 'PUBLIC',
@@ -133,7 +137,14 @@ void main() {
   });
 
   testWidgets('ni terminée, ni annulée', (WidgetTester tester) async {
-    await pump(tester, row(finished: true));
+    await pump(
+      tester,
+      row(
+        finished: true,
+        dateTime: '2020-07-29T07:30:00Z',
+        endDateTime: '2020-07-29T10:30:00Z',
+      ),
+    );
     expect(find.byKey(keys.ride.weatherSummary), findsNothing);
 
     await pump(tester, row(status: 'CANCELLED'));
@@ -153,11 +164,33 @@ void main() {
   });
 
   testWidgets('ni voyage terminé, ni annulé', (WidgetTester tester) async {
-    await pump(tester, trip(finished: true));
+    await pump(
+      tester,
+      trip(
+        finished: true,
+        dateTime: '2020-07-29T07:30:00Z',
+        endDateTime: '2020-07-29T10:30:00Z',
+      ),
+    );
     expect(find.byKey(keys.ride.weatherSummary), findsNothing);
 
     await pump(tester, trip(status: 'CANCELLED'));
     expect(find.byKey(keys.ride.weatherSummary), findsNothing);
+  });
+
+  // docs/LEDGER_*.md MOB-274 : `finished` ne dit que « départ passé ».
+  testWidgets('en cours, la météo reste, sortie comme voyage', (
+    WidgetTester tester,
+  ) async {
+    final DateTime now = DateTime.now().toUtc();
+    final String start = now
+        .subtract(const Duration(hours: 1))
+        .toIso8601String();
+    final String end = now.add(const Duration(hours: 2)).toIso8601String();
+    await pump(tester, row(finished: true, dateTime: start, endDateTime: end));
+    expect(find.byKey(keys.ride.weatherSummary), findsOneWidget);
+    await pump(tester, trip(finished: true, dateTime: start, endDateTime: end));
+    expect(find.byKey(keys.ride.weatherSummary), findsOneWidget);
   });
 
   test('« Ma prochaine sortie » garde la météo de la ligne de liste', () {

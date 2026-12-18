@@ -7,14 +7,14 @@ import 'ride_detail_provider.dart';
 /// La météo d'une sortie (`GET …/rides/{rideSlug}/weather`).
 ///
 /// Partagée par la carte « Météo au départ » du détail, la ligne météo de ses
-/// cartes de groupe et la page d'un groupe (son bloc de départ, sa carte et
-/// sa section Météo), que le détail pousse par-dessus lui : ouvrir la page ne recharge rien
-/// (ledger `MOB-67`).
+/// cartes de groupe et la vue d'un groupe (son bloc de départ, sa carte et sa
+/// section Météo), choisie sur la même page : passer de l'une à l'autre ne
+/// recharge rien (ledgers `MOB-67`, `MOB-244`).
 ///
 /// `autoDispose` : une prévision vieillit, et rien d'autre que ces
 /// écrans ne la lit — la garder en mémoire après eux ne servirait qu'à
-/// montrer une prévision périmée au retour. Le pull-to-refresh du détail et
-/// celui de la page d'un groupe l'invalident explicitement.
+/// montrer une prévision périmée au retour. Le pull-to-refresh du détail
+/// l'invalide explicitement.
 ///
 /// Les calculs (passages, vent relatif, exposition, alerte pluie) sont tous
 /// faits par le serveur : l'app n'en refait aucun, elle traduit et convertit

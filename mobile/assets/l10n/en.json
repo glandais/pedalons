@@ -1464,8 +1464,14 @@
     "leaving": "Leaving...",
     "participationFailedTitle": "Could not update your participation",
     "partialTrack": "Partial track: {shown} of {total} stages are shown.",
-    "missingTracks": "{count} track(s) could not be loaded.",
-    "profileGaps": "Incomplete profile: {stages} could not be loaded.",
+    "missingTracks": {
+      "one": "{} track could not be loaded.",
+      "other": "{} tracks could not be loaded."
+    },
+    "profileGaps": {
+      "one": "Incomplete profile: {stages} could not be loaded.",
+      "other": "Incomplete profile: {stages} could not be loaded."
+    },
     "weather": {
       "noLocation": "Add a route to this stage to show its weather. Only organisers see this message.",
       "emptyMessage": "There is no forecast to show for this stage.",

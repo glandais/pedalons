@@ -236,6 +236,53 @@ void main() {
     });
   });
 
+  // docs/LEDGER_*.md MOB-270 : « Fichier reçu » passe après le lien repris.
+  group('whenSettled', () {
+    final ride = PathVariants.ride('velo-club', 'dimanche')['fr']!;
+    Future<void> frame() => Future<void>.delayed(Duration.zero);
+
+    test('attend que la sonde ait répondu et que la pile soit posée', () async {
+      openDeepLink(router, ride, signedIn: false, pending: pending);
+      router.calls.clear();
+      bool settled = false;
+      unawaited(pending.whenSettled(frame).then((_) => settled = true));
+
+      // Connecté, la page de connexion n'a pas encore repris le lien.
+      await frame();
+      expect(settled, isFalse);
+
+      final Completer<bool> probe = Completer<bool>();
+      unawaited(
+        resumeAfterSignIn(
+          router,
+          pending,
+          teamAccess: (String _) => probe.future,
+        ),
+      );
+      await frame();
+      await frame();
+      expect(settled, isFalse);
+      expect(router.calls, isEmpty);
+
+      probe.complete(true);
+      await frame();
+      await frame();
+      await frame();
+      expect(settled, isTrue);
+      expect(router.calls.last, 'push $ride');
+    });
+
+    test('sans lien, rien à attendre ; jamais repris, on passe', () async {
+      int frames = 0;
+      Future<void> counted() async => frames++;
+      await pending.whenSettled(counted);
+      expect(frames, 0);
+      pending.location = ride;
+      await pending.whenSettled(counted, maxFrames: 5);
+      expect(frames, 5);
+    });
+  });
+
   group('resumeAfterSignIn', () {
     test('lands on the pending link, hierarchy rebuilt, then forgets it', () {
       final ride = PathVariants.ride('velo-club', 'dimanche')['fr']!;

@@ -315,8 +315,8 @@ class TripMap extends ConsumerWidget {
                     ? null
                     : () => PdlMapHero.openFullscreen(context),
                 tracks: mapTracks,
-                start: _point(stages.first.startPlace),
-                end: _point(stages.last.endPlace),
+                start: _point(visible.firstOrNull?.startPlace),
+                end: _point(visible.lastOrNull?.endPlace),
                 initialCenter: _defaultCenter(ref),
                 // L'emprise servie, jamais une boîte recalculée sur les sommets
                 // déjà chargés : elle arrive avec le premier lot et couvre les
@@ -391,15 +391,12 @@ class TripMap extends ConsumerWidget {
                     tracks.truncated
                         ? 'trips.partialTrack'.tr(
                             namedArgs: <String, String>{
-                              'shown': '${tracks.requested}',
-                              'total': '${tracks.total}',
+                              'shown':
+                                  '${tracedStageCount(trip, tracks.requested)}',
+                              'total': '${tracedStageCount(trip)}',
                             },
                           )
-                        : 'trips.missingTracks'.tr(
-                            namedArgs: <String, String>{
-                              'count': '${tracks.failed.length}',
-                            },
-                          ),
+                        : 'trips.missingTracks'.plural(tracks.failed.length),
                     style: t.xs,
                   ),
                 ),

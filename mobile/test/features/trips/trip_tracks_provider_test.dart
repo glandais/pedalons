@@ -156,6 +156,22 @@ void main() {
     expect(repo.bulkCalls.single.length, kTripTrackStageCap);
   });
 
+  test('le plafond se dit en étapes, pas en parcours (MOB-275)', () {
+    // Treize parcours, le premier roulé deux fois, et une étape sans parcours.
+    final TripDto trip = fixtureTrip(
+      stages: <TripStageDto>[
+        for (int i = 1; i <= 14; i++)
+          fixtureStage(
+            index: i,
+            route: fixtureStageRoute(slug: 'etape-${i == 2 ? 1 : i}'),
+          ),
+        fixtureStage(index: 15),
+      ],
+    );
+    expect(tracedStageCount(trip, kTripTrackStageCap), 13);
+    expect(tracedStageCount(trip), 14);
+  });
+
   test('deux étapes sur le même parcours ne demandent qu\'un slug', () async {
     final RouteDto shared = fixtureStageRoute(slug: 'aller-retour');
     final (

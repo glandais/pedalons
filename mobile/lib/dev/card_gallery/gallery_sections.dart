@@ -509,9 +509,10 @@ Widget _groupCard(GalleryData d, RideDto ride, RideGroupDto group) =>
         group: group,
         canRegister: ride.permissions.canRegister ?? false,
       ),
-      trackColor: MapPalette.light
-          .multiTrackStroke(groupTrackColorIndex(ride, group))
-          .color,
+      trackColor: switch (groupTrackColorIndex(ride, group)) {
+        final int index => MapPalette.light.multiTrackStroke(index).color,
+        null => null,
+      },
       trackCasing: MapPalette.light.casing,
       units: UnitSystem.metric,
       currentUserId: GalleryData.camille.id,

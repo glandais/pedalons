@@ -74,7 +74,7 @@ void main() {
     test('la couleur d’un groupe est celle de son parcours', () {
       final Map<String, int> colors = <String, int>{
         for (final RideGroupDto g in ride.groups)
-          g.id: groupTrackColorIndex(ride, g),
+          g.id: groupTrackColorIndex(ride, g)!,
       };
       expect(colors, <String, int>{'chill': 0, 'g1': 0, 'sportif': 1, 'g3': 1});
     });
@@ -89,7 +89,7 @@ void main() {
     );
   });
 
-  test('un groupe sans parcours n\'a pas de couche et garde son sortOrder', () {
+  test('un groupe sans parcours n\'a ni couche ni couleur (MOB-268)', () {
     final RideDto ride = fixtureRide(
       groups: <RideGroupDto>[
         fixtureGroup(id: 'a', sortOrder: 0),
@@ -99,7 +99,7 @@ void main() {
 
     expect(distinctRouteSlugs(ride), <String>['court']);
     expect(rideRouteLayers(ride).single.groupIds, <String>['b']);
-    expect(groupTrackColorIndex(ride, ride.groups.first), 0);
+    expect(groupTrackColorIndex(ride, ride.groups.first), isNull);
     expect(groupTrackColorIndex(ride, ride.groups.last), 0);
   });
 

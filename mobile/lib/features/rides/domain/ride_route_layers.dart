@@ -51,16 +51,16 @@ List<RideRouteLayer> rideRouteLayers(RideDto ride) {
   ];
 }
 
-/// L'indice de couleur du parcours d'un groupe — celui de sa couche. Le
-/// `sortOrder` en repli pour un groupe sans parcours, qui n'a pas de trace à
-/// rappeler.
-int groupTrackColorIndex(RideDto ride, RideGroupDto group) {
+/// L'indice de couleur du parcours d'un groupe — celui de sa couche ; `null`
+/// pour un groupe sans parcours, qui n'a pas de tracé à rappeler : ni sa carte
+/// ni sa pastille ne portent alors de trait (ledger `MOB-268`).
+int? groupTrackColorIndex(RideDto ride, RideGroupDto group) {
   final String? slug = group.routeSlug;
-  if (slug == null) return group.sortOrder;
+  if (slug == null) return null;
   for (final RideRouteLayer layer in rideRouteLayers(ride)) {
     if (layer.routeSlug == slug) return layer.colorIndex;
   }
-  return group.sortOrder;
+  return null;
 }
 
 /// Le groupe à sélectionner quand on touche le parcours [routeSlug] : le

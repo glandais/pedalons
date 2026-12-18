@@ -1233,7 +1233,7 @@ void main() {
           (RideGroupDto x) => x.id == id,
         );
         final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
-          groupTrackColorIndex(ride, g),
+          groupTrackColorIndex(ride, g)!,
         );
         expect(swatch(id).color, stroke.color, reason: id);
         expect(swatch(id).dashed, stroke.dashed, reason: id);

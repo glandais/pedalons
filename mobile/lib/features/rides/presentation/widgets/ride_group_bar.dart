@@ -84,7 +84,7 @@ class RideGroupBar extends ConsumerWidget {
                 child: PdlChip(
                   key: keys.rideGroup.groupChip(g.id),
                   label: '${g.name} · ${fillOf(g)}',
-                  leading: g.routeSlug == null ? null : _swatch(g, palette),
+                  leading: _swatch(g, palette),
                   icon: g.id == mine ? PdlIcons.check : null,
                   selected: g.id == selectedGroupId,
                   onTap: () => onSelected(g.id),
@@ -96,11 +96,12 @@ class RideGroupBar extends ConsumerWidget {
     );
   }
 
-  /// La couleur du tracé de [g], telle que la carte de « Tous » la dessine.
-  Widget _swatch(RideGroupDto g, MapPalette palette) {
-    final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
-      groupTrackColorIndex(ride, g),
-    );
+  /// La couleur du tracé de [g], telle que la carte de « Tous » la dessine ;
+  /// rien sans parcours.
+  Widget? _swatch(RideGroupDto g, MapPalette palette) {
+    final int? index = groupTrackColorIndex(ride, g);
+    if (index == null) return null;
+    final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(index);
     return PdlColorTrack(
       key: keys.rideGroup.groupChipSwatch(g.id),
       color: stroke.color,

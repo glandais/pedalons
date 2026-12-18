@@ -58,6 +58,10 @@ class RideWeatherSummaryLine extends StatelessWidget {
   /// l'emporte quand il est là : sur la carte d'un voyage, la ligne est celle
   /// de sa prochaine étape, pas de sa première.
   final String? timezone;
+
+  /// Terminée au sens de [PublicationPhase.finished] — **l'arrivée** passée,
+  /// pas le `finished` du serveur, vrai dès le départ : la météo reste pendant
+  /// qu'on roule (ledger `MOB-274`).
   final bool finished;
   final bool cancelled;
 

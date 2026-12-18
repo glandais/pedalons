@@ -11,6 +11,7 @@ import '../core/material.dart';
 import '../core/pdl/pdl.dart';
 import '../core/utils/link_launcher.dart';
 import '../dev/dev_routes.dart';
+import 'material_page_builder.dart';
 import '../features/ads/presentation/pages/ad_detail_page.dart';
 import '../features/ads/presentation/pages/ad_editor_page.dart';
 import '../features/apps/presentation/pages/apps_page.dart';
@@ -774,19 +775,20 @@ Future<void> openDeepLink(
 /// Où aller une fois connecté — mot de passe, passkey, vérification de
 /// l'e-mail, réinitialisation : le lien ouvert hors session s'il y en a un,
 /// avec ses ancêtres comme tout lien profond, sinon l'accueil. Le lien est
-/// consommé : il ne sert qu'une fois.
+/// consommé : il ne sert qu'une fois. [pending] sait quand la reprise est finie
+/// ([PendingSignInLink.whenSettled]).
 Future<void> resumeAfterSignIn(
   GoRouter router,
   PendingSignInLink pending, {
   TeamAccessProbe? teamAccess,
-}) async {
+}) => pending.resuming(() async {
   final location = pending.take();
   if (location == null) {
     router.go(Paths.home());
     return;
   }
   await openWithTeamAwareHierarchy(router, location, teamAccess: teamAccess);
-}
+});
 
 /// [resumeAfterSignIn] depuis une page de l'authentification.
 void goAfterSignIn(WidgetRef ref) => unawaited(
@@ -799,7 +801,7 @@ void goAfterSignIn(WidgetRef ref) => unawaited(
 
 /// Register one [GoRoute] per unique locale variant of [variants].
 /// [asPage] wraps the child in a [NoTransitionPage] (required for shell children
-/// so tab switches don't animate).
+/// so tab switches don't animate); every other page is a [materialPage].
 List<GoRoute> _perLocale(
   Map<String, String> variants,
   Widget Function(BuildContext, GoRouterState) builder, {
@@ -812,10 +814,9 @@ List<GoRoute> _perLocale(
     routes.add(
       GoRoute(
         path: path,
-        builder: asPage ? null : builder,
         pageBuilder: asPage
             ? (ctx, st) => NoTransitionPage(child: builder(ctx, st))
-            : null,
+            : materialPage(builder),
       ),
     );
   }
@@ -841,11 +842,11 @@ List<GoRoute> _profilePrivacyRoutes() {
     routes.add(
       GoRoute(
         path: entry.value,
-        builder: (ctx, st) => const ProfilePrivacyPage(),
+        pageBuilder: materialPage((ctx, st) => const ProfilePrivacyPage()),
         routes: [
           GoRoute(
             path: blocked.substring(entry.value.length + 1),
-            builder: (ctx, st) => const BlockedUsersPage(),
+            pageBuilder: materialPage((ctx, st) => const BlockedUsersPage()),
           ),
         ],
       ),
@@ -961,9 +962,11 @@ GoRoute _teamTree(String locale) {
           locale,
           teamBase,
         ),
-        builder: (context, state) => TeamCustomPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          pageSlug: state.pathParameters['pageSlug']!,
+        pageBuilder: materialPage(
+          (context, state) => TeamCustomPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            pageSlug: state.pathParameters['pageSlug']!,
+          ),
         ),
       ),
       // Avant le détail : `…/parcours/nouveau` est aussi le parcours de slug
@@ -973,17 +976,19 @@ GoRoute _teamTree(String locale) {
         parentNavigatorKey: _rootNavigatorKey,
         // Une proposition du générateur arrive en `extra` (docs/LEDGER_*.md
         // MOB-154) ; un lien n'en porte pas, l'éditeur s'ouvre vide.
-        builder: (context, state) => RouteEditorPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          // « Importer un GPX » du bouton « Créer » de la liste.
-          pickGpx:
-              state.uri.queryParameters[kRouteEditGpxQuery] ==
-              kRouteNewGpxImport,
-          // « Tracer sur la carte » du bouton « Créer ».
-          draw: state.uri.queryParameters.containsKey(kRouteNewDrawQuery),
-          generated: state.extra is GeneratedHandoff
-              ? state.extra! as GeneratedHandoff
-              : null,
+        pageBuilder: materialPage(
+          (context, state) => RouteEditorPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            // « Importer un GPX » du bouton « Créer » de la liste.
+            pickGpx:
+                state.uri.queryParameters[kRouteEditGpxQuery] ==
+                kRouteNewGpxImport,
+            // « Tracer sur la carte » du bouton « Créer ».
+            draw: state.uri.queryParameters.containsKey(kRouteNewDrawQuery),
+            generated: state.extra is GeneratedHandoff
+                ? state.extra! as GeneratedHandoff
+                : null,
+          ),
         ),
       ),
       // Le générateur de parcours (docs/LEDGER_*.md MOB-154), avant le détail
@@ -997,11 +1002,13 @@ GoRoute _teamTree(String locale) {
         parentNavigatorKey: _rootNavigatorKey,
         // Les réglages d'une retouche (docs/LEDGER_*.md MOB-186) ; un lien
         // ouvre l'écran avec ses réglages par défaut.
-        builder: (context, state) => RouteGeneratorPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          initialSettings: state.extra is GeneratorSettings
-              ? state.extra! as GeneratorSettings
-              : null,
+        pageBuilder: materialPage(
+          (context, state) => RouteGeneratorPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            initialSettings: state.extra is GeneratorSettings
+                ? state.extra! as GeneratorSettings
+                : null,
+          ),
         ),
       ),
       GoRoute(
@@ -1011,12 +1018,16 @@ GoRoute _teamTree(String locale) {
           teamBase,
         ),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => RouteDetailPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          routeSlug: state.pathParameters['routeSlug']!,
-          // Le même `?montee=N` que le site : le lien partagé ouvre le détail
-          // d'une montée des deux côtés (docs/LEDGER_*.md MOB-264).
-          initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
+        pageBuilder: materialPage(
+          (context, state) => RouteDetailPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            routeSlug: state.pathParameters['routeSlug']!,
+            // Le même `?montee=N` que le site : le lien partagé ouvre le détail
+            // d'une montée des deux côtés (docs/LEDGER_*.md MOB-264).
+            initialClimb: int.tryParse(
+              state.uri.queryParameters['montee'] ?? '',
+            ),
+          ),
         ),
         routes: [_routeEditRoute(locale)],
       ),
@@ -1025,8 +1036,10 @@ GoRoute _teamTree(String locale) {
       GoRoute(
         path: _underTeam(PathVariants.teamAdmin(':teamSlug'), locale, teamBase),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            TeamAdminPage(teamSlug: state.pathParameters['teamSlug']!),
+        pageBuilder: materialPage(
+          (context, state) =>
+              TeamAdminPage(teamSlug: state.pathParameters['teamSlug']!),
+        ),
         routes: [
           _teamSettingsRoute(locale),
           _teamAdminMembersRoute(locale),
@@ -1045,8 +1058,10 @@ GoRoute _teamTree(String locale) {
           teamBase,
         ),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            RideTemplateListPage(teamSlug: state.pathParameters['teamSlug']!),
+        pageBuilder: materialPage(
+          (context, state) =>
+              RideTemplateListPage(teamSlug: state.pathParameters['teamSlug']!),
+        ),
         routes: [_rideTemplateNewRoute(locale), _rideTemplateEditRoute(locale)],
       ),
       // Avant le détail : `…/sorties/nouvelle` est aussi la sortie de slug
@@ -1054,9 +1069,11 @@ GoRoute _teamTree(String locale) {
       GoRoute(
         path: _underTeam(PathVariants.rideNew(':teamSlug'), locale, teamBase),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => RideEditorPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          templateSlug: state.uri.queryParameters['template'],
+        pageBuilder: materialPage(
+          (context, state) => RideEditorPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            templateSlug: state.uri.queryParameters['template'],
+          ),
         ),
       ),
       GoRoute(
@@ -1066,16 +1083,20 @@ GoRoute _teamTree(String locale) {
           teamBase,
         ),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => RideDetailPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          rideSlug: state.pathParameters['rideSlug']!,
-          showAll: state.uri.queryParameters['vue'] == kRideAllGroupsView,
-          scrollToWeather:
-              state.uri.queryParameters['tab'] == kRideGroupWeatherTab,
-          // Le même `?montee=N` que la fiche d'un parcours ; sur l'adresse nue
-          // d'une sortie à plusieurs groupes il est ignoré, le site réécrit
-          // l'adresse avec le groupe (ledger `MOB-266`).
-          initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
+        pageBuilder: materialPage(
+          (context, state) => RideDetailPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            rideSlug: state.pathParameters['rideSlug']!,
+            showAll: state.uri.queryParameters['vue'] == kRideAllGroupsView,
+            scrollToWeather:
+                state.uri.queryParameters['tab'] == kRideGroupWeatherTab,
+            // Le même `?montee=N` que la fiche d'un parcours ; sur l'adresse nue
+            // d'une sortie à plusieurs groupes il est ignoré, le site réécrit
+            // l'adresse avec le groupe (ledger `MOB-266`).
+            initialClimb: int.tryParse(
+              state.uri.queryParameters['montee'] ?? '',
+            ),
+          ),
         ),
         routes: [_rideGroupRoute(locale), _rideEditRoute(locale)],
       ),
@@ -1084,8 +1105,10 @@ GoRoute _teamTree(String locale) {
       GoRoute(
         path: _underTeam(PathVariants.postNew(':teamSlug'), locale, teamBase),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            PostEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+        pageBuilder: materialPage(
+          (context, state) =>
+              PostEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+        ),
       ),
       GoRoute(
         path: _underTeam(
@@ -1095,15 +1118,17 @@ GoRoute _teamTree(String locale) {
         ),
         parentNavigatorKey: _rootNavigatorKey,
         routes: [_postEditRoute(locale)],
-        builder: (context, state) => PostDetailPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          postSlug: state.pathParameters['postSlug']!,
-          // Les voisins viennent du fil déjà chargé et voyagent dans `extra`,
-          // hors de l'URL : ils n'appartiennent pas à l'identité de la
-          // publication, et un lien partagé n'en a donc aucun.
-          neighbours: state.extra is PostNeighbours
-              ? state.extra! as PostNeighbours
-              : null,
+        pageBuilder: materialPage(
+          (context, state) => PostDetailPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            postSlug: state.pathParameters['postSlug']!,
+            // Les voisins viennent du fil déjà chargé et voyagent dans `extra`,
+            // hors de l'URL : ils n'appartiennent pas à l'identité de la
+            // publication, et un lien partagé n'en a donc aucun.
+            neighbours: state.extra is PostNeighbours
+                ? state.extra! as PostNeighbours
+                : null,
+          ),
         ),
       ),
       // Avant le détail : `…/annonces/nouvelle` est aussi l'annonce de slug
@@ -1111,8 +1136,10 @@ GoRoute _teamTree(String locale) {
       GoRoute(
         path: _underTeam(PathVariants.adNew(':teamSlug'), locale, teamBase),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            AdEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+        pageBuilder: materialPage(
+          (context, state) =>
+              AdEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+        ),
       ),
       GoRoute(
         path: _underTeam(
@@ -1122,9 +1149,11 @@ GoRoute _teamTree(String locale) {
         ),
         parentNavigatorKey: _rootNavigatorKey,
         routes: [_adEditRoute(locale)],
-        builder: (context, state) => AdDetailPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          adSlug: state.pathParameters['adSlug']!,
+        pageBuilder: materialPage(
+          (context, state) => AdDetailPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            adSlug: state.pathParameters['adSlug']!,
+          ),
         ),
       ),
       // Avant le détail : `…/voyages/nouveau` est aussi le voyage de slug
@@ -1132,8 +1161,10 @@ GoRoute _teamTree(String locale) {
       GoRoute(
         path: _underTeam(PathVariants.tripNew(':teamSlug'), locale, teamBase),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            TripEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+        pageBuilder: materialPage(
+          (context, state) =>
+              TripEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+        ),
       ),
       _tripShellRoute(locale, teamBase),
     ],
@@ -1147,8 +1178,10 @@ GoRoute _teamSettingsRoute(String locale) {
   return GoRoute(
     path: _underTeam(PathVariants.teamSettings(':teamSlug'), locale, hubBase),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) =>
-        TeamEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+    pageBuilder: materialPage(
+      (context, state) =>
+          TeamEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+    ),
   );
 }
 
@@ -1163,9 +1196,11 @@ GoRoute _teamAdminMembersRoute(String locale) {
       hubBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => TeamAdminMembersPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      openInvite: state.uri.queryParameters['invite'] == '1',
+    pageBuilder: materialPage(
+      (context, state) => TeamAdminMembersPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        openInvite: state.uri.queryParameters['invite'] == '1',
+      ),
     ),
   );
 }
@@ -1180,8 +1215,10 @@ GoRoute _teamAdminPlacesRoute(String locale) {
       hubBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) =>
-        TeamPlacesPage(teamSlug: state.pathParameters['teamSlug']!),
+    pageBuilder: materialPage(
+      (context, state) =>
+          TeamPlacesPage(teamSlug: state.pathParameters['teamSlug']!),
+    ),
   );
 }
 
@@ -1196,8 +1233,10 @@ GoRoute _teamAdminReportsRoute(String locale) {
       hubBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) =>
-        TeamReportsPage(teamSlug: state.pathParameters['teamSlug']!),
+    pageBuilder: materialPage(
+      (context, state) =>
+          TeamReportsPage(teamSlug: state.pathParameters['teamSlug']!),
+    ),
   );
 }
 
@@ -1208,9 +1247,11 @@ GoRoute _teamAdminTagsRoute(String locale) {
   return GoRoute(
     path: _underTeam(PathVariants.teamAdminTags(':teamSlug'), locale, hubBase),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => TeamTagsAdminPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      type: state.uri.queryParameters['type'],
+    pageBuilder: materialPage(
+      (context, state) => TeamTagsAdminPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        type: state.uri.queryParameters['type'],
+      ),
     ),
   );
 }
@@ -1221,8 +1262,10 @@ GoRoute _teamAdminPagesRoute(String locale) {
   return GoRoute(
     path: _underTeam(PathVariants.teamAdminPages(':teamSlug'), locale, hubBase),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) =>
-        TeamPagesAdminPage(teamSlug: state.pathParameters['teamSlug']!),
+    pageBuilder: materialPage(
+      (context, state) =>
+          TeamPagesAdminPage(teamSlug: state.pathParameters['teamSlug']!),
+    ),
     // `nouvelle` avant `:pageSlug/modifier`, comme les autres éditeurs.
     routes: [_teamAdminPageNewRoute(locale), _teamAdminPageEditRoute(locale)],
   );
@@ -1240,8 +1283,10 @@ GoRoute _teamAdminPageNewRoute(String locale) {
       listBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) =>
-        TeamPageEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+    pageBuilder: materialPage(
+      (context, state) =>
+          TeamPageEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+    ),
   );
 }
 
@@ -1256,9 +1301,11 @@ GoRoute _teamAdminPageEditRoute(String locale) {
       listBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => TeamPageEditorPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      pageSlug: state.pathParameters['pageSlug'],
+    pageBuilder: materialPage(
+      (context, state) => TeamPageEditorPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        pageSlug: state.pathParameters['pageSlug'],
+      ),
     ),
   );
 }
@@ -1275,8 +1322,10 @@ GoRoute _rideTemplateNewRoute(String locale) {
       listBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) =>
-        RideTemplateEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+    pageBuilder: materialPage(
+      (context, state) =>
+          RideTemplateEditorPage(teamSlug: state.pathParameters['teamSlug']!),
+    ),
   );
 }
 
@@ -1291,9 +1340,11 @@ GoRoute _rideTemplateEditRoute(String locale) {
       listBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => RideTemplateEditorPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      templateSlug: state.pathParameters['templateSlug'],
+    pageBuilder: materialPage(
+      (context, state) => RideTemplateEditorPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        templateSlug: state.pathParameters['templateSlug'],
+      ),
     ),
   );
 }
@@ -1309,9 +1360,11 @@ GoRoute _rideEditRoute(String locale) {
       rideBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => RideEditorPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      rideSlug: state.pathParameters['rideSlug']!,
+    pageBuilder: materialPage(
+      (context, state) => RideEditorPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        rideSlug: state.pathParameters['rideSlug']!,
+      ),
     ),
   );
 }
@@ -1327,9 +1380,11 @@ GoRoute _adEditRoute(String locale) {
       adBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => AdEditorPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      adSlug: state.pathParameters['adSlug']!,
+    pageBuilder: materialPage(
+      (context, state) => AdEditorPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        adSlug: state.pathParameters['adSlug']!,
+      ),
     ),
   );
 }
@@ -1345,9 +1400,11 @@ GoRoute _postEditRoute(String locale) {
       postBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => PostEditorPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      postSlug: state.pathParameters['postSlug']!,
+    pageBuilder: materialPage(
+      (context, state) => PostEditorPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        postSlug: state.pathParameters['postSlug']!,
+      ),
     ),
   );
 }
@@ -1368,20 +1425,26 @@ List<GoRoute> _gpxToolsRoutes() {
     routes.add(
       GoRoute(
         path: base,
-        builder: (context, state) => const GpxToolsPage(),
+        pageBuilder: materialPage((context, state) => const GpxToolsPage()),
         routes: [
           GoRoute(
             path: _underTeam(PathVariants.gpxToolsList(), locale, base),
-            builder: (context, state) => const MyGpxPreviewsPage(),
+            pageBuilder: materialPage(
+              (context, state) => const MyGpxPreviewsPage(),
+            ),
           ),
           GoRoute(
             path: _underTeam(PathVariants.gpxToolsNew(), locale, base),
-            builder: (context, state) => const GpxPreviewEditorPage(),
+            pageBuilder: materialPage(
+              (context, state) => const GpxPreviewEditorPage(),
+            ),
           ),
           GoRoute(
             path: _underTeam(PathVariants.gpxToolsBlankMap(), locale, base),
-            builder: (context, state) => GpxBlankMapPage(
-              initialView: mapViewFromQuery(state.uri.queryParameters),
+            pageBuilder: materialPage(
+              (context, state) => GpxBlankMapPage(
+                initialView: mapViewFromQuery(state.uri.queryParameters),
+              ),
             ),
           ),
           GoRoute(
@@ -1390,8 +1453,10 @@ List<GoRoute> _gpxToolsRoutes() {
               locale,
               base,
             ),
-            builder: (context, state) =>
-                GpxPreviewPage(previewId: state.pathParameters['previewId']!),
+            pageBuilder: materialPage(
+              (context, state) =>
+                  GpxPreviewPage(previewId: state.pathParameters['previewId']!),
+            ),
             routes: [
               GoRoute(
                 path: _underTeam(
@@ -1399,8 +1464,10 @@ List<GoRoute> _gpxToolsRoutes() {
                   locale,
                   viewBase,
                 ),
-                builder: (context, state) => GpxPreviewMapPage(
-                  previewId: state.pathParameters['previewId']!,
+                pageBuilder: materialPage(
+                  (context, state) => GpxPreviewMapPage(
+                    previewId: state.pathParameters['previewId']!,
+                  ),
                 ),
               ),
               GoRoute(
@@ -1409,8 +1476,10 @@ List<GoRoute> _gpxToolsRoutes() {
                   locale,
                   viewBase,
                 ),
-                builder: (context, state) => GpxPreviewEditorPage(
-                  previewId: state.pathParameters['previewId']!,
+                pageBuilder: materialPage(
+                  (context, state) => GpxPreviewEditorPage(
+                    previewId: state.pathParameters['previewId']!,
+                  ),
                 ),
               ),
             ],
@@ -1434,15 +1503,18 @@ GoRoute _routeEditRoute(String locale) {
       routeBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => RouteEditorPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      routeSlug: state.pathParameters['routeSlug']!,
-      pickGpx:
-          state.uri.queryParameters[kRouteEditGpxQuery] == kRouteEditGpxReplace,
-      // Une retouche choisie avec « Modifier » (docs/LEDGER_*.md MOB-185).
-      generated: state.extra is GeneratedHandoff
-          ? state.extra! as GeneratedHandoff
-          : null,
+    pageBuilder: materialPage(
+      (context, state) => RouteEditorPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        routeSlug: state.pathParameters['routeSlug']!,
+        pickGpx:
+            state.uri.queryParameters[kRouteEditGpxQuery] ==
+            kRouteEditGpxReplace,
+        // Une retouche choisie avec « Modifier » (docs/LEDGER_*.md MOB-185).
+        generated: state.extra is GeneratedHandoff
+            ? state.extra! as GeneratedHandoff
+            : null,
+      ),
     ),
   );
 }
@@ -1461,13 +1533,16 @@ GoRoute _rideGroupRoute(String locale) {
       rideBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => RideDetailPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      rideSlug: state.pathParameters['rideSlug']!,
-      groupId: state.pathParameters['groupId']!,
-      scrollToWeather: state.uri.queryParameters['tab'] == kRideGroupWeatherTab,
-      // Le même `?montee=N` que la fiche d'un parcours (ledger `MOB-266`).
-      initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
+    pageBuilder: materialPage(
+      (context, state) => RideDetailPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        rideSlug: state.pathParameters['rideSlug']!,
+        groupId: state.pathParameters['groupId']!,
+        scrollToWeather:
+            state.uri.queryParameters['tab'] == kRideGroupWeatherTab,
+        // Le même `?montee=N` que la fiche d'un parcours (ledger `MOB-266`).
+        initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
+      ),
     ),
   );
 }
@@ -1481,9 +1556,11 @@ GoRoute _tripShellRoute(String locale, String teamBase) {
       teamBase,
     ),
     parentNavigatorKey: _rootNavigatorKey,
-    builder: (context, state) => TripDetailPage(
-      teamSlug: state.pathParameters['teamSlug']!,
-      tripSlug: state.pathParameters['tripSlug']!,
+    pageBuilder: materialPage(
+      (context, state) => TripDetailPage(
+        teamSlug: state.pathParameters['teamSlug']!,
+        tripSlug: state.pathParameters['tripSlug']!,
+      ),
     ),
     routes: [
       GoRoute(
@@ -1493,12 +1570,16 @@ GoRoute _tripShellRoute(String locale, String teamBase) {
           tripBase,
         ),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => StageDetailPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          tripSlug: state.pathParameters['tripSlug']!,
-          stageSlug: state.pathParameters['stageSlug']!,
-          // Le même `?montee=N` que la fiche d'un parcours (ledger `MOB-266`).
-          initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
+        pageBuilder: materialPage(
+          (context, state) => StageDetailPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            tripSlug: state.pathParameters['tripSlug']!,
+            stageSlug: state.pathParameters['stageSlug']!,
+            // Le même `?montee=N` que la fiche d'un parcours (ledger `MOB-266`).
+            initialClimb: int.tryParse(
+              state.uri.queryParameters['montee'] ?? '',
+            ),
+          ),
         ),
       ),
       // L'éditeur du voyage, sous son écran : ouvert par un lien, l'écran se
@@ -1510,9 +1591,11 @@ GoRoute _tripShellRoute(String locale, String teamBase) {
           tripBase,
         ),
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => TripEditorPage(
-          teamSlug: state.pathParameters['teamSlug']!,
-          tripSlug: state.pathParameters['tripSlug']!,
+        pageBuilder: materialPage(
+          (context, state) => TripEditorPage(
+            teamSlug: state.pathParameters['teamSlug']!,
+            tripSlug: state.pathParameters['tripSlug']!,
+          ),
         ),
       ),
     ],
@@ -1670,8 +1753,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       // disappears. Full-screen detail pages opt out through
       // `parentNavigatorKey: _rootNavigatorKey`.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            MainShell(state: state, navigationShell: navigationShell),
+        pageBuilder: (context, state, navigationShell) => materialPageOf(
+          state,
+          MainShell(state: state, navigationShell: navigationShell),
+        ),
         branches: [
           // 0 · Home, et la boîte de réception que sa cloche ouvre. Elle vit
           // ici plutôt que sous le profil parce que `getDestinationIndex`
@@ -1802,22 +1887,24 @@ final routerProvider = Provider<GoRouter>((ref) {
     // The only screen that used to carry hard-coded French. It is also a
     // screen a user reaches by accident, so it says what happened, quotes the
     // address, and offers the one way out.
-    errorBuilder: (context, state) => Scaffold(
-      appBar: PdlAppBar(title: 'errors.notFound.title'.tr()),
-      body: Center(
-        child: SingleChildScrollView(
-          child: PdlEmptyState(
-            variant: PdlEmptyVariant.notFound,
-            title: 'errors.notFound.title'.tr(),
-            message: 'errors.notFound.message'.tr(
-              namedArgs: {'path': state.matchedLocation},
-            ),
-            actions: [
-              PdlButton(
-                label: 'errors.notFound.action'.tr(),
-                onPressed: () => context.go(Paths.home()),
+    errorPageBuilder: materialPage(
+      (context, state) => Scaffold(
+        appBar: PdlAppBar(title: 'errors.notFound.title'.tr()),
+        body: Center(
+          child: SingleChildScrollView(
+            child: PdlEmptyState(
+              variant: PdlEmptyVariant.notFound,
+              title: 'errors.notFound.title'.tr(),
+              message: 'errors.notFound.message'.tr(
+                namedArgs: {'path': state.matchedLocation},
               ),
-            ],
+              actions: [
+                PdlButton(
+                  label: 'errors.notFound.action'.tr(),
+                  onPressed: () => context.go(Paths.home()),
+                ),
+              ],
+            ),
           ),
         ),
       ),

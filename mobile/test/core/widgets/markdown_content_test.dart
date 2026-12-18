@@ -1,7 +1,9 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/models/asset_dto.dart';
 import 'package:pedalons/core/material.dart';
+import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/widgets/authenticated_image.dart';
 import 'package:pedalons/core/widgets/markdown_content.dart';
 
@@ -128,15 +130,45 @@ void main() {
         tester,
         const MarkdownContent(data: 'Voir [le site](https://example.org):ici'),
       );
-      // `markdown_widget` ajoute une espace après chaque lien (`link.dart`,
-      // docs/LEDGER_*.md MOB-269) : on tient ce que WEB-318 perdait, la suite `:ici`.
+      // Ni espace ajoutée après le lien (docs/LEDGER_*.md MOB-269), ni suite
+      // perdue.
       expect(
-        find.textContaining(
-          RegExp(r'^Voir le site ?:ici$'),
-          findRichText: true,
-        ),
+        find.textContaining(RegExp(r'^Voir le site:ici$'), findRichText: true),
         findsOneWidget,
       );
+    });
+
+    testWidgets('un lien en fin de ligne s\'ouvre sur ses mots, pas au-delà '
+        '(MOB-269)', (WidgetTester tester) async {
+      final List<String> opened = <String>[];
+      await pump(
+        tester,
+        SizedBox(
+          width: 600,
+          child: PdlMarkdownBody(
+            data: 'Voir [le site](https://example.org)',
+            onLinkTap: opened.add,
+          ),
+        ),
+      );
+      final Rect line = tester.getRect(
+        find.textContaining('Voir le site', findRichText: true),
+      );
+      await tester.tapAt(Offset(line.left + 590, line.center.dy));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(opened, isEmpty);
+      final RenderParagraph text = tester.renderObject<RenderParagraph>(
+        find.textContaining('Voir le site', findRichText: true),
+      );
+      final Rect word = text
+          .getBoxesForSelection(
+            const TextSelection(baseOffset: 5, extentOffset: 12),
+          )
+          .first
+          .toRect();
+      await tester.tapAt(text.localToGlobal(word.center));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(opened, <String>['https://example.org']);
     });
 
     testWidgets('une image ::asset et une heure dans le même texte', (

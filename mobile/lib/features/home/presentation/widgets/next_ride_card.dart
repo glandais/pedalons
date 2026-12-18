@@ -221,14 +221,14 @@ class NextRideCard extends ConsumerWidget {
                       ),
                     if (RideWeatherSummaryLine.shows(
                       ride.weather,
-                      finished: ride.isPast,
+                      finished: ridePhase(ride) == PublicationPhase.finished,
                       cancelled: ride.isCancelled,
                     )) ...<Widget>[
                       const SizedBox(height: PdlSpacing.chipGap),
                       RideWeatherSummaryLine(
                         summary: ride.weather,
                         timezone: ride.timezone,
-                        finished: ride.isPast,
+                        finished: ridePhase(ride) == PublicationPhase.finished,
                         cancelled: ride.isCancelled,
                       ),
                     ],
