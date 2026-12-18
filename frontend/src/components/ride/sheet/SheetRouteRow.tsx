@@ -13,16 +13,26 @@ import type { SheetRouteContext } from './useSheetRouteActions'
 
 interface SheetRouteRowProps {
   route: RouteDto
-  context: SheetRouteContext
+  /** What the row reads of the ride: the sheet's context, or the programme's (WEB-254). */
+  context: Pick<SheetRouteContext, 'start' | 'end' | 'wind' | 'canSortByLastUsed'>
   /** The route the target has now: marked, and not offered again. */
   current: boolean
   onUse: (route: RouteDto) => void
   /** A creation is under way: the groups must not change under it. */
   disabled?: boolean
+  /** The least height of « Utiliser »; the button's own by default. */
+  useButtonMih?: number
 }
 
 /** A route of the team in the choice panel: where it stands against the ride (last ridden, wind, gaps), and « Utiliser ». */
-export function SheetRouteRow({ route, context, current, onUse, disabled }: SheetRouteRowProps) {
+export function SheetRouteRow({
+  route,
+  context,
+  current,
+  onUse,
+  disabled,
+  useButtonMih,
+}: SheetRouteRowProps) {
   const { t } = useTranslation()
   const { distance, elevation } = useUnits()
   const { formatDate } = useFormattedDate()
@@ -104,6 +114,7 @@ export function SheetRouteRow({ route, context, current, onUse, disabled }: Shee
           <Button
             size="xs"
             variant="light"
+            mih={useButtonMih}
             disabled={disabled}
             aria-label={t('rides.sheet.panel.useNamed', { name: route.name })}
             data-testid={`sheet-panel-use-${route.slug}`}

@@ -12,10 +12,13 @@ import {
   programmedDays,
 } from './rideProgram'
 
-type Group = { name: string; routeSlug?: string; sortOrder: number }
+type Group = { name: string; id?: string; routeSlug?: string; sortOrder: number }
 // As a list row comes: its groups in `groupSummaries`, `groups` left empty.
 const ride = (groupSummaries: Group[]) =>
-  ({ groups: [], groupSummaries }) as unknown as Pick<RideDto, 'groupSummaries'>
+  ({
+    groups: [],
+    groupSummaries: groupSummaries.map((g) => ({ id: `id-${g.name}`, ...g })),
+  }) as unknown as Pick<RideDto, 'groupSummaries'>
 
 describe('programmeDates (WEB-254)', () => {
   it('proposes eight Sundays at the same wall time', () => {
@@ -126,8 +129,8 @@ describe('the table: columns, cells, other groups', () => {
       columns
     )
     expect(row.cells).toEqual([
-      { columns: ['A', 'B'], routeSlug: 'monts', missing: false },
-      { columns: ['C'], routeSlug: undefined, missing: false },
+      { columns: ['A', 'B'], groupIds: ['id-A', 'id-B'], routeSlug: 'monts', missing: false },
+      { columns: ['C'], groupIds: ['id-C'], routeSlug: undefined, missing: false },
     ])
     const toCome = programmeRow(
       ride([
@@ -161,11 +164,26 @@ describe('the table: columns, cells, other groups', () => {
       columns
     )
     expect(row.cells).toEqual([
-      { columns: ['A'], routeSlug: 'monts', missing: false },
-      { columns: ['B'], routeSlug: undefined, missing: true },
-      { columns: ['C'], routeSlug: undefined, missing: true },
+      { columns: ['A'], groupIds: ['id-A'], routeSlug: 'monts', missing: false },
+      { columns: ['B'], groupIds: [], routeSlug: undefined, missing: true },
+      { columns: ['C'], groupIds: [], routeSlug: undefined, missing: true },
     ])
-    expect(row.others).toEqual([{ name: 'Découverte', routeSlug: 'plat' }])
+    expect(row.others).toEqual([{ id: 'id-Découverte', name: 'Découverte', routeSlug: 'plat' }])
+  })
+
+  it('gives each of two groups with the same name its own cell and its own id', () => {
+    const twins = ride([
+      { id: 'a2', name: 'A', sortOrder: 1 },
+      { id: 'a1', name: 'A', routeSlug: 'monts', sortOrder: 0 },
+    ])
+    expect(programmeRow(twins, ['A', 'A']).cells.map((c) => [c.groupIds, c.routeSlug])).toEqual([
+      [['a1'], 'monts'],
+      [['a2'], undefined],
+    ])
+    // One column of that name: the second group is not lost, it goes with the other groups.
+    const row = programmeRow(twins, ['A'])
+    expect(row.cells[0].groupIds).toEqual(['a1'])
+    expect(row.others).toEqual([{ id: 'a2', name: 'A', routeSlug: undefined }])
   })
 
   it('names each route once, sorted', () => {

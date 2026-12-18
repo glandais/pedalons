@@ -17,7 +17,7 @@ leur parcours. Le plan du 1er décembre le dit en une phrase : « ce modèle, ce
 | Lot | Contenu | État |
 |---|---|---|
 | 1 | Créer une série de brouillons depuis un modèle, en un geste ; tableau « dates × groupes » des sorties à venir du modèle, en lecture, chaque ligne ouvrant la feuille de la sortie | codé le 2026-12-15 (contrat 21.5.0) |
-| 2 | Choisir un parcours dans une case du tableau ; les parcours les moins roulés à côté | à faire |
+| 2 | Choisir un parcours dans une case du tableau ; les parcours les moins roulés à côté | codé le 2026-12-17 (site seul, §7), e2e écrit non lancé, recette à faire |
 | 3 | La liste « à étudier » des propositions du générateur, relues par un Organisateur avant d'entrer au programme | à faire |
 
 Hors des trois lots : publier une série d'un geste, supprimer ou décaler une série, un lien vivant
@@ -78,3 +78,24 @@ de l'administration. Trois entrées : l'onglet, « Programmer des dates » sur l
 - Site : `rideProgram.test.ts`, `RideProgramPage.test.tsx`, `RideTemplateCard.test.tsx`,
   `TeamAdminLayout.test.tsx`.
 - E2E : `frontend/e2e/ride-program.e2e.ts`, et l'écran `rideProgram` dans `routes-render`.
+
+## 7. Lot 2 — choisir un parcours dans le tableau
+
+Codé le 17 décembre 2026, sans changement d'API : `PUT …/rides/{slug}` avec `expectedVersion` et le tri
+`LAST_USED` avec `lastUsedExceptRide` (`API-232`, `WEB-260`) suffisaient.
+
+| # | Décision | Raison |
+|---|---|---|
+| E1 | Brouillons seulement, si la sortie est modifiable et si l'équipe a sorties et parcours | un parcours qui arrive sur une sortie publiée prévient les personnes inscrites ; un programme ne notifie personne (D5) |
+| E2 | Cases vides seulement, « Autres groupes » compris | changer un parcours peut poser « Garder ce parcours ? », qui vit dans la feuille |
+| E3 | Un panneau latéral ouvert par la case, `ProgrammeRoutePanel`, bâti sur les pièces de la feuille (`sheetRoutesParams`, `SheetRouteRow`, `RouteFilters`) | un seul geste pour choisir un parcours (plan du 1er décembre §4.4) ; `RouteChoicePanel` exige le formulaire, le générateur et le quota |
+| E4 | « Les moins roulés récemment » : dernier usage le plus ancien d'abord, sorties prévues comprises ; jamais roulés en fin de liste, dit à l'écran | plan du 1er décembre §5 ; règle d'`API-232` |
+| E5 | Parcours proches du départ, dit à l'écran ; toute la bibliothèque sans lieu de départ | même règle que la feuille (`WEB-278`) |
+| E6 | Pas de vent | la prévision s'arrête à sept jours |
+| E7 | La sortie est relue à chaque ouverture, puis réécrite avec un seul `routeSlug` changé, sa version et sans étiquettes | un champ absent du `PUT` est effacé, sauf les étiquettes ; un conflit n'écrase rien, se dit et relit la sortie |
+| E8 | Le groupe est visé par son id ; deux groupes du même nom ont chacun leur case | un nom n'identifie pas un groupe |
+| E9 | Créer, tracer ou importer un parcours reste dans la feuille | quota, générateur et nommage y sont |
+
+Vérification : `programmeRouteChoice.test.ts`, `ProgrammeRoutePanel.test.tsx`, `rideProgram.test.ts`,
+`RideProgramPage.test.tsx` ; e2e « an organizer chooses a route from the table » dans
+`ride-program.e2e.ts`, à lancer.

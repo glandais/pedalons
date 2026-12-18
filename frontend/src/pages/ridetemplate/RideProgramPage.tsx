@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,20 +23,27 @@ import { Pagination } from '@/components/common/Pagination'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 import { ResultCount } from '@/components/common/ResultCount'
+import { focusSoon } from '@/components/ride/sheet/focusSoon'
 import { RideProgramForm } from '@/components/ridetemplate/RideProgramForm'
+import {
+  ProgrammeRoutePanel,
+  type ProgrammeRouteTarget,
+} from '@/components/ridetemplate/ProgrammeRoutePanel'
 import { RideProgramTable } from '@/components/ridetemplate/RideProgramTable'
 import { TeamAdminLayout } from '@/components/team/TeamAdminLayout'
 import { TeamUnavailable } from '@/components/team/TeamUnavailable'
 import { paths } from '@/config/paths'
 import { useCanonicalPath } from '@/hooks/useCanonicalPath'
+import { focusAndReveal } from '@/lib/reveal'
 import { teamAccess } from '@/lib/teamAccess'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { programmeChooseId, programmeRouteLinkSelector } from './rideProgram'
 import { useRideProgramData } from './rideProgramData'
 
 /**
  * « Programme de sorties » (docs/LEDGER_*.md WEB-254, plan docs/plans/2026-12-15-programme-de-sorties.md):
- * pick a template, programme dates from it in one go — one draft per date — and read its upcoming
- * rides as a table « dates × groupes ». An organizer's page, under the team's administration.
+ * pick a template, programme dates from it in one go — one draft per date —, read its upcoming
+ * rides as a table « dates × groupes » and choose the routes still to come from their cells. An organizer's page, under the team's administration.
  */
 export function RideProgramPage() {
   const { t } = useTranslation()
@@ -55,6 +62,24 @@ export function RideProgramPage() {
     for (const route of routes.data?.routes ?? []) map.set(route.slug, route)
     return map
   }, [routes.data])
+
+  // The cell a route is being chosen for: its panel is open
+  const [choosing, setChoosing] = useState<ProgrammeRouteTarget | null>(null)
+  // The group just given a route: its button gives way to a link once the table is read again, and
+  // the focus follows, unless the person has moved on meanwhile
+  const chosenGroup = useRef<string | null>(null)
+  useEffect(() => {
+    const groupId = chosenGroup.current
+    if (!groupId) return
+    const link = document.querySelector<HTMLElement>(programmeRouteLinkSelector(groupId))
+    if (!link) return
+    chosenGroup.current = null
+    if (document.activeElement === document.body) focusAndReveal(link)
+  }, [rows])
+  const closePanel = (groupId: string) => {
+    setChoosing(null)
+    focusSoon(programmeChooseId(groupId))
+  }
 
   useCanonicalPath(team ? paths.rideProgram(team.slug) : undefined)
 
@@ -148,6 +173,7 @@ export function RideProgramPage() {
                         template={template}
                         rides={rows}
                         routes={routesBySlug}
+                        onChoose={team.enableRides && team.enableRoutes ? setChoosing : undefined}
                       />
                       <Box mt="md">
                         <Pagination
@@ -172,6 +198,17 @@ export function RideProgramPage() {
           )}
         </QueryStateBoundary>
       </Stack>
+      {choosing && (
+        <ProgrammeRoutePanel
+          teamSlug={team.slug}
+          target={choosing}
+          onClose={() => closePanel(choosing.group.id)}
+          onChosen={() => {
+            chosenGroup.current = choosing.group.id
+            closePanel(choosing.group.id)
+          }}
+        />
+      )}
     </TeamAdminLayout>
   )
 }

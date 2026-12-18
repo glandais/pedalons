@@ -73,6 +73,8 @@ export function defaultUnchecked(
 export interface ProgrammeCell {
   /** The template groups (columns) the cell spans, in order. */
   columns: string[]
+  /** The ids of the ride's groups in those columns, in the same order: two groups may share a name. */
+  groupIds: string[]
   /** The route of those groups; undefined for « Parcours à venir ». */
   routeSlug?: string
   /** The ride has no group of that name: an empty cell. */
@@ -81,6 +83,7 @@ export interface ProgrammeCell {
 
 /** A group of the ride that matches no column of the template any more. */
 export interface ProgrammeOtherGroup {
+  id: string
   name: string
   routeSlug?: string
 }
@@ -101,32 +104,27 @@ export function programmeRow(
   ride: Pick<RideDto, 'groupSummaries'>,
   columns: readonly string[]
 ): { cells: ProgrammeCell[]; others: ProgrammeOtherGroup[] } {
-  const byName = new Map<string, string | undefined>()
-  for (const group of ride.groupSummaries) {
-    if (!byName.has(group.name)) byName.set(group.name, group.routeSlug ?? undefined)
-  }
+  const unmatched = [...ride.groupSummaries].sort((a, b) => a.sortOrder - b.sortOrder)
   const cells: ProgrammeCell[] = []
   for (const column of columns) {
-    const missing = !byName.has(column)
-    const routeSlug = missing ? undefined : byName.get(column)
+    // Taken once: of two groups with the same name, each has its own cell, and its own id to aim at
+    const at = unmatched.findIndex((g) => g.name === column)
+    const group = at < 0 ? undefined : unmatched.splice(at, 1)[0]
+    const missing = !group
+    const routeSlug = group?.routeSlug ?? undefined
     const previous = cells.at(-1)
-    if (
-      previous &&
-      !missing &&
-      routeSlug &&
-      !previous.missing &&
-      previous.routeSlug === routeSlug
-    ) {
+    if (previous && group && routeSlug && !previous.missing && previous.routeSlug === routeSlug) {
       previous.columns.push(column)
+      previous.groupIds.push(group.id)
     } else {
-      cells.push({ columns: [column], routeSlug, missing })
+      cells.push({ columns: [column], groupIds: group ? [group.id] : [], routeSlug, missing })
     }
   }
-  const known = new Set(columns)
-  const others = [...ride.groupSummaries]
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .filter((g) => !known.has(g.name))
-    .map((g) => ({ name: g.name, routeSlug: g.routeSlug ?? undefined }))
+  const others = unmatched.map((g) => ({
+    id: g.id,
+    name: g.name,
+    routeSlug: g.routeSlug ?? undefined,
+  }))
   return { cells, others }
 }
 
@@ -155,3 +153,10 @@ export function firstProgrammeDate(
     zone: latest.timezone,
   }
 }
+
+/** The button of a cell: the focus comes back to it when its panel closes without a choice. */
+export const programmeChooseId = (groupId: string) => `programme-choose-${groupId}`
+
+/** The link to a group's route, whichever groups share its cell. */
+export const programmeRouteLinkSelector = (groupId: string) =>
+  `[data-programme-groups~="${groupId}"] a`

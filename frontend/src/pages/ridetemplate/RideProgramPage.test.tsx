@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { act, render, screen, cleanup, fireEvent, within } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -17,6 +17,7 @@ const state = vi.hoisted(() => ({
   rides: [] as unknown[],
   mutate: vi.fn(),
   listParams: [] as unknown[],
+  team: {} as Record<string, unknown>,
 }))
 
 vi.mock('@/api/endpoints/teams/teams', () => ({
@@ -27,6 +28,9 @@ vi.mock('@/api/endpoints/teams/teams', () => ({
       name: 'Vélo club',
       timezone: 'Europe/Paris',
       role: 'ORGANIZER',
+      enableRides: true,
+      enableRoutes: true,
+      ...state.team,
     },
     isLoading: false,
   }),
@@ -79,6 +83,24 @@ vi.mock('@/components/common/Rendezvous', () => ({
     <span>{formatInTimeZone(date, zone, 'yyyy-MM-dd HH:mm')}</span>
   ),
 }))
+// The panel has its own test: here, what opens it and what its answers do to the table.
+vi.mock('@/components/ridetemplate/ProgrammeRoutePanel', () => ({
+  ProgrammeRoutePanel: ({
+    target,
+    onClose,
+    onChosen,
+  }: {
+    target: { ride: { slug: string }; group: { id: string; name: string } }
+    onClose: () => void
+    onChosen: () => void
+  }) => (
+    <div data-testid="panel">
+      {`${target.ride.slug} ${target.group.id} ${target.group.name}`}
+      <button onClick={onClose}>fermer</button>
+      <button onClick={onChosen}>choisi</button>
+    </div>
+  ),
+}))
 // Mantine's picker is a popover: a plain field holding the wall time stands in for it.
 vi.mock('@/components/common/WallDateTimePicker', () => ({
   WallDateTimePicker: ({
@@ -122,6 +144,7 @@ const RIDE = {
   dateTime: '2026-03-01T07:00:00Z',
   timezone: 'Europe/Paris',
   status: 'DRAFT',
+  permissions: { canEdit: true },
   templateId: 'tpl1',
   // A list row: the groups come in groupSummaries only.
   groups: [],
@@ -138,9 +161,11 @@ function Search() {
 }
 
 function setup(url: string) {
-  render(
+  const client = new QueryClient()
+  // A new element each time: the same one would let React skip the render
+  const ui = () => (
     <MantineProvider>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={[url]}>
           <Routes>
             <Route
@@ -157,6 +182,8 @@ function setup(url: string) {
       </QueryClientProvider>
     </MantineProvider>
   )
+  const view = render(ui())
+  return { rerender: () => view.rerender(ui()) }
 }
 
 // The canonical address in the tests' language, so the page never redirects away.
@@ -168,6 +195,7 @@ describe('RideProgramPage (WEB-254)', () => {
     state.rides = [RIDE]
     state.mutate = vi.fn()
     state.listParams = []
+    state.team = {}
   })
   afterEach(cleanup)
 
@@ -264,6 +292,64 @@ describe('RideProgramPage (WEB-254)', () => {
       'href',
       expect.stringContaining('sortie-du-dimanche-11')
     )
+  })
+
+  const chooseButtons = () => screen.queryAllByRole('button', { name: /^Choisir un parcours pour/ })
+
+  it('offers a route for each group of a draft still waiting, named by group and date', () => {
+    state.rides = [
+      {
+        ...RIDE,
+        groupSummaries: [...RIDE.groupSummaries, { id: 'rg3', name: 'Découverte', sortOrder: 2 }],
+      },
+    ]
+    setup(`${PAGE}?template=dimanche`)
+    expect(chooseButtons().map((b) => b.getAttribute('aria-label'))).toEqual([
+      expect.stringMatching(/pour B, dim\. 1 mars/),
+      expect.stringMatching(/pour Découverte, dim\. 1 mars/),
+    ])
+    expect(screen.getAllByText('Parcours à venir')).toHaveLength(2)
+    fireEvent.click(chooseButtons()[1])
+    expect(screen.getByTestId('panel')).toHaveTextContent('sortie-du-dimanche-11 rg3 Découverte')
+  })
+
+  it.each([
+    ['a published ride', { status: 'PUBLISHED' }, {}],
+    ['a ride the reader may not edit', { permissions: { canEdit: false } }, {}],
+    ['a team without routes', {}, { enableRoutes: false }],
+    ['a team without rides', {}, { enableRides: false }],
+  ])('offers no route on %s, only « Parcours à venir »', (_case, ride, team) => {
+    state.rides = [{ ...RIDE, ...ride }]
+    state.team = team
+    setup(`${PAGE}?template=dimanche`)
+    expect(screen.getByText('Parcours à venir')).toBeInTheDocument()
+    expect(chooseButtons()).toHaveLength(0)
+  })
+
+  it('gives the focus back to the button when the panel closes without a choice', async () => {
+    setup(`${PAGE}?template=dimanche`)
+    fireEvent.click(chooseButtons()[0])
+    fireEvent.click(screen.getByText('fermer'))
+    expect(screen.queryByTestId('panel')).toBeNull()
+    await waitFor(() => expect(chooseButtons()[0]).toHaveFocus())
+  })
+
+  it('moves the focus to the route once the table shows it, in a cell shared with its neighbour', async () => {
+    const view = setup(`${PAGE}?template=dimanche`)
+    fireEvent.click(chooseButtons()[0])
+    fireEvent.click(screen.getByText('choisi'))
+    expect(screen.queryByTestId('panel')).toBeNull()
+    await waitFor(() => expect(chooseButtons()[0]).toHaveFocus())
+
+    state.rides = [
+      {
+        ...RIDE,
+        groupSummaries: RIDE.groupSummaries.map((g) => ({ ...g, routeSlug: 'monts' })),
+      },
+    ]
+    view.rerender()
+    expect(screen.queryByText('Parcours à venir')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Les monts' })).toHaveFocus()
   })
 
   it('says when the template has no upcoming ride', () => {
