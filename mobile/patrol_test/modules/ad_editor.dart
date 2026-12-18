@@ -11,7 +11,7 @@ import 'module.dart';
 final class AdEditor extends Module {
   AdEditor(super.$);
 
-  /// The « + » beside the search of the team's ads list, « Publier une annonce ».
+  /// The « + » beside the search of the team's ads list, « Créer une annonce ».
   Future<void> openFromList() async {
     await $(keys.adsList.createButton).tap();
     await waitUntilShown();
@@ -52,7 +52,7 @@ final class AdEditor extends Module {
     return shows(keys.adEditor.positionRow, text);
   }
 
-  /// « Publier l'annonce » or « Enregistrer », then waits for the editor to leave.
+  /// « Créer l'annonce » or « Enregistrer », then waits for the editor to leave.
   Future<void> save() async {
     await $(keys.adEditor.saveButton).tap();
     await waitUntilGone(

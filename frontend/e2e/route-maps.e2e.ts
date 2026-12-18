@@ -237,7 +237,7 @@ test("a stage of a trip of several draws its complete trace on the trip's one ma
   await showMap(page)
   // The page still reads the stage's route by `useGetRoute`; every read, the map's bulk included, is whole.
   await expectFullTrace(page, watcher, w, 'single')
-  await expect(page.getByRole('link', { name: 'Carte plein écran' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Agrandir' })).toHaveAttribute(
     'href',
     stageMapPath(w.team.slug, slug, stage1Slug)
   )
@@ -272,7 +272,7 @@ test("a trip of one stage draws its stage's route, with its stage's fullscreen m
   await expect(
     page.getByRole('main').getByTestId('detail-header-actions').getByTestId('gps-button')
   ).toBeVisible()
-  const fullscreen = page.getByRole('main').getByRole('link', { name: 'Carte plein écran' })
+  const fullscreen = page.getByRole('main').getByRole('link', { name: 'Agrandir' })
   await expect(fullscreen).toHaveAttribute(
     'href',
     new RegExp(`${stageMapPath(w.team.slug, w.trip.slug, w.trip.stageSlug)}(\\?|$)`)
@@ -288,7 +288,7 @@ test('a trip without stages draws its own route, with the trip fullscreen map', 
   await expect(page.getByRole('heading', { level: 1, name: w.soloTrip.name })).toBeVisible()
   await showMap(page)
   await expectFullTrace(page, watcher, w, 'bulk')
-  const fullscreen = page.getByRole('main').getByRole('link', { name: 'Carte plein écran' })
+  const fullscreen = page.getByRole('main').getByRole('link', { name: 'Agrandir' })
   await expect(fullscreen).toHaveAttribute(
     'href',
     new RegExp(`${tripPath(w.team.slug, w.soloTrip.slug)}/carte(\\?|$)`)

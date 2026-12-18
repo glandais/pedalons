@@ -234,6 +234,17 @@ void main() {
       expect(posts.statuses, <String>['retour-de-sortie DRAFT']);
     });
 
+    // Sans republier aussitôt : on relit d'abord (docs/LEDGER_*.md MOB-278).
+    testWidgets('« Rétablir » rend un brouillon', (WidgetTester tester) async {
+      await pump(tester, post: fixturePost(status: 'CANCELLED'));
+
+      await tester.tap(find.byKey(keys.postManage.reinstate));
+      await settle(tester);
+
+      expect(posts.statuses, <String>['retour-de-sortie DRAFT']);
+      expect(find.text('Publication rétablie, en brouillon'), findsOneWidget);
+    });
+
     testWidgets('une publication supprimée : « Restaurer » seulement', (
       WidgetTester tester,
     ) async {

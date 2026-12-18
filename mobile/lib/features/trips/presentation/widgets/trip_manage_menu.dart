@@ -166,8 +166,10 @@ Future<void> runTripManageAction(
         await repo.changeStatus(team, trip.slug, Status.draft);
       case TripManageAction.cancel:
         await repo.changeStatus(team, trip.slug, Status.cancelled);
+      // En brouillon, comme au site : on relit avant de publier de nouveau
+      // (docs/LEDGER_*.md MOB-278).
       case TripManageAction.reinstate:
-        await repo.changeStatus(team, trip.slug, Status.published);
+        await repo.changeStatus(team, trip.slug, Status.draft);
       case TripManageAction.delete:
         await repo.deleteTrip(team, trip.slug);
       case TripManageAction.restore:

@@ -3,6 +3,9 @@
 Ledger `WEB-289`. Code lu : `46508ec3a` (site, app, serveur, configuration), le 2026-12-17. Les numéros de ligne des pages
 valent avant comme après les corrections : aucune ligne n'a été ajoutée ni retirée.
 
+**Suites, le 2026-12-18** : les douze questions, les 24 écarts de vocabulaire et les défauts ci-dessous sont traités ou suivis
+dans le ledger (`WEB-289`, `WEB-348`, `WEB-349`, `MOB-278`, `API-254`, `API-267`, `API-292`, `API-293`). Ce texte reste le relevé du 17 décembre.
+
 ## Résultat
 
 - Les quinze pages ont été relues en français et en anglais. Treize sont corrigées, dans 78 passages (32 en français, 46 en

@@ -165,8 +165,10 @@ Future<void> runRideManageAction(
         await repo.changeStatus(team, ride.slug, Status.draft);
       case RideManageAction.cancel:
         await repo.changeStatus(team, ride.slug, Status.cancelled);
+      // En brouillon, comme au site : on relit avant de publier de nouveau
+      // (docs/LEDGER_*.md MOB-278).
       case RideManageAction.reinstate:
-        await repo.changeStatus(team, ride.slug, Status.published);
+        await repo.changeStatus(team, ride.slug, Status.draft);
       case RideManageAction.delete:
         await repo.deleteRide(team, ride.slug);
       case RideManageAction.restore:

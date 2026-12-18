@@ -32,7 +32,7 @@ Chaque point est lu à l'heure où le groupe y passe. Cette heure se calcule ave
 
 ## Dans l'application
 
-Sur la page d'une sortie, **Météo au départ de…** donne les conditions au départ, celui de votre groupe quand vous participez, et la carte de chaque groupe résume sa météo en une ligne. Touchez un groupe : la section **Météo** donne alors l'alerte pluie, **Exposition au vent** et **Météo le long du parcours** (chaque point, de l'heure de départ à l'arrivée). Une sortie à un seul groupe montre tout cela directement. Touchez un point : il est repéré sur la carte. Le mode **Météo** de la carte colore le tracé comme sur le site. Le bouton ⓘ nomme la source des prévisions.
+Sur la page d'une sortie, **Météo au départ de…** donne les conditions au départ, celui de votre groupe quand vous participez, et la carte de chaque groupe résume sa météo en une ligne. Touchez un groupe : la section **Météo** donne alors l'alerte pluie, **Exposition au vent** et **Météo le long du parcours** (chaque point, de l'heure de départ à l'arrivée). Une sortie à un seul groupe montre tout cela directement. Touchez un point : il est repéré sur la carte. Le mode **Météo** de la carte colore le tracé comme sur le site ; sous **Tous**, il ne colore que le groupe où vous participez. Le bouton ⓘ nomme la source des prévisions.
 
 L'application n'a pas de tableau qui compare les groupes : ouvrez-les un par un, ou passez par le site.
 

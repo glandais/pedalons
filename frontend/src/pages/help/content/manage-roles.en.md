@@ -40,7 +40,7 @@ In **Members**, on the site, tap **Remove** on the person's row, then confirm. I
 
 ## Leave the team
 
-Tap **Leave Team** on the team's page, or **Leave** in the app.
+Tap **Leave team** on the team's page, or **Leave** in the app.
 
 ## If the action is refused
 

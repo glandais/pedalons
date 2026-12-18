@@ -1,13 +1,13 @@
-Ads are for members of the team: any role can post one or reply to one. The team must have turned them on: a person who administers the team ticks **Enable Ads** (**Enable classifieds** in the app) in its settings (see [Create and set up a team](/help/create-a-team)). Without that, the **Ads** tab does not exist.
+Ads are for members of the team: any role can post one or reply to one. The team must have turned them on: a person who administers the team ticks **Enable ads** in its settings (see [Create and set up a team](/help/create-a-team)). Without that, the **Ads** tab does not exist.
 
 ## Post an ad
 
 1. Open **Ads** in the team, then tap **Create an ad** (**Create** in the app).
-2. Give it a **Title**, choose the **Ad type** (**Sale**, **Rental** or **Wanted**; in the app, **For sale**, **For rent** or **Wanted**) and, if you wish, a **Price**. Leave it empty if the price is open to negotiation. For a rental, the **Rental period** is required: day, week or month.
+2. Give it a **Title**, choose the **Ad type** (**For sale**, **For rent** or **Wanted**) and, if you wish, a **Price**. Leave it empty if the price is open to negotiation. For a rental, the **Rental period** is required: day, week or month.
 3. Describe the ad in **Description**; images are added there as in a post.
 4. Say where it is: a few words in **Location description** (**Place, in a few words** in the app) and, if you wish, an address in **Location**.
 5. Set the **Status**: **Draft** is visible only to you, **Published** is visible to the members of the team.
-6. Tap **Create Ad** on the website, **Post the ad** in the app.
+6. Tap **Create ad**.
 
 ![the form of an ad, with its type, its price and its location](ads-editor)
 
@@ -19,7 +19,7 @@ The address you pick is never shown as it is: members see a sector of about 1 km
 
 ## Reply to an ad
 
-1. Open the ad and tap **Contact the seller**.
+1. Open the ad and tap **Reply to the ad**.
 2. Write **Your message**: from 10 to 2,000 characters.
 3. Tap **Send**.
 
@@ -31,7 +31,7 @@ Each person can send 10 messages an hour.
 
 ## Edit or delete an ad
 
-On the ad, tap **Edit** (the menu beside it on the website); in the app, tap **Edit ad** or **Manage ad**. You also find **Publish**, **Unpublish** and **Delete** there (**Delete ad** in the app). A deleted ad leaves the lists; the Administrator role can **Restore** it (**Restore ad** in the app) or **Delete permanently** (its photos are then erased, and this cannot be undone).
+On the ad, tap **Edit** (the menu beside it on the website); in the app, tap **Edit ad** or **Manage ad**. You also find **Publish**, **Unpublish** and **Delete** there (**Delete ad** in the app). **Unpublish** is only offered to the person who wrote the ad. A deleted ad leaves the lists, except for the Administrator role, who sees it there marked **Deleted** and can **Restore** it (**Restore ad** in the app) or **Delete permanently** (its photos are then erased, and this cannot be undone).
 
 An ad can be edited by the person who posted it, as long as they are a member, or by the team's Administrator role, for every ad except other people's drafts.
 

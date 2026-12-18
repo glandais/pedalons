@@ -32,7 +32,7 @@ Each point is read at the time the group passes it. That time is computed with t
 
 ## In the app
 
-On a ride's page, **Weather at the…** gives the conditions at the start, your group's when you take part, and each group's card sums up its weather in one line. Tap a group: the **Weather** section then gives the rain alert, **Wind exposure** and **Weather along the route** (each point, from the start time to the arrival). A ride with a single group shows all of this directly. Tap a point: it is marked on the map. The map's **Weather** mode colours the trace as on the website. The ⓘ button names the source of the forecasts.
+On a ride's page, **Weather at the…** gives the conditions at the start, your group's when you take part, and each group's card sums up its weather in one line. Tap a group: the **Weather** section then gives the rain alert, **Wind exposure** and **Weather along the route** (each point, from the start time to the arrival). A ride with a single group shows all of this directly. Tap a point: it is marked on the map. The map's **Weather** mode colours the trace as on the website; under **All**, it only colours the group you take part in. The ⓘ button names the source of the forecasts.
 
 The app has no table that compares the groups: open them one by one, or use the website.
 

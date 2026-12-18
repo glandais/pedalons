@@ -11,7 +11,7 @@ Elle ne propose rien tant que l'analyse du parcours n'est pas finie, ni si le g�
 
 ![la fenêtre de retouche, la distance visée et la carte avec les propositions](retouch-route-resize)
 
-Raccourcir réussit un peu plus d'une fois sur deux. Si rien ne vient, essayez un écart plus petit ou déplacez l'arrivée.
+Raccourcir ne réussit pas toujours. Si rien ne vient, essayez un écart plus petit ou déplacez l'arrivée.
 
 ## Déplacer l'arrivée
 
@@ -48,7 +48,7 @@ Le message dit pourquoi. Les cas courants : l'écart est trop petit ou trop gran
 
 ### L'arrivée est refusée
 
-Le parcours ne la rejoint pas sans demi-tour, ou elle est hors de la carte que couvre le générateur. Posez-la un peu plus loin ou de l'autre côté de la route.
+Le parcours ne la rejoint pas sans demi-tour : posez-la un peu plus loin ou de l'autre côté de la route. Ou bien elle est hors de la carte que couvre le générateur : choisissez une autre arrivée, plus proche du parcours.
 
 ### Les enregistrements du mois sont tous utilisés
 

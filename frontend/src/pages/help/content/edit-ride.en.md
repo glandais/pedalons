@@ -12,12 +12,12 @@ Removing a group that has people signed up deletes their registrations: a confir
 
 ## Cancel a ride
 
-1. On the website, tap the arrow next to **Edit**, then **Cancel Ride**, and confirm. In the app, tap ⋯ at the top of the ride: the **Manage the ride** sheet offers **Cancel the ride**; confirm. The app's editor also lets you set the **Status** to **Cancelled**.
+1. On the website, tap the arrow next to **Edit**, then **Cancel ride**, and confirm. In the app, tap ⋯ at the top of the ride: the **Manage the ride** sheet offers **Cancel the ride**; confirm. The app's editor also lets you set the **Status** to **Cancelled**.
 2. The ride takes the **Cancelled** status: it stays visible, marked cancelled, and no longer accepts registrations.
 
 ![The management menu of a published ride](edit-ride-menu)
 
-To reopen it, tap **Restore Ride** on the website: it goes back to draft, to be published again. In the app, **Reinstate** publishes it straight away. Either way, the team is not told a second time: let the people signed up know yourself.
+To reopen it, tap **Reinstate**: it goes back to draft, to be published again. The team is not told a second time: let the people signed up know yourself.
 
 ## Unpublish or delete
 

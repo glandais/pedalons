@@ -378,7 +378,7 @@
         "languageHint": "Language of the messages sent.",
         "enabledLabel": "Send announcements",
         "enabledHint": "When off, the webhook is kept but nothing is sent any more.",
-        "lastAttempt": "Last attempt",
+        "lastAttempt": "Last delivery",
         "saved": "Webhook saved",
         "test": "Send a test message",
         "testing": "Sending…",
@@ -419,7 +419,7 @@
       "enableTripsHint": "Organizers can create and manage multi-day trips.",
       "enablePosts": "Enable posts",
       "enablePostsHint": "Organizers can write posts: news, ride reports…",
-      "enableAds": "Enable classifieds",
+      "enableAds": "Enable ads",
       "enableAdsHint": "Members can publish classifieds: for sale, for rent, wanted.",
       "enableMemberDirectory": "Open the member directory to members",
       "enableMemberDirectoryHint": "Without this option, only administrators see the member list. Organizers can always read it, but without roles or join dates.",
@@ -754,7 +754,6 @@
           "never": "No delivery yet",
           "status": {
             "PENDING": "Pending",
-            "SENDING": "Sending...",
             "SENT": "Delivered",
             "SKIPPED": "Skipped",
             "FAILED": "Failed"
@@ -814,7 +813,7 @@
     "routeUpcoming": "Route coming soon",
     "joining": "Joining…",
     "leaving": "Leaving...",
-    "leaderIs": "Leader: {name}",
+    "leaderIs": "Captain: {name}",
     "participantsOf": {
       "one": "{count}/{max} participant",
       "other": "{count}/{max} participants"
@@ -997,7 +996,7 @@
         "elevation": "Elevation gain",
         "estimatedDuration": "Estimated duration"
       },
-      "leader": "Leader",
+      "leader": "Captain",
       "participantsTitle": "Participants",
       "viewAllParticipants": "View all participants",
       "notFoundTitle": "This group no longer exists",
@@ -1074,7 +1073,7 @@
       "imageAdd": "Add an image",
       "imageRemove": "Remove {file}",
       "attachments": "Attachments",
-      "attachmentAdd": "Add a file",
+      "attachmentAdd": "Add attachment",
       "attachmentRemove": "Remove {file}",
       "uploading": "Uploading…",
       "uploadFailed": "Upload failed",
@@ -1112,9 +1111,9 @@
       "groupTimeNone": "The ride's",
       "groupSpeed": "Speed ({unit})",
       "groupMax": "Max riders",
-      "groupLeader": "Leader",
-      "groupLeaderNone": "No leader",
-      "groupLeaderUnknown": "Designated leader",
+      "groupLeader": "Captain",
+      "groupLeaderNone": "No captain",
+      "groupLeaderUnknown": "Designated captain",
       "groupLeaderSearch": "Search members…",
       "groupLeaderEmpty": "No members found",
       "groupRoute": "Group route",
@@ -1173,7 +1172,7 @@
       "tagsPickerTitle": "Tags of the rides created",
       "visibility": "Visibility of the rides created",
       "status": "Status of the rides created",
-      "groupsHint": "The leader and the route are chosen on each ride."
+      "groupsHint": "The captain and the route are chosen on each ride."
     },
     "manage": {
       "edit": "Edit the ride",
@@ -1189,7 +1188,7 @@
       "published": "Ride published",
       "unpublished": "Ride back to draft",
       "cancelled": "Ride cancelled",
-      "reinstated": "Ride reinstated",
+      "reinstated": "Ride reinstated as a draft",
       "deleted": "Ride deleted",
       "restored": "Ride restored",
       "unpublishTitle": "Unpublish the ride?",
@@ -1256,7 +1255,7 @@
       "published": "Post published",
       "unpublished": "Post back to draft",
       "cancelled": "Post cancelled",
-      "reinstated": "Post reinstated",
+      "reinstated": "Post reinstated as a draft",
       "deleted": "Post deleted",
       "restored": "Post restored",
       "unpublishTitle": "Unpublish the post?",
@@ -1340,8 +1339,8 @@
       "nameDesc": "Name Z → A"
     },
     "contact": {
-      "cta": "Contact the seller",
-      "title": "Contact the seller",
+      "cta": "Reply to the ad",
+      "title": "Reply to the ad",
       "intro": "Your message is emailed to {seller}.",
       "placeholder": "Hello, I am interested in your classified…",
       "replyToNotice": "The seller replies straight to your email address: they will therefore see it.",
@@ -1367,7 +1366,7 @@
     "editor": {
       "createTitle": "Create an ad",
       "editTitle": "Edit ad",
-      "create": "Post the ad",
+      "create": "Create ad",
       "created": "Ad created",
       "saved": "Ad saved",
       "forbiddenTitle": "You can't edit this ad",
@@ -1423,7 +1422,7 @@
     "stages": "Stages",
     "mapColorBy": "Colour the route by",
     "join": "Join",
-    "leave": "Leave",
+    "leave": "Leave trip",
     "stage": {
       "notFound": "Stage not found",
       "backToTrip": "Back to trip",
@@ -1523,7 +1522,7 @@
       "published": "Trip published",
       "unpublished": "Trip back to draft",
       "cancelled": "Trip cancelled",
-      "reinstated": "Trip reinstated",
+      "reinstated": "Trip reinstated as a draft",
       "deleted": "Trip deleted",
       "restored": "Trip restored",
       "unpublishTitle": "Unpublish the trip?",
@@ -1642,7 +1641,7 @@
       "distance": "Distance",
       "elevation_gain": "Elevation",
       "hilliness": "Hilliness",
-      "date_time": "Date",
+      "date_time": "Last modified",
       "asc": "Ascending",
       "desc": "Descending"
     },
@@ -1796,7 +1795,7 @@
       "deleteTitle": "Delete the route?",
       "deleteMessage": "“{name}” will disappear from lists. A team administrator can restore it.",
       "deletedBanner": "This route is deleted. Only team administrators can see it.",
-      "retouch": "Retouch",
+      "retouch": "Adjust",
       "duplicate": "Duplicate",
       "duplicated": "Route duplicated",
       "duplicateNameLabel": "Route name",
@@ -2826,7 +2825,7 @@
       "useFound": "Replace with “{address}”",
       "startPlace": "Can be used as start",
       "endPlace": "Can be used as end",
-      "create": "Add"
+      "create": "Create"
     }
   },
   "location": {
@@ -3207,7 +3206,7 @@
       "ride": "Create a ride",
       "route": "Create a route",
       "template": "Create a template",
-      "ad": "Post an ad"
+      "ad": "Create an ad"
     },
     "view": {
       "label": "View",
@@ -3397,6 +3396,6 @@
       "other": "{} proposals"
     },
     "editSettings": "Change settings",
-    "mapLabel": "Retouch map"
+    "mapLabel": "Adjustment map"
   }
 }

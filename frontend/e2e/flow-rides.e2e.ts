@@ -1105,7 +1105,7 @@ test.describe('a route of the ride sheet', () => {
 })
 
 test.describe('restoring a ride', () => {
-  test('« Restaurer la sortie » turns a cancelled ride back into a draft, keeping its description, leaders and routes', async ({
+  test('« Rétablir » turns a cancelled ride back into a draft, keeping its description, leaders and routes', async ({
     page,
   }) => {
     const { team, organizer, member: leader } = await ridingTeam('restaurée')
@@ -1126,16 +1126,16 @@ test.describe('restoring a ride', () => {
 
     const menu = await openActionsMenu(page)
     await expect(menu.getByRole('menuitem', { name: 'Publier' })).toHaveCount(0)
-    await menu.getByRole('menuitem', { name: 'Restaurer la sortie' }).click()
-    const confirm = page.getByRole('dialog', { name: 'Restaurer la sortie' })
+    await menu.getByRole('menuitem', { name: 'Rétablir' }).click()
+    const confirm = page.getByRole('dialog', { name: 'Rétablir' })
     await expect(
       confirm.getByText(
-        'Voulez-vous vraiment restaurer cette sortie ? Elle repassera en brouillon.'
+        'Voulez-vous rétablir cette sortie ? Elle repassera en brouillon, à publier de nouveau.'
       )
     ).toBeVisible()
-    await confirm.getByRole('button', { name: 'Restaurer la sortie' }).click()
+    await confirm.getByRole('button', { name: 'Rétablir' }).click()
     await expect(confirm).toBeHidden()
-    await expect(toasts(page).filter({ hasText: 'Sortie restaurée avec succès' })).toBeVisible()
+    await expect(toasts(page).filter({ hasText: 'Sortie rétablie, en brouillon' })).toBeVisible()
     await expect(main(page).getByText('Brouillon', { exact: true })).toBeVisible()
     await expect(main(page).getByText('Annulé', { exact: true })).toHaveCount(0)
     await expect(main(page).getByText(description)).toBeVisible()

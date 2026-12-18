@@ -1,4 +1,4 @@
-You need the Organizer or Administrator role in the team, and the team must have rides and routes turned on (**Enable Rides** and **Enable Routes** in the team settings). A ride is prepared as a draft: members only see it once it is published.
+You need the Organizer or Administrator role in the team, and the team must have rides and routes turned on (**Enable rides** and **Enable routes** in the team settings). A ride is prepared as a draft: members only see it once it is published.
 
 ## Start from a base (website)
 
@@ -16,9 +16,9 @@ With no template and no past ride in the team, the question is skipped: the shee
 The sheet fits on one page: the name at the top, then **When and where**, **Groups and routes** and **Announcement**.
 
 1. Name the ride, from 3 to 200 characters. A draft is created when you leave the name field, after a change; from then on, the sheet saves it by itself about two seconds after your last change. The foot of the sheet says **Saved at…**, or what is missing. A ride opened from a template already has a name, but its draft comes about in the same way.
-2. In **When and where**, set the date and time, the **Start Location** and the **End Location**. Places come from the team's ([Manage places](/help/manage-places-tags-and-pages)).
+2. In **When and where**, set the date and time, the **Start location** and the **End location**. Places come from the team's ([Manage places](/help/manage-places-tags-and-pages)).
 3. In **Groups and routes**, each group has a name, a departure time (empty: the ride's), a pace and a discipline. When the team has turned them on, it also has a capacity and a captain. Tap **Edit group** to set them, then **Done**. **Add group** creates another one; a ride always has at least one group. Groups riding the same route are shown together in one block.
-4. In **Announcement**, write the description, pick the **Tags** and the **Visibility**. On a draft, **Schedule Publication** publishes it by itself on the chosen date.
+4. In **Announcement**, write the description, pick the **Tags** and the **Visibility**. On a draft, **Schedule publication** publishes it by itself on the chosen date.
 
 ![The ride sheet, with its groups and their routes side by side](create-ride-sheet)
 
@@ -37,7 +37,7 @@ To change a route, tap **Change** on the block; **Remove the route** removes it.
 
 ## Set the finish (website)
 
-Under **End Location**, **Back to the start** and the team's latest finishes are one tap away. When a group's route ends far from the end place, the sheet says so: the group will ride the last stretch on the road, and nothing prevents publishing. It also offers:
+Under **End location**, **Back to the start** and the team's latest finishes are one tap away. When a group's route ends far from the end place, the sheet says so: the group will ride the last stretch on the road, and nothing prevents publishing. It also offers:
 
 - **Realign the finish**: a request that changes nothing until you accept. Once the proposal is in, **See and accept** shows it on the map; accepting it creates a new route, the original stays untouched. **Keep as it is** sets it aside;
 - if no proposal comes: **Keep as it is**, **Finish the track by hand**, or **Change** the route.

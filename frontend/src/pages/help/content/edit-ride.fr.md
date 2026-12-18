@@ -17,7 +17,7 @@ Retirer un groupe où des personnes sont inscrites supprime leurs inscriptions :
 
 ![Le menu de gestion d'une sortie publiée](edit-ride-menu)
 
-Pour la rouvrir, touchez **Restaurer la sortie** sur le site : elle repasse en brouillon, à publier de nouveau. Dans l'application, **Rétablir** la publie directement. Dans les deux cas, l'équipe n'est pas prévenue une seconde fois : dites-le vous-même aux personnes inscrites.
+Pour la rouvrir, touchez **Rétablir** : elle repasse en brouillon, à publier de nouveau. L'équipe n'est pas prévenue une seconde fois : dites-le vous-même aux personnes inscrites.
 
 ## Dépublier ou supprimer
 

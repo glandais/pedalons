@@ -45,6 +45,14 @@ const STATUS_COLORS: Record<NotificationDeliveryStatus, string> = {
   [NotificationDeliveryStatus.FAILED]: 'danger',
 }
 
+/**
+ * `SENDING` is a delivery's state while a worker holds it, never a webhook's last outcome: it has no
+ * label (docs/LEDGER_*.md WEB-348).
+ */
+function shownStatus(status: NotificationDeliveryStatus) {
+  return status === NotificationDeliveryStatus.SENDING ? NotificationDeliveryStatus.PENDING : status
+}
+
 function isSupportedLanguage(value: string | null | undefined): value is SupportedLanguage {
   return supportedLanguages.includes(value as SupportedLanguage)
 }
@@ -288,7 +296,7 @@ function WebhookForm({
             <Text size="sm">{t('teams.settings.webhook.lastAttempt')}</Text>
             <Badge variant="light" color={STATUS_COLORS[webhook.lastStatus]}>
               {t(
-                `teams.settings.webhook.status.${webhook.lastStatus satisfies NotificationDeliveryStatus}`
+                `teams.settings.webhook.status.${shownStatus(webhook.lastStatus) satisfies 'PENDING' | 'SENT' | 'SKIPPED' | 'FAILED'}`
               )}
             </Badge>
             {webhook.lastAttemptAt && (

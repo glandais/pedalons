@@ -964,14 +964,14 @@ test.describe('restoring', () => {
     const main = await openTrip(page, team.slug, trip.slug, trip.name)
     await expect(main.getByText('Annulé', { exact: true })).toBeVisible()
     const menu = await openActionsMenu(page)
-    await menu.getByRole('menuitem', { name: 'Restaurer le voyage' }).click()
-    const confirm = page.getByRole('dialog', { name: 'Restaurer le voyage' })
+    await menu.getByRole('menuitem', { name: 'Rétablir' }).click()
+    const confirm = page.getByRole('dialog', { name: 'Rétablir' })
     await expect(confirm).toContainText(
-      'Voulez-vous vraiment restaurer ce voyage ? Il reviendra au statut brouillon.'
+      'Voulez-vous rétablir ce voyage ? Il repassera en brouillon, à publier de nouveau.'
     )
-    await confirm.getByRole('button', { name: 'Restaurer le voyage' }).click()
+    await confirm.getByRole('button', { name: 'Rétablir' }).click()
     await expect(confirm).toBeHidden()
-    await expect(toasts(page).filter({ hasText: 'Voyage restauré avec succès' })).toBeVisible()
+    await expect(toasts(page).filter({ hasText: 'Voyage rétabli, en brouillon' })).toBeVisible()
     await expect(main.getByText('Brouillon', { exact: true })).toBeVisible()
     await expect(main.getByText('Annulé', { exact: true })).toHaveCount(0)
 

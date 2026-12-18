@@ -438,7 +438,7 @@ test.describe('create through the sheet', () => {
     await expect(roadRow).toContainText(/Roulé il y a \d+ semaines/)
     await expect(page.getByTestId(`sheet-panel-row-${routes.far.slug}`)).toHaveCount(0)
     await expect(page.getByTestId('sheet-panel-cost')).toHaveText(
-      'Proposer ou tracer compte 1 des 20 enregistrements du mois. Il en reste 20.'
+      'Garder un parcours proposé ou tracé compte 1 des 20 enregistrements du mois. Il en reste 20.'
     )
 
     // 40 km: nothing of the team's is that long from here

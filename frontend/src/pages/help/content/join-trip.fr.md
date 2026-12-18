@@ -16,7 +16,7 @@ Votre inscription vaut pour toutes les étapes.
 
 Sur le site, quand le voyage a plusieurs étapes, une barre au-dessus du voyage propose **Tous** puis un bouton par étape, dans l'ordre du voyage, avec sa date et sa distance. Touchez une étape, dans la barre ou dans la liste, pour voir sur la même page son départ, ses lieux, ses chiffres, ses consignes et sa **Météo du parcours** ; touchez **Tous** pour revenir au voyage entier. Le voyage s'ouvre toujours sur **Tous**, et le lien d'une étape l'ouvre sur cette étape. Sur téléphone, la barre défile de côté. Un voyage d'une seule étape n'a pas de barre : sa carte, son profil et sa météo sont directement sur sa page. Dans l'application, une étape s'ouvre sur sa propre page.
 
-Une seule carte suit votre choix. Sous **Tous**, chaque étape y a sa couleur, celle du trait à côté de son nom dans la barre et dans la liste ; quand une prévision existe, **Météo** et **Difficulté** colorent toutes les étapes à la fois. **Pente** et **Revêtement** ouvrent une étape dans ce mode : celle du jour pendant le voyage, sinon la première qui a un parcours. Sur une étape, la carte montre son tracé, coloré par la pente, et son profil ; les autres étapes se cochent dans la **Légende**.
+Sur le site, une seule carte suit votre choix. Sous **Tous**, chaque étape y a sa couleur, celle du trait à côté de son nom dans la barre et dans la liste ; quand une prévision existe, **Météo** et **Difficulté** colorent toutes les étapes à la fois. **Pente** et **Revêtement** ouvrent une étape dans ce mode : celle du jour pendant le voyage, sinon la première qui a un parcours. Sur une étape, la carte montre son tracé, coloré par la pente, et son profil ; les autres étapes se cochent dans la **Légende**.
 
 Sur grand écran, sous **Tous**, **Météo des étapes** compare les étapes, une ligne chacune, dès qu'une prévision existe. Touchez une ligne pour ouvrir l'étape sur sa météo. Voir [Lire la météo d'une sortie](/aide/lire-la-meteo-d-une-sortie).
 
@@ -40,7 +40,7 @@ Dans l'application, le résumé et les montées de chaque étape s'affichent sou
 
 ## Se désinscrire
 
-Sur le site, touchez **Quitter le voyage**. Dans l'application, touchez **Se désinscrire** sous **Personnes inscrites**. Ni l'un ni l'autre n'apparaît une fois le voyage annulé. Il n'y a pas de confirmation, et vous pouvez vous réinscrire tant que le voyage n'est pas terminé.
+Touchez **Quitter le voyage** ; dans l'application, le bouton est sous **Personnes inscrites**. Il n'apparaît plus une fois le voyage annulé. Il n'y a pas de confirmation, et vous pouvez vous réinscrire tant que le voyage n'est pas terminé.
 
 ## Si vous ne pouvez pas rejoindre un voyage
 

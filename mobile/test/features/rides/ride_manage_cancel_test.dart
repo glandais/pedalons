@@ -47,7 +47,10 @@ void main() {
     rides = _StubRides();
   });
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(
+    WidgetTester tester, {
+    RideManageAction action = RideManageAction.cancel,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -62,12 +65,8 @@ void main() {
             builder: (BuildContext context, WidgetRef ref, Widget? _) =>
                 Scaffold(
                   body: TextButton(
-                    onPressed: () => runRideManageAction(
-                      context,
-                      ref,
-                      ride,
-                      RideManageAction.cancel,
-                    ),
+                    onPressed: () =>
+                        runRideManageAction(context, ref, ride, action),
                     child: const Text('annuler la sortie'),
                   ),
                 ),
@@ -116,6 +115,14 @@ void main() {
 
     expect(rides.statuses, hasLength(1));
     expect(rides.statuses.single, endsWith('CANCELLED'));
+  });
+
+  // Sans republier aussitôt : on relit d'abord (docs/LEDGER_*.md MOB-278).
+  testWidgets('« Rétablir » rend un brouillon', (WidgetTester tester) async {
+    await open(tester, action: RideManageAction.reinstate);
+
+    expect(rides.statuses.single, endsWith('DRAFT'));
+    expect(find.text('Sortie rétablie, en brouillon'), findsOneWidget);
   });
 }
 

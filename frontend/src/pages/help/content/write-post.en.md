@@ -1,4 +1,4 @@
-You need the Organizer or Administrator role in the team, and the team must have turned posts on: **Enable Posts** in its settings (see [Create and set up a team](/help/create-a-team)).
+You need the Organizer or Administrator role in the team, and the team must have turned posts on: **Enable posts** in its settings (see [Create and set up a team](/help/create-a-team)).
 
 ## Write a post
 
@@ -7,7 +7,7 @@ You need the Organizer or Administrator role in the team, and the team must have
 3. Write the text in **Description** (**Text** in the app). A toolbar offers headings, bold, italics, lists, quotes and links.
 4. Choose the **Visibility**: **Team only**, **Unlisted** or **Public**. In a private team, **Public** and **Unlisted** give content that anyone with the link can read, with no list and no search engine.
 5. Choose the signature with **Post on behalf of…**: ticked, members see the team, not your name (the Administrator role always knows who wrote it); unticked, they see your name. Your name is never shown outside the team.
-6. Set the **Status**, then tap **Create Post** (**Create post** in the app).
+6. Set the **Status**, then tap **Create post**.
 
 ![a post's visibility and status, and signing it as the team](write-post-editor)
 
@@ -15,20 +15,20 @@ You need the Organizer or Administrator role in the team, and the team must have
 
 On the website, tap the **Image** button in the toolbar, or drag or paste an image into the text. In the app, tap **Add an image**: it is also inserted in the text.
 
-Under **Attachments**, tap **Add attachment** (**Add a file** in the app). The files appear as downloads under the post.
+Under **Attachments**, tap **Add attachment**. The files appear as downloads under the post.
 
 ![the text of a post with an image, and the list of attachments](write-post-media)
 
 ## Publish now or later
 
-- **Published**: the post goes live as soon as you save. On the website, give its **Date and Time**; in the app, its **Post date** and its **Time**.
-- **Draft**: it stays hidden from members. For it to appear by itself, fill in **Scheduled Publication** with a future date (in the app, the row's cross removes the date, and the row then shows **Publish manually**). The post goes live at that time, a minute later at most, and takes that date.
+- **Published**: the post goes live as soon as you save. On the website, give its **Date and time**; in the app, its **Post date** and its **Time**.
+- **Draft**: it stays hidden from members. For it to appear by itself, fill in **Scheduled publication** with a future date (in the app, the row's cross removes the date, and the row then shows **Publish manually**). The post goes live at that time, a minute later at most, and takes that date.
 
 A past date is refused: "Publish date must be in the future".
 
 ## Edit, withdraw, delete
 
-On the post, tap **Edit** then **Save changes** (**Save** in the app). The menu also offers **Publish** for a draft, **Unpublish** (it becomes a draft again), **Cancel the post** (it stays readable, marked cancelled, and **Reactivate**, **Reinstate** in the app, puts it back online) and **Delete** (**Delete post** in the app). A deleted post is only visible to the Administrator role, which can **Restore** it (**Restore post** in the app).
+On the post, tap **Edit** then **Save**. The menu also offers **Publish** for a draft, **Unpublish** (it becomes a draft again), **Cancel the post** (it stays readable, marked cancelled, and **Reinstate** makes it a draft again, to be published again) and **Delete** (**Delete post** in the app). A deleted post is only visible to the Administrator role, which can **Restore** it (**Restore post** in the app).
 
 ![the menu of a post: edit, unpublish, cancel, delete](write-post-menu)
 

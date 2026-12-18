@@ -132,9 +132,10 @@ export function PostDetailPage() {
     )
   }
 
+  // Back to draft, as a ride or a trip: one rereads before publishing again (WEB-348).
   const handleUncancel = () => {
     updateMutation.mutate(
-      { teamSlug: teamSlug!, postSlug: postSlug!, data: postStatusRequest(post, Status.PUBLISHED) },
+      { teamSlug: teamSlug!, postSlug: postSlug!, data: postStatusRequest(post, Status.DRAFT) },
       {
         onSuccess: () => {
           invalidatePosts()

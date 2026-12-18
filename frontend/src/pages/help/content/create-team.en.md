@@ -4,7 +4,7 @@ All you need is an account. The person who creates the team becomes its Administ
 
 1. Open **Teams**, then tap **Create a team**.
 2. Enter the **Team name**, the only field you must fill in.
-3. Tap **Create Team** (**Create the team** in the app).
+3. Tap **Create team** (**Create the team** in the app).
 
 ![The creation form, with the team's name](create-team-form)
 
@@ -26,7 +26,7 @@ Then save.
 
 ## Delete the team
 
-At the bottom of **Settings**, in the **Danger zone**, tap **Delete Team**, then confirm. This cannot be undone.
+At the bottom of **Settings**, in the **Danger zone**, tap **Delete team**, then confirm. This cannot be undone.
 
 ## If you cannot create or set up the team
 

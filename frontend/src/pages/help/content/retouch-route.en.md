@@ -11,7 +11,7 @@ It offers nothing until the route's analysis is finished, nor when the route gen
 
 ![the retouch window, the target distance and the map with the suggestions](retouch-route-resize)
 
-Shortening works a little more than half the time. If nothing comes back, try a smaller change or move the finish.
+Shortening does not always work. If nothing comes back, try a smaller change or move the finish.
 
 ## Move the finish
 
@@ -32,7 +32,7 @@ Up to three suggestions appear, each with its distance before and after, its ele
 Nothing is saved yet. To keep one:
 
 - **Open in the editor** makes it a new route, named after the original with "(adjusted)": check it, then tap **Create route**.
-- **Replace the track** opens this route in its editor with the suggested track; tap **Save changes** (**Save** in the app). This button appears only if you can edit the route and it has a single track. The rides that use this route then follow the new track.
+- **Replace the track** opens this route in its editor with the suggested track; tap **Save**. This button appears only if you can edit the route and it has a single track. The rides that use this route then follow the new track.
 
 Suggesting does not count in the team's saves of the month; saving a suggestion does (see [Add a route](/help/add-a-route) and [Understand the plans](/help/understand-the-plans)).
 
@@ -40,7 +40,7 @@ Suggesting does not count in the team's saves of the month; saving a suggestion 
 
 ### Adjust is greyed out
 
-The **Adjust** line of the menu (**Retouch** in the app) stays greyed out while the route is being analysed: the retouch will be possible afterwards. Try again later.
+The **Adjust** line of the menu stays greyed out while the route is being analysed: the retouch will be possible afterwards. Try again later.
 
 ### No suggestion
 
@@ -48,7 +48,7 @@ The message says why. The usual cases: the change is too small or too large for 
 
 ### The finish is refused
 
-The route does not reach it without a U-turn, or it lies outside the map the generator covers. Place it a little further, or on the other side of the road.
+Either the route does not reach it without a U-turn: place it a little further, or on the other side of the road. Or it lies outside the map the generator covers: choose another finish, closer to the route.
 
 ### This month's saves are all used
 

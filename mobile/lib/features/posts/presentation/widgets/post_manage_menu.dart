@@ -179,9 +179,11 @@ Future<void> runPostManageAction(
   final GoRouter router = GoRouter.of(context);
   try {
     switch (action) {
-      case PostManageAction.publish || PostManageAction.reinstate:
+      case PostManageAction.publish:
         await repo.changeStatus(team, post.slug, Status.published);
-      case PostManageAction.unpublish:
+      // Rétablir rend un brouillon, comme au site : on relit avant de publier
+      // de nouveau (docs/LEDGER_*.md MOB-278).
+      case PostManageAction.unpublish || PostManageAction.reinstate:
         await repo.changeStatus(team, post.slug, Status.draft);
       case PostManageAction.cancel:
         await repo.changeStatus(team, post.slug, Status.cancelled);

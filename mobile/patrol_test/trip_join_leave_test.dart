@@ -8,7 +8,7 @@ import 'common.dart';
 /// The trip started yesterday and ends the day after tomorrow: « passé » is judged on the end
 /// (`endDate`, the last stage — `trip_detail_provider.dart`, `isPast`), so it is still open to
 /// members. Once cancelled — behind the app, seen through pull-to-refresh — neither « Rejoindre »
-/// nor « Se désinscrire » is offered.
+/// nor « Quitter le voyage » is offered.
 void main() {
   testApp(
     'A multi-day trip that has started stays open: join, leave, stages rail, then cancelled offers nothing',

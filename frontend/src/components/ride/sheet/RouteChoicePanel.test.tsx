@@ -318,7 +318,7 @@ describe('RouteChoicePanel (WEB-250)', () => {
   it('says the cost in quota before the gesture, never for an unlimited plan', () => {
     renderPanel(makeRoutes({}).routes)
     expect(screen.getByTestId('sheet-panel-cost').textContent).toBe(
-      'Proposer ou tracer compte 1 des 20 enregistrements du mois. Il en reste 3.'
+      'Garder un parcours proposé ou tracé compte 1 des 20 enregistrements du mois. Il en reste 3.'
     )
     cleanup()
     renderPanel(makeRoutes({ cost: { kind: 'free' } }).routes)

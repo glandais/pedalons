@@ -2,11 +2,11 @@ You need the Organizer or Administrator role in the team; to create a ride from 
 
 ## Create a template
 
-1. On the website, tap **Manage** (the cog on a phone), then **Ride Templates**. In the app, tap the cog (**Manage the team**), then **Ride templates**.
+1. On the website, tap **Manage** (the cog on a phone), then **Ride templates**. In the app, tap the cog (**Manage the team**), then **Ride templates**.
 2. Tap **Create a template** (**Create** in the app).
-3. Give it a **Template Name**, a text, start and end places, tags and a visibility.
+3. Give it a **Template name**, a text, start and end places, tags and a visibility.
 4. Add the groups with **Add group**: name, departure time, speed, capacity if the team manages group sizes, discipline.
-5. If you wish, set the **Number of the next ride** (**Next ride number** in the app; see below), then tap **Create Template** (**Save** in the app).
+5. If you wish, set the **Next ride number** (see below), then tap **Create template** (**Save** in the app).
 
 ![The form of a template, with the number of the next ride and its groups](ride-templates-form)
 
@@ -31,7 +31,7 @@ The ride opens filled in: the numbered name, the groups with no route, the templ
 - With a number, the ride is titled “Name #42”; with no number (empty field), it carries the template's name.
 - The template's number goes up by one as soon as a ride is created from it, that is, as soon as its draft exists, whatever name is kept afterwards. It does not come back down if you delete the draft.
 - Redoing a ride that came from a template numbers it with that template's next number, as long as the template exists and counts its rides.
-- To correct the sequence, open the template and change the **Number of the next ride**. Rides already created keep their name.
+- To correct the sequence, open the template and change the **Next ride number**. Rides already created keep their name.
 
 ## Edit or delete a template
 
@@ -49,7 +49,7 @@ When you save a ride as a template, the window warns you without preventing the 
 
 ### The template is saved, but the ride could not be attached to it
 
-The template exists, but the ride is not attached to it: the next ride created from it may reuse this ride's number. Check the template's **Number of the next ride**.
+The template exists, but the ride is not attached to it: the next ride created from it may reuse this ride's number. Check the template's **Next ride number**.
 
 ### The template is not in the list of bases
 

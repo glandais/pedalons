@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **971 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
+Index des **976 entrées livrées**, et des 53 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-278`](ledger/MOB/MOB-278.md) App : « Rétablir » rend un brouillon, libellés alignés sur le site — 2026-12-18
 - [x] [`MOB-277`](ledger/MOB/MOB-277.md) Cartes de sortie : l'app et le site alignés — 2026-12-18
 - [x] [`MOB-276`](ledger/MOB/MOB-276.md) Sortie dans l'app : rideScrollToWeatherProvider sans écrivain, docs périmées depuis MOB-244 — 2026-12-18
 - [x] [`MOB-275`](ledger/MOB/MOB-275.md) Carte d'un voyage dans l'app : textes du tracé partiel, bornes d'une étape décochée — 2026-12-18
@@ -261,6 +262,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon — en partie, le reste est ouvert
 - [x] [`WEB-347`](ledger/WEB/WEB-347.md) Accueil « Les 7 prochains jours » : voyages et étapes à la couleur des sorties — 2026-12-18
 - [x] [`WEB-346`](ledger/WEB/WEB-346.md) Page d'un voyage : alignée sur celle d'une sortie — 2026-12-18
 - [x] [`WEB-345`](ledger/WEB/WEB-345.md) Page d'une sortie : trait de couleur du panneau de groupe jamais dessiné, showDeparture jamais passée — 2026-12-18
@@ -586,6 +588,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-293`](ledger/API/API-293.md) Voyage publié à l'heure programmée : ses étapes restaient en brouillon — 2026-12-18
+- [x] [`API-292`](ledger/API/API-292.md) Annonces : seule la personne qui a écrit une annonce la dépublie — 2026-12-18
 - [x] [`API-286`](ledger/API/API-286.md) Le rappel 24 h ne part plus pour une équipe dont les sorties ou les parcours sont coupés — 2026-12-16
 - [x] [`API-283`](ledger/API/API-283.md) Karoo : une requête sans réponse laisse la synchro « en cours » pour toujours — 2026-12-18
 - [x] [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet) — en partie, le reste est ouvert
@@ -596,6 +600,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé — en partie, le reste est ouvert
 - [x] [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code — en partie, le reste est ouvert
 - [x] [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation — en partie, le reste est ouvert
+- [x] [`API-267`](ledger/API/API-267.md) Supprimer un lieu utilisé par une sortie ou une étape échouait (erreur 500) — 2026-12-18
 - [x] [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e — 2026-12-11
 - [x] [`API-265`](ledger/API/API-265.md) Vignettes de carte stockées telles que dessinées, sans repasser par imgproxy — 2026-12-10
 - [x] [`API-262`](ledger/API/API-262.md) Hammerhead refuse (403) un PUT qui ne change pas le tracé : ligne de synchro en échec, renommage impossible — 2026-12-09
@@ -603,6 +608,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-260`](ledger/API/API-260.md) Canal de changements : changement de slug, purge et suppression d'aperçu n'émettent rien — 2026-12-09
 - [x] [`API-259`](ledger/API/API-259.md) Canal de changements : l'abandon du calcul HD n'émet aucun signal — 2026-12-09
 - [x] [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise — en partie, le reste est ouvert
+- [x] [`API-254`](ledger/API/API-254.md) Annonces supprimées dans la liste de l'équipe pour le rôle Administrateur — 2026-12-18
 - [x] [`API-253`](ledger/API/API-253.md) Retirer Garmin OAuth 1.0a et la conversion des jetons — 2026-12-07
 - [x] [`API-252`](ledger/API/API-252.md) Garmin : taille des parcours, webhooks, 401 et type d'activité — 2026-12-07
 - [x] [`API-251`](ledger/API/API-251.md) Supprimer définitivement une entité de la corbeille (contrat `16.26.0`) — 2026-12-06

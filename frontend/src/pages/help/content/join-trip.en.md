@@ -4,11 +4,11 @@ Only members of the team can sign up, and only if the team has turned trips on. 
 
 1. Open the trip from the team's **Agenda**.
 2. Browse the **Stages**: each has its date, its route and, when known, its weather. Tap a stage to see it in detail (see below).
-3. Tap **Join Trip** on the website, or **Join** in the app, to the right of the start time.
+3. Tap **Join trip** on the website, or **Join** in the app, to the right of the start time.
 
 ![a trip's page with its stages and the Join Trip button](join-trip-detail)
 
-A trip has no maximum number of people and no waiting list. A trip that has already started stays open: there are stages left to ride. In the app, the **Registered** badge replaces the button. On the website, the button becomes **Leave Trip**, and the **Registered** badge shows beside the trip's name.
+A trip has no maximum number of people and no waiting list. A trip that has already started stays open: there are stages left to ride. In the app, the **Registered** badge replaces the button. On the website, the button becomes **Leave trip**, and the **Registered** badge shows beside the trip's name.
 
 ## The stages
 
@@ -16,7 +16,7 @@ Your registration covers every stage.
 
 On the website, when the trip has several stages, a bar above the trip offers **All** then one button per stage, in the trip's order, with its date and distance. Tap a stage, in the bar or in the list, to see on the same page its start, its places, its figures, its instructions and its **Route weather**; tap **All** to come back to the whole trip. The trip always opens on **All**, and a stage's link opens it on that stage. On a phone, the bar scrolls sideways. A trip of a single stage has no bar: its map, its profile and its weather are right on its page. In the app, a stage opens on its own page.
 
-One map follows your choice. Under **All**, each stage has its colour there, that of the stroke beside its name in the bar and in the list; when a forecast exists, **Weather** and **Difficulty** colour every stage at once. **Grade** and **Surface** open a stage in that mode: today's during the trip, otherwise the first one with a route. On a stage, the map shows its trace, coloured by the grade, and its profile; the other stages are ticked in the **Legend**.
+On the website, one map follows your choice. Under **All**, each stage has its colour there, that of the stroke beside its name in the bar and in the list; when a forecast exists, **Weather** and **Difficulty** colour every stage at once. **Grade** and **Surface** open a stage in that mode: today's during the trip, otherwise the first one with a route. On a stage, the map shows its trace, coloured by the grade, and its profile; the other stages are ticked in the **Legend**.
 
 On a wide screen, under **All**, **Weather by stage** compares the stages, one row each, once a forecast exists. Tap a row to open the stage on its weather. See [Read a ride's weather](/help/read-a-ride-s-weather).
 
@@ -40,7 +40,7 @@ In the app, the summary and each stage's climbs show under the stages, without t
 
 ## Leave the trip
 
-On the website, tap **Leave Trip**. In the app, tap **Leave** under **Participants**. Neither appears once the trip is cancelled. There is no confirmation, and you can sign up again as long as the trip is not over.
+Tap **Leave trip**; in the app, the button is under **Participants**. It no longer appears once the trip is cancelled. There is no confirmation, and you can sign up again as long as the trip is not over.
 
 ## If you cannot join a trip
 

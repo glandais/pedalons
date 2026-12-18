@@ -1075,20 +1075,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('inscrit : « J\'y vais » dans le bloc, « Se désinscrire » au '
-        'pied de « Personnes inscrites »', (WidgetTester tester) async {
-      await openTrip(tester, fixtureTrip(registered: true), height: 6000);
+    testWidgets(
+      'inscrit : « J\'y vais » dans le bloc, « Quitter le voyage » au '
+      'pied de « Personnes inscrites »',
+      (WidgetTester tester) async {
+        await openTrip(tester, fixtureTrip(registered: true), height: 6000);
 
-      expect(inBlock(find.byKey(keys.trip.goingBadge)), findsOneWidget);
-      expect(find.byKey(keys.trip.joinButton), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byKey(keys.trip.participants),
-          matching: find.byKey(keys.trip.leaveButton),
-        ),
-        findsOneWidget,
-      );
-    });
+        expect(inBlock(find.byKey(keys.trip.goingBadge)), findsOneWidget);
+        expect(find.byKey(keys.trip.joinButton), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(keys.trip.participants),
+            matching: find.byKey(keys.trip.leaveButton),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('non-membre : le compte seul, ni visages ni liste (API-144)', (
       WidgetTester tester,

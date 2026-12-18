@@ -201,6 +201,17 @@ void main() {
       expect(trips.statuses, <String>['gtmc-bromance DRAFT']);
     });
 
+    // Sans republier aussitôt : on relit d'abord (docs/LEDGER_*.md MOB-278).
+    testWidgets('« Rétablir » rend un brouillon', (WidgetTester tester) async {
+      await pump(tester, trip: _trip(status: 'CANCELLED'));
+
+      await tester.tap(find.byKey(keys.tripManage.reinstate));
+      await settle(tester);
+
+      expect(trips.statuses, <String>['gtmc-bromance DRAFT']);
+      expect(find.text('Voyage rétabli, en brouillon'), findsOneWidget);
+    });
+
     testWidgets('un voyage supprimé : « Restaurer » seulement', (
       WidgetTester tester,
     ) async {

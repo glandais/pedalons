@@ -7,7 +7,7 @@ Les annonces sont réservées aux membres de l'équipe : tout rôle suffit pour 
 3. Décrivez l'annonce dans **Description** ; les images s'y ajoutent comme dans une publication.
 4. Indiquez où elle se trouve : quelques mots dans **Description du lieu** (**Lieu, en quelques mots** dans l'application) et, si vous le souhaitez, une adresse dans **Localisation**.
 5. Réglez le **Statut** : **Brouillon** n'est visible que de vous, **Publié** l'est des membres de l'équipe.
-6. Touchez **Créer l'annonce** sur le site, **Publier l'annonce** dans l'application.
+6. Touchez **Créer l'annonce**.
 
 ![le formulaire d'une annonce, avec son type, son prix et sa localisation](ads-editor)
 
@@ -31,7 +31,7 @@ Chaque personne peut envoyer 10 messages par heure.
 
 ## Modifier ou supprimer une annonce
 
-Sur l'annonce, touchez **Modifier** (le menu à côté sur le site) ; dans l'application, touchez **Modifier l'annonce** ou **Gérer l'annonce**. Vous y trouvez aussi **Publier**, **Dépublier** et **Supprimer** (**Supprimer l'annonce** dans l'application). Une annonce supprimée disparaît des listes ; le rôle Administrateur peut la **Restaurer** (**Restaurer l'annonce** dans l'application) ou la **Supprimer définitivement** (ses photos sont alors effacées, c'est irréversible).
+Sur l'annonce, touchez **Modifier** (le menu à côté sur le site) ; dans l'application, touchez **Modifier l'annonce** ou **Gérer l'annonce**. Vous y trouvez aussi **Publier**, **Dépublier** et **Supprimer** (**Supprimer l'annonce** dans l'application). **Dépublier** n'est offert qu'à la personne qui a écrit l'annonce. Une annonce supprimée disparaît des listes, sauf pour le rôle Administrateur, qui l'y voit marquée **Supprimé** et peut la **Restaurer** (**Restaurer l'annonce** dans l'application) ou la **Supprimer définitivement** (ses photos sont alors effacées, c'est irréversible).
 
 Une annonce se modifie par la personne qui l'a publiée, tant qu'elle est membre, ou par le rôle Administrateur de l'équipe, pour toutes les annonces, sauf les brouillons des autres.
 

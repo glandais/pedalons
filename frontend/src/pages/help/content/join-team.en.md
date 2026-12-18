@@ -4,7 +4,7 @@ You need an account. You can freely join a team that is open to join; the others
 
 1. On the site, open [Teams](/teams); in the app, tap **Discover teams** from the list of your teams.
 2. Search for the team, or keep only the ones **Open to join**.
-3. On the site, tap **Join Team**; in the app, **Join the team** (**Join** on a team's page). You enter with the Member role, without approval.
+3. On the site, tap **Join team**; in the app, **Join the team** (**Join** on a team's page). You enter with the Member role, without approval.
 
 ![An open team found by the search, with the button to join it](join-team-list)
 
@@ -24,7 +24,7 @@ You receive the role chosen by the person who invited you.
 
 ## Leave a team
 
-On the team's page, tap **Leave Team** (**Leave** in the app), then confirm. You lose access to members-only content.
+On the team's page, tap **Leave team** (**Leave** in the app), then confirm. You lose access to members-only content.
 
 ## If you cannot join the team
 

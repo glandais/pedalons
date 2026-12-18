@@ -20,15 +20,17 @@ Chaque étape a un nom, une date et une heure, et des champs facultatifs :
 - **Parcours de l'étape** : choisissez un parcours de l'équipe, ou, sur le site, **Créer un parcours** depuis la fenêtre de choix. Sans parcours, l'étape n'a pas de météo.
 - La description de l'étape. Sur le site, elle s'affiche quand on choisit l'étape dans la barre du voyage ; celle du voyage reste sous **Tous**.
 
-Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les étapes se réordonnent avec les flèches (**Monter l'étape** et **Descendre l'étape** dans l'application) : elles échangent leurs dates, pour que les jours restent dans l'ordre. Le voyage peut aussi avoir un parcours d'ensemble, facultatif : **Parcours global** sur le site, **Parcours d'ensemble** dans l'application. Sur la page du voyage, il ne sert que si le voyage n'a aucune étape : la carte et le bouton **GPS** du voyage prennent alors ce parcours.
+Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les étapes se réordonnent avec les flèches (**Monter l'étape** et **Descendre l'étape** dans l'application) : elles échangent leurs dates, pour que les jours restent dans l'ordre. Le voyage peut aussi avoir un parcours d'ensemble, facultatif : **Parcours d'ensemble**. Sur la page du voyage, il ne sert que si le voyage n'a aucune étape : la carte et le bouton **GPS** du voyage prennent alors ce parcours.
 
 ![l'onglet d'une étape avec sa date, ses lieux et son parcours](organize-trip-stage)
 
 ## Publier, annuler, modifier
 
-Le **Statut** se règle dans le formulaire : **Brouillon**, **Publié** ou **Annulé**. Pour un brouillon, **Publication programmée** le publie tout seul à une date future ; dans l'application, la ligne affiche **Publier à la main** tant qu'aucune date n'est choisie. Sur la page du voyage, **Publier**, **Dépublier**, **Annuler le voyage** et **Restaurer le voyage** changent le statut ; un voyage restauré redevient un brouillon. Dans l'application, ces actions sont dans **Gérer le voyage** (bouton ⋯), et **Rétablir** y remet directement le voyage en ligne ; le crayon ouvre la modification. Un voyage annulé reste visible, marqué annulé, et n'accepte plus d'inscription.
+Le **Statut** se règle dans le formulaire : **Brouillon**, **Publié** ou **Annulé**. Pour un brouillon, **Publication programmée** le publie tout seul à une date future ; dans l'application, la ligne affiche **Publier à la main** tant qu'aucune date n'est choisie. Sur la page du voyage, **Publier**, **Dépublier**, **Annuler le voyage** et **Rétablir** changent le statut ; un voyage rétabli redevient un brouillon, à publier de nouveau. Dans l'application, ces actions sont dans **Gérer le voyage** (bouton ⋯) ; le crayon ouvre la modification. Un voyage annulé reste visible, marqué annulé, et n'accepte plus d'inscription.
 
 La **Visibilité** est **Public**, **Non répertorié** ou **Équipe uniquement**. Voir [Participer à un voyage](/aide/participer-a-un-voyage) pour ce que voient les membres.
+
+L'équipe est prévenue à la première publication du voyage, et les personnes inscrites à son annulation. Un changement de date ou d'étape n'envoie aucune notification : prévenez vous-même les personnes inscrites.
 
 ## Si l'enregistrement est refusé
 

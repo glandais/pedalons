@@ -481,7 +481,10 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
       ),
 
       // ── Dernier envoi ──
-      if (webhook.configured && lastStatus != null) ...<Widget>[
+      // `SENDING` n'est jamais le dernier état d'un webhook : sans libellé.
+      if (webhook.configured &&
+          lastStatus != null &&
+          lastStatus != 'SENDING') ...<Widget>[
         const SizedBox(height: PdlSpacing.section),
         Text('teams.editor.webhook.lastAttempt'.tr(), style: t.bodyStrong),
         const SizedBox(height: PdlSpacing.badgeGap),

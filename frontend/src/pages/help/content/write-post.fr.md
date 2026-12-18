@@ -15,7 +15,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 
 Sur le site, touchez le bouton **Image** de la barre d'outils, ou glissez ou collez une image dans le texte. Dans l'application, touchez **Ajouter une image** : elle s'insère aussi dans le texte.
 
-Sous **Pièces jointes**, touchez **Ajouter une pièce jointe** (**Ajouter un fichier** dans l'application). Les fichiers apparaissent en téléchargement sous la publication.
+Sous **Pièces jointes**, touchez **Ajouter une pièce jointe**. Les fichiers apparaissent en téléchargement sous la publication.
 
 ![le texte d'une publication avec une image, et la liste des pièces jointes](write-post-media)
 
@@ -28,7 +28,7 @@ Une date passée est refusée : « La date de publication doit être dans le fut
 
 ## Modifier, retirer, supprimer
 
-Sur la publication, touchez **Modifier** puis **Enregistrer**. Le menu propose aussi **Publier** pour un brouillon, **Dépublier** (elle redevient un brouillon), **Annuler la publication** (elle reste lisible, marquée annulée, et **Réactiver**, **Rétablir** dans l'application, la remet en ligne) et **Supprimer** (**Supprimer la publication** dans l'application). Une publication supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** (**Restaurer la publication** dans l'application).
+Sur la publication, touchez **Modifier** puis **Enregistrer**. Le menu propose aussi **Publier** pour un brouillon, **Dépublier** (elle redevient un brouillon), **Annuler la publication** (elle reste lisible, marquée annulée, et **Rétablir** en refait un brouillon, à publier de nouveau) et **Supprimer** (**Supprimer la publication** dans l'application). Une publication supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** (**Restaurer la publication** dans l'application).
 
 ![le menu d'une publication : modifier, dépublier, annuler, supprimer](write-post-menu)
 

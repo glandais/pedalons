@@ -754,7 +754,6 @@
           "never": "Aucun envoi pour le moment",
           "status": {
             "PENDING": "En attente",
-            "SENDING": "Envoi...",
             "SENT": "Réussi",
             "SKIPPED": "Ignoré",
             "FAILED": "Échec"
@@ -1074,7 +1073,7 @@
       "imageAdd": "Ajouter une image",
       "imageRemove": "Retirer {file}",
       "attachments": "Pièces jointes",
-      "attachmentAdd": "Ajouter un fichier",
+      "attachmentAdd": "Ajouter une pièce jointe",
       "attachmentRemove": "Retirer {file}",
       "uploading": "Envoi en cours…",
       "uploadFailed": "L'envoi a échoué",
@@ -1189,7 +1188,7 @@
       "published": "Sortie publiée",
       "unpublished": "Sortie repassée en brouillon",
       "cancelled": "Sortie annulée",
-      "reinstated": "Sortie rétablie",
+      "reinstated": "Sortie rétablie, en brouillon",
       "deleted": "Sortie supprimée",
       "restored": "Sortie restaurée",
       "unpublishTitle": "Dépublier la sortie ?",
@@ -1256,7 +1255,7 @@
       "published": "Publication mise en ligne",
       "unpublished": "Publication repassée en brouillon",
       "cancelled": "Publication annulée",
-      "reinstated": "Publication rétablie",
+      "reinstated": "Publication rétablie, en brouillon",
       "deleted": "Publication supprimée",
       "restored": "Publication restaurée",
       "unpublishTitle": "Dépublier la publication ?",
@@ -1367,7 +1366,7 @@
     "editor": {
       "createTitle": "Créer une annonce",
       "editTitle": "Modifier l'annonce",
-      "create": "Publier l'annonce",
+      "create": "Créer l'annonce",
       "created": "Annonce créée",
       "saved": "Annonce enregistrée",
       "forbiddenTitle": "Annonce non modifiable",
@@ -1423,7 +1422,7 @@
     "stages": "Étapes",
     "mapColorBy": "Colorer le tracé selon",
     "join": "Rejoindre",
-    "leave": "Se désinscrire",
+    "leave": "Quitter le voyage",
     "stage": {
       "notFound": "Étape introuvable",
       "backToTrip": "Retour au voyage",
@@ -1523,7 +1522,7 @@
       "published": "Voyage publié",
       "unpublished": "Voyage repassé en brouillon",
       "cancelled": "Voyage annulé",
-      "reinstated": "Voyage rétabli",
+      "reinstated": "Voyage rétabli, en brouillon",
       "deleted": "Voyage supprimé",
       "restored": "Voyage restauré",
       "unpublishTitle": "Dépublier le voyage ?",
@@ -1642,7 +1641,7 @@
       "distance": "Distance",
       "elevation_gain": "Dénivelé",
       "hilliness": "Relief",
-      "date_time": "Date",
+      "date_time": "Date de modification",
       "asc": "Croissant",
       "desc": "Décroissant"
     },
@@ -2826,7 +2825,7 @@
       "useFound": "Remplacer par « {address} »",
       "startPlace": "Peut servir de départ",
       "endPlace": "Peut servir d'arrivée",
-      "create": "Ajouter"
+      "create": "Créer"
     }
   },
   "location": {
@@ -3207,7 +3206,7 @@
       "ride": "Créer une sortie",
       "route": "Créer un parcours",
       "template": "Créer un modèle",
-      "ad": "Publier une annonce"
+      "ad": "Créer une annonce"
     },
     "view": {
       "label": "Affichage",

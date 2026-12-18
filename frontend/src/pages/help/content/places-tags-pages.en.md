@@ -10,13 +10,13 @@ A place is a start or finish point you pick in one tap when you create a ride.
 2. Enter the **Name** (200 characters at most).
 3. Search the **Address** and pick it from the list: the place is put on the map and the **Displayed address** (3 to 200 characters) is filled in. You can edit it by hand (“North side of the station forecourt”). All of this is optional, but the position gives its time zone to a ride starting from this place. The **Link** (a web address, 3 to 200 characters) is optional.
 4. Tick **Can be used as start**, **Can be used as end**, or both.
-5. Tap **Create** on the site, **Add** in the app.
+5. Tap **Create**.
 
 The **Internal notes** field (2,000 characters at most) keeps what the organization needs: gate code, café contact, parking. Only organizers and team administrators can see and edit it. An “i” next to a place, on a ride's page, on a trip's stage and in the place fields of the forms, opens these notes.
 
 ![the team's list of places and a place's form](places-tags-pages-places)
 
-To edit a place, tap the pencil on its row, change what you need, then tap **Save changes** (**Save** in the app). To delete it, tap the bin, then confirm with **Delete**: this cannot be undone. If the place was the team's default start or end, that setting is cleared.
+To edit a place, tap the pencil on its row, change what you need, then tap **Save**. To delete it, tap the bin, then confirm with **Delete**: this cannot be undone. The rides and stages that met there remain, without this place. If the place was the team's default start or end, that setting is cleared.
 
 ## Tags
 
@@ -36,13 +36,13 @@ To rename a tag or change its colour, tap the pencil on its row. To delete it, t
 These are free pages (rules, FAQ, equipment) added to the team's presentation: a tab on the site, the "About" section in the app. A team has 3 at most.
 
 1. Open **Pages**, then tap **Create a page**.
-2. Enter the **Page Title** and the **Content**.
-3. Choose the **Visibility**: **Public** (everyone), **Unlisted** (anyone with the link) or **Team only**.
-4. Tap **Create Page**.
+2. Enter the **Page title** and the **Content**.
+3. Choose the **Visibility**: **Public** (everyone; in a private team, the people who have the link), **Unlisted** (anyone with the link) or **Team only**.
+4. Tap **Create page**.
 
 ![the team's list of pages, their visibility and their actions](places-tags-pages-pages)
 
-To edit a page, tap the pencil on its row, then **Save changes** (**Save** in the app). To change the order of the tabs, drag a page on the site; in the app, tap the arrows on its row. To delete a page, tap the bin, then **Delete**: members no longer see it, but it stays in the list. Tap **Restore** to bring it back, or **Delete permanently** to erase it for good.
+To edit a page, tap the pencil on its row, then **Save**. To change the order of the tabs, drag a page on the site; in the app, tap the arrows on its row. To delete a page, tap the bin, then **Delete**: members no longer see it, but it stays in the list. Tap **Restore** to bring it back, or **Delete permanently** to erase it for good.
 
 ## If the action is refused
 

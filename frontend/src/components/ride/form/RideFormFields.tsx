@@ -92,7 +92,7 @@ export function RideWhenWhereFields({
       <WallDateTimePicker
         label={
           <>
-            {t('startPlace')}{' '}
+            {t('startDateTime')}{' '}
             <Text span c="red">
               *
             </Text>

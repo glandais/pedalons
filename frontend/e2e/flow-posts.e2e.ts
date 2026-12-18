@@ -597,7 +597,7 @@ test.describe('regressions', () => {
 })
 
 /**
- * Undoing from the post page's menu: « Dépublier » (back to a draft), « Annuler » and « Réactiver »,
+ * Undoing from the post page's menu: « Dépublier » (back to a draft), « Annuler » and « Rétablir »,
  * and « Restaurer » once deleted. The menu sends the PostDto back as the request with a new status
  * — so each step is checked to keep the text and its picture, not only to move the badge.
  */
@@ -659,7 +659,7 @@ test.describe('restoring', () => {
       await expectStored('PUBLISHED')
     })
 
-    await test.step('« Annuler la publication » marks it cancelled; « Réactiver » publishes it again', async () => {
+    await test.step('« Annuler la publication » marks it cancelled; « Rétablir » makes it a draft again', async () => {
       // The menu item, its dialog and its confirmation all say « Annuler la publication ».
       await (
         await openActionsMenu(page)
@@ -675,13 +675,17 @@ test.describe('restoring', () => {
       // Cancelled is not hidden: a member still reads it, marked so — as a ride or a trip.
       expect((await fetchPost(member, team.slug, post.slug)).status).toBe('CANCELLED')
 
-      await (await openActionsMenu(page)).getByRole('menuitem', { name: 'Réactiver' }).click()
-      const reactivate = page.getByRole('dialog', { name: 'Réactiver' })
-      await expect(reactivate).toContainText('Elle sera à nouveau publiée.')
-      await reactivate.getByRole('button', { name: 'Réactiver' }).click()
-      await expect(reactivate).toBeHidden()
-      await expect(main.getByText('Publié', { exact: true })).toBeVisible()
+      await (await openActionsMenu(page)).getByRole('menuitem', { name: 'Rétablir' }).click()
+      const reinstate = page.getByRole('dialog', { name: 'Rétablir' })
+      await expect(reinstate).toContainText('Elle repassera en brouillon')
+      await reinstate.getByRole('button', { name: 'Rétablir' }).click()
+      await expect(reinstate).toBeHidden()
+      await expect(main.getByText('Brouillon', { exact: true })).toBeVisible()
       await expect(main.getByText('Annulé', { exact: true })).toHaveCount(0)
+      await expectStored('DRAFT')
+
+      await (await openActionsMenu(page)).getByRole('menuitem', { name: 'Publier' }).click()
+      await expect(main.getByText('Publié', { exact: true })).toBeVisible()
       await expectStored('PUBLISHED')
     })
 

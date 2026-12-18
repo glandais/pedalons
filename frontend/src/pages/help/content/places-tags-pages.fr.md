@@ -10,13 +10,13 @@ Un lieu est un point de départ ou d'arrivée qu'on choisit en un geste quand on
 2. Saisissez le **Nom** (200 caractères au plus).
 3. Cherchez l'**Adresse** et choisissez-la dans la liste : le lieu est placé sur la carte et l'**Adresse affichée** (3 à 200 caractères) est remplie. Vous pouvez la modifier à la main (« Parvis de la gare, côté nord »). Tout cela est facultatif, mais la position donne son fuseau horaire à une sortie qui part de ce lieu. Le **Lien** (une adresse web, 3 à 200 caractères) est facultatif.
 4. Cochez **Peut servir de départ**, **Peut servir d'arrivée**, ou les deux.
-5. Touchez **Créer** sur le site, **Ajouter** dans l'application.
+5. Touchez **Créer**.
 
 Le champ **Notes internes** (2 000 caractères au plus) garde ce qui sert à l'organisation : code du portail, contact du café, stationnement. Seuls les organisateurs et les administrateurs de l'équipe le voient et le modifient. Un « i » à côté d'un lieu, sur la page d'une sortie, sur une étape d'un voyage et dans les champs de lieu des formulaires, ouvre ces notes.
 
 ![la liste des lieux de l'équipe et le formulaire d'un lieu](places-tags-pages-places)
 
-Pour modifier un lieu, touchez le crayon sur sa ligne, changez ce qu'il faut, puis touchez **Enregistrer**. Pour le supprimer, touchez la corbeille, puis confirmez avec **Supprimer** : c'est irréversible. Si le lieu était le départ ou l'arrivée par défaut de l'équipe, ce réglage est vidé.
+Pour modifier un lieu, touchez le crayon sur sa ligne, changez ce qu'il faut, puis touchez **Enregistrer**. Pour le supprimer, touchez la corbeille, puis confirmez avec **Supprimer** : c'est irréversible. Les sorties et les étapes qui s'y donnaient rendez-vous restent, sans ce lieu. Si le lieu était le départ ou l'arrivée par défaut de l'équipe, ce réglage est vidé.
 
 ## Les tags
 
@@ -37,7 +37,7 @@ Ce sont des pages libres (règlement, FAQ, équipement) qui s'ajoutent à la pr�
 
 1. Ouvrez **Pages**, puis touchez **Créer une page**.
 2. Saisissez le **Titre de la page** et le **Contenu**.
-3. Choisissez la **Visibilité** : **Public** (tout le monde), **Non répertorié** (toute personne qui a le lien) ou **Équipe uniquement**.
+3. Choisissez la **Visibilité** : **Public** (tout le monde ; dans une équipe privée, les personnes qui ont le lien), **Non répertorié** (toute personne qui a le lien) ou **Équipe uniquement**.
 4. Touchez **Créer la page**.
 
 ![la liste des pages de l'équipe, leur visibilité et leurs actions](places-tags-pages-pages)

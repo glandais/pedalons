@@ -1139,6 +1139,11 @@ aucune formule enthousiaste (« Génial ! », « C'est parti ! » sont hors marq
 | Join a ride group (pending state) | **Inscription…** | « Adhésion… », qui est le mot d'une équipe |
 | Leave a ride group | **Quitter le groupe** (lien rouge) ; sur « Ma prochaine sortie », **Se désinscrire** | « Quitter » seul sur une carte de groupe |
 | Move to another group | **Changer pour {groupe}** | « Changer de groupe », « Rejoindre B » |
+| Leave a trip | **Quitter le voyage**, site et app | « Se désinscrire » |
+| Reopen a cancelled ride, trip or post | **Rétablir** : elle repasse en **brouillon**, à publier de nouveau, site et app (`WEB-348`, `MOB-278`) | « Restaurer » (réservé à ce qui a été supprimé), « Réactiver » |
+| Bring back something deleted | **Restaurer** | « Rétablir » |
+| Route of a whole trip | **parcours d'ensemble** | « parcours global » |
+| Open a map full size | **Agrandir** | « Carte plein écran » |
 | Full group | **Complet** (bouton désactivé) | « Plein », « Liste d'attente » |
 | Route export | **GPS** — un seul bouton sur une carte ; il ouvre « Vers un appareil », « Fichier GPX », « Fichier FIT » | « Envoyer vers l'appareil », « Télécharger GPX » en boutons de carte |
 | Edit a route (its form) | **Modifier** — et rien d'autre ne s'appelle « Modifier » autour d'un parcours (`WEB-215`) | « Modifier » pour remplacer un tracé ou changer le parcours d'une sortie |

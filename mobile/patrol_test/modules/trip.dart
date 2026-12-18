@@ -7,7 +7,7 @@ import 'module.dart';
 /// A trip's page and its stages.
 ///
 /// The trip's page scrolls (ledger `MOB-134`, lot 9): the registration sits in the departure block
-/// at the top — « Rejoindre », or the « J'y vais » badge once registered —, « Se désinscrire » is a
+/// at the top — « Rejoindre », or the « J'y vais » badge once registered —, « Quitter le voyage » is a
 /// link at the foot of « Personnes inscrites », below the stages. The helpers scroll to whichever
 /// end they need.
 final class Trip extends Module {
@@ -29,7 +29,7 @@ final class Trip extends Module {
     return isShown(keys.trip.joinButton);
   }
 
-  /// Whether « Personnes inscrites » ends with « Se désinscrire ».
+  /// Whether « Personnes inscrites » ends with « Quitter le voyage ».
   Future<bool> offersLeave() async {
     await scrolledIntoView(keys.trip.participants);
     return isShown(keys.trip.leaveButton);
@@ -42,7 +42,7 @@ final class Trip extends Module {
     await $(keys.trip.goingBadge).waitUntilVisible();
   }
 
-  /// Taps « Se désinscrire » and waits for « Rejoindre » to come back in the departure block.
+  /// Taps « Quitter le voyage » and waits for « Rejoindre » to come back in the departure block.
   Future<void> leave() async {
     await (await scrolledTo(keys.trip.leaveButton)).tap();
     await waitUntilGone(keys.trip.leaveButton);
