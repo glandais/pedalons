@@ -36,6 +36,7 @@ import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
 import '../../../rides/presentation/widgets/ride_weather_widgets.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
 import '../../../rides/presentation/widgets/weather_section.dart';
+import '../../../routes/domain/route_climbs.dart';
 import '../../../routes/domain/route_color_mode.dart';
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/domain/track_surfaces.dart';
@@ -284,11 +285,13 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
   }
 
   /// Une montée touchée : le réticule à son pied, et sa feuille de détail —
-  /// qui couvre la carte, il n'y a pas à la remonter (ledger `MOB-266`). Le
-  /// réticule se pose à `startDistance` de **sa** piste : la limite connue de
-  /// `MOB-265` pour un parcours à plusieurs pistes.
+  /// qui couvre la carte, il n'y a pas à la remonter (ledger `MOB-266`).
   void _openClimb(RouteDetailDto route, RouteKey key, int n) {
-    _cursor?.moveTo(route.allClimbs[n - 1].startDistance.toDouble());
+    final RouteClimbRef climb = routeClimbRefs(route.tracks)[n - 1];
+    _cursor?.moveToTrack(
+      climb.trackIndex,
+      climb.climb.startDistance.toDouble(),
+    );
     showClimbDetail(context, route: route.shown, number: n, trackKey: key);
   }
 
@@ -737,7 +740,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
   /// de la carte (maquette `etape-mobile-cible` ; KIT §8 : les points, sur un
   /// écran qui montre un seul parcours).
   List<Widget> _routeLists(RouteDetailDto route, RouteKey key) {
-    final List<ClimbDto> climbs = route.allClimbs;
+    final List<RouteClimbRef> climbs = routeClimbRefs(route.tracks);
     final bool waypoints = route.hasGeometry && route.waypoints.isNotEmpty;
     if (!waypoints && climbs.isEmpty) return const <Widget>[];
     return <Widget>[
@@ -770,7 +773,7 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
                 title: 'routes.climbsTitle'.tr(),
                 subtitles: <String>['routes.climbCount'.plural(climbs.length)],
                 child: RouteClimbsSection(
-                  climbs: climbs,
+                  refs: climbs,
                   showHeader: false,
                   // Taper une montée y amène le réticule et ouvre son détail :
                   // le lien entre la liste, le profil et la carte est toujours

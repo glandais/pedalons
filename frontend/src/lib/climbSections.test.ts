@@ -210,9 +210,62 @@ describe('climb geometry', () => {
   })
 })
 
+describe('climbRefs offset (MOB-265)', () => {
+  const c = climb(0, 100, [])
+
+  it('lays a track at the end of the previous ones, an empty one and the gap counting for nothing', () => {
+    const refs = climbRefs([
+      track(
+        [
+          [5, 45, 100, 0],
+          [5.1, 45, 100, 8000],
+        ],
+        [c]
+      ),
+      track([], []),
+      // Tens of kilometres away
+      track(
+        [
+          [6, 45, 100, 0],
+          [6.1, 45, 100, 3000],
+        ],
+        [c]
+      ),
+      track(
+        [
+          [7, 45, 100, 0],
+          [7.1, 45, 100, 3000],
+        ],
+        [c]
+      ),
+    ])
+    expect(refs.map((r) => r.offset)).toEqual([0, 8000, 11_000])
+  })
+
+  it('counts from the first measure of the track, and is nothing on already chained tracks', () => {
+    const refs = climbRefs([
+      track(
+        [
+          [5, 45, 100, 0],
+          [5.1, 45, 100, 8000],
+        ],
+        [c]
+      ),
+      track(
+        [
+          [6, 45, 100, 8000],
+          [6.1, 45, 100, 9000],
+        ],
+        [c]
+      ),
+    ])
+    expect(refs.map((r) => r.offset)).toEqual([0, 0])
+  })
+})
+
 describe('climbFocusRange (WEB-340)', () => {
   const ref = (S: number, E: number, trackIndex = 0) =>
-    ({ number: 1, trackIndex, climb: { startDistance: S, endDistance: E } }) as ClimbRef
+    ({ number: 1, trackIndex, offset: 0, climb: { startDistance: S, endDistance: E } }) as ClimbRef
 
   it('leaves at least the minimal margin around a short climb', () => {
     expect(climbFocusRange(ref(5000, 6000), 50_000)).toEqual({

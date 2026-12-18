@@ -49,6 +49,13 @@ class PolylineIndex {
   final List<double> _cumulative;
   final List<double?> _elevations;
 
+  /// Where each line **as received** starts, in meters along the index.
+  ///
+  /// One entry per line given to the constructor, so that a track number
+  /// stays a valid position here even when some lines hold no usable point:
+  /// an empty line starts where the previous one ends.
+  final List<double> lineStarts;
+
   /// Whether the cumulative distances come from the 4th coordinate component
   /// (`M`) rather than from a haversine computation.
   final bool usesMeasures;
@@ -57,6 +64,7 @@ class PolylineIndex {
     this._points,
     this._cumulative,
     this._elevations,
+    this.lineStarts,
     this.usesMeasures,
   );
 
@@ -68,29 +76,31 @@ class PolylineIndex {
   /// haversine formula, even in measure mode, because nothing guarantees the
   /// measures of two tracks share an origin.
   factory PolylineIndex.fromLineStrings(Iterable<List<List<double>>> lines) {
-    final cleaned = <List<List<double>>>[];
-    for (final line in lines) {
-      final valid = line.where((c) => c.length >= 2).toList();
-      if (valid.isNotEmpty) cleaned.add(valid);
-    }
+    final received = [
+      for (final line in lines) line.where((c) => c.length >= 2).toList(),
+    ];
+    final cleaned = received.where((line) => line.isNotEmpty);
 
     final points = <LngLat>[];
     final cumulative = <double>[];
     final elevations = <double?>[];
-    if (cleaned.isEmpty) {
-      return PolylineIndex._(points, cumulative, elevations, false);
-    }
+    final lineStarts = <double>[];
 
-    final useMeasures = cleaned.every(_hasUsableMeasures);
+    final useMeasures = cleaned.isNotEmpty && cleaned.every(_hasUsableMeasures);
 
     var total = 0.0;
-    for (final line in cleaned) {
+    for (final line in received) {
+      if (line.isEmpty) {
+        lineStarts.add(total);
+        continue;
+      }
       if (points.isNotEmpty) {
         final previous = points.last;
         final first = LngLat(line.first[0], line.first[1]);
         total += haversineMeters(previous, first);
       }
       final base = total;
+      lineStarts.add(base);
       for (var i = 0; i < line.length; i++) {
         final coordinate = line[i];
         final point = LngLat(coordinate[0], coordinate[1]);
@@ -111,7 +121,13 @@ class PolylineIndex {
       total = cumulative.last;
     }
 
-    return PolylineIndex._(points, cumulative, elevations, useMeasures);
+    return PolylineIndex._(
+      points,
+      cumulative,
+      elevations,
+      List.unmodifiable(lineStarts),
+      useMeasures,
+    );
   }
 
   /// Builds an index from a single LineString.

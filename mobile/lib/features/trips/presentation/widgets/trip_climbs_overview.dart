@@ -16,8 +16,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/detail_section.dart';
 import '../../../../keys.dart';
 import '../../../rides/presentation/widgets/map_track_palette.dart';
+import '../../../routes/domain/route_climbs.dart';
 import '../../../routes/presentation/widgets/route_climbs_section.dart';
-import '../../../routes/providers/route_detail_provider.dart' show RouteClimbs;
 import '../../domain/trip_climbs.dart';
 import '../../providers/trip_detail_provider.dart';
 import '../../providers/trip_tracks_provider.dart';
@@ -57,6 +57,7 @@ class TripClimbsOverview extends ConsumerWidget {
     final PdlColors c = context.pdl;
     final UnitSystem units = ref.watch(unitSystemProvider);
     final MapPalette palette = watchMapTrackPalette(context, ref);
+    final Map<String, int> paletteIndexes = trip.stagePaletteIndexes;
     return DetailSection(
       key: keys.trip.climbsOverview,
       title: 'trips.climbs.title'.tr(),
@@ -88,6 +89,7 @@ class TripClimbsOverview extends ConsumerWidget {
               _StageClimbs(
                 trip: trip,
                 stage: stage,
+                paletteIndex: paletteIndexes[stage.id],
                 route: geometries[stage.route?.slug],
                 palette: palette,
               ),
@@ -102,12 +104,16 @@ class _StageClimbs extends ConsumerWidget {
   const _StageClimbs({
     required this.trip,
     required this.stage,
+    required this.paletteIndex,
     required this.route,
     required this.palette,
   });
 
   final TripDto trip;
   final TripStageDto stage;
+
+  /// `null` : l'étape n'a pas de parcours, donc pas de trait (ledger `MOB-267`).
+  final int? paletteIndex;
   final RouteDetailDto? route;
   final MapPalette palette;
 
@@ -118,10 +124,13 @@ class _StageClimbs extends ConsumerWidget {
     final UnitSystem units = ref.watch(unitSystemProvider);
     final RouteDto? own = stage.route;
     final RouteDetailDto? r = route;
-    final List<ClimbDto> climbs = r == null ? const <ClimbDto>[] : r.allClimbs;
-    final ({Color color, bool dashed}) stroke = palette.multiTrackStroke(
-      stage.paletteIndex,
-    );
+    final List<RouteClimbRef> climbs = r == null
+        ? const <RouteClimbRef>[]
+        : routeClimbRefs(r.tracks);
+    final int? index = paletteIndex;
+    final ({Color color, bool dashed})? stroke = index == null
+        ? null
+        : palette.multiTrackStroke(index);
     return PdlCard(
       key: keys.trip.climbsStage(stage.id),
       child: Column(
@@ -130,12 +139,14 @@ class _StageClimbs extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              PdlColorTrack(
-                color: stroke.color,
-                dashed: stroke.dashed,
-                casing: palette.casing,
-              ),
-              const SizedBox(width: PdlSpacing.chipGap),
+              if (stroke != null) ...<Widget>[
+                PdlColorTrack(
+                  color: stroke.color,
+                  dashed: stroke.dashed,
+                  casing: palette.casing,
+                ),
+                const SizedBox(width: PdlSpacing.chipGap),
+              ],
               Expanded(child: Text(stage.name, style: t.cardTitle)),
             ],
           ),
@@ -161,7 +172,7 @@ class _StageClimbs extends ConsumerWidget {
             )
           else
             RouteClimbsSection(
-              climbs: climbs,
+              refs: climbs,
               showHeader: false,
               rowKey: (int n) => keys.trip.climbsRow(stage.id, n),
               onOpenClimb: (int n) => context.push(

@@ -87,8 +87,8 @@ Lecture du code du 2026-12-16, sans passage à l'écran.
 ### Ce qui ne change pas
 
 - La catégorie d'une montée reste celle du backend (`ClimbDto.category`), jamais recalculée.
-- Les montées d'un parcours à plusieurs pistes gardent le repère de leur piste (`MOB-265`, défaut
-  antérieur) : ce plan ne le corrige pas, il ne l'aggrave pas.
+- Les montées d'un parcours à plusieurs pistes gardaient le repère de leur piste, défaut antérieur à ce
+  plan ; leurs km sont corrigés depuis le 2026-12-16, sur le site et dans l'app (`MOB-265`).
 - Aucun nom de membre n'apparaît dans ces sections (`API-144`) : il n'y a que des parcours et des montées.
 
 ## 3. Site — `WEB-340`

@@ -8,8 +8,8 @@ servi ; seul `contracts/map-colors.yaml` gagne deux traits et deux rôles (§4.1
 sur les deux clients ; Vitest, typecheck, lint et i18n verts au site, `flutter test` vert à l'app. Restent
 l'e2e `frontend/e2e/route-climbs.e2e.ts` et le Patrol `mobile/patrol_test/route_climbs_test.dart` (écrits,
 jamais lancés), puis la recette (§7). Points ouverts : à l'app, un même lien `?montee=N` rouvert sur la même
-page ne rouvre pas la feuille ; sur un parcours à plusieurs pistes, le réticule et les km d'une montée sont
-dans le repère de sa piste (`MOB-265`, défaut antérieur, le site aussi).
+page ne rouvre pas la feuille. Le réticule et les km d'une montée sur un parcours à plusieurs pistes, défaut
+antérieur, sont corrigés depuis le même jour sur les deux clients (`MOB-265`, recette à faire).
 
 > Sur la page d'un parcours, une couche activable dans la légende affiche les montées. Un clic sur une
 > montée, sur la carte ou dans la liste, ouvre le détail de la montée.

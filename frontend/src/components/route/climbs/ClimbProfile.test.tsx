@@ -50,6 +50,20 @@ describe('ClimbProfile (WEB-339)', () => {
     expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(3)
   })
 
+  it('adds the offset of its track to the km written, not to the drawing (MOB-265)', () => {
+    show()
+    const drawn = screen.getAllByTestId('climb-section').map((n) => n.getAttribute('points'))
+    cleanup()
+    show({ offset: 5000 })
+    expect(screen.getAllByTestId('climb-section').map((n) => n.getAttribute('points'))).toEqual(
+      drawn
+    )
+    const text = (screen.getByTestId('climb-profile').textContent ?? '').replace(/\s/g, ' ')
+    expect(text).toContain('15,0 km')
+    expect(text).toContain('17,0 km')
+    expect(text).not.toContain('10,0 km')
+  })
+
   it('writes a narrow section upright, smaller, rather than not at all', () => {
     // 200 px for 2 000 m: the first section (200 m) is 19 px
     size.width = 200

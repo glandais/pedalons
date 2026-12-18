@@ -81,5 +81,28 @@ void main() {
       expect(cursor.distance.value, isNull);
       expect(notifications, 2);
     });
+
+    test('moveToTrack compte le saut entre deux pistes, et une piste vide '
+        '(MOB-265)', () {
+      final RouteCursorController c = RouteCursorController(
+        lines: <List<List<double>>>[
+          straight(),
+          <List<double>>[],
+          // Un degré plus au nord.
+          <List<double>>[
+            for (final List<double> p in straight())
+              <double>[p[0], 1, p[2], p[3]],
+          ],
+        ],
+      );
+      addTearDown(c.dispose);
+
+      c.moveToTrack(0, 3000);
+      expect(c.distance.value, 3000);
+      c.moveToTrack(2, 3000);
+      final PdlMapPoint at = c.positionFor(c.distance.value)!;
+      expect(at.lat, closeTo(1, 1e-9));
+      expect(at.lon, closeTo(3000 / 111320.0, 1e-6));
+    });
   });
 }

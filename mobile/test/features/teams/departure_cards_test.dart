@@ -1,6 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/material.dart';
@@ -629,7 +631,12 @@ void main() {
     ) async {
       await pump(
         tester,
-        StageCard(stage: stage, selected: false, onTap: () {}),
+        StageCard(
+          stage: stage,
+          paletteIndex: null,
+          selected: false,
+          onTap: () {},
+        ),
         width: 300,
         textScale: 1.3,
       );
@@ -649,6 +656,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('le trait prend la couleur donnée ; sans parcours, pas de '
+        'trait (MOB-267)', (WidgetTester tester) async {
+      await pump(
+        tester,
+        StageCard(stage: stage, paletteIndex: 1, selected: false, onTap: () {}),
+      );
+      expect(
+        tester.widget<PdlColorTrack>(find.byType(PdlColorTrack)).color,
+        MapPalette.light.multiTrackStroke(1).color,
+      );
+
+      await pump(
+        tester,
+        StageCard(
+          stage: stage,
+          paletteIndex: null,
+          selected: false,
+          onTap: () {},
+        ),
+      );
+      expect(find.byType(PdlColorTrack), findsNothing);
+    });
+
     testWidgets('règle R11 : « Départ → Arrivée » sous la date', (
       WidgetTester tester,
     ) async {
@@ -661,6 +691,7 @@ void main() {
             startPlaceName: 'Clermont-Ferrand',
             endPlaceName: 'Issoire',
           ),
+          paletteIndex: null,
           selected: false,
           onTap: () {},
         ),

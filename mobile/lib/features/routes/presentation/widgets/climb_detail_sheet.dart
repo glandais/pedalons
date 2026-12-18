@@ -181,8 +181,8 @@ class _ClimbDetailState extends ConsumerState<ClimbDetail> {
           Text(
             'routes.climbRange'.tr(
               namedArgs: <String, String>{
-                'from': AppFormatters.formatDistance(s, units),
-                'to': AppFormatters.formatDistance(e, units),
+                'from': AppFormatters.formatDistance(_ref.routeStart, units),
+                'to': AppFormatters.formatDistance(_ref.routeEnd, units),
               },
             ),
             style: t.mono,
@@ -198,6 +198,7 @@ class _ClimbDetailState extends ConsumerState<ClimbDetail> {
             points: _points,
             sections: _sections,
             ramps: _ramps,
+            offset: _ref.offset,
           ),
           const SizedBox(height: 4),
           Text(
@@ -218,7 +219,10 @@ class _ClimbDetailState extends ConsumerState<ClimbDetail> {
                     namedArgs: <String, String>{
                       'grade': ClimbProfile.gradeLabel(r.maxGrade),
                       'length': AppFormatters.formatElevation(r.length, units),
-                      'at': AppFormatters.formatDistance(r.at, units),
+                      'at': AppFormatters.formatDistance(
+                        r.at + _ref.offset,
+                        units,
+                      ),
                     },
                   ),
                   style: t.body,

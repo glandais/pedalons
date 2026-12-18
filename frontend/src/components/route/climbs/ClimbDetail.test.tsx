@@ -94,6 +94,21 @@ describe('ClimbDetail (WEB-339)', () => {
     expect(lines[0]).toMatch(/^1\d\s%\ssur\s\d+\sm,\sà\s1,1\skm$/)
   })
 
+  it('counts its km from the start of the route on a second track (MOB-265)', () => {
+    const tracks = [track({ climbs: [] }), track()]
+    render(
+      <MantineProvider>
+        <ClimbDetail climb={climbRefs(tracks)[0]} tracks={tracks} onBack={() => {}} />
+      </MantineProvider>
+    )
+    const text = (screen.getByTestId('climb-detail').textContent ?? '').replace(/\s/g, ' ')
+    expect(text).toMatch(/2,0\D+4,0 km/)
+    expect(screen.getByTestId('climb-ramp-line').textContent).toMatch(/à\s3,1\skm$/)
+    // Read in the track's own frame: the altitude at the foot is still the track's first
+    expect(screen.getByTestId('climb-figures').textContent).toContain('100')
+    expect(screen.getAllByRole('listitem', { hidden: true })[0].textContent).toContain('2')
+  })
+
   it('has no altitude to give for a track without one', () => {
     const t = track()
     t.line.coordinates = t.line.coordinates.map((c) => [c[0], c[1], NaN, c[3]])

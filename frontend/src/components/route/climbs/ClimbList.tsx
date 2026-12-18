@@ -39,7 +39,7 @@ export function ClimbList({
         {t('routes.detail.climbs.title')} ({refs.length})
       </Title>
       <Stack gap="xs">
-        {refs.map(({ climb, number }) => (
+        {refs.map(({ climb, number, offset }) => (
           <UnstyledButton
             key={number}
             data-testid="route-climb-row"
@@ -67,8 +67,8 @@ export function ClimbList({
                   </Text>
                   <Text size="sm" c="dimmed">
                     {t('routes.detail.climbs.distance', {
-                      start: formatDistance(climb.startDistance),
-                      end: formatDistance(climb.endDistance),
+                      start: formatDistance(climb.startDistance + offset),
+                      end: formatDistance(climb.endDistance + offset),
                       unit: config.distanceUnit,
                     })}
                   </Text>

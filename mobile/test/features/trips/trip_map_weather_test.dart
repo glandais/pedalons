@@ -226,6 +226,7 @@ void main() {
     bool? windMode,
     RouteColorBy? colorBy,
     Map<String, RouteDetailDto>? served,
+    String? selected,
   }) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -276,7 +277,7 @@ void main() {
                 TripMap(
                   tripKey: key,
                   trip: trip,
-                  selectedStageId: null,
+                  selectedStageId: selected,
                   onSelect: (String _) {},
                 ),
               ],
@@ -716,6 +717,73 @@ void main() {
     expect(map(tester).tracks.map((PdlMapTrack t) => t.id), <String>['s2']);
     expect(find.byKey(keys.trip.mapColorBy), findsOneWidget);
     expect(find.byKey(keys.routeDetail.traceLegend), findsNothing);
+  });
+
+  group('une étape sans parcours au milieu (MOB-267)', () {
+    TripDto gap() => fixtureTrip(
+      stages: <TripStageDto>[
+        fixtureStage(index: 1, route: fixtureStageRoute()),
+        fixtureStage(index: 2),
+        fixtureStage(index: 3, route: fixtureStageRoute(slug: 'gtmc-j2')),
+      ],
+    );
+    final Color first = MapPalette.light.multiTrackStroke(0).color;
+    final Color second = MapPalette.light.multiTrackStroke(1).color;
+
+    testWidgets('tracés et légende comptent les seuls parcours ; une étape '
+        'décochée ne décale rien', (WidgetTester tester) async {
+      await pump(tester, trip: gap(), windMode: false);
+      expect(track(tester, 's1').color, first);
+      expect(track(tester, 's3').color, second);
+
+      await openLegend(tester);
+      final List<Color> legend = tester
+          .widgetList<PdlColorTrack>(
+            find.descendant(
+              of: find.byKey(keys.routeDetail.traceListItem('s3')),
+              matching: find.byType(PdlColorTrack),
+            ),
+          )
+          .map((PdlColorTrack t) => t.color)
+          .toList();
+      expect(legend, <Color>[second]);
+      await tester.tap(find.byKey(keys.routeDetail.traceListItem('s1')));
+      await tester.pumpAndSettle();
+      expect(map(tester).tracks.single.color, second);
+    });
+
+    testWidgets('une géométrie non chargée ne décale rien', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        trip: gap(),
+        windMode: false,
+        served: <String, RouteDetailDto>{'gtmc-j2': routes['gtmc-j2']!},
+      );
+      expect(map(tester).tracks.single.color, second);
+    });
+
+    for (final bool wind in <bool>[false, true]) {
+      testWidgets('la pastille : le nom sans trait pour l\'étape sans parcours '
+          '(météo : $wind)', (WidgetTester tester) async {
+        await pump(tester, trip: gap(), windMode: wind, selected: 's2');
+        final PdlMapPill pill = tester.widget<PdlMapPill>(
+          find.byType(PdlMapPill),
+        );
+        expect(pill.label, 'J2');
+        expect(pill.leading, isNull);
+      });
+    }
+
+    testWidgets('la pastille d\'une étape avec parcours porte la couleur de '
+        'son tracé', (WidgetTester tester) async {
+      await pump(tester, trip: gap(), windMode: false, selected: 's3');
+      final PdlMapPill pill = tester.widget<PdlMapPill>(
+        find.byType(PdlMapPill),
+      );
+      expect((pill.leading! as PdlColorTrack).color, second);
+    });
   });
 
   testWidgets('les bornes de chaque étape (MOB-122)', (

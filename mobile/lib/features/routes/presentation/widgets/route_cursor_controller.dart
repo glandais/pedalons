@@ -31,9 +31,16 @@ int routeLinesSignature(List<List<List<double>>> lines) =>
 
 class RouteCursorController {
   RouteCursorController({required List<List<List<double>>> lines})
-    : _index = PolylineIndex.fromLineStrings(lines);
+    : _index = PolylineIndex.fromLineStrings(lines),
+      _origins = <double>[
+        for (final List<List<double>> line in lines)
+          line.isNotEmpty && line.first.length >= 4 ? line.first[3] : 0,
+      ];
 
   final PolylineIndex _index;
+
+  /// La mesure `M` du premier point de chaque piste reçue, 0 sans mesure.
+  final List<double> _origins;
 
   /// La distance survolée, en mètres. Lue par `PdlElevationProfile` comme
   /// `repaint` de son painter de réticule.
@@ -63,6 +70,15 @@ class RouteCursorController {
   }
 
   void moveTo(double? meters) => distance.value = meters;
+
+  /// Pose le réticule à [meters], une mesure `M` de la piste [trackIndex] (le
+  /// repère de `ClimbDto`), ramenée dans celui de l'index.
+  ///
+  /// Pas par `chainedMeasures` : l'index compte à vol d'oiseau le saut entre
+  /// deux pistes, la distance chaînée non, et le réticule tomberait avant le
+  /// pied de la montée, de la longueur du saut (ledger `MOB-265`).
+  void moveToTrack(int trackIndex, double meters) =>
+      moveTo(_index.lineStarts[trackIndex] + meters - _origins[trackIndex]);
 
   void clear() => distance.value = null;
 

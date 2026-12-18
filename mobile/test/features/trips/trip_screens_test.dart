@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pedalons/features/routes/presentation/widgets/route_section.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/config/paths.dart';
 import 'package:pedalons/core/config/config_provider.dart';
@@ -36,6 +39,7 @@ import '../../support/content_permissions.dart';
 import '../../support/localization.dart';
 import '../rides/ride_fixtures.dart';
 import '../routes/route_fixtures.dart';
+import '../routes/two_track_route.dart';
 import 'trip_fixtures.dart';
 
 /// Des géométries données d'avance, à la place du chargement par lots.
@@ -1703,6 +1707,33 @@ void main() {
       expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
     });
 
+    testWidgets('l\'étape : une montée de la deuxième piste pose le réticule à '
+        'son pied (MOB-265)', (WidgetTester tester) async {
+      final RouteDetailDto single = routes['gtmc-j1']!;
+      addTearDown(() => routes['gtmc-j1'] = single);
+      routes['gtmc-j1'] = twoTrackRoute(single);
+
+      await openStageAt(tester, 'j1');
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(keys.trip.stageClimbs),
+          matching: find.text('Cols et montées'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.textContaining(kTwoTrackClimbRange), findsOneWidget);
+
+      await tester.tap(find.byKey(keys.routeDetail.climbRow(1)));
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      final RouteSection section = tester.widget<RouteSection>(
+        find.byType(RouteSection),
+      );
+      expectAtTwoTrackClimbFoot(section.cursor!);
+    });
+
     testWidgets('l\'étape : ?montee=N ouvre la feuille ; hors liste, rien', (
       WidgetTester tester,
     ) async {
@@ -1825,6 +1856,45 @@ void main() {
           top,
           lessThan(tester.getTopLeft(find.byKey(keys.trip.participants)).dy),
         );
+      });
+
+      testWidgets('une étape sans parcours au milieu : pas de trait, et les '
+          'suivantes gardent la couleur de leur tracé (MOB-267)', (
+        WidgetTester tester,
+      ) async {
+        await openAll(
+          tester,
+          fixtureTrip(
+            stages: <TripStageDto>[
+              fixtureStage(index: 1, route: fixtureStageRoute(slug: 'gtmc-j1')),
+              fixtureStage(index: 2),
+              fixtureStage(index: 3, route: fixtureStageRoute(slug: 'gtmc-j2')),
+            ],
+          ),
+        );
+        List<Color> strokes(Key key) => tester
+            .widgetList<PdlColorTrack>(
+              find.descendant(
+                of: find.byKey(key),
+                matching: find.byType(PdlColorTrack),
+              ),
+            )
+            .map((PdlColorTrack t) => t.color)
+            .toList();
+        final List<Color> first = <Color>[
+          MapPalette.light.multiTrackStroke(0).color,
+        ];
+        final List<Color> second = <Color>[
+          MapPalette.light.multiTrackStroke(1).color,
+        ];
+        for (final Key Function(int) keyOf in <Key Function(int)>[
+          (int i) => keys.trip.climbsStage('s$i'),
+          (int i) => keys.trip.stageCard('j$i'),
+        ]) {
+          expect(strokes(keyOf(1)), first);
+          expect(strokes(keyOf(2)), isEmpty);
+          expect(strokes(keyOf(3)), second);
+        }
       });
 
       testWidgets('toucher une montée pousse l\'étape, avec ?montee=N', (

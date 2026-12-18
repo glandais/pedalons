@@ -91,8 +91,7 @@ extension TripTiming on TripDto {
   ///
   /// `stageIndex` est le rang **imprimable** livré en 1.5.0 ; `sortOrder` est un
   /// rang persistant qui peut avoir des trous. Le tri se fait donc sur le
-  /// premier, et la couleur d'une étape s'indexe sur `stageIndex - 1`, pas sur
-  /// sa position dans la liste reçue.
+  /// premier. La couleur d'une étape, elle, vient de [stagePaletteIndexes].
   List<TripStageDto> get orderedStages {
     final List<TripStageDto> ordered = List<TripStageDto>.of(stages)
       ..sort((TripStageDto a, TripStageDto b) {
@@ -101,13 +100,24 @@ extension TripTiming on TripDto {
       });
     return ordered;
   }
+
+  /// L'indice de palette de chaque étape, par id : son rang parmi les étapes
+  /// **qui ont un parcours**, comme sur le site (`tripMapStages`, ledger
+  /// `MOB-267`). Une étape sans parcours n'a pas d'entrée, donc pas de trait.
+  ///
+  /// Compté sur le voyage entier : ni une géométrie en cours de chargement, ni
+  /// une étape décochée dans la légende ne décalent les autres.
+  Map<String, int> get stagePaletteIndexes {
+    final Map<String, int> indexes = <String, int>{};
+    for (final TripStageDto stage in orderedStages) {
+      if (stage.route != null) indexes[stage.id] = indexes.length;
+    }
+    return indexes;
+  }
 }
 
 extension TripStageTiming on TripStageDto {
   /// Le départ de l'étape dans **son** fuseau, qui peut différer de celui du
   /// voyage (docs/LEDGER_*.md API-60).
   DateTime? get startsAt => AppFormatters.tryParseZoneTime(dateTime, timezone);
-
-  /// Le rang à partir de zéro — l'index de palette de l'étape.
-  int get paletteIndex => stageIndex - 1;
 }

@@ -27,7 +27,7 @@ export function ClimbLinkList({ refs, to, childId }: ClimbLinkListProps) {
   const { distance, elevation, grade } = useUnits()
   return (
     <Box component="ol" className={classes.list}>
-      {refs.map(({ climb, number }) => (
+      {refs.map(({ climb, number, offset }) => (
         <li key={number}>
           <UnstyledButton
             component={PrefetchLink}
@@ -47,7 +47,7 @@ export function ClimbLinkList({ refs, to, childId }: ClimbLinkListProps) {
               </Group>
               <Text size="sm" c="dimmed">
                 {t('publication.climbs.at', {
-                  km: distance(climb.startDistance),
+                  km: distance(climb.startDistance + offset),
                   length: distance(climb.endDistance - climb.startDistance),
                   gain: elevation(climb.elevationGain),
                   grade: grade(climb.averageGradient),

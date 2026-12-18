@@ -37,6 +37,7 @@ void main() {
     List<SteepRamp> ramps = const <SteepRamp>[],
     Brightness brightness = Brightness.light,
     double width = 360,
+    double offset = 0,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -55,6 +56,7 @@ void main() {
                   points: elevation ?? points,
                   sections: sections,
                   ramps: ramps,
+                  offset: offset,
                 ),
               ),
             ),
@@ -79,6 +81,31 @@ void main() {
     expect(label.split(', '), hasLength(3));
     expect(label, startsWith('De 10,0'));
     expect(tester.takeException(), isNull);
+    handle.dispose();
+  });
+
+  testWidgets('le décalage de la piste ne touche que les km écrits (MOB-265)', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pump(tester, offset: 5000);
+    expect(
+      tester.getSemantics(find.byKey(keys.routeDetail.climbProfile)).label,
+      startsWith('De 15,0'),
+    );
+    final ClimbProfilePainter painter =
+        tester
+                .widget<CustomPaint>(
+                  find.descendant(
+                    of: find.byKey(keys.routeDetail.climbProfile),
+                    matching: find.byType(CustomPaint),
+                  ),
+                )
+                .painter!
+            as ClimbProfilePainter;
+    expect(painter.footLabel, startsWith('15,0'));
+    expect(painter.topLabel, startsWith('17,0'));
+    expect(painter.start, 10000);
     handle.dispose();
   });
 
