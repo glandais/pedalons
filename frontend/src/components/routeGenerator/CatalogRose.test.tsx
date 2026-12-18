@@ -94,4 +94,37 @@ describe('CatalogRose (WEB-312)', () => {
     fireEvent.click(screen.getByRole('button', { name: "Ouvrir dans l'éditeur" }))
     expect(onOpen).toHaveBeenCalledExactlyOnceWith(ROUTES[1].route)
   })
+
+  it('draws the eighth loop dashed, past the seven colours of the palette', () => {
+    const bearings = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const
+    renderRose({
+      routes: bearings.map((bearing, i) => ({ bearing, route: route(80000 + i * 100, 0.3) })),
+    })
+    const rose = screen.getByRole('group', { name: 'Boucles par direction' })
+    const petals = [...rose.querySelectorAll('button')]
+    expect(petals).toHaveLength(8)
+    expect(petals.every((petal) => !(petal as HTMLButtonElement).disabled)).toBe(true)
+    const swatches = [...rose.querySelectorAll('[data-trace-swatch]')]
+    expect(swatches).toHaveLength(8)
+    // Petals sit in the grid order (NW N NE / W · E / SW S SE): find the one of NW, the eighth loop
+    const nw = screen.getByRole('button', { name: /^Nord-ouest : / })
+    expect(nw.querySelector('[data-trace-swatch]')!.hasAttribute('data-dashed')).toBe(true)
+    const dashed = swatches.filter((swatch) => swatch.hasAttribute('data-dashed'))
+    expect(dashed).toHaveLength(1)
+  })
+
+  it('says no date when the answer carries none', () => {
+    renderRose({ preparedAt: undefined })
+    expect(screen.queryByText(/^Préparées le /)).toBeNull()
+  })
+
+  it('announces the band served, not the distance asked', () => {
+    // A 75 km request is served from the 80 km band: the rose says 80, the loops their own
+    renderRose({ band: 80, routes: [{ bearing: 'N', route: route(76400, 0.3) }] })
+    const rose = screen.getByRole('group', { name: 'Boucles par direction' })
+    expect(rose.textContent).toMatch(/80\s+km/)
+    expect(rose.textContent).not.toMatch(/75\s+km/)
+    expect(screen.getByRole('button', { name: /^Nord : 76,4\s+km/ })).toBeTruthy()
+    expect(screen.getByTestId('catalog-rose').textContent).toMatch(/80\s+km/)
+  })
 })
