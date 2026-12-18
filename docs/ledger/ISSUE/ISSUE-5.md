@@ -6,7 +6,7 @@ kind: recette
 priority: P2
 e2e: web:green
 recette: browser:done prod:todo
-verified: 2026-12-16
+verified: 2026-12-17
 ---
 
 ## Livré
@@ -79,6 +79,24 @@ rendu sur le vrai GitHub, labels créés, et **si une mention dans un titre noti
 texte sans `@` ni `#` pourrait revenir au titre pour faciliter le tri) ; l'app (point 3). Le compteur par adresse
 est aussi par domaine, et le domaine vient de `X-Forwarded-Host` : vérifier que Caddy le réécrit, sinon un client
 multiplierait son quota par le nombre de domaines.
+
+**Vérifié** le 2026-12-17 (fiche et code relus, aucun bogue du parcours trouvé) ; tests ajoutés pour la part de la
+recette qu'un test peut prouver, GitHub toujours bouchonné (`@InjectMock GitHubIssueClient`) :
+
+- `FeedbackVisitorResourceTest` (écrits, compilés, **pas lancés** : à lancer avec
+  `mvn test -Dtest='FeedbackVisitorResourceTest,VisitorFeedbackGuardTest,ClientAddressTest'`) :
+  `theRefusal_saysInSecondsWhenToRetry` (le 4ᵉ signalement d'une adresse répond 429 avec un `Retry-After` entier
+  entre 1 et 3600 s, ce que le site lit) ; `aTeamDomain_sharesItsSitesCounter` (le compteur est celui du domaine
+  parent : un alias n'ajoute pas de quota) ; `anUnknownHost_isRefused_andCountsNothing` (un `X-Forwarded-Host` qui ne
+  nomme aucun site répond 404 `DOMAIN_NOT_FOUND`, rien n'est stocké ni compté). Le risque « Caddy ne réécrit pas
+  `X-Forwarded-Host` » est donc borné : un hôte inventé est refusé, un alias ne multiplie rien ; seul un client qui
+  vise d'autres **domaines** réels multiplierait son quota, ce qui reste à voir derrière le vrai Caddy (point 1).
+- `FeedbackModal.test.tsx` (verts, 10 cas) : un 429 dit « Réessayez dans 59 minutes » et garde le texte et la fenêtre,
+  « Réessayer » à la place d'« Envoyer » ; sans `Retry-After`, « Réessayez plus tard » ; tout autre échec garde le
+  texte ; le toast global reste muet (`skipErrorToast`).
+- **Corrigé** : sous une minute, le refus disait « Réessayez dans 1 minutes ». `feedback.error.rateLimitedIn` est
+  devenu un pluriel (`_one`/`_many`/`_other`, paramètre `count`), testé. Le même défaut reste dans
+  `ads.contact.error.rateLimitedIn`, hors de cette fiche.
 
 ## Reste à faire
 

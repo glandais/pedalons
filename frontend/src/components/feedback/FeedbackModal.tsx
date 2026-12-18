@@ -95,7 +95,7 @@ export function FeedbackModal() {
         color: 'orange',
         message: err.retryAfterSeconds
           ? t('feedback.error.rateLimitedIn', {
-              minutes: Math.max(1, Math.ceil(err.retryAfterSeconds / 60)),
+              count: Math.max(1, Math.ceil(err.retryAfterSeconds / 60)),
             })
           : t('errors.api.FEEDBACK_RATE_LIMITED'),
       }
