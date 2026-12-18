@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { addMember, newTeam, newUser, roleSession, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
-import { joinGroup, newRide, openRide, ridePath } from './support/rides'
+import { groupId, joinGroup, newRide, openRide, ridePath } from './support/rides'
 import { newRoute, showMap, stubBasemap, windingTrack, type GpxPoint } from './support/routes'
 import { hydrated } from './support/ui'
 
@@ -11,22 +11,27 @@ import { hydrated } from './support/ui'
  * remounts MapLibre. A ride of two groups on two routes, so each group draws a trace of its own.
  */
 
-async function world() {
+/** `PUBLIC`: the team, its routes and its ride, for a visitor without a session. */
+async function world(visibility: 'TEAM' | 'PUBLIC' = 'TEAM') {
   const owner = await roleSession('admin')
-  const team = await newTeam(owner, unique('Groupes sur la page'))
+  const team = await newTeam(owner, unique('Groupes sur la page'), { visibility })
   const viewer = await newUser(unique('Lectrice'))
   const rider = await newUser(unique('Cycliste'))
   await addMember(team.slug, viewer)
   await addMember(team.slug, rider)
-  const north = await newRoute(owner, team.slug, unique('Boucle nord'), windingTrack(200))
+  const north = await newRoute(owner, team.slug, unique('Boucle nord'), windingTrack(200), {
+    visibility,
+  })
   const south = await newRoute(
     owner,
     team.slug,
     unique('Boucle sud'),
-    windingTrack(200).map(([lat, lon, ele]): GpxPoint => [lat - 0.05, lon, ele])
+    windingTrack(200).map(([lat, lon, ele]): GpxPoint => [lat - 0.05, lon, ele]),
+    { visibility }
   )
   const [first, second] = [unique('Chill'), unique('Rapide')]
   const ride = await newRide(owner, team.slug, unique('Sortie deux groupes'), {
+    visibility,
     groups: [
       { name: first, routeSlug: north.slug },
       { name: second, routeSlug: south.slug },
@@ -105,6 +110,13 @@ test('choosing a group, changing it and going back keep the same map on screen',
   await expect(page.getByTestId('ride-groups')).toBeVisible()
   await expectSameCanvas(page)
 
+  // « Forward » brings the last group back, still on the same map (2026-12-18).
+  await page.goForward()
+  await expect(page).toHaveURL(new RegExp(`${ridePath(team.slug, ride.slug)}/groupes/[^/?]+`))
+  await expect(barItem(page, second)).toHaveAttribute('aria-current', 'true')
+  await expect(groupTitle(page, second)).toBeVisible()
+  await expectSameCanvas(page)
+
   // The group's address, opened from scratch, is the ride on that group.
   const groupId = ride.groups.find((g) => g.name === second)!.id
   await page.goto(`${ridePath(team.slug, ride.slug)}/groupes/${groupId}`)
@@ -143,4 +155,70 @@ test('a person who joined a group arrives on it, first in the bar, and « Tous �
   await expect(page.getByTestId('gps-button')).toBeVisible()
   await expect(page.getByTestId('group-panel')).toHaveCount(0)
   await expectSameCanvas(page)
+})
+
+test('joining from a chosen group keeps its address, its view and its map', async ({
+  page,
+  context,
+}) => {
+  const { team, viewer, ride, first, second } = await world()
+  await signIn(context, viewer)
+  await openRide(page, team.slug, ride)
+  await showMap(page)
+  await markCanvas(page)
+
+  await hydrated(barItem(page, second))
+  await barItem(page, second).click()
+  await expect(groupTitle(page, second)).toBeVisible()
+  const groupAddress = page.url()
+
+  // The panel's « Rejoindre » on a computer, the sticky bar's on a phone: the one on screen.
+  await page
+    .getByRole('button', { name: 'Rejoindre', exact: true })
+    .filter({ visible: true })
+    .click()
+  await expect(
+    page.getByRole('button', { name: 'Quitter le groupe' }).filter({ visible: true })
+  ).toBeVisible()
+  expect(page.url()).toBe(groupAddress)
+  await expect(groupTitle(page, second)).toBeVisible()
+  // The reader's group, right after « Tous », still the current one, says so.
+  await expect(page.getByTestId('group-bar-item').first()).toContainText(second)
+  await expect(barItem(page, second)).toHaveAttribute('aria-current', 'true')
+  await expect(barItem(page, second)).toContainText("J'y vais")
+  await expect(barItem(page, first)).not.toContainText("J'y vais")
+  await expectSameCanvas(page)
+
+  // The ride's bare address now opens on that group.
+  await page.goto(ridePath(team.slug, ride.slug))
+  await expect(barItem(page, second)).toHaveAttribute('aria-current', 'true')
+  await expect(groupTitle(page, second)).toBeVisible()
+})
+
+test("a group's link, opened without a session, shows that group and changes it in place", async ({
+  page,
+}) => {
+  const { team, ride, first, second } = await world('PUBLIC')
+  // An entry before the group's address, to see where « back » goes.
+  await page.goto(`/equipes/${team.slug}`)
+  await page.goto(`${ridePath(team.slug, ride.slug)}/groupes/${groupId(ride, first)}`)
+  await expect(page.getByRole('heading', { level: 1, name: ride.name })).toBeVisible()
+  await expect(barItem(page, first)).toHaveAttribute('aria-current', 'true')
+  await expect(groupTitle(page, first)).toBeVisible()
+  // No registration for a visitor without a session.
+  await expect(page.getByRole('button', { name: 'Rejoindre', exact: true })).toHaveCount(0)
+  await showMap(page)
+  await markCanvas(page)
+
+  // From the group's address, another group replaces the entry.
+  await hydrated(barItem(page, second))
+  await barItem(page, second).click()
+  await expect(page).toHaveURL(
+    new RegExp(`${ridePath(team.slug, ride.slug)}/groupes/${groupId(ride, second)}$`)
+  )
+  await expect(groupTitle(page, second)).toBeVisible()
+  await expectSameCanvas(page)
+
+  await page.goBack()
+  await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}$`))
 })
