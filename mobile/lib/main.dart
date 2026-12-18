@@ -30,9 +30,8 @@ import 'features/auth/providers/pending_sign_in_link.dart';
 import 'features/feedback/presentation/unreported_fatal_prompt.dart';
 import 'features/feedback/providers/error_reporter_binding.dart';
 import 'features/gpxtools/data/received_gpx_file.dart';
-import 'features/gpxtools/presentation/pages/received_gpx_page.dart';
+import 'features/gpxtools/presentation/received_file_opener.dart';
 import 'features/notifications/providers/push_provider.dart';
-import 'features/routes/domain/gpx_check.dart';
 import 'features/teams/providers/team_access_probe.dart';
 import 'screenshots/screenshot_mode.dart';
 
@@ -228,7 +227,7 @@ class _DeepLinkHandlerState extends ConsumerState<_DeepLinkHandler> {
         return;
       }
       if (isReceivedFileUri(uri)) {
-        unawaited(_openReceivedFile(uri));
+        unawaited(_receivedFileOpener.open(uri));
         return;
       }
       final path = uri.path + (uri.query.isNotEmpty ? '?${uri.query}' : '');
@@ -359,58 +358,20 @@ class _DeepLinkHandlerState extends ConsumerState<_DeepLinkHandler> {
     await promptUnreportedFatal(navigatorContext, reporter);
   }
 
-  /// Le dernier fichier reçu, et quand : app_links peut remettre deux fois
-  /// l'URI du lancement coup sur coup. Le même fichier rouvert plus tard, lui,
-  /// s'ouvre de nouveau.
-  Uri? _lastReceivedFile;
-  DateTime? _lastReceivedAt;
-
-  /// « Ouvrir avec Pédalons » (docs/LEDGER_*.md MOB-191) : le fichier est
-  /// copié tout de suite — l'autorisation de lire un `content://` ne dure pas
-  /// —, puis « Fichier reçu » s'ouvre par-dessus l'écran courant une fois
-  /// l'app navigable **et la session ouverte** : les outils GPX demandent un
-  /// compte, et le fichier attend la connexion au lieu d'être perdu.
-  Future<void> _openReceivedFile(Uri uri) async {
-    final DateTime now = DateTime.now();
-    final DateTime? last = _lastReceivedAt;
-    if (uri == _lastReceivedFile &&
-        last != null &&
-        now.difference(last) < const Duration(seconds: 5)) {
-      return;
-    }
-    _lastReceivedFile = uri;
-    _lastReceivedAt = now;
-    GpxFile? file;
-    try {
-      file = await ref.read(receivedFileReaderProvider).read(uri);
-    } catch (error, stackTrace) {
-      log(
-        'Received file unreadable',
-        name: 'main',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-    await _whenAuthInitialized();
-    if (!mounted) return;
-    await _whenRouterMounted();
-    if (!mounted) return;
-    await _whenSignedIn();
-    if (!mounted) return;
-    final NavigatorState? navigator = ref
-        .read(routerProvider)
-        .routerDelegate
-        .navigatorKey
-        .currentState;
-    if (navigator == null) return;
-    if (file == null) {
-      ScaffoldMessenger.maybeOf(navigator.context)?.showSnackBar(
-        SnackBar(content: Text('gpxTools.received.unreadable'.tr())),
-      );
-      return;
-    }
-    await showReceivedGpxPage(navigator, file);
-  }
+  /// « Ouvrir avec Pédalons » (docs/LEDGER_*.md MOB-191) : la lecture, les
+  /// attentes et l'écran vivent dans [ReceivedFileOpener].
+  late final ReceivedFileOpener _receivedFileOpener = ReceivedFileOpener(
+    reader: () => ref.read(receivedFileReaderProvider),
+    whenNavigable: () async {
+      await _whenAuthInitialized();
+      if (!mounted) return;
+      await _whenRouterMounted();
+    },
+    whenSignedIn: _whenSignedIn,
+    navigator: () =>
+        ref.read(routerProvider).routerDelegate.navigatorKey.currentState,
+    isActive: () => mounted,
+  );
 
   /// Le `state` du dernier retour traité : app_links peut remettre deux fois
   /// le lien du lancement, et un code ne sert qu'une fois.
