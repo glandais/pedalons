@@ -21,9 +21,12 @@ répondu `502` à tout le site, `/api` comme le frontend, de 16:15:16 à 16:15:2
 n'en a causé aucune).
 
 traefik est désormais épinglé par version et condensat, `traefik:v3.8.3@sha256:1701c98c…`, comme
-goatcounter. **Décision à ne pas défaire** : pas de tag flottant sur traefik ; une montée de version
-est un commit, déployé à une heure creuse, qui coupe le site ~8 s. Les autres images flottantes de la
-pile (`imresamu/postgis:18-3.6-alpine`) redémarrent de même postgres sans prévenir.
+goatcounter. postgres l'est aussi, `imresamu/postgis:18-3.6-alpine@sha256:fbf9df37…`, le condensat que
+staging et prod faisaient déjà tourner (donc sans redémarrage) : ce tag bouge à chaque correctif de
+PostGIS ou de Postgres, et un postgres stop-first arrêté pendant un déploiement ordinaire coupe la base.
+**Décision à ne pas défaire** : pas de tag flottant sur un service stop-first de la pile ; une montée
+de version est un commit, déployé à une heure creuse (traefik : le site coupé ~8 s ; postgres : la
+base, le temps de son redémarrage).
 
 ## Reste à faire
 

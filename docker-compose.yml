@@ -293,8 +293,10 @@ services:
   postgres:
     # imresamu/postgis, not postgis/postgis: same builds (by a docker-postgis maintainer), but
     # published for arm64 too — the official image is amd64-only, which Docker VMM on Apple
-    # Silicon cannot run.
-    image: imresamu/postgis:18-3.6-alpine
+    # Silicon cannot run. Pinned by digest like traefik (ledger OPS-88): the tag moves with every
+    # PostGIS or Postgres patch, and postgres is stop-first, so a moved tag would stop the database
+    # during an ordinary deploy. The digest is the multi-arch index, arm64 included.
+    image: imresamu/postgis:18-3.6-alpine@sha256:fbf9df37d2ab1c4e8752569f84b1fdbfbf9616ee65d8cf6aa0255b7fc758b9fd
     container_name: ${ENV_NAME}-postgres
     restart: unless-stopped
     networks:

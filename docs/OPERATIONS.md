@@ -107,8 +107,8 @@ instances would migrate it at once. `deploy.sh` does not wait for it.
 
 A stop-first service whose image is a floating tag restarts whenever the registry moves that tag,
 since `docker stack deploy` resolves it on every deploy. For traefik that is the whole site answering
-Caddy's `502` for about 8 s (ledger `OPS-88`): its image is pinned by version and digest, and moving
-it is a commit of its own, deployed off-peak.
+Caddy's `502` for about 8 s, for postgres the database (ledger `OPS-88`): both images are pinned by
+digest, and moving one is a commit of its own, deployed off-peak.
 
 ```bash
 docker service ps "${ENV_NAME}_backend"           # the rollout, and why a task failed
