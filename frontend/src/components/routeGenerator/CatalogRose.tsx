@@ -31,6 +31,9 @@ interface CatalogRoseProps {
   openLabel: string
   openDisabled?: boolean
   openDisabledReason?: string
+  /** The heading and its sentence, where the generator's (« lancez la génération ») does not fit. */
+  title?: string
+  text?: string
 }
 
 /**
@@ -51,6 +54,8 @@ export function CatalogRose({
   openLabel,
   openDisabled,
   openDisabledReason,
+  title,
+  text,
 }: CatalogRoseProps) {
   const { t, i18n } = useTranslation()
   const { distance, percent, unitSystem } = useUnits()
@@ -65,10 +70,10 @@ export function CatalogRose({
     <Stack gap="sm" data-testid="catalog-rose">
       <Stack gap={2}>
         <Title order={3} size="h5">
-          {t('routeGenerator.catalog.title')}
+          {title ?? t('routeGenerator.catalog.title')}
         </Title>
         <Text size="sm" c="dimmed">
-          {t('routeGenerator.catalog.text', { distance: bandText })}
+          {text ?? t('routeGenerator.catalog.text', { distance: bandText })}
         </Text>
       </Stack>
       <SimpleGrid cols={3} spacing={4} role="group" aria-label={t('routeGenerator.catalog.rose')}>

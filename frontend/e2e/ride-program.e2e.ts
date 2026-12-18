@@ -1,17 +1,22 @@
 import type { Page } from '@playwright/test'
 import type {
+  GeneratedRouteDto,
+  RouteDetailDto,
+  RouteGeneratorCatalogResponse,
   RideSeriesRequest,
   RideSeriesResponse,
   RideTemplateDto,
   RideTemplateRequest,
 } from '../src/api/dto'
-import { apiPost } from './support/api'
+import { encode2 } from '../src/lib/polyline'
+import { apiGet, apiPost } from './support/api'
 import { addMember, newTeam, newUser, roleSession, signIn } from './support/data'
 import { wallTimeOf } from './support/dates'
 import { expect, test, unique } from './support/fixtures'
 import { newRide, readRide, readTemplates } from './support/rides'
+import { START_LAT, START_LON, startPlaceOf } from './support/rideRouteMenu'
 import { rideTitle, sheetReady } from './support/rideSheet'
-import { newRoute, windingTrack } from './support/routes'
+import { newRoute, stubBasemap, windingTrack } from './support/routes'
 import { hydrated, toasts } from './support/ui'
 
 /**
@@ -142,6 +147,104 @@ test('an organizer chooses a route from the table, the one ridden the longest ag
     ['Rapide', null],
     ['Tranquille', old.slug],
   ])
+})
+
+test('an organizer puts a proposal of the night into the programme', async ({ page }) => {
+  const owner = await roleSession('admin')
+  const team = await newTeam(owner, unique('Programme à étudier'))
+  const organizer = await newUser(unique('Organisatrice'))
+  await addMember(team.slug, organizer, 'ORGANIZER')
+  const place = await startPlaceOf(owner, team.slug)
+  const day = 24 * 3600 * 1000
+  const template = await apiPost<RideTemplateDto>(
+    organizer,
+    `/api/teams/${team.slug}/ride-templates`,
+    {
+      name: unique('Sortie du samedi'),
+      markdown: '',
+      visibility: 'TEAM',
+      status: 'PUBLISHED',
+      nextNumber: 1,
+      startPlaceId: place.id,
+      groups: [{ name: 'Rapide', practice: 'ROAD' }],
+    } satisfies RideTemplateRequest
+  )
+  const { rides } = await apiPost<RideSeriesResponse>(
+    organizer,
+    `/api/teams/${team.slug}/ride-templates/${template.slug}/rides`,
+    { dateTimes: [wallTimeOf(Date.now() + 7 * day)] } satisfies RideSeriesRequest
+  )
+
+  // The night's catalog ships off: the e2e stack serves nothing, it is answered here, from the
+  // ride's start (the usual one), with two loops towards N and E.
+  const loops: GeneratedRouteDto[] = [0, 0.003].map((shift) => {
+    const line = windingTrack(120).map(([lat, lon]) => [lon, lat + shift])
+    const lons = line.map((c) => c[0])
+    const lats = line.map((c) => c[1])
+    return {
+      polyline: encode2(line),
+      distanceM: 6000,
+      ascentM: 40,
+      descentM: 40,
+      teamShare: 0.5,
+      unpavedShare: 0,
+      sharedM: 0,
+      crossings: 0,
+      bounds: {
+        minLon: Math.min(...lons),
+        maxLon: Math.max(...lons),
+        minLat: Math.min(...lats),
+        maxLat: Math.max(...lats),
+      },
+    }
+  })
+  const queries: URLSearchParams[] = []
+  await page.route('**/api/teams/*/route-generator/catalog?*', async (route) => {
+    queries.push(new URL(route.request().url()).searchParams)
+    await route.fulfill({
+      json: {
+        type: 'ROAD',
+        distanceKm: 50,
+        start: { lat: START_LAT, lng: START_LON },
+        preparedAt: '2026-12-17T03:10:00Z',
+        routes: [
+          { bearing: 'N', route: loops[0] },
+          { bearing: 'E', route: loops[1] },
+        ],
+      } satisfies RouteGeneratorCatalogResponse,
+    })
+  })
+  await stubBasemap(page)
+
+  await signIn(page.context(), organizer)
+  await page.goto(`/equipes/${team.slug}/admin/programme-sorties?template=${template.slug}`)
+  const row = page.getByTestId('ride-program-row')
+  const choose = row.getByRole('button', { name: /^Choisir un parcours pour Rapide/ })
+  await hydrated(choose)
+  await choose.click()
+
+  const panel = page.getByTestId('programme-route-panel')
+  await panel.getByRole('radio', { name: 'À étudier' }).click()
+  await expect(panel.getByText('Boucles préparées cette nuit')).toBeVisible()
+  expect(queries.at(-1)?.get('type')).toBe('ROAD')
+  await panel.getByRole('button', { name: /^Est/ }).click()
+  await panel.getByRole('button', { name: 'Mettre au programme' }).click()
+
+  await expect(panel).toBeHidden()
+  await expect(row.getByText('Parcours à venir')).toHaveCount(0)
+
+  const saved = await readRide(organizer, team.slug, rides[0].slug)
+  expect(saved.status).toBe('DRAFT')
+  const routeSlug = saved.groups[0].routeSlug
+  expect(routeSlug).toBeTruthy()
+  const made = await apiGet<RouteDetailDto>(
+    organizer,
+    `/api/teams/${team.slug}/routes/${routeSlug}`
+  )
+  // Made for the ride, as the sheet's own creations (API-246), and never public
+  expect(made.createdForRideId).toBe(saved.id)
+  expect(made.visibility).toBe('TEAM')
+  expect(made.name).toContain('Rapide')
 })
 
 test('a plain member has no programme', async ({ page }) => {
