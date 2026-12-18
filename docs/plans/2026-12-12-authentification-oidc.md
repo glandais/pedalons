@@ -5,6 +5,14 @@ Plan du 2026-12-12, issu d'un audit en lecture seule du backend, du site et de l
 n'était codé à cette date ; le lot 1 l'a été le jour même (contrat `19.2.0`, suite backend et e2e verts, recette et deux
 déploiements à faire) ; le lot 4 l'a été le 2026-12-14 (contrat `21.0.0`, tests backend, e2e web et Patrol verts, recette à faire).
 
+**État au 2026-12-19.** Lots 1 à 4 codés et en production (`21.11.0`), le réglage
+`PEDALONS_AUTH_JWT_OIDC_FORM` allumé sur staging (2026-12-14) et en production (au plus tard le 2026-12-15) :
+les deux déploiements du lot 1 sont faits. Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous son
+entrée : les recettes en production et sur appareils (`API-201`, `API-268`, `API-269`, `API-270`, `MOB-248`,
+`MOB-251`, `SEC-60`, `MOB-250`), le retrait de l'ancienne forme des jetons, désormais possible (`API-273`), le
+cookie sans `__Host-` (`SEC-61`), la fermeture d'un flux SSE à la révocation (`API-274`) et les tests listés dans
+`API-268`. Le ledger fait foi ; les sections ci-dessous gardent la conception.
+
 Ledger : `API-201` (rouverte), `API-268` à `API-271`, `WEB-316`, `WEB-317`, `MOB-248`, `LEGAL-31` ; les défauts
 relevés au passage sont `SEC-56` à `SEC-59`, `SEC-60`, `API-272`, `MOB-247`, `MOB-249` et `MOB-250`.
 
