@@ -25,16 +25,26 @@ noyau). L'émulateur se fige d'un coup à l'ouverture d'une page à carte, reste
 ferme. Premier suspect : le rendu logiciel (`-gpu swiftshader_indirect`, le défaut de l'action).
 
 `patrol.yml` prend donc, au lancement à la main, le rendu (`gpu`), les cœurs (`cores`), le build de l'émulateur
-(`emulator_build`) et les lots (`shards`). Deux réglages essayés le 2026-12-18, aucun ne tient :
+(`emulator_build`), la version d'Android (`api_level`), l'écran (`profile`), les animations (`disable_animations`) et
+les lots (`shards`). Réglages essayés le 2026-12-18, aucun ne tient :
 
 - **`swangle`, 4 cœurs** (run 50343873216, lots 1 et 2) : pire, figé en moins de 2 minutes, aucun test vert.
 - **`swiftshader_indirect`, 2 cœurs** (run 50343878792) : lot 3 figé après 11 minutes et 15 tests verts, avec 5,7 Go
   libres. Le lot 4 n'a rien exécuté (téléchargement d'une image Docker en panne).
+- **`lavapipe`, 4 cœurs** (run 50392458036, lots 2 et 4) : figé aussitôt, aucun test vert. L'émulateur passe alors par
+  `swangle` pour OpenGL.
+- **Émulateur 37.1.11** (build 15917651, run 50392453862) : lots 2 et 4 figés après 6 et 3 tests verts, plus de 5 Go
+  libres. Le lot 1 n'a rien exécuté (Maven Central a refusé un téléchargement, 429).
 
 Le lien avec la carte n'est pas prouvé : dans trois des neuf gels en `swiftshader_indirect`, le logcat montre MapLibre
 démarré 0 à 5 secondes plus tôt ; dans les six autres, rien juste avant.
 
-À faire : essayer l'émulateur 37.1.11 (build 15917651 ; GitHub installe le dernier, 37.3.10) et le rendu `lavapipe`,
+Les tests de [flutter-maplibre](https://github.com/maplibre/flutter-maplibre) (`.github/workflows/ci.yml`) passent sur
+GitHub avec le même émulateur 37.3.10 et le même rendu (34 jobs verts, 2 en échec, 4 annulés sur leurs 40 derniers).
+Ce qui diffère : Android API 34, écran et mémoire par défaut, animations coupées, pas de pile Docker à côté, une seule
+app pour tous les tests, sans Patrol. HCPP est hors de cause : il exige Vulkan, et l'app tourne en OpenGL ES ici.
+
+À faire : essayer dans l'ordre l'API 34, l'écran par défaut, puis les animations coupées,
 garder ce qui tient, puis **remettre le passage de nuit**, suspendu en attendant. Si rien ne tient, classer le passage
 sur GitHub comme écarté et garder Patrol sur le Pixel et le simulateur : écarter les seuls tests à carte viderait la
 suite, presque toutes les pages de sortie, de parcours et d'annonce en ont une.

@@ -27,6 +27,20 @@ on:
         description: "Build de l'émulateur, vide pour le dernier (15917651 = 37.1.11)"
         type: string
         default: ''
+      api_level:
+        description: "Version d'Android (niveau d'API)"
+        type: choice
+        default: '36'
+        options: ['36', '35', '34']
+      profile:
+        description: "Écran de l'émulateur (defaut = celui de l'action)"
+        type: choice
+        default: pixel_7
+        options: [pixel_7, defaut]
+      disable_animations:
+        description: 'Couper les animations'
+        type: boolean
+        default: false
       shards:
         description: 'Lots à lancer, en JSON'
         type: string
@@ -37,7 +51,7 @@ permissions:
 
 concurrency:
   # Deux réglages se comparent côte à côte : seul un passage identique remplace le précédent.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.gpu }}-${{ inputs.cores }}-${{ inputs.emulator_build }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.gpu }}-${{ inputs.cores }}-${{ inputs.emulator_build }}-${{ inputs.api_level }}-${{ inputs.profile }}-${{ inputs.disable_animations }}
   cancel-in-progress: true
 
 jobs:
@@ -194,14 +208,14 @@ jobs:
         timeout-minutes: 70
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 36
+          api-level: ${{ inputs.api_level || 36 }}
           target: google_apis
           arch: x86_64
-          profile: pixel_7
+          profile: ${{ inputs.profile != 'defaut' && (inputs.profile || 'pixel_7') || '' }}
           cores: ${{ inputs.cores || 4 }}
           ram-size: 4096M
           emulator-build: ${{ inputs.emulator_build }}
-          disable-animations: false
+          disable-animations: ${{ inputs.disable_animations || false }}
           # Les options par défaut de l'action, au rendu près.
           emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           working-directory: ./mobile
