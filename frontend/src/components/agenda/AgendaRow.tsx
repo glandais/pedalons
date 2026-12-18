@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Anchor, Group, Paper, Stack } from '@mantine/core'
-import { IconMountain, IconRoute, IconStack2, IconUsers } from '@tabler/icons-react'
+import {
+  IconMessageCircle,
+  IconMountain,
+  IconRoute,
+  IconStack2,
+  IconUsers,
+} from '@tabler/icons-react'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { DayBox } from '@/components/common/DayBox'
 import { PublicationDepartureLine } from '@/components/common/DepartureLine'
@@ -30,15 +36,21 @@ interface AgendaRowProps {
  * title and its badges, the departure line « Départ 08:30 » (a trip: its span), under it
  * « Groupe B · Place de la Mairie », then the groups or the stages and who is registered. Denser than a card: no picture, no excerpt.
  * The departure is the reader's group's (`spanStart`, WEB-136) and never one of the statistics
- * (docs/LEDGER_*.md WEB-138); the statistics open on the ride's display distance and climb.
+ * (docs/LEDGER_*.md WEB-138); the statistics open on the ride's display distance and climb, or the trip's totals, and
+ * close on the comments.
  */
 export function AgendaRow({ publication, actions }: AgendaRowProps) {
   const { t } = useTranslation()
   const { distance, elevation } = useUnits()
   const isTrip = publication.type === 'TRIP'
   // The distance and climb the server picks for this reader (API-178, R3), first as on the other
-  // cards; nothing when it sends none. A trip carries none.
-  const shown = publication.type === 'RIDE' ? publication : undefined
+  // cards; nothing when it sends none. A trip's are its totals (docs/LEDGER_*.md WEB-344).
+  const [shownDistance, shownClimb] =
+    publication.type === 'RIDE'
+      ? [publication.displayDistance, publication.displayElevationGain]
+      : [publication.totalDistance, publication.totalElevationGain]
+  // Absent when the caller may not read the comments: nothing said, as at zero (R4).
+  const commentCount = publication.commentCount ?? 0
   const path = publicationPath(publication)
 
   return (
@@ -80,11 +92,11 @@ export function AgendaRow({ publication, actions }: AgendaRowProps) {
             />
           )}
           <Group gap="md" wrap="wrap">
-            {shown?.displayDistance !== undefined && (
-              <Stat icon={<IconRoute size={16} />}>{distance(shown.displayDistance)}</Stat>
+            {shownDistance !== undefined && (
+              <Stat icon={<IconRoute size={16} />}>{distance(shownDistance)}</Stat>
             )}
-            {shown?.displayElevationGain !== undefined && (
-              <Stat icon={<IconMountain size={16} />}>{elevation(shown.displayElevationGain)}</Stat>
+            {shownClimb !== undefined && (
+              <Stat icon={<IconMountain size={16} />}>{elevation(shownClimb)}</Stat>
             )}
             {/* No counter at zero (R4). A trip registers on itself; a ride through its groups. */}
             {(publication.type === 'TRIP' ? publication.stageCount : publication.groupCount) >
@@ -101,6 +113,11 @@ export function AgendaRow({ publication, actions }: AgendaRowProps) {
                   {t('participantCount', { count: publication.participantCount })}
                 </Stat>
               )}
+            {commentCount > 0 && (
+              <Stat icon={<IconMessageCircle size={16} />}>
+                {t('comments.count', { count: commentCount })}
+              </Stat>
+            )}
           </Group>
         </Stack>
         {actions}

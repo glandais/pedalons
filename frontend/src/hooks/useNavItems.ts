@@ -289,13 +289,17 @@ export function teamSectionItems(
  * Where the team switcher leads to `target` from the `section` the reader is on (docs/LEDGER_*.md
  * WEB-111): the same section if `target` has it, bare — no filter or view carried over —, else its
  * dashboard. From a custom page (`section` undefined) always the dashboard, even to a page of the
- * same slug. Mirrors switchTargetSection in the mobile's team_sections.dart (MOB-87).
+ * same slug. A platform admin has the sections an organizer has, « Membres » included (API-137), whatever
+ * their role in `target` (docs/LEDGER_*.md WEB-342). Mirrors switchTargetSection in the mobile's team_sections.dart (MOB-87).
  */
 export function teamSwitchPath(
   target: TeamDetailDto,
   section: string | undefined,
-  t: TFunction
+  t: TFunction,
+  isPlatformAdmin: boolean
 ): string {
-  const item = section ? teamSectionItems(target, t).find((i) => i.id === section) : undefined
+  const item = section
+    ? teamSectionItems(target, t, isPlatformAdmin).find((i) => i.id === section)
+    : undefined
   return item?.path ?? paths.team(target.slug)
 }

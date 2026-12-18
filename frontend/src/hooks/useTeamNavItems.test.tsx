@@ -107,37 +107,49 @@ describe('team switcher landing (WEB-111)', () => {
     team(role, { slug: 'b-team', ...overrides })
 
   it('keeps the section when the other team has it', () => {
-    expect(teamSwitchPath(target('MEMBER'), 'agenda', t)).toBe(paths.teamAgenda('b-team'))
-    expect(teamSwitchPath(target('MEMBER'), 'posts', t)).toBe(paths.teamPosts('b-team'))
-    expect(teamSwitchPath(target('MEMBER'), 'routes', t)).toBe(paths.routes('b-team'))
-    expect(teamSwitchPath(target('MEMBER'), 'ads', t)).toBe(paths.ads('b-team'))
-    expect(teamSwitchPath(target('MEMBER'), 'about', t)).toBe(paths.teamAbout('b-team'))
-    expect(teamSwitchPath(target('MEMBER'), 'dashboard', t)).toBe(paths.team('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), 'agenda', t, false)).toBe(paths.teamAgenda('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), 'posts', t, false)).toBe(paths.teamPosts('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), 'routes', t, false)).toBe(paths.routes('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), 'ads', t, false)).toBe(paths.ads('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), 'about', t, false)).toBe(paths.teamAbout('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), 'dashboard', t, false)).toBe(paths.team('b-team'))
   })
 
   it('falls back to the dashboard when the other team lacks the section', () => {
     const dashboard = paths.team('b-team')
-    expect(teamSwitchPath(target('MEMBER', { enableRides: false }), 'agenda', t)).toBe(dashboard)
-    expect(teamSwitchPath(target('MEMBER', { enableRoutes: false }), 'agenda', t)).toBe(dashboard)
-    expect(teamSwitchPath(target('MEMBER', { enablePosts: false }), 'posts', t)).toBe(dashboard)
-    expect(teamSwitchPath(target('MEMBER', { enableAds: false }), 'ads', t)).toBe(dashboard)
+    expect(teamSwitchPath(target('MEMBER', { enableRides: false }), 'agenda', t, false)).toBe(
+      dashboard
+    )
+    expect(teamSwitchPath(target('MEMBER', { enableRoutes: false }), 'agenda', t, false)).toBe(
+      dashboard
+    )
+    expect(teamSwitchPath(target('MEMBER', { enablePosts: false }), 'posts', t, false)).toBe(
+      dashboard
+    )
+    expect(teamSwitchPath(target('MEMBER', { enableAds: false }), 'ads', t, false)).toBe(dashboard)
   })
 
   it('follows the directory rule for « Membres »', () => {
-    expect(teamSwitchPath(target('MEMBER'), 'members', t)).toBe(paths.team('b-team'))
-    expect(teamSwitchPath(target('ORGANIZER'), 'members', t)).toBe(paths.teamMembers('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), 'members', t, false)).toBe(paths.team('b-team'))
+    expect(teamSwitchPath(target('ORGANIZER'), 'members', t, false)).toBe(
+      paths.teamMembers('b-team')
+    )
+  })
+
+  it('keeps « Membres » for a platform admin, a mere member of a closed directory (WEB-342)', () => {
+    expect(teamSwitchPath(target('MEMBER'), 'members', t, true)).toBe(paths.teamMembers('b-team'))
   })
 
   it('never carries a custom page over, even to a page of the same slug', () => {
     // From a custom page TeamLayout passes no section, whatever the page's slug.
-    expect(teamSwitchPath(target('MEMBER'), undefined, t)).toBe(paths.team('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), undefined, t, false)).toBe(paths.team('b-team'))
     // A tab that is no section, and a section id the target only has as a page.
-    expect(teamSwitchPath(target('MEMBER'), 'histoire', t)).toBe(paths.team('b-team'))
+    expect(teamSwitchPath(target('MEMBER'), 'histoire', t, false)).toBe(paths.team('b-team'))
     const pageOnly = target('MEMBER', {
       enablePosts: false,
       pages: [{ slug: 'posts', title: 'Posts', visibility: 'PUBLIC' }],
     } as Partial<TeamDetailDto>)
-    expect(teamSwitchPath(pageOnly, 'posts', t)).toBe(paths.team('b-team'))
+    expect(teamSwitchPath(pageOnly, 'posts', t, false)).toBe(paths.team('b-team'))
   })
 })
 

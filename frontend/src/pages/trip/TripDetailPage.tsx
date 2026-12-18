@@ -142,6 +142,9 @@ export function TripDetailPage() {
     stageCount <= 1 && weatherQuery.data?.stages.length === 1
       ? weatherQuery.data.stages[0]
       : undefined
+  // The bare address of such a trip unrolls that leg's weather, read or not: a failed read says so and
+  // offers a retry, as a solo ride and the stage's own address do (docs/LEDGER_*.md WEB-343).
+  const ownsWeather = stageCount === 1 || (stageCount === 0 && (!!trip?.routeSlug || !!singleLeg))
   // A trip of one stage with a route, or riding its own route without stages, is drawn as a solo
   // ride is (WEB-79): the lone route's map, its profile and layers, its own fullscreen map.
   const solo = soloTripRoute(trip)
@@ -309,7 +312,8 @@ export function TripDetailPage() {
         titleId: 'stage-weather-title',
       }
     : {
-        offered: tripOffersWind(trip),
+        // Read, and no leg in it (a draft): nothing to draw, as for a stage
+        offered: tripOffersWind(trip) && !(weatherQuery.data && !singleLeg),
         leg,
         departure: singleLeg?.departure,
         departureTime: onlyStage?.dateTime ?? trip.dateTime,
@@ -664,7 +668,7 @@ export function TripDetailPage() {
         {/* A stage's view, and a trip of one stage — or of none, riding its own route, unroll that
           leg's whole weather here, full width before the comments, as a solo ride does its
           group's (WEB-155, WEB-329). */}
-        {(shownStage || singleLeg) && (
+        {(shownStage || ownsWeather) && (
           <Box
             id={CHILD_WEATHER_ANCHOR}
             mb="lg"

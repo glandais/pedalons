@@ -134,7 +134,7 @@ describe('TeamSwitcher (WEB-111)', () => {
     const t = ((key: string) => key) as unknown as TFunction
     expect(items[0]).toHaveAttribute('href', paths.teamAgenda('a-team'))
     // Brioude has no agenda: its dashboard.
-    expect(items[1]).toHaveAttribute('href', teamSwitchPath(brioude, 'agenda', t))
+    expect(items[1]).toHaveAttribute('href', teamSwitchPath(brioude, 'agenda', t, false))
     expect(items[1]).toHaveAttribute('href', paths.team('b-team'))
     expect(items[2]).toHaveAttribute('aria-current', 'true')
     expect(items[2]).not.toHaveAttribute('href')

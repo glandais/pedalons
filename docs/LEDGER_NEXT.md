@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **170 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
+Index des **166 entrées ouvertes** et des 81 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-87 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+88 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (71) : ce qui reste à faire.
 
@@ -106,11 +106,8 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - [ ] **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché (S) · *recette*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *decision*
-- [ ] **P3** [`WEB-347`](ledger/WEB/WEB-347.md) Accueil « Les 7 prochains jours » : voyages et étapes à la couleur des sorties (XS)
 - [ ] **P3** [`WEB-346`](ledger/WEB/WEB-346.md) Page d'un voyage : « Personnes inscrites » masquée à zéro, aucun signe d'inscription sur « Tous » (XS) · *decision*
-- [ ] **P3** [`WEB-345`](ledger/WEB/WEB-345.md) Page d'une sortie : trait de couleur du panneau de groupe jamais dessiné, showDeparture jamais passée (XS)
-- [ ] **P3** [`WEB-344`](ledger/WEB/WEB-344.md) Agenda en lignes : un voyage sans distance ni dénivelé (XS)
-- [ ] **P3** [`WEB-343`](ledger/WEB/WEB-343.md) Voyage : aucun avis quand la météo est indisponible (un seul tronçon, et « Tous ») (S)
+- [ ] **P3** [`WEB-343`](ledger/WEB/WEB-343.md) « Tous » d'un voyage : aucun avis quand la météo est indisponible (XS) · *decision*
 - [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S) · *decision*
 - [ ] **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script (S) · *decision*
 
@@ -126,7 +123,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Modules d'une équipe : audit du 15 décembre 2026
 
 - [ ] **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes (S)
-- [ ] **P3** [`WEB-342`](ledger/WEB/WEB-342.md) Changement d'équipe : le rôle d'administrateur de la plateforme est oublié (XS)
 - [ ] **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés (S) · *recette*
 - [ ] **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) (S) · *recette*
 
@@ -456,6 +452,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P3** [`WEB-346`](ledger/WEB/WEB-346.md) Page d'un voyage : « Personnes inscrites » masquée à zéro, aucun signe d'inscription sur « Tous »
+- **P3** [`WEB-343`](ledger/WEB/WEB-343.md) « Tous » d'un voyage : aucun avis quand la météo est indisponible
 - **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
 - **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
 - **P3** [`WEB-260`](ledger/WEB/WEB-260.md) Feuille de sortie : suites du panneau de parcours (variante d'un bloc, copie à la modification, tracé pré-posé, questions à l'annulation)

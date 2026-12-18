@@ -161,8 +161,13 @@ export function WeekAgenda({ nowIso, events, isLoading, isError, nextRide }: Wee
               <Group gap="sm" wrap="nowrap">
                 {/* The row's day and time are a rendezvous, in the event's zone (docs/LEDGER_*.md
                     API-60); the strip, the dots and the grouping stay the reader's. The day box
-                    is the one of every list (docs/BRANDING.md §7.8, WEB-138). */}
-                <DayBox date={event.start} zone={supportedZone(event.timezone) || timezone} />
+                    is the one of every list (docs/BRANDING.md §7.8, WEB-138), turquoise for a trip and
+                    its stages (WEB-347). */}
+                <DayBox
+                  date={event.start}
+                  zone={supportedZone(event.timezone) || timezone}
+                  tone={event.type === 'RIDE' ? 'primary' : 'teal'}
+                />
                 <Box style={{ flex: 1, minWidth: 0 }}>
                   <Group gap={6} wrap="nowrap">
                     <Text size="sm" fw={600} truncate>

@@ -250,6 +250,30 @@ describe('TripDetailPage — the weather of a trip of one stage (WEB-155)', () =
     expect(container.querySelector('.detail-side #meteo')).toBeNull()
   })
 
+  it('keeps the section when the weather could not be read, at the bare address too (WEB-343)', () => {
+    state.weather = undefined
+    for (const read of [trip(['s1']), { ...trip([]), routeSlug: 'boucle' }]) {
+      cleanup()
+      state.trip = read
+      renderPage()
+      expect(screen.getByTestId('route-weather').closest('#meteo')).toBeTruthy()
+      expect(state.section?.offered).toBe(true)
+      expect(state.section?.status).toBeUndefined()
+    }
+  })
+
+  it('offers no weather when the answer has no leg (a draft), nor without stage or route', () => {
+    state.trip = trip(['s1'])
+    state.weather = { ...weatherFor([]), status: WeatherStatus.OUT_OF_RANGE }
+    renderPage()
+    expect(state.section?.offered).toBe(false)
+    cleanup()
+    state.trip = trip([])
+    state.weather = undefined
+    renderPage()
+    expect(screen.queryByTestId('route-weather')).toBeNull()
+  })
+
   it('unrolls no route weather on « Tous » of several stages: the table compares them', () => {
     state.trip = trip(['s1', 's2'])
     state.weather = weatherFor(['s1', 's2'])

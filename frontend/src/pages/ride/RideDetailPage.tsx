@@ -524,8 +524,6 @@ export function RideDetailPage() {
                               }
                             : undefined
                         }
-                        // On the map the group's trace is graded, not a coloured one: the bar would match nothing.
-                        trackStroke={one.routeSlug ? undefined : trackStrokeOf(one.id)}
                         gps={shown ? gpsButton : undefined}
                         error={groupError?.groupId === one.id ? groupError.message : undefined}
                       />

@@ -41,14 +41,6 @@ describe('ChildPanel', () => {
     expect(follows(screen.getByText('Groupe'), screen.getByRole('heading'))).toBe(true)
   })
 
-  it('draws the swatch with its test id only with a stroke', () => {
-    renderPanel({ stroke: { color: '#f00', dashed: false }, strokeTestId: 'swatch' })
-    expect(screen.getByTestId('swatch')).toBeTruthy()
-    cleanup()
-    renderPanel({ strokeTestId: 'swatch' })
-    expect(screen.queryByTestId('swatch')).toBeNull()
-  })
-
   it('puts the badges after the title', () => {
     renderPanel({ badges: <span>Badge</span> })
     expect(follows(screen.getByRole('heading'), screen.getByText('Badge'))).toBe(true)

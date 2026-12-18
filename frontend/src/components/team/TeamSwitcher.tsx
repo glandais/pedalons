@@ -5,6 +5,7 @@ import type { TeamDetailDto } from '@/api/dto'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { paths } from '@/config/paths'
 import { teamSwitchPath } from '@/hooks/useNavItems'
+import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { TeamAvatar } from './TeamAvatar'
 import { useTeamSwitcherTeams } from './teamSwitcherData'
 
@@ -23,6 +24,7 @@ interface TeamSwitcherProps {
  */
 export function TeamSwitcher({ team, section }: TeamSwitcherProps) {
   const { t } = useTranslation()
+  const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const { data } = useTeamSwitcherTeams()
   const myTeams = data?.teams ?? []
   const hasOthers = myTeams.some((other) => other.id !== team.id)
@@ -68,7 +70,7 @@ export function TeamSwitcher({ team, section }: TeamSwitcherProps) {
             <Menu.Item
               key={other.id}
               component={PrefetchLink}
-              to={teamSwitchPath(other, section, t)}
+              to={teamSwitchPath(other, section, t, isPlatformAdmin)}
               leftSection={<TeamAvatar team={other} size="xs" />}
             >
               {other.name}

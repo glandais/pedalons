@@ -92,6 +92,17 @@ describe('WeekAgenda', () => {
     expect(document.body.textContent).not.toContain('Groupe Les Rapides')
   })
 
+  it('gives a trip and a stage the turquoise day box, a ride the indigo one (WEB-347)', () => {
+    const box = () => screen.getByTestId('day-box').style.background
+    renderAgenda(1)
+    expect(box()).toContain('color-primary-light')
+    for (const type of ['TRIP', 'TRIP_STAGE'] as const) {
+      cleanup()
+      renderAgenda(1, (e) => ({ ...e, type, tripSlug: 'morvan' }))
+      expect(box()).toContain('color-teal-light')
+    }
+  })
+
   // docs/LEDGER_*.md API-18: the trip's row only where no stage of it says the same.
   it('lists a trip without stages, and leaves out one whose stage is listed', () => {
     renderAgenda(3, (e) =>

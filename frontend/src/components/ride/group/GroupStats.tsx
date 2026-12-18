@@ -5,24 +5,19 @@ import { StatsCard } from '@/components/publication/StatsCard'
 
 /**
  * Departure, pace, distance and climb of a group — each one only when the group has it: the shared
- * `StatsCard` (docs/LEDGER_*.md WEB-155). On a group's page (WEB-77) and on a solo ride's (WEB-79).
+ * `StatsCard` (docs/LEDGER_*.md WEB-155). On the group chosen in a ride's
+ * bar (WEB-310) and on a solo ride's (WEB-79).
  */
 export function GroupStats({
   ride,
   group,
   arrival,
-  showDeparture = true,
   routeToCome = false,
 }: {
   ride: RideDto
   group: RideGroupDto
   /** The estimated arrival of the group's leg, when the forecast gives one. */
   arrival: string | undefined
-  /**
-   * The « Départ » tile — off on the group chosen in the bar, whose departure block above already gives it
-   * (docs/BRANDING.md §7.8).
-   */
-  showDeparture?: boolean
   /** The group has no route yet and the ride is still to come: « Parcours à venir » (WEB-253). */
   routeToCome?: boolean
 }) {
@@ -30,7 +25,7 @@ export function GroupStats({
   const stats = (
     <StatsCard
       timezone={ride.timezone}
-      departure={showDeparture ? group.startAt : undefined}
+      departure={group.startAt}
       averageSpeed={group.averageSpeed}
       distance={group.distance}
       elevationGain={group.elevationGain}

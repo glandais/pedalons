@@ -139,5 +139,23 @@ describe('AgendaRow (R1, R4)', () => {
     expect(text()).not.toContain('Équipe uniquement')
     expect(text()).not.toContain('étape')
     expect(text()).not.toContain('personne')
+    expect(text()).not.toContain('commentaire')
+    expect(text()).not.toContain('km')
+  })
+
+  it("gives a trip's total distance and climb, and its comments (WEB-344)", () => {
+    wrap(
+      <AgendaRow
+        publication={{
+          ...trip,
+          totalDistance: 201_000,
+          totalElevationGain: 3_340,
+          commentCount: 2,
+        }}
+      />
+    )
+    expect(text()).toContain('201')
+    expect(text()).toMatch(/3\s?340/)
+    expect(text()).toContain('commentaires')
   })
 })
