@@ -36,8 +36,11 @@ String oauthScopeShort(OAuthScope scope) {
 ///
 /// Un badge « Nouveau » marque les lignes de [newScopes] quand [newScopes]
 /// n'est pas tout [scopes] : un accord existait, et c'est ce qui s'y ajoute.
-/// Une valeur inconnue de cette version de l'app n'est pas montrée : le serveur
-/// ne la rend que s'il est plus récent, et ne l'accorderait pas sans écran.
+/// Une valeur que cette version de l'app ne sait pas nommer (un serveur plus
+/// récent que l'app installée) n'est jamais masquée : « Autoriser » transmet
+/// le `scope` du lien tel quel, donc l'accorde. Elle se lit en **une** ligne
+/// générique « Une autre autorisation », en fin de liste, jamais sous le nom
+/// brut du lien, qu'écrit le tiers (docs/LEDGER_*.md MOB-248).
 class OAuthScopeList extends StatelessWidget {
   const OAuthScopeList({
     super.key,
@@ -61,60 +64,85 @@ class OAuthScopeList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final PdlColors c = context.pdl;
-    final PdlTypography t = context.pdlText;
     final bool showNew =
         newScopes.isNotEmpty && newScopes.length != scopes.length;
     final List<OAuthScope> shown = <OAuthScope>[
       for (final OAuthScope s in scopes)
         if (oauthScopeKey(s) != null) s,
     ];
+    final bool hasUnknown = scopes.contains(OAuthScope.$unknown);
     return Column(
       key: keys.oauth.scopeList,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (final OAuthScope scope in shown)
-          Padding(
-            key: keys.oauth.scope(scope),
-            padding: const EdgeInsets.symmetric(vertical: PdlSpacing.badgeGap),
-            child: Row(
+          _row(
+            context,
+            rowKey: keys.oauth.scope(scope),
+            scope: scope,
+            labelKey: 'oauth.scopes.${oauthScopeKey(scope)}',
+            isNew: showNew && newScopes.contains(scope),
+          ),
+        if (hasUnknown)
+          _row(
+            context,
+            rowKey: keys.oauth.scopeUnknown,
+            scope: OAuthScope.$unknown,
+            labelKey: 'oauth.scopes.unknown',
+            isNew: showNew && newScopes.contains(OAuthScope.$unknown),
+          ),
+      ],
+    );
+  }
+
+  Widget _row(
+    BuildContext context, {
+    required Key rowKey,
+    required OAuthScope scope,
+    required String labelKey,
+    required bool isNew,
+  }) {
+    final PdlColors c = context.pdl;
+    final PdlTypography t = context.pdlText;
+    return Padding(
+      key: rowKey,
+      padding: const EdgeInsets.symmetric(vertical: PdlSpacing.badgeGap),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ExcludeSemantics(
+            child: Icon(_icon(scope), size: 22, color: c.primary),
+          ),
+          const SizedBox(width: PdlSpacing.chipGap),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                ExcludeSemantics(
-                  child: Icon(_icon(scope), size: 22, color: c.primary),
+                Wrap(
+                  spacing: PdlSpacing.badgeGap,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      '$labelKey.title'.tr(),
+                      style: t.body.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    if (isNew)
+                      PdlBadge(
+                        key: keys.oauth.scopeNew(scope),
+                        label: 'oauth.confirm.new'.tr(),
+                        tone: PdlFamily.indigo.soft(c),
+                      ),
+                  ],
                 ),
-                const SizedBox(width: PdlSpacing.chipGap),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Wrap(
-                        spacing: PdlSpacing.badgeGap,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: <Widget>[
-                          Text(
-                            'oauth.scopes.${oauthScopeKey(scope)}.title'.tr(),
-                            style: t.body.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          if (showNew && newScopes.contains(scope))
-                            PdlBadge(
-                              key: keys.oauth.scopeNew(scope),
-                              label: 'oauth.confirm.new'.tr(),
-                              tone: PdlFamily.indigo.soft(c),
-                            ),
-                        ],
-                      ),
-                      Text(
-                        'oauth.scopes.${oauthScopeKey(scope)}.description'.tr(),
-                        style: t.sub.copyWith(color: c.textDimmed),
-                      ),
-                    ],
-                  ),
+                Text(
+                  '$labelKey.description'.tr(),
+                  style: t.sub.copyWith(color: c.textDimmed),
                 ),
               ],
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }
