@@ -100,19 +100,61 @@ async function stubGenerator(page: Page) {
   return { bodies, first: response.candidates[0] }
 }
 
+/** `n` loops shaped like the winding track, `0.002°` of latitude apart: the first three are `candidates()`. */
+function loops(n: number): GeneratedRouteDto[] {
+  const three = candidates()
+  return Array.from({ length: n }, (_, i) => {
+    if (i < three.length) return three[i]
+    const line = windingTrack(120).map(([lat, lon]) => [lon, lat + i * 0.002])
+    const lons = line.map((c) => c[0])
+    const lats = line.map((c) => c[1])
+    return {
+      ...three[0],
+      polyline: encode2(line),
+      distanceM: 5950 + i * 400,
+      teamShare: 0.5,
+      sharedM: 0,
+      bounds: {
+        minLon: Math.min(...lons),
+        maxLon: Math.max(...lons),
+        minLat: Math.min(...lats),
+        maxLat: Math.max(...lats),
+      },
+    }
+  })
+}
+
+interface CatalogStub {
+  /** No loop at all: the catalog ships off. */
+  empty?: boolean
+  /** How many loops, one per bearing from north clockwise; by default N, NE and S. */
+  count?: number
+  type?: RouteGeneratorCatalogResponse['type']
+  /** The band served. */
+  distanceKm?: number
+}
+
 /**
  * Answers the night's catalog (API-207 lot 7, shipped off: the e2e stack serves nothing) with the
- * candidates as loops towards N, NE and S, from the team's location; records each query string.
+ * candidates as loops towards N, NE and S (or `count` loops from north clockwise), from the team's
+ * location; records each query string.
  */
-async function stubCatalog(page: Page, empty = false) {
+async function stubCatalog(
+  page: Page,
+  { empty = false, count, type = 'ROAD', distanceKm = 50 }: CatalogStub = {}
+) {
   const queries: URLSearchParams[] = []
-  const bearings: CompassPoint[] = ['N', 'NE', 'S']
+  const bearings: CompassPoint[] = count
+    ? (['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as CompassPoint[]).slice(0, count)
+    : ['N', 'NE', 'S']
   const response: RouteGeneratorCatalogResponse = {
-    type: 'ROAD',
-    distanceKm: 50,
+    type,
+    distanceKm,
     start: { lat: 48.4469, lng: 1.4875 },
     preparedAt: '2026-12-14T03:10:00Z',
-    routes: empty ? [] : candidates().map((route, i) => ({ bearing: bearings[i], route })),
+    routes: empty
+      ? []
+      : loops(bearings.length).map((route, i) => ({ bearing: bearings[i], route })),
   }
   await page.route('**/api/teams/*/route-generator/catalog?*', async (route) => {
     queries.push(new URL(route.request().url()).searchParams)
@@ -402,10 +444,139 @@ test('the rose gives way to the empty state when the catalog serves nothing (WEB
   const { owner, team } = await seeded()
   await signIn(context, owner)
   await stubBasemap(page)
-  const catalog = await stubCatalog(page, true)
+  const catalog = await stubCatalog(page, { empty: true })
 
   await page.goto(GENERATE_PATH(team.slug))
   await expect(page.getByText('Aucune proposition pour le moment')).toBeVisible()
   await expect.poll(() => catalog.queries.length).toBeGreaterThan(0)
   await expect(page.getByTestId('catalog-rose')).toHaveCount(0)
+})
+
+const rose = (page: Page) => page.getByTestId('catalog-rose')
+const emptyState = (page: Page) => page.getByText('Aucune proposition pour le moment')
+
+test('a start that is not the usual one shows the empty state, not the rose (WEB-312)', async ({
+  context,
+  page,
+}) => {
+  const { owner, team } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  const catalog = await stubCatalog(page)
+
+  // A start some 50 km from the team's location, its usual start
+  await page.goto(`${GENERATE_PATH(team.slug)}?s=48.9,2.4`)
+  await expect(emptyState(page)).toBeVisible()
+  // The catalog was asked: the start, not the call, keeps the rose away
+  await expect.poll(() => catalog.queries.length).toBeGreaterThan(0)
+  await expect(rose(page)).toHaveCount(0)
+})
+
+test('a ride elsewhere and MTB never ask the catalog (WEB-312)', async ({ context, page }) => {
+  const { owner, team } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  const catalog = await stubCatalog(page)
+
+  await page.goto(`${GENERATE_PATH(team.slug)}?e=48.5,1.6`)
+  await hydrated(generateButton(page))
+  await expect(emptyState(page)).toBeVisible()
+  await page.goto(`${GENERATE_PATH(team.slug)}?t=MTB`)
+  await hydrated(generateButton(page))
+  await expect(emptyState(page)).toBeVisible()
+  // Room for a late request to show up before the count is judged
+  await page.waitForTimeout(500)
+  expect(catalog.queries).toHaveLength(0)
+  await expect(rose(page)).toHaveCount(0)
+})
+
+test('a bearing in the link opens the rose on its loop; one without a loop shows the first and stays in the URL (WEB-312)', async ({
+  context,
+  page,
+}) => {
+  const { owner, team } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  await stubCatalog(page)
+
+  await page.goto(`${GENERATE_PATH(team.slug)}?cap=S`)
+  await expect(rose(page).getByText('Boucle · Sud', { exact: true })).toBeVisible()
+  await expect(rose(page).getByRole('button', { name: /^Sud : / })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+
+  await page.goto(`${GENERATE_PATH(team.slug)}?cap=E`)
+  await expect(rose(page).getByText('Boucle · Nord', { exact: true })).toBeVisible()
+  await expect(
+    rose(page).getByRole('button', { name: 'Est : pas de boucle préparée', exact: true })
+  ).toBeDisabled()
+  await expect(page).toHaveURL(/[?&]cap=E(&|$)/)
+})
+
+test('gravel asks its own loops and the rose announces the band served (WEB-312)', async ({
+  context,
+  page,
+}) => {
+  const { owner, team } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  const catalog = await stubCatalog(page, { type: 'GRAVEL', distanceKm: 80 })
+
+  await page.goto(`${GENERATE_PATH(team.slug)}?t=GRAVEL&d=75`)
+  await expect(rose(page)).toBeVisible()
+  expect(catalog.queries[0].get('type')).toBe('GRAVEL')
+  // The distance goes as asked, the rose says the band the night prepared
+  expect(catalog.queries[0].get('distanceKm')).toBe('75')
+  await expect(rose(page).getByRole('group', { name: 'Boucles par direction' })).toContainText(
+    /80\s+km/
+  )
+})
+
+test('« Générer » replaces the rose with the proposals (WEB-312)', async ({ context, page }) => {
+  const { owner, team } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  const generator = await stubGenerator(page)
+  await stubCatalog(page)
+
+  await page.goto(GENERATE_PATH(team.slug))
+  await expect(rose(page)).toBeVisible()
+  await hydrated(generateButton(page))
+  await generateButton(page).click()
+  await expect(cards(page)).toHaveCount(3)
+  await expect(rose(page)).toHaveCount(0)
+  expect(generator.bodies).toHaveLength(1)
+})
+
+test('eight loops: eight petals, the eighth dashed, a picture for the morning (WEB-312)', async ({
+  context,
+  page,
+}, testInfo) => {
+  const { owner, team } = await seeded()
+  await signIn(context, owner)
+  await stubBasemap(page)
+  await stubCatalog(page, { count: 8 })
+
+  await page.goto(GENERATE_PATH(team.slug))
+  const petals = rose(page)
+    .getByRole('group', { name: 'Boucles par direction' })
+    .getByRole('button')
+  await expect(petals).toHaveCount(8)
+  for (const petal of await petals.all()) await expect(petal).toBeEnabled()
+  await expect(rose(page).locator('[data-trace-swatch][data-dashed]')).toHaveCount(1)
+  await expect(
+    rose(page)
+      .getByRole('button', { name: /^Nord-ouest : / })
+      .locator('[data-dashed]')
+  ).toHaveCount(1)
+
+  const canvas = page.getByTestId('route-generator-map').locator('canvas.maplibregl-canvas').first()
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => traceMapPixels(page, canvas)).toBeGreaterThan(0)
+  // The lines' legibility is judged by eye (WEB-312, « Demande encore un œil »)
+  await testInfo.attach('rose-huit-boucles', {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: 'image/png',
+  })
 })
