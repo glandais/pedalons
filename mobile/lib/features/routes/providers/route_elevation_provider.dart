@@ -5,15 +5,20 @@ import '../../../api/generated/export.dart';
 import '../../../core/pdl/elevation/elevation_samples.dart';
 import '../../../core/theme/map_colors.generated.dart';
 import '../../gpxtools/providers/gpx_preview_provider.dart';
+import '../../trips/providers/trip_detail_provider.dart';
+import '../../trips/providers/trip_route_geometry_provider.dart';
+import '../../trips/providers/trip_tracks_provider.dart';
 import '../domain/shown_route.dart';
 import '../domain/track_slope_colors.dart';
 import '../domain/track_surfaces.dart';
 import '../domain/track_wind_bars.dart';
 import 'route_detail_provider.dart';
 
-/// Le tracé que montre [key] : le détail d'un parcours d'équipe, ou un aperçu
-/// des outils GPX (ledger `MOB-178`). Même requête, même cache que
-/// [routeDetailProvider] et [gpxPreviewProvider] : rien n'est relu deux fois.
+/// Le tracé que montre [key] : le détail d'un parcours d'équipe, celui d'une
+/// étape lu dans le lot de son voyage (ledger `MOB-261`), ou un aperçu des
+/// outils GPX (ledger `MOB-178`). Même requête, même cache que
+/// [routeDetailProvider], [tripRouteGeometryProvider] et [gpxPreviewProvider] :
+/// rien n'est relu deux fois, et une étape ne coûte aucun GET.
 final shownRouteProvider = Provider.family<AsyncValue<ShownRoute>, TrackKey>((
   Ref ref,
   TrackKey key,
@@ -22,6 +27,10 @@ final shownRouteProvider = Provider.family<AsyncValue<ShownRoute>, TrackKey>((
     RouteKey() =>
       ref
           .watch(routeDetailProvider(key))
+          .whenData((RouteDetailDto route) => route.shown),
+    TripRouteKey() =>
+      ref
+          .watch(tripRouteGeometryProvider(key))
           .whenData((RouteDetailDto route) => route.shown),
     GpxPreviewKey(:final String previewId) =>
       ref
@@ -39,11 +48,19 @@ final routeColorModeProvider = StateProvider.autoDispose
     );
 
 /// Relit le tracé de [key] à sa source — le « Réessayer » d'une carte ou d'un
-/// profil en échec.
+/// profil en échec. Pour une étape, c'est le lot de son voyage qui réessaie ce
+/// qui a échoué.
 void invalidateShownRoute(WidgetRef ref, TrackKey key) {
   switch (key) {
     case RouteKey():
       ref.invalidate(routeDetailProvider(key));
+    case TripRouteKey(:final String teamSlug, :final String tripSlug):
+      ref
+          .read(
+            tripTracksProvider(TripKey(teamSlug: teamSlug, tripSlug: tripSlug))
+                .notifier,
+          )
+          .retryFailed();
     case GpxPreviewKey(:final String previewId):
       ref.invalidate(gpxPreviewProvider(previewId));
   }
