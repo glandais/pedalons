@@ -70,12 +70,10 @@ final class RouteGenerator extends Module {
 
   // ── A refusal ──────────────────────────────────────────────────────────
 
-  /// Waits for the refusal block, at the head of the settings, and brings it into view.
-  Future<void> waitUntilRefused() async {
-    await $(keys.routeGenerator.error)
-        .waitUntilExists(timeout: const Duration(seconds: 30));
-    await scrolledUpTo(keys.routeGenerator.error);
-  }
+  /// Waits for the refusal block, at the head of the settings, and brings it into view: it comes
+  /// above the screen when the settings were scrolled (ledger `MOB-280`).
+  Future<void> waitUntilRefused() =>
+      scrolledFromEitherSide(keys.routeGenerator.error);
 
   bool refusalSays(String text) => shows(keys.routeGenerator.error, text);
 

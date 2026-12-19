@@ -63,7 +63,8 @@ Les échecs restants viennent surtout des tests, et changent d'un passage à l'a
 trois passages (50407714448, 50461863078 : 111 verts et 2 échecs, 50464983567 : lot 2 non compilé, 3 échecs ailleurs) :
 
 - **Un élément sorti d'un écran plus court** (l'encoche de l'émulateur y raccourcit les pages) : `calendar`,
-  `calendar_trip`, `route_retouch`, `team_reports`, `post_editor`, `ride_climbs`. `scrolledTo`
+  `calendar_trip`, `team_reports`, `post_editor`, `ride_climbs`, ainsi que `route_retouch` et `route_generator`, où la
+  personne non plus ne voit pas le message (`MOB-280`). `scrolledTo`
   (`patrol_test/modules/module.dart`) cherche maintenant aussi vers le haut.
 - **Une lecture trop tôt** : `routes_visibility`, `route_climbs`, et `rich_editor_table`, qui montre un vrai défaut de
   l'app (`MOB-279`).
