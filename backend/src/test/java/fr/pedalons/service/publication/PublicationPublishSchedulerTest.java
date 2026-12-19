@@ -9,12 +9,14 @@ import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.NotificationType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.repository.post.PostRepository;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.repository.trip.TripStageRepository;
+import fr.pedalons.util.NotificationTestData;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.test.junit.QuarkusTest;
@@ -23,6 +25,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +39,7 @@ class PublicationPublishSchedulerTest extends AbstractBaseTest {
   @Inject TripStageRepository tripStageRepository;
   @Inject TestDataService dataService;
   @Inject TestDataCleaner dataCleaner;
+  @Inject NotificationTestData notifications;
 
   private Team team;
   private User user;
@@ -245,6 +249,79 @@ class PublicationPublishSchedulerTest extends AbstractBaseTest {
     Post updated = postRepository.findById(post.getId());
     assertEquals(Status.PUBLISHED, updated.getStatus());
     assertEquals(publishAt, updated.getDateTime());
+  }
+
+  // ========== Modules switched off (API-287) ==========
+
+  /** A draft of a module switched off stays scheduled, then goes out once the module is back. */
+  @Test
+  void autoPublish_leavesTheDraftsOfASwitchedOffModuleScheduled() {
+    Instant publishAt = Instant.now().minusSeconds(3600).truncatedTo(ChronoUnit.MICROS);
+    Ride ride =
+        dataService.createRide(
+            team,
+            user,
+            "Sortie",
+            "sortie-off",
+            Instant.now().plusSeconds(86400),
+            Visibility.PUBLIC,
+            Status.DRAFT,
+            publishAt);
+    Trip trip =
+        dataService.createTrip(
+            team, user, "Voyage", Instant.now(), Visibility.PUBLIC, Status.DRAFT, publishAt);
+    Post post =
+        dataService.createPost(
+            team, user, "Billet", Instant.now(), Visibility.PUBLIC, Status.DRAFT, publishAt);
+    dataService.setTeamFeatureFlags(team, false, true, false, false, true);
+
+    publishScheduler.autoPublishPublications();
+
+    assertEquals(Status.DRAFT, rideRepository.findById(ride.getId()).getStatus());
+    assertEquals(publishAt, rideRepository.findById(ride.getId()).getPublishAt());
+    assertEquals(Status.DRAFT, tripRepository.findById(trip.getId()).getStatus());
+    assertEquals(Status.DRAFT, postRepository.findById(post.getId()).getStatus());
+
+    dataService.setTeamFeatureFlags(team, true, true, true, true, true);
+    publishScheduler.autoPublishPublications();
+
+    // The test thread's session still holds the drafts read above.
+    rideRepository.getEntityManager().clear();
+    assertEquals(Status.PUBLISHED, rideRepository.findById(ride.getId()).getStatus());
+    assertEquals(Status.PUBLISHED, tripRepository.findById(trip.getId()).getStatus());
+    assertEquals(Status.PUBLISHED, postRepository.findById(post.getId()).getStatus());
+  }
+
+  /**
+   * Published past {@code NOTIFY_GRACE}, a draft goes out without its notification; one just due
+   * is still announced (API-287).
+   */
+  @Test
+  void autoPublish_announcesOnlyTheDraftsWithinTheGrace() {
+    Instant late = Instant.now().minus(PublicationPublishScheduler.NOTIFY_GRACE).minusSeconds(60);
+    Instant due = Instant.now().minusSeconds(30);
+    Post latePost =
+        dataService.createPost(
+            team, user, "En retard", Instant.now(), Visibility.PUBLIC, Status.DRAFT, late);
+    Ride dueRide =
+        dataService.createRide(
+            team,
+            user,
+            "À l'heure",
+            "a-l-heure",
+            Instant.now().plusSeconds(86400),
+            Visibility.PUBLIC,
+            Status.DRAFT,
+            due);
+
+    publishScheduler.autoPublishPublications();
+
+    assertEquals(Status.PUBLISHED, postRepository.findById(latePost.getId()).getStatus());
+    assertEquals(Status.PUBLISHED, rideRepository.findById(dueRide.getId()).getStatus());
+    List<NotificationType> types =
+        notifications.events().stream().map(NotificationTestData.EventView::type).toList();
+    assertTrue(types.contains(NotificationType.RIDE_PUBLISHED), types.toString());
+    assertFalse(types.contains(NotificationType.POST_PUBLISHED), types.toString());
   }
 
   // ========== Trip Tests ==========
