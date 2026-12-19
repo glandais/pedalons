@@ -451,4 +451,20 @@ describe('WeatherCheckpointMarkers (WEB-116)', () => {
     show()
     expect(screen.queryByTestId('weather-rain-alert')).toBeNull()
   })
+
+  it('says « dès le départ », never « km 0 », for rain from the start (WEB-322)', () => {
+    show(
+      routeLeg({
+        rainAlert: {
+          probability: 55,
+          time: routeLeg().checkpoints[3].time,
+          distance: 0,
+          condition: 'SHOWERS',
+        },
+      })
+    )
+    expect(plain(screen.getByTestId('weather-rain-alert').getAttribute('aria-label'))).toBe(
+      'Averses probable (55 %) vers 10:00, dès le départ'
+    )
+  })
 })

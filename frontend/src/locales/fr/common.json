@@ -2761,6 +2761,7 @@
   "rides.weather.precipitationWithAmount": "Pluie {{probability}} % · {{amount}}",
   "rides.weather.rain.alert": "{{condition}} probable ({{probability}} %) vers {{time}}",
   "rides.weather.rain.alertAt": "{{condition}} probable ({{probability}} %) vers {{time}}, à {{distance}}",
+  "rides.weather.rain.alertAtStart": "{{condition}} probable ({{probability}} %) vers {{time}}, dès le départ",
   "rides.weather.rain.dry": "Pas de pluie attendue sur le parcours",
   "rides.weather.relativeWind.CROSS": "Vent de travers",
   "rides.weather.relativeWind.HEAD": "Vent de face",

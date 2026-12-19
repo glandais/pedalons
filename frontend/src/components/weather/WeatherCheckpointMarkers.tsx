@@ -22,7 +22,7 @@ import { useCheckpointSummary } from './useCheckpointSummary'
 import { useRouteLabels } from './useRouteLabels'
 import { isSnow, usePrecipitationLabels } from './usePrecipitationLabels'
 import { useWeatherLabels } from './useWeatherLabels'
-import { isKnownRelativeWind, rainAlertCondition } from './weatherDisplay'
+import { isKnownRelativeWind, isRainAtStart, rainAlertCondition } from './weatherDisplay'
 
 interface WeatherCheckpointMarkersProps {
   /** The tracks the map draws: a checkpoint is placed by its distance on them (chained). */
@@ -73,6 +73,7 @@ export function WeatherCheckpointMarkers({
   const { t } = useTranslation()
   const labels = useWeatherLabels()
   const route = useRouteLabels()
+  const { config } = useUnits()
   const passage = useRendezvousFormat(timezone)
   const summarize = useCheckpointSummary(timezone)
   const inContext = useInContext(context, timezone)
@@ -229,12 +230,18 @@ export function WeatherCheckpointMarkers({
         >
           <RainDrop
             label={inContext(
-              t('rides.weather.rain.alertAt', {
-                condition: labels.condition(rainAlertCondition(alert.condition)),
-                probability: alert.probability,
-                time: passage.formatTime(alert.time),
-                distance: route.marker(alert.distance ?? 0),
-              }),
+              isRainAtStart(alert.distance ?? 0, config.distanceMultiplier, 0)
+                ? t('rides.weather.rain.alertAtStart', {
+                    condition: labels.condition(rainAlertCondition(alert.condition)),
+                    probability: alert.probability,
+                    time: passage.formatTime(alert.time),
+                  })
+                : t('rides.weather.rain.alertAt', {
+                    condition: labels.condition(rainAlertCondition(alert.condition)),
+                    probability: alert.probability,
+                    time: passage.formatTime(alert.time),
+                    distance: route.marker(alert.distance ?? 0),
+                  }),
               alert.time
             )}
           />

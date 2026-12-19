@@ -2689,6 +2689,7 @@
   "rides.weather.precipitationWithAmount": "Rain {{probability}}% · {{amount}}",
   "rides.weather.rain.alert": "{{condition}} likely ({{probability}}%) around {{time}}",
   "rides.weather.rain.alertAt": "{{condition}} likely ({{probability}}%) around {{time}}, at {{distance}}",
+  "rides.weather.rain.alertAtStart": "{{condition}} likely ({{probability}}%) around {{time}}, from the start",
   "rides.weather.rain.dry": "No rain expected along the route",
   "rides.weather.relativeWind.CROSS": "Crosswind",
   "rides.weather.relativeWind.HEAD": "Headwind",

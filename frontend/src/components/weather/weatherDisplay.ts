@@ -192,3 +192,16 @@ export function exposureSections(segments: WindSegmentDto[], distance: number): 
       percent: ((segment.toDistance - segment.fromDistance) / total) * 100,
     }))
 }
+
+/**
+ * « Dès le départ »: a rain alert whose distance, rounded in the reader's unit, is zero (docs/LEDGER_*.md
+ * WEB-322, the app's rule, MOB-204). `decimals` is the rounding of the place being written: the tenth for
+ * a distance, none for a « km 15 » marker, so the sentence never says « à 0,0 km » or « km 0 ».
+ */
+export function isRainAtStart(
+  meters: number,
+  distanceMultiplier: number,
+  decimals: 0 | 1 = 1
+): boolean {
+  return meters * distanceMultiplier < (decimals === 0 ? 0.5 : 0.05)
+}

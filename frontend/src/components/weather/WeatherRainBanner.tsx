@@ -5,7 +5,7 @@ import type { WeatherRainAlertDto } from '@/api/dto'
 import { useUnits } from '@/hooks/useUnits'
 import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { useWeatherLabels } from './useWeatherLabels'
-import { rainAlertCondition } from './weatherDisplay'
+import { isRainAtStart, rainAlertCondition } from './weatherDisplay'
 
 interface WeatherRainBannerProps {
   rainAlert: WeatherRainAlertDto | undefined
@@ -19,7 +19,7 @@ interface WeatherRainBannerProps {
  */
 export function WeatherRainBanner({ rainAlert, timezone }: WeatherRainBannerProps) {
   const { t } = useTranslation()
-  const { distance } = useUnits()
+  const { distance, config } = useUnits()
   const { formatTime, isGuessedText } = useRendezvousFormat(timezone)
   const labels = useWeatherLabels()
 
@@ -38,12 +38,14 @@ export function WeatherRainBanner({ rainAlert, timezone }: WeatherRainBannerProp
     <Alert color="blue" variant="light" icon={<IconUmbrella size={18} aria-hidden />} p="xs">
       <span suppressHydrationWarning={isGuessedText}>
         {rainAlert.distance !== undefined
-          ? t('rides.weather.rain.alertAt', {
-              condition,
-              probability,
-              time,
-              distance: distance(rainAlert.distance),
-            })
+          ? isRainAtStart(rainAlert.distance, config.distanceMultiplier)
+            ? t('rides.weather.rain.alertAtStart', { condition, probability, time })
+            : t('rides.weather.rain.alertAt', {
+                condition,
+                probability,
+                time,
+                distance: distance(rainAlert.distance),
+              })
           : t('rides.weather.rain.alert', { condition, probability, time })}
       </span>
     </Alert>
