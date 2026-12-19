@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -541,7 +542,20 @@ public class NotificationTexts {
     // One pass, so a ride named "{team}" stays a ride named "{team}".
     return PLACEHOLDER
         .matcher(template)
-        .replaceAll(m -> Matcher.quoteReplacement(values.getOrDefault(m.group(1), m.group())));
+        .replaceAll(m -> {
+          String value = values.getOrDefault(m.group(1), m.group());
+          boolean endsSentence = m.end() < template.length() && template.charAt(m.end()) == '.';
+          return Matcher.quoteReplacement(
+              endsSentence && DATES.contains(m.group(1)) ? withoutFinalDot(value) : value);
+        });
+  }
+
+  /** The placeholders written by a date format, which may end on an abbreviated month: « déc. ». */
+  private static final Set<String> DATES = Set.of("end", "day", "date", "when", "soon");
+
+  /** « jusqu'au jeu. 31 déc. » closes its sentence with the abbreviation's own dot. */
+  private static String withoutFinalDot(String date) {
+    return date.endsWith(".") ? date.substring(0, date.length() - 1) : date;
   }
 
   Properties bundle(String language) {

@@ -244,6 +244,10 @@ class NotificationPhase5UnitTest {
     assertTrue(text.contains("Nouveau voyage publié, jusqu'au dim. 3 janv. 2027."), text);
     trip.setSubjectEndDate(java.time.LocalDate.parse("2026-12-30"));
     assertTrue(text(messages().forEvent(trip, SLACK, "en", null)).contains("until Wed, Dec 30."));
+    // « déc. » already ends on a dot: the sentence adds none.
+    String thisYear = text(messages().forEvent(trip, SLACK, "fr", null));
+    assertTrue(thisYear.contains("jusqu'au mer. 30 déc."), thisYear);
+    assertFalse(thisYear.contains("déc.."), thisYear);
   }
 
   @Test

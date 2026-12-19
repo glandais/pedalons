@@ -2253,7 +2253,7 @@
   "rideProgram.noTemplate.title": "No ride template",
   "rideProgram.notifications.created_one": "{{count}} draft created: choose its route in the table.",
   "rideProgram.notifications.created_other": "{{count}} drafts created: choose their routes in the table.",
-  "rideProgram.notifications.routeChosen": "“{{route}}”: route for {{group}}, {{date}}.",
+  "rideProgram.notifications.routeChosen": "“{{route}}”: route for {{group}}, {{date}}",
   "rideProgram.of": "Programme “{{name}}”",
   "rideProgram.panel.conflict": "The ride was changed in the meantime: nothing was overwritten. It has just been read again, choose the route again.",
   "rideProgram.panel.emptyHere": "No team route starts from this place. You can create one in the ride's sheet.",

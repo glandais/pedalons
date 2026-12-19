@@ -2314,7 +2314,7 @@
   "rideProgram.notifications.created_one": "{{count}} brouillon créé : choisissez son parcours dans le tableau.",
   "rideProgram.notifications.created_many": "{{count}} brouillons créés : choisissez leurs parcours dans le tableau.",
   "rideProgram.notifications.created_other": "{{count}} brouillons créés : choisissez leurs parcours dans le tableau.",
-  "rideProgram.notifications.routeChosen": "« {{route}} » : parcours de {{group}}, {{date}}.",
+  "rideProgram.notifications.routeChosen": "« {{route}} » : parcours de {{group}}, {{date}}",
   "rideProgram.of": "Programme « {{name}} »",
   "rideProgram.panel.conflict": "La sortie a été modifiée entre-temps : rien n'a été écrasé. Elle vient d'être relue, choisissez de nouveau le parcours.",
   "rideProgram.panel.emptyHere": "Aucun parcours de l'équipe ne part de ce lieu. Vous pouvez en créer un dans la feuille de la sortie.",
