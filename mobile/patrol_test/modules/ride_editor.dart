@@ -145,6 +145,18 @@ final class RideEditor extends Module {
     }
   }
 
+  /// Waits until no page shows the ride [name] any more: the page a link replaces is still built
+  /// while it slides away.
+  Future<void> waitUntilRideTitleIsGone(String name) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (shows(keys.ride.title, name)) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('the page of « $name » never left');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+  }
+
   bool get offersEdit => isShown(keys.rideManage.editButton);
 
   Future<void> openEditor() async {

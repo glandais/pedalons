@@ -63,6 +63,8 @@ void main() {
       await modules.home.waitUntilShown();
       await openLink($, Paths.ride(teamSlug, cancelledSlug));
       await modules.ride.waitUntilCancelled();
+      // The past ride's page slides away under the new one: read nothing until it has left.
+      await modules.rideEditor.waitUntilRideTitleIsGone(past['name'] as String);
       expect(modules.ride.title, cancelled['name']);
       expect(modules.ride.saysFinished, isFalse);
       await modules.ride.showGroup(cancelledGroup);

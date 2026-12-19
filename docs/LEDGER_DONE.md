@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1032 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
+Index des **1033 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -135,7 +135,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-152`](ledger/MOB/MOB-152.md) Mode « Météo » sur la carte d'une sortie à plusieurs groupes, pour le groupe où l'on est inscrit — 2026-11-13
 - [x] [`MOB-151`](ledger/MOB/MOB-151.md) Plugins Android qui appliquent encore le Kotlin Gradle Plugin — 2026-11-17
 - [x] [`MOB-150`](ledger/MOB/MOB-150.md) Flutter 3.50.0 : recette de l'upgrade, Hybrid Composition++ sur Android, captures Play refaites — 2026-11-13
-- [x] [`MOB-149`](ledger/MOB/MOB-149.md) Basculer l'app sur `material_ui` / `cupertino_ui`, `markdown_widget` repris dans le dépôt — en partie, le reste est ouvert
+- [x] [`MOB-149`](ledger/MOB/MOB-149.md) Basculer l'app sur `material_ui` / `cupertino_ui`, `markdown_widget` repris dans le dépôt — 2026-12-19
 - [x] [`MOB-148`](ledger/MOB/MOB-148.md) Fonds « Route » et « Gravel », et un interrupteur « Carte claire » en thème sombre, dans l'app — 2026-11-13
 - [x] [`MOB-147`](ledger/MOB/MOB-147.md) Version 1.2.0 : jeu de captures App Store refait, et le défilement vers la météo d'un groupe cale juste — 2026-11-13
 - [x] [`MOB-146`](ledger/MOB/MOB-146.md) Listes homogènes : recette sur appareil de `MOB-143` — 2026-12-08
