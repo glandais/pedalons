@@ -133,7 +133,7 @@ async function ensureMember(admin: AuthResponse, member: AuthResponse, teamSlug:
     const request: AddMemberRequest = { userId: member.user.id, role: 'MEMBER' }
     await expectOk(await api.post(`/api/teams/${teamSlug}/members`, { data: request }))
   } catch (e) {
-    if (!(e instanceof ApiError) || e.code !== 'ALREADY_REGISTERED') throw e
+    if (!(e instanceof ApiError) || e.code !== 'ALREADY_MEMBER') throw e
   } finally {
     await api.dispose()
   }
