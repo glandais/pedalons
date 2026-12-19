@@ -37,8 +37,8 @@ enum RideManageAction {
 ///
 /// Chaque geste suit le droit que le backend calcule pour **cette** sortie
 /// (`permissions`, docs/LEDGER_*.md MOB-137) : changer le statut demande
-/// `canEdit`, supprimer et restaurer `canDelete`. Signaler reste à tout le
-/// monde.
+/// `canEdit`, supprimer et restaurer `canDelete`. Signaler suit `canReport` : jamais
+/// sur sa propre sortie ni son propre voyage (ledger `API-256`).
 List<RideManageAction> rideManageActions(RideDto ride) {
   final bool edit = ride.permissions.canEdit;
   final bool delete = ride.permissions.canDelete;
@@ -59,7 +59,7 @@ List<RideManageAction> rideManageActions(RideDto ride) {
     if (edit && ride.status == Status.cancelled.json)
       RideManageAction.reinstate,
     if (delete) RideManageAction.delete,
-    RideManageAction.report,
+    if (ride.permissions.canReport == true) RideManageAction.report,
   ];
 }
 

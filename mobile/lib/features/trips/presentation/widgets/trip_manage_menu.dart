@@ -38,8 +38,8 @@ enum TripManageAction {
 ///
 /// Chaque geste suit le droit que le backend calcule pour **ce** voyage
 /// (`permissions`, docs/LEDGER_*.md MOB-137) : changer le statut demande
-/// `canEdit`, supprimer et restaurer `canDelete`. Signaler reste à tout le
-/// monde.
+/// `canEdit`, supprimer et restaurer `canDelete`. Signaler suit `canReport` : jamais
+/// sur sa propre sortie ni son propre voyage (ledger `API-256`).
 List<TripManageAction> tripManageActions(TripDto trip) {
   final bool edit = trip.permissions.canEdit;
   final bool delete = trip.permissions.canDelete;
@@ -60,7 +60,7 @@ List<TripManageAction> tripManageActions(TripDto trip) {
     if (edit && trip.status == Status.cancelled.json)
       TripManageAction.reinstate,
     if (delete) TripManageAction.delete,
-    TripManageAction.report,
+    if (trip.permissions.canReport == true) TripManageAction.report,
   ];
 }
 

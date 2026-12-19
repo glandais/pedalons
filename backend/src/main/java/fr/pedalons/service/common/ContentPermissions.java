@@ -146,7 +146,14 @@ public final class ContentPermissions {
                 && (!detail || ride.hasGroupStillToLeave(Instant.now()))
                 && participate;
         yield new ContentPermissionsDto(
-            write, write, register, comment, members, visibilities(entity), indexable);
+            write,
+            write,
+            register,
+            comment,
+            members,
+            participate && notOwn(entity),
+            visibilities(entity),
+            indexable);
       }
       case Trip trip -> {
         boolean write = (admin || TripAccessChecker.canWrite(team, role)) && content;
@@ -157,13 +164,20 @@ public final class ContentPermissions {
                 && (!detail || !trip.isFinished(Instant.now()))
                 && participate;
         yield new ContentPermissionsDto(
-            write, write, register, comment, members, visibilities(entity), indexable);
+            write,
+            write,
+            register,
+            comment,
+            members,
+            participate && notOwn(entity),
+            visibilities(entity),
+            indexable);
       }
       case TripStage stage -> {
         // Written through its trip (TripAccessChecker.UPDATE): the stage's own checker grants READ
         // only, and no endpoint asks it for more. No visibility of its own: it has its trip's.
         boolean write = (admin || TripAccessChecker.canWrite(team, role)) && content;
-        yield new ContentPermissionsDto(write, write, null, comment, null, null, indexable);
+        yield new ContentPermissionsDto(write, write, null, comment, null, null, null, indexable);
       }
       case Route route -> {
         boolean write = (admin || RouteAccessChecker.canWrite(team, role)) && content;
@@ -175,13 +189,14 @@ public final class ContentPermissions {
             null,
             comment,
             null,
+            null,
             write ? visibilities(route) : teamVisibilities(route),
             indexable);
       }
       case Post post -> {
         boolean write = (admin || PostAccessChecker.canWrite(team, role)) && content;
         yield new ContentPermissionsDto(
-            write, write, null, comment, null, visibilities(post), indexable);
+            write, write, null, comment, null, null, visibilities(post), indexable);
       }
       case TeamPage page -> {
         boolean write =
@@ -189,7 +204,14 @@ public final class ContentPermissions {
         // The about page is written through PUT team, which never changes its visibility.
         boolean about = page.isAboutPage();
         yield new ContentPermissionsDto(
-            write, write && !about, null, null, null, about ? null : visibilities(page), indexable);
+            write,
+            write && !about,
+            null,
+            null,
+            null,
+            null,
+            about ? null : visibilities(page),
+            indexable);
       }
       case Ad ad -> {
         // Every write on an ad needs PARTICIPATE, the author's branch included (docs/LEDGER_*.md
@@ -198,11 +220,22 @@ public final class ContentPermissions {
             (admin || AdAccessChecker.canWrite(team, role, ad, caller.userId(), caller.scopes()))
                 && participate;
         yield new ContentPermissionsDto(
-            write, write, null, null, null, visibilities(ad), indexable);
+            write, write, null, null, null, null, visibilities(ad), indexable);
       }
       default ->
           throw new IllegalArgumentException(entity.getEntityType() + " has no permissions block");
     };
+  }
+
+  /**
+   * Whether the caller is someone other than the author of {@code entity}: signed in and not its
+   * author, the rule {@code ReportService} applies ({@code REPORT_SELF}); {@code canReport} adds the
+   * scope {@code participate} of {@code POST /api/reports}. Read off the author's id, which the lazy
+   * {@code createdBy} reference carries without a query.
+   */
+  private boolean notOwn(TeamEntity entity) {
+    Long me = caller.userId();
+    return me != null && !me.equals(entity.getCreatedBy().getId());
   }
 
   /**

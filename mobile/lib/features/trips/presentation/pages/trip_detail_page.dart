@@ -675,22 +675,23 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
             // Le voyage d'une étape se partage à son adresse nue.
             onPressed: () => _share(context, _hasBar ? view : null),
           ),
-          PdlAppBarAction(
-            key: keys.trip.moreButton,
-            icon: PdlIcons.more,
-            semanticLabel: 'moderation.more'.tr(),
-            onPressed: tripHasManageActions(trip)
-                ? () => showTripManageMenu(context, ref, trip)
-                : () => showDetailModerationMenu(
-                    context,
-                    subject: ModerationSubject(
-                      teamSlug: trip.team.slug,
-                      type: ReportTargetType.trip,
-                      id: trip.id,
-                      teamName: trip.team.name,
+          if (tripHasManageActions(trip) || trip.permissions.canReport == true)
+            PdlAppBarAction(
+              key: keys.trip.moreButton,
+              icon: PdlIcons.more,
+              semanticLabel: 'moderation.more'.tr(),
+              onPressed: tripHasManageActions(trip)
+                  ? () => showTripManageMenu(context, ref, trip)
+                  : () => showDetailModerationMenu(
+                      context,
+                      subject: ModerationSubject(
+                        teamSlug: trip.team.slug,
+                        type: ReportTargetType.trip,
+                        id: trip.id,
+                        teamName: trip.team.name,
+                      ),
                     ),
-                  ),
-          ),
+            ),
         ],
       ),
       slivers: _singleStage != null

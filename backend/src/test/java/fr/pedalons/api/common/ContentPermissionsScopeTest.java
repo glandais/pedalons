@@ -112,6 +112,20 @@ class ContentPermissionsScopeTest extends AbstractResourceTest {
         .body("permissions.canComment", equalTo(true));
   }
 
+  @Test
+  void canReportFollowsTheParticipateScopeOfPostReports() {
+    Ride ride =
+        dataService.createRide(
+            team1, user1, "Report ride", "report-ride", Instant.now().plusSeconds(86400));
+    String path = "/api/teams/" + team1Slug + "/rides/" + ride.getSlug();
+
+    // POST /api/reports needs participate (docs/LEDGER_*.md API-256): a read-only token sees false.
+    get(user3, READ, path).body("permissions.canReport", equalTo(false));
+    get(user3, PARTICIPATE, path).body("permissions.canReport", equalTo(true));
+    // The author never, whatever the scopes (REPORT_SELF).
+    get(user1, TEAM_ADMIN, path).body("permissions.canReport", equalTo(false));
+  }
+
   // ==================== Route and post ====================
 
   @Test

@@ -623,22 +623,23 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
                 : 'rides.groupPage.share'.tr(),
             onPressed: () => _share(context, view),
           ),
-          PdlAppBarAction(
-            key: keys.ride.moreButton,
-            icon: PdlIcons.more,
-            semanticLabel: 'moderation.more'.tr(),
-            onPressed: rideHasManageActions(ride)
-                ? () => showRideManageMenu(context, ref, ride)
-                : () => showDetailModerationMenu(
-                    context,
-                    subject: ModerationSubject(
-                      teamSlug: ride.team.slug,
-                      type: ReportTargetType.ride,
-                      id: ride.id,
-                      teamName: ride.team.name,
+          if (rideHasManageActions(ride) || ride.permissions.canReport == true)
+            PdlAppBarAction(
+              key: keys.ride.moreButton,
+              icon: PdlIcons.more,
+              semanticLabel: 'moderation.more'.tr(),
+              onPressed: rideHasManageActions(ride)
+                  ? () => showRideManageMenu(context, ref, ride)
+                  : () => showDetailModerationMenu(
+                      context,
+                      subject: ModerationSubject(
+                        teamSlug: ride.team.slug,
+                        type: ReportTargetType.ride,
+                        id: ride.id,
+                        teamName: ride.team.name,
+                      ),
                     ),
-                  ),
-          ),
+            ),
         ],
       ),
       slivers: !multi

@@ -147,13 +147,29 @@ void main() {
 
     test('sans droit calculé, le signalement seul, quel que soit le rôle', () {
       final RideDto ride = fixtureRide().copyWith(
-        permissions: permissionsFor(member: true),
+        permissions: kNoPermissions.copyWith(canReport: true),
       );
       expect(rideManageActions(ride), <RideManageAction>[
         RideManageAction.report,
       ]);
       expect(rideHasManageActions(ride), isFalse);
       expect(rideManageActions(ride.copyWith(deleted: true)), isEmpty);
+    });
+
+    // Ledger `API-256` : jamais « Signaler » sur sa propre sortie.
+    test('sa propre sortie ne se signale pas', () {
+      final RideDto own = managed().copyWith(
+        permissions: organizer.copyWith(canReport: false),
+      );
+      expect(rideManageActions(own), <RideManageAction>[
+        RideManageAction.unpublish,
+        RideManageAction.cancel,
+        RideManageAction.delete,
+      ]);
+      final RideDto anonymous = fixtureRide().copyWith(
+        permissions: kNoPermissions,
+      );
+      expect(rideManageActions(anonymous), isEmpty);
     });
 
     test('canEdit sans canDelete : les statuts, pas la suppression', () {

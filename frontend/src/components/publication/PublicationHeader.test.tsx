@@ -17,8 +17,12 @@ vi.mock('react-i18next', async (importOriginal) => {
 vi.mock('@/components/common/ShareButton', () => ({
   ShareButton: () => <button type="button">Partager</button>,
 }))
+const reportMenu = vi.hoisted(() => ({ isOwn: undefined as boolean | undefined }))
 vi.mock('@/components/moderation/ContentActionsMenu', () => ({
-  ContentActionsMenu: () => null,
+  ContentActionsMenu: ({ isOwn }: { isOwn?: boolean }) => {
+    reportMenu.isOwn = isOwn
+    return null
+  },
 }))
 
 const media = { assets: {} } as unknown as MediaDto
@@ -38,7 +42,7 @@ const actions = (over: Partial<PublicationStatusActions>): PublicationStatusActi
   ...over,
 })
 
-function open(statusActions: PublicationStatusActions) {
+function open(statusActions: PublicationStatusActions, permissions?: { canReport?: boolean }) {
   render(
     <MantineProvider env="test">
       <QueryClientProvider client={new QueryClient()}>
@@ -54,6 +58,7 @@ function open(statusActions: PublicationStatusActions) {
               timezone: 'Europe/Paris',
               tags: [],
               team: { slug: 'club', name: 'Club' },
+              permissions,
             }}
             reportTargetType="RIDE"
             statusActions={statusActions}
@@ -89,5 +94,24 @@ describe('PublicationHeader organiser menu', () => {
     expect(screen.getByText('Supprimer')).toBeTruthy()
     expect(screen.queryByText('Supprimer définitivement')).toBeNull()
     expect(screen.queryByText('Restaurer')).toBeNull()
+  })
+})
+
+describe('PublicationHeader report action (API-256)', () => {
+  afterEach(cleanup)
+
+  it("treats the ride as one's own when the server says it cannot be reported", () => {
+    open(actions({}), { canReport: false })
+    expect(reportMenu.isOwn).toBe(true)
+  })
+
+  it('leaves « Signaler » to a reader the server allows to report', () => {
+    open(actions({}), { canReport: true })
+    expect(reportMenu.isOwn).toBe(false)
+  })
+
+  it('keeps « Signaler » when the server sends no permission block', () => {
+    open(actions({}))
+    expect(reportMenu.isOwn).toBe(false)
   })
 })

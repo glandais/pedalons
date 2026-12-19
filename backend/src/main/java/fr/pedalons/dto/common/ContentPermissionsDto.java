@@ -65,6 +65,15 @@ public record ContentPermissionsDto(
     @Nullable
         @Schema(
             description =
+                "Rides and trips only: whether the caller may report this content — signed in and"
+                    + " not its author, the server refusing a report of one's own content with"
+                    + " REPORT_SELF. False for an anonymous caller and for an application's token"
+                    + " without the participate scope. Never says who the author is. Absent on the"
+                    + " other types.")
+        Boolean canReport,
+    @Nullable
+        @Schema(
+            description =
                 "The visibilities this entity may be saved with, in the order of the Visibility"
                     + " enum; an editor hides its selector when there is only one. For a route used"
                     + " by a ride or a trip that is not TEAM (drafts included, deleted ones not),"

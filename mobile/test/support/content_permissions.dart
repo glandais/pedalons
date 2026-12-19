@@ -47,6 +47,7 @@ api.ContentPermissionsDto permissionsFor({
     canRegister: reads,
     canComment: reads,
     canSeeParticipants: reads,
+    canReport: true,
     allowedVisibilities: _all,
   );
 }

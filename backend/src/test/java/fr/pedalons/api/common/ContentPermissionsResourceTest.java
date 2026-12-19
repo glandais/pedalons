@@ -131,6 +131,8 @@ class ContentPermissionsResourceTest extends AbstractResourceTest {
     }
     if (type.equals("ride") || type.equals("trip")) {
       block.put("canSeeParticipants", belongs(caller));
+      // user1 wrote the rides and the trips; an anonymous caller cannot report.
+      block.put("canReport", caller != null && !USER1.equals(caller));
     }
     if (type.equals("ad")) {
       block.put("allowedVisibilities", TEAM_ONLY);

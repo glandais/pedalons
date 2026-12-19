@@ -28,6 +28,8 @@ interface PublicationHeaderProps {
     publishAt?: string
     tags: TagDto[]
     team: { slug: string; name: string }
+    /** `canReport` is false on one's own ride or trip (no author is sent to tell otherwise). */
+    permissions?: { canReport?: boolean }
   }
   reportTargetType: ReportTargetType
   /** The organiser's menu; null for a reader who may not edit. */
@@ -167,6 +169,7 @@ export function PublicationHeader({
           teamName={publication.team.name}
           targetType={reportTargetType}
           targetId={publication.id}
+          isOwn={publication.permissions?.canReport === false}
           onReported={() => navigate(paths.team(publication.team.slug))}
         />
       }

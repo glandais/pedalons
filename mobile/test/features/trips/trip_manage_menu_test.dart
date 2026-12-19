@@ -94,7 +94,9 @@ void main() {
     // Les droits viennent du bloc `permissions` du voyage, pas du
     // rôle (docs/LEDGER_*.md MOB-137).
     test('sans aucun droit : le signalement seul, et pas de « Gérer »', () {
-      final TripDto trip = _trip(permissions: kNoPermissions);
+      final TripDto trip = _trip(
+        permissions: kNoPermissions.copyWith(canReport: true),
+      );
       expect(tripManageActions(trip), <TripManageAction>[
         TripManageAction.report,
       ]);
@@ -103,7 +105,7 @@ void main() {
 
     test('canEdit sans canDelete : le statut, pas la suppression', () {
       final TripDto trip = _trip(
-        permissions: kNoPermissions.copyWith(canEdit: true),
+        permissions: kNoPermissions.copyWith(canEdit: true, canReport: true),
       );
       expect(tripManageActions(trip), <TripManageAction>[
         TripManageAction.unpublish,
@@ -112,6 +114,18 @@ void main() {
       ]);
       expect(tripHasManageActions(trip), isTrue);
     });
+  });
+
+  // Ledger `API-256` : jamais « Signaler » sur son propre voyage.
+  test('son propre voyage ne se signale pas', () {
+    final TripDto own = _trip(
+      permissions: permissionsFor(
+        member: true,
+        role: 'ORGANIZER',
+      ).copyWith(canReport: false),
+    );
+    expect(tripManageActions(own), isNot(contains(TripManageAction.report)));
+    expect(tripManageActions(own), contains(TripManageAction.delete));
   });
 
   group('la feuille', () {

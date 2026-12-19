@@ -175,6 +175,12 @@ class ContentPermissionsTest {
               block.canSeeParticipants(),
               "canSeeParticipants " + where);
           assertEquals(
+              type == EntityType.RIDE || type == EntityType.TRIP
+                  ? (Boolean) (caller != Caller.ANONYMOUS)
+                  : null,
+              block.canReport(),
+              "canReport " + where);
+          assertEquals(
               expectedVisibilities(type, kind),
               block.allowedVisibilities(),
               "allowedVisibilities " + where);
@@ -351,6 +357,27 @@ class ContentPermissionsTest {
       assertTrue(
           type == boolean.class || type == Boolean.class || type == List.class,
           component.getName() + " is " + type);
+    }
+  }
+
+  @Test
+  void canReport_isFalseOnOwnRideAndTrip_andNeverNamesTheAuthor() {
+    Team team = TeamKind.PUBLIC.build();
+    for (TeamEntity entity : entities(team)) {
+      if (entity.getEntityType() != EntityType.RIDE && entity.getEntityType() != EntityType.TRIP) {
+        continue;
+      }
+      CallerRoles author = new CallerRoles(AUTHOR_ID, false, Map.of(TEAM_ID, TeamRole.MEMBER));
+      assertEquals(
+          false, ContentPermissions.forList(author).of(entity).canReport(), entity.getSlug());
+      assertEquals(
+          true,
+          ContentPermissions.forList(Caller.OUTSIDER.roles()).of(entity).canReport(),
+          entity.getSlug());
+      assertEquals(
+          false,
+          ContentPermissions.forList(CallerRoles.ANONYMOUS).of(entity).canReport(),
+          entity.getSlug());
     }
   }
 }
