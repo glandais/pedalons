@@ -332,7 +332,13 @@ export function RoutePlannerField({
   }
 
   const backButton = (
-    <ActionIcon variant="subtle" size="lg" onClick={close} aria-label={t('actions.back')}>
+    // 44 px on a finger, like the bar's other buttons
+    <ActionIcon
+      variant="subtle"
+      size={isCoarse ? 'xl' : 'lg'}
+      onClick={close}
+      aria-label={t('actions.back')}
+    >
       <IconArrowLeft size={20} />
     </ActionIcon>
   )

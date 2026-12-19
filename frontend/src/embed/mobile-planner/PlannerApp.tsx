@@ -176,7 +176,7 @@ export function PlannerApp({ load }: { load: PlannerLoad }) {
           leading={
             <ActionIcon
               variant="subtle"
-              size="lg"
+              size="xl"
               onClick={() => post({ type: 'close', dirty: isDirty, pending })}
               aria-label={t('actions.back')}
             >
