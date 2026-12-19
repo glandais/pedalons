@@ -7,6 +7,7 @@ import * as zod from 'zod'
 export const JoinAndroidBetaResponse = zod
   .object({
     signedUp: zod.boolean().describe('Whether they asked to join it'),
+    linkSent: zod.boolean().describe('Whether the Play Store link was sent to them by e-mail'),
   })
   .describe("Where the current user stands with the Android app's closed test")
 
@@ -16,5 +17,6 @@ export const JoinAndroidBetaResponse = zod
 export const GetMyAndroidBetaResponse = zod
   .object({
     signedUp: zod.boolean().describe('Whether they asked to join it'),
+    linkSent: zod.boolean().describe('Whether the Play Store link was sent to them by e-mail'),
   })
   .describe("Where the current user stands with the Android app's closed test")

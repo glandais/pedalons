@@ -70,6 +70,12 @@ test('a member asks for the Android app, the team is told, and the admin sends t
     expect(text).toContain('https://play.google.com/apps/testing/fr.pedalons.mobile')
     await expect(row.getByRole('button', { name: 'Renvoyer le lien' })).toBeVisible()
     await expect(row).toContainText('Envoyé')
+
+    await page.reload()
+    await expect(page.getByRole('main').getByRole('link', { name: PLAY_BUTTON })).toHaveAttribute(
+      'href',
+      'https://play.google.com/store/apps/details?id=fr.pedalons.mobile'
+    )
   } finally {
     await adminContext.close()
   }

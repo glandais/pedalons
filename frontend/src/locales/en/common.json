@@ -374,6 +374,7 @@
   "analytics.optOut.title": "Audience measurement",
   "apps.androidBeta.failed": "The request could not be recorded. Try again in a moment.",
   "apps.androidBeta.hint": "The Android app is in testing on the Play Store. This button records your request: we add your account's e-mail address to the Google testers' group, then the link reaches you by e-mail.",
+  "apps.androidBeta.linkSent": "Your access to the test is open. First accept the test with the link you received by e-mail: until then, the Play Store page cannot be found.",
   "apps.androidBeta.signedUp.message": "Thank you! The Play Store link is sent to you by e-mail as soon as your access is open.",
   "apps.androidBeta.signedUp.title": "Request recorded",
   "apps.garmin.description": "Your teams' rides and routes on your Garmin Edge bike computer, ready to navigate.",

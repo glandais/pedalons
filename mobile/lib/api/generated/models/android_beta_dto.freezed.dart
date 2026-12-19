@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$AndroidBetaDto {
 
 /// Whether they asked to join it
- bool get signedUp;
+ bool get signedUp;/// Whether the Play Store link was sent to them by e-mail
+ bool get linkSent;
 /// Create a copy of AndroidBetaDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $AndroidBetaDtoCopyWith<AndroidBetaDto> get copyWith => _$AndroidBetaDtoCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as AndroidBetaDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AndroidBetaDto&&(identical(other.signedUp, _this.signedUp) || other.signedUp == _this.signedUp));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AndroidBetaDto&&(identical(other.signedUp, _this.signedUp) || other.signedUp == _this.signedUp)&&(identical(other.linkSent, _this.linkSent) || other.linkSent == _this.linkSent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AndroidBetaDto;
-  return Object.hash(runtimeType,_this.signedUp);
+  return Object.hash(runtimeType,_this.signedUp,_this.linkSent);
 }
 
 @override
 String toString() {
   final _this = this as AndroidBetaDto;
-  return 'AndroidBetaDto(signedUp: ${_this.signedUp})';
+  return 'AndroidBetaDto(signedUp: ${_this.signedUp}, linkSent: ${_this.linkSent})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $AndroidBetaDtoCopyWith<$Res>  {
   factory $AndroidBetaDtoCopyWith(AndroidBetaDto value, $Res Function(AndroidBetaDto) _then) = _$AndroidBetaDtoCopyWithImpl;
 @useResult
 $Res call({
- bool signedUp
+ bool signedUp, bool linkSent
 });
 
 
@@ -72,9 +73,10 @@ class _$AndroidBetaDtoCopyWithImpl<$Res>
 
 /// Create a copy of AndroidBetaDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? signedUp = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? signedUp = null,Object? linkSent = null,}) {
   return _then(AndroidBetaDto(
 signedUp: null == signedUp ? _self.signedUp : signedUp // ignore: cast_nullable_to_non_nullable
+as bool,linkSent: null == linkSent ? _self.linkSent : linkSent // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -160,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool signedUp)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool signedUp,  bool linkSent)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AndroidBetaDto() when $default != null:
-return $default(_that.signedUp);case _:
+return $default(_that.signedUp,_that.linkSent);case _:
   return orElse();
 
 }
@@ -181,10 +183,10 @@ return $default(_that.signedUp);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool signedUp)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool signedUp,  bool linkSent)  $default,) {final _that = this;
 switch (_that) {
 case _AndroidBetaDto():
-return $default(_that.signedUp);case _:
+return $default(_that.signedUp,_that.linkSent);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +203,10 @@ return $default(_that.signedUp);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool signedUp)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool signedUp,  bool linkSent)?  $default,) {final _that = this;
 switch (_that) {
 case _AndroidBetaDto() when $default != null:
-return $default(_that.signedUp);case _:
+return $default(_that.signedUp,_that.linkSent);case _:
   return null;
 
 }
@@ -216,11 +218,13 @@ return $default(_that.signedUp);case _:
 @JsonSerializable()
 
 class _AndroidBetaDto implements AndroidBetaDto {
-  const _AndroidBetaDto({required this.signedUp});
+  const _AndroidBetaDto({required this.signedUp, required this.linkSent});
   factory _AndroidBetaDto.fromJson(Map<String, dynamic> json) => _$AndroidBetaDtoFromJson(json);
 
 /// Whether they asked to join it
 @override final  bool signedUp;
+/// Whether the Play Store link was sent to them by e-mail
+@override final  bool linkSent;
 
 /// Create a copy of AndroidBetaDto
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AndroidBetaDto&&(identical(other.signedUp, signedUp) || other.signedUp == signedUp));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AndroidBetaDto&&(identical(other.signedUp, signedUp) || other.signedUp == signedUp)&&(identical(other.linkSent, linkSent) || other.linkSent == linkSent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,signedUp);
+    return Object.hash(runtimeType,signedUp,linkSent);
 }
 
 @override
 String toString() {
-    return 'AndroidBetaDto(signedUp: $signedUp)';
+    return 'AndroidBetaDto(signedUp: $signedUp, linkSent: $linkSent)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$AndroidBetaDtoCopyWith<$Res> implements $AndroidBetaDtoCo
   factory _$AndroidBetaDtoCopyWith(_AndroidBetaDto value, $Res Function(_AndroidBetaDto) _then) = __$AndroidBetaDtoCopyWithImpl;
 @override @useResult
 $Res call({
- bool signedUp
+ bool signedUp, bool linkSent
 });
 
 
@@ -274,9 +278,10 @@ class __$AndroidBetaDtoCopyWithImpl<$Res>
 
 /// Create a copy of AndroidBetaDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? signedUp = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? signedUp = null,Object? linkSent = null,}) {
   return _then(_AndroidBetaDto(
 signedUp: null == signedUp ? _self.signedUp : signedUp // ignore: cast_nullable_to_non_nullable
+as bool,linkSent: null == linkSent ? _self.linkSent : linkSent // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

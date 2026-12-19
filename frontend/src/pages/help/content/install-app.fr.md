@@ -22,7 +22,7 @@ L'application est en test sur le Play Store, avant sa sortie. Pour y participer,
 
 1. Connectez-vous, puis ouvrez la page **Applications**.
 2. Touchez **Télécharger sur le Play Store** : votre demande est enregistrée.
-3. Quand votre accès est ouvert, vous recevez un e-mail avec deux liens : acceptez d'abord de participer au test, puis installez l'application.
+3. Quand votre accès est ouvert, vous recevez un e-mail avec deux liens : acceptez d'abord de participer au test, puis installez l'application. Le lien d'installation se trouve aussi, dès ce moment, sur la page **Applications**.
 
 Si vous aviez installé l'application par un fichier APK, désinstallez-la d'abord.
 

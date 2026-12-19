@@ -38,7 +38,7 @@ public class AndroidBetaService {
   @Logged
   @Transactional
   public AndroidBetaDto mine() {
-    return new AndroidBetaDto(repository.findByUser(pedalonsContext.getUserId()).isPresent());
+    return stateOf(pedalonsContext.getUserId());
   }
 
   @Logged
@@ -48,7 +48,14 @@ public class AndroidBetaService {
     String language =
         user.getLanguage() != null ? user.getLanguage() : languageResolver.getLanguage();
     repository.insertIfAbsent(user.getId(), language, Instant.now());
-    return new AndroidBetaDto(true);
+    return stateOf(user.getId());
+  }
+
+  private AndroidBetaDto stateOf(Long userId) {
+    return repository
+        .findByUser(userId)
+        .map(signup -> new AndroidBetaDto(true, signup.getLinkSentAt() != null))
+        .orElseGet(() -> new AndroidBetaDto(false, false));
   }
 
   @Admin

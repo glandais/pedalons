@@ -374,6 +374,7 @@
   "analytics.optOut.title": "Mesure d'audience",
   "apps.androidBeta.failed": "La demande n'a pas pu être enregistrée. Réessayez dans un instant.",
   "apps.androidBeta.hint": "L'application Android est en test sur le Play Store. Ce bouton enregistre votre demande : nous ajoutons l'adresse e-mail de votre compte au groupe de test Google, puis le lien vous parvient par e-mail.",
+  "apps.androidBeta.linkSent": "Votre accès au test est ouvert. Acceptez d'abord le test avec le lien reçu par e-mail : sans cela, la page du Play Store reste introuvable.",
   "apps.androidBeta.signedUp.message": "Merci ! Le lien vers le Play Store vous est envoyé par e-mail dès que votre accès est ouvert.",
   "apps.androidBeta.signedUp.title": "Demande enregistrée",
   "apps.garmin.description": "Les sorties et les parcours de vos équipes sur votre compteur Garmin Edge, prêts pour la navigation.",

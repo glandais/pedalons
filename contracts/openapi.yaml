@@ -1369,10 +1369,14 @@ components:
       type: object
       required:
       - signedUp
+      - linkSent
       properties:
         signedUp:
           type: boolean
           description: Whether they asked to join it
+        linkSent:
+          type: boolean
+          description: Whether the Play Store link was sent to them by e-mail
     AndroidBetaGroupRequest:
       description: Whether the member is in the testers' Google group
       type: object
@@ -27926,7 +27930,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.13.0
+  version: 21.14.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

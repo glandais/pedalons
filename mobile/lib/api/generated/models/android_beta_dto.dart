@@ -13,6 +13,9 @@ abstract class AndroidBetaDto with _$AndroidBetaDto {
   const factory AndroidBetaDto({
     /// Whether they asked to join it
     required bool signedUp,
+
+    /// Whether the Play Store link was sent to them by e-mail
+    required bool linkSent,
   }) = _AndroidBetaDto;
 
   factory AndroidBetaDto.fromJson(Map<String, Object?> json) =>

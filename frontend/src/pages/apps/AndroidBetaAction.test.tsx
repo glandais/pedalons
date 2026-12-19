@@ -13,13 +13,15 @@ vi.mock('react-i18next', async () => {
 import { AppsPage } from './AppsPage'
 
 const calls: string[] = []
+let linkSent = false
 
 beforeEach(() => {
   calls.length = 0
+  linkSent = false
   AXIOS_INSTANCE.defaults.adapter = async (config) => {
     calls.push(`${config.method?.toUpperCase()} ${config.url}`)
     return {
-      data: { signedUp: config.method === 'post' },
+      data: { signedUp: linkSent || config.method === 'post', linkSent },
       status: 200,
       statusText: 'OK',
       headers: {},
@@ -56,5 +58,15 @@ describe('the Android beta on the apps page (docs/LEDGER_*.md API-299)', () => {
     await waitFor(() => expect(screen.getByText('Demande enregistrée')).toBeInTheDocument())
     expect(screen.queryByRole('button', { name: 'Télécharger sur le Play Store' })).toBeNull()
     expect(calls.filter((c) => c.startsWith('POST'))).toHaveLength(1)
+  })
+
+  it('once the link was sent, the button is the Play Store link', async () => {
+    linkSent = true
+    useAuthStore.setState({ isInitialized: true, isAuthenticated: true, accessToken: 'at' })
+    renderPage()
+    expect(
+      await screen.findByRole('link', { name: 'Télécharger sur le Play Store' })
+    ).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=fr.pedalons.mobile')
+    expect(screen.queryByText('Demande enregistrée')).toBeNull()
   })
 })

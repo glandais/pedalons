@@ -11,3 +11,10 @@ export const APP_STORE_URL: string = 'https://apps.apple.com/app/id6761760079'
  * beta (docs/LEDGER_*.md API-299).
  */
 export const PLAY_STORE_URL: string | null = null
+
+/**
+ * The same listing during the closed test: it opens only for a tester who accepted the test, so the
+ * apps page shows it only to a member who was sent the link (docs/LEDGER_*.md API-299).
+ */
+export const PLAY_STORE_BETA_URL =
+  'https://play.google.com/store/apps/details?id=fr.pedalons.mobile'

@@ -1394,11 +1394,15 @@
       "AndroidBetaDto" : {
         "description" : "Where the current user stands with the Android app's closed test",
         "type" : "object",
-        "required" : [ "signedUp" ],
+        "required" : [ "signedUp", "linkSent" ],
         "properties" : {
           "signedUp" : {
             "type" : "boolean",
             "description" : "Whether they asked to join it"
+          },
+          "linkSent" : {
+            "type" : "boolean",
+            "description" : "Whether the Play Store link was sent to them by e-mail"
           }
         }
       },
@@ -33054,7 +33058,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.13.0",
+    "version" : "21.14.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

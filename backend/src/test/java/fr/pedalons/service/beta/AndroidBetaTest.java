@@ -136,12 +136,16 @@ class AndroidBetaTest extends AbstractResourceTest {
 
     mailer.sendDue(ticked.plus(Duration.ofMinutes(59)));
     assertEquals(0, mailsToUser1());
+    asUser1().when().get(MINE).then().statusCode(200).body("linkSent", equalTo(false));
     mailer.sendDue(ticked.plus(Duration.ofMinutes(61)));
     mailer.sendDue(ticked.plus(Duration.ofMinutes(200)));
     assertEquals(1, mailsToUser1());
     String text = mailbox.getMailsSentTo(EMAIL1).getFirst().getText();
     assertTrue(text.contains(AndroidBetaMailer.STORE_URL), text);
     assertTrue(text.contains(AndroidBetaMailer.OPT_IN_URL), text);
+    // The apps page now shows the link, and asking again does not take it back.
+    asUser1().when().get(MINE).then().statusCode(200).body("linkSent", equalTo(true));
+    asUser1().when().post(MINE).then().statusCode(200).body("linkSent", equalTo(true));
 
     // Unticked then ticked again: the link already left, none is owed.
     tick(id, false);

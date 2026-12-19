@@ -22,7 +22,7 @@ The app is in testing on the Play Store, before its release. To take part, you n
 
 1. Sign in, then open the **Apps** page.
 2. Tap **Download on the Play Store**: your request is recorded.
-3. When your access is open, you receive an e-mail with two links: first agree to take part in the test, then install the app.
+3. When your access is open, you receive an e-mail with two links: first agree to take part in the test, then install the app. From then on, the install link is also on the **Apps** page.
 
 If you had installed the app from an APK file, uninstall it first.
 
