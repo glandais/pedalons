@@ -60,6 +60,7 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
 
   @InjectSpy ContentChanges contentChanges;
   @Inject ThumbnailBackfill backfill;
+  @Inject ThumbnailRequestWorker requestWorker;
   @Inject EntityManager entityManager;
 
   private final AtomicBoolean failing = new AtomicBoolean();
@@ -325,6 +326,17 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
   }
 
   @Test
+  void anOwnerAwaitingItsRequestedDrawing_isNotTakenByTheCatchUp() throws Exception {
+    Long id = oldRoute().getId();
+    sql("update team_entities set thumbnail_requested_at = clock_timestamp() where id = ?1", id);
+
+    assertEquals(0, backfill.pass(Instant.now()));
+
+    verifyRenders(0);
+    assertNull(state(id)[0]);
+  }
+
+  @Test
   void anOwnerWithoutThumbnails_isNotACandidate() throws Exception {
     dataService.createRoute(team1, user1, "Sans vignette");
 
@@ -364,6 +376,7 @@ class ThumbnailBackfillTest extends AbstractResourceTest {
             .extract()
             .path("slug");
 
+    requestWorker.processDue(Instant.now());
     verifyRenders(2);
     Long rideId =
         QuarkusTransaction.requiringNew()

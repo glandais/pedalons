@@ -291,7 +291,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     tagService.replaceTags(trip, request.tagIds());
     markCreatedRoutes(trip, team, creator, request, routes);
 
-    thumbnailService.generateTripThumbnails(trip);
+    thumbnailService.requestDraw(trip);
     notificationPublisher.publicationStatusChanged(trip, null, creator);
     contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.CREATED);
 
@@ -575,7 +575,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     tripRepository.persist(trip);
     SavedVersion.raise(tripRepository.getEntityManager(), trip, versionBeforeSave);
 
-    thumbnailService.refreshTripThumbnails(trip, previousThumbnailInput);
+    thumbnailService.requestTripThumbnails(trip, previousThumbnailInput);
     notificationPublisher.publicationStatusChanged(trip, previousStatus, user);
     contentChanges.emit(ChangeType.TRIP, trip.getId(), ChangeNature.EDITED);
 

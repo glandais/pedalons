@@ -130,6 +130,14 @@ public abstract class TeamEntity extends BaseEntity {
   @Column(name = "thumbnail_retry_at", updatable = false)
   private Instant thumbnailRetryAt;
 
+  /**
+   * Since when this ride or trip's thumbnails are asked to be drawn after its save answered
+   * (docs/LEDGER_*.md OPS-78); null when nothing is waiting. Native updates only, as above.
+   */
+  @Nullable
+  @Column(name = "thumbnail_requested_at", updatable = false)
+  private Instant thumbnailRequestedAt;
+
   public TeamEntity(
       User createdBy,
       Team team,

@@ -125,6 +125,7 @@ public class ThumbnailBackfillRepository {
                     "select t.id "
                         + BEHIND
                         + """
+                             and t.thumbnail_requested_at is null
                              and t.thumbnail_attempts < :maxAttempts
                              and (t.thumbnail_retry_at is null or t.thumbnail_retry_at <= :now)
                              and t.updated_at <= :quietSince
@@ -141,14 +142,123 @@ public class ThumbnailBackfillRepository {
       return null;
     }
     long id = rows.getFirst();
-    // The thumbnail rows too, in the same order as a save (owner, then assets): a save that took
-    // them first makes the claim wait instead of the two deadlocking
+    lockAssets(id);
+    return id;
+  }
+
+  /**
+   * The thumbnail rows of an entity, locked until the end of the transaction, in the same order as
+   * a save (owner, then assets): a save that took them first makes the claim wait instead of the
+   * two deadlocking. The entity's own row is not touched.
+   */
+  public void lockAssets(Long id) {
     entityManager
         .createNativeQuery(
             "select a.id from assets a where a.team_entity_id = :id for update", Long.class)
         .setParameter("id", id)
         .getResultList();
-    return id;
+  }
+
+  /**
+   * A save asks for the thumbnails of {@code id} to be drawn once it has answered (docs/LEDGER_*.md
+   * OPS-78): a new request, its failures forgotten. Runs in the save's transaction, so a rollback
+   * takes the request with it.
+   */
+  public void request(Long id) {
+    entityManager
+        .createNativeStatement(
+            """
+            update team_entities
+               set thumbnail_requested_at = clock_timestamp(),
+                   thumbnail_attempts = 0, thumbnail_retry_at = null
+             where id = :id
+            """)
+        .setParameter("id", id)
+        .execute();
+  }
+
+  /** A request taken up: the entity and the request it answers, to be cleared when drawn. */
+  public record Requested(long id, Timestamp seen) {}
+
+  /**
+   * Takes the most recent requested drawing not waiting for a retry, lease or failure, nor given
+   * up, and puts a lease on it: {@code thumbnail_retry_at} is pushed {@code lease} ahead, so that
+   * neither the other backend of a rolling deploy nor a later pass takes it while it is drawn, and
+   * a drawing that died is retaken once the lease is over. Short transaction: nothing is held while
+   * drawing.
+   */
+  public @Nullable Requested claimRequested(Instant now, int maxAttempts, Duration lease) {
+    var rows =
+        entityManager
+            .createNativeQuery(
+                """
+                select t.id, t.thumbnail_requested_at
+                  from team_entities t
+                  join teams tm on tm.id = t.team_id
+                 where t.thumbnail_requested_at is not null
+                   and t.deleted = false and tm.deleted = false
+                   and t.thumbnail_attempts < :maxAttempts
+                   and (t.thumbnail_retry_at is null or t.thumbnail_retry_at <= :now)
+                 order by t.thumbnail_requested_at desc, t.id desc
+                 limit 1
+                 for update of t skip locked
+                """,
+                Object[].class)
+            .setParameter("maxAttempts", maxAttempts)
+            .setParameter("now", Timestamp.from(now))
+            .getResultList();
+    if (rows.isEmpty()) {
+      return null;
+    }
+    Object[] row = rows.getFirst();
+    long id = ((Number) row[0]).longValue();
+    Timestamp seen = toTimestamp(row[1]);
+    entityManager
+        .createNativeStatement(
+            "update team_entities set thumbnail_retry_at = :until where id = :id")
+        .setParameter("until", Timestamp.from(now.plus(lease)))
+        .setParameter("id", id)
+        .execute();
+    return new Requested(id, seen);
+  }
+
+  /**
+   * The drawing answering the request {@code seen} is stored: clears it.
+   *
+   * @return false when a newer request replaced it meanwhile (nothing cleared)
+   */
+  public boolean clearRequest(Long id, Timestamp seen) {
+    return entityManager
+            .createNativeStatement(
+                """
+                update team_entities set thumbnail_requested_at = null
+                 where id = :id and thumbnail_requested_at = :seen
+                """)
+            .setParameter("id", id)
+            .setParameter("seen", seen)
+            .execute()
+        > 0;
+  }
+
+  /** The request still waiting for a drawing, null when none. For the tests. */
+  public @Nullable Timestamp requestedAt(Long id) {
+    var rows =
+        entityManager
+            .createNativeQuery(
+                "select thumbnail_requested_at from team_entities where id = :id", Object.class)
+            .setParameter("id", id)
+            .getResultList();
+    return rows.isEmpty() || rows.getFirst() == null ? null : toTimestamp(rows.getFirst());
+  }
+
+  private static Timestamp toTimestamp(Object value) {
+    return switch (value) {
+      case Timestamp t -> t;
+      case Instant i -> Timestamp.from(i);
+      case java.time.OffsetDateTime o -> Timestamp.from(o.toInstant());
+      case java.util.Date d -> new Timestamp(d.getTime());
+      default -> throw new IllegalStateException("Unexpected timestamp " + value.getClass());
+    };
   }
 
   /**
@@ -167,6 +277,26 @@ public class ThumbnailBackfillRepository {
             """)
         .setParameter("now", Timestamp.from(now))
         .setParameter("id", ownerId)
+        .execute();
+  }
+
+  /**
+   * As {@link #recordFailure}, for the drawing of a request: only if {@code seen} is still the
+   * request, so a newer save is not delayed by the failure of the drawing it replaced.
+   */
+  public void recordRequestFailure(Long ownerId, Timestamp seen, Instant now) {
+    entityManager
+        .createNativeStatement(
+            """
+            update team_entities
+               set thumbnail_retry_at = cast(:now as timestamptz)
+                     + least(interval '24 hours', interval '15 minutes' * power(2, thumbnail_attempts)),
+                   thumbnail_attempts = thumbnail_attempts + 1
+             where id = :id and thumbnail_requested_at = :seen
+            """)
+        .setParameter("now", Timestamp.from(now))
+        .setParameter("id", ownerId)
+        .setParameter("seen", seen)
         .execute();
   }
 

@@ -410,7 +410,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
       rideTemplateRepository.raiseNextNumber(team.getId(), TsidUtils.toLong(request.templateId()));
     }
 
-    thumbnailService.generateRideThumbnails(ride);
+    thumbnailService.requestDraw(ride);
     notificationPublisher.publicationStatusChanged(ride, null, creator);
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.CREATED);
     return ride;
@@ -698,7 +698,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     rideRepository.persist(ride);
     SavedVersion.raise(rideRepository.getEntityManager(), ride, versionBeforeSave);
 
-    thumbnailService.refreshRideThumbnails(ride, previousThumbnailInput);
+    thumbnailService.requestRideThumbnails(ride, previousThumbnailInput);
     notificationPublisher.publicationStatusChanged(ride, previousStatus, user);
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.EDITED);
     // Only a ride that stays published has riders to warn; the resolver compares the state before

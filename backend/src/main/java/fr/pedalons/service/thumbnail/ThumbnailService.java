@@ -8,10 +8,14 @@ import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
+import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.AssetType;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.thumbnail.ThumbnailBackfillRepository;
 import fr.pedalons.service.asset.AssetService;
+import fr.pedalons.service.change.ChangeNature;
+import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import io.github.glandais.elevation.CoordinatesElevation;
 import io.github.glandais.elevation.LatLonElevation;
 import io.github.glandais.engine.path.Path;
@@ -29,6 +33,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import org.hibernate.Hibernate;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
@@ -45,11 +50,15 @@ public class ThumbnailService {
 
   @Inject ThumbnailBackfillRepository backfillRepository;
 
+  @Inject ThumbnailRequestWake requestWake;
+
+  @Inject ContentChanges contentChanges;
+
   /**
    * What a ride's thumbnails are drawn from: its routes in drawing order, each with its tracks. A
    * track is never edited in place — a new GPX replaces the route's tracks with new rows — so their
    * ids change exactly when the geometry does. Read it before an edit, hand it to {@link
-   * #refreshRideThumbnails} after.
+   * #requestRideThumbnails} after.
    */
   public static List<List<Long>> rideInput(Ride ride) {
     return input(collectRideRoutes(ride));
@@ -61,24 +70,89 @@ public class ThumbnailService {
   }
 
   /**
-   * Redraws a ride's thumbnails only when what they are drawn from changed since {@code before}
-   * ({@link #rideInput}), or when they are missing — a render that failed last time is retried. A
-   * migration replay rewrites every ride with the same routes: drawing them again each time was its
-   * last cost (docs/LEDGER_*.md MIG-4).
+   * Asks for a ride's thumbnails to be drawn once the save has answered ({@code
+   * ThumbnailRequestWorker}, docs/LEDGER_*.md OPS-78), only when what they are drawn from changed
+   * since {@code before} ({@link #rideInput}), or when they are missing — a render that failed
+   * last time is retried. A migration replay rewrites every ride with the same routes: drawing them
+   * again each time was its last cost (MIG-4). Runs in the save's transaction: a rollback takes the
+   * request away. A ride left with no route has nothing to draw: stamped at once.
    */
-  public void refreshRideThumbnails(Ride ride, List<List<Long>> before) {
-    if (unchanged(ride, before, rideInput(ride), RIDE_TYPES)) {
+  public void requestRideThumbnails(Ride ride, List<List<Long>> before) {
+    List<List<Long>> after = rideInput(ride);
+    if (unchanged(ride, before, after, RIDE_TYPES) || awaited(ride, before, after)) {
       return;
     }
-    generateRideThumbnails(ride);
+    requestOrStamp(ride, after);
   }
 
-  /** {@link #refreshRideThumbnails} for a trip. */
-  public void refreshTripThumbnails(Trip trip, List<List<Long>> before) {
-    if (unchanged(trip, before, tripInput(trip), TRIP_TYPES)) {
+  /**
+   * Same routes, thumbnails still missing because the request of an earlier save is waiting and has
+   * not failed: that request draws the current routes already. Renewing it would roll back the
+   * drawing in progress (stale), and the sheet's autosave every 2 s would keep a new ride without a
+   * thumbnail for as long as someone types. A failed one is renewed: a save retries it at once.
+   */
+  private static boolean awaited(
+      TeamEntity entity, List<List<Long>> before, List<List<Long>> after) {
+    return before.equals(after)
+        && entity.getThumbnailRequestedAt() != null
+        && entity.getThumbnailAttempts() == 0;
+  }
+
+  /** {@link #requestRideThumbnails} for a trip. */
+  public void requestTripThumbnails(Trip trip, List<List<Long>> before) {
+    List<List<Long>> after = tripInput(trip);
+    if (unchanged(trip, before, after, TRIP_TYPES) || awaited(trip, before, after)) {
       return;
     }
-    generateTripThumbnails(trip);
+    requestOrStamp(trip, after);
+  }
+
+  /** Asks for the thumbnails of a ride or trip just created, persisted, to be drawn after the save. */
+  public void requestDraw(TeamEntity created) {
+    requestOrStamp(
+        created,
+        switch (created) {
+          case Ride ride -> rideInput(ride);
+          case Trip trip -> tripInput(trip);
+          default ->
+              throw new IllegalArgumentException(
+                  "No thumbnail request on " + created.getClass().getSimpleName());
+        });
+  }
+
+  private void requestOrStamp(TeamEntity entity, List<List<Long>> input) {
+    if (input.isEmpty()) {
+      // Nothing to draw and no call to static-map: stamped, as the drawing would
+      draw(entity, false, null);
+      return;
+    }
+    backfillRepository.request(entity.getId());
+    requestWake.afterCommit();
+  }
+
+  /**
+   * The drawing of a request, by {@code ThumbnailRequestWorker}: what the save used to do inline.
+   * A failed render leaves the entity without that thumbnail; a success stamps the version. The
+   * thumbnails are authored by the entity's creator, no one being signed in.
+   *
+   * @return whether both thumbnails were drawn (or there was nothing to draw)
+   */
+  public boolean drawRequested(TeamEntity owner) {
+    return draw(owner, false, owner.getCreatedBy());
+  }
+
+  /** Tells the clients the thumbnail of the entity changed (docs/LEDGER_*.md API-243). */
+  public void announce(TeamEntity entity) {
+    ChangeType type =
+        switch (Hibernate.unproxy(entity)) {
+          case Route r -> ChangeType.ROUTE;
+          case Ride r -> ChangeType.RIDE;
+          case Trip t -> ChangeType.TRIP;
+          default -> null;
+        };
+    if (type != null) {
+      contentChanges.emit(type, entity.getId(), ChangeNature.THUMBNAIL);
+    }
   }
 
   private static final Set<AssetType> RIDE_TYPES =
@@ -121,20 +195,12 @@ public class ThumbnailService {
     return input;
   }
 
-  public void generateRideThumbnails(Ride ride) {
-    draw(ride, false);
-  }
-
-  public void generateTripThumbnails(Trip trip) {
-    draw(trip, false);
-  }
-
   /**
    * Redraws a route's thumbnails from the track geometry already in the database — the GPX import
    * draws them from the parsed file ({@code GpxProcessingService}), this is for fixing them later.
    */
   public void generateRouteThumbnails(Route route) {
-    draw(route, false);
+    draw(route, false, null);
   }
 
   /**
@@ -162,7 +228,7 @@ public class ThumbnailService {
   }
 
   private boolean redraw(TeamEntity owner, boolean keepOnFailure) {
-    boolean drawn = draw(owner, keepOnFailure);
+    boolean drawn = draw(owner, keepOnFailure, null);
     // Drawn on the admin's request or by a job, but the entity's own thumbnail: keep the admin,
     // possibly from another domain, out of its creator's data export
     owner.getAssets().stream()
@@ -171,7 +237,7 @@ public class ThumbnailService {
     return drawn;
   }
 
-  private boolean draw(TeamEntity owner, boolean keepOnFailure) {
+  private boolean draw(TeamEntity owner, boolean keepOnFailure, @Nullable User creator) {
     return switch (owner) {
       case Route route ->
           generateThumbnails(
@@ -180,7 +246,8 @@ public class ThumbnailService {
               AssetType.ROUTE_THUMBNAIL_LIGHT,
               AssetType.ROUTE_THUMBNAIL_DARK,
               MapThumbnailRenderer.Palette.TRACK,
-              keepOnFailure);
+              keepOnFailure,
+              creator);
       case Ride ride ->
           generateThumbnails(
               ride,
@@ -188,7 +255,8 @@ public class ThumbnailService {
               AssetType.RIDE_THUMBNAIL_LIGHT,
               AssetType.RIDE_THUMBNAIL_DARK,
               MapThumbnailRenderer.Palette.MULTI_TRACK,
-              keepOnFailure);
+              keepOnFailure,
+              creator);
       case Trip trip ->
           generateThumbnails(
               trip,
@@ -196,7 +264,8 @@ public class ThumbnailService {
               AssetType.TRIP_THUMBNAIL_LIGHT,
               AssetType.TRIP_THUMBNAIL_DARK,
               MapThumbnailRenderer.Palette.MULTI_TRACK,
-              keepOnFailure);
+              keepOnFailure,
+              creator);
       default ->
           throw new IllegalArgumentException(
               "No thumbnail on " + owner.getClass().getSimpleName() + " " + owner.getId());
@@ -241,7 +310,8 @@ public class ThumbnailService {
       AssetType lightType,
       AssetType darkType,
       MapThumbnailRenderer.Palette palette,
-      boolean keepOnFailure) {
+      boolean keepOnFailure,
+      @Nullable User creator) {
     if (routes.isEmpty()) {
       // Nothing to draw, nothing left to redraw
       stamp(entity);
@@ -269,7 +339,7 @@ public class ThumbnailService {
 
     boolean drawn;
     if (keepOnFailure) {
-      drawn = generateThumbnailPair(entity, paths, palette, lightType, darkType);
+      drawn = generateThumbnailPair(entity, paths, palette, lightType, darkType, creator);
     } else {
       boolean light =
           generateThumbnail(
@@ -278,7 +348,8 @@ public class ThumbnailService {
               MapThumbnailRenderer.Tone.LIGHT,
               palette,
               lightType,
-              "thumbnail-light.webp");
+              "thumbnail-light.webp",
+              creator);
       boolean dark =
           generateThumbnail(
               entity,
@@ -286,7 +357,8 @@ public class ThumbnailService {
               MapThumbnailRenderer.Tone.DARK,
               palette,
               darkType,
-              "thumbnail-dark.webp");
+              "thumbnail-dark.webp",
+              creator);
       drawn = light && dark;
     }
     if (drawn) {
@@ -362,7 +434,8 @@ public class ThumbnailService {
       MapThumbnailRenderer.Tone tone,
       MapThumbnailRenderer.Palette palette,
       AssetType assetType,
-      String fileName) {
+      String fileName,
+      @Nullable User creator) {
     File rendered = null;
     File temp = null;
     long fileId = TSID.Factory.getTsid().toLong();
@@ -393,7 +466,7 @@ public class ThumbnailService {
       }
     }
     assetService.putStoredFile(
-        entity.getTeam(), entity, assetType, fileId, fileName, stored, false);
+        entity.getTeam(), entity, assetType, fileId, fileName, stored, false, creator);
     LOG.infov(
         "Generated {0} thumbnail for {1} {2}",
         tone, entity.getClass().getSimpleName(), entity.getId());
@@ -414,7 +487,8 @@ public class ThumbnailService {
       List<Path> paths,
       MapThumbnailRenderer.Palette palette,
       AssetType lightType,
-      AssetType darkType) {
+      AssetType darkType,
+      @Nullable User creator) {
     String owner = entity.getClass().getSimpleName() + " " + entity.getId();
     File light = null;
     File dark = null;
@@ -454,7 +528,7 @@ public class ThumbnailService {
     }
     for (Uploaded u : uploaded) {
       assetService.putStoredFile(
-          entity.getTeam(), entity, u.type(), u.fileId(), u.fileName(), u.stored(), false);
+          entity.getTeam(), entity, u.type(), u.fileId(), u.fileName(), u.stored(), false, creator);
     }
     LOG.infov("Redrawn thumbnails of {0}", owner);
     return true;

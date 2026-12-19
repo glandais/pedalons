@@ -351,7 +351,18 @@ public class AssetService {
       long fileId,
       String fileName,
       UploadedFile stored) {
-    User creator = pedalonsContext.getUser();
+    return persistAsset(team, owner, type, fileId, fileName, stored, pedalonsContext.getUser());
+  }
+
+  /** As above, with the author given: for what runs with no signed-in user (a drawing after the save). */
+  public Asset persistAsset(
+      Team team,
+      TeamEntity owner,
+      AssetType type,
+      long fileId,
+      String fileName,
+      UploadedFile stored,
+      User creator) {
     Asset asset = new Asset(creator, team, type, fileId, fileName, stored.contentType());
     asset.setTeamEntity(owner);
     asset.setFileSize(stored.size());
@@ -616,6 +627,22 @@ public class AssetService {
       String fileName,
       UploadedFile stored,
       boolean newContent) {
+    putStoredFile(team, owner, type, fileId, fileName, stored, newContent, null);
+  }
+
+  /**
+   * As above, a new row being authored by {@code creator} instead of the signed-in user (none, for
+   * a drawing after the save); null for the signed-in user.
+   */
+  public void putStoredFile(
+      Team team,
+      TeamEntity owner,
+      AssetType type,
+      long fileId,
+      String fileName,
+      UploadedFile stored,
+      boolean newContent,
+      @Nullable User creator) {
     List<Asset> existing =
         owner.getAssets().stream()
             .filter(a -> a.getType() == type)
@@ -629,7 +656,14 @@ public class AssetService {
         throw new IllegalStateException("putStoredFile needs an active transaction");
       }
       deleteUnlessCommitted(newKey);
-      persistAsset(team, owner, type, fileId, fileName, stored);
+      persistAsset(
+          team,
+          owner,
+          type,
+          fileId,
+          fileName,
+          stored,
+          creator != null ? creator : pedalonsContext.getUser());
       return;
     }
     replaceStoredFile(existing.get(0), fileId, stored, fileName, newContent);

@@ -55,6 +55,8 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
 
   @Inject AssetRepository assetRepository;
 
+  @Inject ThumbnailRequestWorker worker;
+
   private final Instant nextWeek = Instant.now().plus(7, ChronoUnit.DAYS);
 
   @Override
@@ -77,6 +79,11 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }
+  }
+
+  /** The save only asks (OPS-78); the wake-up being off in the tests, draw what was asked. */
+  private void drawRequested() {
+    worker.processDue(Instant.now());
   }
 
   private void verifyDraws(int count) throws Exception {
@@ -133,6 +140,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
             .statusCode(201)
             .extract()
             .as(RideDto.class);
+    drawRequested();
     verifyDraws(2);
     clearInvocations(renderer);
 
@@ -160,6 +168,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         .put("/api/teams/" + team1Slug + "/rides/" + created.getSlug())
         .then()
         .statusCode(200);
+    drawRequested();
     verify(renderer, never())
         .render(
             any(File.class),
@@ -177,6 +186,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         .put("/api/teams/" + team1Slug + "/rides/" + created.getSlug())
         .then()
         .statusCode(200);
+    drawRequested();
     verifyDraws(2);
   }
 
@@ -197,6 +207,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
             .statusCode(201)
             .extract()
             .path("slug");
+    drawRequested();
     verifyDraws(2);
     clearInvocations(renderer);
 
@@ -209,6 +220,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         .put("/api/teams/" + team1Slug + "/trips/" + slug)
         .then()
         .statusCode(200);
+    drawRequested();
     verify(renderer, never())
         .render(
             any(File.class),
@@ -225,6 +237,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         .put("/api/teams/" + team1Slug + "/trips/" + slug)
         .then()
         .statusCode(200);
+    drawRequested();
     verifyDraws(2);
   }
 
@@ -265,6 +278,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
             .statusCode(201)
             .extract()
             .as(RideDto.class);
+    drawRequested();
     Map<Long, Long> before = thumbnailFiles();
     assertEquals(2, before.size());
 
@@ -278,6 +292,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         .then()
         .statusCode(200);
 
+    drawRequested();
     Map<Long, Long> after = thumbnailFiles();
     assertEquals(before.keySet(), after.keySet(), "same asset rows");
     before.forEach((id, fileId) -> assertNotEquals(fileId, after.get(id), "new file for " + id));
@@ -300,6 +315,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
             .statusCode(201)
             .extract()
             .path("slug");
+    drawRequested();
     Map<Long, Long> before = thumbnailFiles();
     assertEquals(2, before.size());
 
@@ -313,6 +329,7 @@ class ThumbnailRefreshTest extends AbstractResourceTest {
         .then()
         .statusCode(200);
 
+    drawRequested();
     Map<Long, Long> after = thumbnailFiles();
     assertEquals(before.keySet(), after.keySet(), "same asset rows");
     before.forEach((id, fileId) -> assertNotEquals(fileId, after.get(id), "new file for " + id));

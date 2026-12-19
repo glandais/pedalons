@@ -1,14 +1,8 @@
 package fr.pedalons.service.thumbnail;
 
 import fr.pedalons.domain.common.TeamEntity;
-import fr.pedalons.domain.ride.Ride;
-import fr.pedalons.domain.route.Route;
-import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.repository.thumbnail.ThumbnailBackfillRepository;
 import fr.pedalons.repository.thumbnail.ThumbnailBackfillRepository.Remaining;
-import fr.pedalons.service.change.ChangeNature;
-import fr.pedalons.service.change.ChangeType;
-import fr.pedalons.service.change.ContentChanges;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -18,7 +12,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicReference;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
-import org.hibernate.Hibernate;
 import org.jboss.logging.Logger;
 
 /**
@@ -28,8 +21,10 @@ import org.jboss.logging.Logger;
  * OPS-71, API-223). Every minute, redraws the most recent entities first (what people see), under
  * a cap of {@code pedalons.thumbnails.backfill.per-hour} entities an hour per backend.
  *
- * <p>An entity edited in the last {@link #QUIET} is left for later, its own save may be redrawing
- * it. An entity is redrawn in a transaction of its own ({@link #TIMEOUT}), which first claims its row
+ * <p>An entity edited in the last {@link #QUIET} is left for later: the minute of a rolling deploy,
+ * when the previous release still draws at its saves, and {@code UserThumbnailsObserver}'s marks. An
+ * entity whose save asked for a drawing (docs/LEDGER_*.md OPS-78, {@code ThumbnailRequestWorker})
+ * is never taken here. An entity is redrawn in a transaction of its own ({@link #TIMEOUT}), which first claims its row
  * and its asset rows ({@code for
  * update skip locked}): the two backends of a rolling deploy never draw the same one, and no
  * transaction is held across the others' renders. The cap is per backend: during the minutes of a
@@ -67,11 +62,12 @@ public class ThumbnailBackfill {
   @Inject ThumbnailBackfillRepository repository;
   @Inject ThumbnailService thumbnailService;
   @Inject EntityManager entityManager;
-  @Inject ContentChanges contentChanges;
 
   /**
-   * An entity edited this recently is left for a later pass: its save may be redrawing the same
-   * thumbnails, and the two writing the same asset rows would fail one of them (optimistic lock).
+   * An entity edited this recently is left for a later pass: during a rolling deploy the previous
+   * release's save may be redrawing the same thumbnails inline, and the two writing the same asset
+   * rows would fail one of them (optimistic lock); {@code UserThumbnailsObserver} relies on it too.
+   * A save of this release asks for its drawing instead ({@code ThumbnailRequestWorker}).
    */
   static final Duration QUIET = Duration.ofMinutes(10);
 
@@ -155,24 +151,6 @@ public class ThumbnailBackfill {
     return redrawn;
   }
 
-  /**
-   * Tells the clients the thumbnail changed (docs/LEDGER_*.md API-243), in the redraw's own
-   * transaction. The synchronous drawing at a save announces nothing: the saving client already
-   * invalidates, and the save emits EDITED.
-   */
-  private void announce(TeamEntity entity) {
-    ChangeType type =
-        switch (Hibernate.unproxy(entity)) {
-          case Route r -> ChangeType.ROUTE;
-          case Ride r -> ChangeType.RIDE;
-          case Trip t -> ChangeType.TRIP;
-          default -> null;
-        };
-    if (type != null) {
-      contentChanges.emit(type, entity.getId(), ChangeNature.THUMBNAIL);
-    }
-  }
-
   private Step step(Instant now) {
     AtomicReference<Long> claimed = new AtomicReference<>();
     try {
@@ -187,7 +165,7 @@ public class ThumbnailBackfill {
             // Redrawn and stamped in this transaction; on a failure nothing was touched
             TeamEntity entity = entityManager.find(TeamEntity.class, id);
             if (thumbnailService.redrawKeepingOnFailure(entity)) {
-              announce(entity);
+              thumbnailService.announce(entity);
               return Step.REDRAWN;
             }
             repository.recordFailure(id, now);
