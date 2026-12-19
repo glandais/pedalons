@@ -1,7 +1,9 @@
 # Nommer une montée qui finit dans une station (`OPS-92`)
 
-> **État au 2026-12-19** : conception seule, rien n'est codé. Arbitré le même jour (§8) : le lot 0 se
-> fait, le nom est celui qu'OSM donne à la station, et le cas de Peyragudes se décide après le lot 0.
+> **État au 2026-12-19** : conception et lot 0 faits, rien n'est codé. Le lot 0 (§4.1) retrouve 8 ou 9 des
+> 12 arrivées en station des voyages mesurés, sans faux nom, mais seulement avec deux conditions ajoutées
+> après coup sur ces mêmes montées. Le critère fixé n'est donc pas atteint au sens strict : la suite attend
+> une décision de l'utilisateur (§8, point 4).
 
 Écrit le 19 décembre 2026. Suite de ledger `API-282`, qui a livré le nom d'après la ville ou le village
 au sommet et constaté que les stations ne pouvaient pas être nommées avec ce que rend osm-route-details
@@ -103,6 +105,68 @@ sont à réunir ; les 2 738 montées se rejouent depuis l'export déjà fait, à
 montées de plus de 100 m de dénivelé du jeu mesuré. En dessous, on écarte (`status: out`) et les
 stations restent « Montée N ».
 
+### 4.1 Résultat du lot 0 (2026-12-19)
+
+À la demande de l'utilisateur, la référence est ses propres voyages, et non une liste d'arrivées de
+course : les 2 738 montées des 304 étapes déjà mesurées. Le prototype est un script hors dépôt, pas un
+binaire du moteur. Il lit les stations, les pistes et les remontées des extraits Geofabrik des Alpes, de
+la France, de l'Espagne, d'Andorre et du Bade-Wurtemberg, filtrés par `osmium` (1 117 aires, 665
+relations `site=piste`, 11 236 remontées), et les revêtements stockés des traces. Données et scripts :
+`~/.cache/osm-route-details/lot0-ops92/`. Overpass a été abandonné en route : ses serveurs publics
+refusent l'usage automatisé et avaient rendu des lots sans aucune relation.
+
+Les voyages hors de ces extraits (îles Britanniques, Kirghizistan, Autriche hors Alpes) ne sont pas
+couverts.
+
+**Douze montées finissent vraiment dans une station** sans autre nom, à mon jugement : L'Alpe d'Huez,
+Mottarone, Pont d'Espagne, Superbagnères, Belchen, Montgenèvre, Rucas, Sappada, Font-Romeu Pyrénées
+2000, Schauinsland, Bielmonte et Peyragudes.
+
+**La règle du §6 seule ne suffit pas.** Sur les montées de plus de 100 m sans nom, elle en nomme 13 :
+9 justes, 2 fausses et 2 douteuses.
+
+- Les deux fausses montent au sommet du domaine, pas à la station : le Pic du Midi par la piste, dans
+  l'aire « Grand Tourmalet » (1 966 m de dénivelé), et le Plomb du Cantal dans l'aire « Le Lioran ». La
+  condition « point le plus haut de la trace dans la station » ne les écarte pas ; elle écarte bien une
+  bosse dans Grandvalira.
+- Les deux douteuses sont de petites montées qui entrent dans un bourg au pied des pistes (Scuol, 138 m ;
+  Münstertal-Wieden, 124 m).
+
+**Deux conditions de plus les écartent toutes les quatre**, trouvées sur ces mêmes montées :
+
+- le dernier kilomètre de la montée est goudronné (revêtement stocké, connu des seules traces HD) : une
+  arrivée en station se fait par la route, un sommet de domaine par une piste ;
+- la montée gagne au moins 150 m, au lieu de 100.
+
+Avec elles : **8 montées nommées juste sur 12, aucune fausse, aucune douteuse.** Les quatre perdues :
+
+| Montée | Pourquoi |
+|---|---|
+| Superbagnères | montée par la piste sur cette trace : écartée par la condition du goudron |
+| Schauinsland | nom double dans OSM (« Schauinsland - Hofsgrund ») |
+| Bielmonte | le haut est à 82 m hors du contour, et la station n'a pas de relation |
+| Peyragudes | le haut est au hameau, à 510 m du domaine |
+
+Une tolérance de 100 m autour du contour rattrape Bielmonte et rien d'autre sur ce jeu : 9 sur 12.
+
+**Noms lus** : « Mottarone », « Cauterets Pont d'Espagne », « Belchen », « Montgenèvre », « Sappada »,
+« Font-Romeu Pyrénées 2000 », « Rucaski » (la relation ; l'aire dit « Rucas di Bagnolo »), et « Alpe
+d'Huez » une fois « Grand Domaine » retiré.
+
+**Autres faits utiles au lot 1** :
+
+- Le Belchen n'a qu'une remontée : la condition « deux remontées » ne vaut que pour une station sans
+  contour.
+- Une station sort souvent deux fois, comme aire et comme relation, sous deux noms.
+- Les aires vont de 0,6 km² à 278 km² (« Dolomiti Superski »). L'Alpe d'Huez fait 58,8 km² : un plafond
+  de surface l'écarterait. Il vaut mieux prendre la plus petite station qui contient le haut que plafonner.
+- Sous 100 m de dénivelé, 3 montées sans nom tombent dans une empreinte, aucune n'est une arrivée.
+
+**Lecture au regard du critère** : il demandait 30 arrivées sur 40 (75 %) et aucun faux nom. On a 67 %,
+ou 75 % avec la tolérance de 100 m, et aucun faux nom, mais les deux conditions qui retirent les faux ont
+été réglées sur les 15 montées qu'elles jugent. Rien ne les valide sur d'autres parcours. Le gain est
+de 8 ou 9 noms sur 2 738 montées.
+
 ## 5. Lot 1 — osm-route-details (api 1.19)
 
 - **Extraction** (`ord-graph::named::extract_named`) : garder, pour une station, la géométrie au lieu
@@ -139,9 +203,11 @@ stations restent « Montée N ».
      remontée) ; un téléski seul ne nomme rien ;
   3. le haut est le point le plus haut de la trace dans l'intervalle, à 30 m près : une bosse sur la
      route qui traverse un domaine n'est pas l'arrivée ;
-  4. la montée gagne au moins 100 m ;
-  5. entre plusieurs stations, la plus petite ; au-delà d'une surface à fixer au lot 0, aucune
-     (« Dolomiti Superski », « Les 3 Vallées »).
+  4. la montée gagne au moins 150 m (100 m avant le lot 0) ;
+  5. son dernier kilomètre est goudronné, d'après le revêtement stocké (ajout du lot 0) ; sans
+     revêtement connu, pas de nom ;
+  6. entre plusieurs stations, la plus petite ; pas de plafond de surface (lot 0 : L'Alpe d'Huez fait
+     58,8 km²).
 - **Nom** (arbitré, §8) : le nom de la
   relation `site=piste` avant celui de l'aire, débarrassé d'un mot générique en tête ou en queue
   (« Station de », « Ski Park », « Grand Domaine ») ; un nom double ou d'une autre écriture ne nomme
@@ -169,3 +235,7 @@ Rendus par l'utilisateur le 2026-12-19.
    lieux habités à une empreinte.
 3. **Peyragudes et les stations sans domaine au sommet** : à décider après le lot 0, qui doit donc
    compter les arrivées de référence dans ce cas (le haut hors de toute empreinte, un hameau au sommet).
+4. **Après le lot 0, construire ou écarter ?** À décider. Pour : aucun faux nom, et les arrivées les plus
+   connues sont retrouvées. Contre : 8 ou 9 noms pour un changement de format du moteur, une
+   reconstruction de la planète et un rattrapage, avec des conditions réglées sur le jeu qui les juge.
+   Sur le point 3, le lot 0 compte un seul cas sur douze (Peyragudes).

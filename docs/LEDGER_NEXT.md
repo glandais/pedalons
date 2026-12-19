@@ -6,7 +6,7 @@ Index des **151 entrées ouvertes** et des 86 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-92 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+93 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (76) : ce qui reste à faire.
 
@@ -253,7 +253,7 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
-- [ ] **P3** [`OPS-92`](ledger/OPS/OPS-92.md) osm-route-details : emprise des stations de ski, pour nommer une montée qui y finit (M)
+- [ ] **P3** [`OPS-92`](ledger/OPS/OPS-92.md) osm-route-details : emprise des stations de ski, pour nommer une montée qui y finit (M) · *decision*
 
 ### Recette du backend en conditions réelles
 
@@ -451,6 +451,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
 - **P3** [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours
 - **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste
+- **P3** [`OPS-92`](ledger/OPS/OPS-92.md) osm-route-details : emprise des stations de ski, pour nommer une montée qui y finit
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
 - **P3** [`NOTIF-25`](ledger/NOTIF/NOTIF-25.md) Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe
 - **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
