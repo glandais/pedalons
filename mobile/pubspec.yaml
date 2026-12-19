@@ -82,8 +82,11 @@ dependencies:
   share_plus: ^13.3.1
   path_provider: ^2.1.6
 
-  # Markdown rendering
-  markdown_widget: ^2.3.2+6
+  # Markdown rendering. Vendored (local copy of markdown_widget 2.3.2+8, without its table of
+  # contents): the upstream package is dormant and still reads the SDK's deprecated Material,
+  # the blocker of the move to material_ui. Never re-add it from pub.dev (ledger MOB-149).
+  markdown_widget:
+    path: packages/markdown_widget
 
   # Fonts
   package_info_plus: ^10.2.2

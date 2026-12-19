@@ -1138,10 +1138,9 @@ packages:
   markdown_widget:
     dependency: "direct main"
     description:
-      name: markdown_widget
-      sha256: b52c13d3ee4d0e60c812e15b0593f142a3b8a2003cde1babb271d001a1dbdc1c
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/markdown_widget"
+      relative: true
+    source: path
     version: "2.3.2+8"
   mason_logger:
     dependency: transitive
@@ -1916,14 +1915,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
-  visibility_detector:
-    dependency: transitive
-    description:
-      name: visibility_detector
-      sha256: dd5cc11e13494f432d15939c3aa8ae76844c42b723398643ce9addb88a5ed420
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.4.0+2"
   vm_service:
     dependency: transitive
     description:

@@ -1,0 +1,16 @@
+name: markdown_widget
+description: Copie locale de markdown_widget 2.3.2+8 (rendu markdown), sans table des matières. Voir README.md.
+version: 2.3.2+8
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  markdown: ^7.2.1
+  highlight: ^0.7.0
+  flutter_highlight: ^0.7.0
+  # Lien par défaut (le rendu de l'app passe son propre onTap).
+  url_launcher: ^6.3.1

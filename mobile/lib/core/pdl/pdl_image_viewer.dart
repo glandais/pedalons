@@ -99,6 +99,17 @@ class _PdlImageViewerState extends State<PdlImageViewer> {
                   backgroundDecoration: const BoxDecoration(
                     color: Colors.transparent,
                   ),
+                  // Indicateurs du design system : ceux de photo_view lisent
+                  // `Theme` et `Icons.*` du SDK. Le Hero vit dans
+                  // `PhotoViewCore`, monté une fois l'image décodée : le
+                  // `loadingBuilder` n'y touche pas, donc le vol est intact.
+                  loadingBuilder: (BuildContext context, ImageChunkEvent? e) =>
+                      _ViewerLoading(event: e, color: c.onPrimary),
+                  errorBuilder: (
+                    BuildContext context,
+                    Object _,
+                    StackTrace? _,
+                  ) => _ViewerError(color: c.onPrimary),
                   heroAttributes: widget.heroTag == null
                       ? null
                       : PhotoViewHeroAttributes(tag: widget.heroTag!),
@@ -129,6 +140,54 @@ class _PdlImageViewerState extends State<PdlImageViewer> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Chargement : anneau clair sur le voile sombre, déterminé quand la taille
+/// totale est connue.
+class _ViewerLoading extends StatelessWidget {
+  const _ViewerLoading({required this.event, required this.color});
+
+  final ImageChunkEvent? event;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final int? expected = event?.expectedTotalBytes;
+    final int? loaded = event?.cumulativeBytesLoaded;
+    return Center(
+      child: SizedBox(
+        key: const ValueKey<String>('pdl-image-viewer-loading'),
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: color,
+          value: loaded != null && expected != null && expected > 0
+              ? loaded / expected
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// Échec de chargement : pictogramme « image cassée » clair sur le voile.
+class _ViewerError extends StatelessWidget {
+  const _ViewerError({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Icon(
+        PdlIcons.brokenImage,
+        key: const ValueKey<String>('pdl-image-viewer-error'),
+        color: color,
+        size: 40,
       ),
     );
   }
