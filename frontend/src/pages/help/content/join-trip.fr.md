@@ -4,7 +4,7 @@ L'inscription est réservée aux membres de l'équipe, et seulement si l'équipe
 
 1. Ouvrez le voyage depuis l'**Agenda** de l'équipe.
 2. Parcourez les **Étapes** : chacune a sa date, son parcours et, quand il est connu, sa météo. Touchez une étape pour la voir en détail (voir plus bas).
-3. Touchez **Rejoindre le voyage** sur le site, ou **Rejoindre** dans l'application, à droite de l'heure de départ.
+3. Touchez **Rejoindre le voyage** sur le site, ou **Rejoindre** dans l'application : à droite de l'heure de départ sous **Tous**, sous le nom du voyage quand vous regardez une étape.
 
 ![la page d'un voyage avec ses étapes et le bouton Rejoindre le voyage](join-trip-detail)
 
@@ -14,17 +14,17 @@ Le voyage n'a pas de nombre maximum de personnes ni de liste d'attente. Un voyag
 
 Votre inscription vaut pour toutes les étapes.
 
-Sur le site, quand le voyage a plusieurs étapes, une barre au-dessus du voyage propose **Tous** puis un bouton par étape, dans l'ordre du voyage, avec sa date et sa distance. Touchez une étape, dans la barre ou dans la liste, pour voir sur la même page son départ, ses lieux, ses chiffres, ses consignes et sa **Météo du parcours** ; touchez **Tous** pour revenir au voyage entier. Le voyage s'ouvre toujours sur **Tous**, et le lien d'une étape l'ouvre sur cette étape. Sur téléphone, la barre défile de côté. Un voyage d'une seule étape n'a pas de barre : sa carte, son profil et sa météo sont directement sur sa page. Dans l'application, une étape s'ouvre sur sa propre page.
+Quand le voyage a plusieurs étapes, une barre propose **Tous** puis un bouton par étape, dans l'ordre du voyage : avec sa date et sa distance sur le site, avec son numéro et son jour dans l'application, où elle reste en haut de l'écran quand vous faites défiler la page. Touchez une étape, dans la barre ou dans la liste, pour voir sur la même page son départ, ses lieux, ses chiffres, ses consignes et sa **Météo du parcours** ; touchez **Tous** pour revenir au voyage entier. Le voyage s'ouvre toujours sur **Tous**, et le lien d'une étape l'ouvre sur cette étape. Sur téléphone et dans l'application, la barre défile de côté. Un voyage d'une seule étape n'a pas de barre : sa carte, son profil et sa météo sont directement sur sa page.
 
-Sur le site, une seule carte suit votre choix. Sous **Tous**, chaque étape y a sa couleur, celle du trait à côté de son nom dans la barre et dans la liste ; quand une prévision existe, **Météo** et **Difficulté** colorent toutes les étapes à la fois. **Pente** et **Revêtement** ouvrent une étape dans ce mode : celle du jour pendant le voyage, sinon la première qui a un parcours. Sur une étape, la carte montre son tracé, coloré par la pente, et son profil ; les autres étapes se cochent dans la **Légende**.
+Une seule carte suit votre choix. Sous **Tous**, chaque étape y a sa couleur, celle du trait à côté de son nom dans la barre et dans la liste ; quand une prévision existe, **Météo** et **Difficulté** colorent toutes les étapes à la fois. **Pente** et **Revêtement** ouvrent une étape dans ce mode : celle du jour pendant le voyage, sinon la première qui a un parcours. Sur une étape, la carte montre son tracé, coloré par la pente, et son profil ; sur le site, les autres étapes se cochent dans la **Légende**. Une étape qui n'a pas encore de parcours dit **Parcours à venir** sous la carte.
 
-Sur grand écran, sous **Tous**, **Météo des étapes** compare les étapes, une ligne chacune, dès qu'une prévision existe. Touchez une ligne pour ouvrir l'étape sur sa météo. Voir [Lire la météo d'une sortie](/aide/lire-la-meteo-d-une-sortie).
+Sous **Tous**, sur grand écran pour le site et toujours dans l'application, **Météo des étapes** compare les étapes, une ligne chacune, dès qu'une prévision existe. Touchez une ligne pour ouvrir l'étape sur sa météo. Voir [Lire la météo d'une sortie](/aide/lire-la-meteo-d-une-sortie).
 
-Sur le site, le bouton **GPS** d'une étape est à côté de son nom quand vous la choisissez, dès qu'elle a un parcours, pour toute personne qui lit le voyage, même terminé ou annulé. Quand le voyage n'a qu'un parcours (une seule étape, ou aucune étape et son propre parcours), **GPS** est en haut de la page. Dans l'application, le bouton **GPS** d'une étape, dans la liste, n'apparaît que quand vous participez, que le voyage n'est pas annulé, que l'étape a un parcours et qu'elle n'est pas passée ; sur la page de l'étape, il est offert à toute personne qui lit le voyage. Voir [Envoyer un parcours vers un compteur](/aide/envoyer-un-parcours-vers-un-compteur).
+Sur le site, le bouton **GPS** d'une étape est à côté de son nom quand vous la choisissez, dès qu'elle a un parcours, pour toute personne qui lit le voyage, même terminé ou annulé. Quand le voyage n'a qu'un parcours (une seule étape, ou aucune étape et son propre parcours), **GPS** est en haut de la page. Dans l'application, **GPS** est en haut de l'écran, à côté du partage, avec les mêmes règles : il envoie le parcours de l'étape que vous regardez, ou celui du voyage quand il n'en a qu'un. Sous **Tous**, un voyage de plusieurs étapes n'a pas de bouton **GPS** : choisissez d'abord une étape. Voir [Envoyer un parcours vers un compteur](/aide/envoyer-un-parcours-vers-un-compteur).
 
 ![une étape d'un voyage auquel vous participez, avec son bouton GPS](join-trip-stages)
 
-Sur le site, chaque étape a son propre fil de commentaires, sous sa vue ; celui du voyage est sous **Tous**. Un lien mène de l'un à l'autre, et **Tous** liste les étapes déjà commentées.
+Chaque étape a son propre fil de commentaires, sous sa vue ; celui du voyage est sous **Tous**. Un lien mène de l'un à l'autre, et **Tous** liste les étapes déjà commentées.
 
 ## Les cols et montées du voyage
 
@@ -36,7 +36,7 @@ Touchez une montée, dans la carte de son étape ou sa marque sur le profil, pou
 
 Sur une étape, **Cols et montées** liste ses montées au bas de sa colonne, et la **Légende** de la carte propose la couche **Cols et montées**. Touchez une montée, dans la liste ou sur la carte, pour ouvrir son détail à la place de la colonne (sur téléphone, une feuille depuis le bas) ; voir [Trouver et lire un parcours](/aide/trouver-et-lire-un-parcours). L'adresse retient la montée ouverte.
 
-Dans l'application, le résumé et les montées de chaque étape s'affichent sous les étapes, sans le profil ; sur la page d'une étape, toucher une montée ouvre son détail.
+Dans l'application, sous **Tous**, le résumé et les montées de chaque étape s'affichent sous les étapes, sans le profil des étapes bout à bout : toucher une montée ouvre son étape sur le détail de cette montée. Sur une étape, **Cols et montées** est sous le profil, et toucher une montée ouvre son détail dans une feuille depuis le bas.
 
 ## Se désinscrire
 
@@ -59,7 +59,7 @@ Un message s'affiche (**Participation impossible** dans l'application). Touchez 
 
 ### Étape introuvable
 
-Le lien mène à une étape retirée du voyage. Sur le site, la page montre tout le voyage (sous **Tous** quand il a plusieurs étapes).
+Le lien mène à une étape retirée du voyage. La page montre tout le voyage (sous **Tous** quand il a plusieurs étapes).
 
 ### Le voyage a disparu de l'équipe
 

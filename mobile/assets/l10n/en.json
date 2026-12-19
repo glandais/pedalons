@@ -1483,7 +1483,7 @@
       "mapSharesAll": "Shares added up over all {count} stages",
       "mapSharesSome": "Shares added up over the stages with a forecast: {count} of {total}",
       "mapSharesOne": "Shares of the only stage with a forecast: {stage}",
-      "stagesTitle": "Stage weather",
+      "stagesTitle": "Weather by stage",
       "stagesCaption": "Each stage's weather, from its start to its finish"
     },
     "privateTeamBanner": "This trip belongs to a private team: only its members can register and see who takes part.",
