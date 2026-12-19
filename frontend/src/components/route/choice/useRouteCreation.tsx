@@ -80,6 +80,8 @@ export interface RouteCreation {
   nameOf(slug: string): string | undefined
   /** The routes made here that the server has not marked yet and that `slots` name: they go with the save. */
   unsentFor(slots: ReadonlyArray<{ routeSlug?: string }>): string[]
+  /** Every route made here that no save has carried, named by the form or not: the server knows none. */
+  neverSent(): string[]
   /** The save that carried `slugs` landed: the server marked them. */
   settle(slugs: readonly string[]): void
   /** The question about this route was answered: it is not asked again while the sheet stays open. */
@@ -303,6 +305,7 @@ export function useRouteCreation({
       const named = new Set(naming.map((slot) => slot.routeSlug))
       return [...unsent.current].filter((slug) => named.has(slug))
     },
+    neverSent: () => [...unsent.current],
     settle: (slugs) => slugs.forEach((slug) => unsent.current.delete(slug)),
     answered: (slug) => {
       answeredRef.current.add(slug)

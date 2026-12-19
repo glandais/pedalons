@@ -40,7 +40,7 @@ export function useSheetRouteRelease({
   host?: RouteHost
 }): {
   dialog: ReactNode
-  askAbout: (slugs: (string | undefined)[]) => Promise<void>
+  askAbout: (slugs: (string | undefined)[], options?: { withRemoved?: boolean }) => Promise<void>
   confirmSaved: (saved: readonly (string | undefined)[]) => Promise<void>
   whenAnswered: () => Promise<void>
   waiting: () => boolean
@@ -146,9 +146,14 @@ export function useSheetRouteRelease({
    * the ride is deleted (a draft) — the routes it still names and those removed from it and not
    * yet asked about: resolves once each is answered, at once when none is asked.
    */
-  const askAbout = async (slugs: (string | undefined)[]): Promise<void> => {
+  const askAbout = async (
+    slugs: (string | undefined)[],
+    // False when the entity stays as it was saved: it may still name what the form removed
+    { withRemoved = true }: { withRemoved?: boolean } = {}
+  ): Promise<void> => {
     await Promise.allSettled([...checking.current])
-    const candidatesNow = [...new Set([...slugs, ...candidates.current])].filter(
+    const removed = withRemoved ? [...candidates.current] : []
+    const candidatesNow = [...new Set([...slugs, ...removed])].filter(
       (slug): slug is string =>
         !!slug &&
         latest.current.creation.isCreatedHere(slug) &&

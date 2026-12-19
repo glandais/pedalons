@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Box, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { IconPlus } from '@tabler/icons-react'
-import { Status } from '@/api/dto'
 import type { RideDto, RideRequest } from '@/api/dto'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { useDraftSheet } from '@/components/common/draft/useDraftSheet'
 import { paths } from '@/config/paths'
 import { groupTitle } from '@/utils/groupTitle'
 import { SlugEditor } from '../../common/SlugEditor'
@@ -26,7 +26,7 @@ import { carryGroupIds, invalidFields, namedGroups } from './rideAutosave'
 import { RideSheetBlock } from './RideSheetBlock'
 import { RideSheetFooter } from './RideSheetFooter'
 import { SheetFinishField } from './SheetFinishField'
-import { useRideAutosave } from './useRideAutosave'
+import { RIDE_AUTOSAVE } from './useRideAutosave'
 import { useRecentFinishes } from './useRecentFinishes'
 import { useSheetReveal } from './useSheetReveal'
 import { useSheetRouteActions } from './useSheetRouteActions'
@@ -111,149 +111,42 @@ export function RideSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `form` changes on every render
   }, [inOrder, importing])
 
-  // Saving (WEB-253): a draft as it goes, a ride already out when asked; no `sheet`, the previous
-  // form's single « Enregistrer »
-  /** The questions about the routes the last save released (« Garder ce parcours ? »). */
-  const asking = useRef<Promise<void>>(Promise.resolve())
-  const mounted = useRef(true)
-  // The draft exists: its routes are the ride's, leaving asks nothing about them
-  const created = useRef(!!sheet.ride)
-  if (sheet.ride) created.current = true
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
-  const autosave = useRideAutosave({
+  // Saving (WEB-253): a draft as it goes, a ride already out when asked
+  const { ride: entity, ...persistence } = sheet
+  const { creation } = routes
+  const slugsOf = (list: RideRequest['groups']) => list.map((group) => group.routeSlug)
+  const life = useDraftSheet<RideRequest, RideDto>({
+    persistence: { ...persistence, entity },
     values: form.values,
     getValues: () => form.getValues(),
     valid: form.isValid(),
-    auto: sheet.mode === 'draft',
-    ride: sheet.ride,
-    // The routes made here and named by the groups sent go with the save: the server marks them
-    // as made for this ride (`createdRouteSlugs`), and `settle` only once it answered
-    save: async (request, ctx) => {
-      const slugs = routes.creation.unsentFor(request.groups)
-      const ride = await sheet.save(
-        slugs.length > 0 ? { ...request, createdRouteSlugs: slugs } : request,
-        ctx
-      )
-      routes.creation.settle(slugs)
-      return ride
+    ...RIDE_AUTOSAVE,
+    routes: {
+      unsent: (request) => creation.unsentFor(request.groups),
+      settle: creation.settle,
+      savedBy: (ride) => ride.groups.map((group) => group.routeSlug),
+      confirmSaved: routes.confirmSaved,
+      whenAnswered: routes.whenAnswered,
+      askAbout: routes.askAboutRoutes,
+      named: () => slugsOf(form.getValues().groups),
+      // Once the draft exists its routes are the ride's: leaving asks nothing about them
+      leftBehind: (exists) =>
+        exists
+          ? []
+          : slugsOf(form.getValues().groups).filter(
+              (slug) => !!slug && creation.isCreatedHere(slug) && creation.canDelete(slug)
+            ),
+      waiting: (exists) => !exists && routes.releaseWaiting(),
     },
-    onSaved: (ride: RideDto, sent, aligned) => {
+    onStored: (ride, sent) =>
       // The ids of the groups the server created go back in the form, or the next save makes them again
       carryGroupIds(sent.groups, ride.groups, form.getValues().groups).forEach((id, index) =>
         form.setFieldValue(`groups.${index}.id`, id)
-      )
-      // The removal of a route is saved: only now may « Le supprimer » delete it
-      asking.current = routes.confirmSaved(ride.groups.map((group) => group.routeSlug))
-      sheet.onSaved?.(ride, sent, aligned)
-    },
-    onCreated: (ride: RideDto) => {
-      created.current = true
-      // Left meanwhile (another form, another page): the address is no longer this sheet's to change
-      if (mounted.current) sheet.onCreated?.(ride)
-    },
-    onRefused: sheet.onRefused,
+      ),
+    onClose: onCancel,
   })
-  const onDirtyChange = sheet.onDirtyChange
-  useEffect(() => {
-    onDirtyChange?.(autosave.dirty)
-  }, [autosave.dirty, onDirtyChange])
-  // Gone (another page): nothing of this sheet is left to lose
-  const dirtyListener = useRef(onDirtyChange)
-  dirtyListener.current = onDirtyChange
-  useEffect(() => () => dirtyListener.current?.(false), [])
-  // Left before the draft exists (docs/LEDGER_*.md WEB-260): no draft deletion will ever ask about
-  // the routes made here, so the page's guard asks « Garder ce parcours ? » once leaving is decided
-  const leaving = useRef({ routes, groups })
-  leaving.current = { routes, groups }
-  const onLeaveQuestions = sheet.onLeaveQuestions
-  useEffect(() => {
-    onLeaveQuestions?.({
-      pending: () => {
-        if (created.current) return false
-        const { routes: here, groups: now } = leaving.current
-        return (
-          here.releaseWaiting() ||
-          now.some(
-            (group) =>
-              !!group.routeSlug &&
-              here.creation.isCreatedHere(group.routeSlug) &&
-              here.creation.canDelete(group.routeSlug)
-          )
-        )
-      },
-      run: async () => {
-        // Leaving: no draft may be created under the questions (it would name the routes asked about)
-        autosave.halt()
-        await autosave.whenIdle()
-        if (created.current) return
-        await leaving.current.routes.askAboutRoutes(
-          form.getValues().groups.map((group) => group.routeSlug)
-        )
-      },
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- told once; everything is read live
-  }, [onLeaveQuestions])
-  // « Fermer »: a draft saves what waits first, and says what is still not saved to the page's guard
-  const close = async () => {
-    if (sheet.mode === 'draft') {
-      autosave.flush()
-      await autosave.whenIdle()
-      onDirtyChange?.(autosave.unsaved())
-    }
-    onCancel()
-  }
-  const [publishing, setPublishing] = useState(false)
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-  const publish = async () => {
-    setPublishing(true)
-    const ride = await autosave.saveNow(
-      sheet.mode === 'draft' ? { status: Status.PUBLISHED } : undefined
-    )
-    // The page leaves with the publication, and would take the questions with it
-    if (ride) {
-      await asking.current
-      await routes.whenAnswered()
-    }
-    setPublishing(false)
-    if (ride) sheet.onPublished(ride)
-  }
-  const deleteDraft = async () => {
-    if (!sheet.ride) return
-    // Out of the way of the questions about the routes
-    setConfirmingDelete(false)
-    setDeleting(true)
-    try {
-      // The ride first: a route deleted while the ride still names it would break the ride that
-      // stays if the deletion fails (docs/LEDGER_*.md WEB-264)
-      try {
-        await sheet.onDeleteDraft()
-      } catch {
-        // Refused or failed (announced): the draft and its routes stay as they are
-        return
-      }
-      autosave.halt()
-      await routes.askAboutRoutes(groups.map((group) => group.routeSlug))
-      sheet.onDeleted?.()
-    } finally {
-      setDeleting(false)
-    }
-  }
-  // Renamed while a draft waits to be saved: it goes first, or its version would be stale
-  const changeSlug = onSlugChange
-    ? async (slug: string) => {
-        if (sheet.mode === 'draft') {
-          autosave.flush()
-          await autosave.whenIdle()
-        }
-        await onSlugChange(slug)
-      }
-    : undefined
+  const { autosave, publishing, deleting } = life
+  const changeSlug = life.renaming(onSlugChange)
   const upcoming = team.enableRoutes
     ? namedGroups(groups).filter((group) => !group.routeSlug).length
     : 0
@@ -394,22 +287,22 @@ export function RideSheet({
           groupsWithoutRoute={upcoming}
           busy={publishing || deleting}
           disabled={importing}
-          onPublish={() => void publish()}
+          onPublish={() => void life.publish()}
           onDiscard={() => {
             form.reset()
             form.clearErrors()
             setOpenGroup(null)
           }}
-          onDeleteDraft={() => setConfirmingDelete(true)}
+          onDeleteDraft={() => life.setConfirmingDelete(true)}
           onReload={sheet.onReload}
           onRetry={autosave.retry}
-          onClose={() => void close()}
+          onClose={() => void life.close()}
         />
         <ConfirmDialog
           testId="sheet-delete-dialog"
-          isOpen={confirmingDelete}
-          onClose={() => !deleting && setConfirmingDelete(false)}
-          onConfirm={() => void deleteDraft()}
+          isOpen={life.confirmingDelete}
+          onClose={() => !deleting && life.setConfirmingDelete(false)}
+          onConfirm={() => void life.deleteDraft()}
           title={t('rides.sheet.footer.deleteDraft')}
           message={t('rides.sheet.footer.deleteConfirm')}
           confirmText={t('actions.delete')}
