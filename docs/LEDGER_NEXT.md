@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **151 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **150 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-93 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+92 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (76) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (75) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -18,7 +18,6 @@ Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, puis par taille
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
-- **P1** [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK (S) · *recette*
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé · *recette*
@@ -27,8 +26,8 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
-- [ ] **P1** [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK (S) · *recette*
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
+- [ ] **P3** [`MOB-284`](ledger/MOB/MOB-284.md) Le rôle « mono » de l'app ne s'affiche jamais en chasse fixe sous un texte en Inter (S)
 - [ ] **P3** [`MOB-267`](ledger/MOB/MOB-267.md) Voyage dans l'app : une étape sans parcours prend une couleur de tracé, décalée du site (XS) · *recette*
 - [ ] **P3** [`MOB-265`](ledger/MOB/MOB-265.md) Fiche parcours à plusieurs pistes : réticule et km d'une montée dans le repère de sa piste (S) · *recette*
 - [ ] **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application (M) · *decision*
@@ -109,7 +108,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Modules d'une équipe : audit du 15 décembre 2026
 
-- [ ] **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes (S)
 - [ ] **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés (S) · *recette*
 - [ ] **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) (S) · *recette*
 
@@ -357,7 +355,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### À constater à la main (`recette`)
 
-- **P1** [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
@@ -464,7 +461,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
-- **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes
 - **P3** [`API-26`](ledger/API/API-26.md) Carte multi-entités `GET /api/map/features`
 - **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
@@ -516,7 +512,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
-- **P1** [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK
 - **P2** [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage
 - **P2** [`MOB-256`](ledger/MOB/MOB-256.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes

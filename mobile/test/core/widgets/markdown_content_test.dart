@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/models/asset_dto.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
+import 'package:pedalons/core/theme/pdl_typography.dart';
 import 'package:pedalons/core/widgets/authenticated_image.dart';
 import 'package:pedalons/core/widgets/markdown_content.dart';
 
@@ -228,5 +229,44 @@ void main() {
     expect(cell(1, 1), '8 h | 8 h 30');
     expect(cell(2, 0), 'B');
     expect(find.textContaining('\\', findRichText: true), findsNothing);
+  });
+
+  // docs/LEDGER_*.md MOB-283 : `markdown_widget` perdait le style du texte
+  // non coloré d'un bloc de code, celui du code en ligne, et donnait au corps
+  // d'un tableau le gras de ses en-têtes.
+  testWidgets('le code est en chasse fixe, le corps d\'un tableau sans gras', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      const MarkdownContent(
+        data:
+            '```\nbloc de code 12\n```\n\nDu `code en ligne`.\n\n'
+            '| Heure | Groupe |\n|---|---|\n| 8 h 30 | A |\n',
+      ),
+    );
+
+    final Map<String, TextStyle?> styles = <String, TextStyle?>{};
+    void read(InlineSpan span, TextStyle? inherited) {
+      if (span is! TextSpan) return;
+      final TextStyle? style = inherited?.merge(span.style) ?? span.style;
+      if (span.text != null) styles[span.text!.trim()] = style;
+      for (final InlineSpan child in span.children ?? const <InlineSpan>[]) {
+        read(child, style);
+      }
+    }
+
+    for (final RichText text in tester.widgetList<RichText>(
+      find.byType(RichText),
+    )) {
+      read(text.text, null);
+    }
+    final String mono = PdlTypography.monoFallback.first;
+    expect(styles['bloc de code']!.fontFamily, mono);
+    expect(styles['bloc de code']!.fontSize, 12);
+    expect(styles['code en ligne']!.fontFamily, mono);
+    expect(styles['Du']!.fontFamily, isNot(mono));
+    expect(styles['Heure']!.fontWeight, FontWeight.w600);
+    expect(styles['8 h 30']!.fontWeight, isNot(FontWeight.w600));
   });
 }

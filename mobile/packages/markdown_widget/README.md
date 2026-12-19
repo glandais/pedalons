@@ -26,5 +26,9 @@ On ne la ré-ajoute **jamais** depuis pub.dev ; le paquet se corrige ici.
 - Imports `package:flutter/material.dart` remplacés par `package:material_ui/material_ui.dart` (chaque
   fichier lit aussi `Theme`, `Colors` ou `Icons`) ; `widget_visitor.dart`, qui n'emploie que des widgets,
   passe de `cupertino.dart` à `package:flutter/widgets.dart`.
+- Trois styles de la configuration que l'amont perdait (ledger `MOB-283`) : `TBodyNode.style` lit
+  `bodyStyle` (il lisait `headerStyle`, le corps d'un tableau était en gras), et `CodeNode.style` applique
+  `CodeConfig` par-dessus le style du paragraphe (l'inverse effaçait la chasse fixe). Le troisième se
+  règle côté app : `PreConfig.styleNotMatched`, sans quoi le texte non coloré d'un bloc de code n'a aucun style.
 - Aucun reformatage : les sources restent identiques à l'amont, hors les retraits ci-dessus.
   `format.sh` ne parcourt que `lib`, `test` et `patrol_test`, il ne touche pas ce dossier.

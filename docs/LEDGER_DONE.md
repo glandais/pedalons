@@ -2,12 +2,14 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1007 entrées livrées**, et des 58 entrées encore ouvertes dont une part l'est.
+Index des **1011 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-283`](ledger/MOB/MOB-283.md) Markdown de l'app : code sans chasse fixe, corps de tableau en gras — 2026-12-19
+- [x] [`MOB-282`](ledger/MOB/MOB-282.md) App : un second lien e-mailé ouvert par-dessus le premier gardait l'état du premier — 2026-12-19
 - [x] [`MOB-281`](ledger/MOB/MOB-281.md) Éditeur de voyage de l'app : les étapes suivent le départ, constats sur les dates — 2026-12-19
 - [x] [`MOB-280`](ledger/MOB/MOB-280.md) Le refus du générateur ou de la retouche s'affiche hors de l'écran — 2026-12-19
 - [x] [`MOB-279`](ledger/MOB/MOB-279.md) Rouvrir l'éditeur d'une sortie juste après l'avoir enregistrée montre l'ancienne version — 2026-12-19
@@ -17,7 +19,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-275`](ledger/MOB/MOB-275.md) Carte d'un voyage dans l'app : textes du tracé partiel, bornes d'une étape décochée — 2026-12-18
 - [x] [`MOB-274`](ledger/MOB/MOB-274.md) Cartes de sortie et de voyage dans l'app : la météo disparaît dès le départ — 2026-12-18
 - [x] [`MOB-273`](ledger/MOB/MOB-273.md) Notification d'un commentaire d'étape : elle ouvre l'étape, pas le voyage — 2026-12-19
-- [x] [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK — en partie, le reste est ouvert
+- [x] [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK — 2026-12-19
 - [x] [`MOB-271`](ledger/MOB/MOB-271.md) Rouvrir une sortie juste après l'avoir enregistrée avec un tableau lève « RenderBox was not laid out » — 2026-12-18
 - [x] [`MOB-270`](ledger/MOB/MOB-270.md) Fichier reçu dépilé par un lien en attente de connexion — en partie, le reste est ouvert
 - [x] [`MOB-269`](ledger/MOB/MOB-269.md) Une espace s'ajoute après chaque lien dans le Markdown de l'app — 2026-12-18
@@ -293,7 +295,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-334`](ledger/WEB/WEB-334.md) Éditeur de parcours au téléphone : la page oscille et « Plus d'actions » sort de l'écran — 2026-12-15
 - [x] [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés — en partie, le reste est ouvert
 - [x] [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) — en partie, le reste est ouvert
-- [x] [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes — en partie, le reste est ouvert
+- [x] [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes — 2026-12-19
 - [x] [`WEB-330`](ledger/WEB/WEB-330.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en pop-up — 2026-12-16
 - [x] [`WEB-329`](ledger/WEB/WEB-329.md) Page d'un voyage : choisir une étape sans changer de page — 2026-12-16
 - [x] [`WEB-328`](ledger/WEB/WEB-328.md) Code commun des pages sortie et voyage (barre, vue choisie, carte, tableau météo) — 2026-12-16

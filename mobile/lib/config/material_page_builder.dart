@@ -30,3 +30,18 @@ MaterialPage<void> materialPageOf(GoRouterState state, Widget child) =>
       restorationId: state.pageKey.value,
       child: child,
     );
+
+/// Un écran neuf pour chaque requête du lien qui l'ouvre
+/// (docs/LEDGER_*.md MOB-282).
+///
+/// La page d'une route garde sa clé, donc son état, quand seule la requête de
+/// l'adresse change : un second lien e-mailé ouvert par-dessus le premier
+/// laissait « Ce lien est invalide » à l'écran, et une seconde demande OAuth ou
+/// un second QR étaient ignorés. Pour les écrans dont la requête porte ce
+/// qu'ils traitent (un jeton, un code, une demande) et qui la lisent une seule
+/// fois.
+GoRouterWidgetBuilder perQuery(GoRouterWidgetBuilder builder) =>
+    (BuildContext context, GoRouterState state) => KeyedSubtree(
+      key: ValueKey<String>(state.uri.query),
+      child: builder(context, state),
+    );

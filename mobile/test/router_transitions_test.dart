@@ -84,4 +84,54 @@ void main() {
     expect(find.text('b1'), findsNothing);
     expect(find.text('a'), findsOneWidget);
   });
+
+  // docs/LEDGER_*.md MOB-282 : un second lien e-mailé ouvert par-dessus le
+  // premier laissait à l'écran l'état du premier.
+  testWidgets('perQuery : un second lien de la même page repart de zéro, le '
+      'même lien garde son état', (WidgetTester tester) async {
+    final GoRouter router = GoRouter(
+      initialLocation: '/lien?token=a',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/lien',
+          pageBuilder: materialPage(
+            perQuery(
+              (_, GoRouterState s) =>
+                  _ReadOnce(token: s.uri.queryParameters['token']!),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(find.text('lu : a'), findsOneWidget);
+
+    final State<StatefulWidget> first = tester.state(find.byType(_ReadOnce));
+    router.go('/lien?token=a');
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(_ReadOnce)), same(first));
+
+    router.go('/lien?token=b');
+    await tester.pumpAndSettle();
+    expect(find.text('lu : b'), findsOneWidget);
+  });
+}
+
+/// Une page qui lit son jeton une seule fois, comme `VerifyEmailPage`.
+class _ReadOnce extends StatefulWidget {
+  const _ReadOnce({required this.token});
+
+  final String token;
+
+  @override
+  State<_ReadOnce> createState() => _ReadOnceState();
+}
+
+class _ReadOnceState extends State<_ReadOnce> {
+  late final String _read = widget.token;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(body: Text('lu : $_read'));
 }

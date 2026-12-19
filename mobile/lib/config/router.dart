@@ -1682,9 +1682,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       ..._perLocale(
         PathVariants.verifyEmail(),
-        (ctx, st) => VerifyEmailPage(
-          token: st.uri.queryParameters['token'],
-          site: st.uri.queryParameters['site'],
+        perQuery(
+          (ctx, st) => VerifyEmailPage(
+            token: st.uri.queryParameters['token'],
+            site: st.uri.queryParameters['site'],
+          ),
         ),
       ),
       ..._perLocale(
@@ -1695,30 +1697,38 @@ final routerProvider = Provider<GoRouter>((ref) {
       // s'ouvre avec ou sans session (docs/LEDGER_*.md MOB-179).
       ..._perLocale(
         PathVariants.invitation(),
-        (ctx, st) => InvitationPage(token: st.uri.queryParameters['token']),
+        perQuery(
+          (ctx, st) => InvitationPage(token: st.uri.queryParameters['token']),
+        ),
       ),
       ..._perLocale(
         PathVariants.resetPassword(),
-        (ctx, st) => ResetPasswordPage(
-          token: st.uri.queryParameters['token'] ?? '',
-          site: st.uri.queryParameters['site'],
+        perQuery(
+          (ctx, st) => ResetPasswordPage(
+            token: st.uri.queryParameters['token'] ?? '',
+            site: st.uri.queryParameters['site'],
+          ),
         ),
       ),
 
       // Device verification routes (brand names, no fr variants)
       ..._perLocale(
         PathVariants.deviceVerifyGarmin(),
-        (ctx, st) => DeviceVerifyPage(code: st.uri.queryParameters['code']),
+        perQuery(
+          (ctx, st) => DeviceVerifyPage(code: st.uri.queryParameters['code']),
+        ),
       ),
       ..._perLocale(
         PathVariants.deviceVerifyKaroo(),
-        (ctx, st) => DeviceVerifyPage(
-          code: st.uri.queryParameters['code'],
-          // The return of the Hammerhead OAuth (docs/LEDGER_*.md API-63).
-          hammerheadStep:
-              st.uri.queryParameters.containsKey('gps_connected') ||
-              st.uri.queryParameters.containsKey('gps_error'),
-          gpsError: st.uri.queryParameters['gps_error'],
+        perQuery(
+          (ctx, st) => DeviceVerifyPage(
+            code: st.uri.queryParameters['code'],
+            // The return of the Hammerhead OAuth (docs/LEDGER_*.md API-63).
+            hammerheadStep:
+                st.uri.queryParameters.containsKey('gps_connected') ||
+                st.uri.queryParameters.containsKey('gps_error'),
+            gpsError: st.uri.queryParameters['gps_error'],
+          ),
         ),
       ),
       // Le consentement OAuth d'une application externe (docs/LEDGER_*.md
@@ -1726,13 +1736,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       // session, le lien est gardé et rouvert après la connexion.
       ..._perLocale(
         PathVariants.oauthAuthorize(),
-        (ctx, st) => OAuthConsentPage(query: st.uri.queryParametersAll),
+        perQuery(
+          (ctx, st) => OAuthConsentPage(query: st.uri.queryParametersAll),
+        ),
       ),
       ..._perLocale(
         PathVariants.deviceHammerhead(),
-        (ctx, st) => DeviceVerifyPage(
-          hammerheadStep: true,
-          gpsError: st.uri.queryParameters['gps_error'],
+        perQuery(
+          (ctx, st) => DeviceVerifyPage(
+            hammerheadStep: true,
+            gpsError: st.uri.queryParameters['gps_error'],
+          ),
         ),
       ),
 
