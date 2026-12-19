@@ -186,11 +186,13 @@ la branche. **Aucun écran ne doit instancier `PdlMarkdownBody` directement.**
 | C5 | `PdlSheet` · `PdlSheetHandle` | `pdl_sheet.dart` |
 | C6 | `PdlFullSheet` | `pdl_full_sheet.dart` |
 | C8 | `PdlScreenScaffold` | `pdl_screen_scaffold.dart` |
-| C9 | `PdlStageRail` · `PdlStageRailItem` | `pdl_stage_rail.dart` |
 | C10 | `PdlPrevNextNav` · `PdlPrevNextTarget` | `pdl_prev_next_nav.dart` |
 
 C7, la feuille à crans `PdlDetentSheet`, a été retirée le 10 novembre 2026 : la fiche
 parcours, son seul écran, est devenue une page qui défile (ledger `MOB-134`).
+
+C9, le rail d'étapes, a été retiré le 19 décembre 2026 avec la page d'une
+étape : l'étape se choisit sur la page du voyage, par sa barre (ledger `MOB-261`).
 
 `PdlBottomTabs` **remplace** la `NavigationBar` provisoire de
 `core/adaptive/adaptive_scaffold.dart` ; la bascule vers `NavigationRail`
@@ -212,7 +214,7 @@ trois écrans qui appelaient encore la fonction Material en direct
 Trois écarts assumés de la vague C, documentés sur place :
 
 * **La hauteur des barres est un plancher, jamais un plafond** — 56 pour C1,
-  52 pour C2, 64 pour C9 et C10 : à 130 % d'agrandissement typographique une
+  52 pour C2, 64 pour C10 : à 130 % d'agrandissement typographique une
   hauteur figée rogne le libellé, c'est-à-dire la seule chose qui dit où l'on
   est. Seule C1, dont le contenu est une ligne unique, garde ses 56 px exacts.
 * **Le bas de C2 et de C4 emploie l'inset système réel** et non les 22 px de la

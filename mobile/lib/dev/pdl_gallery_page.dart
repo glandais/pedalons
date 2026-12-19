@@ -110,7 +110,6 @@ class _GalleryBodyState extends State<_GalleryBody> {
 
   // ── État des coquilles de la vague C ────────────────────────────────────
   int _tab = 1;
-  int _stage = 2;
   DateTime? _selectedDay;
   static final DateTime _demoToday = DateTime(2026, 7, 22);
 
@@ -1870,29 +1869,6 @@ class _GalleryBodyState extends State<_GalleryBody> {
                           ),
                 ),
               ),
-            ),
-          ],
-        ),
-
-        // ── C9 ────────────────────────────────────────────────────────────
-        _Block(
-          title: 'C9 · PdlStageRail',
-          padded: false,
-          children: <Widget>[
-            const _PaddedCaption(
-              'pastille active recentrée · troncature par graphèmes',
-            ),
-            PdlStageRail(
-              items: const <PdlStageRailItem>[
-                PdlStageRailItem(label: 'Aperçu'),
-                PdlStageRailItem(label: 'J1', sublabel: 'Saint-Étienne'),
-                PdlStageRailItem(label: 'J2', sublabel: 'Col de la Croix 🚴'),
-                PdlStageRailItem(label: 'J3', sublabel: 'Vallée du Rhône'),
-                PdlStageRailItem(label: 'J4', sublabel: 'Mont Ventoux'),
-                PdlStageRailItem(label: 'J5', sublabel: 'Retour par la Loire'),
-              ],
-              selectedIndex: _stage,
-              onSelected: (int i) => setState(() => _stage = i),
             ),
           ],
         ),

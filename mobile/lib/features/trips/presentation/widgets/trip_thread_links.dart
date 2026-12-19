@@ -13,8 +13,9 @@ import '../../providers/trip_detail_provider.dart';
 /// `TripThreadLinks` au site, `WEB-329`), posé au-dessus du fil montré :
 ///
 /// * sur la vue d'une étape ([stage]), « Ce fil est celui de l'étape. » et
-///   le lien vers le fil du voyage — rien quand on ne peut pas le lire
-///   (`TripDto.commentCount` absent) ;
+///   le lien vers le fil du voyage, avec son compte quand il en a, comme au
+///   site (« Commentaires du voyage (3) ») — rien quand on ne peut pas le
+///   lire (`TripDto.commentCount` absent) ;
 /// * sur « Tous » ([stage] nul), « Chaque étape a aussi son fil : » et un lien
 ///   par étape qui a des commentaires, « 2 · Morvan (3) » — rien sans aucune.
 ///
@@ -58,7 +59,13 @@ class TripThreadLinks extends StatelessWidget {
         if (stage != null)
           _link(
             key: keys.trip.tripThreadLink,
-            label: 'trips.comments.tripTitle'.tr(),
+            label: switch (trip.commentCount) {
+              final int count when count > 0 =>
+                'trips.comments.tripTitleCount'.tr(
+                  namedArgs: <String, String>{'count': '$count'},
+                ),
+              _ => 'trips.comments.tripTitle'.tr(),
+            },
             onPressed: () => onOpen(null),
           )
         else

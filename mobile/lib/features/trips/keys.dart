@@ -141,8 +141,9 @@ class TripDetailKeys {
   /// Le nom de l'étape, en tête de l'écran 25.
   final stageTitle = const _TripKey('stageTitle');
 
-  /// « Étape n sur N », le titre de la barre du haut de l'écran 25 (ledger
-  /// `MOB-134`, lot 11).
+  /// « Étape n sur N », le titre de la barre du haut de l'ancienne page d'une
+  /// étape, retirée (ledger `MOB-261`) : ne sert plus qu'aux tests Patrol,
+  /// repris au lot 7 du plan 2026-12-18-voyage-etapes-app.
   final stagePosition = const _TripKey('stagePosition');
 
   /// Les sections du détail d'une étape, dans l'ordre de la maquette
@@ -174,8 +175,9 @@ class TripDetailKeys {
   final stageStartPlaceLink = const _TripKey('stageStartPlaceLink');
   final stageEndPlaceLink = const _TripKey('stageEndPlaceLink');
 
-  /// Le rail d'étapes épinglé de l'écran 25. Ses pastilles portent leur rang
-  /// (`ValueKey<int>`, 0 pour « Aperçu ») : c'est `PdlStageRail` qui les pose.
+  /// L'ancien rail d'étapes de la page d'étape, retirée (ledger `MOB-261`) :
+  /// la clé ne sert plus qu'aux tests Patrol, repris au lot 7 du plan
+  /// 2026-12-18-voyage-etapes-app.
   final stageRail = const _TripKey('stageRail');
 
   /// L'interrupteur Étapes | Météo sous la carte d'ensemble du voyage : chaque

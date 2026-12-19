@@ -141,22 +141,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  group('PdlStageRail.truncate', () {
-    test('ne coupe pas un cluster de graphèmes', () {
-      // Un e + accent combinant : `substring(0, 5)` couperait entre les deux
-      // et rendrait un caractère de remplacement.
-      const String combining = 'Créteil-en-Brie';
-      expect(PdlStageRail.truncate(combining, 5), 'Créte…');
-
-      // Un emoji occupe deux unités UTF-16 : `substring` le couperait en deux.
-      expect(PdlStageRail.truncate('Col 🚴 raide', 5), 'Col 🚴…');
-    });
-
-    test('rend la chaîne telle quelle si elle tient', () {
-      expect(PdlStageRail.truncate('J1', 18), 'J1');
-    });
-  });
-
   testWidgets('PdlPrevNextNav disparaît sans voisins', (
     WidgetTester tester,
   ) async {

@@ -1074,7 +1074,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
   /// l'adresse nue comme à celle de l'étape : l'identité avec son inscription,
   /// les bandeaux, le panneau complet de l'étape, les consignes du voyage, les
   /// personnes, la Météo et le fil de l'étape, puis le fil du voyage — les
-  /// deux fils titrés.
+  /// deux fils titrés, et les deux descriptions aussi quand les deux sont là.
   List<Widget> _singleSlivers(
     BuildContext context,
     TripStageDto stage,
@@ -1088,6 +1088,8 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     final bool hasInstructions =
         trip.media.markdown.trim().isNotEmpty ||
         trip.media.assets.attachments.isNotEmpty;
+    // Les deux « Description » à l'écran : chacune dit la sienne.
+    final bool both = hasInstructions && _hasStageDescription(stage);
 
     return <Widget>[
       SliverToBoxAdapter(
@@ -1100,12 +1102,19 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
       ..._banners(context),
       ?_unknownBanner(),
       ?_gpsBanners(),
-      ..._stagePanel(context, stage, cursor),
+      ..._stagePanel(
+        context,
+        stage,
+        cursor,
+        descriptionTitle: both ? 'trips.descriptionStageTitle'.tr() : null,
+      ),
       if (hasInstructions)
         SliverToBoxAdapter(
           child: KeyedSubtree(
             key: keys.trip.descriptionSection,
-            child: _description(),
+            child: _description(
+              title: both ? 'trips.descriptionTripTitle'.tr() : null,
+            ),
           ),
         ),
       _participantsSliver(participation),
@@ -1119,19 +1128,19 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
   /// Le panneau d'une étape, sur sa vue comme sur le voyage d'une étape : son
   /// nom, son bloc de départ sans inscription ([StageDepartureBlock]), ses
   /// tuiles, « Parcours » (la carte du voyage, sur elle), « Parcours à
-  /// venir », sa description.
+  /// venir », sa description — titrée [descriptionTitle], « Description »
+  /// sinon.
   List<Widget> _stagePanel(
     BuildContext context,
     TripStageDto stage,
-    RouteCursorController? cursor,
-  ) {
+    RouteCursorController? cursor, {
+    String? descriptionTitle,
+  }) {
     final List<DetailStatTile> tiles = stageStatTiles(
       stage,
       ref.watch(unitSystemProvider),
     );
-    final bool hasDescription =
-        stage.media.markdown.trim().isNotEmpty ||
-        stage.media.assets.attachments.isNotEmpty;
+    final bool hasDescription = _hasStageDescription(stage);
 
     return <Widget>[
       SliverPadding(
@@ -1184,7 +1193,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
         SliverToBoxAdapter(
           child: KeyedSubtree(
             key: keys.trip.stageDescriptionSection,
-            child: _stageDescription(stage),
+            child: _stageDescription(stage, title: descriptionTitle),
           ),
         ),
     ];
@@ -1716,11 +1725,12 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
   }
 
   // ── Description ─────────────────────────────────────────────────────────
-  /// « Description » : le texte (`media.markdown`) puis les pièces jointes —
-  /// un voyage peut porter un road book sans une ligne de texte.
-  Widget _description() {
+  /// « Description » ([title] quand celle de l'étape est aussi à l'écran) :
+  /// le texte (`media.markdown`) puis les pièces jointes — un voyage peut
+  /// porter un road book sans une ligne de texte.
+  Widget _description({String? title}) {
     return DetailSection(
-      title: 'trips.description'.tr(),
+      title: title ?? 'trips.description'.tr(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -1736,11 +1746,17 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     );
   }
 
-  /// « Description » d'une étape : le texte puis les pièces jointes — une
-  /// étape peut porter une trace ou un plan sans une ligne de texte.
-  Widget _stageDescription(TripStageDto stage) {
+  /// L'étape a-t-elle une description : un texte, ou des pièces jointes ?
+  bool _hasStageDescription(TripStageDto stage) =>
+      stage.media.markdown.trim().isNotEmpty ||
+      stage.media.assets.attachments.isNotEmpty;
+
+  /// « Description » d'une étape ([title] quand celle du voyage est aussi à
+  /// l'écran) : le texte puis les pièces jointes — une étape peut porter une
+  /// trace ou un plan sans une ligne de texte.
+  Widget _stageDescription(TripStageDto stage, {String? title}) {
     return DetailSection(
-      title: 'trips.description'.tr(),
+      title: title ?? 'trips.description'.tr(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

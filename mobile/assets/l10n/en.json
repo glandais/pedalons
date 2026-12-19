@@ -1425,12 +1425,8 @@
     "leave": "Leave trip",
     "stage": {
       "notFound": "This stage no longer exists",
-      "backToTrip": "Back to trip",
       "numberOf": "Stage {index} of {total}",
-      "overview": "Overview",
-      "notFoundMessage": "It may have been removed from the trip.",
-      "noRouteTitle": "No route",
-      "noRouteMessage": "This stage has no route attached yet."
+      "notFoundMessage": "It may have been removed from the trip."
     },
     "stageBar": {
       "label": "Trip stages",
@@ -1439,6 +1435,7 @@
     "comments": {
       "stageTitle": "Stage comments",
       "tripTitle": "Trip comments",
+      "tripTitleCount": "Trip comments ({count})",
       "stageThreads": "Each stage has its own thread too:",
       "stageThreadLink": "{index} · {name} ({count})",
       "stageThread": "This thread is the stage's."
@@ -1451,6 +1448,8 @@
     "finished": "Finished",
     "addToCalendar": "Add to my calendar",
     "description": "Description",
+    "descriptionTripTitle": "Trip description",
+    "descriptionStageTitle": "Stage description",
     "noStageTitle": "No stage yet",
     "noStageMessage": "No stage has been defined for this trip yet.",
     "summary": {

@@ -16,12 +16,11 @@ import 'package:pedalons/features/comments/data/comment_repository.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
 import 'package:pedalons/features/routes/domain/track_surfaces.dart';
 import 'package:pedalons/features/routes/presentation/widgets/route_color_mode_switch.dart';
-import 'package:pedalons/features/routes/presentation/widgets/route_map.dart';
-import 'package:pedalons/features/routes/providers/route_detail_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/trips/data/trip_repository.dart';
 import 'package:pedalons/features/trips/domain/trip_weather_map.dart';
-import 'package:pedalons/features/trips/presentation/pages/stage_detail_page.dart';
+import 'package:pedalons/features/trips/presentation/pages/trip_detail_page.dart';
+import 'package:pedalons/features/trips/presentation/widgets/trip_map.dart';
 import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
 import 'package:pedalons/features/trips/providers/trip_weather_provider.dart';
 import 'package:pedalons/keys.dart';
@@ -32,13 +31,15 @@ import '../../support/localization.dart';
 import '../rides/ride_fixtures.dart';
 import 'trip_fixtures.dart';
 
-/// La carte du détail d'une étape en mode « Météo » (ledger `MOB-94`) : la
-/// carte de son parcours (`RouteSection` → `RouteMap`), comme
-/// l'Aperçu d'un groupe — l'interrupteur Pente | Revêtement | Météo sous la
-/// carte (ledger `MOB-105`), sur la pente par défaut, tracé
-/// coloré, légende et crédit ; pastilles et feuille en plein écran
-/// seulement, à l'heure de la zone de l'étape ; retombée quand la prévision
-/// disparaît.
+/// La carte de la vue d'une étape, sur la page de son voyage
+/// (`TripDetailPage(stageSlug: …)`, ledger `MOB-261`), en mode « Météo »
+/// (ledger `MOB-94`) : la carte du voyage sur l'étape (`TripMap.focusStage`),
+/// comme la vue d'un groupe — l'interrupteur Pente | Revêtement | Météo sous
+/// la carte (ledger `MOB-105`), sur la pente par défaut, tracé coloré,
+/// légende et crédit ; pastilles encastrées qui ouvrent le plein écran, leur
+/// feuille en plein écran, à l'heure de la zone de l'étape ; retombée quand
+/// la prévision disparaît. Les cas de l'ancienne page d'étape
+/// (`stage_map_weather_test.dart`), portés tels quels.
 class _Trips implements TripRepository {
   _Trips(this.trip, this.weather);
 
@@ -69,10 +70,44 @@ class _Teams implements TeamRepository {
 
 class _Comments implements CommentRepository {
   @override
+  Future<CommentListResponse> list(
+    CommentTarget target, {
+    int page = 0,
+    int size = 20,
+    String? parentId,
+    SortDirection? sort,
+  }) async => CommentListResponse(
+    items: const <CommentDto>[],
+    total: 0,
+    itemTotal: 0,
+    page: page,
+    size: size,
+  );
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Le lot des tracés du voyage : la géométrie de l'étape vient de lui, sans
+/// appel par parcours.
 class _Routes implements RouteRepository {
+  _Routes(this.routes);
+
+  final Map<String, RouteDetailDto> routes;
+
+  @override
+  Future<RoutesBulkResponse> getRoutesBulk(
+    String teamSlug,
+    List<String> slugs, {
+    bool geometry = true,
+  }) async => RoutesBulkResponse(
+    routes: <RouteDetailDto>[
+      for (final String s in slugs)
+        if (routes[s] != null) routes[s]!,
+    ],
+    extent: const BoundsDto(minLon: 0, minLat: 40, maxLon: 10, maxLat: 50),
+  );
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -80,8 +115,8 @@ class _Routes implements RouteRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadTestTranslations);
-  setUp(() => RouteMap.debugSkipNativeMap = true);
-  tearDown(() => RouteMap.debugSkipNativeMap = false);
+  setUp(() => TripMap.debugSkipNativeMap = true);
+  tearDown(() => TripMap.debugSkipNativeMap = false);
 
   late SharedPreferences prefs;
   setUp(() async {
@@ -175,10 +210,9 @@ void main() {
         tripRepositoryProvider.overrideWithValue(trips),
         teamRepositoryProvider.overrideWithValue(_Teams()),
         commentRepositoryProvider.overrideWithValue(_Comments()),
-        routeRepositoryProvider.overrideWithValue(_Routes()),
-        routeDetailProvider(
-          const RouteKey(teamSlug: 'n-peloton', routeSlug: 'gtmc-j1'),
-        ).overrideWith((Ref ref) async => route),
+        routeRepositoryProvider.overrideWithValue(
+          _Routes(<String, RouteDetailDto>{'gtmc-j1': route}),
+        ),
         appConfigProvider.overrideWith(
           (Ref ref) => Completer<ConfigDto>().future,
         ),
@@ -205,10 +239,11 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: PedalonsTheme.build(Brightness.light),
-          home: StageDetailPage(
+          home: TripDetailPage(
             teamSlug: theTrip.team.slug,
             tripSlug: theTrip.slug,
             stageSlug: 'j1',
+            now: DateTime.utc(2026, 1, 1),
           ),
         ),
       ),
@@ -225,7 +260,7 @@ void main() {
   Finder windSegment() => find.byKey(keys.routeDetail.colorByMode('wind'));
 
   PdlMap map(WidgetTester tester) =>
-      tester.widget<RouteMapProbe>(find.byType(RouteMapProbe).last).map;
+      tester.widget<TripMapProbe>(find.byType(TripMapProbe).last).map;
 
   testWidgets('une prévision : l\'interrupteur, sur la pente par défaut ; en '
       'Météo, le tracé coloré, l\'échelle du vent et les pastilles', (
@@ -283,14 +318,14 @@ void main() {
     // le plein écran, jamais leur feuille.
     final PdlMap embedded = map(tester);
     // Les quatre points du leg à vent franc : départ, deux autour de 15 km,
-    // arrivée.
+    // arrivée — préfixés par l'étape, sur la carte du voyage.
     expect(embedded.markers.map((PdlMapMarker m) => m.id), <String>[
-      'weather.checkpoint.0',
-      'weather.checkpoint.1',
-      'weather.checkpoint.2',
-      'weather.checkpoint.3',
+      'stage.s1/weather.checkpoint.0',
+      'stage.s1/weather.checkpoint.1',
+      'stage.s1/weather.checkpoint.2',
+      'stage.s1/weather.checkpoint.3',
     ]);
-    embedded.onMarkerTapped!('weather.checkpoint.1');
+    embedded.onMarkerTapped!('stage.s1/weather.checkpoint.1');
     await tester.pumpAndSettle();
     expect(find.byKey(keys.rideGroup.weatherMapSheet), findsNothing);
     expect(find.byType(PdlSheet), findsNothing);
@@ -310,13 +345,13 @@ void main() {
 
     final PdlMap full = map(tester);
     expect(full.markers.map((PdlMapMarker m) => m.id), <String>[
-      'weather.checkpoint.0',
-      'weather.checkpoint.1',
+      'stage.s1/weather.checkpoint.0',
+      'stage.s1/weather.checkpoint.1',
     ]);
     expect(full.markers[1].lat, closeTo(45 + 15 * 0.009, 1e-9));
 
     // L'étape roule à Tokyo : 20:05 UTC se lit 05:05.
-    full.onMarkerTapped!('weather.checkpoint.1');
+    full.onMarkerTapped!('stage.s1/weather.checkpoint.1');
     await tester.pumpAndSettle();
     expect(find.byKey(keys.rideGroup.weatherMapSheet), findsOneWidget);
     expect(find.text('Passage vers 05:05'), findsOneWidget);

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pedalons/features/routes/presentation/widgets/route_section.dart';
 import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:pedalons/api/generated/export.dart';
@@ -26,10 +25,10 @@ import 'package:pedalons/features/routes/presentation/widgets/trace_profile.dart
 import 'package:pedalons/features/routes/providers/route_detail_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/trips/data/trip_repository.dart';
-import 'package:pedalons/features/trips/presentation/pages/stage_detail_page.dart';
 import 'package:pedalons/features/trips/presentation/pages/trip_detail_page.dart';
 import 'package:pedalons/features/trips/presentation/widgets/stage_card.dart';
 import 'package:pedalons/features/trips/presentation/widgets/trip_map.dart';
+import 'package:pedalons/features/trips/presentation/widgets/trip_route_section.dart';
 import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
 import 'package:pedalons/features/trips/providers/trip_tracks_provider.dart';
 import 'package:pedalons/keys.dart';
@@ -246,13 +245,17 @@ void main() {
     );
   }
 
+  /// La page de [trip], sur « Tous » — ou sur l'étape [stageSlug], le lien
+  /// d'une étape (ledger `MOB-261` : l'étape n'a plus de page à elle).
   Future<void> openTrip(
     WidgetTester tester,
     TripDto trip, {
+    String? stageSlug,
     bool member = true,
     Brightness brightness = Brightness.light,
     TripWeatherDto? weather,
     double? height,
+    _StubCommentRepository? comments,
     List<Override> overrides = const <Override>[],
   }) async {
     // Une page assez haute pour que ce qui est sous le pli soit construit :
@@ -268,28 +271,11 @@ void main() {
         member: member,
         brightness: brightness,
         overrides: overrides,
+        comments: comments,
         repository: weather == null
             ? null
             : _StubTripRepository(trip, weather: weather),
-        home: TripDetailPage(teamSlug: trip.team.slug, tripSlug: trip.slug),
-      ),
-    );
-    for (int i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 10));
-    }
-  }
-
-  Future<void> openStage(
-    WidgetTester tester,
-    TripDto trip,
-    String stageSlug, {
-    _StubCommentRepository? comments,
-  }) async {
-    await tester.pumpWidget(
-      app(
-        trip,
-        comments: comments,
-        home: StageDetailPage(
+        home: TripDetailPage(
           teamSlug: trip.team.slug,
           tripSlug: trip.slug,
           stageSlug: stageSlug,
@@ -342,28 +328,54 @@ void main() {
       expect(find.byKey(keys.teamPlaces.notesSheet), findsOneWidget);
     });
 
-    testWidgets('étape, canEdit : le « i » ouvre les notes', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('la vue d\'une étape, canEdit : le « i » de son bloc de '
+        'départ', (WidgetTester tester) async {
       final _NotesPlaces places = _NotesPlaces();
-      final TripDto trip = tripWith(
-        permissionsFor(member: true, role: 'ORGANIZER'),
+      final ContentPermissionsDto perms = permissionsFor(
+        member: true,
+        role: 'ORGANIZER',
       );
+      // Deux étapes : la vue de la première, sur la page du voyage (ledger
+      // `MOB-261`) — le bloc de départ du voyage n'y est pas.
+      final TripDto trip = fixtureTrip(
+        stages: <TripStageDto>[
+          fixtureStage(
+            index: 1,
+            stageCount: 2,
+            route: fixtureStageRoute(),
+            startPlaceName: 'Place du Champ-de-Mars, Autun',
+          ).copyWith(permissions: perms),
+          fixtureStage(index: 2, stageCount: 2),
+        ],
+      ).copyWith(permissions: perms);
       await tester.pumpWidget(
         app(
           trip,
+          repository: _StubTripRepository(trip)..permissions = perms,
           overrides: [placesRepositoryProvider.overrideWithValue(places)],
-          home: StageDetailPage(
+          home: TripDetailPage(
             teamSlug: trip.team.slug,
             tripSlug: trip.slug,
-            stageSlug: trip.stages.first.slug,
+            stageSlug: 'j1',
           ),
         ),
       );
       for (int i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 20));
       }
-      expect(button, findsOneWidget);
+      expect(find.byKey(keys.trip.departureBlock), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(keys.trip.stageDepartureBlock),
+          matching: button,
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(button);
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(keys.teamPlaces.notesSheet), findsOneWidget);
     });
 
     testWidgets('sans canEdit : ni « i », ni requête sur le lieu', (
@@ -1159,7 +1171,10 @@ void main() {
     });
   });
 
-  group('écran 25 — l\'étape', () {
+  /// L'ancien écran 25, la page d'une étape, est devenu la vue d'une étape
+  /// sur la page du voyage (ledger `MOB-261`) : ses cas, portés sur
+  /// `TripDetailPage(stageSlug: …)`.
+  group('la vue d\'une étape', () {
     TripDto tripWithPlaces({String? address = 'Place de Jaude, 63000'}) =>
         fixtureTrip(
           stages: <TripStageDto>[
@@ -1175,29 +1190,32 @@ void main() {
           ],
         );
 
-    testWidgets('le rail est épinglé et porte « Aperçu » puis les étapes ; '
-        '« Étape 1 sur 2 » est dans la barre du haut', (
+    testWidgets('la barre est épinglée et porte « Tous » puis les étapes, '
+        'celle de la vue cochée ; le nom du voyage dans l\'identité', (
       WidgetTester tester,
     ) async {
-      await openStage(tester, tripWithPlaces(), 'j1');
+      await openTrip(tester, tripWithPlaces(), stageSlug: 'j1');
 
-      expect(find.byType(PdlStageRail), findsOneWidget);
-      expect(find.text('Aperçu'), findsOneWidget);
+      expect(find.byKey(keys.trip.stageBar), findsOneWidget);
+      expect(find.byType(PdlPinnedToolbar), findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byKey(keys.trip.stagePosition),
-          matching: find.text('Étape 1 sur 2'),
-        ),
-        findsOneWidget,
+        tester.widget<PdlChip>(find.byKey(keys.trip.allChip)).label,
+        'Tous',
       );
       expect(
-        find.descendant(
-          of: find.byType(PdlAppBar),
-          matching: find.text('GTMC Bromance'),
-        ),
-        findsOneWidget,
+        tester.widget<PdlChip>(find.byKey(keys.trip.stageChip('j1'))).selected,
+        isTrue,
       );
-      // Plus de badge « Étape 1 sur 2 » dans le corps.
+      expect(
+        tester.widget<PdlChip>(find.byKey(keys.trip.allChip)).selected,
+        isFalse,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(keys.trip.title)).data,
+        'GTMC Bromance',
+      );
+      // Plus de « Étape 1 sur 2 », ni dans la barre du haut ni en badge.
+      expect(find.text('Étape 1 sur 2'), findsNothing);
       expect(find.text('ÉTAPE 1 SUR 2'), findsNothing);
     });
 
@@ -1215,7 +1233,7 @@ void main() {
           fixtureStage(index: 2, stageCount: 2),
         ],
       );
-      await openStage(tester, trip, 'j1');
+      await openTrip(tester, trip, stageSlug: 'j1');
 
       final Finder block = find.byKey(keys.trip.stageDepartureBlock);
       expect(block, findsOneWidget);
@@ -1244,8 +1262,8 @@ void main() {
       );
     });
 
-    testWidgets('BRAND-8 : le rail date chaque étape au format unique, dans '
-        'son fuseau', (WidgetTester tester) async {
+    testWidgets('BRAND-8 : la barre date chaque étape dans son fuseau, le '
+        'format unique pour le lecteur d\'écran', (WidgetTester tester) async {
       // 06:30Z le mardi 12 août 2036 à Paris ; 23:30Z le mercredi 13 août,
       // jeudi 14 à Tokyo.
       final TripDto trip = fixtureTrip(
@@ -1263,21 +1281,20 @@ void main() {
           ),
         ],
       );
-      await openStage(tester, trip, 'j1');
+      await openTrip(tester, trip, stageSlug: 'j1');
 
-      final PdlStageRail rail = tester.widget<PdlStageRail>(
-        find.byType(PdlStageRail),
-      );
-      expect(
-        rail.items.map((PdlStageRailItem i) => i.sublabel).toList(),
-        <String?>[null, 'mar. 12 août 2036', 'jeu. 14 août 2036'],
-      );
+      PdlChip chip(String slug) =>
+          tester.widget<PdlChip>(find.byKey(keys.trip.stageChip(slug)));
+      expect(chip('j1').label, '1 · mar. 12');
+      expect(chip('j2').label, '2 · jeu. 14');
+      expect(chip('j1').semanticLabel, 'Étape 1, J1, mar. 12 août 2036');
+      expect(chip('j2').semanticLabel, 'Étape 2, J2, jeu. 14 août 2036');
     });
 
     testWidgets('les lieux sont des liens d\'itinéraire, le nom seul', (
       WidgetTester tester,
     ) async {
-      await openStage(tester, tripWithPlaces(), 'j1');
+      await openTrip(tester, tripWithPlaces(), stageSlug: 'j1');
 
       final Finder block = find.byKey(keys.trip.stageDepartureBlock);
       expect(
@@ -1300,10 +1317,11 @@ void main() {
       expect(find.text('Place de Jaude, 63000'), findsNothing);
     });
 
-    testWidgets('sans parcours : « Parcours » et un état vide', (
+    testWidgets('aucune étape tracée : ni « Parcours » ni état vide, ni '
+        'tuiles ; « Parcours à venir » (§7, point 4)', (
       WidgetTester tester,
     ) async {
-      await openStage(
+      await openTrip(
         tester,
         fixtureTrip(
           stages: <TripStageDto>[
@@ -1311,23 +1329,20 @@ void main() {
             fixtureStage(index: 2, stageCount: 2),
           ],
         ),
-        'j1',
+        stageSlug: 'j1',
       );
 
-      expect(
-        find.descendant(
-          of: find.byKey(keys.trip.stageRouteSection),
-          matching: find.text('Aucun parcours'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(keys.trip.stageRouteSection), findsNothing);
+      expect(find.text('Aucun parcours'), findsNothing);
+      expect(find.byType(PdlEmptyState), findsNothing);
+      expect(find.byKey(keys.trip.stageRoutePending), findsOneWidget);
       expect(find.byKey(keys.trip.stageStatTiles), findsNothing);
     });
 
     testWidgets(
       'sans `commentCount`, aucun fil : le lecteur ne peut pas lire',
       (WidgetTester tester) async {
-        await openStage(tester, tripWithPlaces(), 'j1');
+        await openTrip(tester, tripWithPlaces(), stageSlug: 'j1');
         await tester.drag(
           find.byType(CustomScrollView),
           const Offset(0, -1400),
@@ -1343,7 +1358,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final _StubCommentRepository comments = _StubCommentRepository();
-      await openStage(
+      await openTrip(
         tester,
         fixtureTrip(
           stages: <TripStageDto>[
@@ -1351,7 +1366,7 @@ void main() {
             fixtureStage(index: 2, stageCount: 2),
           ],
         ),
-        'j1',
+        stageSlug: 'j1',
         comments: comments,
       );
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -1400));
@@ -1368,20 +1383,13 @@ void main() {
         ),
       );
     });
-
-    testWidgets('une étape inconnue rend un état introuvable, pas un vide', (
-      WidgetTester tester,
-    ) async {
-      await openStage(tester, tripWithPlaces(), 'j9');
-
-      expect(find.text('Cette étape n\'existe plus'), findsOneWidget);
-      expect(find.text('Retour au voyage'), findsWidgets);
-    });
   });
 
-  group('écran de l\'étape — maquette cible', () {
-    setUp(() => RouteMap.debugSkipNativeMap = true);
-    tearDown(() => RouteMap.debugSkipNativeMap = false);
+  /// La maquette `etape-mobile-cible`, sur la vue d'une étape de la page du
+  /// voyage (ledger `MOB-261`).
+  group('la vue d\'une étape — maquette cible', () {
+    setUp(() => TripMap.debugSkipNativeMap = true);
+    tearDown(() => TripMap.debugSkipNativeMap = false);
 
     const AssetDto gpx = AssetDto(
       id: 'a-gpx',
@@ -1509,9 +1517,15 @@ void main() {
           trip,
           repository: _StubTripRepository(trip, weather: weather()),
           overrides: [
-            routeDetailProvider(
-              const RouteKey(teamSlug: 'n-peloton', routeSlug: 'gtmc-j2'),
-            ).overrideWith((Ref ref) async => route),
+            // La géométrie de l'étape vient du lot du voyage, plus d'un GET
+            // par parcours.
+            tripTracksProvider.overrideWith(
+              (Ref ref, TripKey k) => _FixedTracks(
+                ref,
+                k,
+                <String, RouteDetailDto>{'gtmc-j2': route},
+              ),
+            ),
             appConfigProvider.overrideWith(
               (Ref ref) => Completer<ConfigDto>().future,
             ),
@@ -1520,7 +1534,7 @@ void main() {
                   const AsyncValue<ResolvedMapStyle?>.data(null),
             ),
           ],
-          home: StageDetailPage(
+          home: TripDetailPage(
             teamSlug: trip.team.slug,
             tripSlug: trip.slug,
             stageSlug: 'j2',
@@ -1531,8 +1545,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 10));
       }
 
-      // L'ordre des sections, de haut en bas.
+      // L'ordre des sections, de haut en bas : l'identité du voyage et la
+      // barre, puis le panneau de l'étape ; les personnes du voyage avant sa
+      // Météo.
       final List<Key> order = <Key>[
+        keys.trip.title,
+        keys.trip.stageBar,
         keys.trip.stageTitle,
         keys.trip.stageDepartureBlock,
         keys.trip.stageStatTiles,
@@ -1540,6 +1558,7 @@ void main() {
         keys.trip.stageWaypoints,
         keys.trip.stageClimbs,
         keys.trip.stageDescriptionSection,
+        keys.trip.participants,
         keys.trip.stageWeatherSection,
         keys.trip.stageCommentsSection,
       ];
@@ -1554,17 +1573,14 @@ void main() {
         );
       }
 
-      // La barre du haut : « Étape 2 sur 3 » sur le nom du voyage.
+      // La pastille de l'étape cochée ; l'identité du voyage en tête, sa
+      // ligne d'équipe et ses badges — plus de « Étape 2 sur 3 ».
       expect(
-        find.descendant(
-          of: find.byKey(keys.trip.stagePosition),
-          matching: find.text('Étape 2 sur 3'),
-        ),
-        findsOneWidget,
+        tester.widget<PdlChip>(find.byKey(keys.trip.stageChip('j2'))).selected,
+        isTrue,
       );
-      // Ni lien vers le voyage ni badges dans le corps.
-      expect(find.byType(PdlTeamLine), findsNothing);
-      expect(find.byType(PdlBadge), findsNothing);
+      expect(find.byType(PdlTeamLine), findsOneWidget);
+      expect(find.text('Étape 2 sur 3'), findsNothing);
 
       // Le bloc de départ : l'heure, l'arrivée estimée, les deux lieux.
       Finder inBlock(Finder f) => find.descendant(
@@ -1604,7 +1620,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(PdlAppBar),
-          matching: find.byKey(keys.routeDetail.gps),
+          matching: find.byKey(keys.trip.gps),
         ),
         findsOneWidget,
       );
@@ -1709,23 +1725,28 @@ void main() {
       ),
     ];
 
-    Future<void> openStageAt(
-      WidgetTester tester,
-      String stageSlug, {
-      int? initialClimb,
-    }) async {
+    /// La vue de l'étape [stageSlug], sur la page du voyage (ledger
+    /// `MOB-261`) ; ses montées se lisent sur la géométrie du lot.
+    Future<void> openStageAt(WidgetTester tester, String stageSlug) async {
       tester.view.physicalSize = const Size(402 * 3, 6000 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         app(
           trip,
-          overrides: overrides(),
-          home: StageDetailPage(
+          overrides: <Override>[
+            ...overrides(),
+            tripTracksProvider.overrideWith(
+              (Ref ref, TripKey k) =>
+                  _FixedTracks(ref, k, <String, RouteDetailDto>{
+                    for (final String slug in routes.keys) slug: routes[slug]!,
+                  }),
+            ),
+          ],
+          home: TripDetailPage(
             teamSlug: trip.team.slug,
             tripSlug: trip.slug,
             stageSlug: stageSlug,
-            initialClimb: initialClimb,
           ),
         ),
       );
@@ -1774,24 +1795,10 @@ void main() {
       for (int i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
-      final RouteSection section = tester.widget<RouteSection>(
-        find.byType(RouteSection),
+      final TripRouteSection section = tester.widget<TripRouteSection>(
+        find.byType(TripRouteSection),
       );
       expectAtTwoTrackClimbFoot(section.cursor!);
-    });
-
-    testWidgets('l\'étape : ?montee=N ouvre la feuille ; hors liste, rien', (
-      WidgetTester tester,
-    ) async {
-      await openStageAt(tester, 'j1', initialClimb: 2);
-      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
-    });
-
-    testWidgets('l\'étape : un numéro hors de la liste n\'ouvre rien', (
-      WidgetTester tester,
-    ) async {
-      await openStageAt(tester, 'j1', initialClimb: 7);
-      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsNothing);
     });
 
     group('« Tous » du voyage', () {
