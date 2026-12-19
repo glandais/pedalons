@@ -6,7 +6,7 @@ import { globalCalendarPath } from './support/calendar'
 import { newRoute, routePath, stubBasemap, windingTrack } from './support/routes'
 
 /**
- * What the site still shows of a module a team switched off (docs/LEDGER_*.md WEB-332, WEB-333). The trips'
+ * What the site still shows of a module a team switched off (docs/LEDGER_*.md WEB-331, WEB-332, WEB-333). The trips'
  * and the stages' own addresses are in p2-content.e2e.ts, the ads' in flow-ads.e2e.ts.
  *
  * Every test owns its team: a fresh user creates it, the platform admin adds the member.
@@ -108,5 +108,32 @@ test.describe('a page that stays, without what the team switched off', () => {
     await expect(kind('Sorties')).toBeAttached()
     await expect(kind('Voyages')).toHaveCount(0)
     await expect(kind('Tout')).toBeChecked()
+  })
+})
+
+test.describe('the home feed', () => {
+  test('offers no kind that none of my teams has, until it lists every team', async ({ page }) => {
+    const owner = await newUser(unique('Direction accueil'))
+    const first = await newTeam(owner, unique('Accueil un'), { enablePosts: false })
+    await newTeam(owner, unique('Accueil deux'), { enablePosts: false, enableTrips: false })
+    await signIn(page.context(), owner)
+    const kinds = main(page).getByRole('radiogroup').filter({ hasText: 'Sorties' })
+    const kind = (name: string) => kinds.getByRole('radio', { name, exact: true })
+
+    await page.goto('/')
+    await expect(kind('Sorties')).toBeAttached()
+    await expect(kind('Voyages')).toBeAttached()
+    await expect(kind('Publications')).toHaveCount(0)
+
+    // Every team: the public ones I am not in may have posts.
+    await page.goto('/?role=all')
+    await expect(kind('Publications')).toBeAttached()
+
+    // A trip needs the routes: switched off in the only team with trips, they leave with them.
+    await updateTeam(owner, first, { enablePosts: true, enableRoutes: false })
+    await page.goto('/')
+    await expect(kind('Publications')).toBeAttached()
+    await expect(kind('Sorties')).toBeAttached()
+    await expect(kind('Voyages')).toHaveCount(0)
   })
 })

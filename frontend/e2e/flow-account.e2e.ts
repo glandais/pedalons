@@ -1428,7 +1428,7 @@ test.describe('?next= after signing in stays on the site', () => {
 test.describe('time zone', () => {
   const ZONE = 'Asia/Tokyo'
   // TimezoneSelect names each zone by its city first (API-60): « Tokyo · Asia/Tokyo ».
-  // Nothing chosen yet: the device's own zone, first of the list (API-258).
+  // Nothing chosen: the device's own zone, its name in the line under the field (API-258).
   const DEVICE_LABEL = "Fuseau de l'appareil"
   const ZONE_LABEL = `Tokyo · ${ZONE}`
 
@@ -1471,6 +1471,7 @@ test.describe('time zone', () => {
     await openProfilePage(page, '/profil/preferences', 'Préférences')
     const field = zoneField(page)
     await expect(field).toHaveValue(DEVICE_LABEL)
+    await expect(main.getByText(`${DEVICE_LABEL} : Europe/Paris`, { exact: true })).toBeVisible()
     await hydrated(field)
     await field.click()
     await field.fill(ZONE)
@@ -1498,6 +1499,15 @@ test.describe('time zone', () => {
     expect(markup).toContain(inParis)
     expect(markup).not.toContain(frenchLongDay(paris))
     expect(markup).toContain(mention)
+
+    // Back to the device's zone, the first choice of the list (API-258).
+    await openProfilePage(page, '/profil/preferences', 'Préférences')
+    await expect(field).toHaveValue(ZONE_LABEL)
+    await hydrated(field)
+    await field.click()
+    await page.getByRole('option', { name: DEVICE_LABEL, exact: true }).click()
+    await expect(field).toHaveValue(DEVICE_LABEL)
+    await expect.poll(async () => (await meFromSession(user)).timezone ?? null).toBeNull()
   })
 
   // Regression (02bd4525): the time zone Select carries its `label`.
@@ -1507,8 +1517,8 @@ test.describe('time zone', () => {
     await openProfilePage(page, '/profil/preferences', 'Préférences')
     await expect(zoneField(page)).toHaveValue(DEVICE_LABEL)
     await expect(
-      page.getByRole('main').getByText(`${DEVICE_LABEL} : Europe/Paris`, { exact: true })
-    ).toBeVisible()
+      page.getByRole('main').getByRole('combobox', { name: 'Fuseau horaire' })
+    ).toHaveValue(DEVICE_LABEL, { timeout: 2_000 })
   })
 })
 
