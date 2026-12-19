@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1006 entrées livrées**, et des 58 entrées encore ouvertes dont une part l'est.
+Index des **1007 entrées livrées**, et des 57 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -604,7 +604,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
-- [x] [`API-303`](ledger/API/API-303.md) Créer le lieu de rendez-vous de l'équipe dès sa création — en partie, le reste est ouvert
+- [x] [`API-303`](ledger/API/API-303.md) Créer le lieu de rendez-vous de l'équipe dès sa création — 2026-12-19
 - [x] [`API-302`](ledger/API/API-302.md) Préférences : deux enregistrements simultanés du même compte répondent 500 — 2026-12-19
 - [x] [`API-301`](ledger/API/API-301.md) Parcours créés pour un voyage : les marquer, comme ceux d'une sortie — 2026-12-19
 - [x] [`API-300`](ledger/API/API-300.md) Voyage : version exposée et refus d'un enregistrement sur une version dépassée — 2026-12-19
