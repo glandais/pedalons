@@ -28,10 +28,8 @@ import org.jspecify.annotations.Nullable;
  * (the same admin rule as {@code TeamAccessChecker.UPDATE}). {@code TeamPermissionsTest} fails if
  * the block and a checker diverge.
  *
- * <p>Deliberate departure: {@code SecurityVerifier} lets a platform admin create in a module that
- * is off, whose content every listing then hides, platform admin included ({@code
- * RideAccessChecker.isEnabled}). The block says false there: stricter than the server, never the
- * other way round.
+ * <p>A platform admin's creation flag is the module alone: {@code SecurityVerifier} refuses them a
+ * creation in a module that is off, like everyone else (docs/LEDGER_*.md API-290).
  *
  * <p>Costs nothing: the team and the role are in hand ({@code TeamAndRole}), the scopes come from
  * the request-scoped session, read once per request.

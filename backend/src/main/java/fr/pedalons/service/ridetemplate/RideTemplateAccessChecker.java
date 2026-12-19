@@ -38,9 +38,10 @@ public class RideTemplateAccessChecker implements AccessChecker {
       return false;
     }
     // Ride templates only feed rides: a team that switched rides (or routes) off has none to
-    // list, read or write, whatever the caller (docs/LEDGER_*.md API-288).
+    // read or write, whatever the caller (docs/LEDGER_*.md API-288). Listing is the exception: an
+    // organizer gets the empty list the other modules answer, the service returns it (API-290).
     if (!RideAccessChecker.isEnabled(team)) {
-      return false;
+      return action == ActionType.LIST && teamRole != null && teamRole.isOrganizer();
     }
     return switch (action) {
       case LIST, CREATE -> teamRole != null && teamRole.isOrganizer();

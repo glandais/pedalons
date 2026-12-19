@@ -56,6 +56,25 @@ class PostResourceTest extends AbstractResourceTest {
 
   // ==================== Create Post Tests ====================
 
+  /** A module that is off is closed to creation for everyone, platform admin included (API-290). */
+  @Test
+  void createPost_whenPostsAreSwitchedOff_isRefusedToThePlatformAdminToo() {
+    String root = testTokens.site(dataService.createPlatformAdminUser("root@example.com", "Root"));
+    dataService.setTeamFeatureFlags(team1, true, true, true, false, true);
+
+    for (String token : new String[] {getAccessToken(USER1), root}) {
+      given()
+          .auth()
+          .oauth2(token)
+          .contentType("application/json")
+          .body(createPostRequest("Hidden"))
+          .when()
+          .post("/api/teams/" + team1Slug + "/posts")
+          .then()
+          .statusCode(403);
+    }
+  }
+
   @Test
   void createPost_asAdmin_shouldSucceed() {
     PostRequest request = createPostRequest("Admin Post");

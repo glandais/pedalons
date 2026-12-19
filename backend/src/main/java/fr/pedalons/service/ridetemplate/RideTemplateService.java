@@ -21,6 +21,7 @@ import fr.pedalons.repository.ridetemplate.RideTemplateGroupRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateRepository;
 import fr.pedalons.service.common.ContentVisibilityRules;
 import fr.pedalons.service.common.SlugService;
+import fr.pedalons.service.ride.RideAccessChecker;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import fr.pedalons.service.tag.TagLookup;
@@ -61,6 +62,11 @@ public class RideTemplateService {
   public RideTemplateListResponse listTemplates(
       String teamSlug, @Nullable String search, int page, int size) {
     Team team = teamService.getTeam(teamSlug);
+    if (!RideAccessChecker.isEnabled(team)) {
+      // Rides (or routes) switched off: the module has no templates to show, as the other lists
+      // answer (docs/LEDGER_*.md API-290).
+      return new RideTemplateListResponse(List.of(), 0, page, size);
+    }
     PedalonsPage<RideTemplate> templates =
         templateRepository.findByTeam(team.getId(), search, page, size);
     // One query for the tags of the whole page, none for an empty one.

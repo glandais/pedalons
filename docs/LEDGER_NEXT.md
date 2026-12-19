@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **152 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **151 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -201,10 +201,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Météo : ce qui suit `API-74`
 
 - [ ] **P3** [`API-77`](ledger/API/API-77.md) Météo sur Karoo et Garmin (M)
-
-### Modules d'une équipe : audit du 15 décembre 2026
-
-- [ ] **P3** [`API-290`](ledger/API/API-290.md) Module coupé : l'administrateur de la plateforme crée du contenu aussitôt invisible, et LIST répond 403 ou liste vide selon le module (S)
 
 ### OAuth des applications externes : ce qui suit `API-199`
 

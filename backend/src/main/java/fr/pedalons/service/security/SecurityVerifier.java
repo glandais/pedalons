@@ -1,8 +1,11 @@
 package fr.pedalons.service.security;
 
 import fr.pedalons.common.exception.ForbiddenException;
+import fr.pedalons.domain.team.Team;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
+import fr.pedalons.service.ride.RideAccessChecker;
+import fr.pedalons.service.trip.TripAccessChecker;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
@@ -51,9 +54,32 @@ public class SecurityVerifier {
 
   protected boolean hasAccess(EntityType entityType, ActionType action, List<Object> params) {
     if (pedalonsContext.isPlatformAdmin()) {
-      return true;
+      // The bypass stops at a module the team switched off: what is created there would be hidden
+      // at once by the listing queries, from the platform admin too (docs/LEDGER_*.md API-290).
+      return action != ActionType.CREATE || moduleAllowsCreation(entityType, params);
     }
     AccessChecker accessChecker = getAccessChecker(entityType);
     return accessChecker.hasRights(action, params);
+  }
+
+  /** Whether the module of {@code entityType} is on for the team named by the first parameter. */
+  private boolean moduleAllowsCreation(EntityType entityType, List<Object> params) {
+    Team team =
+        switch (entityType) {
+          case RIDE, TRIP, POST, ROUTE, RIDE_TEMPLATE, AD ->
+              pedalonsContext.getContext(params).team();
+          default -> null;
+        };
+    if (team == null) {
+      return true;
+    }
+    return switch (entityType) {
+      case RIDE, RIDE_TEMPLATE -> RideAccessChecker.isEnabled(team);
+      case TRIP -> TripAccessChecker.isEnabled(team);
+      case POST -> team.isEnablePosts();
+      case ROUTE -> team.isEnableRoutes();
+      case AD -> team.isEnableAds();
+      default -> true;
+    };
   }
 }

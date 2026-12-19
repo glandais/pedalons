@@ -53,25 +53,53 @@ class RideTemplateResourceTest extends AbstractResourceTest {
   // ==================== Modules ====================
 
   @Test
-  void templates_whenRidesAreSwitchedOff_areClosedToListAndCreate() {
+  void templates_whenRidesAreSwitchedOff_areClosedToCreateAndListedEmpty() {
     dataService.setTeamFeatureFlags(team1, false, true, true, true, true);
     assertTemplatesClosed();
   }
 
   @Test
-  void templates_whenRoutesAreSwitchedOff_areClosedToListAndCreate() {
+  void templates_whenRoutesAreSwitchedOff_areClosedToCreateAndListedEmpty() {
     dataService.setTeamFeatureFlags(team1, true, false, true, true, true);
     assertTemplatesClosed();
   }
 
+  /** The platform admin's bypass stops at a module that is off (docs/LEDGER_*.md API-290). */
+  @Test
+  void templates_whenRidesAreSwitchedOff_areClosedToCreateForThePlatformAdminToo() {
+    String root = testTokens.site(dataService.createPlatformAdminUser("root@example.com", "Root"));
+    dataService.setTeamFeatureFlags(team1, false, true, true, true, true);
+    given()
+        .auth()
+        .oauth2(root)
+        .contentType("application/json")
+        .body(createValidRequest("Closed"))
+        .when()
+        .post("/api/teams/" + team1Slug + "/ride-templates")
+        .then()
+        .statusCode(403);
+    given()
+        .auth()
+        .oauth2(root)
+        .when()
+        .get("/api/teams/" + team1Slug + "/ride-templates")
+        .then()
+        .statusCode(200)
+        .body("templates", hasSize(0))
+        .body("total", equalTo(0));
+  }
+
   private void assertTemplatesClosed() {
+    // The same answer as the other lists: an empty page, not a refusal (API-290).
     given()
         .auth()
         .oauth2(getAccessToken(USER1))
         .when()
         .get("/api/teams/" + team1Slug + "/ride-templates")
         .then()
-        .statusCode(403);
+        .statusCode(200)
+        .body("templates", hasSize(0))
+        .body("total", equalTo(0));
     given()
         .auth()
         .oauth2(getAccessToken(USER1))
