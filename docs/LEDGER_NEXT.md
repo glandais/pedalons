@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **135 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **134 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-77 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (8) et par surface de [recette](#recettes-à-faire) (56) : ce qui reste à faire.
 
@@ -224,10 +224,6 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 - [ ] **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55` · *externe*
 - [ ] **P3** [`OPS-46`](ledger/OPS/OPS-46.md) (Optionnel) Alerte sur la taille du cache de tuiles du backend · *externe*
 
-### Parcours : générateur, itinéraire, retouche et traces
-
-- [ ] **P3** [`OPS-92`](ledger/OPS/OPS-92.md) osm-route-details : emprise des stations de ski, pour nommer une montée qui y finit (M) · *decision*
-
 ### Recette du backend en conditions réelles
 
 - [ ] **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste (S) · *decision*
@@ -408,7 +404,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
 - **P3** [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours
 - **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste
-- **P3** [`OPS-92`](ledger/OPS/OPS-92.md) osm-route-details : emprise des stations de ski, pour nommer une montée qui y finit
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
 - **P3** [`NOTIF-25`](ledger/NOTIF/NOTIF-25.md) Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe
 - **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
@@ -605,6 +600,7 @@ identifiant.
 - [`API-24`](ledger/API/API-24.md) URLs d'images signées
 - [`API-21`](ledger/API/API-21.md) Pagination par curseur
 - [`API-19`](ledger/API/API-19.md) `GET /api/search?q&types=&limit` unifié
+- [`OPS-92`](ledger/OPS/OPS-92.md) osm-route-details : emprise des stations de ski, pour nommer une montée qui y finit
 - [`OPS-63`](ledger/OPS/OPS-63.md) Erreurs côté client web et mobile (GlitchTip)
 - [`OPS-62`](ledger/OPS/OPS-62.md) Métriques du frontend SSR
 - [`OPS-40`](ledger/OPS/OPS-40.md) Compter des visites plutôt que des pages vues

@@ -1,9 +1,10 @@
 # Nommer une montée qui finit dans une station (`OPS-92`)
 
-> **État au 2026-12-19** : conception et lot 0 faits, rien n'est codé. Le lot 0 (§4.1) retrouve 8 ou 9 des
-> 12 arrivées en station des voyages mesurés, sans faux nom, mais seulement avec deux conditions ajoutées
-> après coup sur ces mêmes montées. Le critère fixé n'est donc pas atteint au sens strict : la suite attend
-> une décision de l'utilisateur (§8, point 4).
+> **Écarté le 2026-12-19**, après le lot 0 : rien n'est codé, ni dans osm-route-details ni dans le backend.
+> Le lot 0 (§4.1) retrouve 8 ou 9 des 12 arrivées en station des voyages mesurés, sans faux nom, mais
+> seulement avec deux conditions ajoutées après coup sur ces mêmes montées. Ce gain ne paie pas un changement
+> de format du moteur, une reconstruction de la planète et un rattrapage (§8, point 4). Les lots 1 et 2
+> restent décrits pour qui rouvrirait le sujet.
 
 Écrit le 19 décembre 2026. Suite de ledger `API-282`, qui a livré le nom d'après la ville ou le village
 au sommet et constaté que les stations ne pouvaient pas être nommées avec ce que rend osm-route-details
@@ -235,7 +236,7 @@ Rendus par l'utilisateur le 2026-12-19.
    lieux habités à une empreinte.
 3. **Peyragudes et les stations sans domaine au sommet** : à décider après le lot 0, qui doit donc
    compter les arrivées de référence dans ce cas (le haut hors de toute empreinte, un hameau au sommet).
-4. **Après le lot 0, construire ou écarter ?** À décider. Pour : aucun faux nom, et les arrivées les plus
-   connues sont retrouvées. Contre : 8 ou 9 noms pour un changement de format du moteur, une
-   reconstruction de la planète et un rattrapage, avec des conditions réglées sur le jeu qui les juge.
-   Sur le point 3, le lot 0 compte un seul cas sur douze (Peyragudes).
+4. **Après le lot 0 : écarté.** Aucun faux nom et les arrivées les plus connues retrouvées, mais 8 ou
+   9 noms seulement pour un changement de format du moteur, une reconstruction de la planète et un
+   rattrapage, avec des conditions réglées sur le jeu qui les juge. Une montée qui finit dans une station
+   reste « Montée N ». Le point 3 (Peyragudes, un seul cas sur douze) tombe avec : sans nom.
