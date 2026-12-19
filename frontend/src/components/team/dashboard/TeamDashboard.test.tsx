@@ -354,6 +354,16 @@ describe('team dashboard, by role', () => {
     expect(heading('teams.dashboard.todo.title')).toBeInTheDocument()
   })
 
+  it('lists neither rides nor trips when the routes they need are off (WEB-365)', () => {
+    renderDashboard(dashboard('ADMIN', { team: team({ role: 'ADMIN', enableRoutes: false }) }))
+
+    const admin = screen.getByRole('region', { name: 'teams.dashboard.admin.title' })
+    expect(within(admin).getByText('teams.dashboard.admin.feature.posts')).toBeInTheDocument()
+    for (const off of ['rides', 'trips', 'routes']) {
+      expect(within(admin).queryByText(`teams.dashboard.admin.feature.${off}`)).toBeNull()
+    }
+  })
+
   it('shows the comments webhook line only when it is configured (NOTIF-23)', () => {
     const base = dashboard('ADMIN')
     const withComments = {

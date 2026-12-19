@@ -573,6 +573,41 @@ test.describe('the planner gestures, with a simulated router', () => {
     expect(routerRequests).toHaveLength(1)
   })
 
+  test('a tap that closes a menu adds no point (touch)', async ({ context, page, isMobile }) => {
+    // docs/LEDGER_*.md WEB-364: the menu closes on the press, and the click of that press came after.
+    test.skip(!isMobile, 'a finger gesture: covered by the mobile project')
+    const planner = await openPlanner({ context, page, isMobile })
+    const { marker, points, routerRequests } = planner
+    await drawThreePoints(planner)
+
+    const box = await marker(2).boundingBox()
+    if (!box) throw new Error('the second marker has no box')
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    await page.waitForTimeout(800) // the menu opens after 500 ms without movement
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    const remove = page.getByRole('menuitem', { name: 'Supprimer le point' })
+    await expect(remove).toBeVisible()
+    // Past the grace that follows a long press: only the menu's own closing is under test.
+    await page.waitForTimeout(1_200)
+    await page.touchscreen.tap(x, y + 120)
+    await expect(remove).toHaveCount(0)
+
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: "Plus d'actions", exact: true })
+      .click()
+    const back = page.getByRole('menuitem', { name: 'Retour au départ', exact: true })
+    await expect(back).toBeVisible()
+    await page.touchscreen.tap(x, y + 120)
+    await expect(back).toHaveCount(0)
+
+    await page.waitForTimeout(800)
+    await expect(points(3)).toBeVisible()
+    expect(routerRequests).toHaveLength(0)
+  })
+
   test('Ctrl+Z undoes and Ctrl+Shift+Z redoes the trace, without asking the router again', async ({
     context,
     page,

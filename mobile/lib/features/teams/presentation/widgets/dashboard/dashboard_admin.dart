@@ -135,10 +135,12 @@ class DashboardAdmin extends ConsumerWidget {
     );
     final int? limit = team.memberLimit;
     final bool full = isTeamFull(team) && !platformAdmin;
+    // Ce que l'équipe a vraiment : sorties et voyages exigent les parcours
+    // (docs/LEDGER_*.md WEB-365).
     final List<String> features = <String>[
-      if (team.enableRides) 'rides',
+      if (team.enableRides && team.enableRoutes) 'rides',
       if (team.enableRoutes) 'routes',
-      if (team.enableTrips) 'trips',
+      if (team.enableTrips && team.enableRoutes) 'trips',
       if (team.enablePosts) 'posts',
       if (team.enableAds) 'ads',
       if (team.enableMemberDirectory) 'directory',

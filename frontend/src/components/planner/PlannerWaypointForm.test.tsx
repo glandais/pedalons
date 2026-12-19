@@ -16,9 +16,11 @@ vi.mock('@/hooks/useUnits', () => ({
   }),
 }))
 
+const pointer = vi.hoisted(() => ({ coarse: false }))
 const responsive = vi.hoisted(() => ({ isMobile: false }))
 vi.mock('@/hooks/useResponsive', () => ({
   useResponsive: () => ({ isMobile: responsive.isMobile }),
+  useMediaMatch: () => pointer.coarse,
 }))
 
 function renderForm(props: Partial<React.ComponentProps<typeof PlannerWaypointForm>> = {}) {
@@ -45,6 +47,20 @@ describe('PlannerWaypointForm', () => {
   afterEach(() => {
     cleanup()
     responsive.isMobile = false
+    pointer.coarse = false
+  })
+
+  it('puts the focus in the name on a mouse, never on a finger (WEB-366)', async () => {
+    const { unmount } = renderForm()
+    await waitFor(() => expect(document.activeElement).toBe(nameInput()))
+    unmount()
+
+    pointer.coarse = true
+    renderForm()
+    await waitFor(() =>
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+    )
+    expect(document.activeElement).not.toBe(nameInput())
   })
 
   it('pre-selects REGROUP for a new point and counts the characters', async () => {

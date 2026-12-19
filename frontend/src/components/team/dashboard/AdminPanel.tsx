@@ -16,6 +16,7 @@ import { UserAvatar } from '@/components/common/UserAvatar'
 import { FormattedDate } from '@/components/common/FormattedDate'
 import type { TeamDashboardAdminDto, TeamDetailDto, TeamRole } from '@/api/dto'
 import { TEAM_ROLE_COLORS } from '@/lib/badgeColors.generated'
+import { hasRides, hasTrips } from '@/lib/teamModules'
 import { paths } from '@/config/paths'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { TeamFullNotice, TeamMemberCounter } from '@/components/team/TeamMemberLimit'
@@ -201,10 +202,11 @@ function NewestMembers({ admin }: { admin: TeamDashboardAdminDto }) {
 
 function Features({ team }: { team: TeamDetailDto }) {
   const { t } = useTranslation()
+  // What the team really has: rides and trips need the routes (docs/LEDGER_*.md WEB-365).
   const features = [
-    { on: team.enableRides, label: t('teams.dashboard.admin.feature.rides') },
+    { on: hasRides(team), label: t('teams.dashboard.admin.feature.rides') },
     { on: team.enableRoutes, label: t('teams.dashboard.admin.feature.routes') },
-    { on: team.enableTrips, label: t('teams.dashboard.admin.feature.trips') },
+    { on: hasTrips(team), label: t('teams.dashboard.admin.feature.trips') },
     { on: team.enablePosts, label: t('teams.dashboard.admin.feature.posts') },
     { on: team.enableAds, label: t('teams.dashboard.admin.feature.ads') },
     { on: team.enableMemberDirectory, label: t('teams.dashboard.admin.feature.directory') },

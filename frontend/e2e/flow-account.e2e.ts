@@ -1432,7 +1432,7 @@ test.describe('time zone', () => {
   const DEVICE_LABEL = "Fuseau de l'appareil"
   const ZONE_LABEL = `Tokyo · ${ZONE}`
 
-  /** The timezone picker of « Préférences », a searchable combobox named by its label. */
+  /** The timezone picker of « Préférences »: a searchable combobox, named by its label. */
   const zoneField = (page: Page) =>
     page.getByRole('main').getByRole('combobox', { name: 'Fuseau horaire' })
 
@@ -1516,9 +1516,6 @@ test.describe('time zone', () => {
     await signIn(context, user)
     await openProfilePage(page, '/profil/preferences', 'Préférences')
     await expect(zoneField(page)).toHaveValue(DEVICE_LABEL)
-    await expect(
-      page.getByRole('main').getByRole('combobox', { name: 'Fuseau horaire' })
-    ).toHaveValue(DEVICE_LABEL, { timeout: 2_000 })
   })
 })
 

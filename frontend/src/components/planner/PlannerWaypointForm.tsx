@@ -1,4 +1,5 @@
 import { IconTrash } from '@tabler/icons-react'
+import { useMediaMatch } from '@/hooks/useResponsive'
 import { useResponsive } from '@/hooks/useResponsive'
 import { StickyActions } from '@/components/common/StickyActions'
 import { useState } from 'react'
@@ -87,6 +88,9 @@ function FormBody({
   const { t } = useTranslation()
   const { distance: formatDistance } = useUnits()
   const { isMobile } = useResponsive()
+  // On a finger the keyboard would open at once, over the very field it is for: the type comes
+  // first, and the name is a tap away (docs/LEDGER_*.md WEB-366).
+  const isCoarsePointer = useMediaMatch('(pointer: coarse)')
   const deletable = mode === 'edit' && !!onDelete
   const [type, setType] = useState<WaypointType>(initial?.type ?? WaypointType.REGROUP)
   const [name, setName] = useState(initial?.name ?? '')
@@ -158,7 +162,7 @@ function FormBody({
             onChange={(event) => setName(event.currentTarget.value)}
             maxLength={nameMax}
             description={t('planner.waypoint.form.counter', { length: name.length, max: nameMax })}
-            data-autofocus
+            data-autofocus={isCoarsePointer ? undefined : true}
           />
           <Text size="xs" c="dimmed">
             {t('planner.waypoint.form.nameHint')}

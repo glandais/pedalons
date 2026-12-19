@@ -617,6 +617,27 @@ void main() {
       expect(find.text('Gérer les membres'), findsOneWidget);
     });
 
+    // WEB-365 : sorties et voyages exigent les parcours.
+    testWidgets('ni sorties ni voyages parmi les fonctionnalités quand les '
+        'parcours sont coupés', (WidgetTester tester) async {
+      final TeamDashboardDto d = _dashboard(role: 'ADMIN');
+      final Finder admin = find.byKey(keys.teamDashboard.admin);
+      Finder badge(String label) =>
+          find.descendant(of: admin, matching: find.text(label));
+      await renderBody(tester, d);
+      expect(badge('SORTIES'), findsOneWidget);
+      expect(badge('VOYAGES'), findsOneWidget);
+
+      await renderBody(
+        tester,
+        d.copyWith(team: d.team.copyWith(enableRoutes: false)),
+      );
+      expect(badge('PUBLICATIONS'), findsOneWidget);
+      expect(badge('SORTIES'), findsNothing);
+      expect(badge('VOYAGES'), findsNothing);
+      expect(badge('PARCOURS'), findsNothing);
+    });
+
     // NOTIF-23 : le webhook des commentaires n'a sa ligne que s'il existe.
     testWidgets('le webhook des commentaires a sa ligne quand il existe', (
       WidgetTester tester,

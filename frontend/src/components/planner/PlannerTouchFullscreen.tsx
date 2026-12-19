@@ -8,6 +8,7 @@ import {
 } from '@tabler/icons-react'
 import { ActionIcon, Box, Group, Menu } from '@mantine/core'
 import type { RoutePlannerState } from '@/hooks/useRoutePlanner'
+import { markPanelDismissed } from '@/components/map/mapPanelState'
 import { MapFullscreenShell } from '@/components/map/MapFullscreenShell'
 import { PlannerBottomBar } from './PlannerBottomBar'
 import { PlannerElevationStrip } from './PlannerElevationStrip'
@@ -70,7 +71,8 @@ export function PlannerTouchFullscreen({
           {/* « Plus d'actions » (docs/LEDGER_*.md WEB-100, B2a): the operations on the whole
               trace and the file. In the header, where the import was waiting for it: the bottom
               bar has no room left at 360 px (WEB-157, WEB-202). */}
-          <Menu position="bottom-end" withinPortal>
+          {/* A tap on the map that closes it adds no point (docs/LEDGER_*.md WEB-364) */}
+          <Menu position="bottom-end" withinPortal onClose={markPanelDismissed}>
             <Menu.Target>
               <ActionIcon variant="subtle" size="xl" aria-label={t('planner.more')}>
                 <IconDotsVertical size={22} />

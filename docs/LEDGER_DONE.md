@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1011 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
+Index des **1022 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -24,22 +24,22 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-270`](ledger/MOB/MOB-270.md) Fichier reçu dépilé par un lien en attente de connexion — en partie, le reste est ouvert
 - [x] [`MOB-269`](ledger/MOB/MOB-269.md) Une espace s'ajoute après chaque lien dans le Markdown de l'app — 2026-12-18
 - [x] [`MOB-268`](ledger/MOB/MOB-268.md) Sortie dans l'app : un groupe sans parcours garde un trait de couleur — 2026-12-18
-- [x] [`MOB-267`](ledger/MOB/MOB-267.md) Voyage dans l'app : une étape sans parcours prend une couleur de tracé, décalée du site — en partie, le reste est ouvert
+- [x] [`MOB-267`](ledger/MOB/MOB-267.md) Voyage dans l'app : une étape sans parcours prend une couleur de tracé, décalée du site — 2026-12-19
 - [x] [`MOB-266`](ledger/MOB/MOB-266.md) Sortie et étape dans l'app : couche des montées et détail, montées sur « Tous » — 2026-12-16
-- [x] [`MOB-265`](ledger/MOB/MOB-265.md) Fiche parcours à plusieurs pistes : réticule et km d'une montée dans le repère de sa piste — en partie, le reste est ouvert
+- [x] [`MOB-265`](ledger/MOB/MOB-265.md) Fiche parcours à plusieurs pistes : réticule et km d'une montée dans le repère de sa piste — 2026-12-19
 - [x] [`MOB-264`](ledger/MOB/MOB-264.md) Fiche parcours : couche des montées dans la légende du plein écran et détail d'une montée — 2026-12-16
 - [x] [`MOB-263`](ledger/MOB/MOB-263.md) Animations réduites : ouvrir un volet lève une erreur de mise en page — 2026-12-16
 - [x] [`MOB-262`](ledger/MOB/MOB-262.md) App en anglais : l'heure coupée en deux dans la météo le long du parcours — 2026-12-16
 - [x] [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page — 2026-12-19
 - [x] [`MOB-260`](ledger/MOB/MOB-260.md) Un encart de clavier aberrant pousse la notification hors de l'écran — 2026-12-16
-- [x] [`MOB-259`](ledger/MOB/MOB-259.md) Changement d'équipe : le rôle d'administrateur de la plateforme est oublié — en partie, le reste est ouvert
+- [x] [`MOB-259`](ledger/MOB/MOB-259.md) Changement d'équipe : le rôle d'administrateur de la plateforme est oublié — 2026-12-19
 - [x] [`MOB-258`](ledger/MOB/MOB-258.md) Sections d'un module coupé ouvertes par lien profond, et retour vers Publications après une suppression — en partie, le reste est ouvert
 - [x] [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage — en partie, le reste est ouvert
 - [x] [`MOB-256`](ledger/MOB/MOB-256.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes — en partie, le reste est ouvert
 - [x] [`MOB-255`](ledger/MOB/MOB-255.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en feuille — 2026-12-16
 - [x] [`MOB-254`](ledger/MOB/MOB-254.md) Le Patrol du générateur échoue au sein de la suite complète, jamais seul — 2026-12-16
 - [x] [`MOB-253`](ledger/MOB/MOB-253.md) Une feuille tombe sur un encart de clavier aberrant — 2026-12-15
-- [x] [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site — en partie, le reste est ouvert
+- [x] [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site — 2026-12-19
 - [x] [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS — en partie, le reste est ouvert
 - [x] [`MOB-249`](ledger/MOB/MOB-249.md) L'app demande toujours l'API en français, quelle que soit sa langue — 2026-12-12
 - [x] [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes — en partie, le reste est ouvert
@@ -270,11 +270,14 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-364`](ledger/WEB/WEB-364.md) Planificateur : l'appui qui ferme un menu ajoute un point au tracé — 2026-12-19
+- [x] [`WEB-366`](ledger/WEB/WEB-366.md) Nouveau point de parcours au doigt : le clavier s'ouvre aussitôt et cache le champ Nom — 2026-12-19
+- [x] [`WEB-365`](ledger/WEB/WEB-365.md) Panneau d'administration : sorties et voyages annoncés actifs sans les parcours — 2026-12-19
 - [x] [`WEB-363`](ledger/WEB/WEB-363.md) Feuille de voyage, lot C : brouillon enregistré au fil de l'eau et « Publier » — 2026-12-19
 - [x] [`WEB-362`](ledger/WEB/WEB-362.md) Feuille de voyage, lot B : choisir ou créer le parcours d'une étape dans le panneau de la feuille de sortie — 2026-12-19
 - [x] [`WEB-361`](ledger/WEB/WEB-361.md) Feuille de voyage, lot A : les étapes suivent le départ du voyage, constats sur les dates des étapes — 2026-12-19
 - [x] [`WEB-360`](ledger/WEB/WEB-360.md) Feuille de voyage, lot A : une page sans onglets, un bloc par étape, garde de sortie — 2026-12-19
-- [x] [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app — en partie, le reste est ouvert
+- [x] [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app — 2026-12-19
 - [x] [`WEB-358`](ledger/WEB/WEB-358.md) Menu burger : le compte et les notifications avant l'installation, le thème et la langue — 2026-12-19
 - [x] [`WEB-357`](ledger/WEB/WEB-357.md) Administration de la plateforme : « Signalements » remonte, « Domaines » descend — 2026-12-19
 - [x] [`WEB-356`](ledger/WEB/WEB-356.md) Gestion d'équipe : « Membres » remonte juste après « Paramètres » (site et app) — 2026-12-19
@@ -293,8 +296,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-336`](ledger/WEB/WEB-336.md) Longs formulaires : « Annuler » et « Enregistrer » toujours visibles en bas — 2026-12-16
 - [x] [`WEB-335`](ledger/WEB/WEB-335.md) Feuille de sortie : « Changer » perd le focus quand l'offre de variante arrive — 2026-12-15
 - [x] [`WEB-334`](ledger/WEB/WEB-334.md) Éditeur de parcours au téléphone : la page oscille et « Plus d'actions » sort de l'écran — 2026-12-15
-- [x] [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés — en partie, le reste est ouvert
-- [x] [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) — en partie, le reste est ouvert
+- [x] [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés — 2026-12-19
+- [x] [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) — 2026-12-19
 - [x] [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes — 2026-12-19
 - [x] [`WEB-330`](ledger/WEB/WEB-330.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en pop-up — 2026-12-16
 - [x] [`WEB-329`](ledger/WEB/WEB-329.md) Page d'un voyage : choisir une étape sans changer de page — 2026-12-16
@@ -613,6 +616,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme — 2026-12-19
 - [x] [`API-293`](ledger/API/API-293.md) Voyage publié à l'heure programmée : ses étapes restaient en brouillon — 2026-12-18
 - [x] [`API-292`](ledger/API/API-292.md) Annonces : seule la personne qui a écrit une annonce la dépublie — 2026-12-18
+- [x] [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe — 2026-12-19
 - [x] [`API-290`](ledger/API/API-290.md) Module coupé : l'administrateur de la plateforme crée du contenu aussitôt invisible, et LIST répond 403 ou liste vide selon le module — 2026-12-19
 - [x] [`API-289`](ledger/API/API-289.md) Générateur : les traitements de nuit tournent pour les équipes sans parcours — 2026-12-19
 - [x] [`API-288`](ledger/API/API-288.md) Modèles de sortie consultables et modifiables quand les sorties sont coupées — 2026-12-19
