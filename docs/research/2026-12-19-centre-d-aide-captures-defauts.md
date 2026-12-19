@@ -74,7 +74,7 @@ comparaison tolérante au lissage des polices, puis un regard sur les images tou
 - **`check` ne voit pas un changement de majuscule** : `sign-in-team-site` (en) montre « Sign In » pour « Sign in » et n'est pas signalée. La
   différence passe sous son seuil (`SAME_LOOK`, 0,05 % des pixels).
 - **La pente maximale d'une montée est incohérente, plus nettement encore,** sur les parcours retracés : « 11,0 % » dans le même panneau que des passages
-  raides à 19 % et 16 %. Elle était à 17,8 % sur l'image publiée, pour presque le même tracé.
+  raides à 19 % et 16 %. Elle était à 17,8 % sur l'image publiée, pour presque le même tracé. Cause et suite : ledger `API-304`.
 - **`find-route-detail` est prise trop tôt** : la mention « Profil d'altitude provisoire » y apparaît quand les parcours viennent d'être créés. Le
   scénario devrait attendre la fin de l'affinage.
 - **`retouch-route` garde des chiffres fixes** (40,9 km et 295 m, `frontend/e2e/help/retouch.ts`), alors que le tour du lac retracé fait 40,5 km :
