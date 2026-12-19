@@ -1499,6 +1499,26 @@
       "nameError": "Entre 1 et 200 caractères",
       "markdownPlaceholder": "Décrivez le voyage, ses étapes, l'hébergement, le matériel à prévoir...",
       "when": "Départ du voyage",
+      "whenHint": "Celui de l'étape la plus tôt. Changer le jour décale toutes les étapes.",
+      "dates": {
+        "beforePrevious": "L'étape {number} part avant l'étape {previous}.",
+        "sameDay": "Le même jour que l'étape {previous}",
+        "gap": {
+          "one": "{count} jour sans étape",
+          "other": "{count} jours sans étape"
+        },
+        "sort": "Remettre les étapes dans l'ordre des dates",
+        "departureDiffers": "Le départ enregistré n'est pas celui de la première étape.",
+        "leaveWithStages": "Partir de la première étape ({day})",
+        "shifted": {
+          "one": "L'étape a été décalée de {days}.",
+          "other": "Les {count} étapes ont été décalées de {days}."
+        },
+        "dayCount": {
+          "one": "{count} jour",
+          "other": "{count} jours"
+        }
+      },
       "tagsPickerTitle": "Tags du voyage",
       "route": "Parcours d'ensemble",
       "routeHint": "Facultatif : la trace de tout le voyage. Chaque étape a aussi son parcours.",

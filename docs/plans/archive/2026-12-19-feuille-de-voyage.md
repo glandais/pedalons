@@ -1,6 +1,6 @@
 # Créer et modifier un voyage : la feuille de voyage
 
-Écrit le 19 décembre 2026. **État : arbitré le 19 décembre 2026 (§8) ; les lots A (`WEB-360`, `WEB-361`), B (`WEB-362`, `API-301`) et C (`WEB-363`, `API-300`) et `API-264` livrés le même jour, plan archivé. Reste `MOB-281`, les mêmes dates dans l'app.** Périmètre : le formulaire
+Écrit le 19 décembre 2026. **État : arbitré le 19 décembre 2026 (§8) ; les lots A (`WEB-360`, `WEB-361`), B (`WEB-362`, `API-301`) et C (`WEB-363`, `API-300`) et `API-264` livrés le même jour, plan archivé ; `MOB-281`, les mêmes dates dans l'app, livrée ensuite le même jour.** Périmètre : le formulaire
 de voyage du site (`frontend/`), avec ce que le backend doit offrir pour les lots B et C. L'application
 mobile est hors périmètre, sauf la règle de dates (§5), qu'elle doit partager (`MOB-281`).
 

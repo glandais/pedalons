@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **151 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **150 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -63,10 +63,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ### Éditeurs dans l'app : recette, tests Patrol et restes
 
 - [ ] **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes (S) · *recette*
-
-### Feuille de voyage : plan du 2026-12-19
-
-- [ ] **P3** [`MOB-281`](ledger/MOB/MOB-281.md) Éditeur de voyage de l'app : les étapes suivent le départ, constats sur les dates (M)
 
 ### Modules d'une équipe : audit du 15 décembre 2026
 

@@ -206,6 +206,15 @@ class TripEditorKeys {
   final routeRow = const _TripEditorKey('routeRow');
   final addStageButton = const _TripEditorKey('addStageButton');
 
+  /// Les constats sur les dates (ledger `MOB-281`).
+  final departureDiffers = const _TripEditorKey('departureDiffers');
+  final leaveWithStages = const _TripEditorKey('leaveWithStages');
+  final departureShift = const _TripEditorKey('departureShift');
+  final undoShift = const _TripEditorKey('undoShift');
+  ValueKey<String> stageFinding(int index) =>
+      _TripEditorKey('stageFinding_$index');
+  ValueKey<String> sortStages(int index) => _TripEditorKey('sortStages_$index');
+
   /// La carte de l'étape de rang [index] (à partir de zéro), et ses champs.
   ValueKey<String> stage(int index) => _TripEditorKey('stage_$index');
   ValueKey<String> stageName(int index) => _TripEditorKey('stageName_$index');

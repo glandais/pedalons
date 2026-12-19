@@ -42,9 +42,11 @@ import '../../../visibility/domain/incompatible_visibility.dart';
 import '../../../visibility/presentation/visibility_field.dart';
 import '../../../visibility/presentation/visibility_refusal.dart';
 import '../../data/trip_repository.dart';
+import '../../domain/trip_dates.dart';
 import '../../domain/trip_form.dart';
 import '../../providers/trip_detail_provider.dart';
 import '../../providers/trip_editor_providers.dart';
+import '../widgets/editor/trip_date_notices.dart';
 import '../widgets/editor/trip_stage_editor.dart';
 
 /// Créer ([tripSlug] nul) ou modifier un voyage — le pendant mobile de
@@ -220,8 +222,22 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
   /// tout de suite, le temps que leur détail se charge.
   final Map<String, String> _pickedNames = <String, String>{};
 
-  /// Le dernier fuseau résolu, gardé pendant qu'un nouveau se calcule.
+  /// Les derniers fuseaux résolus, gardés pendant qu'un nouveau se calcule :
+  /// celui du voyage, et celui de chaque étape par sa clé locale.
   late String _lastZone;
+  final Map<int, String> _stageZones = <int, String>{};
+
+  /// Les fuseaux que le serveur a déjà donnés, par lieu ou parcours qui les
+  /// porte : rien n'est redemandé tant qu'on n'en choisit pas un autre.
+  final Map<String, String> _zoneSeeds = <String, String>{};
+
+  /// Aucun geste n'a encore touché aux dates d'un voyage ouvert : le départ
+  /// enregistré se montre tel quel, même s'il n'est pas celui des étapes.
+  late bool _datesUntouched = _trip != null;
+
+  /// Ce que le dernier changement de départ a fait, et les dates que
+  /// « Annuler » remet.
+  ({int days, List<String> stageDates})? _shift;
 
   bool _uploading = false;
   bool _saving = false;
@@ -264,6 +280,34 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
       }
     }
     _lastZone = trip?.timezone ?? widget.team.timezone;
+    if (trip != null) _seedZones(trip);
+  }
+
+  void _seedZones(TripDto trip) {
+    final Map<String?, String> zoneById = <String?, String>{
+      for (final TripStageDto s in trip.stages) s.id: s.timezone,
+    };
+    for (final (int i, TripStageForm stage) in _initial.stages.indexed) {
+      final String zone = zoneById[stage.id] ?? trip.timezone;
+      _stageZones[_stageUids[i]] = zone;
+      final String? source = _zoneSource(stage);
+      if (source != null) _zoneSeeds[source] = zone;
+    }
+    // Le parcours d'ensemble n'a donné le fuseau que si la première étape n'a
+    // ni lieu ni parcours.
+    final TripStageForm? first = _initial.stages.firstOrNull;
+    if (first == null || _zoneSource(first) == null) {
+      _zoneSeeds.putIfAbsent(_routeSource(_initial.routeSlug), () {
+        return trip.timezone;
+      });
+    }
+  }
+
+  static String _routeSource(String? slug) => 'route:${slug ?? ''}';
+
+  static String? _zoneSource(TripStageForm stage) {
+    if (stage.startPlaceId != null) return 'place:${stage.startPlaceId}';
+    return stage.routeSlug == null ? null : _routeSource(stage.routeSlug);
   }
 
   @override
@@ -285,59 +329,95 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
     setState(() => _form = next);
   }
 
-  // ── Fuseau du voyage ───────────────────────────────────────────────────
+  // ── Fuseaux ────────────────────────────────────────────────────────────
   //
-  // Celui de sa première étape — son lieu de départ, sinon le départ de son
-  // parcours —, sinon le départ du parcours d'ensemble, sinon l'équipe
-  // (ledger `API-60`). Un voyage modifié dont rien de cela n'a bougé garde le
-  // fuseau que le serveur lui a donné, sans appel. Il ne sert qu'à la mention
-  // « heure de … » et à juger la publication programmée : les dates partent
-  // en heures murales, que le serveur lit dans le fuseau qu'il résout.
+  // Une étape : son lieu de départ, sinon le départ de son parcours, sinon le
+  // fuseau de l'étape précédente, sinon le départ du parcours d'ensemble,
+  // sinon l'équipe. Le voyage : celui de sa première étape (ledger `API-60`).
+  // Ils servent à la mention « heure de … », à juger la publication programmée
+  // et à ranger les étapes dans le temps : les dates partent en heures murales,
+  // que le serveur lit dans le fuseau qu'il résout.
 
-  String _zone() {
-    final TripDto? trip = _trip;
-    final TripStageForm? first = _form.stages.firstOrNull;
-    final TripStageForm? initialFirst = _initial.stages.firstOrNull;
-    if (trip != null &&
-        first?.startPlaceId == initialFirst?.startPlaceId &&
-        first?.routeSlug == initialFirst?.routeSlug &&
-        _form.routeSlug == _initial.routeSlug) {
-      return _lastZone = trip.timezone;
-    }
-    bool pending = false;
-
-    String? fromPoint(GeoJsonPoint? point) {
-      if (point == null || point.coordinates.length < 2) return null;
+  /// Résout les fuseaux, depuis [build] seulement ; les gestes lisent le
+  /// résultat ([_lastZone], [_zones]).
+  void _resolveZones(AsyncValue<Map<String, RouteDetailDto>> stageRoutes) {
+    // `null` avec `pending` : une réponse est en route, on garde le dernier.
+    ({String? zone, bool pending}) fromPoint(GeoJsonPoint? point) {
+      if (point == null || point.coordinates.length < 2) {
+        return (zone: null, pending: false);
+      }
       final AsyncValue<String> zone = ref.watch(
         editorTimezoneProvider(timezoneKey(_teamSlug, point)),
       );
-      if (zone.isLoading) pending = true;
-      return zone.value;
+      return (zone: zone.value, pending: !zone.hasValue && zone.isLoading);
     }
 
-    String? fromRoute(String? slug) {
-      if (pending || slug == null) return null;
+    ({String? zone, bool pending}) ofStage(TripStageForm stage) {
+      final String? placeId = stage.startPlaceId;
+      if (placeId != null) {
+        final String? seed = _zoneSeeds['place:$placeId'];
+        if (seed != null) return (zone: seed, pending: false);
+        final AsyncValue<PlaceDetailDto> place = ref.watch(
+          editorPlaceProvider((teamSlug: _teamSlug, id: placeId)),
+        );
+        if (!place.hasValue && place.isLoading) {
+          return (zone: null, pending: true);
+        }
+        final ({String? zone, bool pending}) own = fromPoint(
+          place.value?.geometry,
+        );
+        if (own.zone != null || own.pending) return own;
+      }
+      final String? slug = stage.routeSlug;
+      if (slug == null) return (zone: null, pending: false);
+      final String? seed = _zoneSeeds[_routeSource(slug)];
+      if (seed != null) return (zone: seed, pending: false);
+      final RouteDetailDto? route = stageRoutes.value?[slug];
+      if (route == null) return (zone: null, pending: stageRoutes.isLoading);
+      return fromPoint(route.start);
+    }
+
+    ({String? zone, bool pending}) ofTripRoute() {
+      final String? slug = _form.routeSlug;
+      final String? seed = _zoneSeeds[_routeSource(slug)];
+      if (seed != null) return (zone: seed, pending: false);
+      if (slug == null) return (zone: null, pending: false);
       final AsyncValue<RouteDetailDto> route = ref.watch(
         editorRouteProvider((teamSlug: _teamSlug, id: slug)),
       );
-      if (route.isLoading) pending = true;
+      if (!route.hasValue && route.isLoading) {
+        return (zone: null, pending: true);
+      }
       return fromPoint(route.value?.start);
     }
 
-    final String? placeId = first?.startPlaceId;
-    if (placeId != null) {
-      final AsyncValue<PlaceDetailDto> place = ref.watch(
-        editorPlaceProvider((teamSlug: _teamSlug, id: placeId)),
-      );
-      if (place.isLoading) pending = true;
-      final String? zone = fromPoint(place.value?.geometry);
-      if (zone != null) return _lastZone = zone;
+    String? previous;
+    for (final (int i, TripStageForm stage) in _form.stages.indexed) {
+      ({String? zone, bool pending}) own = ofStage(stage);
+      if (own.zone == null && !own.pending && i == 0) own = ofTripRoute();
+      previous =
+          own.zone ??
+          (own.pending ? _stageZones[_stageUids[i]] : null) ??
+          previous ??
+          (own.pending ? _lastZone : widget.team.timezone);
+      _stageZones[_stageUids[i]] = previous;
     }
-    final String? zone =
-        fromRoute(first?.routeSlug) ?? fromRoute(_form.routeSlug);
-    if (zone != null) return _lastZone = zone;
-    if (pending) return _lastZone;
-    return _lastZone = widget.team.timezone;
+    if (previous != null) {
+      _lastZone = _stageZones[_stageUids.first]!;
+      return;
+    }
+    final ({String? zone, bool pending}) route = ofTripRoute();
+    _lastZone =
+        route.zone ?? (route.pending ? _lastZone : widget.team.timezone);
+  }
+
+  /// Le fuseau de chaque étape, dans l'ordre de la liste. Une étape ajoutée
+  /// depuis la dernière construction hérite de la précédente.
+  List<String> get _zones {
+    String last = _lastZone;
+    return <String>[
+      for (final int uid in _stageUids) last = _stageZones[uid] ?? last,
+    ];
   }
 
   // ── Dates ──────────────────────────────────────────────────────────────
@@ -385,14 +465,93 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
     );
   }
 
+  // Le départ n'est pas une date à part quand il y a des étapes : il se lit sur
+  // elles, et le changer les décale (docs/LEDGER_*.md MOB-281, `trip_dates.dart`).
+
+  String? get _stagesDeparture =>
+      departureOfStages(_form.stages, _zones, _lastZone);
+
+  /// Le départ enregistré n'est pas celui des étapes, et rien n'y a touché. Le
+  /// formulaire ne se corrige pas seul en s'ouvrant : il paraîtrait modifié.
+  bool get _departureDiffers =>
+      _datesUntouched &&
+      departureDiffers(_form.dateTime, _form.stages, _zones, _lastZone);
+
+  /// Ce que montre « Départ du voyage ».
+  String get _departure =>
+      _departureDiffers ? _form.dateTime : _stagesDeparture ?? _form.dateTime;
+
+  /// Écrit les étapes ([uids] quand la liste change), et le départ qu'elles
+  /// donnent : le voyage le garde une fois la dernière retirée. [shift] est ce
+  /// que « Annuler » pourra défaire ; tout autre geste l'oublie.
+  void _writeStages(
+    List<TripStageForm> stages, {
+    List<int>? uids,
+    ({int days, List<String> stageDates})? shift,
+  }) {
+    final String fallback = _departure;
+    setState(() {
+      if (uids != null) {
+        _stageUids
+          ..clear()
+          ..addAll(uids);
+      }
+      final List<String> zones = _zones;
+      _form = _form.copyWith(
+        stages: stages,
+        dateTime:
+            departureOfStages(stages, zones, zones.firstOrNull ?? _lastZone) ??
+            fallback,
+      );
+      _datesUntouched = false;
+      _shift = shift;
+    });
+  }
+
+  void _changeDeparture(String wall) {
+    final List<TripStageForm> stages = _form.stages;
+    if (stages.isEmpty) {
+      _update(_form.copyWith(dateTime: wall));
+      return;
+    }
+    final ({List<TripStageForm> stages, int days}) moved = moveDeparture(
+      stages,
+      _zones,
+      _lastZone,
+      wall,
+    );
+    // Un jour puis un autre font un seul décalage : « Annuler » revient avant
+    // le premier.
+    final int days = (_shift?.days ?? 0) + moved.days;
+    _writeStages(
+      moved.stages,
+      shift: days == 0
+          ? null
+          : (
+              days: days,
+              stageDates:
+                  _shift?.stageDates ??
+                  <String>[for (final TripStageForm s in stages) s.dateTime],
+            ),
+    );
+  }
+
+  void _undoShift() {
+    final List<String> dates = _shift!.stageDates;
+    _writeStages(<TripStageForm>[
+      for (final (int i, TripStageForm s) in _form.stages.indexed)
+        s.copyWith(dateTime: dates[i]),
+    ]);
+  }
+
   Future<void> _editDate() async {
-    final String? next = await _changeDay(_form.dateTime);
-    if (next != null) _update(_form.copyWith(dateTime: next));
+    final String? next = await _changeDay(_departure);
+    if (next != null && mounted) _changeDeparture(next);
   }
 
   Future<void> _editTime() async {
-    final String? next = await _changeTime(_form.dateTime);
-    if (next != null) _update(_form.copyWith(dateTime: next));
+    final String? next = await _changeTime(_departure);
+    if (next != null && mounted) _changeDeparture(next);
   }
 
   Future<void> _editPublishAt() async {
@@ -477,37 +636,40 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
     _update(_form.copyWith(stages: stages));
   }
 
-  void _addStage() {
-    setState(() {
-      _stageUids.add(_nextUid++);
-      _form = _form.copyWith(
-        stages: <TripStageForm>[
-          ..._form.stages,
-          TripStageForm(
-            name: _defaultStageName(_form.stages.length + 1),
-            dateTime: _form.nextStageDateTime(),
-          ),
-        ],
-      );
-    });
-  }
+  void _setStageDate(int index, String date) => _writeStages(
+    <TripStageForm>[..._form.stages]
+      ..[index] = _form.stages[index].copyWith(dateTime: date),
+  );
+
+  void _addStage() => _writeStages(
+    <TripStageForm>[
+      ..._form.stages,
+      TripStageForm(
+        name: _defaultStageName(_form.stages.length + 1),
+        dateTime: _form.nextStageDateTime(),
+      ),
+    ],
+    uids: <int>[..._stageUids, _nextUid++],
+  );
 
   void _moveStage(int index, int delta) {
     final int to = index + delta;
     if (to < 0 || to >= _form.stages.length) return;
-    setState(() {
-      // Les étapes changent de place, pas les jours : chacune prend la date de
-      // l'autre, sinon le voyage s'enregistrerait dans le désordre (le site
-      // fait pareil, docs/LEDGER_*.md MOB-163).
-      final List<TripStageForm> stages = <TripStageForm>[..._form.stages];
-      final TripStageForm moved = stages[index];
-      final TripStageForm other = stages[to];
-      stages[to] = moved.copyWith(dateTime: other.dateTime);
-      stages[index] = other.copyWith(dateTime: moved.dateTime);
-      final int uid = _stageUids.removeAt(index);
-      _stageUids.insert(to, uid);
-      _form = _form.copyWith(stages: stages);
-    });
+    _writeStages(
+      swapStages(_form.stages, index, to),
+      uids: <int>[..._stageUids]
+        ..[to] = _stageUids[index]
+        ..[index] = _stageUids[to],
+    );
+  }
+
+  /// Remet les étapes dans l'ordre de leurs dates.
+  void _sortStages() {
+    final List<int> order = dateOrder(_form.stages, _zones);
+    _writeStages(
+      <TripStageForm>[for (final int i in order) _form.stages[i]],
+      uids: <int>[for (final int i in order) _stageUids[i]],
+    );
   }
 
   Future<void> _removeStage(int index) async {
@@ -522,24 +684,22 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
       );
       if (!ok || !mounted) return;
     }
-    setState(() {
-      _stageUids.removeAt(index);
-      _form = _form.copyWith(
-        stages: <TripStageForm>[..._form.stages]..removeAt(index),
-      );
-    });
+    _writeStages(
+      <TripStageForm>[..._form.stages]..removeAt(index),
+      uids: <int>[..._stageUids]..removeAt(index),
+    );
   }
 
   Future<void> _editStageDate(int index) async {
     final String? next = await _changeDay(_form.stages[index].dateTime);
     if (next == null || !mounted) return;
-    _setStage(index, _form.stages[index].copyWith(dateTime: next));
+    _setStageDate(index, next);
   }
 
   Future<void> _editStageTime(int index) async {
     final String? next = await _changeTime(_form.stages[index].dateTime);
     if (next == null || !mounted) return;
-    _setStage(index, _form.stages[index].copyWith(dateTime: next));
+    _setStageDate(index, next);
   }
 
   Future<void> _editStagePlace(int index, {required bool start}) async {
@@ -641,7 +801,8 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
       _saving = true;
       _error = null;
     });
-    await _send(_form.toRequest());
+    // Le départ part toujours des étapes, quand il y en a.
+    await _send(_form.copyWith(dateTime: _stagesDeparture).toRequest());
   }
 
   /// Envoie [request] ; sur un refus `INCOMPATIBLE_VISIBILITY` (un voyage
@@ -727,10 +888,6 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final UnitSystem units = ref.watch(unitSystemProvider);
-    final String zone = _zone();
-    final DateTime wall = _wallOf(_form.dateTime);
-    final DateTime instant = AppFormatters.zoneWallClockToUtc(wall, zone);
-
     final List<TagWithUsageDto> vocabulary =
         ref
             .watch(
@@ -739,18 +896,25 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
             .value ??
         const <TagWithUsageDto>[];
 
+    final AsyncValue<Map<String, RouteDetailDto>> stageRoutesValue = ref.watch(
+      editorGroupRoutesProvider((
+        teamSlug: _teamSlug,
+        slugs: groupRoutesKey(
+          _form.stages.map((TripStageForm s) => s.routeSlug),
+        ),
+      )),
+    );
     final Map<String, RouteDetailDto> stageRoutes =
-        ref
-            .watch(
-              editorGroupRoutesProvider((
-                teamSlug: _teamSlug,
-                slugs: groupRoutesKey(
-                  _form.stages.map((TripStageForm s) => s.routeSlug),
-                ),
-              )),
-            )
-            .value ??
-        const <String, RouteDetailDto>{};
+        stageRoutesValue.value ?? const <String, RouteDetailDto>{};
+
+    _resolveZones(stageRoutesValue);
+    final String zone = _lastZone;
+    final DateTime wall = _wallOf(_departure);
+    final DateTime instant = AppFormatters.zoneWallClockToUtc(wall, zone);
+    final List<StageDateFinding?> findings = stageDateFindings(
+      _form.stages,
+      _zones,
+    );
 
     final String? routeSlug = _form.routeSlug;
     final RouteDetailDto? route = routeSlug == null
@@ -883,6 +1047,9 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
                 // ── Départ ──
                 EditorSection(
                   title: 'trips.editor.when'.tr(),
+                  hint: _form.stages.isEmpty
+                      ? null
+                      : 'trips.editor.whenHint'.tr(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -904,6 +1071,23 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
                         onTap: busy ? null : _editTime,
                       ),
                       ZoneMentionLine(instant: instant, zone: zone),
+                      DepartureNotices(
+                        stageCount: _form.stages.length,
+                        shiftedDays: _shift?.days.abs() ?? 0,
+                        onUndo: busy ? null : _undoShift,
+                        stagesDay: _departureDiffers
+                            ? AppFormatters.formatStageDay(
+                                AppFormatters.zoneWallClockToUtc(
+                                  _wallOf(_stagesDeparture!),
+                                  zone,
+                                ),
+                                zone,
+                              )
+                            : null,
+                        onLeaveWithStages: busy
+                            ? null
+                            : () => _writeStages(_form.stages),
+                      ),
                     ],
                   ),
                 ),
@@ -1031,6 +1215,17 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
                           ),
                         ),
                       for (int i = 0; i < _form.stages.length; i++) ...<Widget>[
+                        if (findings[i] case final StageDateFinding finding)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: PdlSpacing.chipGap,
+                            ),
+                            child: StageDateNotice(
+                              index: i,
+                              finding: finding,
+                              onSort: busy ? null : _sortStages,
+                            ),
+                          ),
                         _stageCard(i, stageRoutes, units, busy),
                         const SizedBox(height: PdlSpacing.chipGap),
                       ],

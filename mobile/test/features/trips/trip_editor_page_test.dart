@@ -384,4 +384,182 @@ void main() {
       's2',
     ]);
   });
+
+  group('les dates (MOB-281)', () {
+    // 12, 13 et 14 août 2026, 9 h à Paris.
+    TripDto threeDays({
+      String dateTime = '2026-08-12T07:00:00Z',
+      List<String> days = const <String>['12', '13', '14'],
+    }) => fixtureTrip(
+      dateTime: dateTime,
+      stages: <TripStageDto>[
+        for (final (int i, String day) in days.indexed)
+          fixtureStage(
+            index: i + 1,
+            stageCount: days.length,
+            dateTime: '2026-08-${day}T07:00:00Z',
+          ),
+      ],
+    );
+
+    Future<void> pickDay(WidgetTester tester, Key row, int day) async {
+      await tester.tap(find.byKey(row));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DatePickerDialog),
+          matching: find.text('$day'),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<TripRequest> saved(WidgetTester tester, _StubTrips trips) async {
+      await tester.tap(find.byKey(keys.tripEditor.saveButton));
+      await settle(tester, 4);
+      return trips.updated.single;
+    }
+
+    List<String> datesOf(TripRequest r) => <String>[
+      for (final StageRequest s in r.stages) s.dateTime,
+    ];
+
+    testWidgets('changer le départ décale toutes les étapes, et le dit', (
+      WidgetTester tester,
+    ) async {
+      final TripDto trip = threeDays();
+      final _StubTrips trips = _StubTrips(trip);
+      await open(tester, trips: trips, tripSlug: trip.slug);
+      expect(find.byKey(keys.tripEditor.departureDiffers), findsNothing);
+
+      await pickDay(tester, keys.tripEditor.dateRow, 19);
+      expect(
+        find.text('Les 3 étapes ont été décalées de 7 jours.'),
+        findsOneWidget,
+      );
+
+      final TripRequest request = await saved(tester, trips);
+      expect(request.dateTime, '2026-08-19T09:00:00');
+      expect(datesOf(request), <String>[
+        '2026-08-19T09:00:00',
+        '2026-08-20T09:00:00',
+        '2026-08-21T09:00:00',
+      ]);
+    });
+
+    testWidgets('« Annuler » défait plusieurs décalages d\'un coup', (
+      WidgetTester tester,
+    ) async {
+      final TripDto trip = threeDays();
+      final _StubTrips trips = _StubTrips(trip);
+      await open(tester, trips: trips, tripSlug: trip.slug);
+
+      await pickDay(tester, keys.tripEditor.dateRow, 19);
+      await pickDay(tester, keys.tripEditor.dateRow, 20);
+      expect(
+        find.text('Les 3 étapes ont été décalées de 8 jours.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(keys.tripEditor.undoShift));
+      await tester.pump();
+      expect(find.byKey(keys.tripEditor.departureShift), findsNothing);
+
+      final TripRequest request = await saved(tester, trips);
+      expect(request.dateTime, '2026-08-12T09:00:00');
+      expect(datesOf(request).last, '2026-08-14T09:00:00');
+    });
+
+    testWidgets('une étape qui devient la plus tôt emmène le départ ; hors de '
+        'l\'ordre, elle se trie avec sa carte', (WidgetTester tester) async {
+      final TripDto trip = threeDays();
+      final _StubTrips trips = _StubTrips(trip);
+      await open(tester, trips: trips, tripSlug: trip.slug);
+
+      await pickDay(tester, keys.tripEditor.stageDate(1), 10);
+      expect(find.text('L\'étape 2 part avant l\'étape 1.'), findsOneWidget);
+      expect(find.byKey(keys.tripEditor.stageFinding(0)), findsNothing);
+
+      await tester.tap(find.byKey(keys.tripEditor.sortStages(1)));
+      await tester.pump();
+      expect(find.text('1 jour sans étape'), findsNWidgets(2));
+      expect(
+        tester
+            .widget<TextField>(find.byKey(keys.tripEditor.stageName(0)))
+            .controller!
+            .text,
+        'J2',
+      );
+
+      final TripRequest request = await saved(tester, trips);
+      expect(request.dateTime, '2026-08-10T09:00:00');
+      expect(request.stages.map((StageRequest s) => s.id), <String>[
+        's2',
+        's1',
+        's3',
+      ]);
+    });
+
+    testWidgets('le même jour et un jour sans étape se disent entre les '
+        'cartes', (WidgetTester tester) async {
+      final TripDto trip = threeDays(days: <String>['12', '12', '15']);
+      await open(tester, trips: _StubTrips(trip), tripSlug: trip.slug);
+
+      expect(find.text('Le même jour que l\'étape 1'), findsOneWidget);
+      expect(find.text('2 jours sans étape'), findsOneWidget);
+    });
+
+    testWidgets('un départ enregistré qui n\'est pas celui des étapes se dit, '
+        'sans rendre le voyage modifié', (WidgetTester tester) async {
+      final TripDto trip = threeDays(dateTime: '2026-08-10T07:00:00Z');
+      final _StubTrips trips = _StubTrips(trip);
+      await open(tester, trips: trips, tripSlug: trip.slug);
+
+      expect(find.byKey(keys.tripEditor.departureDiffers), findsOneWidget);
+      expect(
+        tester
+            .widget<PopScope<Object?>>(
+              find.byWidgetPredicate((Widget w) => w is PopScope),
+            )
+            .canPop,
+        isTrue,
+      );
+      await tester.tap(find.byKey(keys.tripEditor.leaveWithStages));
+      await tester.pump();
+      expect(find.byKey(keys.tripEditor.departureDiffers), findsNothing);
+
+      final TripRequest request = await saved(tester, trips);
+      expect(request.dateTime, '2026-08-12T09:00:00');
+      expect(datesOf(request).first, '2026-08-12T09:00:00');
+    });
+
+    testWidgets('des étapes de plusieurs fuseaux se rangent par instant', (
+      WidgetTester tester,
+    ) async {
+      // Tokyo 8 h (la veille à 23 h UTC), puis Paris 7 h : dans l'ordre.
+      final TripDto trip = fixtureTrip(
+        dateTime: '2026-08-11T23:00:00Z',
+        stages: <TripStageDto>[
+          fixtureStage(
+            index: 1,
+            stageCount: 2,
+            dateTime: '2026-08-11T23:00:00Z',
+            timezone: 'Asia/Tokyo',
+            startPlaceName: 'Tokyo',
+          ),
+          fixtureStage(
+            index: 2,
+            stageCount: 2,
+            dateTime: '2026-08-12T05:00:00Z',
+            startPlaceName: 'Paris',
+          ),
+        ],
+      ).copyWith(timezone: 'Asia/Tokyo');
+      await open(tester, trips: _StubTrips(trip), tripSlug: trip.slug);
+
+      expect(find.byKey(keys.tripEditor.departureDiffers), findsNothing);
+      expect(find.text('Le même jour que l\'étape 1'), findsOneWidget);
+    });
+  });
 }

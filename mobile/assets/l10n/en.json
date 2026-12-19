@@ -1499,6 +1499,26 @@
       "nameError": "Between 1 and 200 characters",
       "markdownPlaceholder": "Describe the trip, its stages, the accommodation, the gear to bring...",
       "when": "Trip start",
+      "whenHint": "The earliest stage's. Changing the day moves every stage.",
+      "dates": {
+        "beforePrevious": "Stage {number} starts before stage {previous}.",
+        "sameDay": "The same day as stage {previous}",
+        "gap": {
+          "one": "{count} day without a stage",
+          "other": "{count} days without a stage"
+        },
+        "sort": "Put the stages back in date order",
+        "departureDiffers": "The recorded start is not the first stage's.",
+        "leaveWithStages": "Start with the first stage ({day})",
+        "shifted": {
+          "one": "The stage was moved by {days}.",
+          "other": "The {count} stages were moved by {days}."
+        },
+        "dayCount": {
+          "one": "{count} day",
+          "other": "{count} days"
+        }
+      },
       "tagsPickerTitle": "Trip tags",
       "route": "Overall route",
       "routeHint": "Optional: the track of the whole trip. Each stage has its own route too.",
