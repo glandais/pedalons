@@ -17,5 +17,5 @@ verified: 2026-12-19
 dans osm-route-details), qui n'est ni à la position ni à l'altitude de l'arrivée de la route (mesure de ledger
 `API-282`). La conception est dans [le plan](../../plans/2026-12-19-montees-vers-une-station.md) : le moteur rend
 l'empreinte de la station (contour de l'aire, lignes des remontées d'une relation `site=piste`) et l'intervalle
-où la trace y est, le backend nomme la montée dont le haut y tombe. Rien n'est codé. Le lot 0 du plan est une
-mesure qui décide de la suite, et trois arbitrages attendent l'utilisateur (§8 du plan).
+où la trace y est, le backend nomme la montée dont le haut y tombe. Rien n'est codé. Arbitré le 2026-12-19 (§8 du plan) : le lot 0, une mesure sur prototype, se fait et décide
+de la suite ; le nom est celui qu'OSM donne à la station ; le cas de Peyragudes se décide après le lot 0.

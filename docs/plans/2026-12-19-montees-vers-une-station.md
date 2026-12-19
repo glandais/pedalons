@@ -1,7 +1,7 @@
 # Nommer une montée qui finit dans une station (`OPS-92`)
 
-> **État au 2026-12-19** : conception seule, rien n'est codé. Trois arbitrages attendent l'utilisateur
-> (§8). Le lot 0 est une mesure : il décide si les lots 1 et 2 valent leur coût.
+> **État au 2026-12-19** : conception seule, rien n'est codé. Arbitré le même jour (§8) : le lot 0 se
+> fait, le nom est celui qu'OSM donne à la station, et le cas de Peyragudes se décide après le lot 0.
 
 Écrit le 19 décembre 2026. Suite de ledger `API-282`, qui a livré le nom d'après la ville ou le village
 au sommet et constaté que les stations ne pouvaient pas être nommées avec ce que rend osm-route-details
@@ -142,7 +142,7 @@ stations restent « Montée N ».
   4. la montée gagne au moins 100 m ;
   5. entre plusieurs stations, la plus petite ; au-delà d'une surface à fixer au lot 0, aucune
      (« Dolomiti Superski », « Les 3 Vallées »).
-- **Nom** : c'est le point le moins sûr, à fixer au lot 0. Proposition de départ : le nom de la
+- **Nom** (arbitré, §8) : le nom de la
   relation `site=piste` avant celui de l'aire, débarrassé d'un mot générique en tête ou en queue
   (« Station de », « Ski Park », « Grand Domaine ») ; un nom double ou d'une autre écriture ne nomme
   rien, comme pour un village. Forme « Montée de X » (`placeClimbName`).
@@ -159,12 +159,13 @@ encore sans nom après `API-281` et `API-282`. Le lot 0 dira ce qu'il en est sur
 Coût estimé : lot 0 de taille S, lot 1 de taille M (format de fichier, géométrie, reconstruction de la
 planète, déploiement de la pile partagée), lot 2 de taille S à M (version du document, rattrapage).
 
-## 8. Arbitrages attendus
+## 8. Arbitrages
 
-1. **Faire le lot 0 ?** Il coûte un prototype et une liste de référence à réunir, pour une dizaine de
-   noms sur les parcours actuels.
-2. **Le nom** : celui de la station tel qu'OSM le donne, quitte à lire « Montée de Rucaski », ou celui
-   du lieu habité de la station (« Rucas », « L'Alpe d'Huez »), ce qui demande au moteur de rattacher
-   les lieux à une empreinte.
-3. **Peyragudes et les stations sans domaine au sommet** : accepter qu'elles restent sans nom, ou
-   rouvrir le hameau au sommet quand il porte un nom de station.
+Rendus par l'utilisateur le 2026-12-19.
+
+1. **Le lot 0 se fait.** Les lots 1 et 2 ne commencent que si son critère est atteint (§4).
+2. **Le nom est celui qu'OSM donne à la station** : la relation `site=piste` d'abord, sinon l'aire,
+   débarrassé des mots génériques (§6). On accepte « Montée de Rucaski ». Le moteur ne rattache pas les
+   lieux habités à une empreinte.
+3. **Peyragudes et les stations sans domaine au sommet** : à décider après le lot 0, qui doit donc
+   compter les arrivées de référence dans ce cas (le haut hors de toute empreinte, un hameau au sommet).
