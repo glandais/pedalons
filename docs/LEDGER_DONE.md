@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **991 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
+Index des **992 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -600,6 +600,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme — 2026-12-19
 - [x] [`API-293`](ledger/API/API-293.md) Voyage publié à l'heure programmée : ses étapes restaient en brouillon — 2026-12-18
 - [x] [`API-292`](ledger/API/API-292.md) Annonces : seule la personne qui a écrit une annonce la dépublie — 2026-12-18
+- [x] [`API-289`](ledger/API/API-289.md) Générateur : les traitements de nuit tournent pour les équipes sans parcours — 2026-12-19
 - [x] [`API-288`](ledger/API/API-288.md) Modèles de sortie consultables et modifiables quand les sorties sont coupées — 2026-12-19
 - [x] [`API-287`](ledger/API/API-287.md) Une publication programmée est publiée et notifiée après la coupure de son module — 2026-12-19
 - [x] [`API-286`](ledger/API/API-286.md) Le rappel 24 h ne part plus pour une équipe dont les sorties ou les parcours sont coupés — 2026-12-16

@@ -258,6 +258,21 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
     assertEquals(0, pass().counts().deleted());
   }
 
+  /** A team that switched its routes off is no longer served (docs/LEDGER_*.md API-289). */
+  @Test
+  void aTeamThatSwitchedRoutesOffLosesItsOverlay() {
+    pass();
+    assertNotNull(FakeRouteGeneratorGateway.overlayOf(ref1));
+
+    seeder.sql("update teams set enable_routes = false where id = ?1", team1.getId());
+    Report report = pass();
+
+    assertEquals(Reason.PLANNER_OFF, itemOf(report, team1.getId()).reason());
+    assertEquals(Action.DELETE, itemOf(report, team1.getId()).action());
+    assertNull(FakeRouteGeneratorGateway.overlayOf(ref1));
+    assertEquals(1, depositsOf(ref1).size());
+  }
+
   // ---------------------------------------------------------------- failures
 
   @Test

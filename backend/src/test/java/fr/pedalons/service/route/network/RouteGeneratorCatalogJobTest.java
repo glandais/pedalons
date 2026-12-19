@@ -306,6 +306,15 @@ class RouteGeneratorCatalogJobTest extends AbstractResourceTest {
   }
 
   @Test
+  void theRowsOfATeamThatSwitchedRoutesOffAreDeleted() {
+    pass();
+    assertEquals(ROAD_CELLS, rows(team1).size());
+    seeder.sql("update teams set enable_routes = false where id = ?1", team1.getId());
+    pass();
+    assertEquals(0, rows(team1).size());
+  }
+
+  @Test
   void rowsOlderThanThreeDaysArePurged() {
     Instant fourDaysAgo = Instant.now().minus(Duration.ofDays(4)).truncatedTo(ChronoUnit.MILLIS);
     pass(fourDaysAgo);

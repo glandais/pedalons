@@ -26,7 +26,7 @@ public class GeneratorSourceRepository {
   @Inject EntityManager entityManager;
 
   /**
-   * A team, whatever its state. {@code served}: not deleted, planner on, domain active and not
+   * A team, whatever its state. {@code served}: not deleted, routes on, domain active and not
    * deleted; {@code gone}: the team or its domain is deleted or inactive.
    */
   public record TeamRow(long id, String slug, long domainId, boolean served, boolean gone) {}
@@ -38,7 +38,7 @@ public class GeneratorSourceRepository {
             .createNativeQuery(
                 """
                 select tm.id, tm.slug, tm.domain_id,
-                       (not tm.deleted and d.active and not d.deleted) as served,
+                       (not tm.deleted and tm.enable_routes and d.active and not d.deleted) as served,
                        (tm.deleted or d.deleted or not d.active) as gone
                   from teams tm
                   join domains d on d.id = tm.domain_id
