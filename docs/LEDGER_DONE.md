@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1005 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
+Index des **1005 entrées livrées**, et des 57 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -617,6 +617,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-285`](ledger/API/API-285.md) Compteurs GPS et synchro GPS : les sorties et étapes d'un module coupé continuent d'être poussées — 2026-12-19
 - [x] [`API-284`](ledger/API/API-284.md) Clé d'accès déjà enregistrée : un code d'erreur à elle — 2026-12-19
 - [x] [`API-283`](ledger/API/API-283.md) Karoo : une requête sans réponse laisse la synchro « en cours » pour toujours — 2026-12-18
+- [x] [`API-282`](ledger/API/API-282.md) Montées vers une station ou un village, et versant d'une montée — en partie, le reste est ouvert
 - [x] [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet) — en partie, le reste est ouvert
 - [x] [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins — 2026-12-16
 - [x] [`API-279`](ledger/API/API-279.md) Un bloc de permissions d'équipe qui reflète le scope — 2026-12-15

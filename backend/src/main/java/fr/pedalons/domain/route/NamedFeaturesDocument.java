@@ -22,9 +22,10 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Places are stored only <b>near the ends of the climbs</b> ({@link #PLACE_RADIUS_M}): a ski
  * resort, town, village or hamlet near a climb's top ({@link #TOP_PLACE_TYPES}), a town or village
- * near its foot ({@link #FOOT_PLACE_TYPES}). Nothing names a climb after them yet; they are kept so
- * that ledger {@code API-282} (a climb to a resort, the side a climb is ridden from) changes the
- * rules on read without a second call per track. Along the whole track, a kilometre of radius would
+ * near its foot ({@link #FOOT_PLACE_TYPES}). A town or a village at the top names a climb
+ * ({@code ClimbNaming}, ledger {@code API-282}); the others are kept so that what is left of that
+ * entry (a climb to a resort, the side a climb is ridden from) can change the rules on read
+ * without a second call per track. Along the whole track, a kilometre of radius would
  * keep dozens of hamlets and localities per valley in a column read with every route. Localities
  * are never kept.
  *

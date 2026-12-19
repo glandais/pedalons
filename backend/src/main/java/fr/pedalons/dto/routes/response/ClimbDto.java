@@ -33,15 +33,19 @@ public record ClimbDto(
             description =
                 "Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT"
                     + " one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as"
-                    + " named there (© OpenStreetMap contributors, ODbL). Null when neither:"
-                    + " clients then number the climb (\"Climb N\"). Never a village, hamlet or"
-                    + " other nearest place.")
+                    + " named there, or a pass on the road within a kilometre ahead of the top and"
+                    + " at its elevation; otherwise the town or village the climb ends in (within"
+                    + " 300 m of the top, at its elevation), as \"Côte de X\" under 300 m of"
+                    + " gain and \"Montée de X\" above (© OpenStreetMap contributors, ODbL)."
+                    + " Null when none: clients then number the climb (\"Climb N\"). Never a"
+                    + " hamlet, a ski resort or a place below or above the top.")
         String name,
     @Nullable
         @Schema(
             description =
                 "Where name comes from: WAYPOINT, a point the route's author put near the top;"
-                    + " OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is.")
+                    + " OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null"
+                    + " when name is.")
         ClimbNameSource nameSource) {
   /** A climb with no name — what a track without waypoints yields. */
   public static ClimbDto from(ClimbData climb) {
@@ -50,7 +54,7 @@ public record ClimbDto(
 
   /**
    * @param name the climb's name and source, from {@code ClimbNaming} (docs/LEDGER_*.md API-10,
-   *     API-281), or {@code null}
+   *     API-281, API-282), or {@code null}
    */
   public static ClimbDto from(ClimbData climb, ClimbNaming.@Nullable ClimbName name) {
 

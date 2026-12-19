@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * A climb is named after the waypoint the route's author put at its top (docs/LEDGER_*.md API-10),
- * else after the OSM pass, saddle or peak stored for the track, and nothing else (docs/LEDGER_*.md
- * API-281).
+ * else after the OSM pass, saddle or peak stored for the track (docs/LEDGER_*.md API-281), else
+ * after the town or village it ends in (docs/LEDGER_*.md API-282), and nothing else.
  */
 class ClimbNamingTest {
 
@@ -365,13 +365,175 @@ class ClimbNamingTest {
   }
 
   @Test
-  void placeTypes_neverNameAClimb() {
+  void hamletsResortsAndUnknownTypes_neverNameAClimb() {
     List<TrackPoint> track = track(50);
-    for (String type :
-        List.of("village", "winter_sports", "hamlet", "locality", "town", "glacier", "")) {
+    for (String type : List.of("winter_sports", "hamlet", "locality", "glacier", "")) {
       assertNull(
           osm(track, List.of(), feature(type, "Le Lieu", track.get(30), 0, TOP_ELE, true)), type);
     }
+  }
+
+  // ------------------------------------------- a pass ahead on the road (API-281, 2026-12-19)
+
+  /** A track that climbs to its point 30 (250 m) and runs flat from there on. */
+  private static List<TrackPoint> trackFlatAfterTheTop() {
+    List<TrackPoint> track = new ArrayList<>();
+    for (int i = 0; i < 50; i++) {
+      track.add(new TrackPoint(45.0 + i * STEP_DEG, 6.0, 100 + Math.min(i, 30) * 5.0, i * 100.0));
+    }
+    return track;
+  }
+
+  @Test
+  void passOnRoute_600mAheadOfTheTop_atItsElevation_namesTheClimb() {
+    List<TrackPoint> track = trackFlatAfterTheTop();
+
+    assertEquals(
+        new ClimbName("Col d'Aspin", ClimbNameSource.OSM),
+        osm(
+            track,
+            List.of(),
+            feature("pass", "Col d'Aspin", track.get(36), 10, TOP_ELE + 5, true)));
+    // Up to a kilometre, no farther
+    assertNotNull(osm(track, List.of(), feature("pass", "Col", track.get(39), 10, TOP_ELE, true)));
+    assertNull(osm(track, List.of(), feature("pass", "Col", track.get(41), 10, TOP_ELE, true)));
+  }
+
+  @Test
+  void passAhead_needsTheRoute_theElevationOfTheTop_andADemElevation() {
+    List<TrackPoint> track = trackFlatAfterTheTop();
+
+    assertNull(
+        osm(track, List.of(), feature("pass", "Col", track.get(36), 10, TOP_ELE, false)),
+        "not on a way of the route");
+    assertNull(
+        osm(track, List.of(), feature("pass", "Col", track.get(36), 10, TOP_ELE + 20, true)),
+        "20 m off the top: the road still climbs, or went down");
+    assertNull(
+        osm(
+            track,
+            List.of(),
+            withEle(feature("pass", "Col", track.get(36), 10, null, true), TOP_ELE, null)),
+        "OSM's ele alone is not enough this far");
+  }
+
+  @Test
+  void passBehindTheTop_isThePreviousClimbs_notThisOnes() {
+    List<TrackPoint> track = trackFlatAfterTheTop();
+
+    // 600 m before the top along the track, even at the elevation of the top
+    assertNull(osm(track, List.of(), feature("pass", "Col", track.get(24), 10, TOP_ELE, true)));
+  }
+
+  @Test
+  void passAhead_ranksAfterASaddleOrAPeakAtTheTop_andBeforeAVillage() {
+    List<TrackPoint> track = trackFlatAfterTheTop();
+    Feature ahead = feature("pass", "Col devant", track.get(36), 10, TOP_ELE, true);
+
+    assertEquals(
+        "Mont du Haut",
+        osm(track, List.of(), ahead, feature("peak", "Mont du Haut", track.get(30), 50, TOP_ELE))
+            .name());
+    assertEquals(
+        "Col devant",
+        osm(track, List.of(), feature("village", "Bourg", track.get(30), 50, TOP_ELE), ahead)
+            .name());
+  }
+
+  // ------------------------------------------------- the town or village at the top (API-282)
+
+  @Test
+  void villageAtTheTop_namesAShortClimb_cote() {
+    List<TrackPoint> track = track(50);
+
+    for (String type : List.of("village", "town")) {
+      assertEquals(
+          new ClimbName("Côte de Domme", ClimbNameSource.OSM),
+          osm(track, List.of(), feature(type, "Domme", track.get(30), 140, TOP_ELE - 6)),
+          type);
+    }
+  }
+
+  @Test
+  void villageAtTheTop_namesALongClimb_montee() {
+    List<TrackPoint> track = track(100);
+    // 7 km at 5 %: 350 m of gain, top at point 80 (500 m)
+    ClimbData climb = climb(1000, 8000);
+
+    assertEquals(
+        "Montée de Cauterets",
+        ClimbNaming.nameOf(
+                climb,
+                track,
+                List.of(),
+                List.of(feature("village", "Cauterets", track.get(80), 80, 494.0)))
+            .name());
+  }
+
+  @Test
+  void village_fartherThan300m_orOffTheElevationOfTheTop_namesNothing() {
+    List<TrackPoint> track = track(50);
+
+    assertNull(osm(track, List.of(), feature("village", "Loin", track.get(30), 350, TOP_ELE)));
+    // Rocamadour: the village 80 m under the top of the hill (the risk API-10 ruled out)
+    assertNull(
+        osm(track, List.of(), feature("village", "Rocamadour", track.get(30), 99, TOP_ELE - 80)));
+    assertNull(osm(track, List.of(), feature("village", "Haut", track.get(30), 99, TOP_ELE + 40)));
+    // The DEM's elevation or nothing: OSM's ele of a place is not the road's
+    assertNull(
+        osm(
+            track,
+            List.of(),
+            withEle(feature("village", "Bourg", track.get(30), 99, null), TOP_ELE, null)));
+  }
+
+  @Test
+  void passSaddleOrPeak_beatsTheVillage() {
+    List<TrackPoint> track = track(50);
+
+    assertEquals(
+        "Col de Mézilhac",
+        osm(
+                track,
+                List.of(),
+                feature("village", "Mézilhac", track.get(30), 20, TOP_ELE),
+                feature("pass", "Col de Mézilhac", track.get(30), 140, TOP_ELE))
+            .name());
+  }
+
+  @Test
+  void placeClimbName_elidesAndContracts_orGivesUp() {
+    ClimbData cote = climb(1000, 3000);
+
+    assertEquals("Côte d'Aullène", ClimbNaming.placeClimbName("Aullène", cote));
+    assertEquals("Côte d'Urcy", ClimbNaming.placeClimbName("Urcy", cote));
+    assertEquals("Côte d'Yzeron", ClimbNaming.placeClimbName("Yzeron", cote));
+    assertEquals("Côte de Yenne", ClimbNaming.placeClimbName("Yenne", cote));
+    assertEquals("Côte d'Hyères", ClimbNaming.placeClimbName("Hyères", cote));
+    assertEquals("Côte de Houlgate", ClimbNaming.placeClimbName("Houlgate", cote));
+    assertEquals("Côte du Quillio", ClimbNaming.placeClimbName("Le Quillio", cote));
+    assertEquals("Côte des Estables", ClimbNaming.placeClimbName("Les Estables", cote));
+    assertEquals("Côte de La Salvetat", ClimbNaming.placeClimbName("La Salvetat", cote));
+    assertEquals("Côte de L'Alpe d'Huez", ClimbNaming.placeClimbName("L'Alpe d'Huez", cote));
+    assertEquals("Côte de Lamazière-Basse", ClimbNaming.placeClimbName("Lamazière-Basse", cote));
+    // Two names in one, another script: no French name to make of it
+    assertNull(ClimbNaming.placeClimbName("Morsiglia / Mursiglia", cote));
+    assertNull(ClimbNaming.placeClimbName("Blumau - Prato all'Isarco", cote));
+    assertNull(ClimbNaming.placeClimbName("Горная Маевка", cote));
+  }
+
+  @Test
+  void villageWithAnUnusableName_leavesTheNextOne() {
+    List<TrackPoint> track = track(50);
+
+    assertEquals(
+        "Côte de Zilia",
+        osm(
+                track,
+                List.of(),
+                feature("village", "Morsiglia / Mursiglia", track.get(30), 20, TOP_ELE),
+                feature("village", "Zilia", track.get(30), 200, TOP_ELE))
+            .name());
   }
 
   @Test

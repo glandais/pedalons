@@ -3391,13 +3391,13 @@ export const GetRoutesBulkResponse = zod
                               .string()
                               .optional()
                               .describe(
-                                'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                                'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there, or a pass on the road within a kilometre ahead of the top and at its elevation; otherwise the town or village the climb ends in (within 300 m of the top, at its elevation), as "Côte de X" under 300 m of gain and "Montée de X" above (© OpenStreetMap contributors, ODbL). Null when none: clients then number the climb ("Climb N"). Never a hamlet, a ski resort or a place below or above the top.'
                               ),
                             nameSource: zod
                               .enum(['WAYPOINT', 'OSM'])
                               .optional()
                               .describe(
-                                "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
+                                "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
                               ),
                           })
                           .describe('Climb segment information')
@@ -5579,13 +5579,13 @@ export const GetRouteResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there, or a pass on the road within a kilometre ahead of the top and at its elevation; otherwise the town or village the climb ends in (within 300 m of the top, at its elevation), as "Côte de X" under 300 m of gain and "Montée de X" above (© OpenStreetMap contributors, ODbL). Null when none: clients then number the climb ("Climb N"). Never a hamlet, a ski resort or a place below or above the top.'
                       ),
                     nameSource: zod
                       .enum(['WAYPOINT', 'OSM'])
                       .optional()
                       .describe(
-                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')
@@ -6682,13 +6682,13 @@ export const CreatePreviewFromRouteResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there, or a pass on the road within a kilometre ahead of the top and at its elevation; otherwise the town or village the climb ends in (within 300 m of the top, at its elevation), as "Côte de X" under 300 m of gain and "Montée de X" above (© OpenStreetMap contributors, ODbL). Null when none: clients then number the climb ("Climb N"). Never a hamlet, a ski resort or a place below or above the top.'
                       ),
                     nameSource: zod
                       .enum(['WAYPOINT', 'OSM'])
                       .optional()
                       .describe(
-                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')
@@ -7278,13 +7278,13 @@ export const ChangeRouteSlugResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there, or a pass on the road within a kilometre ahead of the top and at its elevation; otherwise the town or village the climb ends in (within 300 m of the top, at its elevation), as "Côte de X" under 300 m of gain and "Montée de X" above (© OpenStreetMap contributors, ODbL). Null when none: clients then number the climb ("Climb N"). Never a hamlet, a ski resort or a place below or above the top.'
                       ),
                     nameSource: zod
                       .enum(['WAYPOINT', 'OSM'])
                       .optional()
                       .describe(
-                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')
@@ -7971,13 +7971,13 @@ export const UndeleteRouteResponse = zod
                       .string()
                       .optional()
                       .describe(
-                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there (© OpenStreetMap contributors, ODbL). Null when neither: clients then number the climb ("Climb N"). Never a village, hamlet or other nearest place.'
+                        'Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there, or a pass on the road within a kilometre ahead of the top and at its elevation; otherwise the town or village the climb ends in (within 300 m of the top, at its elevation), as "Côte de X" under 300 m of gain and "Montée de X" above (© OpenStreetMap contributors, ODbL). Null when none: clients then number the climb ("Climb N"). Never a hamlet, a ski resort or a place below or above the top.'
                       ),
                     nameSource: zod
                       .enum(['WAYPOINT', 'OSM'])
                       .optional()
                       .describe(
-                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle or peak at the top. Null when name is."
+                        "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
                       ),
                   })
                   .describe('Climb segment information')

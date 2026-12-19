@@ -14,7 +14,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Names a climb after what stands at its top: the waypoint the route's author put there (docs/
  * LEDGER_*.md API-10), else the pass, the saddle or the peak OpenStreetMap places there
- * (docs/LEDGER_*.md API-281).
+ * (docs/LEDGER_*.md API-281), else the town or the village the climb ends in (docs/LEDGER_*.md
+ * API-282).
  *
  * <p>A GPX built for a ride usually marks its passes — « Col de la Croix de Fer », « Côte de
  * Domancy » — as waypoints. A waypoint lying within {@link #MAX_SUMMIT_DISTANCE_METERS} of the
@@ -32,8 +33,24 @@ import org.jspecify.annotations.Nullable;
  * tune on real routes; they can change without a single call to the engine, the candidates being
  * stored.
  *
- * <p>The decision of API-10 stands: no reverse geocoding to any nearby place. A village, a hamlet or
- * a ski resort never names a climb here ({@code API-282} may add them).
+ * <p><b>A pass a little further on the road.</b> A climb often ends before its pass: the road
+ * flattens out, and the detected top lies a few hundred metres short of the sign (Bonette, Aspin,
+ * Furka, Valparola, measured on real routes on 2026-12-19). When nothing above matched, a pass on a
+ * way of the route within {@link #PASS_AHEAD_MAX_DISTANCE_M} names the climb, on three conditions:
+ * it lies <em>ahead</em> of the top along the track (a pass behind it is the previous climb's, and
+ * this one a bump after it), it has a DEM elevation, and that elevation is within {@link
+ * #PASS_AHEAD_MAX_ELEVATION_GAP_M} of the top (the road between the two is nearly flat). It ranks
+ * below a saddle or a peak at the top itself.
+ *
+ * <p><b>The town or village at the top</b> (docs/LEDGER_*.md API-282), last: a {@code town} or a
+ * {@code village} within {@link #PLACE_MAX_DISTANCE_M} of the top whose DEM elevation is within
+ * {@link #PLACE_MAX_ELEVATION_GAP_M} of it. The elevation is what keeps the risk API-10 had ruled
+ * out away: the village below the top of the hill (Rocamadour, 80 m under the road) is not where
+ * the climb ends. It reads « Côte de Domme » under {@link #COTE_MAX_ELEVATION_GAIN_M} of gain,
+ * « Montée de Cauterets » above; see {@link #placeClimbName}. A hamlet never names a climb (its
+ * name is exact and unknown to everybody), nor does a ski resort: the engine gives the centre of
+ * the ski area, whose position and elevation are not those of the end of the road (measured:
+ * Superbagnères 184 m under the top).
  *
  * <p><b>Names as OSM gives them, a peak with an article.</b> A pass or a saddle is named as OSM
  * names it (« Col du Galibier »). A peak is too when its name already starts with a relief term
@@ -76,6 +93,24 @@ public final class ClimbNaming {
   /** A « peak » lower than the top of the road by more than this is not what is climbed. */
   public static final double PEAK_MAX_BELOW_TOP_M = 20;
 
+  /**
+   * A pass on a way of the route, ahead of the top and at its elevation, names the climb up to
+   * here: the road flattens out before the sign.
+   */
+  public static final double PASS_AHEAD_MAX_DISTANCE_M = 1000;
+
+  /** The most the elevation of such a pass may differ from the top: the road between is flat. */
+  public static final double PASS_AHEAD_MAX_ELEVATION_GAP_M = 15;
+
+  /** A town or a village this close to the top is where the climb ends. */
+  public static final double PLACE_MAX_DISTANCE_M = 300;
+
+  /** The most the DEM elevation of that town or village may differ from the top. */
+  public static final double PLACE_MAX_ELEVATION_GAP_M = 30;
+
+  /** Under this gain a climb to a town or a village is a « Côte », a « Montée » from it on. */
+  public static final double COTE_MAX_ELEVATION_GAIN_M = 300;
+
   /** A longer name is not a name of a climb (a description in the name tag). */
   public static final int MAX_NAME_LENGTH = 120;
 
@@ -109,7 +144,8 @@ public final class ClimbNaming {
 
   /**
    * The name of {@code climb} and its source: a waypoint of the author first, else the OSM pass,
-   * saddle or peak at the top; null when none qualifies.
+   * saddle or peak at the top, a pass just ahead on the road, or the town or village at the top;
+   * null when none qualifies.
    *
    * @param trackPoints the points of the track the climb was detected on, in distance order
    * @param features the stored candidates of the track ({@link NamedFeaturesDocument#usable})
@@ -134,11 +170,11 @@ public final class ClimbNaming {
         return new ClimbName(best, ClimbNameSource.WAYPOINT);
       }
     }
-    Feature osm = osmFeatureAt(climb, summit, features);
+    Feature osm = osmFeatureAt(climb, summit, trackPoints, features);
     if (osm == null) {
       return null;
     }
-    String name = climbName(osm);
+    String name = climbName(osm, climb);
     return name == null ? null : new ClimbName(name, ClimbNameSource.OSM);
   }
 
@@ -164,27 +200,32 @@ public final class ClimbNaming {
 
   /**
    * The OSM object that names the climb whose top is {@code summit}: the first non-empty category
-   * of pass, saddle, peak; in it the closest, then the closest in elevation, then the lowest OSM
-   * id (so that the answer does not depend on the order of the document). Null when none
-   * qualifies.
+   * of pass, saddle, peak, pass ahead on the road, town or village; in it the closest, then the
+   * closest in elevation, then the lowest OSM id (so that the answer does not depend on the order
+   * of the document). Null when none qualifies.
    */
   static @Nullable Feature osmFeatureAt(
-      ClimbData climb, TrackPoint summit, List<Feature> features) {
+      ClimbData climb, TrackPoint summit, List<TrackPoint> trackPoints, List<Feature> features) {
     Feature best = null;
     int bestRank = Integer.MAX_VALUE;
     double bestDistance = 0;
     double bestGap = 0;
     for (Feature f : features) {
-      int rank = rank(f);
-      if (rank < 0 || rank > bestRank || climbName(f) == null) {
+      if (rank(f) < 0 || climbName(f, climb) == null) {
         continue;
       }
       double distance = distanceMeters(summit.lat(), summit.lng(), f.lat(), f.lon());
-      if (!withinReach(f, distance)) {
-        continue;
-      }
       Double ele = f.eleDem() != null ? f.eleDem() : f.ele();
-      if (!elevationFits(f, ele, climb.endEle())) {
+      int rank;
+      if (withinReach(f, distance)) {
+        rank = rank(f);
+        if (rank > bestRank || !elevationFits(f, ele, climb.endEle())) {
+          continue;
+        }
+      } else if (RANK_PASS_AHEAD <= bestRank
+          && isPassAhead(f, distance, climb, summit, trackPoints)) {
+        rank = RANK_PASS_AHEAD;
+      } else {
         continue;
       }
       double gap = ele == null ? 0 : Math.abs(ele - climb.endEle());
@@ -210,14 +251,53 @@ public final class ClimbNaming {
     return byGap != 0 ? byGap : Long.compare(id, otherId);
   }
 
-  /** 0 pass, 1 saddle, 2 peak, -1 for any other type (a place, a type of a later engine). */
+  /** The rank of a pass out of reach of the top but just ahead on the road: after the relief. */
+  private static final int RANK_PASS_AHEAD = 3;
+
+  /**
+   * 0 pass, 1 saddle, 2 peak, ({@link #RANK_PASS_AHEAD} in between,) 4 town or village, -1 for any
+   * other type (a hamlet, a ski resort, a type of a later engine).
+   */
   private static int rank(Feature f) {
     return switch (f.type()) {
       case "pass" -> 0;
       case "saddle" -> 1;
       case "peak" -> 2;
+      case "town", "village" -> 4;
       default -> -1;
     };
+  }
+
+  /**
+   * Whether {@code f} is a pass the climb ends just short of: on a way of the route, farther than
+   * the reach of a pass but within {@link #PASS_AHEAD_MAX_DISTANCE_M}, at the elevation of the top
+   * by the DEM, and ahead of the top along the track. « Ahead » is read on the track itself (the
+   * point closest to the pass, among those within twice the reach of the top, comes after it),
+   * never on the distance the engine measured along its own axis.
+   */
+  private static boolean isPassAhead(
+      Feature f, double distance, ClimbData climb, TrackPoint summit, List<TrackPoint> points) {
+    if (!"pass".equals(f.type())
+        || !f.onRoute()
+        || distance > PASS_AHEAD_MAX_DISTANCE_M
+        || f.eleDem() == null
+        || Math.abs(f.eleDem() - climb.endEle()) > PASS_AHEAD_MAX_ELEVATION_GAP_M) {
+      return false;
+    }
+    double window = 2 * PASS_AHEAD_MAX_DISTANCE_M;
+    TrackPoint closest = null;
+    double closestDistance = Double.MAX_VALUE;
+    for (TrackPoint p : points) {
+      if (Math.abs(p.dist() - summit.dist()) > window) {
+        continue;
+      }
+      double d = distanceMeters(p.lat(), p.lng(), f.lat(), f.lon());
+      if (d < closestDistance) {
+        closestDistance = d;
+        closest = p;
+      }
+    }
+    return closest != null && closest.dist() > summit.dist();
   }
 
   private static boolean withinReach(Feature f, double distance) {
@@ -227,15 +307,21 @@ public final class ClimbNaming {
               || (f.onRoute() && distance <= PASS_ON_ROUTE_MAX_DISTANCE_M);
       case "saddle" -> distance <= SADDLE_MAX_DISTANCE_M;
       case "peak" -> distance <= PEAK_MAX_DISTANCE_M;
+      case "town", "village" -> distance <= PLACE_MAX_DISTANCE_M;
       default -> false;
     };
   }
 
   /**
    * A pass or a saddle without any elevation is accepted (OSM often lacks it); a peak needs one, and
-   * must not lie lower than the top of the road by more than {@link #PEAK_MAX_BELOW_TOP_M}.
+   * must not lie lower than the top of the road by more than {@link #PEAK_MAX_BELOW_TOP_M}; a town
+   * or a village needs the DEM's, within {@link #PLACE_MAX_ELEVATION_GAP_M} (OSM's {@code ele} of
+   * a place is whatever the mapper wrote, the town hall or the station).
    */
   private static boolean elevationFits(Feature f, @Nullable Double ele, double topEle) {
+    if (isPlace(f)) {
+      return f.eleDem() != null && Math.abs(f.eleDem() - topEle) <= PLACE_MAX_ELEVATION_GAP_M;
+    }
     if ("peak".equals(f.type())) {
       if (ele == null) {
         return false;
@@ -271,7 +357,18 @@ public final class ClimbNaming {
    * with an article; null when the name is unusable or a peak has neither.
    */
   static @Nullable String climbName(Feature f) {
+    return climbName(f, null);
+  }
+
+  /**
+   * {@link #climbName(Feature)}, and for a town or a village the climb that ends there ({@link
+   * #placeClimbName}); a place names nothing without its climb.
+   */
+  static @Nullable String climbName(Feature f, @Nullable ClimbData climb) {
     String name = displayName(f);
+    if (name != null && isPlace(f)) {
+      return climb == null ? null : placeClimbName(name, climb);
+    }
     if (name == null || !"peak".equals(f.type()) || RELIEF_START.matcher(name).find()) {
       return name;
     }
@@ -287,6 +384,53 @@ public final class ClimbNaming {
       case "les" -> "Montée des " + rest;
       default -> "Montée de l'" + rest;
     };
+  }
+
+  private static boolean isPlace(Feature f) {
+    return "town".equals(f.type()) || "village".equals(f.type());
+  }
+
+  /** A name that takes « d' »: a vowel, or a y before a consonant (Yzeron, not Yenne). */
+  private static final Pattern VOWEL_START =
+      Pattern.compile(
+          "^([aeiouàâäéèêëîïôöûüœ]|y[^aeiouy])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+  /**
+   * The h of these is sounded (« Côte de Houlgate », « de Hautefort », « de Haguenau »); any other
+   * h is mute (« d'Hyères », « d'Hendaye »). A guess on the first letters, not a dictionary.
+   */
+  private static final Pattern ASPIRATED_H_START =
+      Pattern.compile("^(haut|hou|hon|han|ham|har|hag|hoh|hu[nt])", Pattern.CASE_INSENSITIVE);
+
+  /** « Le Quillio », « Les Estables »: the article that contracts with « de ». */
+  private static final Pattern CONTRACTED_ARTICLE_START =
+      Pattern.compile("^(le|les)\\s+(\\S.*)$", Pattern.CASE_INSENSITIVE);
+
+  /**
+   * The climb that ends in the town or village {@code place}: « Côte de Domme » under {@link
+   * #COTE_MAX_ELEVATION_GAIN_M} of gain, « Montée de Cauterets » from it on. « de » is elided
+   * before a vowel or a mute h (« d'Aullène ») and contracts with the article of the place (« du
+   * Quillio », « des Estables »; « de La Salvetat » and « de L'Alpe d'Huez » stay). Null for a name
+   * that would not read as French: another script (« Горная Маевка ») or two names in one
+   * (« Morsiglia / Mursiglia », « Blumau - Prato all'Isarco »).
+   */
+  static @Nullable String placeClimbName(String place, ClimbData climb) {
+    if (place.contains(" / ")
+        || place.contains(" - ")
+        || place.codePoints().anyMatch(c -> Character.isLetter(c) && c > 0x24F)) {
+      return null;
+    }
+    String head = climb.positiveElevation() < COTE_MAX_ELEVATION_GAIN_M ? "Côte" : "Montée";
+    Matcher article = CONTRACTED_ARTICLE_START.matcher(place);
+    if (article.matches()) {
+      boolean plural = article.group(1).equalsIgnoreCase("les");
+      return head + (plural ? " des " : " du ") + article.group(2);
+    }
+    boolean elided =
+        VOWEL_START.matcher(place).find()
+            || ((place.startsWith("H") || place.startsWith("h"))
+                && !ASPIRATED_H_START.matcher(place).find());
+    return head + (elided ? " d'" : " de ") + place;
   }
 
   /**

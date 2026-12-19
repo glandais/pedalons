@@ -1272,10 +1272,11 @@ The named passes, saddles and peaks that name a climb (ledger `API-281`; `osm-ro
 asks for them, and the candidates (type, name, elevations, position) are stored in
 `gpx_tracks.named_features` and `gpx_previews.named_features` (a `NamedFeaturesDocument`, JSONB):
 the relief along the whole track, and the places only within 1 km of a climb's top (ski resort,
-town, village, hamlet) or foot (town, village), for ledger `API-282`, which will read them without a
-second call per track. Localities are never stored.
+town, village, hamlet) or foot (town, village), for ledger `API-282`. Localities are never stored.
 The **name is chosen on read** (`ClimbNaming`): the author's waypoint first, else the OSM pass,
-saddle or peak at the top of the climb, so a waypoint added later still wins and the thresholds are
+saddle or peak at the top of the climb, else a pass on the road up to 1 km ahead of the top and at
+its elevation, else the town or village the climb ends in (300 m, DEM elevation within 30 m:
+« Côte de Domme », « Montée de Cauterets »; never a hamlet or a ski resort), so a waypoint added later still wins and the thresholds are
 tuned without calling the engine again. The gateway sends the option only when the capabilities
 announce api >= 1.18 with the table loaded: **deploy the backend first, then move the
 `osm-route-details` image**. `NAMED_FEATURES_ENABLED=false` asks none (documents already stored are
@@ -1306,9 +1307,9 @@ is named at its next save or HD catch-up.
   `NamedFeaturesDocument.VERSION`).
 - **Stop it**: `NAMED_FEATURES_BACKFILL_ENABLED=false`. **Done** is when the log says `Named features
   catch-up done`.
-- **Tune the names**: the thresholds are constants of `ClimbNaming`; once the backfill has run on a
-  copy of the production base, list the climbs named by OSM on fifty mountain routes and adjust
-  them: no call to the engine is needed.
+- **Tune the names**: the thresholds are constants of `ClimbNaming`, and no call to the engine is
+  needed to change them. They were measured on 2026-12-19 on 2,738 climbs of real routes (figures
+  in ledger `API-282`); measure again the same way before moving one.
 
 #### The route generator
 
