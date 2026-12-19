@@ -1428,18 +1428,13 @@ test.describe('?next= after signing in stays on the site', () => {
 test.describe('time zone', () => {
   const ZONE = 'Asia/Tokyo'
   // TimezoneSelect names each zone by its city first (API-60): « Tokyo · Asia/Tokyo ».
-  const PARIS_LABEL = 'Paris · Europe/Paris'
+  // Nothing chosen yet: the device's own zone, first of the list (API-258).
+  const DEVICE_LABEL = "Fuseau de l'appareil"
   const ZONE_LABEL = `Tokyo · ${ZONE}`
 
-  /**
-   * The timezone picker of « Préférences » (a searchable combobox), found through the text that stands
-   * for its label — it has no accessible name, see the test below.
-   */
+  /** The timezone picker of « Préférences », a searchable combobox named by its label. */
   const zoneField = (page: Page) =>
-    page
-      .getByRole('main')
-      .getByText('Fuseau horaire', { exact: true })
-      .locator('xpath=following-sibling::*[1]/descendant-or-self::input')
+    page.getByRole('main').getByRole('combobox', { name: 'Fuseau horaire' })
 
   test('the chosen zone sets the times shown, in the browser and in the server-rendered page', async ({
     page,
@@ -1475,7 +1470,7 @@ test.describe('time zone', () => {
     // Chosen from the profile: a partial PATCH of the preferences.
     await openProfilePage(page, '/profil/preferences', 'Préférences')
     const field = zoneField(page)
-    await expect(field).toHaveValue(PARIS_LABEL)
+    await expect(field).toHaveValue(DEVICE_LABEL)
     await hydrated(field)
     await field.click()
     await field.fill(ZONE)
@@ -1510,10 +1505,10 @@ test.describe('time zone', () => {
     const user = await newUser(unique('Fuseau nommé'))
     await signIn(context, user)
     await openProfilePage(page, '/profil/preferences', 'Préférences')
-    await expect(zoneField(page)).toBeVisible()
+    await expect(zoneField(page)).toHaveValue(DEVICE_LABEL)
     await expect(
-      page.getByRole('main').getByRole('combobox', { name: 'Fuseau horaire' })
-    ).toHaveValue(PARIS_LABEL, { timeout: 2_000 })
+      page.getByRole('main').getByText(`${DEVICE_LABEL} : Europe/Paris`, { exact: true })
+    ).toBeVisible()
   })
 })
 
