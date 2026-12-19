@@ -7,6 +7,7 @@ import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.repository.ridetemplate.RideTemplateRepository;
+import fr.pedalons.service.ride.RideAccessChecker;
 import fr.pedalons.service.security.AccessChecker;
 import fr.pedalons.service.security.Context;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -34,6 +35,11 @@ public class RideTemplateAccessChecker implements AccessChecker {
     TeamRole teamRole = context.teamRole();
 
     if (team == null || user == null) {
+      return false;
+    }
+    // Ride templates only feed rides: a team that switched rides (or routes) off has none to
+    // list, read or write, whatever the caller (docs/LEDGER_*.md API-288).
+    if (!RideAccessChecker.isEnabled(team)) {
       return false;
     }
     return switch (action) {

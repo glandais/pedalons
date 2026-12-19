@@ -50,6 +50,39 @@ class RideTemplateResourceTest extends AbstractResourceTest {
                 .build()));
   }
 
+  // ==================== Modules ====================
+
+  @Test
+  void templates_whenRidesAreSwitchedOff_areClosedToListAndCreate() {
+    dataService.setTeamFeatureFlags(team1, false, true, true, true, true);
+    assertTemplatesClosed();
+  }
+
+  @Test
+  void templates_whenRoutesAreSwitchedOff_areClosedToListAndCreate() {
+    dataService.setTeamFeatureFlags(team1, true, false, true, true, true);
+    assertTemplatesClosed();
+  }
+
+  private void assertTemplatesClosed() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/ride-templates")
+        .then()
+        .statusCode(403);
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(createValidRequest("Closed"))
+        .when()
+        .post("/api/teams/" + team1Slug + "/ride-templates")
+        .then()
+        .statusCode(403);
+  }
+
   // ==================== List Templates Tests ====================
 
   @Test

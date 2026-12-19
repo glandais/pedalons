@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **163 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **162 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -223,7 +223,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P3** [`API-290`](ledger/API/API-290.md) Module coupé : l'administrateur de la plateforme crée du contenu aussitôt invisible, et LIST répond 403 ou liste vide selon le module (S)
 - [ ] **P3** [`API-289`](ledger/API/API-289.md) Générateur : les traitements de nuit tournent pour les équipes sans parcours (XS)
-- [ ] **P3** [`API-288`](ledger/API/API-288.md) Modèles de sortie consultables et modifiables quand les sorties sont coupées (XS)
 
 ### OAuth des applications externes : ce qui suit `API-199`
 
