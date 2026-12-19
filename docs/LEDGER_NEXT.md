@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 88 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (72) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (73) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -29,7 +29,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P1** [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK (S) · *recette*
 - [ ] **P2** [`MOB-273`](ledger/MOB/MOB-273.md) Notification d'un commentaire d'étape : l'app ouvre le voyage, pas l'étape (S)
-- [ ] **P2** [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page (L)
+- [ ] **P2** [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page (L) · *tests*
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
 - [ ] **P3** [`MOB-267`](ledger/MOB/MOB-267.md) Voyage dans l'app : une étape sans parcours prend une couleur de tracé, décalée du site (XS) · *recette*
 - [ ] **P3** [`MOB-265`](ledger/MOB/MOB-265.md) Fiche parcours à plusieurs pistes : réticule et km d'une montée dans le repère de sa piste (S) · *recette*
@@ -486,6 +486,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
+- **P2** [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 
 ## Recettes à faire
@@ -521,6 +522,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Application Android (`android`)
 
 - **P1** [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK
+- **P2** [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page
 - **P2** [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage
 - **P2** [`MOB-256`](ledger/MOB/MOB-256.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes
@@ -544,6 +546,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application iOS (`ios`)
 
+- **P2** [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page
 - **P2** [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage
 - **P2** [`MOB-256`](ledger/MOB/MOB-256.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes

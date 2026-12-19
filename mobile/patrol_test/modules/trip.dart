@@ -6,8 +6,9 @@ import 'module.dart';
 
 /// A trip's page and its stages.
 ///
-/// The trip's page scrolls (ledger `MOB-134`, lot 9): the registration sits in the departure block
-/// at the top — « Rejoindre », or the « J'y vais » badge once registered —, « Quitter le voyage » is a
+/// The trip's page scrolls (ledger `MOB-134`, lot 9): on « Tous » the registration sits in the
+/// departure block at the top — « Rejoindre », or the « J'y vais » badge once registered —, on a
+/// stage's view under the badges of the identity (ledger `MOB-261`); « Quitter le voyage » is a
 /// link at the foot of « Personnes inscrites », below the stages. The helpers scroll to whichever
 /// end they need.
 final class Trip extends Module {
@@ -58,31 +59,65 @@ final class Trip extends Module {
 
   // ── Stages ──────────────────────────────────────────────────────────────
 
-  /// Taps the card of the stage of [stageSlug], and waits for its page, titled [stageName].
+  // A stage is read on the trip's page (ledger `MOB-261`): a trip of two stages or more carries a
+  // pinned bar, « Tous » then one pill per stage, and the view of a stage replaces « Tous » in
+  // place — no page is pushed, the back button leaves the trip. A trip of one stage has no bar: its
+  // page *is* the stage's panel, at its bare address as at the stage's.
+
+  /// Taps the card of the stage of [stageSlug] on « Tous », which opens its view in place, and
+  /// waits for it, titled [stageName].
   Future<void> openStage(String stageSlug, String stageName) async {
     await (await scrolledTo(keys.trip.stageCard(stageSlug))).tap();
     await waitUntilStageIs(stageName);
   }
 
-  /// Taps the rail's pill at [index] — 0 is « Aperçu », then one per stage in order.
-  ///
-  /// The pills carry no key of the feature: `PdlStageRail` gives each a `ValueKey<int>` of its
-  /// rank, found inside the rail's own key.
-  ///
-  /// The rail scrolls sideways to centre the selected pill, so the one asked for may be off
-  /// screen: it is scrolled to within the rail first.
-  Future<void> tapRail(int index) async {
-    final pill = $(keys.trip.stageRail).$(ValueKey<int>(index));
-    await pill.waitUntilExists();
-    // The rail is a plain `Row` in a scroller: every pill is built, `ensureVisible` scrolls to it
-    // whichever side it lies.
-    await $.tester.ensureVisible(pill.first);
-    await $.pump(const Duration(milliseconds: 400));
-    await pill.tap();
+  /// Taps the pill of the stage of [stageSlug] in the bar: its view, in place. The bar is pinned,
+  /// so always on screen; the pill is dragged into it first ([tapBarChip]).
+  Future<void> selectStage(String stageSlug) async {
+    await tapBarChip(
+      bar: keys.trip.stageBar,
+      chip: keys.trip.stageChip(stageSlug),
+    );
+    await $.pump(const Duration(milliseconds: 300));
   }
 
-  /// Waits until the stage page shown is the one named [stageName] — the rail replaces the page,
-  /// so the previous one may still be in the tree for a transition.
+  /// « Tous » of the bar: the whole trip again, on the same page, then its departure block, tiles
+  /// or route — the stages, further down under the map, may not be built yet.
+  Future<void> showAll() async {
+    await tapBarChip(bar: keys.trip.stageBar, chip: keys.trip.allChip);
+    await waitUntilGone(keys.trip.stageTitle);
+    final DateTime deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (!$(keys.trip.departureBlock).exists &&
+        !$(keys.trip.statTiles).exists &&
+        !$(keys.trip.routeSection).exists &&
+        !$(keys.trip.stagesSection).exists) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('« Tous » of the trip is not shown');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  /// Whether the bar's pill of [stageSlug] — « Tous » when null — is the checked one.
+  bool barSelects(String? stageSlug) => $.tester
+      .widget<PdlChip>(
+        find.byKey(
+          stageSlug == null
+              ? keys.trip.allChip
+              : keys.trip.stageChip(stageSlug),
+        ),
+      )
+      .selected;
+
+  /// Whether the page shows « J'y vais » — in the departure block on « Tous », under the badges of
+  /// the identity on a stage's view (ledger `MOB-261`). Built though scrolled out: the bar pins
+  /// itself to the top when a stage is chosen, the identity above it.
+  bool get saysGoing =>
+      find.byKey(keys.trip.goingBadge, skipOffstage: false).evaluate().length ==
+      1;
+
+  /// Waits until the stage shown is the one named [stageName] — its view on the trip's page, or
+  /// the panel of a trip of one stage.
   Future<void> waitUntilStageIs(
     String stageName, {
     Duration timeout = const Duration(seconds: 15),
@@ -95,15 +130,6 @@ final class Trip extends Module {
     );
     await $(finder).waitUntilVisible(timeout: timeout);
     await $.pumpAndTrySettle();
-  }
-
-  /// Whether the stage page's top bar reads « Étape [index] sur [total] » — its two numbers, in
-  /// that order, whatever the wording around them. The position is the bar's title since ledger
-  /// `MOB-134` (lot 11), no longer a badge in the body.
-  bool stagePositionIs(int index, int total) {
-    if (!$(keys.trip.stagePosition).exists) return false;
-    final label = $(keys.trip.stagePosition).$(Text).text ?? '';
-    return RegExp('\\b$index\\b.*\\b$total\\b').hasMatch(label);
   }
 
   /// The stage's departure block as a screen reader reads it: « Départ 08:00 », its date, the

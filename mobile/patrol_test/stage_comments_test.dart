@@ -4,9 +4,11 @@ import 'common.dart';
 /// Web counterpart: `flow-trips.e2e.ts` › « a member comments on a stage: its own thread, the trip
 /// author is told and sent to the trip » (docs/LEDGER_*.md API-11).
 ///
-/// A stage carries its own thread on screen 25, apart from the trip's; a stage is no publication,
-/// so the trip's author is the one told. The composer and the comments are the shared
-/// `keys.comments` ones — the post module's helpers drive them on any screen.
+/// A stage carries its own thread on its view of the trip's page, apart from the trip's — the
+/// stage's link opens the trip on that stage (ledger `MOB-261`), whose view mounts the stage's
+/// thread only, so its composer is the one on the page; a stage is no publication, so the trip's
+/// author is the one told. The composer and the comments are the shared `keys.comments` ones —
+/// the post module's helpers drive them on any screen.
 void main() {
   testApp(
     'A member comments on a stage: the stage’s own thread, and the trip’s author hears of it',
@@ -44,6 +46,7 @@ void main() {
       await openAppSignedIn($, member);
       await openLink($, Paths.stage(teamSlug, tripSlug, stageSlug));
       await modules.trip.waitUntilStageIs(stageName);
+      expect(modules.trip.barSelects(stageSlug), isTrue);
 
       final text = unique('On dort au gite');
       await modules.post.sendComment(text);

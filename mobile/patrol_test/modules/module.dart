@@ -57,6 +57,34 @@ abstract class Module {
     await $.pump(const Duration(milliseconds: 300));
   }
 
+  /// Taps [chip], a pill of the pinned bar of [bar] — the groups of a ride (ledger `MOB-244`), the
+  /// stages of a trip (ledger `MOB-261`). The row scrolls sideways, so the pill is brought on screen
+  /// first.
+  ///
+  /// With long names « Tous » sits left of the screen once a pill further right is chosen: the row
+  /// is dragged towards the pill, as a finger would, until it is on screen.
+  Future<void> tapBarChip({required Key bar, required Key chip}) async {
+    // The row slides the chosen pill to its middle, animated (`RevealWhenSelected`): measured
+    // before it stops, « Tous » still looked on screen and the tap landed where it had been.
+    await $.pump(const Duration(milliseconds: 600));
+    final Finder pill = find.byKey(chip);
+    final Finder row = find
+        .descendant(of: find.byKey(bar), matching: find.byType(Scrollable))
+        .first;
+    final double width =
+        $.tester.view.physicalSize.width / $.tester.view.devicePixelRatio;
+    final Rect rect = $.tester.getRect(pill);
+    if (rect.left < 0 || rect.right > width) {
+      await $.tester.dragUntilVisible(
+        pill,
+        row,
+        Offset(rect.left < 0 ? 150 : -150, 0),
+      );
+    }
+    await $.pump(const Duration(milliseconds: 300));
+    await $(chip).tap();
+  }
+
   /// Whether a widget of [key] is currently on screen — for the absence checks, made once the
   /// screen is known to be loaded.
   bool isShown(Key key) => $(key).exists;

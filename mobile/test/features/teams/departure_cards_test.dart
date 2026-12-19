@@ -804,7 +804,6 @@ void main() {
         ),
       );
       expect(find.byType(GpsButton), findsNothing);
-      expect(find.byKey(keys.trip.stageGps('j1')), findsNothing);
     });
 
     testWidgets('« Parcours à venir » sous le nom quand la page le dit, rien '

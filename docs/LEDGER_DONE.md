@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **979 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
+Index des **979 entrées livrées**, et des 53 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -24,6 +24,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-264`](ledger/MOB/MOB-264.md) Fiche parcours : couche des montées dans la légende du plein écran et détail d'une montée — 2026-12-16
 - [x] [`MOB-263`](ledger/MOB/MOB-263.md) Animations réduites : ouvrir un volet lève une erreur de mise en page — 2026-12-16
 - [x] [`MOB-262`](ledger/MOB/MOB-262.md) App en anglais : l'heure coupée en deux dans la météo le long du parcours — 2026-12-16
+- [x] [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page — en partie, le reste est ouvert
 - [x] [`MOB-260`](ledger/MOB/MOB-260.md) Un encart de clavier aberrant pousse la notification hors de l'écran — 2026-12-16
 - [x] [`MOB-259`](ledger/MOB/MOB-259.md) Changement d'équipe : le rôle d'administrateur de la plateforme est oublié — en partie, le reste est ouvert
 - [x] [`MOB-258`](ledger/MOB/MOB-258.md) Sections d'un module coupé ouvertes par lien profond, et retour vers Publications après une suppression — en partie, le reste est ouvert

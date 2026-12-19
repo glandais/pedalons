@@ -14,6 +14,8 @@ import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/dev/card_gallery/gallery_data.dart';
 import 'package:pedalons/dev/card_gallery/gallery_sections.dart';
 import 'package:pedalons/dev/card_gallery_page.dart';
+import 'package:pedalons/features/routes/presentation/widgets/gps_button.dart';
+import 'package:pedalons/features/trips/presentation/widgets/stage_card.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -398,9 +400,9 @@ void main() {
       'l’en-tête de sa vue) ; « Parcours à venir » sur l’étape sans parcours '
       '(ledger MOB-261)', (WidgetTester tester) async {
     await pumpSection(tester, 'etapes');
-    for (final String slug in <String>['etape-1', 'etape-2', 'etape-3']) {
-      expect(find.byKey(keys.trip.stageGps(slug)), findsNothing);
-    }
+    // Les cartes d'étape sont là, aucune n'a de « GPS ».
+    expect(find.byType(StageCard), findsWidgets);
+    expect(find.byType(GpsButton), findsNothing);
     expect(
       inCase(
         'etape-parcours-a-venir',
