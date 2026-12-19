@@ -2230,7 +2230,7 @@ export function RoutePlanner({
           onChange={(opened) => {
             if (opened) return
             // Closed on the press, before the click of that press: the map must not add a point for it
-            // (docs/LEDGER_*.md WEB-364)
+            // (docs/LEDGER_*.md WEB-369)
             markPanelDismissed()
             const wasKeyboard = contextMenu?.byKeyboard
             setContextMenu(null)

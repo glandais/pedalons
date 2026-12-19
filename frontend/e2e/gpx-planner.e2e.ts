@@ -574,7 +574,7 @@ test.describe('the planner gestures, with a simulated router', () => {
   })
 
   test('a tap that closes a menu adds no point (touch)', async ({ context, page, isMobile }) => {
-    // docs/LEDGER_*.md WEB-364: the menu closes on the press, and the click of that press came after.
+    // docs/LEDGER_*.md WEB-369: the menu closes on the press, and the click of that press came after.
     test.skip(!isMobile, 'a finger gesture: covered by the mobile project')
     const planner = await openPlanner({ context, page, isMobile })
     const { marker, points, routerRequests } = planner

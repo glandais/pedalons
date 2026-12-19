@@ -270,7 +270,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
-- [x] [`WEB-364`](ledger/WEB/WEB-364.md) Planificateur : l'appui qui ferme un menu ajoute un point au tracé — 2026-12-19
+- [x] [`WEB-369`](ledger/WEB/WEB-369.md) Planificateur : l'appui qui ferme un menu ajoute un point au tracé — 2026-12-19
 - [x] [`WEB-366`](ledger/WEB/WEB-366.md) Nouveau point de parcours au doigt : le clavier s'ouvre aussitôt et cache le champ Nom — 2026-12-19
 - [x] [`WEB-365`](ledger/WEB/WEB-365.md) Panneau d'administration : sorties et voyages annoncés actifs sans les parcours — 2026-12-19
 - [x] [`WEB-363`](ledger/WEB/WEB-363.md) Feuille de voyage, lot C : brouillon enregistré au fil de l'eau et « Publier » — 2026-12-19

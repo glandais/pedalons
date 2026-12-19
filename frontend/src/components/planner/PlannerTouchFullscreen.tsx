@@ -71,7 +71,7 @@ export function PlannerTouchFullscreen({
           {/* « Plus d'actions » (docs/LEDGER_*.md WEB-100, B2a): the operations on the whole
               trace and the file. In the header, where the import was waiting for it: the bottom
               bar has no room left at 360 px (WEB-157, WEB-202). */}
-          {/* A tap on the map that closes it adds no point (docs/LEDGER_*.md WEB-364) */}
+          {/* A tap on the map that closes it adds no point (docs/LEDGER_*.md WEB-369) */}
           <Menu position="bottom-end" withinPortal onClose={markPanelDismissed}>
             <Menu.Target>
               <ActionIcon variant="subtle" size="xl" aria-label={t('planner.more')}>
