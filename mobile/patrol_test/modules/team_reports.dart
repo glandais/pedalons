@@ -79,8 +79,12 @@ final class TeamReports extends Module {
 
   /// Leaves a post opened from a card, back to the queue. Its bar is a `PdlAppBar`, whose
   /// back arrow is not the `CupertinoNavigationBarBackButton` that `pageBack()` looks for.
+  ///
+  /// The queue comes back where it was scrolled: on a short screen its tabs are above.
   Future<void> backToQueueFromPost() async {
     await $(keys.post.backButton).tap();
+    await waitUntilGone(keys.post.backButton);
+    await scrolledUpTo(keys.teamReports.tab(ReportQueueStatus.open));
     await waitUntilShown();
   }
 

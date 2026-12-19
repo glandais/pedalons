@@ -1,18 +1,18 @@
 ---
 id: MOB-37
-title: "Les tests Patrol la nuit sur un émulateur Android : l'émulateur meurt sur GitHub, passage de nuit suspendu"
+title: "Les tests Patrol la nuit sur un émulateur Android : l'émulateur tient avec un écran réduit, passage de nuit encore suspendu"
 status: open
 group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
 kind: code
 priority: P2
 e2e: none
 recette: prod:todo
-verified: 2026-12-18
+verified: 2026-12-19
 ---
 
 ## Reste à faire
 
-`MOB-37` **L'émulateur du workflow meurt au bout de quelques minutes.** Premiers passages le 2026-12-18. Le matin, les
+`MOB-37` **À pleine définition, l'émulateur du workflow meurt au bout de quelques minutes.** Premiers passages le 2026-12-18. Le matin, les
 quatre lots se sont arrêtés au démarrage de la pile, faute de clé Stadia (`OPS-87`, corrigé). Au second
 (run 50328646181), la pile et l'émulateur démarrent, puis l'émulateur passe `device offline` après 2 à 8 minutes sur
 les quatre lots : 15, 3, 14 et 1 tests verts, 33 sur 113, aucun échec d'un test. Chaque fois sur une page qui peut montrer une
@@ -54,11 +54,20 @@ GitHub avec le même émulateur 37.3.10 et le même rendu (34 jobs verts, 2 en �
 Ce qui diffère : Android API 34, écran et mémoire par défaut, animations coupées, pas de pile Docker à côté, une seule
 app pour tous les tests, sans Patrol. HCPP est hors de cause : il exige Vulkan, et l'app tourne en OpenGL ES ici.
 
-À faire : essayer `pixel_7_reduit` (la mise en page du Pixel 7 en 540 × 1200, quatre fois moins de pixels) avec les
-animations coupées et l'API 36,
-garder ce qui tient, puis **remettre le passage de nuit**, suspendu en attendant. Si rien ne tient, classer le passage
-sur GitHub comme écarté et garder Patrol sur le Pixel et le simulateur : écarter les seuls tests à carte viderait la
-suite, presque toutes les pages de sortie, de parcours et d'annonce en ont une.
+**Réglage retenu, par défaut depuis le 2026-12-19 : `pixel_7_reduit`, animations coupées, Android 36** (run
+50407714448). La mise en page du Pixel 7 (411 × 914 points) en 540 × 1200, quatre fois moins de pixels à dessiner. Les
+quatre lots vont au bout, émulateur vivant : 107 verts, 6 échecs, 1 sauté sur 114, de 13 à 18 minutes de tests par lot.
+La cause profonde du gel reste inconnue.
+
+Les six échecs venaient des tests, corrigés le 2026-12-19, à confirmer par un passage complet : `calendar`,
+`calendar_trip`, `route_retouch` et `team_reports` cherchaient un élément sorti de l'écran (l'encoche de l'émulateur y
+raccourcit les pages) ; `routes_visibility` lisait la liste pendant son rechargement ; `route_climbs` touchait
+« Agrandir » trop tôt, sur une page qui glissait encore. Le même jour, Gradle ne demande plus le moteur de Flutter à
+Maven Central, dont les refus (429) ont empêché trois lots de compiler (`mobile/android/build.gradle.kts`).
+
+À faire : un passage complet vert, puis **remettre le passage de nuit**, suspendu en attendant.
+
+Ouvert : à 320 points de large, l'écran de `user_timezone_test` déborde de 32 pixels, un petit défaut de l'app.
 
 Autre défaut vu ce jour-là : le premier test d'un lot peut échouer sur « A SemanticsHandle was active at the end of the
 test » (`account_deletion_test`, `ad_contact_delivery_failed_test`), toutes ses étapes vertes. Explication probable, non

@@ -29,11 +29,10 @@ final class Calendar extends Module {
     }
   }
 
-  /// Waits until the agenda holds the card of [entitySlug], and brings it on screen.
+  /// Waits until the agenda holds the card of [entitySlug], and brings it on screen. The agenda
+  /// builds the cards in sight only, and an earlier step may have scrolled past this one.
   Future<void> waitUntilEventIsShown(String entitySlug) async {
-    await $(keys.calendar.agendaCard(entitySlug))
-        .waitUntilExists(timeout: const Duration(seconds: 20));
-    await scrolledTo(keys.calendar.agendaCard(entitySlug));
+    await scrolledFromEitherSide(keys.calendar.agendaCard(entitySlug));
   }
 
   /// [waitUntilEventIsShown] in a team's Agenda, where the card is brought on screen by
@@ -91,7 +90,8 @@ final class Calendar extends Module {
   );
 
   Future<void> openEvent(String entitySlug) async {
-    await (await scrolledTo(keys.calendar.agendaCard(entitySlug))).tap();
+    await waitUntilEventIsShown(entitySlug);
+    await $(keys.calendar.agendaCard(entitySlug)).tap();
   }
 
   /// Taps the copy button of the subscription card, and returns what the clipboard received.

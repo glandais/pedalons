@@ -33,14 +33,14 @@ on:
         default: '36'
         options: ['36', '35', '34']
       profile:
-        description: "Écran (pixel_7_reduit = même mise en page, 540 x 1200 ; defaut = 320 x 640)"
+        description: "Écran (pixel_7_reduit = même mise en page que pixel_7, en 540 x 1200 ; defaut = 320 x 640)"
         type: choice
-        default: pixel_7
-        options: [pixel_7, pixel_7_reduit, defaut]
+        default: pixel_7_reduit
+        options: [pixel_7_reduit, pixel_7, defaut]
       disable_animations:
         description: 'Couper les animations'
         type: boolean
-        default: false
+        default: true
       shards:
         description: 'Lots à lancer, en JSON'
         type: string
@@ -201,9 +201,10 @@ jobs:
         run: df -h / && free -h
 
       # L'AVD où la suite passe en local (docs/LEDGER_*.md MOB-38), en x86_64. Quatre cœurs : à deux,
-      # l'émulateur sature (mobile/patrol_test/README.md). Animations gardées : les couper change le
-      # comportement de l'app. `script` sur une seule ligne : l'action lance chaque ligne dans son
-      # propre shell.
+      # l'émulateur sature (mobile/patrol_test/README.md). Écran réduit et animations coupées : sans les
+      # deux, l'émulateur se fige en quelques minutes sur ces runners, qui n'ont pas de processeur
+      # graphique (docs/LEDGER_*.md MOB-37). `script` sur une seule ligne : l'action lance chaque ligne
+      # dans son propre shell.
       - name: Run the suite
         timeout-minutes: 70
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -215,13 +216,13 @@ jobs:
           cores: ${{ inputs.cores || 4 }}
           ram-size: 4096M
           emulator-build: ${{ inputs.emulator_build }}
-          disable-animations: ${{ inputs.disable_animations || false }}
+          disable-animations: ${{ github.event_name == 'schedule' || inputs.disable_animations }}
           # Les options par défaut de l'action, au rendu près.
           emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           working-directory: ./mobile
           # Le Pixel 7 à moitié de sa définition : la même place pour l'app (411 x 914 points), quatre fois
           # moins de pixels à dessiner par le processeur. Une seule ligne, comme `script`.
-          pre-emulator-launch-script: ${{ inputs.profile == 'pixel_7_reduit' && 'printf "hw.lcd.width=540\nhw.lcd.height=1200\nhw.lcd.density=210\n" >> "$ANDROID_AVD_HOME/test.avd/config.ini"' || '' }}
+          pre-emulator-launch-script: ${{ (inputs.profile || 'pixel_7_reduit') == 'pixel_7_reduit' && 'printf "hw.lcd.width=540\nhw.lcd.height=1200\nhw.lcd.density=210\n" >> "$ANDROID_AVD_HOME/test.avd/config.ini"' || '' }}
           script: bash tool/patrol_ci.sh test ${{ matrix.shard }}/4
 
       - name: Stack logs

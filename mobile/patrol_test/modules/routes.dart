@@ -171,8 +171,20 @@ final class Routes extends Module {
   }
 
   /// The map's « Agrandir » → the fullscreen map.
+  ///
+  /// Waited for until it takes a tap: a page that is still sliding in, over a first one of the same
+  /// route, leaves two buttons in the tree, and a tap on the covered one opens nothing.
   Future<void> openFullscreenMap() async {
-    await $.tester.tap(find.bySemanticsLabel('Agrandir').first);
+    final button = find.bySemanticsLabel('Agrandir').hitTestable();
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    await $.pump(const Duration(milliseconds: 600));
+    while (button.evaluate().isEmpty) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('no « Agrandir » to tap on the map');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+    await $.tester.tap(button.first);
     await $.pump(const Duration(seconds: 1));
     await $(PdlMapLegend.buttonKey).waitUntilVisible();
   }

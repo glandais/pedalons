@@ -1,7 +1,10 @@
 allprojects {
     repositories {
         google()
-        mavenCentral()
+        // Flutter's engine is on Google's own storage, the repository its plugin adds after these.
+        // Asking Maven Central for it first only earned a 404, until it answered 429 to a CI
+        // runner and failed the build (docs/LEDGER_*.md MOB-37).
+        mavenCentral { content { excludeGroup("io.flutter") } }
     }
 }
 

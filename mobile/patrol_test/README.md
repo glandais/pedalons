@@ -55,6 +55,15 @@ images, then four GitHub-hosted runners each build their own APK, start the stac
 (Pixel 7, API 36, x86_64, 4 cores) and run a quarter of the files. It uses no secret. iOS still runs
 on a workstation only.
 
+The emulator draws a quarter of the Pixel 7's pixels (540 × 1200 at 210 dpi: the same 411 × 914 points
+for the app) with system animations off: at full size, software rendering freezes it within minutes
+(ledger `MOB-37`). To reproduce it on a local emulator, then put it back:
+
+```bash
+adb -s emulator-5554 shell "wm size 540x1200; wm density 210"
+adb -s emulator-5554 shell "wm size reset; wm density reset"
+```
+
 `tool/patrol_ci.sh` does the splitting, and runs locally too:
 
 ```bash

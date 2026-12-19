@@ -127,7 +127,9 @@ void main() {
       // A filter narrows the list; a filter nothing matches ends on the filtered empty state.
       await modules.routes.filterBy(SurfaceType.gravel);
       await modules.routes.waitUntilNotListed(openSlug);
-      expect(modules.routes.isListed(reservedSlug), isTrue);
+      // Both are gone while the list loads again.
+      await modules.routes.waitUntilListed(reservedSlug);
+      expect(modules.routes.isListed(openSlug), isFalse);
       await modules.routes.filterBy(SurfaceType.mtb);
       await modules.routes.waitUntilFilteredEmpty();
       expect(modules.routes.isListed(reservedSlug), isFalse);

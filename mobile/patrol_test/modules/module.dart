@@ -57,6 +57,39 @@ abstract class Module {
     await $.pump(const Duration(milliseconds: 300));
   }
 
+  /// Brings the widget of [key] into view, whichever side of the screen it is on: the vertical list
+  /// is run down to its end, then back up to its start, until the widget is built or [timeout] is
+  /// over — for a row a list builds only when near the screen, on a short screen, and which may not
+  /// be loaded yet.
+  ///
+  /// Never dragged past an end: past the top, the list would refresh itself.
+  Future<void> scrolledFromEitherSide(
+    Key key, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    final target = find.byKey(key);
+    final deadline = DateTime.now().add(timeout);
+    var down = true;
+    while (target.evaluate().isEmpty) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('$key not found in the list after $timeout');
+      }
+      final list = _verticalScrollable;
+      if (list.evaluate().isNotEmpty) {
+        final position = $.tester.state<ScrollableState>(list.first).position;
+        final left = down ? position.extentAfter : position.extentBefore;
+        if (left > 0) {
+          await $.tester.drag(list.first, Offset(0, down ? -150 : 150));
+        } else {
+          down = !down;
+        }
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+    await $.tester.ensureVisible(target);
+    await $.pump(const Duration(milliseconds: 300));
+  }
+
   /// Taps [chip], a pill of the pinned bar of [bar] — the groups of a ride (ledger `MOB-244`), the
   /// stages of a trip (ledger `MOB-261`). The row scrolls sideways, so the pill is brought on screen
   /// first.
