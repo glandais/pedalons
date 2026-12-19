@@ -21,6 +21,7 @@ import {
   verifyUserCode,
 } from './support/device'
 import { expect, test } from './support/fixtures'
+import { SESSION_COOKIE } from './support/stack'
 import { escapeRegExp, hydrated } from './support/ui'
 
 /**
@@ -103,7 +104,7 @@ test('an anonymous rider scanning the Garmin code signs in, comes back to the sa
     main.getByText('Vous pouvez maintenant retourner sur votre appareil.', { exact: false })
   ).toBeVisible()
   expect(completions()).toBe(1)
-  expect(await context.cookies()).toContainEqual(expect.objectContaining({ name: 'refresh_token' }))
+  expect(await context.cookies()).toContainEqual(expect.objectContaining({ name: SESSION_COOKIE }))
 
   // The device's next poll gets the tokens, signed for the rider and for this client.
   const tokens = await pollToken(flow.deviceCode)

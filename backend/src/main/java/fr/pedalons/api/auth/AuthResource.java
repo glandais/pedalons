@@ -43,8 +43,6 @@ import org.jspecify.annotations.Nullable;
 @Tag(name = "Authentication", description = "User authentication operations")
 public class AuthResource {
 
-  private static final String REFRESH_TOKEN_COOKIE = RefreshTokenCookieFactory.REFRESH_TOKEN_COOKIE;
-
   @Inject AuthService authService;
   @Inject RefreshTokenCookieFactory refreshTokenCookies;
 
@@ -363,13 +361,13 @@ public class AuthResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response refresh(
-      @CookieParam(REFRESH_TOKEN_COOKIE) @Nullable String refreshTokenCookie,
       @HeaderParam("X-Refresh-Token") @Nullable String refreshTokenHeader,
       @Context HttpHeaders headers,
       @HeaderParam("X-Forwarded-For") @Nullable String forwardedFor,
       @HeaderParam("X-Real-IP") @Nullable String realIp) {
     // Cookie (web) or header (mobile) — cookie takes priority
-    boolean fromCookie = refreshTokenCookie != null && !refreshTokenCookie.isBlank();
+    String refreshTokenCookie = refreshTokenCookies.readToken(headers);
+    boolean fromCookie = refreshTokenCookie != null;
     String refreshToken = fromCookie ? refreshTokenCookie : refreshTokenHeader;
     if (refreshToken == null || refreshToken.isBlank()) {
       return Response.status(Response.Status.FORBIDDEN).build();
@@ -436,12 +434,10 @@ public class AuthResource {
   @Operation(summary = "Logout", description = "Logout and invalidate the refresh token")
   @APIResponses({@APIResponse(responseCode = "204", description = "Logged out successfully")})
   public Response logout(
-      @CookieParam(REFRESH_TOKEN_COOKIE) @Nullable String refreshTokenCookie,
-      @HeaderParam("X-Refresh-Token") @Nullable String refreshTokenHeader) {
-    String refreshToken =
-        (refreshTokenCookie != null && !refreshTokenCookie.isBlank())
-            ? refreshTokenCookie
-            : refreshTokenHeader;
+      @HeaderParam("X-Refresh-Token") @Nullable String refreshTokenHeader,
+      @Context HttpHeaders headers) {
+    String refreshTokenCookie = refreshTokenCookies.readToken(headers);
+    String refreshToken = refreshTokenCookie != null ? refreshTokenCookie : refreshTokenHeader;
     authService.logout(refreshToken);
     return Response.noContent().cookie(refreshTokenCookies.revoke()).build();
   }

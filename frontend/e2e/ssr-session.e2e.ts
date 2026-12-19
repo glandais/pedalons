@@ -41,7 +41,7 @@ import { wallTimeOf } from './support/dates'
 
 /**
  * docs/LEDGER_*.md WEB-14 — authenticated SSR (frontend/docs/SSR.md, "Session-aware SSR"): for a document
- * request carrying the refresh_token cookie, « Ma prochaine sortie », the « J'y vais » badge on the
+ * request carrying the session cookie, « Ma prochaine sortie », the « J'y vais » badge on the
  * feed cards and the profile overview's state lines are in the server HTML; without the cookie they
  * are not;
  * and hydration adopts that markup instead of throwing it away.
@@ -159,7 +159,7 @@ test.describe('raw document response', () => {
     return { html: ssrOutlet(document.html), headers: document.headers }
   }
 
-  test('curl -H "Cookie: refresh_token=…": the blocks are in the markup, and not without it', async () => {
+  test('curl -H "Cookie: __Host-refresh_token=…": the blocks are in the markup, and not without it', async () => {
     const cookie = sessionCookie(setup.rider)
 
     const signedHome = await outletOf(setup.feedPath, cookie)

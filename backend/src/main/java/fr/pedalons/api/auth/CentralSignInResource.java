@@ -16,7 +16,6 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.CookieParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
@@ -24,7 +23,6 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.Cookie;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.NewCookie;
@@ -46,8 +44,6 @@ import org.jspecify.annotations.Nullable;
 @Path("/api/auth/central")
 @Tag(name = "Authentication")
 public class CentralSignInResource {
-
-  private static final String REFRESH_TOKEN_COOKIE = RefreshTokenCookieFactory.REFRESH_TOKEN_COOKIE;
 
   /** Ten minutes to sign in on the main site and come back. */
   private static final int BINDING_COOKIE_SECONDS = 600;
@@ -225,20 +221,22 @@ public class CentralSignInResource {
       @QueryParam("iss") @Nullable String iss,
       @QueryParam("error") @Nullable String error,
       @Context HttpHeaders headers,
-      @CookieParam(REFRESH_TOKEN_COOKIE) @Nullable String currentRefreshToken,
       @HeaderParam("X-Forwarded-For") @Nullable String forwardedFor,
       @HeaderParam("X-Real-IP") @Nullable String realIp) {
     // Read under its own name only: the plain name, when Secure is on, would reopen the cookie to
     // a neighbouring sub-domain (docs/LEDGER_*.md API-269).
-    Cookie binding = headers.getCookies().get(CentralSignInCookie.name(cookieSecure));
+    // Raw header, split on ";" only: getCookies() also splits on commas, which lets a neighbour
+    // smuggle a "__Host-" name inside another cookie's value (ledger SEC-61).
+    String binding =
+        RefreshTokenCookieFactory.cookieValue(headers, CentralSignInCookie.name(cookieSecure));
     CentralSignInService.Completion completion =
         centralSignInService.complete(
             code,
             state,
             iss,
             error,
-            binding == null ? null : binding.getValue(),
-            currentRefreshToken,
+            binding,
+            refreshTokenCookies.readToken(headers),
             headers.getHeaderString(HttpHeaders.USER_AGENT),
             ClientIps.of(forwardedFor, realIp));
     Response.ResponseBuilder builder =

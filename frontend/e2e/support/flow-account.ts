@@ -3,6 +3,7 @@ import { expect, type BrowserContext, type Locator, type Page } from '@playwrigh
 import type { CalendarTokenDto, PasskeyDto, UserDto } from '../../src/api/dto'
 import { apiGet, refresh, refreshHeld, withApi, type AuthResponse } from './api'
 import type { WallClock } from './dates'
+import { SESSION_COOKIE } from './stack'
 import { escapeRegExp, hydrated } from './ui'
 
 /**
@@ -55,7 +56,7 @@ export async function signOutFromHeader(page: Page, isMobile: boolean, displayNa
 
 /** The refresh_token cookie the browser holds, if any. */
 export async function sessionCookie(context: BrowserContext): Promise<string | undefined> {
-  return (await context.cookies()).find((c) => c.name === 'refresh_token')?.value
+  return (await context.cookies()).find((c) => c.name === SESSION_COOKIE)?.value
 }
 
 /**
@@ -74,7 +75,7 @@ async function refreshSession(session: Session): Promise<AuthResponse | null> {
   if (typeof session === 'string') return refresh(session)
   if (!('cookies' in session)) return refreshHeld(session)
   const cookies = await session.cookies()
-  const cookie = cookies.find((c) => c.name === 'refresh_token')
+  const cookie = cookies.find((c) => c.name === SESSION_COOKIE)
   if (!cookie) return null
   const auth = await refresh(cookie.value)
   if (auth && auth.refreshToken !== cookie.value)

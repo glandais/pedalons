@@ -24,7 +24,7 @@ import {
 import { roleSession, SESSION_MAX_AGE_MS, teamRequest } from './data'
 import { linkTokenIn, mailbox, waitForNewMail } from './mailpit'
 import { keepRotatedSession, type RawDocument } from './ssr'
-import { stack } from './stack'
+import { SESSION_COOKIE, stack } from './stack'
 
 /**
  * Other sites than `localhost` on the one e2e stack (multi-tenancy.e2e.ts, pinned-host.e2e.ts).
@@ -254,7 +254,7 @@ export async function centralCallback(
     return {
       status: response.status(),
       location: response.headers()['location'],
-      refreshToken: setCookieValue(response.headersArray(), 'refresh_token'),
+      refreshToken: setCookieValue(response.headersArray(), SESSION_COOKIE),
     }
   } finally {
     await api.dispose()
@@ -314,7 +314,7 @@ export async function signInOn(
   }
   await context.addCookies([
     {
-      name: 'refresh_token',
+      name: SESSION_COOKIE,
       value,
       domain: host,
       path: '/',

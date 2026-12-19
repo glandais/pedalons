@@ -413,6 +413,31 @@ class AuthResourceTest extends AbstractResourceTest {
   }
 
   @Test
+  void logout_crossSiteWithEitherSessionCookieName_isRefused() {
+    for (String name : new String[] {"__Host-refresh_token", "refresh_token"}) {
+      given()
+          .contentType(ContentType.JSON)
+          .header("Sec-Fetch-Site", "cross-site")
+          .cookie(name, "x")
+          .when()
+          .post("/api/auth/logout")
+          .then()
+          .statusCode(403);
+    }
+  }
+
+  @Test
+  void logout_crossSiteWithoutSessionCookie_isNotRefused() {
+    given()
+        .contentType(ContentType.JSON)
+        .header("Sec-Fetch-Site", "cross-site")
+        .when()
+        .post("/api/auth/logout")
+        .then()
+        .statusCode(204);
+  }
+
+  @Test
   void logout_shouldInvalidateRefreshToken() {
     User user = dataService.createVerifiedUser("logout@example.com", "Logout User");
     String refreshToken = dataService.createRefreshTokenForUser(user);

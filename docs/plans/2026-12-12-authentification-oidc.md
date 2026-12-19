@@ -13,7 +13,7 @@ commit `5cac4b5`, sans changement de contrat, déployé sur staging et en produc
 n'existe plus. Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous son
 entrée : les recettes en production et sur appareils (`API-201`, `API-268`, `API-269`, `API-270`, `MOB-248`,
 `MOB-251`, `API-291`, `SEC-60`, `MOB-250`), le
-cookie sans `__Host-` (`SEC-61`, seul prérequis encore ouvert du premier alias), la fermeture d'un flux SSE à la
+cookie de session passé sous `__Host-` (`SEC-61`, codé ; son déploiement est le dernier prérequis du premier alias), la fermeture d'un flux SSE à la
 révocation (`API-274`), les tests listés dans `API-268`, et les suites du lot 4 (`API-275`, `API-276`, `API-277`,
 `API-202`). Le ledger fait foi ; les sections ci-dessous gardent la conception.
 
@@ -188,8 +188,9 @@ Règles :
   cérémonies de passkey, consentement OAuth, changement d'adresse, approbation d'un appairage) portent `@MainSiteOnly`
   et répondent 403 `SIGN_IN_ON_MAIN_SITE` ; `MainSiteOnlyTest` garde la liste par réflexion.
 - **Le cookie de liaison est `__Host-central_signin`** : le préfixe interdit à un sous-domaine voisin d'en poser un
-  (connexion forcée dans le compte d'un autre). Le cookie `refresh_token`, lui, n'a pas ce préfixe : `SEC-61`, à livrer
-  avant le premier alias de production.
+  (connexion forcée dans le compte d'un autre). Le cookie de session porte le même préfixe
+  depuis `SEC-61` : `__Host-refresh_token` quand `pedalons.auth.cookie.secure` est vrai (l'ancien nom `refresh_token`
+  n'est lu que 30 jours, hors alias, puis disparaît), lu dans l'en-tête `Cookie` brut coupé sur `;` seul.
 - **Le retour survit à l'e-mail** : `returnTo` à l'inscription et au mot de passe oublié, gardé sur le jeton e-mailé,
   rendu par l'activation et la réinitialisation sous `continueTo`. L'app l'ignore (`MOB-251`). Un lien
   **mort** porte en plus l'indice `site=alias:<tsid>` (jamais le chemin), que sa page échange contre le `start` de

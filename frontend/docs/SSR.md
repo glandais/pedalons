@@ -30,7 +30,7 @@ streaming (complicates React Query dehydration for no SEO gain), Vite Environmen
 ## Session-aware SSR
 
 SSR used to be strictly anonymous. It no longer is: a document request carrying a
-`refresh_token` cookie is rendered as that visitor — correct header and nav on the first
+session cookie (`__Host-refresh_token`; the plain `refresh_token` is still accepted by the backend on the main host for the 30 days of the transition, docs/LEDGER_*.md SEC-61) is rendered as that visitor — correct header and nav on the first
 paint, and prefetched data already filtered by their rights, instead of an anonymous page
 that gets thrown away and refetched wholesale after hydration.
 
@@ -309,9 +309,9 @@ curl -s http://localhost:8090/equipes/<slug> | grep '<title>'                   
 curl -so /dev/null -w '%{http_code}' http://localhost:8090/nonexistent                     # 404
 
 # Session-aware SSR. A junk cookie must render anonymously and embed no token:
-curl -s -H 'Cookie: refresh_token=junk' http://localhost:8090/ | grep -c '"accessToken":null' # 1
+curl -s -H 'Cookie: __Host-refresh_token=junk' http://localhost:8090/ | grep -c '"accessToken":null' # 1
 # A real one must render the visitor's name into the header, not the login button:
-curl -s -H "Cookie: refresh_token=$TOKEN" http://localhost:8090/ | grep -c 'id="ssr-auth-state"' # 1
+curl -s -H "Cookie: __Host-refresh_token=$TOKEN" http://localhost:8090/ | grep -c 'id="ssr-auth-state"' # 1
 # And the response must never be cacheable:
 curl -sI http://localhost:8090/ | grep -iE 'cache-control|vary'   # no-store + Vary: Cookie
 

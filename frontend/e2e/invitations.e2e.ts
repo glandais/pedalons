@@ -3,6 +3,7 @@ import type { AcceptInvitationRequest, MemberDto, TeamInvitationDto } from '../s
 import { apiContext, expectOk, loginWithPassword, type AuthResponse } from './support/api'
 import { freshAddress, newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
+import { SESSION_COOKIE } from './support/stack'
 import { hydrated } from './support/ui'
 import {
   invitationTokenIn,
@@ -287,7 +288,7 @@ test.describe('invitee side', () => {
     await expect(page).toHaveURL(new RegExp(`/invitation\\?token=${token}$`))
     const signInLink = page.getByRole('main').getByRole('link', { name: 'Se connecter' })
     await expect(signInLink).toBeVisible()
-    expect((await context.cookies()).some((c) => c.name === 'refresh_token' && c.value)).toBe(false)
+    expect((await context.cookies()).some((c) => c.name === SESSION_COOKIE && c.value)).toBe(false)
 
     // …which returns there once signed in with the invited address.
     await hydrated(signInLink)

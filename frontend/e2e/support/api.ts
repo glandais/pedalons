@@ -2,7 +2,7 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { request, type APIRequestContext, type APIResponse } from '@playwright/test'
 import { linkTokenIn, mailbox, otpCodeIn, waitForNewMail } from './mailpit'
-import { stack } from './stack'
+import { SESSION_COOKIE, stack } from './stack'
 
 /**
  * Talks to the real REST API from Node, to log in and seed data without going through the UI.
@@ -202,7 +202,7 @@ export function storageStateOf(refreshToken: string) {
   return {
     cookies: [
       {
-        name: 'refresh_token',
+        name: SESSION_COOKIE,
         value: refreshToken,
         domain: hostname,
         path: '/',

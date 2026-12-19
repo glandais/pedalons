@@ -208,7 +208,7 @@ reaches mailpit, and `.env.e2e` holds nothing but throwaway values — which is 
   as that role; the `seed` fixture says what `global-setup.ts` created (a public team with the
   platform admin as owner and the rider as member).
 - **`test.use(as(role))` also signs in the API contexts of `support/api.ts`**: they inherit the
-  `refresh_token` cookie, which the backend accepts (`getUserFromRefreshTokenCookie`). A call meant
+  session cookie (`SESSION_COOKIE` in `support/stack.ts`, `__Host-refresh_token`: the stack runs with Secure on, docs/LEDGER_*.md SEC-61), which the backend accepts (`getUserFromRefreshTokenCookie`). A call meant
   to be anonymous then runs as that role — sign the page in with `signIn(context, roleSession(…))`
   instead when a test mixes a signed-in page and anonymous API calls.
 - **Never modify the seed from a test.** Create what the test needs, with a unique name, through

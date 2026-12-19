@@ -3,11 +3,44 @@ id: SEC-61
 title: "Le cookie refresh_token peut être posé par un sous-domaine voisin : connexion forcée dans le compte d'un autre"
 status: open
 size: "M"
-kind: code
+kind: recette
 priority: P2
+e2e: web:green
+recette: prod:todo
 verified: 2026-12-19
 ---
 
 ## Reste à faire
 
-`SEC-61` **Le cookie refresh_token peut être posé par un sous-domaine voisin : connexion forcée dans le compte d'un autre** — le cookie `refresh_token` n'a pas de préfixe `__Host-`. Un sous-domaine voisin d'un domaine d'équipe (hébergé par un tiers chez le club, ou un autre alias du même nom de domaine) peut y poser, avec `Domain=<nom du club>`, le jeton d'une session que l'attaquant a ouverte sur cet alias : la victime est alors connectée dans le compte de l'attaquant (login CSRF). Défaut antérieur au lot 3 du plan d'authentification, de même nature que celui que `__Host-central_signin` ferme pour le cookie de liaison (`API-269`), que le lot rend plus probable (les alias sont des noms tenus par des tiers). Sur le domaine principal, les sous-domaines sont tous tenus par la plateforme. Relu le 2026-12-19 : le cookie s'appelle toujours `refresh_token` (`RefreshTokenCookieFactory.REFRESH_TOKEN_COOKIE`, `PedalonsQueryContext`) ; c'est désormais le **seul** prérequis ouvert du premier alias (la forme cible des jetons est acquise, `API-273`). À livrer **avant le premier alias de production** (`docs/OPERATIONS.md` « Team domains (aliases) », prérequis). Où : `RefreshTokenCookieFactory`, `CrossSiteRequestFilter`, `PedalonsQueryContext.getUserFromRefreshTokenCookie`, `AuthResource` (`@CookieParam`), `frontend/server.js` et le rendu serveur. Le nom `__Host-refresh_token` exige `Secure`, `Path=/` et aucun `Domain` ; il se lit sous les deux noms pendant 30 jours (la vie d'une session) et un déploiement progressif, puis l'ancien nom disparaît ; à recetter (mise à jour pendant une session ouverte, e2e `AUTH_COOKIE_SECURE`).
+Le code est écrit, rien n'est déployé. À constater au déploiement, staging puis production : une session ouverte avant
+la mise à jour reste ouverte après, et le navigateur ne garde que `__Host-refresh_token`. Noter la date de mise en
+production dans `SEC-63`, qui retire l'ancien nom trente jours plus tard. Pendant la minute où les deux versions se
+côtoient, une personne déjà passée au nouveau cookie peut paraître déconnectée si elle tombe sur l'ancienne ; un retour
+en arrière la fait se reconnecter (`docs/OPERATIONS.md`, « Rolling updates and rollback »).
+
+## Livré
+
+Le 2026-12-19, contrat `21.20.0` (le paramètre de cookie disparaît de `refresh`, `logout` et du retour de connexion
+centrale : son nom dépend de la configuration ; aucun client ne s'en servait).
+
+Le cookie de session n'avait pas de préfixe `__Host-` : un sous-domaine voisin d'un domaine d'équipe pouvait y poser,
+avec `Domain=`, une session de son propre compte et y connecter la victime (login CSRF). Il s'appelle maintenant
+`__Host-refresh_token` quand `pedalons.auth.cookie.secure` est vrai (`refresh_token` sinon : développement et tests).
+`RefreshTokenCookieFactory` tient les noms et l'unique règle de lecture : le nouveau nom, présent, compte seul, même
+vide ou refusé ; l'ancien n'est lu qu'en son absence, et **jamais sur un domaine d'équipe** (aucun n'était en
+production : rien à y migrer).
+
+Trouvé à la relecture : `HttpHeaders.getCookies()` de RESTEasy coupe aussi l'en-tête `Cookie` sur les **virgules**. Un
+cookie ordinaire `x=1,__Host-refresh_token=…`, qu'un voisin peut poser, y passait pour un cookie `__Host-`.
+`__Host-central_signin` (`API-269`) avait le même défaut. Les deux se lisent maintenant dans l'en-tête brut, coupé
+sur `;` seul (`RefreshTokenCookieFactory.cookieValue`).
+
+Tests : `RefreshTokenCookieFactoryTest`, trois cas d'`AuthResourceTest` (`CrossSiteRequestFilter` sous chaque nom),
+`ssrSession.test.ts`, et quatre e2e dans `central-sign-in.e2e.ts` (passage de l'ancien au nouveau, le nouveau gagne,
+cookie planté et nom glissé derrière une virgule sans effet sur un domaine d'équipe).
+
+À ne pas défaire :
+
+- Jamais de `@CookieParam` ni de `getCookies()` pour lire un cookie `__Host-`.
+- Jamais de repli sur l'ancien nom quand le nouveau est présent mais refusé : un voisin n'aurait qu'à attendre son
+  expiration.

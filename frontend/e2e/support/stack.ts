@@ -29,6 +29,17 @@ const authDir = fileURLToPath(new URL('../.auth/', import.meta.url))
 
 export type Role = 'admin' | 'rider'
 
+/**
+ * The session cookie's name on the stack, which runs with Secure on (docs/LEDGER_*.md SEC-61): the
+ * `__Host-` prefix keeps a neighbouring subdomain from planting it. Not the OAuth grant type or JSON
+ * field also called `refresh_token`. The plain name is only read, for the transition, by the
+ * backend, and cleared whenever a session is issued.
+ */
+export const SESSION_COOKIE = '__Host-refresh_token'
+
+/** The cookie name this one replaced, still read on the main host for the 30 days of the transition. */
+export const OLD_SESSION_COOKIE = 'refresh_token'
+
 /** Saved browser session of a role: the refresh_token cookie, written by global-setup. */
 export const storageStatePath = (role: Role) => `${authDir}${role}.json`
 

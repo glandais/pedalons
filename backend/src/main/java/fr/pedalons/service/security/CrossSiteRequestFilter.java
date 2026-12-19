@@ -19,8 +19,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Rejects cross-site state-changing requests that would be authenticated by the {@code
- * refresh_token} cookie alone.
+ * Rejects cross-site state-changing requests that would be authenticated by the session cookie
+ * ({@code __Host-refresh_token}, or the plain {@code refresh_token} still read for 30 days) alone.
  *
  * <p>{@code SameSite=Strict} used to be the project's only CSRF defence. The cookie is now {@code
  * Lax} so the SSR server can read it on a document request arriving from an external link (see
@@ -56,7 +56,9 @@ public class CrossSiteRequestFilter implements ContainerRequestFilter {
     if (hasBearerToken(ctx)) {
       return;
     }
-    if (!ctx.getCookies().containsKey(RefreshTokenCookieFactory.REFRESH_TOKEN_COOKIE)) {
+    // Either name: the old one stays readable for the transition (ledger SEC-61).
+    if (!RefreshTokenCookieFactory.carriesAny(
+        name -> ctx.getCookies().containsKey(name) ? name : null)) {
       return;
     }
     if (isSameSite(ctx)) {

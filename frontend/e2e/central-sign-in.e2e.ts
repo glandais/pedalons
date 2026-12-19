@@ -1,5 +1,6 @@
 import type { BrowserContext, Locator, Page } from '@playwright/test'
 import type { RideDto } from '../src/api/dto'
+import { loginWithPassword } from './support/api'
 import { freshAddress, newUser, roleSession, signIn } from './support/data'
 import {
   LOCAL_HOST,
@@ -22,6 +23,7 @@ import { expect, test, unique } from './support/fixtures'
 import { headerControls, mailLinkTo, signOutFromHeader } from './support/flow-account'
 import { mailbox, otpCodeIn, waitForNewMail } from './support/mailpit'
 import { newRide } from './support/rides'
+import { OLD_SESSION_COOKIE, SESSION_COOKIE } from './support/stack'
 import { hydrated } from './support/ui'
 
 /**
@@ -64,7 +66,7 @@ const cookieOn = async (context: BrowserContext, host: string, name: string) =>
 
 /** The account behind the alias session of the browser, or null when it holds none. */
 async function aliasSessionOf(context: BrowserContext) {
-  const cookie = await cookieOn(context, PINNED_HOST, 'refresh_token')
+  const cookie = await cookieOn(context, PINNED_HOST, SESSION_COOKIE)
   return cookie ? refreshOn(PINNED_HOST, cookie.value) : null
 }
 
@@ -118,7 +120,7 @@ test('signing in from the alias goes through the main site and comes back to the
 
   // A session on each site, the binding cookie gone.
   expect((await aliasSessionOf(context))?.user.id).toBe(user.user.id)
-  expect(await cookieOn(context, LOCAL_HOST, 'refresh_token')).toBeTruthy()
+  expect(await cookieOn(context, LOCAL_HOST, SESSION_COOKIE)).toBeTruthy()
   expect(await cookieOn(context, PINNED_HOST, '__Host-central_signin')).toBeUndefined()
   if (!isMobile)
     await expect(
@@ -173,7 +175,7 @@ test('« Utiliser un autre compte » closes the main-site session and shows the 
 
   await expect(main.getByRole('heading', { name: SIGN_IN_TITLE })).toBeVisible()
   await expect(main.getByRole('textbox', { name: 'Mot de passe' })).toBeVisible()
-  expect(await cookieOn(context, LOCAL_HOST, 'refresh_token')).toBeUndefined()
+  expect(await cookieOn(context, LOCAL_HOST, SESSION_COOKIE)).toBeUndefined()
 })
 
 test('a code by e-mail, asked for on the main-site screen, signs the alias in', async ({
@@ -406,7 +408,7 @@ test('signing out of the alias leaves the main site signed in; signing out of ev
   await expect(page.getByText("Ce site n'a plus de session ouverte.")).toBeVisible()
   expect(await aliasSessionOf(context)).toBeNull()
   // The main site's session is untouched.
-  const main = await cookieOn(context, LOCAL_HOST, 'refresh_token')
+  const main = await cookieOn(context, LOCAL_HOST, SESSION_COOKIE)
   expect(await refreshOn(LOCAL_HOST, main!.value)).not.toBeNull()
 
   // « Déconnecter tous les appareils », from the alias, closes the main site's session too.
@@ -420,7 +422,7 @@ test('signing out of the alias leaves the main site signed in; signing out of ev
   const dialog = page.getByRole('dialog', { name: 'Déconnecter tous les appareils ?' })
   await dialog.getByRole('button', { name: 'Déconnecter tous les appareils' }).click()
   await expect(page).toHaveURL(`${ALIAS_ORIGIN}/`)
-  const again = await cookieOn(context, LOCAL_HOST, 'refresh_token')
+  const again = await cookieOn(context, LOCAL_HOST, SESSION_COOKIE)
   expect(again ? await refreshOn(LOCAL_HOST, again.value) : null).toBeNull()
 })
 
@@ -458,4 +460,110 @@ test('the pages only the main site serves are handed over, and a token of the al
     onHost(host, session!, async (api) => (await api.get('/api/users/me')).status())
   expect(await status(PINNED_HOST)).toBe(200)
   expect(await status(LOCAL_HOST)).toBe(401)
+})
+
+/**
+ * The session cookie became `__Host-refresh_token` (docs/LEDGER_*.md SEC-61): a neighbouring
+ * subdomain can set a plain cookie with `Domain=`, never a `__Host-` one. The plain name is still
+ * read on the main host for the 30 days of the transition, never on an alias.
+ */
+const plainCookie = (host: string, value: string) => ({
+  name: OLD_SESSION_COOKIE,
+  value,
+  domain: host,
+  path: '/',
+  httpOnly: true,
+  secure: true,
+  sameSite: 'Lax' as const,
+})
+
+test('a browser holding only the old cookie on the main host stays signed in and moves to the new one', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  const user = await newUser(unique('Ancien cookie'))
+  const { refreshToken } = await loginWithPassword(user.user.email, user.password)
+  await context.addCookies([plainCookie(LOCAL_HOST, refreshToken)])
+
+  await page.goto(`${MAIN_ORIGIN}/`)
+  await hydrated(page.getByRole('main'))
+  if (!isMobile)
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: user.user.displayName })
+    ).toBeVisible()
+
+  const current = await cookieOn(context, LOCAL_HOST, SESSION_COOKIE)
+  expect(current).toMatchObject({ httpOnly: true, secure: true, path: '/' })
+  expect((await refreshOn(LOCAL_HOST, current!.value))?.user.id).toBe(user.user.id)
+  expect(await cookieOn(context, LOCAL_HOST, OLD_SESSION_COOKIE)).toBeUndefined()
+})
+
+test('with both cookies, the __Host- session wins over a planted one', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  const victim = await newUser(unique('Victime'))
+  const attacker = await newUser(unique('Attaquant'))
+  await signIn(context, victim)
+  const planted = await loginWithPassword(attacker.user.email, attacker.password)
+  await context.addCookies([plainCookie(LOCAL_HOST, planted.refreshToken)])
+
+  await page.goto(`${MAIN_ORIGIN}/`)
+  await hydrated(page.getByRole('main'))
+  if (!isMobile) {
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: victim.user.displayName })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: attacker.user.displayName })
+    ).toHaveCount(0)
+  }
+  const current = await cookieOn(context, LOCAL_HOST, SESSION_COOKIE)
+  expect((await refreshOn(LOCAL_HOST, current!.value))?.user.id).toBe(victim.user.id)
+})
+
+test('on an alias, a planted plain cookie holding a valid session of that alias signs nobody in', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  const user = await newUser(unique('Cookie planté'))
+  const token = await centralSessionOn(PINNED_HOST, user)
+  expect(await refreshOn(PINNED_HOST, token)).not.toBeNull()
+  await context.addCookies([plainCookie(PINNED_HOST, token)])
+
+  await page.goto(`${ALIAS_ORIGIN}${ridePath}`)
+  await expect(page.getByRole('main').getByRole('heading', { name: ride.name })).toBeVisible()
+  const controls = await headerControls(page, isMobile)
+  const link = controls.getByRole('link', { name: 'Se connecter' })
+  await hydrated(link)
+  await expect(link).toBeVisible()
+  expect(await cookieOn(context, PINNED_HOST, SESSION_COOKIE)).toBeUndefined()
+  expect(await aliasSessionOf(context)).toBeNull()
+})
+
+test('on an alias, a __Host- name smuggled in the value of another cookie signs nobody in', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  const user = await newUser(unique('Cookie glissé'))
+  const token = await centralSessionOn(PINNED_HOST, user)
+  expect(await refreshOn(PINNED_HOST, token)).not.toBeNull()
+  // The JAX-RS cookie parser also splits on commas: read through it, `x` would yield the session.
+  // The plain cookie beside it makes the SSR server relay the Cookie header.
+  await context.addCookies([
+    { ...plainCookie(PINNED_HOST, `1,${SESSION_COOKIE}=${token}`), name: 'x' },
+    plainCookie(PINNED_HOST, 'planted'),
+  ])
+
+  await page.goto(`${ALIAS_ORIGIN}${ridePath}`)
+  await expect(page.getByRole('main').getByRole('heading', { name: ride.name })).toBeVisible()
+  const controls = await headerControls(page, isMobile)
+  const link = controls.getByRole('link', { name: 'Se connecter' })
+  await hydrated(link)
+  await expect(link).toBeVisible()
+  expect(await cookieOn(context, PINNED_HOST, SESSION_COOKIE)).toBeUndefined()
 })

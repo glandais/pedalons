@@ -9,7 +9,7 @@ import type {
   TeamRole,
 } from '../../src/api/dto'
 import { apiGet, apiPost, apiPut, loginWithPassword, register, type AuthResponse } from './api'
-import { seedPath, stack, type Role } from './stack'
+import { seedPath, SESSION_COOKIE, stack, type Role } from './stack'
 
 /**
  * What most tests need before they open a page: a session for a seeded role, a fresh user, a team
@@ -71,7 +71,7 @@ export async function signIn(context: BrowserContext, auth: AuthResponse & Parti
     : auth.refreshToken
   await context.addCookies([
     {
-      name: 'refresh_token',
+      name: SESSION_COOKIE,
       value: refreshToken,
       domain: hostname,
       path: '/',

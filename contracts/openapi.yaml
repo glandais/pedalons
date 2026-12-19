@@ -13957,10 +13957,6 @@ paths:
         in: header
         schema:
           type: string
-      - name: refresh_token
-        in: cookie
-        schema:
-          type: string
       responses:
         "302":
           description: "To the page signing in started from, or to the sign-in page\
@@ -14199,10 +14195,6 @@ paths:
       parameters:
       - name: X-Refresh-Token
         in: header
-        schema:
-          type: string
-      - name: refresh_token
-        in: cookie
         schema:
           type: string
       responses:
@@ -14541,10 +14533,6 @@ paths:
           type: string
       - name: X-Refresh-Token
         in: header
-        schema:
-          type: string
-      - name: refresh_token
-        in: cookie
         schema:
           type: string
       responses:
@@ -28022,7 +28010,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.19.0
+  version: 21.20.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

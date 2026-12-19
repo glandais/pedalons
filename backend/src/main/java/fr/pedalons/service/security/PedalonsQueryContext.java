@@ -15,6 +15,7 @@ import fr.pedalons.repository.platform.DomainRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.auth.Issuers;
+import fr.pedalons.service.auth.RefreshTokenCookieFactory;
 import fr.pedalons.service.auth.TokenClaims;
 import fr.pedalons.service.team.TeamService;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -29,8 +30,6 @@ import org.jspecify.annotations.Nullable;
 @RequestScoped
 public class PedalonsQueryContext {
 
-  private static final String REFRESH_TOKEN_COOKIE = "refresh_token";
-
   @Inject SecurityIdentity identity;
 
   @Inject RoutingContext routingContext;
@@ -38,6 +37,8 @@ public class PedalonsQueryContext {
   @Inject AuthSessionRepository authSessionRepository;
 
   @Inject DomainResolver domainResolver;
+
+  @Inject RefreshTokenCookieFactory refreshTokenCookies;
 
   @Inject DomainRepository domainRepository;
 
@@ -257,11 +258,11 @@ public class PedalonsQueryContext {
   @Nullable
   private User getUserFromRefreshTokenCookie(Long domainId) {
     try {
-      io.vertx.core.http.Cookie cookie = routingContext.request().getCookie(REFRESH_TOKEN_COOKIE);
-      if (cookie == null) {
-        return null;
-      }
-      String refreshToken = cookie.getValue();
+      String refreshToken =
+          refreshTokenCookies.read(name -> {
+            io.vertx.core.http.Cookie cookie = routingContext.request().getCookie(name);
+            return cookie == null ? null : cookie.getValue();
+          });
       if (refreshToken == null || refreshToken.isBlank()) {
         return null;
       }

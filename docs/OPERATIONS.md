@@ -116,6 +116,14 @@ docker service rollback "${ENV_NAME}_backend"     # back to the previous spec, i
 scripts/deploy.sh --rev HEAD~1                    # or any earlier commit still built
 ```
 
+A rollback below the contract that moved the session cookie to `__Host-refresh_token` (ledger `SEC-61`) signs out
+everyone already moved: the previous release reads only `refresh_token`, which the new one deleted as it issued
+the `__Host-` cookie. Those people sign in again. Worse, the old `__Host-` cookie and its session stay alive: a
+sign-out during the rollback clears only the plain cookie, so once the new release is redeployed the `__Host-` cookie
+alone counts and that person is signed in again, possibly to another account than the one used meanwhile. Before
+redeploying, revoke the sessions of the site issued by the new release before the rollback, or accept and state that
+they come back.
+
 A rollback below API contract `18.11.0` must first move the users who picked the UK unit system
 back to imperial: the older backend maps `users.unit_system` with `EnumType.STRING` and fails to load
 a `UK` row (ledger `API-103`). The widened `V118` check constraint can stay.
@@ -266,8 +274,8 @@ operation of the host, in this order:
 
 1. **Prerequisites.** The club holds the DNS of the name and watches its expiry (a name bought back by someone else
    receives its members' sign-ins: `backend/SECURITY.md`), and hosts nothing there that the platform does not run. Lot 3
-   is in production. The token form of lot 1 is the target one (« Token form »: always since `API-273`). `SEC-61` (the `refresh_token` cookie without the
-   `__Host-` prefix) is delivered.
+   is in production. The token form of lot 1 is the target one (« Token form »: always since `API-273`). `SEC-61` (the session
+   cookie under the `__Host-` prefix, contract `21.20.0`) is in production.
 2. **DNS**: `A`/`AAAA` (or `CNAME`) of the name to the host.
 3. **Caddy**, a block per alias **that imports the access-log snippet** (without it the `callback`'s `code`, `state`, `next`
    and `Location` are written in clear, and `/count` is logged):

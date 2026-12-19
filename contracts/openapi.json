@@ -14211,12 +14211,6 @@
           "schema" : {
             "type" : "string"
           }
-        }, {
-          "name" : "refresh_token",
-          "in" : "cookie",
-          "schema" : {
-            "type" : "string"
-          }
         } ],
         "responses" : {
           "302" : {
@@ -14548,12 +14542,6 @@
         "parameters" : [ {
           "name" : "X-Refresh-Token",
           "in" : "header",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "refresh_token",
-          "in" : "cookie",
           "schema" : {
             "type" : "string"
           }
@@ -15034,12 +15022,6 @@
         }, {
           "name" : "X-Refresh-Token",
           "in" : "header",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "refresh_token",
-          "in" : "cookie",
           "schema" : {
             "type" : "string"
           }
@@ -33128,7 +33110,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.19.0",
+    "version" : "21.20.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

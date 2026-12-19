@@ -2,13 +2,29 @@
 // entry-server.tsx only — never from code that ends up in the client bundle.
 import type { SsrAuthSnapshot } from './requestContext'
 
-const REFRESH_TOKEN_COOKIE = 'refresh_token'
+/**
+ * The session cookie's two names (docs/LEDGER_*.md SEC-61): `__Host-refresh_token` since the cookie
+ * is host-locked, plain `refresh_token` for the 30 days of the transition (and in dev, without
+ * Secure). Both are listed whole: a pattern for the plain name must not be what matches the other.
+ * The server only decides whether a session may be there; the backend reads the header and decides
+ * which cookie counts (the current name alone, the old one only on the main host).
+ */
+const SESSION_COOKIE_NAMES = ['__Host-refresh_token', 'refresh_token']
+
+/** Whether a Cookie header carries the session cookie under either name, as a whole name. */
+export function carriesSessionCookie(cookie: string | undefined): boolean {
+  if (!cookie) return false
+  return cookie.split(';').some((pair) => {
+    const eq = pair.indexOf('=')
+    return eq > 0 && SESSION_COOKIE_NAMES.includes(pair.slice(0, eq).trim())
+  })
+}
 
 /** Cap on the extra round-trip: a slow or wedged backend must not hold the whole document. */
 const TIMEOUT_MS = 3_000
 
 /**
- * Exchange the incoming `refresh_token` cookie for an access token, so the rest of the render can
+ * Exchange the incoming session cookie (`__Host-refresh_token`, or the old `refresh_token`) for an access token, so the rest of the render can
  * call the API as the visitor rather than anonymously.
  *
  * One call per document request, and only when a cookie is actually present. The result is a bearer
@@ -49,7 +65,7 @@ export async function resolveSsrSession(
   onSetCookie: (cookies: string[]) => void = () => {}
 ): Promise<SsrAuthSnapshot | undefined> {
   const cookie = headers['cookie']
-  if (!cookie || !new RegExp(`(?:^|;\\s*)${REFRESH_TOKEN_COOKIE}=`).test(cookie)) {
+  if (!cookie || !carriesSessionCookie(cookie)) {
     return ANONYMOUS
   }
 

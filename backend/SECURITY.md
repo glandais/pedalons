@@ -137,7 +137,7 @@ The `PedalonsQueryContext` (request-scoped) handles this resolution lazily on fi
 
 Two additional resolution paths exist:
 - **JWT domainId claim**: For clients (e.g. Garmin devices) that embed `domainId` in their JWT when HTTP headers don't resolve a domain
-- **Cookie fallback**: Browser direct requests (file downloads, images) resolved via `refresh_token` cookie
+- **Cookie fallback**: Browser direct requests (file downloads, images) resolved via the session cookie (`__Host-refresh_token` when `pedalons.auth.cookie.secure`, plain `refresh_token` otherwise; read through `RefreshTokenCookieFactory`, the one reading rule, `SEC-61`)
 
 ### Applications and devices (API-203, API-270)
 
@@ -642,7 +642,7 @@ These JAX-RS filters run before the resource method, in `fr.pedalons.service.sec
 
 | Filter | Applies to | What it does |
 |--------|-----------|--------------|
-| `CrossSiteRequestFilter` | Every request carrying the `refresh_token` cookie and no bearer | Rejects cross-site state-changing requests. The cookie is `SameSite=Lax` (the SSR server must read it on a document request from an external link), so this filter is the CSRF choke point for the cookie-authenticated endpoints |
+| `CrossSiteRequestFilter` | Every request carrying the session cookie (`__Host-refresh_token`, or the old `refresh_token` still read for 30 days) and no bearer | Rejects cross-site state-changing requests. The cookie is `SameSite=Lax` (the SSR server must read it on a document request from an external link), so this filter is the CSRF choke point for the cookie-authenticated endpoints |
 | `TileTokenFilter` | Methods annotated `@TileTokenAuth` | Turns a valid `?t=` tile token (short-lived, see `TileTokenService`) into claims `PedalonsQueryContext` picks up. MapLibre fetches tiles itself and cannot send a header |
 | `BiketeamM2MFilter` | Methods annotated `@BiketeamM2M` | Checks `X-Biketeam-Migration-Secret` (constant-time) on `/api/internal/biketeam-migration`; a bare 404 when the feature is disabled |
 | `DeviceSessionFilter` | Every request carrying an access token: every one names its session (`sid`), the site's and the app's included (ledger `API-273`) | 401 when the session is revoked, expired or missing (the immediate sign-out of `API-268`), and the one that reads it once for the request |
@@ -778,8 +778,16 @@ under `/api/auth/central` (`CentralSignInResource`, `CentralSignInService`): `st
   read, a notification device registered, content published, an account deleted. After a suspected hijack, reread the
   invitations, roles and webhooks of the alias's teams and warn its members. Hence the rule: an alias only for a name
   whose DNS the club holds and whose expiry it watches.
-- **Known gap**: the `refresh_token` cookie has no `__Host-` prefix, so a neighbouring subdomain can plant a session of
-  its own in a victim's browser on an alias (`SEC-61`, to deliver before the first production alias).
+- **The session cookie is `__Host-refresh_token`** when `pedalons.auth.cookie.secure` is on (`Secure`, `Path=/`, no
+  `Domain`, `HttpOnly`), so a neighbouring subdomain cannot plant a session of its own in a victim's browser (login CSRF,
+  `SEC-61`); plain `refresh_token` where Secure is off (dev, test). One reading rule, `RefreshTokenCookieFactory.select`:
+  a cookie under the current name alone counts, even blank or invalid, never a fallback to the old name; only when it is
+  absent, Secure is on and the request is **not on an alias** is the old `refresh_token` read, for the 30 days of the
+  transition. On an alias, and on an unresolved site, the old name is never read: the hole is closed at once there.
+  Issuing a session removes the old name (paths `/` and `/api`) then sets the new cookie last; revoking clears both names.
+  The old name goes in a later release (`SEC-63`). `__Host-` cookies are read from the raw `Cookie` header, split on `;`
+  only (`RefreshTokenCookieFactory.cookieValue`), never through `@CookieParam` or `HttpHeaders.getCookies()`: RESTEasy
+  also splits on commas, so a neighbour could smuggle the name in another cookie's value.
 
 ---
 

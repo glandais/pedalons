@@ -1,5 +1,5 @@
 import { request } from '@playwright/test'
-import { stack } from './stack'
+import { SESSION_COOKIE, stack } from './stack'
 
 /**
  * The server-rendered document as a crawler or a link unfurler gets it: one GET, no JavaScript, no
@@ -17,7 +17,7 @@ export interface RawDocument {
 }
 
 /**
- * GETs `path` as a document request, anonymously or with `cookie` (e.g. `refresh_token=…`), without
+ * GETs `path` as a document request, anonymously or with `cookie` (e.g. `__Host-refresh_token=…`), without
  * following redirects — a redirect is an answer the caller may want to see. A fresh request
  * context each time: no cookie jar carries one visitor's session into another's fetch.
  */
@@ -60,14 +60,14 @@ export function keepRotatedSession(
   if (!holder) return
   for (const { name, value } of headers) {
     if (name.toLowerCase() !== 'set-cookie') continue
-    const token = value.match(/^refresh_token=([^;]+)/)?.[1]
+    const token = value.match(new RegExp(`^${SESSION_COOKIE}=([^;]+)`))?.[1]
     if (token) holder.refreshToken = token
   }
 }
 
-/** The Cookie header of a signed-in visitor: the refresh_token the SSR server turns into a session. */
+/** The Cookie header of a signed-in visitor: the session cookie the SSR server turns into a session. */
 export const sessionCookie = (auth: { refreshToken: string }) => {
-  const cookie = `refresh_token=${auth.refreshToken}`
+  const cookie = `${SESSION_COOKIE}=${auth.refreshToken}`
   cookieHolders.set(cookie, auth)
   return cookie
 }
