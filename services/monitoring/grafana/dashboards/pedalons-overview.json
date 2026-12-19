@@ -192,11 +192,11 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (host, le) (rate(caddy_http_request_duration_seconds_bucket{host!=\"_other\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (host, le) (rate(caddy_http_response_duration_seconds_bucket{host!=\"_other\"}[$__rate_interval])))",
           "legendFormat": "{{host}}"
         }
       ],
-      "description": "Alerte SlowResponses au-dessus de 3 s pendant 15 minutes."
+      "description": "Délai jusqu'au premier octet (les flux SSE n'y comptent pas). Alerte SlowResponses au-dessus de 3 s pendant 15 minutes."
     },
     {
       "type": "row",
