@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **993 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
+Index des **993 entrées livrées**, et des 55 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -288,6 +288,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-334`](ledger/WEB/WEB-334.md) Éditeur de parcours au téléphone : la page oscille et « Plus d'actions » sort de l'écran — 2026-12-15
 - [x] [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés — en partie, le reste est ouvert
 - [x] [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) — en partie, le reste est ouvert
+- [x] [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes — en partie, le reste est ouvert
 - [x] [`WEB-330`](ledger/WEB/WEB-330.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en pop-up — 2026-12-16
 - [x] [`WEB-329`](ledger/WEB/WEB-329.md) Page d'un voyage : choisir une étape sans changer de page — 2026-12-16
 - [x] [`WEB-328`](ledger/WEB/WEB-328.md) Code commun des pages sortie et voyage (barre, vue choisie, carte, tableau météo) — 2026-12-16

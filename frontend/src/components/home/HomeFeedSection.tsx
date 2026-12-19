@@ -26,12 +26,7 @@ import { PublicationScopeControl } from './PublicationScopeControl'
 import type { useHomeFeedData } from '@/pages/home/homeFeedData'
 import type { PublicationDto } from '@/api/dto'
 
-const TYPE_FILTERS = [
-  'all',
-  'ride',
-  'post',
-  'trip',
-] as const satisfies readonly PublicationFilterValue[]
+const ALL_KINDS: readonly PublicationFilterValue[] = ['all', 'ride', 'post', 'trip']
 
 interface HomeFeedSectionProps {
   /** `useHomeFeedData()`'s result — owned by the page, which also derives other blocks from it. */
@@ -54,6 +49,8 @@ export function HomeFeedSection({ feed, title, subtitle }: HomeFeedSectionProps)
   const { t } = useTranslation()
   const { listTopRef, scrollToListTop } = useScrollToListTop()
   const { membershipDefault, filters, setFilters, publications, totalPages } = feed
+  // The kinds some team of the reader has the module for (WEB-331).
+  const kinds = feed.kinds ?? ALL_KINDS
 
   const commitSearch = useCallback(
     (value: string) => setFilters({ search: value || undefined }),
@@ -151,7 +148,7 @@ export function HomeFeedSection({ feed, title, subtitle }: HomeFeedSectionProps)
         <SegmentedControl
           value={filters.filter}
           onChange={(value) => setFilters({ filter: value as PublicationFilterValue })}
-          data={TYPE_FILTERS.map((value) => ({
+          data={kinds.map((value) => ({
             value,
             label: t(`teams.publications.list.filter.${value}`),
           }))}

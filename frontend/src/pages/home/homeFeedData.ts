@@ -12,6 +12,9 @@ import {
 } from '@/api/endpoints/users/users'
 import { useGetEvents, prefetchGetEventsQuery } from '@/api/endpoints/calendar/calendar'
 import { useListTeams, prefetchListTeamsQuery } from '@/api/endpoints/teams/teams'
+import { isSingleTeam } from '@/config/appConfig'
+import { homeTypeFilters } from '@/lib/teamModules'
+import type { PublicationFilterValue as FeedKind } from '@/hooks/filters/publicationFilters'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
 import { prefetchListMyInvitationsQuery } from '@/api/endpoints/invitations/invitations'
 import { MinRole, type ListMyParticipationsParams } from '@/api/dto'
@@ -60,6 +63,32 @@ import { NEXT_RIDE_PARAMS } from './nextRideParams'
  * The organizer quick actions are derived from the same rows.
  */
 export const MY_TEAMS_PARAMS = { minRole: MinRole.MEMBER, page: 0, size: 20 } as const
+
+/** The one team of a single-team site, read by a reader who has no team of their own listed. */
+const SINGLE_TEAM_PARAMS = { page: 0, size: 1 } as const
+
+/**
+ * The kinds the feed's selector offers (docs/LEDGER_*.md WEB-331): the modules of the reader's
+ * teams (the « my teams » listing, one query key with the home's), else, on a single-team site,
+ * those of its team. Every kind when that cannot be told — a visitor of a multi-team site, a list
+ * cut at its first page, a private team the public listing does not show — and on a multi-team
+ * site whose feed is not restricted to the reader's teams (`membership` « all »): other teams'
+ * publications are listed there too.
+ */
+export function useHomeFeedKinds(current: FeedKind, membership: MembershipFilterValue): FeedKind[] {
+  const { isAuthenticated } = useAuth()
+  const singleTeam = isSingleTeam()
+  const scoped = singleTeam || membership !== 'all'
+  const mine = useListTeams(MY_TEAMS_PARAMS, {
+    query: { enabled: isAuthenticated && scoped },
+  }).data
+  const mineKnown = !!mine && mine.teams.length > 0 && mine.total <= mine.teams.length
+  const site = useListTeams(SINGLE_TEAM_PARAMS, {
+    query: { enabled: singleTeam && !mineKnown },
+  }).data
+  const teams = !scoped ? [] : mineKnown ? mine.teams : singleTeam && site ? site.teams : []
+  return homeTypeFilters(teams, current)
+}
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -164,10 +193,13 @@ export function useHomeFeedData() {
   // rather than rendering after hydration.
   const participations = useMyParticipations({ from: nowIso, ...NEXT_RIDE_PARAMS })
 
+  const kinds = useHomeFeedKinds(filters.filter, filters.membership)
+
   return {
     membershipDefault,
     filters,
     setFilters,
+    kinds,
     nowIso,
     publications,
     totalPages,
@@ -182,6 +214,10 @@ export function useHomeFeedData() {
  */
 export async function prefetchHomeFeed(queryClient: QueryClient, url: URL): Promise<void> {
   const membershipDefault = await resolveMembershipDefault(queryClient)
+  // A single-team site's selector reads its team's modules (`useHomeFeedKinds`).
+  if (isSingleTeam() && !useAuthStore.getState().isAuthenticated) {
+    await prefetchListTeamsQuery(queryClient, SINGLE_TEAM_PARAMS)
+  }
   if (useAuthStore.getState().isAuthenticated) {
     // Once for both: the hour may turn while the first is awaited.
     const nowIso = hourAlignedNowIso()
