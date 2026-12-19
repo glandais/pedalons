@@ -160,7 +160,7 @@ public class TeamMembershipService {
         userTeamRepository.findByUserAndTeam(user.getId(), team.getId());
 
     if (existingMembership.isPresent()) {
-      throw new ConflictException(ErrorCode.ALREADY_REGISTERED);
+      throw new ConflictException(ErrorCode.ALREADY_MEMBER);
     }
     // The tier's cap, after the flags: a closed team says so rather than that it is full
     // (docs/LEDGER_*.md BILL-10).

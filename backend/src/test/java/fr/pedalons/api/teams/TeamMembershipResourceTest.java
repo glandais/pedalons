@@ -86,7 +86,7 @@ class TeamMembershipResourceTest extends AbstractResourceTest {
         .post("/api/teams/" + slug + "/members/join")
         .then()
         .statusCode(409)
-        .body("code", equalTo("ALREADY_REGISTERED"));
+        .body("code", equalTo("ALREADY_MEMBER"));
   }
 
   @Test

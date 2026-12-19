@@ -246,7 +246,7 @@ class TeamMembershipServiceTest extends AbstractBaseTest {
     PedalonsException exception =
         assertThrows(PedalonsException.class, () -> membershipService.joinTeam(team.getSlug()));
 
-    assertEquals("ALREADY_REGISTERED", exception.getMessage());
+    assertEquals("ALREADY_MEMBER", exception.getMessage());
   }
 
   @Test
@@ -306,7 +306,7 @@ class TeamMembershipServiceTest extends AbstractBaseTest {
             PedalonsException.class,
             () -> membershipService.addMember(team.getSlug(), user1.getId(), TeamRole.ORGANIZER));
 
-    assertEquals("ALREADY_REGISTERED", exception.getMessage());
+    assertEquals("ALREADY_MEMBER", exception.getMessage());
   }
 
   @Test

@@ -420,6 +420,26 @@ class PasskeyServiceTest extends AbstractBaseTest {
   }
 
   @Test
+  void verifyRegistration_sameCredentialTwice_isRefusedWithPasskeyAlreadyRegistered()
+      throws Exception {
+    byte[] credentialId = new byte[16];
+    new java.security.SecureRandom().nextBytes(credentialId);
+    String first = (String) passkeyService.generateRegistrationOptions().get("challenge");
+    passkeyService.verifyRegistration(registrationResponse(first, true, credentialId), "Clé");
+
+    String second = (String) passkeyService.generateRegistrationOptions().get("challenge");
+    BadRequestException refused =
+        assertThrows(
+            BadRequestException.class,
+            () ->
+                passkeyService.verifyRegistration(
+                    registrationResponse(second, true, credentialId), "Clé bis"));
+
+    assertEquals("PASSKEY_ALREADY_REGISTERED", refused.getMessage());
+    assertEquals(1, passkeyRepository.findByUserId(user.getId()).size());
+  }
+
+  @Test
   void verifyAuthentication_withoutUserVerification_isRefusedWithItsOwnCode() throws Exception {
     SoftAuthenticator device = registerSoftPasskey();
 
@@ -471,11 +491,16 @@ class PasskeyServiceTest extends AbstractBaseTest {
 
   private Map<String, Object> registrationResponse(String challenge, boolean userVerified)
       throws Exception {
+    byte[] credentialId = new byte[16];
+    new java.security.SecureRandom().nextBytes(credentialId);
+    return registrationResponse(challenge, userVerified, credentialId);
+  }
+
+  private Map<String, Object> registrationResponse(
+      String challenge, boolean userVerified, byte[] credentialId) throws Exception {
     KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
     generator.initialize(new ECGenParameterSpec("secp256r1"));
     KeyPair keyPair = generator.generateKeyPair();
-    byte[] credentialId = new byte[16];
-    new java.security.SecureRandom().nextBytes(credentialId);
 
     byte flags =
         (byte)

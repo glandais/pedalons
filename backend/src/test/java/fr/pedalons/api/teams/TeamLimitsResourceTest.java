@@ -117,7 +117,7 @@ class TeamLimitsResourceTest extends AbstractResourceTest {
   void join_alreadyAMember_isStillAlreadyRegistered_atTheCap() {
     fillTeam1To(LIMIT);
 
-    join(USER3).statusCode(409).body("code", equalTo("ALREADY_REGISTERED"));
+    join(USER3).statusCode(409).body("code", equalTo("ALREADY_MEMBER"));
   }
 
   // ==================== Addition by an administrator ====================

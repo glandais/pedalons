@@ -2666,6 +2666,8 @@
       "OAUTH_CONSENT_REQUIRED": "Votre accord est à redonner",
       "INSUFFICIENT_SCOPE": "Cette application n'a pas l'autorisation d'effectuer cette action",
       "ALREADY_REGISTERED": "Vous participez déjà.",
+      "PASSKEY_ALREADY_REGISTERED": "Cette clé d'accès est déjà enregistrée sur votre compte.",
+      "ALREADY_MEMBER": "Vous faites déjà partie de cette équipe.",
       "AUTHORIZATION_PENDING": "Autorisation en attente, veuillez patienter",
       "BAD_REQUEST": "Requête invalide",
       "BUSINESS_RULE": "Cette action n'est pas autorisée",

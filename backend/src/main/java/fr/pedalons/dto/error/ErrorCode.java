@@ -23,7 +23,12 @@ public enum ErrorCode {
    * MIG-5).
    */
   MIGRATED_TEAM,
+  /** A participation to a ride or a trip already made — HTTP 409. */
   ALREADY_REGISTERED,
+  /** Joining a team the caller already belongs to — HTTP 409. */
+  ALREADY_MEMBER,
+  /** A passkey already registered on this account (same credential) — HTTP 400. */
+  PASSKEY_ALREADY_REGISTERED,
   NOT_REGISTERED,
   INVALID_SLUG,
   SLUG_TAKEN,

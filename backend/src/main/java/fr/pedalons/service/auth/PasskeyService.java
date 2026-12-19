@@ -212,7 +212,7 @@ public class PasskeyService {
 
       // Check if credential already exists
       if (passkeyRepository.existsByCredentialId(credentialId)) {
-        throw new BadRequestException(ErrorCode.ALREADY_REGISTERED);
+        throw new BadRequestException(ErrorCode.PASSKEY_ALREADY_REGISTERED);
       }
 
       // Create and save passkey

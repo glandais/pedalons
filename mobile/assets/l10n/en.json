@@ -2666,6 +2666,8 @@
       "OAUTH_CONSENT_REQUIRED": "Your agreement must be given again",
       "INSUFFICIENT_SCOPE": "This application is not allowed to do this",
       "ALREADY_REGISTERED": "You are already taking part.",
+      "PASSKEY_ALREADY_REGISTERED": "This passkey is already registered on your account.",
+      "ALREADY_MEMBER": "You are already a member of this team.",
       "AUTHORIZATION_PENDING": "Authorization pending, please wait",
       "BAD_REQUEST": "Invalid request",
       "BUSINESS_RULE": "This action is not allowed",
