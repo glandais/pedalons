@@ -706,7 +706,7 @@ test.describe('deleting the account', () => {
   async function openDangerZone(page: Page, email: string) {
     const main = await openProfile(page, email)
     // « Mon compte », from the overview's identity card: where the danger zone lives.
-    const account = main.getByRole('link', { name: 'Mon compte', exact: true }).first()
+    const account = main.getByRole('link').filter({ hasText: 'Photo, nom et compte' })
     await hydrated(account)
     await account.click()
     await expect(main.getByRole('heading', { name: 'Mon compte', exact: true })).toBeVisible()

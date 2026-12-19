@@ -181,7 +181,8 @@ void main() {
     expect(find.text('Mes sorties'), findsNothing);
     expect(find.text('Réglages'), findsOneWidget);
     expect(find.text('Sécurité et confidentialité'), findsOneWidget);
-    expect(find.text('Compte'), findsOneWidget);
+    // Le dernier bloc n'a pas de titre (docs/LEDGER_*.md WEB-359).
+    expect(find.text('Compte'), findsNothing);
 
     expect(
       find.text('Métrique · Europe/Paris · Système · Français'),
@@ -190,7 +191,10 @@ void main() {
     expect(find.text('E-mail et push · résumé quotidien'), findsOneWidget);
     expect(find.text('Garmin Connect · 1 Karoo'), findsOneWidget);
     expect(find.text('2 clés d\'accès'), findsOneWidget);
-    expect(find.text('1 personne bloquée · mes données'), findsOneWidget);
+    expect(
+      find.text('Joignable par les membres · 1 personne bloquée'),
+      findsOneWidget,
+    );
     expect(find.text('Version 1.4.0 (57)'), findsOneWidget);
     // Pas de ligne « Mon compte » : la carte d'identité y mène seule
     // (docs/LEDGER_*.md MOB-62).

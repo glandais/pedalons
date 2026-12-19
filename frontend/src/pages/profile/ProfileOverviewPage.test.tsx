@@ -93,8 +93,12 @@ describe('ProfileOverviewPage', () => {
     const accountLinks = screen
       .getAllByRole('link', { hidden: true })
       .filter((link) => link.getAttribute('href') === paths.profileAccount())
-    // The identity card's, the sidebar's, the desktop card's and the phone list's.
-    expect(accountLinks).toHaveLength(4)
+    // The sidebar's and the identity card's only (docs/LEDGER_*.md WEB-359).
+    expect(accountLinks).toHaveLength(2)
+    const sidebar = screen.getByRole('navigation', { name: 'nav.profile' })
+    const card = accountLinks.find((link) => !sidebar.contains(link))!
+    expect(card).toHaveTextContent('Camille Dupont')
+    expect(card).toHaveTextContent('profile.overview.identityLink')
   })
 
   it('lists neither the teams nor the rides', () => {
@@ -111,7 +115,7 @@ describe('ProfileOverviewPage', () => {
 
     // On both layouts (one of the two is hidden by CSS only).
     for (const [label, status] of [
-      ['profile.nav.account', 'profile.status.account'],
+      ['profile.nav.preferences', 'profile.status.unit.METRIC'],
       ['profile.nav.security', 'profile.status.passkeys(count=1)'],
       ['profile.nav.privacy', 'profile.status.notContactable'],
       ['profile.nav.notifications', 'profile.status.notifications.email'],

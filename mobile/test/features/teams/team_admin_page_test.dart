@@ -166,11 +166,11 @@ void main() {
   List<Key> shownRows(WidgetTester tester) {
     final List<Key> all = <Key>[
       keys.teamAdmin.settings,
+      keys.teamAdmin.members,
       keys.teamAdmin.rideTemplates,
       keys.teamAdmin.places,
       keys.teamAdmin.tags,
       keys.teamAdmin.pages,
-      keys.teamAdmin.members,
       keys.teamAdmin.reports,
     ];
     final List<Key> shown = <Key>[
@@ -261,11 +261,11 @@ void main() {
 
     expect(shownRows(tester), <Key>[
       keys.teamAdmin.settings,
+      keys.teamAdmin.members,
       keys.teamAdmin.rideTemplates,
       keys.teamAdmin.places,
       keys.teamAdmin.tags,
       keys.teamAdmin.pages,
-      keys.teamAdmin.members,
       keys.teamAdmin.reports,
     ]);
     expect(find.text('Modèles de sortie'), findsOneWidget);

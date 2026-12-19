@@ -2322,8 +2322,7 @@
     },
     "groups": {
       "settings": "Réglages",
-      "security": "Sécurité et confidentialité",
-      "account": "Compte"
+      "security": "Sécurité et confidentialité"
     },
     "nav": {
       "preferences": "Préférences",
@@ -2348,7 +2347,8 @@
         "one": "{} personne bloquée",
         "other": "{} personnes bloquées"
       },
-      "myData": "mes données",
+      "contactable": "Joignable par les membres",
+      "notContactable": "Non joignable par les membres",
       "version": "Version {version}"
     },
     "timezone": "Fuseau horaire",

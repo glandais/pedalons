@@ -64,6 +64,16 @@ test('the overview sums up each subject in its state line', async ({ page, conte
   await expect(overview.getByText(user.user.displayName, { exact: true }).first()).toBeVisible()
   await expect(overview.getByText(user.user.email, { exact: true })).toBeVisible()
 
+  // The identity card is the overview's one way to « Mon compte », beside a desktop's sidebar
+  // (docs/LEDGER_*.md WEB-359).
+  await expect(shortcut(overview, user.user.email, 'Photo, nom et compte')).toHaveAttribute(
+    'href',
+    '/profil/compte'
+  )
+  await expect(overview.getByRole('link', { name: startsWith('Mon compte') })).toHaveCount(
+    isMobile ? 0 : 1
+  )
+
   // One state line per subject, on both layouts.
   for (const [label, status] of [
     ['Préférences', 'Métrique'],
@@ -75,15 +85,12 @@ test('the overview sums up each subject in its state line', async ({ page, conte
     await expect(shortcut(overview, label, status), `${label}: ${status}`).toBeVisible()
 
   if (isMobile) {
-    // The grouped list stands in for the sidebar, « Mon compte » at the head of « Réglages ».
+    // The grouped list stands in for the sidebar; the identity card leads to « Mon compte ».
     await expect(sidebar(page)).toHaveCount(0)
     for (const group of ['Réglages', 'Sécurité et confidentialité'])
       await expect(
         overview.getByText(group, { exact: true }).filter({ visible: true })
       ).toBeVisible()
-    await expect(
-      shortcut(overview, 'Mon compte', 'Photo, nom affiché, adresse e-mail')
-    ).toBeVisible()
   } else {
     // The sidebar, the overview current; no teams card — the home page and the Équipes tab
     // already list them (docs/LEDGER_*.md WEB-149).

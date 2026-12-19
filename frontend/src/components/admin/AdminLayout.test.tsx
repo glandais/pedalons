@@ -9,7 +9,13 @@ import { useAuthStore } from '@/store/authStore'
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }),
 }))
-vi.mock('../common/NavButtons', () => ({ NavButtons: () => null }))
+const nav = vi.hoisted(() => ({ ids: [] as string[] }))
+vi.mock('../common/NavButtons', () => ({
+  NavButtons: ({ items }: { items: { id: string }[] }) => {
+    nav.ids = items.map((item) => item.id)
+    return null
+  },
+}))
 
 import { AdminLayout } from './AdminLayout'
 
@@ -66,6 +72,23 @@ describe('AdminLayout (docs/LEDGER_*.md WEB-208)', () => {
     renderLayout()
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy()
     expect(screen.getByText('contenu')).toBeInTheDocument()
+  })
+
+  // What awaits an answer before what is configured once (docs/LEDGER_*.md WEB-357).
+  it('lists the reports after the accounts, the domains near the end', () => {
+    signIn(true)
+    renderLayout()
+    expect(nav.ids).toEqual([
+      'dashboard',
+      'stats',
+      'teams',
+      'users',
+      'reports',
+      'android-beta',
+      'applications',
+      'domains',
+      'maintenance',
+    ])
   })
 
   it('a non-admin is redirected', () => {

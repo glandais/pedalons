@@ -50,7 +50,6 @@ export function profileStatusLines(
         summary.blockedUserCount > 0 &&
         t('profile.status.blocked', { count: summary.blockedUserCount }),
     ]),
-    account: t('profile.status.account'),
     help: t('profile.status.help'),
   }
 

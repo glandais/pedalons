@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **165 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **163 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 89 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (74) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (76) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -117,10 +117,8 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Ordre des menus : analyse du 19 décembre 2026
 
-- [ ] **P2** [`WEB-358`](ledger/WEB/WEB-358.md) Menu burger : le compte et les notifications avant l'installation, le thème et la langue (S)
-- [ ] **P2** [`WEB-356`](ledger/WEB/WEB-356.md) Gestion d'équipe : « Membres » remonte juste après « Paramètres » (site et app) (XS)
-- [ ] **P3** [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app (S)
-- [ ] **P3** [`WEB-357`](ledger/WEB/WEB-357.md) Administration de la plateforme : « Signalements » remonte, « Domaines » descend (XS)
+- [ ] **P2** [`WEB-358`](ledger/WEB/WEB-358.md) Menu burger : le compte et les notifications avant l'installation, le thème et la langue (S) · *tests*
+- [ ] **P3** [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app (S) · *tests*
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
@@ -487,6 +485,11 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
+### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
+
+- **P2** [`WEB-358`](ledger/WEB/WEB-358.md) Menu burger : le compte et les notifications avant l'installation, le thème et la langue
+- **P3** [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app
+
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
 - **P2** [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage
@@ -509,6 +512,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P3** [`MOB-265`](ledger/MOB/MOB-265.md) Fiche parcours à plusieurs pistes : réticule et km d'une montée dans le repère de sa piste
 - **P2** [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app
+- **P3** [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app
 - **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés
 - **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie)
 - **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
@@ -524,8 +528,10 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Site sur un téléphone (`phone-web`)
 
+- **P2** [`WEB-358`](ledger/WEB/WEB-358.md) Menu burger : le compte et les notifications avant l'installation, le thème et la langue
 - **P2** [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
+- **P3** [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
@@ -547,6 +553,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site
 - **P3** [`MOB-149`](ledger/MOB/MOB-149.md) Basculer l'app sur `material_ui` / `cupertino_ui`, `markdown_widget` repris dans le dépôt
 - **P2** [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app
+- **P3** [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app
 - **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
@@ -575,6 +582,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P3** [`MOB-149`](ledger/MOB/MOB-149.md) Basculer l'app sur `material_ui` / `cupertino_ui`, `markdown_widget` repris dans le dépôt
+- **P3** [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app
 - **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation

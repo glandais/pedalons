@@ -220,7 +220,11 @@ abstract final class PdlIcons {
   static const IconData password = Icons.lock_reset;
   static const IconData passkey = Icons.fingerprint;
   static const IconData device = Icons.smartphone;
+  static const IconData security = Icons.lock_outline;
   static const IconData devices = Icons.devices;
+
+  /// Les compteurs et services GPS du profil, `IconDeviceWatch` sur le site.
+  static const IconData bikeComputer = Icons.watch_outlined;
 
   /// Le bouton « GPS » (export du parcours) : la flèche de navigation, comme
   /// `IconGps` sur le site — pas un téléphone, la route part vers un compteur.
@@ -229,7 +233,7 @@ abstract final class PdlIcons {
   static const IconData notificationsOff = Icons.notifications_off_outlined;
   static const IconData language = Icons.language;
   static const IconData theme = Icons.brightness_6_outlined;
-  static const IconData units = Icons.straighten;
+  static const IconData preferences = Icons.tune;
   static const IconData privacy = Icons.policy_outlined;
   static const IconData price = Icons.euro_symbol;
   static const IconData camera = Icons.photo_camera_outlined;

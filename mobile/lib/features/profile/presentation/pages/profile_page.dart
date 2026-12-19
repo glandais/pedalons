@@ -24,11 +24,10 @@ import 'profile_help_page.dart';
 
 /// Le profil : une **vue d'ensemble** courte, et une sous-page par sujet.
 ///
-/// La carte d'identité mène à « Mon compte », que Réglages nomme aussi, en tête,
-/// en toutes lettres ; viennent ensuite des raccourcis groupés — Réglages,
-/// Sécurité et confidentialité, Compte —,
-/// chacun avec **une ligne d'état** : on sait ce qu'on va trouver avant
-/// d'ouvrir. « Se déconnecter » ferme la liste, une seule fois dans le profil.
+/// La carte d'identité mène seule à « Mon compte » ; viennent ensuite des
+/// raccourcis groupés — Réglages, Sécurité et confidentialité, puis l'aide et
+/// la déconnexion, sans titre —, chacun avec **une ligne d'état** : on sait ce
+/// qu'on va trouver avant d'ouvrir. « Se déconnecter » ferme la liste, une seule fois dans le profil.
 ///
 /// Les mêmes libellés et les mêmes routes que le site (`/profil/preferences`,
 /// `/profil/notifications`…). L'onglet Profil est une **racine** : pas de
@@ -85,7 +84,7 @@ class ProfilePage extends ConsumerWidget {
               // y mène seule (docs/LEDGER_*.md MOB-62).
               _ShortcutRow(
                 key: keys.profile.preferencesRow,
-                icon: PdlIcons.units,
+                icon: PdlIcons.preferences,
                 title: 'profile.nav.preferences'.tr(),
                 status: _preferencesStatus(context, ref, user),
                 onTap: () => open(Paths.profilePreferences()),
@@ -101,7 +100,7 @@ class ProfilePage extends ConsumerWidget {
               ),
               _ShortcutRow(
                 key: keys.profile.devicesRow,
-                icon: PdlIcons.devices,
+                icon: PdlIcons.bikeComputer,
                 title: 'profile.nav.devices'.tr(),
                 status: summary == null ? null : _devicesStatus(user, summary),
                 onTap: () => open(Paths.profileDevices()),
@@ -115,7 +114,7 @@ class ProfilePage extends ConsumerWidget {
             rows: <Widget>[
               _ShortcutRow(
                 key: keys.profile.securityRow,
-                icon: PdlIcons.passkey,
+                icon: PdlIcons.security,
                 title: 'profile.nav.security'.tr(),
                 status: summary == null
                     ? null
@@ -126,9 +125,7 @@ class ProfilePage extends ConsumerWidget {
                 key: keys.profile.privacyRow,
                 icon: PdlIcons.privacy,
                 title: 'profile.nav.privacy'.tr(),
-                status: summary == null
-                    ? null
-                    : '${'profile.status.blocked'.plural(summary.blockedUserCount)} · ${'profile.status.myData'.tr()}',
+                status: user == null ? null : _privacyStatus(user, summary),
                 onTap: () => open(Paths.profilePrivacy()),
               ),
             ],
@@ -136,11 +133,10 @@ class ProfilePage extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
           child: _Group(
-            title: 'profile.groups.account'.tr(),
             rows: <Widget>[
               _ShortcutRow(
                 key: keys.profile.helpRow,
-                icon: PdlIcons.info,
+                icon: PdlIcons.help,
                 title: 'profile.nav.help'.tr(),
                 neutral: true,
                 status: switch (appVersionLabel(ref)) {
@@ -193,6 +189,19 @@ class ProfilePage extends ConsumerWidget {
     };
     if (!n.emailDigest) return channels;
     return '$channels · ${'profile.status.digest'.tr()}';
+  }
+
+  /// Joignable ou non par les membres, puis les personnes bloquées s'il y en a :
+  /// la ligne du site (`profileStatus.ts`).
+  String _privacyStatus(UserDto user, ProfileSummaryDto? summary) {
+    final int blocked = summary?.blockedUserCount ?? 0;
+    return <String>[
+      (user.contactableByMembers
+              ? 'profile.status.contactable'
+              : 'profile.status.notContactable')
+          .tr(),
+      if (blocked > 0) 'profile.status.blocked'.plural(blocked),
+    ].join(' · ');
   }
 
   /// Les services GPS connectés par leur nom, puis les compteurs appairés par
@@ -284,11 +293,13 @@ class _IdentityCard extends StatelessWidget {
   }
 }
 
-/// Un groupe de raccourcis : un en-tête, une carte, des lignes séparées.
+/// Un groupe de raccourcis : un en-tête s'il a un titre, une carte, des lignes séparées.
 class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.rows});
+  const _Group({this.title, required this.rows});
 
-  final String title;
+  /// Absent pour le dernier bloc, « Aide et à propos » et « Se déconnecter »
+  /// (docs/LEDGER_*.md WEB-359).
+  final String? title;
   final List<Widget> rows;
 
   @override
@@ -334,7 +345,7 @@ class _ShortcutRow extends StatelessWidget {
   final String? status;
   final VoidCallback onTap;
 
-  /// Pastille grise plutôt qu'indigo : le groupe « Compte ».
+  /// Pastille grise plutôt qu'indigo : le dernier bloc, sans titre.
   final bool neutral;
 
   @override

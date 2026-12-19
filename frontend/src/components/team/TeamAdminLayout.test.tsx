@@ -88,12 +88,12 @@ describe('TeamAdminLayout (docs/LEDGER_*.md API-137)', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(tabs()).toEqual([
       'settings',
+      'members',
       'ride-templates',
       'ride-program',
       'places',
       'tags',
       'pages',
-      'members',
       'reports',
     ])
   })

@@ -19,7 +19,8 @@ import '../../providers/team_providers.dart';
 /// barre d'onglets imbriquée.
 ///
 /// Les lignes sont celles des onglets du site (`TeamAdminLayout`), dans le
-/// même ordre. Ouvert aux organisateurs ; les lignes réservées à
+/// même ordre, sans « Programme », que seul le site a (`rideProgram` dans
+/// `contracts/routes.yaml`). Ouvert aux organisateurs ; les lignes réservées à
 /// l'administration ne sont rendues qu'à un administrateur. Quelqu'un d'autre
 /// arrivé ici par un lien lit un refus — rendu par la page, jamais par le
 /// routeur, qui ne lit pas l'authentification.
@@ -112,13 +113,20 @@ class TeamAdminPage extends ConsumerWidget {
     if (!organizer) return forbidden(teamReadable: true);
 
     final List<_AdminRow> rows = <_AdminRow>[
-      if (admin)
+      if (admin) ...<_AdminRow>[
         _AdminRow(
           key: keys.teamAdmin.settings,
           icon: PdlIcons.settings,
           label: 'teams.manage.settings'.tr(),
           appPath: Paths.teamSettings(teamSlug),
         ),
+        _AdminRow(
+          key: keys.teamAdmin.members,
+          icon: PdlIcons.people,
+          label: 'teams.manage.members'.tr(),
+          appPath: Paths.teamAdminMembers(teamSlug),
+        ),
+      ],
       _AdminRow(
         key: keys.teamAdmin.rideTemplates,
         icon: PdlIcons.template,
@@ -143,12 +151,6 @@ class TeamAdminPage extends ConsumerWidget {
           icon: PdlIcons.page,
           label: 'teams.manage.pages'.tr(),
           appPath: Paths.teamAdminPages(teamSlug),
-        ),
-        _AdminRow(
-          key: keys.teamAdmin.members,
-          icon: PdlIcons.people,
-          label: 'teams.manage.members'.tr(),
-          appPath: Paths.teamAdminMembers(teamSlug),
         ),
       ],
       _AdminRow(

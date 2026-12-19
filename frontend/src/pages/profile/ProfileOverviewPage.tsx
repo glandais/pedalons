@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
   Box,
-  Button,
   Center,
   Group,
   Loader,
@@ -11,7 +10,6 @@ import {
   Stack,
   Text,
   ThemeIcon,
-  Title,
 } from '@mantine/core'
 import { IconChevronRight } from '@tabler/icons-react'
 import { useGetMyProfileSummary } from '@/api/endpoints/users/users'
@@ -25,49 +23,54 @@ import {
 import {
   PROFILE_HELP,
   PROFILE_NAV_GROUPS,
+  type ProfileNavGroup,
   type ProfileNavItem,
-  type ProfileSection,
 } from '@/components/profile/profileNav'
 import { profileStatusLines } from '@/components/profile/profileStatus'
 import { paths } from '@/config/paths'
 import { useAuth } from '@/hooks/useAuth'
 
-/** The shortcuts a desktop shows as cards, in the sidebar's order: « Mon compte » first although
- * the identity card leads there too, « Aide » last. */
-const DESKTOP_CARDS: ProfileSection[] = [
-  'account',
-  'preferences',
-  'notifications',
-  'devices',
-  'security',
-  'privacy',
-  'help',
-]
+/** The sidebar's groups without « Mon compte »: here the identity card is its one entry, as in the app
+ * (docs/LEDGER_*.md WEB-359, MOB-62). The sidebar keeps it, the direct way from the other pages. */
+const SHORTCUT_GROUPS: ProfileNavGroup[] = PROFILE_NAV_GROUPS.map((group) => ({
+  ...group,
+  items: group.items.filter((item) => item.section !== 'account'),
+}))
 
-const NAV_ITEMS: ProfileNavItem[] = [
-  ...PROFILE_NAV_GROUPS.flatMap((group) => group.items),
+/** The shortcuts a desktop shows as cards, in the sidebar's order, « Aide » last. */
+const DESKTOP_CARDS: ProfileNavItem[] = [
+  ...SHORTCUT_GROUPS.flatMap((group) => group.items),
   PROFILE_HELP,
 ]
 
+/** Who is signed in; the whole card leads to « Mon compte ». */
 function IdentityCard() {
   const { t } = useTranslation()
   const { user } = useAuth()
   if (!user) return null
   return (
-    <Paper withBorder radius="md" p="lg">
-      <Group wrap="wrap" gap="lg">
+    <Paper
+      withBorder
+      radius="md"
+      p="lg"
+      component={PrefetchLink}
+      to={paths.profileAccount()}
+      style={{ color: 'inherit', textDecoration: 'none' }}
+    >
+      <Group wrap="nowrap" gap="lg">
         <UserAvatar user={user} size="xl" />
-        <Box style={{ flex: '1 1 200px', minWidth: 0 }}>
+        <Box style={{ flex: 1, minWidth: 0 }}>
           <Text fw={700} size="xl" truncate>
             {user.displayName}
           </Text>
           <Text size="sm" c="dimmed" truncate>
             {user.email}
           </Text>
+          <Text size="sm" fw={600} c="var(--mantine-color-anchor)">
+            {t('profile.overview.identityLink')}
+          </Text>
         </Box>
-        <Button component={PrefetchLink} to={paths.profileAccount()} variant="default">
-          {t('profile.nav.account')}
-        </Button>
+        <IconChevronRight size={18} color="var(--mantine-color-dimmed)" />
       </Group>
     </Paper>
   )
@@ -141,25 +144,21 @@ export function ProfileOverviewPage() {
   }
 
   const status = profileStatusLines(t, user, summary, i18n.language)
-  const itemOf = (section: ProfileSection) => NAV_ITEMS.find((item) => item.section === section)!
 
   return (
     <ProfileShell section="overview" title={t('profile.title')}>
       <IdentityCard />
 
-      <Stack gap="sm" visibleFrom={PROFILE_SIDEBAR_FROM}>
-        <Title order={2} size="h4">
-          {t('profile.nav.group.settings')}
-        </Title>
+      <Box visibleFrom={PROFILE_SIDEBAR_FROM}>
         <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="sm">
-          {DESKTOP_CARDS.map((section) => (
-            <StatusCard key={section} item={itemOf(section)} status={status[section]} />
+          {DESKTOP_CARDS.map((item) => (
+            <StatusCard key={item.section} item={item} status={status[item.section]} />
           ))}
         </SimpleGrid>
-      </Stack>
+      </Box>
 
       <Stack gap="lg" hiddenFrom={PROFILE_SIDEBAR_FROM}>
-        {PROFILE_NAV_GROUPS.map((group) => (
+        {SHORTCUT_GROUPS.map((group) => (
           <Stack key={group.labelKey} gap={6}>
             <Text size="xs" fw={600} tt="uppercase" c="dimmed" px="xs">
               {t(group.labelKey)}

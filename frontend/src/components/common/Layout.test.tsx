@@ -8,14 +8,25 @@ vi.mock('react-i18next', async () => {
   const { frenchT } = await import('@/test/frenchT')
   return { useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }) }
 })
+const session = vi.hoisted(() => ({ signedIn: false, platformAdmin: false }))
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ user: null, isAuthenticated: false, logout: vi.fn() }),
+  useAuth: () => ({
+    user: session.signedIn ? { displayName: 'Camille Durand' } : null,
+    isAuthenticated: session.signedIn,
+    logout: vi.fn(),
+  }),
+}))
+vi.mock('@/store/authStore', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/store/authStore')>()),
+  selectIsPlatformAdmin: () => session.platformAdmin,
 }))
 vi.mock('@/api/endpoints/server-version/server-version', () => ({
   useGetVersion: () => ({ data: undefined }),
 }))
 vi.mock('@/hooks/useNotifications', () => ({ useUnreadNotificationCount: () => 0 }))
-vi.mock('@/lib/install/useInstallOffer', () => ({ useInstallOffer: () => ({ offer: null }) }))
+vi.mock('@/lib/install/useInstallOffer', () => ({
+  useInstallOffer: () => ({ offer: { kind: 'prompt' } }),
+}))
 vi.mock('@/components/install/InstallBanner', () => ({ InstallBanner: () => null }))
 vi.mock('@/components/install/InstallInstructionsModal', () => ({
   InstallInstructionsModal: () => null,
@@ -62,6 +73,8 @@ function renderLayout() {
 }
 
 afterEach(() => {
+  session.signedIn = false
+  session.platformAdmin = false
   Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true })
 })
 
@@ -97,5 +110,42 @@ describe('the site header', () => {
     expect(headerCollapsed()).toBe(true)
     expect(main.style.paddingTop).toBe(padding)
     expect(shell.style.getPropertyValue('--pdl-header-offset')).toBe('0px')
+  })
+})
+
+// The burger's dot announces notifications: their entry comes before what is set once, and signing
+// out closes the list (docs/LEDGER_*.md WEB-358).
+describe('the phone drawer', () => {
+  /** The drawer's entries after the main navigation, in order; the language field stands for the preferences. */
+  function entries(after: string): string[] {
+    const drawer = document.querySelector('.mantine-AppShell-navbar')!
+    const all = Array.from(drawer.querySelectorAll('a, button, select')).map((e) =>
+      e.tagName === 'SELECT' ? 'Langue' : (e.textContent ?? '')
+    )
+    return all.slice(all.indexOf(after) + 1).filter((label) => label !== '')
+  }
+
+  it('a member: the account first, installing and preferences after, signing out last', () => {
+    session.signedIn = true
+    session.platformAdmin = true
+    renderLayout()
+    expect(entries('Outils GPX')).toEqual([
+      expect.stringContaining('Voir mon profil'),
+      'Notifications',
+      'Administration',
+      'Signaler un problème',
+      "Installer l'application",
+      'Langue',
+      'Se déconnecter',
+    ])
+  })
+
+  it('a visitor: signing in right after the main navigation', () => {
+    renderLayout()
+    expect(entries('Fonctionnalités')).toEqual([
+      'Se connecter',
+      "Installer l'application",
+      'Langue',
+    ])
   })
 })

@@ -55,6 +55,13 @@ export function TeamAdminLayout({ team, currentTab, children }: TeamAdminLayoutP
       adminOnly: true,
     },
     {
+      id: 'members',
+      path: paths.teamAdminMembers(team.slug),
+      label: t('teams.admin.tabs.members'),
+      icon: IconUsers,
+      adminOnly: true,
+    },
+    {
       id: 'ride-templates',
       path: paths.rideTemplates(team.slug),
       label: t('teams.admin.tabs.rideTemplates'),
@@ -86,13 +93,6 @@ export function TeamAdminLayout({ team, currentTab, children }: TeamAdminLayoutP
       path: paths.teamAdminPages(team.slug),
       label: t('teams.admin.tabs.pages'),
       icon: IconFileText,
-      adminOnly: true,
-    },
-    {
-      id: 'members',
-      path: paths.teamAdminMembers(team.slug),
-      label: t('teams.admin.tabs.members'),
-      icon: IconUsers,
       adminOnly: true,
     },
     {

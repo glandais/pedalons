@@ -308,25 +308,12 @@ export function Layout() {
       </AppShell.Header>
 
       {/* Mobile Navigation */}
-      <AppShell.Navbar p="md">
+      {/* The account and its notifications first, which the burger's dot announces; what is set once
+          (installing, theme, language) after, and signing out last (docs/LEDGER_*.md WEB-358). It
+          scrolls: on a short phone the last entries would sit past its edge. */}
+      <AppShell.Navbar p="md" style={{ overflowY: 'auto' }}>
         <Stack>
           <DrawerMainNav onNavigate={close} />
-          <Divider />
-          <Group gap="sm" wrap="nowrap">
-            <ColorSchemeSwitcher />
-            <LanguageSwitcher />
-          </Group>
-          {installOffer && (
-            <Button
-              variant="light"
-              leftSection={<IconDownload size={16} />}
-              component={PrefetchLink}
-              to={paths.apps()}
-              onClick={close}
-            >
-              {t('install.menu')}
-            </Button>
-          )}
           <Divider />
           {isAuthenticated ? (
             <>
@@ -399,14 +386,13 @@ export function Layout() {
                 ))}
               <Button
                 variant="subtle"
-                color="danger"
-                leftSection={<IconLogout size={16} />}
+                leftSection={<IconMessageReport size={16} />}
                 onClick={() => {
-                  logout()
                   close()
+                  openFeedback()
                 }}
               >
-                {t('nav.signOut')}
+                {t('feedback.menu')}
               </Button>
             </>
           ) : (
@@ -418,6 +404,38 @@ export function Layout() {
             >
               {t('nav.signIn')}
             </Button>
+          )}
+          {installOffer && (
+            <Button
+              variant="light"
+              leftSection={<IconDownload size={16} />}
+              component={PrefetchLink}
+              to={paths.apps()}
+              onClick={close}
+            >
+              {t('install.menu')}
+            </Button>
+          )}
+          <Divider />
+          <Group gap="sm" wrap="nowrap">
+            <ColorSchemeSwitcher />
+            <LanguageSwitcher />
+          </Group>
+          {isAuthenticated && (
+            <>
+              <Divider />
+              <Button
+                variant="subtle"
+                color="danger"
+                leftSection={<IconLogout size={16} />}
+                onClick={() => {
+                  logout()
+                  close()
+                }}
+              >
+                {t('nav.signOut')}
+              </Button>
+            </>
           )}
         </Stack>
       </AppShell.Navbar>

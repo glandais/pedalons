@@ -57,12 +57,6 @@ export function AdminLayout({ currentTab, subtitle, children }: AdminLayoutProps
       icon: IconChartBar,
     },
     {
-      id: 'domains',
-      path: paths.adminDomains(),
-      label: t('admin.tabs.domains'),
-      icon: IconWorld,
-    },
-    {
       id: 'teams',
       path: paths.adminTeams(),
       label: t('admin.tabs.teams'),
@@ -75,10 +69,10 @@ export function AdminLayout({ currentTab, subtitle, children }: AdminLayoutProps
       icon: IconUsers,
     },
     {
-      id: 'applications',
-      path: paths.adminOAuthClients(),
-      label: t('admin.tabs.applications'),
-      icon: IconApps,
+      id: 'reports',
+      path: paths.adminReports(),
+      label: t('admin.tabs.reports'),
+      icon: IconFlag,
     },
     {
       id: 'android-beta',
@@ -87,10 +81,16 @@ export function AdminLayout({ currentTab, subtitle, children }: AdminLayoutProps
       icon: IconBrandGooglePlay,
     },
     {
-      id: 'reports',
-      path: paths.adminReports(),
-      label: t('admin.tabs.reports'),
-      icon: IconFlag,
+      id: 'applications',
+      path: paths.adminOAuthClients(),
+      label: t('admin.tabs.applications'),
+      icon: IconApps,
+    },
+    {
+      id: 'domains',
+      path: paths.adminDomains(),
+      label: t('admin.tabs.domains'),
+      icon: IconWorld,
     },
     {
       id: 'maintenance',
