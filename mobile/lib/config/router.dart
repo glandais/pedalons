@@ -72,7 +72,6 @@ import '../features/teams/presentation/pages/teams_discover_page.dart';
 import '../features/teams/presentation/pages/teams_page.dart';
 import '../features/teams/presentation/widgets/team_sections.dart';
 import '../features/teams/providers/team_access_probe.dart';
-import '../features/trips/presentation/pages/stage_detail_page.dart';
 import '../features/trips/presentation/pages/trip_detail_page.dart';
 import '../features/trips/presentation/pages/trip_editor_page.dart';
 import 'paths.dart';
@@ -1560,9 +1559,15 @@ GoRoute _tripShellRoute(String locale, String teamBase) {
       (context, state) => TripDetailPage(
         teamSlug: state.pathParameters['teamSlug']!,
         tripSlug: state.pathParameters['tripSlug']!,
+        // Ignoré sur l'adresse nue d'un voyage à plusieurs étapes : le numéro
+        // y désignerait la montée d'une étape que rien ne nomme.
+        initialClimb: int.tryParse(state.uri.queryParameters['montee'] ?? ''),
       ),
     ),
     routes: [
+      // Le lien d'une étape, sous le voyage (ledger `MOB-261`) : la page du
+      // voyage, ouverte sur la vue de cette étape — elle n'a plus de page à
+      // elle. La vue est un état de la page : le retour la quitte.
       GoRoute(
         path: _underTeam(
           PathVariants.stage(':teamSlug', ':tripSlug', ':stageSlug'),
@@ -1571,7 +1576,7 @@ GoRoute _tripShellRoute(String locale, String teamBase) {
         ),
         parentNavigatorKey: _rootNavigatorKey,
         pageBuilder: materialPage(
-          (context, state) => StageDetailPage(
+          (context, state) => TripDetailPage(
             teamSlug: state.pathParameters['teamSlug']!,
             tripSlug: state.pathParameters['tripSlug']!,
             stageSlug: state.pathParameters['stageSlug']!,

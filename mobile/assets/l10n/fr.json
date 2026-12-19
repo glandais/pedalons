@@ -1424,13 +1424,20 @@
     "join": "Rejoindre",
     "leave": "Quitter le voyage",
     "stage": {
-      "notFound": "Étape introuvable",
+      "notFound": "Cette étape n'existe plus",
       "backToTrip": "Retour au voyage",
       "numberOf": "Étape {index} sur {total}",
       "overview": "Aperçu",
-      "notFoundMessage": "Cette étape n'existe pas ou a été supprimée du voyage.",
+      "notFoundMessage": "Elle a peut-être été retirée du voyage.",
       "noRouteTitle": "Aucun parcours",
       "noRouteMessage": "Cette étape n'a pas encore de parcours associé."
+    },
+    "stageBar": {
+      "label": "Étapes du voyage",
+      "chipSemantics": "Étape {index}, {name}, {date}"
+    },
+    "comments": {
+      "stageTitle": "Commentaires de l'étape"
     },
     "stageCount": {
       "zero": "Aucune étape",

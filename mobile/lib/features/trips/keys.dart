@@ -21,10 +21,11 @@ class TripDetailKeys {
   /// Le bandeau « Voyage annulé ».
   final cancelledBanner = const _TripKey('cancelledBanner');
 
-  /// « Rejoindre », à droite de l'heure du bloc de départ.
+  /// « Rejoindre » : à droite de l'heure du bloc de départ sur « Tous », sous
+  /// les badges de l'identité sur la vue d'une étape (ledger `MOB-261`).
   final joinButton = const _TripKey('join');
 
-  /// Le badge « J'y vais », à droite de l'heure du bloc de départ.
+  /// Le badge « J'y vais », à la même place que [joinButton].
   final goingBadge = const _TripKey('goingBadge');
 
   /// Le lien « Se désinscrire », au pied de « Personnes inscrites ».
@@ -77,9 +78,32 @@ class TripDetailKeys {
   ValueKey<String> stagePlaces(String stageSlug) =>
       _TripKey('stagePlaces_$stageSlug');
 
-  /// « GPS » dans la barre d'un voyage sans étapes qui a son propre parcours
-  /// (docs/LEDGER_*.md WEB-286).
+  /// « GPS » dans la barre du haut : celui d'un voyage sans étapes qui a son
+  /// propre parcours (docs/LEDGER_*.md WEB-286), ou celui de l'étape montrée
+  /// sur la page du voyage (ledger `MOB-261`).
   final gps = const _TripKey('gps');
+
+  /// La barre épinglée des étapes de la page d'un voyage (ledger `MOB-261`) :
+  /// « Tous », puis une pastille par étape, dans l'ordre du voyage.
+  final stageBar = const _TripKey('stageBar');
+
+  /// La pastille « Tous » de la barre des étapes.
+  final allChip = const _TripKey('allChip');
+
+  /// La pastille d'une étape dans la barre, « 2 · sam. 14 ».
+  ValueKey<String> stageChip(String stageSlug) =>
+      _TripKey('stageChip_$stageSlug');
+
+  /// L'échantillon de couleur du tracé d'une étape, en tête de sa pastille.
+  ValueKey<String> stageChipSwatch(String stageSlug) =>
+      _TripKey('stageChipSwatch_$stageSlug');
+
+  /// Le bandeau « Cette étape n'existe plus » au-dessus de la barre, quand
+  /// le lien ouvrait une étape que le voyage n'a pas (ou plus).
+  final stageNotFound = const _TripKey('stageNotFound');
+
+  /// « Parcours à venir » sur la vue d'une étape sans parcours.
+  final stageRoutePending = const _TripKey('stageRoutePending');
 
   /// « GPS » sur la carte d'une étape d'un voyage où l'on est inscrit.
   ValueKey<String> stageGps(String stageSlug) =>

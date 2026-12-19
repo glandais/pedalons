@@ -997,7 +997,22 @@ void main() {
         weather: weatherFor(<String>['s1', 's2']),
       );
 
-      expectOrder(tester, order);
+      // La barre des étapes, épinglée sous l'identité (ledger `MOB-261`).
+      expectOrder(tester, <Key>[
+        order.first,
+        keys.trip.stageBar,
+        ...order.skip(1),
+      ]);
+      expect(
+        tester.widget<PdlChip>(find.byKey(keys.trip.allChip)).selected,
+        isTrue,
+      );
+      final List<double> chips = <double>[
+        for (final String slug in <String>['j1', 'j2', 'j3'])
+          tester.getTopLeft(find.byKey(keys.trip.stageChip(slug))).dx,
+      ];
+      expect(chips[1], greaterThan(chips[0]));
+      expect(chips[2], greaterThan(chips[1]));
       expectNoWeatherSectionNorLegend();
       // L'inscription et le lieu de la première étape, dans le bloc.
       expect(inBlock(find.byKey(keys.trip.joinButton)), findsOneWidget);
@@ -1058,6 +1073,8 @@ void main() {
       );
 
       expectOrder(tester, order);
+      // Une seule étape : pas de barre.
+      expect(find.byKey(keys.trip.stageBar), findsNothing);
       // Pas de disposition dédiée à une étape : ni section Météo, ni légende.
       expectNoWeatherSectionNorLegend();
       expect(inBlock(find.byKey(keys.trip.joinButton)), findsOneWidget);
@@ -1331,7 +1348,7 @@ void main() {
     ) async {
       await openStage(tester, tripWithPlaces(), 'j9');
 
-      expect(find.text('Étape introuvable'), findsOneWidget);
+      expect(find.text('Cette étape n\'existe plus'), findsOneWidget);
       expect(find.text('Retour au voyage'), findsWidgets);
     });
   });
@@ -1900,19 +1917,24 @@ void main() {
         }
       });
 
-      testWidgets('toucher une montée pousse l\'étape, avec ?montee=N', (
-        WidgetTester tester,
-      ) async {
-        await openAll(tester, trip);
+      testWidgets('toucher une montée ouvre la vue de l\'étape sur place, '
+          'puis sa feuille (MOB-261)', (WidgetTester tester) async {
+        final GoRouter router = await openAll(tester, trip);
         await tester.tap(find.byKey(keys.trip.climbsRow('s1', 2)));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('stagePage')), findsOneWidget);
+        for (int i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        // Aucune page de plus : la vue de l'étape, sur la page du voyage.
+        expect(find.byKey(const Key('stagePage')), findsNothing);
+        expect(router.routerDelegate.currentConfiguration.uri.path, '/');
         expect(
-          find.text(
-            'étape ${Paths.stage('n-peloton', trip.slug, 'j1')}?montee=2',
-          ),
-          findsOneWidget,
+          tester
+              .widget<PdlChip>(find.byKey(keys.trip.stageChip('j1')))
+              .selected,
+          isTrue,
         );
+        expect(find.byKey(keys.trip.stageTitle), findsOneWidget);
+        expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
       });
 
       testWidgets('un voyage d\'une étape : pas de section', (

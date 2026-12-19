@@ -7,33 +7,25 @@ import '../../../../config/paths.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
-import '../../../../core/theme/enum_colors.dart';
 import '../../../../core/theme/map_colors.generated.dart';
-import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
-import '../../../../core/utils/directions.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/scroll_reveal.dart';
 import '../../../../core/utils/share_link.dart';
-import '../../../../core/widgets/day_box.dart';
 import '../../../../core/widgets/detail_section.dart';
 import '../../../../core/widgets/detail_stat_tiles.dart';
 import '../../../../core/widgets/markdown_content.dart';
 import '../../../../core/widgets/media_attachments.dart';
-import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
 import '../../../comments/data/comment_repository.dart';
 import '../../../comments/presentation/widgets/comment_thread.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
-import '../../../places/presentation/widgets/place_notes_button.dart';
-import '../../../rides/domain/ride_weather_display.dart';
 import '../../../rides/domain/ride_weather_map.dart';
 import '../../../rides/presentation/widgets/map_track_palette.dart';
 import '../../../rides/presentation/widgets/ride_weather_map_markers.dart';
-import '../../../rides/presentation/widgets/ride_weather_widgets.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
 import '../../../rides/presentation/widgets/weather_section.dart';
 import '../../../routes/domain/route_climbs.dart';
@@ -54,6 +46,9 @@ import '../../../teams/domain/publication_timing.dart';
 import '../../domain/trip_weather_map.dart';
 import '../../providers/trip_detail_provider.dart';
 import '../../providers/trip_weather_provider.dart';
+import '../widgets/stage_panel.dart';
+
+export '../widgets/stage_panel.dart' show stageArrivalLine, stageStatTiles;
 
 /// L'écran 25 — une étape de voyage (ledger `MOB-134`, lot 11, KIT §8,
 /// maquette `etape-mobile-cible`). L'étape est à un voyage ce que le groupe
@@ -130,52 +125,6 @@ class StageDetailPage extends ConsumerWidget {
               _StageError(tripKey: key, error: error),
         );
   }
-}
-
-/// Les tuiles d'une étape, dans l'ordre du KIT §8 : Distance | Dénivelé
-/// positif, puis Durée estimée | Vitesse moyenne ; une tuile sans donnée
-/// disparaît — sans durée ni vitesse, une seule ligne. La distance et le
-/// dénivelé sont ceux du parcours de l'étape ; la durée, celle que le serveur
-/// calcule (`estimatedDurationMinutes`, ledger `API-172`).
-List<DetailStatTile> stageStatTiles(TripStageDto stage, UnitSystem units) {
-  final RouteDto? route = stage.route;
-  return <DetailStatTile>[
-    if (route != null) ...<DetailStatTile>[
-      DetailStatTile(
-        label: 'rides.groupPage.stats.distance'.tr(),
-        value: AppFormatters.formatDistance(route.distance, units),
-      ),
-      DetailStatTile(
-        label: 'rides.groupPage.stats.elevation'.tr(),
-        value: AppFormatters.formatElevation(route.elevationGain, units),
-      ),
-    ],
-    if (stage.estimatedDurationMinutes != null)
-      DetailStatTile(
-        label: 'rides.groupPage.stats.estimatedDuration'.tr(),
-        value: AppFormatters.formatDurationMinutes(
-          stage.estimatedDurationMinutes!,
-        ),
-      ),
-    if (stage.averageSpeed != null)
-      DetailStatTile(
-        label: 'rides.groupPage.stats.pace'.tr(),
-        value: AppFormatters.formatSpeed(stage.averageSpeed!, units),
-      ),
-  ];
-}
-
-/// « Arrivée estimée 11:50 », dans le fuseau de l'étape — `null` sans
-/// `estimatedArrival` (pas de parcours ou pas de vitesse, ou une API plus
-/// ancienne qui ne le sert pas).
-String? stageArrivalLine(TripStageDto stage) {
-  final String? at = stage.estimatedArrival;
-  if (at == null) return null;
-  final DateTime? wall = AppFormatters.tryParseZoneTime(at, stage.timezone);
-  if (wall == null) return null;
-  return 'rides.groupPage.stats.arrival'.tr(
-    namedArgs: <String, String>{'time': AppFormatters.formatTime(wall)},
-  );
 }
 
 // ─────────────────────────────────────────────────────────────── contenu
@@ -303,12 +252,6 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
     _selection.select(key, move: PdlWaypointMove.center);
   }
 
-  /// La météo se demande-t-elle ? Toujours, sauf pour un voyage annulé.
-  /// Aucune règle de date ici : jusqu'à quand elle se montre est la décision
-  /// du serveur, que sa réponse porte (`OUT_OF_RANGE` sur l'étape passé la
-  /// fin du jour où elle arrive — ledger `API-170`, `API-183`).
-  bool get _asksWeather => !trip.isCancelled;
-
   @override
   Widget build(BuildContext context) {
     final String? routeSlug = stage.route?.slug;
@@ -348,28 +291,20 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
       watchTripMapWeather(ref, tripKey, trip),
     )[stage.id];
 
-    final AsyncValue<TripWeatherDto>? watchedWeather = _asksWeather
-        ? ref.watch(tripWeatherProvider(tripKey))
-        : null;
     // `OUT_OF_RANGE` — le voyage, ou cette étape passé la fin du jour où elle
-    // arrive : plus de section Météo du tout. La seule règle de fin, celle
-    // du serveur (ledger `API-183`).
-    final TripWeatherDto? readWeather = watchedWeather?.value;
-    final bool weatherOver =
-        readWeather != null &&
-        (weatherIsOutOfRange(readWeather.status) ||
-            weatherIsOutOfRange(
-              stageWeatherFor(readWeather, stage.id)?.leg.status,
-            ));
-    final AsyncValue<TripWeatherDto>? weatherState = weatherOver
-        ? null
-        : watchedWeather;
+    // arrive : plus de section Météo du tout ([watchStageWeather]).
+    final AsyncValue<TripWeatherDto>? weatherState = watchStageWeather(
+      ref,
+      tripKey,
+      trip,
+      stage,
+    );
     // Le réticule de la frise ne vaut que sur une carte à dessiner et une
     // frise prévue.
     final bool cursorEnabled =
         cursor != null &&
         route!.hasGeometry &&
-        showsWindOnMap(_stageWeather(weatherState?.value)?.leg);
+        showsWindOnMap(shownStageWeather(weatherState?.value, stage.id)?.leg);
 
     final List<DetailStatTile> tiles = stageStatTiles(
       stage,
@@ -416,10 +351,16 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
             ),
           ),
         ),
-        if (_departure(context) case final Widget departure)
+        if (StageDepartureBlock.shows(stage))
           SliverPadding(
             padding: block(top: PdlSpacing.cardTight),
-            sliver: SliverToBoxAdapter(child: departure),
+            sliver: SliverToBoxAdapter(
+              child: StageDepartureBlock(
+                trip: trip,
+                stage: stage,
+                now: widget.now,
+              ),
+            ),
           ),
         if (tiles.isNotEmpty)
           SliverPadding(
@@ -483,7 +424,14 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
           SliverToBoxAdapter(
             child: KeyedSubtree(
               key: keys.trip.stageWeatherSection,
-              child: _weather(weatherState, cursorEnabled: cursorEnabled),
+              child: TripStageWeatherSection(
+                tripKey: tripKey,
+                trip: trip,
+                stage: stage,
+                cursorEnabled: cursorEnabled,
+                selectedCheckpoint: _checkpoint,
+                onCheckpointTap: _toggleCheckpoint,
+              ),
             ),
           ),
         // Le fil **propre à l'étape**, distinct de celui du voyage
@@ -628,101 +576,6 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
     title: '${trip.name} — ${stage.name}',
     path: Paths.stage(trip.team.slug, trip.slug, stage.slug),
   );
-
-  // ── Bloc de départ ──────────────────────────────────────────────────────
-  /// Boîte du jour turquoise, « Départ 09:00 », pastille « Demain » avant le
-  /// départ, « Arrivée estimée 11:50 », la mention de fuseau sur cette heure ;
-  /// dessous, les lieux en liens d'itinéraire (KIT §8). La boîte dit la date :
-  /// la ligne atténuée ne la répète pas, le lecteur d'écran la lit.
-  Widget? _departure(BuildContext context) {
-    final DateTime? instant = DateTime.tryParse(stage.dateTime);
-    if (instant == null) return null;
-    final String zone = stage.timezone;
-    final DateTime wall = AppFormatters.toZoneTime(instant, zone);
-    final DateTime? now = widget.now;
-
-    final String headline = 'rides.departureBlock.departs'.tr(
-      namedArgs: <String, String>{'time': AppFormatters.formatTime(wall)},
-    );
-    final String? relative =
-        trip.isCancelled ||
-            tripStagePhase(trip, stage, now: now) != PublicationPhase.upcoming
-        ? null
-        : AppFormatters.formatDepartureRelative(instant, zone, now: now);
-    final String date = AppFormatters.formatDepartureDate(
-      instant,
-      zone,
-      now: now,
-    );
-    final String? arrival = stageArrivalLine(stage);
-    final String? mention = AppFormatters.formatZoneMention(instant, zone);
-
-    return PdlDepartureBlock(
-      key: keys.trip.stageDepartureBlock,
-      dayBox: dayBoxFor(
-        wall,
-        tone: PublicationType.trip.tone(context.pdl),
-        now: now,
-      ),
-      headline: headline,
-      relativeLabel: relative,
-      details: <String>[?arrival],
-      zoneMention: mention == null
-          ? null
-          : ZoneMentionLine(instant: instant, zone: zone),
-      semanticLabel: <String>[
-        headline,
-        ?relative,
-        date,
-        ?arrival,
-        ?mention,
-      ].join(', '),
-      places: <Widget>[
-        if (stage.startPlace case final PlaceDetailDto start)
-          _placeLink(
-            context,
-            start,
-            PdlPlaceKind.start,
-            keys.trip.stageStartPlaceLink,
-          ),
-        if (stage.endPlace case final PlaceDetailDto end)
-          _placeLink(
-            context,
-            end,
-            PdlPlaceKind.end,
-            keys.trip.stageEndPlaceLink,
-          ),
-      ],
-    );
-  }
-
-  /// Un lieu en lien d'itinéraire ; sans coordonnées ni adresse, un texte
-  /// simple.
-  Widget _placeLink(
-    BuildContext context,
-    PlaceDetailDto place,
-    PdlPlaceKind kind,
-    Key key,
-  ) {
-    return PdlPlaceRow.link(
-      key: key,
-      kind: kind,
-      name: place.name,
-      semanticLabel: 'common.directionsTo'.tr(
-        namedArgs: <String, String>{'place': place.name},
-      ),
-      onTap: placeDirectionsUri(place) != null
-          ? () => openPlaceDirections(context, place)
-          : null,
-      trailing: PlaceNotesButton(
-        teamSlug: trip.team.slug,
-        placeId: place.id,
-        placeName: place.name,
-        kind: kind,
-        enabled: stage.permissions.canEdit,
-      ),
-    );
-  }
 
   // ── Parcours ────────────────────────────────────────────────────────────
   /// Sans parcours : le titre et un état vide, plutôt qu'un trou.
@@ -880,82 +733,6 @@ class _StageDetailContentState extends ConsumerState<_StageDetailContent>
           MediaAttachments(attachments: stage.media.assets.attachments),
         ],
       ),
-    );
-  }
-
-  // ── Météo ───────────────────────────────────────────────────────────────
-  /// La météo de cette étape dans la réponse du voyage, si son statut global
-  /// montre quelque chose.
-  TripStageWeatherDto? _stageWeather(TripWeatherDto? dto) {
-    if (dto == null || !tripWeatherShowsAnything(dto)) return null;
-    return stageWeatherFor(dto, stage.id);
-  }
-
-  /// La section Météo : le départ de l'étape (`TripStageWeatherDto.departure`,
-  /// à l'heure de son leg), le vent, la frise, la source. « Météo le long du
-  /// parcours » se replie quand les commentaires suivent. Sans prévision à
-  /// montrer (étape partie, statut inconnu, `NO_LOCATION` pour qui
-  /// n'organise pas), le titre et une phrase.
-  Widget _weather(
-    AsyncValue<TripWeatherDto> state, {
-    required bool cursorEnabled,
-  }) {
-    void retry() => ref.invalidate(tripWeatherProvider(tripKey));
-    final String empty = 'trips.weather.emptyMessage'.tr();
-    return state.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.fromLTRB(
-          PdlSpacing.section,
-          PdlSpacing.detailSectionGap,
-          PdlSpacing.section,
-          0,
-        ),
-        child: PdlSkeleton(height: 120, borderRadius: PdlRadii.cardAll),
-      ),
-      error: (Object _, StackTrace _) => WeatherSection(
-        view: RideWeatherView.unavailable,
-        timezone: stage.timezone,
-        onRetry: retry,
-      ),
-      data: (TripWeatherDto dto) {
-        final TripStageWeatherDto? stageWeather = _stageWeather(dto);
-        if (stageWeather == null) {
-          return WeatherSection(
-            view: RideWeatherView.hidden,
-            timezone: stage.timezone,
-            emptyMessage: empty,
-          );
-        }
-        final WeatherLegDto leg = stageWeather.leg;
-        final String? fetchedAt = leg.fetchedAt ?? dto.fetchedAt;
-        final String? availableFrom =
-            leg.availableFrom ?? stageWeather.summary?.availableFrom;
-        return WeatherSection(
-          view: rideWeatherViewOf(
-            leg.status,
-            canSeeNoLocation: watchCanSeeWeatherNoLocation(
-              ref,
-              tripKey.teamSlug,
-            ),
-          ),
-          timezone: stage.timezone,
-          departure: stageWeather.departure,
-          departureAt: leg.startTime,
-          leg: leg,
-          attribution: dto.attribution,
-          fetchedAt: fetchedAt == null ? null : DateTime.tryParse(fetchedAt),
-          availableFrom: availableFrom == null
-              ? null
-              : DateTime.tryParse(availableFrom),
-          collapsed: stage.commentCount != null,
-          speedDefaultKey: 'trips.weather.legSpeedDefault',
-          noLocationMessage: 'trips.weather.noLocation'.tr(),
-          emptyMessage: empty,
-          onRetry: retry,
-          onCheckpointTap: cursorEnabled ? _toggleCheckpoint : null,
-          selectedCheckpoint: cursorEnabled ? _checkpoint : null,
-        );
-      },
     );
   }
 }

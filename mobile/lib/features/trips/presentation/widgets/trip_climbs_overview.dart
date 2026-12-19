@@ -1,9 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../api/generated/export.dart';
-import '../../../../config/paths.dart';
 import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
@@ -25,8 +23,10 @@ import '../../providers/trip_tracks_provider.dart';
 /// « Cols et montées du voyage » sur « Tous » (ledger `MOB-266`, plan
 /// 2026-12-16-montees-sorties-voyages §3) : un résumé, puis une carte par
 /// étape — la pastille de sa couleur sur la carte d'ensemble, son nom, ses
-/// chiffres — avec la liste de ses montées. Toucher une montée ouvre la page
-/// de l'étape sur sa feuille (`…/etapes/{slug}?montee=N`).
+/// chiffres — avec la liste de ses montées. Toucher une montée appelle
+/// [TripClimbsOverview.onOpen] : la page ouvre la vue de l'étape sur place,
+/// puis la feuille de la montée (ledger `MOB-261`) — pas une seconde page du
+/// même voyage.
 ///
 /// Posée à partir de deux étapes et d'une montée au moins : un voyage d'une
 /// étape n'a pas de section, la page de l'étape a tout. Pas de profil
@@ -36,10 +36,14 @@ class TripClimbsOverview extends ConsumerWidget {
     super.key,
     required this.tripKey,
     required this.trip,
+    required this.onOpen,
   });
 
   final TripKey tripKey;
   final TripDto trip;
+
+  /// Une montée touchée : son étape et son numéro (à partir de 1).
+  final void Function(TripStageDto stage, int number) onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,11 +91,11 @@ class TripClimbsOverview extends ConsumerWidget {
                 geometries.containsKey(stage.route!.slug)) ...<Widget>[
               const SizedBox(height: PdlSpacing.cardTight),
               _StageClimbs(
-                trip: trip,
                 stage: stage,
                 paletteIndex: paletteIndexes[stage.id],
                 route: geometries[stage.route?.slug],
                 palette: palette,
+                onOpen: (int n) => onOpen(stage, n),
               ),
             ],
         ],
@@ -102,20 +106,20 @@ class TripClimbsOverview extends ConsumerWidget {
 
 class _StageClimbs extends ConsumerWidget {
   const _StageClimbs({
-    required this.trip,
     required this.stage,
     required this.paletteIndex,
     required this.route,
     required this.palette,
+    required this.onOpen,
   });
 
-  final TripDto trip;
   final TripStageDto stage;
 
   /// `null` : l'étape n'a pas de parcours, donc pas de trait (ledger `MOB-267`).
   final int? paletteIndex;
   final RouteDetailDto? route;
   final MapPalette palette;
+  final ValueChanged<int> onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -175,9 +179,7 @@ class _StageClimbs extends ConsumerWidget {
               refs: climbs,
               showHeader: false,
               rowKey: (int n) => keys.trip.climbsRow(stage.id, n),
-              onOpenClimb: (int n) => context.push(
-                '${Paths.stage(trip.team.slug, trip.slug, stage.slug)}?montee=$n',
-              ),
+              onOpenClimb: onOpen,
             ),
         ],
       ),
