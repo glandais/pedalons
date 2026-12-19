@@ -51,8 +51,9 @@ void main() {
     bool canManage = true,
     bool planner = true,
     PlannerQuotaDto? quota,
+    Size size = const Size(1200, 3200),
   }) async {
-    tester.view.physicalSize = const Size(1200, 3200);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final TeamDetailDto team =
@@ -252,6 +253,31 @@ void main() {
     await pumps(tester);
     expect(generator.requests.last.discovery, 0.5);
     expect(find.byKey(keys.routeGenerator.card(0)), findsOneWidget);
+  });
+
+  // docs/LEDGER_*.md MOB-280 : le bloc s'insère en tête des réglages.
+  testWidgets('un refus, réglages défilés : le bloc revient à l’écran', (
+    WidgetTester tester,
+  ) async {
+    generator.refusal = 'GENERATOR_NETWORK_TOO_SMALL';
+    // 600 de large : la police de test est plus large que la vraie.
+    await open(tester, size: const Size(600, 914));
+    await tester.drag(
+      find.byKey(keys.routeGenerator.typeSegments),
+      const Offset(0, -2000),
+    );
+    await pumps(tester);
+    expect(
+      find.byKey(keys.routeGenerator.startField).hitTestable(),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(keys.routeGenerator.generateButton));
+    await pumps(tester);
+    expect(
+      find.textContaining('ne suffisent pas pour').hitTestable(),
+      findsOneWidget,
+    );
   });
 
   testWidgets('routes de l’équipe pas prêtes : découverte au dernier cran', (

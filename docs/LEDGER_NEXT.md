@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **169 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **168 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -28,7 +28,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P1** [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK (S) · *recette*
-- [ ] **P2** [`MOB-280`](ledger/MOB/MOB-280.md) Le refus du générateur ou de la retouche s'affiche hors de l'écran (S)
 - [ ] **P2** [`MOB-273`](ledger/MOB/MOB-273.md) Notification d'un commentaire d'étape : l'app ouvre le voyage, pas l'étape (S)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
 - [ ] **P3** [`MOB-279`](ledger/MOB/MOB-279.md) Rouvrir l'éditeur d'une sortie juste après l'avoir enregistrée montre l'ancienne version (S)

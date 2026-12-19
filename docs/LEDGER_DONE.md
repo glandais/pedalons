@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **984 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
+Index des **985 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-280`](ledger/MOB/MOB-280.md) Le refus du générateur ou de la retouche s'affiche hors de l'écran — 2026-12-19
 - [x] [`MOB-278`](ledger/MOB/MOB-278.md) App : « Rétablir » rend un brouillon, libellés alignés sur le site — 2026-12-18
 - [x] [`MOB-277`](ledger/MOB/MOB-277.md) Cartes de sortie : l'app et le site alignés — 2026-12-18
 - [x] [`MOB-276`](ledger/MOB/MOB-276.md) Sortie dans l'app : rideScrollToWeatherProvider sans écrivain, docs périmées depuis MOB-244 — 2026-12-18

@@ -17,6 +17,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/reveal_on_insert.dart';
 import '../../../../keys.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../teams/providers/team_providers.dart';
@@ -455,62 +456,70 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
     final RetouchBounds? bounds = _bounds;
     final Object? error = _error;
     const SizedBox gap = SizedBox(height: PdlSpacing.detailSubsectionGap);
-    return ListView(
+    // Tout est construit, même hors de l'écran : le refus doit pouvoir s'y
+    // montrer (`RevealOnInsert`, ledger `MOB-280`).
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         PdlSpacing.section,
         PdlSpacing.section,
         PdlSpacing.section,
         PdlSpacing.section * 2,
       ),
-      children: <Widget>[
-        if (_resize && _moveEnd) ...<Widget>[
-          PdlSegmented<RouteRetouchOperation>(
-            key: keys.routeRetouch.modeSegments,
-            value: _mode,
-            onChanged: _setMode,
-            segments: <PdlSegment<RouteRetouchOperation>>[
-              PdlSegment<RouteRetouchOperation>(
-                value: RouteRetouchOperation.resize,
-                label: 'routeRetouch.resize.action'.tr(),
-              ),
-              PdlSegment<RouteRetouchOperation>(
-                value: RouteRetouchOperation.moveEnd,
-                label: 'routeRetouch.moveEnd.action'.tr(),
-              ),
-            ],
-          ),
-          gap,
-        ],
-        if (_mode == RouteRetouchOperation.resize && bounds != null)
-          ..._resizeFields(c, t, bounds)
-        else
-          ..._moveEndFields(c, t),
-        if (_loading) ...<Widget>[
-          gap,
-          Row(
-            key: keys.routeRetouch.loading,
-            children: <Widget>[
-              const SizedBox.square(
-                dimension: 22,
-                child: CircularProgressIndicator.adaptive(strokeWidth: 3),
-              ),
-              const SizedBox(width: PdlSpacing.cardTight),
-              Expanded(
-                child: Text(
-                  _slow
-                      ? 'routeRetouch.slow'.tr()
-                      : 'routeRetouch.proposing'.tr(),
-                  style: t.sub.copyWith(color: c.textDimmed),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (_resize && _moveEnd) ...<Widget>[
+            PdlSegmented<RouteRetouchOperation>(
+              key: keys.routeRetouch.modeSegments,
+              value: _mode,
+              onChanged: _setMode,
+              segments: <PdlSegment<RouteRetouchOperation>>[
+                PdlSegment<RouteRetouchOperation>(
+                  value: RouteRetouchOperation.resize,
+                  label: 'routeRetouch.resize.action'.tr(),
                 ),
-              ),
-            ],
-          ),
+                PdlSegment<RouteRetouchOperation>(
+                  value: RouteRetouchOperation.moveEnd,
+                  label: 'routeRetouch.moveEnd.action'.tr(),
+                ),
+              ],
+            ),
+            gap,
+          ],
+          if (_mode == RouteRetouchOperation.resize && bounds != null)
+            ..._resizeFields(c, t, bounds)
+          else
+            ..._moveEndFields(c, t),
+          if (_loading) ...<Widget>[
+            gap,
+            Row(
+              key: keys.routeRetouch.loading,
+              children: <Widget>[
+                const SizedBox.square(
+                  dimension: 22,
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 3),
+                ),
+                const SizedBox(width: PdlSpacing.cardTight),
+                Expanded(
+                  child: Text(
+                    _slow
+                        ? 'routeRetouch.slow'.tr()
+                        : 'routeRetouch.proposing'.tr(),
+                    style: t.sub.copyWith(color: c.textDimmed),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (error != null && bounds != null) ...<Widget>[
+            gap,
+            RevealOnInsert(
+              key: ValueKey<int>(_run),
+              child: _errorBlock(error, bounds),
+            ),
+          ],
         ],
-        if (error != null && bounds != null) ...<Widget>[
-          gap,
-          _errorBlock(error, bounds),
-        ],
-      ],
+      ),
     );
   }
 

@@ -70,8 +70,8 @@ final class RouteGenerator extends Module {
 
   // ── A refusal ──────────────────────────────────────────────────────────
 
-  /// Waits for the refusal block, at the head of the settings, and brings it into view: it comes
-  /// above the screen when the settings were scrolled (ledger `MOB-280`).
+  /// Waits for the refusal block, at the head of the settings. The page brings it into view itself
+  /// (ledger `MOB-280`, guarded by a widget test); the scroll here only waits for it.
   Future<void> waitUntilRefused() =>
       scrolledFromEitherSide(keys.routeGenerator.error);
 

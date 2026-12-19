@@ -22,6 +22,7 @@ import '../../../places/domain/place_form.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/reveal_on_insert.dart';
 import '../../../../keys.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../teams/providers/team_providers.dart';
@@ -698,193 +699,205 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
     final Object? error = _error;
     const SizedBox gap = SizedBox(height: PdlSpacing.detailSubsectionGap);
 
-    return ListView(
+    // Tout est construit, même hors de l'écran : le refus doit pouvoir s'y
+    // montrer (`RevealOnInsert`, ledger `MOB-280`).
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         PdlSpacing.section,
         PdlSpacing.section,
         PdlSpacing.section,
         PdlSpacing.section * 2,
       ),
-      children: <Widget>[
-        if (error != null) ...<Widget>[
-          _ErrorBlock(
-            error: error,
-            distance: _distanceText(_settings.distanceKm * 1000),
-            minDistance: _distanceText(kGeneratorMinKm * 1000),
-            maxDistance: _distanceText(kGeneratorMaxKm * 1000),
-            onRetry: _generate,
-            onShorter: _shorterKm < _settings.distanceKm
-                ? () {
-                    _update(_settings.copyWith(distanceKm: _shorterKm));
-                    _generate();
-                  }
-                : null,
-            shorterLabel: _distanceText(_shorterKm * 1000),
-            onMoreDiscovery: _settings.discovery < 1
-                ? () {
-                    _update(
-                      _settings.copyWith(
-                        // Les routes de l'équipe ne sont pas prêtes : seul le
-                        // dernier cran s'en passe, les autres seraient refusés.
-                        discovery:
-                            generatorErrorCode(error) ==
-                                'GENERATOR_NETWORK_NOT_READY'
-                            ? 1
-                            : (_settings.discovery + 0.25).clamp(0, 1),
-                      ),
-                    );
-                    _generate();
-                  }
-                : null,
-            onOtherStart: () => _choosePoint(start: true),
-          ),
-          gap,
-        ],
-        // ── Départ ──
-        _label('routeGenerator.start.label'.tr()),
-        _PointButton(
-          key: keys.routeGenerator.startField,
-          icon: PdlIcons.placeStart,
-          iconColor: c.mapStart,
-          label: _pointLabel(_start, start: true),
-          onTap: () => _choosePoint(start: true),
-        ),
-        gap,
-        // ── Type ──
-        _label('routeGenerator.type.label'.tr()),
-        PdlSegmented<RouteGeneratorType>(
-          key: keys.routeGenerator.typeSegments,
-          value: type,
-          onChanged: (RouteGeneratorType v) =>
-              _update(_settings.copyWith(type: v)),
-          segments: <PdlSegment<RouteGeneratorType>>[
-            for (final RouteGeneratorType v
-                in RouteGeneratorType.$valuesDefined)
-              PdlSegment<RouteGeneratorType>(
-                value: v,
-                label: 'routes.surfaceType.${v.json!.toLowerCase()}'.tr(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (error != null) ...<Widget>[
+            RevealOnInsert(
+              key: ValueKey<int>(_run),
+              child: _ErrorBlock(
+                error: error,
+                distance: _distanceText(_settings.distanceKm * 1000),
+                minDistance: _distanceText(kGeneratorMinKm * 1000),
+                maxDistance: _distanceText(kGeneratorMaxKm * 1000),
+                onRetry: _generate,
+                onShorter: _shorterKm < _settings.distanceKm
+                    ? () {
+                        _update(_settings.copyWith(distanceKm: _shorterKm));
+                        _generate();
+                      }
+                    : null,
+                shorterLabel: _distanceText(_shorterKm * 1000),
+                onMoreDiscovery: _settings.discovery < 1
+                    ? () {
+                        _update(
+                          _settings.copyWith(
+                            // Les routes de l'équipe ne sont pas prêtes : seul le
+                            // dernier cran s'en passe, les autres seraient refusés.
+                            discovery:
+                                generatorErrorCode(error) ==
+                                    'GENERATOR_NETWORK_NOT_READY'
+                                ? 1
+                                : (_settings.discovery + 0.25).clamp(0, 1),
+                          ),
+                        );
+                        _generate();
+                      }
+                    : null,
+                onOtherStart: () => _choosePoint(start: true),
               ),
-          ],
-        ),
-        gap,
-        // ── Distance ──
-        _label(
-          'routeGenerator.distance.label'.tr(),
-          Text(_distanceText(_settings.distanceKm * 1000), style: t.statValue),
-        ),
-        _GeneratorSlider(
-          key: keys.routeGenerator.distanceSlider,
-          value: _settings.distanceKm,
-          min: kGeneratorMinKm,
-          max: kGeneratorMaxKm,
-          divisions: ((kGeneratorMaxKm - kGeneratorMinKm) / 5).round(),
-          semanticValue: _distanceText(_settings.distanceKm * 1000),
-          lowLabel: _distanceText(kGeneratorMinKm * 1000),
-          highLabel: _distanceText(kGeneratorMaxKm * 1000),
-          onChanged: (double v) => _update(_settings.copyWith(distanceKm: v)),
-        ),
-        gap,
-        // ── Arrivée ──
-        _label('routeGenerator.end.label'.tr()),
-        PdlSegmented<bool>(
-          key: keys.routeGenerator.endSegments,
-          value: _settings.loop,
-          onChanged: (bool loop) {
-            _update(_settings.copyWith(loop: loop));
-            if (!loop && end == null) _choosePoint(start: false);
-          },
-          segments: <PdlSegment<bool>>[
-            PdlSegment<bool>(
-              value: true,
-              label: 'routeGenerator.end.loop'.tr(),
             ),
-            PdlSegment<bool>(
-              value: false,
-              label: 'routeGenerator.end.elsewhere'.tr(),
-            ),
+            gap,
           ],
-        ),
-        if (!_settings.loop) ...<Widget>[
-          const SizedBox(height: PdlSpacing.chipGap),
+          // ── Départ ──
+          _label('routeGenerator.start.label'.tr()),
           _PointButton(
-            key: keys.routeGenerator.endField,
-            icon: PdlIcons.placeEnd,
-            iconColor: c.mapEnd,
-            label: _pointLabel(end, start: false),
-            onTap: () => _choosePoint(start: false),
+            key: keys.routeGenerator.startField,
+            icon: PdlIcons.placeStart,
+            iconColor: c.mapStart,
+            label: _pointLabel(_start, start: true),
+            onTap: () => _choosePoint(start: true),
           ),
-        ],
-        gap,
-        // ── Direction ── ignorée quand l'arrivée est loin, et dit pourquoi.
-        _label('routeGenerator.bearing.label'.tr()),
-        if (far)
-          Text(
-            'routeGenerator.bearing.farHint'.tr(),
-            style: t.sub.copyWith(color: c.textDimmed),
-          )
-        else
-          PdlChipRow(
-            padding: EdgeInsets.zero,
-            children: <Widget>[
-              PdlChip(
-                key: keys.routeGenerator.bearing('any'),
-                label: 'routeGenerator.bearing.any'.tr(),
-                selected: _settings.bearing == null,
-                onTap: () => _update(_settings.copyWith(bearing: () => null)),
-              ),
-              for (final CompassPoint p in CompassPoint.$valuesDefined)
-                PdlChip(
-                  key: keys.routeGenerator.bearing(p.json!),
-                  label: 'routeGenerator.bearing.${p.json}'.tr(),
-                  selected: _settings.bearing == p,
-                  onTap: () => _update(_settings.copyWith(bearing: () => p)),
-                ),
-            ],
-          ),
-        gap,
-        // ── Routes de l'équipe ↔ Découverte ──
-        _label(
-          'routeGenerator.discovery.label'.tr(),
-          Text(
-            'routeGenerator.discovery.stop$discoveryStop'.tr(),
-            style: t.bodyStrong,
-          ),
-        ),
-        _GeneratorSlider(
-          key: keys.routeGenerator.discoverySlider,
-          value: _settings.discovery,
-          min: 0,
-          max: 1,
-          divisions: kDiscoveryStops,
-          semanticValue: 'routeGenerator.discovery.stop$discoveryStop'.tr(),
-          lowLabel: 'routeGenerator.discovery.low'.tr(),
-          highLabel: 'routeGenerator.discovery.high'.tr(),
-          onChanged: (double v) => _update(_settings.copyWith(discovery: v)),
-        ),
-        // ── Chemins ── hors route seulement.
-        if (type != RouteGeneratorType.road) ...<Widget>[
           gap,
-          _label('routeGenerator.unpaved.label'.tr()),
-          PdlSegmented<RouteGeneratorUnpaved>(
-            key: keys.routeGenerator.unpavedSegments,
-            value: _settings.unpaved,
-            onChanged: (RouteGeneratorUnpaved v) =>
-                _update(_settings.copyWith(unpaved: v)),
-            segments: <PdlSegment<RouteGeneratorUnpaved>>[
-              for (final RouteGeneratorUnpaved v
-                  in RouteGeneratorUnpaved.$valuesDefined)
-                PdlSegment<RouteGeneratorUnpaved>(
+          // ── Type ──
+          _label('routeGenerator.type.label'.tr()),
+          PdlSegmented<RouteGeneratorType>(
+            key: keys.routeGenerator.typeSegments,
+            value: type,
+            onChanged: (RouteGeneratorType v) =>
+                _update(_settings.copyWith(type: v)),
+            segments: <PdlSegment<RouteGeneratorType>>[
+              for (final RouteGeneratorType v
+                  in RouteGeneratorType.$valuesDefined)
+                PdlSegment<RouteGeneratorType>(
                   value: v,
-                  label: 'routeGenerator.unpaved.${v.json!.toLowerCase()}'.tr(),
+                  label: 'routes.surfaceType.${v.json!.toLowerCase()}'.tr(),
                 ),
             ],
           ),
-        ],
-        if (_blocker case final String why) ...<Widget>[
           gap,
-          Text(why, style: t.sub.copyWith(color: c.textDimmed)),
+          // ── Distance ──
+          _label(
+            'routeGenerator.distance.label'.tr(),
+            Text(
+              _distanceText(_settings.distanceKm * 1000),
+              style: t.statValue,
+            ),
+          ),
+          _GeneratorSlider(
+            key: keys.routeGenerator.distanceSlider,
+            value: _settings.distanceKm,
+            min: kGeneratorMinKm,
+            max: kGeneratorMaxKm,
+            divisions: ((kGeneratorMaxKm - kGeneratorMinKm) / 5).round(),
+            semanticValue: _distanceText(_settings.distanceKm * 1000),
+            lowLabel: _distanceText(kGeneratorMinKm * 1000),
+            highLabel: _distanceText(kGeneratorMaxKm * 1000),
+            onChanged: (double v) => _update(_settings.copyWith(distanceKm: v)),
+          ),
+          gap,
+          // ── Arrivée ──
+          _label('routeGenerator.end.label'.tr()),
+          PdlSegmented<bool>(
+            key: keys.routeGenerator.endSegments,
+            value: _settings.loop,
+            onChanged: (bool loop) {
+              _update(_settings.copyWith(loop: loop));
+              if (!loop && end == null) _choosePoint(start: false);
+            },
+            segments: <PdlSegment<bool>>[
+              PdlSegment<bool>(
+                value: true,
+                label: 'routeGenerator.end.loop'.tr(),
+              ),
+              PdlSegment<bool>(
+                value: false,
+                label: 'routeGenerator.end.elsewhere'.tr(),
+              ),
+            ],
+          ),
+          if (!_settings.loop) ...<Widget>[
+            const SizedBox(height: PdlSpacing.chipGap),
+            _PointButton(
+              key: keys.routeGenerator.endField,
+              icon: PdlIcons.placeEnd,
+              iconColor: c.mapEnd,
+              label: _pointLabel(end, start: false),
+              onTap: () => _choosePoint(start: false),
+            ),
+          ],
+          gap,
+          // ── Direction ── ignorée quand l'arrivée est loin, et dit pourquoi.
+          _label('routeGenerator.bearing.label'.tr()),
+          if (far)
+            Text(
+              'routeGenerator.bearing.farHint'.tr(),
+              style: t.sub.copyWith(color: c.textDimmed),
+            )
+          else
+            PdlChipRow(
+              padding: EdgeInsets.zero,
+              children: <Widget>[
+                PdlChip(
+                  key: keys.routeGenerator.bearing('any'),
+                  label: 'routeGenerator.bearing.any'.tr(),
+                  selected: _settings.bearing == null,
+                  onTap: () => _update(_settings.copyWith(bearing: () => null)),
+                ),
+                for (final CompassPoint p in CompassPoint.$valuesDefined)
+                  PdlChip(
+                    key: keys.routeGenerator.bearing(p.json!),
+                    label: 'routeGenerator.bearing.${p.json}'.tr(),
+                    selected: _settings.bearing == p,
+                    onTap: () => _update(_settings.copyWith(bearing: () => p)),
+                  ),
+              ],
+            ),
+          gap,
+          // ── Routes de l'équipe ↔ Découverte ──
+          _label(
+            'routeGenerator.discovery.label'.tr(),
+            Text(
+              'routeGenerator.discovery.stop$discoveryStop'.tr(),
+              style: t.bodyStrong,
+            ),
+          ),
+          _GeneratorSlider(
+            key: keys.routeGenerator.discoverySlider,
+            value: _settings.discovery,
+            min: 0,
+            max: 1,
+            divisions: kDiscoveryStops,
+            semanticValue: 'routeGenerator.discovery.stop$discoveryStop'.tr(),
+            lowLabel: 'routeGenerator.discovery.low'.tr(),
+            highLabel: 'routeGenerator.discovery.high'.tr(),
+            onChanged: (double v) => _update(_settings.copyWith(discovery: v)),
+          ),
+          // ── Chemins ── hors route seulement.
+          if (type != RouteGeneratorType.road) ...<Widget>[
+            gap,
+            _label('routeGenerator.unpaved.label'.tr()),
+            PdlSegmented<RouteGeneratorUnpaved>(
+              key: keys.routeGenerator.unpavedSegments,
+              value: _settings.unpaved,
+              onChanged: (RouteGeneratorUnpaved v) =>
+                  _update(_settings.copyWith(unpaved: v)),
+              segments: <PdlSegment<RouteGeneratorUnpaved>>[
+                for (final RouteGeneratorUnpaved v
+                    in RouteGeneratorUnpaved.$valuesDefined)
+                  PdlSegment<RouteGeneratorUnpaved>(
+                    value: v,
+                    label: 'routeGenerator.unpaved.${v.json!.toLowerCase()}'
+                        .tr(),
+                  ),
+              ],
+            ),
+          ],
+          if (_blocker case final String why) ...<Widget>[
+            gap,
+            Text(why, style: t.sub.copyWith(color: c.textDimmed)),
+          ],
         ],
-      ],
+      ),
     );
   }
 

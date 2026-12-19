@@ -66,8 +66,9 @@ void main() {
     WidgetTester tester, {
     bool canEdit = true,
     PlannerQuotaDto? quota,
+    Size size = const Size(1200, 3200),
   }) async {
-    tester.view.physicalSize = const Size(1200, 3200);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final RouteDetailDto route = fixtureRouteDetail(
@@ -265,6 +266,29 @@ void main() {
     expect(choice?.generator?.distanceKm, 72);
     expect(choice?.generator?.type, RouteGeneratorType.gravel);
     expect(choice?.generator?.start, isNotNull);
+  });
+
+  // docs/LEDGER_*.md MOB-280 : le bloc s'ajoute sous le champ de distance.
+  testWidgets('un refus sur un téléphone : le bloc vient à l’écran', (
+    WidgetTester tester,
+  ) async {
+    client.refusal = 'ROUTE_RETOUCH_NO_SHORTER';
+    // 600 de large : la police de test est plus large que la vraie.
+    await open(tester, size: const Size(600, 800));
+    final Finder step = find.byKey(keys.routeRetouch.step(-10));
+    await tester.ensureVisible(step);
+    await tester.tap(step);
+    await tester.pump();
+    await tester.tap(find.byKey(keys.routeRetouch.submitButton));
+    await pumps(tester);
+
+    final Rect refusal = tester.getRect(find.byKey(keys.routeRetouch.error));
+    final Rect bar = tester.getRect(find.byKey(keys.routeRetouch.submitButton));
+    expect(refusal.bottom, lessThanOrEqualTo(bar.top));
+    expect(
+      find.textContaining('ne se raccourcit pas').hitTestable(),
+      findsOneWidget,
+    );
   });
 }
 

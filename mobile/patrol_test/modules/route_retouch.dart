@@ -84,8 +84,8 @@ final class RouteRetouch extends Module {
 
   // ── A refusal ──────────────────────────────────────────────────────────
 
-  /// Waits for the refusal block, under the field, and brings it into view: on a short screen it is
-  /// too far below the field to be built before the panel is scrolled.
+  /// Waits for the refusal block, under the field. The page brings it into view itself (ledger
+  /// `MOB-280`, guarded by a widget test); the scroll here only waits for it.
   Future<void> waitUntilRefused() =>
       scrolledFromEitherSide(keys.routeRetouch.error);
 
