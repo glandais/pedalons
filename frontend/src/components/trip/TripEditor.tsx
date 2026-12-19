@@ -22,6 +22,8 @@ import {
   NumberInput,
 } from '@mantine/core'
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
+import { DepartureNotice, StageDateNotice } from './TripDateNotices'
+import { useTripDates } from './useTripDates'
 import { IconPlus, IconTrash, IconSettings, IconRoute as IconRouteIcon } from '@tabler/icons-react'
 import { SlugEditor } from '../common/SlugEditor'
 import { paths } from '@/config/paths'
@@ -130,7 +132,6 @@ export function TripEditor({
   })
 
   const status = form.values.status
-  const dateTime = form.values.dateTime
   const stages = form.values.stages
   const routeSlug = form.values.routeSlug
 
@@ -280,6 +281,8 @@ export function TripEditor({
     form.validateField('publishAt')
   }, [status, tripZone, form])
 
+  const tripDates = useTripDates({ form, stageZones, tripZone, recorded: !!timezone })
+
   const handleAddStage = () => {
     // J+n at the same wall time as the previous stage — calendar arithmetic on the string, so that
     // neither a daylight-saving change nor the browser's zone moves it (docs/LEDGER_*.md API-60,
@@ -287,9 +290,9 @@ export function TripEditor({
     const previous = stages[stages.length - 1]?.dateTime
     const newStageDate = previous
       ? addDaysToWallTime(previous, 1)
-      : dateTime || instantToWallTime(new Date(), tripZone)
+      : tripDates.departure || instantToWallTime(new Date(), tripZone)
 
-    form.insertListItem('stages', {
+    tripDates.addStage({
       name: t('trips.create.form.stages.defaultName', { number: stages.length + 1 }),
       dateTime: newStageDate,
       media: defaultMedia(),
@@ -300,7 +303,7 @@ export function TripEditor({
   }
 
   const handleRemoveStage = (index: number) => {
-    form.removeListItem('stages', index)
+    tripDates.removeStage(index)
     // Switch back to details tab if removing current stage
     if (activeTab === `stage-${index}`) {
       setActiveTab('details')
@@ -312,11 +315,7 @@ export function TripEditor({
     if (newIndex >= 0 && newIndex < stages.length) {
       // The stages trade places, the days do not: each takes the other's date, or the trip would be
       // saved out of order (the app does the same, docs/LEDGER_*.md MOB-163)
-      const moved = stages[index]!
-      const other = stages[newIndex]!
-      form.setFieldValue(`stages.${index}.dateTime`, other.dateTime)
-      form.setFieldValue(`stages.${newIndex}.dateTime`, moved.dateTime)
-      form.reorderListItem('stages', { from: index, to: newIndex })
+      tripDates.moveStage(index, newIndex)
       // Update active tab to follow the moved stage
       if (activeTab === `stage-${index}`) {
         setActiveTab(`stage-${newIndex}`)
@@ -326,8 +325,15 @@ export function TripEditor({
     }
   }
 
+  const handleSortStages = () => {
+    const moved = tripDates.sortStages()
+    // The open tab follows its stage.
+    const open = moved[Number(activeTab.replace('stage-', ''))]
+    if (open !== undefined) setActiveTab(`stage-${open}`)
+  }
+
   const handleSubmit = (values: TripRequest) => {
-    onSubmit(values)
+    onSubmit({ ...values, dateTime: tripDates.savedDeparture })
   }
 
   return (
@@ -405,18 +411,27 @@ export function TripEditor({
               <WallDateTimePicker
                 label={
                   <>
-                    {t('startDateTime')}{' '}
+                    {t('trips.create.form.departure.label')}{' '}
                     <Text span c="red">
                       *
                     </Text>
                   </>
                 }
-                value={form.values.dateTime}
+                description={stages.length > 0 ? t('trips.create.form.departure.hint') : undefined}
+                value={tripDates.departure}
                 onChange={(wall) => {
-                  if (wall) form.setFieldValue('dateTime', wall)
+                  if (wall) tripDates.changeDeparture(wall)
                 }}
                 zone={tripZone}
                 error={form.errors.dateTime}
+              />
+              <DepartureNotice
+                stageCount={stages.length}
+                shiftedDays={tripDates.shiftedDays}
+                onUndo={tripDates.undoShift}
+                stagesDeparture={tripDates.stagesDeparture}
+                onLeaveWithStages={tripDates.leaveWithStages}
+                zone={tripZone}
               />
 
               <TagPicker
@@ -532,6 +547,11 @@ export function TripEditor({
                 </Group>
 
                 <Stack>
+                  <StageDateNotice
+                    finding={tripDates.findings[index]}
+                    number={index + 1}
+                    onSort={handleSortStages}
+                  />
                   <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
                     <TextInput
                       label={t('trips.create.form.stages.name.label')}
@@ -542,7 +562,7 @@ export function TripEditor({
                       label={t('trips.create.form.stages.date.label')}
                       value={form.values.stages[index]?.dateTime}
                       onChange={(wall) => {
-                        if (wall) form.setFieldValue(`stages.${index}.dateTime`, wall)
+                        if (wall) tripDates.changeStageDate(index, wall)
                       }}
                       zone={stageZones[index] ?? tripZone}
                     />
@@ -659,6 +679,11 @@ export function TripEditor({
 
         <StickyActions in="page">
           <Group justify="flex-end">
+            {tripDates.outOfOrder > 0 && (
+              <Text size="xs" c="dimmed" mr="auto" data-testid="trip-out-of-order">
+                {t('trips.dates.outOfOrder', { count: tripDates.outOfOrder })}
+              </Text>
+            )}
             <Button variant="default" onClick={onCancel}>
               {cancelButtonText || t('actions.cancelAction')}
             </Button>

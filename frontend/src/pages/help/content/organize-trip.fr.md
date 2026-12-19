@@ -20,6 +20,10 @@ Chaque étape a un nom, une date et une heure, et des champs facultatifs :
 - **Parcours de l'étape** : choisissez un parcours de l'équipe, ou, sur le site, **Créer un parcours** depuis la fenêtre de choix. Sans parcours, l'étape n'a pas de météo.
 - La description de l'étape. Sur le site, elle s'affiche quand on choisit l'étape dans la barre du voyage ; celle du voyage reste sous **Tous**.
 
+Sur le site, le **Départ du voyage** est celui de l'étape la plus tôt : changer son jour décale toutes les étapes du même nombre de jours, chacune gardant son heure, et **Annuler** les remet à leur place. Changer son heure ne change que la première étape. Dans l'application, la date du voyage se règle à part et ne décale aucune étape ; à l'enregistrement, le voyage prend celle de l'étape la plus tôt.
+
+Sur le site, l'étape dit quand sa date ne suit pas celle de la précédente ; si elle part avant elle, **Remettre les étapes dans l'ordre des dates** les trie. Rien de cela n'empêche d'enregistrer ni de publier.
+
 Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les étapes se réordonnent avec les flèches (**Monter l'étape** et **Descendre l'étape** dans l'application) : elles échangent leurs dates, pour que les jours restent dans l'ordre. Le voyage peut aussi avoir un parcours d'ensemble, facultatif : **Parcours d'ensemble**. Sur la page du voyage, il ne sert que si le voyage n'a aucune étape : la carte et le bouton **GPS** du voyage prennent alors ce parcours.
 
 ![l'onglet d'une étape avec sa date, ses lieux et son parcours](organize-trip-stage)

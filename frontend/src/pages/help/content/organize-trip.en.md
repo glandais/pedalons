@@ -20,6 +20,10 @@ Each stage has a name, a date and a time, and optional fields:
 - **Stage route**: pick a route of the team, or, on the website, **Create a route** from the picker. Without a route, the stage has no weather.
 - The stage's description. On the website, it shows when the stage is chosen in the trip's bar; the trip's own stays under **All**.
 
+On the website, the **Trip start** is the earliest stage's: changing its day moves every stage by the same number of days, each at its own time, and **Cancel** puts them back. Changing its time only changes the first stage. In the app, the trip's date is set on its own and moves no stage; when saved, the trip takes the earliest stage's.
+
+On the website, a stage says when its date does not follow the previous one's; if it starts before it, **Put the stages back in date order** sorts them. None of this prevents saving or publishing.
+
 A new stage takes the previous one's time, on the next day. Stages are reordered with the arrows (**Move stage up** and **Move stage down** in the app): they swap their dates, so that the days stay in order. The trip can also have an overall route, which is optional: **Overall route**. On the trip's page, it is only used when the trip has no stage: the trip's map and **GPS** button then take that route.
 
 ![a stage's tab with its date, its places and its route](organize-trip-stage)

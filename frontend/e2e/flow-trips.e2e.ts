@@ -324,6 +324,61 @@ test.describe('registration', () => {
   })
 })
 
+// docs/LEDGER_*.md WEB-361, API-264: the stages follow the departure, and the departure the stages.
+test('moving the trip moves its stages; a stage dated before the first brings the departure back', async ({
+  page,
+}) => {
+  const { teamAdmin, team } = await tripTeam('dates')
+  const trip = await newTrip(teamAdmin, team.slug, unique('Voyage reporté'), [
+    { name: unique('Jour un') },
+    { name: unique('Jour deux') },
+  ])
+  const saved = async () => {
+    const { dateTime, stages } = (await fetchTrip(teamAdmin, team.slug, trip.slug))!
+    return [dateTime, ...stages.map((stage) => stage.dateTime)].map(parisWallClock)
+  }
+  const [, , secondDay] = await saved()
+
+  await signIn(page.context(), teamAdmin)
+  await page.goto(`${tripPath(team.slug, trip.slug)}/modifier`)
+  const main = page.getByRole('main')
+  const departure = main.getByRole('button', { name: 'Départ du voyage' })
+  await hydrated(departure)
+
+  // A week and a day later, at 07:45: both stages move, only the first takes the hour.
+  const postponed = parisDaysAhead(10, 7, 45)
+  await pickDateTime(page, departure, postponed)
+  await expect(main.getByTestId('departure-shift')).toContainText(
+    'Les 2 étapes ont été décalées de 8 jours.'
+  )
+  await main.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(toasts(page).filter({ hasText: 'Voyage mis à jour avec succès' })).toBeVisible()
+  expect(await saved()).toEqual([
+    postponed,
+    postponed,
+    parisDaysAhead(11, secondDay.hour, secondDay.minute),
+  ])
+
+  // The second stage before the first: said, saved all the same, and the trip leaves with it.
+  await page.goto(`${tripPath(team.slug, trip.slug)}/modifier`)
+  const secondTab = main.getByRole('tab', { name: /^2 / })
+  await hydrated(secondTab)
+  await secondTab.click()
+  const early = parisDaysAhead(9, 10, 0)
+  await pickDateTime(
+    page,
+    main.getByRole('tabpanel').getByRole('button', { name: 'Date/Heure' }),
+    early
+  )
+  await expect(main.getByTestId('stage-date-notice')).toContainText(
+    "L'étape 2 part avant l'étape 1."
+  )
+  await expect(main.getByTestId('trip-out-of-order')).toBeVisible()
+  await main.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(toasts(page).filter({ hasText: 'Voyage mis à jour avec succès' })).toBeVisible()
+  expect(await saved()).toEqual([early, postponed, early])
+})
+
 test('a team admin edits a stage, deletes the other one, then deletes the trip', async ({
   page,
   browser,
