@@ -54,8 +54,9 @@ watchGpxPreviewColorMode(WidgetRef ref, GpxPreviewDto preview) {
   );
 }
 
-/// La couche de la carte d'un aperçu (docs/LEDGER_*.md MOB-178), comme celle
-/// d'une étape (`StageDetailPage._mapLayer`) : en mode Météo, le tracé coloré
+/// La couche de la carte d'un aperçu (docs/LEDGER_*.md MOB-178), comme
+/// l'était celle de l'ancienne page d'une étape (ledger `MOB-261`) : en mode
+/// Météo, le tracé coloré
 /// par le vent, les pastilles et la goutte à l'heure du fuseau du départ ; de
 /// quoi nourrir, en plein écran, la légende et le tiroir. Encastrée, une pastille touchée ouvre le plein écran.
 RouteMapLayerBuilder gpxPreviewMapLayer(GpxPreviewDto preview) =>

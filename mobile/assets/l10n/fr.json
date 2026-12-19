@@ -1425,12 +1425,8 @@
     "leave": "Quitter le voyage",
     "stage": {
       "notFound": "Cette étape n'existe plus",
-      "backToTrip": "Retour au voyage",
       "numberOf": "Étape {index} sur {total}",
-      "overview": "Aperçu",
-      "notFoundMessage": "Elle a peut-être été retirée du voyage.",
-      "noRouteTitle": "Aucun parcours",
-      "noRouteMessage": "Cette étape n'a pas encore de parcours associé."
+      "notFoundMessage": "Elle a peut-être été retirée du voyage."
     },
     "stageBar": {
       "label": "Étapes du voyage",
@@ -1439,6 +1435,7 @@
     "comments": {
       "stageTitle": "Commentaires de l'étape",
       "tripTitle": "Commentaires du voyage",
+      "tripTitleCount": "Commentaires du voyage ({count})",
       "stageThreads": "Chaque étape a aussi son fil :",
       "stageThreadLink": "{index} · {name} ({count})",
       "stageThread": "Ce fil est celui de l'étape."
@@ -1451,6 +1448,8 @@
     "finished": "Terminé",
     "addToCalendar": "Ajouter à mon calendrier",
     "description": "Description",
+    "descriptionTripTitle": "Description du voyage",
+    "descriptionStageTitle": "Description de l'étape",
     "noStageTitle": "Aucune étape",
     "noStageMessage": "Aucune étape n'a encore été définie pour ce voyage.",
     "summary": {

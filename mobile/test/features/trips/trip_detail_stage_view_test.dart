@@ -1079,6 +1079,83 @@ void main() {
       await open(tester, trip: _single(), initialClimb: 2);
       expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
     });
+
+    Finder titled(Key section, String title) =>
+        find.descendant(of: find.byKey(section), matching: find.text(title));
+
+    testWidgets('les deux descriptions à l\'écran : chacune dit la sienne, '
+        'celle de l\'étape puis celle du voyage', (WidgetTester tester) async {
+      final TripDto single = _single();
+      await open(
+        tester,
+        trip: single.copyWith(
+          stages: <TripStageDto>[
+            single.stages.single.copyWith(
+              media: const MediaDto(
+                markdown: 'Par le lac des Settons.',
+                assets: AssetsDto(
+                  images: <AssetDto>[],
+                  attachments: <AssetDto>[],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        titled(keys.trip.stageDescriptionSection, 'Description de l\'étape'),
+        findsOneWidget,
+      );
+      expect(
+        titled(keys.trip.descriptionSection, 'Description du voyage'),
+        findsOneWidget,
+      );
+      expect(find.text('Description'), findsNothing);
+      expectOrder(tester, <Key>[
+        keys.trip.stageDescriptionSection,
+        keys.trip.descriptionSection,
+      ]);
+    });
+
+    testWidgets('une seule description : « Description »', (
+      WidgetTester tester,
+    ) async {
+      // Les consignes du voyage seules : l'étape n'a pas de description.
+      await open(tester, trip: _single());
+
+      expect(find.byKey(keys.trip.stageDescriptionSection), findsNothing);
+      expect(
+        titled(keys.trip.descriptionSection, 'Description'),
+        findsOneWidget,
+      );
+      expect(find.text('Description du voyage'), findsNothing);
+    });
+
+    testWidgets('la vue d\'une étape d\'un voyage à plusieurs étapes garde '
+        '« Description »', (WidgetTester tester) async {
+      // J1 décrite, sur un voyage qui a aussi ses consignes : « Tous » les
+      // porte, la vue de l'étape la sienne seule.
+      await open(
+        tester,
+        trip: _trip().copyWith(media: _described),
+        stageSlug: 'j1',
+      );
+
+      expect(
+        titled(keys.trip.stageDescriptionSection, 'Description'),
+        findsOneWidget,
+      );
+      expect(find.byKey(keys.trip.descriptionSection), findsNothing);
+      expect(find.text('Description de l\'étape'), findsNothing);
+
+      await tapChip(tester, keys.trip.allChip);
+      expect(
+        titled(keys.trip.descriptionSection, 'Description'),
+        findsOneWidget,
+      );
+      expect(find.text('Description du voyage'), findsNothing);
+    });
   });
 
   // ───────────────────────────────────────────────── la météo de « Tous »
@@ -1401,6 +1478,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('un fil du voyage sans commentaire : le lien, sans compte', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        trip: _trip().copyWith(commentCount: 0),
+        stageSlug: 'j1',
+        height: 800,
+      );
+      final Finder link = find.byKey(keys.trip.tripThreadLink);
+      await bringIn(tester, link);
+      expect(
+        find.descendant(
+          of: link,
+          matching: find.text('Commentaires du voyage'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Commentaires du voyage ('), findsNothing);
+    });
+
     testWidgets('sans commentaire d\'étape, pas de lien sur « Tous »', (
       WidgetTester tester,
     ) async {
@@ -1415,6 +1513,14 @@ void main() {
       await bringIn(tester, link);
       expect(link, findsOneWidget);
       expect(find.text('Ce fil est celui de l\'étape.'), findsOneWidget);
+      // Le compte du fil du voyage, comme au site.
+      expect(
+        find.descendant(
+          of: link,
+          matching: find.text('Commentaires du voyage (2)'),
+        ),
+        findsOneWidget,
+      );
       expect(
         tester.getTopLeft(link).dy,
         lessThan(

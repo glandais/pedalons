@@ -7,7 +7,6 @@ import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/comments/data/comment_repository.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/trips/data/trip_repository.dart';
-import 'package:pedalons/features/trips/presentation/pages/stage_detail_page.dart';
 import 'package:pedalons/features/trips/presentation/pages/trip_detail_page.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,8 +17,10 @@ import '../rides/ride_fixtures.dart';
 import 'trip_fixtures.dart';
 
 /// La météo d'un voyage : la ligne de résumé des cartes d'étape (écran 24),
-/// et la section Météo de l'écran 25 dans ses états (ledger `MOB-134`,
-/// lot 11 : plus de carte résumé ni d'écran « Météo du parcours »).
+/// et la section Météo de la vue d'une étape dans ses états (ledger
+/// `MOB-134`, lot 11 : plus de carte résumé ni d'écran « Météo du
+/// parcours » ; ledger `MOB-261` : la vue d'une étape est sur la page du
+/// voyage, `TripDetailPage(stageSlug: …)`).
 class _Trips implements TripRepository {
   _Trips(this.trip, this.weather);
 
@@ -178,7 +179,8 @@ void main() {
     return trips;
   }
 
-  Widget stagePage(String slug) => StageDetailPage(
+  /// La vue d'une étape, sur la page du voyage (ledger `MOB-261`).
+  Widget stagePage(String slug) => TripDetailPage(
     teamSlug: trip.team.slug,
     tripSlug: trip.slug,
     stageSlug: slug,
@@ -251,7 +253,7 @@ void main() {
     });
   });
 
-  group('écran 25 — la section Météo de l\'étape', () {
+  group('la vue d\'une étape — sa section Météo', () {
     Finder inWeather(Finder f) => find.descendant(
       of: find.byKey(keys.trip.stageWeatherSection),
       matching: f,
@@ -400,7 +402,7 @@ void main() {
           ],
           child: MaterialApp(
             theme: PedalonsTheme.build(Brightness.light),
-            home: StageDetailPage(
+            home: TripDetailPage(
               teamSlug: ongoing.team.slug,
               tripSlug: ongoing.slug,
               stageSlug: 'j1',
