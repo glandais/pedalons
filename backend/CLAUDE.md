@@ -191,7 +191,7 @@ in production; static switches again, cleared by `reset()`.
 - Always `persistAndFlush()` when ID needed immediately
 - Always call `domainResolver.setDomainForTest(domain)` in setUp
 - Entity updates in `TestDataService` must be in a `@Transactional` method
-- Run backend tests only on explicit request (root `CLAUDE.md`, « Critical Prohibitions ») — otherwise give the user the command
+- Backend tests run locally, except on the Mac mini, where they run on optiplex (root `CLAUDE.md`, « Where Tests Run »)
 
 ## Adding a New Entity (Checklist)
 

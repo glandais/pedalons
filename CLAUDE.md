@@ -221,9 +221,10 @@ prettier-plugin-monkeyc). `format.sh` fails loudly if a toolchain is missing rat
   don't raise formatting nits in reviews. Write code naturally and let the formatters decide.
 - **Always run `./format.sh` before any commit**, and include its output in that commit.
 
-## Critical Prohibitions
+## Where Tests Run
 
-- **Run the backend test suite only on explicit request** (« tous les tests », the `full-test-run` skill) — otherwise give the user the command. A failure is reported with its output, not chased.
+- **Backend tests (`mvn test`) and the e2e stack run locally**, except on the Mac mini, where both go
+  to optiplex (the `pedalons-e2e-optiplex` skill).
 
 ## Dev URLs
 
