@@ -716,6 +716,16 @@ class AppFormatters {
     };
   }
 
+  /// Le jour d'une étape en forme courte, pour la pastille de la barre des
+  /// étapes d'un voyage (ledger `MOB-261`) : « sam. 14 », « Sat 14 » — le jour
+  /// de la semaine abrégé de la langue et le quantième, lus dans le fuseau
+  /// [zone] de l'étape. Ni mois ni année : la sémantique de la pastille porte
+  /// la date entière.
+  static String formatStageDay(DateTime instant, String? zone) {
+    final DateTime wall = toZoneTime(instant, zone);
+    return '${DateFormat.E().format(wall)} ${DateFormat.d().format(wall)}';
+  }
+
   /// La date seule du départ, jamais relative : « sam. 12 avr. », ou
   /// « sam. 10 avr. 2027 » quand l'année n'est pas l'année en cours du
   /// fuseau [zone].

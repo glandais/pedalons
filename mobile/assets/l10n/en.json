@@ -1424,13 +1424,20 @@
     "join": "Join",
     "leave": "Leave trip",
     "stage": {
-      "notFound": "Stage not found",
+      "notFound": "This stage no longer exists",
       "backToTrip": "Back to trip",
       "numberOf": "Stage {index} of {total}",
       "overview": "Overview",
-      "notFoundMessage": "This stage does not exist or was removed from the trip.",
+      "notFoundMessage": "It may have been removed from the trip.",
       "noRouteTitle": "No route",
       "noRouteMessage": "This stage has no route attached yet."
+    },
+    "stageBar": {
+      "label": "Trip stages",
+      "chipSemantics": "Stage {index}, {name}, {date}"
+    },
+    "comments": {
+      "stageTitle": "Stage comments"
     },
     "stageCount": {
       "zero": "No stage",
