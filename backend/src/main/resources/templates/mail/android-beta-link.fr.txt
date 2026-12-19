@@ -8,8 +8,6 @@ Merci de tester l'application Android {params.appName} avant sa sortie ! Votre a
 
 La première étape est indispensable : sans elle, le Play Store répond que l'application est introuvable. Si vous aviez installé l'application par un fichier APK, désinstallez-la d'abord.
 
-Gardez l'application installée au moins deux semaines : Google exige douze personnes inscrites pendant quatorze jours d'affilée avant d'autoriser sa sortie.
-
 Vous utilisez une autre adresse sur le Play Store, ou quelque chose ne fonctionne pas ? Répondez à cet e-mail ou écrivez à {params.contactEmail}.
 
 Cordialement,
