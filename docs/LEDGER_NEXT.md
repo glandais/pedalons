@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **162 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **161 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-90 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+89 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (75) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (74) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -20,7 +20,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 - **P1** [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK (S) · *recette*
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
-- **P1** [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme (M) · *recette*
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page (L) · *recette*
 - **P1** [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé · *recette*
 
@@ -176,10 +175,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées (M)
 - [ ] **P3** [`API-209`](ledger/API/API-209.md) Carte des parcours en fréquentation : nombre de parcours par arête OSM, coloré selon le compte (L) · *decision*
-
-### Distribution : Google Play et APK hors Play
-
-- [ ] **P1** [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme (M) · *recette*
 
 ### Domaine et rôle de l'appelant
 
@@ -404,7 +399,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie)
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
-- **P1** [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme
 - **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe
 - **P2** [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet)
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
@@ -617,7 +611,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
-- **P1** [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme
 - **P2** [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet)
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
