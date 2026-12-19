@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **161 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **165 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -114,6 +114,13 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes (S)
 - [ ] **P3** [`WEB-333`](ledger/WEB/WEB-333.md) Module coupé : statistiques d'« À propos », étiquettes et calendrier général encore affichés (S) · *recette*
 - [ ] **P3** [`WEB-332`](ledger/WEB/WEB-332.md) Pages de section d'un module coupé ouvertes par adresse directe (publications, agenda, calendrier, parcours, sortie) (S) · *recette*
+
+### Ordre des menus : analyse du 19 décembre 2026
+
+- [ ] **P2** [`WEB-358`](ledger/WEB/WEB-358.md) Menu burger : le compte et les notifications avant l'installation, le thème et la langue (S)
+- [ ] **P2** [`WEB-356`](ledger/WEB/WEB-356.md) Gestion d'équipe : « Membres » remonte juste après « Paramètres » (site et app) (XS)
+- [ ] **P3** [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app (S)
+- [ ] **P3** [`WEB-357`](ledger/WEB/WEB-357.md) Administration de la plateforme : « Signalements » remonte, « Domaines » descend (XS)
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
