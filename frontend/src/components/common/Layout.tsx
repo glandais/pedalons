@@ -310,8 +310,17 @@ export function Layout() {
       {/* Mobile Navigation */}
       {/* The account and its notifications first, which the burger's dot announces; what is set once
           (installing, theme, language) after, and signing out last (docs/LEDGER_*.md WEB-358). It
-          scrolls: on a short phone the last entries would sit past its edge. */}
-      <AppShell.Navbar p="md" style={{ overflowY: 'auto' }}>
+          scrolls: on a short phone the last entries would sit past its edge. Under the header by
+          hand, since `offset: false` above leaves it at the top of the screen, over the burger that
+          closes it. */}
+      <AppShell.Navbar
+        p="md"
+        style={{
+          overflowY: 'auto',
+          top: 'var(--pdl-header-offset)',
+          height: 'calc(100dvh - var(--pdl-header-offset))',
+        }}
+      >
         <Stack>
           <DrawerMainNav onNavigate={close} />
           <Divider />

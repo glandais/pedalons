@@ -47,7 +47,14 @@ test.describe('the phone’s drawer', () => {
     await expect(drawer(page).getByRole('link', { name: 'Notifications' })).toBeVisible()
     await expect(drawer(page).getByRole('button', { name: 'Se déconnecter' })).toBeVisible()
 
-    // Escape closes it.
+    // The burger, still on screen above the drawer, closes it (docs/LEDGER_*.md WEB-358)…
+    await toggle.click()
+    await expect(toggle).toHaveAccessibleName('Ouvrir le menu')
+    await expect(equipes).not.toBeInViewport()
+
+    // … and so does Escape.
+    await toggle.click()
+    await expect(equipes).toBeInViewport()
     await page.keyboard.press('Escape')
     await expect(toggle).toHaveAccessibleName('Ouvrir le menu')
     await expect(equipes).not.toBeInViewport()
