@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1028 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
+Index des **1031 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -281,6 +281,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-358`](ledger/WEB/WEB-358.md) Menu burger : le compte et les notifications avant l'installation, le thème et la langue — 2026-12-19
 - [x] [`WEB-357`](ledger/WEB/WEB-357.md) Administration de la plateforme : « Signalements » remonte, « Domaines » descend — 2026-12-19
 - [x] [`WEB-356`](ledger/WEB/WEB-356.md) Gestion d'équipe : « Membres » remonte juste après « Paramètres » (site et app) — 2026-12-19
+- [x] [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app — 2026-12-19
 - [x] [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon — en partie, le reste est ouvert
 - [x] [`WEB-347`](ledger/WEB/WEB-347.md) Accueil « Les 7 prochains jours » : voyages et étapes à la couleur des sorties — 2026-12-18
 - [x] [`WEB-346`](ledger/WEB/WEB-346.md) Page d'un voyage : alignée sur celle d'une sortie — 2026-12-18
@@ -425,7 +426,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-204`](ledger/WEB/WEB-204.md) En-têtes de pages : cinq libellés et boutons corrigés après audit — 2026-11-25
 - [x] [`WEB-203`](ledger/WEB/WEB-203.md) « GPS » dans la barre d'actions des pages parcours, sortie, groupe et étape — 2026-11-29
 - [x] [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul) — en partie, le reste est ouvert
-- [x] [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée — en partie, le reste est ouvert
+- [x] [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée — 2026-12-19
 - [x] [`WEB-200`](ledger/WEB/WEB-200.md) Le cadrage des cartes d'exploration dans l'URL (?map=z/lat/lon) — 2026-11-23
 - [x] [`WEB-199`](ledger/WEB/WEB-199.md) La souris déplace les ancres d'un tracé au lieu d'ajouter un point à côté — 2026-11-29
 - [x] [`WEB-198`](ledger/WEB/WEB-198.md) Recette du choix du calcul d'itinéraire dans le planificateur — 2026-11-25
@@ -626,7 +627,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-284`](ledger/API/API-284.md) Clé d'accès déjà enregistrée : un code d'erreur à elle — 2026-12-19
 - [x] [`API-283`](ledger/API/API-283.md) Karoo : une requête sans réponse laisse la synchro « en cours » pour toujours — 2026-12-18
 - [x] [`API-282`](ledger/API/API-282.md) Montées vers une station ou un village, et versant d'une montée — en partie, le reste est ouvert
-- [x] [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet) — en partie, le reste est ouvert
+- [x] [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet) — 2026-12-19
 - [x] [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins — 2026-12-16
 - [x] [`API-279`](ledger/API/API-279.md) Un bloc de permissions d'équipe qui reflète le scope — 2026-12-15
 - [x] [`API-278`](ledger/API/API-278.md) Contrat : le scope de chaque opération (x-oauth-scope) — 2026-12-17
