@@ -66,7 +66,7 @@ trois passages (50407714448, 50461863078 : 111 verts et 2 échecs, 50464983567 :
   `calendar_trip`, `team_reports`, `post_editor`, `ride_climbs`, ainsi que `route_retouch` et `route_generator`, où la
   personne non plus ne voit pas le message (`MOB-280`). `scrolledTo`
   (`patrol_test/modules/module.dart`) cherche maintenant aussi vers le haut.
-- **Une lecture trop tôt** : `routes_visibility`, `route_climbs`, et `rich_editor_table`, qui montre un vrai défaut de
+- **Une lecture trop tôt** : `routes_visibility`, `team_tags_filter`, `route_climbs`, et `rich_editor_table`, qui montre un vrai défaut de
   l'app (`MOB-279`).
 - **Maven Central** refuse des téléchargements aux adresses de GitHub (429) : au moins un lot non compilé dans quatre
   passages. Gradle ne lui demande plus le moteur de Flutter (`mobile/android/build.gradle.kts`), et le workflow lit la

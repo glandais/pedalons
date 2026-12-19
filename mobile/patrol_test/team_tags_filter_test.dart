@@ -59,7 +59,9 @@ void main() {
 
       await modules.routes.filterByTag(tagAId);
       await modules.routes.waitUntilNotListed(secondSlug);
-      expect(modules.routes.isListed(firstSlug), isTrue);
+      // Both are gone while the list loads again.
+      await modules.routes.waitUntilListed(firstSlug);
+      expect(modules.routes.isListed(secondSlug), isFalse);
     },
   );
 }
