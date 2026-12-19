@@ -1,5 +1,5 @@
 /**
- * What the caller may create in this team, or change of it, computed by the server from the caller's role in the team and the scopes of the token: an application's token that lacks the scope of the matching endpoint gets false, whatever the role. A scope never grants a right the role does not hold. A creation flag is false when its module is off, for a platform admin too (stricter than the server, which lets a platform admin create content its listings then hide). Always present; all false for an anonymous caller or a non-member.
+ * What the caller may create in this team, or change of it, computed by the server from the caller's role in the team and the scopes of the token: an application's token that lacks the scope of the matching endpoint gets false, whatever the role. A scope never grants a right the role does not hold. A creation flag is false when its module is off, for a platform admin too, as the server refuses the creation to everyone. Always present; all false for an anonymous caller or a non-member.
  */
 export interface TeamPermissionsDto {
   /** Whether the caller may create a ride (POST /teams/{slug}/rides): an organizer or a platform admin, rides and routes on, scope content. */

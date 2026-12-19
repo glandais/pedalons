@@ -19,7 +19,7 @@ mixin _$UserPreferencesRequest {
 /// Preferred unit system. Omit or send null to leave it unchanged.
  String? get unitSystem;/// Preferred colour scheme. Omit or send null to leave it unchanged.
  String? get theme;/// Preferred language as a BCP-47 tag ('fr', 'en', 'fr-CA'). Omit or send null to leave it unchanged. Not validated against the set of translations the app ships: a client asking for a language nobody has translated yet falls back on its own, which is better than a 400 the day a translation lands.
- String? get language;/// Preferred IANA timezone (e.g. 'Europe/Paris'). Omit or send null to leave it unchanged. Validated against the JDK's own timezone database, not a regex.
+ String? get language;/// Preferred IANA timezone (e.g. 'Europe/Paris'). Omit or send null to leave it unchanged; send an empty string to clear it (back to the device's zone). Validated against the JDK's own timezone database, not a regex.
  String? get timezone;/// Whether team members may reach you through the classified-ad relay. Omit or send null to leave it unchanged. Setting it to false stops the relay from delivering to you; your ads stay visible, they simply stop being answerable.
  bool? get contactableByMembers;
 /// Create a copy of UserPreferencesRequest
@@ -233,7 +233,7 @@ class _UserPreferencesRequest implements UserPreferencesRequest {
 @override final  String? theme;
 /// Preferred language as a BCP-47 tag ('fr', 'en', 'fr-CA'). Omit or send null to leave it unchanged. Not validated against the set of translations the app ships: a client asking for a language nobody has translated yet falls back on its own, which is better than a 400 the day a translation lands.
 @override final  String? language;
-/// Preferred IANA timezone (e.g. 'Europe/Paris'). Omit or send null to leave it unchanged. Validated against the JDK's own timezone database, not a regex.
+/// Preferred IANA timezone (e.g. 'Europe/Paris'). Omit or send null to leave it unchanged; send an empty string to clear it (back to the device's zone). Validated against the JDK's own timezone database, not a regex.
 @override final  String? timezone;
 /// Whether team members may reach you through the classified-ad relay. Omit or send null to leave it unchanged. Setting it to false stops the relay from delivering to you; your ads stay visible, they simply stop being answerable.
 @override final  bool? contactableByMembers;

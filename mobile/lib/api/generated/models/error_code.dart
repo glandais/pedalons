@@ -32,6 +32,10 @@ enum ErrorCode {
   migratedTeam('MIGRATED_TEAM'),
   @JsonValue('ALREADY_REGISTERED')
   alreadyRegistered('ALREADY_REGISTERED'),
+  @JsonValue('ALREADY_MEMBER')
+  alreadyMember('ALREADY_MEMBER'),
+  @JsonValue('PASSKEY_ALREADY_REGISTERED')
+  passkeyAlreadyRegistered('PASSKEY_ALREADY_REGISTERED'),
   @JsonValue('NOT_REGISTERED')
   notRegistered('NOT_REGISTERED'),
   @JsonValue('INVALID_SLUG')

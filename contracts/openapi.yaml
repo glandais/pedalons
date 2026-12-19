@@ -2354,6 +2354,13 @@ components:
           description: "Rides and trips only: whether the caller may see who takes\
             \ part (names, the participants endpoints). Same rule as canComment. When\
             \ false, only the counts are sent. Absent on the other types."
+        canReport:
+          type: boolean
+          description: "Rides and trips only: whether the caller may report this content\
+            \ — signed in and not its author, the server refusing a report of one's\
+            \ own content with REPORT_SELF. False for an anonymous caller and for\
+            \ an application's token without the participate scope. Never says who\
+            \ the author is. Absent on the other types."
         allowedVisibilities:
           type: array
           items:
@@ -3148,6 +3155,8 @@ components:
       - SOLE_MIGRATED_TEAM_ADMIN
       - MIGRATED_TEAM
       - ALREADY_REGISTERED
+      - ALREADY_MEMBER
+      - PASSKEY_ALREADY_REGISTERED
       - NOT_REGISTERED
       - INVALID_SLUG
       - SLUG_TAKEN
@@ -9943,9 +9952,8 @@ components:
         \ an application's token that lacks the scope of the matching endpoint gets\
         \ false, whatever the role. A scope never grants a right the role does not\
         \ hold. A creation flag is false when its module is off, for a platform admin\
-        \ too (stricter than the server, which lets a platform admin create content\
-        \ its listings then hide). Always present; all false for an anonymous caller\
-        \ or a non-member."
+        \ too, as the server refuses the creation to everyone. Always present; all\
+        \ false for an anonymous caller or a non-member."
       required:
       - canCreateRide
       - canCreateTrip
@@ -11440,8 +11448,9 @@ components:
         timezone:
           type: string
           description: "Preferred IANA timezone (e.g. 'Europe/Paris'). Omit or send\
-            \ null to leave it unchanged. Validated against the JDK's own timezone\
-            \ database, not a regex."
+            \ null to leave it unchanged; send an empty string to clear it (back to\
+            \ the device's zone). Validated against the JDK's own timezone database,\
+            \ not a regex."
           examples:
           - Europe/Paris
           maxLength: 64
@@ -20099,7 +20108,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "409":
-          description: Already a member (ALREADY_REGISTERED)
+          description: Already a member (ALREADY_MEMBER)
           content:
             application/json:
               schema:
@@ -20154,9 +20163,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "409":
-          description: "Already a member (ALREADY_REGISTERED), or the team's tier\
-            \ caps its members and the cap is reached (TEAM_MEMBER_LIMIT_REACHED,\
-            \ with the cap and the member count)"
+          description: "Already a member (ALREADY_MEMBER), or the team's tier caps\
+            \ its members and the cap is reached (TEAM_MEMBER_LIMIT_REACHED, with\
+            \ the cap and the member count)"
           content:
             application/json:
               schema:
@@ -27978,7 +27987,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.16.0
+  version: 21.17.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

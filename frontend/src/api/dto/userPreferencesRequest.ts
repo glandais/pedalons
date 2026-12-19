@@ -17,7 +17,7 @@ export interface UserPreferencesRequest {
    */
   language?: string
   /**
-   * Preferred IANA timezone (e.g. 'Europe/Paris'). Omit or send null to leave it unchanged. Validated against the JDK's own timezone database, not a regex.
+   * Preferred IANA timezone (e.g. 'Europe/Paris'). Omit or send null to leave it unchanged; send an empty string to clear it (back to the device's zone). Validated against the JDK's own timezone database, not a regex.
    * @maxLength 64
    */
   timezone?: string

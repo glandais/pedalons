@@ -22,7 +22,8 @@ mixin _$ContentPermissionsDto {
  bool get indexable;/// Rides and trips only: whether the caller may register — a member of the team (or a platform admin), the entity published. On a detail it is exact about timing too: false once every group of the ride has left or the trip is finished, as the join endpoints answer. On list rows it does not look at timing, so it may be true on a row and false on the detail of the same entity. Never counts capacity: a full group still refuses. Absent on the other types.
  bool? get canRegister;/// Whether the caller may write in the comment thread: a member of the team or a platform admin, whatever the entity's visibility (and, for an application's token, with the participate scope). Reading the thread needs the team membership alone. Absent on the types that carry no comments (team pages, ads).
  bool? get canComment;/// Rides and trips only: whether the caller may see who takes part (names, the participants endpoints). Same rule as canComment. When false, only the counts are sent. Absent on the other types.
- bool? get canSeeParticipants;/// The visibilities this entity may be saved with, in the order of the Visibility enum; an editor hides its selector when there is only one. For a route used by a ride or a trip that is not TEAM (drafts included, deleted ones not), TEAM is left out: saving it as TEAM is refused with INCOMPATIBLE_VISIBILITY. That can leave the list empty, when the team accepts nothing but TEAM any more: the route cannot be saved until those usages go TEAM. Present on a detail only: absent on list rows, on embedded summaries, on the types without a visibility of their own (trip stages) and on the team's about page, whose visibility no endpoint sets. Clients that create read TeamDetailDto.allowedContentVisibilities instead.
+ bool? get canSeeParticipants;/// Rides and trips only: whether the caller may report this content — signed in and not its author, the server refusing a report of one's own content with REPORT_SELF. False for an anonymous caller and for an application's token without the participate scope. Never says who the author is. Absent on the other types.
+ bool? get canReport;/// The visibilities this entity may be saved with, in the order of the Visibility enum; an editor hides its selector when there is only one. For a route used by a ride or a trip that is not TEAM (drafts included, deleted ones not), TEAM is left out: saving it as TEAM is refused with INCOMPATIBLE_VISIBILITY. That can leave the list empty, when the team accepts nothing but TEAM any more: the route cannot be saved until those usages go TEAM. Present on a detail only: absent on list rows, on embedded summaries, on the types without a visibility of their own (trip stages) and on the team's about page, whose visibility no endpoint sets. Clients that create read TeamDetailDto.allowedContentVisibilities instead.
  List<Visibility>? get allowedVisibilities;
 /// Create a copy of ContentPermissionsDto
 /// with the given fields replaced by the non-null parameter values.
@@ -37,20 +38,20 @@ $ContentPermissionsDtoCopyWith<ContentPermissionsDto> get copyWith => _$ContentP
 @override
 bool operator ==(Object other) {
   final _this = this as ContentPermissionsDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContentPermissionsDto&&(identical(other.canEdit, _this.canEdit) || other.canEdit == _this.canEdit)&&(identical(other.canDelete, _this.canDelete) || other.canDelete == _this.canDelete)&&(identical(other.indexable, _this.indexable) || other.indexable == _this.indexable)&&(identical(other.canRegister, _this.canRegister) || other.canRegister == _this.canRegister)&&(identical(other.canComment, _this.canComment) || other.canComment == _this.canComment)&&(identical(other.canSeeParticipants, _this.canSeeParticipants) || other.canSeeParticipants == _this.canSeeParticipants)&&const DeepCollectionEquality().equals(other.allowedVisibilities, _this.allowedVisibilities));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContentPermissionsDto&&(identical(other.canEdit, _this.canEdit) || other.canEdit == _this.canEdit)&&(identical(other.canDelete, _this.canDelete) || other.canDelete == _this.canDelete)&&(identical(other.indexable, _this.indexable) || other.indexable == _this.indexable)&&(identical(other.canRegister, _this.canRegister) || other.canRegister == _this.canRegister)&&(identical(other.canComment, _this.canComment) || other.canComment == _this.canComment)&&(identical(other.canSeeParticipants, _this.canSeeParticipants) || other.canSeeParticipants == _this.canSeeParticipants)&&(identical(other.canReport, _this.canReport) || other.canReport == _this.canReport)&&const DeepCollectionEquality().equals(other.allowedVisibilities, _this.allowedVisibilities));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ContentPermissionsDto;
-  return Object.hash(runtimeType,_this.canEdit,_this.canDelete,_this.indexable,_this.canRegister,_this.canComment,_this.canSeeParticipants,const DeepCollectionEquality().hash(_this.allowedVisibilities));
+  return Object.hash(runtimeType,_this.canEdit,_this.canDelete,_this.indexable,_this.canRegister,_this.canComment,_this.canSeeParticipants,_this.canReport,const DeepCollectionEquality().hash(_this.allowedVisibilities));
 }
 
 @override
 String toString() {
   final _this = this as ContentPermissionsDto;
-  return 'ContentPermissionsDto(canEdit: ${_this.canEdit}, canDelete: ${_this.canDelete}, indexable: ${_this.indexable}, canRegister: ${_this.canRegister}, canComment: ${_this.canComment}, canSeeParticipants: ${_this.canSeeParticipants}, allowedVisibilities: ${_this.allowedVisibilities})';
+  return 'ContentPermissionsDto(canEdit: ${_this.canEdit}, canDelete: ${_this.canDelete}, indexable: ${_this.indexable}, canRegister: ${_this.canRegister}, canComment: ${_this.canComment}, canSeeParticipants: ${_this.canSeeParticipants}, canReport: ${_this.canReport}, allowedVisibilities: ${_this.allowedVisibilities})';
 }
 
 
@@ -61,7 +62,7 @@ abstract mixin class $ContentPermissionsDtoCopyWith<$Res>  {
   factory $ContentPermissionsDtoCopyWith(ContentPermissionsDto value, $Res Function(ContentPermissionsDto) _then) = _$ContentPermissionsDtoCopyWithImpl;
 @useResult
 $Res call({
- bool canEdit, bool canDelete, bool indexable, bool? canRegister, bool? canComment, bool? canSeeParticipants, List<Visibility>? allowedVisibilities
+ bool canEdit, bool canDelete, bool indexable, bool? canRegister, bool? canComment, bool? canSeeParticipants, bool? canReport, List<Visibility>? allowedVisibilities
 });
 
 
@@ -78,7 +79,7 @@ class _$ContentPermissionsDtoCopyWithImpl<$Res>
 
 /// Create a copy of ContentPermissionsDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? canEdit = null,Object? canDelete = null,Object? indexable = null,Object? canRegister = freezed,Object? canComment = freezed,Object? canSeeParticipants = freezed,Object? allowedVisibilities = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? canEdit = null,Object? canDelete = null,Object? indexable = null,Object? canRegister = freezed,Object? canComment = freezed,Object? canSeeParticipants = freezed,Object? canReport = freezed,Object? allowedVisibilities = freezed,}) {
   return _then(ContentPermissionsDto(
 canEdit: null == canEdit ? _self.canEdit : canEdit // ignore: cast_nullable_to_non_nullable
 as bool,canDelete: null == canDelete ? _self.canDelete : canDelete // ignore: cast_nullable_to_non_nullable
@@ -86,6 +87,7 @@ as bool,indexable: null == indexable ? _self.indexable : indexable // ignore: ca
 as bool,canRegister: freezed == canRegister ? _self.canRegister : canRegister // ignore: cast_nullable_to_non_nullable
 as bool?,canComment: freezed == canComment ? _self.canComment : canComment // ignore: cast_nullable_to_non_nullable
 as bool?,canSeeParticipants: freezed == canSeeParticipants ? _self.canSeeParticipants : canSeeParticipants // ignore: cast_nullable_to_non_nullable
+as bool?,canReport: freezed == canReport ? _self.canReport : canReport // ignore: cast_nullable_to_non_nullable
 as bool?,allowedVisibilities: freezed == allowedVisibilities ? _self.allowedVisibilities : allowedVisibilities // ignore: cast_nullable_to_non_nullable
 as List<Visibility>?,
   ));
@@ -172,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool canEdit,  bool canDelete,  bool indexable,  bool? canRegister,  bool? canComment,  bool? canSeeParticipants,  List<Visibility>? allowedVisibilities)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool canEdit,  bool canDelete,  bool indexable,  bool? canRegister,  bool? canComment,  bool? canSeeParticipants,  bool? canReport,  List<Visibility>? allowedVisibilities)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ContentPermissionsDto() when $default != null:
-return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,_that.canComment,_that.canSeeParticipants,_that.allowedVisibilities);case _:
+return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,_that.canComment,_that.canSeeParticipants,_that.canReport,_that.allowedVisibilities);case _:
   return orElse();
 
 }
@@ -193,10 +195,10 @@ return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool canEdit,  bool canDelete,  bool indexable,  bool? canRegister,  bool? canComment,  bool? canSeeParticipants,  List<Visibility>? allowedVisibilities)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool canEdit,  bool canDelete,  bool indexable,  bool? canRegister,  bool? canComment,  bool? canSeeParticipants,  bool? canReport,  List<Visibility>? allowedVisibilities)  $default,) {final _that = this;
 switch (_that) {
 case _ContentPermissionsDto():
-return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,_that.canComment,_that.canSeeParticipants,_that.allowedVisibilities);case _:
+return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,_that.canComment,_that.canSeeParticipants,_that.canReport,_that.allowedVisibilities);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +215,10 @@ return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool canEdit,  bool canDelete,  bool indexable,  bool? canRegister,  bool? canComment,  bool? canSeeParticipants,  List<Visibility>? allowedVisibilities)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool canEdit,  bool canDelete,  bool indexable,  bool? canRegister,  bool? canComment,  bool? canSeeParticipants,  bool? canReport,  List<Visibility>? allowedVisibilities)?  $default,) {final _that = this;
 switch (_that) {
 case _ContentPermissionsDto() when $default != null:
-return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,_that.canComment,_that.canSeeParticipants,_that.allowedVisibilities);case _:
+return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,_that.canComment,_that.canSeeParticipants,_that.canReport,_that.allowedVisibilities);case _:
   return null;
 
 }
@@ -228,7 +230,7 @@ return $default(_that.canEdit,_that.canDelete,_that.indexable,_that.canRegister,
 @JsonSerializable()
 
 class _ContentPermissionsDto implements ContentPermissionsDto {
-  const _ContentPermissionsDto({required this.canEdit, required this.canDelete, required this.indexable, this.canRegister, this.canComment, this.canSeeParticipants,  List<Visibility>? allowedVisibilities}): _allowedVisibilities = allowedVisibilities;
+  const _ContentPermissionsDto({required this.canEdit, required this.canDelete, required this.indexable, this.canRegister, this.canComment, this.canSeeParticipants, this.canReport,  List<Visibility>? allowedVisibilities}): _allowedVisibilities = allowedVisibilities;
   factory _ContentPermissionsDto.fromJson(Map<String, dynamic> json) => _$ContentPermissionsDtoFromJson(json);
 
 /// Whether the caller may edit this entity (the update endpoints would accept it). For a trip stage, whether they may edit its trip, which a stage is written through. For the team's about page, whether they may edit it through the team update, the only way it is written.
@@ -243,6 +245,8 @@ class _ContentPermissionsDto implements ContentPermissionsDto {
 @override final  bool? canComment;
 /// Rides and trips only: whether the caller may see who takes part (names, the participants endpoints). Same rule as canComment. When false, only the counts are sent. Absent on the other types.
 @override final  bool? canSeeParticipants;
+/// Rides and trips only: whether the caller may report this content — signed in and not its author, the server refusing a report of one's own content with REPORT_SELF. False for an anonymous caller and for an application's token without the participate scope. Never says who the author is. Absent on the other types.
+@override final  bool? canReport;
 /// The visibilities this entity may be saved with, in the order of the Visibility enum; an editor hides its selector when there is only one. For a route used by a ride or a trip that is not TEAM (drafts included, deleted ones not), TEAM is left out: saving it as TEAM is refused with INCOMPATIBLE_VISIBILITY. That can leave the list empty, when the team accepts nothing but TEAM any more: the route cannot be saved until those usages go TEAM. Present on a detail only: absent on list rows, on embedded summaries, on the types without a visibility of their own (trip stages) and on the team's about page, whose visibility no endpoint sets. Clients that create read TeamDetailDto.allowedContentVisibilities instead.
  final  List<Visibility>? _allowedVisibilities;
 /// The visibilities this entity may be saved with, in the order of the Visibility enum; an editor hides its selector when there is only one. For a route used by a ride or a trip that is not TEAM (drafts included, deleted ones not), TEAM is left out: saving it as TEAM is refused with INCOMPATIBLE_VISIBILITY. That can leave the list empty, when the team accepts nothing but TEAM any more: the route cannot be saved until those usages go TEAM. Present on a detail only: absent on list rows, on embedded summaries, on the types without a visibility of their own (trip stages) and on the team's about page, whose visibility no endpoint sets. Clients that create read TeamDetailDto.allowedContentVisibilities instead.
@@ -268,18 +272,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContentPermissionsDto&&(identical(other.canEdit, canEdit) || other.canEdit == canEdit)&&(identical(other.canDelete, canDelete) || other.canDelete == canDelete)&&(identical(other.indexable, indexable) || other.indexable == indexable)&&(identical(other.canRegister, canRegister) || other.canRegister == canRegister)&&(identical(other.canComment, canComment) || other.canComment == canComment)&&(identical(other.canSeeParticipants, canSeeParticipants) || other.canSeeParticipants == canSeeParticipants)&&const DeepCollectionEquality().equals(other.allowedVisibilities, _allowedVisibilities));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContentPermissionsDto&&(identical(other.canEdit, canEdit) || other.canEdit == canEdit)&&(identical(other.canDelete, canDelete) || other.canDelete == canDelete)&&(identical(other.indexable, indexable) || other.indexable == indexable)&&(identical(other.canRegister, canRegister) || other.canRegister == canRegister)&&(identical(other.canComment, canComment) || other.canComment == canComment)&&(identical(other.canSeeParticipants, canSeeParticipants) || other.canSeeParticipants == canSeeParticipants)&&(identical(other.canReport, canReport) || other.canReport == canReport)&&const DeepCollectionEquality().equals(other.allowedVisibilities, _allowedVisibilities));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,canEdit,canDelete,indexable,canRegister,canComment,canSeeParticipants,const DeepCollectionEquality().hash(_allowedVisibilities));
+    return Object.hash(runtimeType,canEdit,canDelete,indexable,canRegister,canComment,canSeeParticipants,canReport,const DeepCollectionEquality().hash(_allowedVisibilities));
 }
 
 @override
 String toString() {
-    return 'ContentPermissionsDto(canEdit: $canEdit, canDelete: $canDelete, indexable: $indexable, canRegister: $canRegister, canComment: $canComment, canSeeParticipants: $canSeeParticipants, allowedVisibilities: $allowedVisibilities)';
+    return 'ContentPermissionsDto(canEdit: $canEdit, canDelete: $canDelete, indexable: $indexable, canRegister: $canRegister, canComment: $canComment, canSeeParticipants: $canSeeParticipants, canReport: $canReport, allowedVisibilities: $allowedVisibilities)';
 }
 
 
@@ -290,7 +294,7 @@ abstract mixin class _$ContentPermissionsDtoCopyWith<$Res> implements $ContentPe
   factory _$ContentPermissionsDtoCopyWith(_ContentPermissionsDto value, $Res Function(_ContentPermissionsDto) _then) = __$ContentPermissionsDtoCopyWithImpl;
 @override @useResult
 $Res call({
- bool canEdit, bool canDelete, bool indexable, bool? canRegister, bool? canComment, bool? canSeeParticipants, List<Visibility>? allowedVisibilities
+ bool canEdit, bool canDelete, bool indexable, bool? canRegister, bool? canComment, bool? canSeeParticipants, bool? canReport, List<Visibility>? allowedVisibilities
 });
 
 
@@ -307,7 +311,7 @@ class __$ContentPermissionsDtoCopyWithImpl<$Res>
 
 /// Create a copy of ContentPermissionsDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? canEdit = null,Object? canDelete = null,Object? indexable = null,Object? canRegister = freezed,Object? canComment = freezed,Object? canSeeParticipants = freezed,Object? allowedVisibilities = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? canEdit = null,Object? canDelete = null,Object? indexable = null,Object? canRegister = freezed,Object? canComment = freezed,Object? canSeeParticipants = freezed,Object? canReport = freezed,Object? allowedVisibilities = freezed,}) {
   return _then(_ContentPermissionsDto(
 canEdit: null == canEdit ? _self.canEdit : canEdit // ignore: cast_nullable_to_non_nullable
 as bool,canDelete: null == canDelete ? _self.canDelete : canDelete // ignore: cast_nullable_to_non_nullable
@@ -315,6 +319,7 @@ as bool,indexable: null == indexable ? _self.indexable : indexable // ignore: ca
 as bool,canRegister: freezed == canRegister ? _self.canRegister : canRegister // ignore: cast_nullable_to_non_nullable
 as bool?,canComment: freezed == canComment ? _self.canComment : canComment // ignore: cast_nullable_to_non_nullable
 as bool?,canSeeParticipants: freezed == canSeeParticipants ? _self.canSeeParticipants : canSeeParticipants // ignore: cast_nullable_to_non_nullable
+as bool?,canReport: freezed == canReport ? _self.canReport : canReport // ignore: cast_nullable_to_non_nullable
 as bool?,allowedVisibilities: freezed == allowedVisibilities ? _self._allowedVisibilities : allowedVisibilities // ignore: cast_nullable_to_non_nullable
 as List<Visibility>?,
   ));

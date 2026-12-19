@@ -800,6 +800,12 @@ export const CreatePageResponse = zod
           .describe(
             'Rides and trips only: whether the caller may see who takes part (names, the participants endpoints). Same rule as canComment. When false, only the counts are sent. Absent on the other types.'
           ),
+        canReport: zod
+          .boolean()
+          .optional()
+          .describe(
+            "Rides and trips only: whether the caller may report this content — signed in and not its author, the server refusing a report of one's own content with REPORT_SELF. False for an anonymous caller and for an application's token without the participate scope. Never says who the author is. Absent on the other types."
+          ),
         allowedVisibilities: zod
           .array(zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']))
           .optional()
@@ -1625,6 +1631,12 @@ export const UpdatePageResponse = zod
           .describe(
             'Rides and trips only: whether the caller may see who takes part (names, the participants endpoints). Same rule as canComment. When false, only the counts are sent. Absent on the other types.'
           ),
+        canReport: zod
+          .boolean()
+          .optional()
+          .describe(
+            "Rides and trips only: whether the caller may report this content — signed in and not its author, the server refusing a report of one's own content with REPORT_SELF. False for an anonymous caller and for an application's token without the participate scope. Never says who the author is. Absent on the other types."
+          ),
         allowedVisibilities: zod
           .array(zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']))
           .optional()
@@ -2056,6 +2068,12 @@ export const GetPageResponse = zod
           .optional()
           .describe(
             'Rides and trips only: whether the caller may see who takes part (names, the participants endpoints). Same rule as canComment. When false, only the counts are sent. Absent on the other types.'
+          ),
+        canReport: zod
+          .boolean()
+          .optional()
+          .describe(
+            "Rides and trips only: whether the caller may report this content — signed in and not its author, the server refusing a report of one's own content with REPORT_SELF. False for an anonymous caller and for an application's token without the participate scope. Never says who the author is. Absent on the other types."
           ),
         allowedVisibilities: zod
           .array(zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']))
@@ -2525,6 +2543,12 @@ export const ChangePageSlugResponse = zod
           .describe(
             'Rides and trips only: whether the caller may see who takes part (names, the participants endpoints). Same rule as canComment. When false, only the counts are sent. Absent on the other types.'
           ),
+        canReport: zod
+          .boolean()
+          .optional()
+          .describe(
+            "Rides and trips only: whether the caller may report this content — signed in and not its author, the server refusing a report of one's own content with REPORT_SELF. False for an anonymous caller and for an application's token without the participate scope. Never says who the author is. Absent on the other types."
+          ),
         allowedVisibilities: zod
           .array(zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']))
           .optional()
@@ -2956,6 +2980,12 @@ export const UndeletePageResponse = zod
           .optional()
           .describe(
             'Rides and trips only: whether the caller may see who takes part (names, the participants endpoints). Same rule as canComment. When false, only the counts are sent. Absent on the other types.'
+          ),
+        canReport: zod
+          .boolean()
+          .optional()
+          .describe(
+            "Rides and trips only: whether the caller may report this content — signed in and not its author, the server refusing a report of one's own content with REPORT_SELF. False for an anonymous caller and for an application's token without the participate scope. Never says who the author is. Absent on the other types."
           ),
         allowedVisibilities: zod
           .array(zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']))

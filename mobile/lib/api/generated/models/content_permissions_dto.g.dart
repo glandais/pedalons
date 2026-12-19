@@ -15,6 +15,7 @@ _ContentPermissionsDto _$ContentPermissionsDtoFromJson(
   canRegister: json['canRegister'] as bool?,
   canComment: json['canComment'] as bool?,
   canSeeParticipants: json['canSeeParticipants'] as bool?,
+  canReport: json['canReport'] as bool?,
   allowedVisibilities: (json['allowedVisibilities'] as List<dynamic>?)
       ?.map((e) => Visibility.fromJson(e as String))
       .toList(),
@@ -29,6 +30,7 @@ Map<String, dynamic> _$ContentPermissionsDtoToJson(
   'canRegister': instance.canRegister,
   'canComment': instance.canComment,
   'canSeeParticipants': instance.canSeeParticipants,
+  'canReport': instance.canReport,
   'allowedVisibilities': instance.allowedVisibilities
       ?.map((e) => e.toJson())
       .toList(),
