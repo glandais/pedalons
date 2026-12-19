@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1036 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
+Index des **1037 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1009,7 +1009,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`SEC-50`](ledger/SEC/SEC-50.md) La désactivation d'un domaine ne s'applique pas à tous les chemins de résolution — 2026-12-08
 - [x] [`SEC-49`](ledger/SEC/SEC-49.md) Un quota d'envoi suit le motif compter-puis-insérer (même famille que `SEC-35` et `SEC-39`) — 2026-12-07
 - [x] [`SEC-48`](ledger/SEC/SEC-48.md) Un appel facturé à un fournisseur n'avait pas de quota par compte — 2026-12-07
-- [x] [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé — en partie, le reste est ouvert
+- [x] [`SEC-47`](ledger/SEC/SEC-47.md) Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé — 2026-12-20
 - [x] [`SEC-46`](ledger/SEC/SEC-46.md) Un chemin d'envoi de trace échappe à la borne de taille posée par `SEC-6` — 2026-12-08
 - [x] [`SEC-45`](ledger/SEC/SEC-45.md) Une bibliothèque d'analyse de fichiers de trace n'est pas protégée contre l'expansion d'entités — 2026-12-08
 - [x] [`SEC-44`](ledger/SEC/SEC-44.md) Une entrée pré-authentification n'est pas bornée en mémoire avant validation — 2026-12-07

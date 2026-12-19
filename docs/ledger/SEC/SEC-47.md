@@ -1,35 +1,11 @@
 ---
 id: SEC-47
 title: "Un retour de connexion à un service tiers n'est pas lié au navigateur qui l'a lancé"
-status: open
-kind: recette
-priority: P1
+status: done
 e2e: none
-recette: browser:todo android:todo ios:todo
-verified: 2026-12-19
+recette: browser:done android:done ios:done
+done: 2026-12-20
 ---
-
-## Reste à faire
-
-Le code est écrit. Restent le déploiement et la recette, avec un vrai compte chez un fournisseur :
-
-- **Publier l'app en même temps que le backend.** Les versions déjà installées ne pourront plus
-  connecter de service GPS (retour « connexion échouée ») ; les connexions existantes ne changent pas.
-  Côté app, c'est fait sur iOS : la 1.3.5 (139), construite le 2026-12-18 avec ce correctif, est sur l'App Store ; sur
-  Android elle n'est qu'en test fermé (constaté le 2026-12-19), sa sortie en production sur Google Play reste à faire.
-- **Site** : connecter Garmin ou Hammerhead depuis le profil, puis Hammerhead depuis `/karoo`.
-- **Android et iOS** : les deux mêmes parcours depuis l'app. Le navigateur doit rouvrir l'app, seul ou
-  par le bouton « Ouvrir l'application », sur la page de départ avec le service connecté. Essayer
-  aussi un refus chez le fournisseur, et l'app fermée pendant l'autorisation.
-
-Vu le 9 décembre 2026, pendant la recette d'`API-63`, contre la prod (`18.6.2`) :
-
-- sur le site, depuis un ordinateur, Hammerhead depuis `/karoo` ;
-- sur iOS (app `1.3.4`), Hammerhead depuis l'étape « associer Hammerhead » de la connexion d'un Karoo,
-  avec un refus puis une acceptation. Safari propose de rouvrir l'app, qui termine la connexion.
-
-Restent : le site depuis le profil, iOS depuis le profil et avec l'app fermée pendant l'autorisation,
-et tout Android.
 
 ## Livré
 
@@ -54,6 +30,20 @@ Correctif du 7 décembre 2026 (contrat `18.1.0`, migration `V112`) :
   connexion.
 
 Tests : `GpsConnectBindingResourceTest` et `gps_oauth_return_test.dart`.
+
+Recette contre la prod, avec de vrais comptes :
+
+- **9 décembre 2026** (`18.6.2`), pendant celle d'`API-63` : Hammerhead depuis `/karoo` sur le site, et
+  depuis l'étape Hammerhead d'un Karoo sur iOS (app `1.3.4`), refus puis acceptation.
+- **20 décembre 2026** (`21.20.0`), faite par le propriétaire, connexions suivies dans les logs : Garmin
+  depuis le profil du site ; sur le site encore, un lien d'autorisation Hammerhead ouvert dans une
+  fenêtre privée, qui ne connecte rien ; sur iOS, Hammerhead depuis le profil avec l'app fermée pendant
+  l'autorisation ; sur Android, Wahoo depuis le profil, refus puis acceptation, et Hammerhead depuis
+  `/karoo/hammerhead` avec l'app fermée. Défaut relevé au passage, sans lien avec la faille : `MOB-285`.
+
+Les versions de l'app d'avant le correctif ne peuvent plus connecter de service GPS (retour « connexion
+échouée ») ; leurs connexions existantes ne changent pas. L'app corrigée est sur l'App Store depuis la
+1.3.5 (139) ; sa sortie en production sur Google Play est suivie par `MOB-64`.
 
 À ne pas défaire :
 
