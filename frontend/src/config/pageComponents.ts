@@ -146,8 +146,7 @@ export const pages = {
     () => import('../pages/ridetemplate/EditRideTemplatePage')
   ),
   TripDetailPage: lazyPage('TripDetailPage', () => import('../pages/trip/TripDetailPage')),
-  CreateTripPage: lazyPage('CreateTripPage', () => import('../pages/trip/CreateTripPage')),
-  EditTripPage: lazyPage('EditTripPage', () => import('../pages/trip/EditTripPage')),
+  TripFormPage: lazyPage('TripFormPage', () => import('../pages/trip/TripFormPage')),
   StageFullscreenMapPage: lazyPage(
     'StageFullscreenMapPage',
     () => import('../pages/trip/StageFullscreenMapPage')

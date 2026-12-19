@@ -9,7 +9,7 @@ import {
 
 /**
  * The dates of a trip's form form a series (docs/LEDGER_*.md WEB-361, plan
- * `docs/plans/2026-12-19-feuille-de-voyage.md` §5): the trip leaves with the earliest of its
+ * `docs/plans/archive/2026-12-19-feuille-de-voyage.md` §5): the trip leaves with the earliest of its
  * stages, moving its departure moves them all, and what does not follow is said, never refused.
  *
  * Pure, without React: the app writes the same rule (MOB-281) against the same numbered cases, the

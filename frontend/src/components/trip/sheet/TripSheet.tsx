@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
 import { Box, Button, Group, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
 import { IconPlus } from '@tabler/icons-react'
-import { Status, Visibility } from '@/api/dto'
+import { ErrorCode, Status, Visibility } from '@/api/dto'
 import type {
   PlaceDetailDto,
   RouteDetailDto,
@@ -12,14 +12,18 @@ import type {
   TripDto,
   TripRequest,
 } from '@/api/dto'
-import type { LeaveQuestions } from '@/hooks/useLeaveGuard'
 import { CreateTripBody } from '@/api/zod/trips/trips.zod'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import type { SheetPersistence } from '@/components/common/draft/sheetPersistence'
+import { useDraftSheet } from '@/components/common/draft/useDraftSheet'
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
 import { TagPicker } from '@/components/tag'
 import { VisibilitySelector } from '@/components/visibility/VisibilitySelector'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 import { paths } from '@/config/paths'
 import { defaultMedia } from '@/lib/apiUtils'
+import { carryIds } from '@/lib/carryIds'
+import { departureOfStages } from '@/pages/trip/tripDates'
 import { zodFormValidator } from '@/lib/formUtils'
 import { formatDayMonth } from '@/utils/dateFormat'
 import { addDaysToWallTime, wallTimeToInstant } from '@/utils/wallTime'
@@ -50,20 +54,9 @@ export interface TripSheetProps {
   allowedVisibilities?: Visibility[]
   teamSlug: string
   initialValues: TripRequest
-  /** The trip, once it exists: the routes whose `createdForTripId` is this id were made for it. */
-  tripId?: string
-  /**
-   * Saves the trip as given, its status included: « Enregistrer le brouillon » or « Publier ».
-   * Resolves with the saved trip, undefined when it was refused (and said so).
-   */
-  onSave: (data: TripRequest) => Promise<TripDto | undefined>
-  /** Saved, and the questions about the routes it let go answered: the page may leave. */
-  onSaved: (trip: TripDto) => void
+  /** How the sheet saves (docs/LEDGER_*.md WEB-363): the sheet runs the timing, the page the requests. */
+  persistence: SheetPersistence<TripRequest, TripDto>
   onClose: () => void
-  /** Told whenever the form starts or stops holding unsaved work, for the page's leave guard. */
-  onDirtyChange?: (dirty: boolean) => void
-  /** What to ask when leaving without saving: « Garder ce parcours ? » for the routes just made. */
-  onLeaveQuestions?: (questions: LeaveQuestions) => void
   currentSlug?: string
   onSlugChange?: (newSlug: string) => Promise<void>
   canEditSlug?: boolean
@@ -79,23 +72,19 @@ export interface TripSheetProps {
 /**
  * « La feuille de voyage »: the trip form on one page without tabs — when, the stages with their
  * route beside them, the announcement (docs/LEDGER_*.md WEB-360, plan
- * `docs/plans/2026-12-19-feuille-de-voyage.md` §4). A stage is one day and one route: nothing here
+ * `docs/plans/archive/2026-12-19-feuille-de-voyage.md` §4). A stage is one day and one route: nothing here
  * shares a block between several, as the ride sheet's groups do.
  *
- * The status is not a field: the foot publishes or keeps a draft, cancelling is in the trip page's
- * menu.
+ * The status is not a field: a draft is saved as it goes and published at the foot (WEB-363),
+ * cancelling is in the trip page's menu.
  */
 export function TripSheet({
   team,
   allowedVisibilities,
   teamSlug,
   initialValues: given,
-  tripId,
-  onSave,
-  onSaved,
+  persistence,
   onClose,
-  onDirtyChange,
-  onLeaveQuestions,
   currentSlug,
   onSlugChange,
   canEditSlug = false,
@@ -140,15 +129,9 @@ export function TripSheet({
   const { stageZones, tripZone, placeOf } = derived
   const routeOf = (slug: string | undefined) =>
     slug ? derived.stageRoutesBySlug.get(slug) : undefined
+  const tripId = persistence.entity?.id
   const dates = useTripDates({ form, stageZones, tripZone, recorded: !!timezone })
   const transfers = stageTransfers(stages, placeOf, routeOf)
-
-  // --- Unsaved work, for the foot and the page's guard
-  const [savedSignature] = useState(() => tripSignature(initialValues))
-  const dirty = tripSignature(form.values) !== savedSignature
-  useEffect(() => {
-    onDirtyChange?.(dirty)
-  }, [dirty, onDirtyChange])
 
   // --- The stages, by a key that follows each one when it moves
   const [openStage, setOpenStage] = useState<string | null>(null)
@@ -265,22 +248,6 @@ export function TripSheet({
     setChoosing(null)
   }
 
-  // Leaving without saving: the routes made here and never sent would stay in the library unasked
-  const leaving = useRef({ creation, release, stages })
-  leaving.current = { creation, release, stages }
-  useEffect(() => {
-    const unsent = () => {
-      const here = leaving.current
-      return here.creation
-        .unsentFor(here.stages)
-        .filter((slug) => here.creation.isCreatedHere(slug) && here.creation.canDelete(slug))
-    }
-    onLeaveQuestions?.({
-      pending: () => leaving.current.release.waiting() || unsent().length > 0,
-      run: () => leaving.current.release.askAbout(unsent()),
-    })
-  }, [onLeaveQuestions])
-
   // --- The foot
   const issues = useMemo(() => {
     const result = tripSchema.safeParse(form.values)
@@ -290,30 +257,50 @@ export function TripSheet({
   const invalidStages = new Set(
     issues.filter((issue) => issue.path[0] === 'stages').map((issue) => Number(issue.path[1]))
   )
-  const [saving, setSaving] = useState(false)
-  const save = async (as: Status) => {
-    const values = form.getValues()
-    // The routes made here go with the save: the server marks them as made for this trip
-    const made = creation.unsentFor([...values.stages, values])
-    setSaving(true)
-    try {
-      const trip = await onSave({
-        ...values,
-        status: as,
-        dateTime: dates.savedDeparture,
-        createdRouteSlugs: made.length > 0 ? made : undefined,
-      })
-      if (!trip) return
-      creation.settle(made)
-      // The removal of a route is saved: only now may « Le supprimer » delete it. The page leaves
-      // with the save, and would take the questions with it.
-      await release.confirmSaved([...trip.stages.map((stage) => stage.route?.slug), trip.routeSlug])
-      await release.whenAnswered()
-      onSaved(trip)
-    } finally {
-      setSaving(false)
-    }
-  }
+  // --- Saving: a draft as it goes, a trip already out when asked
+  const life = useDraftSheet<TripRequest, TripDto>({
+    persistence,
+    values: form.values,
+    getValues: () => form.getValues(),
+    valid: issues.length === 0,
+    signature: tripSignature,
+    // With stages, the trip leaves with the earliest of them
+    prepare: (values) => ({
+      ...values,
+      dateTime: departureOfStages(values.stages, stageZones, tripZone) ?? values.dateTime,
+    }),
+    conflictCode: ErrorCode.TRIP_VERSION_CONFLICT,
+    routes: {
+      unsent: (request) => creation.unsentFor([...request.stages, request]),
+      settle: creation.settle,
+      savedBy: (trip) => [...trip.stages.map((stage) => stage.route?.slug), trip.routeSlug],
+      confirmSaved: release.confirmSaved,
+      whenAnswered: release.whenAnswered,
+      askAbout: release.askAbout,
+      // Only what no save ever carried: the saved trip may still name a route the form removed
+      askLeft: (slugs) => release.askAbout(slugs, { withRemoved: false }),
+      named: () => {
+        const values = form.getValues()
+        return [...values.stages.map((stage) => stage.routeSlug), values.routeSlug]
+      },
+      leftBehind: () =>
+        creation
+          .neverSent()
+          .filter((slug) => creation.isCreatedHere(slug) && creation.canDelete(slug)),
+      waiting: () => false,
+    },
+    onStored: (trip, sent) => {
+      // The ids of the stages the server created go back in the form: a stage sent again without
+      // its id would be made again, and the first one deleted with its comments
+      carryIds(sent.stages, trip.stages, form.getValues().stages).forEach((id, index) =>
+        form.setFieldValue(`stages.${index}.id`, id)
+      )
+      dates.settleDeparture()
+    },
+    onClose,
+  })
+  const { autosave, publishing, deleting } = life
+  const renameTrip = life.renaming(onSlugChange)
 
   return (
     // Saved by the foot's buttons, which say what they do: Enter in a field only shows what is missing
@@ -322,7 +309,7 @@ export function TripSheet({
         {/* What is typed while a save is under way would be lost with the page: the fields wait */}
         <Box
           component="fieldset"
-          disabled={saving}
+          disabled={publishing}
           style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
         >
           <Stack gap="xl">
@@ -331,7 +318,9 @@ export function TripSheet({
                 {t('trips.sheet.when.title')}
               </Title>
               <Stack>
+                {/* Leaving the title makes the draft, without waiting for the pause */}
                 <TextInput
+                  onBlurCapture={() => autosave.flushSoon()}
                   label={
                     <>
                       {t('trips.create.form.title.label')}{' '}
@@ -343,11 +332,11 @@ export function TripSheet({
                   placeholder={t('trips.create.form.title.placeholder')}
                   {...form.getInputProps('name')}
                 />
-                {currentSlug && onSlugChange && (
+                {currentSlug && renameTrip && (
                   <SlugEditor
                     currentSlug={currentSlug}
                     baseUrl={paths.trip(teamSlug, '')}
-                    onSlugChange={onSlugChange}
+                    onSlugChange={renameTrip}
                     disabled={!canEditSlug}
                   />
                 )}
@@ -503,7 +492,7 @@ export function TripSheet({
                     onChange={(val) => form.setFieldValue('media', val)}
                     placeholder={t('trips.create.form.description.placeholder')}
                     minHeight="150px"
-                    disabled={saving}
+                    disabled={publishing}
                     ariaLabel={t('form.description')}
                     teamSlug={teamSlug}
                   />
@@ -513,7 +502,7 @@ export function TripSheet({
                   type="TRIP"
                   value={form.values.tagIds}
                   onChange={(ids) => form.setFieldValue('tagIds', ids)}
-                  disabled={saving}
+                  disabled={publishing}
                 />
                 <VisibilitySelector
                   allowed={allowedVisibilities ?? allowedVisibilitiesFor(team, 'trip')}
@@ -521,7 +510,7 @@ export function TripSheet({
                   onChange={(v) => form.setFieldValue('visibility', v)}
                   error={form.errors.visibility}
                   teamPrivate={team.visibility === Visibility.TEAM}
-                  disabled={saving}
+                  disabled={publishing}
                 />
                 {status === Status.DRAFT && (
                   <WallDateTimePicker
@@ -540,24 +529,42 @@ export function TripSheet({
         </Box>
 
         <TripSheetFooter
-          status={status}
-          exists={!!currentSlug}
-          dirty={dirty}
+          mode={persistence.mode}
+          status={persistence.entity?.status ?? status}
+          // Deleting the draft moves its version, which the page reads again while the question
+          // about its routes is on screen: not « modifié ailleurs », this very deletion.
+          state={deleting && autosave.state.kind === 'conflict' ? { kind: 'idle' } : autosave.state}
+          dirty={autosave.dirty}
           valid={issues.length === 0}
           nameMissing={!form.values.name.trim()}
+          exists={!!persistence.entity}
           outOfOrder={dates.outOfOrder}
           stagesWithoutRoute={stages.filter((stage) => !stage.routeSlug).length}
-          busy={saving}
-          // A route being made aims at a stage: the save would leave without it
+          busy={publishing || deleting}
+          // A route being made aims at a stage: the publication would leave without it
           disabled={creation.pending !== null}
-          onSave={(as) => void save(as)}
+          onPublish={() => void life.publish()}
           onDiscard={() => {
             form.reset()
             form.clearErrors()
             dates.reset()
             setOpenStage(null)
           }}
-          onClose={onClose}
+          onDeleteDraft={() => life.setConfirmingDelete(true)}
+          onReload={persistence.onReload}
+          onRetry={autosave.retry}
+          onClose={() => void life.close()}
+        />
+        <ConfirmDialog
+          testId="sheet-delete-dialog"
+          isOpen={life.confirmingDelete}
+          onClose={() => !deleting && life.setConfirmingDelete(false)}
+          onConfirm={() => void life.deleteDraft()}
+          title={t('rides.sheet.footer.deleteDraft')}
+          message={t('rides.sheet.footer.deleteConfirm')}
+          confirmText={t('actions.delete')}
+          variant="danger"
+          isLoading={deleting}
         />
       </Stack>
 

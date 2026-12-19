@@ -24,7 +24,7 @@ import { hydrated, toasts } from './support/ui'
 
 /**
  * A stage's route, chosen or made in the panel of the ride sheet (ledger WEB-362, plan
- * docs/plans/2026-12-19-feuille-de-voyage.md §6.1) : from where the stage leaves to its finish, named
+ * docs/plans/archive/2026-12-19-feuille-de-voyage.md §6.1) : from where the stage leaves to its finish, named
  * after the trip and the stage, marked as made for the trip (API-301). The generator and the retouch are
  * answered by the page (the e2e engine has no graph); the lists, the creations and the saves are the
  * backend's own.

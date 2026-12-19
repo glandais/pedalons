@@ -82,7 +82,8 @@ export function tripSignature(values: TripRequest): string {
   return JSON.stringify({
     ...values,
     media: media(values.media),
-    stages: values.stages.map((stage) => ({ ...stage, media: media(stage.media) })),
+    // The ids a save hands back are no change of their own (`carryIds`)
+    stages: values.stages.map((stage) => ({ ...stage, id: undefined, media: media(stage.media) })),
   })
 }
 

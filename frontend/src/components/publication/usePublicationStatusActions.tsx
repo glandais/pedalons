@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
-import { Status, type RideDto, type TripDto } from '@/api/dto'
+import { ErrorCode, Status, type RideDto, type TripDto } from '@/api/dto'
 import {
   getGetRideQueryKey,
   useDeleteRide,
@@ -22,6 +22,7 @@ import { getListPublicationsQueryKey } from '@/api/endpoints/publications/public
 import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { paths } from '@/config/paths'
+import { apiErrorCode } from '@/lib/apiError'
 import { invalidateRideWeather } from '@/pages/ride/rideDetailData'
 import { rideStatusRequest } from '@/pages/ride/rideFormData'
 import { invalidateTripWeather } from '@/pages/trip/tripDetailData'
@@ -119,8 +120,15 @@ export function usePublicationStatusActions(
       aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug, route.slug))
       done(message)()
     }
-    const onError = (error: unknown) =>
-      alignment.offer(error, (routes) => changeStatus(status, message, routes))
+    const onError = (error: unknown) => {
+      if (alignment.offer(error, (routes) => changeStatus(status, message, routes))) return
+      // Saved by someone else at the same moment: the API's toast leaves this one to the caller
+      const code = apiErrorCode(error)
+      if (code === ErrorCode.RIDE_VERSION_CONFLICT || code === ErrorCode.TRIP_VERSION_CONFLICT) {
+        notifications.show({ message: t(`errors.api.${code}`), color: 'red' })
+        invalidate()
+      }
+    }
     const alignVisibility = aligned ? true : undefined
     if (!publication) return
     if (publication.kind === 'ride') {

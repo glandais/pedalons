@@ -60,8 +60,9 @@ export function isNetworkError(error: unknown): boolean {
  * is in the way — so the mutator's generic toast stays quiet for them (`axiosMutator`). Every call
  * that can receive one must handle it: the ride and trip editors and their status actions, the
  * restore of a ride or a trip, the permanent deletion of a route (`ROUTE_IN_USE`, listed by
- * `useRouteInUseRefusal`), the route editor (docs/LEDGER_*.md WEB-166). A ride saved over another save (`RIDE_VERSION_CONFLICT`) is told by the
- * sheet's foot, or by the previous editor's dialog (WEB-262). A spent planner quota
+ * `useRouteInUseRefusal`), the route editor (docs/LEDGER_*.md WEB-166). A ride or a trip saved over another save (`RIDE_VERSION_CONFLICT`,
+ * `TRIP_VERSION_CONFLICT`) is told by the sheet's foot; a change of status that loses the race says it
+ * itself (`usePublicationStatusActions`). A spent planner quota
  * opens PlannerQuotaModal from every planner call: the route and GPX preview editors, the promotion
  * of a preview, the route calculation (docs/LEDGER_*.md BILL-10). The five `OAUTH_*` codes of the
  * declared applications (docs/LEDGER_*.md API-201, WEB-316) are told by their screen: the consent
@@ -82,4 +83,5 @@ export const CALLER_RENDERED_ERROR_CODES: ReadonlySet<ErrorCode> = new Set([
   ErrorCode.PLANNER_QUOTA_REACHED,
   ErrorCode.RIDE_VERSION_CONFLICT,
   ErrorCode.ROUTE_IN_USE,
+  ErrorCode.TRIP_VERSION_CONFLICT,
 ])

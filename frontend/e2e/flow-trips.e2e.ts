@@ -76,6 +76,28 @@ async function openStage(main: Locator, number: number) {
   return block
 }
 
+/**
+ * The draft the sheet saved by itself (docs/LEDGER_*.md WEB-363), once the server holds what `holds` looks
+ * for: its slug, read off the address, which became the draft's when the title was left.
+ */
+async function savedDraft(
+  page: Page,
+  who: Parameters<typeof fetchTrip>[0],
+  teamSlug: string,
+  holds: (trip: TripDto) => boolean
+) {
+  await expect(page).toHaveURL(/\/voyages\/(?!nouveau)[^/]+\/modifier$/)
+  const slug = new URL(page.url()).pathname.split('/').at(-2)!
+  await expect
+    .poll(async () => {
+      const trip = await fetchTrip(who, teamSlug, slug)
+      return !!trip && holds(trip)
+    })
+    .toBe(true)
+  await expect(page.getByTestId('sheet-footer-state')).toHaveText(/^Enregistré à /)
+  return slug
+}
+
 /** « Retirer l'étape » of an open stage, confirmed. */
 async function removeStage(page: Page, block: Locator) {
   await block.getByRole('button', { name: /^Retirer l'étape/ }).click()
@@ -197,7 +219,7 @@ test('a team admin creates a trip and its two stages with the form; the calendar
   await secondName.fill(second.name)
   await pickDateTime(page, block.getByRole('button', { name: 'Date/Heure' }), second.when)
   await expect(block.getByText('Quel parcours pour cette étape ?')).toBeVisible()
-  await expect(main.getByTestId('trip-footer')).toContainText('1 étape sans parcours')
+  await expect(main.getByTestId('sheet-footer')).toContainText('1 étape sans parcours')
 
   await main.getByRole('button', { name: 'Publier', exact: true }).click()
   await expect(toasts(page).filter({ hasText: 'Voyage publié avec succès' })).toBeVisible()
@@ -386,7 +408,7 @@ test('moving the trip moves its stages; a stage dated before the first brings th
   await expect(main.getByTestId('stage-date-notice')).toContainText(
     "L'étape 2 part avant l'étape 1."
   )
-  await expect(main.getByTestId('trip-footer')).toContainText(
+  await expect(main.getByTestId('sheet-footer')).toContainText(
     "1 étape n'est pas dans l'ordre des dates"
   )
   await main.getByRole('button', { name: 'Publier les modifications' }).click()
@@ -419,7 +441,7 @@ test('leaving the trip form with unsaved work asks first; opening a stage is not
   await page.goto(edit)
   const block = await openStage(main, 1)
   await expect(richText(block)).toBeVisible()
-  await expect(main.getByTestId('trip-footer-state')).toHaveText('Aucune modification')
+  await expect(main.getByTestId('sheet-footer-state')).toHaveText('Aucune modification')
   await close.click()
   await expect(page).toHaveURL(new RegExp(`${tripPath(team.slug, trip.slug)}$`))
 
@@ -427,7 +449,7 @@ test('leaving the trip form with unsaved work asks first; opening a stage is not
   const title = main.getByRole('textbox', { name: 'Titre du voyage' })
   await hydrated(title)
   await title.fill(unique('Autre titre'))
-  await expect(main.getByTestId('trip-footer-state')).toHaveText('Modifications non publiées')
+  await expect(main.getByTestId('sheet-footer-state')).toHaveText('Modifications non publiées')
   await close.click()
   const guard = page.getByRole('dialog', { name: 'Quitter sans enregistrer ?' })
   await guard.getByRole('button', { name: 'Rester' }).click()
@@ -542,12 +564,16 @@ test.describe('publication states', () => {
     const title = main.getByRole('textbox', { name: 'Titre du voyage' })
     await hydrated(title)
     await title.fill(tripName)
+    const stageName = unique('Étape')
     const block = await openStage(main, 1)
-    await block.getByRole('textbox', { name: "Nom de l'étape" }).fill(unique('Étape'))
-    await main.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
-    await expect(toasts(page).filter({ hasText: 'Voyage créé avec succès' })).toBeVisible()
-    await expect(page).toHaveURL(/\/voyages\/(?!nouveau)[^/]+$/)
-    const tripSlug = new URL(page.url()).pathname.split('/').pop()!
+    await block.getByRole('textbox', { name: "Nom de l'étape" }).fill(stageName)
+    const tripSlug = await savedDraft(
+      page,
+      teamAdmin,
+      team.slug,
+      (trip) => trip.stages[0].name === stageName
+    )
+    await page.goto(tripPath(team.slug, tripSlug))
     await expect(main.getByRole('heading', { level: 1, name: tripName })).toBeVisible()
     await expect(main.getByText('Brouillon', { exact: true })).toBeVisible()
     expect((await fetchTrip(teamAdmin, team.slug, tripSlug))?.status).toBe('DRAFT')
@@ -593,6 +619,8 @@ test.describe('publication states', () => {
     const publishOn = parisDaysAhead(1, 7, 15)
     const main = page.getByRole('main')
 
+    let tripSlug = ''
+
     await test.step('the team admin schedules a draft in the form', async () => {
       await signIn(page.context(), teamAdmin)
       await page.goto(tripNewPath(team.slug))
@@ -605,13 +633,17 @@ test.describe('publication states', () => {
         main.getByRole('button', { name: 'Publication programmée' }),
         publishOn
       )
+      const stageName = unique('Étape')
       const block = await openStage(main, 1)
-      await block.getByRole('textbox', { name: "Nom de l'étape" }).fill(unique('Étape'))
-      await main.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
-      await expect(toasts(page).filter({ hasText: 'Voyage créé avec succès' })).toBeVisible()
-      await expect(page).toHaveURL(/\/voyages\/(?!nouveau)[^/]+$/)
+      await block.getByRole('textbox', { name: "Nom de l'étape" }).fill(stageName)
+      tripSlug = await savedDraft(
+        page,
+        teamAdmin,
+        team.slug,
+        (trip) => trip.stages[0].name === stageName && !!trip.publishAt
+      )
+      await page.goto(tripPath(team.slug, tripSlug))
     })
-    const tripSlug = new URL(page.url()).pathname.split('/').pop()!
 
     await test.step('before the date: a draft that says when, hidden from members', async () => {
       await expect(main.getByRole('heading', { level: 1, name: tripName })).toBeVisible()

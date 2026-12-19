@@ -8,8 +8,8 @@ import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
 import type { QueryClient } from '@tanstack/react-query'
 
 /**
- * The one description of what `CreateTripPage` and `EditTripPage` read, consumed two ways: the
- * pages call {@link useCreateTripFormData} / {@link useEditTripFormData} for the query results,
+ * The one description of what `TripFormPage` reads, consumed two ways: the
+ * page calls {@link useEditTripFormData} for the query results,
  * the `trip-new` and `trip-edit` routes in `routes.config.ts` call {@link prefetchCreateTripForm} /
  * {@link prefetchEditTripForm} for the same data server-side. Describing it twice is what this file exists to prevent: a divergence
  * doesn't break anything visibly, it just yields a different query key, so the client refetches
@@ -28,16 +28,7 @@ import type { QueryClient } from '@tanstack/react-query'
  */
 
 /**
- * Every query `CreateTripPage` itself owns, returned as the raw query result so the page keeps
- * reading `.data` / `.isLoading` directly.
- */
-export function useCreateTripFormData(teamSlug?: string) {
-  const team = useGetTeam(teamSlug!, { query: { enabled: !!teamSlug } })
-  return { team }
-}
-
-/**
- * Every query `EditTripPage` itself owns, returned as the raw query results so the page keeps
+ * The team, and the trip to edit when there is one, as the raw query results so the page keeps
  * reading `.data` / `.isLoading` directly.
  */
 export function useEditTripFormData(teamSlug?: string, tripSlug?: string) {
@@ -54,7 +45,7 @@ export function useEditTripFormData(teamSlug?: string, tripSlug?: string) {
  *
  * Read off `stage.route.slug` (the resolved `RouteDto` a `TripStageDto` carries), not off a
  * `routeSlug` field: that one only exists on the `StageRequest` the form edits, projected by
- * `EditTripPage`. `geometry: false` for the same reason as the ride form — the stage rows show only
+ * `TripFormPage`. `geometry: false` for the same reason as the ride form — the stage rows show only
  * name, distance and elevation gain, and geometry would change the key anyway.
  */
 export function tripFormStageRouteSlugs(trip: TripDto | undefined): string[] {
@@ -75,7 +66,7 @@ export function tripFormStagePlaceIds(trip: TripDto | undefined): string[] {
 
 /**
  * The trip's own route, which the edit form previews (`RoutePreview`, a single
- * `getRoute`) as soon as it is set — read off {@link tripToRequest}, the projection `EditTripPage`
+ * `getRoute`) as soon as it is set — read off {@link tripToRequest}, the projection `TripFormPage`
  * seeds the form with.
  */
 export function tripFormRouteSlug(trip: TripDto | undefined): string | undefined {

@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { TeamDetailDto, TripRequest } from '@/api/dto'
+import type { TeamDetailDto, TripDto, TripRequest } from '@/api/dto'
+import type { SheetPersistence } from '@/components/common/draft/sheetPersistence'
 
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
@@ -61,6 +62,30 @@ const createRoute = vi.hoisted(() => vi.fn())
 vi.mock('@/api/endpoints/routes/routes', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/endpoints/routes/routes')>()),
   useCreateRoute: () => ({ mutateAsync: createRoute }),
+  // No route is used anywhere else
+  getGetRouteUsagesQueryOptions: (_team: string, slug: string) => ({
+    queryKey: ['usages', slug],
+    queryFn: async () => ({ usages: [] }),
+  }),
+}))
+// The routes of the stages, as the bulk request reads them: « made-… » were made for the trip t1
+vi.mock('@/hooks/useRoutesBulk', () => ({
+  useRoutesBulk: (_team: string, { slug }: { slug: string[] }) => ({
+    data: {
+      routes: slug.map((each) => ({
+        slug: each,
+        name: each,
+        distance: 50_000,
+        elevationGain: 500,
+        media: { markdown: '', assets: {} },
+        createdForTripId: each.startsWith('made-') ? 't1' : undefined,
+        permissions: { canEdit: true, canDelete: true },
+      })),
+    },
+    isLoading: false,
+    isFetching: false,
+    failedSlugs: new Set(),
+  }),
 }))
 // The picker is Mantine's business: a plain field on the wall time.
 vi.mock('@/components/common/WallDateTimePicker', () => ({
@@ -81,6 +106,8 @@ vi.mock('@/components/common/WallDateTimePicker', () => ({
 }))
 
 import { defaultMedia } from '@/lib/apiUtils'
+import { ErrorCode } from '@/api/dto'
+import { ApiClientError } from '@/lib/apiError'
 import { getGetPlaceQueryKey } from '@/api/endpoints/places/places'
 import type {
   PanelRequest,
@@ -107,6 +134,9 @@ const trip = (dateTime: string, stageDates: string[]): TripRequest =>
     stages: stageDates.map((date, i) => ({ name: `Jour ${i + 1}`, dateTime: date, media })),
   }) as TripRequest
 
+type Persistence = SheetPersistence<TripRequest, TripDto>
+type Saves = Awaited<ReturnType<typeof renderEditor>>
+
 const place = (id: string, name: string, lon: number) => ({
   id,
   name,
@@ -116,9 +146,28 @@ const place = (id: string, name: string, lon: number) => ({
 async function renderEditor(
   initialValues: TripRequest,
   timezone?: string,
-  props: Partial<React.ComponentProps<typeof TripSheet>> = {}
+  persistence: Partial<Persistence> = {}
 ) {
-  const onSubmit = vi.fn()
+  // What the server answers: the trip as sent, its stages with ids, one version further each time
+  let version = 1
+  const onSubmit = vi.fn(async (request: TripRequest) => {
+    version += 1
+    return {
+      id: 't1',
+      slug: 'tour',
+      version,
+      status: request.status,
+      routeSlug: request.routeSlug,
+      stages: request.stages.map((stage, i) => ({
+        id: stage.id ?? `new-${version}-${i}`,
+        name: stage.name,
+        route: stage.routeSlug ? { slug: stage.routeSlug } : undefined,
+      })),
+    } as unknown as TripDto
+  })
+  const exists = timezone
+    ? { id: 't1', slug: 'tour', version: 1, status: initialValues.status }
+    : undefined
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
   for (const p of [
     place('a', 'Brest', -4.5),
@@ -135,11 +184,18 @@ async function renderEditor(
               team={team}
               teamSlug="club"
               initialValues={initialValues}
-              onSave={onSubmit}
+              persistence={{
+                mode: initialValues.status === 'DRAFT' ? 'draft' : 'edit',
+                entity: exists,
+                save: onSubmit,
+                onPublished: () => {},
+                onDeleteDraft: () => {},
+                onReload: () => {},
+                ...persistence,
+              }}
               onClose={() => {}}
-              onSaved={() => {}}
               timezone={timezone}
-              {...props}
+              currentSlug={exists?.slug}
             />
           </MemoryRouter>
         </QueryClientProvider>
@@ -166,10 +222,8 @@ const removeStage = async (number: number) => {
   fireEvent.click(await screen.findByTestId('stage-remove-dialog-confirm'))
 }
 
-async function submitted(onSubmit: ReturnType<typeof vi.fn>): Promise<TripRequest> {
-  fireEvent.click(
-    screen.getByRole('button', { name: /^(Enregistrer le brouillon|Publier les modifications)$/ })
-  )
+async function submitted(onSubmit: Saves): Promise<TripRequest> {
+  fireEvent.click(screen.getByRole('button', { name: /^Publier( les modifications)?$/ }))
   await waitFor(() => expect(onSubmit).toHaveBeenCalled())
   return onSubmit.mock.calls[0]![0]
 }
@@ -211,7 +265,7 @@ describe('TripSheet, the dates (WEB-361)', () => {
     expect(screen.getByTestId('stage-date-notice')).toHaveTextContent(
       "L'étape 2 part avant l'étape 1."
     )
-    expect(screen.getAllByTestId('trip-footer-note')[0]).toHaveTextContent(
+    expect(screen.getByTestId('trip-footer-order')).toHaveTextContent(
       "1 étape n'est pas dans l'ordre des dates"
     )
     expect(dates(await submitted(onSubmit))).toEqual([
@@ -266,21 +320,19 @@ describe('TripSheet, the page (WEB-360)', () => {
     screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
   const button = (name: string | RegExp) => screen.getByRole('button', { name })
 
-  it('keeps a draft or publishes it, the status being the button’s', async () => {
+  it('publishes a draft, the status being the button’s', async () => {
     const onSave = await renderEditor(draft)
-    fireEvent.click(button('Enregistrer le brouillon'))
-    expect(onSave.mock.lastCall![0].status).toBe('DRAFT')
-    await waitFor(() => expect(button('Publier')).toBeEnabled())
-    fireEvent.click(button('Publier'))
-    expect(onSave.mock.lastCall![0].status).toBe('PUBLISHED')
     expect(screen.queryByRole('radio')).toBeNull()
+    await act(async () => fireEvent.click(button('Publier')))
+    expect(onSave.mock.lastCall![0].status).toBe('PUBLISHED')
   })
 
-  it('refuses a trip without a title, and says so', async () => {
+  it('refuses a trip without a title, and says when the draft will be saved', async () => {
     await renderEditor({ ...draft, name: '' })
-    expect(button('Enregistrer le brouillon')).toBeDisabled()
     expect(button('Publier')).toBeDisabled()
-    expect(screen.getByTestId('trip-footer-state')).toHaveTextContent('Il manque le titre')
+    expect(screen.getByTestId('sheet-footer-state')).toHaveTextContent(
+      'Le brouillon est enregistré dès que le voyage a un titre.'
+    )
   })
 
   it('names the stage whose field is refused, its panel closed', async () => {
@@ -296,7 +348,6 @@ describe('TripSheet, the page (WEB-360)', () => {
     const onDirtyChange = vi.fn()
     const onSave = await renderEditor({ ...draft, status: 'PUBLISHED' }, 'Europe/Paris', {
       onDirtyChange,
-      currentSlug: 'tour',
     })
     expect(button('Publier les modifications')).toBeDisabled()
     expect(onDirtyChange).toHaveBeenLastCalledWith(false)
@@ -314,9 +365,7 @@ describe('TripSheet, the page (WEB-360)', () => {
   })
 
   it('keeps a cancelled trip cancelled', async () => {
-    const onSave = await renderEditor({ ...draft, status: 'CANCELLED' }, 'Europe/Paris', {
-      currentSlug: 'tour',
-    })
+    const onSave = await renderEditor({ ...draft, status: 'CANCELLED' }, 'Europe/Paris')
     setDate(departure(), '2027-06-19T08:00:00')
     fireEvent.click(button('Enregistrer les modifications'))
     expect(onSave.mock.lastCall![0].status).toBe('CANCELLED')
@@ -331,7 +380,7 @@ describe('TripSheet, the page (WEB-360)', () => {
     const added = screen.getByTestId('trip-stage-1')
     expect(added).toHaveTextContent('Roscoff')
     expect(within(added).getByLabelText('Date/Heure')).toHaveValue('2027-06-13T08:00:00')
-    fireEvent.click(button('Enregistrer le brouillon'))
+    await act(async () => fireEvent.click(button('Publier')))
     expect(onSave.mock.lastCall![0].stages[1]).toMatchObject({ startPlaceId: 'b' })
   })
 
@@ -356,14 +405,14 @@ describe('TripSheet, the page (WEB-360)', () => {
     expect(within(screen.getByTestId('trip-stage-0')).getByLabelText("Nom de l'étape")).toHaveValue(
       'Jour 2'
     )
-    fireEvent.click(button('Enregistrer le brouillon'))
+    await act(async () => fireEvent.click(button('Publier')))
     expect(dates(onSave.mock.lastCall![0])).toEqual(dates(draft))
   })
 
   it('accepts a trip without stages', async () => {
     const onSave = await renderEditor({ ...draft, stages: [] })
     expect(screen.getByTestId('trip-no-stage')).toBeVisible()
-    fireEvent.click(button('Enregistrer le brouillon'))
+    await act(async () => fireEvent.click(button('Publier')))
     expect(onSave.mock.lastCall![0].stages).toEqual([])
   })
 })
@@ -419,7 +468,7 @@ describe('TripSheet, the routes of the stages (WEB-362)', () => {
     const onSave = await renderEditor(tour([]))
     choose(3)
     fireEvent.click(screen.getByText('use'))
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Publier' })))
     expect(onSave.mock.lastCall![0].stages.map((s: { routeSlug?: string }) => s.routeSlug)).toEqual(
       [undefined, undefined, 'lac']
     )
@@ -441,7 +490,7 @@ describe('TripSheet, the routes of the stages (WEB-362)', () => {
     await act(async () =>
       land({ id: 'r', slug: 'made', name: 'Tour', permissions: { canDelete: true } })
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Publier' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Publier' })))
     const sent = onSave.mock.lastCall![0] as TripRequest
     expect(sent.stages.map((s) => [s.name, s.routeSlug])).toEqual([
       ['Jour 2', undefined],
@@ -460,7 +509,7 @@ describe('TripSheet, the routes of the stages (WEB-362)', () => {
     openStage(1)
     await removeStage(1)
     await act(async () => land({ id: 'r', slug: 'made', name: 'Tour', permissions: {} }))
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Publier' })))
     const sent = onSave.mock.lastCall![0] as TripRequest
     expect(sent.stages.map((s) => s.routeSlug)).toEqual([undefined, undefined])
     expect(sent.createdRouteSlugs).toBeUndefined()
@@ -480,5 +529,99 @@ describe('TripSheet, the routes of the stages (WEB-362)', () => {
     choose(1)
     await act(async () => fireEvent.click(screen.getByText('make')))
     expect(questions.pending()).toBe(true)
+  })
+})
+
+describe('TripSheet, saved as it goes (WEB-363)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    createRoute.mockReset()
+  })
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+  })
+
+  const draft = trip('2027-06-12T08:00:00', ['2027-06-12T08:00:00', '2027-06-13T09:00:00'])
+  const published: TripRequest = {
+    ...draft,
+    status: 'PUBLISHED',
+    stages: draft.stages.map((stage, i) => ({ ...stage, id: `s${i}`, routeSlug: `made-${i}` })),
+  }
+  const tick = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  const titleField = () => screen.getByLabelText(/Titre du voyage/)
+
+  it('makes the draft once the title is left, never while it is typed', async () => {
+    const onCreated = vi.fn()
+    const onSave = await renderEditor({ ...draft, name: '' }, undefined, { onCreated })
+    fireEvent.change(titleField(), { target: { value: 'Tour' } })
+    await tick(20_000)
+    expect(onSave).not.toHaveBeenCalled()
+    fireEvent.change(titleField(), { target: { value: 'Tour du Finistère' } })
+    fireEvent.blur(titleField())
+    await tick(1_000)
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onSave.mock.lastCall![0]).toMatchObject({ name: 'Tour du Finistère', status: 'DRAFT' })
+    expect(onCreated).toHaveBeenCalledWith(expect.objectContaining({ slug: 'tour' }))
+  })
+
+  it('sends a created stage back with its id: it is never made twice', async () => {
+    const onSave = await renderEditor(draft, 'Europe/Paris')
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une étape' }))
+    await tick(3_000)
+    expect(onSave.mock.lastCall![0].stages[2]!.id).toBeUndefined()
+    // The ids handed back are no change of their own
+    await tick(20_000)
+    expect(onSave).toHaveBeenCalledTimes(1)
+
+    fireEvent.change(screen.getByLabelText("Nom de l'étape"), { target: { value: 'Retour' } })
+    await tick(3_000)
+    expect(onSave).toHaveBeenCalledTimes(2)
+    expect(onSave.mock.lastCall![0].stages[2]).toMatchObject({ id: 'new-2-2', name: 'Retour' })
+    expect(onSave.mock.lastCall![0].expectedVersion).toBe(2)
+  })
+
+  it('stops on a save by someone else, and says so', async () => {
+    const onSave = await renderEditor(draft, 'Europe/Paris')
+    onSave.mockRejectedValueOnce(
+      new ApiClientError(409, { code: ErrorCode.TRIP_VERSION_CONFLICT } as never)
+    )
+    setDate(departure(), '2027-06-19T08:00:00')
+    await tick(3_000)
+    expect(screen.getByTestId('sheet-footer-conflict')).toHaveTextContent(
+      'Ce voyage a été modifié ailleurs.'
+    )
+    expect(screen.getByRole('button', { name: 'Publier' })).toBeDisabled()
+    setDate(departure(), '2027-06-26T08:00:00')
+    await tick(20_000)
+    expect(onSave).toHaveBeenCalledTimes(1)
+  })
+
+  it('saves a published trip only when asked', async () => {
+    const onSave = await renderEditor(published, 'Europe/Paris')
+    setDate(departure(), '2027-06-19T08:00:00')
+    await tick(20_000)
+    expect(onSave).not.toHaveBeenCalled()
+    expect(screen.getByTestId('sheet-footer-state')).toHaveTextContent('Modifications non publiées')
+  })
+
+  it('asks nothing about a route taken off and not saved: the saved trip still rides it', async () => {
+    const onLeaveQuestions = vi.fn()
+    await renderEditor(published, 'Europe/Paris', { onLeaveQuestions })
+    fireEvent.click(screen.getByTestId('stage-route-0-remove'))
+    await tick(1_000)
+    expect(onLeaveQuestions.mock.lastCall![0].pending()).toBe(false)
+  })
+
+  it('asks about it once its removal is saved', async () => {
+    await renderEditor(published, 'Europe/Paris')
+    fireEvent.click(screen.getByTestId('stage-route-0-remove'))
+    await tick(1_000)
+    expect(screen.queryByTestId('sheet-release-dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Publier les modifications' }))
+    await tick(1_000)
+    expect(screen.getByTestId('sheet-release-dialog')).toHaveTextContent(
+      '« made-0 » a été créé pour ce voyage'
+    )
   })
 })

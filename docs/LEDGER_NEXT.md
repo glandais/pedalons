@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **156 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **154 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -111,10 +111,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier » (L)
 
-### Feuille de voyage : plan du 2026-12-19
-
-- [ ] **P3** [`WEB-363`](ledger/WEB/WEB-363.md) Feuille de voyage, lot C : brouillon enregistré au fil de l'eau et « Publier » (M)
-
 ### Modules d'une équipe : audit du 15 décembre 2026
 
 - [ ] **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes (S)
@@ -193,10 +189,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-190`](ledger/API/API-190.md) Karoo : finir le filet de tests (S) · *recette*
 - [ ] **P2** [`API-189`](ledger/API/API-189.md) Karoo : l'étape Hammerhead ne rend jamais la main (S)
 - [ ] **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo) · *recette*
-
-### Feuille de voyage : plan du 2026-12-19
-
-- [ ] **P3** [`API-300`](ledger/API/API-300.md) Voyage : version exposée et refus d'un enregistrement sur une version dépassée (S)
 
 ### Garmin
 

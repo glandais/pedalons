@@ -6,7 +6,7 @@ You need the Organizer (or Administrator) role in the team, and the team must ha
 2. Give it a title (**Trip title** on the website, **Name** in the app) and a description.
 3. Choose the start date and time, then the **Visibility**.
 4. Add the stages (see below).
-5. On the website, tap **Save the draft** to come back to it later, or **Publish**. In the app, choose the **Status**, then tap **Create trip**.
+5. On the website, the draft saves itself as soon as the trip has a title: close the page and come back later, or tap **Publish**. In the app, choose the **Status**, then tap **Create trip**.
 
 ![the trip sheet: the title, the start and the first stage with its route](organize-trip-form)
 
@@ -33,7 +33,7 @@ A new stage takes the previous one's time, on the next day. Stages are reordered
 
 ## Publish, cancel, edit
 
-On the website, the foot of the form saves a draft or publishes it; for a trip already published, **Publish changes** sends them and **Discard changes** drops them. Closing the page with unsaved work asks first. In the app, the **Status** is set in the form: **Draft**, **Published** or **Cancelled**. For a draft, **Schedule publication** (**Scheduled publication** in the app) publishes it by itself at a future date; in the app, the row shows **Publish manually** until a date is chosen. On the trip's page, **Publish**, **Unpublish**, **Cancel trip** and **Reinstate** change the status; a reinstated trip goes back to draft, to be published again. In the app, these actions are under **Manage trip** (the ⋯ button); the pencil opens the editing. A cancelled trip stays visible, marked as cancelled, and no longer takes registrations.
+On the website, the foot of the form says when the draft was saved, publishes it, or deletes it (**Delete draft**). If someone else edits the trip at the same time, it says so and offers to **Reload**: nothing is overwritten. For a trip already published, **Publish changes** sends them and **Discard changes** drops them. Closing the page with unsaved work asks first. In the app, the **Status** is set in the form: **Draft**, **Published** or **Cancelled**. For a draft, **Schedule publication** (**Scheduled publication** in the app) publishes it by itself at a future date; in the app, the row shows **Publish manually** until a date is chosen. On the trip's page, **Publish**, **Unpublish**, **Cancel trip** and **Reinstate** change the status; a reinstated trip goes back to draft, to be published again. In the app, these actions are under **Manage trip** (the ⋯ button); the pencil opens the editing. A cancelled trip stays visible, marked as cancelled, and no longer takes registrations.
 
 The **Visibility** is **Public**, **Unlisted** or **Team only**. See [Join a trip](/help/join-a-trip) for what members see.
 

@@ -959,7 +959,9 @@ export const routesConfig: RoutesConfig = [
   {
     id: 'trip-new',
     paths: pathVariants.tripNew(':teamSlug'),
-    component: pages.CreateTripPage,
+    // The same component as `trip-edit`: the sheet stays mounted when the address becomes its
+    // draft's (docs/LEDGER_*.md WEB-363).
+    component: pages.TripFormPage,
     auth: 'authenticated',
     parentId: 'team-detail',
     breadcrumb: { type: 'static', i18nKey: tRegister('trips.create.title') },
@@ -997,7 +999,7 @@ export const routesConfig: RoutesConfig = [
   {
     id: 'trip-edit',
     paths: pathVariants.tripEdit(':teamSlug', ':tripSlug'),
-    component: pages.EditTripPage,
+    component: pages.TripFormPage,
     auth: 'authenticated',
     parentId: 'trip-detail',
     breadcrumb: { type: 'static', i18nKey: tRegister('trips.edit.title') },

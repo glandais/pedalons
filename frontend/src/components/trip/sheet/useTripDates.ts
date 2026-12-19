@@ -136,6 +136,9 @@ export function useTripDates({ form, stageZones, tripZone, recorded }: TripDates
     )
   }
 
+  /** A save landed: the server made the trip leave with its stages, there is nothing to correct. */
+  const settleDeparture = () => setUntouched(false)
+
   /** The form has gone back to what was saved. */
   const reset = () => {
     setShift(null)
@@ -165,6 +168,7 @@ export function useTripDates({ form, stageZones, tripZone, recorded }: TripDates
     removeStage,
     moveStage,
     sortStages,
+    settleDeparture,
     reset,
   }
 }

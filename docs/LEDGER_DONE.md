@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **997 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
+Index des **999 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -266,6 +266,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-363`](ledger/WEB/WEB-363.md) Feuille de voyage, lot C : brouillon enregistré au fil de l'eau et « Publier » — 2026-12-19
 - [x] [`WEB-362`](ledger/WEB/WEB-362.md) Feuille de voyage, lot B : choisir ou créer le parcours d'une étape dans le panneau de la feuille de sortie — 2026-12-19
 - [x] [`WEB-361`](ledger/WEB/WEB-361.md) Feuille de voyage, lot A : les étapes suivent le départ du voyage, constats sur les dates des étapes — 2026-12-19
 - [x] [`WEB-360`](ledger/WEB/WEB-360.md) Feuille de voyage, lot A : une page sans onglets, un bloc par étape, garde de sortie — 2026-12-19
@@ -602,6 +603,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## API — Contrat d'API et backend
 
 - [x] [`API-301`](ledger/API/API-301.md) Parcours créés pour un voyage : les marquer, comme ceux d'une sortie — 2026-12-19
+- [x] [`API-300`](ledger/API/API-300.md) Voyage : version exposée et refus d'un enregistrement sur une version dépassée — 2026-12-19
 - [x] [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme — 2026-12-19
 - [x] [`API-293`](ledger/API/API-293.md) Voyage publié à l'heure programmée : ses étapes restaient en brouillon — 2026-12-18
 - [x] [`API-292`](ledger/API/API-292.md) Annonces : seule la personne qui a écrit une annonce la dépublie — 2026-12-18
