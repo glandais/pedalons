@@ -2,7 +2,7 @@ import 'api/rides_home_trips_seed.dart';
 import 'common.dart';
 
 /// Web counterpart: `flow-trips.e2e.ts` › « a member comments on a stage: its own thread, the trip
-/// author is told and sent to the trip » (docs/LEDGER_*.md API-11).
+/// author is told and sent to the stage » (docs/LEDGER_*.md API-11, MOB-273).
 ///
 /// A stage carries its own thread on its view of the trip's page, apart from the trip's — the
 /// stage's link opens the trip on that stage (ledger `MOB-261`), whose view mounts the stage's
@@ -62,7 +62,7 @@ void main() {
       expect(await backend.tripComments(member, teamSlug, tripSlug), isEmpty);
       expect(await backend.stageComments(member, teamSlug, quietSlug), isEmpty);
 
-      // The trip's author is told, and the notification opens the trip.
+      // The trip's author is told, about the trip, and the notification opens the stage.
       final notification = await eventually(
         () => backend.notificationAbout(
           owner,
@@ -74,6 +74,16 @@ void main() {
             'the COMMENT_ON_MY_PUBLICATION notification of the trip author',
       );
       expect(notification!['subjectType'], 'TRIP');
+      expect(notification['stageSlug'], stageSlug);
+
+      await openAppSignedIn($, owner);
+      final id = notification['id'] as String;
+      await modules.notifications.openInboxFromBell();
+      await modules.notifications.waitUntilEntryIsShown(id);
+      await modules.notifications.openEntry(id);
+      await modules.trip.waitUntilStageIs(stageName);
+      expect(modules.trip.barSelects(stageSlug), isTrue);
+      await modules.post.waitUntilCommentIsShown(sent['id'] as String);
     },
   );
 }

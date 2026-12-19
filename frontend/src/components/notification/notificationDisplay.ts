@@ -80,12 +80,16 @@ export function notificationColor(type: NotificationType): string {
  * an existing subject needs nothing here.
  */
 export function notificationPath(notification: NotificationDto): string {
-  const { teamSlug, subjectSlug, subjectType } = notification
+  const { teamSlug, subjectSlug, subjectType, stageSlug } = notification
   switch (subjectType) {
     case NotificationSubjectType.RIDE:
       return paths.ride(teamSlug, subjectSlug)
     case NotificationSubjectType.TRIP:
-      return paths.trip(teamSlug, subjectSlug)
+      // A comment on a stage is in that stage's own thread, which the trip's view does not show
+      // (docs/LEDGER_*.md MOB-273).
+      return stageSlug
+        ? paths.stage(teamSlug, subjectSlug, stageSlug)
+        : paths.trip(teamSlug, subjectSlug)
     case NotificationSubjectType.POST:
       return paths.post(teamSlug, subjectSlug)
     case NotificationSubjectType.ROUTE:

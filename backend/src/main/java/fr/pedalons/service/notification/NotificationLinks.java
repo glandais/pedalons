@@ -1,6 +1,7 @@
 package fr.pedalons.service.notification;
 
 import fr.pedalons.enums.NotificationSubjectType;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Web paths for links sent outside the app.
@@ -40,6 +41,17 @@ final class NotificationLinks {
           case TEAM, REPORT -> null;
         };
     return segment == null ? TEAMS_PATH : "/teams/" + teamSlug + "/" + segment + "/" + slug;
+  }
+
+  /**
+   * What a notification opens, in every channel: the stage its comment is on when there is one, else
+   * the subject (docs/LEDGER_*.md MOB-273).
+   */
+  static String notificationPath(
+      NotificationSubjectType type, String teamSlug, String slug, @Nullable String stageSlug) {
+    return type == NotificationSubjectType.TRIP && stageSlug != null
+        ? stagePath(teamSlug, slug, stageSlug)
+        : subjectPath(type, teamSlug, slug);
   }
 
   /**

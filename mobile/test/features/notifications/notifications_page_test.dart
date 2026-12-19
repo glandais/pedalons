@@ -103,6 +103,7 @@ NotificationDto _notification({
   String subjectName = 'Sortie du dimanche',
   String? subjectDateTime,
   String? subjectTimezone,
+  String? stageSlug,
 }) {
   return NotificationDto(
     id: id,
@@ -123,6 +124,7 @@ NotificationDto _notification({
     excerpt: excerpt,
     subjectDateTime: subjectDateTime,
     subjectTimezone: subjectTimezone,
+    stageSlug: stageSlug,
   );
 }
 
@@ -232,6 +234,18 @@ void main() {
 
   test('la destination vient du sujet, jamais du type', () {
     expect(_notification().path(), '/equipes/gaby/sorties/sortie-du-dimanche');
+    // Le fil d'une étape est sur la vue de l'étape (docs/LEDGER_*.md MOB-273).
+    expect(
+      _notification(
+        subject: NotificationSubjectType.trip,
+        stageSlug: 'etape-2',
+      ).path(),
+      '/equipes/gaby/voyages/sortie-du-dimanche/etapes/etape-2',
+    );
+    expect(
+      _notification(subject: NotificationSubjectType.trip).path(),
+      '/equipes/gaby/voyages/sortie-du-dimanche',
+    );
     expect(
       _notification(subject: NotificationSubjectType.post).path(),
       '/equipes/gaby/articles/sortie-du-dimanche',

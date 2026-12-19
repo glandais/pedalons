@@ -12,6 +12,7 @@ import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.team.TeamInvitation;
 import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationSubjectType;
@@ -147,7 +148,12 @@ public class NotificationRecipientResolver {
        * The last day of a trip, in its own zone, when it is not the day it leaves; null otherwise
        * (docs/LEDGER_*.md NOTIF-22).
        */
-      @Nullable LocalDate endDate) {
+      @Nullable LocalDate endDate,
+      /**
+       * The stage of the subject trip whose thread the comment is on: what the notification opens
+       * (docs/LEDGER_*.md MOB-273). Null for everything else.
+       */
+      @Nullable String stageSlug) {
 
     Resolution(
         Team team,
@@ -174,6 +180,7 @@ public class NotificationRecipientResolver {
           Map.of(),
           null,
           List.of(),
+          null,
           null);
     }
 
@@ -194,7 +201,8 @@ public class NotificationRecipientResolver {
           recipientChanges,
           expiresAt,
           names,
-          end);
+          end,
+          stageSlug);
     }
 
     /** The same, no longer counted as unread from {@code expiry} on. */
@@ -214,7 +222,32 @@ public class NotificationRecipientResolver {
           recipientChanges,
           expiry,
           groupNames,
-          endDate);
+          endDate,
+          stageSlug);
+    }
+
+    /** The same, opened on {@code stage} of its subject trip; unchanged when there is none. */
+    Resolution withStage(@Nullable TripStage stage) {
+      if (stage == null) {
+        return this;
+      }
+      return new Resolution(
+          team,
+          subjectType,
+          subjectSlug,
+          subjectName,
+          subjectDateTime,
+          subjectTimezone,
+          excerpt,
+          changes,
+          recipients,
+          recipientDateTimes,
+          relayedToTeam,
+          recipientChanges,
+          expiresAt,
+          groupNames,
+          endDate,
+          stage.getSlug());
     }
 
     /** The same, about another start: the one every recipient shares, a group's. */
@@ -234,7 +267,8 @@ public class NotificationRecipientResolver {
           recipientChanges,
           expiresAt,
           groupNames,
-          endDate);
+          endDate,
+          stageSlug);
     }
 
     /** The start each recipient reads: their own if they have one, else the subject's. */
@@ -369,6 +403,7 @@ public class NotificationRecipientResolver {
         Map.of(),
         null,
         List.of(),
+        null,
         null);
   }
 
@@ -493,6 +528,7 @@ public class NotificationRecipientResolver {
             recipientChanges,
             null,
             List.of(),
+            null,
             null));
   }
 
@@ -571,7 +607,9 @@ public class NotificationRecipientResolver {
     // An author who blocked the commenter hears nothing from them.
     recipients.removeIf(
         author -> userBlockRepository.isBlocked(author.getId(), comment.getCreatedBy().getId()));
-    return Optional.of(Resolution.of(subject, type, excerpt(comment.getContent()), recipients));
+    return Optional.of(
+        Resolution.of(subject, type, excerpt(comment.getContent()), recipients)
+            .withStage(CommentThreads.stageOf(comment)));
   }
 
   /**
@@ -712,10 +750,11 @@ public class NotificationRecipientResolver {
             && !userBlockRepository.isBlocked(parentAuthor.getId(), reply.getCreatedBy().getId());
     return Optional.of(
         Resolution.of(
-            subject,
-            type,
-            excerpt(reply.getContent()),
-            stillMember ? List.of(parentAuthor) : List.of()));
+                subject,
+                type,
+                excerpt(reply.getContent()),
+                stillMember ? List.of(parentAuthor) : List.of())
+            .withStage(CommentThreads.stageOf(reply)));
   }
 
   private static @Nullable NotificationSubjectType subjectType(TeamEntity entity) {

@@ -15,6 +15,9 @@ import static org.mockito.Mockito.when;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.domain.notification.NotificationDelivery;
+import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.domain.trip.TripStage;
+import fr.pedalons.dto.comments.request.CommentRequest;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.rides.request.GroupRequest;
 import fr.pedalons.dto.rides.request.RideRequest;
@@ -138,6 +141,31 @@ class PushNotificationTest extends AbstractResourceTest {
     assertTrue(
         data.get("path").toString().startsWith("/teams/" + team1Slug + "/rides/"),
         data.get("path").toString());
+  }
+
+  /** A comment on a stage opens the stage, whose thread the trip's view does not show (MOB-273). */
+  @Test
+  void aCommentOnAStage_opensTheStage() throws Exception {
+    Trip trip = dataService.createTrip(team1, user3, "Voyage", nextWeek);
+    TripStage stage = dataService.createTripStage(user3, trip, "Etape");
+    devices.seed(user3, PushPlatform.ANDROID, TOKEN);
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(new CommentRequest("On dort où ?", null))
+        .when()
+        .post("/api/teams/" + team1Slug + "/stages/" + stage.getSlug() + "/comments")
+        .then()
+        .statusCode(201);
+    drain();
+    deliveryService.sendDue(NotificationChannel.PUSH);
+
+    ArgumentCaptor<Map<String, String>> captor = ArgumentCaptor.captor();
+    verify(fcm).send(eq(TOKEN), any(), anyString(), anyString(), captor.capture(), any());
+    assertEquals(
+        "/teams/" + team1Slug + "/trips/" + trip.getSlug() + "/stages/" + stage.getSlug(),
+        captor.getValue().get("path"));
   }
 
   /** A provider holding the push for an offline phone drops it when the ride leaves (NOTIF-16). */

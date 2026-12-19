@@ -69,6 +69,12 @@ export const ListMyNotificationsResponse = zod
             subjectName: zod
               .string()
               .describe('Name of the ride, trip, post or route — of the team, for TEAM'),
+            stageSlug: zod
+              .string()
+              .optional()
+              .describe(
+                'Slug of the stage of the trip subjectSlug names whose thread the comment is on, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION: open that stage rather than the trip. Absent for any other notification, and on those sent before 21.18.0'
+              ),
             subjectDateTime: zod.iso
               .datetime({ offset: true })
               .optional()

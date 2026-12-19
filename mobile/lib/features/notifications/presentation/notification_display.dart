@@ -147,7 +147,12 @@ extension NotificationDisplay on NotificationDto {
   /// mieux qu'un `go` vers une route inexistante.
   String? path() => switch (subjectTypeEnum) {
     NotificationSubjectType.ride => Paths.ride(teamSlug, subjectSlug),
-    NotificationSubjectType.trip => Paths.trip(teamSlug, subjectSlug),
+    // Un commentaire d'étape vit dans le fil de l'étape, que la vue du voyage
+    // ne montre pas (docs/LEDGER_*.md MOB-273).
+    NotificationSubjectType.trip => switch (stageSlug) {
+      final String stage => Paths.stage(teamSlug, subjectSlug, stage),
+      null => Paths.trip(teamSlug, subjectSlug),
+    },
     NotificationSubjectType.post => Paths.post(teamSlug, subjectSlug),
     NotificationSubjectType.route => Paths.route(teamSlug, subjectSlug),
     // Une invitation mène à la liste des équipes : c'est là que les

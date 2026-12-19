@@ -4,6 +4,7 @@ import static fr.pedalons.util.WallTimes.wall;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -883,22 +884,15 @@ class NotificationPhase5Test extends AbstractResourceTest {
   }
 
   /**
-   * A stage's thread is its trip's (docs/LEDGER_*.md API-11): the trip's author is told, and the
-   * notification opens the trip — a stage has no single-slug page.
+   * A stage's thread is its trip's (docs/LEDGER_*.md API-11): the trip's author is told, the subject
+   * is the trip, and the stage is named beside it so that the links open it (MOB-273). A reply on
+   * the same thread names it too.
    */
   @Test
-  void topLevelCommentOnAStage_notifiesTheTripAuthor_andOpensTheTrip() {
+  void commentsOnAStage_areAboutTheTrip_andNameTheStage() {
     Trip trip = dataService.createTrip(team1, user1, "Voyage commente", nextWeek);
     TripStage stage = dataService.createTripStage(user2, trip, "Etape commentee");
-    given()
-        .auth()
-        .oauth2(getAccessToken(USER3))
-        .contentType("application/json")
-        .body(new CommentRequest("On dort où ?", null))
-        .when()
-        .post("/api/teams/" + team1Slug + "/stages/" + stage.getSlug() + "/comments")
-        .then()
-        .statusCode(201);
+    String rootId = commentOnStage(USER3, stage, "On dort où ?", null);
     drain();
 
     assertEquals(
@@ -909,6 +903,65 @@ class NotificationPhase5Test extends AbstractResourceTest {
     assertEquals(NotificationSubjectType.TRIP, event.getSubjectType());
     assertEquals(trip.getSlug(), event.getSubjectSlug());
     assertEquals("On dort où ?", event.getExcerpt());
+    assertEquals(stage.getSlug(), event.getStageSlug());
+
+    commentOnStage(USER1, stage, "Au gîte", rootId);
+    drain();
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get("/api/notifications")
+        .then()
+        .statusCode(200)
+        .body("items.size()", equalTo(1))
+        .body("items[0].type", equalTo("COMMENT_REPLY"))
+        .body("items[0].subjectType", equalTo("TRIP"))
+        .body("items[0].subjectSlug", equalTo(trip.getSlug()))
+        .body("items[0].stageSlug", equalTo(stage.getSlug()));
+  }
+
+  /** A comment on the trip itself names no stage: the notification opens the trip. */
+  @Test
+  void topLevelCommentOnATrip_namesNoStage() {
+    Trip trip = dataService.createTrip(team1, user1, "Voyage commente", nextWeek);
+    dataService.createTripStage(user1, trip, "Etape");
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .contentType("application/json")
+        .body(new CommentRequest("Je viens", null))
+        .when()
+        .post("/api/teams/" + team1Slug + "/trips/" + trip.getSlug() + "/comments")
+        .then()
+        .statusCode(201);
+    drain();
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/notifications")
+        .then()
+        .statusCode(200)
+        .body("items[0].subjectSlug", equalTo(trip.getSlug()))
+        .body("items[0].stageSlug", nullValue());
+  }
+
+  private String commentOnStage(
+      String email, TripStage stage, String text, @Nullable String parentId) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(email))
+        .contentType("application/json")
+        .body(new CommentRequest(text, parentId))
+        .when()
+        .post("/api/teams/" + team1Slug + "/stages/" + stage.getSlug() + "/comments")
+        .then()
+        .statusCode(201)
+        .extract()
+        .path("id");
   }
 
   // ------------------------------------------------------------------ TEAM_INVITATION

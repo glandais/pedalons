@@ -22,6 +22,7 @@ _NotificationDto _$NotificationDtoFromJson(Map<String, dynamic> json) =>
           .map((e) => NotificationChange.fromJson(e as String))
           .toList(),
       actorName: json['actorName'] as String?,
+      stageSlug: json['stageSlug'] as String?,
       subjectDateTime: json['subjectDateTime'] as String?,
       subjectTimezone: json['subjectTimezone'] as String?,
       excerpt: json['excerpt'] as String?,
@@ -41,6 +42,7 @@ Map<String, dynamic> _$NotificationDtoToJson(_NotificationDto instance) =>
       'subjectName': instance.subjectName,
       'changes': instance.changes.map((e) => e.toJson()).toList(),
       'actorName': instance.actorName,
+      'stageSlug': instance.stageSlug,
       'subjectDateTime': instance.subjectDateTime,
       'subjectTimezone': instance.subjectTimezone,
       'excerpt': instance.excerpt,

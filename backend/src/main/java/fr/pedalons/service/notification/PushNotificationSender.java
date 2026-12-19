@@ -119,10 +119,7 @@ public class PushNotificationSender implements NotificationChannelSender {
     data.put("teamSlug", message.teamSlug());
     data.put("subjectType", message.subjectType().name());
     data.put("subjectSlug", message.subjectSlug());
-    data.put(
-        "path",
-        NotificationLinks.subjectPath(
-            message.subjectType(), message.teamSlug(), message.subjectSlug()));
+    data.put("path", message.path());
     return data;
   }
 }

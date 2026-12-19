@@ -57,6 +57,7 @@ class NotificationTextsTest {
         NotificationSubjectType.RIDE,
         "sortie",
         subjectName,
+        null,
         RIDE,
         subjectTimezone,
         "8h30 au parking",

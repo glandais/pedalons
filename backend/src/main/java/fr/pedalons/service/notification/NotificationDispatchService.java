@@ -367,6 +367,7 @@ public class NotificationDispatchService {
     entry.setSubjectType(resolution.subjectType());
     entry.setSubjectSlug(resolution.subjectSlug());
     entry.setSubjectName(resolution.subjectName());
+    entry.setStageSlug(resolution.stageSlug());
     entry.setSubjectDateTime(resolution.subjectDateTime());
     entry.setSubjectTimezone(resolution.subjectTimezone());
     entry.setExcerpt(resolution.excerpt());

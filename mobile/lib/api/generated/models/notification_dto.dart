@@ -52,6 +52,9 @@ abstract class NotificationDto with _$NotificationDto {
     /// Display name of whoever caused it, when someone did (a scheduled publication has no actor)
     String? actorName,
 
+    /// Slug of the stage of the trip subjectSlug names whose thread the comment is on, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION: open that stage rather than the trip. Absent for any other notification, and on those sent before 21.18.0
+    String? stageSlug,
+
     /// Date of the ride or trip, publication date of a post. For a ride, the start of the recipient's own group when it concerns them: the group they are registered to (reminder, cancellation, change), joined (RIDE_JOINED) or lost (RIDE_GROUP_REMOVED); the ride's otherwise
     String? subjectDateTime,
 

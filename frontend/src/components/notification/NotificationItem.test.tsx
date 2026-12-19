@@ -24,7 +24,8 @@ vi.mock('react-i18next', async (importOriginal) => ({
 vi.mock('@/lib/prefetch', () => ({ prefetchUrl: vi.fn() }))
 
 import { NotificationItem } from './NotificationItem'
-import { isUnread } from './notificationDisplay'
+import { isUnread, notificationPath } from './notificationDisplay'
+import { paths } from '@/config/paths'
 
 function notification(overrides: Partial<NotificationDto>): NotificationDto {
   return {
@@ -221,5 +222,24 @@ describe('NotificationItem', () => {
     ])('read %s, expired %s → %s', (read, expired, unread) => {
       expect(isUnread(notification({ read, expired }))).toBe(unread)
     })
+  })
+})
+
+// docs/LEDGER_*.md MOB-273: a stage's thread is on the stage's view, not on the trip's.
+describe('notificationPath', () => {
+  const comment = {
+    type: NotificationType.COMMENT_ON_MY_PUBLICATION,
+    subjectType: NotificationSubjectType.TRIP,
+    subjectSlug: 'vosges',
+  }
+
+  it('opens the stage a comment is on', () => {
+    expect(notificationPath(notification({ ...comment, stageSlug: 'etape-2' }))).toBe(
+      paths.stage('np', 'vosges', 'etape-2')
+    )
+  })
+
+  it('opens the trip when no stage is named', () => {
+    expect(notificationPath(notification(comment))).toBe(paths.trip('np', 'vosges'))
   })
 })

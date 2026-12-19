@@ -948,10 +948,10 @@ test.describe('regressions', () => {
  */
 /**
  * A stage carries its own thread, apart from the trip's (docs/LEDGER_*.md API-11). It is addressed by
- * the stage's slug alone, and a stage is no publication: the trip's author is told, and the
- * notification opens the trip.
+ * the stage's slug alone, and a stage is no publication: the trip's author is told, about the trip,
+ * and the notification opens the stage, where the comment is (MOB-273).
  */
-test('a member comments on a stage: its own thread, the trip author is told and sent to the trip', async ({
+test('a member comments on a stage: its own thread, the trip author is told and sent to the stage', async ({
   page,
 }) => {
   const { teamAdmin, team, member } = await tripTeamWithMember('fil d’étape')
@@ -1004,7 +1004,19 @@ test('a member comments on a stage: its own thread, the trip author is told and 
   )
   expect(notification.subjectType).toBe('TRIP')
   expect(notification.excerpt).toBe(comment)
+  expect(notification.stageSlug).toBe(stage.slug)
   await expectNoNotification(member, about('COMMENT_ON_MY_PUBLICATION', trip.slug), 'the commenter')
+
+  // The author opens it: the stage's view, with the comment in its thread.
+  await page.context().clearCookies()
+  await signIn(page.context(), teamAdmin)
+  await page.goto('/notifications')
+  await main.getByRole('link').filter({ hasText: comment }).click()
+  await expect(page).toHaveURL(new RegExp(`/etapes/${stage.slug}$`))
+  await expect(
+    main.getByTestId('stage-panel').getByRole('heading', { level: 2, name: stage.name })
+  ).toBeVisible()
+  await expect(main.getByText(comment, { exact: true })).toBeVisible()
 })
 
 test.describe('restoring', () => {

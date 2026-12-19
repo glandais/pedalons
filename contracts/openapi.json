@@ -4771,6 +4771,10 @@
             "type" : "string",
             "description" : "Name of the ride, trip, post or route — of the team, for TEAM"
           },
+          "stageSlug" : {
+            "type" : "string",
+            "description" : "Slug of the stage of the trip subjectSlug names whose thread the comment is on, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION: open that stage rather than the trip. Absent for any other notification, and on those sent before 21.18.0"
+          },
           "subjectDateTime" : {
             "description" : "Date of the ride or trip, publication date of a post. For a ride, the start of the recipient's own group when it concerns them: the group they are registered to (reminder, cancellation, change), joined (RIDE_JOINED) or lost (RIDE_GROUP_REMOVED); the ride's otherwise",
             "type" : "string",
@@ -33100,7 +33104,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.17.1",
+    "version" : "21.18.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

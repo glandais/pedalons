@@ -112,6 +112,18 @@ class NotificationPhase5UnitTest {
         "/teams", NotificationLinks.subjectPath(NotificationSubjectType.TEAM, "club", "club"));
   }
 
+  /** The link of every channel: the stage a comment is on, else the trip (MOB-273). */
+  @Test
+  void aStageComment_linksToTheStage() {
+    assertEquals(
+        "/teams/club/trips/alpes/stages/etape-2",
+        NotificationLinks.notificationPath(
+            NotificationSubjectType.TRIP, "club", "alpes", "etape-2"));
+    assertEquals(
+        "/teams/club/trips/alpes",
+        NotificationLinks.notificationPath(NotificationSubjectType.TRIP, "club", "alpes", null));
+  }
+
   // ------------------------------------------------------------ team webhook texts (NOTIF-21, 22)
 
   private static final URI MATTERMOST =

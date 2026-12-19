@@ -147,6 +147,7 @@ public class NotificationDeliveryService {
         event.getSubjectType(),
         event.getSubjectSlug(),
         event.getSubjectName(),
+        event.getStageSlug(),
         // The recipient's own start, their group's (docs/LEDGER_*.md NOTIF-13).
         notification.effectiveSubjectDateTime(),
         event.getSubjectTimezone(),

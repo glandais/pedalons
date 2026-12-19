@@ -135,6 +135,13 @@ public class NotificationEventEntry {
   @Column(name = "subject_name", length = 250)
   private @Nullable String subjectName;
 
+  /**
+   * The stage of the subject trip whose thread the comment is on, which the links open; null for
+   * everything else, and on a row fanned out before the column existed (docs/LEDGER_*.md MOB-273).
+   */
+  @Column(name = "stage_slug", length = 250)
+  private @Nullable String stageSlug;
+
   @Column(name = "subject_date_time")
   private @Nullable Instant subjectDateTime;
 

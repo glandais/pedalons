@@ -33,6 +33,8 @@ public record NotificationMessage(
     NotificationSubjectType subjectType,
     String subjectSlug,
     String subjectName,
+    /** The stage of the subject trip the comment is on; null for everything else. */
+    @Nullable String stageSlug,
     @Nullable Instant subjectDateTime,
     /**
      * The zone the subject's rendezvous reads in, frozen with {@code subjectDateTime}; null on a row
@@ -47,7 +49,12 @@ public record NotificationMessage(
 
   /** The page the notification opens, on the site of the recipient's team. */
   public String subjectUrl() {
-    return baseUrl + NotificationLinks.subjectPath(subjectType, teamSlug, subjectSlug);
+    return baseUrl + path();
+  }
+
+  /** The same page, without the site: what a push hands the app. */
+  public String path() {
+    return NotificationLinks.notificationPath(subjectType, teamSlug, subjectSlug, stageSlug);
   }
 
   /** When delivering this stops being worth it; null when never — see {@link NotificationType#expiresAt}. */
