@@ -5,7 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pedalons/core/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/dev/card_gallery/gallery_images.dart';
 import 'package:pedalons/dev/list_gallery/list_sections.dart';

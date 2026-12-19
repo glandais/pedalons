@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../api/generated/export.dart';
-import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../keys.dart';
 import '../../../routes/domain/route_climbs.dart';

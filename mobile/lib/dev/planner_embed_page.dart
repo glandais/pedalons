@@ -16,13 +16,13 @@
 // et les gestes se recettent quand même.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../api/generated/export.dart';
 import '../api/pedalons_api_client.dart';
 import '../config/app_config.dart';
 import '../config/locale_context.dart';
 import '../core/geo/location_service.dart';
-import '../core/material.dart';
 import '../features/routes/data/gpx_file_source.dart';
 import '../features/routes/data/planner_bridge.dart';
 import '../features/routes/data/planner_load.dart';

@@ -1,4 +1,4 @@
-import '../../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/map_colors.generated.dart';
 import '../../theme/map_palette.dart';

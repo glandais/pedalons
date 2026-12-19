@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-
-import '../../../../core/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../widgets/data_and_account_section.dart';
 import '../widgets/profile_identity_section.dart';

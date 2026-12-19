@@ -1,9 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 
-import '../material.dart' show Theme;
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../api/generated/models/hillshade_mode.dart';
 import '../../api/generated/models/map_style_dto.dart';

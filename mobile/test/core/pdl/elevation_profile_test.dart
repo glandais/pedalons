@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pedalons/core/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/core/pdl/elevation/elevation_area_painter.dart';
 import 'package:pedalons/core/pdl/elevation/elevation_cursor_painter.dart';
 import 'package:pedalons/core/pdl/elevation/elevation_markers_painter.dart';

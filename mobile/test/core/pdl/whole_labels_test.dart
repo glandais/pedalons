@@ -1,8 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' hide Visibility;
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/lists/list_toolbar.dart';
-import 'package:pedalons/core/material.dart' hide Visibility;
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/profile/presentation/widgets/confirm_sheet.dart';
 import 'package:pedalons/features/routes/domain/route_filters.dart';

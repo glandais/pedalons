@@ -1,4 +1,4 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// La largeur de [text] sur une ligne, tel qu'un `Text` de style [style] le
 /// rendrait en [context] : la taille de texte et le gras de la personne, et ce

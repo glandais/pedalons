@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/config/config_provider.dart';
-import '../../../../core/material.dart';
 import '../../../../core/theme/map_colors.generated.dart';
 
 /// Le ton du fond de carte **rendu** (BRAND-12) : il vient du fond

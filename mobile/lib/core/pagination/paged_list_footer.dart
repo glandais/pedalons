@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../pdl/pdl_paged_list_footer.dart';
 import '../utils/formatters.dart';

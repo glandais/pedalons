@@ -1,4 +1,4 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/pdl_tokens.dart';
 import 'pdl_card.dart';

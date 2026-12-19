@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../material.dart';
 import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_icons.dart';

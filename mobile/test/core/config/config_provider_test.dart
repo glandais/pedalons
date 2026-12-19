@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/models/hillshade_mode.dart';
 import 'package:pedalons/api/generated/models/map_style_dto.dart';
 import 'package:pedalons/api/generated/models/map_style_labels_dto.dart';
 import 'package:pedalons/core/config/config_provider.dart';
-import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/theme/map_colors.generated.dart';
 
 void main() {

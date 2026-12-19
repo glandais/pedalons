@@ -36,8 +36,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:maplibre/maplibre.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../material.dart';
 import '../../theme/map_colors.generated.dart';
 
 /// Les tuiles vectorielles de parcours servies par le backend.

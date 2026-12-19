@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../config/paths.dart';
-import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import 'dashboard/dashboard_section.dart' show openTeamWebPage;
 

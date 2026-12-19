@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre/maplibre.dart';
 import 'package:maplibre_platform_interface/maplibre_platform_interface.dart'
     show StyleBackend;
-import 'package:pedalons/core/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_image.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_controller.dart';
 import 'package:pedalons/core/pdl/map/pdl_route_arrow.dart';

@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patrol/patrol.dart';
 import 'package:pedalons/config/app_config.dart';
-import 'package:pedalons/core/material.dart';
 
 import '../patrol_test/api/api_clients.dart';
 import '../patrol_test/api/backend_client.dart';

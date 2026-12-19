@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../material.dart';
 import '../theme/pdl_colors.dart';
 
 /// Le « tirer pour rafraîchir » de l'app, **avec sa secousse**.

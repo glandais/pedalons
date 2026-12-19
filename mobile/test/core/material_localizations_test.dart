@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/app.dart';
-import 'package:pedalons/core/material.dart';
 
 /// MOB-149 : les libellés Material viennent des délégués de `material_ui`,
 /// passés par [appLocalizationDelegates], jamais de ceux du SDK que rend

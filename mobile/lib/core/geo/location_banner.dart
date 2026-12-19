@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../pdl/pdl_banner.dart';
 import '../pdl/pdl_button.dart';

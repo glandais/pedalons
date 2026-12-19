@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
-import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/theme/enum_colors.dart';
 import 'package:pedalons/core/theme/pdl_colors.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_weather_widgets.dart';

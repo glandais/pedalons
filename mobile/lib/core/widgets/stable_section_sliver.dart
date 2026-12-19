@@ -1,4 +1,4 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Le sliver d'une section qui doit survivre à un changement de vue de sa
 /// page (la carte d'une sortie de « Tous » à un groupe, ledger `MOB-244` ; celle

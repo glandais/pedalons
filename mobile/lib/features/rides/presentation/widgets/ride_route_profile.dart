@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../api/generated/export.dart';
-import '../../../../core/material.dart';
 import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/map_palette.dart';
 import '../../../../core/theme/pdl_tokens.dart';

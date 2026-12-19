@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
-
-import '../../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'elevation_samples.dart';
 

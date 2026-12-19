@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../widgets/gpx_tools_hub.dart';
 

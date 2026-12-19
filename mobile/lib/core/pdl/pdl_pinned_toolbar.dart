@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../material.dart';
 import '../theme/pdl_colors.dart';
 import '../theme/pdl_tokens.dart';
 import 'pdl_blur_surface.dart';

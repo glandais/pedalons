@@ -1,5 +1,5 @@
-import 'package:pedalons/core/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/core/widgets/plausible_view_insets.dart';
 
 void main() {

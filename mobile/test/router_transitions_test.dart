@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/config/material_page_builder.dart';
 import 'package:pedalons/config/router.dart';
-import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 
 /// docs/LEDGER_*.md MOB-272 : une route en `builder:` s'ouvrait sans

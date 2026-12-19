@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-
-import '../../../../core/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/utils/link_launcher.dart';

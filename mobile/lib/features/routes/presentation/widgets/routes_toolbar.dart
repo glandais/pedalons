@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/lists/list_scope.dart';
-import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../keys.dart';

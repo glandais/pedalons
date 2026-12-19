@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' hide Visibility;
 
 import '../../../../api/generated/export.dart';
 import '../../../../api/pedalons_api_client.dart';
@@ -14,7 +15,6 @@ import '../../../../config/paths.dart';
 import '../../../../core/widgets/stale_editor_banner.dart';
 import '../../../../core/config/config_provider.dart';
 import '../../../../core/geo/location_service.dart';
-import '../../../../core/material.dart' hide Visibility;
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/pdl_icons.dart';

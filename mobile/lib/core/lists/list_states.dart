@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/feedback/presentation/report_problem_button.dart';
-import '../material.dart';
 import '../pdl/pdl.dart';
 import '../theme/pdl_icons.dart';
 import '../theme/pdl_tokens.dart';

@@ -1,5 +1,6 @@
+import 'package:material_ui/material_ui.dart';
+
 import '../../api/generated/models/unit_system.dart';
-import '../material.dart';
 import '../theme/pdl_colors.dart';
 import '../theme/pdl_icons.dart';
 import '../theme/pdl_typography.dart';

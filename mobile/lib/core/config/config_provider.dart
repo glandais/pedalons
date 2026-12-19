@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../api/generated/export.dart';
 import '../../api/pedalons_api_client.dart';
 import '../../config/locale_context.dart';
-import '../material.dart';
 import '../pdl/map/pdl_map_controller.dart' show PdlDemEncoding;
 import '../preferences/user_preferences_provider.dart';
 import '../theme/map_colors.generated.dart' show MapTone;

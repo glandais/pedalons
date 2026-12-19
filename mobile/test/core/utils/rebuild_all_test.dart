@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pedalons/core/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/core/utils/rebuild_all.dart';
 
 /// Ce que lit `'clé'.tr()` : une valeur globale, à laquelle rien ne s'abonne.

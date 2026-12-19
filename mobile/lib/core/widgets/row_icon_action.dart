@@ -1,4 +1,5 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/pdl_tokens.dart';
 
 /// Un geste d'une ligne de liste d'administration (modifier, supprimer,

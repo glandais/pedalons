@@ -1,4 +1,4 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/enum_colors.dart';
 import '../theme/pdl_colors.dart';

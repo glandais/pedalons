@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../config/paths.dart';
 import '../../../core/lists/create_split_button.dart';
-import '../../../core/material.dart';
 import '../../../core/theme/enum_colors.dart';
 import '../../../core/theme/pdl_colors.dart';
 import '../../../core/theme/pdl_icons.dart';

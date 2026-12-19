@@ -1,4 +1,4 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Couche d'indirection du jeu d'icônes (§1.0.3-10 du plan v2).
 ///

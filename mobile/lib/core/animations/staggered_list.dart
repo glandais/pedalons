@@ -1,4 +1,5 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/pdl_tokens.dart';
 
 /// A widget that animates its child with a staggered entrance effect.

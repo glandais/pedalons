@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/adaptive/adaptive.dart';
-import '../../../../core/material.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../keys.dart';
 import '../../../feedback/presentation/auto_error_reports_card.dart';

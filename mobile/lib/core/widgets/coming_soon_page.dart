@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Explicit placeholder for a route that exists in the contract and in the
 /// router, but whose screen is delivered by a later batch.

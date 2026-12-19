@@ -1,4 +1,4 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Jetons de couleur de rôle de la charte Pédalons.
 ///

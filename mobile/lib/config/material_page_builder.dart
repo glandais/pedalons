@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
-
-import '../core/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Une page avec la transition de la plateforme, pour une route de `GoRouter`
 /// (docs/LEDGER_*.md MOB-272).
@@ -11,7 +10,7 @@ import '../core/material.dart';
 /// — ni transition, ni retour par balayage sur iOS. Cet assistant garde la
 /// page explicite pour que la transition ne dépende jamais de ce que
 /// `go_router` déduit. `MaterialPage` et `MaterialApp` viennent tous deux de
-/// `material_ui` via le barrel (docs/LEDGER_*.md MOB-149). Les champs sont ceux que `go_router` donne à la
+/// `material_ui` (docs/LEDGER_*.md MOB-149). Les champs sont ceux que `go_router` donne à la
 /// page qu'il construit lui-même.
 GoRouterPageBuilder materialPage(GoRouterWidgetBuilder builder) =>
     (BuildContext context, GoRouterState state) => materialPageOf(

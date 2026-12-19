@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pedalons/core/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_meta_line.dart';
 
 import '../../support/localization.dart';

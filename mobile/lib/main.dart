@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_driver/driver_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart' show MapLibreLog;
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
@@ -15,7 +16,6 @@ import 'config/router.dart';
 import 'core/logging/app_log.dart';
 import 'core/logging/client_context.dart';
 import 'core/logging/error_reporter.dart';
-import 'core/material.dart';
 import 'core/pdl/pdl.dart';
 import 'core/preferences/user_preferences_provider.dart';
 import 'core/utils/link_launcher.dart';

@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart' hide Visibility;
 
 import '../../../api/generated/export.dart';
-import '../../../core/material.dart' hide Visibility;
 import '../../../core/pdl/pdl.dart';
 import '../../../core/theme/pdl_colors.dart';
 import '../../../core/theme/pdl_icons.dart';

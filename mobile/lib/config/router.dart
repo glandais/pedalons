@@ -4,10 +4,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../api/generated/export.dart';
 import '../core/logging/client_context.dart';
-import '../core/material.dart';
 import '../core/pdl/pdl.dart';
 import '../core/utils/link_launcher.dart';
 import '../dev/dev_routes.dart';

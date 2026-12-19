@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-
-import '../../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/pdl_tokens.dart';
 import 'pdl_map_obstacles.dart';

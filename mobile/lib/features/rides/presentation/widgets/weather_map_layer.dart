@@ -1,6 +1,7 @@
+import 'package:material_ui/material_ui.dart';
+
 import '../../../../api/generated/export.dart';
 import '../../../../core/geo/polyline_index.dart';
-import '../../../../core/material.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/map_palette.dart';

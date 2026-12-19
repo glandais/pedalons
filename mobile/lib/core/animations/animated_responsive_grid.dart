@@ -1,5 +1,6 @@
+import 'package:material_ui/material_ui.dart';
+
 import '../adaptive/breakpoints.dart';
-import '../material.dart';
 import 'staggered_list.dart';
 
 /// A responsive grid with staggered entrance animations.

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../widgets/authenticated_image.dart';
 import 'pdl_skeleton.dart';

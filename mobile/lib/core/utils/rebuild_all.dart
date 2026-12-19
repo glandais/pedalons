@@ -1,4 +1,4 @@
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Marque tout le sous-arbre de [context] à reconstruire, sans rien démonter :
 /// les états sont conservés.

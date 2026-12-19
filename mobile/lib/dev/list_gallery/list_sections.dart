@@ -19,9 +19,9 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:material_ui/material_ui.dart';
 
 import '../../api/generated/export.dart';
-import '../../core/material.dart';
 import '../../core/pdl/pdl.dart';
 import '../../core/theme/pdl_icons.dart';
 import '../../features/ads/domain/ad_filters.dart';

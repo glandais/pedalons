@@ -4,9 +4,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:maplibre/maplibre.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../geo/polyline_index.dart';
-import '../../material.dart';
 import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_tokens.dart';
 import 'pdl_hillshade_placement.dart';

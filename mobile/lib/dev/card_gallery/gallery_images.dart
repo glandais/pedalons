@@ -10,8 +10,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
-
-import '../../core/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/pdl_colors.dart';
 import '../../core/theme/pedalons_theme.dart';

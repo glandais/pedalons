@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/pdl_colors.dart';
 import '../theme/pdl_icons.dart';
