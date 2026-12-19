@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **996 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
+Index des **997 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -266,6 +266,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-362`](ledger/WEB/WEB-362.md) Feuille de voyage, lot B : choisir ou créer le parcours d'une étape dans le panneau de la feuille de sortie — 2026-12-19
 - [x] [`WEB-361`](ledger/WEB/WEB-361.md) Feuille de voyage, lot A : les étapes suivent le départ du voyage, constats sur les dates des étapes — 2026-12-19
 - [x] [`WEB-360`](ledger/WEB/WEB-360.md) Feuille de voyage, lot A : une page sans onglets, un bloc par étape, garde de sortie — 2026-12-19
 - [x] [`WEB-359`](ledger/WEB/WEB-359.md) Profil : une seule entrée « Mon compte » dans la vue d'ensemble, groupes et icônes alignés entre le site et l'app — en partie, le reste est ouvert

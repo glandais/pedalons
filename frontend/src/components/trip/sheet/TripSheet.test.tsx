@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
@@ -18,6 +18,50 @@ vi.mock('../../common/MediaEditor', () => ({ MediaEditor: () => null }))
 vi.mock('../../common/PlaceSelect', () => ({ PlaceSelect: () => null }))
 vi.mock('../../route/RoutePickerModal', () => ({ RoutePickerModal: () => null }))
 vi.mock('../../route/CreateRouteModal', () => ({ CreateRouteModal: () => null }))
+// The shared panel has its own tests: what the sheet tells it, and what it does with its answers
+const panel = vi.hoisted(() => ({
+  contexts: [] as SheetRouteContext[],
+}))
+vi.mock('../../ride/sheet/RouteChoicePanel', () => ({
+  RouteChoicePanel: ({
+    request,
+    routes,
+    onClose,
+  }: {
+    request: PanelRequest
+    routes: RouteGestures
+    onClose: () => void
+  }) => {
+    panel.contexts.push(routes.context)
+    return (
+      <div role="dialog" aria-label={routes.targetInfo(request.target).subject}>
+        <button
+          type="button"
+          onClick={() => {
+            routes.setTargetRoute(request.target, 'lac')
+            onClose()
+          }}
+        >
+          use
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onClose()
+            void routes.creation.fromPolyline(request.target, '_p~iF~ps|U_ulLnnqC', 'ROAD')
+          }}
+        >
+          make
+        </button>
+      </div>
+    )
+  },
+}))
+const createRoute = vi.hoisted(() => vi.fn())
+vi.mock('@/api/endpoints/routes/routes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/endpoints/routes/routes')>()),
+  useCreateRoute: () => ({ mutateAsync: createRoute }),
+}))
 // The picker is Mantine's business: a plain field on the wall time.
 vi.mock('@/components/common/WallDateTimePicker', () => ({
   WallDateTimePicker: ({
@@ -38,13 +82,18 @@ vi.mock('@/components/common/WallDateTimePicker', () => ({
 
 import { defaultMedia } from '@/lib/apiUtils'
 import { getGetPlaceQueryKey } from '@/api/endpoints/places/places'
+import type {
+  PanelRequest,
+  RouteGestures,
+  SheetRouteContext,
+} from '../../route/choice/useRouteGestures'
 import { TripSheet } from './TripSheet'
 
 const team = {
   slug: 'club',
   timezone: 'Europe/Paris',
   visibility: 'PUBLIC',
-  allowedContentVisibilities: { trip: ['PUBLIC'] },
+  allowedContentVisibilities: { trip: ['PUBLIC'], route: ['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'] },
 } as unknown as TeamDetailDto
 const media = defaultMedia()
 
@@ -88,7 +137,7 @@ async function renderEditor(
               initialValues={initialValues}
               onSave={onSubmit}
               onClose={() => {}}
-              isPending={false}
+              onSaved={() => {}}
               timezone={timezone}
               {...props}
             />
@@ -221,6 +270,7 @@ describe('TripSheet, the page (WEB-360)', () => {
     const onSave = await renderEditor(draft)
     fireEvent.click(button('Enregistrer le brouillon'))
     expect(onSave.mock.lastCall![0].status).toBe('DRAFT')
+    await waitFor(() => expect(button('Publier')).toBeEnabled())
     fireEvent.click(button('Publier'))
     expect(onSave.mock.lastCall![0].status).toBe('PUBLISHED')
     expect(screen.queryByRole('radio')).toBeNull()
@@ -315,5 +365,120 @@ describe('TripSheet, the page (WEB-360)', () => {
     expect(screen.getByTestId('trip-no-stage')).toBeVisible()
     fireEvent.click(button('Enregistrer le brouillon'))
     expect(onSave.mock.lastCall![0].stages).toEqual([])
+  })
+})
+
+describe('TripSheet, the routes of the stages (WEB-362)', () => {
+  beforeEach(() => {
+    panel.contexts.length = 0
+    createRoute.mockReset()
+  })
+  afterEach(cleanup)
+
+  const stages = trip('2027-06-12T08:00:00', [
+    '2027-06-12T08:00:00',
+    '2027-06-13T09:00:00',
+    '2027-06-14T09:00:00',
+  ]).stages
+  const tour = (over: Partial<TripRequest['stages'][number]>[]): TripRequest => ({
+    ...trip('2027-06-12T08:00:00', []),
+    stages: stages.map((stage, i) => ({ ...stage, ...over[i] })),
+  })
+  const choose = (number: number) =>
+    fireEvent.click(
+      within(screen.getByTestId(`trip-stage-${number - 1}`)).getByRole('button', {
+        name: /^(Choisir un|Changer de) parcours/,
+      })
+    )
+
+  it('opens the panel from where the stage leaves, to its finish, on its day', async () => {
+    await renderEditor(tour([{ startPlaceId: 'a', endPlaceId: 'b' }, { endPlaceId: 'c' }, {}]))
+    choose(2)
+    expect(screen.getByRole('dialog', { name: 'Jour 2' })).toBeVisible()
+    // No start place of its own: the previous stage's finish
+    expect(panel.contexts.at(-1)).toMatchObject({
+      host: 'stage',
+      openEnd: false,
+      start: { lat: 48, lng: -4 },
+      startName: 'Roscoff',
+      end: { lat: 48, lng: -3.8 },
+      endName: 'Morlaix',
+      endPlaceId: 'c',
+    })
+    expect(panel.contexts.at(-1)!.wind).toBeUndefined()
+    expect(panel.contexts.at(-1)!.dateLabel).toContain('13 juin')
+  })
+
+  it('does not take a stage without a finish place for a loop', async () => {
+    await renderEditor(tour([{ startPlaceId: 'a' }, {}, {}]))
+    choose(1)
+    expect(panel.contexts.at(-1)).toMatchObject({ openEnd: true, end: undefined })
+  })
+
+  it('gives the route to the stage it was asked for', async () => {
+    const onSave = await renderEditor(tour([]))
+    choose(3)
+    fireEvent.click(screen.getByText('use'))
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }))
+    expect(onSave.mock.lastCall![0].stages.map((s: { routeSlug?: string }) => s.routeSlug)).toEqual(
+      [undefined, undefined, 'lac']
+    )
+  })
+
+  it('makes a route named after the trip and the stage, which follows its stage and is sent as made here', async () => {
+    let land: (route: unknown) => void = () => {}
+    createRoute.mockReturnValue(new Promise((resolve) => (land = resolve)))
+    const onSave = await renderEditor(tour([]))
+    choose(1)
+    fireEvent.click(screen.getByText('make'))
+    expect(createRoute.mock.lastCall![0].data.route).toMatchObject({
+      name: 'Tour des Alpes – Jour 1',
+      visibility: 'PUBLIC_UNLISTED',
+    })
+    // Nothing may be saved without it; the stage moves meanwhile
+    expect(screen.getByRole('button', { name: 'Publier' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Déplacer vers le bas : Jour 1' }))
+    await act(async () =>
+      land({ id: 'r', slug: 'made', name: 'Tour', permissions: { canDelete: true } })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Publier' }))
+    const sent = onSave.mock.lastCall![0] as TripRequest
+    expect(sent.stages.map((s) => [s.name, s.routeSlug])).toEqual([
+      ['Jour 2', undefined],
+      ['Jour 1', 'made'],
+      ['Jour 3', undefined],
+    ])
+    expect(sent.createdRouteSlugs).toEqual(['made'])
+  })
+
+  it('leaves in the library a route whose stage was removed while it was being made', async () => {
+    let land: (route: unknown) => void = () => {}
+    createRoute.mockReturnValue(new Promise((resolve) => (land = resolve)))
+    const onSave = await renderEditor(tour([]))
+    choose(1)
+    fireEvent.click(screen.getByText('make'))
+    openStage(1)
+    await removeStage(1)
+    await act(async () => land({ id: 'r', slug: 'made', name: 'Tour', permissions: {} }))
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }))
+    const sent = onSave.mock.lastCall![0] as TripRequest
+    expect(sent.stages.map((s) => s.routeSlug)).toEqual([undefined, undefined])
+    expect(sent.createdRouteSlugs).toBeUndefined()
+  })
+
+  it('hands the page its questions: none while nothing was made here', async () => {
+    createRoute.mockResolvedValue({
+      id: 'r',
+      slug: 'made',
+      name: 'Tour',
+      permissions: { canDelete: true },
+    })
+    const onLeaveQuestions = vi.fn()
+    await renderEditor(tour([]), undefined, { onLeaveQuestions })
+    const questions = onLeaveQuestions.mock.lastCall![0]
+    expect(questions.pending()).toBe(false)
+    choose(1)
+    await act(async () => fireEvent.click(screen.getByText('make')))
+    expect(questions.pending()).toBe(true)
   })
 })

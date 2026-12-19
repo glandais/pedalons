@@ -89,5 +89,5 @@ export function tripSignature(values: TripRequest): string {
 /** The ids the focus comes back to, by the stage's key: a position is stale once stages move. */
 export const stageElementId = (
   key: string,
-  part: 'block' | 'panel' | 'edit' | 'name' | 'up' | 'down'
+  part: 'block' | 'panel' | 'edit' | 'name' | 'up' | 'down' | 'route'
 ) => `trip-stage-${key}-${part}`

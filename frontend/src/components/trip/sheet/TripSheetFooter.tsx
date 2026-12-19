@@ -17,6 +17,7 @@ interface TripSheetFooterProps {
   outOfOrder: number
   stagesWithoutRoute: number
   busy: boolean
+  disabled?: boolean
   onSave: (status: Status) => void
   onDiscard: () => void
   onClose: () => void
@@ -35,6 +36,7 @@ export function TripSheetFooter({
   outOfOrder,
   stagesWithoutRoute,
   busy,
+  disabled = false,
   onSave,
   onDiscard,
   onClose,
@@ -88,13 +90,13 @@ export function TripSheetFooter({
             <>
               <Button
                 variant="default"
-                disabled={!valid || busy || (exists && !dirty)}
+                disabled={!valid || busy || disabled || (exists && !dirty)}
                 onClick={() => onSave(Status.DRAFT)}
               >
                 {t('trips.sheet.footer.saveDraft')}
               </Button>
               <Button
-                disabled={!valid || busy}
+                disabled={!valid || busy || disabled}
                 loading={busy}
                 onClick={() => onSave(Status.PUBLISHED)}
               >
@@ -107,7 +109,7 @@ export function TripSheetFooter({
                 {t('rides.sheet.footer.discard')}
               </Button>
               <Button
-                disabled={!valid || !dirty || busy}
+                disabled={!valid || !dirty || busy || disabled}
                 loading={busy}
                 onClick={() => onSave(status)}
               >

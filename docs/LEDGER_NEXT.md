@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **157 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **156 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -114,7 +114,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Feuille de voyage : plan du 2026-12-19
 
 - [ ] **P3** [`WEB-363`](ledger/WEB/WEB-363.md) Feuille de voyage, lot C : brouillon enregistré au fil de l'eau et « Publier » (M)
-- [ ] **P3** [`WEB-362`](ledger/WEB/WEB-362.md) Feuille de voyage, lot B : choisir ou créer le parcours d'une étape dans le panneau de la feuille de sortie (L)
 
 ### Modules d'une équipe : audit du 15 décembre 2026
 

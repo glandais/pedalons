@@ -19,13 +19,12 @@ import {
   IconArrowRight,
   IconCalendar,
   IconChevronUp,
-  IconFlag,
   IconMapPin,
   IconPencil,
   IconRoute,
   IconTrash,
 } from '@tabler/icons-react'
-import type { StageRequest, TripRequest } from '@/api/dto'
+import type { StageRequest, TeamDetailDto, TripRequest } from '@/api/dto'
 import { Rendezvous } from '@/components/common/Rendezvous'
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
 import { useUnits } from '@/hooks/useUnits'
@@ -35,11 +34,12 @@ import { ConfirmDialog } from '../../common/ConfirmDialog'
 import { MediaEditor } from '../../common/MediaEditor'
 import { PlaceSelect } from '../../common/PlaceSelect'
 import { ReorderControls } from '../../common/ReorderControls'
+import { SheetRouteFinish } from '../../ride/sheet/SheetRouteFinish'
 import { RoutePreviewCard } from '../../route/RoutePreview'
 import { RouteQuickActions } from '../../route/RouteQuickActions'
 import { stageElementId, stageRouteGap } from './stageLinks'
 import { StageDateNotice } from './TripDateNotices'
-import type { TripSheetDerived } from './useTripSheetDerived'
+import { useStageRoutes, type TripRoutes } from './useStageRoutes'
 
 interface StageLinkProps {
   index: number
@@ -100,15 +100,16 @@ interface TripStageBlockProps {
   /** The form refuses something in this stage. */
   invalid: boolean
   form: UseFormReturnType<TripRequest>
-  teamSlug: string
-  derived: TripSheetDerived
+  team: TeamDetailDto
+  /** The stage before this one: where it starts from when it names no place. */
+  previous: StageRequest | undefined
+  tripRoutes: TripRoutes
+  isRouteLoading: (slug: string | undefined) => boolean
   open: boolean
   onToggle: () => void
   onDateChange: (wall: WallTime) => void
   onMove: (direction: 'up' | 'down') => void
   onRemove: () => void
-  onChooseRoute: () => void
-  onRemoveRoute: () => void
 }
 
 /**
@@ -125,20 +126,29 @@ export function TripStageBlock({
   label,
   invalid,
   form,
-  teamSlug,
-  derived,
+  team,
+  previous,
+  tripRoutes,
+  isRouteLoading,
   open,
   onToggle,
   onDateChange,
   onMove,
   onRemove,
-  onChooseRoute,
-  onRemoveRoute,
 }: TripStageBlockProps) {
   const { t } = useTranslation()
-  const { speed, distance } = useUnits()
-  const { placeOf, stageRoutesBySlug, isStageRouteLoading } = derived
-  const route = stage.routeSlug ? stageRoutesBySlug.get(stage.routeSlug) : undefined
+  const { speed } = useUnits()
+  const { placeOf, routeOf } = tripRoutes
+  const route = routeOf(stage.routeSlug)
+  const { target, gestures, overlays } = useStageRoutes({
+    team,
+    stageKey,
+    stage,
+    previous,
+    zone,
+    label,
+    routes: tripRoutes,
+  })
   const start = placeOf(stage.startPlaceId)
   const end = placeOf(stage.endPlaceId)
   const gap = stageRouteGap(stage, placeOf, () => route)
@@ -243,43 +253,37 @@ export function TripStageBlock({
               <RoutePreviewCard
                 large
                 route={route}
-                isLoading={isStageRouteLoading(stage.routeSlug)}
+                isLoading={isRouteLoading(stage.routeSlug)}
                 actions={
                   <RouteQuickActions
-                    teamSlug={teamSlug}
+                    teamSlug={team.slug}
                     routeSlug={stage.routeSlug}
-                    // Editing a route over the sheet comes with the sheet's own panel (WEB-362)
-                    canEdit={false}
-                    onEdit={() => {}}
-                    onRemove={onRemoveRoute}
+                    canEdit={!!route?.permissions?.canEdit}
+                    onEdit={() => gestures.openEdit(target, stage.routeSlug!)}
+                    editLoading={gestures.editChecking === stage.routeSlug || gestures.busy}
+                    onRemove={() => gestures.setTargetRoute(target, undefined)}
                     removeLabel={t('rides.routeActions.remove')}
                     testId={`stage-route-${index}`}
                   />
                 }
               />
-              {gap.start !== undefined && (
-                <Text size="xs" c="dimmed" data-testid="stage-route-start">
-                  {t('trips.sheet.stage.routeStartsAway', { distance: distance(gap.start) })}
-                </Text>
-              )}
-              {gap.end !== undefined && end && (
-                <Group gap={4} wrap="nowrap" align="flex-start" c="dimmed">
-                  <IconFlag size={14} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
-                  <Text size="xs" c="dimmed" data-testid="stage-route-finish">
-                    {t('rides.sheet.finish.away', {
-                      distance: distance(gap.end),
-                      place: end.name,
-                    })}
-                  </Text>
-                </Group>
-              )}
+              <SheetRouteFinish
+                slug={stage.routeSlug}
+                target={target}
+                first={index}
+                routes={gestures}
+                gap={{ start: gap.start, endIsLoop: false }}
+              />
               <div>
                 <Button
                   variant="light"
                   size="xs"
                   mih={touch}
                   aria-label={t('trips.sheet.stage.changeRouteNamed', { name: label })}
-                  onClick={onChooseRoute}
+                  id={stageElementId(stageKey, 'route')}
+                  data-testid={`sheet-route-${index}-change`}
+                  loading={gestures.busy}
+                  onClick={() => gestures.openPanel(target, 'changeBlock')}
                 >
                   {t('rides.sheet.block.change')}
                 </Button>
@@ -296,7 +300,9 @@ export function TripStageBlock({
                   variant="default"
                   leftSection={<IconRoute size={16} />}
                   aria-label={t('trips.sheet.stage.chooseRouteNamed', { name: label })}
-                  onClick={onChooseRoute}
+                  id={stageElementId(stageKey, 'route')}
+                  loading={gestures.busy}
+                  onClick={() => gestures.openPanel(target, 'add')}
                 >
                   {t('trips.sheet.stage.chooseRoute')}
                 </Button>
@@ -320,12 +326,13 @@ export function TripStageBlock({
             zone={zone}
             label={label}
             form={form}
-            teamSlug={teamSlug}
+            teamSlug={team.slug}
             onDateChange={onDateChange}
             onRemove={onRemove}
           />
         </Box>
       )}
+      {overlays}
     </Paper>
   )
 }
@@ -342,16 +349,8 @@ function StageFields({
   onRemove,
 }: Pick<
   TripStageBlockProps,
-  | 'stageKey'
-  | 'index'
-  | 'stage'
-  | 'zone'
-  | 'label'
-  | 'form'
-  | 'teamSlug'
-  | 'onDateChange'
-  | 'onRemove'
->) {
+  'stageKey' | 'index' | 'stage' | 'zone' | 'label' | 'form' | 'onDateChange' | 'onRemove'
+> & { teamSlug: string }) {
   const { t } = useTranslation()
   const { config, decimalSeparator, speedToDisplay, speedFromDisplay } = useUnits()
   const [confirmingRemoval, setConfirmingRemoval] = useState(false)

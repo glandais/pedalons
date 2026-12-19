@@ -25,7 +25,7 @@ import {
   createRouteBodyRouteNameMin,
 } from '@/api/zod/routes/routes.zod'
 import { practiceSurfaces } from '@/lib/practice'
-import { PICKER_DEFAULT_RADIUS_M } from '@/lib/routePickerFilters'
+import type { RouteHost } from '../../route/choice/routeHost'
 import type { RouteMenuSource, RouteTarget } from '../form/rideFormTypes'
 import { deriveSources } from '../form/rideRouteSources'
 
@@ -37,6 +37,12 @@ import { deriveSources } from '../form/rideRouteSources'
 
 const MILE_M = 1609.344
 
+/**
+ * The routes proposed start within this distance of the ride's, or the stage's, start: on the place
+ * itself (docs/LEDGER_*.md WEB-242).
+ */
+const NEAR_START_RADIUS_M = 300
+
 /** « {sortie} – {groupes} »: the ride's title (its date when it has none) and the groups the route is for. */
 export function sheetRouteName(i: {
   rideName: string
@@ -44,8 +50,14 @@ export function sheetRouteName(i: {
   dateLabel: string
   language: string
   t: TFunction
+  /** The same for a trip's stage: « {voyage} – {étape} » (docs/LEDGER_*.md WEB-362). */
+  host?: RouteHost
 }): string {
-  const base = i.rideName.trim() || i.t('rides.sheet.routeName.untitled', { date: i.dateLabel })
+  const base =
+    i.rideName.trim() ||
+    i.t(i.host === 'stage' ? 'trips.sheet.route.untitled' : 'rides.sheet.routeName.untitled', {
+      date: i.dateLabel,
+    })
   const groups = new Intl.ListFormat(i.language, { type: 'conjunction' }).format(i.groupNames)
   const name = `${base} – ${groups}`.slice(0, createRouteBodyRouteNameMax).trim()
   return name.length >= createRouteBodyRouteNameMin
@@ -197,7 +209,7 @@ export function sheetRoutesParams(c: {
   if (c.start) {
     params.nearLat = c.start.lat
     params.nearLon = c.start.lng
-    params.nearRadius = PICKER_DEFAULT_RADIUS_M
+    params.nearRadius = NEAR_START_RADIUS_M
     params.nearType = NearType.START
   }
   if (c.practices && c.practices.length > 0) {
@@ -240,10 +252,15 @@ export function releasedSlugs(
   return [...new Set(before)].filter((s): s is string => !!s && !kept.has(s))
 }
 
-/** The usages of a route other than the ride being edited. */
-export function otherUsages(usages: RouteUsageDto[], currentRideSlug?: string): RouteUsageDto[] {
+/** The usages of a route other than the ride, or the trip, being edited. */
+export function otherUsages(
+  usages: RouteUsageDto[],
+  currentSlug?: string,
+  host: RouteHost = 'ride'
+): RouteUsageDto[] {
+  const type = host === 'stage' ? 'TRIP' : 'RIDE'
   return usages.filter(
-    (u) => !(currentRideSlug !== undefined && u.type === 'RIDE' && u.slug === currentRideSlug)
+    (u) => !(currentSlug !== undefined && u.type === type && u.slug === currentSlug)
   )
 }
 

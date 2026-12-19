@@ -6,6 +6,7 @@ import { getGetRouteUsagesQueryOptions, useDeleteRoute } from '@/api/endpoints/r
 import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import { ConfirmDialog } from '../../common/ConfirmDialog'
+import type { RouteHost } from '../../route/choice/routeHost'
 import { otherUsages, releasedSlugs } from './sheetRoutes'
 import type { SheetRouteCreation } from './useSheetRouteCreation'
 
@@ -28,11 +29,15 @@ export function useSheetRouteRelease({
   groupSlugs,
   currentRideSlug,
   creation,
+  host = 'ride',
 }: {
   teamSlug: string
   groupSlugs: (string | undefined)[]
+  /** The ride, or the trip, being edited: its own usage is not « elsewhere ». */
   currentRideSlug?: string
   creation: SheetRouteCreation
+  /** The sheet asking: a ride's groups, or a trip's stages (docs/LEDGER_*.md WEB-362). */
+  host?: RouteHost
 }): {
   dialog: ReactNode
   askAbout: (slugs: (string | undefined)[]) => Promise<void>
@@ -76,7 +81,7 @@ export function useSheetRouteRelease({
         request: { skipErrorToast: true },
       })
     )
-    return otherUsages(answer.usages, currentRideSlug).length > 0
+    return otherUsages(answer.usages, currentRideSlug, host).length > 0
   }
 
   const key = [...groupSlugs]
@@ -207,7 +212,9 @@ export function useSheetRouteRelease({
         isOpen={current !== undefined}
         variant="danger"
         title={t('rides.sheet.release.title')}
-        message={t('rides.sheet.release.message', { name })}
+        message={t(host === 'stage' ? 'trips.sheet.route.release' : 'rides.sheet.release.message', {
+          name,
+        })}
         confirmText={t('rides.sheet.release.delete')}
         cancelText={t('rides.sheet.release.keep')}
         isLoading={deleting}

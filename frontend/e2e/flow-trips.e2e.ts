@@ -182,12 +182,10 @@ test('a team admin creates a trip and its two stages with the form; the calendar
   await block.getByRole('textbox', { name: "Nom de l'étape" }).fill(first.name)
   await pickDateTime(page, block.getByRole('button', { name: 'Date/Heure' }), first.when)
   await block.getByRole('button', { name: /^Choisir un parcours/ }).click()
-  const routePicker = page.getByRole('dialog', { name: "Sélectionner le parcours de l'étape" })
-  const card = routePicker.locator(
-    `[data-testid="route-picker-card"][data-route-slug="${route.slug}"]`
-  )
-  await card.getByRole('button', { name: 'Choisir' }).click()
-  await expect(routePicker).toBeHidden()
+  // The panel of the ride sheet, named after the stage (docs/LEDGER_*.md WEB-362)
+  const panel = page.getByRole('dialog', { name: `Parcours de ${first.name}` })
+  await panel.getByTestId(`sheet-panel-use-${route.slug}`).click()
+  await expect(panel).toBeHidden()
   await expect(block.getByText(route.name)).toBeVisible()
   await expect(block.getByText('Quel parcours pour cette étape ?')).toHaveCount(0)
 

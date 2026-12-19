@@ -19,8 +19,8 @@ import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { invalidateTripWeather } from '@/pages/trip/tripDetailData'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { TripSheet } from '../../components/trip/sheet/TripSheet'
-import { useLeaveGuard } from '@/hooks/useLeaveGuard'
-import { Status, TripRequest } from '@/api/dto'
+import { useLeaveGuard, type LeaveQuestions } from '@/hooks/useLeaveGuard'
+import { Status, type TripDto, type TripRequest } from '@/api/dto'
 import { useEditTripFormData, tripToRequest, tripStageTimezones } from './tripFormData'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 
@@ -39,7 +39,17 @@ export function EditTripPage() {
 
   // Asks before leaving with what is not saved (docs/LEDGER_*.md WEB-360)
   const unsaved = useRef(false)
-  const guard = useLeaveGuard(() => unsaved.current)
+  // « Garder ce parcours ? » for the routes made here and never saved (docs/LEDGER_*.md WEB-362)
+  const leaveQuestions = useRef<LeaveQuestions | null>(null)
+  const onLeaveQuestions = useCallback((questions: LeaveQuestions) => {
+    leaveQuestions.current = questions
+  }, [])
+  const guard = useLeaveGuard(() => unsaved.current, {
+    beforeLeave: {
+      pending: () => leaveQuestions.current?.pending() ?? false,
+      run: () => leaveQuestions.current?.run() ?? Promise.resolve(),
+    },
+  })
   const onDirtyChange = useCallback((dirty: boolean) => {
     unsaved.current = dirty
   }, [])
@@ -61,37 +71,51 @@ export function EditTripPage() {
     return <Navigate to={paths.trip(teamSlug!, tripSlug!)} replace />
   }
 
-  const save = (data: TripRequest, aligned?: IncompatibleRouteDto[]) => {
-    updateMutation.mutate(
-      {
-        teamSlug: teamSlug!,
-        tripSlug: tripSlug!,
-        data: { ...data, alignVisibility: aligned ? true : undefined },
-      },
-      {
-        // A trip opened outside the team on « Équipe » routes: confirm, then raise them (D5).
-        onError: (error) => alignment.offer(error, (routes) => save(data, routes)),
-        onSuccess: () => {
-          aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
-          queryClient.invalidateQueries({ queryKey: getGetTripQueryKey(teamSlug!, tripSlug!) })
-          void invalidateTripWeather(queryClient, teamSlug!, tripSlug!)
-          invalidateTeamPublications(queryClient, teamSlug!)
-          notifications.show({
-            message: i18next.t(
-              trip.status === Status.DRAFT && data.status === Status.PUBLISHED
-                ? 'trips.notifications.published'
-                : 'trips.notifications.updated'
-            ),
-            color: 'green',
-          })
-          guard.release()
-          navigate(paths.trip(teamSlug!, tripSlug!))
+  /** Resolves with the saved trip; undefined once refused, or the question about its routes dropped. */
+  const save = (
+    data: TripRequest,
+    aligned?: IncompatibleRouteDto[]
+  ): Promise<TripDto | undefined> =>
+    new Promise((resolve) =>
+      updateMutation.mutate(
+        {
+          teamSlug: teamSlug!,
+          tripSlug: tripSlug!,
+          data: { ...data, alignVisibility: aligned ? true : undefined },
         },
-      }
+        {
+          // A trip opened outside the team on « Équipe » routes: confirm, then raise them (D5).
+          onError: (error) => {
+            const asked = alignment.offer(
+              error,
+              (routes) => void save(data, routes).then(resolve),
+              () => resolve(undefined)
+            )
+            if (!asked) resolve(undefined)
+          },
+          onSuccess: (saved) => {
+            aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
+            queryClient.invalidateQueries({ queryKey: getGetTripQueryKey(teamSlug!, tripSlug!) })
+            void invalidateTripWeather(queryClient, teamSlug!, tripSlug!)
+            invalidateTeamPublications(queryClient, teamSlug!)
+            notifications.show({
+              message: i18next.t(
+                trip.status === Status.DRAFT && data.status === Status.PUBLISHED
+                  ? 'trips.notifications.published'
+                  : 'trips.notifications.updated'
+              ),
+              color: 'green',
+            })
+            resolve(saved)
+          },
+        }
+      )
     )
-  }
 
-  const handleSave = (data: TripRequest) => save(data)
+  const leaveTo = (trip: TripDto) => {
+    guard.release()
+    navigate(paths.trip(teamSlug!, trip.slug))
+  }
 
   const handleSlugChange = async (newSlug: string) => {
     await changeSlugMutation.mutateAsync(
@@ -126,10 +150,12 @@ export function EditTripPage() {
         initialValues={initialValues}
         timezone={trip.timezone}
         stageTimezones={tripStageTimezones(trip)}
-        onSave={handleSave}
+        onSave={(data) => save(data)}
+        onSaved={leaveTo}
+        onLeaveQuestions={onLeaveQuestions}
+        tripId={trip.id}
         onClose={() => navigate(paths.trip(teamSlug!, tripSlug!))}
         onDirtyChange={onDirtyChange}
-        isPending={updateMutation.isPending}
         currentSlug={tripSlug!}
         onSlugChange={handleSlugChange}
         canEditSlug={canEdit}

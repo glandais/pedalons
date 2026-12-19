@@ -12,10 +12,10 @@ import { paths } from '../../config/paths'
 import { Container, Stack, Title, Text } from '@mantine/core'
 import { useCreateTrip } from '../../api/endpoints/trips/trips'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
-import { Status, TripRequest } from '@/api/dto'
+import { Status, type TripDto, type TripRequest } from '@/api/dto'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { TripSheet } from '../../components/trip/sheet/TripSheet'
-import { useLeaveGuard } from '@/hooks/useLeaveGuard'
+import { useLeaveGuard, type LeaveQuestions } from '@/hooks/useLeaveGuard'
 import { defaultMedia } from '@/lib/apiUtils'
 import { useCreateTripFormData } from './tripFormData'
 import { nextWeekdayWallTime } from '@/utils/wallTime'
@@ -37,7 +37,17 @@ export function CreateTripPage() {
 
   // Asks before leaving with what is not saved (docs/LEDGER_*.md WEB-360)
   const unsaved = useRef(false)
-  const guard = useLeaveGuard(() => unsaved.current)
+  // « Garder ce parcours ? » for the routes made here and never saved (docs/LEDGER_*.md WEB-362)
+  const leaveQuestions = useRef<LeaveQuestions | null>(null)
+  const onLeaveQuestions = useCallback((questions: LeaveQuestions) => {
+    leaveQuestions.current = questions
+  }, [])
+  const guard = useLeaveGuard(() => unsaved.current, {
+    beforeLeave: {
+      pending: () => leaveQuestions.current?.pending() ?? false,
+      run: () => leaveQuestions.current?.run() ?? Promise.resolve(),
+    },
+  })
   const onDirtyChange = useCallback((dirty: boolean) => {
     unsaved.current = dirty
   }, [])
@@ -87,33 +97,47 @@ export function CreateTripPage() {
     ],
   }
 
-  const save = (data: TripRequest, aligned?: IncompatibleRouteDto[]) => {
-    createMutation.mutate(
-      {
-        teamSlug: teamSlug!,
-        data: { ...data, alignVisibility: aligned ? true : undefined },
-      },
-      {
-        onError: (error) => alignment.offer(error, (routes) => save(data, routes)),
-        onSuccess: (trip) => {
-          aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
-          invalidateTeamPublications(queryClient, teamSlug!)
-          notifications.show({
-            message: i18next.t(
-              data.status === Status.PUBLISHED
-                ? 'trips.notifications.published'
-                : 'trips.notifications.created'
-            ),
-            color: 'green',
-          })
-          guard.release()
-          navigate(paths.trip(teamSlug!, trip.slug))
+  /** Resolves with the saved trip; undefined once refused, or the question about its routes dropped. */
+  const save = (
+    data: TripRequest,
+    aligned?: IncompatibleRouteDto[]
+  ): Promise<TripDto | undefined> =>
+    new Promise((resolve) =>
+      createMutation.mutate(
+        {
+          teamSlug: teamSlug!,
+          data: { ...data, alignVisibility: aligned ? true : undefined },
         },
-      }
+        {
+          onError: (error) => {
+            const asked = alignment.offer(
+              error,
+              (routes) => void save(data, routes).then(resolve),
+              () => resolve(undefined)
+            )
+            if (!asked) resolve(undefined)
+          },
+          onSuccess: (trip) => {
+            aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
+            invalidateTeamPublications(queryClient, teamSlug!)
+            notifications.show({
+              message: i18next.t(
+                data.status === Status.PUBLISHED
+                  ? 'trips.notifications.published'
+                  : 'trips.notifications.created'
+              ),
+              color: 'green',
+            })
+            resolve(trip)
+          },
+        }
+      )
     )
-  }
 
-  const handleSave = (data: TripRequest) => save(data)
+  const leaveTo = (trip: TripDto) => {
+    guard.release()
+    navigate(paths.trip(teamSlug!, trip.slug))
+  }
 
   return (
     <Container size="md" py="xl">
@@ -126,10 +150,11 @@ export function CreateTripPage() {
         team={team}
         teamSlug={teamSlug!}
         initialValues={initialValues}
-        onSave={handleSave}
+        onSave={(data) => save(data)}
+        onSaved={leaveTo}
+        onLeaveQuestions={onLeaveQuestions}
         onClose={() => navigate(paths.team(teamSlug!))}
         onDirtyChange={onDirtyChange}
-        isPending={createMutation.isPending}
       />
       {alignment.dialog}
       {guard.dialog}

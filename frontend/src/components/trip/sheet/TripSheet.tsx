@@ -4,7 +4,15 @@ import { useForm } from '@mantine/form'
 import { Box, Button, Group, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
 import { IconPlus } from '@tabler/icons-react'
 import { Status, Visibility } from '@/api/dto'
-import type { RouteDto, TeamDetailDto, TripRequest } from '@/api/dto'
+import type {
+  PlaceDetailDto,
+  RouteDetailDto,
+  RouteDto,
+  TeamDetailDto,
+  TripDto,
+  TripRequest,
+} from '@/api/dto'
+import type { LeaveQuestions } from '@/hooks/useLeaveGuard'
 import { CreateTripBody } from '@/api/zod/trips/trips.zod'
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
 import { TagPicker } from '@/components/tag'
@@ -13,20 +21,23 @@ import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels
 import { paths } from '@/config/paths'
 import { defaultMedia } from '@/lib/apiUtils'
 import { zodFormValidator } from '@/lib/formUtils'
-import { useTeamAccess } from '@/lib/teamAccess'
-import type { RoutePickerContext } from '@/lib/routePickerContext'
+import { formatDayMonth } from '@/utils/dateFormat'
 import { addDaysToWallTime, wallTimeToInstant } from '@/utils/wallTime'
 import { MediaEditor } from '../../common/MediaEditor'
 import { SlugEditor } from '../../common/SlugEditor'
 import { focusSoon } from '../../ride/sheet/focusSoon'
+import { sheetRouteName, sheetRouteVisibility } from '../../ride/sheet/sheetRoutes'
+import { useSheetRouteRelease } from '../../ride/sheet/useSheetRouteRelease'
+import { useRouteCreation } from '../../route/choice/useRouteCreation'
 import { CreateRouteModal } from '../../route/CreateRouteModal'
 import { RoutePickerModal } from '../../route/RoutePickerModal'
 import { RoutePreview } from '../../route/RoutePreview'
 import { RouteQuickActions } from '../../route/RouteQuickActions'
-import { stageElementId, stageEnd, stageStart, stageTransfers, tripSignature } from './stageLinks'
+import { stageElementId, stageTransfers, tripSignature } from './stageLinks'
 import { DepartureNotice } from './TripDateNotices'
 import { StageLink, TripStageBlock } from './TripStageBlock'
 import { TripSheetFooter } from './TripSheetFooter'
+import { stageKeyOf, type TripRoutes } from './useStageRoutes'
 import { useTripDates } from './useTripDates'
 import { useTripSheetDerived } from './useTripSheetDerived'
 
@@ -39,12 +50,20 @@ export interface TripSheetProps {
   allowedVisibilities?: Visibility[]
   teamSlug: string
   initialValues: TripRequest
-  /** Saves the trip as given, its status included: « Enregistrer le brouillon » or « Publier ». */
-  onSave: (data: TripRequest) => void
+  /** The trip, once it exists: the routes whose `createdForTripId` is this id were made for it. */
+  tripId?: string
+  /**
+   * Saves the trip as given, its status included: « Enregistrer le brouillon » or « Publier ».
+   * Resolves with the saved trip, undefined when it was refused (and said so).
+   */
+  onSave: (data: TripRequest) => Promise<TripDto | undefined>
+  /** Saved, and the questions about the routes it let go answered: the page may leave. */
+  onSaved: (trip: TripDto) => void
   onClose: () => void
-  isPending: boolean
   /** Told whenever the form starts or stops holding unsaved work, for the page's leave guard. */
   onDirtyChange?: (dirty: boolean) => void
+  /** What to ask when leaving without saving: « Garder ce parcours ? » for the routes just made. */
+  onLeaveQuestions?: (questions: LeaveQuestions) => void
   currentSlug?: string
   onSlugChange?: (newSlug: string) => Promise<void>
   canEditSlug?: boolean
@@ -56,9 +75,6 @@ export interface TripSheetProps {
   /** Each edited stage's zone (`TripStageDto.timezone`), keyed by stage id. */
   stageTimezones?: Record<string, string>
 }
-
-/** What a route is being chosen for: the whole trip, or one of its stages. */
-type Target = 'trip' | number
 
 /**
  * « La feuille de voyage »: the trip form on one page without tabs — when, the stages with their
@@ -74,18 +90,19 @@ export function TripSheet({
   allowedVisibilities,
   teamSlug,
   initialValues: given,
+  tripId,
   onSave,
+  onSaved,
   onClose,
-  isPending,
   onDirtyChange,
+  onLeaveQuestions,
   currentSlug,
   onSlugChange,
   canEditSlug = false,
   timezone,
   stageTimezones,
 }: TripSheetProps) {
-  const { t } = useTranslation()
-  const { isOrganizer } = useTeamAccess(team)
+  const { t, i18n } = useTranslation()
   // The form's own starting point, whatever the page re-renders with (a refetch on focus)
   const [initialValues] = useState(given)
   const zoneRef = useRef(timezone ?? team.timezone)
@@ -173,31 +190,96 @@ export function TripSheet({
     focusSoon(stageElementId(key, arrow), [stageElementId(key, 'block')])
   }
 
-  // --- Choosing a route
-  const [target, setTarget] = useState<Target | null>(null)
-  const [choosing, setChoosing] = useState<'pick' | 'create' | null>(null)
-  const choose = (next: Target) => {
-    setTarget(next)
-    setChoosing('pick')
+  // --- The routes: each stage has the panel, what was made here is the sheet's
+  // The bulk rows seen while the sheet is open: a route that leaves the stages leaves the bulk's key
+  const seen = useRef(new Map<string, RouteDetailDto>())
+  derived.stageRoutesBySlug.forEach((route, slug) => seen.current.set(slug, route))
+  const known = (slug: string) => routeOf(slug) ?? seen.current.get(slug)
+  // Read when a creation lands, which may be after the stages moved
+  const keysNow = useRef(dates.keys)
+  keysNow.current = dates.keys
+  const positionOf = (key: string) => keysNow.current.indexOf(key)
+  const setStageRoute = (key: string, slug: string | undefined) => {
+    const position = positionOf(key)
+    if (position >= 0) form.setFieldValue(`stages.${position}.routeSlug`, slug)
   }
-  const setRoute = (to: Target, slug: string | undefined) =>
-    to === 'trip'
-      ? form.setFieldValue('routeSlug', slug)
-      : form.setFieldValue(`stages.${to}.routeSlug`, slug)
-  const chosen = (route: RouteDto | null) => {
-    if (target !== null) setRoute(target, route?.slug)
+  const slotLabel = (slot: number) => label(positionOf(stageKeyOf(slot)))
+  const creation = useRouteCreation({
+    team,
+    host: 'stage',
+    slots: {
+      slugAt: (slot) => {
+        const position = positionOf(stageKeyOf(slot))
+        return position < 0 ? null : form.getValues().stages[position]?.routeSlug
+      },
+      setSlug: (slot, slug) => setStageRoute(stageKeyOf(slot), slug),
+      label: slotLabel,
+      practiceOf: () => undefined,
+      nameFor: (aim) => {
+        const position = positionOf(stageKeyOf(aim.indices[0]!))
+        const zone = stageZones[position] ?? tripZone
+        const day = form.getValues().stages[position]?.dateTime ?? dates.departure
+        return sheetRouteName({
+          host: 'stage',
+          rideName: form.getValues().name,
+          groupNames: aim.indices.map(slotLabel),
+          dateLabel: formatDayMonth(wallTimeToInstant(day, zone), i18n.language, zone),
+          language: i18n.language,
+          t,
+        })
+      },
+      visibility: () =>
+        sheetRouteVisibility(
+          form.getValues().visibility,
+          team.allowedContentVisibilities.route,
+          team.defaultContentVisibility
+        ),
+    },
+    isMarked: (slug) => tripId !== undefined && known(slug)?.createdForTripId === tripId,
+    known,
+  })
+  const release = useSheetRouteRelease({
+    teamSlug,
+    groupSlugs: [...stages.map((stage) => stage.routeSlug), routeSlug],
+    currentRideSlug: currentSlug,
+    creation,
+    host: 'stage',
+  })
+  const longestM = Math.max(0, ...stages.map((s) => routeOf(s.routeSlug)?.distance ?? 0))
+  const tripRoutes: TripRoutes = {
+    creation,
+    usedElsewhere: release.usedElsewhere,
+    routeOf,
+    placeOf,
+    setStageRoute,
+    places: stages
+      .flatMap((stage) => [placeOf(stage.startPlaceId), placeOf(stage.endPlaceId)])
+      .filter((place): place is PlaceDetailDto => !!place),
+    longestKm: longestM > 0 ? longestM / 1000 : undefined,
+  }
+
+  // The trip's overall route: any of the team's, from a list of its own
+  const [choosing, setChoosing] = useState<'pick' | 'create' | null>(null)
+  const setOverallRoute = (route: RouteDto | null) => {
+    form.setFieldValue('routeSlug', route?.slug)
     setChoosing(null)
   }
-  const targetStage = typeof target === 'number' ? stages[target] : undefined
-  const previousStage = typeof target === 'number' ? stages[target - 1] : undefined
-  const pickerContext: RoutePickerContext | undefined = targetStage && {
-    start:
-      // The stage's own route is the one being replaced: it does not say where the next one starts
-      stageStart({ ...targetStage, routeSlug: undefined }, placeOf, routeOf) ??
-      (previousStage && stageEnd(previousStage, placeOf, routeOf)),
-    end: stageEnd({ ...targetStage, routeSlug: undefined }, placeOf, routeOf),
-    canSortByLastUsed: isOrganizer,
-  }
+
+  // Leaving without saving: the routes made here and never sent would stay in the library unasked
+  const leaving = useRef({ creation, release, stages })
+  leaving.current = { creation, release, stages }
+  useEffect(() => {
+    const unsent = () => {
+      const here = leaving.current
+      return here.creation
+        .unsentFor(here.stages)
+        .filter((slug) => here.creation.isCreatedHere(slug) && here.creation.canDelete(slug))
+    }
+    onLeaveQuestions?.({
+      pending: () => leaving.current.release.waiting() || unsent().length > 0,
+      run: () => leaving.current.release.askAbout(unsent()),
+    })
+  }, [onLeaveQuestions])
 
   // --- The foot
   const issues = useMemo(() => {
@@ -208,8 +290,30 @@ export function TripSheet({
   const invalidStages = new Set(
     issues.filter((issue) => issue.path[0] === 'stages').map((issue) => Number(issue.path[1]))
   )
-  const save = (as: Status) =>
-    onSave({ ...form.getValues(), status: as, dateTime: dates.savedDeparture })
+  const [saving, setSaving] = useState(false)
+  const save = async (as: Status) => {
+    const values = form.getValues()
+    // The routes made here go with the save: the server marks them as made for this trip
+    const made = creation.unsentFor([...values.stages, values])
+    setSaving(true)
+    try {
+      const trip = await onSave({
+        ...values,
+        status: as,
+        dateTime: dates.savedDeparture,
+        createdRouteSlugs: made.length > 0 ? made : undefined,
+      })
+      if (!trip) return
+      creation.settle(made)
+      // The removal of a route is saved: only now may « Le supprimer » delete it. The page leaves
+      // with the save, and would take the questions with it.
+      await release.confirmSaved([...trip.stages.map((stage) => stage.route?.slug), trip.routeSlug])
+      await release.whenAnswered()
+      onSaved(trip)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     // Saved by the foot's buttons, which say what they do: Enter in a field only shows what is missing
@@ -218,7 +322,7 @@ export function TripSheet({
         {/* What is typed while a save is under way would be lost with the page: the fields wait */}
         <Box
           component="fieldset"
-          disabled={isPending}
+          disabled={saving}
           style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
         >
           <Stack gap="xl">
@@ -283,7 +387,7 @@ export function TripSheet({
                       <Text size="sm" fw={500}>
                         {t('trips.create.form.route.label')}
                       </Text>
-                      <Button variant="subtle" size="xs" onClick={() => choose('trip')}>
+                      <Button variant="subtle" size="xs" onClick={() => setChoosing('pick')}>
                         {t('routes.form.changeRoute')}
                       </Button>
                     </Group>
@@ -296,7 +400,7 @@ export function TripSheet({
                           routeSlug={routeSlug}
                           canEdit={false}
                           onEdit={() => {}}
-                          onRemove={() => setRoute('trip', undefined)}
+                          onRemove={() => setOverallRoute(null)}
                           removeLabel={t('rides.routeActions.remove')}
                           testId="trip-route"
                         />
@@ -314,7 +418,7 @@ export function TripSheet({
                       mih={{ base: 44, sm: 0 }}
                       leftSection={<IconPlus size={14} />}
                       data-testid="trip-add-route"
-                      onClick={() => choose('trip')}
+                      onClick={() => setChoosing('pick')}
                     >
                       {t('trips.sheet.overallRoute.add')}
                     </Button>
@@ -347,15 +451,15 @@ export function TripSheet({
                         label={label(index)}
                         invalid={invalidStages.has(index)}
                         form={form}
-                        teamSlug={teamSlug}
-                        derived={derived}
+                        isRouteLoading={derived.isStageRouteLoading}
                         open={openStage === key}
                         onToggle={() => setOpenStage(openStage === key ? null : key)}
                         onDateChange={(wall) => dates.changeStageDate(index, wall)}
                         onMove={(direction) => moveStage(index, direction)}
                         onRemove={() => removeStage(index)}
-                        onChooseRoute={() => choose(index)}
-                        onRemoveRoute={() => setRoute(index, undefined)}
+                        team={team}
+                        previous={stages[index - 1]}
+                        tripRoutes={tripRoutes}
                       />
                     </Stack>
                   )
@@ -399,7 +503,7 @@ export function TripSheet({
                     onChange={(val) => form.setFieldValue('media', val)}
                     placeholder={t('trips.create.form.description.placeholder')}
                     minHeight="150px"
-                    disabled={isPending}
+                    disabled={saving}
                     ariaLabel={t('form.description')}
                     teamSlug={teamSlug}
                   />
@@ -409,7 +513,7 @@ export function TripSheet({
                   type="TRIP"
                   value={form.values.tagIds}
                   onChange={(ids) => form.setFieldValue('tagIds', ids)}
-                  disabled={isPending}
+                  disabled={saving}
                 />
                 <VisibilitySelector
                   allowed={allowedVisibilities ?? allowedVisibilitiesFor(team, 'trip')}
@@ -417,7 +521,7 @@ export function TripSheet({
                   onChange={(v) => form.setFieldValue('visibility', v)}
                   error={form.errors.visibility}
                   teamPrivate={team.visibility === Visibility.TEAM}
-                  disabled={isPending}
+                  disabled={saving}
                 />
                 {status === Status.DRAFT && (
                   <WallDateTimePicker
@@ -443,8 +547,10 @@ export function TripSheet({
           nameMissing={!form.values.name.trim()}
           outOfOrder={dates.outOfOrder}
           stagesWithoutRoute={stages.filter((stage) => !stage.routeSlug).length}
-          busy={isPending}
-          onSave={save}
+          busy={saving}
+          // A route being made aims at a stage: the save would leave without it
+          disabled={creation.pending !== null}
+          onSave={(as) => void save(as)}
           onDiscard={() => {
             form.reset()
             form.clearErrors()
@@ -458,23 +564,20 @@ export function TripSheet({
       <RoutePickerModal
         isOpen={choosing === 'pick'}
         onClose={() => setChoosing(null)}
-        onSelect={chosen}
+        onSelect={setOverallRoute}
         teamSlug={teamSlug}
-        selectedRouteSlug={target === 'trip' ? routeSlug : targetStage?.routeSlug}
-        title={
-          target === 'trip'
-            ? t('trips.create.form.route.selectForTrip')
-            : t('trips.create.form.route.selectForStage')
-        }
-        context={pickerContext}
+        selectedRouteSlug={routeSlug}
+        title={t('trips.create.form.route.selectForTrip')}
         onCreateNew={() => setChoosing('create')}
       />
       <CreateRouteModal
         isOpen={choosing === 'create'}
         onClose={() => setChoosing(null)}
-        onRouteCreated={chosen}
+        onRouteCreated={setOverallRoute}
         team={team}
       />
+      {creation.overlays}
+      {release.dialog}
     </form>
   )
 }
