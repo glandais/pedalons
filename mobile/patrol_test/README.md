@@ -48,9 +48,8 @@ stack's HTTP and mailpit ports. Plain HTTP to `localhost` is allowed by
 
 ### In CI
 
-`.github/workflows/patrol.yml` runs the suite on an Android emulator **on demand** (Actions › Patrol ›
-Run workflow), never on pull requests; its nightly run is suspended until the emulator survives a whole
-shard (ledger `MOB-37`). One job builds the stack's
+`.github/workflows/patrol.yml` runs the suite on an Android emulator **every night** (03:47 UTC) and on
+demand (Actions › Patrol › Run workflow), never on pull requests (ledger `MOB-37`). One job builds the stack's
 images, then four GitHub-hosted runners each build their own APK, start the stack and an emulator
 (Pixel 7, API 36, x86_64, 4 cores) and run a quarter of the files. It uses no secret. iOS still runs
 on a workstation only.

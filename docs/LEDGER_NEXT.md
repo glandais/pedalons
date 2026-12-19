@@ -6,7 +6,7 @@ Index des **169 entrées ouvertes** et des 86 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-89 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+90 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (74) : ce qui reste à faire.
 
@@ -54,7 +54,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Couverture e2e Patrol — ce que les tests ne couvrent pas encore
 
-- [ ] **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : l'émulateur tient avec un écran réduit, passage de nuit encore suspendu
+- [ ] **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : passage de nuit rétabli, premières nuits à surveiller · *recette*
 - [ ] **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès · *tests*
 
 ### Distribution : Google Play et APK hors Play
@@ -393,6 +393,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
 - **P2** [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil
 - **P2** [`MOB-73`](ledger/MOB/MOB-73.md) Vérifier l'APK sur un Android sans Google Play Services
+- **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : passage de nuit rétabli, premières nuits à surveiller
 - **P2** [`MOB-20`](ledger/MOB/MOB-20.md) Performance
 - **P2** [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21)
 - **P3** [`MOB-270`](ledger/MOB/MOB-270.md) Fichier reçu dépilé par un lien en attente de connexion
@@ -623,7 +624,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### En production (`prod`)
 
-- **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : l'émulateur tient avec un écran réduit, passage de nuit encore suspendu
+- **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : passage de nuit rétabli, premières nuits à surveiller
 - **P1** [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page
 - **P2** [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché
 - **P2** [`WEB-201`](ledger/WEB/WEB-201.md) Retoucher un parcours sur le site : ajuster la distance, déplacer l'arrivée

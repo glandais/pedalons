@@ -1,9 +1,9 @@
 ---
 id: MOB-37
-title: "Les tests Patrol la nuit sur un émulateur Android : l'émulateur tient avec un écran réduit, passage de nuit encore suspendu"
+title: "Les tests Patrol la nuit sur un émulateur Android : passage de nuit rétabli, premières nuits à surveiller"
 status: open
 group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
-kind: code
+kind: recette
 priority: P2
 e2e: none
 recette: prod:todo
@@ -12,7 +12,27 @@ verified: 2026-12-19
 
 ## Reste à faire
 
-`MOB-37` **À pleine définition, l'émulateur du workflow meurt au bout de quelques minutes.** Premiers passages le 2026-12-18. Le matin, les
+`MOB-37` **Surveiller les premières nuits.** Le passage de nuit (03:47 UTC) est rétabli depuis le 2026-12-19, après un
+seul passage complet vert (run 50480059845). Chacun des six précédents avait montré un échec différent : un test
+fragile peut encore apparaître. À regarder :
+
+- le déclenchement de nuit lui-même, qui n'a pas les réglages du lancement à la main et prend les mêmes par défaut ;
+- l'échec « A SemanticsHandle was active » sur le premier test d'un lot (voir plus bas), corrigé sans avoir pu être
+  reproduit ;
+- un gel de l'émulateur (`device offline`), dont la cause profonde reste inconnue.
+
+Une semaine de nuits sans échec dû à l'émulateur ou au lancement ferme l'entrée.
+
+Ouvert : à 320 points de large, l'écran de `user_timezone_test` déborde de 32 pixels, un petit défaut de l'app.
+
+iOS n'est pas couvert : il faudrait un runner macOS, et la pile Docker dessus.
+
+## Livré
+
+**Premier passage complet vert** (2026-12-19, run 50480059845) : 113 verts, 1 sauté, 0 échec sur 114, quatre lots de 13
+à 18 minutes de tests.
+
+**À pleine définition, l'émulateur du workflow meurt au bout de quelques minutes.** Premiers passages le 2026-12-18. Le matin, les
 quatre lots se sont arrêtés au démarrage de la pile, faute de clé Stadia (`OPS-87`, corrigé). Au second
 (run 50328646181), la pile et l'émulateur démarrent, puis l'émulateur passe `device offline` après 2 à 8 minutes sur
 les quatre lots : 15, 3, 14 et 1 tests verts, 33 sur 113, aucun échec d'un test. Chaque fois sur une page qui peut montrer une
@@ -60,7 +80,7 @@ quatre lots vont au bout, émulateur vivant : 107 verts, 6 échecs, 1 sauté sur
 La cause profonde du gel reste inconnue.
 
 Les échecs restants viennent surtout des tests, et changent d'un passage à l'autre. Corrigés le 2026-12-19, au fil de
-trois passages (50407714448, 50461863078 : 111 verts et 2 échecs, 50464983567 : lot 2 non compilé, 3 échecs ailleurs) :
+six passages avant le premier entièrement vert :
 
 - **Un élément sorti d'un écran plus court** (l'encoche de l'émulateur y raccourcit les pages) : `calendar`,
   `calendar_trip`, `team_reports`, `post_editor`, `ride_climbs`, ainsi que `route_retouch` et `route_generator`, où la
@@ -72,34 +92,13 @@ trois passages (50407714448, 50461863078 : 111 verts et 2 échecs, 50464983567 :
   passages. Gradle ne lui demande plus le moteur de Flutter (`mobile/android/build.gradle.kts`), et le workflow lit la
   copie de Maven Central tenue par Google (`mobile/tool/maven_mirror.init.gradle`).
 
-À faire : un passage complet vert, puis **remettre le passage de nuit**, suspendu en attendant.
-
-Ouvert : à 320 points de large, l'écran de `user_timezone_test` déborde de 32 pixels, un petit défaut de l'app.
-
 **Le premier test d'un lot échoue parfois** sur « A SemanticsHandle was active at the end of the test », toutes ses
 étapes vertes (`account_deletion_test`, `ad_contact_delivery_failed_test`, puis `ad_author_test`, seul échec du passage
 50470025881 : 112 verts, 1 échec, 1 sauté). Lu dans le code : Android active l'accessibilité entre le moment où Flutter
 compte ses poignées et celui où Patrol neutralise ce rappel. `patrol_test/common.dart` le neutralise dès la déclaration
-du test. Non reproduit à la demande : plusieurs passages sans ce message le confirmeront.
+du test. Non reproduit à la demande ; pas revu sur les trois passages suivants.
 
-À regarder au premier passage complet :
-
-- **L'émulateur** : `/dev/kvm` ouvert, démarrage de l'image x86_64, tenue de ses quatre cœurs à côté de la pile, qui
-  partage les quatre vCPU du runner.
-- **Le disque** : l'étape « Disk and memory left for the emulator » affiche ce qu'il reste. S'il manque, retirer d'abord
-  les outils du runner qui ne servent pas (.NET, Haskell).
-- **Le compte** : 114 tests sur les quatre lots (29, 28, 28, 29), dont un sauté sur Android. La ligne « tests executed »
-  de chaque lot ne compte pas les tests sautés : 113 au total.
-- **La durée** : le nombre de lots vient d'une extrapolation (environ 95 min d'un seul tenant, d'après un seul test
-  mesuré, `MOB-254`). Ajuster la matrice si un lot dépasse 45 min.
-- **Les tests fragiles** en x86_64 avec rendu logiciel, et l'absence de relance.
-- **L'artefact d'un échec** : capture, logcat et journaux de la pile dans `patrol-report-<n>`.
-
-Un passage vert ferme l'entrée. iOS n'est pas couvert : il faudrait un runner macOS, et la pile Docker dessus.
-
-## Livré
-
-**Le workflow nocturne** (17 décembre 2026) — `.github/workflows/patrol.yml`, écrit pour la nuit à 03:47 UTC (suspendu) et à la main, jamais
+**Le workflow nocturne** (17 décembre 2026) — `.github/workflows/patrol.yml`, la nuit à 03:47 UTC et à la main, jamais
 sur les PR (comme `AUD-3`). Un job construit les images ; quatre jobs construisent chacun leur APK, démarrent la pile
 (`scripts/e2e.sh up`) et un émulateur (Pixel 7, API 36, `google_apis`, x86_64, 4 cœurs, 4 Go). Aucun secret, et la même
 vérification que `e2e.yml` avant tout démarrage : les mails vont à mailpit seulement.
