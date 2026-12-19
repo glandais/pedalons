@@ -62,7 +62,7 @@ interface RoutePickerModalProps {
   selectedRouteSlug?: string | null
   title?: string
   onCreateNew?: () => void
-  /** The ride form's context (plan §4.2). Absent: the picker as it was — TripEditor keeps it. */
+  /** The stage's context (docs/LEDGER_*.md WEB-360). Absent: the trip's overall route, no preset. */
   context?: RoutePickerContext
   /** The filtered empty state's « Générer un parcours … »; absent: no such button. */
   onGenerate?: () => void

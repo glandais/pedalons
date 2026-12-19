@@ -1,6 +1,7 @@
 import { useVisibilityAlignment } from '@/components/visibility/useVisibilityAlignment'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import type { IncompatibleRouteDto } from '@/api/dto'
+import { useCallback, useRef } from 'react'
 import { useParams, Navigate, useNavigate } from 'react-router-dom'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +14,8 @@ import { useCreateTrip } from '../../api/endpoints/trips/trips'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { Status, TripRequest } from '@/api/dto'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
-import { TripEditor } from '../../components/trip/TripEditor'
+import { TripSheet } from '../../components/trip/sheet/TripSheet'
+import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import { defaultMedia } from '@/lib/apiUtils'
 import { useCreateTripFormData } from './tripFormData'
 import { nextWeekdayWallTime } from '@/utils/wallTime'
@@ -32,6 +34,13 @@ export function CreateTripPage() {
   const createMutation = useCreateTrip()
   // A public trip on « Équipe » routes: confirm, then replay raising them (decision D5).
   const alignment = useVisibilityAlignment('trip', createMutation.isPending)
+
+  // Asks before leaving with what is not saved (docs/LEDGER_*.md WEB-360)
+  const unsaved = useRef(false)
+  const guard = useLeaveGuard(() => unsaved.current)
+  const onDirtyChange = useCallback((dirty: boolean) => {
+    unsaved.current = dirty
+  }, [])
 
   useCanonicalPath(team ? paths.tripNew(team.slug) : undefined)
 
@@ -89,32 +98,41 @@ export function CreateTripPage() {
         onSuccess: (trip) => {
           aligned?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
           invalidateTeamPublications(queryClient, teamSlug!)
-          notifications.show({ message: i18next.t('trips.notifications.created'), color: 'green' })
+          notifications.show({
+            message: i18next.t(
+              data.status === Status.PUBLISHED
+                ? 'trips.notifications.published'
+                : 'trips.notifications.created'
+            ),
+            color: 'green',
+          })
+          guard.release()
           navigate(paths.trip(teamSlug!, trip.slug))
         },
       }
     )
   }
 
-  const handleSubmit = (data: TripRequest) => save(data)
+  const handleSave = (data: TripRequest) => save(data)
 
   return (
-    <Container size="sm" py="xl">
-      <Stack gap="xs">
+    <Container size="md" py="xl">
+      <Stack gap="xs" mb="xl">
         <Title order={1}>{t('trips.create.title')}</Title>
         <Text c="dimmed">{t('trips.create.subtitle', { teamName: team.name })}</Text>
       </Stack>
 
-      <TripEditor
+      <TripSheet
         team={team}
         teamSlug={teamSlug!}
         initialValues={initialValues}
-        onSubmit={handleSubmit}
-        onCancel={() => navigate(paths.team(teamSlug!))}
+        onSave={handleSave}
+        onClose={() => navigate(paths.team(teamSlug!))}
+        onDirtyChange={onDirtyChange}
         isPending={createMutation.isPending}
-        submitButtonText={t('trips.create.button')}
       />
       {alignment.dialog}
+      {guard.dialog}
     </Container>
   )
 }

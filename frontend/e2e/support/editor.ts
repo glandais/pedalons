@@ -4,8 +4,7 @@ import { solidPng } from './ads'
 
 /**
  * The rich-text editor every form shares (MediaEditor → MarkdownEditor, Tiptap underneath): finding
- * it, typing into it, its toolbar, adding a picture through it — and letting it hand its text over
- * to the form.
+ * it, typing into it, its toolbar, adding a picture through it.
  */
 
 /**
@@ -111,18 +110,4 @@ export async function addImage(
   expect(response.ok(), `upload of ${name}`).toBe(true)
   await expect(richText(scope).getByRole('img', { name: name.replace(/\.png$/, '') })).toBeVisible()
   return (await response.json()) as AssetDto
-}
-
-/**
- * MarkdownEditor hands its markdown to the form through a 150 ms debounce. Saving needs no pause:
- * the editor flushes it when it loses the focus, and clicking « Enregistrer » takes the focus
- * (words typed right before saving used to be lost — fixed 2026-09-25, flow-posts.e2e.ts). What
- * still needs one is removing an editor while an update is queued: deleting a trip stage right
- * after opening its tab crashes the form (pinned in flow-trips.e2e.ts). A person pauses before
- * that; this is the pause, taken on the page's fake clock instead of a sleep. It needs
- * `page.clock.install()` before the page's first `goto` (otherwise it throws), and time flows as
- * usual in between.
- */
-export async function letEditorSettle(page: Page) {
-  await page.clock.runFor(500)
 }

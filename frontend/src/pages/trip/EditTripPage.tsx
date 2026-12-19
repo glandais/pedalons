@@ -1,6 +1,7 @@
 import { useVisibilityAlignment } from '@/components/visibility/useVisibilityAlignment'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import type { IncompatibleRouteDto } from '@/api/dto'
+import { useCallback, useRef } from 'react'
 import { useParams, Navigate, useNavigate } from 'react-router-dom'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useTranslation } from 'react-i18next'
@@ -17,8 +18,9 @@ import {
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { invalidateTripWeather } from '@/pages/trip/tripDetailData'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
-import { TripEditor } from '../../components/trip/TripEditor'
-import { TripRequest } from '@/api/dto'
+import { TripSheet } from '../../components/trip/sheet/TripSheet'
+import { useLeaveGuard } from '@/hooks/useLeaveGuard'
+import { Status, TripRequest } from '@/api/dto'
 import { useEditTripFormData, tripToRequest, tripStageTimezones } from './tripFormData'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 
@@ -34,6 +36,13 @@ export function EditTripPage() {
   const updateMutation = useUpdateTrip()
   const changeSlugMutation = useChangeTripSlug()
   const alignment = useVisibilityAlignment('trip', updateMutation.isPending)
+
+  // Asks before leaving with what is not saved (docs/LEDGER_*.md WEB-360)
+  const unsaved = useRef(false)
+  const guard = useLeaveGuard(() => unsaved.current)
+  const onDirtyChange = useCallback((dirty: boolean) => {
+    unsaved.current = dirty
+  }, [])
 
   useCanonicalPath(team && trip ? paths.tripEdit(team.slug, trip.slug) : undefined)
 
@@ -67,14 +76,22 @@ export function EditTripPage() {
           queryClient.invalidateQueries({ queryKey: getGetTripQueryKey(teamSlug!, tripSlug!) })
           void invalidateTripWeather(queryClient, teamSlug!, tripSlug!)
           invalidateTeamPublications(queryClient, teamSlug!)
-          notifications.show({ message: i18next.t('trips.notifications.updated'), color: 'green' })
+          notifications.show({
+            message: i18next.t(
+              trip.status === Status.DRAFT && data.status === Status.PUBLISHED
+                ? 'trips.notifications.published'
+                : 'trips.notifications.updated'
+            ),
+            color: 'green',
+          })
+          guard.release()
           navigate(paths.trip(teamSlug!, tripSlug!))
         },
       }
     )
   }
 
-  const handleSubmit = (data: TripRequest) => save(data)
+  const handleSave = (data: TripRequest) => save(data)
 
   const handleSlugChange = async (newSlug: string) => {
     await changeSlugMutation.mutateAsync(
@@ -82,8 +99,11 @@ export function EditTripPage() {
       {
         onSuccess: (updatedTrip) => {
           invalidateTeamPublications(queryClient, teamSlug!)
-          queryClient.invalidateQueries({ queryKey: getGetTripQueryKey(teamSlug!, tripSlug!) })
           void invalidateTripWeather(queryClient, teamSlug!, tripSlug!)
+          // The renamed trip, as the rename answered: the page reads it at its new address with no
+          // loading screen in between, so the form stays, and this is not leaving the page
+          queryClient.setQueryData(getGetTripQueryKey(teamSlug!, updatedTrip.slug), updatedTrip)
+          guard.release()
           navigate(paths.tripEdit(teamSlug!, updatedTrip.slug), { replace: true })
         },
       }
@@ -93,28 +113,29 @@ export function EditTripPage() {
   const initialValues = tripToRequest(trip)
 
   return (
-    <Container size="sm" py="xl">
-      <Stack gap="xs">
+    <Container size="md" py="xl">
+      <Stack gap="xs" mb="xl">
         <Title order={1}>{t('trips.edit.title')}</Title>
         <Text c="dimmed">{t('trips.edit.subtitle', { teamName: team.name })}</Text>
       </Stack>
 
-      <TripEditor
+      <TripSheet
         team={team}
         allowedVisibilities={allowedVisibilitiesFor(team, 'trip', trip.permissions)}
         teamSlug={teamSlug!}
         initialValues={initialValues}
         timezone={trip.timezone}
         stageTimezones={tripStageTimezones(trip)}
-        onSubmit={handleSubmit}
-        onCancel={() => navigate(paths.trip(teamSlug!, tripSlug!))}
+        onSave={handleSave}
+        onClose={() => navigate(paths.trip(teamSlug!, tripSlug!))}
+        onDirtyChange={onDirtyChange}
         isPending={updateMutation.isPending}
-        submitButtonText={t('actions.save')}
         currentSlug={tripSlug!}
         onSlugChange={handleSlugChange}
         canEditSlug={canEdit}
       />
       {alignment.dialog}
+      {guard.dialog}
     </Container>
   )
 }

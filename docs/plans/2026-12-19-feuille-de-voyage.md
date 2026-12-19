@@ -1,6 +1,6 @@
 # Créer et modifier un voyage : la feuille de voyage
 
-Écrit le 19 décembre 2026. **État : arbitré le 19 décembre 2026 (§8) ; `WEB-361` (les dates, §5) et `API-264` livrés le même jour, le reste à coder.** Périmètre : le formulaire
+Écrit le 19 décembre 2026. **État : arbitré le 19 décembre 2026 (§8) ; le lot A (`WEB-360`, `WEB-361`) et `API-264` livrés le même jour, les lots B et C à coder.** Périmètre : le formulaire
 de voyage du site (`frontend/`), avec ce que le backend doit offrir pour les lots B et C. L'application
 mobile est hors périmètre, sauf la règle de dates (§5), qu'elle doit partager (`MOB-281`).
 
@@ -9,7 +9,7 @@ Ledger : `WEB-360`, `WEB-361` (lot A), `WEB-362` (lot B), `WEB-363` (lot C), `AP
 
 Marques : **(lu)** relu dans le code le 19 décembre 2026 ; **(supposé)** à vérifier avant de s'appuyer
 dessus ; **[proposé]** choix de cette note, arbitré depuis au §8 quand il y figure. La mise en page du §4 est dessinée dans la
-[maquette du 19 décembre 2026](https://claude.ai/artifact/Sk1HR2n22FPxAtFcFEnNrp) (quatre écrans), **à valider avant `WEB-360`**.
+[maquette du 19 décembre 2026](https://claude.ai/artifact/Sk1HR2n22FPxAtFcFEnNrp) (quatre écrans), validée le même jour.
 
 Ce document répond à une question : *comment l'éditeur de voyage peut-il s'aligner sur la
 [feuille de sortie](archive/2026-12-01-feuille-de-sortie.md) sans perdre ce qui fait un voyage ?*

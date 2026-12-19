@@ -180,16 +180,19 @@ describe('RoutePickerModal', () => {
           slug: 'b',
           lastUsedAt: past,
           start: { type: 'Point', coordinates: [5.2, 45] },
+          end: { type: 'Point', coordinates: [5.2, 45] },
         }),
         route({ id: 'c', slug: 'c' }),
       ],
     }
-    renderModal({ context: context() })
+    renderModal({ context: context({ end: { lat: 45, lng: 5 } }) })
     const cards = screen.getAllByTestId('route-picker-card')
     expect(cards).toHaveLength(3)
     expect(cards[0].textContent).toContain('Prévu le')
     expect(cards[1].textContent).toContain('Utilisé le')
-    expect(cards[1].textContent).toContain('Part à')
+    expect(cards[0].textContent).not.toContain('Arrive à')
+    expect(cards[1].textContent).toContain('Départ à')
+    expect(cards[1].textContent).toContain("du lieu d'arrivée de l'étape")
     expect(cards[2].textContent).toContain('Jamais utilisé')
   })
 })

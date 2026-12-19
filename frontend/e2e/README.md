@@ -242,10 +242,8 @@ helper — reuse before writing a new one, and keep journey-only helpers in thei
 - `posts.ts` — `newPost`, `fetchPost` / `findPost`.
 - `ads.ts` — `newAd` (with pictures), `getAd`, `uploadImage`, `solidPng`.
 - `editor.ts` — the rich-text editor every form shares: `richText(scope, name?)` (by its accessible
-  name, « Description » unless `EDITOR_LABEL` says otherwise), `typeRichText`, `toolbarButton`,
-  `addImage`, and `letEditorSettle(page)` — lets its 150 ms debounce hand the text over. Saving
-  needs no pause (the editor flushes on blur); removing an editor with an update queued does
-  (needs `page.clock.install()` before the first `goto`).
+  name, « Description » unless `EDITOR_LABEL` says otherwise), `typeRichText`, `toolbarButton` and
+  `addImage`. Saving needs no pause: the editor hands its text over when it loses the focus.
 - `dates.ts` — Paris wall-clock dates (`WallClock`, `parisWallClock`, `parisDaysAhead`,
   `parisInstant`, `pickerText`, `frenchDateTime`) and the Mantine DateTimePicker driver
   (`pickDateTime`, `openPicker`).

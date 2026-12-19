@@ -3,10 +3,9 @@ import { IconArrowsMaximize, IconArrowUp } from '@tabler/icons-react'
 import { Button, Group, Paper, Stack, Text } from '@mantine/core'
 import type { RouteDto } from '@/api/dto'
 import { SurfaceBadge } from '@/components/card/common'
-import { RouteGapNotice } from '@/components/ride/RouteGapNotice'
 import { RoutePickerBanner } from './RouteThumbnail'
 import { useUnits } from '@/hooks/useUnits'
-import { geoPointOf, metersBetween, routeGap } from '@/lib/rideRouteGap'
+import { geoPointOf, metersBetween, ROUTE_GAP_THRESHOLD_M } from '@/lib/rideRouteGap'
 import type { RoutePickerContext } from '@/lib/routePickerContext'
 import { useFormattedDate } from '@/utils/dateFormat'
 
@@ -17,7 +16,7 @@ interface RoutePickerCardProps {
   onChoose: (route: RouteDto) => void
 }
 
-/** A route in the ride form's picker: where it starts, when it was last used, how it fits the ride. */
+/** A route in a stage's picker: where it starts, when it was last used, how it fits the stage. */
 export function RoutePickerCard({ route, context, selected, onChoose }: RoutePickerCardProps) {
   const { t } = useTranslation()
   const { distance, elevation } = useUnits()
@@ -26,10 +25,9 @@ export function RoutePickerCard({ route, context, selected, onChoose }: RoutePic
   const routeStart = geoPointOf(route.start)
   const fromStart =
     context.start && routeStart ? metersBetween(context.start, routeStart) : undefined
-  const gap = routeGap(
-    { start: context.start, end: context.end },
-    { start: routeStart, end: geoPointOf(route.end) }
-  )
+  // A stage without a finish place is not a loop: there is then nothing to compare the end to
+  const routeEnd = geoPointOf(route.end)
+  const toEnd = context.end && routeEnd ? metersBetween(context.end, routeEnd) : undefined
 
   let lastUsed: string | undefined
   if (route.lastUsedAt) {
@@ -90,7 +88,11 @@ export function RoutePickerCard({ route, context, selected, onChoose }: RoutePic
             {lastUsed}
           </Text>
         )}
-        <RouteGapNotice variant="short" gap={gap} />
+        {toEnd !== undefined && toEnd > ROUTE_GAP_THRESHOLD_M && (
+          <Text size="xs" c="dimmed" data-testid="route-picker-end">
+            {t('routes.picker.endsAway', { distance: distance(toEnd) })}
+          </Text>
+        )}
         <Group justify="flex-end">
           <Button
             size="xs"

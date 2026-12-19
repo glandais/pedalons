@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { UseFormReturnType } from '@mantine/form'
 import type { StageRequest, TripRequest } from '@/api/dto'
 import {
@@ -36,6 +36,11 @@ export function useTripDates({ form, stageZones, tripZone, recorded }: TripDates
   const [shift, setShift] = useState<DepartureShift | null>(null)
   // The form never corrects itself on opening: it would look unsaved before anyone touched it.
   const [untouched, setUntouched] = useState(recorded)
+
+  // A key per stage that follows it when it moves: every change of the list goes through here.
+  const nextKey = useRef(0)
+  const freshKeys = (count: number) => Array.from({ length: count }, () => `s${nextKey.current++}`)
+  const [keys, setKeys] = useState(() => freshKeys(form.values.stages.length))
 
   const { stages, dateTime } = form.values
   const deduced = departureOfStages(stages, stageZones, tripZone)
@@ -88,32 +93,61 @@ export function useTripDates({ form, stageZones, tripZone, recorded }: TripDates
         .stages.map((stage, i) => (i === index ? { ...stage, dateTime: wall } : stage))
     )
 
-  const addStage = (stage: StageRequest) =>
-    edit([...form.getValues().stages, stage], [...stageZones, stageZones.at(-1) ?? tripZone])
+  /** The same when the list itself changes: errors are kept by position, and would miss their stage. */
+  const relist = (next: StageRequest[], zones: string[], nextKeys: string[]) => {
+    form.clearErrors()
+    edit(next, zones)
+    setKeys(nextKeys)
+  }
 
-  const removeStage = (index: number) =>
-    edit(
-      form.getValues().stages.filter((_, i) => i !== index),
-      stageZones.filter((_, i) => i !== index)
+  /** Adds a stage at the end and returns its key. */
+  const addStage = (stage: StageRequest): string => {
+    const [key] = freshKeys(1)
+    relist(
+      [...form.getValues().stages, stage],
+      [...stageZones, stageZones.at(-1) ?? tripZone],
+      [...keys, key!]
     )
+    return key!
+  }
 
-  const moveStage = (from: number, to: number) =>
-    edit(swapStages(form.getValues().stages, from, to))
+  const removeStage = (index: number) => {
+    const others = <T>(list: T[]) => list.filter((_, i) => i !== index)
+    relist(others(form.getValues().stages), others(stageZones), others(keys))
+  }
 
-  /** Puts the stages back in the order of their dates; returns where each one went (old → new). */
-  const sortStages = (): number[] => {
+  const moveStage = (from: number, to: number) => {
+    const order = keys.map((_, i) => (i === from ? to : i === to ? from : i))
+    relist(
+      swapStages(form.getValues().stages, from, to),
+      order.map((i) => stageZones[i]!),
+      order.map((i) => keys[i]!)
+    )
+  }
+
+  /** Puts the stages back in the order of their dates. */
+  const sortStages = () => {
     const current = form.getValues().stages
     const order = dateOrder(current, stageZones)
-    edit(
+    relist(
       order.map((index) => current[index]!),
-      order.map((index) => stageZones[index]!)
+      order.map((index) => stageZones[index]!),
+      order.map((index) => keys[index]!)
     )
-    return current.map((_, index) => order.indexOf(index))
+  }
+
+  /** The form has gone back to what was saved. */
+  const reset = () => {
+    setShift(null)
+    setUntouched(recorded)
+    setKeys(freshKeys(form.getValues().stages.length))
   }
 
   const findings = stageDateFindings(stages, stageZones)
 
   return {
+    /** One per stage, in the order of the list. */
+    keys,
     /** What the « Départ du voyage » field shows. */
     departure,
     /** What is saved: always the stages', when there are some. */
@@ -131,5 +165,6 @@ export function useTripDates({ form, stageZones, tripZone, recorded }: TripDates
     removeStage,
     moveStage,
     sortStages,
+    reset,
   }
 }

@@ -23,7 +23,7 @@ import type { QueryClient } from '@tanstack/react-query'
  * `teamScopedPrefetch` in `routes.config.ts`, which already prefetches `GET /api/teams/{slug}` (and
  * gates the whole prefetch on authentication) — the shared machinery ~15 admin routes reuse.
  *
- * Both forms mount `TripEditor`, whose `TagPicker` reads the team's trip tags on the first paint:
+ * Both forms mount `TripSheet`, whose `TagPicker` reads the team's trip tags on the first paint:
  * {@link prefetchCreateTripForm} covers that alone, and `trip-edit` adds the trip itself.
  */
 
@@ -49,7 +49,7 @@ export function useEditTripFormData(teamSlug?: string, tripSlug?: string) {
 }
 
 /**
- * The routes the edit form summarises, one row per stage — `TripEditor`'s own `useRoutesBulk`,
+ * The routes the edit form summarises, one row per stage — `TripSheet`'s own `useRoutesBulk`,
  * deduped and **sorted** because the array goes into the query key.
  *
  * Read off `stage.route.slug` (the resolved `RouteDto` a `TripStageDto` carries), not off a
@@ -63,16 +63,18 @@ export function tripFormStageRouteSlugs(trip: TripDto | undefined): string[] {
 }
 
 /**
- * The stages' start places, which `TripEditor` looks up on the first paint to name each stage's zone
- * (docs/LEDGER_*.md API-60) — one `getPlace` per distinct place, the key `PlaceSelect` uses.
+ * The stages' places, which the trip sheet looks up on the first paint: the starts to name each
+ * stage's zone (docs/LEDGER_*.md API-60), both ends for the stages' own lines — one `getPlace` per distinct place, the key `PlaceSelect` uses.
  */
 export function tripFormStagePlaceIds(trip: TripDto | undefined): string[] {
-  const ids = (trip?.stages ?? []).map((s) => s.startPlace?.id).filter((id): id is string => !!id)
+  const ids = (trip?.stages ?? [])
+    .flatMap((s) => [s.startPlace?.id, s.endPlace?.id])
+    .filter((id): id is string => !!id)
   return Array.from(new Set(ids)).sort()
 }
 
 /**
- * The trip's own route, which the edit form's details tab previews (`RoutePreview`, a single
+ * The trip's own route, which the edit form previews (`RoutePreview`, a single
  * `getRoute`) as soon as it is set — read off {@link tripToRequest}, the projection `EditTripPage`
  * seeds the form with.
  */
@@ -80,7 +82,7 @@ export function tripFormRouteSlug(trip: TripDto | undefined): string | undefined
   return trip ? tripToRequest(trip).routeSlug : undefined
 }
 
-/** Server-side counterpart of what `TripEditor` reads on a new trip: its `TagPicker`'s tags. */
+/** Server-side counterpart of what `TripSheet` reads on a new trip: its `TagPicker`'s tags. */
 export async function prefetchCreateTripForm(queryClient: QueryClient, teamSlug: string) {
   await prefetchTeamTags(queryClient, teamSlug, 'TRIP')
 }
@@ -96,12 +98,12 @@ export async function prefetchCreateTripForm(queryClient: QueryClient, teamSlug:
  * stages routes. Before that the query never fired, and prefetching it on the symmetry with
  * `rideEdit` would have primed a key nobody read.
  *
- * The same second phase primes the trip's own route ({@link tripFormRouteSlug}), which the details
- * tab previews on the first paint — the counterpart of the ride form's gap that
+ * The same second phase primes the trip's own route ({@link tripFormRouteSlug}), which the form
+ * previews on the first paint — the counterpart of the ride form's gap that
  * `e2e/routes-render.e2e.ts` reported on `rideEdit`.
  *
- * The same second phase primes each stage's start place ({@link tripFormStagePlaceIds}): the editor
- * reads them on the first paint to name the stages' zones. The place *lists* of the stages'
+ * The same second phase primes each stage's places ({@link tripFormStagePlaceIds}): the sheet
+ * reads them on the first paint, every stage being on the page. The place *lists* of the stages'
  * `PlaceSelect` fields are still not covered: nobody has seen them query on the first paint.
  */
 export async function prefetchEditTripForm(
@@ -160,7 +162,7 @@ export function tripToRequest(trip: TripDto): TripRequest {
   }
 }
 
-/** Each stage's zone keyed by stage id, for `TripEditor`'s mentions. */
+/** Each stage's zone keyed by stage id, for `TripSheet`'s mentions. */
 export function tripStageTimezones(trip: TripDto): Record<string, string> {
   return Object.fromEntries(trip.stages.map((stage) => [stage.id, stage.timezone]))
 }

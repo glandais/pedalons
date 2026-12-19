@@ -14,7 +14,7 @@ import {
   twoDaysThisMonth,
   wallTimeOf,
 } from './support/dates'
-import { letEditorSettle, richText } from './support/editor'
+import { richText } from './support/editor'
 import { expect, test, unique } from './support/fixtures'
 import { about, expectNoNotification, waitForNotification } from './support/notifications'
 import {
@@ -34,7 +34,7 @@ import {
   pickIntoEmptyPicker,
   waitForAutoPublish,
 } from './support/scheduled-publication'
-import { entityCard, hydrated, openActionsMenu, pageAs, startsWith, toasts } from './support/ui'
+import { entityCard, hydrated, openActionsMenu, pageAs, toasts } from './support/ui'
 
 /**
  * Trips, the nominal journey through the web UI: a team admin creates a trip and its two stages
@@ -62,6 +62,25 @@ const stageCards = (main: Locator) =>
     .getByTestId('trip-stages')
     .locator('a[href*="/etapes/"]')
     .locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " mantine-Paper-root ")][1]')
+
+/** The `number`-th stage's block in the trip sheet (1-based). */
+const stageBlock = (main: Locator, number: number) => main.getByTestId(`trip-stage-${number - 1}`)
+
+/** Opens the fields of the `number`-th stage of the trip sheet, and returns its block. */
+async function openStage(main: Locator, number: number) {
+  const block = stageBlock(main, number)
+  const edit = block.getByRole('button', { name: /^Modifier l'étape/ })
+  await hydrated(edit)
+  await edit.click()
+  await expect(block.getByRole('textbox', { name: "Nom de l'étape" })).toBeVisible()
+  return block
+}
+
+/** « Retirer l'étape » of an open stage, confirmed. */
+async function removeStage(page: Page, block: Locator) {
+  await block.getByRole('button', { name: /^Retirer l'étape/ }).click()
+  await page.getByTestId('stage-remove-dialog-confirm').click()
+}
 
 /** The `index`-th stage's card (1-based) names that stage, after its number. */
 async function expectStageCard(card: Locator, index: number, name: string) {
@@ -154,34 +173,36 @@ test('a team admin creates a trip and its two stages with the form; the calendar
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { level: 1, name: 'Créer un voyage' })).toBeVisible()
 
-  // Details tab.
   const title = main.getByRole('textbox', { name: 'Titre du voyage' })
   await hydrated(title)
   await title.fill(tripName)
-  await main.getByRole('radio', { name: 'Publié' }).check()
 
   // Stage 1 — the form starts with one: its name, its date, and the route.
-  await main.getByRole('tab', { name: /Étape 1$/ }).click()
-  let panel = main.getByRole('tabpanel')
-  await panel.getByRole('textbox', { name: "Nom de l'étape" }).fill(first.name)
-  await pickDateTime(page, panel.getByRole('button', { name: 'Date/Heure' }), first.when)
-  await panel.getByRole('button', { name: 'Sélectionner un parcours' }).click()
+  let block = await openStage(main, 1)
+  await block.getByRole('textbox', { name: "Nom de l'étape" }).fill(first.name)
+  await pickDateTime(page, block.getByRole('button', { name: 'Date/Heure' }), first.when)
+  await block.getByRole('button', { name: /^Choisir un parcours/ }).click()
   const routePicker = page.getByRole('dialog', { name: "Sélectionner le parcours de l'étape" })
-  await routePicker.getByRole('button', { name: startsWith(route.name) }).click()
+  const card = routePicker.locator(
+    `[data-testid="route-picker-card"][data-route-slug="${route.slug}"]`
+  )
+  await card.getByRole('button', { name: 'Choisir' }).click()
   await expect(routePicker).toBeHidden()
-  await expect(panel.getByText(route.name)).toBeVisible()
-  await expect(panel.getByText('Aucun parcours sélectionné')).toHaveCount(0)
+  await expect(block.getByText(route.name)).toBeVisible()
+  await expect(block.getByText('Quel parcours pour cette étape ?')).toHaveCount(0)
 
-  // Stage 2 — added with its tab, no route.
-  await main.getByRole('tab', { name: 'Ajouter une étape' }).click()
-  await expect(main.getByRole('tab', { name: /^2 Étape 2$/, selected: true })).toBeVisible()
-  panel = main.getByRole('tabpanel')
-  await panel.getByRole('textbox', { name: "Nom de l'étape" }).fill(second.name)
-  await pickDateTime(page, panel.getByRole('button', { name: 'Date/Heure' }), second.when)
-  await expect(panel.getByText('Aucun parcours sélectionné')).toBeVisible()
+  // Stage 2 — added under it, its fields open, no route.
+  await main.getByRole('button', { name: 'Ajouter une étape' }).click()
+  block = stageBlock(main, 2)
+  const secondName = block.getByRole('textbox', { name: "Nom de l'étape" })
+  await expect(secondName).toBeFocused()
+  await secondName.fill(second.name)
+  await pickDateTime(page, block.getByRole('button', { name: 'Date/Heure' }), second.when)
+  await expect(block.getByText('Quel parcours pour cette étape ?')).toBeVisible()
+  await expect(main.getByTestId('trip-footer')).toContainText('1 étape sans parcours')
 
-  await main.getByRole('button', { name: 'Créer le voyage' }).click()
-  await expect(toasts(page).filter({ hasText: 'Voyage créé avec succès' })).toBeVisible()
+  await main.getByRole('button', { name: 'Publier', exact: true }).click()
+  await expect(toasts(page).filter({ hasText: 'Voyage publié avec succès' })).toBeVisible()
   await expect(page).toHaveURL(/\/voyages\/(?!nouveau)[^/]+$/)
   const tripSlug = new URL(page.url()).pathname.split('/').pop()!
 
@@ -351,7 +372,7 @@ test('moving the trip moves its stages; a stage dated before the first brings th
   await expect(main.getByTestId('departure-shift')).toContainText(
     'Les 2 étapes ont été décalées de 8 jours.'
   )
-  await main.getByRole('button', { name: 'Enregistrer' }).click()
+  await main.getByRole('button', { name: 'Publier les modifications' }).click()
   await expect(toasts(page).filter({ hasText: 'Voyage mis à jour avec succès' })).toBeVisible()
   expect(await saved()).toEqual([
     postponed,
@@ -361,22 +382,63 @@ test('moving the trip moves its stages; a stage dated before the first brings th
 
   // The second stage before the first: said, saved all the same, and the trip leaves with it.
   await page.goto(`${tripPath(team.slug, trip.slug)}/modifier`)
-  const secondTab = main.getByRole('tab', { name: /^2 / })
-  await hydrated(secondTab)
-  await secondTab.click()
+  const block = await openStage(main, 2)
   const early = parisDaysAhead(9, 10, 0)
-  await pickDateTime(
-    page,
-    main.getByRole('tabpanel').getByRole('button', { name: 'Date/Heure' }),
-    early
-  )
+  await pickDateTime(page, block.getByRole('button', { name: 'Date/Heure' }), early)
   await expect(main.getByTestId('stage-date-notice')).toContainText(
     "L'étape 2 part avant l'étape 1."
   )
-  await expect(main.getByTestId('trip-out-of-order')).toBeVisible()
-  await main.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(main.getByTestId('trip-footer')).toContainText(
+    "1 étape n'est pas dans l'ordre des dates"
+  )
+  await main.getByRole('button', { name: 'Publier les modifications' }).click()
   await expect(toasts(page).filter({ hasText: 'Voyage mis à jour avec succès' })).toBeVisible()
   expect(await saved()).toEqual([early, postponed, early])
+})
+
+// docs/LEDGER_*.md WEB-360: the form used to let its work go without a word.
+test('leaving the trip form with unsaved work asks first; opening a stage is not a change', async ({
+  page,
+  isMobile,
+}) => {
+  const { teamAdmin, team } = await tripTeam('quitter')
+  const trip = await newTrip(
+    teamAdmin,
+    team.slug,
+    unique('Voyage à garder'),
+    [{ name: unique('Étape') }],
+    { media: markdownMedia('## Programme\n\n- **Samedi** : départ\n- Dimanche : retour') }
+  )
+  await signIn(page.context(), teamAdmin)
+  const edit = `${tripPath(team.slug, trip.slug)}/modifier`
+  const main = page.getByRole('main')
+  // No « Fermer » on a phone, whose stuck bar is short: the way back is at the top of the page
+  const close = isMobile
+    ? page.getByRole('link', { name: trip.name }).first()
+    : main.getByRole('button', { name: 'Fermer' })
+
+  // Nothing typed, a stage opened: leaves at once.
+  await page.goto(edit)
+  const block = await openStage(main, 1)
+  await expect(richText(block)).toBeVisible()
+  await expect(main.getByTestId('trip-footer-state')).toHaveText('Aucune modification')
+  await close.click()
+  await expect(page).toHaveURL(new RegExp(`${tripPath(team.slug, trip.slug)}$`))
+
+  await page.goto(edit)
+  const title = main.getByRole('textbox', { name: 'Titre du voyage' })
+  await hydrated(title)
+  await title.fill(unique('Autre titre'))
+  await expect(main.getByTestId('trip-footer-state')).toHaveText('Modifications non publiées')
+  await close.click()
+  const guard = page.getByRole('dialog', { name: 'Quitter sans enregistrer ?' })
+  await guard.getByRole('button', { name: 'Rester' }).click()
+  await expect(guard).toBeHidden()
+  await expect(page).toHaveURL(new RegExp(`${edit}$`))
+  await close.click()
+  await guard.getByRole('button', { name: 'Quitter' }).click()
+  await expect(page).toHaveURL(new RegExp(`${tripPath(team.slug, trip.slug)}$`))
+  expect((await fetchTrip(teamAdmin, team.slug, trip.slug))?.name).toBe(trip.name)
 })
 
 test('a team admin edits a stage, deletes the other one, then deletes the trip', async ({
@@ -397,8 +459,6 @@ test('a team admin edits a stage, deletes the other one, then deletes the trip',
   const rescheduled = parisDaysAhead(12, 18, 45)
 
   await signIn(page.context(), teamAdmin)
-  // For letEditorSettle(), before deleting a stage (see below).
-  await page.clock.install()
   let main = await openTrip(page, team.slug, trip.slug, trip.name)
   await expect(stageCards(main)).toHaveCount(2)
   const edit = main.getByRole('link', { name: 'Modifier' })
@@ -407,28 +467,20 @@ test('a team admin edits a stage, deletes the other one, then deletes the trip',
   await expect(main.getByRole('heading', { level: 1, name: 'Modifier le voyage' })).toBeVisible()
 
   // Edit the first stage: its name and its date.
-  const firstTab = main.getByRole('tab', { name: startsWith(`1 ${kept}`) })
-  await hydrated(firstTab)
-  await firstTab.click()
-  let panel = main.getByRole('tabpanel')
-  const stageName = panel.getByRole('textbox', { name: "Nom de l'étape" })
+  let block = await openStage(main, 1)
+  const stageName = block.getByRole('textbox', { name: "Nom de l'étape" })
   await expect(stageName).toHaveValue(kept)
   await stageName.fill(renamed)
-  await pickDateTime(page, panel.getByRole('button', { name: 'Date/Heure' }), rescheduled)
+  await pickDateTime(page, block.getByRole('button', { name: 'Date/Heure' }), rescheduled)
 
-  // Delete the second one.
-  await main.getByRole('tab', { name: startsWith(`2 ${dropped}`) }).click()
-  panel = main.getByRole('tabpanel')
-  await expect(panel.getByRole('textbox', { name: "Nom de l'étape" })).toHaveValue(dropped)
-  // Opening the tab queues an update in the stage's editor, and deleting the stage before it is
-  // handed over crashes the form — pinned in « app defects » below. A person reads the stage
-  // before deleting it; this is that pause.
-  await letEditorSettle(page)
-  await panel.getByRole('button', { name: 'Supprimer' }).click()
-  await expect(main.getByRole('tab', { name: startsWith(`2 `) })).toHaveCount(0)
-  await expect(main.getByRole('tab', { name: startsWith(`1 ${renamed}`) })).toBeVisible()
+  // Remove the second one, once asked.
+  block = await openStage(main, 2)
+  await expect(block.getByRole('textbox', { name: "Nom de l'étape" })).toHaveValue(dropped)
+  await removeStage(page, block)
+  await expect(stageBlock(main, 2)).toHaveCount(0)
+  await expect(stageBlock(main, 1).getByRole('heading', { name: renamed })).toBeVisible()
 
-  await main.getByRole('button', { name: 'Enregistrer' }).click()
+  await main.getByRole('button', { name: 'Publier les modifications' }).click()
   await expect(toasts(page).filter({ hasText: 'Voyage mis à jour avec succès' })).toBeVisible()
   await expect(page).toHaveURL(new RegExp(`${tripPath(team.slug, trip.slug)}$`))
   await expect(main.getByRole('heading', { level: 1, name: trip.name })).toBeVisible()
@@ -492,14 +544,9 @@ test.describe('publication states', () => {
     const title = main.getByRole('textbox', { name: 'Titre du voyage' })
     await hydrated(title)
     await title.fill(tripName)
-    // A draft is the form's default.
-    await expect(main.getByRole('radio', { name: 'Brouillon' })).toBeChecked()
-    await main.getByRole('tab', { name: /Étape 1$/ }).click()
-    await main
-      .getByRole('tabpanel')
-      .getByRole('textbox', { name: "Nom de l'étape" })
-      .fill(unique('Étape'))
-    await main.getByRole('button', { name: 'Créer le voyage' }).click()
+    const block = await openStage(main, 1)
+    await block.getByRole('textbox', { name: "Nom de l'étape" }).fill(unique('Étape'))
+    await main.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
     await expect(toasts(page).filter({ hasText: 'Voyage créé avec succès' })).toBeVisible()
     await expect(page).toHaveURL(/\/voyages\/(?!nouveau)[^/]+$/)
     const tripSlug = new URL(page.url()).pathname.split('/').pop()!
@@ -555,19 +602,14 @@ test.describe('publication states', () => {
       const title = main.getByRole('textbox', { name: 'Titre du voyage' })
       await hydrated(title)
       await title.fill(tripName)
-      // Only a draft offers a scheduled publication.
-      await expect(main.getByRole('radio', { name: 'Brouillon' })).toBeChecked()
       await pickIntoEmptyPicker(
         page,
         main.getByRole('button', { name: 'Publication programmée' }),
         publishOn
       )
-      await main.getByRole('tab', { name: /Étape 1$/ }).click()
-      await main
-        .getByRole('tabpanel')
-        .getByRole('textbox', { name: "Nom de l'étape" })
-        .fill(unique('Étape'))
-      await main.getByRole('button', { name: 'Créer le voyage' }).click()
+      const block = await openStage(main, 1)
+      await block.getByRole('textbox', { name: "Nom de l'étape" }).fill(unique('Étape'))
+      await main.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
       await expect(toasts(page).filter({ hasText: 'Voyage créé avec succès' })).toBeVisible()
       await expect(page).toHaveURL(/\/voyages\/(?!nouveau)[^/]+$/)
     })
@@ -738,8 +780,7 @@ test.describe('regressions', () => {
     const main = page.getByRole('main')
     const title = main.getByRole('textbox', { name: 'Titre du voyage' })
     await hydrated(title)
-    await main.getByRole('tab', { name: /Étape 1$/ }).click()
-    const field = main.getByRole('tabpanel').getByRole('button', { name: 'Date/Heure' })
+    const field = (await openStage(main, 1)).getByRole('button', { name: 'Date/Heure' })
     const [, day, month, year] = /^(\d{2})\/(\d{2})\/(\d{4})/.exec((await field.textContent())!)!
     const dropdown = await openPicker(page, field)
     // Preconditions: the dropdown is open on the value's month, and the page itself is French.
@@ -817,12 +858,11 @@ test.describe('regressions', () => {
     await signIn(page.context(), teamAdmin)
     await page.goto(`${tripPath(team.slug, trip.slug)}/modifier`)
     const main = page.getByRole('main')
-    const tab = main.getByRole('tab', { name: startsWith(`2 ${second}`) })
-    await hydrated(tab)
-    await tab.click()
-    await main.getByRole('tabpanel').getByRole('button', { name: 'Déplacer vers le haut' }).click()
-    await expect(main.getByRole('tab', { name: startsWith(`1 ${second}`) })).toBeVisible()
-    await main.getByRole('button', { name: 'Enregistrer' }).click()
+    const up = stageBlock(main, 2).getByRole('button', { name: /^Déplacer vers le haut/ })
+    await hydrated(up)
+    await up.click()
+    await expect(stageBlock(main, 1).getByRole('heading', { name: second })).toBeVisible()
+    await main.getByRole('button', { name: 'Publier les modifications' }).click()
     await expect(toasts(page).filter({ hasText: 'Voyage mis à jour avec succès' })).toBeVisible()
     const after = (await fetchTrip(teamAdmin, team.slug, trip.slug))!.stages
     expect(after.map((s) => [s.id, s.dateTime])).toEqual([
@@ -832,7 +872,7 @@ test.describe('regressions', () => {
   })
 
   test('deleting a stage right after opening it does not crash the form', async ({ page }) => {
-    // Opening a stage's tab queues an update in that stage's editor. When MarkdownEditor flushed
+    // Opening a stage's fields queues an update in that stage's editor. When MarkdownEditor flushed
     // its 150 ms debounce on unmount, deleting the stage within those 150 ms wrote
     // stages.<index>.media on an index the form no longer had: a TypeError, and the ErrorBoundary
     // in place of the form. The unmount cancels again; the blur still flushes (fixed 2026-09-25).
@@ -848,23 +888,24 @@ test.describe('regressions', () => {
     await page.goto(`${tripPath(team.slug, trip.slug)}/modifier`)
     const main = page.getByRole('main')
     await expect(main.getByRole('heading', { level: 1, name: 'Modifier le voyage' })).toBeVisible()
-    const tab = main.getByRole('tab', { name: startsWith(`2 ${dropped}`) })
-    await hydrated(tab)
+    const edit = stageBlock(main, 2).getByRole('button', { name: /^Modifier l'étape/ })
+    await hydrated(edit)
     // The clock stands still from here: the delete lands inside the debounce whatever the
     // machine's speed.
     await page.clock.pauseAt(Date.now() + 60_000)
-    await tab.click()
-    const panel = main.getByRole('tabpanel')
-    await expect(panel.getByRole('textbox', { name: "Nom de l'étape" })).toHaveValue(dropped)
+    await edit.click()
+    const block = stageBlock(main, 2)
+    await expect(block.getByRole('textbox', { name: "Nom de l'étape" })).toHaveValue(dropped)
     // Precondition: the stage's editor is mounted, and the stage can be deleted.
-    await expect(richText(panel)).toBeVisible()
-    await panel.getByRole('button', { name: 'Supprimer' }).click()
+    await expect(richText(block)).toBeVisible()
+    await block.getByRole('button', { name: /^Retirer l'étape/ }).click()
+    // Enough of the stopped time for the question to open, not for the debounce to fire.
+    await page.clock.runFor(100)
+    await page.getByTestId('stage-remove-dialog-confirm').dispatchEvent('click')
     await page.clock.resume()
 
-    await expect(main.getByRole('tab', { name: startsWith(`1 ${kept}`) })).toBeVisible({
-      timeout: 2_000,
-    })
-    await expect(main.getByRole('tab', { name: startsWith('2 ') })).toHaveCount(0)
+    await expect(stageBlock(main, 2)).toHaveCount(0, { timeout: 2_000 })
+    await expect(stageBlock(main, 1).getByRole('heading', { name: kept })).toBeVisible()
     await expect(main.getByRole('heading', { name: 'Une erreur est survenue' })).toHaveCount(0)
   })
 })

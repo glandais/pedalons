@@ -39,7 +39,7 @@ export interface PickerFilters {
   sortDir: SortDirection
 }
 
-/** The filters a freshly opened picker starts from. Without a context: none (TripEditor). */
+/** The filters a freshly opened picker starts from. Without a context: none (a trip's overall route). */
 export function pickerPresets(context: RoutePickerContext | undefined): PickerFilters {
   const filters: PickerFilters = { search: '', surfaces: [], sortDir: SortDirection.DESC }
   if (!context) return filters
@@ -99,7 +99,7 @@ export function hasFilters(filters: PickerFilters): boolean {
 }
 
 /**
- * The list request. Without a context it is exactly the picker's historical one (TripEditor's query
+ * The list request. Without a context it is exactly the picker's historical one (a trip's overall route, whose query
  * key must not change); with one, keys left undefined are not written (the cache key depends on it).
  */
 export function pickerListParams(

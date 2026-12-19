@@ -4,20 +4,23 @@ Il faut le rôle Organisateur (ou Administrateur) dans l'équipe, et que l'équi
 
 1. Ouvrez l'**Agenda** de l'équipe. Sur le site, le bouton de création affiche **Créer un voyage** quand l'équipe n'a pas activé les sorties ; sinon il affiche **Créer une sortie** : touchez sa flèche, puis **Créer un voyage**. Dans l'application, touchez la flèche à côté de **Créer**, puis **Créer un voyage** (sans les sorties, **Créer** ouvre directement le voyage).
 2. Donnez un titre (**Titre du voyage** sur le site, **Nom** dans l'application) et une description.
-3. Choisissez la date et l'heure de départ, puis la **Visibilité** et le **Statut**.
-4. Ajoutez les étapes (voir plus bas), puis touchez **Créer le voyage**.
+3. Choisissez la date et l'heure de départ, puis la **Visibilité**.
+4. Ajoutez les étapes (voir plus bas).
+5. Sur le site, touchez **Enregistrer le brouillon** pour y revenir plus tard, ou **Publier**. Dans l'application, choisissez le **Statut**, puis touchez **Créer le voyage**.
 
-![le formulaire d'un voyage : titre, départ, visibilité, statut et onglets des étapes](organize-trip-form)
+![la feuille d'un voyage : le titre, le départ et la première étape avec son parcours](organize-trip-form)
 
-Par défaut, un voyage se crée en **Brouillon** : les membres ne le voient pas. Il commence avec une première étape, que vous pouvez renommer ou retirer. Sur le site, **Ajouter une étape** ajoute un onglet par étape. Dans l'application, touchez **Ajouter une étape**.
+Par défaut, un voyage se crée en **Brouillon** : les membres ne le voient pas. Il commence avec une première étape, que vous pouvez renommer ou retirer. **Ajouter une étape** en ajoute une à la suite ; sur le site, elle part de l'arrivée de la précédente.
 
 ## Régler une étape
+
+Sur le site, tout le voyage tient sur une page : chaque étape a son bloc, avec son parcours à côté, et **Modifier l'étape** ouvre ses champs.
 
 Chaque étape a un nom, une date et une heure, et des champs facultatifs :
 
 - **Vitesse moyenne** : elle sert à estimer les heures de passage de la météo ; sans elle, l'estimation se fait à 25 km/h.
-- **Lieu de départ** et **Lieu d'arrivée** : des lieux de l'équipe ; le choix propose aussi **Créer un lieu**. Voir [Gérer les lieux, les tags et les pages](/aide/gerer-les-lieux-les-tags-et-les-pages).
-- **Parcours de l'étape** : choisissez un parcours de l'équipe, ou, sur le site, **Créer un parcours** depuis la fenêtre de choix. Sans parcours, l'étape n'a pas de météo.
+- **Lieu de départ** et **Lieu d'arrivée** : des lieux de l'équipe ; le choix propose aussi **Créer un lieu**. Voir [Gérer les lieux, les tags et les pages](/aide/gerer-les-lieux-les-tags-et-les-pages). Sur le site, une ligne entre deux étapes dit quand la suivante repart d'ailleurs : un transfert, rien à corriger.
+- Le parcours de l'étape (**Parcours de l'étape** dans l'application) : un parcours de l'équipe. Sur le site, **Choisir un parcours** montre d'abord ceux qui partent du départ de l'étape ; **Créer un parcours** est dans la même fenêtre. Sans parcours, l'étape n'a pas de météo.
 - La description de l'étape. Sur le site, elle s'affiche quand on choisit l'étape dans la barre du voyage ; celle du voyage reste sous **Tous**.
 
 Sur le site, le **Départ du voyage** est celui de l'étape la plus tôt : changer son jour décale toutes les étapes du même nombre de jours, chacune gardant son heure, et **Annuler** les remet à leur place. Changer son heure ne change que la première étape. Dans l'application, la date du voyage se règle à part et ne décale aucune étape ; à l'enregistrement, le voyage prend celle de l'étape la plus tôt.
@@ -26,11 +29,11 @@ Sur le site, l'étape dit quand sa date ne suit pas celle de la précédente ; s
 
 Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les étapes se réordonnent avec les flèches (**Monter l'étape** et **Descendre l'étape** dans l'application) : elles échangent leurs dates, pour que les jours restent dans l'ordre. Le voyage peut aussi avoir un parcours d'ensemble, facultatif : **Parcours d'ensemble**. Sur la page du voyage, il ne sert que si le voyage n'a aucune étape : la carte et le bouton **GPS** du voyage prennent alors ce parcours.
 
-![l'onglet d'une étape avec sa date, ses lieux et son parcours](organize-trip-stage)
+![une étape ouverte avec sa date, ses lieux et son parcours](organize-trip-stage)
 
 ## Publier, annuler, modifier
 
-Le **Statut** se règle dans le formulaire : **Brouillon**, **Publié** ou **Annulé**. Pour un brouillon, **Publication programmée** le publie tout seul à une date future ; dans l'application, la ligne affiche **Publier à la main** tant qu'aucune date n'est choisie. Sur la page du voyage, **Publier**, **Dépublier**, **Annuler le voyage** et **Rétablir** changent le statut ; un voyage rétabli redevient un brouillon, à publier de nouveau. Dans l'application, ces actions sont dans **Gérer le voyage** (bouton ⋯) ; le crayon ouvre la modification. Un voyage annulé reste visible, marqué annulé, et n'accepte plus d'inscription.
+Sur le site, le bas du formulaire enregistre un brouillon ou le publie ; pour un voyage déjà publié, **Publier les modifications** les envoie et **Annuler les modifications** les abandonne. Fermer la page avec du travail non enregistré demande d'abord confirmation. Dans l'application, le **Statut** se règle dans le formulaire : **Brouillon**, **Publié** ou **Annulé**. Pour un brouillon, **Publication programmée** le publie tout seul à une date future ; dans l'application, la ligne affiche **Publier à la main** tant qu'aucune date n'est choisie. Sur la page du voyage, **Publier**, **Dépublier**, **Annuler le voyage** et **Rétablir** changent le statut ; un voyage rétabli redevient un brouillon, à publier de nouveau. Dans l'application, ces actions sont dans **Gérer le voyage** (bouton ⋯) ; le crayon ouvre la modification. Un voyage annulé reste visible, marqué annulé, et n'accepte plus d'inscription.
 
 La **Visibilité** est **Public**, **Non répertorié** ou **Équipe uniquement**. Voir [Participer à un voyage](/aide/participer-a-un-voyage) pour ce que voient les membres.
 
