@@ -7,11 +7,12 @@ import 'common.dart';
 ///
 /// The trip started yesterday and ends the day after tomorrow: « passé » is judged on the end
 /// (`endDate`, the last stage — `trip_detail_provider.dart`, `isPast`), so it is still open to
-/// members. Once cancelled — behind the app, seen through pull-to-refresh — neither « Rejoindre »
-/// nor « Quitter le voyage » is offered.
+/// members. A stage opens in place, from its card or the pill of the bar, and « Tous » of the bar
+/// brings the whole trip back (ledger `MOB-261`). Once cancelled — behind the app, seen through
+/// pull-to-refresh — neither « Rejoindre » nor « Quitter le voyage » is offered.
 void main() {
   testApp(
-    'A multi-day trip that has started stays open: join, leave, stages rail, then cancelled offers nothing',
+    'A multi-day trip that has started stays open: join, its stages in place, leave, then cancelled offers nothing',
     ($, modules, apiClients) async {
       final backend = apiClients.backend;
       final owner = await backend.newUser('Trip owner');
@@ -66,14 +67,17 @@ void main() {
         timeout: const Duration(seconds: 15),
       );
 
-      // The stages: the second from its card, the third from the rail, then back to the trip.
+      // The stages, in place on the trip's page (ledger `MOB-261`): the second from its card, the
+      // third from the bar, then « Tous » again. On a stage's view « J'y vais » is under the
+      // badges of the identity, once on the page.
       await modules.trip.openStage(stageSlugs[1], stageNames[1]);
-      expect(modules.trip.stagePositionIs(2, 3), isTrue);
-      await modules.trip.tapRail(3);
+      expect(modules.trip.barSelects(stageSlugs[1]), isTrue);
+      expect(modules.trip.saysGoing, isTrue);
+      await modules.trip.selectStage(stageSlugs[2]);
       await modules.trip.waitUntilStageIs(stageNames[2]);
-      expect(modules.trip.stagePositionIs(3, 3), isTrue);
-      await modules.trip.tapRail(0);
-      await modules.trip.waitUntilShown();
+      expect(modules.trip.barSelects(stageSlugs[2]), isTrue);
+      await modules.trip.showAll();
+      expect(modules.trip.barSelects(null), isTrue);
 
       await modules.trip.leave();
       expect(

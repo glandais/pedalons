@@ -9,11 +9,14 @@ import 'fake_responses.dart';
 /// ride that has one group — its detail *is* the group's view — a folded « Cols et montées » lists
 /// the climbs of its route and a row opens one in a sheet; in the fullscreen map the « Cols et
 /// montées » box of the « Légende » draws the climbs and a badge opens the same sheet; the link
-/// `?montee=2` opens a climb with the page, on the ride as on a stage of a trip.
+/// `?montee=2` opens a climb with the page, on the ride as on a stage of a trip — a stage is read on
+/// its trip's page (ledger `MOB-261`), and a row of the trip's « Tous » opens the stage's view in
+/// place, the sheet over it.
 ///
 /// The stack's route has no climb to speak of, so, as `route_climbs_test.dart` does, the route
 /// the app reads is handed the two climbs the worker would have found: the bulk answer a ride's map
-/// draws from, and the route a stage's page reads. Everything else is real.
+/// and a trip's map draw from, and the route a ride's single route reads. Everything else is
+/// real.
 void main() {
   testApp('A row of a ride\'s list, a badge of its fullscreen map and the link ?montee=N open a climb, '
       'on the ride and on a trip\'s stage', ($, modules, apiClients) async {
@@ -83,7 +86,8 @@ void main() {
     await modules.ride.waitUntilShown();
     expect(modules.routes.showsClimbDetail, isFalse);
 
-    // The stage of a trip: the same link opens the climb of its route.
+    // The stage of a trip of one stage — its page is the stage's panel: the same link opens the
+    // climb of its route.
     await openLink($, '${Paths.stage(teamSlug, tripSlug, stageSlug)}?montee=2');
     await modules.routes.waitUntilClimbDetailIsShown();
     await modules.routes.closeClimbDetail();
@@ -92,7 +96,7 @@ void main() {
 
   testApp(
     '« Tous » of a ride of two groups and of a trip of two stages list every climb: a row opens '
-    'its group or its stage on it, and the group\'s view has its own list, layer and link',
+    'its group or its stage on it in place, and the view has its own list, layer and link',
     ($, modules, apiClients) async {
       final backend = apiClients.backend;
       final owner = await backend.newUser('Montees tous owner');
@@ -171,14 +175,29 @@ void main() {
       await modules.routes.waitUntilClimbDetailIsShown();
       await modules.routes.closeClimbDetail();
 
-      // « Tous » of the trip: a row of the second stage opens that stage on the climb.
-      await openLink($, Paths.trip(teamSlug, trip['slug'] as String));
+      // « Tous » of the trip: a row of the second stage opens that stage's view on the same page,
+      // the climb's sheet over it; closed, the bar has that stage checked, and « Tous » comes back.
+      final tripSlug = trip['slug'] as String;
+      final secondSlug = second['slug'] as String;
+      await openLink($, Paths.trip(teamSlug, tripSlug));
       await modules.trip.waitUntilShown();
       final stageRow = keys.trip.climbsRow(second['id'] as String, 1);
       await modules.routes.scrolledIntoView(stageRow);
       await $(stageRow).tap();
       await modules.routes.waitUntilClimbDetailIsShown();
       await modules.routes.closeClimbDetail();
+      await modules.trip.waitUntilStageIs(second['name'] as String);
+      expect(modules.trip.barSelects(secondSlug), isTrue);
+      await modules.trip.showAll();
+
+      // The link of a stage of the trip of two opens its view on the climb.
+      await openLink(
+        $,
+        '${Paths.stage(teamSlug, tripSlug, secondSlug)}?montee=2',
+      );
+      await modules.routes.waitUntilClimbDetailIsShown();
+      await modules.routes.closeClimbDetail();
+      expect(modules.trip.barSelects(secondSlug), isTrue);
       fakes.stop();
     },
   );

@@ -288,21 +288,29 @@ void main() {
   }
 
   group('les notes internes des lieux', () {
+    // Deux étapes : l'adresse nue ouvre « Tous », dont le bloc de départ
+    // porte le lieu de départ de la première étape. Un voyage d'une étape
+    // montrerait le panneau de l'étape, et son bloc de départ à elle (ledger
+    // `MOB-261`) — le cas du test « la vue d'une étape ».
     TripDto tripWith(ContentPermissionsDto perms) {
       final TripStageDto stage = fixtureStage(
         index: 1,
+        stageCount: 2,
         route: fixtureStageRoute(),
         startPlaceName: 'Place du Champ-de-Mars, Autun',
       ).copyWith(permissions: perms);
-      return fixtureTrip(stages: <TripStageDto>[stage])
-          .copyWith(permissions: perms);
+      return fixtureTrip(
+        stages: <TripStageDto>[stage, fixtureStage(index: 2, stageCount: 2)],
+      ).copyWith(permissions: perms);
     }
 
     final Finder button = find.byKey(
       keys.teamPlaces.notesButton(PdlPlaceKind.start, 'p-start-1'),
     );
 
-    testWidgets('canEdit : le « i » du voyage', (WidgetTester tester) async {
+    testWidgets('« Tous », canEdit : le « i » du bloc de départ du voyage', (
+      WidgetTester tester,
+    ) async {
       final _NotesPlaces places = _NotesPlaces();
       final ContentPermissionsDto perms = permissionsFor(
         member: true,
@@ -320,7 +328,14 @@ void main() {
       for (int i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 20));
       }
-      expect(button, findsOneWidget);
+      expect(find.byKey(keys.trip.stageDepartureBlock), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(keys.trip.departureBlock),
+          matching: button,
+        ),
+        findsOneWidget,
+      );
       await tester.tap(button);
       for (int i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -378,7 +393,7 @@ void main() {
       expect(find.byKey(keys.teamPlaces.notesSheet), findsOneWidget);
     });
 
-    testWidgets('sans canEdit : ni « i », ni requête sur le lieu', (
+    testWidgets('« Tous », sans canEdit : ni « i », ni requête sur le lieu', (
       WidgetTester tester,
     ) async {
       final _NotesPlaces places = _NotesPlaces();

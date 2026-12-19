@@ -109,12 +109,6 @@ class TripDetailKeys {
   ValueKey<String> stageRoutePendingOnCard(String stageSlug) =>
       _TripKey('stageRoutePendingOnCard_$stageSlug');
 
-  /// L'ancien « GPS » de la carte d'une étape : plus posé depuis le ledger
-  /// `MOB-261` (le « GPS » de l'étape est dans l'en-tête de sa vue), gardé
-  /// pour les tests qui vérifient son absence.
-  ValueKey<String> stageGps(String stageSlug) =>
-      _TripKey('stageGps_$stageSlug');
-
   /// La Météo des étapes sur « Tous » (ledger `MOB-261`) : une ligne par
   /// étape, ou, indisponible, son avis et « Réessayer ».
   final stagesWeather = const _TripKey('stagesWeather');
@@ -135,21 +129,18 @@ class TripDetailKeys {
   /// ledger `BRAND-8`).
   final departureBlock = const _TripKey('departureBlock');
 
-  /// Le bloc de départ du détail d'une étape (ledger `MOB-114`).
+  /// Le bloc de départ d'une étape, dans son panneau (ledgers `MOB-114`,
+  /// `MOB-261`).
   final stageDepartureBlock = const _TripKey('stageDepartureBlock');
 
-  /// Le nom de l'étape, en tête de l'écran 25.
+  /// Le nom de l'étape, en tête de son panneau : sur sa vue, sous la barre,
+  /// ou sur la page d'un voyage d'une étape (ledger `MOB-261`).
   final stageTitle = const _TripKey('stageTitle');
 
-  /// « Étape n sur N », le titre de la barre du haut de l'ancienne page d'une
-  /// étape, retirée (ledger `MOB-261`) : ne sert plus qu'aux tests Patrol,
-  /// repris au lot 7 du plan 2026-12-18-voyage-etapes-app.
-  final stagePosition = const _TripKey('stagePosition');
-
-  /// Les sections du détail d'une étape, dans l'ordre de la maquette
-  /// `etape-mobile-cible` (ledger `MOB-134`, lot 11) : titre ([stageTitle]),
-  /// bloc de départ ([stageDepartureBlock]), tuiles, « Parcours »,
-  /// « Description », « Météo », « Commentaires ».
+  /// Les sections d'une étape, sur la page du voyage (ledger `MOB-261`) :
+  /// titre ([stageTitle]), bloc de départ ([stageDepartureBlock]), tuiles,
+  /// « Parcours », « Description », puis, sous « Personnes inscrites »,
+  /// « Météo » et « Commentaires ».
   final stageStatTiles = const _TripKey('stageStatTiles');
   final stageRouteSection = const _TripKey('stageRouteSection');
   final stageDescriptionSection = const _TripKey('stageDescriptionSection');
@@ -175,11 +166,6 @@ class TripDetailKeys {
   final stageStartPlaceLink = const _TripKey('stageStartPlaceLink');
   final stageEndPlaceLink = const _TripKey('stageEndPlaceLink');
 
-  /// L'ancien rail d'étapes de la page d'étape, retirée (ledger `MOB-261`) :
-  /// la clé ne sert plus qu'aux tests Patrol, repris au lot 7 du plan
-  /// 2026-12-18-voyage-etapes-app.
-  final stageRail = const _TripKey('stageRail');
-
   /// L'interrupteur Étapes | Météo sous la carte d'ensemble du voyage : chaque
   /// étape à sa couleur, ou colorée par son vent (ledgers `MOB-94`, `MOB-105`).
   final mapColorBy = const _TripKey('mapColorBy');
@@ -192,8 +178,8 @@ class TripDetailKeys {
   /// `difficulty`).
   ValueKey<String> mapColorByMode(String mode) => _TripKey('mapColorBy_$mode');
 
-  /// L'interrupteur Pente | Revêtement | Météo sous la carte du détail d'une
-  /// étape (ledger `MOB-105`).
+  /// L'interrupteur Pente | Revêtement | Météo sous la carte de la vue d'une
+  /// étape (ledgers `MOB-105`, `MOB-261`).
   final stageMapColorBy = const _TripKey('stageMapColorBy');
 }
 

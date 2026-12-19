@@ -11,7 +11,8 @@ import 'common.dart';
 /// entity's zone, and the preference shows in the mention after it. Choosing it in the app is
 /// `profile_timezone_test`.
 ///
-/// A stage at 08:00 in its team's Paris, read by a member whose preference is `Pacific/Auckland`:
+/// A stage at 08:00 in its team's Paris — the only one of its trip, whose page is then the stage's
+/// panel (ledger `MOB-261`) —, read by a member whose preference is `Pacific/Auckland`:
 /// « 08:00 » and that day in Paris, then « heure de Paris (… chez vous) » with the Auckland time —
 /// not the device's, which would read the same instant otherwise.
 ///
