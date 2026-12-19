@@ -103,6 +103,7 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
             + " left join r.start rsp"
             + " where p.user.id = :userId"
             + " and t.domain.id = :domainId and t.deleted = false"
+            + " and t.enableRides = true and t.enableRoutes = true"
             + " and r.deleted = false and r.status in (:rideStatuses)"
             + " and (r.moderationHiddenAt is null or ut.role in (:moderators))"
             + " and g.startAt >= :from and g.startAt < :to"
@@ -170,6 +171,7 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
                 + " left join g.route gr on "
                 + routeVisible("gr")
                 + " where t.domain.id = :domainId and t.deleted = false"
+                + " and t.enableRides = true and t.enableRoutes = true"
                 + " and r.deleted = false and r.status = :published"
                 + " and (r.moderationHiddenAt is null or ut.role in (:moderators))"
                 + " and g.startAt >= :from and g.startAt < :to"

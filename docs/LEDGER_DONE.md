@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **988 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
+Index des **989 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -601,6 +601,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-293`](ledger/API/API-293.md) Voyage publié à l'heure programmée : ses étapes restaient en brouillon — 2026-12-18
 - [x] [`API-292`](ledger/API/API-292.md) Annonces : seule la personne qui a écrit une annonce la dépublie — 2026-12-18
 - [x] [`API-286`](ledger/API/API-286.md) Le rappel 24 h ne part plus pour une équipe dont les sorties ou les parcours sont coupés — 2026-12-16
+- [x] [`API-285`](ledger/API/API-285.md) Compteurs GPS et synchro GPS : les sorties et étapes d'un module coupé continuent d'être poussées — 2026-12-19
 - [x] [`API-283`](ledger/API/API-283.md) Karoo : une requête sans réponse laisse la synchro « en cours » pour toujours — 2026-12-18
 - [x] [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet) — en partie, le reste est ouvert
 - [x] [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins — 2026-12-16

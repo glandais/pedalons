@@ -89,6 +89,7 @@ public class TripParticipationRepository implements BaseRepository<TripParticipa
                 + " left join s.route sr on "
                 + routeVisible("sr")
                 + " where t.domain.id = :domainId and t.deleted = false"
+                + " and t.enableTrips = true and t.enableRoutes = true"
                 + " and tr.deleted = false and tr.status = :published"
                 + " and (tr.moderationHiddenAt is null or ut.role in (:moderators))"
                 + " and s.deleted = false"
@@ -145,6 +146,7 @@ public class TripParticipationRepository implements BaseRepository<TripParticipa
             + " left join s.endPlace ep"
             + " where p.user.id = :userId"
             + " and t.domain.id = :domainId and t.deleted = false"
+            + " and t.enableTrips = true and t.enableRoutes = true"
             + " and tr.deleted = false and tr.status in (:tripStatuses)"
             + " and (tr.moderationHiddenAt is null or ut.role in (:moderators))"
             + " and s.deleted = false"
