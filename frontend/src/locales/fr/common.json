@@ -2215,6 +2215,8 @@
   "profile.preferences.theme.label": "Thème",
   "profile.preferences.theme.LIGHT": "Clair",
   "profile.preferences.theme.SYSTEM": "Système",
+  "profile.preferences.timezone.device": "Fuseau de l'appareil",
+  "profile.preferences.timezone.deviceHint": "Fuseau de l'appareil : {{zone}}",
   "profile.preferences.timezone.label": "Fuseau horaire",
   "profile.preferences.unitSystem.imperial": "Impérial (mi, ft, °F)",
   "profile.preferences.unitSystem.label": "Système d'unités",

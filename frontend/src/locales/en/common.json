@@ -2161,6 +2161,8 @@
   "profile.preferences.theme.label": "Theme",
   "profile.preferences.theme.LIGHT": "Light",
   "profile.preferences.theme.SYSTEM": "System",
+  "profile.preferences.timezone.device": "Device timezone",
+  "profile.preferences.timezone.deviceHint": "Device timezone: {{zone}}",
   "profile.preferences.timezone.label": "Timezone",
   "profile.preferences.unitSystem.imperial": "Imperial (mi, ft, °F)",
   "profile.preferences.unitSystem.label": "Unit system",

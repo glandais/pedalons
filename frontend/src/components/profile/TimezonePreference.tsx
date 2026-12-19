@@ -1,12 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { getGetMeQueryKey, useUpdateMyPreferences } from '@/api/endpoints/users/users'
-import { TimezoneSelect } from '@/components/common/TimezoneSelect'
+import { DEVICE_ZONE, TimezoneSelect } from '@/components/common/TimezoneSelect'
 import { useBrowserTimezone } from '@/utils/timezones'
 
 interface TimezonePreferenceProps {
-  /** `UserDto.timezone` — null means the user never chose one, so the browser's own zone (the
-   * value the effective-timezone resolution already falls back to) is prefilled here. */
+  /** `UserDto.timezone` — null means the user never chose one, so « Fuseau de l'appareil » is
+   * selected (the browser's own zone is what the effective-timezone resolution falls back to). */
   timezone: string | null | undefined
 }
 
@@ -18,9 +18,10 @@ export function TimezonePreference({ timezone }: TimezonePreferenceProps) {
 
   const handleChange = (value: string | null) => {
     if (!value) return
-    // Partial PATCH: send only the field being changed, never the whole preference set.
+    // Partial PATCH: send only the field being changed, never the whole preference set. An empty
+    // string clears the choice, back to the device's zone (API-258).
     mutation.mutate(
-      { data: { timezone: value } },
+      { data: { timezone: value === DEVICE_ZONE ? '' : value } },
       { onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() }) }
     )
   }
@@ -28,7 +29,11 @@ export function TimezonePreference({ timezone }: TimezonePreferenceProps) {
   return (
     <TimezoneSelect
       label={t('profile.preferences.timezone.label')}
-      value={timezone ?? fallbackZone}
+      deviceLabel={t('profile.preferences.timezone.device')}
+      description={
+        timezone ? undefined : t('profile.preferences.timezone.deviceHint', { zone: fallbackZone })
+      }
+      value={timezone ?? DEVICE_ZONE}
       onChange={handleChange}
       disabled={mutation.isPending}
     />

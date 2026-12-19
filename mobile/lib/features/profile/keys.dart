@@ -55,6 +55,7 @@ class ProfilePageKeys {
   /// La ligne « Fuseau horaire », la recherche de sa feuille, et un fuseau de
   /// la liste, par son nom IANA.
   final timezoneRow = const _ProfilePageKey('timezoneRow');
+  final timezoneDevice = const _ProfilePageKey('timezoneDevice');
   final timezoneSearch = const _ProfilePageKey('timezoneSearch');
   Key timezoneOption(String name) => _ProfilePageKey('timezoneOption_$name');
 

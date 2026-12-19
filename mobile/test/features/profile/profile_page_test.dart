@@ -45,7 +45,9 @@ class _FakeUsersClient implements UsersClient {
     required UserPreferencesRequest body,
   }) async {
     preferenceCalls.add(body);
-    return _user.copyWith(timezone: body.timezone ?? _user.timezone);
+    final String? tz = body.timezone;
+    // Ledger `API-258` : la chaîne vide efface le fuseau choisi.
+    return _user.copyWith(timezone: tz == '' ? null : tz ?? _user.timezone);
   }
 
   @override
@@ -232,6 +234,30 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Fuseau de l\'appareil'), findsNothing);
+
+        // Ledger `API-258` : « Fuseau de l'appareil » efface le choix (chaîne
+        // vide), et la ligne revient au fuseau de l'appareil.
+        await tester.tap(find.byKey(keys.profile.timezoneRow));
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        await tester.tap(find.byKey(keys.profile.timezoneDevice));
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+
+        expect(
+          users.preferenceCalls.map((UserPreferencesRequest r) => r.timezone),
+          <String?>['Pacific/Auckland', ''],
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(keys.profile.timezoneRow),
+            matching: find.text('Pacific/Auckland'),
+          ),
+          findsNothing,
+        );
+        expect(find.text('Fuseau de l\'appareil'), findsOneWidget);
       },
     );
 

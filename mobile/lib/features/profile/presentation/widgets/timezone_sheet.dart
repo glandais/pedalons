@@ -11,12 +11,25 @@ import '../../../../keys.dart';
 
 /// Ouvre le sélecteur de fuseau horaire et rend le nom IANA choisi, ou `null`
 /// si la feuille se ferme sans choix.
-Future<String?> showTimezoneSheet(BuildContext context, {String? current}) {
+///
+/// [allowDevice] ajoute « Fuseau de l'appareil » en tête de la liste : choisi,
+/// il rend [kDeviceTimezone] (la chaîne vide), que le serveur lit comme
+/// « effacer le fuseau » (ledger `API-258`).
+Future<String?> showTimezoneSheet(
+  BuildContext context, {
+  String? current,
+  bool allowDevice = false,
+}) {
   return PdlFullSheet.show<String>(
     context: context,
-    builder: (BuildContext sheetContext) => TimezoneSheet(current: current),
+    builder: (BuildContext sheetContext) =>
+        TimezoneSheet(current: current, allowDevice: allowDevice),
   );
 }
+
+/// Ce que la feuille rend pour « Fuseau de l'appareil » ; envoyé tel quel,
+/// il efface le fuseau choisi.
+const String kDeviceTimezone = '';
 
 /// Le sélecteur de fuseau : une recherche, puis la liste des fuseaux de la
 /// base embarquée ([AppFormatters.timezoneNames]) — celle qui sert ensuite à
@@ -25,9 +38,12 @@ Future<String?> showTimezoneSheet(BuildContext context, {String? current}) {
 /// La recherche ignore la casse, les espaces et les soulignés : « new york »
 /// trouve `America/New_York`.
 class TimezoneSheet extends StatefulWidget {
-  const TimezoneSheet({super.key, this.current});
+  const TimezoneSheet({super.key, this.current, this.allowDevice = false});
 
   final String? current;
+
+  /// Offre « Fuseau de l'appareil » en tête ; `current` nul le coche.
+  final bool allowDevice;
 
   @override
   State<TimezoneSheet> createState() => _TimezoneSheetState();
@@ -53,6 +69,8 @@ class _TimezoneSheetState extends State<TimezoneSheet> {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final List<String> names = _filtered;
+    // Pas de recherche en cours : « Fuseau de l'appareil » ouvre la liste.
+    final int head = widget.allowDevice && _query.trim().isEmpty ? 1 : 0;
 
     return PdlFullSheet(
       title: 'profile.timezone'.tr(),
@@ -84,16 +102,35 @@ class _TimezoneSheetState extends State<TimezoneSheet> {
               ),
             ),
             Expanded(
-              child: names.isEmpty
+              child: names.isEmpty && head == 0
                   ? Padding(
                       padding: const EdgeInsets.all(PdlSpacing.section),
                       child: Text('profile.timezoneNone'.tr(), style: t.sub),
                     )
                   : ListView.builder(
                       controller: controller,
-                      itemCount: names.length,
+                      itemCount: names.length + head,
                       itemBuilder: (BuildContext context, int index) {
-                        final String name = names[index];
+                        if (head == 1 && index == 0) {
+                          final bool onDevice = widget.current == null;
+                          return Semantics(
+                            selected: onDevice,
+                            child: PdlSettingRow(
+                              key: keys.profile.timezoneDevice,
+                              title: 'profile.status.deviceTimezone'.tr(),
+                              trailing: onDevice
+                                  ? Icon(
+                                      PdlIcons.check,
+                                      size: 20,
+                                      color: c.primary,
+                                    )
+                                  : const SizedBox.shrink(),
+                              onTap: () =>
+                                  Navigator.of(context).pop(kDeviceTimezone),
+                            ),
+                          );
+                        }
+                        final String name = names[index - head];
                         final bool selected = name == widget.current;
                         return Semantics(
                           selected: selected,

@@ -201,8 +201,17 @@ class _PreferencesSectionState extends ConsumerState<PreferencesSection> {
     UserPreferencesNotifier notifier,
     String? current,
   ) async {
-    final String? picked = await showTimezoneSheet(context, current: current);
-    if (picked != null && picked != current) {
+    final String? picked = await showTimezoneSheet(
+      context,
+      current: current,
+      allowDevice: true,
+    );
+    // `kDeviceTimezone` (chaîne vide) efface le fuseau ; déjà sur celui de l'appareil,
+    // rien ne part.
+    if (picked == null || (picked == kDeviceTimezone && current == null)) {
+      return;
+    }
+    if (picked != current) {
       await _apply(() => notifier.setTimezone(picked));
     }
   }

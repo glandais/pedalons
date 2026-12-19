@@ -121,7 +121,8 @@ public class UserService {
   /**
    * Writes the display preferences the profile screen owns, leaving the rest of the profile alone.
    *
-   * <p>A null field means "unchanged", not "clear": see {@link UserPreferencesRequest}.
+   * <p>A null field means "unchanged", not "clear": see {@link UserPreferencesRequest}. The one exception is
+   * the timezone, where a blank string clears it.
    */
   @Logged
   @Transactional
@@ -141,7 +142,10 @@ public class UserService {
       user.setLanguage(language);
     }
     String timezone = request.timezone();
-    if (timezone != null) {
+    if (timezone != null && timezone.isBlank()) {
+      // Blank clears, like PlaceRequest.notes: back to "never chose", the device's zone applies.
+      user.setTimezone(null);
+    } else if (timezone != null) {
       try {
         ZoneId.of(timezone);
       } catch (DateTimeException e) {

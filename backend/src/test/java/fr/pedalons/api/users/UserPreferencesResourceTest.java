@@ -42,6 +42,41 @@ class UserPreferencesResourceTest extends AbstractResourceTest {
   }
 
   @Test
+  void patchPreferences_emptyTimezone_clearsIt() {
+    String token = getAccessToken(USER1);
+    given()
+        .auth()
+        .oauth2(token)
+        .contentType(ContentType.JSON)
+        .body(UserPreferencesRequest.builder().timezone("Europe/Paris").build())
+        .when()
+        .patch(URL)
+        .then()
+        .statusCode(200)
+        .body("timezone", equalTo("Europe/Paris"));
+    given()
+        .auth()
+        .oauth2(token)
+        .contentType(ContentType.JSON)
+        .body(UserPreferencesRequest.builder().language("fr").build())
+        .when()
+        .patch(URL)
+        .then()
+        .statusCode(200)
+        .body("timezone", equalTo("Europe/Paris"));
+    given()
+        .auth()
+        .oauth2(token)
+        .contentType(ContentType.JSON)
+        .body(UserPreferencesRequest.builder().timezone("").build())
+        .when()
+        .patch(URL)
+        .then()
+        .statusCode(200)
+        .body("$", not(hasKey("timezone")));
+  }
+
+  @Test
   void patchPreferences_shouldPersistAllThree() {
     given()
         .auth()

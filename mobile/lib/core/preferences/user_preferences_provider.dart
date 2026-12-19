@@ -164,7 +164,8 @@ class UserPreferencesNotifier extends Notifier<UserPreferences> {
   /// Le fuseau d'affichage (`UserDto.timezone`, nom IANA). Il n'a ni état
   /// local ni miroir : `app.dart` le lit sur l'utilisateur connecté et le pose
   /// dans `AppFormatters`, et c'est la réponse du serveur, adoptée par
-  /// `setUser`, qui le fait changer. Le même champ que le site.
+  /// `setUser`, qui le fait changer. Le même champ que le site. La chaîne vide
+  /// efface le choix : l'appareil redevient la référence (ledger `API-258`).
   Future<void> setTimezone(String value) async {
     final UserDto user = await ref
         .read(usersClientProvider)

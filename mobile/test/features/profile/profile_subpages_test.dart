@@ -203,6 +203,50 @@ void main() {
       };
     }
 
+    // Ledger `API-258` : « Fuseau de l'appareil » en tête, et la valeur qui
+    // efface est la chaîne vide.
+    testWidgets(
+      '« Fuseau de l\'appareil » ouvre la liste et rend la chaîne vide',
+      (WidgetTester tester) async {
+        String? picked;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: PedalonsTheme.build(Brightness.light),
+            home: Builder(
+              builder: (BuildContext context) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () async {
+                      picked = await showTimezoneSheet(
+                        context,
+                        current: 'Europe/Paris',
+                        allowDevice: true,
+                      );
+                    },
+                    child: const Text('ouvrir'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('ouvrir'));
+        await settle(tester);
+
+        expect(find.byKey(keys.profile.timezoneDevice), findsOneWidget);
+        await tester.tap(find.byKey(keys.profile.timezoneDevice));
+        await settle(tester);
+        expect(picked, '');
+      },
+    );
+
+    testWidgets('sans allowDevice, pas de ligne « appareil »', (
+      WidgetTester tester,
+    ) async {
+      await open(tester)();
+      expect(find.byKey(keys.profile.timezoneDevice), findsNothing);
+    });
+
     testWidgets('la recherche ignore la casse et les soulignés', (
       WidgetTester tester,
     ) async {

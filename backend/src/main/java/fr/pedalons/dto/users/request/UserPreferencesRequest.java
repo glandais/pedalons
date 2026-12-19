@@ -12,10 +12,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * A partial update of the display preferences: only the fields present are written.
  *
- * <p>Every field is nullable and null means "leave it alone", which is what makes this a PATCH. It
- * also means a preference cannot be <em>cleared</em> back to "never chosen" through this endpoint —
- * an intentional omission, since no screen offers it and the alternative (a tri-state wrapper per
- * field) costs far more than it buys.
+ * <p>Every field is nullable and null means "leave it alone", which is what makes this a PATCH. The
+ * timezone alone can be <em>cleared</em> back to "never chosen", by an empty string (the convention
+ * of {@code PlaceRequest.notes}); the other fields have no "never chosen" state a screen offers.
  */
 @Schema(description = "Partial update of the current user's display preferences")
 @ValidateSchema
@@ -46,7 +45,8 @@ public record UserPreferencesRequest(
         @Schema(
             description =
                 "Preferred IANA timezone (e.g. 'Europe/Paris'). Omit or send null to leave it"
-                    + " unchanged. Validated against the JDK's own timezone database, not a regex.",
+                    + " unchanged; send an empty string to clear it (back to the device's zone)."
+                    + " Validated against the JDK's own timezone database, not a regex.",
             examples = "Europe/Paris")
         @Size(max = 64)
         String timezone,
