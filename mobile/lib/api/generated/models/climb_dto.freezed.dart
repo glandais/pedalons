@@ -20,7 +20,7 @@ mixin _$ClimbDto {
  int get startDistance;/// End distance from route start in meters
  int get endDistance;/// Elevation gain in meters
  int get elevationGain;/// Average gradient percentage
- num get averageGradient;/// Maximum gradient percentage
+ num get averageGradient;/// Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m
  num get maxGradient;/// Gradient segments making up the climb
  List<ClimbPartDto> get parts;/// Climb category (HC, 1, 2, 3, 4)
  String? get category;/// Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as named there, or a pass on the road within a kilometre ahead of the top and at its elevation; otherwise the town or village the climb ends in (within 300 m of the top, at its elevation), as "Côte de X" under 300 m of gain and "Montée de X" above (© OpenStreetMap contributors, ODbL). Null when none: clients then number the climb ("Climb N"). Never a hamlet, a ski resort or a place below or above the top.
@@ -243,7 +243,7 @@ class _ClimbDto implements ClimbDto {
 @override final  int elevationGain;
 /// Average gradient percentage
 @override final  num averageGradient;
-/// Maximum gradient percentage
+/// Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m
 @override final  num maxGradient;
 /// Gradient segments making up the climb
  final  List<ClimbPartDto> _parts;

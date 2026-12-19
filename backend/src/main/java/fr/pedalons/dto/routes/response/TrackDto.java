@@ -13,6 +13,7 @@ import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.TrackSurfaceState;
 import fr.pedalons.service.route.ClimbNaming;
 import fr.pedalons.service.route.ClimbNaming.NamedPoint;
+import fr.pedalons.service.route.SmoothedGrades;
 import fr.pedalons.service.surface.TrackSurfaceReadout;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -139,11 +140,17 @@ public record TrackDto(
                     decimetre(p.dist())))
             .toArray(G3DM[]::new);
     LineString<G3DM> line = linestring(WGS84_3DM, geomPoints);
+    // From the rounded values sent, so that clients read the very same grades
+    SmoothedGrades grades =
+        SmoothedGrades.of(
+            trackPoints.stream().mapToDouble(p -> decimetre(p.dist())).toArray(),
+            trackPoints.stream().mapToDouble(p -> decimetre(p.ele())).toArray());
     return new TrackDto(
         line,
         climbs.stream()
             .map(climb ->
-                ClimbDto.from(climb, ClimbNaming.nameOf(climb, trackPoints, waypoints, features)))
+                ClimbDto.from(
+                    climb, ClimbNaming.nameOf(climb, trackPoints, waypoints, features), grades))
             .toList(),
         surface.state(),
         surface.spans(trackPoints.isEmpty() ? 0 : trackPoints.getLast().dist()));

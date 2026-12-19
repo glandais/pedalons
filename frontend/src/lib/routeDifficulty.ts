@@ -87,7 +87,8 @@ export function difficultyOf(grade: number, wind: PointWind | undefined): number
  * The grade of the segment each point starts (one array per track, same indexes as the geometry),
  * a fraction, read between the points ±`GRADE_HALF_WINDOW` around its midpoint on the track's own
  * distance — an altitude difference over at least a few hundred metres. Undefined without an
- * altitude at both ends.
+ * altitude at both ends. The backend reads a climb's maximum gradient the same way
+ * (`SmoothedGrades.java`, docs/LEDGER_*.md API-304): change both, and the app's, together.
  */
 export function smoothedGrades(tracks: Tracks): (number | undefined)[][] {
   const chained = chainedDistances(tracks)

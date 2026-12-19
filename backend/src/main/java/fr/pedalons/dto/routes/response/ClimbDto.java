@@ -6,6 +6,7 @@ import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.ClimbCategory;
 import fr.pedalons.enums.ClimbNameSource;
 import fr.pedalons.service.route.ClimbNaming;
+import fr.pedalons.service.route.SmoothedGrades;
 import java.math.BigDecimal;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -24,7 +25,13 @@ public record ClimbDto(
     @Schema(description = "Elevation gain in meters", required = true) Integer elevationGain,
     @Schema(description = "Average gradient percentage", required = true)
         BigDecimal averageGradient,
-    @Schema(description = "Maximum gradient percentage", required = true) BigDecimal maxGradient,
+    @Schema(
+            description =
+                "Maximum gradient percentage: the steepest grade of the track within the climb,"
+                    + " each read over about 300 m (150 m on either side), or the steepest of its"
+                    + " parts when that is higher, as on a climb shorter than those 300 m",
+            required = true)
+        BigDecimal maxGradient,
     @Nullable @Schema(description = "Climb category (HC, 1, 2, 3, 4)") ClimbCategory category,
     @Schema(description = "Gradient segments making up the climb", required = true)
         List<ClimbPartDto> parts,
@@ -47,23 +54,29 @@ public record ClimbDto(
                     + " OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null"
                     + " when name is.")
         ClimbNameSource nameSource) {
-  /** A climb with no name — what a track without waypoints yields. */
+  private static final SmoothedGrades NO_GRADES = SmoothedGrades.of(new double[0], new double[0]);
+
+  /** A climb with no name, read without its track: its maximum gradient is that of its parts. */
   public static ClimbDto from(ClimbData climb) {
-    return from(climb, (ClimbNaming.ClimbName) null);
+    return from(climb, null, NO_GRADES);
   }
 
   /**
    * @param name the climb's name and source, from {@code ClimbNaming} (docs/LEDGER_*.md API-10,
    *     API-281, API-282), or {@code null}
+   * @param grades the smoothed grades of the climb's track, as the clients compute them: the engine's
+   *     parts alone average a steep stretch away (docs/LEDGER_*.md API-304)
    */
-  public static ClimbDto from(ClimbData climb, ClimbNaming.@Nullable ClimbName name) {
-
+  public static ClimbDto from(
+      ClimbData climb, ClimbNaming.@Nullable ClimbName name, SmoothedGrades grades) {
+    int start = (int) Math.round(climb.startDist());
+    int end = (int) Math.round(climb.endDist());
     return new ClimbDto(
-        (int) Math.round(climb.startDist()),
-        (int) Math.round(climb.endDist()),
+        start,
+        end,
         (int) Math.round(climb.positiveElevation()),
         BigDecimal.valueOf(climb.grade()),
-        BigDecimal.valueOf(getMaxGrade(climb)),
+        BigDecimal.valueOf(grades.steepest(start, end, steepestPart(climb))),
         categorizeClimb(climb),
         climb.parts().stream().map(part -> ClimbPartDto.from(part, climb.startDist())).toList(),
         name == null ? null : name.name(),
@@ -97,7 +110,7 @@ public record ClimbDto(
     }
   }
 
-  private static double getMaxGrade(ClimbData climb) {
+  private static double steepestPart(ClimbData climb) {
     if (climb.parts().isEmpty()) {
       return climb.grade();
     }

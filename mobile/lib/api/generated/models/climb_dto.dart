@@ -27,7 +27,7 @@ abstract class ClimbDto with _$ClimbDto {
     /// Average gradient percentage
     required num averageGradient,
 
-    /// Maximum gradient percentage
+    /// Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m
     required num maxGradient,
 
     /// Gradient segments making up the climb

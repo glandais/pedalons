@@ -114,7 +114,11 @@ export const CreatePreviewResponse = zod
                     endDistance: zod.int().describe('End distance from route start in meters'),
                     elevationGain: zod.int().describe('Elevation gain in meters'),
                     averageGradient: zod.number().describe('Average gradient percentage'),
-                    maxGradient: zod.number().describe('Maximum gradient percentage'),
+                    maxGradient: zod
+                      .number()
+                      .describe(
+                        'Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m'
+                      ),
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
@@ -608,7 +612,11 @@ export const CreatePreviewFromPointsResponse = zod
                     endDistance: zod.int().describe('End distance from route start in meters'),
                     elevationGain: zod.int().describe('Elevation gain in meters'),
                     averageGradient: zod.number().describe('Average gradient percentage'),
-                    maxGradient: zod.number().describe('Maximum gradient percentage'),
+                    maxGradient: zod
+                      .number()
+                      .describe(
+                        'Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m'
+                      ),
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
@@ -818,7 +826,11 @@ export const MergePreviewsResponse = zod
                     endDistance: zod.int().describe('End distance from route start in meters'),
                     elevationGain: zod.int().describe('Elevation gain in meters'),
                     averageGradient: zod.number().describe('Average gradient percentage'),
-                    maxGradient: zod.number().describe('Maximum gradient percentage'),
+                    maxGradient: zod
+                      .number()
+                      .describe(
+                        'Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m'
+                      ),
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
@@ -1326,7 +1338,11 @@ export const UpdatePreviewResponse = zod
                     endDistance: zod.int().describe('End distance from route start in meters'),
                     elevationGain: zod.int().describe('Elevation gain in meters'),
                     averageGradient: zod.number().describe('Average gradient percentage'),
-                    maxGradient: zod.number().describe('Maximum gradient percentage'),
+                    maxGradient: zod
+                      .number()
+                      .describe(
+                        'Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m'
+                      ),
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
@@ -1534,7 +1550,11 @@ export const GetPreviewResponse = zod
                     endDistance: zod.int().describe('End distance from route start in meters'),
                     elevationGain: zod.int().describe('Elevation gain in meters'),
                     averageGradient: zod.number().describe('Average gradient percentage'),
-                    maxGradient: zod.number().describe('Maximum gradient percentage'),
+                    maxGradient: zod
+                      .number()
+                      .describe(
+                        'Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m'
+                      ),
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
@@ -1768,7 +1788,11 @@ export const CopyGpxPreviewResponse = zod
                     endDistance: zod.int().describe('End distance from route start in meters'),
                     elevationGain: zod.int().describe('Elevation gain in meters'),
                     averageGradient: zod.number().describe('Average gradient percentage'),
-                    maxGradient: zod.number().describe('Maximum gradient percentage'),
+                    maxGradient: zod
+                      .number()
+                      .describe(
+                        'Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m'
+                      ),
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()

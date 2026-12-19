@@ -325,7 +325,7 @@ class ClimbDataTest {
     @Test
     void handlesAClimbWithoutParts() {
       // ClimbDetector cannot currently produce one, but the column can hold one (a route stored
-      // by an older gpx2web), and ClimbDto.getMaxGrade falls back to the climb grade.
+      // by an older gpx2web), and ClimbDto.steepestPart falls back to the climb grade.
       Climb bare = new Climb(0, 5, 0.0, 500.0, 100.0, 140.0, 40.0, 0.0, 0.0, List.of());
 
       ClimbData data = ClimbData.from(bare);

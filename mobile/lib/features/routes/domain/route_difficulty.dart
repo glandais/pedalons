@@ -99,7 +99,8 @@ double difficultyOf(double grade, PointWind? wind) {
 /// La pente du tronçon que démarre chaque point (une liste par ligne, aux
 /// indices des sommets), une fraction, lue entre les points à ±[kGradeHalfWindow]
 /// autour de son milieu sur la distance chaînée. `null` sans altitude aux deux
-/// bouts.
+/// bouts. Le backend lit la pente maximale d'une montée de la même façon
+/// (`SmoothedGrades.java`, `docs/LEDGER_*.md API-304`) : changer les trois ensemble.
 List<List<double?>> smoothedGrades(List<List<List<double>>> lines) {
   final List<List<double>> chained = chainedMeasures(lines);
   final List<List<double?>> result = <List<double?>>[];
