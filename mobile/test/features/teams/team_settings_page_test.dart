@@ -507,6 +507,8 @@ void main() {
         // Sans lieu par défaut, la clé part à `null` : le PUT les retire.
         'defaultStartPlaceId': null,
         'defaultEndPlaceId': null,
+        // Jamais de lieu de rendez-vous en modification (ledger `API-303`).
+        'meetingPlace': null,
       });
       // C'est aussi ce que rend le modèle seul.
       expect(sent, TeamForm.fromTeam(_team()).toRequest());

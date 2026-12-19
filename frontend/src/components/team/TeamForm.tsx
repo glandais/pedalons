@@ -102,6 +102,12 @@ export function TeamForm({
   // the admin accepts. The place is read from the cache PlaceSelect fills.
   const [dismissedStartPlaceId, setDismissedStartPlaceId] = useState<string | undefined>()
 
+  // « It is also our meeting point »: a creation only, and only with a location to place it on
+  // (docs/LEDGER_*.md API-303). Sent as `meetingPlace`, else left out.
+  const [meetingPlaceOn, setMeetingPlaceOn] = useState(false)
+  const [meetingPlaceName, setMeetingPlaceName] = useState('')
+  const [meetingPlaceAddress, setMeetingPlaceAddress] = useState('')
+
   const createMutation = useCreateTeam()
   const updateMutation = useUpdateTeam()
   const adminAttrsMutation = useAdminUpdateTeamAttributes()
@@ -119,6 +125,10 @@ export function TeamForm({
     initialValues,
     validateInputOnChange: true,
   })
+
+  const hasLocation = !!(form.values.geometry as GeoJsonPoint | null | undefined)?.coordinates
+  const meetingPlaceActive = create && hasLocation && meetingPlaceOn
+  const meetingPlaceMissingName = meetingPlaceActive && !meetingPlaceName.trim()
 
   const startPlaceId = form.values.defaultStartPlaceId
   const startPlaceQuery = useGetPlace(teamSlug ?? '', startPlaceId ?? '', {
@@ -183,8 +193,12 @@ export function TeamForm({
 
   const save = (values: TeamRequest) => {
     if (create) {
+      const address = meetingPlaceAddress.trim()
+      const meetingPlace = meetingPlaceActive
+        ? { name: meetingPlaceName.trim(), ...(address && { address }) }
+        : undefined
       createMutation.mutate(
-        { data: values },
+        { data: { ...values, meetingPlace } },
         {
           onSuccess: (team) => {
             queryClient.invalidateQueries({ queryKey: getListTeamsQueryKey() })
@@ -307,6 +321,39 @@ export function TeamForm({
           disabled={mutation.isPending}
           onResolvingChange={setGeocoding}
         />
+
+        {create && hasLocation && (
+          <Stack gap="xs">
+            <Checkbox
+              label={t('teams.create.form.meetingPlace.enabled')}
+              description={t('teams.create.form.meetingPlace.hint')}
+              checked={meetingPlaceOn}
+              onChange={(e) => setMeetingPlaceOn(e.currentTarget.checked)}
+              disabled={mutation.isPending}
+              data-testid="team-meeting-place"
+            />
+            {meetingPlaceOn && (
+              <>
+                <TextInput
+                  label={t('teams.create.form.meetingPlace.nameLabel')}
+                  placeholder={t('teams.create.form.meetingPlace.namePlaceholder')}
+                  withAsterisk
+                  maxLength={250}
+                  value={meetingPlaceName}
+                  onChange={(e) => setMeetingPlaceName(e.currentTarget.value)}
+                  disabled={mutation.isPending}
+                />
+                <TextInput
+                  label={t('teams.create.form.meetingPlace.addressLabel')}
+                  maxLength={250}
+                  value={meetingPlaceAddress}
+                  onChange={(e) => setMeetingPlaceAddress(e.currentTarget.value)}
+                  disabled={mutation.isPending}
+                />
+              </>
+            )}
+          </Stack>
+        )}
 
         {!create && teamSlug && (
           <>
@@ -527,7 +574,9 @@ export function TeamForm({
             </Button>
             <Button
               type="submit"
-              disabled={mutation.isPending || geocoding || !form.isValid()}
+              disabled={
+                mutation.isPending || geocoding || !form.isValid() || meetingPlaceMissingName
+              }
               loading={mutation.isPending}
             >
               {getSubmitButtonText()}

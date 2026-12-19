@@ -68,10 +68,18 @@ vi.mock('../common/MediaEditor', () => ({ MediaEditor: () => null }))
 vi.mock('../common/GeocoderAutocomplete', () => ({
   GeocoderAutocomplete: ({
     onResolvingChange,
+    onChange,
   }: {
     onResolvingChange?: (resolving: boolean) => void
+    onChange?: (point: unknown) => void
   }) => (
     <>
+      <button
+        type="button"
+        onClick={() => onChange?.({ type: 'Point', coordinates: [-1.68, 48.11] })}
+      >
+        pick-location
+      </button>
       <button type="button" onClick={() => onResolvingChange?.(true)}>
         geocode-start
       </button>
@@ -361,5 +369,51 @@ describe('TeamForm — default places', () => {
     renderForm(undefined, { geometry: { type: 'Point', coordinates: [4.8, 45.7] } })
     fireEvent.click(screen.getByText(/pick-start/))
     expect(screen.queryByTestId('team-default-start-location-proposal')).toBeNull()
+  })
+})
+
+describe('the meeting place of a new team (API-303)', () => {
+  const box = () => screen.queryByLabelText('teams.create.form.meetingPlace.enabled')
+  const submit = () => fireEvent.click(screen.getByRole('button', { name: 'teams.create.button' }))
+  const sent = () => state.mutate.mock.calls[0][0].data
+
+  it('offers the box only once a location is chosen', async () => {
+    renderForm(undefined, { create: true })
+    expect(box()).toBeNull()
+    fireEvent.click(screen.getByText('pick-location'))
+    expect(await screen.findByLabelText('teams.create.form.meetingPlace.enabled')).toBeVisible()
+  })
+
+  it('sends the place when the box is ticked', async () => {
+    renderForm(undefined, { create: true })
+    fireEvent.click(screen.getByText('pick-location'))
+    fireEvent.click(await screen.findByLabelText('teams.create.form.meetingPlace.enabled'))
+    expect(screen.getByRole('button', { name: 'teams.create.button' })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText(/teams.create.form.meetingPlace.nameLabel/), {
+      target: { value: ' Local du club ' },
+    })
+    fireEvent.change(screen.getByLabelText('teams.create.form.meetingPlace.addressLabel'), {
+      target: { value: '1 rue du Port' },
+    })
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'teams.create.button' })).toBeEnabled()
+    )
+    submit()
+    await waitFor(() => expect(state.mutate).toHaveBeenCalled())
+    expect(sent().meetingPlace).toEqual({ name: 'Local du club', address: '1 rue du Port' })
+  })
+
+  it('sends nothing (null) when the box is not ticked', async () => {
+    renderForm(undefined, { create: true })
+    fireEvent.click(screen.getByText('pick-location'))
+    await screen.findByLabelText('teams.create.form.meetingPlace.enabled')
+    submit()
+    await waitFor(() => expect(state.mutate).toHaveBeenCalled())
+    expect(sent().meetingPlace).toBeUndefined()
+  })
+
+  it('is absent when editing', () => {
+    renderForm(undefined, { geometry: { type: 'Point', coordinates: [1, 2] } })
+    expect(box()).toBeNull()
   })
 })

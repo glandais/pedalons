@@ -1108,4 +1108,127 @@ class TeamResourceTest extends AbstractResourceTest {
         .statusCode(200)
         .body("defaultStartPlace", nullValue());
   }
+
+  // ==================== Meeting place at creation (API-303) ====================
+
+  private String teamBodyWithMeetingPlace(String name, String meetingPlaceJson) {
+    return """
+    {
+      "name": "%s",
+      "media": {"markdown": "", "assets": {"images": [], "attachments": []}},
+      "visibility": "TEAM",
+      "enableTrips": true,
+      "enableAds": true,
+      "enablePosts": true,
+      "enableRides": true,
+      "enableRoutes": true,
+      "enableMemberDirectory": false,
+      "geometry": {"type": "Point", "coordinates": [2.35, 48.85]}%s
+    }
+    """
+        .formatted(
+            name, meetingPlaceJson == null ? "" : ",\n  \"meetingPlace\": " + meetingPlaceJson);
+  }
+
+  private io.restassured.response.ValidatableResponse postTeam(String user, String body) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(user))
+        .contentType("application/json")
+        .body(body)
+        .when()
+        .post("/api/teams")
+        .then();
+  }
+
+  @Test
+  void createTeam_withMeetingPlace_createsItAndSetsItAsDefault() {
+    String slug =
+        postTeam(
+                USER5,
+                teamBodyWithMeetingPlace(
+                    "Lieu Club", "{\"name\": \"Local du club\", \"address\": \"1 rue du Vélo\"}"))
+            .statusCode(201)
+            .body("defaultStartPlace.name", equalTo("Local du club"))
+            .body("defaultStartPlace.address", equalTo("1 rue du Vélo"))
+            .body("defaultEndPlace.name", equalTo("Local du club"))
+            .extract()
+            .path("slug");
+
+    var places =
+        given()
+            .auth()
+            .oauth2(getAccessToken(USER5))
+            .when()
+            .get("/api/teams/" + slug + "/places")
+            .then()
+            .statusCode(200)
+            .body("total", equalTo(1))
+            .body("places[0].name", equalTo("Local du club"))
+            .body("places[0].address", equalTo("1 rue du Vélo"))
+            .body("places[0].startPlace", equalTo(true))
+            .body("places[0].endPlace", equalTo(true))
+            .body("places[0].geometry.coordinates[0]", equalTo(2.35f))
+            .body("places[0].geometry.coordinates[1]", equalTo(48.85f))
+            .extract()
+            .path("places[0].id");
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER5))
+        .when()
+        .get("/api/teams/" + slug)
+        .then()
+        .statusCode(200)
+        .body("defaultStartPlace.id", equalTo(places))
+        .body("defaultEndPlace.id", equalTo(places));
+  }
+
+  @Test
+  void createTeam_withoutMeetingPlace_createsNoPlace() {
+    String slug =
+        postTeam(USER5, teamBodyWithMeetingPlace("Sans Lieu", null))
+            .statusCode(201)
+            .body("defaultStartPlace", nullValue())
+            .body("defaultEndPlace", nullValue())
+            .extract()
+            .path("slug");
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER5))
+        .when()
+        .get("/api/teams/" + slug + "/places")
+        .then()
+        .statusCode(200)
+        .body("total", equalTo(0));
+  }
+
+  @Test
+  void createTeam_withBlankMeetingPlaceName_shouldReturn400() {
+    postTeam(USER5, teamBodyWithMeetingPlace("Lieu Vide", "{\"name\": \"  \"}")).statusCode(400);
+  }
+
+  @Test
+  void updateTeam_ignoresMeetingPlace() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(teamBodyWithMeetingPlace("Team 1", "{\"name\": \"Ignoré\"}"))
+        .when()
+        .put("/api/teams/" + team1Slug)
+        .then()
+        .statusCode(200)
+        .body("defaultStartPlace", nullValue());
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/places")
+        .then()
+        .statusCode(200)
+        .body("places.name", not(hasItem("Ignoré")));
+  }
 }

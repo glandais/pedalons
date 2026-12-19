@@ -8,6 +8,8 @@ All you need is an account. The person who creates the team becomes its Administ
 
 ![The creation form, with the team's name](create-team-form)
 
+Once the location is chosen, tick **This is also the meeting point for our rides** and give the **Place name**: that place is created there, then offered as the start and end of every new ride. This option only exists when creating the team.
+
 By default, only its members can see it (**Team only**) and its features are on, except the member directory. On its page, **First steps** offers **Invite members**, **Create a first ride** and **Import or draw a first route**.
 
 ## Set up the team

@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'media_dto.dart';
+import 'team_meeting_place_request.dart';
 import 'team_request_geometry.dart';
 import 'visibility.dart';
 
@@ -65,6 +66,9 @@ abstract class TeamRequest with _$TeamRequest {
 
     /// Whether a ride group may have a capitaine (GroupRequest.leaderId, RideGroupDto.leader). Off: hidden, ignored on write (the stored values are kept), the capitaine is not notified. Omitted: true on a creation, left as it is on an update.
     bool? enableGroupLeader,
+
+    /// The team's meeting place, read on a creation only (ignored on an update). Creates a place of the team, usable as start and end, located at `geometry` of this request (without a position when it is absent), and sets it as the default start and end place. Null: no place is created.
+    TeamMeetingPlaceRequest? meetingPlace,
   }) = _TeamRequest;
 
   factory TeamRequest.fromJson(Map<String, Object?> json) =>

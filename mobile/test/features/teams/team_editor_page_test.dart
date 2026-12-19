@@ -568,4 +568,46 @@ void main() {
     expect(find.text('Abandonner les modifications ?'), findsNothing);
     expect(find.text('accueil'), findsOneWidget);
   });
+  testWidgets('la case du lieu de rendez-vous n\'apparaît qu\'avec une '
+      'position, et le lieu part avec la création', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+
+    expect(find.byKey(keys.teamEditor.meetingPlaceSwitch), findsNothing);
+
+    await tester.enterText(find.byKey(keys.teamEditor.nameField), 'Club');
+    await pickPlace(tester);
+    expect(find.byKey(keys.teamEditor.meetingPlaceSwitch), findsOneWidget);
+    expect(find.byKey(keys.teamEditor.meetingPlaceName), findsNothing);
+
+    await tester.ensureVisible(find.byKey(keys.teamEditor.meetingPlaceSwitch));
+    await tester.tap(find.byKey(keys.teamEditor.meetingPlaceSwitch));
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(keys.teamEditor.meetingPlaceName),
+      'Local du club',
+    );
+    await tester.enterText(
+      find.byKey(keys.teamEditor.meetingPlaceAddress),
+      '1 rue du Lac',
+    );
+    await save(tester);
+
+    final TeamMeetingPlaceRequest? place = teams.created.single.meetingPlace;
+    expect(place?.name, 'Local du club');
+    expect(place?.address, '1 rue du Lac');
+  });
+
+  testWidgets('case non cochée : aucun lieu ne part', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+
+    await tester.enterText(find.byKey(keys.teamEditor.nameField), 'Club');
+    await pickPlace(tester);
+    await save(tester);
+
+    expect(teams.created.single.meetingPlace, isNull);
+  });
 }

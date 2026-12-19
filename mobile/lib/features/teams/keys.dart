@@ -400,6 +400,13 @@ class TeamEditorKeys {
   final markdownField = const _TeamEditorKey('markdownField');
   final locationRow = const _TeamEditorKey('locationRow');
   final locationClear = const _TeamEditorKey('locationClear');
+
+  /// « C'est aussi le point de rendez-vous de nos sorties », sous la
+  /// localisation, à la création seulement (ledger `API-303`), puis le nom
+  /// et l'adresse du lieu.
+  final meetingPlaceSwitch = const _TeamEditorKey('meetingPlaceSwitch');
+  final meetingPlaceName = const _TeamEditorKey('meetingPlaceName');
+  final meetingPlaceAddress = const _TeamEditorKey('meetingPlaceAddress');
   final defaultStartPlaceRow = const _TeamEditorKey('defaultStartPlaceRow');
   final defaultEndPlaceRow = const _TeamEditorKey('defaultEndPlaceRow');
   final useLocationConfirm = const _TeamEditorKey('useLocationConfirm');

@@ -8,6 +8,8 @@ Il suffit d'un compte connecté. La personne qui crée l'équipe en devient Admi
 
 ![Le formulaire de création, avec le nom de l'équipe](create-team-form)
 
+Une fois la localisation choisie, cochez **C'est aussi le point de rendez-vous de nos sorties** et donnez le **Nom du lieu** : ce lieu est créé à cet endroit, puis proposé comme départ et arrivée de toute nouvelle sortie. Cette option n'existe qu'à la création.
+
 Par défaut, elle est visible de ses seuls membres (**Équipe uniquement**) et ses fonctionnalités sont actives, sauf le trombinoscope. Sur sa page, **Premières étapes** propose **Inviter des membres**, **Créer une première sortie** et **Importer ou tracer un premier parcours**.
 
 ## Régler l'équipe

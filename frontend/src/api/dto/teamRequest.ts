@@ -1,4 +1,5 @@
 import type { MediaDto } from './mediaDto.ts'
+import type { TeamMeetingPlaceRequest } from './teamMeetingPlaceRequest.ts'
 import type { TeamRequestGeometry } from './teamRequestGeometry.ts'
 import type { Visibility } from './visibility.ts'
 
@@ -48,4 +49,6 @@ export interface TeamRequest {
   enableGroupCapacity?: boolean
   /** Whether a ride group may have a capitaine (GroupRequest.leaderId, RideGroupDto.leader). Off: hidden, ignored on write (the stored values are kept), the capitaine is not notified. Omitted: true on a creation, left as it is on an update. */
   enableGroupLeader?: boolean
+  /** The team's meeting place, read on a creation only (ignored on an update). Creates a place of the team, usable as start and end, located at `geometry` of this request (without a position when it is absent), and sets it as the default start and end place. Null: no place is created. */
+  meetingPlace?: TeamMeetingPlaceRequest
 }

@@ -7,6 +7,9 @@ import '../../rides/domain/ride_form.dart' show kRideMarkdownMaxLength;
 /// celle de tous les textes : [kRideMarkdownMaxLength], le même DTO.
 const int kTeamNameMaxLength = 200;
 
+/// Borne du nom et de l'adresse de `TeamMeetingPlaceRequest`.
+const int kMeetingPlaceMaxLength = 250;
+
 /// Le fuseau qu'une équipe reçoit du serveur quand la création n'en donne
 /// pas (ledger `API-60`) — et celui que l'écran propose faute de mieux.
 const String kTeamDefaultTimezone = 'Europe/Paris';
@@ -43,6 +46,9 @@ class TeamForm {
     this.location,
     this.defaultStartPlaceId,
     this.defaultEndPlaceId,
+    this.meetingPlaceEnabled = false,
+    this.meetingPlaceName = '',
+    this.meetingPlaceAddress = '',
   });
 
   /// Le formulaire vide du site (`CreateTeamPage`) : tous les modules actifs,
@@ -131,6 +137,14 @@ class TeamForm {
   final String? defaultStartPlaceId;
   final String? defaultEndPlaceId;
 
+  /// Le lieu de rendez-vous créé avec l'équipe (ledger `API-303`) : « c'est
+  /// aussi le point de rendez-vous de nos sorties ». Réservé à la création —
+  /// [TeamForm.fromTeam] ne le coche jamais — et sans effet tant que la
+  /// position manque : le serveur place le lieu sur elle.
+  final bool meetingPlaceEnabled;
+  final String meetingPlaceName;
+  final String meetingPlaceAddress;
+
   TeamForm copyWith({
     String? name,
     MediaDto? media,
@@ -148,6 +162,9 @@ class TeamForm {
     List<double>? Function()? location,
     String? Function()? defaultStartPlaceId,
     String? Function()? defaultEndPlaceId,
+    bool? meetingPlaceEnabled,
+    String? meetingPlaceName,
+    String? meetingPlaceAddress,
   }) => TeamForm(
     name: name ?? this.name,
     media: media ?? this.media,
@@ -171,6 +188,9 @@ class TeamForm {
     defaultEndPlaceId: defaultEndPlaceId == null
         ? this.defaultEndPlaceId
         : defaultEndPlaceId(),
+    meetingPlaceEnabled: meetingPlaceEnabled ?? this.meetingPlaceEnabled,
+    meetingPlaceName: meetingPlaceName ?? this.meetingPlaceName,
+    meetingPlaceAddress: meetingPlaceAddress ?? this.meetingPlaceAddress,
   );
 
   /// Active ou coupe les parcours. Les couper coupe aussi les sorties et les
@@ -194,7 +214,14 @@ class TeamForm {
     location: location,
     defaultStartPlaceId: defaultStartPlaceId,
     defaultEndPlaceId: defaultEndPlaceId,
+    meetingPlaceEnabled: meetingPlaceEnabled,
+    meetingPlaceName: meetingPlaceName,
+    meetingPlaceAddress: meetingPlaceAddress,
   );
+
+  /// Le lieu de rendez-vous est demandé : case cochée **et** position
+  /// choisie (le lieu se pose sur elle).
+  bool get meetingPlaceRequested => meetingPlaceEnabled && location != null;
 
   /// La requête, création comme modification.
   TeamRequest toRequest() {
@@ -222,6 +249,14 @@ class TeamForm {
       timezone: timezone,
       defaultStartPlaceId: defaultStartPlaceId,
       defaultEndPlaceId: defaultEndPlaceId,
+      meetingPlace: meetingPlaceRequested
+          ? TeamMeetingPlaceRequest(
+              name: meetingPlaceName.trim(),
+              address: meetingPlaceAddress.trim().isEmpty
+                  ? null
+                  : meetingPlaceAddress.trim(),
+            )
+          : null,
     );
   }
 
@@ -237,5 +272,16 @@ class TeamForm {
 
   bool get timezoneValid => timezone.trim().isNotEmpty;
 
-  bool get isValid => nameValid && markdownValid && timezoneValid;
+  /// Demandé, le lieu a un nom (1 à [kMeetingPlaceMaxLength] caractères) et
+  /// une adresse qui tient au contrat.
+  bool get meetingPlaceValid {
+    if (!meetingPlaceRequested) return true;
+    final int length = meetingPlaceName.trim().length;
+    return length >= 1 &&
+        length <= kMeetingPlaceMaxLength &&
+        meetingPlaceAddress.trim().length <= kMeetingPlaceMaxLength;
+  }
+
+  bool get isValid =>
+      nameValid && markdownValid && timezoneValid && meetingPlaceValid;
 }

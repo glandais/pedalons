@@ -9497,6 +9497,25 @@
           }
         }
       },
+      "TeamMeetingPlaceRequest" : {
+        "description" : "Meeting place created with the team (docs/LEDGER_*.md API-303)",
+        "type" : "object",
+        "required" : [ "name" ],
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Place name, e.g. the club house or the town hall car park",
+            "examples" : [ "Local du club" ],
+            "pattern" : "\\S",
+            "maxLength" : 250
+          },
+          "address" : {
+            "type" : "string",
+            "description" : "Address",
+            "maxLength" : 250
+          }
+        }
+      },
       "TeamMemberLimitDetails" : {
         "type" : "object",
         "required" : [ "type", "limit", "current" ],
@@ -9841,6 +9860,11 @@
             "type" : "boolean",
             "description" : "Whether a ride group may have a capitaine (GroupRequest.leaderId, RideGroupDto.leader). Off: hidden, ignored on write (the stored values are kept), the capitaine is not notified. Omitted: true on a creation, left as it is on an update.",
             "examples" : [ true ]
+          },
+          "meetingPlace" : {
+            "description" : "The team's meeting place, read on a creation only (ignored on an update). Creates a place of the team, usable as start and end, located at `geometry` of this request (without a position when it is absent), and sets it as the default start and end place. Null: no place is created.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/TeamMeetingPlaceRequest"
           }
         }
       },
@@ -33104,7 +33128,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.18.0",
+    "version" : "21.19.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

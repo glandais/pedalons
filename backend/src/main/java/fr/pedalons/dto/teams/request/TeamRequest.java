@@ -105,7 +105,56 @@ public record TeamRequest(
                     + " kept), the capitaine is not notified. Omitted: true on a creation, left as"
                     + " it is on an update.",
             examples = "true")
-        Boolean enableGroupLeader) {
+        Boolean enableGroupLeader,
+    @Nullable
+        @Schema(
+            description =
+                "The team's meeting place, read on a creation only (ignored on an update). Creates"
+                    + " a place of the team, usable as start and end, located at `geometry` of this"
+                    + " request (without a position when it is absent), and sets it as the default"
+                    + " start and end place. Null: no place is created.")
+        @Valid
+        TeamMeetingPlaceRequest meetingPlace) {
+
+  /** Without {@code meetingPlace}: the shape this record had before it. */
+  public TeamRequest(
+      String name,
+      MediaDto media,
+      Visibility visibility,
+      boolean enableTrips,
+      boolean enableAds,
+      boolean enablePosts,
+      boolean enableRides,
+      boolean enableRoutes,
+      boolean enableMemberDirectory,
+      @Nullable Boolean postsAsTeamByDefault,
+      @Nullable Point<G2D> geometry,
+      @Nullable String timezone,
+      @Nullable Boolean joinable,
+      @Nullable String defaultStartPlaceId,
+      @Nullable String defaultEndPlaceId,
+      @Nullable Boolean enableGroupCapacity,
+      @Nullable Boolean enableGroupLeader) {
+    this(
+        name,
+        media,
+        visibility,
+        enableTrips,
+        enableAds,
+        enablePosts,
+        enableRides,
+        enableRoutes,
+        enableMemberDirectory,
+        postsAsTeamByDefault,
+        geometry,
+        timezone,
+        joinable,
+        defaultStartPlaceId,
+        defaultEndPlaceId,
+        enableGroupCapacity,
+        enableGroupLeader,
+        null);
+  }
 
   /** Without the group toggles: the shape this record had before them. */
   public TeamRequest(
@@ -140,6 +189,7 @@ public record TeamRequest(
         joinable,
         defaultStartPlaceId,
         defaultEndPlaceId,
+        null,
         null,
         null);
   }
@@ -176,6 +226,7 @@ public record TeamRequest(
         null,
         null,
         null,
+        null,
         null);
   }
 
@@ -206,6 +257,7 @@ public record TeamRequest(
         postsAsTeamByDefault,
         geometry,
         timezone,
+        null,
         null,
         null,
         null,

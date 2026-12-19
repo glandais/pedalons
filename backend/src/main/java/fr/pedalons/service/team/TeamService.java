@@ -184,6 +184,19 @@ public class TeamService {
     UserTeam membership = new UserTeam(creator, creator, team, TeamRole.ADMIN);
     userTeamRepository.persist(membership);
 
+    // The meeting place, in the same transaction, set as the default start and end
+    // (docs/LEDGER_*.md API-303).
+    var meetingPlace = request.meetingPlace();
+    if (meetingPlace != null) {
+      Place place = new Place(creator, team, meetingPlace.name(), true, true);
+      place.setAddress(meetingPlace.address());
+      place.setGeometry(request.geometry());
+      placeRepository.persist(place);
+      team.setDefaultStartPlace(place);
+      team.setDefaultEndPlace(place);
+      teamRepository.persist(team);
+    }
+
     // The creator administers it, so may create routes: the quota is theirs to see.
     return TeamDetailDto.from(
         new TeamAndRole(team, TeamRole.ADMIN, 1L),
@@ -193,7 +206,9 @@ public class TeamService {
         TeamStats.EMPTY,
         null,
         planLimits.forTeam(team),
-        plannerQuota.teamQuota(team));
+        plannerQuota.teamQuota(team),
+        // The creator administers the team, so lists its places: the default ones show.
+        true);
   }
 
   @Transactional

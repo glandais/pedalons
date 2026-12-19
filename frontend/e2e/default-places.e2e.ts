@@ -172,6 +172,51 @@ test.describe("a ride template's places", () => {
 })
 
 test.describe("the team's default places", () => {
+  test('a team created with its meeting point proposes it to the first blank ride', async ({
+    page,
+  }) => {
+    const owner = await newUser(unique('Admin lieu de rendez-vous'))
+    const name = unique('Local du club')
+    const rennes = {
+      id: 'e2e-rennes',
+      displayName: 'Rennes, Ille-et-Vilaine, Bretagne, France métropolitaine, France',
+      lat: 48.1113387,
+      lon: -1.6800198,
+    }
+    await page.route(
+      (url) => url.pathname === '/api/geocode/search',
+      (route) => route.fulfill({ json: [rennes] })
+    )
+    await signIn(page.context(), owner)
+    await page.goto('/equipes/nouvelle')
+    const form = main(page).locator('form')
+    const nameInput = form.getByRole('textbox', { name: "Nom de l'équipe" })
+    await hydrated(nameInput)
+    await nameInput.fill(unique('Équipe au local'))
+    await expect(
+      form.getByRole('checkbox', { name: "C'est aussi le point de rendez-vous de nos sorties" })
+    ).toHaveCount(0)
+    await form.getByRole('textbox', { name: 'Localisation', exact: true }).fill('Rennes')
+    await form.getByRole('button', { name: rennes.displayName }).first().click()
+    await form
+      .getByRole('checkbox', { name: "C'est aussi le point de rendez-vous de nos sorties" })
+      .check()
+    await form.getByRole('textbox', { name: /^Nom du lieu/ }).fill(name)
+    await form.getByRole('button', { name: "Créer l'équipe" }).click()
+    await expect(page.getByText('Équipe créée avec succès', { exact: true })).toBeVisible()
+    await expect(page).toHaveURL(/\/equipes\/(?!nouvelle$)[^/]+$/)
+    const slug = new URL(page.url()).pathname.split('/').at(-1)!
+
+    const saved = await getTeam(owner, slug)
+    expect(saved.defaultStartPlace?.name).toBe(name)
+    expect(saved.defaultEndPlace?.name).toBe(name)
+
+    await page.goto(`/equipes/${slug}/sorties/nouvelle`)
+    await sheetReady(page)
+    await expect(placeButton(page, 'Lieu de départ')).toContainText(name)
+    await expect(placeButton(page, "Lieu d'arrivée")).toContainText(name)
+  })
+
   test('an administrator sets them; moving the team to the start place is only proposed', async ({
     page,
   }) => {

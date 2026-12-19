@@ -184,4 +184,32 @@ void main() {
     expect((saved['defaultStartPlace'] as Json)['id'], elsewhere['id']);
     expect((saved['geometry'] as Json)['coordinates'], equals(chartres));
   });
+
+  testApp('A team created without a position offers no meeting place', (
+    $,
+    modules,
+    apiClients,
+  ) async {
+    // The meeting place (ledger `API-303`) is laid on the team's position, picked through the
+    // geocoding provider, which a test does not drive: only the absence of the choice and of the
+    // place is checked here. The unit and widget tests drive the choice and what is sent.
+    final backend = apiClients.backend;
+    final owner = await backend.newUser('Rdv sans position owner');
+    final name = unique('Equipe sans rdv');
+
+    await openAppSignedIn($, owner);
+    await openLink($, Paths.teams());
+    await modules.teams.waitUntilTeamsListIsShown();
+    await modules.teamEditor.openFromTeamsBar();
+    await modules.teamEditor.enterName(name);
+    expect(modules.teamEditor.offersMeetingPlace, isFalse);
+    await modules.teamEditor.save();
+    await modules.teams.waitUntilTeamIsShown();
+
+    final mine = await backend.myTeams(owner);
+    final created = mine.firstWhere((t) => t['name'] == name);
+    final saved = await backend.team(owner, created['slug'] as String);
+    expect(saved['defaultStartPlace'], isNull);
+    expect(saved['defaultEndPlace'], isNull);
+  });
 }

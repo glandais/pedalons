@@ -173,6 +173,10 @@ final class TeamEditor extends Module {
       ? keys.teamEditor.defaultStartPlaceRow
       : keys.teamEditor.defaultEndPlaceRow;
 
+  /// Whether the form offers « C'est aussi le point de rendez-vous de nos sorties » (ledger
+  /// `API-303`) — only once a position is picked, and when creating.
+  bool get offersMeetingPlace => isShown(keys.teamEditor.meetingPlaceSwitch);
+
   // ── Webhook sheet ───────────────────────────────────────────────────────
 
   /// The « Webhook » row → its sheet, once its URL field is there.

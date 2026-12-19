@@ -292,4 +292,61 @@ void main() {
       expect(request.geometry, isNull);
     });
   });
+  group('lieu de rendez-vous (ledger `API-303`)', () {
+    TeamForm named() => initial().copyWith(
+      name: 'Club',
+      location: () => <double>[6.1294, 45.8992],
+      meetingPlaceEnabled: true,
+      meetingPlaceName: '  Local du club ',
+      meetingPlaceAddress: ' 1 rue du Lac ',
+    );
+
+    test('case cochée et position choisie : le lieu part, rogné', () {
+      final TeamMeetingPlaceRequest? place = named().toRequest().meetingPlace;
+
+      expect(place, isNotNull);
+      expect(place!.name, 'Local du club');
+      expect(place.address, '1 rue du Lac');
+    });
+
+    test('une adresse vide part sans adresse', () {
+      final TeamRequest request = named()
+          .copyWith(meetingPlaceAddress: '  ')
+          .toRequest();
+
+      expect(request.meetingPlace!.address, isNull);
+    });
+
+    test('case décochée : rien ne part', () {
+      expect(
+        named().copyWith(meetingPlaceEnabled: false).toRequest().meetingPlace,
+        isNull,
+      );
+    });
+
+    test('sans position : rien ne part, et le nom manquant ne gêne pas', () {
+      final TeamForm form = named().copyWith(
+        location: () => null,
+        meetingPlaceName: '',
+      );
+
+      expect(form.toRequest().meetingPlace, isNull);
+      expect(form.isValid, isTrue);
+    });
+
+    test('demandé, le lieu exige un nom de 1 à 250 caractères', () {
+      expect(named().isValid, isTrue);
+      expect(named().copyWith(meetingPlaceName: '   ').isValid, isFalse);
+      expect(named().copyWith(meetingPlaceName: 'a' * 251).isValid, isFalse);
+      expect(named().copyWith(meetingPlaceAddress: 'a' * 251).isValid, isFalse);
+    });
+
+    test('en modification, jamais : le formulaire d\'une équipe ne le '
+        'porte pas', () {
+      final TeamForm form = TeamForm.fromTeam(fixtureTeam());
+
+      expect(form.meetingPlaceEnabled, isFalse);
+      expect(form.toRequest().meetingPlace, isNull);
+    });
+  });
 }

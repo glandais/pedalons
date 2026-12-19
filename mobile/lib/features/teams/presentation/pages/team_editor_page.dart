@@ -252,6 +252,8 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
 
   late final TextEditingController _name;
   late final TextEditingController _markdown;
+  late final TextEditingController _meetingName;
+  late final TextEditingController _meetingAddress;
 
   /// Le nom de l'adresse choisie pendant cette session. Une position déjà
   /// enregistrée n'en a pas : le serveur ne garde que le point.
@@ -302,12 +304,23 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
           _form.copyWith(media: _form.media.copyWith(markdown: _markdown.text)),
         ),
       );
+    _meetingName = TextEditingController(text: _form.meetingPlaceName)
+      ..addListener(
+        () => _update(_form.copyWith(meetingPlaceName: _meetingName.text)),
+      );
+    _meetingAddress = TextEditingController(text: _form.meetingPlaceAddress)
+      ..addListener(
+        () =>
+            _update(_form.copyWith(meetingPlaceAddress: _meetingAddress.text)),
+      );
   }
 
   @override
   void dispose() {
     _name.dispose();
     _markdown.dispose();
+    _meetingName.dispose();
+    _meetingAddress.dispose();
     super.dispose();
   }
 
@@ -855,25 +868,83 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                 // ── Localisation ──
                 EditorSection(
                   title: 'geocoder.label'.tr(),
-                  child: PdlSettingRow(
-                    key: keys.teamEditor.locationRow,
-                    padding: EdgeInsets.zero,
-                    icon: PdlIcons.place,
-                    title: _locationTitle(),
-                    subtitle: 'teams.editor.locationHint'.tr(),
-                    trailing: _locating
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator.adaptive(),
-                          )
-                        // Figée, la position ne s'efface pas : pas de croix.
-                        : _form.location == null || _frozen
-                        ? null
-                        : EditorClearButton(
-                            key: keys.teamEditor.locationClear,
-                            onTap: _clearPlace,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      PdlSettingRow(
+                        key: keys.teamEditor.locationRow,
+                        padding: EdgeInsets.zero,
+                        icon: PdlIcons.place,
+                        title: _locationTitle(),
+                        subtitle: 'teams.editor.locationHint'.tr(),
+                        trailing: _locating
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator.adaptive(),
+                              )
+                            // Figée, la position ne s'efface pas : pas de croix.
+                            : _form.location == null || _frozen
+                            ? null
+                            : EditorClearButton(
+                                key: keys.teamEditor.locationClear,
+                                onTap: _clearPlace,
+                              ),
+                        onTap: busy ? null : _pickPlace,
+                      ),
+                      // ── Lieu de rendez-vous ── À la création seulement, et
+                      // une fois la position choisie : le lieu se pose sur elle
+                      // (ledger `API-303`).
+                      if (_team == null && _form.location != null) ...<Widget>[
+                        const SizedBox(height: PdlSpacing.chipGap),
+                        _switchRow(
+                          key: keys.teamEditor.meetingPlaceSwitch,
+                          label: 'teams.editor.meetingPlace'.tr(),
+                          hint: 'teams.editor.meetingPlaceHint'.tr(),
+                          value: _form.meetingPlaceEnabled,
+                          onChanged: (bool v) =>
+                              _update(_form.copyWith(meetingPlaceEnabled: v)),
+                        ),
+                        if (_form.meetingPlaceEnabled) ...<Widget>[
+                          const SizedBox(height: PdlSpacing.chipGap),
+                          TextField(
+                            key: keys.teamEditor.meetingPlaceName,
+                            controller: _meetingName,
+                            enabled: !_frozen,
+                            textCapitalization: TextCapitalization.sentences,
+                            inputFormatters: <TextInputFormatter>[
+                              LengthLimitingTextInputFormatter(
+                                kMeetingPlaceMaxLength,
+                              ),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: 'teams.editor.meetingPlaceName'.tr(),
+                              hintText:
+                                  'teams.editor.meetingPlaceNamePlaceholder'
+                                      .tr(),
+                              errorText: _showErrors && !_form.meetingPlaceValid
+                                  ? 'teams.editor.meetingPlaceNameError'.tr()
+                                  : null,
+                            ),
                           ),
-                    onTap: busy ? null : _pickPlace,
+                          const SizedBox(height: PdlSpacing.chipGap),
+                          TextField(
+                            key: keys.teamEditor.meetingPlaceAddress,
+                            controller: _meetingAddress,
+                            enabled: !_frozen,
+                            inputFormatters: <TextInputFormatter>[
+                              LengthLimitingTextInputFormatter(
+                                kMeetingPlaceMaxLength,
+                              ),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: 'teams.editor.meetingPlaceAddress'
+                                  .tr(),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ],
                   ),
                 ),
 
