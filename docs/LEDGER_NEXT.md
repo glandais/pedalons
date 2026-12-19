@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **149 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **150 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 91 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (75) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (75) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -139,6 +139,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
+- [ ] **P3** [`API-303`](ledger/API/API-303.md) Créer le lieu de rendez-vous de l'équipe dès sa création (M)
 - [ ] **P3** [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ (S)
 - [ ] **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas (S) · *decision*
 
@@ -458,6 +459,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
 - **P2** [`WEB-331`](ledger/WEB/WEB-331.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes
+- **P3** [`API-303`](ledger/API/API-303.md) Créer le lieu de rendez-vous de l'équipe dès sa création
 - **P3** [`API-26`](ledger/API/API-26.md) Carte multi-entités `GET /api/map/features`
 - **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
@@ -470,6 +472,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`MOB-256`](ledger/MOB/MOB-256.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
 - **P3** [`MOB-258`](ledger/MOB/MOB-258.md) Sections d'un module coupé ouvertes par lien profond, et retour vers Publications après une suppression
+- **P3** [`API-303`](ledger/API/API-303.md) Créer le lieu de rendez-vous de l'équipe dès sa création
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 - **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
 
