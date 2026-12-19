@@ -67,7 +67,7 @@ const Map<String, List<String>> _cahier = <String, List<String>>{
   ],
   'etapes': <String>[
     'etapes',
-    'etape-inscrite',
+    'etape-parcours-a-venir',
     'etape-lieux',
     'etape-sans-parcours',
     'etape-alerte-pluie',

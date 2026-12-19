@@ -64,6 +64,7 @@ class TripRouteSection extends ConsumerStatefulWidget {
     this.onOpenClimb,
     this.onFocusWaypoint,
     this.mapKey,
+    this.now,
   });
 
   final TripKey tripKey;
@@ -97,6 +98,9 @@ class TripRouteSection extends ConsumerStatefulWidget {
   /// Posée autour de la carte : l'ancre d'un défilement qui la remonte à
   /// l'écran.
   final Key? mapKey;
+
+  /// Voir [TripMap.now].
+  final DateTime? now;
 
   @override
   ConsumerState<TripRouteSection> createState() => _TripRouteSectionState();
@@ -172,6 +176,7 @@ class _TripRouteSectionState extends ConsumerState<TripRouteSection> {
               onStageTapped: widget.onStageTapped,
               onOpenLayer: widget.onOpenLayer,
               cursor: cursor,
+              now: widget.now,
             ),
           ),
           if (focus == null)

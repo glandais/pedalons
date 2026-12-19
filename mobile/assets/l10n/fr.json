@@ -1437,7 +1437,11 @@
       "chipSemantics": "Étape {index}, {name}, {date}"
     },
     "comments": {
-      "stageTitle": "Commentaires de l'étape"
+      "stageTitle": "Commentaires de l'étape",
+      "tripTitle": "Commentaires du voyage",
+      "stageThreads": "Chaque étape a aussi son fil :",
+      "stageThreadLink": "{index} · {name} ({count})",
+      "stageThread": "Ce fil est celui de l'étape."
     },
     "stageCount": {
       "zero": "Aucune étape",
@@ -1479,7 +1483,9 @@
       "legSpeedDefault": "Passages estimés à {speed}, vitesse par défaut : l'étape n'en indique pas",
       "mapSharesAll": "Parts additionnées des {count} étapes",
       "mapSharesSome": "Parts additionnées des étapes avec prévision : {count} sur {total}",
-      "mapSharesOne": "Parts de la seule étape avec prévision : {stage}"
+      "mapSharesOne": "Parts de la seule étape avec prévision : {stage}",
+      "stagesTitle": "Météo des étapes",
+      "stagesCaption": "Météo de chaque étape, de son départ à son arrivée"
     },
     "privateTeamBanner": "Ce voyage appartient à une équipe privée : seules ses personnes membres peuvent s'y inscrire et voir qui y participe.",
     "editor": {

@@ -561,7 +561,7 @@ Widget _stage(
   GalleryData d,
   TripStageDto stage,
   RideWeatherSummaryDto? weather, {
-  bool exportable = false,
+  bool routePending = false,
 }) => _scoped(
   d,
   StageCard(
@@ -570,7 +570,7 @@ Widget _stage(
     selected: false,
     onTap: _noop,
     weather: weather,
-    exportable: exportable,
+    routePending: routePending,
   ),
 );
 
@@ -590,10 +590,17 @@ final GallerySection _stages = GallerySection(
         ],
       ),
     ),
-    // Camille participe au voyage : « GPS » sur l'étape (règle R7).
+    // Une étape à venir d'un voyage publié, sans parcours encore : « Parcours
+    // à venir » sous son nom (ledger `MOB-261`). Plus de « GPS » sur la
+    // carte : il est dans l'en-tête de la vue de l'étape.
     GalleryCase(
-      'etape-inscrite',
-      (GalleryData d) => _stage(d, d.stage(1), d.weather(), exportable: true),
+      'etape-parcours-a-venir',
+      (GalleryData d) => _stage(
+        d,
+        d.stage(2, withRoute: false, withSpeed: false),
+        null,
+        routePending: true,
+      ),
     ),
     // Un titre qui ne nomme pas les lieux : la carte dit « Autun →
     // Château-Chinon » sous la date (règle R11).

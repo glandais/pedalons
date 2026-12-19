@@ -54,12 +54,16 @@ import '../widgets/trip_map.dart';
 import '../widgets/trip_route_section.dart';
 import '../widgets/stage_panel.dart';
 import '../widgets/trip_stage_bar.dart';
+import '../widgets/trip_stages_weather.dart';
+import '../widgets/trip_thread_links.dart';
+import '../../domain/trip_layer_stage.dart';
 import '../../domain/trip_stage_route.dart';
 import '../../providers/trip_route_geometry_provider.dart';
 import '../../providers/trip_tracks_provider.dart';
 import '../../../rides/domain/ride_weather_map.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
 import '../../../routes/domain/route_climbs.dart';
+import '../../../routes/domain/track_surfaces.dart' show RouteColorBy;
 import '../../../routes/domain/shown_route.dart';
 import '../../../routes/presentation/widgets/climb_detail_sheet.dart';
 import '../../../routes/presentation/widgets/route_cursor_controller.dart';
@@ -82,23 +86,27 @@ import '../../../../core/utils/scroll_reveal.dart';
 ///   Dénivelé (cumulés), Durée | Étapes ; « Parcours » (la carte de toutes
 ///   les étapes, l'interrupteur Étapes | Météo et le profil ; sans étapes, la
 ///   carte et le profil du parcours propre du voyage, ledger `MOB-225`) ;
-///   « Description » ; « Étapes » (une carte par étape, la toucher ouvre sa
-///   vue) ; « Cols et montées du voyage » ; « Personnes inscrites » ; les
-///   commentaires du voyage ;
+///   « Description » (les consignes du voyage) ; « Étapes » (une carte par
+///   étape, la toucher ouvre sa vue) ; « Cols et montées du voyage » ; la
+///   Météo des étapes ([TripStagesWeather], une ligne par étape, qui ouvre
+///   l'étape sur sa météo) ; « Personnes inscrites » ; les liens vers les
+///   fils des étapes ([TripThreadLinks]) et les commentaires du voyage ;
 /// * **une étape** : l'identité, avec sous les badges l'inscription au voyage
 ///   et son échec (§7, point 1 du plan 2026-12-18-voyage-etapes-app) ; les
 ///   bandeaux ; la barre ; le nom de l'étape ; son bloc de départ, sans
 ///   inscription ([StageDepartureBlock]) ; ses tuiles ; « Parcours » (la même
 ///   carte, sur l'étape) puis « Parcours à venir » ; sa description ;
-///   « Personnes inscrites » du voyage ; sa Météo ; son fil, titré.
+///   « Personnes inscrites » du voyage ; sa Météo ; le lien vers le fil du
+///   voyage et son fil, titré.
+///
+/// **Le voyage d'une étape** n'a pas de barre : à l'adresse nue comme à celle
+/// de l'étape, l'identité et son inscription, les bandeaux, le panneau
+/// complet de l'étape, les consignes du voyage, les personnes, la Météo et le
+/// fil de l'étape, puis le fil du voyage, chacun titré.
 ///
 /// On arrive sur « Tous » ; [stageSlug] (le lien d'une étape) ouvre cette
 /// étape, inconnue « Tous » sous un bandeau. La vue est un état de la page :
-/// le retour la quitte, depuis toutes les vues.
-///
-/// **Pas de section Météo sur « Tous »** (décision du 2026-11-10) : la météo
-/// est sur les cartes d'étape et sur la vue de chaque étape. Pas de barre
-/// d'action non plus.
+/// le retour la quitte, depuis toutes les vues. Pas de barre d'action.
 class TripDetailPage extends ConsumerWidget {
   const TripDetailPage({
     super.key,
@@ -267,6 +275,15 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
   /// voyage depuis.
   TripStageDto? get _viewStage => _stageById(_view);
 
+  /// L'étape d'un voyage d'une seule étape : la page la montre en entier,
+  /// sans barre, quelle que soit l'adresse.
+  TripStageDto? get _singleStage =>
+      trip.stages.length == 1 ? trip.stages.single : null;
+
+  /// L'étape dont la page montre le panneau : la seule d'un voyage d'une
+  /// étape, sinon celle de la vue ; `null` sur « Tous ».
+  TripStageDto? get _shownStage => _singleStage ?? _viewStage;
+
   @override
   void initState() {
     super.initState();
@@ -334,13 +351,18 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     );
   }
 
-  /// Demande le parcours de l'étape montrée au contrôleur des tracés : sans
-  /// effet sur « Tous », pour une étape sans parcours, ou pour un parcours du
-  /// lot, déjà demandé ou déjà chargé (`TripTracksController.ensure`). La
-  /// géométrie ne s'écrit nulle part ailleurs : chaque endroit où une vue
-  /// s'installe passe par ici.
+  /// Demande le parcours de l'étape montrée au contrôleur des tracés — sur
+  /// « Tous », celui de l'étape qu'ouvrent Pente et Revêtement
+  /// ([tripLayerStage]), dont la carte doit savoir s'il a un revêtement : sans
+  /// effet pour une étape sans parcours, ou pour un parcours du lot, déjà
+  /// demandé ou déjà chargé (`TripTracksController.ensure`). « Tous » ne lit
+  /// pas ce qui est chargé à la demande : son plafond tient. La géométrie ne
+  /// s'écrit nulle part ailleurs : chaque endroit où une vue s'installe passe
+  /// par ici.
   void _ensureShownStage() {
-    final String? slug = _viewStage?.route?.slug;
+    final TripStageDto? stage =
+        _shownStage ?? (_hasBar ? tripLayerStage(trip, now: now) : null);
+    final String? slug = stage?.route?.slug;
     if (slug == null) return;
     ref.read(tripTracksProvider(tripKey).notifier).ensure(slug);
   }
@@ -378,6 +400,15 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     final String? shown = _viewStage?.id;
     if (id == shown && !_unknownStage) return;
     final bool viaAll = id == null || shown == null;
+    _installView(id);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToBar(always: viaAll),
+    );
+  }
+
+  /// Installe la vue [id] — ce que [_selectView], [_openLayer] et
+  /// [_openAt] ont en commun, le défilement mis à part.
+  void _installView(String? id) {
     _initialClimbOpened = true;
     _cursor?.moveTo(null);
     setState(() {
@@ -394,9 +425,26 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
       ref.read(selectedStageProvider(tripKey).notifier).state = id;
     }
     _ensureShownStage();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _scrollToBar(always: viaAll),
-    );
+  }
+
+  /// Un calque d'un parcours (Pente, Revêtement) choisi sous la carte de
+  /// « Tous » : la vue de [stage] ([tripLayerStage]), déjà dans ce calque
+  /// (`TripMap` l'a écrit). La page révèle la carte, pas la barre : la
+  /// personne regarde la carte qu'elle vient de recolorer (comme `MOB-245`).
+  void _openLayer(TripStageDto stage) {
+    _installView(stage.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealMap());
+  }
+
+  /// La vue [id] (`null` : « Tous »), puis [anchor] — sa Météo, ou un fil —
+  /// calé sous la barre : une ligne de la Météo des étapes, un lien d'un fil
+  /// à l'autre.
+  void _openAt(String? id, GlobalKey anchor) {
+    if (id != _viewStage?.id || _unknownStage) _installView(id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      revealFarInScroll(context, _scroll, anchor, topInset: _barExtent);
+    });
   }
 
   void _scrollToBar({required bool always}) {
@@ -471,6 +519,10 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
   /// restée sur elle. `null` sur l'adresse nue : le numéro y désignerait la
   /// montée d'une étape que rien ne nomme.
   TripRouteKey? get _initialClimbKey {
+    // Le voyage d'une étape : la sienne, à toutes les adresses.
+    if (_singleStage case final TripStageDto single) {
+      return _routeKeyOf(single);
+    }
     final String? asked = widget.stageSlug;
     final TripStageDto? view = _viewStage;
     if (asked == null || view == null || view.slug != asked) return null;
@@ -510,7 +562,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
   /// site), lu dans le lot du voyage — ou chargé à la demande — sans appel de
   /// plus ; sur « Tous », le parcours propre d'un voyage sans étapes.
   GpsExportTarget? _gpsTarget(RouteDetailDto? stageRoute) {
-    if (_viewStage != null) {
+    if (_shownStage != null) {
       if (stageRoute == null) return null;
       return GpsExportTarget(
         subtitle: stageRoute.name,
@@ -544,7 +596,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     // Ce que le backend dit de **ce** voyage (docs/LEDGER_*.md MOB-137) :
     // jamais déduit du rôle ni de la visibilité de l'équipe.
     final ContentPermissionsDto permissions = trip.permissions;
-    final TripStageDto? view = _viewStage;
+    final TripStageDto? view = _shownStage;
     // Le mode des cartes du voyage (ledgers `MOB-94`, `MOB-105`) : gardé en
     // vie tant que la page est montée, ramené de « Météo » ou « Difficulté »
     // sur la pente quand ce que la vue colorait perd sa prévision — sur
@@ -620,7 +672,8 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
           PdlAppBarAction(
             icon: PdlIcons.share,
             semanticLabel: 'routes.share'.tr(),
-            onPressed: () => _share(context, view),
+            // Le voyage d'une étape se partage à son adresse nue.
+            onPressed: () => _share(context, _hasBar ? view : null),
           ),
           PdlAppBarAction(
             key: keys.trip.moreButton,
@@ -640,7 +693,9 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
           ),
         ],
       ),
-      slivers: view == null
+      slivers: _singleStage != null
+          ? _singleSlivers(context, view!, stageRoute, cursor)
+          : view == null
           ? _allSlivers(context)
           : _stageSlivers(context, view, stageRoute, cursor),
     );
@@ -750,9 +805,15 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
         onSelect: select,
         // Sur la vue d'une étape, un autre tracé touché ouvre son étape.
         onStageTapped: (TripStageDto s) => _selectView(s.id),
+        // Sur « Tous », Pente ou Revêtement ouvrent l'étape du calque, le
+        // mode déjà écrit.
+        onOpenLayer: focusStage == null
+            ? (TripStageDto s, RouteColorBy _) => _openLayer(s)
+            : null,
         cursor: cursor,
         onFocusWaypoint: _focusWaypoint,
         mapKey: _mapAnchor,
+        now: now,
       ),
     );
   }
@@ -788,18 +849,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     return <Widget>[
       SliverToBoxAdapter(child: _identity(context, phase)),
       ..._banners(context),
-      if (_unknownStage)
-        SliverPadding(
-          padding: _block(top: 0).copyWith(bottom: PdlSpacing.section),
-          sliver: SliverToBoxAdapter(
-            child: PdlBanner(
-              key: keys.trip.stageNotFound,
-              tone: PdlBannerTone.warn,
-              title: 'trips.stage.notFound'.tr(),
-              message: 'trips.stage.notFoundMessage'.tr(),
-            ),
-          ),
-        ),
+      ?_unknownBanner(),
       if (_hasBar) _bar(),
       ?_gpsBanners(),
       // L'échec d'inscription, juste au-dessus du bouton qui le cause.
@@ -866,16 +916,60 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
           onOpen: _openClimbOfStage,
         ),
       ),
+      // La météo des étapes côte à côte (§7, point 2) ; une ligne ouvre son
+      // étape sur sa Météo.
+      SliverToBoxAdapter(
+        child: TripStagesWeather(
+          tripKey: tripKey,
+          trip: trip,
+          onOpen: (TripStageDto s) => _openAt(s.id, _weatherAnchor),
+        ),
+      ),
       _participantsSliver(participation),
-      // `commentCount` absent signifie « vous n'avez pas le droit de lire les
-      // commentaires » : le fil n'est pas monté du tout.
-      if (trip.commentCount != null)
-        SliverPadding(
-          padding: _block(top: PdlSpacing.detailSectionGap),
-          sliver: SliverToBoxAdapter(
-            child: KeyedSubtree(
-              key: _tripThreadAnchor,
-              child: KeyedSubtree(
+      ?_tripThreadSliver(links: true),
+      const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
+    ];
+  }
+
+  /// « Cette étape n'existe plus » : le lien ouvrait une étape que le voyage
+  /// n'a pas (ou plus), jusqu'au premier choix.
+  Widget? _unknownBanner() {
+    if (!_unknownStage) return null;
+    return SliverPadding(
+      padding: _block(top: 0).copyWith(bottom: PdlSpacing.section),
+      sliver: SliverToBoxAdapter(
+        child: PdlBanner(
+          key: keys.trip.stageNotFound,
+          tone: PdlBannerTone.warn,
+          title: 'trips.stage.notFound'.tr(),
+          message: 'trips.stage.notFoundMessage'.tr(),
+        ),
+      ),
+    );
+  }
+
+  /// Le fil du voyage — `commentCount` absent signifie « vous n'avez pas le
+  /// droit de lire les commentaires » : le fil n'est pas monté du tout. Sur
+  /// « Tous », [links] pose au-dessus les liens vers les fils des étapes ; le
+  /// voyage d'une étape le titre ([title]), sous celui de l'étape.
+  Widget? _tripThreadSliver({String? title, bool links = false}) {
+    if (trip.commentCount == null) return null;
+    return SliverPadding(
+      padding: _block(top: PdlSpacing.detailSectionGap),
+      sliver: SliverToBoxAdapter(
+        child: KeyedSubtree(
+          key: _tripThreadAnchor,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (links && TripThreadLinks.shows(trip, null))
+                TripThreadLinks(
+                  trip: trip,
+                  stage: null,
+                  onOpen: (String? id) => _openAt(id, _stageThreadAnchor),
+                ),
+              KeyedSubtree(
                 key: keys.trip.commentsSection,
                 child: CommentThread(
                   target: CommentTarget(
@@ -883,24 +977,67 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
                     teamSlug: trip.team.slug,
                     slug: trip.slug,
                   ),
-                  canComment: permissions.canComment ?? false,
+                  title: title,
+                  canComment: trip.permissions.canComment ?? false,
                   countAtEnd: true,
                 ),
               ),
-            ),
+            ],
           ),
         ),
-      const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
-    ];
+      ),
+    );
+  }
+
+  /// Le fil **propre à l'étape**, distinct de celui du voyage
+  /// (docs/LEDGER_*.md API-11), titré pour ne pas s'y confondre ;
+  /// `commentCount` absent : pas le droit de lire, pas de fil. Sur la vue
+  /// d'une étape, [links] pose au-dessus le lien vers le fil du voyage.
+  Widget? _stageThreadSliver(TripStageDto stage, {bool links = false}) {
+    if (stage.commentCount == null) return null;
+    return SliverPadding(
+      padding: _block(top: PdlSpacing.detailSectionGap),
+      sliver: SliverToBoxAdapter(
+        child: KeyedSubtree(
+          key: _stageThreadAnchor,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (links && TripThreadLinks.shows(trip, stage))
+                TripThreadLinks(
+                  trip: trip,
+                  stage: stage,
+                  onOpen: (String? id) => _openAt(id, _tripThreadAnchor),
+                ),
+              KeyedSubtree(
+                key: keys.trip.stageCommentsSection,
+                child: CommentThread(
+                  target: CommentTarget(
+                    entity: CommentEntity.stage,
+                    teamSlug: trip.team.slug,
+                    slug: stage.slug,
+                  ),
+                  title: 'trips.comments.stageTitle'.tr(),
+                  // Le droit calculé par le backend pour l'étape
+                  // (docs/LEDGER_*.md MOB-137).
+                  canComment: stage.permissions.canComment ?? false,
+                  countAtEnd: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   // ═══════════════════════════════════════════════════════════ une étape
 
   /// La vue d'une étape (ledger `MOB-261`) : ce qu'était sa page, sur celle
   /// du voyage — l'identité du voyage avec son inscription, les bandeaux, la
-  /// barre, le nom de l'étape, son départ, ses tuiles, « Parcours » (la même
-  /// carte, sur elle), « Parcours à venir », sa description, les personnes
-  /// du voyage, sa Météo, son fil.
+  /// barre, le panneau de l'étape ([_stagePanel]), les personnes du voyage,
+  /// sa Météo, le lien vers le fil du voyage et son fil.
   List<Widget> _stageSlivers(
     BuildContext context,
     TripStageDto stage,
@@ -911,26 +1048,6 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     final TripParticipationState participation = ref.watch(
       tripParticipationProvider(tripKey),
     );
-    final AsyncValue<TripWeatherDto>? weatherState = watchStageWeather(
-      ref,
-      tripKey,
-      trip,
-      stage,
-    );
-    // Le réticule de la frise ne vaut que sur une carte à dessiner et une
-    // frise prévue.
-    final bool cursorEnabled =
-        cursor != null &&
-        route != null &&
-        route.hasGeometry &&
-        showsWindOnMap(shownStageWeather(weatherState?.value, stage.id)?.leg);
-    final List<DetailStatTile> tiles = stageStatTiles(
-      stage,
-      ref.watch(unitSystemProvider),
-    );
-    final bool hasDescription =
-        stage.media.markdown.trim().isNotEmpty ||
-        stage.media.assets.attachments.isNotEmpty;
 
     return <Widget>[
       SliverToBoxAdapter(
@@ -943,6 +1060,80 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
       ..._banners(context),
       if (_hasBar) _bar(),
       ?_gpsBanners(),
+      ..._stagePanel(context, stage, cursor),
+      _participantsSliver(participation),
+      ?_stageWeatherSliver(stage, route, cursor),
+      ?_stageThreadSliver(stage, links: true),
+      const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
+    ];
+  }
+
+  // ═════════════════════════════════════════════════ le voyage d'une étape
+
+  /// Le voyage d'une seule étape (ledger `MOB-261`, `WEB-346`), sans barre, à
+  /// l'adresse nue comme à celle de l'étape : l'identité avec son inscription,
+  /// les bandeaux, le panneau complet de l'étape, les consignes du voyage, les
+  /// personnes, la Météo et le fil de l'étape, puis le fil du voyage — les
+  /// deux fils titrés.
+  List<Widget> _singleSlivers(
+    BuildContext context,
+    TripStageDto stage,
+    RouteDetailDto? route,
+    RouteCursorController? cursor,
+  ) {
+    final PublicationPhase phase = tripPhase(trip, now: now);
+    final TripParticipationState participation = ref.watch(
+      tripParticipationProvider(tripKey),
+    );
+    final bool hasInstructions =
+        trip.media.markdown.trim().isNotEmpty ||
+        trip.media.assets.attachments.isNotEmpty;
+
+    return <Widget>[
+      SliverToBoxAdapter(
+        child: _identity(
+          context,
+          phase,
+          registration: _registrationRow(context, participation, phase),
+        ),
+      ),
+      ..._banners(context),
+      ?_unknownBanner(),
+      ?_gpsBanners(),
+      ..._stagePanel(context, stage, cursor),
+      if (hasInstructions)
+        SliverToBoxAdapter(
+          child: KeyedSubtree(
+            key: keys.trip.descriptionSection,
+            child: _description(),
+          ),
+        ),
+      _participantsSliver(participation),
+      ?_stageWeatherSliver(stage, route, cursor),
+      ?_stageThreadSliver(stage),
+      ?_tripThreadSliver(title: 'trips.comments.tripTitle'.tr()),
+      const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
+    ];
+  }
+
+  /// Le panneau d'une étape, sur sa vue comme sur le voyage d'une étape : son
+  /// nom, son bloc de départ sans inscription ([StageDepartureBlock]), ses
+  /// tuiles, « Parcours » (la carte du voyage, sur elle), « Parcours à
+  /// venir », sa description.
+  List<Widget> _stagePanel(
+    BuildContext context,
+    TripStageDto stage,
+    RouteCursorController? cursor,
+  ) {
+    final List<DetailStatTile> tiles = stageStatTiles(
+      stage,
+      ref.watch(unitSystemProvider),
+    );
+    final bool hasDescription =
+        stage.media.markdown.trim().isNotEmpty ||
+        stage.media.assets.attachments.isNotEmpty;
+
+    return <Widget>[
       SliverPadding(
         padding: _block(),
         sliver: SliverToBoxAdapter(
@@ -996,53 +1187,46 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
             child: _stageDescription(stage),
           ),
         ),
-      _participantsSliver(participation),
-      if (weatherState != null)
-        SliverToBoxAdapter(
-          child: KeyedSubtree(
-            key: _weatherAnchor,
-            child: KeyedSubtree(
-              key: keys.trip.stageWeatherSection,
-              child: TripStageWeatherSection(
-                tripKey: tripKey,
-                trip: trip,
-                stage: stage,
-                cursorEnabled: cursorEnabled,
-                selectedCheckpoint: _checkpoint,
-                onCheckpointTap: _toggleCheckpoint,
-              ),
-            ),
-          ),
-        ),
-      // Le fil **propre à l'étape**, distinct de celui du voyage
-      // (docs/LEDGER_*.md API-11), titré pour ne pas s'y confondre.
-      // `commentCount` absent : pas le droit de lire, pas de fil.
-      if (stage.commentCount != null)
-        SliverPadding(
-          padding: _block(top: PdlSpacing.detailSectionGap),
-          sliver: SliverToBoxAdapter(
-            child: KeyedSubtree(
-              key: _stageThreadAnchor,
-              child: KeyedSubtree(
-                key: keys.trip.stageCommentsSection,
-                child: CommentThread(
-                  target: CommentTarget(
-                    entity: CommentEntity.stage,
-                    teamSlug: trip.team.slug,
-                    slug: stage.slug,
-                  ),
-                  title: 'trips.comments.stageTitle'.tr(),
-                  // Le droit calculé par le backend pour l'étape
-                  // (docs/LEDGER_*.md MOB-137).
-                  canComment: stage.permissions.canComment ?? false,
-                  countAtEnd: true,
-                ),
-              ),
-            ),
-          ),
-        ),
-      const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
     ];
+  }
+
+  /// La Météo de [stage], sous l'ancre que la Météo des étapes de « Tous »
+  /// rejoint ; rien quand elle n'a pas lieu d'être ([watchStageWeather]).
+  Widget? _stageWeatherSliver(
+    TripStageDto stage,
+    RouteDetailDto? route,
+    RouteCursorController? cursor,
+  ) {
+    final AsyncValue<TripWeatherDto>? weatherState = watchStageWeather(
+      ref,
+      tripKey,
+      trip,
+      stage,
+    );
+    if (weatherState == null) return null;
+    // Le réticule de la frise ne vaut que sur une carte à dessiner et une
+    // frise prévue.
+    final bool cursorEnabled =
+        cursor != null &&
+        route != null &&
+        route.hasGeometry &&
+        showsWindOnMap(shownStageWeather(weatherState.value, stage.id)?.leg);
+    return SliverToBoxAdapter(
+      child: KeyedSubtree(
+        key: _weatherAnchor,
+        child: KeyedSubtree(
+          key: keys.trip.stageWeatherSection,
+          child: TripStageWeatherSection(
+            tripKey: tripKey,
+            trip: trip,
+            stage: stage,
+            cursorEnabled: cursorEnabled,
+            selectedCheckpoint: _checkpoint,
+            onCheckpointTap: _toggleCheckpoint,
+          ),
+        ),
+      ),
+    );
   }
 
   /// La ligne d'inscription de l'identité, sur la vue d'une étape (§7,
@@ -1519,7 +1703,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
                   stage: stages[i],
                   paletteIndex: paletteIndexes[stages[i].id],
                   weather: summaries[stages[i].id],
-                  exportable: stageExportable(trip, stages[i], now: now),
+                  routePending: stageRoutePending(trip, stages[i], now: now),
                   selected: stages[i].id == selected,
                   onSelect: () => select(stages[i].id),
                   // Toucher une carte d'étape ouvre sa vue, sur place.

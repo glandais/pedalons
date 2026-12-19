@@ -1014,6 +1014,10 @@ void main() {
       expect(chips[1], greaterThan(chips[0]));
       expect(chips[2], greaterThan(chips[1]));
       expectNoWeatherSectionNorLegend();
+      // La Météo des étapes, une ligne par étape prévue (ledger `MOB-261`).
+      expect(find.byKey(keys.trip.stagesWeather), findsOneWidget);
+      expect(find.byKey(keys.trip.stagesWeatherRow('j1')), findsOneWidget);
+      expect(find.byKey(keys.trip.stagesWeatherRow('j3')), findsNothing);
       // L'inscription et le lieu de la première étape, dans le bloc.
       expect(inBlock(find.byKey(keys.trip.joinButton)), findsOneWidget);
       expect(inBlock(find.byKey(keys.trip.startPlaceLink)), findsOneWidget);
@@ -1052,6 +1056,9 @@ void main() {
     });
 
     testWidgets('voyage-une-etape-mobile-cible', (WidgetTester tester) async {
+      // Le voyage d'une étape (ledger `MOB-261`, `WEB-346`) : sans barre, le
+      // panneau complet de l'étape, les consignes du voyage, puis les deux
+      // fils, chacun titré.
       final TripDto trip = fixtureTrip(
         endDate: null,
         totalDistance: 96000,
@@ -1062,6 +1069,7 @@ void main() {
             stageCount: 1,
             route: fixtureStageRoute(),
             startPlaceName: 'Place du Champ-de-Mars, Autun',
+            commentCount: 0,
           ),
         ],
       ).copyWith(media: described);
@@ -1072,23 +1080,41 @@ void main() {
         weather: weatherFor(<String>['s1']),
       );
 
-      expectOrder(tester, order);
-      // Une seule étape : pas de barre.
+      expectOrder(tester, <Key>[
+        keys.trip.title,
+        keys.trip.joinButton,
+        keys.trip.stageTitle,
+        keys.trip.stageDepartureBlock,
+        keys.trip.stageStatTiles,
+        keys.trip.stageRouteSection,
+        keys.trip.descriptionSection,
+        keys.trip.participants,
+        keys.trip.stageWeatherSection,
+        keys.trip.stageCommentsSection,
+        keys.trip.commentsSection,
+      ]);
+      // Une seule étape : pas de barre, ni rien de « Tous ».
       expect(find.byKey(keys.trip.stageBar), findsNothing);
-      // Pas de disposition dédiée à une étape : ni section Météo, ni légende.
-      expectNoWeatherSectionNorLegend();
-      expect(inBlock(find.byKey(keys.trip.joinButton)), findsOneWidget);
-      expect(inBlock(find.byKey(keys.trip.startPlaceLink)), findsOneWidget);
-      expect(inTiles('1 jour'), findsOneWidget);
-      expect(inTiles('1'), findsOneWidget);
-      expect(find.text('1\u00a0étape'), findsOneWidget);
+      expect(find.byKey(keys.trip.departureBlock), findsNothing);
+      expect(find.byKey(keys.trip.stagesSection), findsNothing);
+      expect(find.byKey(keys.trip.stagesWeather), findsNothing);
+      expect(find.byType(StageCard), findsNothing);
+      // « Rejoindre » dans l'identité, au-dessus du panneau ; le lieu dans le
+      // bloc de l'étape.
       expect(
         find.descendant(
-          of: find.byKey(keys.trip.stageCard('j1')),
-          matching: find.byKey(keys.ride.weatherSummary),
+          of: find.byKey(keys.trip.stageDepartureBlock),
+          matching: find.byKey(keys.trip.joinButton),
         ),
-        findsOneWidget,
+        findsNothing,
       );
+      expect(find.byKey(keys.trip.stageStartPlaceLink), findsOneWidget);
+      expect(find.byType(WeatherSection), findsOneWidget);
+      expect(find.text('Commentaires de l\'étape'), findsOneWidget);
+      expect(find.text('Commentaires du voyage'), findsOneWidget);
+      // Les deux fils sont là : pas de lien de l'un à l'autre.
+      expect(find.byKey(keys.trip.tripThreadLink), findsNothing);
+      expect(find.byType(PdlActionBar), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

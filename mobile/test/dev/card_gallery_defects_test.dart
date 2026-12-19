@@ -394,17 +394,25 @@ void main() {
     expect(bar.color, PdlColors.light.danger);
   });
 
-  testWidgets('R7 — « GPS » sur l’étape d’un voyage où l’on est inscrite, '
-      'pas ailleurs', (WidgetTester tester) async {
+  testWidgets('R7 — plus de « GPS » sur une carte d’étape (il est dans '
+      'l’en-tête de sa vue) ; « Parcours à venir » sur l’étape sans parcours '
+      '(ledger MOB-261)', (WidgetTester tester) async {
     await pumpSection(tester, 'etapes');
+    for (final String slug in <String>['etape-1', 'etape-2', 'etape-3']) {
+      expect(find.byKey(keys.trip.stageGps(slug)), findsNothing);
+    }
     expect(
-      inCase('etape-inscrite', find.byKey(keys.trip.stageGps('etape-1'))),
+      inCase(
+        'etape-parcours-a-venir',
+        find.byKey(keys.trip.stageRoutePendingOnCard('etape-2')),
+      ),
       findsOne,
     );
     expect(
-      inCase('etapes', find.byKey(keys.trip.stageGps('etape-1'))),
-      findsNothing,
+      inCase('etape-parcours-a-venir', find.text('Parcours à venir')),
+      findsOne,
     );
+    expect(inCase('etapes', find.text('Parcours à venir')), findsNothing);
   });
 
   // ── Règles R1, R2, R4 (KIT §9, docs/LEDGER_*.md MOB-139) ──────────────

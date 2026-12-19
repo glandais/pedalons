@@ -15,7 +15,11 @@ import 'package:pedalons/features/comments/data/comment_repository.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
 import 'package:pedalons/features/routes/presentation/widgets/route_cursor_controller.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
+import 'package:pedalons/features/routes/domain/track_surfaces.dart';
+import 'package:pedalons/features/routes/presentation/widgets/route_color_mode_switch.dart';
 import 'package:pedalons/features/trips/data/trip_repository.dart';
+import 'package:pedalons/features/trips/domain/trip_layer_stage.dart';
+import 'package:pedalons/features/trips/domain/trip_weather_map.dart';
 import 'package:pedalons/features/trips/presentation/pages/trip_detail_page.dart';
 import 'package:pedalons/features/trips/presentation/widgets/stage_card.dart';
 import 'package:pedalons/features/trips/presentation/widgets/trip_map.dart';
@@ -48,20 +52,33 @@ class _Trips implements TripRepository {
   final TripWeatherDto? weather;
   int joins = 0;
 
+  /// Les lectures de la météo ; la prochaine en échec ([weatherFails]), ou
+  /// sans réponse ([weatherHangs]).
+  int weatherCalls = 0;
+  bool weatherFails = false;
+  bool weatherHangs = false;
+
   @override
   Future<TripDto> getTrip(String teamSlug, String tripSlug) async => trip;
 
   @override
-  Future<TripWeatherDto> getTripWeather(String t, String s) async =>
-      weather ??
-      const TripWeatherDto(
-        status: 'OUT_OF_RANGE',
-        stages: <TripStageWeatherDto>[],
-        attribution: WeatherAttributionDto(
-          name: 'Open-Meteo.com',
-          url: 'https://open-meteo.com/',
-        ),
-      );
+  Future<TripWeatherDto> getTripWeather(String t, String s) async {
+    weatherCalls++;
+    if (weatherHangs) return Completer<TripWeatherDto>().future;
+    if (weatherFails) {
+      weatherFails = false;
+      throw Exception('réseau');
+    }
+    return weather ??
+        const TripWeatherDto(
+          status: 'OUT_OF_RANGE',
+          stages: <TripStageWeatherDto>[],
+          attribution: WeatherAttributionDto(
+            name: 'Open-Meteo.com',
+            url: 'https://open-meteo.com/',
+          ),
+        );
+  }
 
   @override
   Future<TripParticipationDto> joinTrip(String t, String s) async {
@@ -271,6 +288,96 @@ TripWeatherDto _weatherFor(List<String> stageIds) => TripWeatherDto(
   ],
 );
 
+const RideWeatherSummaryDto _summary = RideWeatherSummaryDto(
+  status: 'OK',
+  condition: 'CLOUDY',
+  daylight: true,
+  temperature: 8,
+  temperatureMin: 6,
+  temperatureMax: 11,
+  maxPrecipitationProbability: 20,
+  wind: WindDto(speed: 18, direction: 270, compass: 'W'),
+);
+
+/// La météo du voyage, une étape par statut de leg ; un résumé sur chacune.
+TripWeatherDto _stagesWeather(
+  Map<String, String> legs, {
+  String status = 'OK',
+}) => TripWeatherDto(
+  status: status,
+  attribution: const WeatherAttributionDto(
+    name: 'Open-Meteo.com',
+    url: 'https://open-meteo.com/',
+  ),
+  fetchedAt: '2099-08-10T17:00:00Z',
+  stages: <TripStageWeatherDto>[
+    for (final MapEntry<String, String> leg in legs.entries)
+      TripStageWeatherDto(
+        departure: const DepartureWeatherDto(status: 'OK'),
+        stageId: leg.key,
+        summary: leg.value == 'OK' ? _summary : null,
+        leg: fixtureLeg(groupId: null, status: leg.value),
+      ),
+  ],
+);
+
+/// Le voyage d'une étape : J1 tracée, son fil lisible, des consignes.
+TripDto _single() => fixtureTrip(
+  stages: <TripStageDto>[
+    fixtureStage(
+      index: 1,
+      stageCount: 1,
+      route: fixtureStageRoute(),
+      commentCount: 0,
+    ),
+  ],
+).copyWith(media: _described);
+
+/// Un voyage de [count] étapes tracées, une par jour depuis le 1er janvier
+/// 2026 à 08:00 à Paris — en cours les jours de [_dayOf] ; [untraced] sans
+/// parcours.
+TripDto _daily(int count, {Set<int> untraced = const <int>{}}) {
+  String day(int i) =>
+      DateTime.utc(2026, 1, 1, 7).add(Duration(days: i - 1)).toIso8601String();
+  return fixtureTrip(
+    dateTime: day(1),
+    endDate: day(count),
+    stages: <TripStageDto>[
+      for (int i = 1; i <= count; i++)
+        fixtureStage(
+          index: i,
+          stageCount: count,
+          slug: 'etape-$i',
+          name: 'Étape $i',
+          dateTime: day(i),
+          route: untraced.contains(i)
+              ? null
+              : fixtureStageRoute(slug: 'etape-$i', name: 'Étape $i'),
+        ),
+    ],
+  );
+}
+
+/// Une heure après le départ de l'étape [i] d'un voyage [_daily], en route.
+DateTime _dayOf(int i) =>
+    DateTime.utc(2026, 1, 1, 8).add(Duration(days: i - 1));
+
+/// [_route] avec un revêtement connu.
+RouteDetailDto _surfaced(String slug, {double lon = 5}) {
+  final RouteDetailDto route = _route(slug, lon: lon);
+  return route.copyWith(
+    tracks: <TrackDto>[
+      route.tracks.single.copyWith(
+        surfaceState: 'READY',
+        surfaces: const <SurfaceSpanDto>[
+          SurfaceSpanDto(from: 0, to: 10000, surface: TrackSurface.paved),
+          SurfaceSpanDto(from: 10000, to: 30000, surface: TrackSurface.gravel),
+        ],
+      ),
+    ],
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadTestTranslations);
@@ -343,6 +450,9 @@ void main() {
     Map<String, RouteDetailDto>? served,
     double height = 6000,
     bool failFirstLot = false,
+    bool weatherFails = false,
+    bool weatherHangs = false,
+    DateTime? now,
   }) async {
     tester.view.physicalSize = Size(402 * 3, height * 3);
     tester.view.devicePixelRatio = 3;
@@ -354,6 +464,8 @@ void main() {
       served: served,
     );
     routes.failNext = failFirstLot;
+    trips.weatherFails = weatherFails;
+    trips.weatherHangs = weatherHangs;
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -364,7 +476,7 @@ void main() {
             tripSlug: _key.tripSlug,
             stageSlug: stageSlug,
             initialClimb: initialClimb,
-            now: _now,
+            now: now ?? _now,
           ),
         ),
       ),
@@ -405,6 +517,43 @@ void main() {
 
   int callsFor(String slug) =>
       routes.calls.where((List<String> c) => c.contains(slug)).length;
+
+  /// [key] à l'écran, sous la barre épinglée (la page fait 800 de haut).
+  void expectUnderBar(WidgetTester tester, Key key) {
+    final double top = tester.getTopLeft(find.byKey(key)).dy;
+    final double bar = tester.getBottomLeft(find.byKey(keys.trip.stageBar)).dy;
+    expect(top, greaterThanOrEqualTo(bar - 1));
+    expect(top, lessThan(800));
+  }
+
+  /// Amène [finder] à l'écran, en faisant défiler la page jusqu'à ce qu'il
+  /// soit construit : un `CustomScrollView` ne bâtit pas ce qui est loin.
+  Future<void> bringIn(WidgetTester tester, Finder finder) async {
+    if (finder.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        finder,
+        200,
+        scrollable: find.byWidgetPredicate(
+          (Widget w) =>
+              w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      );
+    }
+    await tester.ensureVisible(finder);
+    await tester.pump();
+  }
+
+  /// Touche [finder], amené d'abord à l'écran.
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await bringIn(tester, finder);
+    await tester.tap(finder);
+    await settle(tester);
+  }
+
+  Finder layerSegment(String mode) => find.descendant(
+    of: find.byKey(keys.trip.mapColorBy),
+    matching: find.byKey(keys.trip.mapColorByMode(mode)),
+  );
 
   // ────────────────────────────────────────────────────────────── l'arrivée
 
@@ -854,6 +1003,429 @@ void main() {
       expect(retry, findsNothing);
       expect(trackIds(tester), <String>['s1']);
       expect(find.byKey(keys.routeDetail.elevationProfile), findsOneWidget);
+    });
+  });
+
+  // ──────────────────────────────────────────────── le voyage d'une étape
+
+  group('le voyage d\'une étape', () {
+    for (final String? slug in <String?>[null, 'j1']) {
+      testWidgets(
+        'sans barre, ${slug == null ? 'à l\'adresse nue' : 'au '
+                  'lien de l\'étape'} : identité et inscription, le panneau de '
+        'l\'étape, ses consignes, personnes, Météo, deux fils titrés',
+        (WidgetTester tester) async {
+          await open(
+            tester,
+            trip: _single(),
+            stageSlug: slug,
+            weather: _weatherFor(<String>['s1']),
+          );
+
+          expect(find.byKey(keys.trip.stageBar), findsNothing);
+          expectOrder(tester, <Key>[
+            keys.trip.title,
+            keys.trip.joinButton,
+            keys.trip.stageTitle,
+            keys.trip.stageDepartureBlock,
+            keys.trip.stageStatTiles,
+            keys.trip.stageRouteSection,
+            keys.trip.descriptionSection,
+            keys.trip.participants,
+            keys.trip.stageWeatherSection,
+            keys.trip.stageCommentsSection,
+            keys.trip.commentsSection,
+          ]);
+          expect(find.byKey(keys.trip.departureBlock), findsNothing);
+          expect(find.byKey(keys.trip.stagesSection), findsNothing);
+          expect(find.text('Commentaires de l\'étape'), findsOneWidget);
+          expect(find.text('Commentaires du voyage'), findsOneWidget);
+          expect(
+            comments.targets.map((CommentTarget t) => t.entity).toSet(),
+            <CommentEntity>{CommentEntity.stage, CommentEntity.trip},
+          );
+          expect(trackIds(tester), <String>['s1']);
+          // « GPS » de l'étape, dans l'en-tête.
+          expect(find.byKey(keys.trip.gps), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets('« Rejoindre » puis « J\'y vais » dans l\'identité, une '
+        'seule fois', (WidgetTester tester) async {
+      await open(tester, trip: _single());
+      expect(find.byKey(keys.trip.joinButton), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(keys.trip.stageDepartureBlock),
+          matching: find.byKey(keys.trip.joinButton),
+        ),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(keys.trip.joinButton));
+      await settle(tester);
+      expect(trips.joins, 1);
+      expect(find.byKey(keys.trip.joinButton), findsNothing);
+      expect(find.byKey(keys.trip.goingBadge), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(keys.trip.goingBadge)).dy,
+        lessThan(tester.getTopLeft(find.byKey(keys.trip.stageTitle)).dy),
+      );
+    });
+
+    testWidgets('?montee=N vaut à l\'adresse nue', (WidgetTester tester) async {
+      await open(tester, trip: _single(), initialClimb: 2);
+      expect(find.byKey(keys.routeDetail.climbDetailSheet), findsOneWidget);
+    });
+  });
+
+  // ───────────────────────────────────────────────── la météo de « Tous »
+
+  group('la météo de « Tous »', () {
+    Finder row(String slug) => find.byKey(keys.trip.stagesWeatherRow(slug));
+
+    testWidgets('une ligne par étape qui a un leg, dans l\'ordre, sur deux '
+        'niveaux, sous les étapes et avant les personnes', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather: _stagesWeather(<String, String>{'s1': 'OK', 's2': 'OK'}),
+      );
+
+      expect(find.byKey(keys.trip.stagesWeather), findsOneWidget);
+      expect(find.text('Météo des étapes'), findsOneWidget);
+      expect(row('j1'), findsOneWidget);
+      expect(row('j2'), findsOneWidget);
+      expect(row('j3'), findsNothing);
+      expect(
+        tester.getTopLeft(row('j2')).dy,
+        greaterThan(tester.getTopLeft(row('j1')).dy),
+      );
+      // « 1 · mer. 12 · 09:00 » — le départ du leg, dans le fuseau de
+      // l'étape —, puis le nom.
+      final String head = tester
+          .widget<RichText>(
+            find
+                .descendant(of: row('j1'), matching: find.byType(RichText))
+                .first,
+          )
+          .text
+          .toPlainText();
+      expect(head, matches(RegExp(r'^1 · mer\. 12 · \d\d:\d\d +J1$')));
+      // Le second niveau : température, vent, pluie.
+      expect(
+        find.descendant(
+          of: row('j1'),
+          matching: find.byKey(keys.ride.weatherSummary),
+        ),
+        findsOneWidget,
+      );
+      // Sans défilement horizontal.
+      expect(
+        find.descendant(
+          of: find.byKey(keys.trip.stagesWeather),
+          matching: find.byWidgetPredicate(
+            (Widget w) =>
+                w is Scrollable && w.axisDirection == AxisDirection.right,
+          ),
+        ),
+        findsNothing,
+      );
+      expectOrder(tester, <Key>[
+        keys.trip.stagesSection,
+        keys.trip.stagesWeather,
+        keys.trip.participants,
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('toucher une ligne ouvre l\'étape sur sa Météo', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        height: 800,
+        weather: _stagesWeather(<String, String>{'s1': 'OK', 's2': 'OK'}),
+      );
+      await tapVisible(tester, row('j2'));
+
+      expect(find.byType(TripDetailPage), findsOneWidget);
+      expect(selected(tester, keys.trip.stageChip('j2')), isTrue);
+      expectUnderBar(tester, keys.trip.stageWeatherSection);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('UNAVAILABLE : « Météo des étapes », l\'avis et « Réessayer », '
+        'qui relit', (WidgetTester tester) async {
+      await open(
+        tester,
+        weather: _stagesWeather(
+          const <String, String>{},
+          status: 'UNAVAILABLE',
+        ),
+      );
+      final Finder notice = find.byKey(keys.trip.stagesWeatherUnavailable);
+      expect(notice, findsOneWidget);
+      expect(find.byKey(keys.trip.stagesWeather), findsNothing);
+      final int before = trips.weatherCalls;
+
+      await tapVisible(
+        tester,
+        find.descendant(
+          of: notice,
+          matching: find.byKey(keys.ride.weatherRetryButton),
+        ),
+      );
+      expect(trips.weatherCalls, before + 1);
+    });
+
+    testWidgets(
+      'lecture en échec : l\'avis et « Réessayer », puis les lignes',
+      (WidgetTester tester) async {
+        await open(
+          tester,
+          weatherFails: true,
+          weather: _stagesWeather(<String, String>{'s1': 'OK', 's2': 'OK'}),
+        );
+        final Finder notice = find.byKey(keys.trip.stagesWeatherUnavailable);
+        expect(notice, findsOneWidget);
+
+        await tapVisible(
+          tester,
+          find.descendant(
+            of: notice,
+            matching: find.byKey(keys.ride.weatherRetryButton),
+          ),
+        );
+        expect(notice, findsNothing);
+        expect(row('j1'), findsOneWidget);
+      },
+    );
+
+    testWidgets('rien en chargement', (WidgetTester tester) async {
+      await open(tester, weatherHangs: true);
+      expect(find.byKey(keys.trip.stagesWeather), findsNothing);
+      expect(find.byKey(keys.trip.stagesWeatherUnavailable), findsNothing);
+    });
+
+    testWidgets('rien pour OUT_OF_RANGE, ni sans prévision à montrer', (
+      WidgetTester tester,
+    ) async {
+      await open(tester);
+      expect(find.byKey(keys.trip.stagesWeather), findsNothing);
+      expect(find.byKey(keys.trip.stagesWeatherUnavailable), findsNothing);
+    });
+
+    testWidgets('rien sans aucune prévision, une étape pas encore ouverte', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather: _stagesWeather(<String, String>{
+          's1': 'NOT_YET_AVAILABLE',
+        }, status: 'NOT_YET_AVAILABLE'),
+      );
+      expect(find.byKey(keys.trip.stagesWeather), findsNothing);
+      expect(find.byKey(keys.trip.stagesWeatherUnavailable), findsNothing);
+    });
+
+    testWidgets('voyage annulé : rien, sans même demander la météo', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        trip: _trip().copyWith(status: 'CANCELLED'),
+        weather: _stagesWeather(<String, String>{'s1': 'OK'}),
+      );
+      expect(find.byKey(keys.trip.stagesWeather), findsNothing);
+      expect(find.byKey(keys.trip.stagesWeatherUnavailable), findsNothing);
+      expect(trips.weatherCalls, 0);
+    });
+
+    testWidgets('voyage terminé : rien, et getTripWeather jamais appelé', (
+      WidgetTester tester,
+    ) async {
+      final TripDto past = fixtureTrip(
+        dateTime: '2020-08-12T07:00:00Z',
+        endDate: '2020-08-13T07:00:00Z',
+        stages: <TripStageDto>[
+          fixtureStage(
+            index: 1,
+            stageCount: 2,
+            dateTime: '2020-08-12T07:00:00Z',
+            route: fixtureStageRoute(),
+          ),
+          fixtureStage(
+            index: 2,
+            stageCount: 2,
+            dateTime: '2020-08-13T07:00:00Z',
+          ),
+        ],
+      );
+      await open(
+        tester,
+        trip: past,
+        weather: _stagesWeather(<String, String>{'s1': 'OK'}),
+      );
+      expect(find.byKey(keys.trip.stageBar), findsOneWidget);
+      expect(find.byKey(keys.trip.stagesWeather), findsNothing);
+      expect(find.byKey(keys.trip.stagesWeatherUnavailable), findsNothing);
+      expect(trips.weatherCalls, 0);
+    });
+  });
+
+  // ─────────────────────────────────────────────── les calques de « Tous »
+
+  group('les calques de « Tous »', () {
+    testWidgets('Pente ouvre l\'étape du calque, la carte révélée sous la '
+        'barre ; pas de Revêtement sans revêtement connu', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, height: 800);
+      expect(layerSegment(TripMapColorBy.grade.name), findsOneWidget);
+      expect(layerSegment(TripMapColorBy.surface.name), findsNothing);
+
+      await tapVisible(tester, layerSegment(TripMapColorBy.grade.name));
+      expect(find.byType(TripDetailPage), findsOneWidget);
+      expect(selected(tester, keys.trip.stageChip('j1')), isTrue);
+      expect(
+        container.read(tripMapColorModeProvider(_key)),
+        RouteColorBy.grade,
+      );
+      expect(trackIds(tester), <String>['s1']);
+      expectUnderBar(tester, keys.trip.stageRouteSection);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Revêtement, quand l\'étape du calque en a un : l\'étape '
+        's\'ouvre dans ce calque', (WidgetTester tester) async {
+      final TripDto trip = _trip();
+      await open(
+        tester,
+        trip: trip,
+        served: <String, RouteDetailDto>{
+          ..._routesOf(trip),
+          'gtmc-j1': _surfaced('gtmc-j1', lon: 5.1),
+        },
+      );
+      expect(layerSegment(TripMapColorBy.surface.name), findsOneWidget);
+
+      await tapVisible(tester, layerSegment(TripMapColorBy.surface.name));
+      expect(selected(tester, keys.trip.stageChip('j1')), isTrue);
+      expect(
+        container.read(tripMapColorModeProvider(_key)),
+        RouteColorBy.surface,
+      );
+      expect(
+        tester
+            .widget<RouteColorModeSwitch>(find.byKey(keys.trip.stageMapColorBy))
+            .value,
+        RouteColorBy.surface,
+      );
+    });
+
+    testWidgets('pendant le voyage : l\'étape du jour', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, trip: _daily(3), now: _dayOf(2));
+      await tapVisible(tester, layerSegment(TripMapColorBy.grade.name));
+      expect(selected(tester, keys.trip.stageChip('etape-2')), isTrue);
+    });
+
+    testWidgets('l\'étape du jour au-delà du plafond : son parcours en un seul '
+        'appel, et Pente l\'ouvre', (WidgetTester tester) async {
+      await open(tester, trip: _daily(14), now: _dayOf(13));
+      // Le lot, plafonné, puis l'étape du calque seule, dès l'arrivée : la
+      // carte doit savoir si elle a un revêtement.
+      expect(routes.calls.first, isNot(contains('etape-13')));
+      expect(callsFor('etape-13'), 1);
+      // « Tous » garde son plafond.
+      expect(trackIds(tester), isNot(contains('s13')));
+
+      await tapVisible(tester, layerSegment(TripMapColorBy.grade.name));
+      expect(selected(tester, keys.trip.stageChip('etape-13')), isTrue);
+      expect(trackIds(tester), <String>['s13']);
+      expect(callsFor('etape-13'), 1);
+    });
+
+    test('tripLayerStage : l\'étape du jour pendant le voyage, si elle a un '
+        'parcours ; la première tracée sinon', () {
+      final TripDto daily = _daily(3, untraced: <int>{2});
+      expect(tripLayerStage(daily, now: _dayOf(3))?.slug, 'etape-3');
+      // L'étape du jour n'a pas de parcours : la première tracée.
+      expect(tripLayerStage(daily, now: _dayOf(2))?.slug, 'etape-1');
+      // Avant le départ.
+      expect(
+        tripLayerStage(daily, now: DateTime.utc(2025, 6, 1))?.slug,
+        'etape-1',
+      );
+      expect(
+        tripLayerStage(_daily(2, untraced: <int>{1, 2}), now: _dayOf(1)),
+        isNull,
+      );
+    });
+  });
+
+  // ─────────────────────────────────────────────── les liens entre les fils
+
+  group('les liens entre les fils', () {
+    TripDto commented() {
+      final TripDto trip = _trip();
+      return trip.copyWith(
+        stages: <TripStageDto>[
+          for (final TripStageDto s in trip.stages)
+            s.slug == 'j2' ? s.copyWith(commentCount: 3) : s,
+        ],
+      );
+    }
+
+    testWidgets('« Tous » : un lien par étape qui a des commentaires, qui '
+        'ouvre son fil', (WidgetTester tester) async {
+      await open(tester, trip: commented(), height: 800);
+      final Finder link = find.byKey(keys.trip.stageThreadLink('j2'));
+      await bringIn(tester, link);
+      expect(link, findsOneWidget);
+      expect(find.byKey(keys.trip.stageThreadLink('j1')), findsNothing);
+      expect(
+        find.descendant(of: link, matching: find.text('2 · J2 (3)')),
+        findsOneWidget,
+      );
+      expect(find.text('Chaque étape a aussi son fil :'), findsOneWidget);
+
+      await tapVisible(tester, link);
+      expect(selected(tester, keys.trip.stageChip('j2')), isTrue);
+      expectUnderBar(tester, keys.trip.stageCommentsSection);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sans commentaire d\'étape, pas de lien sur « Tous »', (
+      WidgetTester tester,
+    ) async {
+      await open(tester);
+      expect(find.text('Chaque étape a aussi son fil :'), findsNothing);
+    });
+
+    testWidgets('la vue d\'une étape : le lien vers le fil du voyage, qui '
+        'ramène sur « Tous »', (WidgetTester tester) async {
+      await open(tester, stageSlug: 'j1', height: 800);
+      final Finder link = find.byKey(keys.trip.tripThreadLink);
+      await bringIn(tester, link);
+      expect(link, findsOneWidget);
+      expect(find.text('Ce fil est celui de l\'étape.'), findsOneWidget);
+      expect(
+        tester.getTopLeft(link).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(keys.trip.stageCommentsSection)).dy,
+        ),
+      );
+
+      await tapVisible(tester, link);
+      expect(selected(tester, keys.trip.allChip), isTrue);
+      expectUnderBar(tester, keys.trip.commentsSection);
+      expect(tester.takeException(), isNull);
     });
   });
 

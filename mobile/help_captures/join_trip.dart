@@ -7,8 +7,6 @@ Future<void> joinTrip(HelpCapture capture) async {
   final path = '/api/teams/${club.team}/trips/${club.trip}';
   // The viewer may be in it from the last run.
   await capture.backend.status(viewer, 'POST', '$path/leave');
-  final Json trip = await capture.backend.get(viewer, path);
-  final first = ((trip['stages'] as List).first as Json)['slug'] as String;
 
   await capture.open(viewer, Paths.trip(club.team, club.trip));
   final module = capture.modules.trip;
@@ -19,10 +17,12 @@ Future<void> joinTrip(HelpCapture capture) async {
   );
 
   await module.join();
+  // The stage cards under the pinned bar of the trip's stages, which opens a
+  // stage in place (ledger MOB-261): a stage's « GPS » is in its view's header.
   await capture.bringToTop(keys.trip.stagesSection);
   await capture.shot(
     'join-trip-stages',
-    highlight: [find.byKey(keys.trip.stageGps(first))],
+    highlight: [find.byKey(keys.trip.stageBar)],
   );
   await capture.backend.status(viewer, 'POST', '$path/leave');
 }
