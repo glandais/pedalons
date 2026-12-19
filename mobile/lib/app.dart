@@ -109,7 +109,9 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
         theme: lightTheme,
         darkTheme: darkTheme,
         themeMode: preferences.themeMode,
-        localizationsDelegates: context.localizationDelegates,
+        localizationsDelegates: appLocalizationDelegates(
+          EasyLocalization.of(context)!.delegate,
+        ),
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         home: const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -123,7 +125,9 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
       // Sans `themeMode`, l'app suivait le système sans recours possible : un
       // utilisateur qui choisissait « clair » restait en sombre.
       themeMode: preferences.themeMode,
-      localizationsDelegates: context.localizationDelegates,
+      localizationsDelegates: appLocalizationDelegates(
+        EasyLocalization.of(context)!.delegate,
+      ),
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       routerConfig: router,
@@ -133,3 +137,18 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
     );
   }
 }
+
+/// Les délégués de traduction de l'app : celui d'easy_localization, puis ceux
+/// de `material_ui` (Material, Cupertino et Widgets, français et anglais).
+///
+/// **Jamais `context.localizationDelegates`** : easy_localization y joint les
+/// délégués de `flutter_localizations`, qui rendent les `MaterialLocalizations`
+/// du SDK. Le `MaterialApp` de `material_ui` ne les reconnaît pas et retombe,
+/// sans erreur, sur des libellés anglais (docs/LEDGER_*.md MOB-149). Gardé par
+/// `test/core/material_localizations_test.dart`.
+List<LocalizationsDelegate<dynamic>> appLocalizationDelegates(
+  LocalizationsDelegate<dynamic> translations,
+) => <LocalizationsDelegate<dynamic>>[
+  translations,
+  ...GlobalMaterialLocalizations.delegates,
+];

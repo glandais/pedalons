@@ -165,7 +165,7 @@ class _Teams implements TeamRepository {
 
 /// Les paliers asynchrones : détail, lot des tracés, cadre d'après, défilement.
 Future<void> settle(WidgetTester tester) async {
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 16; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
 }

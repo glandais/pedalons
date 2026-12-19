@@ -215,7 +215,7 @@ class _Teams implements TeamRepository {
 /// Les paliers asynchrones d'une navigation : traductions, détail,
 /// appartenance, puis le départ planifié après le cadre.
 Future<void> settle(WidgetTester tester) async {
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 16; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
 }

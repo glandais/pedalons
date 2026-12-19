@@ -12,6 +12,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Material et Cupertino du SDK sont dépréciés (Flutter 3.50) : l'app passe par ces paquets (MOB-149).
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
 
   # State management
   flutter_riverpod: ^3.5.0
@@ -83,8 +86,8 @@ dependencies:
   path_provider: ^2.1.6
 
   # Markdown rendering. Vendored (local copy of markdown_widget 2.3.2+8, without its table of
-  # contents): the upstream package is dormant and still reads the SDK's deprecated Material,
-  # the blocker of the move to material_ui. Never re-add it from pub.dev (ledger MOB-149).
+  # contents): the upstream package is dormant; the copy reads material_ui like the app
+  # (MOB-149). Never re-add it from pub.dev (ledger MOB-149).
   markdown_widget:
     path: packages/markdown_widget
 

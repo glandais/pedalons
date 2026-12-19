@@ -7,10 +7,10 @@ import 'package:pedalons/core/material.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 
 /// docs/LEDGER_*.md MOB-272 : une route en `builder:` s'ouvrait sans
-/// transition ni retour par balayage, `go_router` 18 ne reconnaissant pas le
-/// `MaterialApp` du SDK. Ces tests garderont aussi la bascule vers
-/// `material_ui` (MOB-149), où `MaterialPage` et `MaterialApp` doivent changer
-/// de paquet ensemble.
+/// transition ni retour par balayage, `go_router` 18 ne reconnaissant alors pas
+/// le `MaterialApp` du SDK. Depuis MOB-149 l'app monte celui de `material_ui`
+/// et `go_router` le reconnaît ; la règle « pas de `builder:` » reste, pour que
+/// la transition ne dépende jamais de ce que `go_router` infère.
 void main() {
   test('aucune route du routeur ne laisse go_router choisir sa page', () {
     final ProviderContainer container = ProviderContainer();

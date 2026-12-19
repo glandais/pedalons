@@ -67,7 +67,7 @@ void main() {
 
   /// Quelques images, et le temps réel qu'il faut à la lecture du fichier.
   Future<void> settle(WidgetTester tester) async {
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 12; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );

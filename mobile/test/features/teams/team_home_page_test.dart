@@ -256,6 +256,7 @@ void main() {
 
         await tester.tap(find.byKey(keys.team.headerIdentity).hitTestable());
         await tester.pump(const Duration(milliseconds: 10));
+        await tester.pump(const Duration(milliseconds: 600));
 
         expect(find.text('tableau de bord'), findsOneWidget);
       });

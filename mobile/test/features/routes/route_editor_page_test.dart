@@ -262,7 +262,7 @@ void main() {
   /// Le choix du fichier lit le disque pour de vrai : le temps du test doit
   /// laisser passer l'entrée-sortie, que `pump` seul ne fait pas avancer.
   Future<void> settle(WidgetTester tester) async {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 12; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 30)),
       );

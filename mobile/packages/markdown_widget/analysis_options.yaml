@@ -1,10 +1,6 @@
 # Aucune règle de style (ni flutter_lints ni celles de l'app) : le code amont n'est pas réécrit.
 # Code repris tel quel de l'amont (voir README.md) : on n'y reformate ni ne corrige rien.
-# Il importe encore `package:flutter/material.dart`, que le SDK déprécie au profit de
-# `package:material_ui` ; le barrel `lib/core/material.dart` de l'app ne vaut pas pour un
-# autre paquet, donc l'avertissement est coupé ici seulement (ledger MOB-149).
+# Le fichier reste pour que les lints de l'app ne s'appliquent pas ici.
 analyzer:
-  errors:
-    deprecated_member_use: ignore
-    deprecated_member_use_from_same_package: ignore
-  exclude: []
+  exclude:
+    - build/**

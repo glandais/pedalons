@@ -40,7 +40,7 @@ void main() {
     teamReads = 0;
   });
 
-  Future<void> pumps(WidgetTester tester, [int n = 10]) async {
+  Future<void> pumps(WidgetTester tester, [int n = 16]) async {
     for (int i = 0; i < n; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
