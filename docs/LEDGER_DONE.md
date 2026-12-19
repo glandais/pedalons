@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1022 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1028 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -21,7 +21,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-273`](ledger/MOB/MOB-273.md) Notification d'un commentaire d'étape : elle ouvre l'étape, pas le voyage — 2026-12-19
 - [x] [`MOB-272`](ledger/MOB/MOB-272.md) Les pages de l'app s'ouvrent sans transition : go_router 18 ne reconnaît plus le MaterialApp du SDK — 2026-12-19
 - [x] [`MOB-271`](ledger/MOB/MOB-271.md) Rouvrir une sortie juste après l'avoir enregistrée avec un tableau lève « RenderBox was not laid out » — 2026-12-18
-- [x] [`MOB-270`](ledger/MOB/MOB-270.md) Fichier reçu dépilé par un lien en attente de connexion — en partie, le reste est ouvert
+- [x] [`MOB-270`](ledger/MOB/MOB-270.md) Fichier reçu dépilé par un lien en attente de connexion — 2026-12-19
 - [x] [`MOB-269`](ledger/MOB/MOB-269.md) Une espace s'ajoute après chaque lien dans le Markdown de l'app — 2026-12-18
 - [x] [`MOB-268`](ledger/MOB/MOB-268.md) Sortie dans l'app : un groupe sans parcours garde un trait de couleur — 2026-12-18
 - [x] [`MOB-267`](ledger/MOB/MOB-267.md) Voyage dans l'app : une étape sans parcours prend une couleur de tracé, décalée du site — 2026-12-19
@@ -33,9 +33,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-261`](ledger/MOB/MOB-261.md) App : choisir une étape sur la page d'un voyage sans changer de page — 2026-12-19
 - [x] [`MOB-260`](ledger/MOB/MOB-260.md) Un encart de clavier aberrant pousse la notification hors de l'écran — 2026-12-16
 - [x] [`MOB-259`](ledger/MOB/MOB-259.md) Changement d'équipe : le rôle d'administrateur de la plateforme est oublié — 2026-12-19
-- [x] [`MOB-258`](ledger/MOB/MOB-258.md) Sections d'un module coupé ouvertes par lien profond, et retour vers Publications après une suppression — en partie, le reste est ouvert
-- [x] [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage — en partie, le reste est ouvert
-- [x] [`MOB-256`](ledger/MOB/MOB-256.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes — en partie, le reste est ouvert
+- [x] [`MOB-258`](ledger/MOB/MOB-258.md) Sections d'un module coupé ouvertes par lien profond, et retour vers Publications après une suppression — 2026-12-19
+- [x] [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage — 2026-12-19
+- [x] [`MOB-256`](ledger/MOB/MOB-256.md) Accueil : le sélecteur Sorties / Publications / Voyages ignore les modules des équipes — 2026-12-19
 - [x] [`MOB-255`](ledger/MOB/MOB-255.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en feuille — 2026-12-16
 - [x] [`MOB-254`](ledger/MOB/MOB-254.md) Le Patrol du générateur échoue au sein de la suite complète, jamais seul — 2026-12-16
 - [x] [`MOB-253`](ledger/MOB/MOB-253.md) Une feuille tombe sur un encart de clavier aberrant — 2026-12-15
@@ -311,7 +311,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-321`](ledger/WEB/WEB-321.md) Supprimer son compte mène à /login?next=/connexion au lieu de la connexion — 2026-12-15
 - [x] [`WEB-320`](ledger/WEB/WEB-320.md) Chaque page échoue à s'hydrater depuis Mantine 9.9.1 — 2026-12-15
 - [x] [`WEB-319`](ledger/WEB/WEB-319.md) Courbes de niveau sur les cartes du site — 2026-12-16
-- [x] [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché — en partie, le reste est ouvert
+- [x] [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché — 2026-12-19
 - [x] [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal — en partie, le reste est ouvert
 - [x] [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes — 2026-12-14
 - [x] [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline — en partie, le reste est ouvert
@@ -319,7 +319,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue — 2026-12-16
 - [x] [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur — en partie, le reste est ouvert
 - [x] [`WEB-311`](ledger/WEB/WEB-311.md) L'en-tête du site ne se replie plus au défilement — 2026-12-12
-- [x] [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page — en partie, le reste est ouvert
+- [x] [`WEB-310`](ledger/WEB/WEB-310.md) Page d'une sortie : choisir un groupe sans changer de page — 2026-12-19
 - [x] [`WEB-309`](ledger/WEB/WEB-309.md) Carte en mode « Météo » au téléphone : la pastille du départ sortait de la carte — 2026-12-11
 - [x] [`WEB-308`](ledger/WEB/WEB-308.md) Tableau dans un texte : un « \| » dans une cellule la coupe, et Entrée écrit du HTML sur le site — 2026-12-12
 - [x] [`WEB-307`](ledger/WEB/WEB-307.md) Tableau de bord d'équipe : plus de bloc vide, les dernières sorties ou la description à la place — 2026-12-11

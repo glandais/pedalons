@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/core/lists/list_scope.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 
 import 'module.dart';
@@ -76,6 +77,29 @@ final class Lists extends Module {
     await _chipInView(keys.feed.typeChip(type));
     await $(keys.feed.typeChip(type)).tap();
   }
+
+  /// Whether the feed offers the chip of [type], once its first chips are there.
+  bool offersFeedType(PublicationType? type) =>
+      isShown(keys.feed.typeChip(type));
+
+  /// Brings the feed's chips on screen: the home page shows them under its own blocks.
+  Future<void> revealFeedChips() async {
+    await scrolledIntoView(keys.feed.scopeChip);
+  }
+
+  /// Picks « Toutes les équipes » in the feed's scope sheet.
+  Future<void> showEveryTeam() async {
+    await $(keys.feed.scopeChip).tap();
+    await $(membershipScopeLabel(null)).tap();
+  }
+
+  Future<void> waitUntilFeedOffersType(PublicationType type) async {
+    await $(keys.feed.typeChip(type))
+        .waitUntilExists(timeout: const Duration(seconds: 20));
+  }
+
+  Future<void> waitUntilFeedLacksType(PublicationType type) =>
+      waitUntilGone(keys.feed.typeChip(type));
 
   Future<void> searchFeed(String text) async {
     await $(keys.feed.searchField).enterText(text);
