@@ -159,6 +159,7 @@ function post(): PostDto {
 function trip(): TripDto {
   return {
     type: 'TRIP',
+    version: 1,
     team: TEAM_REF,
     id: 'tr1',
     slug: 'jura',

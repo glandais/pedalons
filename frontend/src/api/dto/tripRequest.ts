@@ -40,4 +40,6 @@ export interface TripRequest {
    * @items.pattern \S
    */
   createdRouteSlugs?: string[]
+  /** The TripDto.version the caller last read. On an update, when it is no longer the trip's (someone saved it since, or a scheduled publication ran), the save is refused with 409 TRIP_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation. */
+  expectedVersion?: number
 }

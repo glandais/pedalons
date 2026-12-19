@@ -75,6 +75,7 @@ void main() {
     String endDateTime = '2099-07-29T22:30:00Z',
     String status = 'PUBLISHED',
   }) => PublicationDtoTrip(
+    version: 1,
     updatedAt: '2026-01-01T00:00:00Z',
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',

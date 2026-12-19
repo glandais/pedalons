@@ -22,6 +22,7 @@ _TripRequest _$TripRequestFromJson(Map<String, dynamic> json) => _TripRequest(
   createdRouteSlugs: (json['createdRouteSlugs'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  expectedVersion: (json['expectedVersion'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$TripRequestToJson(_TripRequest instance) =>
@@ -37,4 +38,5 @@ Map<String, dynamic> _$TripRequestToJson(_TripRequest instance) =>
       'tagIds': instance.tagIds,
       'alignVisibility': instance.alignVisibility,
       'createdRouteSlugs': instance.createdRouteSlugs,
+      'expectedVersion': instance.expectedVersion,
     };

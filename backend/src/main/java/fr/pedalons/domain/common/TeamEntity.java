@@ -58,9 +58,8 @@ public abstract class TeamEntity extends BaseEntity {
    */
   @Nullable
   // Derived, and rewritten by background work (HD elevation, a route replaced): never a reason to
-  // move the ride's version, or a sheet being edited gets a false conflict (WEB-253). The ride's
-  // own
-  // saves raise it explicitly (RideService.raiseVersion).
+  // move the version of a ride or a trip, or a sheet being edited gets a false conflict (WEB-253,
+  // API-300). Their own saves raise it explicitly (SavedVersion.raise).
   @ExcludedFromVersioning
   @Column(name = "end_date_time")
   protected Instant endDateTime;

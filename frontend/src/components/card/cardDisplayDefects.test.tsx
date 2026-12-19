@@ -91,6 +91,7 @@ function ride(overrides: Partial<RideDto> = {}): RideDto {
 function trip(): TripDto {
   return {
     type: 'TRIP',
+    version: 1,
     team: TEAM_REF,
     id: 'tr1',
     slug: 'morvan',

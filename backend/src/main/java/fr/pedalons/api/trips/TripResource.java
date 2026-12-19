@@ -218,6 +218,11 @@ public class TripResource {
     @APIResponse(
         responseCode = "404",
         description = "Team or trip not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description =
+            "The trip changed since the version sent in expectedVersion (TRIP_VERSION_CONFLICT)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   @RolesAllowed("user")

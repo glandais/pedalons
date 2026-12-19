@@ -113,6 +113,7 @@ TripDto fixtureTrip({
         fixtureStage(index: 3),
       ];
   return TripDto(
+    version: 1,
     updatedAt: '2026-01-01T00:00:00Z',
     permissions: kNoPermissions,
     timezone: 'Europe/Paris',

@@ -58,6 +58,7 @@ import fr.pedalons.service.common.MemberNamesVisibility;
 import fr.pedalons.service.common.ParticipantPreviewLookup;
 import fr.pedalons.service.common.ParticipationLookup;
 import fr.pedalons.service.common.RouteVisibilityCompatibility;
+import fr.pedalons.service.common.SavedVersion;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.gps.sync.GpsSyncLookup;
 import fr.pedalons.service.notification.NotificationPublisher;
@@ -76,8 +77,6 @@ import fr.pedalons.service.weather.RideWeatherService;
 import fr.pedalons.service.weather.WeatherEtag;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import java.time.Duration;
 import java.time.Instant;
@@ -697,7 +696,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     tagService.replaceTags(ride, request.tagIds());
 
     rideRepository.persist(ride);
-    raiseVersion(ride, versionBeforeSave);
+    SavedVersion.raise(rideRepository.getEntityManager(), ride, versionBeforeSave);
 
     thumbnailService.refreshRideThumbnails(ride, previousThumbnailInput);
     notificationPublisher.publicationStatusChanged(ride, previousStatus, user);
@@ -748,27 +747,6 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
       }
     }
     return false;
-  }
-
-  /**
-   * Every save of the ride moves its version, even when only a group changed (the groups hang off
-   * the ride without touching its row): flushes, then forces the increment if the flush did not
-   * make it, so the version the response carries is already the new one. A concurrent save of the
-   * ride fails here as an {@code OptimisticLockException}, answered 409.
-   *
-   * <p>{@code updatedAt} moves with the version (docs/LEDGER_*.md API-23): touching it before the
-   * flush makes the ride's row dirty, so the flush writes {@code updated_at} and raises the version
-   * through the ordinary optimistic path. The forced increment alone would write the version column
-   * only, and a ride whose groups alone changed would escape {@code ?updatedSince=}. The lock stays
-   * as a safety net (docs/LEDGER_*.md WEB-253).
-   */
-  private void raiseVersion(Ride ride, @Nullable Long versionBeforeSave) {
-    EntityManager em = rideRepository.getEntityManager();
-    ride.setUpdatedAt(Instant.now());
-    em.flush();
-    if (Objects.equals(ride.getVersion(), versionBeforeSave)) {
-      em.lock(ride, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
-    }
   }
 
   /** Group id → start, for the groups the ride has — saved ones only. */

@@ -3157,6 +3157,7 @@ components:
       - GROUP_FULL
       - RIDE_PAST
       - RIDE_VERSION_CONFLICT
+      - TRIP_VERSION_CONFLICT
       - TRIP_FINISHED
       - INVALID_VISIBILITY
       - INCOMPATIBLE_VISIBILITY
@@ -10679,6 +10680,7 @@ components:
       - timezone
       - endDateTime
       - status
+      - version
       - finished
       - visibility
       - updatedAt
@@ -10747,6 +10749,13 @@ components:
           description: Publication status
           type: string
           $ref: "#/components/schemas/Status"
+        version:
+          type: integer
+          format: int64
+          description: "Revision counter of the trip, raised by every save of the\
+            \ trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion,\
+            \ it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of\
+            \ overwriting."
         finished:
           type: boolean
           description: "Whether the trip is over, computed by the server when the\
@@ -10982,6 +10991,13 @@ components:
             \ for good. Any other is ignored, without error. Omitted or empty: nothing.\
             \ At most 50."
           maxItems: 50
+        expectedVersion:
+          type: integer
+          format: int64
+          description: "The TripDto.version the caller last read. On an update, when\
+            \ it is no longer the trip's (someone saved it since, or a scheduled publication\
+            \ ran), the save is refused with 409 TRIP_VERSION_CONFLICT and nothing\
+            \ changes. Omitted: no check, the last save wins. Ignored on a creation."
     TripStageDto:
       type: object
       description: Trip stage information
@@ -25917,6 +25933,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: The trip changed since the version sent in expectedVersion
+            (TRIP_VERSION_CONFLICT)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
       security:
       - SecurityScheme:
         - user
@@ -27955,7 +27978,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.15.0
+  version: 21.16.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

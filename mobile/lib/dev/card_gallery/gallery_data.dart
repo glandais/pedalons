@@ -658,6 +658,7 @@ class GalleryData {
         ? at(-14, 16)
         : at(12, 16);
     return PublicationDtoTrip(
+      version: 1,
       updatedAt: '2026-01-01T00:00:00Z',
       team: outsider ? gravel : vcm,
       id: 'trip-$kTripSlug',

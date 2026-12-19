@@ -782,6 +782,12 @@ export const CreateTripBody = zod
       .describe(
         "Routes the caller made for this trip from the trip sheet. Each one that this request names (its own route, its stages'), that was created by the caller and that is made for no ride nor trip yet is marked as made for this trip (RouteDto.createdForTripId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
       ),
+    expectedVersion: zod
+      .int()
+      .optional()
+      .describe(
+        "The TripDto.version the caller last read. On an update, when it is no longer the trip's (someone saved it since, or a scheduled publication ran), the save is refused with 409 TRIP_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation."
+      ),
   })
   .describe('Trip request')
 
@@ -1186,6 +1192,11 @@ export const CreateTripResponse = zod
         "When the trip is over, computed by the server: the end of its latest stage — its departure plus its route's length at its average speed, or plus 3 hours when the stage has no speed or no route — or dateTime plus 3 hours for a trip with no stage. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read."
       ),
     status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Publication status'),
+    version: zod
+      .int()
+      .describe(
+        'Revision counter of the trip, raised by every save of the trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion, it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting.'
+      ),
     finished: zod
       .boolean()
       .describe(
@@ -3277,6 +3288,12 @@ export const UpdateTripBody = zod
       .describe(
         "Routes the caller made for this trip from the trip sheet. Each one that this request names (its own route, its stages'), that was created by the caller and that is made for no ride nor trip yet is marked as made for this trip (RouteDto.createdForTripId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
       ),
+    expectedVersion: zod
+      .int()
+      .optional()
+      .describe(
+        "The TripDto.version the caller last read. On an update, when it is no longer the trip's (someone saved it since, or a scheduled publication ran), the save is refused with 409 TRIP_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation."
+      ),
   })
   .describe('Trip request')
 
@@ -3681,6 +3698,11 @@ export const UpdateTripResponse = zod
         "When the trip is over, computed by the server: the end of its latest stage — its departure plus its route's length at its average speed, or plus 3 hours when the stage has no speed or no route — or dateTime plus 3 hours for a trip with no stage. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read."
       ),
     status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Publication status'),
+    version: zod
+      .int()
+      .describe(
+        'Revision counter of the trip, raised by every save of the trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion, it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting.'
+      ),
     finished: zod
       .boolean()
       .describe(
@@ -5399,6 +5421,11 @@ export const GetTripResponse = zod
         "When the trip is over, computed by the server: the end of its latest stage — its departure plus its route's length at its average speed, or plus 3 hours when the stage has no speed or no route — or dateTime plus 3 hours for a trip with no stage. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read."
       ),
     status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Publication status'),
+    version: zod
+      .int()
+      .describe(
+        'Revision counter of the trip, raised by every save of the trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion, it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting.'
+      ),
     finished: zod
       .boolean()
       .describe(
@@ -7233,6 +7260,11 @@ export const ChangeTripSlugResponse = zod
         "When the trip is over, computed by the server: the end of its latest stage — its departure plus its route's length at its average speed, or plus 3 hours when the stage has no speed or no route — or dateTime plus 3 hours for a trip with no stage. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read."
       ),
     status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Publication status'),
+    version: zod
+      .int()
+      .describe(
+        'Revision counter of the trip, raised by every save of the trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion, it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting.'
+      ),
     finished: zod
       .boolean()
       .describe(
@@ -8957,6 +8989,11 @@ export const ChangeTripStatusResponse = zod
         "When the trip is over, computed by the server: the end of its latest stage — its departure plus its route's length at its average speed, or plus 3 hours when the stage has no speed or no route — or dateTime plus 3 hours for a trip with no stage. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read."
       ),
     status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Publication status'),
+    version: zod
+      .int()
+      .describe(
+        'Revision counter of the trip, raised by every save of the trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion, it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting.'
+      ),
     finished: zod
       .boolean()
       .describe(
@@ -10675,6 +10712,11 @@ export const UndeleteTripResponse = zod
         "When the trip is over, computed by the server: the end of its latest stage — its departure plus its route's length at its average speed, or plus 3 hours when the stage has no speed or no route — or dateTime plus 3 hours for a trip with no stage. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read."
       ),
     status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Publication status'),
+    version: zod
+      .int()
+      .describe(
+        'Revision counter of the trip, raised by every save of the trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion, it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting.'
+      ),
     finished: zod
       .boolean()
       .describe(

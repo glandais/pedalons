@@ -184,41 +184,38 @@ Map<String, dynamic> _$PublicationDtoPostToJson(PublicationDtoPost instance) =>
 
 PublicationDtoTrip _$PublicationDtoTripFromJson(Map<String, dynamic> json) =>
     PublicationDtoTrip(
-      team: TeamPublicationDto.fromJson(json['team'] as Map<String, dynamic>),
+      updatedAt: json['updatedAt'] as String,
       id: json['id'] as String,
       slug: json['slug'] as String,
       name: json['name'] as String,
       media: MediaDto.fromJson(json['media'] as Map<String, dynamic>),
+      version: (json['version'] as num).toInt(),
       dateTime: json['dateTime'] as String,
       timezone: json['timezone'] as String,
       endDateTime: json['endDateTime'] as String,
       status: json['status'] as String,
+      team: TeamPublicationDto.fromJson(json['team'] as Map<String, dynamic>),
       finished: json['finished'] as bool,
       visibility: json['visibility'] as String,
-      updatedAt: json['updatedAt'] as String,
+      deleted: json['deleted'] as bool,
       participantCount: (json['participantCount'] as num).toInt(),
       stageCount: (json['stageCount'] as num).toInt(),
+      tags: (json['tags'] as List<dynamic>)
+          .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
       stages: (json['stages'] as List<dynamic>)
           .map((e) => TripStageDto.fromJson(e as Map<String, dynamic>))
           .toList(),
+      registered: json['registered'] as bool,
       participants: (json['participants'] as List<dynamic>)
           .map((e) => PublicUserDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      deleted: json['deleted'] as bool,
-      registered: json['registered'] as bool,
-      tags: (json['tags'] as List<dynamic>)
-          .map((e) => TagDto.fromJson(e as Map<String, dynamic>))
           .toList(),
       permissions: ContentPermissionsDto.fromJson(
         json['permissions'] as Map<String, dynamic>,
       ),
-      excerpt: json['excerpt'] as String?,
-      endDate: json['endDate'] as String?,
-      publishAt: json['publishAt'] as String?,
-      createdAt: json['createdAt'] as String?,
-      routeSlug: json['routeSlug'] as String?,
       totalDistance: (json['totalDistance'] as num?)?.toDouble(),
-      totalElevationGain: (json['totalElevationGain'] as num?)?.toDouble(),
+      routeSlug: json['routeSlug'] as String?,
+      createdAt: json['createdAt'] as String?,
       thumbnailLightUrl: json['thumbnailLightUrl'] as String?,
       thumbnailDarkUrl: json['thumbnailDarkUrl'] as String?,
       thumbnailUrl: json['thumbnailUrl'] as String?,
@@ -227,49 +224,54 @@ PublicationDtoTrip _$PublicationDtoTripFromJson(Map<String, dynamic> json) =>
           : TrackExtentDto.fromJson(
               json['thumbnailExtent'] as Map<String, dynamic>,
             ),
+      totalElevationGain: (json['totalElevationGain'] as num?)?.toDouble(),
+      publishAt: json['publishAt'] as String?,
       commentCount: (json['commentCount'] as num?)?.toInt(),
+      endDate: json['endDate'] as String?,
       weather: json['weather'] == null
           ? null
           : RideWeatherSummaryDto.fromJson(
               json['weather'] as Map<String, dynamic>,
             ),
+      excerpt: json['excerpt'] as String?,
       $type: json['type'] as String?,
     );
 
 Map<String, dynamic> _$PublicationDtoTripToJson(PublicationDtoTrip instance) =>
     <String, dynamic>{
-      'team': instance.team.toJson(),
+      'updatedAt': instance.updatedAt,
       'id': instance.id,
       'slug': instance.slug,
       'name': instance.name,
       'media': instance.media.toJson(),
+      'version': instance.version,
       'dateTime': instance.dateTime,
       'timezone': instance.timezone,
       'endDateTime': instance.endDateTime,
       'status': instance.status,
+      'team': instance.team.toJson(),
       'finished': instance.finished,
       'visibility': instance.visibility,
-      'updatedAt': instance.updatedAt,
+      'deleted': instance.deleted,
       'participantCount': instance.participantCount,
       'stageCount': instance.stageCount,
-      'stages': instance.stages.map((e) => e.toJson()).toList(),
-      'participants': instance.participants.map((e) => e.toJson()).toList(),
-      'deleted': instance.deleted,
-      'registered': instance.registered,
       'tags': instance.tags.map((e) => e.toJson()).toList(),
+      'stages': instance.stages.map((e) => e.toJson()).toList(),
+      'registered': instance.registered,
+      'participants': instance.participants.map((e) => e.toJson()).toList(),
       'permissions': instance.permissions.toJson(),
-      'excerpt': instance.excerpt,
-      'endDate': instance.endDate,
-      'publishAt': instance.publishAt,
-      'createdAt': instance.createdAt,
-      'routeSlug': instance.routeSlug,
       'totalDistance': instance.totalDistance,
-      'totalElevationGain': instance.totalElevationGain,
+      'routeSlug': instance.routeSlug,
+      'createdAt': instance.createdAt,
       'thumbnailLightUrl': instance.thumbnailLightUrl,
       'thumbnailDarkUrl': instance.thumbnailDarkUrl,
       'thumbnailUrl': instance.thumbnailUrl,
       'thumbnailExtent': instance.thumbnailExtent?.toJson(),
+      'totalElevationGain': instance.totalElevationGain,
+      'publishAt': instance.publishAt,
       'commentCount': instance.commentCount,
+      'endDate': instance.endDate,
       'weather': instance.weather?.toJson(),
+      'excerpt': instance.excerpt,
       'type': instance.$type,
     };

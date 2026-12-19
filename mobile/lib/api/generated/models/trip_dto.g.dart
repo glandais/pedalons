@@ -7,7 +7,7 @@ part of 'trip_dto.dart';
 // **************************************************************************
 
 _TripDto _$TripDtoFromJson(Map<String, dynamic> json) => _TripDto(
-  status: json['status'] as String,
+  version: (json['version'] as num).toInt(),
   team: TeamPublicationDto.fromJson(json['team'] as Map<String, dynamic>),
   id: json['id'] as String,
   slug: json['slug'] as String,
@@ -20,6 +20,7 @@ _TripDto _$TripDtoFromJson(Map<String, dynamic> json) => _TripDto(
   timezone: json['timezone'] as String,
   registered: json['registered'] as bool,
   endDateTime: json['endDateTime'] as String,
+  status: json['status'] as String,
   type: json['type'] as String,
   finished: json['finished'] as bool,
   visibility: json['visibility'] as String,
@@ -58,7 +59,7 @@ _TripDto _$TripDtoFromJson(Map<String, dynamic> json) => _TripDto(
 );
 
 Map<String, dynamic> _$TripDtoToJson(_TripDto instance) => <String, dynamic>{
-  'status': instance.status,
+  'version': instance.version,
   'team': instance.team.toJson(),
   'id': instance.id,
   'slug': instance.slug,
@@ -69,6 +70,7 @@ Map<String, dynamic> _$TripDtoToJson(_TripDto instance) => <String, dynamic>{
   'timezone': instance.timezone,
   'registered': instance.registered,
   'endDateTime': instance.endDateTime,
+  'status': instance.status,
   'type': instance.type,
   'finished': instance.finished,
   'visibility': instance.visibility,

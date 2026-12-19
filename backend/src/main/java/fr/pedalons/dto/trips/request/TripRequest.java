@@ -66,7 +66,15 @@ public record TripRequest(
                     + " (RouteDto.createdForTripId), once and for good. Any other is ignored,"
                     + " without error. Omitted or empty: nothing. At most 50.")
         @Size(max = 50)
-        List<@NotBlank @Size(max = 200) String> createdRouteSlugs)
+        List<@NotBlank @Size(max = 200) String> createdRouteSlugs,
+    @Nullable
+        @Schema(
+            description =
+                "The TripDto.version the caller last read. On an update, when it is no longer the"
+                    + " trip's (someone saved it since, or a scheduled publication ran), the save"
+                    + " is refused with 409 TRIP_VERSION_CONFLICT and nothing changes. Omitted: no"
+                    + " check, the last save wins. Ignored on a creation.")
+        Long expectedVersion)
     implements WithVisibility {
 
   /** Without the alignment: the shape this record had before docs/LEDGER_*.md API-176, lot 3. */
@@ -90,6 +98,7 @@ public record TripRequest(
         publishAt,
         stages,
         tagIds,
+        null,
         null,
         null);
   }
@@ -117,6 +126,7 @@ public record TripRequest(
         stages,
         tagIds,
         alignVisibility,
+        null,
         null);
   }
 

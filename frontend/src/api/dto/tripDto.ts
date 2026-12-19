@@ -38,6 +38,8 @@ export interface TripDto {
   endDateTime: Instant
   /** Publication status */
   status: Status
+  /** Revision counter of the trip, raised by every save of the trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion, it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting. */
+  version: number
   /** Whether the trip is over, computed by the server when the response is built: its last stage (endDate, or dateTime when there is none) has started. Independent of status — a past cancelled trip is both CANCELLED and finished. */
   finished: boolean
   /** Visibility level */

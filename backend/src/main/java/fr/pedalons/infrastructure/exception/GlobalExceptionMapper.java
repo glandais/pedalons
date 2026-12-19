@@ -4,6 +4,10 @@ import fr.pedalons.common.exception.ConflictException;
 import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.common.exception.ServiceUnavailableException;
 import fr.pedalons.common.exception.TooManyRequestsException;
+import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.ride.RideGroup;
+import fr.pedalons.domain.trip.Trip;
+import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.error.ErrorValidationDetails;
@@ -30,6 +34,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.hibernate.StaleObjectStateException;
+import org.hibernate.StaleStateException;
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 import org.jspecify.annotations.Nullable;
@@ -66,27 +72,36 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
   }
 
   /**
-   * An optimistic-lock failure on a ride or one of its groups — read from the exception's entity,
-   * or from the stale-state cause's entity name when Hibernate left the entity out.
+   * The code of an optimistic-lock failure on a ride or one of its groups, on a trip or one of its
+   * stages — read from the exception's entity, or from the stale-state cause's entity name when
+   * Hibernate left the entity out. Null for any other row.
    */
-  private static boolean isRideLockFailure(Throwable exception) {
+  private static @Nullable ErrorCode versionConflictOf(Throwable exception) {
     int depth = 0;
     boolean lock = false;
     for (Throwable t = exception; t != null && depth < 10; t = t.getCause(), depth++) {
       if (t instanceof OptimisticLockException ole) {
         lock = true;
         Object entity = ole.getEntity();
-        if (entity instanceof fr.pedalons.domain.ride.Ride
-            || entity instanceof fr.pedalons.domain.ride.RideGroup) {
-          return true;
+        if (entity instanceof Ride || entity instanceof RideGroup) {
+          return ErrorCode.RIDE_VERSION_CONFLICT;
         }
-      } else if (lock && t instanceof org.hibernate.StaleStateException) {
-        String name =
-            t instanceof org.hibernate.StaleObjectStateException sose ? sose.getEntityName() : null;
-        return name != null && (name.endsWith(".Ride") || name.endsWith(".RideGroup"));
+        if (entity instanceof Trip || entity instanceof TripStage) {
+          return ErrorCode.TRIP_VERSION_CONFLICT;
+        }
+      } else if (lock && t instanceof StaleStateException) {
+        String name = t instanceof StaleObjectStateException sose ? sose.getEntityName() : null;
+        if (name == null) {
+          return null;
+        }
+        return switch (name.substring(name.lastIndexOf('.') + 1)) {
+          case "Ride", "RideGroup" -> ErrorCode.RIDE_VERSION_CONFLICT;
+          case "Trip", "TripStage" -> ErrorCode.TRIP_VERSION_CONFLICT;
+          default -> null;
+        };
       }
     }
-    return false;
+    return null;
   }
 
   /**
@@ -110,12 +125,15 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
       warn(exception, "Request too large: {0}", getPath());
       return Response.status(Response.Status.REQUEST_ENTITY_TOO_LARGE).build();
     }
-    // A save that lost the race on a versioned ride (flush or commit, possibly wrapped): the same
+    // A save that lost the race on a versioned ride or trip (flush or commit, possibly wrapped):
+    // the same
     // answer as a stale expectedVersion, the caller reloads (docs/LEDGER_*.md WEB-253). A
     // PedalonsException goes through its own case first; any other row keeps the generic path.
-    if (!(exception instanceof PedalonsException) && isRideLockFailure(exception)) {
+    ErrorCode versionConflict =
+        exception instanceof PedalonsException ? null : versionConflictOf(exception);
+    if (versionConflict != null) {
       warn(exception, "Optimistic lock: {0}", getPath());
-      return pedalonsError(new ConflictException(ErrorCode.RIDE_VERSION_CONFLICT));
+      return pedalonsError(new ConflictException(versionConflict));
     }
     switch (exception) {
       case NotFoundException e -> {

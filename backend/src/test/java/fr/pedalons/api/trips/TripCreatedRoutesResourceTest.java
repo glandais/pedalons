@@ -71,7 +71,8 @@ class TripCreatedRoutesResourceTest extends AbstractResourceTest {
             .toList(),
         null,
         null,
-        created);
+        created,
+        null);
   }
 
   private RequestSpecification asAdmin() {

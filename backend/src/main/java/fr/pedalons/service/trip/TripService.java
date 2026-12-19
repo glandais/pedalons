@@ -50,6 +50,7 @@ import fr.pedalons.service.common.MemberNamesVisibility;
 import fr.pedalons.service.common.ParticipantPreviewLookup;
 import fr.pedalons.service.common.ParticipationLookup;
 import fr.pedalons.service.common.RouteVisibilityCompatibility;
+import fr.pedalons.service.common.SavedVersion;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.gps.sync.GpsSyncLookup;
 import fr.pedalons.service.notification.NotificationPublisher;
@@ -316,13 +317,34 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
    * no {@code deleted} predicate. Panache adds the discriminator, so only stages are considered.
    */
   private String stageSlug(Trip trip, StageRequest stageRequest) {
+    return stageSlug(trip, stageRequest, null);
+  }
+
+  /**
+   * A draft is saved as it is written (docs/LEDGER_*.md WEB-363), so a stage exists before it has its
+   * name: its address follows the name until the trip is published, when it becomes one that people
+   * hold. No redirect: nobody but the organizers has seen the previous one.
+   */
+  private void followName(Trip trip, TripStage stage, StageRequest stageRequest) {
+    if (!stage.getName().equals(stageRequest.name())) {
+      stage.setSlug(stageSlug(trip, stageRequest, stage.getId()));
+    }
+  }
+
+  /** @param ownId the stage being renamed: its own slug is free for it */
+  private String stageSlug(Trip trip, StageRequest stageRequest, @Nullable Long ownId) {
     Long teamId = trip.getTeam().getId();
     String slug =
         slugService.generateSlug(
             stageRequest.name(),
             TeamEntityType.TRIP_STAGE,
             candidate ->
-                tripStageRepository.count("team.id = ?1 and slug = ?2", teamId, candidate) > 0);
+                tripStageRepository.count(
+                        "team.id = ?1 and slug = ?2 and id <> ?3",
+                        teamId,
+                        candidate,
+                        ownId == null ? 0L : ownId)
+                    > 0);
     slugService.clearEntityRedirect(teamId, TeamEntityType.TRIP_STAGE, slug);
     return slug;
   }
@@ -485,6 +507,15 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     User user = pedalonsContext.getUser();
     Status previousStatus = trip.getStatus();
     List<List<Long>> previousThumbnailInput = ThumbnailService.tripInput(trip);
+    Long versionBeforeSave = trip.getVersion();
+
+    // The caller's copy is stale — someone saved, or the trip was published on schedule, since it
+    // was read. Before anything changes; no expectedVersion, no check (the mobile app, the
+    // imports).
+    Long expectedVersion = request.expectedVersion();
+    if (expectedVersion != null && !expectedVersion.equals(versionBeforeSave)) {
+      throw new ConflictException(ErrorCode.TRIP_VERSION_CONFLICT);
+    }
 
     // Validate visibility: private teams can only have team-only trips
     validateVisibility(team, request);
@@ -524,6 +555,9 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
         TripStage existingStage = existingStages.remove(stageId);
         if (existingStage != null) {
           existingStage.setDeleted(false);
+          if (previousStatus == Status.DRAFT) {
+            followName(trip, existingStage, stageRequest);
+          }
           setStageProperties(trip, existingStage, stageRequest, parts.get(sortOrder), sortOrder);
           updateMedia(existingStage, stageRequest.media());
           // No persist needed - entity is already managed and will be updated on flush
@@ -539,6 +573,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     markCreatedRoutes(trip, team, user, request, routes);
 
     tripRepository.persist(trip);
+    SavedVersion.raise(tripRepository.getEntityManager(), trip, versionBeforeSave);
 
     thumbnailService.refreshTripThumbnails(trip, previousThumbnailInput);
     notificationPublisher.publicationStatusChanged(trip, previousStatus, user);

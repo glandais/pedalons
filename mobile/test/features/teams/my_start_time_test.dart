@@ -418,6 +418,7 @@ void main() {
         'unique, dans une boîte turquoise', (WidgetTester tester) async {
       // Du vendredi 17 octobre 2036, 09:00 à Paris, au dimanche 19.
       const PublicationDtoTrip trip = PublicationDtoTrip(
+        version: 1,
         updatedAt: '2026-01-01T00:00:00Z',
         permissions: kNoPermissions,
         team: TeamPublicationDto(

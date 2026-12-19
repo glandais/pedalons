@@ -105,6 +105,14 @@ public class TripDto implements PublicationDto {
 
   @Schema(
       description =
+          "Revision counter of the trip, raised by every save of the trip or of its stages and by a"
+              + " scheduled publication. Sent back as TripRequest.expectedVersion, it makes a"
+              + " stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting.",
+      required = true)
+  final long version;
+
+  @Schema(
+      description =
           "Whether the trip is over, computed by the server when the response is built: its last"
               + " stage (endDate, or dateTime when there is none) has started. Independent of"
               + " status — a past cancelled trip is both CANCELLED and finished.",
@@ -245,6 +253,7 @@ public class TripDto implements PublicationDto {
       @Nullable Instant endDate,
       Instant endDateTime,
       Status status,
+      long version,
       Visibility visibility,
       @Nullable Instant publishAt,
       @Nullable Instant createdAt,
@@ -278,6 +287,7 @@ public class TripDto implements PublicationDto {
     this.endDate = endDate;
     this.endDateTime = endDateTime;
     this.status = status;
+    this.version = version;
     // docs/LEDGER_*.md API-16: the one rule the clients used to derive each on its own.
     this.finished = (endDate != null ? endDate : dateTime).isBefore(Instant.now());
     this.visibility = visibility;
@@ -492,6 +502,7 @@ public class TripDto implements PublicationDto {
         endDate,
         PublicationEndCalculator.effectiveEnd(trip),
         trip.getStatus(),
+        trip.getVersion(),
         trip.getVisibility(),
         trip.getPublishAt(),
         trip.getCreatedAt(),

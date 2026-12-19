@@ -49,6 +49,9 @@ abstract class TripRequest with _$TripRequest {
 
     /// Routes the caller made for this trip from the trip sheet. Each one that this request names (its own route, its stages'), that was created by the caller and that is made for no ride nor trip yet is marked as made for this trip (RouteDto.createdForTripId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50.
     List<String>? createdRouteSlugs,
+
+    /// The TripDto.version the caller last read. On an update, when it is no longer the trip's (someone saved it since, or a scheduled publication ran), the save is refused with 409 TRIP_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation.
+    int? expectedVersion,
   }) = _TripRequest;
 
   factory TripRequest.fromJson(Map<String, Object?> json) =>

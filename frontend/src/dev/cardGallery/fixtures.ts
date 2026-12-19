@@ -683,6 +683,7 @@ export function trip(firstDay = 10, overrides: Partial<TripDto> = {}): TripDto {
   const list = stages(firstDay)
   return {
     type: 'TRIP',
+    version: 1,
     team: VCM_REF,
     id: 'tr-morvan',
     slug: TRIP_SLUG,

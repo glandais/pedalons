@@ -25,8 +25,8 @@ part 'trip_dto.g.dart';
 @Freezed()
 abstract class TripDto with _$TripDto {
   const factory TripDto({
-    /// Publication status
-    required String status,
+    /// Revision counter of the trip, raised by every save of the trip or of its stages and by a scheduled publication. Sent back as TripRequest.expectedVersion, it makes a stale save fail with 409 TRIP_VERSION_CONFLICT instead of overwriting.
+    required int version,
 
     /// Team
     required TeamPublicationDto team,
@@ -57,6 +57,9 @@ abstract class TripDto with _$TripDto {
 
     /// When the trip is over, computed by the server: the end of its latest stage — its departure plus its route's length at its average speed, or plus 3 hours when the stage has no speed or no route — or dateTime plus 3 hours for a trip with no stage. What the upcoming and past lists (when=UPCOMING|PAST) and the calendar read.
     required String endDateTime,
+
+    /// Publication status
+    required String status,
 
     /// Type
     required String type,
