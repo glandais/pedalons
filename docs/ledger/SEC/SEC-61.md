@@ -1,22 +1,12 @@
 ---
 id: SEC-61
 title: "Le cookie refresh_token peut être posé par un sous-domaine voisin : connexion forcée dans le compte d'un autre"
-status: open
+status: done
 size: "M"
-kind: recette
-priority: P2
 e2e: web:green
-recette: prod:todo
-verified: 2026-12-19
+recette: prod:done phone-web:done
+done: 2026-12-19
 ---
-
-## Reste à faire
-
-Le code est écrit, rien n'est déployé. À constater au déploiement, staging puis production : une session ouverte avant
-la mise à jour reste ouverte après, et le navigateur ne garde que `__Host-refresh_token`. Noter la date de mise en
-production dans `SEC-63`, qui retire l'ancien nom trente jours plus tard. Pendant la minute où les deux versions se
-côtoient, une personne déjà passée au nouveau cookie peut paraître déconnectée si elle tombe sur l'ancienne ; un retour
-en arrière la fait se reconnecter (`docs/OPERATIONS.md`, « Rolling updates and rollback »).
 
 ## Livré
 
@@ -38,6 +28,14 @@ sur `;` seul (`RefreshTokenCookieFactory.cookieValue`).
 Tests : `RefreshTokenCookieFactoryTest`, trois cas d'`AuthResourceTest` (`CrossSiteRequestFilter` sous chaque nom),
 `ssrSession.test.ts`, et quatre e2e dans `central-sign-in.e2e.ts` (passage de l'ancien au nouveau, le nouveau gagne,
 cookie planté et nom glissé derrière une virgule sans effet sur un domaine d'équipe).
+
+En production le 2026-12-19, recette faite le même jour sur `www.pedalons.fr` et sur `gaby.pedalons.fr` (domaine
+d'équipe), dans Chrome : le navigateur ne garde que `__Host-refresh_token` ; un faux `refresh_token`
+posé sur l'hôte et, essayés sur `gaby`, le même posé pour tout `pedalons.fr` et un faux nom glissé derrière une virgule
+laissent la session en place ; Chrome refuse
+`__Host-refresh_token` avec `Domain=pedalons.fr` ; la déconnexion efface le cookie sur chaque site. Une session ouverte
+sur un téléphone avant la mise à jour y est restée ouverte. L'ancien nom, encore lu sur le domaine principal, part avec
+`SEC-63`.
 
 À ne pas défaire :
 

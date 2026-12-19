@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1033 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
+Index des **1034 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -996,7 +996,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## SEC — Sécurité applicative
 
 - [x] [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente — 2026-12-14
-- [x] [`SEC-61`](ledger/SEC/SEC-61.md) Le cookie refresh_token peut être posé par un sous-domaine voisin : connexion forcée dans le compte d'un autre — en partie, le reste est ouvert
+- [x] [`SEC-61`](ledger/SEC/SEC-61.md) Le cookie refresh_token peut être posé par un sous-domaine voisin : connexion forcée dans le compte d'un autre — 2026-12-19
 - [x] [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur — en partie, le reste est ouvert
 - [x] [`SEC-59`](ledger/SEC/SEC-59.md) L'inscription envoie un e-mail à chaque appel, sans limite par adresse — 2026-12-12
 - [x] [`SEC-58`](ledger/SEC/SEC-58.md) Le jeton de réinitialisation du mot de passe est cherché sans le site — 2026-12-12

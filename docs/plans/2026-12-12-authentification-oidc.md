@@ -13,7 +13,7 @@ commit `5cac4b5`, sans changement de contrat, déployé sur staging et en produc
 n'existe plus. Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous son
 entrée : les recettes en production et sur appareils (`API-201`, `API-268`, `API-269`, `API-270`, `MOB-248`,
 `MOB-251`, `API-291`, `SEC-60`, `MOB-250`), le
-cookie de session passé sous `__Host-` (`SEC-61`, codé ; son déploiement est le dernier prérequis du premier alias), la fermeture d'un flux SSE à la
+cookie de session passé sous `__Host-` (`SEC-61`, en production depuis le 2026-12-19 ; reste `SEC-63`, pas avant le 2027-01-18), la fermeture d'un flux SSE à la
 révocation (`API-274`), les tests listés dans `API-268`, et les suites du lot 4 (`API-275`, `API-276`, `API-277`,
 `API-202`). Le ledger fait foi ; les sections ci-dessous gardent la conception.
 
@@ -148,7 +148,7 @@ enregistrées donnent enfin une liste à laquelle ouvrir le CORS sans cookie.
 
 ### Lot 3 — domaines d'équipe (`API-269`, `WEB-317`)
 
-État : codé (2026-12-13), contrat `20.1.0`, migration `V124` (additive : `auth_sessions.alias_id`, `auth_tokens.return_alias_id` et `return_path`). Backend (`/api/auth/central/*`, `@MainSiteOnly`, session liée à son alias, `continueTo`), site (`/connexion/site`, redirections de `entry-server.tsx`, `LoginForm`, pages de compte, déconnexion, aide `sign-in`) et leurs tests écrits, ainsi que l'e2e `central-sign-in` ; **suite backend (5 965 tests) et e2e web verts le 2026-12-13** ; déployé depuis (aucun alias n'existe en production), recette sur un alias de staging à faire (`API-269`, `docs/OPERATIONS.md` « Team domains (aliases) »). Le premier alias supposait le lot 1 à sa deuxième étape (`PEDALONS_AUTH_JWT_OIDC_FORM=true`), acquise depuis et rendue inconditionnelle par `API-273` ; il suppose encore la livraison de `SEC-61`. Décisions du propriétaire prises par défaut : le risque résiduel d'un alias accepté avec ses atténuations, tout compte du domaine parent peut se connecter sur un alias, e-mails inchangés, alias de recette sous `pedalons.fr`, `__Host-refresh_token` en entrée à part.
+État : codé (2026-12-13), contrat `20.1.0`, migration `V124` (additive : `auth_sessions.alias_id`, `auth_tokens.return_alias_id` et `return_path`). Backend (`/api/auth/central/*`, `@MainSiteOnly`, session liée à son alias, `continueTo`), site (`/connexion/site`, redirections de `entry-server.tsx`, `LoginForm`, pages de compte, déconnexion, aide `sign-in`) et leurs tests écrits, ainsi que l'e2e `central-sign-in` ; **suite backend (5 965 tests) et e2e web verts le 2026-12-13** ; déployé depuis (premier alias en production : `gaby.pedalons.fr`, 2026-12-19), recette sur un alias de staging à faire (`API-269`, `docs/OPERATIONS.md` « Team domains (aliases) »). Le premier alias supposait le lot 1 à sa deuxième étape (`PEDALONS_AUTH_JWT_OIDC_FORM=true`), acquise depuis et rendue inconditionnelle par `API-273` ; il supposait aussi `SEC-61`, en production depuis le 2026-12-19. Décisions du propriétaire prises par défaut : le risque résiduel d'un alias accepté avec ses atténuations, tout compte du domaine parent peut se connecter sur un alias, e-mails inchangés, alias de recette sous `pedalons.fr`, `__Host-refresh_token` en entrée à part.
 
 L'alias devient un client interne du domaine principal. Le backend est le même derrière les deux hôtes : c'est lui
 qui tient le secret de l'échange, pas le script de la page.

@@ -16,7 +16,7 @@ session (30 jours) ouverte avant la bascule soit renouvelée. Tant que cette lec
 principal peut encore y poser une session à la place d'une personne sans session ; tous sont tenus par la plateforme. Un
 domaine d'équipe ne lit jamais l'ancien nom.
 
-**Pas avant trente jours après la mise en production de `SEC-61`** (date à noter ici au déploiement) : plus tôt, les
+**Pas avant le 2027-01-18**, trente jours après la mise en production de `SEC-61` (2026-12-19) : plus tôt, les
 personnes qui ne sont pas revenues depuis seraient déconnectées. À retirer :
 
 - `RefreshTokenCookieFactory.select` et `oldNameAllowed`, avec l'injection de `DomainResolver` ; `carriesAny` ne garde
