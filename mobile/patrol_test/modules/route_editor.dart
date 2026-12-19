@@ -147,8 +147,11 @@ final class RouteEditor extends Module {
 
   // ── The form ───────────────────────────────────────────────────────────
 
+  /// The form is open: its bar takes a tap, and its name field is on screen — perhaps its top edge
+  /// only, under a drawn track's preview on a short screen.
   Future<void> waitUntilFormShown() async {
-    await $(keys.routeEditor.nameField).waitUntilVisible();
+    await $(keys.routeEditor.saveButton).waitUntilVisible();
+    await $(keys.routeEditor.nameField).waitUntilExists();
   }
 
   /// Waits until the name field reads [name] — the one the GPX gave, or the one typed.

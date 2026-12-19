@@ -63,15 +63,11 @@ void main() {
       await openAppSignedIn($, member);
       await modules.calendar.goToCalendar();
       await modules.calendar.showMonthOf(tomorrowAt(9));
+      // Each card is read while it is on screen: on a short one, the next pushes it out.
       await modules.calendar.waitUntilEventIsShown(joinedSlug);
-      await modules.calendar.waitUntilEventIsShown(otherSlug);
       expect(modules.calendar.showsEvent(outsideSlug), isFalse);
       expect(
         modules.calendar.eventShows(joinedSlug, mine['name'] as String),
-        isTrue,
-      );
-      expect(
-        modules.calendar.eventShows(otherSlug, alsoMine['name'] as String),
         isTrue,
       );
       // « J'y vais » sans le groupe : la première ligne le nomme, « heure ·
@@ -85,6 +81,12 @@ void main() {
         isFalse,
       );
       expect(modules.calendar.eventShows(joinedSlug, '· Groupe A'), isTrue);
+      await modules.calendar.waitUntilEventIsShown(otherSlug);
+      expect(modules.calendar.showsEvent(outsideSlug), isFalse);
+      expect(
+        modules.calendar.eventShows(otherSlug, alsoMine['name'] as String),
+        isTrue,
+      );
       expect(modules.calendar.showsRegistered(otherSlug), isFalse);
 
       // An event opens its ride.
