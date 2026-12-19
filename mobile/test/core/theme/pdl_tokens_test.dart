@@ -119,12 +119,22 @@ void main() {
       expect(t.badgeLg.letterSpacing, 0.25);
     });
 
-    test('la pile mono passe par fontFamilyFallback, pas par une police téléchargée', () {
-      final PdlTypography t = PdlTypography.of(Brightness.light);
-      expect(t.mono.fontFamilyFallback, PdlTypography.monoFallback);
-      expect(t.monoAxis.fontFamilyFallback, PdlTypography.monoFallback);
-      expect(t.monoAxis.color, PdlColors.light.textPlaceholder);
-    });
+    test(
+      'la pile mono porte sa famille, sinon Inter hérité gagne (MOB-284)',
+      () {
+        final PdlTypography t = PdlTypography.of(Brightness.light);
+        const TextStyle inherited = TextStyle(fontFamily: PdlTypography.family);
+        for (final TextStyle style in <TextStyle>[t.mono, t.monoAxis]) {
+          expect(
+            inherited.merge(style).fontFamily,
+            PdlTypography.monoFallback.first,
+          );
+        }
+        expect(t.mono.fontFamilyFallback, PdlTypography.monoFallback);
+        expect(t.monoAxis.fontFamilyFallback, PdlTypography.monoFallback);
+        expect(t.monoAxis.color, PdlColors.light.textPlaceholder);
+      },
+    );
 
     test('le mode sombre repeint les rôles sans changer les métriques', () {
       final PdlTypography l = PdlTypography.of(Brightness.light);

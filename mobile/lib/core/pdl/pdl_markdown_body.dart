@@ -82,13 +82,7 @@ class PdlMarkdownBody extends StatelessWidget {
     final bool dark = Theme.of(context).brightness == Brightness.dark;
 
     final TextStyle body = t.body.copyWith(height: 1.6, color: c.text);
-    // La famille en clair : `mono` ne la porte qu'en repli, et sous un texte en
-    // Inter c'est Inter qui gagne (docs/LEDGER_*.md MOB-283, MOB-284).
-    final TextStyle code = t.mono.copyWith(
-      fontFamily: PdlTypography.monoFallback.first,
-      fontSize: 12,
-      color: c.text,
-    );
+    final TextStyle code = t.mono.copyWith(fontSize: 12, color: c.text);
     final TextStyle heading = TextStyle(color: c.textBright, height: 1.35);
 
     final MarkdownConfig config =

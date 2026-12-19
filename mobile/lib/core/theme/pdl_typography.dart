@@ -9,9 +9,9 @@ import 'pdl_colors.dart';
 /// couleur explicite le fait pour une raison nommée, pas par habitude.
 ///
 /// Inter est embarquée dans l'application (`pubspec.yaml`, `assets/fonts/`) :
-/// aucune police n'est téléchargée. La pile monospace passe par
-/// [TextStyle.fontFamilyFallback] : quatre usages ne justifient pas d'embarquer
-/// une seconde famille.
+/// aucune police n'est téléchargée. La pile monospace ([monoFallback]) nomme les
+/// polices du système : ses usages ne justifient pas d'embarquer une seconde
+/// famille.
 @immutable
 class PdlTypography extends ThemeExtension<PdlTypography> {
   const PdlTypography({
@@ -178,9 +178,12 @@ class PdlTypography extends ThemeExtension<PdlTypography> {
     );
 
     // La pile mono ne passe PAS par [root] : c'est le seul rôle qui échappe à
-    // Inter.
+    // Inter. La famille est écrite en clair et pas seulement en repli : un repli
+    // ne sert qu'aux glyphes absents de la famille héritée, donc sous un texte
+    // en Inter c'est Inter qui s'affichait (docs/LEDGER_*.md MOB-284).
     TextStyle mono(double size, {Color? color, double? height, double? ls}) =>
         TextStyle(
+          fontFamily: monoFallback.first,
           fontFamilyFallback: monoFallback,
           fontSize: size,
           fontWeight: FontWeight.w400,
