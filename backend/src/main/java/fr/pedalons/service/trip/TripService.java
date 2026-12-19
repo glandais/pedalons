@@ -67,12 +67,14 @@ import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.ObjectMapper;
 
@@ -259,8 +261,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     ZoneId zone = tripZone(team, parts, route);
 
     Trip trip =
-        new Trip(
-            creator, team, request.dateTime().toInstant(zone), request.name(), slug, visibility);
+        new Trip(creator, team, departure(request, parts, zone), request.name(), slug, visibility);
     trip.setTimezone(zone.getId());
     trip.setRoute(route);
     trip.setStatus(request.status());
@@ -366,6 +367,20 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
         .orElse(EventTimezoneResolver.teamZone(team));
   }
 
+  /**
+   * The trip leaves with the earliest of its stages, whatever the order of the list and whatever
+   * date the request gives the trip (docs/LEDGER_*.md API-264): the trip's page, its calendar event
+   * and the agenda read this date, and a client that moves a stage alone must not make them
+   * contradict it. Nothing is refused. Without stages, the date of the request.
+   */
+  private static Instant departure(TripRequest request, List<StageParts> parts, ZoneId zone) {
+    List<StageRequest> stages = request.stages();
+    return IntStream.range(0, stages.size())
+        .mapToObj(i -> stages.get(i).dateTime().toInstant(parts.get(i).zone()))
+        .min(Comparator.naturalOrder())
+        .orElseGet(() -> request.dateTime().toInstant(zone));
+  }
+
   private void setStageProperties(
       Trip trip, TripStage stage, StageRequest stageRequest, StageParts parts, int sortOrder) {
     stage.setTrip(trip);
@@ -451,7 +466,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     List<StageParts> parts = stageParts(routes, team, request.stages(), route);
     ZoneId zone = tripZone(team, parts, route);
     trip.setTimezone(zone.getId());
-    trip.setDateTime(request.dateTime().toInstant(zone));
+    trip.setDateTime(departure(request, parts, zone));
     if (request.status() == Status.DRAFT) {
       trip.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
     } else {

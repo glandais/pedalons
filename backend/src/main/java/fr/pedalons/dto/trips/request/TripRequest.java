@@ -26,7 +26,8 @@ public record TripRequest(
     @Schema(
             description =
                 "Trip start date/time: a wall time without offset, read in the trip's zone (first"
-                    + " stage, else route, else team).",
+                    + " stage, else route, else team). With stages it is not read: the trip leaves"
+                    + " with the earliest of them, whatever their order.",
             required = true)
         EventDateTime dateTime,
     @Schema(description = "Trip status", required = true) Status status,

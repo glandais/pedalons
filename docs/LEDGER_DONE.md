@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **985 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
+Index des **986 entrées livrées**, et des 54 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -612,6 +612,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-267`](ledger/API/API-267.md) Supprimer un lieu utilisé par une sortie ou une étape échouait (erreur 500) — 2026-12-18
 - [x] [`API-266`](ledger/API/API-266.md) Petites vignettes de carte dans les tests backend et e2e — 2026-12-11
 - [x] [`API-265`](ledger/API/API-265.md) Vignettes de carte stockées telles que dessinées, sans repasser par imgproxy — 2026-12-10
+- [x] [`API-264`](ledger/API/API-264.md) Une étape datée avant le départ de son voyage — 2026-12-19
 - [x] [`API-262`](ledger/API/API-262.md) Hammerhead refuse (403) un PUT qui ne change pas le tracé : ligne de synchro en échec, renommage impossible — 2026-12-09
 - [x] [`API-261`](ledger/API/API-261.md) Styles de carte par langue : /api/config annonce les variantes de libellés de cycling-style — 2026-12-09
 - [x] [`API-260`](ledger/API/API-260.md) Canal de changements : changement de slug, purge et suppression d'aperçu n'émettent rien — 2026-12-09

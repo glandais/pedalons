@@ -18,7 +18,7 @@ mixin _$TripRequest {
 
 /// Trip name
  String get name;/// Trip media
- MediaDto get media;/// Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team).
+ MediaDto get media;/// Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). With stages it is not read: the trip leaves with the earliest of them, whatever their order.
  String get dateTime;/// Trip status
  String get status;/// Visibility level
  String get visibility;/// Trip stages to create
@@ -250,7 +250,7 @@ class _TripRequest implements TripRequest {
 @override final  String name;
 /// Trip media
 @override final  MediaDto media;
-/// Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team).
+/// Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). With stages it is not read: the trip leaves with the earliest of them, whatever their order.
 @override final  String dateTime;
 /// Trip status
 @override final  String status;

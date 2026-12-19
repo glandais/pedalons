@@ -10919,7 +10919,9 @@ components:
           $ref: "#/components/schemas/MediaDto"
         dateTime:
           description: "Trip start date/time: a wall time without offset, read in\
-            \ the trip's zone (first stage, else route, else team)."
+            \ the trip's zone (first stage, else route, else team). With stages it\
+            \ is not read: the trip leaves with the earliest of them, whatever their\
+            \ order."
           $ref: "#/components/schemas/EventDateTime"
           type: string
         status:
@@ -27930,7 +27932,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.14.0
+  version: 21.14.1
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

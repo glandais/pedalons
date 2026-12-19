@@ -17,7 +17,7 @@ export interface TripRequest {
   name: string
   /** Trip media */
   media: MediaDto
-  /** Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). */
+  /** Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). With stages it is not read: the trip leaves with the earliest of them, whatever their order. */
   dateTime: EventDateTime
   /** Trip status */
   status: Status

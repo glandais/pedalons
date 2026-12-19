@@ -23,7 +23,7 @@ abstract class TripRequest with _$TripRequest {
     /// Trip media
     required MediaDto media,
 
-    /// Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team).
+    /// Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). With stages it is not read: the trip leaves with the earliest of them, whatever their order.
     required String dateTime,
 
     /// Trip status

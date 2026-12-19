@@ -173,4 +173,92 @@ class TripTimezoneTest extends AbstractResourceTest {
     assertEquals(
         "Europe/Paris", dataService.getTimezone(TsidUtils.toLong(trip.getString("stages[0].id"))));
   }
+
+  // ==================== The departure follows the stages (docs/LEDGER_*.md API-264)
+  // ====================
+
+  private JsonPath update(String slug, TripRequest request) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(request)
+        .when()
+        .put("/api/teams/" + team1Slug + "/trips/" + slug)
+        .then()
+        .statusCode(200)
+        .extract()
+        .jsonPath();
+  }
+
+  /** The case seen in production: a trip dated Monday, whose stages start on Saturday. */
+  @Test
+  void aStageBeforeTheTrip_bringsTheDepartureBack() {
+    JsonPath trip =
+        create(
+            trip(
+                "2030-06-03T09:00:00",
+                null,
+                List.of(
+                    stage("J1", "2030-06-01T08:00:00", null, null),
+                    stage("J2", "2030-06-02T08:00:00", null, null))));
+
+    assertEquals("2030-06-01T06:00:00Z", trip.getString("dateTime"));
+  }
+
+  @Test
+  void aTripDatedBeforeItsStages_leavesWithTheFirst() {
+    JsonPath trip =
+        create(
+            trip(
+                "2030-05-20T09:00:00",
+                null,
+                List.of(stage("J1", "2030-06-01T08:00:00", null, null))));
+
+    assertEquals("2030-06-01T06:00:00Z", trip.getString("dateTime"));
+  }
+
+  /** The earliest by its instant, not the first of the list nor the smallest wall time. */
+  @Test
+  void theEarliestStageIsAnInstant_notAPlaceInTheList() {
+    Route paris = routeAt("Paris", 48.85, 2.35);
+    JsonPath trip =
+        create(
+            trip(
+                "2030-06-02T07:00:00",
+                null,
+                List.of(
+                    stage("Paris", "2030-06-02T07:00:00", null, paris.getSlug()),
+                    stage("Tokyo", "2030-06-02T08:00:00", tokyo, null))));
+
+    // 08:00 in Tokyo is before 07:00 in Paris the same day.
+    assertEquals("2030-06-01T23:00:00Z", trip.getString("dateTime"));
+    assertEquals("Europe/Paris", trip.getString("timezone"));
+  }
+
+  @Test
+  void anUpdate_followsTheStages_andReadsTheRequestOnceTheyAreGone() {
+    String slug =
+        create(
+                trip(
+                    "2030-06-01T08:00:00",
+                    null,
+                    List.of(
+                        stage("J1", "2030-06-01T08:00:00", null, null),
+                        stage("J2", "2030-06-02T08:00:00", null, null))))
+            .getString("slug");
+
+    // J1 dropped: the trip leaves with the stage that remains.
+    JsonPath withoutJ1 =
+        update(
+            slug,
+            trip(
+                "2030-06-01T08:00:00",
+                null,
+                List.of(stage("J2", "2030-06-02T08:00:00", null, null))));
+    assertEquals("2030-06-02T06:00:00Z", withoutJ1.getString("dateTime"));
+
+    JsonPath bare = update(slug, trip("2030-07-01T10:00:00", null, List.of()));
+    assertEquals("2030-07-01T08:00:00Z", bare.getString("dateTime"));
+  }
 }

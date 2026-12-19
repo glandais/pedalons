@@ -372,7 +372,7 @@ export const CreateTripBody = zod
     dateTime: zod
       .string()
       .describe(
-        "Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team)."
+        "Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). With stages it is not read: the trip leaves with the earliest of them, whatever their order."
       ),
     status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Trip status'),
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
@@ -2844,7 +2844,7 @@ export const UpdateTripBody = zod
     dateTime: zod
       .string()
       .describe(
-        "Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team)."
+        "Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). With stages it is not read: the trip leaves with the earliest of them, whatever their order."
       ),
     status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Trip status'),
     visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
