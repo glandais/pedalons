@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **162 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **169 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -66,6 +66,10 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes (S) · *recette*
 
+### Feuille de voyage : plan du 2026-12-19
+
+- [ ] **P3** [`MOB-281`](ledger/MOB/MOB-281.md) Éditeur de voyage de l'app : les étapes suivent le départ, constats sur les dates (M)
+
 ### Modules d'une équipe : audit du 15 décembre 2026
 
 - [ ] **P2** [`MOB-257`](ledger/MOB/MOB-257.md) La fiche d'équipe n'est jamais relue : un module changé ailleurs reste affiché jusqu'au redémarrage (M) · *tests*
@@ -108,6 +112,13 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Feuille de sortie : plan du 2026-12-01
 
 - [ ] **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier » (L)
+
+### Feuille de voyage : plan du 2026-12-19
+
+- [ ] **P2** [`WEB-361`](ledger/WEB/WEB-361.md) Feuille de voyage, lot A : les étapes suivent le départ du voyage, constats sur les dates des étapes (M)
+- [ ] **P2** [`WEB-360`](ledger/WEB/WEB-360.md) Feuille de voyage, lot A : une page sans onglets, un bloc par étape, garde de sortie (L)
+- [ ] **P3** [`WEB-363`](ledger/WEB/WEB-363.md) Feuille de voyage, lot C : brouillon enregistré au fil de l'eau et « Publier » (M)
+- [ ] **P3** [`WEB-362`](ledger/WEB/WEB-362.md) Feuille de voyage, lot B : choisir ou créer le parcours d'une étape dans le panneau de la feuille de sortie (L)
 
 ### Modules d'une équipe : audit du 15 décembre 2026
 
@@ -192,6 +203,11 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-190`](ledger/API/API-190.md) Karoo : finir le filet de tests (S) · *recette*
 - [ ] **P2** [`API-189`](ledger/API/API-189.md) Karoo : l'étape Hammerhead ne rend jamais la main (S)
 - [ ] **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo) · *recette*
+
+### Feuille de voyage : plan du 2026-12-19
+
+- [ ] **P3** [`API-301`](ledger/API/API-301.md) Parcours créés pour un voyage : les marquer, comme ceux d'une sortie (S)
+- [ ] **P3** [`API-300`](ledger/API/API-300.md) Voyage : version exposée et refus d'un enregistrement sur une version dépassée (S)
 
 ### Garmin
 
