@@ -46,6 +46,21 @@ void testApp(
     E2eConfig.ensureLocalStack();
     await callback($, Modules($), ApiClients());
   });
+  _ignorePlatformSemantics();
+}
+
+/// Android can turn accessibility on as the first test of a run starts. Flutter then takes a
+/// semantics handle of its own, and the test, all its steps green, fails on « A SemanticsHandle was
+/// active at the end of the test ».
+///
+/// Patrol drops that callback too, but from inside the test, after Flutter has counted the handles:
+/// done here as soon as the test is declared, nothing falls in between (ledger `MOB-37`).
+void _ignorePlatformSemantics() {
+  TestWidgetsFlutterBinding
+          .instance
+          .platformDispatcher
+          .onSemanticsEnabledChanged =
+      () {};
 }
 
 /// A test that pins a defect of the app: it must fail today, for the documented [defect].
@@ -72,6 +87,7 @@ void testAppKnownDefect(
       'file.',
     );
   });
+  _ignorePlatformSemantics();
 }
 
 /// Mounts the app as a fresh install would find it: no session, no stored preference.

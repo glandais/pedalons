@@ -75,9 +75,11 @@ trois passages (50407714448, 50461863078 : 111 verts et 2 échecs, 50464983567 :
 
 Ouvert : à 320 points de large, l'écran de `user_timezone_test` déborde de 32 pixels, un petit défaut de l'app.
 
-Autre défaut vu ce jour-là : le premier test d'un lot peut échouer sur « A SemanticsHandle was active at the end of the
-test » (`account_deletion_test`, `ad_contact_delivery_failed_test`), toutes ses étapes vertes. Explication probable, non
-vérifiée : Android active l'accessibilité pendant ce premier test.
+**Le premier test d'un lot échoue parfois** sur « A SemanticsHandle was active at the end of the test », toutes ses
+étapes vertes (`account_deletion_test`, `ad_contact_delivery_failed_test`, puis `ad_author_test`, seul échec du passage
+50470025881 : 112 verts, 1 échec, 1 sauté). Lu dans le code : Android active l'accessibilité entre le moment où Flutter
+compte ses poignées et celui où Patrol neutralise ce rappel. `patrol_test/common.dart` le neutralise dès la déclaration
+du test. Non reproduit à la demande : plusieurs passages sans ce message le confirmeront.
 
 À regarder au premier passage complet :
 
