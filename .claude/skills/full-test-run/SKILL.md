@@ -71,7 +71,8 @@ scripts/e2e.sh up
 ```
 
 Depuis le Mac mini, la pile se construit et tourne sur optiplex (skill `pedalons-e2e-optiplex`) ; le
-tunnel ramène ses ports en local, les commandes de test ci-dessous ne changent pas :
+tunnel ramène ses ports en local, donc les commandes de test ci-dessous restent les mêmes, sauf
+`DOCKER_HOST` pour les e2e web (§3) :
 
 ```bash
 RECETTE_HOST=optiplex scripts/recette.sh build frontend   # / backend — même condition
@@ -81,10 +82,14 @@ RECETTE_HOST=optiplex scripts/recette.sh up
 ## 3. E2E web (Playwright)
 
 ```bash
-scripts/e2e.sh test > logs/e2e-web.log 2>&1               # poste Linux (16 threads) : 8 workers par défaut
-scripts/e2e.sh test --workers=3 > logs/e2e-web.log 2>&1   # Mac mini
+# Poste Linux (16 threads) : 8 workers par défaut
+scripts/e2e.sh test > logs/e2e-web.log 2>&1
+# Mac mini
+DOCKER_HOST=ssh://glandais@optiplex scripts/e2e.sh test --workers=3 > logs/e2e-web.log 2>&1
 ```
 
+- Mac mini : garder `DOCKER_HOST` aussi pour relancer un test seul. Des tests écrivent en base par
+  `docker exec` (`frontend/e2e/support/sql.ts`) ; sans lui ils visent le Docker du Mac et échouent.
 - Workers selon la machine : Mac mini `--workers=3`, voire 2 ; poste Linux, le défaut, ou
   `--workers=5` si la machine est chargée (mesures dans `frontend/e2e/README.md`).
 - Un test seul : `scripts/e2e.sh test <fichier> -g '<titre>'`.
