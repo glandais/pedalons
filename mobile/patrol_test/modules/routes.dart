@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/core/adaptive/navigation_destination.dart';
 import 'package:pedalons/core/pdl/pdl.dart' show PdlMapLegend;
@@ -172,15 +173,19 @@ final class Routes extends Module {
 
   /// The map's « Agrandir » → the fullscreen map.
   ///
-  /// Waited for until it takes a tap: a page that is still sliding in, over a first one of the same
-  /// route, leaves two buttons in the tree, and a tap on the covered one opens nothing.
+  /// Waited for until it takes a tap, the page being perhaps still sliding in, and brought up when
+  /// the map runs under the foot of a short screen.
   Future<void> openFullscreenMap() async {
-    final button = find.bySemanticsLabel('Agrandir').hitTestable();
+    final buttons = find.bySemanticsLabel('Agrandir');
+    final button = buttons.hitTestable();
     final deadline = DateTime.now().add(const Duration(seconds: 20));
     await $.pump(const Duration(milliseconds: 600));
     while (button.evaluate().isEmpty) {
       if (DateTime.now().isAfter(deadline)) {
         throw TestFailure('no « Agrandir » to tap on the map');
+      }
+      if (buttons.evaluate().isNotEmpty) {
+        await Scrollable.ensureVisible(buttons.evaluate().last, alignment: 0.5);
       }
       await $.pump(const Duration(milliseconds: 200));
     }

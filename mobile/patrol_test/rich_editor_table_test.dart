@@ -99,6 +99,11 @@ void main() {
 
       // Reopened: the page loads the saved table, one cell is changed, and the table written back
       // is the same, byte for byte, but for that cell — the `\|` neither lost nor doubled.
+      await modules.rideEditor.waitUntilRideIsReadAgain(
+        teamSlug,
+        rideSlug,
+        first,
+      );
       await openLink($, Paths.rideEdit(teamSlug, rideSlug));
       await modules.rideEditor.waitUntilShown();
       await modules.richEditor.openFromRideEditor();

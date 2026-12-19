@@ -16,9 +16,17 @@ abstract class Module {
   ///
   /// A screen still loading may have no list yet (a skeleton, an error): the list is waited for
   /// first, so that the scroll does not fail on a list that is about to be built.
+  ///
+  /// Patrol only drags down: on a page that fills up while it is dragged, the widget can end up
+  /// above the screen. It is then looked for on both sides.
   Future<PatrolFinder> scrolledTo(Key key) async {
     await _waitForVerticalList(key);
-    return $(key).scrollTo(view: _verticalScrollable.first);
+    try {
+      return await $(key).scrollTo(view: _verticalScrollable.first);
+    } on WaitUntilVisibleTimeoutException {
+      await scrolledFromEitherSide(key);
+      return $(key).scrollTo(view: _verticalScrollable.first);
+    }
   }
 
   Future<void> _waitForVerticalList(Key key) async {

@@ -59,11 +59,17 @@ app pour tous les tests, sans Patrol. HCPP est hors de cause : il exige Vulkan, 
 quatre lots vont au bout, émulateur vivant : 107 verts, 6 échecs, 1 sauté sur 114, de 13 à 18 minutes de tests par lot.
 La cause profonde du gel reste inconnue.
 
-Les six échecs venaient des tests, corrigés le 2026-12-19, à confirmer par un passage complet : `calendar`,
-`calendar_trip`, `route_retouch` et `team_reports` cherchaient un élément sorti de l'écran (l'encoche de l'émulateur y
-raccourcit les pages) ; `routes_visibility` lisait la liste pendant son rechargement ; `route_climbs` touchait
-« Agrandir » trop tôt, sur une page qui glissait encore. Le même jour, Gradle ne demande plus le moteur de Flutter à
-Maven Central, dont les refus (429) ont empêché trois lots de compiler (`mobile/android/build.gradle.kts`).
+Les échecs restants viennent surtout des tests, et changent d'un passage à l'autre. Corrigés le 2026-12-19, au fil de
+trois passages (50407714448, 50461863078 : 111 verts et 2 échecs, 50464983567 : lot 2 non compilé, 3 échecs ailleurs) :
+
+- **Un élément sorti d'un écran plus court** (l'encoche de l'émulateur y raccourcit les pages) : `calendar`,
+  `calendar_trip`, `route_retouch`, `team_reports`, `post_editor`, `ride_climbs`. `scrolledTo`
+  (`patrol_test/modules/module.dart`) cherche maintenant aussi vers le haut.
+- **Une lecture trop tôt** : `routes_visibility`, `route_climbs`, et `rich_editor_table`, qui montre un vrai défaut de
+  l'app (`MOB-279`).
+- **Maven Central** refuse des téléchargements aux adresses de GitHub (429) : au moins un lot non compilé dans quatre
+  passages. Gradle ne lui demande plus le moteur de Flutter (`mobile/android/build.gradle.kts`), et le workflow lit la
+  copie de Maven Central tenue par Google (`mobile/tool/maven_mirror.init.gradle`).
 
 À faire : un passage complet vert, puis **remettre le passage de nuit**, suspendu en attendant.
 

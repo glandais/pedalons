@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart' show ValueKey;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart' show Practice;
 import 'package:pedalons/features/rides/presentation/widgets/editor/ride_group_editor.dart'
     show EditorClearButton;
+import 'package:pedalons/app.dart';
+import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 
 import 'module.dart';
 
@@ -150,6 +153,28 @@ final class RideEditor extends Module {
   Future<void> openEditor() async {
     await $(keys.rideManage.editButton).tap();
     await waitUntilShown();
+  }
+
+  /// Waits until the app holds the ride as just saved, its text being [markdown]. The editor opened
+  /// before that fills itself with the version it replaced, and keeps it (ledger `MOB-279`).
+  Future<void> waitUntilRideIsReadAgain(
+    String teamSlug,
+    String rideSlug,
+    String markdown,
+  ) async {
+    final container = ProviderScope.containerOf(
+      $.tester.element(find.byType(PedalonsApp)),
+    );
+    final ride = rideDetailProvider(
+      RideKey(teamSlug: teamSlug, rideSlug: rideSlug),
+    );
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (container.read(ride).value?.media.markdown != markdown) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('the app never read the saved ride again');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
   }
 
   /// Publishes a draft from the « Gérer la sortie » menu.

@@ -1,0 +1,18 @@
+// CI only (.github/workflows/patrol.yml copies it to ~/.gradle/init.d): reads Maven Central from
+// Google's copy of it. Central answers 429 to GitHub's shared addresses often enough to
+// cost whole shards (docs/LEDGER_*.md MOB-37). Every other repository is left as it is.
+def redirect = { repository ->
+    if (repository instanceof MavenArtifactRepository && repository.url.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
+        repository.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+    }
+}
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories.configureEach(redirect)
+    settings.dependencyResolutionManagement.repositories.configureEach(redirect)
+}
+
+allprojects {
+    buildscript.repositories.configureEach(redirect)
+    repositories.configureEach(redirect)
+}

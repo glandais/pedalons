@@ -146,6 +146,9 @@ jobs:
         with:
           cache-read-only: true
 
+      - name: Read Maven Central from Google's mirror
+        run: install -D -m 644 mobile/tool/maven_mirror.init.gradle ~/.gradle/init.d/maven_mirror.init.gradle
+
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
