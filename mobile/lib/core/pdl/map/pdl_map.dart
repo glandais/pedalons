@@ -226,6 +226,17 @@ class PdlMap extends StatefulWidget {
   /// le journal joint à un signalement.
   static void Function(String message)? errorSink;
 
+  /// Remet un échec de dessin de la carte (couche, repère non posé) à
+  /// [errorSink], ou à `debugPrint` sans lui.
+  static void reportFailure(String message) {
+    final void Function(String)? sink = errorSink;
+    if (sink == null) {
+      debugPrint('PdlMap: $message');
+    } else {
+      sink(message);
+    }
+  }
+
   /// Remet une erreur de MapLibre à [errorSink], ou à `debugPrint` sans lui.
   @visibleForTesting
   static void reportError(MapEventError event) {

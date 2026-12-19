@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **993 entrées livrées**, et des 55 entrées encore ouvertes dont une part l'est.
+Index des **994 entrées livrées**, et des 55 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1032,6 +1032,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## AUD — Suivi de l'audit d'infrastructure de février
 
+- [x] [`AUD-35`](ledger/AUD/AUD-35.md) `debugPrint` restants dans le code livré de l'app — 2026-12-19
 - [x] [`AUD-34`](ledger/AUD/AUD-34.md) Un seul rafraîchissement du jeton — 2026-11-13
 - [x] [`AUD-32`](ledger/AUD/AUD-32.md) `navigation-compose` retiré — 2026-09-30
 - [x] [`AUD-31`](ledger/AUD/AUD-31.md) Le Makefile Garmin ne nomme plus de version du SDK — 2026-09-30

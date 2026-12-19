@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/config/paths.dart';
+import 'package:pedalons/core/logging/app_log.dart';
 import 'package:pedalons/core/pdl/pdl_banner.dart';
 import 'package:pedalons/core/pdl/pdl_image_viewer.dart';
 import 'package:pedalons/core/pdl/pdl_markdown_body.dart';
@@ -69,6 +70,28 @@ void main() {
 
       debugLinkOpener = (Uri url) async => throw PlatformException(code: 'x');
       expect(await openExternally(Uri.parse('myapp://cb?code=c')), isFalse);
+    });
+
+    test('le refus laisse une trace au journal, sans l\'URL', () async {
+      final int before = AppLog.instance.entries.length;
+      debugLinkOpener = (Uri url) async => throw PlatformException(code: 'x');
+      await openExternally(Uri.parse('myapp://cb?code=s3cr3t'));
+
+      final List<AppLogEntry> added = AppLog.instance.entries.sublist(before);
+      expect(added, hasLength(1));
+      expect(added.single.source, 'link');
+      expect(added.single.message, isNot(contains('s3cr3t')));
+    });
+
+    test('openWebPage : le refus est journalisé sans query string', () async {
+      final int before = AppLog.instance.entries.length;
+      debugLinkOpener = (Uri url) async =>
+          throw Exception('échec https://x.fr/a?token=s3cr3t');
+      expect(await openWebPage('/equipes/x'), isFalse);
+
+      final List<AppLogEntry> added = AppLog.instance.entries.sublist(before);
+      expect(added, hasLength(1));
+      expect(added.single.message, isNot(contains('s3cr3t')));
     });
   });
 

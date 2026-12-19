@@ -10,6 +10,7 @@ import '../../geo/polyline_index.dart';
 import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_tokens.dart';
 import 'pdl_hillshade_placement.dart';
+import 'pdl_map.dart';
 import 'pdl_map_camera.dart';
 import 'pdl_mass_layer.dart';
 import 'pdl_route_arrow.dart';
@@ -1051,7 +1052,7 @@ class PdlMapController extends ChangeNotifier {
         ),
       );
     } catch (error) {
-      debugPrint('Mass layer not drawn: $error');
+      PdlMap.reportFailure('Mass layer not drawn: $error');
     }
   }
 
@@ -1279,7 +1280,7 @@ class PdlMapController extends ChangeNotifier {
         pdlRouteArrowLayer(id: _arrowsLayerId, sourceId: _arrowsSourceId),
       );
     } catch (error) {
-      debugPrint('Route arrows not drawn: $error');
+      PdlMap.reportFailure('Route arrows not drawn: $error');
     }
   }
 
@@ -1397,7 +1398,7 @@ class PdlMapController extends ChangeNotifier {
         ),
       );
     } catch (error) {
-      debugPrint('Waypoints not drawn: $error');
+      PdlMap.reportFailure('Waypoints not drawn: $error');
     }
   }
 
@@ -1444,7 +1445,7 @@ class PdlMapController extends ChangeNotifier {
         belowLayerId: '$_cursorSourceId-dot',
       );
     } catch (error) {
-      debugPrint('Waypoint names not drawn: $error');
+      PdlMap.reportFailure('Waypoint names not drawn: $error');
     }
   }
 
@@ -1604,7 +1605,7 @@ class PdlMapController extends ChangeNotifier {
         await m.moveCamera(update);
       }
     } catch (error) {
-      debugPrint('Waypoint not revealed: $error');
+      PdlMap.reportFailure('Waypoint not revealed: $error');
     }
   }
 
@@ -1634,7 +1635,7 @@ class PdlMapController extends ChangeNotifier {
         await m.moveCamera(update);
       }
     } catch (error) {
-      debugPrint('Point not revealed: $error');
+      PdlMap.reportFailure('Point not revealed: $error');
     }
   }
 

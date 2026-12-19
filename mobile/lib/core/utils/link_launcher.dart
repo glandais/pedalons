@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/app_config.dart';
 import '../../config/paths.dart';
+import '../logging/app_log.dart';
 import '../pdl/pdl_banner.dart';
 import '../pdl/pdl_button.dart';
 import '../theme/pdl_icons.dart';
@@ -318,11 +319,15 @@ Future<LinkOutcome> openLink(BuildContext context, String href) async {
   bool opened = false;
   try {
     opened = await (debugLinkOpener ?? _launchExternally)(uri);
-  } on Object catch (error, stack) {
+  } on Object catch (error) {
     // Un schéma non déclaré lève plutôt qu'il ne renvoie `false` : les deux
     // aboutissent au même bandeau, mais la trace nomme la cause.
-    debugPrint('openLink: $uri refusé par le système (${error.runtimeType})');
-    debugPrintStack(stackTrace: stack, maxFrames: 6);
+    AppLog.instance.warn(
+      'link',
+      sanitizeLogText(
+        'openLink: $uri refusé par le système (${error.runtimeType})',
+      ),
+    );
   }
 
   if (!opened) {
@@ -343,7 +348,11 @@ Future<bool> openExternally(Uri url) async {
   try {
     return await (debugLinkOpener ?? _launchExternally)(url);
   } on Object catch (error) {
-    debugPrint('openExternally: refusé par le système (${error.runtimeType})');
+    // Jamais l'URL : elle porte un code d'autorisation.
+    AppLog.instance.warn(
+      'link',
+      'openExternally: refusé par le système (${error.runtimeType})',
+    );
     return false;
   }
 }
@@ -369,7 +378,10 @@ Future<bool> openWebPage(String path) async {
   try {
     return await (debugLinkOpener ?? _launchInBrowser)(url);
   } on Object catch (error) {
-    debugPrint('openWebPage: $url refusé par le système ($error)');
+    AppLog.instance.warn(
+      'link',
+      sanitizeLogText('openWebPage: $url refusé par le système ($error)'),
+    );
     return false;
   }
 }
