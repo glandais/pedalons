@@ -105,7 +105,12 @@ class BiketeamMigrationResourceTest extends AbstractResourceTest {
     preview(old.token(), null).statusCode(400).body("code", equalTo("BIKETEAM_REQUEST_EXPIRED"));
 
     BiketeamTestTokens.Request req = BiketeamTestTokens.request("n-peloton");
-    String forged = req.token().substring(0, req.token().length() - 2) + "AA";
+    // The signature's first character: every bit of it counts, unlike its last ones, where a fixed
+    // replacement leaves one signature in 256 unchanged.
+    int signature = req.token().lastIndexOf('.') + 1;
+    char other = req.token().charAt(signature) == 'A' ? 'B' : 'A';
+    String forged =
+        req.token().substring(0, signature) + other + req.token().substring(signature + 1);
     preview(forged, null).statusCode(400).body("code", equalTo("BIKETEAM_REQUEST_INVALID"));
   }
 
