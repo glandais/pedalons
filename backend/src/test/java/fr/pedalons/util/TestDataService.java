@@ -888,6 +888,12 @@ public class TestDataService {
     return storedLong("created_for_ride_id", route);
   }
 
+  /** The stored {@code created_for_trip_id} of the route, null when none. */
+  @Transactional
+  public @Nullable Long storedCreatedForTripId(Route route) {
+    return storedLong("created_for_trip_id", route);
+  }
+
   /** The stored {@code shared_with_parent_m} of the route, null when none. */
   @Transactional
   public @Nullable Float storedSharedWithParentM(Route route) {

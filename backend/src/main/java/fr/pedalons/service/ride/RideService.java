@@ -537,7 +537,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   /**
    * Marks the routes the caller made for this ride from the ride sheet (docs/LEDGER_*.md API-246):
    * those of {@code createdRouteSlugs} that one of the groups names, that the caller created and
-   * that are made for no ride yet. Any other slug is ignored. {@code routes} are already loaded
+   * that are made for no ride nor trip yet. Any other slug is ignored. {@code routes} are already loaded
    * (team only, visible to the caller), so this reads nothing and writes once, natively: the
    * route's version and {@code updated_at} stay as they are, and a first link is never rewritten.
    */
@@ -552,7 +552,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
             .distinct()
             .map(routes::get)
             .filter(Objects::nonNull)
-            .filter(r -> r.getCreatedForRideId() == null)
+            .filter(r -> r.getCreatedForRideId() == null && r.getCreatedForTripId() == null)
             .filter(r -> r.getCreatedBy().getId().equals(caller.getId()))
             .toList();
     if (toMark.isEmpty()) {

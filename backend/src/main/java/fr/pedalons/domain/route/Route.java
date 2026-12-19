@@ -114,6 +114,13 @@ public class Route extends TeamEntity {
   @Column(name = "created_for_ride_id", updatable = false)
   private @Nullable Long createdForRideId;
 
+  /**
+   * The trip this route was made for in the trip sheet (docs/LEDGER_*.md API-301), under the same
+   * rules; a route is made for a ride or for a trip, never both.
+   */
+  @Column(name = "created_for_trip_id", updatable = false)
+  private @Nullable Long createdForTripId;
+
   // Ordered: the distances of the waypoints are cumulated over the tracks in this order
   // (docs/LEDGER_*.md WEB-100, C3c)
   @OneToMany(mappedBy = "route", cascade = CascadeType.ALL, orphanRemoval = true)

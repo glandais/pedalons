@@ -53,6 +53,7 @@ _RouteDetailDto _$RouteDetailDtoFromJson(
       ? null
       : RouteLineageDto.fromJson(json['derivedFrom'] as Map<String, dynamic>),
   createdForRideId: json['createdForRideId'] as String?,
+  createdForTripId: json['createdForTripId'] as String?,
 );
 
 Map<String, dynamic> _$RouteDetailDtoToJson(
@@ -84,4 +85,5 @@ Map<String, dynamic> _$RouteDetailDtoToJson(
   'excludedFromGenerator': instance.excludedFromGenerator,
   'derivedFrom': instance.derivedFrom?.toJson(),
   'createdForRideId': instance.createdForRideId,
+  'createdForTripId': instance.createdForTripId,
 };

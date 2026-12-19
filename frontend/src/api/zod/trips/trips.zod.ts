@@ -22,6 +22,11 @@ export const createTripBodyStagesItemAverageSpeedExclusiveMin = 0
 
 export const createTripBodyStagesItemMediaMarkdownMax = 100000
 
+export const createTripBodyCreatedRouteSlugsItemMax = 200
+
+export const createTripBodyCreatedRouteSlugsItemRegExp = new RegExp('\\S')
+export const createTripBodyCreatedRouteSlugsMax = 50
+
 export const CreateTripBody = zod
   .object({
     name: zod
@@ -764,6 +769,18 @@ export const CreateTripBody = zod
       .optional()
       .describe(
         "When the trip is not TEAM and uses TEAM routes (its own, its stages'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before."
+      ),
+    createdRouteSlugs: zod
+      .array(
+        zod
+          .string()
+          .max(createTripBodyCreatedRouteSlugsItemMax)
+          .regex(createTripBodyCreatedRouteSlugsItemRegExp)
+      )
+      .max(createTripBodyCreatedRouteSlugsMax)
+      .optional()
+      .describe(
+        "Routes the caller made for this trip from the trip sheet. Each one that this request names (its own route, its stages'), that was created by the caller and that is made for no ride nor trip yet is marked as made for this trip (RouteDto.createdForTripId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
       ),
   })
   .describe('Trip request')
@@ -1787,6 +1804,12 @@ export const CreateTripResponse = zod
                   .describe(
                     "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
                   ),
+                createdForTripId: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'ID (TSID) of the trip this route was made for in the trip sheet (TripRequest.createdRouteSlugs), under the same rules as createdForRideId. A route is made for a ride or for a trip, never both.'
+                  ),
               })
               .optional()
               .describe('Route'),
@@ -2493,6 +2516,11 @@ export const updateTripBodyStagesItemNameRegExp = new RegExp('\\S')
 export const updateTripBodyStagesItemAverageSpeedExclusiveMin = 0
 
 export const updateTripBodyStagesItemMediaMarkdownMax = 100000
+
+export const updateTripBodyCreatedRouteSlugsItemMax = 200
+
+export const updateTripBodyCreatedRouteSlugsItemRegExp = new RegExp('\\S')
+export const updateTripBodyCreatedRouteSlugsMax = 50
 
 export const UpdateTripBody = zod
   .object({
@@ -3236,6 +3264,18 @@ export const UpdateTripBody = zod
       .optional()
       .describe(
         "When the trip is not TEAM and uses TEAM routes (its own, its stages'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before."
+      ),
+    createdRouteSlugs: zod
+      .array(
+        zod
+          .string()
+          .max(updateTripBodyCreatedRouteSlugsItemMax)
+          .regex(updateTripBodyCreatedRouteSlugsItemRegExp)
+      )
+      .max(updateTripBodyCreatedRouteSlugsMax)
+      .optional()
+      .describe(
+        "Routes the caller made for this trip from the trip sheet. Each one that this request names (its own route, its stages'), that was created by the caller and that is made for no ride nor trip yet is marked as made for this trip (RouteDto.createdForTripId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
       ),
   })
   .describe('Trip request')
@@ -4258,6 +4298,12 @@ export const UpdateTripResponse = zod
                   .optional()
                   .describe(
                     "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
+                  ),
+                createdForTripId: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'ID (TSID) of the trip this route was made for in the trip sheet (TripRequest.createdRouteSlugs), under the same rules as createdForRideId. A route is made for a ride or for a trip, never both.'
                   ),
               })
               .optional()
@@ -5970,6 +6016,12 @@ export const GetTripResponse = zod
                   .optional()
                   .describe(
                     "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
+                  ),
+                createdForTripId: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'ID (TSID) of the trip this route was made for in the trip sheet (TripRequest.createdRouteSlugs), under the same rules as createdForRideId. A route is made for a ride or for a trip, never both.'
                   ),
               })
               .optional()
@@ -7799,6 +7851,12 @@ export const ChangeTripSlugResponse = zod
                   .describe(
                     "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
                   ),
+                createdForTripId: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'ID (TSID) of the trip this route was made for in the trip sheet (TripRequest.createdRouteSlugs), under the same rules as createdForRideId. A route is made for a ride or for a trip, never both.'
+                  ),
               })
               .optional()
               .describe('Route'),
@@ -9517,6 +9575,12 @@ export const ChangeTripStatusResponse = zod
                   .describe(
                     "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
                   ),
+                createdForTripId: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'ID (TSID) of the trip this route was made for in the trip sheet (TripRequest.createdRouteSlugs), under the same rules as createdForRideId. A route is made for a ride or for a trip, never both.'
+                  ),
               })
               .optional()
               .describe('Route'),
@@ -11228,6 +11292,12 @@ export const UndeleteTripResponse = zod
                   .optional()
                   .describe(
                     "ID (TSID) of the ride this route was made for in the ride sheet (RideRequest.createdRouteSlugs). Kept when the route is later used elsewhere or removed from that ride. Absent when made for none, when that ride was purged, for anyone who is not a member of the route's team (like createdBy), and in responses that do not report it (a trip stage's route)."
+                  ),
+                createdForTripId: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'ID (TSID) of the trip this route was made for in the trip sheet (TripRequest.createdRouteSlugs), under the same rules as createdForRideId. A route is made for a ride or for a trip, never both.'
                   ),
               })
               .optional()

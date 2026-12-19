@@ -56,7 +56,17 @@ public record TripRequest(
                     + " refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it"
                     + " raises those routes to PUBLIC_UNLISTED in the same transaction, then saves."
                     + " Omitted or false: refused as before.")
-        Boolean alignVisibility)
+        Boolean alignVisibility,
+    @Nullable
+        @Schema(
+            description =
+                "Routes the caller made for this trip from the trip sheet. Each one that this"
+                    + " request names (its own route, its stages'), that was created by the caller"
+                    + " and that is made for no ride nor trip yet is marked as made for this trip"
+                    + " (RouteDto.createdForTripId), once and for good. Any other is ignored,"
+                    + " without error. Omitted or empty: nothing. At most 50.")
+        @Size(max = 50)
+        List<@NotBlank @Size(max = 200) String> createdRouteSlugs)
     implements WithVisibility {
 
   /** Without the alignment: the shape this record had before docs/LEDGER_*.md API-176, lot 3. */
@@ -70,7 +80,44 @@ public record TripRequest(
       @Nullable EventDateTime publishAt,
       List<StageRequest> stages,
       @Nullable List<String> tagIds) {
-    this(name, media, dateTime, status, visibility, routeSlug, publishAt, stages, tagIds, null);
+    this(
+        name,
+        media,
+        dateTime,
+        status,
+        visibility,
+        routeSlug,
+        publishAt,
+        stages,
+        tagIds,
+        null,
+        null);
+  }
+
+  /** Without the routes made for the trip: the shape this record had before API-301. */
+  public TripRequest(
+      String name,
+      MediaDto media,
+      EventDateTime dateTime,
+      Status status,
+      Visibility visibility,
+      @Nullable String routeSlug,
+      @Nullable EventDateTime publishAt,
+      List<StageRequest> stages,
+      @Nullable List<String> tagIds,
+      @Nullable Boolean alignVisibility) {
+    this(
+        name,
+        media,
+        dateTime,
+        status,
+        visibility,
+        routeSlug,
+        publishAt,
+        stages,
+        tagIds,
+        alignVisibility,
+        null);
   }
 
   /** Whether the TEAM routes of the trip are to be raised rather than refused (API-176). */

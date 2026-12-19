@@ -155,7 +155,14 @@ public record RouteDto(
                     + " ride was purged, for anyone who is not a member of the route's team (like"
                     + " createdBy), and in responses that do not report it (a trip stage's"
                     + " route).")
-        String createdForRideId) {
+        String createdForRideId,
+    @Nullable
+        @Schema(
+            description =
+                "ID (TSID) of the trip this route was made for in the trip sheet"
+                    + " (TripRequest.createdRouteSlugs), under the same rules as createdForRideId."
+                    + " A route is made for a ride or for a trip, never both.")
+        String createdForTripId) {
 
   public static RouteDto from(
       Route route,
@@ -261,6 +268,9 @@ public record RouteDto(
         lineages.forRoute(route.getId()),
         seesMembers && route.getCreatedForRideId() != null
             ? TsidUtils.toString(route.getCreatedForRideId())
+            : null,
+        seesMembers && route.getCreatedForTripId() != null
+            ? TsidUtils.toString(route.getCreatedForTripId())
             : null);
   }
 }

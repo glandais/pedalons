@@ -429,9 +429,28 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
             update team_entities
                set created_for_ride_id = :ride
              where id in (:ids) and team_id = :team and entity_type = 2
-               and created_for_ride_id is null
+               and created_for_ride_id is null and created_for_trip_id is null
             """)
         .setParameter("ride", rideId)
+        .setParameter("team", teamId)
+        .setParameter("ids", ids)
+        .execute();
+  }
+
+  /** The same for a trip (docs/LEDGER_*.md API-301): a route made for a ride or a trip keeps it. */
+  public int markCreatedForTrip(Long tripId, Long teamId, Collection<Long> ids) {
+    if (ids.isEmpty()) {
+      return 0;
+    }
+    return getEntityManager()
+        .createNativeStatement(
+            """
+            update team_entities
+               set created_for_trip_id = :trip
+             where id in (:ids) and team_id = :team and entity_type = 2
+               and created_for_ride_id is null and created_for_trip_id is null
+            """)
+        .setParameter("trip", tripId)
         .setParameter("team", teamId)
         .setParameter("ids", ids)
         .execute();

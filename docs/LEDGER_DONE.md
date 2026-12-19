@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **995 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
+Index des **996 entrées livrées**, et des 56 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -600,6 +600,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-301`](ledger/API/API-301.md) Parcours créés pour un voyage : les marquer, comme ceux d'une sortie — 2026-12-19
 - [x] [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme — 2026-12-19
 - [x] [`API-293`](ledger/API/API-293.md) Voyage publié à l'heure programmée : ses étapes restaient en brouillon — 2026-12-18
 - [x] [`API-292`](ledger/API/API-292.md) Annonces : seule la personne qui a écrit une annonce la dépublie — 2026-12-18

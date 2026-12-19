@@ -46,6 +46,9 @@ abstract class TripRequest with _$TripRequest {
 
     /// When the trip is not TEAM and uses TEAM routes (its own, its stages'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before.
     bool? alignVisibility,
+
+    /// Routes the caller made for this trip from the trip sheet. Each one that this request names (its own route, its stages'), that was created by the caller and that is made for no ride nor trip yet is marked as made for this trip (RouteDto.createdForTripId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50.
+    List<String>? createdRouteSlugs,
   }) = _TripRequest;
 
   factory TripRequest.fromJson(Map<String, Object?> json) =>

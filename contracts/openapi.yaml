@@ -7856,6 +7856,11 @@ components:
             \ when that ride was purged, for anyone who is not a member of the route's\
             \ team (like createdBy), and in responses that do not report it (a trip\
             \ stage's route)."
+        createdForTripId:
+          type: string
+          description: "ID (TSID) of the trip this route was made for in the trip\
+            \ sheet (TripRequest.createdRouteSlugs), under the same rules as createdForRideId.\
+            \ A route is made for a ride or for a trip, never both."
     RouteDto:
       type: object
       description: Route summary data
@@ -8059,6 +8064,11 @@ components:
             \ when that ride was purged, for anyone who is not a member of the route's\
             \ team (like createdBy), and in responses that do not report it (a trip\
             \ stage's route)."
+        createdForTripId:
+          type: string
+          description: "ID (TSID) of the trip this route was made for in the trip\
+            \ sheet (TripRequest.createdRouteSlugs), under the same rules as createdForRideId.\
+            \ A route is made for a ride or for a trip, never both."
     RouteDuplicateRequest:
       description: Route duplication request
       type: object
@@ -10959,6 +10969,19 @@ components:
             \ stages'), the save is refused with INCOMPATIBLE_VISIBILITY, listing\
             \ them. Replayed with true, it raises those routes to PUBLIC_UNLISTED\
             \ in the same transaction, then saves. Omitted or false: refused as before."
+        createdRouteSlugs:
+          type: array
+          items:
+            type: string
+            pattern: \S
+            maxLength: 200
+          description: "Routes the caller made for this trip from the trip sheet.\
+            \ Each one that this request names (its own route, its stages'), that\
+            \ was created by the caller and that is made for no ride nor trip yet\
+            \ is marked as made for this trip (RouteDto.createdForTripId), once and\
+            \ for good. Any other is ignored, without error. Omitted or empty: nothing.\
+            \ At most 50."
+          maxItems: 50
     TripStageDto:
       type: object
       description: Trip stage information
@@ -27932,7 +27955,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.14.1
+  version: 21.15.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

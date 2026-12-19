@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **158 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **157 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -197,7 +197,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Feuille de voyage : plan du 2026-12-19
 
-- [ ] **P3** [`API-301`](ledger/API/API-301.md) Parcours créés pour un voyage : les marquer, comme ceux d'une sortie (S)
 - [ ] **P3** [`API-300`](ledger/API/API-300.md) Voyage : version exposée et refus d'un enregistrement sur une version dépassée (S)
 
 ### Garmin

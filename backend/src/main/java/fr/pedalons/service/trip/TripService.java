@@ -35,6 +35,7 @@ import fr.pedalons.infrastructure.exception.*;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway;
 import fr.pedalons.repository.common.BaseRepository;
 import fr.pedalons.repository.place.PlaceRepository;
+import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.repository.trip.TripParticipationRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.repository.trip.TripStageRepository;
@@ -71,6 +72,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -92,6 +94,8 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
   @Inject RouteService routeService;
 
   @Inject PlaceRepository placeRepository;
+
+  @Inject RouteRepository routeRepository;
 
   @Inject ThumbnailService thumbnailService;
 
@@ -284,6 +288,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     // After the stages: the trip ends with the latest of them (docs/LEDGER_*.md API-85).
     publicationEndCalculator.refresh(trip);
     tagService.replaceTags(trip, request.tagIds());
+    markCreatedRoutes(trip, team, creator, request, routes);
 
     thumbnailService.generateTripThumbnails(trip);
     notificationPublisher.publicationStatusChanged(trip, null, creator);
@@ -365,6 +370,35 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     return eventTimezoneResolver
         .locateTrip(List.of(), tripRoute)
         .orElse(EventTimezoneResolver.teamZone(team));
+  }
+
+  /**
+   * Marks the routes the caller made for this trip from the trip sheet (docs/LEDGER_*.md API-301), as
+   * {@code RideService#markCreatedRoutes} does for a ride: those of {@code createdRouteSlugs} that
+   * the request names, that the caller created and that are made for nothing yet. Any other slug is
+   * ignored. {@code routes} are already loaded (team only, visible to the caller), so this reads
+   * nothing and writes once, natively: the route's version and {@code updated_at} stay as they are.
+   */
+  private void markCreatedRoutes(
+      Trip trip, Team team, User caller, TripRequest request, Map<String, Route> routes) {
+    List<String> slugs = request.createdRouteSlugs();
+    if (slugs == null || slugs.isEmpty()) {
+      return;
+    }
+    List<Route> toMark =
+        slugs.stream()
+            .distinct()
+            .map(routes::get)
+            .filter(Objects::nonNull)
+            .filter(r -> r.getCreatedForRideId() == null && r.getCreatedForTripId() == null)
+            .filter(r -> r.getCreatedBy().getId().equals(caller.getId()))
+            .toList();
+    if (toMark.isEmpty()) {
+      return;
+    }
+    routeRepository.markCreatedForTrip(
+        trip.getId(), team.getId(), toMark.stream().map(Route::getId).toList());
+    toMark.forEach(r -> r.setCreatedForTripId(trip.getId()));
   }
 
   /**
@@ -502,6 +536,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     // Stages created, edited, dropped or reordered: all go through here (API-85).
     publicationEndCalculator.refresh(trip);
     tagService.replaceTags(trip, request.tagIds());
+    markCreatedRoutes(trip, team, user, request, routes);
 
     tripRepository.persist(trip);
 
