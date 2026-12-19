@@ -57,7 +57,7 @@ import '../widgets/templates/ride_template_summary.dart';
 ///
 /// [templateSlug] (`?template=` à la création) pré-remplit le formulaire
 /// depuis un modèle, comme « Créer depuis un modèle » au tableau de bord.
-class RideEditorPage extends ConsumerWidget {
+class RideEditorPage extends ConsumerStatefulWidget {
   const RideEditorPage({
     super.key,
     required this.teamSlug,
@@ -69,15 +69,23 @@ class RideEditorPage extends ConsumerWidget {
   final String? rideSlug;
   final String? templateSlug;
 
-  bool get _isEdit => rideSlug != null;
+  @override
+  ConsumerState<RideEditorPage> createState() => _RideEditorPageState();
+}
+
+class _RideEditorPageState extends ConsumerState<RideEditorPage> {
+  /// Le formulaire a été construit au moins une fois (ledger `MOB-279`).
+  bool _formShown = false;
+
+  bool get _isEdit => widget.rideSlug != null;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final AsyncValue<TeamDetailDto> team = ref.watch(
-      teamDetailProvider(teamSlug),
+      teamDetailProvider(widget.teamSlug),
     );
     final RideKey? rideKey = _isEdit
-        ? RideKey(teamSlug: teamSlug, rideSlug: rideSlug!)
+        ? RideKey(teamSlug: widget.teamSlug, rideSlug: widget.rideSlug!)
         : null;
     final AsyncValue<RideDto>? ride = rideKey == null
         ? null
@@ -87,7 +95,7 @@ class RideEditorPage extends ConsumerWidget {
     // (docs/LEDGER_*.md MOB-137 : aucun champ calculé ne la porte).
     final bool? canManage = _isEdit
         ? ride?.value?.permissions.canEdit
-        : ref.watch(canManageRidesProvider(teamSlug));
+        : ref.watch(canManageRidesProvider(widget.teamSlug));
 
     final String title = _isEdit
         ? 'rides.editor.editTitle'.tr()
@@ -122,7 +130,7 @@ class RideEditorPage extends ConsumerWidget {
             PdlButton(
               label: 'common.retry'.tr(),
               onPressed: () {
-                ref.invalidate(teamDetailProvider(teamSlug));
+                ref.invalidate(teamDetailProvider(widget.teamSlug));
                 if (rideKey != null) {
                   ref.invalidate(rideDetailProvider(rideKey));
                 }
@@ -135,8 +143,15 @@ class RideEditorPage extends ConsumerWidget {
 
     final TeamDetailDto? teamValue = team.value;
     final RideDto? rideValue = ride?.value;
+    // Tant que la sortie se relit (un enregistrement vient de l'invalider),
+    // sa valeur précédente n'est pas celle à éditer : le formulaire, qui ne se
+    // met plus à jour ensuite, ne se construit pas dessus la première fois.
+    // Une relecture sous un formulaire déjà ouvert ne le démonte pas
+    // (ledger `MOB-279`, `MOB-239`).
+    final bool readingAgain = !_formShown && (ride?.isLoading ?? false);
     if (teamValue == null ||
         (_isEdit && rideValue == null) ||
+        readingAgain ||
         canManage == null) {
       return shell(const Center(child: CircularProgressIndicator.adaptive()));
     }
@@ -163,13 +178,14 @@ class RideEditorPage extends ConsumerWidget {
       );
     }
 
+    _formShown = true;
     return _RideEditorForm(
       // Une sortie rechargée sous l'écran (slug changé, autre appareil) ne
       // réécrit pas un formulaire en cours : la clé ne suit que son id.
-      key: ValueKey<String>(rideValue?.id ?? 'new-$teamSlug'),
+      key: ValueKey<String>(rideValue?.id ?? 'new-${widget.teamSlug}'),
       team: teamValue,
       ride: rideValue,
-      templateSlug: templateSlug,
+      templateSlug: widget.templateSlug,
       title: title,
       staleError: staleError,
     );

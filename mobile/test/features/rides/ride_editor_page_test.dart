@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,9 +42,20 @@ class _StubRides implements RideRepository {
   /// vide, un succès.
   final List<Object> failures = <Object>[];
 
+  /// Si posé, la prochaine lecture de la sortie attend ce completer.
+  Completer<RideDto>? nextRead;
+
   @override
-  Future<RideDto> getRide(String teamSlug, String rideSlug) async =>
-      permissions == null ? ride : ride.copyWith(permissions: permissions!);
+  Future<RideDto> getRide(String teamSlug, String rideSlug) async {
+    final Completer<RideDto>? pending = nextRead;
+    if (pending != null) {
+      nextRead = null;
+      return pending.future;
+    }
+    return permissions == null
+        ? ride
+        : ride.copyWith(permissions: permissions!);
+  }
 
   @override
   Future<RideDto> createRide(String teamSlug, RideRequest request) async {
@@ -538,6 +551,93 @@ void main() {
     await open(tester, rides: rides, rideSlug: 'np-665');
 
     expect(find.byKey(keys.rideEditor.forbidden), findsOneWidget);
+  });
+
+  // Ledger `MOB-279` : la sortie vient d'être enregistrée, donc invalidée ; le
+  // formulaire ne se construit pas sur sa valeur précédente pendant la relecture.
+  testWidgets('rouvrir pendant la relecture attend la sortie à jour', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final _StubRides rides = _StubRides(
+      fixtureRide().copyWith(name: 'Ancien nom'),
+    )..permissions = permissionsFor(member: true, role: 'ORGANIZER');
+    final GoRouter router = GoRouter(
+      initialLocation: '/',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext _, GoRouterState _) => Consumer(
+            builder: (BuildContext _, WidgetRef ref, Widget? _) {
+              ref.watch(
+                rideDetailProvider(
+                  const RideKey(teamSlug: 'n-peloton', rideSlug: 'np-665'),
+                ),
+              );
+              return const Text('fiche');
+            },
+          ),
+        ),
+        GoRoute(
+          path: '/editor',
+          builder: (BuildContext _, GoRouterState _) =>
+              const RideEditorPage(teamSlug: 'n-peloton', rideSlug: 'np-665'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (int _, Object _) => null,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          rideRepositoryProvider.overrideWithValue(rides),
+          rideEditorRepositoryProvider.overrideWithValue(_StubEditor()),
+          teamRepositoryProvider.overrideWithValue(_StubTeams('ORGANIZER')),
+          teamTagsProvider.overrideWith(
+            (Ref ref, ({String teamSlug, TagTarget type}) key) async =>
+                <TagWithUsageDto>[],
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: PedalonsTheme.build(Brightness.light),
+          routerConfig: router,
+        ),
+      ),
+    );
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    // Enregistrée : la sortie se relit, la valeur précédente reste le temps de la lecture.
+    final Completer<RideDto> reread = Completer<RideDto>();
+    rides.nextRead = reread;
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.text('fiche')),
+    );
+    container.invalidate(
+      rideDetailProvider(
+        const RideKey(teamSlug: 'n-peloton', rideSlug: 'np-665'),
+      ),
+    );
+    await tester.pump();
+    router.go('/editor');
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(find.byKey(keys.rideEditor.nameField), findsNothing);
+
+    reread.complete(
+      rides.ride.copyWith(name: 'Nouveau nom', permissions: rides.permissions!),
+    );
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(find.byKey(keys.rideEditor.nameField), findsOneWidget);
+    expect(find.text('Nouveau nom'), findsOneWidget);
+    expect(find.text('Ancien nom'), findsNothing);
   });
 
   // La pratique du groupe (ledger `MOB-199`, variante A de la maquette) :

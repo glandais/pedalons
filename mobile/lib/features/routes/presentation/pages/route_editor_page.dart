@@ -108,6 +108,9 @@ class _RouteEditorPageState extends ConsumerState<RouteEditorPage> {
   bool get pickGpx => widget.pickGpx;
   bool get _isEdit => routeSlug != null;
 
+  /// Le formulaire a été construit au moins une fois (ledger `MOB-279`).
+  bool _formShown = false;
+
   @override
   void initState() {
     super.initState();
@@ -220,7 +223,10 @@ class _RouteEditorPageState extends ConsumerState<RouteEditorPage> {
         );
       }
       route = detail.value;
-      if (route == null) {
+      // Le parcours vient d'être invalidé : sa valeur précédente n'est pas
+      // celle à éditer, le formulaire ne se met plus à jour ensuite
+      // (ledger `MOB-279`).
+      if (route == null || (!_formShown && detail.isLoading)) {
         return shell(const Center(child: CircularProgressIndicator.adaptive()));
       }
       // Puis le droit que le backend calcule pour **ce** parcours
@@ -228,6 +234,7 @@ class _RouteEditorPageState extends ConsumerState<RouteEditorPage> {
       if (!route.permissions.canEdit) return forbidden();
     }
 
+    _formShown = true;
     return _RouteEditorForm(
       // Un parcours rechargé sous l'écran (slug changé, autre appareil) ne
       // réécrit pas un formulaire en cours : la clé ne suit que son id.

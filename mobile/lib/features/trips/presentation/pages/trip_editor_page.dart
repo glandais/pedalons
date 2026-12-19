@@ -56,21 +56,29 @@ import '../widgets/editor/trip_stage_editor.dart';
 /// règle de `TripAccessChecker`. La modification lit `permissions.canEdit` du
 /// voyage. Quelqu'un d'autre arrivé ici par un lien lit un refus plutôt qu'un
 /// formulaire qui finirait en 403.
-class TripEditorPage extends ConsumerWidget {
+class TripEditorPage extends ConsumerStatefulWidget {
   const TripEditorPage({super.key, required this.teamSlug, this.tripSlug});
 
   final String teamSlug;
   final String? tripSlug;
 
-  bool get _isEdit => tripSlug != null;
+  @override
+  ConsumerState<TripEditorPage> createState() => _TripEditorPageState();
+}
+
+class _TripEditorPageState extends ConsumerState<TripEditorPage> {
+  /// Le formulaire a été construit au moins une fois (ledger `MOB-279`).
+  bool _formShown = false;
+
+  bool get _isEdit => widget.tripSlug != null;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final AsyncValue<TeamDetailDto> team = ref.watch(
-      teamDetailProvider(teamSlug),
+      teamDetailProvider(widget.teamSlug),
     );
     final TripKey? tripKey = _isEdit
-        ? TripKey(teamSlug: teamSlug, tripSlug: tripSlug!)
+        ? TripKey(teamSlug: widget.teamSlug, tripSlug: widget.tripSlug!)
         : null;
     final AsyncValue<TripDto>? trip = tripKey == null
         ? null
@@ -80,7 +88,7 @@ class TripEditorPage extends ConsumerWidget {
     // (docs/LEDGER_*.md MOB-137).
     final bool? canManage = _isEdit
         ? trip?.value?.permissions.canEdit
-        : ref.watch(canManageTripsProvider(teamSlug));
+        : ref.watch(canManageTripsProvider(widget.teamSlug));
 
     final String title = _isEdit
         ? 'trips.editor.editTitle'.tr()
@@ -114,7 +122,7 @@ class TripEditorPage extends ConsumerWidget {
             PdlButton(
               label: 'common.retry'.tr(),
               onPressed: () {
-                ref.invalidate(teamDetailProvider(teamSlug));
+                ref.invalidate(teamDetailProvider(widget.teamSlug));
                 if (tripKey != null) {
                   ref.invalidate(tripDetailProvider(tripKey));
                 }
@@ -127,8 +135,12 @@ class TripEditorPage extends ConsumerWidget {
 
     final TeamDetailDto? teamValue = team.value;
     final TripDto? tripValue = trip?.value;
+    // Le voyage vient d'être invalidé : sa valeur précédente n'est pas celle
+    // à éditer, le formulaire ne se met plus à jour ensuite (ledger `MOB-279`).
+    final bool readingAgain = !_formShown && (trip?.isLoading ?? false);
     if (teamValue == null ||
         (_isEdit && tripValue == null) ||
+        readingAgain ||
         canManage == null) {
       return shell(const Center(child: CircularProgressIndicator.adaptive()));
     }
@@ -157,10 +169,11 @@ class TripEditorPage extends ConsumerWidget {
       );
     }
 
+    _formShown = true;
     return _TripEditorForm(
       // Un voyage rechargé sous l'écran (slug changé, autre appareil) ne
       // réécrit pas un formulaire en cours : la clé ne suit que son id.
-      key: ValueKey<String>(tripValue?.id ?? 'new-$teamSlug'),
+      key: ValueKey<String>(tripValue?.id ?? 'new-${widget.teamSlug}'),
       team: teamValue,
       trip: tripValue,
       title: title,

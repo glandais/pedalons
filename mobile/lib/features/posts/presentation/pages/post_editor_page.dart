@@ -41,16 +41,26 @@ import '../../providers/post_providers.dart';
 /// Ouvert aux organisateurs et administrateurs de l'équipe (et à l'admin de
 /// plateforme), module publications actif. Quelqu'un d'autre arrivé ici par
 /// un lien lit un refus plutôt qu'un formulaire qui finirait en 403.
-class PostEditorPage extends ConsumerWidget {
+class PostEditorPage extends ConsumerStatefulWidget {
   const PostEditorPage({super.key, required this.teamSlug, this.postSlug});
 
   final String teamSlug;
   final String? postSlug;
 
+  @override
+  ConsumerState<PostEditorPage> createState() => _PostEditorPageState();
+}
+
+class _PostEditorPageState extends ConsumerState<PostEditorPage> {
+  /// Le formulaire a été construit au moins une fois (ledger `MOB-279`).
+  bool _formShown = false;
+
+  String get teamSlug => widget.teamSlug;
+  String? get postSlug => widget.postSlug;
   bool get _isEdit => postSlug != null;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final String title = _isEdit
         ? 'posts.editor.editTitle'.tr()
         : 'posts.editor.createTitle'.tr();
@@ -132,7 +142,10 @@ class PostEditorPage extends ConsumerWidget {
         );
       }
       post = detail.value;
-      if (post == null) {
+      // La publication vient d'être invalidée : sa valeur précédente n'est pas
+      // celle à éditer, le formulaire ne se met plus à jour ensuite
+      // (ledger `MOB-279`).
+      if (post == null || (!_formShown && detail.isLoading)) {
         return shell(const Center(child: CircularProgressIndicator.adaptive()));
       }
       // Puis le droit que le backend calcule pour **cette** publication
@@ -140,6 +153,7 @@ class PostEditorPage extends ConsumerWidget {
       if (!post.permissions.canEdit) return forbidden();
     }
 
+    _formShown = true;
     return _PostEditorForm(
       // Une publication rechargée sous l'écran ne réécrit pas un formulaire
       // en cours : la clé ne suit que son id.
