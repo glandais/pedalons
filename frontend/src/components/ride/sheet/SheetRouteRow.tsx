@@ -6,15 +6,18 @@ import { useUnits } from '@/hooks/useUnits'
 import { geoPointOf, routeGap } from '@/lib/rideRouteGap'
 import { useFormattedDate } from '@/utils/dateFormat'
 import { RouteThumbnail } from '../../route/RouteThumbnail'
+import type { SheetRouteContext } from '../../route/choice/useRouteGestures'
 import { RouteGapNotice } from '../RouteGapNotice'
 import { ROUTE_WIND_VERDICT_COLORS } from '@/lib/badgeColors.generated'
 import { lastRidden, windVerdict } from './sheetRoutes'
-import type { SheetRouteContext } from './useSheetRouteActions'
 
 interface SheetRouteRowProps {
   route: RouteDto
   /** What the row reads of the ride: the sheet's context, or the programme's (WEB-254). */
-  context: Pick<SheetRouteContext, 'start' | 'end' | 'wind' | 'canSortByLastUsed'>
+  context: Pick<
+    SheetRouteContext,
+    'start' | 'end' | 'wind' | 'canSortByLastUsed' | 'host' | 'openEnd'
+  >
   /** The route the target has now: marked, and not offered again. */
   current: boolean
   onUse: (route: RouteDto) => void
@@ -52,7 +55,11 @@ export function SheetRouteRow({
   const verdict = windVerdict(route.windDirection, context.wind)
   const gap = routeGap(
     { start: context.start, end: context.end },
-    { start: geoPointOf(route.start), end: geoPointOf(route.end) }
+    {
+      start: geoPointOf(route.start),
+      // Nothing to compare the end to: not a loop (`openEnd`)
+      end: context.openEnd ? undefined : geoPointOf(route.end),
+    }
   )
 
   return (
@@ -104,7 +111,7 @@ export function SheetRouteRow({
               </Badge>
             )}
           </Group>
-          <RouteGapNotice variant="short" gap={gap} />
+          <RouteGapNotice variant="short" gap={gap} host={context.host} />
         </Stack>
         {current ? (
           <Badge variant="light" size="sm">

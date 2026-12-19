@@ -4,6 +4,7 @@ import { Alert, Stack, Text } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useUnits } from '@/hooks/useUnits'
 import type { RouteGap } from '@/lib/rideRouteGap'
+import type { RouteHost } from '../route/choice/routeHost'
 
 interface RouteGapNoticeProps {
   gap: RouteGap | undefined
@@ -11,10 +12,17 @@ interface RouteGapNoticeProps {
   variant?: 'full' | 'short'
   /** Under the sentence of the `full` alert: « Recaler l'arrivée » (WEB-242). */
   action?: ReactNode
+  /** What the route is for; a ride by default. Only the `short` lines are ever a stage's. */
+  host?: RouteHost
 }
 
 /** The route starts or ends away from the ride's places: informative, never blocking (WEB-232). */
-export function RouteGapNotice({ gap, variant = 'full', action }: RouteGapNoticeProps) {
+export function RouteGapNotice({
+  gap,
+  variant = 'full',
+  action,
+  host = 'ride',
+}: RouteGapNoticeProps) {
   const { t } = useTranslation()
   const { distance } = useUnits()
   if (!gap) return null
@@ -24,14 +32,22 @@ export function RouteGapNotice({ gap, variant = 'full', action }: RouteGapNotice
       <Stack gap={2} data-testid="route-gap-notice">
         {gap.start !== undefined && (
           <Text size="xs" c="orange">
-            {t('rides.routeGap.short.start', { distance: distance(gap.start) })}
+            {t(
+              host === 'stage' ? 'trips.sheet.stage.routeStartsAway' : 'rides.routeGap.short.start',
+              { distance: distance(gap.start) }
+            )}
           </Text>
         )}
         {gap.end !== undefined && (
           <Text size="xs" c="orange">
-            {t(gap.endIsLoop ? 'rides.routeGap.short.loop' : 'rides.routeGap.short.end', {
-              distance: distance(gap.end),
-            })}
+            {t(
+              host === 'stage'
+                ? 'trips.sheet.stage.routeEndsAway'
+                : gap.endIsLoop
+                  ? 'rides.routeGap.short.loop'
+                  : 'rides.routeGap.short.end',
+              { distance: distance(gap.end) }
+            )}
           </Text>
         )}
       </Stack>

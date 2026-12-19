@@ -176,8 +176,8 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     }
     api.answered('here')
     expect(api.isCreatedHere('here')).toBe(false)
-    expect(api.isMadeForRide('here')).toBe(true)
-    expect(api.isMadeForRide('other')).toBe(false)
+    expect(api.isMadeForHost('here')).toBe(true)
+    expect(api.isMadeForHost('other')).toBe(false)
   })
 
   it('copies a route under the sheet name and visibility, quota-free, and gives it as made here (WEB-260)', async () => {
@@ -195,7 +195,7 @@ describe('useSheetRouteCreation (WEB-250)', () => {
     })
     expect(copy?.slug).toBe('copy')
     expect(formApi.getValues().groups.map((g) => g.routeSlug)).toEqual(['copy', 'copy'])
-    expect(api.isMadeForRide('copy')).toBe(true)
+    expect(api.isMadeForHost('copy')).toBe(true)
     expect(api.unsentFor([{ routeSlug: 'copy' }])).toEqual(['copy'])
     expect(invalidateRoutes).toHaveBeenCalled()
     expect(invalidateQuota).not.toHaveBeenCalled()

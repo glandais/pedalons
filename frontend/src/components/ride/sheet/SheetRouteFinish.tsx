@@ -14,7 +14,7 @@ import {
 } from '@/lib/routeRetouch'
 import { ROUTE_GAP_THRESHOLD_M, type RouteGap } from '@/lib/rideRouteGap'
 import type { RouteTarget } from '../form/rideFormTypes'
-import type { SheetRouteActions } from './useSheetRouteActions'
+import type { RouteGestures } from '../../route/choice/useRouteGestures'
 
 /** The refusals of a realignment name no distance asked or bound: the texts' figures stay empty. */
 const noFigures = { distance: '', current: '', min: '', percent: '' }
@@ -24,7 +24,7 @@ interface SheetRouteFinishProps {
   target: RouteTarget
   /** The block's first group: the test ids' index. */
   first: number
-  routes: SheetRouteActions
+  routes: RouteGestures
   /** The route's gap from the ride's start (the finish is told by its own line). */
   gap: RouteGap | undefined
 }
@@ -110,7 +110,12 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
     <Stack gap={4}>
       {gap?.start !== undefined && (
         <Text size="xs" c="orange" data-testid={`${id}-gap`}>
-          {t('rides.routeGap.short.start', { distance: distance(gap.start) })}
+          {t(
+            context.host === 'stage'
+              ? 'trips.sheet.stage.routeStartsAway'
+              : 'rides.routeGap.short.start',
+            { distance: distance(gap.start) }
+          )}
         </Text>
       )}
       {line && (
@@ -133,7 +138,9 @@ export function SheetRouteFinish({ slug, target, first, routes, gap }: SheetRout
       )}
       {verdict?.kind === 'away' && (state.kind === 'unoffered' || state.kind === 'kept') && (
         <Text size="xs" c="dimmed">
-          {t('rides.sheet.finish.awayHint')}
+          {t(
+            context.host === 'stage' ? 'trips.sheet.route.awayHint' : 'rides.sheet.finish.awayHint'
+          )}
         </Text>
       )}
 

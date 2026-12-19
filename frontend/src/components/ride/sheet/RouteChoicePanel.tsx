@@ -31,7 +31,7 @@ import { DistanceFilter, PracticeFilter } from './RouteFilters'
 import { SheetRouteRow } from './SheetRouteRow'
 import { SHEET_LIST_SIZE, sheetRoutesParams, type SheetSort } from './sheetRoutes'
 import { useDistanceChoice } from './useDistanceChoice'
-import type { PanelRequest, SheetRouteCore } from './useSheetRouteActions'
+import type { PanelRequest, RouteGestures } from '../../route/choice/useRouteGestures'
 
 const WIND_SECTORS = Object.values(WindDirection)
 const DEFAULT_GENERATOR_KM = 50
@@ -39,7 +39,7 @@ const DEFAULT_GENERATOR_KM = 50
 interface RouteChoicePanelProps {
   request: PanelRequest
   onClose: () => void
-  routes: SheetRouteCore
+  routes: RouteGestures
   /** The generator or the planner is open over the panel: Escape belongs to it. */
   childOpen?: boolean
 }
@@ -105,7 +105,8 @@ function NewRouteButton({
  * team's routes, one list filtered by distance, practice, wind and name (docs/LEDGER_*.md WEB-261),
  * limited to those leaving from the ride's start, then making
  * one (the generator, drawing, a GPX file) with its cost in quota said before. It knows the ride's
- * start, finish, day, forecast wind and the groups' practice; nothing here opens a route form.
+ * start, finish, day, forecast wind and the groups' practice; nothing here opens a route form. A trip
+ * opens it for a stage (docs/LEDGER_*.md WEB-362), through the same `RouteGestures`.
  */
 export function RouteChoicePanel({
   request,
@@ -119,6 +120,7 @@ export function RouteChoicePanel({
   const { target, intent } = request
   const { context, creation } = routes
   const info = routes.targetInfo(target)
+  const stage = context.host === 'stage'
 
   // --- The distance wanted: one choice, « Toutes » by default ---
   const wanted = useDistanceChoice()
@@ -199,7 +201,9 @@ export function RouteChoicePanel({
             start: context.startName,
             end: context.endName ?? context.startName,
           })
-        : t('rides.sheet.panel.loop', { start: context.startName })
+        : context.openEnd
+          ? context.startName
+          : t('rides.sheet.panel.loop', { start: context.startName })
       : undefined,
     context.dateLabel || undefined,
     context.wind && context.windSpeedText
@@ -316,7 +320,7 @@ export function RouteChoicePanel({
           </Group>
           {context.start ? (
             <Text size="xs" c="dimmed" data-testid="sheet-panel-near-start">
-              {t('rides.sheet.panel.nearStart')}
+              {t(stage ? 'trips.sheet.route.nearStart' : 'rides.sheet.panel.nearStart')}
             </Text>
           ) : (
             <Text size="xs" c="dimmed" data-testid="sheet-panel-no-start">
@@ -393,8 +397,12 @@ export function RouteChoicePanel({
             }
             hint={
               loopLike
-                ? t('rides.sheet.panel.generateHintLoop')
-                : t('rides.sheet.panel.generateHint')
+                ? t(
+                    stage
+                      ? 'trips.sheet.route.generateHintLoop'
+                      : 'rides.sheet.panel.generateHintLoop'
+                  )
+                : t(stage ? 'trips.sheet.route.generateHint' : 'rides.sheet.panel.generateHint')
             }
             disabled={spent}
             onClick={() =>
@@ -448,7 +456,9 @@ export function RouteChoicePanel({
         </Section>
 
         <Text size="xs" c="dimmed">
-          {t('rides.sheet.panel.footer', { name: info.subject })}
+          {t(stage ? 'trips.sheet.route.footer' : 'rides.sheet.panel.footer', {
+            name: info.subject,
+          })}
         </Text>
       </Stack>
     </Drawer>

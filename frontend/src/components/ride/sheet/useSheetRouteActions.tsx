@@ -1,120 +1,47 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
-import {
-  SurfaceType as SurfaceTypes,
-  type CompassPoint,
-  type GeoPoint,
-  type PlaceDetailDto,
-  type RetouchedRouteDto,
-  type RouteRetouchResponse,
-  type Practice,
-  type RideRequest,
-  type RouteDetailDto,
-  type RouteRetouchOfferDto,
-  type SurfaceType,
-  type TeamDetailDto,
-  type WindDirection,
+import type {
+  PlaceDetailDto,
+  RideRequest,
+  RouteDetailDto,
+  SurfaceType,
+  TeamDetailDto,
 } from '@/api/dto'
 import { focusAndReveal } from '@/lib/reveal'
 import { useUnits } from '@/hooks/useUnits'
 import { teamAccess } from '@/lib/teamAccess'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
 import { geoPointOf } from '@/lib/rideRouteGap'
-import { practiceGeneratorType, practiceRouterProfile } from '@/lib/practice'
 import { formatDayMonth } from '@/utils/dateFormat'
-import { EditRouteModal } from '../../route/EditRouteModal'
-import { RouteGeneratorModal } from '../../routeGenerator/RouteGeneratorModal'
-import { RouteDeriveModal } from '../../routeRetouch/RouteDeriveModal'
+import {
+  useRouteGestures,
+  type PanelRequest,
+  type RouteGestures,
+  type SheetRouteContext,
+  type SheetTargetInfo,
+} from '../../route/choice/useRouteGestures'
 import type { RideFormDerived } from '../form/useRideFormDerived'
 import type { RouteMenuSource, RouteTarget } from '../form/rideFormTypes'
 import { sameAsSources } from '../form/rideRouteSources'
 import type { GroupBlock } from './groupBlocks'
-import { RouteChoicePanel } from './RouteChoicePanel'
-import { ConfirmDialog } from '../../common/ConfirmDialog'
-import { SheetDrawModal } from './SheetDrawModal'
 import { targetPractice, variantSources } from './sheetRoutes'
-import { finishVerdict, type FinishVerdict } from './sheetFinish'
+import { finishVerdict } from './sheetFinish'
 import type { SheetReveal } from './useSheetReveal'
-import { useSheetRealign, type SheetRealign } from './useSheetRealign'
-import { useSheetRouteCreation, type SheetRouteCreation } from './useSheetRouteCreation'
+import { useSheetRouteCreation } from './useSheetRouteCreation'
 import { useSheetRouteRelease } from './useSheetRouteRelease'
 
-/** What the choice panel is opened for. */
-export type PanelIntent = 'add' | 'changeBlock' | 'splitGroup'
+export type {
+  PanelIntent,
+  PanelRequest,
+  SheetRouteContext,
+  SheetTargetInfo,
+} from '../../route/choice/useRouteGestures'
 
-export interface PanelRequest {
-  target: RouteTarget
-  intent: PanelIntent
-}
-
-/** What the panel and the answers know of the ride they choose a route for. */
-export interface SheetRouteContext {
-  start?: GeoPoint
-  end?: GeoPoint
-  startName?: string
-  endName?: string
-  /** « 5 déc. »: the ride's day. */
-  dateLabel: string
-  /** The sector the wind is forecast to come from at departure. */
-  wind?: WindDirection
-  windSpeedText?: string
-  canSortByLastUsed: boolean
-  teamSlug: string
-  /**
-   * The ride being filled in, once it exists (its draft): left out of a route's last use in the
-   * panel (docs/LEDGER_*.md WEB-260).
-   */
-  rideSlug?: string
-  /** Where the generator starts from, and the names of the places it cannot place. */
-  weatherPoint?: GeoPoint
-  unplaced: { start?: string; end?: string }
-  /** The longest route of the ride, km: the generator's first distance. */
-  longestKm?: number
-  /** The ride's finish place, its start for a loop: where a realignment aims. */
-  endPlaceId?: string
-}
-
-export interface SheetTargetInfo {
-  /** « Groupe A et Groupe B ». */
-  subject: string
-  practice: Practice | undefined
-  /** The route of the target's first group. */
-  routeSlug: string | undefined
-}
-
-export interface SheetRouteCore {
-  team: TeamDetailDto
-  setTargetRoute(target: RouteTarget, slug: string | undefined): void
-  openPanel(target: RouteTarget, intent: PanelIntent): void
-  /** The generator, over the panel, started from the ride and the given distance and direction. */
-  openGenerator(target: RouteTarget, preset: { distanceKm?: number; bearing?: CompassPoint }): void
-  openDraw(target: RouteTarget): void
-  /**
-   * The pencil of a block's route: its own edit form when the route was made for this ride and
-   * serves nowhere else, else — once asked — a copy given to the target and edited instead (plan
-   * §8, docs/LEDGER_*.md WEB-260).
-   */
-  openEdit(target: RouteTarget, slug: string): void
-  /** The route whose usages the pencil is reading, if any: its button spins. */
-  editChecking: string | null
-  openRealign(target: RouteTarget, slug: string, offer: RouteRetouchOfferDto): void
-  /** « Finir le tracé à la main »: the planner opened on the route's track, to draw its way to the finish. */
-  openFinishByHand(target: RouteTarget, slug: string): void
-  /** Where the route ends against the ride's finish; undefined when nothing can be said. */
-  finishVerdictOf(slug: string): FinishVerdict | undefined
-  /** The realignment of the routes ending away from the finish (docs/LEDGER_*.md WEB-251). */
-  realign: SheetRealign
-  sameAsFor(target: RouteTarget): RouteMenuSource[]
+/** The gestures of the ride sheet: the shared ones, and what only several groups need. */
+export interface SheetRouteCore extends RouteGestures {
   variantSourcesFor(target: RouteTarget): RouteMenuSource[]
-  targetInfo(target: RouteTarget): SheetTargetInfo
   routeInfo(slug: string): { name?: string; surfaceType?: SurfaceType; mark: string }
-  context: SheetRouteContext
-  creation: SheetRouteCreation
-  /** A creation is under way: the groups' indices must not move. */
-  busy: boolean
-  /** The sentence under « Utiliser cette proposition »: what is created, and its cost in quota. */
-  proposalHelp: string
   /** « Variante du parcours de Route 1, 61 km en commun », when the route is a variant made here. */
   lineageLabel(slug: string, blocks: GroupBlock[]): string | undefined
   /** Where the page goes after an action that moves groups, by group key (`useSheetReveal`). */
@@ -237,31 +164,6 @@ export function useSheetRouteActions({
     }, 50)
     return () => clearTimeout(timer)
   }, [panel, reveal])
-  const [generator, setGenerator] = useState<{
-    target: RouteTarget
-    distanceKm?: number
-    bearing?: CompassPoint
-  } | null>(null)
-  const [draw, setDraw] = useState<RouteTarget | null>(null)
-  const [editingRoute, setEditingRoute] = useState<string | null>(null)
-  const [editChecking, setEditChecking] = useState<string | null>(null)
-  const [copyAsked, setCopyAsked] = useState<{ target: RouteTarget; slug: string } | null>(null)
-  const [copying, setCopying] = useState(false)
-  const [realignOpen, setRealign] = useState<{
-    target: RouteTarget
-    routeSlug: string
-    offer: RouteRetouchOfferDto
-    seed: number
-  } | null>(null)
-  const [finishByHand, setFinishByHand] = useState<{
-    target: RouteTarget
-    routeSlug: string
-  } | null>(null)
-  // The proposal opened on the map and its answer, told by the dialog just before it hands it over
-  const chosen = useRef<{ candidate: RetouchedRouteDto; answer: RouteRetouchResponse } | undefined>(
-    undefined
-  )
-
   const startPlaceId = form.values.startPlaceId
   const finishPlaceId = form.values.endPlaceId ?? startPlaceId
   const isLoop = !form.values.endPlaceId || form.values.endPlaceId === startPlaceId
@@ -283,24 +185,6 @@ export function useSheetRouteActions({
         .filter((slug): slug is string => !!slug && verdictOf(slug)?.kind === 'away')
     ),
   ]
-  const realign = useSheetRealign({
-    teamSlug,
-    placeId: finishPlaceId,
-    slugsAway,
-    mark: (slug) => `${routesBySlug.get(slug)?.updatedAt}`, // frozen in the queue entry when asked
-    spent: creation.cost.kind === 'spent',
-    creation,
-    surfaceOf: (slug) => routesBySlug.get(slug)?.surfaceType,
-    lineageOf: (slug) => routesBySlug.get(slug)?.derivedFrom,
-    variantsOf: (slug) => [
-      ...new Set(
-        groups
-          .map((g) => g.routeSlug)
-          .filter((s): s is string => !!s && routesBySlug.get(s)?.derivedFrom?.slug === slug)
-      ),
-    ],
-  })
-
   const names = new Intl.ListFormat(language, { type: 'conjunction' })
   const subjectOf = (target: RouteTarget) => names.format(target.indices.map(label))
   const targetInfo = (target: RouteTarget): SheetTargetInfo => ({
@@ -350,10 +234,26 @@ export function useSheetRouteActions({
       : t('rides.sheet.lineage.route', { route: lineage.name, distance })
   }
 
-  const actions: SheetRouteCore = {
+  const { gestures, overlays } = useRouteGestures({
     team,
+    context,
+    creation,
+    routeOf: (slug) => routesBySlug.get(slug),
+    targetInfo,
     setTargetRoute,
-    openPanel: (target, intent) => {
+    sameAsFor: (target) => sameAsSources(groups, target, routesBySlug, label, language),
+    finishVerdictOf: verdictOf,
+    slugsAway,
+    variantsOf: (slug) => [
+      ...new Set(
+        groups
+          .map((g) => g.routeSlug)
+          .filter((s): s is string => !!s && routesBySlug.get(s)?.derivedFrom?.slug === slug)
+      ),
+    ],
+    isLoop,
+    usedElsewhere: release.usedElsewhere,
+    onPanelOpen: (target) => {
       opener.current = {
         element: document.activeElement,
         // Only a block's own « Changer » is replaced by the one of the rebuilt block
@@ -364,204 +264,32 @@ export function useSheetRouteActions({
           : undefined,
         fallbackKey: groupKeys[target.indices[0]],
       }
-      setPanel({ target, intent })
     },
-    openGenerator: (target, preset) => setGenerator({ target, ...preset }),
-    openDraw: (target) => setDraw(target),
-    openEdit: (target, slug) => {
-      if (editChecking !== null) return
-      if (!creation.isMadeForRide(slug)) {
-        setCopyAsked({ target, slug })
-        return
-      }
-      // One request, at the click, for this route only; unreadable means « may serve elsewhere »
-      setEditChecking(slug)
-      void release
-        .usedElsewhere(slug)
-        .catch(() => true)
-        .then((used) => {
-          setEditChecking(null)
-          if (used) setCopyAsked({ target, slug })
-          else setEditingRoute(slug)
-        })
-    },
-    editChecking,
-    openRealign: (target, routeSlug, offer) =>
-      setRealign({ target, routeSlug, offer, seed: realign.seedOf(routeSlug) }),
-    openFinishByHand: (target, routeSlug) => setFinishByHand({ target, routeSlug }),
-    finishVerdictOf: verdictOf,
-    realign,
-    sameAsFor: (target) => sameAsSources(groups, target, routesBySlug, label, language),
+    panel,
+    setPanel,
+  })
+
+  return {
+    ...gestures,
     variantSourcesFor: (target) =>
       variantSources(groups, target, routesBySlug, label, targetPractice(groups, target)),
-    targetInfo,
     routeInfo: (slug) => {
       const route = routesBySlug.get(slug)
       return { name: route?.name, surfaceType: route?.surfaceType, mark: `${route?.updatedAt}` }
     },
-    context,
-    creation,
-    busy: creation.pending !== null,
-    proposalHelp: [
-      t('rides.sheet.answer.useProposalHelp'),
-      creation.cost.kind === 'counted'
-        ? t('rides.sheet.answer.cost', {
-            limit: creation.cost.limit,
-            remaining: creation.cost.remaining,
-          })
-        : undefined,
-    ]
-      .filter(Boolean)
-      .join(' '),
     lineageLabel,
     reveal,
     keyOf: (index) => groupKeys[index],
-  }
-
-  const drawTarget = draw
-  const generatorPractice = generator ? targetPractice(groups, generator.target) : undefined
-  const drawPractice = drawTarget ? targetPractice(groups, drawTarget) : undefined
-
-  const overlays = (
-    <>
-      {panel && (
-        <RouteChoicePanel
-          request={panel}
-          routes={actions}
-          childOpen={generator !== null || drawTarget !== null}
-          onClose={() => setPanel(null)}
-        />
-      )}
-
-      {generator && (
-        <RouteGeneratorModal
-          opened
-          onClose={() => setGenerator(null)}
-          team={team}
-          initialParams={{
-            start: derived.weatherPoint,
-            end: endPoint,
-            type: generatorPractice ? practiceGeneratorType(generatorPractice) : undefined,
-            distanceKm: generator.distanceKm,
-            bearing: generator.bearing,
-            unplaced: { start: derived.unplacedStart, end: derived.unplacedEnd },
-          }}
-          onUse={(candidate, type) => {
-            const target = generator.target
-            setGenerator(null)
-            setPanel(null)
-            void creation.fromPolyline(
-              target,
-              candidate.polyline,
-              creation.surfaceFor(target, SurfaceTypes[type])
-            )
-          }}
-        />
-      )}
-
-      {drawTarget && (
-        <SheetDrawModal
-          opened
-          onClose={() => setDraw(null)}
-          team={team}
-          start={startPoint}
-          finish={isLoop ? undefined : endPoint}
-          profile={drawPractice ? practiceRouterProfile(drawPractice) : undefined}
-          title={t('rides.sheet.draw.title', { name: subjectOf(drawTarget) })}
-          onDone={(payload) => {
-            setDraw(null)
-            setPanel(null)
-            void creation.fromPlanner(drawTarget, payload, creation.surfaceFor(drawTarget))
-          }}
-        />
-      )}
-
-      {finishByHand && (
-        <SheetDrawModal
-          opened
-          onClose={() => setFinishByHand(null)}
-          team={team}
-          start={startPoint}
-          finish={isLoop ? undefined : endPoint}
-          profile={
-            targetPractice(groups, finishByHand.target)
-              ? practiceRouterProfile(targetPractice(groups, finishByHand.target)!)
-              : undefined
-          }
-          seedRouteSlug={finishByHand.routeSlug}
-          title={t('rides.sheet.finish.drawTitle', {
-            route: routesBySlug.get(finishByHand.routeSlug)?.name ?? '',
-            place: derived.endPlaceName ?? derived.startPlaceName ?? '',
-          })}
-          onDone={(payload) => {
-            const { target, routeSlug } = finishByHand
-            setFinishByHand(null)
-            void creation.fromPlanner(
-              target,
-              payload,
-              creation.surfaceFor(target, routesBySlug.get(routeSlug)?.surfaceType)
-            )
-          }}
-        />
-      )}
-
-      {realignOpen && (
-        <RouteDeriveModal
-          opened
-          onClose={() => setRealign(null)}
-          team={team}
-          routeSlug={realignOpen.routeSlug}
-          offer={realignOpen.offer}
-          variant="realign"
-          endPlaceId={finishPlaceId}
-          initialSeed={realignOpen.seed}
-          openLabel={t('rides.sheet.answer.useProposal')}
-          openHelp={actions.proposalHelp}
-          onChoose={(candidate, answer) => {
-            chosen.current = { candidate, answer }
-          }}
-          onOpen={(handoff) => {
-            const { target, routeSlug } = realignOpen
-            setRealign(null)
-            void realign.accept(target, routeSlug, handoff, chosen.current)
-          }}
-        />
-      )}
-
-      <EditRouteModal team={team} routeSlug={editingRoute} onClose={() => setEditingRoute(null)} />
-      <ConfirmDialog
-        testId="sheet-edit-copy-dialog"
-        isOpen={copyAsked !== null}
-        onClose={() => !copying && setCopyAsked(null)}
-        onConfirm={() => {
-          if (!copyAsked || copying) return
-          const { target, slug } = copyAsked
-          setCopying(true)
-          void creation.fromCopy(target, slug).then((copy) => {
-            setCopying(false)
-            setCopyAsked(null)
-            if (copy) setEditingRoute(copy.slug)
-          })
-        }}
-        title={t('rides.sheet.editCopy.title')}
-        message={t('rides.sheet.editCopy.message', {
-          name: copyAsked ? (routesBySlug.get(copyAsked.slug)?.name ?? copyAsked.slug) : '',
-        })}
-        confirmText={t('rides.sheet.editCopy.confirm')}
-        variant="info"
-        isLoading={copying}
-      />
-      {creation.overlays}
-      {release.dialog}
-    </>
-  )
-
-  return {
-    ...actions,
     askAboutRoutes: release.askAbout,
     confirmSaved: release.confirmSaved,
     whenAnswered: release.whenAnswered,
     releaseWaiting: release.waiting,
-    overlays,
+    overlays: (
+      <>
+        {overlays}
+        {creation.overlays}
+        {release.dialog}
+      </>
+    ),
   }
 }
