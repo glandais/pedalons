@@ -1437,7 +1437,11 @@
       "chipSemantics": "Stage {index}, {name}, {date}"
     },
     "comments": {
-      "stageTitle": "Stage comments"
+      "stageTitle": "Stage comments",
+      "tripTitle": "Trip comments",
+      "stageThreads": "Each stage has its own thread too:",
+      "stageThreadLink": "{index} · {name} ({count})",
+      "stageThread": "This thread is the stage's."
     },
     "stageCount": {
       "zero": "No stage",
@@ -1479,7 +1483,9 @@
       "legSpeedDefault": "Passages estimated at {speed}, the default speed: the stage sets none",
       "mapSharesAll": "Shares added up over all {count} stages",
       "mapSharesSome": "Shares added up over the stages with a forecast: {count} of {total}",
-      "mapSharesOne": "Shares of the only stage with a forecast: {stage}"
+      "mapSharesOne": "Shares of the only stage with a forecast: {stage}",
+      "stagesTitle": "Stage weather",
+      "stagesCaption": "Each stage's weather, from its start to its finish"
     },
     "privateTeamBanner": "This trip belongs to a private team: only its members can register and see who takes part.",
     "editor": {

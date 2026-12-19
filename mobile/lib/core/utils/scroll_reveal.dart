@@ -40,13 +40,15 @@ Future<void> revealInScroll(
 
 /// [revealInScroll] pour une ancre loin dans la page, peut-être pas encore
 /// posée : sans elle, on saute d'abord au bas de la page pour qu'elle le soit,
-/// puis on la cale en haut — trois essais au plus, un cadre entre chacun.
-/// Rien ne bouge une fois [context] démonté.
+/// puis on la cale en haut — sous [topInset] (une barre épinglée) —, trois
+/// essais au plus, un cadre entre chacun. Rien ne bouge une fois [context]
+/// démonté.
 Future<void> revealFarInScroll(
   BuildContext context,
   ScrollController scroll,
-  GlobalKey anchor,
-) async {
+  GlobalKey anchor, {
+  double Function()? topInset,
+}) async {
   for (int attempt = 0; attempt < 3; attempt++) {
     if (!context.mounted || !scroll.hasClients) return;
     final RenderObject? box = anchor.currentContext?.findRenderObject();
@@ -55,7 +57,12 @@ Future<void> revealFarInScroll(
       await WidgetsBinding.instance.endOfFrame;
       continue;
     }
-    await revealInScroll(context, scroll, anchor);
+    await revealInScroll(
+      context,
+      scroll,
+      anchor,
+      topInset: topInset?.call() ?? 0,
+    );
     return;
   }
 }

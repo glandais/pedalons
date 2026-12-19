@@ -105,9 +105,31 @@ class TripDetailKeys {
   /// « Parcours à venir » sur la vue d'une étape sans parcours.
   final stageRoutePending = const _TripKey('stageRoutePending');
 
-  /// « GPS » sur la carte d'une étape d'un voyage où l'on est inscrit.
+  /// « Parcours à venir » sur la carte d'une étape de « Tous ».
+  ValueKey<String> stageRoutePendingOnCard(String stageSlug) =>
+      _TripKey('stageRoutePendingOnCard_$stageSlug');
+
+  /// L'ancien « GPS » de la carte d'une étape : plus posé depuis le ledger
+  /// `MOB-261` (le « GPS » de l'étape est dans l'en-tête de sa vue), gardé
+  /// pour les tests qui vérifient son absence.
   ValueKey<String> stageGps(String stageSlug) =>
       _TripKey('stageGps_$stageSlug');
+
+  /// La Météo des étapes sur « Tous » (ledger `MOB-261`) : une ligne par
+  /// étape, ou, indisponible, son avis et « Réessayer ».
+  final stagesWeather = const _TripKey('stagesWeather');
+  final stagesWeatherUnavailable = const _TripKey('stagesWeatherUnavailable');
+
+  /// La ligne d'une étape dans la Météo des étapes : elle ouvre l'étape sur
+  /// sa météo.
+  ValueKey<String> stagesWeatherRow(String stageSlug) =>
+      _TripKey('stagesWeatherRow_$stageSlug');
+
+  /// Sur « Tous », le lien vers le fil d'une étape qui a des commentaires ;
+  /// sur la vue d'une étape, celui vers le fil du voyage (ledger `MOB-261`).
+  ValueKey<String> stageThreadLink(String stageSlug) =>
+      _TripKey('stageThreadLink_$stageSlug');
+  final tripThreadLink = const _TripKey('tripThreadLink');
 
   /// Le bloc de départ du détail d'un voyage, sous le titre (BRANDING §7.8,
   /// ledger `BRAND-8`).
@@ -164,7 +186,8 @@ class TripDetailKeys {
   final fullscreenMapColorBy = const _TripKey('fullscreenMapColorBy');
 
   /// Un segment de l'interrupteur de la carte d'ensemble, par
-  /// `TripMapColorBy.name` (`stages`, `wind`, `difficulty`).
+  /// `TripMapColorBy.name` (`stages`, `grade`, `surface`, `wind`,
+  /// `difficulty`).
   ValueKey<String> mapColorByMode(String mode) => _TripKey('mapColorBy_$mode');
 
   /// L'interrupteur Pente | Revêtement | Météo sous la carte du détail d'une

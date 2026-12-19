@@ -22,6 +22,8 @@ import 'package:pedalons/features/home/presentation/widgets/week_agenda_section.
 import 'package:pedalons/features/rides/presentation/widgets/ride_group_place_line.dart';
 import 'package:pedalons/features/rides/providers/participation_changes.dart';
 import 'package:pedalons/features/teams/presentation/widgets/publication_card.dart';
+import 'package:pedalons/features/routes/presentation/widgets/gps_button.dart';
+import 'package:pedalons/features/trips/domain/trip_stage_route.dart';
 import 'package:pedalons/features/trips/presentation/widgets/stage_card.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -785,6 +787,93 @@ void main() {
         greaterThan(
           tester.getTopLeft(find.byKey(keys.trip.stageDeparture('j1'))).dy,
         ),
+      );
+    });
+
+    testWidgets('plus de « GPS » sur la carte, même inscrite (ledger '
+        'MOB-261) : il est dans l’en-tête de la vue de l’étape', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        StageCard(
+          stage: fixtureStage(index: 1, route: fixtureStageRoute()),
+          paletteIndex: 0,
+          selected: false,
+          onTap: () {},
+        ),
+      );
+      expect(find.byType(GpsButton), findsNothing);
+      expect(find.byKey(keys.trip.stageGps('j1')), findsNothing);
+    });
+
+    testWidgets('« Parcours à venir » sous le nom quand la page le dit, rien '
+        'sinon', (WidgetTester tester) async {
+      final TripStageDto bare = fixtureStage(index: 2);
+      await pump(
+        tester,
+        StageCard(
+          stage: bare,
+          paletteIndex: null,
+          selected: false,
+          onTap: () {},
+          routePending: true,
+        ),
+      );
+      final Finder pending = find.byKey(
+        keys.trip.stageRoutePendingOnCard('j2'),
+      );
+      expect(tester.widget<Text>(pending).data, 'Parcours à venir');
+      expect(
+        tester.getTopLeft(pending).dy,
+        greaterThan(tester.getTopLeft(find.text('J2')).dy),
+      );
+
+      await pump(
+        tester,
+        StageCard(
+          stage: bare,
+          paletteIndex: null,
+          selected: false,
+          onTap: () {},
+        ),
+      );
+      expect(find.text('Parcours à venir'), findsNothing);
+    });
+
+    test('« Parcours à venir » : une étape à venir d’un voyage publié, sans '
+        'parcours ; ni passée, ni avec un parcours, ni d’un brouillon ou d’un '
+        'voyage annulé', () {
+      final DateTime before = DateTime.utc(2036, 8, 1);
+      final TripDto trip = fixtureTrip(dateTime: '2036-08-12T06:30:00Z');
+      final TripStageDto bare = fixtureStage(
+        index: 1,
+        dateTime: '2036-08-12T06:30:00Z',
+      );
+      expect(stageRoutePending(trip, bare, now: before), isTrue);
+      expect(
+        stageRoutePending(trip, bare, now: DateTime.utc(2036, 8, 13)),
+        isFalse,
+      );
+      expect(
+        stageRoutePending(
+          trip,
+          bare.copyWith(route: fixtureStageRoute()),
+          now: before,
+        ),
+        isFalse,
+      );
+      expect(
+        stageRoutePending(trip.copyWith(status: 'DRAFT'), bare, now: before),
+        isFalse,
+      );
+      expect(
+        stageRoutePending(
+          trip.copyWith(status: 'CANCELLED'),
+          bare,
+          now: before,
+        ),
+        isFalse,
       );
     });
 

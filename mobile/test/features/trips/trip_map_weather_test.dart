@@ -228,6 +228,7 @@ void main() {
     RouteColorBy? colorBy,
     Map<String, RouteDetailDto>? served,
     String? selected,
+    void Function(TripStageDto stage, RouteColorBy mode)? onOpenLayer,
   }) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -280,6 +281,7 @@ void main() {
                   trip: trip,
                   selectedStageId: selected,
                   onSelect: (String _) {},
+                  onOpenLayer: onOpenLayer,
                 ),
               ],
             ),
@@ -897,6 +899,159 @@ void main() {
       expect(calls.single, 0);
     });
   }
+
+  // ── Pente et Revêtement sur « Tous » (ledger `MOB-261`) ─────────────────
+
+  group('Pente et Revêtement ouvrent l\'étape du calque', () {
+    final List<(TripStageDto, RouteColorBy)> opened =
+        <(TripStageDto, RouteColorBy)>[];
+    setUp(opened.clear);
+    void open(TripStageDto stage, RouteColorBy mode) =>
+        opened.add((stage, mode));
+
+    List<TripMapColorBy> offered(
+      WidgetTester tester,
+      Key switchKey,
+    ) => <TripMapColorBy>[
+      for (final MapColorModeOption<TripMapColorBy> o
+          in tester
+              .widget<MapColorModeSwitch<TripMapColorBy>>(find.byKey(switchKey))
+              .options)
+        o.value,
+    ];
+
+    TripWeatherDto notYet() => TripWeatherDto(
+      status: 'NOT_YET_AVAILABLE',
+      attribution: openMeteo,
+      stages: <TripStageWeatherDto>[
+        TripStageWeatherDto(
+          departure: DepartureWeatherDto(status: 'OK'),
+          stageId: 's1',
+          leg: fixtureLeg(groupId: null, status: 'NOT_YET_AVAILABLE'),
+        ),
+      ],
+    );
+
+    testWidgets('sans prévision : « Étapes | Pente » ; Pente écrit son mode '
+        'et ouvre la première étape tracée, sans se montrer choisie', (
+      WidgetTester tester,
+    ) async {
+      final (ProviderContainer container, _) = await pump(
+        tester,
+        trip: trip(),
+        dto: notYet(),
+        colorBy: RouteColorBy.surface,
+        onOpenLayer: open,
+      );
+
+      expect(offered(tester, keys.trip.mapColorBy), <TripMapColorBy>[
+        TripMapColorBy.stages,
+        TripMapColorBy.grade,
+      ]);
+      expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.stages);
+      // La page garde le mode en vie (`listenTripMapWindMode`) ; sans
+      // prévision, la carte de « Tous » ne le lit pas.
+      container.listen(
+        tripMapColorModeProvider(key),
+        (RouteColorBy? _, RouteColorBy _) {},
+      );
+
+      await tester.tap(segment(keys.trip.mapColorBy, TripMapColorBy.grade));
+      await tester.pump();
+      expect(opened.single.$1.id, 's1');
+      expect(opened.single.$2, RouteColorBy.grade);
+      expect(container.read(tripMapColorModeProvider(key)), RouteColorBy.grade);
+      expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.stages);
+      // Rien ne change sur « Tous » : chaque étape garde sa couleur.
+      expect(track(tester, 's1').segmentColors, isNull);
+    });
+
+    testWidgets('Revêtement quand la géométrie de l\'étape du calque en a un, '
+        'puis Météo et Difficulté avec une prévision', (
+      WidgetTester tester,
+    ) async {
+      final RouteDetailDto j1 = routes['gtmc-j1']!;
+      final (ProviderContainer container, _) = await pump(
+        tester,
+        trip: trip(),
+        onOpenLayer: open,
+        served: <String, RouteDetailDto>{
+          ...routes,
+          'gtmc-j1': j1.copyWith(
+            tracks: <TrackDto>[
+              j1.tracks.single.copyWith(
+                surfaceState: 'READY',
+                surfaces: const <SurfaceSpanDto>[
+                  SurfaceSpanDto(
+                    from: 0,
+                    to: 30000,
+                    surface: TrackSurface.gravel,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        },
+      );
+
+      expect(offered(tester, keys.trip.mapColorBy), <TripMapColorBy>[
+        TripMapColorBy.stages,
+        TripMapColorBy.grade,
+        TripMapColorBy.surface,
+        TripMapColorBy.wind,
+        TripMapColorBy.difficulty,
+      ]);
+      await tester.tap(segment(keys.trip.mapColorBy, TripMapColorBy.surface));
+      await tester.pump();
+      expect(opened.single.$1.id, 's1');
+      expect(opened.single.$2, RouteColorBy.surface);
+      expect(
+        container.read(tripMapColorModeProvider(key)),
+        RouteColorBy.surface,
+      );
+      // Météo colore toujours « Tous », sans rien ouvrir.
+      await tester.tap(segment(keys.trip.mapColorBy, TripMapColorBy.wind));
+      await tester.pump();
+      expect(opened, hasLength(1));
+      expect(shown(tester, keys.trip.mapColorBy), TripMapColorBy.wind);
+    });
+
+    testWidgets('voyage terminé : « Étapes | Pente », sans demander la météo', (
+      WidgetTester tester,
+    ) async {
+      final (_, List<int> calls) = await pump(
+        tester,
+        trip: trip(endDate: '2020-08-18T07:00:00Z'),
+        onOpenLayer: open,
+      );
+      expect(offered(tester, keys.trip.mapColorBy), <TripMapColorBy>[
+        TripMapColorBy.stages,
+        TripMapColorBy.grade,
+      ]);
+      expect(calls.single, 0);
+    });
+
+    testWidgets('en plein écran, figé au push : ni Pente ni Revêtement', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, trip: trip(), onOpenLayer: open);
+      await tester.tap(find.byIcon(PdlIcons.fullscreen));
+      await tester.pumpAndSettle();
+      expect(offered(tester, keys.trip.fullscreenMapColorBy), <TripMapColorBy>[
+        TripMapColorBy.stages,
+        TripMapColorBy.wind,
+        TripMapColorBy.difficulty,
+      ]);
+    });
+
+    testWidgets(
+      'sans [onOpenLayer] : ni Pente ni interrupteur sans prévision',
+      (WidgetTester tester) async {
+        await pump(tester, trip: trip(), dto: notYet());
+        expect(find.byKey(keys.trip.mapColorBy), findsNothing);
+      },
+    );
+  });
 
   test('tripMapWindLegs : seulement les étapes qui montrent le vent', () {
     final Map<String, WeatherLegDto> legs = tripMapWindLegs(

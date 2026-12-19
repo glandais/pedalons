@@ -35,6 +35,7 @@ import '../../../routes/presentation/widgets/trace_profile.dart';
 import '../../../routes/presentation/widgets/waypoint_selection.dart';
 import '../../../routes/presentation/widgets/waypoint_sheet.dart';
 import '../../../routes/providers/route_elevation_provider.dart';
+import '../../domain/trip_layer_stage.dart';
 import '../../domain/trip_weather_map.dart';
 import '../../providers/trip_detail_provider.dart';
 import '../../providers/trip_elevation_provider.dart';
@@ -63,7 +64,13 @@ import 'trip_profile.dart';
 /// les étapes, chacune à l'heure de sa zone. Proposé dès qu'une étape a une
 /// prévision ([tripMapWindLegs]) : un interrupteur Étapes | Météo | Difficulté
 /// (la pente et le vent ensemble, ledger `WEB-247`) ([MapColorModeSwitch], le dessin de `RouteColorModeSwitch`) sous la carte
-/// encastrée, et le même en bas du plein écran, sur « Étapes » par défaut. Le choix est [tripMapColorModeProvider], partagé avec le détail
+/// encastrée, et le même en bas du plein écran, sur « Étapes » par défaut.
+/// Sous la carte encastrée de « Tous », avec [onOpenLayer], Pente et
+/// Revêtement s'y ajoutent (ledger `MOB-261`, `WEB-329` au site) : ils
+/// ouvrent l'étape du calque ([tripLayerStage]) dans ce mode, et ne se
+/// montrent jamais choisis — Revêtement seulement quand la géométrie de
+/// cette étape, chargée, a un revêtement connu. Pas en plein écran, figé au
+/// push : la vue changerait dessous. Le choix est [tripMapColorModeProvider], partagé avec le détail
 /// d'une étape (ledger `MOB-105`) : la carte d'ensemble ne lit que « Météo »,
 /// « Difficulté » ou ni l'un ni l'autre ([watchTripMapWindColoring]), et
 /// revenir ici sur « Étapes » laisse un Revêtement choisi sur une étape
@@ -102,6 +109,7 @@ class TripMap extends ConsumerWidget {
     this.onStageTapped,
     this.onOpenLayer,
     this.cursor,
+    this.now,
     this.fullscreen = false,
   });
 
@@ -119,14 +127,19 @@ class TripMap extends ConsumerWidget {
   final ValueChanged<TripStageDto>? onStageTapped;
 
   /// Sur « Tous », un calque d'un parcours (Pente, Revêtement) choisi sous la
-  /// carte ouvre une étape dans ce calque. Reçu ici, branché à l'interrupteur
-  /// au lot 5 du plan (`TripMapColorBy` y gagne `grade` et `surface`).
+  /// carte encastrée : l'étape du calque ([tripLayerStage]) et ce mode, déjà
+  /// écrit dans [tripMapColorModeProvider] — la page ouvre la vue de
+  /// l'étape. Sans lui, l'interrupteur n'offre ni Pente ni Revêtement.
   final void Function(TripStageDto stage, RouteColorBy mode)? onOpenLayer;
 
   /// Le réticule de l'étape montrée, partagé avec son profil, ses montées et
   /// la frise météo de la page ; ignoré sur « Tous ». En plein écran sans lui,
   /// la carte tient le sien.
   final RouteCursorController? cursor;
+
+  /// Un instant, pour les tests : il choisit l'étape du jour d'un voyage en
+  /// cours ([tripLayerStage]) ; maintenant sinon.
+  final DateTime? now;
 
   /// Vrai dans la page plein écran, que ce widget construit lui-même : la
   /// carte y prend la page, sans titre ni légende. Le plein écran reconstruit
@@ -262,6 +275,17 @@ class TripMap extends ConsumerWidget {
     final AsyncValue<TripElevation?> profile = ref.watch(
       tripElevationProvider(tripKey),
     );
+    // L'étape qu'ouvrent Pente et Revêtement, sous la carte encastrée
+    // seulement ; Revêtement quand sa géométrie — du lot, ou chargée à la
+    // demande par la page — a un revêtement connu.
+    final TripStageDto? layer = fullscreen || onOpenLayer == null
+        ? null
+        : tripLayerStage(trip, now: now);
+    final RouteDetailDto? layerRoute = layer == null
+        ? null
+        : tracks.geometryOf(layer.route!.slug);
+    final bool layerSurface =
+        layerRoute != null && hasTrackSurfaces(layerRoute.tracks);
 
     final Widget? hero = resolved == null
         ? null
@@ -304,6 +328,7 @@ class TripMap extends ConsumerWidget {
                             ref,
                             coloring: coloring,
                             key: keys.trip.fullscreenMapColorBy,
+                            wind: true,
                             overMap: true,
                           ),
                     profile: profile.hasValue && profile.value == null
@@ -398,7 +423,7 @@ class TripMap extends ConsumerWidget {
               hero ??
               PdlSkeleton(height: mapHeight, borderRadius: PdlRadii.mdAll),
         ),
-        if (windLegs.isNotEmpty)
+        if (windLegs.isNotEmpty || layer != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               PdlSpacing.section,
@@ -410,6 +435,9 @@ class TripMap extends ConsumerWidget {
               ref,
               coloring: coloring,
               key: keys.trip.mapColorBy,
+              wind: windLegs.isNotEmpty,
+              layer: layer,
+              surface: layerSurface,
             ),
           ),
         // La page n'a pas d'autre endroit où dire ce que l'échelle du vent
@@ -469,39 +497,66 @@ class TripMap extends ConsumerWidget {
     );
   }
 
-  /// L'interrupteur Étapes | Météo | Difficulté (ledger `WEB-247`), sous la
-  /// carte encastrée ou dans la carte du bas du plein écran ([overMap]).
-  /// « Étapes » éteint Météo ou Difficulté sans toucher un Revêtement choisi
-  /// sur une étape ([setTripMapColorBy]).
+  /// L'interrupteur Étapes | Pente | Revêtement | Météo | Difficulté
+  /// (ledgers `WEB-247`, `MOB-261`), sous la carte encastrée ou dans la
+  /// carte du bas du plein écran ([overMap]). Chaque segment s'il a un sens :
+  /// Pente avec une étape du calque ([layer]), Revêtement si elle a un
+  /// revêtement connu ([surface]), Météo et Difficulté avec une prévision
+  /// ([wind]). « Étapes » éteint Météo ou Difficulté sans toucher un
+  /// Revêtement choisi sur une étape ([setTripMapColorBy]) ; Pente et
+  /// Revêtement écrivent leur mode puis ouvrent l'étape ([onOpenLayer]).
   Widget _colorBySwitch(
     WidgetRef ref, {
     required WindColoring? coloring,
     required Key key,
+    required bool wind,
+    TripStageDto? layer,
+    bool surface = false,
     bool overMap = false,
-  }) => MapColorModeSwitch<TripMapColorBy>(
-    key: key,
-    options: <MapColorModeOption<TripMapColorBy>>[
-      MapColorModeOption<TripMapColorBy>(
-        key: keys.trip.mapColorByMode(TripMapColorBy.stages.name),
-        value: TripMapColorBy.stages,
-        label: 'trips.stages'.tr(),
-      ),
-      MapColorModeOption<TripMapColorBy>(
-        key: keys.trip.mapColorByMode(TripMapColorBy.wind.name),
-        value: TripMapColorBy.wind,
-        label: 'rides.weather.mapMode'.tr(),
-      ),
-      MapColorModeOption<TripMapColorBy>(
-        key: keys.trip.mapColorByMode(TripMapColorBy.difficulty.name),
-        value: TripMapColorBy.difficulty,
-        label: 'rides.weather.difficultyMode'.tr(),
-      ),
-    ],
-    value: tripMapColorByOf(coloring),
-    onChanged: (TripMapColorBy v) => setTripMapColorBy(ref, tripKey, v),
-    semanticLabel: 'trips.mapColorBy'.tr(),
-    overMap: overMap,
-  );
+  }) {
+    MapColorModeOption<TripMapColorBy> option(
+      TripMapColorBy value,
+      String label,
+    ) => MapColorModeOption<TripMapColorBy>(
+      key: keys.trip.mapColorByMode(value.name),
+      value: value,
+      label: label,
+    );
+    return MapColorModeSwitch<TripMapColorBy>(
+      key: key,
+      options: <MapColorModeOption<TripMapColorBy>>[
+        option(TripMapColorBy.stages, 'trips.stages'.tr()),
+        if (layer != null)
+          option(TripMapColorBy.grade, 'routes.surfaceDetail.grade'.tr()),
+        if (layer != null && surface)
+          option(TripMapColorBy.surface, 'routes.surfaceDetail.surface'.tr()),
+        if (wind) ...<MapColorModeOption<TripMapColorBy>>[
+          option(TripMapColorBy.wind, 'rides.weather.mapMode'.tr()),
+          option(
+            TripMapColorBy.difficulty,
+            'rides.weather.difficultyMode'.tr(),
+          ),
+        ],
+      ],
+      value: tripMapColorByOf(coloring),
+      onChanged: (TripMapColorBy v) {
+        setTripMapColorBy(ref, tripKey, v);
+        if (layer == null) return;
+        switch (v) {
+          case TripMapColorBy.grade:
+            onOpenLayer?.call(layer, RouteColorBy.grade);
+          case TripMapColorBy.surface:
+            onOpenLayer?.call(layer, RouteColorBy.surface);
+          case TripMapColorBy.stages ||
+              TripMapColorBy.wind ||
+              TripMapColorBy.difficulty:
+            break;
+        }
+      },
+      semanticLabel: 'trips.mapColorBy'.tr(),
+      overMap: overMap,
+    );
+  }
 
   /// Un tracé par **étape**, pas par parcours : deux étapes qui partagent un
   /// parcours doivent chacune être sélectionnables, et chacune porte sa couleur
@@ -703,6 +758,7 @@ class TripMap extends ConsumerWidget {
               focusStage: focusStage,
               onOpenLayer: onOpenLayer,
               cursor: cursor,
+              now: now,
               fullscreen: true,
             ),
       labels: PdlMapHeroLabels(

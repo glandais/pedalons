@@ -199,7 +199,11 @@ void main() {
         home: TripDetailPage(teamSlug: trip.team.slug, tripSlug: trip.slug),
       );
 
-      expect(find.byKey(keys.ride.weatherSummary), findsOneWidget);
+      // Parmi les cartes : la Météo des étapes, plus bas, reprend la ligne
+      // de l'étape qui a une prévision (ledger `MOB-261`).
+      Finder inCards(Finder f) =>
+          find.descendant(of: find.byKey(keys.trip.stagesSection), matching: f);
+      expect(inCards(find.byKey(keys.ride.weatherSummary)), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(keys.trip.stageCard('j1')),
@@ -207,7 +211,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('12–18 °C'), findsOneWidget);
+      expect(inCards(find.text('12–18 °C')), findsOneWidget);
     });
 
     testWidgets('un voyage hors fenêtre ne montre aucune ligne', (

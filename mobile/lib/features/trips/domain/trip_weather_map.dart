@@ -35,13 +35,16 @@ final tripMapColorModeProvider = StateProvider.autoDispose
       (Ref ref, TripKey key) => RouteColorBy.grade,
     );
 
-/// Ce que l'interrupteur de la carte d'ensemble propose : chaque étape à sa
-/// couleur, à son vent, ou à sa pente et son vent ensemble — le
-/// `ColorByControl` « Étapes | Météo | Difficulté » du site (ledger `WEB-247`).
-/// Il n'a pas d'état à lui : « Étapes » est « ni Météo ni Difficulté » de
+/// Ce que l'interrupteur de la carte d'ensemble propose — le `ColorByControl`
+/// « Étapes | Pente | Revêtement | Météo | Difficulté » du site (ledgers
+/// `WEB-247`, `WEB-329`) : chaque étape à sa couleur, à son vent, ou à sa
+/// pente et son vent ensemble ; Pente et Revêtement, eux, **ouvrent une
+/// étape** dans ce calque (`tripLayerStage`, ledger `MOB-261`) — ils ne
+/// colorent rien sur « Tous », qui ne les montre jamais choisis. Il n'a pas
+/// d'état à lui : « Étapes » est « ni Météo ni Difficulté » de
 /// [tripMapColorModeProvider] ([watchTripMapWindColoring],
 /// [setTripMapColorBy]).
-enum TripMapColorBy { stages, wind, difficulty }
+enum TripMapColorBy { stages, grade, surface, wind, difficulty }
 
 /// Ce que le vent colore sur les cartes de [key] : le vent (Météo), la pente
 /// équivalente (Difficulté), `null` dans tout autre mode.
@@ -55,15 +58,20 @@ TripMapColorBy tripMapColorByOf(WindColoring? coloring) => switch (coloring) {
   null => TripMapColorBy.stages,
 };
 
-/// Pose le choix [choice] de l'interrupteur Étapes | Météo | Difficulté sur
-/// les cartes de [key]. « Étapes » ramène sur la pente **seulement depuis
-/// Météo ou Difficulté** : un Revêtement choisi sur une étape reste (ledger
-/// `MOB-105`).
+/// Pose le choix [choice] de l'interrupteur Étapes | Pente | Revêtement |
+/// Météo | Difficulté sur les cartes de [key]. « Étapes » ramène sur la pente
+/// **seulement depuis Météo ou Difficulté** : un Revêtement choisi sur une
+/// étape reste (ledger `MOB-105`). Pente et Revêtement posent le calque que
+/// l'étape ouverte montrera.
 void setTripMapColorBy(WidgetRef ref, TripKey key, TripMapColorBy choice) {
   final StateController<RouteColorBy> mode = ref.read(
     tripMapColorModeProvider(key).notifier,
   );
   switch (choice) {
+    case TripMapColorBy.grade:
+      mode.state = RouteColorBy.grade;
+    case TripMapColorBy.surface:
+      mode.state = RouteColorBy.surface;
     case TripMapColorBy.wind:
       mode.state = RouteColorBy.wind;
     case TripMapColorBy.difficulty:
