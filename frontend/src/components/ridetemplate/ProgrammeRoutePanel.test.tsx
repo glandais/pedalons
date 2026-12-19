@@ -243,7 +243,7 @@ describe('ProgrammeRoutePanel (WEB-254)', () => {
     expect(invalidate.publications).toHaveBeenCalledWith(expect.anything(), 'velo')
     expect(invalidate.routes).toHaveBeenCalledWith(expect.anything(), 'velo', 'lac')
     expect(notify).toHaveBeenCalledWith(
-      expect.objectContaining({ message: '« Route lac » : parcours de B, dim. 10 janv. 2027.' })
+      expect.objectContaining({ message: '« Route lac » : parcours de B, dim. 10 janv. 2027' })
     )
   })
 
