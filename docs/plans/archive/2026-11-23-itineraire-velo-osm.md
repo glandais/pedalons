@@ -14,7 +14,7 @@ site verts (`WEB-198`). Ce qui restait a quitté le plan ce jour-là, et c'est
 
 Les lots 2 à 5 et 1 bis, dits « non commités » au §10 bis, ont été commités et publiés depuis. Le
 texte ci-dessous est figé au 24 novembre 2026.
-Suite de [`2026-11-15-generateur-parcours-osm.md`](../2026-11-15-generateur-parcours-osm.md) (`API-207`) :
+Suite de [`2026-11-15-generateur-parcours-osm.md`](2026-11-15-generateur-parcours-osm.md) (`API-207`) :
 même moteur (osm-route-details, crate `ord-loops`), même passerelle côté Pédalons. Recoupe
 [`2026-11-22-retouche-parcours.md`](2026-11-22-retouche-parcours.md) (`API-212`), §8 ici.
 

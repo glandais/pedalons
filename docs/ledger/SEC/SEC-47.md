@@ -6,7 +6,7 @@ kind: recette
 priority: P1
 e2e: none
 recette: browser:todo android:todo ios:todo
-verified: 2026-12-09
+verified: 2026-12-19
 ---
 
 ## Reste à faire
@@ -15,6 +15,8 @@ Le code est écrit. Restent le déploiement et la recette, avec un vrai compte c
 
 - **Publier l'app en même temps que le backend.** Les versions déjà installées ne pourront plus
   connecter de service GPS (retour « connexion échouée ») ; les connexions existantes ne changent pas.
+  Côté app, c'est fait sur iOS : la 1.3.5 (139), construite le 2026-12-18 avec ce correctif, est sur l'App Store ; sur
+  Android elle n'est qu'en test fermé (constaté le 2026-12-19), sa sortie en production sur Google Play reste à faire.
 - **Site** : connecter Garmin ou Hammerhead depuis le profil, puis Hammerhead depuis `/karoo`.
 - **Android et iOS** : les deux mêmes parcours depuis l'app. Le navigateur doit rouvrir l'app, seul ou
   par le bouton « Ouvrir l'application », sur la page de départ avec le service connecté. Essayer

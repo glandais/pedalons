@@ -10,7 +10,7 @@ done: 2026-10-15
 `LEGAL-19` **La mesure d'audience du site déclarée** (2026-10-15, texte rédigé, contrat
 inchangé ; **pas encore en ligne** : il part avec le déploiement de l'étape 5 du plan, `OPS-41`,
 et la date d'en-tête, « 15 octobre 2026 », est à recaler au jour de cette mise en ligne) — plan
-[`2026-10-15-web-analytics.md`](../../plans/2026-10-15-web-analytics.md) (§5, étape 4 du §8). La
+[`2026-10-15-web-analytics.md`](../../plans/archive/2026-10-15-web-analytics.md) (§5, étape 4 du §8). La
 politique promettait « aucun outil d'analyse ou de suivi » et ne prévoyait aucune opposition :
 elle serait devenue fausse le jour où `WEB-90` s'allume. En parité FR/EN
 (`privacy/privacy-policy.{fr,en}.md`) : une sous-section « Mesure d'audience du site » au §1

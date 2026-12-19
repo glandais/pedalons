@@ -6,7 +6,7 @@ import { OPT_OUT_KEY, setAnalyticsOptedOut } from './optOut'
 import { COUNT_FETCH_OPTIONS, buildCountUrl, screenSizeCategory, sendPageView } from './sender'
 import type { CountHit } from './countHit'
 
-/** What the sender may put on the wire (docs/plans/2026-10-15-web-analytics.md §4.3, WEB-90). */
+/** What the sender may put on the wire (docs/plans/archive/2026-10-15-web-analytics.md §4.3, WEB-90). */
 
 const HIT: CountHit = {
   p: '/club-exemple.fr/equipes/equipe-privee/sorties/:rideSlug',

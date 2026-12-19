@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/authStore'
 import { NOT_FOUND_ROUTE_ID, toCountHit, type CountableState } from './countHit'
 
 /**
- * The promise of docs/plans/2026-10-15-web-analytics.md §4.2 (docs/LEDGER_*.md WEB-90): a page view
+ * The promise of docs/plans/archive/2026-10-15-web-analytics.md §4.2 (docs/LEDGER_*.md WEB-90): a page view
  * carries the host, the route template and the team slug — never another parameter, the query
  * string, the fragment, the title or the session.
  */

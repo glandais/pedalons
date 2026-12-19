@@ -15,7 +15,7 @@ est figé à la décision ; ce qui reste est dans [`LEDGER_NEXT.md`](../../LEDGE
 
 La désignation du tronçon à la main (D4) n'a pas d'entrée : elle ne viendrait que si le choix
 automatique déçoit, et rien ne l'a montré.
-Suite de [`2026-11-15-generateur-parcours-osm.md`](../2026-11-15-generateur-parcours-osm.md)
+Suite de [`2026-11-15-generateur-parcours-osm.md`](2026-11-15-generateur-parcours-osm.md)
 (`API-207`) : même moteur (osm-route-details, crate `ord-loops`), même façade côté Pédalons.
 
 Ce qui est marqué **(lu)** a été relu dans le code le 20 ou le 22 novembre 2026 (osm-route-details
@@ -237,7 +237,7 @@ Site d'abord (le générateur n'a pas d'écran dans l'app) :
   la personne enregistre un nouveau parcours ou remplace l'ancien. Aucun enregistrement direct.
 
 Textes épicènes (BRANDING §8.2). Mobile : après le planificateur mobile
-([`2026-11-15-planificateur-parcours-mobile.md`](../2026-11-15-planificateur-parcours-mobile.md)), pas
+([`2026-11-15-planificateur-parcours-mobile.md`](2026-11-15-planificateur-parcours-mobile.md)), pas
 dans ce plan.
 
 ---

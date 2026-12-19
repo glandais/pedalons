@@ -13,6 +13,36 @@ dont le §7 parle de commercialisation sans dire comment facturer.
 > y devient un quota (20 enregistrements par mois et par équipe, 10 à titre personnel) plutôt
 > qu'un droit Club.
 
+> **État au 2026-12-19 : toujours une proposition, aucune ligne de code de paiement** (pas de
+> `team_subscriptions`, de Qonto ni de `TeamEntitlements` dans le backend ; contrat `21.12.0`,
+> migration `V132`). Ce qui a été décidé et livré depuis, à côté de ce plan, et dont il faut tenir
+> compte en tranchant le §11 — les règles en vigueur sont dans [`../OFFRES.md`](../OFFRES.md) :
+> - **Les paliers existent déjà, à la main** : `Team.tier` `FREE` | `UNLOCKED` et `tierNote`
+>   (`V89`), réglés par l'admin plateforme seule ; résolveur unique `PlanLimits`
+>   (`service/limits/`), germe du `TeamEntitlementsResolver` du §5.4 ; `TeamDetailDto` porte déjà
+>   `tier`, `memberLimit` et `plannerQuota` (`BILL-10`).
+> - **Noms décidés le 28 novembre 2026** : **Essentielle** (`FREE`) et **Illimitée** (`UNLOCKED`,
+>   future offre payante, sans renommage) ; « Peloton » et « Club » entrent en collision avec le
+>   lexique de BRANDING §8.2 et sont à remplacer en tranchant le §11 (ledger `BILL-1`).
+> - **Q3 tranchée** (25 membres, refus `409 TEAM_MEMBER_LIMIT_REACHED`, actif depuis
+>   novembre, et non `PLAN_MEMBER_LIMIT_REACHED` en phase 3) ; **Q7 tranchée** : toutes les équipes
+>   existantes au déploiement de `V89` (11 novembre 2026) et les équipes importées de biketeam sont
+>   Illimitées, sans date de fin ; une équipe créée depuis naît Essentielle.
+> - **Le planificateur est un quota, pas un droit** (20 enregistrements par mois et par équipe,
+>   10 à titre personnel, `403 PLANNER_QUOTA_REACHED`) ; **le push GPS et le webhook restent
+>   gratuits « à ce stade »** (plan de `BILL-10`, §8) : Q4 reste ouverte.
+> - **Deux avantages de l'offre Illimitée sont nés hors de ce plan** : l'altitude HD dès
+>   l'enregistrement (`API-236`) et la météo dès la publication (`API-240`), portes
+>   `PlanLimits.immediateTrackProcessing` et `immediateWeather`, distinctes pour pouvoir se vendre
+>   séparément ; elles ne figurent pas au tableau des droits du §3.2.
+> - **Les drapeaux de gouvernance du §2.1 n'existent plus** (`API-228`, 28 novembre 2026 :
+>   toujours vrais, champs dépréciés jusqu'à `API-229`) ; la limite d'une équipe administrée par
+>   personne a disparu (`API-230`). Le point 2 du §5.4 tombe.
+> - **Le calendrier du §10** (lots 1 à 4 avant fin décembre 2026, bascule au 1er avril 2027) n'a
+>   pas été tenu ; il est à refixer avec Q5. Les numéros `BILL-2` à `BILL-9` du §10 ne sont pas
+>   réservés : `BILL-10` à `BILL-14` ont été pris par les limites de l'offre gratuite, et un lot
+>   recevra le prochain numéro libre à sa création.
+
 L'état de Pédalons décrit ici a été vérifié dans le code le 17 octobre 2026 (`develop`, contrat
 `11.5.1`, migration `V71`). Les chemins Java sont relatifs à `backend/src/main/java/fr/pedalons/`.
 Les faits sur l'API Qonto ont été lus dans sa documentation le même jour ; ils sont au §9 avec ce
@@ -114,17 +144,25 @@ Les deux clients lisent ces drapeaux dans `TeamDetailDto` (`enableRoutePlanner`,
 le web décide de montrer ou non le planificateur avec (`frontend/src/components/route/RouteEditor.tsx`).
 Il faut donc **ajouter** une notion de droit au DTO, pas la déduire des drapeaux existants (§5.6).
 
+> **19 décembre 2026** : la seconde famille a disparu. `API-228` (28 novembre 2026) a supprimé
+> `visibilityEditable`, `addMemberAllowed`, `enableRoutePlanner` et `publicContentAllowed`
+> (toujours vrais, encore présents mais dépréciés dans `TeamDetailDto` et `AdminTeamDto` jusqu'à
+> `API-229`) ; `joinable` est réglé par l'équipe. Restent à la plateforme `Team.tier` / `tierNote`
+> (`BILL-10`), `Domain.enableGpxPlanner` et `singleTeam`. Le palier « offert » est aujourd'hui
+> `tier = UNLOCKED`, la source `MANUAL` du §5.1 ; le planificateur web se règle sur
+> `plannerQuota`, plus sur `enableRoutePlanner`. Voir [`../OFFRES.md`](../OFFRES.md) RG-5.
+
 ### 2.2 Ce qui s'inscrit naturellement dans un palier
 
 | Capacité | Où elle vit | Palier proposé |
 |---|---|---|
-| Planificateur de parcours (routage Stadia Maps, API facturée à l'usage depuis `OPS-48` : plus de 17 Go de tuiles hébergées, mais chaque calcul compte) | `Team.enableRoutePlanner`, `Domain.enableGpxPlanner` | Club |
+| Planificateur de parcours (routage Stadia Maps, API facturée à l'usage depuis `OPS-48` : plus de 17 Go de tuiles hébergées, mais chaque calcul compte) | `Team.enableRoutePlanner`, `Domain.enableGpxPlanner` | Club — devenu un **quota** de l'offre Essentielle depuis `BILL-10` (`PlannerQuota`, `PlanLimits`), le drapeau d'équipe supprimé par `API-228` |
 | Envoi vers Garmin/Karoo/Wahoo, envoi automatique (`API-120`, `GPS_SYNC_ENABLED`) | `GpsResource`, `service/gps/sync/` | Club (le lien de compte reste personnel ; c'est l'*équipe* qui ouvre la fonction à ses membres) |
 | Webhook d'équipe Slack/Discord/Mattermost | `service/notification/TeamWebhookService` | Club |
 | Résumé quotidien par e-mail (construit, coupé en prod depuis le 21 septembre 2026, `NOTIF-9`) | `NotificationScheduler` | Club — la réouverture que le rapport demande (§6-G) devient une raison de payer |
 | Site à son nom | `domain/platform/DomainAlias`, `AdminDomainAliasService` | Fédération |
 | Plusieurs équipes administrées par la même personne | ~~`TeamService.MAX_ADMIN_TEAMS_PER_USER = 1`~~ — limite supprimée le 28 novembre 2026 (ledger `API-230`) | Plus un levier : rien ne plafonne le nombre d'équipes créées |
-| Taille de l'équipe | `UserTeam`, `TeamMembershipService.joinTeam`, `TeamInvitationService` | Peloton ≤ 25 ; au-delà, Club |
+| Taille de l'équipe | `UserTeam`, `TeamMembershipService.joinTeam`, `TeamInvitationService` | Peloton ≤ 25 ; au-delà, Club — en place depuis `BILL-10` (`TeamMemberLimit`, offre Essentielle) |
 | Stockage (pièces jointes, images) | `Asset.fileSize` est renseigné et rattrapé par `AssetSizeBackfillScheduler` | Un quota est *calculable* dès aujourd'hui ; non recommandé comme levier (§3.4) |
 
 Les patrons techniques à réutiliser pour le moteur d'abonnement :
@@ -143,7 +181,9 @@ Les patrons techniques à réutiliser pour le moteur d'abonnement :
 - Aucune page de tarifs : `pages/features/FeaturesPage.tsx` présente le produit sans prix, et les
   CGU (§2 « Description du service ») ne disent ni gratuit ni payant.
 - Aucune mention de paiement dans la politique de confidentialité ; Scaleway et GitHub sont les
-  deux seuls sous-traitants déclarés (§4 de la politique).
+  deux seuls sous-traitants déclarés (§4 de la politique). *Au 19 décembre 2026 : Stadia Maps
+  s'y est ajouté (routage et géocodage) ; toujours aucun prix ni paiement, dans les CGU comme
+  sur la vitrine.*
 - La **base installée est minuscule** : en prod au 16 octobre 2026, `n-peloton` (5 membres, 2 696
   parcours, 557 sorties) et `gaby` (1 membre). Le plan ne peut pas s'appuyer sur une mesure
   d'usage : c'est un plan de *lancement*, pas d'optimisation.
@@ -328,7 +368,7 @@ e-mail au support.
 Trois tables : l'abonnement par équipe, ses factures, le journal des webhooks Qonto.
 
 ```sql
--- V<n>__billing.sql (nom indicatif ; V72 est prise par gpx_preview_drawn)
+-- V<n>__billing.sql (nom indicatif ; la dernière migration est V132 au 19 décembre 2026)
 create table team_subscriptions (
   id                     bigint primary key,
   team_id                bigint not null unique references teams(id),
@@ -454,6 +494,14 @@ public record TeamEntitlements(Plan plan, SubscriptionStatus status, boolean inG
 3. les modules choisis par l'équipe (`enableRoutes`…) **ne jouent pas** : ce sont des préférences
    d'affichage, pas des droits.
 
+> **19 décembre 2026** : le point 2 n'a plus d'objet, les drapeaux de gouvernance ayant été
+> supprimés (`API-228`). La source « à la main » est `Team.tier` (`UNLOCKED` = offert), lue par
+> `PlanLimits` (`service/limits/`), que le plan de `BILL-10` désigne comme le germe de ce
+> résolveur. Dans le tableau ci-dessous, la limite de membres est déjà active (refus
+> `409 TEAM_MEMBER_LIMIT_REACHED`, exemptions de la plateforme et de l'import biketeam, OFFRES
+> RG-11 à RG-14) et le planificateur est gardé par un quota (`403 PLANNER_QUOTA_REACHED`, RG-26),
+> pas par `PLAN_REQUIRED`.
+
 Les points de contrôle, chacun avec son code d'erreur nouveau dans `ErrorCode` :
 
 | Action | Où | Erreur |
@@ -568,6 +616,11 @@ mobile est hors stores et republié avec le backend (`API-42`), on peut rester e
 contrat et traiter la rupture par la republication — **à trancher au §11**. Le plan propose
 la prochaine mineure pour l'ajout des champs (phase 1, inerte) et `12.0.0` pour l'activation des refus
 (phase 3).
+
+> **19 décembre 2026** : le contrat est en `21.12.0` ; « `12.0.0` » se lit désormais « la
+> prochaine majeure ». `TeamDetailDto` porte déjà `tier` (le `plan` ci-dessus, `FREE` |
+> `UNLOCKED`), `memberLimit` et `plannerQuota` (`BILL-10`) ; `AdminTeamDto` porte `tier` et
+> `tierNote`, réglés par `PATCH /api/admin/teams/{id}/attributes`.
 
 ### 5.7 Admin plateforme
 
@@ -817,6 +870,14 @@ ouverte pour les AG de janvier, première période au 1er avril 2027), lot 5 en 
 staging puis prod avec `BILLING_ENABLED=true`, lots 6 et 7 avant le 1er avril 2027. Le lot 2 est
 plus gros qu'il ne l'était avec Stripe : c'est le prix du moteur d'abonnement écrit chez nous.
 
+> **19 décembre 2026** : aucun lot n'est commencé, le calendrier ci-dessus n'est plus tenable et
+> se refixe avec Q5. Les numéros `BILL-2` à `BILL-9` de la colonne « Ledger » sont indicatifs et
+> **n'ont pas été créés** : `BILL-10` à `BILL-14` portent les limites de l'offre gratuite, et
+> chaque lot prendra le prochain numéro libre à sa création, une fois `BILL-1` tranché. Le lot 1
+> part de l'existant (`Team.tier`, `PlanLimits`, `tier` / `memberLimit` / `plannerQuota` dans
+> `TeamDetailDto`) ; sa « migration de lancement » est à revoir, toutes les équipes antérieures au
+> 11 novembre 2026 étant déjà Illimitées sans date de fin (Q7).
+
 Le préfixe **`BILL`** est nouveau (table de `LEDGER_NEXT.md`, section dans les deux ledgers). Les
 tâches purement web, mobile ou légales pourraient porter `WEB`/`MOB`/`LEGAL` ; le plan les garde
 sous `BILL` parce qu'elles n'ont de sens qu'ensemble et qu'un `grep BILL-` doit tout retrouver —
@@ -830,15 +891,15 @@ sous `BILL` parce qu'elles n'ont de sens qu'ensemble et qu'un `grep BILL-` doit 
 |---|---|---|---|
 | Q1 | Objectif : couvrir les coûts, ou en vivre ? | **Couvrir les coûts et qualifier les clubs**, prix bas, pas de commercial | Vivre du produit demande ×5 sur le prix ou ×50 sur le nombre de clubs, et un vrai canal de vente (l'enquête française 2027 du rapport §7) |
 | Q2 | Prix Club | 80 €/an HT | 60 €/an rapproche du « don » et dévalue ; 150 €/an rapproche de RWGPS sans sa bibliothèque mondiale |
-| Q3 | Seuil du gratuit | 25 membres | 10 ferme la porte aux sections de clubs ; 50 couvre la moitié des clubs du rapport et ne laisse qu'une raison de payer, les intégrations |
-| Q4 | Le push GPS en Club, ou gratuit ? | **Club** (coûte des quotas et des partenariats) | Gratuit : le seul droit différenciant devient la taille — plus simple à expliquer, moins de raisons de payer pour un petit club équipé |
+| Q3 | Seuil du gratuit | 25 membres — **tranché le 11 novembre 2026** (`BILL-10`) | 10 ferme la porte aux sections de clubs ; 50 couvre la moitié des clubs du rapport et ne laisse qu'une raison de payer, les intégrations |
+| Q4 | Le push GPS en Club, ou gratuit ? | **Club** (coûte des quotas et des partenariats) ; gratuit « à ce stade » depuis `BILL-10`, toujours ouvert | Gratuit : le seul droit différenciant devient la taille — plus simple à expliquer, moins de raisons de payer pour un petit club équipé |
 | Q5 | Date de bascule et première période | 1er avril 2027 ; toute souscription faite avant court du 1er avril 2027 au 31 mars 2028 | Une période qui démarre à la souscription : plus simple, mais un club qui souscrit en janvier paie trois mois déjà offerts |
 | Q6 | Une date d'échéance commune à tous (le 31 mars) ou propre à chaque club ? | **Propre à chaque club** après le lancement, la première étant alignée sur le 31 mars | Commune : une campagne de renouvellement par an, plus lisible pour le propriétaire, mais prorata à calculer pour qui souscrit en cours d'année |
-| Q7 | Équipes offertes pour toujours | Les équipes migrées de biketeam (`n-peloton`, `gaby`) et les clubs pilotes nommés | Tout faire payer y compris les pilotes : plus cohérent, mais ce sont eux qui ont testé |
+| Q7 | Équipes offertes pour toujours | Les équipes migrées de biketeam (`n-peloton`, `gaby`) et les clubs pilotes nommés — **tranché le 11 novembre 2026** : toutes les équipes existantes à `V89`, les équipes importées de biketeam, et toute équipe que l'admin plateforme passe en Illimitée (`BILL-10`) | Tout faire payer y compris les pilotes : plus cohérent, mais ce sont eux qui ont testé |
 | Q8 | Ouvrir les droits avant le paiement (`PENDING`) ? | **Oui**, 30 jours d'échéance + 30 jours de grâce | Attendre le virement : aucun risque d'impayé, mais un club attend des semaines après avoir voté |
 | Q9 | La carte au lancement ? | **Non**, virement seul ; la carte (lot 8) si des clubs la demandent | Oui : OAuth, Mollie, un sous-traitant de plus et des frais, pour un moyen de paiement que peu d'associations utilisent |
 | Q10 | Un devis téléchargeable ? | **Oui**, généré par nous ou par l'API Qonto selon F6 | Non : le trésorier demande un devis par e-mail, fait à la main |
-| Q11 | Contrat : `12.0.0` à l'activation des refus, ou mineure ? | `12.0.0` | Mineure + republication mobile simultanée (`API-42`) : moins de cérémonie, même effet |
+| Q11 | Contrat : `12.0.0` à l'activation des refus, ou mineure ? | `12.0.0` (au 19 décembre 2026, la prochaine majeure après `21.x`) | Mineure + republication mobile simultanée (`API-42`) : moins de cérémonie, même effet |
 | Q12 | Préfixe `BILL` | Oui, nouveau préfixe | Éclater sous `API`/`WEB`/`MOB`/`LEGAL`/`OPS` |
 | Q13 | Statut juridique | Rester en EI, franchise de TVA tant que possible, compte Qonto au nom de l'EI | Créer une société avant d'encaisser : coûts fixes, inutile à cette échelle |
 | Q14 | Rétractation | 14 jours offerts à tous (F8) | Distinguer selon le client : plus juste, impossible à automatiser |

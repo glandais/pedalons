@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **157 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
+Index des **159 entrées ouvertes** et des 86 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -154,7 +154,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-291`](ledger/API/API-291.md) Un lien e-mailé mort ramène quand même sur le site de l'équipe (M) · *recette*
 - [ ] **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé (L) · *recette*
 - [ ] **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code (L) · *recette*
-- [ ] **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation (M) · *recette*
+- [ ] **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation (M)
 - [ ] **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes (L) · *recette*
 - [ ] **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5 (S) · *decision*
 - [ ] **P3** [`API-276`](ledger/API/API-276.md) OAuth : une session d'application sans scope ne vaut plus rien (S)
@@ -225,7 +225,9 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet) (M) · *recette*
 - [ ] **P2** [`API-231`](ledger/API/API-231.md) Retouche par l'itinéraire du moteur : raccourcir sans la borne de 1,05 et déplacer l'arrivée au cap imposé (lot 7) (M)
-- [ ] **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52` (L) · *recette*
+- [ ] **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52` (L)
+- [ ] **P3** [`API-298`](ledger/API/API-298.md) Générateur : une part de chemins « Comme d'habitude » propre à chaque équipe (R4 du lot 5) (M) · *decision*
+- [ ] **P3** [`API-297`](ledger/API/API-297.md) Générateur : les lieux de l'équipe comme attracteurs (M) · *decision*
 - [ ] **P3** [`API-296`](ledger/API/API-296.md) Itinéraire du moteur : temps au P90, VTT, comparaison avec Stadia et goût d'équipe à mesurer (M)
 - [ ] **P3** [`API-294`](ledger/API/API-294.md) Données de routage dans le graphe du moteur : barrières, feux, restrictions de virage, vitesses, bacs (lot 6) (L)
 - [ ] **P3** [`API-282`](ledger/API/API-282.md) Montées vers une station ou un village, et versant d'une montée (S)
@@ -308,7 +310,7 @@ Contexte du domaine : [`ledger/MIG/README.md`](ledger/MIG/README.md).
 
 - [ ] **P2** [`MIG-7`](ledger/MIG/MIG-7.md) Avant l'arrêt de biketeam · *externe*
 - [ ] **P2** [`MIG-3`](ledger/MIG/MIG-3.md) Liens internes non réécrits
-- [ ] **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam · *tests*
+- [ ] **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - [ ] **P3** [`MIG-6`](ledger/MIG/MIG-6.md) Données exportées mais non importées
 - [ ] **P3** [`MIG-2`](ledger/MIG/MIG-2.md) Redirections 302 → 301 · *externe*
 
@@ -397,9 +399,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`API-281`](ledger/API/API-281.md) Montées nommées d'après OSM à l'import (col, selle, sommet)
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
-- **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise
-- **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52`
 - **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes
 - **P2** [`API-190`](ledger/API/API-190.md) Karoo : finir le filet de tests
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : ce que l'étape 0 n'a pas encore observé
@@ -450,6 +450,8 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
 - **P3** [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script
 - **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)
+- **P3** [`API-298`](ledger/API/API-298.md) Générateur : une part de chemins « Comme d'habitude » propre à chaque équipe (R4 du lot 5)
+- **P3** [`API-297`](ledger/API/API-297.md) Générateur : les lieux de l'équipe comme attracteurs
 - **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5
 - **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas
 - **P3** [`API-209`](ledger/API/API-209.md) Carte des parcours en fréquentation : nombre de parcours par arête OSM, coloré selon le compte
@@ -586,6 +588,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`API-196`](ledger/API/API-196.md) Garmin : fuseau de la sortie, lieu, équipe, état — ce que `details=true` donnerait
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-119`](ledger/API/API-119.md) « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
+- **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
 - **P3** [`API-111`](ledger/API/API-111.md) App Garmin sur les montres qui suivent un parcours
 - **P3** [`API-110`](ledger/API/API-110.md) App Garmin : rendre les Edge plus anciens éligibles
 - **P3** [`API-77`](ledger/API/API-77.md) Météo sur Karoo et Garmin

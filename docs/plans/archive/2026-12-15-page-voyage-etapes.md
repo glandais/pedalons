@@ -4,6 +4,11 @@ Plan du 2026-12-15, issu de l'audit du même jour qui compare la page d'une sort
 `WEB-324` à `WEB-327` (les écarts à corriger tout de suite), `WEB-328` (le code commun), `WEB-329` (la page du
 voyage alignée). Codé, e2e verts et recette faite le 2026-12-16 ; reste l'app (`MOB-261`). Les décisions sont au §4, arbitrées le même jour.
 
+**État au 2026-12-19 : exécuté, archivé le 2026-12-19.** Site livré le 2026-12-16 (`WEB-324` à `WEB-329`), complété le
+2026-12-18 par `WEB-343` et `WEB-346` ; l'app livrée le 2026-12-19 (`MOB-261`, plan technique
+[`2026-12-18-voyage-etapes-app.md`](2026-12-18-voyage-etapes-app.md), archivé le même jour). Aucun reste : toutes les
+entrées sont closes.
+
 Le modèle suivi est celui de la page d'une sortie depuis `WEB-310`
 ([`2026-12-11-page-sortie-groupes.md`](2026-12-11-page-sortie-groupes.md)) : une page, une barre « Tous » + un bouton
 par enfant, une seule carte.
@@ -41,7 +46,8 @@ Chaque lot se livre seul, avec ses tests unitaires au vert.
 | 4. Météo et téléphone | `WEB-329` | Tableau comparatif des étapes sur « Tous », section complète de l'étape, barre défilante. **Codé le 2026-12-16** : `StageWeatherTable` sur `ChildWeatherTable` (`departure: 'day'`, une ligne « n · étape », aucune en gras, pas d'ancre `#meteo` sur « Tous »), la barre au téléphone vient du code commun ; e2e verts |
 | 5. Fin | `WEB-329` | e2e, pages d'aide « Rejoindre un voyage » et « Organiser un voyage » et leurs captures (`scripts/help-captures.mjs`), page Fonctionnalités (`TripVisual`). **Textes codés le 2026-12-16** (aide `join-trip`, `organize-trip`, `places-tags-pages`, `/fonctionnalites`, `PRODUCT_SHEET`, `BRANDING`), scénario de capture `join-trip` du site réécrit. **e2e verts et captures reprises le 2026-12-16**, recette faite le même jour |
 
-L'app suivra comme pour `MOB-244`, une fois le site arbitré et livré : `MOB-261`, ouverte le 2026-12-16.
+L'app suivra comme pour `MOB-244`, une fois le site arbitré et livré : `MOB-261`, ouverte le 2026-12-16. Livrée le 2026-12-19,
+sur le plan [`2026-12-18-voyage-etapes-app.md`](2026-12-18-voyage-etapes-app.md).
 
 ## 3. Code commun (`WEB-328`)
 

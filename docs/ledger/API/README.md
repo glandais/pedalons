@@ -55,7 +55,7 @@ en envoi automatique (Hammerhead, Wahoo, Garmin OAuth 1.0a), 5 parcours envoyés
 `GPS_SYNC_ENABLED` vaut `true` en prod et en staging ; la politique le décrit depuis le
 16 octobre 2026 (`LEGAL-21`), et `docs/OPERATIONS.md` le documente ; reste la recette sur
 appareil (`OPS-42`, étape 7 du plan
-[`2026-10-16-gps-route-autosync.md`](../../plans/2026-10-16-gps-route-autosync.md)).
+[`2026-10-16-gps-route-autosync.md`](../../plans/archive/2026-10-16-gps-route-autosync.md)).
 
 
 

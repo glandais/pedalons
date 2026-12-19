@@ -2,7 +2,7 @@
 
 > **Archivé le 18 décembre 2026.** Exécuté le 16 novembre 2026, contrat `15.0.0` — `API-206` ; le plan parent reste actif (`API-207`, `SEC-52`).
 
-Lot 3b du plan [`2026-11-15-generateur-parcours-osm.md`](../2026-11-15-generateur-parcours-osm.md) (§11, §12 quater et décisions du 16 novembre 2026, qui priment).
+Lot 3b du plan [`2026-11-15-generateur-parcours-osm.md`](2026-11-15-generateur-parcours-osm.md) (§11, §12 quater et décisions du 16 novembre 2026, qui priment).
 Entrée : le lot 3a d'osm-route-details, api **1.9** (`docs/design/technique/ord-loops-lot3a.md`, `…-lot3a-mesures.md` et `contract/openapi.json` de ce dépôt).
 Remplace le générateur d'`API-198` ([`…-lot3.md`](2026-11-13-generateur-boucles-equipe-lot3.md), [`…-lot4.md`](2026-11-13-generateur-boucles-equipe-lot4.md)).
 

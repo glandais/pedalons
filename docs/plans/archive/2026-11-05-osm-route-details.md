@@ -1,7 +1,10 @@
 # Profil et revêtement par osm-route-details
 
-Écrit le 5 novembre 2026. **État : phases A à E faites (§10), recalcul du parc allumé en prod le 7 novembre 2026 ; phase F faite le 7 novembre 2026 (`V85`).** Ledger `API-150` (backend, livré), `API-151` (ce qui reste),
-`OPS-58` (déploiement). Branche `feat/osm-route-details`, partie de `3d23f160` (`API-149`, trace
+Écrit le 5 novembre 2026. **État au 2026-12-19 : exécuté, archivé le 2026-12-19, reste suivi au ledger `API-151`
+(banc de D+ v2 contre v3 en production).** Phases A à F faites (§10) du 6 au 7 novembre 2026 (`V84`, `V85`) ; recalcul
+du parc terminé en prod puis en staging, et `RouteDetailsBackfill` retiré le 10 novembre 2026 (`API-174`) ; pile
+partagée réglée (`OPS-58`, livré le 8 décembre 2026). Ledger `API-150` (backend, livré), `API-151` (ce qui reste),
+`OPS-58` (déploiement, livré). Branche `feat/osm-route-details`, partie de `3d23f160` (`API-149`, trace
 brute). Numéros vérifiés libres le 5 novembre 2026 : `API-150`, `OPS-58`, migration `V84`, contrat
 `13.2.0` aujourd'hui.
 
@@ -26,7 +29,8 @@ Ce qui a été remplacé :
 | deux files, deux workers, deux backfills (`elevation_refresh`, `surface_refresh`) | **une** file, `elevation_refresh`, qui écrit profil et revêtement ensemble |
 
 Ce qui **reste sur vcyclist** : modèle GPX (parse, écriture), `Path`, lissage, Douglas-Peucker,
-détection des montées (`ClimbDetectorJvm`), export FIT, vent, vignettes de carte (`TileMapProducer`).
+détection des montées (`ClimbDetectorJvm`), export FIT, vent, vignettes de carte (`TileMapProducer`, remplacé depuis
+par le service static-map, ledger `OPS-72`).
 Seule la lecture du terrain et la correction des ouvrages sortent.
 
 Gains : plus de tuiles MNT dans le tas du backend (`OPS-55`), plus de cadence IGN partagée entre
@@ -317,6 +321,11 @@ enregistre toujours `bicycle`.
 
 ## 6. Backfill : tout recalculer (décision D2)
 
+*(Note du 2026-12-19 : le recalcul est terminé en prod et en staging ; `RouteDetailsBackfill`,
+`pedalons.route-details.backfill.*` et `ROUTE_DETAILS_BACKFILL_*` sont retirés depuis le 10 novembre 2026,
+ledger `API-174` ; la colonne `elevation_refresh.backfill` et le retry admin restent, `API-175` écarté.
+Ce qui suit décrit la conception.)*
+
 `SurfaceBackfill` devient `RouteDetailsBackfill` (`service/elevation/`), le backfill de la file
 unique. **Il est éteint par défaut** (`pedalons.route-details.backfill.enabled`,
 `ROUTE_DETAILS_BACKFILL_ENABLED`) : déployer ne lance jamais le recalcul du parc, on l'allume
@@ -447,7 +456,7 @@ Prises avec l'utilisateur le 6 novembre 2026 :
 ## 11. Déploiement (`OPS-58`)
 
 - `docker-compose.shared.yml` : service `osm-route-details` (`ghcr.io/glandais/osm-route-details:1.6.0`,
-  tag figé), réseau `pedalons-shared`, volume de cache (IGN, Mapterhorn, VersaTiles ;
+  tag figé ; `1.19.0` au 2026-12-19, montée avec le générateur de parcours), réseau `pedalons-shared`, volume de cache (IGN, Mapterhorn, VersaTiles ;
   régénérable), limite mémoire à mesurer. VersaTiles en local en production (fait le 8 décembre 2026, planète entière, `OPS-58`) ; prévu ici :
   taille de l'extrait France à prévoir sur le disque du serveur.
 - `docker-compose.local.yml` : port `127.0.0.1:18003`.

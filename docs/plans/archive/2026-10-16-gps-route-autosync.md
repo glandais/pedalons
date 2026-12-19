@@ -1,11 +1,17 @@
 # Envoi automatique des parcours de mes sorties vers mes services GPS
 
-Écrit le 16 octobre 2026. **État : backend, contrat `11.5.0`, web (`WEB-92`) et mobile (`MOB-71`)
-implémentés le 16 octobre 2026 (non commités, tests backend écrits mais pas lancés), puis repris
-après revue le même jour (§12).** Ce qui a
-changé du plan initial en l'implémentant est dit en place et récapitulé au §12 ; les envois manuels,
-d'abord hors champ, passent finalement par la même table (§3.6). Ledger `API-120` (backend et
-contrat), `WEB-92` (l'interrupteur et l'état sur le site), `MOB-71` (la même chose dans l'app).
+Écrit le 16 octobre 2026.
+
+**État au 2026-12-19 : exécuté, archivé le 2026-12-19, reste suivi au ledger `API-125`.** Backend,
+contrat (`11.5.0`, puis `11.5.1` au déploiement), web (`WEB-92`) et mobile (`MOB-71`) livrés et en
+prod depuis le 16 octobre 2026 (`API-120`), tests verts ; étapes de voyage ajoutées par `API-162` et
+`API-163` ; recette sur appareil faite (`OPS-42`, close le 1er décembre 2026) ; remplacement d'un
+parcours que Hammerhead refuse de modifier (`API-262`, 9 décembre 2026). Seul reste : observer en
+prod ce que l'étape 0 suppose encore (`API-125`, recette). Le texte ci-dessous garde l'état au
+moment de l'implémentation ; ce qui a changé du plan initial en l'implémentant est dit en place et
+récapitulé au §12 ; les envois manuels, d'abord hors champ, passent finalement par la même table
+(§3.6). Ledger `API-120` (backend et contrat), `WEB-92` (l'interrupteur et l'état sur le site),
+`MOB-71` (la même chose dans l'app).
 Lié à `API-61` (Garmin OAuth 2.0, codes 401/429) et `API-62` (Garmin OAuth 1.0a).
 
 Les faits sur le dépôt ont été relus dans le worktree `feat/gps-route-autosync` (HEAD `0ea379fd`) le
@@ -359,7 +365,7 @@ Traitement uniforme dans le worker :
 | `Ok` | stocker `external_route_id`, `synced_hash` | `synced_hash` | `external_route_id = null`, ligne effacée si rien de voulu |
 | `NotFound` | — | **recréer** par `POST` dans le même passage, remplacer l'id (l'utilisateur a supprimé le parcours chez le service) | **succès** |
 | `403` Hammerhead | — | **remplacer** : `DELETE` puis `POST` dans le même passage, nouvel id. Hammerhead refuse une modification qui laisse le tracé tel quel, même pour le renommer (ledger `API-262`). Un `DELETE` qui échoue n'empêche pas la création | — |
-| `Unauthorized` | rafraîchir le jeton une fois et rejouer ; sinon `sync_reconnect_required_at = now` sur la connexion | idem | idem |
+| `Unauthorized` | rafraîchir le jeton une fois et rejouer ; sinon `sync_reconnect_required_at = now` sur la connexion. *Depuis `API-252`* : chez Garmin, un 401 suivi d'un rafraîchissement refusé supprime la connexion et son suivi (`GpsConnectionRevocation`) | idem | idem |
 | `PermissionRevoked` | `sync_reconnect_required_at = now` | idem | idem |
 | `RateLimited` | `sync_paused_until = retryAt` sur la **connexion** (pas sur la ligne : inutile d'épuiser le quota avec les autres lignes) | idem | idem |
 | `Failed` | `attempts++`, backoff 1 min × 2^n plafonné à 6 h, `last_error` | idem | idem |
@@ -392,7 +398,8 @@ comme pour le `POST`).
 
 Cas de course accepté : une ligne en bail chez le worker pendant la déconnexion. Le worker finit son
 appel, son écriture conditionnelle (§4.2 étape 4) ne trouve plus la ligne ; s'il venait de créer un
-parcours Wahoo ou Garmin, celui-ci reste chez le service (Hammerhead est couvert par `deauthorize`).
+parcours, celui-ci reste chez le service (*corrigé le 2026-12-19* : Hammerhead compris, faute de
+`deauthorize`, écarté par D9).
 Fenêtre de quelques secondes, documentée, non corrigée (le cas exige une déconnexion pile pendant un
 envoi).
 
@@ -570,8 +577,8 @@ HTTP de chaque succès, les suppressions et le `deleted: true` de Wahoo.
 | `GpsRouteSyncPlannerQueryCountTest` | Nombre de requêtes constant pour 1 et pour 50 inscriptions (modèle `CalendarQueryCountTest`). |
 | `GpsRouteSyncWorkerTest` | Clients bouchonnés (`@InjectMock`, modèle `GpsServiceOAuth1Test`) : create, update, delete ; 404 sur update → `POST` ; 404 sur delete → succès ; 401 → refresh puis `RECONNECT_REQUIRED` ; 412 ; 429 → `sync_paused_until` ; backoff et `MAX_ATTEMPTS` ; route changée pendant l'appel → ligne toujours en écart. |
 | `GpsRouteSyncWorkerDoubleUploadRaceTest` | Deux workers sur la même ligne → un seul `createRoute` (modèle `FeedbackGithubWorkerDoublePublishRaceTest`). |
-| `GpsResourceTest` (étendu) | `PUT …/auto-sync` : activation, désactivation, 404 sans connexion, isolation par utilisateur ; `GET /api/users/me` porte l'état ; une seule requête pour l'état de toutes les connexions. |
-| `GpsServiceTest` (étendu) | Déconnexion : `deauthorize` Hammerhead, `DELETE` Wahoo/Garmin, lignes supprimées avant la connexion, échec externe sans échec de la déconnexion. |
+| `GpsResourceTest` (étendu) | `PUT …/auto-sync` : activation, désactivation, 400 sans connexion (§6), isolation par utilisateur ; `GET /api/users/me` porte l'état ; une seule requête pour l'état de toutes les connexions. |
+| `GpsServiceTest` (étendu) | Déconnexion : un `DELETE` par ligne automatique chez les trois services (pas de `deauthorize`, D9), lignes supprimées avant la connexion, échec externe sans échec de la déconnexion. |
 | `AccountErasureServiceTest`, export | Lignes de suivi supprimées ; nettoyage tenté ; `gps-route-syncs.json` présent. |
 | Clients | Tests unitaires des requêtes construites (méthode, URL, signature OAuth 1 du `PUT`/`DELETE`, champs obligatoires du `PUT` Wahoo), à côté de `OAuth1SignerTest`. |
 
@@ -617,6 +624,8 @@ qualifiés), si bien qu'une fusion à trois voies avec le checkout principal pas
   `routes_read`, donc une reconnexion de tous les utilisateurs Wahoo.
 - **Webhooks de révocation** Garmin / Wahoo : restent dans `API-252` ; ici, la révocation se
   découvre au premier 401/412.
+  Depuis : le webhook Garmin (désinscription, révocation) est livré par `API-252`
+  (`GarminWebhookService`) ; Wahoo n'en a toujours pas.
 - **Membre retiré d'une équipe** : ses inscriptions restent (comportement actuel du métier), donc
   ses parcours aussi. Si le métier change, le planificateur suivra sans modification.
 - **Politique de confidentialité** : l'envoi à un tiers à la demande de l'utilisateur existe déjà
@@ -642,9 +651,9 @@ erreur. Le texte ci-dessous est l'état au moment de l'implémentation.
 | 4. Déconnexion, effacement, export | fait (`account/gps-route-syncs.json`, `autoSync` dans `gps-connections.json`) |
 | 5. Contrat | fait, `11.5.0` ; clients web et mobile régénérés, fixtures de type complétées (`profileStatus.test.ts`, `profile_overview_test.dart`) |
 | 6. Web, mobile | fait (`WEB-92`, `MOB-71`) : interrupteur masqué tant que `ConfigDto.gpsAutoSyncEnabled` est faux, « Reconnecter » sur `RECONNECT_REQUIRED` ; `GpsConnectionsManager.test.tsx`, `gps_services_card_test.dart` |
-| 7. Recette | à faire |
+| 7. Recette | à faire (faite depuis : `OPS-42`, close le 1er décembre 2026) |
 
-Tests écrits (non lancés) : `GpsRouteSyncPlannerTest`, `GpsRouteSyncPlannerQueryCountTest` (dont
+Tests écrits (non lancés à cette date, verts depuis) : `GpsRouteSyncPlannerTest`, `GpsRouteSyncPlannerQueryCountTest` (dont
 l'état par route en une requête), `GpsRouteSyncWorkerTest`, `GpsRouteSyncWorkerDoubleUploadRaceTest`,
 `GpsRouteSyncServiceTest` (envois manuels, reprise, état du profil, déconnexion, effacement),
 `GpsResourceTest` (endpoint), `GpsRouteCallsTest` (requêtes des clients, signature OAuth 1.0a du

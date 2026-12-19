@@ -5,15 +5,20 @@ Plan du 2026-12-12, issu d'un audit en lecture seule du backend, du site et de l
 n'était codé à cette date ; le lot 1 l'a été le jour même (contrat `19.2.0`, suite backend et e2e verts, recette et deux
 déploiements à faire) ; le lot 4 l'a été le 2026-12-14 (contrat `21.0.0`, tests backend, e2e web et Patrol verts, recette à faire).
 
-**État au 2026-12-19.** Lots 1 à 4 codés et en production (`21.11.0`), le réglage
+**État au 2026-12-19.** Lots 1 à 4 codés et en production (`21.11.0` le 2026-12-18), le réglage
 `PEDALONS_AUTH_JWT_OIDC_FORM` allumé sur staging (2026-12-14) et en production (au plus tard le 2026-12-15) :
-les deux déploiements du lot 1 sont faits, et l'ancienne forme des jetons est retirée avec le réglage (`API-273`, 2026-12-19, contrat `21.12.0` déployé sur staging et en production le même jour). Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous son
+les deux déploiements du lot 1 sont faits, et l'ancienne forme des jetons est retirée avec le réglage (`API-273`,
+commit `5cac4b5`, sans changement de contrat, déployé sur staging et en production le 2026-12-19 avec le contrat
+`21.12.0`, monté par d'autres entrées) : le backend n'émet et n'accepte plus que la forme cible, et le réglage
+n'existe plus. Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous son
 entrée : les recettes en production et sur appareils (`API-201`, `API-268`, `API-269`, `API-270`, `MOB-248`,
-`MOB-251`, `SEC-60`, `MOB-250`), le
-cookie sans `__Host-` (`SEC-61`), la fermeture d'un flux SSE à la révocation (`API-274`) et les tests listés dans
-`API-268`. Le ledger fait foi ; les sections ci-dessous gardent la conception.
+`MOB-251`, `API-291`, `SEC-60`, `MOB-250`), le
+cookie sans `__Host-` (`SEC-61`, seul prérequis encore ouvert du premier alias), la fermeture d'un flux SSE à la
+révocation (`API-274`), les tests listés dans `API-268`, et les suites du lot 4 (`API-275`, `API-276`, `API-277`,
+`API-202`). Le ledger fait foi ; les sections ci-dessous gardent la conception.
 
-Ledger : `API-201` (rouverte), `API-268` à `API-271`, `WEB-316`, `WEB-317`, `MOB-248`, `LEGAL-31` ; les défauts
+Ledger : `API-201` (rouverte), `API-268` à `API-271`, `API-273`, `API-274`, `WEB-316`, `WEB-317`, `MOB-248`,
+`MOB-251`, `SEC-61`, `LEGAL-31` ; les défauts
 relevés au passage sont `SEC-56` à `SEC-59`, `SEC-60`, `API-272`, `MOB-247`, `MOB-249` et `MOB-250`.
 
 ## 1. Constat
@@ -76,7 +81,7 @@ L'ordre est 1, 2, puis 3 et 4 dans l'ordre qu'on veut (ils ne dépendent que de 
 
 ### Lot 1 — socle OIDC (`API-268`)
 
-État : codé (2026-12-12), suite backend et e2e verts le jour même, en attente de la recette ; deux déploiements, `docs/OPERATIONS.md` « Token form (API-268) ».
+État : codé (2026-12-12), suite backend et e2e verts le jour même ; les deux déploiements faits (staging le 2026-12-14, production au plus tard le 2026-12-15), puis l'ancienne forme et le réglage retirés (`API-273`, 2026-12-19) ; reste la recette (`API-268`), `docs/OPERATIONS.md` « Token form (API-268, API-273) ».
 
 Ce que tout le reste suppose : un jeton qu'un tiers peut vérifier et attribuer.
 
@@ -108,13 +113,14 @@ Deux contraintes :
 
 - **Déploiement en deux temps.** Les mises à jour sont progressives : pendant une minute l'ancien backend vérifie les
   jetons du nouveau. Une première version accepte l'ancien et le nouvel `iss`, l'ancienne et la nouvelle forme de
-  `sub` ; la suivante émet les nouveaux.
+  `sub` ; la suivante émet les nouveaux. *(Fait : les deux étapes par le réglage `PEDALONS_AUTH_JWT_OIDC_FORM`,
+  puis une troisième, `API-273`, qui a retiré l'ancienne forme et le réglage le 2026-12-19.)*
 - **Les apps installées et les compteurs** lisent leur session dans la réponse, pas dans le jeton : rien ne casse
   pour eux tant que les endpoints `/api/auth/*` et `/api/device/oauth/*` ne bougent pas.
 
 ### Lot 2 — applications déclarées (`API-201`, `WEB-316`, `MOB-248`)
 
-État : codé (2026-12-13), contrat `20.0.0`, migration `V123` (table `oauth_clients`, coupure nette des sessions et codes `oauth:`). Backend (gestion, lecture `GET /api/oauth/authorize`, `POST /api/oauth/userinfo`, liste admin, balayage nocturne, `OAuthClientDeletion`), site (« Mes applications », consentement refait, page admin, aide `external-apps`) et app (consentement, strict minimum) écrits, ainsi que leurs tests et les e2e `oauth-clients`, `oauth-oidc` et le Patrol `oauth_consent_test.dart` ; **suite backend (5 828 tests) et e2e web verts le 2026-12-13, Patrol vert depuis, recette à faire**, puis déploiement (`docs/OPERATIONS.md` « OAuth applications »). Décisions du propriétaire prises par défaut : le nom « Pédalons » refusé, « Mes applications » en sous-page du profil, une clause dans les conditions d'utilisation, pas d'e-mail au propriétaire quand l'administration supprime, le « Refuser » des apps 1.0.0 à 1.3.5 accepté tel quel, le nombre de personnes montré au propriétaire.
+État : codé (2026-12-13), contrat `20.0.0`, migration `V123` (table `oauth_clients`, coupure nette des sessions et codes `oauth:`). Backend (gestion, lecture `GET /api/oauth/authorize`, `POST /api/oauth/userinfo`, liste admin, balayage nocturne, `OAuthClientDeletion`), site (« Mes applications », consentement refait, page admin, aide `external-apps`) et app (consentement, strict minimum) écrits, ainsi que leurs tests et les e2e `oauth-clients`, `oauth-oidc` et le Patrol `oauth_consent_test.dart` ; **suite backend (5 828 tests) et e2e web verts le 2026-12-13, Patrol vert depuis** ; déployé depuis (en production avec les lots 1 à 4), recette sur appareils et en production à faire (`API-201`, `MOB-248` ; `docs/OPERATIONS.md` « OAuth applications »). Décisions du propriétaire prises par défaut : le nom « Pédalons » refusé, « Mes applications » en sous-page du profil, une clause dans les conditions d'utilisation, pas d'e-mail au propriétaire quand l'administration supprime, le « Refuser » des apps 1.0.0 à 1.3.5 accepté tel quel, le nombre de personnes montré au propriétaire.
 
 - **Une table de clients** par domaine : identifiant généré (jamais choisi), nom, propriétaire, de une à cinq URL de
   redirection. Dix clients au plus par compte. Supprimer un client révoque ses sessions et ses codes.
@@ -142,7 +148,7 @@ enregistrées donnent enfin une liste à laquelle ouvrir le CORS sans cookie.
 
 ### Lot 3 — domaines d'équipe (`API-269`, `WEB-317`)
 
-État : codé (2026-12-13), contrat `20.1.0`, migration `V124` (additive : `auth_sessions.alias_id`, `auth_tokens.return_alias_id` et `return_path`). Backend (`/api/auth/central/*`, `@MainSiteOnly`, session liée à son alias, `continueTo`), site (`/connexion/site`, redirections de `entry-server.tsx`, `LoginForm`, pages de compte, déconnexion, aide `sign-in`) et leurs tests écrits, ainsi que l'e2e `central-sign-in` ; **suite backend (5 965 tests) et e2e web verts le 2026-12-13, recette à faire** (un alias de staging, `docs/OPERATIONS.md` « Team domains (aliases) »), puis déploiement. Le premier alias suppose le lot 1 à sa deuxième étape (`PEDALONS_AUTH_JWT_OIDC_FORM=true`) et la livraison de `SEC-61`. Décisions du propriétaire prises par défaut : le risque résiduel d'un alias accepté avec ses atténuations, tout compte du domaine parent peut se connecter sur un alias, e-mails inchangés, alias de recette sous `pedalons.fr`, `__Host-refresh_token` en entrée à part.
+État : codé (2026-12-13), contrat `20.1.0`, migration `V124` (additive : `auth_sessions.alias_id`, `auth_tokens.return_alias_id` et `return_path`). Backend (`/api/auth/central/*`, `@MainSiteOnly`, session liée à son alias, `continueTo`), site (`/connexion/site`, redirections de `entry-server.tsx`, `LoginForm`, pages de compte, déconnexion, aide `sign-in`) et leurs tests écrits, ainsi que l'e2e `central-sign-in` ; **suite backend (5 965 tests) et e2e web verts le 2026-12-13** ; déployé depuis (aucun alias n'existe en production), recette sur un alias de staging à faire (`API-269`, `docs/OPERATIONS.md` « Team domains (aliases) »). Le premier alias supposait le lot 1 à sa deuxième étape (`PEDALONS_AUTH_JWT_OIDC_FORM=true`), acquise depuis et rendue inconditionnelle par `API-273` ; il suppose encore la livraison de `SEC-61`. Décisions du propriétaire prises par défaut : le risque résiduel d'un alias accepté avec ses atténuations, tout compte du domaine parent peut se connecter sur un alias, e-mails inchangés, alias de recette sous `pedalons.fr`, `__Host-refresh_token` en entrée à part.
 
 L'alias devient un client interne du domaine principal. Le backend est le même derrière les deux hôtes : c'est lui
 qui tient le secret de l'échange, pas le script de la page.
@@ -191,7 +197,7 @@ Règles :
 
 ### Lot 4 — scopes et consentement (`API-270`, `WEB-316`, `MOB-248`, `LEGAL-31`)
 
-État : codé (2026-12-14), contrat `21.0.0`, migration `V125` (additive : `auth_sessions.scope`, table `oauth_consents`). Backend (`DelegatedScopeFilter`, `@RequiresScope` et `@NoScopeRequired` sur les 306 opérations, accord mémorisé, émission sans écran, `GET`/`DELETE …/authorized-applications`), site (écran de consentement, « Applications autorisées »), app (écran natif, « Applications autorisées », garde de `prompt=none`), textes légaux et aide, avec leurs tests ; **suite backend (6 116 tests) et e2e web verts le 2026-12-14, Patrol vert depuis, recette à faire** (navigateur, téléphone, Android, iOS, production). Décisions du propriétaire prises par défaut : une app 1.0.0 à 1.3.5 sans `scope` reçoit les sept scopes sans accord mémorisé, 12 mois de conservation d'un accord inutilisé, lot 4 livré avec le lot 2 si la recette de celui-ci n'est pas faite, le flux appareil borné le même jour sur décision du propriétaire (`SEC-62` : une session de compteur ne peut appeler que `/api/device/**` et les opérations sans scope), un accord donné pour une adresse locale tenu à part de l'émission sans écran (`oauth_consents.silent_scopes`, migration `V126`), `prompt=none` sans accord : une carte et un clic (`OFFER_RETURN`). Préalable au déploiement : l'étape 1 du lot 1 en production, et `scope=…` ajouté à l'URL d'autorisation d'« Organisons ».
+État : codé (2026-12-14), contrat `21.0.0`, migration `V125` (additive : `auth_sessions.scope`, table `oauth_consents`). Backend (`DelegatedScopeFilter`, `@RequiresScope` et `@NoScopeRequired` sur les 306 opérations, accord mémorisé, émission sans écran, `GET`/`DELETE …/authorized-applications`), site (écran de consentement, « Applications autorisées »), app (écran natif, « Applications autorisées », garde de `prompt=none`), textes légaux et aide, avec leurs tests ; **suite backend (6 116 tests) et e2e web verts le 2026-12-14, Patrol vert depuis** ; recette au navigateur et au téléphone faite le 2026-12-14, Android, iOS et production à faire. Décisions du propriétaire prises par défaut : une app 1.0.0 à 1.3.5 sans `scope` reçoit les sept scopes sans accord mémorisé, 12 mois de conservation d'un accord inutilisé, lot 4 livré avec le lot 2 si la recette de celui-ci n'est pas faite, le flux appareil borné le même jour sur décision du propriétaire (`SEC-62` : une session de compteur ne peut appeler que `/api/device/**` et les opérations sans scope), un accord donné pour une adresse locale tenu à part de l'émission sans écran (`oauth_consents.silent_scopes`, migration `V126`), `prompt=none` sans accord : une carte et un clic (`OFFER_RETURN`). Préalable au déploiement : l'étape 1 du lot 1 en production, et `scope=…` ajouté à l'URL d'autorisation d'« Organisons ». Déployé depuis (en production au plus tard avec `21.11.0`, le 2026-12-18) ; la recette reste (`API-270`).
 
 Un scope ne donne jamais un droit : il se croise avec le rôle réel de la personne dans chaque équipe.
 
@@ -214,7 +220,7 @@ Les chiffres sont ceux des annotations écrites, sur les 306 méthodes JAX-RS du
   le Karoo et le Garmin gardent leurs droits actuels.
 - **Stockage** : les scopes accordés sont sur le code d'autorisation et sur la session. Le claim `scope` du jeton
   est une information, la session fait foi (elle est déjà relue à chaque requête).
-- **Demande** : `scope` est obligatoire ; un scope inconnu est refusé sur place, `400 OAUTH_SCOPE_INVALID`, sans redirection (une app 1.0.0 à 1.3.5 qui n'en envoie pas garde le chemin hérité). `prompt=none` et `prompt=consent` sont acceptés ; `prompt=login` et `max_age` sont refusés sur place (`OAUTH_REQUEST_UNSUPPORTED`).
+- **Demande** : `scope` est obligatoire ; un scope inconnu est refusé sur place, `400 OAUTH_SCOPE_INVALID`, sans redirection (une app de 1.0.0 à 1.3.5 (138) qui n'en envoie pas garde le chemin hérité ; la 1.3.5 (139), sur l'App Store au 2026-12-19, l'envoie). `prompt=none` et `prompt=consent` sont acceptés ; `prompt=login` et `max_age` sont refusés sur place (`OAUTH_REQUEST_UNSUPPORTED`).
 - **Consentement mémorisé** par personne et par client. L'écran revient quand l'application demande un scope de
   plus, ou `prompt=consent`. Il revient **toujours** pour une URL de retour en boucle locale ou en schéma privé : là,
   rien ne garantit quelle application reçoit le code.

@@ -39,7 +39,7 @@ const hammerheadStepPaths = new Set(Object.values(pathVariants.deviceHammerhead(
 /**
  * Pairs a Karoo or a Garmin (device code, RFC 8628), then — for a Karoo — goes straight on to
  * linking Hammerhead, which carries the routes to it, and ends on « ready »
- * (docs/LEDGER_*.md API-63, plan docs/plans/2026-10-02-karoo-onboarding.md). The Karoo follows
+ * (docs/LEDGER_*.md API-63, plan docs/plans/archive/2026-10-02-karoo-onboarding.md). The Karoo follows
  * `/api/device/me` meanwhile, so the order of the two steps does not matter to it.
  */
 export function DeviceVerifyPage() {

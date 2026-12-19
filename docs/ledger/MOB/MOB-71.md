@@ -12,7 +12,7 @@ done: 2026-10-16
 
 `MOB-71` **Chaque service GPS connecté porte l'interrupteur « Envoi automatique des parcours » et
 son état** — suite mobile d'`API-120`, plan
-[`2026-10-16-gps-route-autosync.md`](../../plans/2026-10-16-gps-route-autosync.md) §8. Dans
+[`2026-10-16-gps-route-autosync.md`](../../plans/archive/2026-10-16-gps-route-autosync.md) §8. Dans
 `GpsServicesCard` (`features/profile/presentation/widgets/connected_services_section.dart`), une
 `PdlSettingRow` avec `PdlSwitch` (`keys.profile.gpsAutoSyncSwitch`) sous chaque service connecté,
 l'état du serveur en sous-titre (`gpsAutoSyncStatus`), mise à jour optimiste puis la connexion

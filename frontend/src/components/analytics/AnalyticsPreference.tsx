@@ -4,7 +4,7 @@ import { setAnalyticsOptedOut } from '@/lib/analytics/optOut'
 import { useAnalyticsOptedOut, useBrowserSignalsOptOut } from '@/lib/analytics/useAnalyticsOptOut'
 
 /**
- * Oppose the site's audience measurement (docs/plans/2026-10-15-web-analytics.md §4.4,
+ * Oppose the site's audience measurement (docs/plans/archive/2026-10-15-web-analytics.md §4.4,
  * docs/LEDGER_*.md WEB-90). Shown on « Profil → Confidentialité » and on the privacy policy page,
  * for a visitor without an account. Stored in this browser, for this site only — never on the
  * account — which the label says, pointing at Do Not Track / GPC as the only global way.

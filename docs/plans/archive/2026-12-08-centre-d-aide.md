@@ -2,6 +2,12 @@
 
 Plan du 2026-12-08. Ledger `WEB-289`. L'administration de la plateforme est hors périmètre.
 
+**État au 2026-12-19 : archivé le 2026-12-19, restes suivis au ledger `WEB-289` et `WEB-293`.** Les cinq lots sont
+codés : trente et une pages dans les deux langues (les trente du §4, plus `external-apps`, ajoutée par `WEB-316`), toutes
+leurs captures prises, aucune marque `<!-- capture: … -->` dans le texte, `node scripts/help-captures.mjs check --git`
+sans page périmée. Restent la relecture des textes par une personne et deux points à voir sur un téléphone (`WEB-289`),
+l'essai des captures de l'app sur émulateur et deux décisions sur l'outil de capture (`WEB-293`).
+
 ## 1. Constat
 
 - L'aide se réduit à la FAQ de `privacy/support.{fr,en}.md`, sept questions. `/profil/aide` ne contient
@@ -82,6 +88,8 @@ Une page répond à une tâche. « Rôle » est le rôle minimal dans l'équipe.
 | Mon compte | Régler ses notifications | types, push, navigateur | — |
 | | Exporter ses données ou supprimer son compte | | — |
 
+Ajoutée depuis, hors de ce sommaire : « Autoriser une application externe » (`external-apps`, `WEB-316`).
+
 **Première publication** (quinze pages) : créer un compte et se connecter ; trouver et rejoindre une équipe ;
 utiliser les outils GPX sans équipe ; participer à une sortie ; envoyer un parcours vers un compteur ; installer
 Pédalons sur un Karoo ou un Garmin ; ajouter un parcours ; générer un parcours ; créer et régler une équipe ;
@@ -124,5 +132,5 @@ qu'ils décrivent) n'est pas dans ce plan.
    déploiement ; dans l'app, à la build suivante. L'anglais reste à relire.
 5. **Les autres pages** du §4, par section. Quinze pages écrites le 2026-12-12 dans les deux langues, vérifiées
    contre le code de la branche par une seconde lecture ; le français à relire, puis l'anglais. Leurs captures sont
-   marquées à leur place (`<!-- capture: … -->`, retiré du rendu) et restent à prendre (`WEB-293`). La ligne
+   marquées à leur place (`<!-- capture: … -->`, retiré du rendu), puis prises le 2026-12-13 (`WEB-293`). La ligne
    « Commenter, signaler, bloquer » reste servie par « Signaler un contenu ou bloquer un membre ».

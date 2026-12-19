@@ -5,7 +5,7 @@ import { hydrated, pageHydrated } from './support/ui'
  * The e2e stack has neither the flag nor the service: `.env.e2e` leaves
  * PEDALONS_ANALYTICS_COUNT_PATH unset, so /api/config answers `analytics: null`, and
  * docker-compose.e2e.yml keeps goatcounter behind a profile e2e.sh never starts
- * (docs/plans/2026-10-15-web-analytics.md §3.7, docs/LEDGER_*.md WEB-90). Browsing must then send
+ * (docs/plans/archive/2026-10-15-web-analytics.md §3.7, docs/LEDGER_*.md WEB-90). Browsing must then send
  * no page view at all.
  *
  * What this proves is the stack's configuration end to end — no flag, nothing on the wire — not the

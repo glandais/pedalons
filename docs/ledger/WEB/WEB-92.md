@@ -12,7 +12,7 @@ done: 2026-10-16
 
 `WEB-92` **Chaque service GPS connecté porte l'interrupteur d'envoi automatique et son état** —
 suite web d'`API-120`, plan
-[`2026-10-16-gps-route-autosync.md`](../../plans/2026-10-16-gps-route-autosync.md) §7. Dans
+[`2026-10-16-gps-route-autosync.md`](../../plans/archive/2026-10-16-gps-route-autosync.md) §7. Dans
 `components/profile/GpsConnectionsManager.tsx`, un `Switch` par service connecté (mutation
 générée `useSetGpsAutoSync`, `hooks/useGpsConnections.ts`), l'état d'après `autoSyncState`
 (« À jour · N parcours », envoi en cours, échec, reconnexion nécessaire avec un bouton

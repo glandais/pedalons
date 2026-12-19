@@ -8,13 +8,13 @@ kind: recette
 priority: P3
 e2e: none
 recette: prod:todo
-verified: 2026-11-29
+verified: 2026-12-19
 ---
 
 ## Reste à faire
 
 `OPS-41` **Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
-(S)** — plan [`2026-10-15-web-analytics.md`](../../plans/2026-10-15-web-analytics.md) (§8, étapes
+(S)** — plan [`2026-10-15-web-analytics.md`](../../plans/archive/2026-10-15-web-analytics.md) (§8, étapes
 5 et 6 ; scindé d'`OPS-36`). Le déploiement et l'activation sont faits et constatés le
 16 octobre 2026 (au ledger des livraisons sous le même identifiant). **Reste** :
 - les vérifications de l'étape 6, à faire ou refaire et à **consigner dans `OPERATIONS.md`**,
@@ -28,16 +28,18 @@ verified: 2026-11-29
   politique précédente (comptes hors test et équipe, inscrits bêta, équipes migrées de
   biketeam, invitations acceptées) ; sinon l'e-mail du §11 à chaque membre. Aucune trace de
   cette vérification, alors que le compteur tourne déjà ;
-- mettre à jour l'en-tête du plan, qui dit encore « Rien n'est en production » ;
 - relire les chiffres contre les cinq questions du §1 du plan (prévu vers le 15 novembre 2026,
-  pas fait au 28),
-  puis l'archiver (`docs/plans/archive/`, avec sa ligne dans le README des archives).
+  pas fait au 19 décembre).
+
+L'en-tête du plan a été mis à jour et le plan archivé le 2026-12-19, avant cette relecture : ce
+qui en reste est ici. Relu contre le dépôt le 2026-12-19 : rien de l'étape 6 n'est encore consigné
+dans `OPERATIONS.md` (sa section « Web analytics (GoatCounter) » ne décrit que les procédures).
 Taille : S, surtout manuel sur l'hôte.
 
 ## Livré
 
 `OPS-41` **GoatCounter tourne en prod et compte** (constaté le 2026-10-16, étapes 5 et 6 du §8
-de [`2026-10-15-web-analytics.md`](../../plans/2026-10-15-web-analytics.md) ; contrat inchangé, le
+de [`2026-10-15-web-analytics.md`](../../plans/archive/2026-10-15-web-analytics.md) ; contrat inchangé, le
 drapeau est `API-117`) — le service livré par `OPS-36` est déployé : `pedalons-prod_goatcounter`
 à 1/1, après deux tâches tombées sur `password authentication failed`, la boucle attendue avant
 `scripts/goatcounter-init.sh db`. Le site est créé et réglé (`sites.settings` : `collect = 30`,

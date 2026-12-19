@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // App.tsx imports lib/analytics, and App.tsx is in the SSR bundle: importing the module must touch
-// no browser global (docs/plans/2026-10-15-web-analytics.md §4.3, docs/LEDGER_*.md WEB-90). The
+// no browser global (docs/plans/archive/2026-10-15-web-analytics.md §4.3, docs/LEDGER_*.md WEB-90). The
 // shared test setup needs a DOM, so the browser globals are removed here instead, before a fresh
 // import: a read of any of them at import would throw.
 describe('lib/analytics without a browser', () => {

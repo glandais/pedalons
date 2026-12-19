@@ -8,7 +8,7 @@ kind: recette
 priority: P2
 e2e: web:green
 recette: browser:todo android:todo ios:todo
-verified: 2026-12-12
+verified: 2026-12-19
 ---
 
 ## Reste à faire

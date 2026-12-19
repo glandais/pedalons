@@ -906,7 +906,7 @@ every group they are registered in, leaving within 7 days, on their account at t
 it when the route or its GPX changes, and deletes it 24 h after the group's departure or as soon as
 the registration, the route or the switch goes away. Disconnecting the service and erasing the
 account delete the automatically sent routes too, best effort. Design and decisions: ledger
-`API-120`, plan [`2026-10-16-gps-route-autosync.md`](plans/2026-10-16-gps-route-autosync.md).
+`API-120`, plan [`2026-10-16-gps-route-autosync.md`](plans/archive/2026-10-16-gps-route-autosync.md).
 
 Two scheduled jobs do it, never during an HTTP request: a planner (every 60 s) writes the state
 each connection should hold into `gps_route_syncs`, and a worker (every 20 s) makes the calls to
@@ -955,7 +955,7 @@ backend never trusts a notice and asks Garmin, with the member's token, what is 
 
 The site's audience is measured by a self-hosted [GoatCounter](https://www.goatcounter.com), the
 `goatcounter` service of `docker-compose.yml`, with its own database `goatcounter` on the
-environment's postgres. Design, what is counted and why: `docs/plans/2026-10-15-web-analytics.md`
+environment's postgres. Design, what is counted and why: `docs/plans/archive/2026-10-15-web-analytics.md`
 (ledger `OPS-36`). What this section keeps true is the privacy policy's promise: **pageviews only,
 no cookie, no session, no IP kept**.
 

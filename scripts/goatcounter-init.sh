@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GoatCounter's database, site and account, for this checkout's environment (docs/OPERATIONS.md,
-# « Web analytics »; docs/plans/2026-10-15-web-analytics.md §3.2).
+# « Web analytics »; docs/plans/archive/2026-10-15-web-analytics.md §3.2).
 #
 #   scripts/goatcounter-init.sh db         the `goatcounter` role and database, then GoatCounter
 #                                          (re)started on them and migrated. No prompt: restore.sh

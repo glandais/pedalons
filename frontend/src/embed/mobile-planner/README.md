@@ -2,7 +2,7 @@
 
 The site's route planner — its touch fullscreen editor — as a page the Flutter app shows in a
 fullscreen WebView. Ledger `WEB-183` (this side) and `MOB-170` (the app); plan
-[`docs/plans/2026-11-15-planificateur-parcours-mobile.md`](../../../../docs/plans/2026-11-15-planificateur-parcours-mobile.md).
+[`docs/plans/archive/2026-11-15-planificateur-parcours-mobile.md`](../../../../docs/plans/archive/2026-11-15-planificateur-parcours-mobile.md).
 
 ```bash
 pnpm build:mobile-planner     # → mobile/assets/planner/{index.html, planner.js, planner.css, worker-src.js}

@@ -7,7 +7,7 @@ kind: externe
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-19
 ---
 
 ## Reste à faire

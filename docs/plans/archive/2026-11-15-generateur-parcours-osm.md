@@ -1,10 +1,17 @@
 # Générateur de parcours au-delà du réseau de l'équipe : graphe OSM préparé, parcours organiques, off-road
 
-Écrit le 15 novembre 2026. **État au 16 novembre 2026 : lots 0 à 3 codés (ledger `API-206`, contrat `15.0.0`, §12 quinquies), tests backend et
-mise en service à faire ; lots 4 à 7 ouverts.** Ledger `API-207`.
-Suite de [`2026-11-13-generateur-boucles-equipe.md`](archive/2026-11-13-generateur-boucles-equipe.md)
+Écrit le 15 novembre 2026. **État au 2026-12-19 : exécuté, archivé le 2026-12-19, restes suivis au ledger `API-207`
+(catalogue : faire tourner les équipes servies, mesurer une passe sur staging, l'allumer en production), `SEC-52`
+(liste des espaces à poser sur l'hôte), `WEB-312` (recette de la rose), `API-214` (écart de part de non-revêtu),
+`API-297` (lieux de l'équipe comme attracteurs) et `API-298` (« Comme d'habitude » par équipe).** Lots 0 à 3 livrés
+le 16 novembre 2026 (`API-206`, contrat `15.0.0`, mise en service `OPS-60`) ; lot 6 le 17 novembre (`OPS-61`, puis la
+planète le 21 novembre, `OPS-66`) ; lot 4 du 17 au 20 novembre (`OPS-64`, `OPS-65`) ; lot 5 le 23 novembre (`API-215`,
+`WEB-197`, `OPS-67`) ; lot 7 codé le 12 décembre 2026, éteint (`API-207`, contrat `18.13.0`), sa rose sur le site le
+14 décembre (`WEB-312`) ; site livré le 22 novembre (`WEB-179`). Moteur en service : osm-route-details `1.19.0`.
+Ledger `API-207`.
+Suite de [`2026-11-13-generateur-boucles-equipe.md`](2026-11-13-generateur-boucles-equipe.md)
 (`API-198`, « le plan d'équipe » ci-dessous) et de la recherche
-[`2026-10-17-generateur-boucles.md`](../research/2026-10-17-generateur-boucles.md).
+[`2026-10-17-generateur-boucles.md`](../../research/2026-10-17-generateur-boucles.md).
 
 Cette proposition **revient sur trois points que le plan d'équipe avait mis dehors** (son §12) :
 importer OSM, proposer des routes que l'équipe n'a pas roulées, faire profiter une équipe de ce que
@@ -408,9 +415,9 @@ Ordre fixé par la décision 7.
 | **1** | Surcouche de fréquentation par équipe (§7.1), rattachée au graphe par jointure géométrique, depuis l'export du banc | Part des arêtes d'équipe retrouvées dans le graphe |
 | **2** | Moteur, **raccords** : mode strict et « équipe d'abord », formes d'aujourd'hui ; contrôleur Java en arbitre | Banc du plan d'équipe rejoué : taux de réussite par équipe, temps ; parité en mode strict |
 | **3** | Backend : appel du moteur, curseur, contrat, travail planifié des surcouches ; puis le site (`WEB-179`) | Tests de ressource, de requêtes, de cloisonnement ; e2e |
-| **4** | **Organique** : goût appris (§7.2), squelette et chair, attracteurs | Vraisemblance (§10.3) : distributions, reconstruction |
-| **5** | **Off-road** : attributs, chaînes, trois crans | Part obtenue contre part visée ; relecture de parcours gravel sur carte |
-| **6** | France entière ; accélération (§4.4) si les mesures la demandent | Aller simple de 300 km dans le budget |
+| **4** | **Organique** : goût appris (§7.2), squelette et chair, attracteurs — fait du 17 au 20 novembre 2026, attracteurs `off` (§12 septies) | Vraisemblance (§10.3) : distributions, reconstruction |
+| **5** | **Off-road** : attributs, chaînes, trois crans — fait le 23 novembre 2026 (§12 octies) | Part obtenue contre part visée ; relecture de parcours gravel sur carte |
+| **6** | France entière ; accélération (§4.4) si les mesures la demandent — fait le 17 novembre 2026, la planète en service le 21 novembre (§12 sexies, `OPS-66`) | Aller simple de 300 km dans le budget |
 | **7** | Catalogue nocturne, WASM (§10) : le catalogue codé le 12 décembre 2026, éteint ; WASM écarté (§12 nonies) | — |
 
 ## 12 bis. Lot 0 : ce que les mesures ont donné (15 novembre 2026)
@@ -575,8 +582,8 @@ Loire, une équipe hors région n'a plus de générateur du tout.
 
 ## 12 quinquies. Lot 3b : le backend appelle le moteur (16 novembre 2026)
 
-Note de conception et écarts : [`2026-11-16-generateur-parcours-osm-lot3b.md`](archive/2026-11-16-generateur-parcours-osm-lot3b.md) ;
-registre `API-206` et `OPS-60` (livrés), `WEB-179`, `SEC-52` (ouverts).
+Note de conception et écarts : [`2026-11-16-generateur-parcours-osm-lot3b.md`](2026-11-16-generateur-parcours-osm-lot3b.md) ;
+registre `API-206` et `OPS-60` (livrés), `WEB-179` (livré depuis, le 22 novembre 2026), `SEC-52` (ouvert).
 
 - **Fait** : `POST /api/teams/{teamSlug}/route-generator` appelle le moteur d'osm-route-details
   api 1.9 (`RouteGeneratorGateway`), droits, limite de débit et interrupteur du planificateur
@@ -628,9 +635,11 @@ Conception et relevés dans osm-route-details : `docs/design/technique/ord-loops
 - **En service le 17 novembre 2026** (`OPS-61`) : graphe `fr-2026-11-15` sur le serveur, 13 équipes
   redéposées. Les deux déclencheurs lancés ensemble ont révélé un blocage du dépôt en file (le
   « 100 Continue » tardif, mal lu par le client HTTP du JDK), corrigé dans le moteur `1.9.2` ;
-  reste `API-210` (connexion du verrou).
+  reste `API-210` (connexion du verrou), livré le 17 novembre 2026.
 - **Reste au propriétaire** : le budget du générateur, et
-  relever ou non la distance maximale.
+  relever ou non la distance maximale. *(Au 2026-12-19 : budget d'une génération porté à 30 s par
+  osm-route-details `1.14.0` et la planète servie, `OPS-66` ; la distance maximale du contrat est toujours de
+  200 km, `RouteGeneratorRequest`, sans arbitrage écrit.)*
 
 ## 12 septies. Lot 4 : goût appris et formes organiques (17 au 19 novembre 2026)
 
@@ -664,7 +673,7 @@ Conception et relevés dans osm-route-details : `docs/design/technique/ord-loops
   trop faible. Aucun réglage ne tient tous les critères (commerce en gravel, formes, goût en route, temps au P90).
   **Décidé le 20 novembre 2026** : osm-route-details `1.13.0` est publiée avec les attracteurs `off`, fichiers posés
   (`OPS-65`), parcours identiques à la 1.12 ; les critères ne sont pas relâchés et le 4d s'arrête là.
-- **Reste** : les lieux de l'équipe comme attracteurs, après le lot 4.
+- **Reste** : les lieux de l'équipe comme attracteurs, après le lot 4 (ledger `API-297`).
 
 ## 12 octies. Lot 5 : off-road (20 au 23 novembre 2026)
 
@@ -696,13 +705,15 @@ après le 5a et après le 5d, révision après le C4) et `ord-loops-lot5-mesures
 - **Côté Pédalons** : contrat `16.3.0`, réglage « Chemins » du site, la consigne envoyée seulement si le moteur
   annonce le type, et redemandée sans elle si un moteur revenu en arrière la refuse. L'app ne l'envoie pas : sans
   réglage, gravel et VTT ont « Comme d'habitude ».
-- **Reste** : un cran par équipe (R4, changement du format de profil), la mesure de l'écart avec la page d'un
-  parcours (`API-214`).
+- **Reste** : un cran par équipe (R4, changement du format de profil ; ledger `API-298`), la mesure de l'écart avec
+  la page d'un parcours (`API-214`).
 
 ## 12 nonies. Lot 7 : le catalogue nocturne (12 décembre 2026)
 
 Codé pendant une session de nuit, sans le propriétaire ; registre `API-207` (lot 7) et `SEC-52`. Les tests backend sont
-écrits et compilés, pas lancés (règle du dépôt) ; rien n'est mesuré sur le moteur partagé.
+écrits et compilés, pas lancés (règle du dépôt) ; rien n'est mesuré sur le moteur partagé. *(Au 2026-12-19 : suite
+backend verte le 12 décembre 2026 avec le lot 7 ; restent, sous `API-207`, la rotation des équipes servies, la mesure
+d'une passe sur staging et la mise en route en production.)*
 
 - **Ce qu'est le lot 7** : le catalogue du §10.2, rien d'autre. Ni agrégat entre équipes (décision 5 du §11, à rouvrir
   avec des mesures), ni WASM : celui-ci se code dans le dépôt du moteur et n'a pour client que l'app (`MOB-154`, dehors)
@@ -721,7 +732,7 @@ Codé pendant une session de nuit, sans le propriétaire ; registre `API-207` (l
 - **Servir** : `GET /api/teams/{slug}/route-generator/catalog?type&distanceKm` (contrat `18.13.0`), la tranche la plus
   proche, les droits de la génération sans limite de débit ni décompte ; vide quand le départ a bougé de plus de 200 m.
   `POST …/route-generator` n'y puise pas : sa distance libre ne tombe presque jamais sur une tranche. Le site l'affichera
-  (une rose des départs habituels, entrée `WEB` nouvelle), l'app non.
+  (une rose des départs habituels, entrée `WEB` nouvelle : `WEB-312`, codée le 14 décembre 2026, recette ouverte), l'app non.
 - **`SEC-52`** : la liste `allowed_namespaces` du moteur, réglée par `ORD_ALLOWED_NAMESPACES` dans `~/shared/.env`, et
   le `ns8` de chaque environnement journalisé par le backend au démarrage ; pas de réseau chiffré (un seul nœud : IPsec
   ne chiffrerait rien, inférence de la documentation Docker). Reste à poser la liste sur l'hôte.

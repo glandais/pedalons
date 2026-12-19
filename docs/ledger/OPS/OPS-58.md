@@ -12,7 +12,7 @@ done: 2026-12-08
 
 `OPS-58` **osm-route-details dans la pile partagée : tuiles locales, mémoire et cache réglés** — en service
 depuis le 7 novembre 2026 en staging et en prod (osm-surface retiré, `OPS-59`), réglé le 8 décembre 2026.
-Plan : [2026-11-05-osm-route-details](../../plans/2026-11-05-osm-route-details.md) §11.
+Plan : [2026-11-05-osm-route-details](../../plans/archive/2026-11-05-osm-route-details.md) §11.
 
 - **Tuiles de rues en local.** Un service `versatiles` de la pile partagée sert la planète VersaTiles
   (`osm-vector.20261027`, 67 Go, `VERSATILES_FILE` dans `~/shared/.env`) ; `deploy.sh --shared` refuse de

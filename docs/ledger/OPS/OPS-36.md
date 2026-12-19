@@ -9,7 +9,7 @@ done: 2026-10-15
 
 `OPS-36` **GoatCounter auto-hébergé pour la mesure d'audience du site** (2026-10-15, livré
 dans le dépôt, pas encore déployé : c'est `OPS-41`) — plan
-[`2026-10-15-web-analytics.md`](../../plans/2026-10-15-web-analytics.md) (§3, étape 1 du §8, faits
+[`2026-10-15-web-analytics.md`](../../plans/archive/2026-10-15-web-analytics.md) (§3, étape 1 du §8, faits
 vérifiés à l'étape 0, §9). Un service `goatcounter` dans `docker-compose.yml`
 (`arp242/goatcounter:2.7.0`, commande en liste YAML, DSN par `GOATCOUNTER_DB` et mot de passe par
 `PGPASSWORD` hors du DSN, `-tls=http`, `-dbconn=4,1`, `tmpfs` sur le répertoire de données,

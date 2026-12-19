@@ -16,7 +16,7 @@ import { PrivacyPolicyPage } from './PrivacyPolicyPage'
 
 /**
  * The opposition to the audience measurement on the privacy page, outside the policy's Markdown
- * (docs/plans/2026-10-15-web-analytics.md §4.4, docs/LEDGER_*.md WEB-90).
+ * (docs/plans/archive/2026-10-15-web-analytics.md §4.4, docs/LEDGER_*.md WEB-90).
  */
 
 const items = new Map<string, string>()

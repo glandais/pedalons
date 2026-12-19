@@ -1,6 +1,6 @@
 /**
  * What a page view sends to the audience counter — and, above all, what it never sends
- * (docs/plans/2026-10-15-web-analytics.md §4.2, docs/LEDGER_*.md WEB-90).
+ * (docs/plans/archive/2026-10-15-web-analytics.md §4.2, docs/LEDGER_*.md WEB-90).
  *
  * Built from the router's matched route only: the host, the route's canonical French template and
  * the one `:teamSlug` it may carry. Never from `location.pathname`/`search`/`hash`,

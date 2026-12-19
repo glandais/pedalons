@@ -58,8 +58,11 @@ biketeam visibility, whether or not biketeam is ever switched over to it. Runs a
 changed on biketeam meanwhile, and skips the whole GPX pipeline — without even downloading — for
 every route whose file has the same `size:md5` fingerprint.
 
-No migration trashes a live team any more, and `DELETE /teams/{slug}` refuses a migrated team
-(ledger `MIG-5`): a copy made to have a look stays on Pédalons (ledger `MIG-18`). The `-reset-`
+No migration trashes a live team any more, and `DELETE /teams/{slug}` refuses a migrated team to
+its own admins (ledger `MIG-5`); since 2026-12-08 a platform admin may delete it, to the trash,
+which the admin console can undo (ledger `MIG-18`) — the way out for a copy made to have a look and
+never switched over. Deleting a team biketeam already redirects to sends its old addresses to 404s.
+The account of a team's sole admin still cannot be deleted (`SOLE_MIGRATED_TEAM_ADMIN`). The `-reset-`
 suffix of a set-aside team is a leftover name: teams the former `reset` option trashed carry it too.
 
 ## Turning it on

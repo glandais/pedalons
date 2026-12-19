@@ -1,6 +1,6 @@
 /**
  * The visitor's opposition to the audience measurement, kept in this browser's storage for this
- * site only (docs/plans/2026-10-15-web-analytics.md §4.4, docs/LEDGER_*.md WEB-90).
+ * site only (docs/plans/archive/2026-10-15-web-analytics.md §4.4, docs/LEDGER_*.md WEB-90).
  *
  * Deliberately NOT stored on the account: that would tie the measurement to a person, which the
  * CNIL exemption rules out. A `localStorage` key belongs to one origin, so every club domain, every

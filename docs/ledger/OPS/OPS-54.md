@@ -7,7 +7,7 @@ kind: decision
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-19
 ---
 
 ## Reste à faire
@@ -21,6 +21,9 @@ caches. Proposition, rien de décidé : GHCR public, un workflow `images.yml` qu
 déploie par digest (repli `--local` sur `build.sh`). Prérequis : une image unique pour tous
 les environnements — acquis pour les sourcemaps, servies partout par décision du
 16 novembre 2026 (`ISSUE-10`, écartée).
-Laisse `AUD-1` dehors. Étude, découpage et décisions :
+Relu le 19 décembre 2026 : rien de décidé ni d'entamé (pas de `images.yml`, `deploy.sh` exige
+toujours l'image locale). Un précédent existe depuis `OPS-77` : `deploy.sh` tire déjà sans
+identifiant l'image publique `ghcr.io/glandais/static-map` avant de déployer et attend sa
+convergence. Laisse `AUD-1` dehors. Étude, découpage et décisions :
 [`2026-10-25-public-registry.md`](../../plans/2026-10-25-public-registry.md). Taille : M (deux à
 trois jours).

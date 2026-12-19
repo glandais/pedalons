@@ -6,7 +6,7 @@ import { seedAppConfig } from '@/config/appConfig'
 import { installPageViewCounter, SEND_DELAY_MS } from './pageViewCounter'
 
 /**
- * When a page view is counted (docs/plans/2026-10-15-web-analytics.md §4.1, docs/LEDGER_*.md
+ * When a page view is counted (docs/plans/archive/2026-10-15-web-analytics.md §4.1, docs/LEDGER_*.md
  * WEB-90), on a memory data router shaped like the app's: routes carry `handle.routeId` from
  * routes.config.ts, a gated route carries none, the catch-all is `not-found`.
  */

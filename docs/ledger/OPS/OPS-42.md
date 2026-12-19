@@ -13,7 +13,7 @@ done: 2026-12-01
 
 `OPS-42` **Envoi automatique des parcours : recette sur appareil, faite après l'allumage (S)** — close le
 1er décembre 2026. `GPS_SYNC_ENABLED` était à `true` en prod et en staging depuis le 16 octobre 2026, avant la
-recette que le plan [`2026-10-16-gps-route-autosync.md`](../../plans/2026-10-16-gps-route-autosync.md) prévoyait
+recette que le plan [`2026-10-16-gps-route-autosync.md`](../../plans/archive/2026-10-16-gps-route-autosync.md) prévoyait
 (étape 7) ; les premiers envois réels (3 connexions, 5 parcours, aucune erreur) avaient établi la création chez les
 trois services. La recette sur appareil (Karoo, Garmin, production) a été faite ensuite et close le
 1er décembre 2026 ; elle devait voir le parcours arriver, changer avec sa route, disparaître après la sortie, à la

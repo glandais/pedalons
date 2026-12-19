@@ -7,8 +7,8 @@ group: "Extension Karoo : ce que le découpage de novembre 2026 a figé sans le 
 kind: recette
 priority: P2
 e2e: web:green mobile:green
-recette: karoo:done ios:done browser:done android:todo
-verified: 2026-12-09
+recette: karoo:done ios:done browser:done android:todo garmin:todo
+verified: 2026-12-19
 ---
 
 ## Reste à faire
@@ -17,7 +17,7 @@ verified: 2026-12-09
 
 Associer un Karoo laisse l'utilisateur sans Hammerhead sans qu'il le sache : l'app mobile ne le
 propose jamais, le web le propose trop tard (le Karoo a déjà affiché son second QR), et ce QR mène
-au profil sans rien expliquer. Le plan [`2026-10-02-karoo-onboarding.md`](../../plans/2026-10-02-karoo-onboarding.md)
+au profil sans rien expliquer. Le plan [`2026-10-02-karoo-onboarding.md`](../../plans/archive/2026-10-02-karoo-onboarding.md)
 refait le parcours : un seul QR, l'étape Hammerhead enchaînée sur le téléphone après l'autorisation,
 un retour d'OAuth paramétré (`returnTo`, contrat `10.4.0`) et un Karoo qui suit `/api/device/me`
 au lieu de redemander. Hammerhead y est **obligatoire** (décision du 2 octobre 2026).

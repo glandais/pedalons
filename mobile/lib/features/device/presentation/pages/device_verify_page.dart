@@ -27,7 +27,7 @@ import '../../../profile/presentation/widgets/connected_services_section.dart';
 /// A Karoo then needs Hammerhead, which carries the routes to it: once the
 /// Karoo is authorized, the page goes straight on to that step unless the
 /// account already has it, and ends on « ready » (docs/LEDGER_*.md API-63,
-/// plan `docs/plans/2026-10-02-karoo-onboarding.md`). The Karoo follows
+/// plan `docs/plans/archive/2026-10-02-karoo-onboarding.md`). The Karoo follows
 /// `/api/device/me` meanwhile, so the order of the two steps does not matter
 /// to it.
 class DeviceVerifyPage extends ConsumerStatefulWidget {

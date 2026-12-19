@@ -1,13 +1,20 @@
 # Migration biketeam → Pédalons, équipe par équipe et en direct
 
-> **Reste à faire** : suivi sous le préfixe `MIG` de [`docs/LEDGER_NEXT.md`](../LEDGER_NEXT.md) (mise en
-> production, 302 → 301, domaines personnalisés, liens et logos avant l'arrêt de biketeam, équipe
-> migrée supprimable, données non importées, fin de vie du code) et au §2 (purge de la corbeille).
-> Ce plan s'archivera après l'arrêt de biketeam.
+> **État au 2026-12-19** : contrat **en vigueur**, en production des deux côtés depuis octobre 2026
+> (ledger `MIG-1`) ; première bascule réelle, l'équipe `gaby`, le 8 décembre 2026 ; les autres
+> équipes basculent quand leur admin le décide, depuis biketeam. Livrés depuis l'écriture : plus
+> d'essai ni de `reset` (`MIG-16`, contrat `14.0.0`), colonnes `dry_run`/`reset` supprimées (`V110`,
+> `MIG-17`), purge manuelle des équipes à la corbeille (`MIG-9`), une équipe migrée supprimable
+> par un admin de plateforme (`MIG-18`, contrat `18.6.0`). **Reste à faire**, au préfixe `MIG` de
+> [`docs/LEDGER_NEXT.md`](../LEDGER_NEXT.md) : 302 → 301 (`MIG-2`), liens internes (`MIG-3`),
+> ville et pays non importés (`MIG-6`), logos et liens avant l'arrêt de biketeam (`MIG-7`), fin de
+> vie du code après l'arrêt (`MIG-8`) ; la redirection des domaines personnalisés se vérifie à la
+> bascule de chaque équipe concernée (décision 11). Ce plan s'archivera après l'arrêt de biketeam
+> (`MIG-8`).
 >
 > Écrit le 22 septembre 2026. **Implémenté et fusionné** des deux côtés (V43, suite e2e du 25
-> septembre 2026), **en service en staging** ; la mise en production attend biketeam (§10, « Ordre
-> de mise en production ») ; l'ancien import par dump a été **supprimé le 28 septembre 2026**. Ce document
+> septembre 2026), en service en staging puis en production (§10, « Ordre de mise en production ») ;
+> l'ancien import par dump a été **supprimé le 28 septembre 2026**. Ce document
 > est le **contrat** entre trois implémenteurs qui travaillaient en parallèle sans se parler :
 > *tribly backend*, *tribly frontend* (à l'écriture : worktree
 > `tribly.worktrees/biketeam-live-migration`, branche `feat/biketeam-live-migration`) et *biketeam*
@@ -116,7 +123,8 @@ deux en HTTPS par Internet, via les entrées publiques (pas de VPN, §3.4).
   admin plateforme biketeam (§9.6).
 - **Pas de purge physique côté Pédalons.** Une équipe migrée mise de côté (elle était à la
   corbeille, §7.3) y reste, slug renommé ; purger les équipes à la corbeille est un autre
-  chantier (§13, décision 10 ; ledger `MIG-9`).
+  chantier (§13, décision 10 ; ledger `MIG-9`, purge faite à la main en production le
+  2026-12-08, sans purge automatique).
 - **Pas de remise à zéro** (2026-11-11). L'option `reset`, qui mettait l'équipe Pédalons à la
   corbeille pour la recréer, est supprimée des deux côtés : une migration ne fait que créer ou
   mettre à jour (décision 23).
@@ -1320,10 +1328,12 @@ accepté parce que ces URL visent `localhost`.
 1. Pédalons (fonction éteinte : aucune variable), puis biketeam (idem) — les deux sans effet.
 2. Secrets des deux côtés, URL M2M en `https://` (entrées publiques, pas de VPN — §3.4),
    redémarrages, lignes « enabled » dans les deux journaux.
-3. **Tags de parcours livrés** (ledger `API-59`, import des `maps[].tags`) avant la **première
+3. **Tags de parcours livrés** (ledger `API-59`, import des `maps[].tags` : `MIG-14`, fait le
+   2026-10-01) avant la **première
    bascule** en prod : une équipe basculée ne se voit plus proposer la migration, ses tags ne
    seraient jamais rattrapés. Les migrations peuvent précéder, elles se rejouent.
 4. Migration d'une petite équipe (`gaby`, 7 membres) vers **staging**, puis vers prod, puis bascule.
+   Fait : bascule de `gaby` en production le 2026-12-08 (ledger `MIG-1`).
 5. **Retrait de `dryRun` et `reset` (2026-11-11) : Pédalons d'abord, biketeam ensuite.** Le
    Pédalons mis à jour accepte les deux biketeam (il ignore les deux claims et les deux champs du
    déclenchement, §3.2 et §5.1) ; un Pédalons pas encore mis à jour refuserait le jeton sans claims
@@ -1496,7 +1506,7 @@ les décisions 2, 3 et 10 et amende la 4 et la 17** ; elles sont annotées sur p
 10. ~~**Reset = corbeille**, pas purge~~ — **le reset est supprimé (décision 23).** Reste vrai :
     une équipe migrée mise de côté (elle était déjà à la corbeille) garde ses données et ses
     fichiers S3 ; la purge physique des équipes à la corbeille est un chantier séparé (ledger
-    `MIG-9`).
+    `MIG-9` : purge manuelle faite le 2026-12-08, pas de purge automatique).
 11. **Domaines personnalisés** (`team_configuration.domain`) : la redirection est faite par
     l'application, sur les chemins `/{teamId}/…` qu'elle reçoit. Si le proxy du domaine personnalisé
     ne réécrit pas vers ce préfixe, ce sera traité au proxy, au cas par cas.
@@ -1511,12 +1521,14 @@ les décisions 2, 3 et 10 et amende la 4 et la 17** ; elles sont annotées sur p
     2026-09-28, `d93fd3af`). `/trips/{id}/notes`
     redirige déjà vers le voyage (§9.4).
 14. **Tags de parcours, ville/pays de l'équipe, intégrations** (Mattermost, webhooks, réseaux) : non
-    importés pour le moment (tags exportés pour plus tard).
+    importés pour le moment (tags exportés pour plus tard). *Amendé : les tags de parcours sont
+    importés depuis le 2026-10-01 (ledger `MIG-14`) ; ville et pays restent à décider (`MIG-6`).*
 15. **Équipes basculées dans les listes biketeam** (`/teams`, accueil) : elles restent listées et
     redirigent vers Pédalons au clic.
 16. **Liens internes** dans les textes (FAQ, descriptions, notes) pointant vers biketeam : non
     réécrits, mais ils redirigeront d'eux-mêmes vers Pédalons — la bascule règle la plupart des cas
-    que `MIGRATE_BIKETEAM.md` laissait « à corriger à la main ».
+    que `MIGRATE_BIKETEAM.md` laissait « à corriger à la main ». À régler avant l'arrêt de
+    biketeam : ledger `MIG-3`.
 17. **Données legacy déjà en base** : si une équipe a été importée par l'ancien chemin dans la base
     cible (avec membres et commentaires), elle est reconnue comme issue de ce `teamId` et **mise à
     jour** sans perdre ces données (le `reset`, qui les mettait à la corbeille avec l'équipe,
@@ -1553,6 +1565,8 @@ les décisions 2, 3 et 10 et amende la 4 et la 17** ; elles sont annotées sur p
     seul administrateur d'une équipe issue de biketeam (live ou ancien import), **même sans autre
     membre** ; il nomme un autre administrateur, ou un admin plateforme annule la bascule côté
     biketeam avant de supprimer l'équipe. L'écran de confirmation le dit avant (écart du même jour).
+    *Depuis le 2026-12-08, un admin de plateforme peut supprimer lui-même une équipe migrée
+    (`DELETE /teams/{slug}`, ledger `MIG-18`) ; la suppression du compte reste refusée.*
 23. **Une migration est toujours incrémentale ; la bascule est une action à part** (2026-11-11,
     décision du propriétaire). Plus de distinction « essai » (`dryRun`) / « définitif » : côté
     Pédalons, `dryRun` ne changeait déjà rien au traitement, il n'était que transporté et affiché.
@@ -1568,7 +1582,8 @@ les décisions 2, 3 et 10 et amende la 4 et la 17** ; elles sont annotées sur p
     **`reset`** est supprimée des deux côtés, avec `RESET_BLOCKED` et `BIKETEAM_RESET_BLOCKED`.
     Conséquence assumée à connaître : plus rien, dans le produit, ne met à la corbeille une équipe
     Pédalons issue de biketeam (`DELETE /teams/{slug}` la refuse, ledger `MIG-5`) — ledger
-    `MIG-18`. Détail dans l'écart du 2026-11-11.
+    `MIG-18`, tranché le 2026-12-08 : un admin de plateforme peut la supprimer, pas les admins de
+    l'équipe. Détail dans l'écart du 2026-11-11.
 
 ---
 
@@ -2013,7 +2028,9 @@ parlent encore d'« essai », de « définitif », de `reset` et de `MIGRATING` 
 10. **Conséquence : une équipe migrée ne peut plus être retirée de Pédalons par le produit.**
     `DELETE /teams/{slug}` la refuse (`MIGRATED_TEAM`, ledger `MIG-5`) et le reset, seule voie qui
     la mettait à la corbeille, n'existe plus. Une copie faite « pour voir » reste donc, avec la
-    visibilité de l'équipe biketeam (décision 2). À trancher : ledger `MIG-18`.
+    visibilité de l'équipe biketeam (décision 2). À trancher : ledger `MIG-18` — *tranché le
+    2026-12-08 (contrat `18.6.0`) : un admin de plateforme peut supprimer une équipe migrée
+    (mise à la corbeille), ses admins restent refusés (`MIGRATED_TEAM`).*
 
 **biketeam** (implémenté en parallèle par le propriétaire ; décrit ici pour le contrat)
 

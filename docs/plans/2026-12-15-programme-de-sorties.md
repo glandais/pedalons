@@ -1,5 +1,12 @@
 # Programme de sorties sur plusieurs dates (`WEB-254`)
 
+> **État au 2026-12-19** : les trois lots sont codés et leur e2e est vert (2026-12-18). Restent, sous
+> `WEB-254` : la comparaison à la maquette, la recette du lot 2 au bureau et au téléphone, celle du lot 3 sur
+> une pile où le catalogue est allumé, la page du centre d'aide, et deux arbitrages de l'utilisateur encore
+> ouverts — la règle « jamais roulés en fin de liste » du lot 2 (§7, E4) et tous les choix du lot 3 (§8,
+> F1 à F15), faits sans lui. En production, la section « À étudier » reste invisible tant que
+> `ROUTE_GENERATOR_CATALOG_ENABLED` est faux (défaut, `API-207`).
+
 Écrit le 15 décembre 2026. Le plan à part qu'annonçaient l'entrée `WEB-254` et le plan
 [« Feuille de sortie »](archive/2026-12-01-feuille-de-sortie.md) (§5, §7 et §10). L'esquisse est l'écran 5 de
 sa maquette : [Programme du club](https://claude.ai/artifact/R6ieEw8mwfjMsz5XDC4kwA#artboard-Programme-club)
@@ -135,5 +142,5 @@ un titre et un texte à lui) ; le geste en deux appels dans `ProgrammeRoutePanel
 
 Vérification : `programmeRouteChoice.test.ts`, `ProgrammeRoutePanel.test.tsx` ; e2e « an organizer
 puts a proposal of the night into the programme » dans `ride-program.e2e.ts` (catalogue simulé par
-`page.route`), à lancer. Tant que `ROUTE_GENERATOR_CATALOG_ENABLED` est faux en production, la
+`page.route`), vert le 2026-12-18 sur la pile e2e d'optiplex, bureau et téléphone. Tant que `ROUTE_GENERATOR_CATALOG_ENABLED` est faux en production, la
 section n'y apparaît jamais.

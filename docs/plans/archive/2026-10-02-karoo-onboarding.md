@@ -2,6 +2,14 @@
 
 Écrit le 2 octobre 2026. Ledger `API-63`.
 
+**État au 2026-12-19 : exécuté, archivé le 2026-12-19, reste suivi au ledger `API-63`.** Tout le
+§3 est livré le 2 octobre 2026 (`5c970c2c2`, contrat `10.4.0`, migration
+`V57__gps_oauth_state_return_to.sql`) et en prod ; `GpsResourceTest`, l'e2e web `flow-device.e2e.ts`
+et les Patrol `device_link_test`, `device_hammerhead_test`, `device_link_signed_out_test`,
+`device_manual_code_test` sont verts. La recette du §4 est faite le 9 décembre 2026 sur Karoo,
+iPhone et navigateur (scénarios 1, 2, 3, 4, 6). Seul reste, porté par `API-63` (recette) : les
+scénarios 1, 4 et 6 depuis l'app sur un téléphone Android, et le scénario 5 avec un Edge.
+
 ## 1. Ce qui ne va pas aujourd'hui
 
 Associer un Karoo demande deux choses : lier le Karoo à un compte Pédalons (device code, RFC 8628)
@@ -69,7 +77,8 @@ Les règles qui en découlent :
 - `GpsOAuthState` garde ce choix : colonne `return_to` **nullable** (migration Flyway additive, lisible
   par la version précédente pendant le déploiement start-first ; `null` = `PROFILE`).
 - `GET /api/gps/callback/{serviceType}` redirige selon `returnTo` : `/karoo?gps_connected=hammerhead`
-  ou `/karoo?gps_error=<clé>`, sinon `/profile?…` comme aujourd'hui. Une erreur avant lecture de
+  ou `/karoo?gps_error=<clé>`, sinon `/profile?…` comme aujourd'hui (`/profile/devices?…` depuis la
+  refonte du profil, `GpsConnectReturn.PROFILE`). Une erreur avant lecture de
   l'état (paramètres absents) garde `/profile`.
 - Rien ne change dans le device code (`/device`, `/verify`, `/complete`, `/token`) ni dans
   `GET /api/device/me`.
@@ -115,6 +124,8 @@ Les règles qui en découlent :
   bloquant) ; une synchro refusée faute de connexion rouvre ④.
 - Pas de test (le module n'en a aucun, `AUD-23`) : recette manuelle sur Karoo, décrite au §4.
   On n'entreprend pas ici le découpage de `MainActivity.kt` (`AUD-22`).
+  *Depuis* : le découpage et un premier filet de tests du module sont livrés (`AUD-22`, `AUD-23`,
+  13 novembre 2026) ; l'onboarding reste couvert par la recette.
 
 ## 4. Recette manuelle
 

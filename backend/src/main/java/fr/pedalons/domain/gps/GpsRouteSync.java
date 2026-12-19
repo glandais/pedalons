@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A route Pédalons sent, or is to send, to one of a member's GPS services (docs/LEDGER_*.md
- * API-120, plan {@code docs/plans/2026-10-16-gps-route-autosync.md}).
+ * API-120, plan {@code docs/plans/archive/2026-10-16-gps-route-autosync.md}).
  *
  * <p>Two kinds of rows:
  *

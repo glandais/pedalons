@@ -472,7 +472,7 @@ services:
         limits:
           memory: 1G
 
-  # GoatCounter, mesure d'audience du site (docs/plans/2026-10-15-web-analytics.md, ledger OPS-36 ;
+  # GoatCounter, mesure d'audience du site (docs/plans/archive/2026-10-15-web-analytics.md, ledger OPS-36 ;
   # exploitation : docs/OPERATIONS.md, « Web analytics »). Image officielle, épinglée par condensat ;
   # base « goatcounter » sur le postgres de la pile, créée par scripts/goatcounter-init.sh db. Prod
   # seulement : deploy.sh le met à 0 réplique quand GOATCOUNTER_VHOST et GOATCOUNTER_DB_PASSWORD

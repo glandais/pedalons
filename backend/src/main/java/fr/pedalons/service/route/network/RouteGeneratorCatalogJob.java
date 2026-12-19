@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The route generator's nightly catalog (docs/LEDGER_*.md API-207, lot 7, plan
- * docs/plans/2026-11-15-generateur-parcours-osm.md §10.2 and §12 nonies): for the usual start of
+ * docs/plans/archive/2026-11-15-generateur-parcours-osm.md §10.2 and §12 nonies): for the usual start of
  * each served team (its default start place, otherwise its location), one loop per bearing (8),
  * distance band ({@code distances-km}) and ride type (ROAD, and GRAVEL when the team has at least
  * {@code gravel-min-routes} gravel or MTB routes), chosen among {@code seeds} generations as the

@@ -1,12 +1,17 @@
 # Route planner in the mobile app
 
 Ledger `MOB-170` (app) and `WEB-183` (the site's side: shared fullscreen component and embed
-build). Written 15 November 2026. Status: **lots 2 (site) and 3 (app) coded the same day; device check and Patrol run still to do**. **No contract change**
+build). Written 15 November 2026. **État au 2026-12-19 : archivé le 2026-12-19, restes suivis au ledger `MOB-170`.**
+Every lot is delivered: lots 2 (site) and 3 (app) coded on 15 November 2026 and fixed after the
+16 November recette; Patrol `route_planner_test.dart` green on iOS and Android on 16 November 2026;
+recette done on the Pixel 6a (16 November) and on the iOS simulator (17 November and 8 December);
+`WEB-183` is closed (8 December 2026). What is left is only what a real iPhone can prove (iOS back
+swipe out of the planner, the real load time), tracked by `MOB-170` (`kind: recette`). **No contract change**
 and no backend change: the generated Dart client already exposes everything the planner calls.
 
 Goal: creating and editing a route in the app does what the site does — drawing on the map
 included — **except route generation** (`MOB-154` stays as it is). Reference for the site's
-planner: [`archive/2026-10-17-editeur-parcours-web.md`](archive/2026-10-17-editeur-parcours-web.md) (`WEB-100`).
+planner: [`archive/2026-10-17-editeur-parcours-web.md`](2026-10-17-editeur-parcours-web.md) (`WEB-100`).
 
 This plan reopens one line of `MOB-24`, which kept the map planner out of the app (« il ne vit
 qu'au site »). The reason it gave — the app has no screen, map and pointer fit for placing points —
@@ -27,7 +32,7 @@ press, 44 px targets), and the spike of §2 shows that this mode runs inside the
 | Basemap styles | Flutter reads the style JSON and hands the **object** to the page: `/api/map/styles/*` sends no CORS header and the page's origin is `null`. §2. |
 | Place search | Through `/api/geocode/*` over the bridge, not Stadia from the page: no key in the bundle. |
 | « Me localiser » | **Off in the app** (`kPlannerLocate`, `load.locate`). The bridge can serve the existing one-shot coarse position with no new permission, but the purpose declared to the stores is sorting by distance only: turning it on means new purpose strings, `data-safety.md` and both store forms (`MOB-131`). |
-| Personal GPX tools | Out: the app has no GPX previews (`MOB-154`). |
+| Personal GPX tools | Out: the app has no GPX previews (`MOB-154`). *Since overtaken: the app gained the GPX tools on 22 November 2026 (`MOB-178`), whose « tracer un fichier » opens this same embedded planner.* |
 | Multi-track route | GPX only, as on the site. |
 | Leaving with unsaved changes | The app keeps its `PopScope` confirmation, which the site does not have. |
 
@@ -137,7 +142,7 @@ Page to Flutter:
 | Message | Flutter does |
 |---|---|
 | `ready` | Sends `load` |
-| `request{id, method, path, body}` / `cancel{id}` | Sends it with Dio, on the closed list `/api/router`, `/api/router/elevation`, `/api/router/import-gpx`, `/api/geocode/*`; anything else is refused |
+| `request{id, method, path, body}` / `cancel{id}` | Sends it with Dio, on the closed list `/api/router`, `/api/router/elevation`, `/api/router/import-gpx`, `/api/geocode/*`; anything else is refused. *As built (`plannerRequestAllowed` in `mobile/lib/features/routes/data/planner_bridge.dart`): the three `POST`s, `GET /api/geocode/search` and `/api/geocode/place`, and since the A-to-B engine (`API-217`) `GET /api/router/engines[?teamSlug=…]`.* |
 | `pickGpx` | Opens the existing picker (`gpxFilePickerProvider`), keeps the file, returns its bytes |
 | `locate` | Returns the coarse one-shot position |
 | `busy{bool}` | Blocks the form's save while a leg or an import is in flight |
@@ -147,7 +152,9 @@ Page to Flutter:
 **As built, the protocol's reference is `frontend/src/embed/mobile-planner/README.md`.** It adds
 to the table above: `load.create` (to pass explicitly when reopening a drawing not saved yet),
 `load.terrain` and `load.defaultCenter`, `dirty{dirty}` for the app's `PopScope`, `error{message}`,
-`close{dirty}`, and `done.stats.line` (a polyline6 for the native preview). `done.payload.file` is
+`close{dirty}`, and `done.stats.line` (a polyline6 for the native preview). The 16 November recette added
+`pending` beside `dirty` in `dirty` and `close`; later plans added `load.generated` (the route
+generator, `MOB-154`; the retouch, `MOB-185`). `done.payload.file` is
 `true`, never the bytes. `theme` is `light` or `dark`, not CSS variables.
 
 A multipart body crosses the bridge as base64. Flutter keeps the picked file so that an import left
@@ -157,6 +164,9 @@ untouched is uploaded as a file, as on the site.
 
 - Create: `GpxPickStep` offers « Importer un fichier GPX » and « Tracer sur la carte ». The second
   shows only when `team.enableRoutePlanner`, disabled with the quota message when spent.
+  *Since 25 November 2026 the « Créer » menus (a team's route list, the dashboard) also offer
+  « Tracer sur la carte » (`?tracer=1`) and « Importer un GPX » (`?gpx=import`) directly
+  (`route_create_actions.dart`); the choice step stays for a bare link.*
 - Edit: `route_track_section.dart` gains « Modifier le tracé » beside « Remplacer le GPX », for a
   single-track route only. `planner-state` is read before opening, uncached; if the read fails the
   track opens as an import with the site's warning.
@@ -167,7 +177,8 @@ untouched is uploaded as a file, as on the site.
 - `route_form.dart` merges `payload` into the request: `points` and `plannerState` never together,
   the file only for an untouched import, nothing for an untouched track on edit. `tagIds` stays
   always sent and the multipart shape of `MOB-79` does not change.
-- `pedalons_api_client.dart` exposes the router client.
+- `pedalons_api_client.dart` exposes the router client. *As built, `PlannerBridge` sends the
+  page's requests with the app's authenticated Dio directly; no router client was needed.*
 
 ---
 
@@ -197,6 +208,9 @@ untouched is uploaded as a file, as on the site.
    - **Android back** never reaches the page: Flutter decides from the last `dirty` message.
 4. **Tests and device check** (§6), then `contracts/routes.yaml`'s comment on `routeNew` /
    `routeEdit` (« the route planner stays web-only ») and the `MOB-24` row are brought up to date.
+   **Done**: Patrol green on iOS and Android (16 November 2026), recette on the Pixel 6a and the
+   iOS simulator, the `routes.yaml` comment says the planner draws on the map since `MOB-170`, the
+   `MOB-24` row records it. Left: a real iPhone (`MOB-170`).
 
 ---
 
@@ -210,7 +224,8 @@ untouched is uploaded as a file, as on the site.
 - Patrol: `route_planner_test.dart` — a test command on the bridge places points **as straight
   lines**, then the saved route is checked through the API. The e2e stack has no stub router (it
   calls Stadia when `STADIAMAPS_API_KEY` is set and fails every routing request without it), so
-  the test must never need a routed leg. Written, not run yet.
+  the test must never need a routed leg. **Green on iOS and Android, 16 November 2026**
+  (`mobile/patrol_test/README.md`).
 - `mobile/check.sh` fails when `mobile/assets/planner/` is older than the sources it is built from.
 - By hand on Android and iOS: drag, insert on the line, long-press menu, pinch, edge auto-pan,
   waypoint form, keyboard in the search box.

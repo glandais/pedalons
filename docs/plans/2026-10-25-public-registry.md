@@ -4,6 +4,14 @@
 Rouvre en partie `AUD-1` (« à rouvrir avec un registry ») sans le trancher : le déploiement reste
 lancé à la main depuis l'hôte.
 
+**État au 2026-12-19 : toujours une étude, aucune décision du §11 prise, aucune étape du §10
+commencée** (pas de `images.yml`, `frontend/.env` toujours absent de `frontend/.dockerignore`,
+`deploy.sh` exige encore l'image locale `pedalons-<svc>:${ENV_NAME}<suffix>`). Relu contre le code
+ce jour-là ; ce qui a bougé depuis le 25 octobre est annoté en place : un précédent est apparu,
+l'image publique `ghcr.io/glandais/static-map` que `deploy.sh` tire anonymement de GHCR depuis le
+8 décembre 2026 (`OPS-77`) ; traefik et postgres sont épinglés par digest (`OPS-88`) ; un sixième
+workflow, `patrol.yml` ; la base Jib est `ubi10/openjdk-25-runtime` (Quarkus 4).
+
 L'état décrit ici a été vérifié dans le code le 25 octobre 2026 (`develop`, `37415fdb5`) :
 `build.sh`, `scripts/_image_tag.sh`, `scripts/deploy.sh`, `docker-compose.yml`,
 `frontend/Dockerfile`, `backend/src/main/resources/application.properties`, les cinq workflows de
@@ -69,11 +77,11 @@ commit encore dans le registry, au-delà des cinq builds locaux.
 |---|---|
 | `build.sh` | Backend par Jib (`mvn package -Dquarkus.container-image.build=true`, plateforme = celle du démon local), frontend par `docker build`. Tague `pedalons-<svc>:${ENV_NAME}` et, depuis un arbre propre, `pedalons-<svc>:${ENV_NAME}-<sha12>`. `carry_over` donne le tag du commit à l'image non reconstruite. |
 | `scripts/_image_tag.sh` | Le tag par commit n'est **jamais déplacé** : c'est ce qui fait rouler Swarm et garde la spec précédente pour `docker service rollback`. `ENV_NAME` est dans le tag « parce que prod et staging partagent le magasin d'images de l'hôte ». |
-| `scripts/deploy.sh` | Exige que `pedalons-<svc>:${ENV_NAME}<suffix>` existe localement, exporte `BACKEND_IMAGE_SUFFIX` / `FRONTEND_IMAGE_SUFFIX`, `docker stack deploy`, attend la convergence (compare l'image de la spec et celle des conteneurs à la référence attendue), puis garde `KEEP_BUILDS=5` builds par image. Swarm avertit qu'il ne peut pas résoudre l'image sur un registry. |
-| `docker-compose.yml` | `image: pedalons-backend:${ENV_NAME}${BACKEND_IMAGE_SUFFIX:-}`, idem frontend. Toutes les autres images viennent déjà d'un registry public (Docker Hub, `ghcr.io/imgproxy`…), goatcounter épinglée par digest. |
+| `scripts/deploy.sh` | Exige que `pedalons-<svc>:${ENV_NAME}<suffix>` existe localement, exporte `BACKEND_IMAGE_SUFFIX` / `FRONTEND_IMAGE_SUFFIX`, `docker stack deploy`, attend la convergence (compare l'image de la spec et celle des conteneurs à la référence attendue), puis garde `KEEP_BUILDS=5` builds par image. Swarm avertit qu'il ne peut pas résoudre l'image sur un registry. *Depuis le 8 décembre 2026 (`OPS-77`)*, il tire aussi `ghcr.io/glandais/static-map:<version>` (lue dans `docker-compose.yml`) **avant** de toucher à la pile — un registry muet arrête le déploiement — et attend static-map comme backend et frontend : le motif « tirer, puis attendre la convergence sur la référence tirée » existe déjà pour une image. |
+| `docker-compose.yml` | `image: pedalons-backend:${ENV_NAME}${BACKEND_IMAGE_SUFFIX:-}`, idem frontend. Toutes les autres images viennent déjà d'un registry public (Docker Hub, `ghcr.io/imgproxy`, `quay.io`…), goatcounter épinglée par digest — traefik et postgres aussi depuis `OPS-88` (décembre 2026). static-map est depuis le 8 décembre 2026 l'image publique `ghcr.io/glandais/static-map`, construite dans son propre dépôt et épinglée par version (`OPS-77`). |
 | `frontend/Dockerfile` | Deux build-args propres à un environnement : `VITE_BUILD_SOURCEMAP` (`FRONTEND_SOURCEMAP` du `.env` : `true` en staging comme en prod, relu le 16 novembre 2026) et `FRONTEND_PREFETCH_AUDIT` (outil de diagnostic, `false` partout par défaut). Rien d'autre ne vient du `.env` au build. |
 | Backend (Jib) | Aucun secret dans l'image : tout ce qui est sensible est lu à l'exécution (`${ENCRYPTION_KEY:}`, `STADIAMAPS_API_KEY`, `PEDALONS_BIKETEAM_*`…), les clés JWT sont montées depuis `data/keys`. |
-| `.github/workflows/` | `ci.yml` (tests, filtré par chemins), `e2e.yml` (nuit, construit ses images), `codeql.yml`, `karoo-release.yml`, `mobile-release.yml`. Aucun ne pousse d'image ni ne déploie — à dessein (`AUD-1`). |
+| `.github/workflows/` | `ci.yml` (tests, filtré par chemins), `e2e.yml` (nuit, construit ses images), `codeql.yml`, `karoo-release.yml`, `mobile-release.yml` — et depuis décembre 2026 `patrol.yml` (Patrol sur émulateur Android, construit aussi ses images par `scripts/e2e.sh build all`, `MOB-37`). Aucun ne pousse d'image ni ne déploie — à dessein (`AUD-1`). Les actions sont épinglées par SHA (`SEC-13`). |
 | Restauration (`OPERATIONS.md`, Restoring) | Les images ne sont pas dans les sauvegardes : on les reconstruit avec `./build.sh` au commit noté dans le `MANIFEST`. |
 | Ledger | `ISSUE-10` (les `.map` servis en staging et en prod : assumé, écartée le 16 novembre 2026), `ISSUE-1` (symboliser côté serveur les piles remontées par les clients), `AUD-1` (pas de CD, à rouvrir avec un registry). |
 
@@ -121,7 +129,7 @@ goût, §11.
 Le dépôt est public : le code, le `pom.xml`, le `pnpm-lock.yaml` et donc chaque version de
 dépendance le sont déjà. Une image publique n'ajoute que :
 
-- **les couches de base** (`ubi9/openjdk-25-runtime`, `node:26-alpine`) et leurs versions — déductibles
+- **les couches de base** (`ubi10/openjdk-25-runtime` depuis Quarkus 4, `node:26.x-alpine`) et leurs versions — déductibles
   du dépôt aussi ;
 - **le bundle compilé**, lisible sans sourcemap à partir du source public ;
 - **les sourcemaps** — elles y sont (§4.2) et ne révèlent rien que le dépôt ne montre.
@@ -132,7 +140,7 @@ Vérifié ce qui **ne doit pas** y être et n'y est pas aujourd'hui :
   (le `VITE_API_TARGET` du dev) n'est pas exclu par `.dockerignore`, mais n'est lu que par le
   serveur de dev — **à exclure quand même** (une ligne) pour qu'un `.env` de poste ne puisse jamais
   partir dans une image publique ;
-- `e2e/.auth` (jetons de session) est exclu, `docs/` aussi ;
+- `e2e/.auth` (jetons de session) est exclu — tout `e2e/` l'est désormais, avec `playwright.config.ts` —, `docs/` aussi ;
 - clés JWT : montées, jamais copiées ; secrets backend : lus à l'exécution.
 
 Un contrôle automatique, dans le workflow, avant le push : lister les fichiers de l'image et
@@ -361,7 +369,7 @@ passer par staging ; rien ne l'impose non plus, comme aujourd'hui.
 | `scripts/_image_tag.sh` | Garde `image_suffix` / `worktree_dirty` ; gagne la référence registry. Son en-tête (« ENV_NAME stays in the tag because… ») est à réécrire. |
 | `build.sh` | Inchangé pour le poste et l'e2e. Optionnellement `--push` pour publier depuis le poste en dépannage — **déconseillé** : une image sans attestation de workflow serait refusée par `deploy.sh`, ce qui est voulu. |
 | `README.md` | « Running the full stack locally » : mention de `BACKEND_IMAGE=ghcr.io/…` pour lancer un commit publié sans le construire. |
-| `.github/workflows/e2e.yml` | Option : la nuit, tester les images publiées du commit plutôt que d'en reconstruire — on testerait l'artefact livré. Mais l'e2e veut parfois tester un build avec des options de poste ; à garder tel quel au début. |
+| `.github/workflows/e2e.yml` (et `patrol.yml`, qui construit aussi ses images) | Option : la nuit, tester les images publiées du commit plutôt que d'en reconstruire — on testerait l'artefact livré. Mais l'e2e veut parfois tester un build avec des options de poste ; à garder tel quel au début. |
 | `.github/dependabot.yml` | Rien : les images de base sont dans le `Dockerfile` et `application.properties`, déjà suivies. |
 | Hôtes | Plus besoin de JDK, Maven, Node, pnpm pour déployer (ils peuvent rester pour le repli). Le cache Jib (`target/jib-cache`) et le cache buildx cessent de grossir sur l'hôte. |
 | Ledger | `OPS-54` (cette étude) ; `ISSUE-10` est écartée et n'en dépend plus ; `AUD-1` reste dehors, sa raison est à mettre à jour (« sans registry » devient faux). |
@@ -376,13 +384,14 @@ Lus le 25 octobre 2026, à revérifier au moment de l'implémentation :
   anonymement, d'après la documentation GitHub Packages et l'annonce de disponibilité générale.
   GitHub s'est engagé à prévenir un mois avant tout changement de prix. **À vérifier** : la page de
   facturation actuelle de GitHub Packages, et l'absence de limite de débit sur les pulls anonymes
-  d'un paquet public.
+  d'un paquet public. *Constaté depuis le 8 décembre 2026* : l'hôte tire sans identifiant le paquet
+  public `ghcr.io/glandais/static-map` (amd64 et arm64) à chaque déploiement (`OPS-77`).
 - **Docker Hub** : pulls anonymes limités par IPv4 ou par /64 IPv6 — 100 par 6 h selon la
   documentation Docker consultée, 10 par heure selon des annonces de début 2025, et la doc a changé
   plusieurs fois depuis. Non bloquant pour un seul hôte, mais c'est un risque de plus.
 - **Jib multi-plateforme** : n'est possible qu'en push vers un registry, pas en chargement dans le
-  démon (`dockerBuild`). **À vérifier** avec la version de Quarkus du moment
-  (`quarkus.jib.platforms`).
+  démon (`dockerBuild`). **À vérifier** avec la version de Quarkus du moment (Quarkus 4.0.1 au
+  19 décembre 2026 ; `build.sh` passe toujours `QUARKUS_JIB_PLATFORMS` = l'arch du démon).
 - **Frontend multi-arch sans QEMU** : hypothèse fondée sur l'absence de dépendance d'exécution
   native. **À vérifier** par un build `--platform linux/amd64,linux/arm64` et un démarrage du
   conteneur `arm64` sur le poste.

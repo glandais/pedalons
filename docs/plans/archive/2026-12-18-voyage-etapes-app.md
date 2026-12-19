@@ -3,6 +3,11 @@
 Plan technique du 2026-12-18, ledger `MOB-261`, sur le modèle de `MOB-244` et `MOB-245`. Règles du site : §4 de
 [`2026-12-15-page-voyage-etapes.md`](2026-12-15-page-voyage-etapes.md), `WEB-343`, `WEB-346`. Ni API, ni backend.
 
+**État au 2026-12-19 : exécuté, archivé le 2026-12-19.** Les lots 1 à 7 sont codés (commits du 2026-12-18 au
+2026-12-19), tests de widget et Patrol verts sur le Pixel, recette faite sur le Pixel et le simulateur iOS ; `MOB-261`
+est clos. Aucun reste dans ce plan. Suite voisine, hors de ce plan : `MOB-273` (la notification d'un commentaire
+d'étape ouvre le voyage, pas l'étape).
+
 ## 1. Constat
 
 Lire une étape quitte le voyage pour `StageDetailPage` : la carte est refaite, les autres étapes disparaissent. Les deux

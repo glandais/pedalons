@@ -28,7 +28,7 @@
 services:
   # Profil d'altitude et revetement des parcours (API 1.6, docs/LEDGER_*.md API-150 et OPS-58) :
   # le GpxPipeline de chaque backend y lit ses altitudes (phase B du plan
-  # docs/plans/2026-11-05-osm-route-details.md), a deployer avant lui ; il a remplace osm-surface
+  # docs/plans/archive/2026-11-05-osm-route-details.md), a deployer avant lui ; il a remplace osm-surface
   # pour le revetement (retire en phase F). Adresse : http://osm-route-details:8080, sans cle ; le port 9090 (/metrics) reste interne au reseau.
   # Une seule instance : la cadence IGN (20 req/s) est locale au processus, deux replicas derriere la
   # meme IP la doubleraient. Son cache disque (tuiles IGN, Mapterhorn, VersaTiles) est le VOLUME de

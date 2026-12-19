@@ -10,7 +10,7 @@ done: 2026-10-15
 
 `WEB-90` **Le compteur de pages vues, sans cookie** (2026-10-15, avec le contrat `11.3.0`
 d'`API-117` ; **coupé tant que le drapeau n'est pas posé**, ce qui est `OPS-41`) — plan
-[`2026-10-15-web-analytics.md`](../../plans/2026-10-15-web-analytics.md) (§4, étape 3 du §8). Le site
+[`2026-10-15-web-analytics.md`](../../plans/archive/2026-10-15-web-analytics.md) (§4, étape 3 du §8). Le site
 ne savait pas quelles pages sont vues, ni sur quel domaine de club. `frontend/src/lib/analytics/`,
 sans le `count.js` de GoatCounter et sans effet à l'import (il est dans le bundle SSR) :
 `installPageViewCounter(router)` dans `getRouter()` (`App.tsx`), client seulement, compte la
@@ -39,7 +39,7 @@ l'état neutre côté serveur pour ne pas casser l'hydratation ; libellés FR/EN
 `importNoWindow.test.ts`, `pageViewCounter.test.ts` (routeur mémoire, dont « without the
 analytics config »), `pages/legal/PrivacyPolicyPage.test.tsx` (interrupteur, signal du
 navigateur, rendu serveur). E2e : `e2e/analytics-off.e2e.ts` (aucune requête `/count` sur la
-pile e2e) — **écrit, pas encore lancé** ; il ne prouve que la configuration de la pile (le
+pile e2e) — écrit le 15 octobre, lancé depuis (son sélecteur corrigé le 16 octobre 2026, `d74153b28`) ; il ne prouve que la configuration de la pile (le
 `webdriver` et l'hôte de bouclage y coupent aussi l'envoi), l'effet du drapeau seul étant prouvé
 par le vitest. **À ne pas défaire** : ni `location.pathname`, ni `document.title`, ni
 `sendBeacon` (il enverrait le cookie `refresh_token` et l'URL entière en `Referer`), ni l'état de

@@ -1,5 +1,5 @@
 /**
- * Counts the page views of the client data router (docs/plans/2026-10-15-web-analytics.md §4.1,
+ * Counts the page views of the client data router (docs/plans/archive/2026-10-15-web-analytics.md §4.1,
  * docs/LEDGER_*.md WEB-90). Installed by `getRouter()` (App.tsx): the one place that sees every
  * route, `layout: 'bare'` ones included, runs on the client only, and sits outside React — so
  * StrictMode never doubles it.

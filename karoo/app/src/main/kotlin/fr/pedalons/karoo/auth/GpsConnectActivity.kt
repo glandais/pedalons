@@ -17,11 +17,11 @@ import fr.pedalons.karoo.ui.theme.PedalonsKarooTheme
 
 /**
  * The mandatory last step of the onboarding (docs/LEDGER_*.md API-63, plan
- * docs/plans/2026-10-02-karoo-onboarding.md): the account has no Hammerhead, through which routes
- * reach the Karoo. The rider finishes on the phone, already on that step after authorizing the
- * Karoo; this screen follows `/api/device/me` and moves on by itself. Its QR is only a fallback,
- * for a phone whose page was closed: it opens the Hammerhead step alone, never the profile. The
- * only way out without Hammerhead is signing the Karoo out.
+ * docs/plans/archive/2026-10-02-karoo-onboarding.md): the account has no Hammerhead, through which
+ * routes reach the Karoo. The rider finishes on the phone, already on that step after authorizing
+ * the Karoo; this screen follows `/api/device/me` and moves on by itself. Its QR is only a
+ * fallback, for a phone whose page was closed: it opens the Hammerhead step alone, never the
+ * profile. The only way out without Hammerhead is signing the Karoo out.
  */
 class GpsConnectActivity : ComponentActivity() {
 

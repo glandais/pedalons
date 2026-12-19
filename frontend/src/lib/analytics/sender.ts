@@ -1,6 +1,6 @@
 /**
  * Sends a page view to the self-hosted counter, on the site's own origin
- * (docs/plans/2026-10-15-web-analytics.md §4.3, docs/LEDGER_*.md WEB-90).
+ * (docs/plans/archive/2026-10-15-web-analytics.md §4.3, docs/LEDGER_*.md WEB-90).
  *
  * A plain `fetch`, without GoatCounter's `count.js`: no global, no script, no automatic counter, and
  * the tests see exactly what leaves. **Never `navigator.sendBeacon`**: it always POSTs, always
@@ -67,7 +67,7 @@ function cacheBuster(): string {
  * The screen width as the category GoatCounter's dashboard shows, never the exact width: the upper
  * bound of its bucket (`HitStats.ListSizes` of v2.7.0: phone ≤ 600, tablet ≤ 1000, desktop ≤ 1920,
  * larger beyond). The dashboard reads the same, and no pixel count is stored that could set one
- * device apart (docs/plans/2026-10-15-web-analytics.md §5.1, row 2). Undefined when unknown.
+ * device apart (docs/plans/archive/2026-10-15-web-analytics.md §5.1, row 2). Undefined when unknown.
  */
 export function screenSizeCategory(screenWidth: number): number | undefined {
   if (!Number.isFinite(screenWidth) || screenWidth <= 0) return undefined

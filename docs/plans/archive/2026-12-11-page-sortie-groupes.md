@@ -3,6 +3,11 @@
 Plan du 2026-12-11. Ledger `WEB-310` (site), `MOB-244` (app, codée le 2026-12-12). Maquette cliquable :
 https://claude.ai/artifact/JYUfgHZugMVHm8UbNcjTd9 (noms, tracés et prévisions inventés, thème clair seul).
 
+**État au 2026-12-19 : archivé le 2026-12-19, reste suivi au ledger `WEB-310`.** Les quatre lots sont livrés sur
+`develop` (contrat inchangé), e2e verts, recette au navigateur et au téléphone faite le 2026-12-12 ; l'app est livrée
+(`MOB-244`, puis `MOB-245` pour le calque qui choisit son groupe sur « Tous » et la couleur du tracé dans la pastille).
+Seule reste la recette en production (`WEB-310`).
+
 ## 1. Constat
 
 Sur une sortie à plusieurs groupes, le profil, les calques (Pente, Revêtement, Météo, Difficulté), la météo du
@@ -70,7 +75,8 @@ panneau par-dessus (il cache les autres groupes).
 3. **Le rendu serveur ignore parfois l'inscription.** La page rendue pour une personne anonyme est « Tous » ; le passage
    à son groupe après hydratation ne doit pas faire sauter la page. Préchargement : réunir `prefetchRideDetail` et
    `prefetchRideGroup`.
-4. **`ChildDetailShell` sert aussi aux étapes de voyage** (`StageDetailPage`) : il reste.
+4. **`ChildDetailShell` sert aussi aux étapes de voyage** (`StageDetailPage`) : il reste. *(Dépassé : la page d'un voyage a suivi le
+   même modèle, `WEB-329` ; `ChildDetailShell` et `StageDetailPage` ont été supprimés.)*
 5. Le plein écran d'un groupe (`rideGroupMap`) garde son adresse ; son retour mène au groupe.
 
 ## 5. Lots
@@ -82,11 +88,12 @@ Chaque lot se livre seul, tests unitaires verts.
 | 1. Socle | Points durs 2 et 3, barre, colonne du groupe, adresses et historique ; la carte, encore les deux composants d'aujourd'hui |
 | 2. Carte | Point dur 1 : une seule carte, calques ouverts à tous, profil, plein écran |
 | 3. Météo et téléphone | Tableau comparatif, section du groupe, barre défilante, bouton collé en bas |
-| 4. Fin | `RideGroupPage` supprimée, e2e, textes : page d'aide « Rejoindre une sortie » et ses captures, page Fonctionnalités (`GroupPageVisual`), `WEB-77` et `WEB-178` mis à jour. **Codé** : e2e `ride-groups` (nouveau), `routes-render`, `flow-rides`, `weather`, scénario d'aide `join-ride`, recette à faire |
+| 4. Fin | `RideGroupPage` supprimée, e2e, textes : page d'aide « Rejoindre une sortie » et ses captures, page Fonctionnalités (`GroupPageVisual`), `WEB-77` et `WEB-178` mis à jour. **Codé** : e2e `ride-groups` (nouveau), `routes-render`, `flow-rides`, `weather`, scénario d'aide `join-ride` ; recette au navigateur et au téléphone faite le 2026-12-12, reste la production (`WEB-310`) |
 
 Tests à reprendre : `RideGroupPage.test.tsx`, `RideDetailPage.test.tsx`, `RideOverviewMap.test.tsx`,
 `RideGroupCard.test.tsx` ; e2e `routes-render` (l'écran `rideGroup` attend le titre « Groupe A »), `rides`,
-`flow-routes`, `pinned-host`. Nouvel e2e : choisir un groupe, changer, revenir en arrière, avec la même carte à l'écran.
+`flow-routes`, `pinned-host`. Nouvel e2e : choisir un groupe, changer, revenir en arrière, avec la même carte à l'écran. *(Fait :
+`ride-groups.e2e.ts`.)*
 
 ## 6. Recette
 
