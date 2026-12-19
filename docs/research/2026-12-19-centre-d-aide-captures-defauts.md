@@ -33,6 +33,7 @@ fois : regarder l'image avant de corriger.
   | data-account-delete (site, en) | « Danger Zone », « Delete Account » | « Danger zone », « Delete account » |
   | edit-ride-menu (site, en) | « Cancel Ride » | « Cancel ride » |
   | join-team-list, join-trip-detail (site, en) | « Join Team », « Join Trip » | « Join team », « Join trip » |
+  | manage-roles-edit (site, en) | « Save changes » | « Save » |
   | places-tags-pages-places, -tags (site, en) | « Save changes », « Edit Place », « Ride Templates » | « Save », « Edit place », « Ride templates » |
   | ads-editor, organize-trip-form, write-post-editor (app) | « Ajouter un fichier » / « Add a file » | « Ajouter une pièce jointe » / « Add attachment » |
 
@@ -48,6 +49,37 @@ fois : regarder l'image avant de corriger.
 - **Typographie** : « 1ÈRE CATÉGORIE » pour « 1RE », « 1 juin » pour « 1er juin » ; en anglais, « 17.8 % » à côté de « 19% ».
 - Anneaux de l'app : tantôt à l'intérieur de la bordure (`find-route-list`, `handle-report-queue`), tantôt à l'extérieur (`generate-route-*`, `gpx-tools-file`).
 - Anglais de l'interface : graphies britanniques (« Recognise », « favour », « Analyse ») mêlées à des graphies américaines (« Authorize »).
+
+## Captures du site comparées au code du 2026-12-19
+
+`node scripts/help-captures.mjs check`, sur `17995ea92`, pile e2e remise à zéro et clubs de démonstration refaits sous Linux. Les 62 scénarios
+passent. `check` signale 146 images du site sur 148, mais presque toutes diffèrent au moins par le rendu : la dernière passe complète venait d'un Mac. Une
+comparaison tolérante au lissage des polices, puis un regard sur les images touchées, donne le tri ci-dessous. L'app n'est pas comparée.
+
+**Écran changé, image à reprendre** :
+
+- en anglais, les libellés de `9f4e503fe` : `ads-contact`, `ads-editor`, `ads-sector`, `create-team-form`, `create-team-settings`,
+  `data-account-delete`, `edit-ride-menu`, `join-team-list`, `join-trip-detail`, `manage-roles-edit` (« Save changes », devenu « Save »),
+  `places-tags-pages-places`, `places-tags-pages-tags`, `ride-templates-form`, `sign-in-login`, `sign-in-register`, `sign-in-team-site`,
+  `webhook-comments-form`, `webhook-form`, `webhook-test` ;
+- dans les deux langues, `places-tags-pages-places` et `-tags` : le menu de gestion a une entrée de plus, « Membres » ;
+- dans les deux langues, `calendar-month` : les étapes ont pris la couleur du voyage.
+
+**Seules les données ont changé** (parcours retracés, date, code, jeton) : `find-route-*`, `join-ride-*`, `join-trip-*`, `gpx-tools-file`,
+`generate-route-proposals`, `retouch-route-*`, `create-ride-sheet`, `handle-report-*`, `invite-members-pending`,
+`device-apps-authorize`, `calendar-feed`.
+
+**Ce que la passe a révélé** :
+
+- **`check` ne voit pas un changement de majuscule** : `sign-in-team-site` (en) montre « Sign In » pour « Sign in » et n'est pas signalée. La
+  différence passe sous son seuil (`SAME_LOOK`, 0,05 % des pixels).
+- **La pente maximale d'une montée est incohérente, plus nettement encore,** sur les parcours retracés : « 11,0 % » dans le même panneau que des passages
+  raides à 19 % et 16 %. Elle était à 17,8 % sur l'image publiée, pour presque le même tracé.
+- **`find-route-detail` est prise trop tôt** : la mention « Profil d'altitude provisoire » y apparaît quand les parcours viennent d'être créés. Le
+  scénario devrait attendre la fin de l'affinage.
+- **`retouch-route` garde des chiffres fixes** (40,9 km et 295 m, `frontend/e2e/help/retouch.ts`), alors que le tour du lac retracé fait 40,5 km :
+  l'image contredira les autres à la prochaine passe. Même réserve pour les propositions du générateur (55,4 km).
+- Les défauts de cadrage et d'anneau relevés plus bas sont toujours là sur les nouvelles images regardées.
 
 ## Choix déjà assumés, à ne pas reprendre comme des défauts
 
