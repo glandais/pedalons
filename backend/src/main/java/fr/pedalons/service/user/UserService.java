@@ -27,6 +27,8 @@ import fr.pedalons.service.team.TeamService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import java.time.DateTimeException;
 import java.time.ZoneId;
@@ -123,11 +125,17 @@ public class UserService {
    *
    * <p>A null field means "unchanged", not "clear": see {@link UserPreferencesRequest}. The one exception is
    * the timezone, where a blank string clears it.
+   *
+   * <p>The account's row is locked and read again first: two saves of the same account sent at once
+   * (the web saves each setting as it changes) then follow one another, the second starting from
+   * what the first wrote. Without the lock both read the same version and the second failed on
+   * {@code User}'s {@code @Version} with a 500 (docs/LEDGER_*.md API-302). Each request carries only
+   * the settings it changes, so both apply; a 409 would leave the client nothing to do.
    */
   @Logged
   @Transactional
   public UserDto updatePreferences(UserPreferencesRequest request) {
-    User user = pedalonsContext.getUser();
+    User user = lockedCurrentUser();
 
     UnitSystem unitSystem = request.unitSystem();
     if (unitSystem != null) {
@@ -160,6 +168,18 @@ public class UserService {
 
     userRepository.persist(user);
     return toDto(user);
+  }
+
+  /** The current user, its row locked {@code FOR UPDATE} and read again within this transaction. */
+  private User lockedCurrentUser() {
+    User current = pedalonsContext.getUser();
+    EntityManager em = userRepository.getEntityManager();
+    if (em.contains(current)) {
+      em.refresh(current, LockModeType.PESSIMISTIC_WRITE);
+      return current;
+    }
+    // Resolved before this transaction began: detached, so load it again under the lock.
+    return em.find(User.class, current.getId(), LockModeType.PESSIMISTIC_WRITE);
   }
 
   /** What {@link #deleteUser} would do to the current user's teams, for the confirmation. */
