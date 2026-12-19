@@ -19,8 +19,11 @@ import {
   IconWorldWww,
   IconDownload,
 } from '@tabler/icons-react'
-import { APP_STORE_URL } from '@/lib/install/storeLinks'
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/install/storeLinks'
 import { useInstallOffer } from '@/lib/install/useInstallOffer'
+import { selectIsAuthenticated, useAuthStore } from '@/store/authStore'
+import { AndroidBetaAction } from './AndroidBetaAction'
+import { ANDROID_BETA_OPEN } from './appsData'
 
 // The karoo-latest release, rewritten on every karoo.X.Y.Z tag (karoo/PUBLISH.md). A GitHub URL on
 // purpose: the Companion's sideloading is only verified by Hammerhead for GitHub links.
@@ -103,6 +106,7 @@ function WebAppCard() {
 
 export function AppsPage() {
   const { t } = useTranslation()
+  const isAuthenticated = useAuthStore(selectIsAuthenticated)
 
   return (
     <Container size="md" py="xl">
@@ -132,6 +136,19 @@ export function AppsPage() {
                 >
                   {t('apps.mobile.download')}
                 </Button>
+                {PLAY_STORE_URL && (
+                  <Button
+                    component="a"
+                    href={PLAY_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="light"
+                    rightSection={<IconExternalLink size={16} />}
+                  >
+                    {t('apps.mobile.downloadPlayStore')}
+                  </Button>
+                )}
+                {ANDROID_BETA_OPEN && isAuthenticated && <AndroidBetaAction />}
                 <Button
                   component="a"
                   href={MOBILE_APK_URL}

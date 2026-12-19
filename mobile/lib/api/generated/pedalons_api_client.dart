@@ -5,6 +5,7 @@
 import 'package:dio/dio.dart' hide Headers;
 
 import 'clients/o_auth_client.dart';
+import 'clients/admin_android_beta_client.dart';
 import 'clients/admin_domains_client.dart';
 import 'clients/admin_elevation_client.dart';
 import 'clients/admin_o_auth_applications_client.dart';
@@ -55,10 +56,11 @@ import 'clients/trip_comments_client.dart';
 import 'clients/weather_client.dart';
 import 'clients/team_webhook_client.dart';
 import 'clients/tiles_client.dart';
+import 'clients/android_beta_client.dart';
 import 'clients/o_auth_applications_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v21.12.0`.
+/// Pedalons API `v21.13.0`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -71,9 +73,10 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '21.12.0';
+  static String get version => '21.13.0';
 
   OAuthClient? _oAuth;
+  AdminAndroidBetaClient? _adminAndroidBeta;
   AdminDomainsClient? _adminDomains;
   AdminElevationClient? _adminElevation;
   AdminOAuthApplicationsClient? _adminOAuthApplications;
@@ -124,10 +127,14 @@ class PedalonsApiClient {
   WeatherClient? _weather;
   TeamWebhookClient? _teamWebhook;
   TilesClient? _tiles;
+  AndroidBetaClient? _androidBeta;
   OAuthApplicationsClient? _oAuthApplications;
   ServerVersionClient? _serverVersion;
 
   OAuthClient get oAuth => _oAuth ??= OAuthClient(_dio, baseUrl: _baseUrl);
+
+  AdminAndroidBetaClient get adminAndroidBeta =>
+      _adminAndroidBeta ??= AdminAndroidBetaClient(_dio, baseUrl: _baseUrl);
 
   AdminDomainsClient get adminDomains =>
       _adminDomains ??= AdminDomainsClient(_dio, baseUrl: _baseUrl);
@@ -269,6 +276,9 @@ class PedalonsApiClient {
       _teamWebhook ??= TeamWebhookClient(_dio, baseUrl: _baseUrl);
 
   TilesClient get tiles => _tiles ??= TilesClient(_dio, baseUrl: _baseUrl);
+
+  AndroidBetaClient get androidBeta =>
+      _androidBeta ??= AndroidBetaClient(_dio, baseUrl: _baseUrl);
 
   OAuthApplicationsClient get oAuthApplications =>
       _oAuthApplications ??= OAuthApplicationsClient(_dio, baseUrl: _baseUrl);

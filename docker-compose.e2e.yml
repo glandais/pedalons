@@ -58,6 +58,8 @@ services:
       PEDALONS_FEEDBACK_GITHUB_REPO: pedalons/e2e-feedback
       PEDALONS_FEEDBACK_GITHUB_TOKEN: fake-e2e-github-token
       PEDALONS_FEEDBACK_GITHUB_EVERY: 2s
+      # The notice of an Android beta sign-up (docs/LEDGER_*.md API-299): a test waits for it.
+      PEDALONS_ANDROID_BETA_EVERY: 2s
       PEDALONS_FEEDBACK_ERRORS_MAX_NEW_ISSUES_PER_DAY: "1000"
       PEDALONS_FEEDBACK_VISITOR_ERRORS_MAX_NEW_ISSUES_PER_DAY: "1000"
       # Small map thumbnails, drawn about fifteen times faster: no test looks at their pixels

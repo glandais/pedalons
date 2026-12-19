@@ -4,6 +4,7 @@
 
 // Clients
 export 'clients/o_auth_client.dart';
+export 'clients/admin_android_beta_client.dart';
 export 'clients/admin_domains_client.dart';
 export 'clients/admin_elevation_client.dart';
 export 'clients/admin_o_auth_applications_client.dart';
@@ -54,6 +55,7 @@ export 'clients/trip_comments_client.dart';
 export 'clients/weather_client.dart';
 export 'clients/team_webhook_client.dart';
 export 'clients/tiles_client.dart';
+export 'clients/android_beta_client.dart';
 export 'clients/o_auth_applications_client.dart';
 export 'clients/server_version_client.dart';
 // Data classes
@@ -71,6 +73,8 @@ export 'models/ad_type.dart';
 export 'models/add_member_request.dart';
 export 'models/admin_activation_response.dart';
 export 'models/admin_activation_week_dto.dart';
+export 'models/admin_android_beta_signup_dto.dart';
+export 'models/admin_android_beta_signup_list_response.dart';
 export 'models/admin_auth_method_stats_dto.dart';
 export 'models/admin_calendar_stats_dto.dart';
 export 'models/admin_domain_alias_dto.dart';
@@ -94,6 +98,8 @@ export 'models/admin_user_dto.dart';
 export 'models/admin_user_list_response.dart';
 export 'models/admin_user_stats_dto.dart';
 export 'models/analytics_config_dto.dart';
+export 'models/android_beta_dto.dart';
+export 'models/android_beta_group_request.dart';
 export 'models/asset_dimensions_dto.dart';
 export 'models/asset_dto.dart';
 export 'models/asset_not_available_details.dart';

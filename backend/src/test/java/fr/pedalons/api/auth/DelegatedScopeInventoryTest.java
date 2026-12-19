@@ -52,8 +52,8 @@ class DelegatedScopeInventoryTest {
           Map.entry("PARTICIPATE", 35),
           Map.entry("CONTENT", 56),
           Map.entry("TEAM_ADMIN", 12),
-          Map.entry("MSO", 57),
-          Map.entry("ADMIN", 33),
+          Map.entry("MSO", 59),
+          Map.entry("ADMIN", 36),
           Map.entry("NONE", 42));
 
   private static List<String> fromTheCode() {
@@ -167,6 +167,6 @@ class DelegatedScopeInventoryTest {
     }
 
     assertEquals(new TreeMap<>(TOTALS), counted);
-    assertEquals(312, fromTheCode().size());
+    assertEquals(317, fromTheCode().size());
   }
 }

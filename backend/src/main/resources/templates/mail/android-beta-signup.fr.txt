@@ -1,0 +1,12 @@
+{#fragment id=subject rendered=false}Bêta Android : {params.displayName} demande l'accès - {params.appName}{/fragment}
+Bonjour,
+
+{params.displayName} ({params.email}) souhaite tester l'application Android, depuis {params.appName}.
+
+1. Ajouter l'adresse au groupe des testeurs : {params.groupUrl}
+2. Cocher « Ajout au groupe » dans la plateforme : {params.adminUrl}
+
+Le lien du Play Store lui est envoyé une heure après.
+
+Cordialement,
+L'équipe {params.appName}

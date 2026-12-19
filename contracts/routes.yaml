@@ -962,6 +962,11 @@ routes:
       en: /platform/applications
       fr: /plateforme/applications
     web: true
+  - id: adminAndroidBeta
+    path:
+      en: /platform/android-beta
+      fr: /plateforme/beta-android
+    web: true
   - id: adminReports
     path:
       en: /platform/reports

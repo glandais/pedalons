@@ -4,7 +4,7 @@ Il suffit d'un téléphone ou d'un ordinateur. Aucun compte n'est nécessaire po
 
 La page **Applications** (lien dans le pied de page du site, **Installer l'application** dans le menu quand votre navigateur peut installer) rassemble les options :
 
-- l'application mobile : sur iPhone, depuis l'App Store ; sur Android, un fichier APK en attendant le Play Store ;
+- l'application mobile : sur iPhone, depuis l'App Store ; sur Android, le test sur le Play Store ou un fichier APK ;
 - le site installé comme une application, sans store, sur téléphone comme sur ordinateur.
 
 ![la page Applications, avec les cartes Application web et Application mobile](install-app-apps)
@@ -16,9 +16,19 @@ La page **Applications** (lien dans le pied de page du site, **Installer l'appli
 
 Sur iPhone, le bandeau du site propose aussi l'application mobile : **Télécharger** ouvre l'App Store.
 
+## Sur Android : le test sur le Play Store
+
+L'application est en test sur le Play Store, avant sa sortie. Pour y participer, il faut un compte Pédalons, dont l'adresse e-mail est celle de votre compte Google.
+
+1. Connectez-vous, puis ouvrez la page **Applications**.
+2. Touchez **Télécharger sur le Play Store** : votre demande est enregistrée.
+3. Quand votre accès est ouvert, vous recevez un e-mail avec deux liens : acceptez d'abord de participer au test, puis installez l'application.
+
+Si vous aviez installé l'application par un fichier APK, désinstallez-la d'abord.
+
 ## Sur Android : l'APK
 
-L'application du Play Store n'est pas encore disponible. En attendant, la page **Applications** propose **APK Android sans Google Play** : téléchargez le fichier et ouvrez-le pour l'installer.
+Sans passer par le Play Store, la page **Applications** propose aussi **APK Android sans Google Play** : téléchargez le fichier et ouvrez-le pour l'installer.
 
 Cet APK est pensé pour les appareils sans services Google : pas de notifications push, pas de mises à jour automatiques (retéléchargez l'APK pour mettre à jour), et il ne s'installe pas par-dessus une version du Play Store.
 

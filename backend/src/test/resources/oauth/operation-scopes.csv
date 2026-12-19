@@ -37,6 +37,7 @@ DELETE;/api/users/me/oauth-clients/{oauthClientId};MSO
 DELETE;/api/users/me;MSO
 GET;/.well-known/oauth-authorization-server;NONE
 GET;/.well-known/openid-configuration;NONE
+GET;/api/admin/android-beta-signups;ADMIN
 GET;/api/admin/domains/activation;ADMIN
 GET;/api/admin/domains/platform-stats;ADMIN
 GET;/api/admin/domains/stats;ADMIN
@@ -154,6 +155,7 @@ GET;/api/teams/{teamSlug}/webhook/comments;MSO
 GET;/api/teams/{teamSlug}/webhook;MSO
 GET;/api/teams/{teamSlug};READ
 GET;/api/teams;READ
+GET;/api/users/me/android-beta;MSO
 GET;/api/users/me/authorized-applications;MSO
 GET;/api/users/me/blocks;READ
 GET;/api/users/me/deletion-impact;MSO
@@ -180,6 +182,7 @@ PATCH;/api/teams/{teamSlug}/tags/{tagId};TEAM_ADMIN
 PATCH;/api/teams/{teamSlug}/trips/{tripSlug}/slug;CONTENT
 PATCH;/api/teams/{teamSlug}/trips/{tripSlug}/status;CONTENT
 PATCH;/api/users/me/preferences;PROFILE+EMAIL
+POST;/api/admin/android-beta-signups/{signupId}/link;ADMIN
 POST;/api/admin/domains/{domainId}/aliases/{aliasId}/toggle-active;ADMIN
 POST;/api/admin/domains/{domainId}/aliases;ADMIN
 POST;/api/admin/domains/{domainId}/gps-credentials;ADMIN
@@ -283,10 +286,12 @@ POST;/api/teams/{teamSlug}/webhook/comments/test;MSO
 POST;/api/teams/{teamSlug}/webhook/test;MSO
 POST;/api/teams;TEAM_ADMIN
 POST;/api/tiles/token;READ
+POST;/api/users/me/android-beta;MSO
 POST;/api/users/me/avatar;PROFILE+EMAIL
 POST;/api/users/me/export;MSO
 POST;/api/users/me/invitations/{invitationId}/accept;PARTICIPATE
 POST;/api/users/me/oauth-clients;MSO
+PUT;/api/admin/android-beta-signups/{signupId}/group;ADMIN
 PUT;/api/admin/domains/{domainId}/aliases/{aliasId};ADMIN
 PUT;/api/admin/domains/{domainId}/gps-credentials/{credentialId};ADMIN
 PUT;/api/admin/domains/{domainId};ADMIN

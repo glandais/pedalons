@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: December 16, 2026**
+**Last updated: December 19, 2026**
 
 This privacy policy describes how Pedalons ("we", "our", "us") collects, uses, and protects your personal data when you use our platform (website, mobile app, GPS device extensions).
 
@@ -146,6 +146,10 @@ On the website as in the app, both also work **without signing in**. In that cas
 
 The log contains no password, no form content and no web address parameter; any sign-in token or e-mail address found in it is masked by our servers before anything is stored. This information reaches the Pedalons team as tickets in a **private** GitHub repository (see section 4), where you are designated by a technical identifier, never by your name or e-mail address.
 
+### Android App Testing
+
+Until our Android app is published on Google Play, you can ask to test it from the Apps page while signed in. We record your request, linked to your account: its date, the language of our emails, and the dates on which your access was opened and the link sent. An internal email tells the Pedalons team, with your display name and email address. We then add your address, by hand, to the testers' Google group (Google Groups), which opens access to the test on Google Play; Google processes it under its own privacy policy. The link is sent to you by email. To withdraw your request and leave the group, write to privacy@pedalons.fr.
+
 ### Third-Party GPS Service Connections
 
 If you connect an external GPS service (Hammerhead, Garmin, Wahoo):
@@ -209,6 +213,7 @@ For each purpose, the legal basis (GDPR) it rests on:
 - **Display maps (map backgrounds downloaded by your device from the chosen provider)**: Legitimate interest
 - **Approximate location ("Around me", optional, mobile app)**: Consent, given through the operating-system permission prompt; you can withdraw it in your device settings
 - **Provide your personal calendar feed to the calendar app you choose**: Consent (voluntary subscription)
+- **Give you access to the Android app's test**: Consent (voluntary request)
 - **Handle your problem reports and fix the app's errors**: Legitimate interest (reliability of the service; automatic reports can be turned off)
 - **Measure the website's audience, anonymously and in aggregate**: Legitimate interest (exempt from consent); you can object, see section 7
 - **Continue the service for teams coming from the previous platform**: Legitimate interest
@@ -238,7 +243,7 @@ We **never** use your data for:
 - **Team chat channels**: if your team's administrators have connected one (see "Notifications" in section 1), the team's announcements, with the name of the member who triggered them, are posted there, and, where applicable, so are the comments, without the name of their author. The team chooses the service, which receives them as a recipient acting under its own terms, not as our provider.
 - **External applications you authorise**: an application published by a third party can ask for access to your account, if a person registered on Pedalons declared it. The authorisation page shows the name and identifier registered for it, and its return address, which must be one of those registered; nothing is opened to it without your agreement. The authorisation page lists, in plain words, what the application asks for: to recognise you, access your profile, your email address, read your teams, take part, organise or administer. It receives only what you accept, and never more than your role allows in each team. Pedalons remembers your agreement and asks again only if the application asks for more, and always for an application installed on your device. It can never change your email address, export your data, delete your account, authorise another application in turn, see your passkeys and your devices, set up the synchronisation of your GPS services, permanently delete content, see a team's invitations, or, in a team you administer, link or change its chat channel, invite someone, change a member's role or remove a member, change the team's address or delete the team. We do not vet these applications: their publisher is responsible for what it does with the data it receives, under its own rules. You can withdraw the access and your agreement at any time from your profile, under "Devices and services", "Authorized applications"; the access stops at once, but data already received stays with the publisher.
 - **Reports**: see "Reports and Blocks" in section 1.
-- **Platform administration**: a very small number of platform administrator accounts (currently the data controller himself) can technically access all accounts and all content across all sites, including team-only and draft content, and can list email addresses and last-login dates. This access is used only to operate, support and moderate the service, and only when necessary.
+- **Platform administration**: a very small number of platform administrator accounts (currently the data controller himself) can technically access all accounts and all content across all sites, including team-only and draft content, and can list email addresses, last-login dates and Android app test requests. This access is used only to operate, support and moderate the service, and only when necessary.
 
 ### Technical Service Providers
 
@@ -322,6 +327,7 @@ Some processing you can trigger involves servers outside the European Union:
 - **Map backgrounds and terrain**: your device sends your IP address and the area viewed to the provider of the background you choose (see section 4). The "Satellite (ESRI)" background comes from Esri (United States), which is certified under the Data Privacy Framework. Mapterhorn's terrain tiles, requested only if you switch on relief shading, 3-D terrain or contour lines, are served by Cloudflare (United States), which is certified too. The OpenStreetMap background is served from the United Kingdom, which benefits from a European Commission adequacy decision.
 - **Google's Firebase messaging component**: the mobile app includes it, and it contacts Google's servers when the app starts, even before you sign in or allow notifications, which reveals your device's IP address and creates a Firebase installation identifier. The app and the website include only this messaging part of Firebase: no Firebase analytics, advertising or tracking component. On the website, this component is loaded only once you have turned on notifications.
 - **Push notifications**: Google (Firebase Cloud Messaging) may process their title, their text and your device's push token in the United States; this transfer is covered by the European Commission's standard contractual clauses and by Google LLC's certification under the Data Privacy Framework. On iPhone, they are delivered by Apple (Apple Distribution International, Ireland), whose transfers to the United States are covered by the standard contractual clauses; in a browser, by its vendor's push service, which only receives the encrypted message (see section 4). This happens only while you allow notifications.
+- **Android app testing**: if you ask to take part, your email address is added to a Google Groups group; Google covers its transfers to the United States with the standard contractual clauses and its certification under the Data Privacy Framework.
 - **Problem reports and error reports**: sent to GitHub (United States), without your name or your e-mail address; this transfer is covered by the European Commission's standard contractual clauses and by GitHub, Inc.'s certification under the Data Privacy Framework.
 - **Team chat channels**: the service chosen by the team's administrators (for example Slack or Discord, operated from the United States) receives the team's announcements and, where applicable, its comments. This transfer takes place on the administrators' instructions, who choose the service: Slack and Discord are certified under the Data Privacy Framework; any other service is governed by its own terms.
 
@@ -361,6 +367,7 @@ Some processing you can trigger involves servers outside the European Union:
 - **Problem reports and suggestions**: 1 year on our servers, or until your account is deleted if they were sent while signed in; the matching GitHub ticket is kept as long as it is useful to track the bug
 - **Automatic error reports**: 90 days on our servers, or until your account is deleted if they were sent while signed in; the matching GitHub ticket is kept as long as it is useful
 - **Team transfer requests from Biketeam (account that confirmed, Biketeam team, dates, outcome)**: 1 year after the transfer ended or the request expired; after the account is deleted, the request is no longer linked to anything that identifies the person
+- **Android app test request**: until the app is published on Google Play, or until your account is deleted; write to privacy@pedalons.fr to withdraw it sooner, or to have your address removed from the Google group
 - **Data export archive (ZIP)**: 7 days
 - **Data export request history (request date, status, archive size, expiry date)**: 90 days
 - **Server access logs (date and time, IP address, browser or device, requested address without the coordinates or tokens, response code; excluding audience measurement requests, which are not written to them)**: 14 days

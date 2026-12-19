@@ -37,6 +37,13 @@ sont tous traités (neuf les 11 et 12 avril 2026 : informations de connexion, cl
 du contenu, cible et contenu, annonces, identifiant publicitaire…), et la sécurité des
 données a été repoussée par `fastlane data_safety` le 25 octobre 2026, à envoyer en examen
 depuis *Vue d'ensemble de la publication*.
+Depuis `API-299`, la page Applications propose aux membres de demander l'accès, et l'onglet
+« Bêta Android » de la plateforme suit leur ajout au groupe et l'envoi du lien (six testeurs
+inscrits au 19 décembre 2026).
+**Une fois l'app publiée** : renseigner `PLAY_STORE_URL` (`frontend/src/lib/install/storeLinks.ts` ;
+le bouton mène alors au store et les demandes s'arrêtent), puis retirer `API-299` : table
+`android_beta_signups` et service, dans une version suivante, onglet, pages d'aide, section de la
+politique de confidentialité, qui promet que la liste disparaît à la publication.
 Une fois l'accès obtenu : promouvoir la release `alpha` depuis la Console plutôt que
 `fastlane deploy`, qui renverrait le même versionCode. Fiche (textes 1.1.0) et captures
 refaites sur l'app du 25 octobre poussées par `fastlane listing` le 25 octobre 2026.

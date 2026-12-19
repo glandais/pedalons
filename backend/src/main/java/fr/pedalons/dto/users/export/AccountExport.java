@@ -8,6 +8,7 @@ import fr.pedalons.domain.auth.OAuthClient;
 import fr.pedalons.domain.auth.OAuthConsent;
 import fr.pedalons.domain.auth.Passkey;
 import fr.pedalons.domain.auth.WebAuthnChallenge;
+import fr.pedalons.domain.beta.AndroidBetaSignup;
 import fr.pedalons.domain.calendar.CalendarToken;
 import fr.pedalons.domain.gps.GpsOAuthState;
 import fr.pedalons.domain.gps.GpsRouteSync;
@@ -194,6 +195,15 @@ public final class AccountExport {
           c.getCreatedAt(),
           c.getUpdatedAt(),
           c.getLastUsedAt());
+    }
+  }
+
+  /** {@code account/android-beta.json} — the sign-up to the Android beta (docs/LEDGER_*.md API-299). */
+  public record AndroidBetaEntry(
+      Instant createdAt, @Nullable Instant groupAddedAt, @Nullable Instant linkSentAt) {
+
+    public static AndroidBetaEntry from(AndroidBetaSignup s) {
+      return new AndroidBetaEntry(s.getCreatedAt(), s.getGroupAddedAt(), s.getLinkSentAt());
     }
   }
 

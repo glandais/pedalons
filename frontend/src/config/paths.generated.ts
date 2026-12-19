@@ -539,6 +539,12 @@ export const paths = {
       default: return '/platform/applications'
     }
   },
+  adminAndroidBeta: () => {
+    switch (getCurrentLocale()) {
+      case 'fr': return '/plateforme/beta-android'
+      default: return '/platform/android-beta'
+    }
+  },
   adminReports: () => {
     switch (getCurrentLocale()) {
       case 'fr': return '/plateforme/signalements'
@@ -651,6 +657,7 @@ export const pathVariants = {
   adminTeams: (): Record<Locale, string> => ({ en: '/platform/teams', fr: '/plateforme/equipes' }),
   adminUsers: (): Record<Locale, string> => ({ en: '/platform/users', fr: '/plateforme/utilisateurs' }),
   adminOAuthClients: (): Record<Locale, string> => ({ en: '/platform/applications', fr: '/plateforme/applications' }),
+  adminAndroidBeta: (): Record<Locale, string> => ({ en: '/platform/android-beta', fr: '/plateforme/beta-android' }),
   adminReports: (): Record<Locale, string> => ({ en: '/platform/reports', fr: '/plateforme/signalements' }),
   adminMaintenance: (): Record<Locale, string> => ({ en: '/platform/maintenance', fr: '/plateforme/maintenance' }),
 } as const

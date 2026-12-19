@@ -53,6 +53,8 @@ import { prefetchAdminUsers } from '@/pages/admin/adminUsersData'
 import { prefetchAdminOAuthClients } from '@/pages/admin/adminOAuthClientsData'
 import { prefetchAdminStats } from '@/pages/admin/adminStatsData'
 import { prefetchAdminMaintenance } from '@/pages/admin/adminMaintenanceData'
+import { prefetchAdminAndroidBeta } from '@/pages/admin/adminAndroidBetaData'
+import { prefetchApps } from '@/pages/apps/appsData'
 import { prefetchAdminReports } from '@/pages/admin/adminReportsData'
 import { prefetchTeamAbout } from '@/pages/team/teamAboutData'
 import { prefetchTeamPage } from '@/pages/team/teamPageData'
@@ -290,6 +292,7 @@ export const routesConfig: RoutesConfig = [
     auth: 'public',
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('apps.title') },
+    prefetch: (queryClient) => prefetchApps(queryClient),
     meta: appsMeta,
   },
 
@@ -1254,6 +1257,15 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.applications') },
     prefetch: (queryClient) => prefetchAdminOAuthClients(queryClient),
+  },
+  {
+    id: 'admin-android-beta',
+    paths: pathVariants.adminAndroidBeta(),
+    component: pages.AdminAndroidBetaPage,
+    auth: 'authenticated',
+    parentId: 'admin',
+    breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.androidBeta') },
+    prefetch: (queryClient) => prefetchAdminAndroidBeta(queryClient),
   },
   {
     id: 'admin-reports',

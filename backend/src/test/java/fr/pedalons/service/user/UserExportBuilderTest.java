@@ -69,6 +69,7 @@ class UserExportBuilderTest extends AbstractBaseTest {
           "account/calendar-token.json",
           "account/oauth-clients.json",
           "account/oauth-consents.json",
+          "account/android-beta.json",
           "account/gps-connections.json",
           "account/gps-route-syncs.json",
           "account/auth-tokens.json",

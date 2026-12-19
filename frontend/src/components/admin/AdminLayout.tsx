@@ -8,6 +8,7 @@ import {
   IconUsers,
   IconBuildingCommunity,
   IconApps,
+  IconBrandGooglePlay,
   IconFlag,
   IconTool,
 } from '@tabler/icons-react'
@@ -16,7 +17,15 @@ import { NavButtons, type NavButtonItem } from '../common/NavButtons'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 
 export type AdminTab =
-  'dashboard' | 'stats' | 'domains' | 'teams' | 'users' | 'applications' | 'reports' | 'maintenance'
+  | 'dashboard'
+  | 'stats'
+  | 'domains'
+  | 'teams'
+  | 'users'
+  | 'applications'
+  | 'android-beta'
+  | 'reports'
+  | 'maintenance'
 
 interface AdminLayoutProps {
   currentTab: AdminTab
@@ -70,6 +79,12 @@ export function AdminLayout({ currentTab, subtitle, children }: AdminLayoutProps
       path: paths.adminOAuthClients(),
       label: t('admin.tabs.applications'),
       icon: IconApps,
+    },
+    {
+      id: 'android-beta',
+      path: paths.adminAndroidBeta(),
+      label: t('admin.tabs.androidBeta'),
+      icon: IconBrandGooglePlay,
     },
     {
       id: 'reports',

@@ -1,0 +1,16 @@
+{#fragment id=subject rendered=false}Your access to the Android app - {params.appName}{/fragment}
+Hello {params.displayName},
+
+Thank you for testing the {params.appName} Android app before its release! Your access is open. On your phone, with the Google account {params.email}:
+
+1. Agree to take part in the test ("Become a tester"): {params.optInUrl}
+2. Install the app from the Play Store: {params.storeUrl}
+
+The first step is required: without it, the Play Store says the app cannot be found. If you had installed the app from an APK file, uninstall it first.
+
+Please keep the app installed for at least two weeks: Google requires twelve people signed up for fourteen days in a row before it allows the release.
+
+Do you use another address on the Play Store, or is something not working? Reply to this e-mail or write to {params.contactEmail}.
+
+Best regards,
+The {params.appName} team

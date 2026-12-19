@@ -46,3 +46,10 @@ export const adminDomainFiltersSchema = z.object({
 })
 
 export const adminDomainFiltersAlias = COMMON_ALIAS
+
+export const adminAndroidBetaFiltersSchema = z.object({
+  page: pageField,
+  size: sizeField(ADMIN_PAGE_SIZE),
+})
+
+export const adminAndroidBetaFiltersAlias = COMMON_ALIAS

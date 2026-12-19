@@ -10,6 +10,7 @@ import fr.pedalons.domain.auth.OAuthAuthorizationCode;
 import fr.pedalons.domain.auth.OAuthConsent;
 import fr.pedalons.domain.auth.Passkey;
 import fr.pedalons.domain.auth.WebAuthnChallenge;
+import fr.pedalons.domain.beta.AndroidBetaSignup;
 import fr.pedalons.domain.calendar.CalendarToken;
 import fr.pedalons.domain.feedback.ErrorOccurrence;
 import fr.pedalons.domain.feedback.FeedbackReport;
@@ -95,6 +96,7 @@ public class AccountErasureService {
           // by an id that no longer leads to anyone.
           ErrorOccurrence.class,
           FeedbackReport.class,
+          AndroidBetaSignup.class,
           Passkey.class,
           WebAuthnChallenge.class,
           CalendarToken.class,

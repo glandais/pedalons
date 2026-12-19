@@ -214,6 +214,10 @@ export const pages = {
     'AdminOAuthClientsPage',
     () => import('../pages/admin/AdminOAuthClientsPage')
   ),
+  AdminAndroidBetaPage: lazyPage(
+    'AdminAndroidBetaPage',
+    () => import('../pages/admin/AdminAndroidBetaPage')
+  ),
   AdminReportsPage: lazyPage('AdminReportsPage', () => import('../pages/admin/AdminReportsPage')),
   AdminMaintenancePage: lazyPage(
     'AdminMaintenancePage',

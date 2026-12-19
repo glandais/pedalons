@@ -4,7 +4,7 @@ All you need is a phone or a computer. No account is required to install. For Ka
 
 The **Apps** page (linked from the site's footer, and **Install the app** in the menu when your browser can install) gathers the options:
 
-- the mobile app: on iPhone, from the App Store; on Android, an APK file until the Play Store version arrives;
+- the mobile app: on iPhone, from the App Store; on Android, the test on the Play Store or an APK file;
 - the site installed as an app, with no store, on a phone or a computer.
 
 ![the Apps page, with the Web app and Mobile app cards](install-app-apps)
@@ -16,9 +16,19 @@ The **Apps** page (linked from the site's footer, and **Install the app** in the
 
 On iPhone, the site's banner also offers the mobile app: **Download** opens the App Store.
 
+## On Android: the test on the Play Store
+
+The app is in testing on the Play Store, before its release. To take part, you need a Pédalons account whose e-mail address is that of your Google account.
+
+1. Sign in, then open the **Apps** page.
+2. Tap **Download on the Play Store**: your request is recorded.
+3. When your access is open, you receive an e-mail with two links: first agree to take part in the test, then install the app.
+
+If you had installed the app from an APK file, uninstall it first.
+
 ## On Android: the APK
 
-The Play Store app is not available yet. Meanwhile, the **Apps** page offers **Android APK without Google Play**: download the file and open it to install.
+Without going through the Play Store, the **Apps** page also offers **Android APK without Google Play**: download the file and open it to install.
 
 This APK is meant for devices without Google services: no push notifications, no automatic updates (download the APK again to update), and it does not install over a Play Store version.
 

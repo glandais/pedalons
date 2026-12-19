@@ -1,0 +1,12 @@
+{#fragment id=subject rendered=false}Android beta: {params.displayName} asks for access - {params.appName}{/fragment}
+Hello,
+
+{params.displayName} ({params.email}) would like to test the Android app, from {params.appName}.
+
+1. Add the address to the testers' group: {params.groupUrl}
+2. Tick "Added to the group" in the platform: {params.adminUrl}
+
+The Play Store link is sent to them an hour later.
+
+Best regards,
+The {params.appName} team

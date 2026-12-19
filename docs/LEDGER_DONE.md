@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **980 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
+Index des **980 entrées livrées**, et des 53 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -589,6 +589,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-299`](ledger/API/API-299.md) Demander la bêta Android depuis la page Applications, et suivre les demandes dans la plateforme — en partie, le reste est ouvert
 - [x] [`API-293`](ledger/API/API-293.md) Voyage publié à l'heure programmée : ses étapes restaient en brouillon — 2026-12-18
 - [x] [`API-292`](ledger/API/API-292.md) Annonces : seule la personne qui a écrit une annonce la dépublie — 2026-12-18
 - [x] [`API-286`](ledger/API/API-286.md) Le rappel 24 h ne part plus pour une équipe dont les sorties ou les parcours sont coupés — 2026-12-16

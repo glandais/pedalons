@@ -1,0 +1,11 @@
+{#include "mail/base.fr.html"}
+{#content}
+<p>Bonjour,</p>
+<p>{params.displayName} ({params.email}) souhaite tester l'application Android, depuis {params.appName}.</p>
+<ol>
+<li>Ajouter l'adresse au groupe des testeurs&nbsp;: <a href="{params.groupUrl}">{params.groupUrl}</a></li>
+<li>Cocher «&nbsp;Ajout au groupe&nbsp;» dans la plateforme&nbsp;: <a href="{params.adminUrl}">{params.adminUrl}</a></li>
+</ol>
+<p>Le lien du Play Store lui est envoyé une heure après.</p>
+{/content}
+{/include}

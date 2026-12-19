@@ -26,10 +26,12 @@ class EmailServiceTest extends AbstractBaseTest {
           EmailService.PASSWORD_RESET,
           EmailService.DATA_EXPORT,
           EmailService.AD_CONTACT,
+          EmailService.ANDROID_BETA_SIGNUP,
+          EmailService.ANDROID_BETA_LINK,
           EmailService.TEAM_INVITATION,
           EmailService.TEAM_INVITATION_SIGNUP);
 
-  /** The union of every template's params, so one map drives all seven. */
+  /** The union of every template's params, so one map drives them all. */
   private static final Map<String, Object> ALL_PARAMS =
       Map.ofEntries(
           Map.entry("appName", "Pedalons"),
@@ -49,6 +51,12 @@ class EmailServiceTest extends AbstractBaseTest {
           Map.entry("inviterName", "Inviter"),
           Map.entry("teamName", "Team"),
           Map.entry("invitationUrl", "https://example.test/invitation?token=tok"),
+          Map.entry("email", "tester@example.com"),
+          Map.entry("groupUrl", "https://example.test/group"),
+          Map.entry("adminUrl", "https://example.test/plateforme/beta-android"),
+          Map.entry("contactEmail", "contact@example.com"),
+          Map.entry("optInUrl", "https://example.test/opt-in"),
+          Map.entry("storeUrl", "https://example.test/store"),
           Map.entry("expiresInDays", "7"));
 
   @Inject EmailService emailService;

@@ -504,6 +504,79 @@
           }
         }
       },
+      "AdminAndroidBetaSignupDto" : {
+        "description" : "Admin view of an Android beta sign-up, with its member",
+        "type" : "object",
+        "required" : [ "id", "userId", "displayName", "email", "domainName", "createdAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Sign-up ID (TSID)"
+          },
+          "userId" : {
+            "type" : "string",
+            "description" : "Member ID (TSID)"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "domainName" : {
+            "type" : "string",
+            "description" : "Domain hostname"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "groupAddedAt" : {
+            "description" : "When an admin ticked the member as added to the testers' Google group",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "linkDueAt" : {
+            "description" : "When the store link is to be mailed; absent when none is owed",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "linkSentAt" : {
+            "description" : "The last time the store link was mailed",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }
+      },
+      "AdminAndroidBetaSignupListResponse" : {
+        "description" : "Paginated Android beta sign-up list response",
+        "type" : "object",
+        "required" : [ "items", "total", "page", "size" ],
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminAndroidBetaSignupDto"
+            },
+            "description" : "Sign-ups, newest first"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total number of sign-ups"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Current page number"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Page size"
+          }
+        }
+      },
       "AdminAuthMethodStatsDto" : {
         "description" : "How the accounts that are not deleted can sign in; the four add up to total",
         "type" : "object",
@@ -1315,6 +1388,27 @@
           "countPath" : {
             "type" : "string",
             "description" : "Same-origin path the site sends a page view to (for example /count), without the query string."
+          }
+        }
+      },
+      "AndroidBetaDto" : {
+        "description" : "Where the current user stands with the Android app's closed test",
+        "type" : "object",
+        "required" : [ "signedUp" ],
+        "properties" : {
+          "signedUp" : {
+            "type" : "boolean",
+            "description" : "Whether they asked to join it"
+          }
+        }
+      },
+      "AndroidBetaGroupRequest" : {
+        "description" : "Whether the member is in the testers' Google group",
+        "type" : "object",
+        "required" : [ "added" ],
+        "properties" : {
+          "added" : {
+            "type" : "boolean"
           }
         }
       },
@@ -11452,6 +11546,9 @@
     }
   },
   "tags" : [ {
+    "name" : "Admin - Android beta",
+    "description" : "Follow-up of the sign-ups to the Android app's closed test"
+  }, {
     "name" : "Admin - Domains",
     "description" : "Platform admin domain management"
   }, {
@@ -11478,6 +11575,9 @@
   }, {
     "name" : "Ads",
     "description" : "Ad management operations"
+  }, {
+    "name" : "Android beta",
+    "description" : "Closed test of the Android app on Google Play"
   }, {
     "name" : "Assets",
     "description" : "Assets management operations"
@@ -11672,6 +11772,190 @@
           }
         },
         "x-oauth-scope" : "none"
+      }
+    },
+    "/api/admin/android-beta-signups" : {
+      "get" : {
+        "summary" : "List the Android beta sign-ups",
+        "description" : "Every domain, newest first, with their member.",
+        "operationId" : "listAndroidBetaSignups",
+        "tags" : [ "Admin - Android beta" ],
+        "parameters" : [ {
+          "description" : "Page number (0-indexed)",
+          "name" : "page",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Page size",
+          "name" : "size",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Sign-ups retrieved successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminAndroidBetaSignupListResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden - not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
+    "/api/admin/android-beta-signups/{signupId}/group" : {
+      "put" : {
+        "summary" : "Tell whether a member was added to the testers' Google group",
+        "description" : "The group itself is managed by hand on Google Groups. Once ticked, the store link is mailed to the member an hour later, unless it already was; unticking cancels it.",
+        "operationId" : "setAndroidBetaGroup",
+        "tags" : [ "Admin - Android beta" ],
+        "parameters" : [ {
+          "description" : "Sign-up ID (TSID)",
+          "required" : true,
+          "name" : "signupId",
+          "in" : "path",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AndroidBetaGroupRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Recorded",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminAndroidBetaSignupDto"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden - not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Sign-up not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
+    "/api/admin/android-beta-signups/{signupId}/link" : {
+      "post" : {
+        "summary" : "Mail the store link to a member now",
+        "description" : "For the first time or again. Cancels the automatic mail still owed, if any.",
+        "operationId" : "sendAndroidBetaLink",
+        "tags" : [ "Admin - Android beta" ],
+        "parameters" : [ {
+          "description" : "Sign-up ID (TSID)",
+          "required" : true,
+          "name" : "signupId",
+          "in" : "path",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Sent"
+          },
+          "400" : {
+            "description" : "STATUS_INVALID: the member is not in the testers' group",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden - not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Sign-up not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/admin/domains" : {
@@ -31446,6 +31730,91 @@
         "x-oauth-scope" : "never"
       }
     },
+    "/api/users/me/android-beta" : {
+      "post" : {
+        "summary" : "Ask to join the Android app's closed test",
+        "description" : "The Pédalons team adds the account's address to the testers' Google group by hand; the Play Store link follows by e-mail. Asking again has no effect.",
+        "operationId" : "joinAndroidBeta",
+        "tags" : [ "Android beta" ],
+        "responses" : {
+          "200" : {
+            "description" : "Signed up, now or before",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AndroidBetaDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "An application's or a device's token cannot sign the account up",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      },
+      "get" : {
+        "summary" : "Whether I asked to join the Android app's closed test",
+        "operationId" : "getMyAndroidBeta",
+        "tags" : [ "Android beta" ],
+        "responses" : {
+          "200" : {
+            "description" : "The current user's state",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AndroidBetaDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "An application's or a device's token cannot read it",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
     "/api/users/me/authorized-applications" : {
       "get" : {
         "summary" : "List the applications I authorized",
@@ -32685,7 +33054,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.12.0",
+    "version" : "21.13.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

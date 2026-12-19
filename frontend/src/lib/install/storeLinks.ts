@@ -7,6 +7,7 @@ export const APP_STORE_URL: string = 'https://apps.apple.com/app/id6761760079'
 /**
  * The Android package is `fr.pedalons.mobile` (docs/APP_LINKS.md). Null until it is on the Play
  * Store: the install offers on Android then fall back to the site installed as an app. Set, the
- * install banner points to the store instead.
+ * install banner and the apps page point to the store instead, and the page stops taking sign-ups to the
+ * beta (docs/LEDGER_*.md API-299).
  */
 export const PLAY_STORE_URL: string | null = null

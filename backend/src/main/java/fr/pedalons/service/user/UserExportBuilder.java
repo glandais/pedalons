@@ -23,6 +23,7 @@ import fr.pedalons.repository.auth.OAuthClientRepository;
 import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.auth.PasskeyRepository;
 import fr.pedalons.repository.auth.WebAuthnChallengeRepository;
+import fr.pedalons.repository.beta.AndroidBetaSignupRepository;
 import fr.pedalons.repository.calendar.CalendarTokenRepository;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.common.AllPublicationRepository;
@@ -116,6 +117,7 @@ public class UserExportBuilder {
   @Inject CalendarTokenRepository calendarTokenRepository;
   @Inject OAuthClientRepository oauthClientRepository;
   @Inject OAuthConsentRepository oauthConsentRepository;
+  @Inject AndroidBetaSignupRepository androidBetaSignupRepository;
   @Inject GpsServiceConnectionRepository gpsServiceConnectionRepository;
 
   @Inject GpsRouteSyncRepository gpsRouteSyncRepository;
@@ -180,6 +182,7 @@ public class UserExportBuilder {
       writeSection(zip, "account/calendar-token.json", counts, () -> calendarToken(ctx));
       writeSection(zip, "account/oauth-clients.json", counts, () -> oauthClients(ctx));
       writeSection(zip, "account/oauth-consents.json", counts, () -> oauthConsents(ctx));
+      writeSection(zip, "account/android-beta.json", counts, () -> androidBeta(ctx));
       writeSection(zip, "account/gps-connections.json", counts, () -> gpsConnections(ctx));
       writeSection(zip, "account/gps-route-syncs.json", counts, () -> gpsRouteSyncs(ctx));
       writeSection(zip, "account/auth-tokens.json", counts, () -> authTokens(ctx));
@@ -279,6 +282,12 @@ public class UserExportBuilder {
   private List<AccountExport.OAuthConsentEntry> oauthConsents(ExportJobContext ctx) {
     return oauthConsentRepository.findByUserWithClient(ctx.userId()).stream()
         .map(AccountExport.OAuthConsentEntry::from)
+        .toList();
+  }
+
+  private List<AccountExport.AndroidBetaEntry> androidBeta(ExportJobContext ctx) {
+    return androidBetaSignupRepository.findByUser(ctx.userId()).stream()
+        .map(AccountExport.AndroidBetaEntry::from)
         .toList();
   }
 
@@ -601,8 +610,9 @@ public class UserExportBuilder {
                         la sortie ou l'étape de voyage concernée —, jetons d'authentification,
                         choix de notifications (dont le résumé quotidien et les équipes
                         dont vous avez coupé les annonces), appareils inscrits aux
-                        notifications push, membres que vous avez bloqués et
-                        signalements que vous avez faits.
+                        notifications push, inscription au test de l'application Android,
+                        membres que vous avez bloqués et signalements que vous avez
+                        faits.
       memberships/      Les équipes dont vous êtes membre.
       participations/   Les sorties et voyages auxquels vous participez.
       notifications/    Les notifications reçues ces derniers mois, et pour chacune les

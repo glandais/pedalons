@@ -34,6 +34,12 @@ public class EmailService {
   public static final String DATA_EXPORT = "data-export";
   public static final String AD_CONTACT = "ad-contact";
 
+  /** To the team: a member asked for the Android app (docs/LEDGER_*.md API-299). */
+  public static final String ANDROID_BETA_SIGNUP = "android-beta-signup";
+
+  /** To that member, once in the testers' group: how to install it. */
+  public static final String ANDROID_BETA_LINK = "android-beta-link";
+
   /**
    * The two invitation templates: "you already have an account, sign in" and "create one" differ
    * enough in wording that two files read better than one with a flag.
@@ -112,6 +118,20 @@ public class EmailService {
       String language,
       Map<String, Object> params,
       @Nullable String replyTo) {
+    sendEmail(toEmail, templateName, language, params, replyTo, null);
+  }
+
+  /**
+   * The same, from another address than {@code quarkus.mailer.from} when {@code from} is given. The
+   * relay only takes addresses of a domain verified with it.
+   */
+  public void sendEmail(
+      String toEmail,
+      String templateName,
+      String language,
+      Map<String, Object> params,
+      @Nullable String replyTo,
+      @Nullable String from) {
     String lang = TEMPLATE_LANGUAGES.contains(language) ? language : "fr";
     String path = "mail/" + templateName + "." + lang;
 
@@ -141,6 +161,9 @@ public class EmailService {
     Mail mail = Mail.withHtml(toEmail, subject, html).setText(text);
     if (replyTo != null) {
       mail.setReplyTo(replyTo);
+    }
+    if (from != null) {
+      mail.setFrom(from);
     }
     long start = System.nanoTime();
     try {

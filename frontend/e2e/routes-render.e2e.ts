@@ -759,6 +759,7 @@ const screens: Record<string, Screen> = {
   adminTeams: platformAdmin('Équipes'),
   adminUsers: platformAdmin('Comptes'),
   adminOAuthClients: platformAdmin('Applications'),
+  adminAndroidBeta: platformAdmin('Bêta Android'),
   adminReports: platformAdmin('Signalements'),
   adminMaintenance: platformAdmin('Maintenance'),
 }
