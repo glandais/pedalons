@@ -1,6 +1,39 @@
 import * as zod from 'zod'
 
 /**
+ * Returns the place whose id a search result carried, with lat and lon always set. Call it only for the result the user picked, never for every suggestion: each call is billed by the provider. The id is a query parameter because it contains ':'. An id that is not shaped like a provider id, or that the provider does not know, is a 404 (NOT_FOUND); a provider failure or spent quota is a 503 (GEOCODING_UNAVAILABLE) — the client should then let the user search and pick again, or leave the position empty.
+ * @summary Resolve the position of a picked place
+ */
+export const ResolvePlaceQueryParams = zod.object({
+  id: zod.string().describe('The id of a search result, e.g. whosonfirst:locality:101750851'),
+})
+
+/**
+ * Returns at most 5 places matching the query, or an empty list when the query is shorter than 3 characters or the provider is unreachable. A result's lat and lon are null when the provider gave no position for it (the usual case): once the user picks it, resolve its position with GET /api/geocode/place?id=. Never resolve every suggestion: each resolution is billed. Results come from the Stadia Maps geocoder: a client displaying them must credit 'Stadia Maps, © OpenStreetMap contributors & others'.
+ * @summary Search places by name
+ */
+export const SearchPlacesQueryParams = zod.object({
+  q: zod.string().optional(),
+})
+
+/**
+ * The current user's notifications, newest first. Each carries a type and structured fields, not rendered text: the client words it in its own language.
+ * @summary List my notifications
+ */
+export const listMyNotificationsQueryPageDefault = 0
+export const listMyNotificationsQuerySizeDefault = 20
+export const listMyNotificationsQueryUnreadOnlyDefault = false
+
+export const ListMyNotificationsQueryParams = zod.object({
+  page: zod.int().default(listMyNotificationsQueryPageDefault).describe('Page number (0-indexed)'),
+  size: zod.int().default(listMyNotificationsQuerySizeDefault).describe('Page size (max 200)'),
+  unreadOnly: zod
+    .boolean()
+    .default(listMyNotificationsQueryUnreadOnlyDefault)
+    .describe('Only unread notifications'),
+})
+
+/**
  * Get publications from all accessible teams (user's teams + public teams)
  * @summary List all publications
  */
@@ -255,6 +288,65 @@ export const ListPlacesQueryParams = zod.object({
   search: zod.string().optional().describe('Search by name or address'),
   size: zod.int().default(listPlacesQuerySizeDefault).describe('Page size'),
 })
+
+/**
+ * Create a new place for the team
+ * @summary Create place
+ */
+export const CreatePlaceParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const createPlaceBodyNameMin = 1
+export const createPlaceBodyNameMax = 200
+
+export const createPlaceBodyNameRegExp = new RegExp('\\S')
+export const createPlaceBodyAddressMin = 3
+export const createPlaceBodyAddressMax = 200
+
+export const createPlaceBodyLinkMin = 3
+export const createPlaceBodyLinkMax = 200
+
+export const createPlaceBodyNotesMax = 2000
+
+export const CreatePlaceBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(createPlaceBodyNameMin)
+      .max(createPlaceBodyNameMax)
+      .regex(createPlaceBodyNameRegExp)
+      .describe('Place name'),
+    address: zod
+      .string()
+      .min(createPlaceBodyAddressMin)
+      .max(createPlaceBodyAddressMax)
+      .optional()
+      .describe('Address'),
+    link: zod
+      .string()
+      .min(createPlaceBodyLinkMin)
+      .max(createPlaceBodyLinkMax)
+      .optional()
+      .describe('External link (e.g., Google Maps URL)'),
+    startPlace: zod.boolean().describe('Can be used as ride start point'),
+    endPlace: zod.boolean().describe('Can be used as ride end point'),
+    geometry: zod
+      .object({
+        type: zod.enum(['Point']),
+        coordinates: zod.array(zod.number()).describe('Coordinates [longitude, latitude]'),
+      })
+      .optional()
+      .describe('Geographic coordinates [longitude, latitude]'),
+    notes: zod
+      .string()
+      .max(createPlaceBodyNotesMax)
+      .optional()
+      .describe(
+        'Internal notes (gate code, contact, parking...), organizers and admins only. Absent leaves the stored notes unchanged; blank (empty string) clears them.'
+      ),
+  })
+  .describe('Place create/update request')
 
 /**
  * Create a new post with optional groups
@@ -642,6 +734,35 @@ export const CreatePostBody = zod
       ),
   })
   .describe('Post request')
+
+/**
+ * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
+ * @summary List post comments
+ */
+export const ListPostCommentsParams = zod.object({
+  entitySlug: zod.string().describe('Post URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const ListPostCommentsQueryParams = zod.object({
+  page: zod
+    .int()
+    .optional()
+    .describe(
+      'Page number (0-indexed). Omit both page and size to get the whole comment tree, as before this endpoint took parameters.'
+    ),
+  parentId: zod
+    .string()
+    .optional()
+    .describe(
+      'Load only the replies of this comment (TSID) instead of the top-level comments. Use it to expand one thread without re-reading the others.'
+    ),
+  size: zod.int().optional().describe('Page size, capped at 100 (default 20)'),
+  sort: zod
+    .enum(['ASC', 'DESC'])
+    .optional()
+    .describe('Sort by creation date: ASC (oldest first, default) or DESC'),
+})
 
 /**
  * @summary Create post comment
@@ -1062,6 +1183,21 @@ export const GetPostParams = zod.object({
   postSlug: zod.string().describe('Post URL slug'),
   teamSlug: zod.string().describe('Team URL slug'),
 })
+
+/**
+ * Change the post's status and nothing else — what a list row can do without the full post. Same side effects as a status change through the update. Requires organizer permissions.
+ * @summary Change post status
+ */
+export const ChangePostStatusParams = zod.object({
+  postSlug: zod.string().describe('Post URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const ChangePostStatusBody = zod
+  .object({
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('New status'),
+  })
+  .describe('Status change request')
 
 /**
  * Get paginated list of publications for a team with optional filtering
@@ -2774,6 +2910,30 @@ export const SaveRetouchedRouteBody = zod
   .describe('Saves a proposal of a retouch as a new route, a variant of the original')
 
 /**
+ * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
+ * @summary List route usages
+ */
+export const GetRouteUsagesParams = zod.object({
+  routeSlug: zod.string().describe('Route slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+/**
+ * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
+ * @summary List team tags
+ */
+export const ListTeamTagsParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const ListTeamTagsQueryParams = zod.object({
+  type: zod
+    .enum(['RIDE', 'POST', 'TRIP', 'ROUTE', 'AD'])
+    .optional()
+    .describe('Only the tags of this kind of content; all kinds when absent'),
+})
+
+/**
  * Create a new trip with optional stages
  * @summary Create trip
  */
@@ -3563,6 +3723,35 @@ export const CreateTripBody = zod
       ),
   })
   .describe('Trip request')
+
+/**
+ * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
+ * @summary List trip comments
+ */
+export const ListTripCommentsParams = zod.object({
+  entitySlug: zod.string().describe('Trip URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const ListTripCommentsQueryParams = zod.object({
+  page: zod
+    .int()
+    .optional()
+    .describe(
+      'Page number (0-indexed). Omit both page and size to get the whole comment tree, as before this endpoint took parameters.'
+    ),
+  parentId: zod
+    .string()
+    .optional()
+    .describe(
+      'Load only the replies of this comment (TSID) instead of the top-level comments. Use it to expand one thread without re-reading the others.'
+    ),
+  size: zod.int().optional().describe('Page size, capped at 100 (default 20)'),
+  sort: zod
+    .enum(['ASC', 'DESC'])
+    .optional()
+    .describe('Sort by creation date: ASC (oldest first, default) or DESC'),
+})
 
 /**
  * @summary Create trip comment
@@ -4402,6 +4591,48 @@ export const JoinTripParams = zod.object({
  * @summary Leave trip
  */
 export const LeaveTripParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  tripSlug: zod.string().describe('Trip URL slug'),
+})
+
+/**
+ * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
+ * @summary List trip participants
+ */
+export const GetTripParticipantsParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  tripSlug: zod.string().describe('Trip URL slug'),
+})
+
+export const getTripParticipantsQueryPageDefault = 0
+export const getTripParticipantsQuerySizeDefault = 50
+
+export const GetTripParticipantsQueryParams = zod.object({
+  page: zod.int().default(getTripParticipantsQueryPageDefault).describe('Page number (0-based)'),
+  search: zod.string().optional().describe('Search by display name'),
+  size: zod.int().default(getTripParticipantsQuerySizeDefault).describe('Page size'),
+})
+
+/**
+ * Change the trip's status and nothing else — what a list row can do without the full trip. Same side effects as a status change through the update. Requires organizer permissions. The stages follow the trip.
+ * @summary Change trip status
+ */
+export const ChangeTripStatusParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  tripSlug: zod.string().describe('Trip URL slug'),
+})
+
+export const ChangeTripStatusBody = zod
+  .object({
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('New status'),
+  })
+  .describe('Status change request')
+
+/**
+ * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
+ * @summary Get trip weather
+ */
+export const GetTripWeatherParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
   tripSlug: zod.string().describe('Trip URL slug'),
 })

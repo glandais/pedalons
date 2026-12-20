@@ -163,16 +163,23 @@ describe('the real table', () => {
         "get_ride",
         "get_ride_participants",
         "get_trip",
+        "get_trip_participants",
         "get_post",
         "search_routes",
         "search_team_routes",
         "get_route",
         "get_route_climbs",
         "get_ride_weather",
+        "get_trip_weather",
         "get_departure_weather",
         "list_my_participations",
         "get_my_profile",
         "list_ride_comments",
+        "list_trip_comments",
+        "list_post_comments",
+        "list_team_tags",
+        "get_route_usages",
+        "list_my_notifications",
       ]
     `)
     for (const t of tools) {

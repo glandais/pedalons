@@ -44,7 +44,7 @@ Vérifiez que l'application se décrit bien sur le site de votre assistant, par 
 
 - Ce que l'assistant lit part chez la société qui l'édite, y compris les noms des membres que vous pouvez voir et vos commentaires. Ses propres règles de confidentialité s'appliquent.
 - L'assistant ne peut pas supprimer une sortie, un voyage, un parcours ou une publication. Mais en modifiant une sortie ou un voyage, il peut en retirer un groupe ou une étape, avec les inscriptions du groupe.
-- Publier ou annuler une sortie prévient des membres de l'équipe. Demandez un brouillon, relisez-le sur Pédalons, puis publiez.
+- Publier une sortie, un voyage ou une publication, ou annuler une sortie ou un voyage, prévient des membres de l'équipe. Demandez un brouillon, relisez-le sur Pédalons, puis publiez.
 - Un parcours enregistré compte dans la limite mensuelle de l'équipe, si elle en a une. Supprimez sur le site ceux qui ne servent pas.
 - Un assistant peut se tromper : relisez les dates, les lieux et les parcours.
 

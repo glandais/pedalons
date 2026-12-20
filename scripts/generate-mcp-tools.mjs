@@ -36,7 +36,7 @@ const PARAM_KEYS = new Set(['description', 'int', 'pick', 'fields', 'items'])
 const NODE_KEYS = new Set(['pick', 'fields', 'items'])
 const CARRY_KEYS = new Set(['read', 'fields', 'lists'])
 const CARRY_FIELD_KEYS = new Set(['from', 'wallTime', 'onlyWhen', 'clear', 'description'])
-const LINK_KEYS = new Set(['at', 'route', 'by', 'routes'])
+const LINK_KEYS = new Set(['at', 'route', 'by', 'routes', 'slug', 'team'])
 const INT_KEYS = new Set(['min', 'max', 'default'])
 const METHODS = ['get', 'post', 'put', 'patch', 'delete']
 const NAME_RE = /^[a-z][a-z0-9_]{2,63}$/
@@ -226,18 +226,24 @@ function buildLinks(entry, label, routes) {
   for (const raw of entry.links) {
     for (const k of Object.keys(raw)) if (!LINK_KEYS.has(k)) fail(label, `unknown key links.${k}`)
     if (typeof raw.at !== 'string') fail(label, 'links.at is required (a path, "" for the root)')
+    // Where the slugs are when they are not in `slug` and `team.slug`.
+    const from = {
+      ...(raw.slug ? { slug: raw.slug } : {}),
+      ...(raw.team ? { team: raw.team } : {}),
+    }
     if (raw.route && raw.routes) fail(label, 'links: route or routes, not both')
     if (raw.routes) {
       if (!raw.by) fail(label, 'links.routes needs by (the field that tells the kind)')
       links.push({
         at: raw.at,
         by: raw.by,
+        ...from,
         kinds: Object.fromEntries(
           Object.entries(raw.routes).map(([value, id]) => [value, linkTarget(routes, id, label)])
         ),
       })
     } else if (raw.route) {
-      links.push({ at: raw.at, by: null, kinds: { '': linkTarget(routes, raw.route, label) } })
+      links.push({ at: raw.at, by: null, ...from, kinds: { '': linkTarget(routes, raw.route, label) } })
     } else fail(label, 'links needs route or routes')
   }
   return links

@@ -14,7 +14,8 @@ the scope is missing, tell them to sign in again with `npx @glandais/pedalons-mc
 2. Pick a starting point. Prefer a ride template: `list_ride_templates`, then `get_ride_template` for its groups and
    times. Otherwise copy a recent ride: `list_team_publications` with `when=PAST`, then `get_ride`.
 3. Ask for what is missing: date and time, name, meeting point and finish (`list_team_places` gives `startPlaceId`
-   and `endPlaceId`), and the groups (name, average speed, maximum number of participants). Settle the finish now:
+   and `endPlaceId`; for a new one, `search_address`, `locate_address`, then `create_place` once the person agrees),
+   and the groups (name, average speed, maximum number of participants). Settle the finish now:
    the routes of step 4 depend on it.
 4. Give each group a route. Look in the team first with `search_team_routes` (distance, elevation, surface bounds, or
    a point with `nearLat`, `nearLon`, `nearRadius`) and check the candidate with `get_route` or `get_route_climbs`.

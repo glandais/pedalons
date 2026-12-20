@@ -74,5 +74,9 @@ export interface LinkSpec {
   at: string
   /** The field that tells the kind (publications: type); null when the kind is the only one. */
   by: string | null
+  /** The field that carries the slug; `slug` when absent. */
+  slug?: string
+  /** The field that carries the team's slug; `team.slug` when absent. */
+  team?: string
   kinds: Readonly<Record<string, LinkKind>>
 }

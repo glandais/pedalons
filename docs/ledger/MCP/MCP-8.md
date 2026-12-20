@@ -1,16 +1,16 @@
 ---
 id: MCP-8
 title: "Gestes d'organisation manquants du MCP : statut d'un voyage ou d'une publication, recherche d'adresse, création d'un lieu"
-status: open
+status: done
 size: "S"
 group: "Serveur MCP (plan du 2026-12-20)"
-kind: code
-priority: P2
-verified: 2026-12-20
+done: 2026-12-20
 ---
 
-## Reste à faire
+## Livré
 
-`MCP-8` Publier un voyage ou une publication oblige à renvoyer tout le contenu par `update_trip` ou `update_post`, alors que `set_ride_status` existe pour une sortie. Générer un parcours depuis une adresse oblige l'assistant à deviner les coordonnées, et un lieu de rendez-vous absent de l'équipe ne peut pas être créé.
+`MCP-8` Cinq outils de plus (`mcp/tools.yaml`, scope `content`), sans changement de contrat : `set_trip_status` et `set_post_status` (`destructive`, à la demande explicite seulement, comme `set_ride_status`), `search_address` puis `locate_address`, `create_place`. Il en fallait cinq et non quatre : la recherche d'adresse rend le plus souvent des résultats sans position, que `resolvePlace` donne ensuite. Chaque position est facturée par Stadia Maps : la description dit de ne la demander que pour le résultat choisi. Skills `preparer-un-voyage`, `annoncer-une-sortie`, `organiser-une-sortie` et `trouver-un-parcours`, page d'aide et README à jour. 53 outils au total, 70 539 caractères de schémas et descriptions.
 
-À ajouter dans `mcp/tools.yaml`, au scope `content` : `changeTripStatus`, `changePostStatus` (`destructive: true`, comme `set_ride_status`), `searchPlaces`, `createPlace`. Après `MCP-6`.
+Tests : `write.test.ts`, `schema.test.ts` (plafond à 80 000). Recette du 2026-12-20 contre le backend de staging, équipe privée `recette-app` : voyage publié puis annulé, article publié puis remis en brouillon, « 12 rue Crébillon, Nantes » trouvée, située, enregistrée comme lieu, et trois parcours proposés depuis ce point.
+
+**À ne pas défaire** : pas d'outil de suppression d'un lieu, comme pour le reste.

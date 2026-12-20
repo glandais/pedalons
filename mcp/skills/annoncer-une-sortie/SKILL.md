@@ -22,9 +22,10 @@ Needs the `content` scope to save the post; writing the text needs none.
    Quote figures exactly as the tools gave them.
    End with the ride's or trip's `webUrl` (given by `get_ride` and `get_trip`) so that readers can open it.
 4. Show the text to the person and ask for agreement.
-5. Save it with `create_post` and `status=DRAFT` (the body is `media.markdown`). A draft warns nobody. Publishing
-   (`update_post` with name, `media.markdown`, dateTime, status and visibility read by `get_post`, keeping every line `::asset{id="..."}` of the
-   markdown, which is a picture, or the status) happens only when the person asks.
+5. Save it with `create_post` and `status=DRAFT` (the body is `media.markdown`). A draft warns nobody. Publish
+   with `set_post_status` only when the person asks. To correct the text, `update_post` with name, `media.markdown`,
+   dateTime, status and visibility read by `get_post`, keeping every line `::asset{id="..."}` of the markdown: it is a
+   picture.
 
 Rules
 

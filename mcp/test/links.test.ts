@@ -91,4 +91,23 @@ describe('addLinks', () => {
       ],
     })
   })
+
+  it('reads the slugs where a notification and a route usage carry them', () => {
+    const answer = {
+      items: [
+        { subjectType: 'TRIP', subjectSlug: 'tour', teamSlug: 'gaby' },
+        { subjectType: 'TEAM', subjectSlug: 'gaby', teamSlug: 'gaby' },
+        { subjectType: 'REPORT', subjectSlug: 'x', teamSlug: 'gaby' },
+      ],
+    }
+    addLinks(tool('list_my_notifications'), answer, {}, SITE)
+    expect(answer.items.map((i) => (i as { webUrl?: string }).webUrl)).toEqual([
+      `${SITE}/equipes/gaby/voyages/tour`,
+      `${SITE}/equipes/gaby`,
+      undefined,
+    ])
+    const usages = { usages: [{ type: 'RIDE', slug: 'r', teamSlug: 'autre' }] }
+    addLinks(tool('get_route_usages'), usages, { teamSlug: 't' }, SITE)
+    expect(usages.usages[0]).toHaveProperty('webUrl', `${SITE}/equipes/autre/sorties/r`)
+  })
 })

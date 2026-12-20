@@ -75,16 +75,18 @@ async function setup(overrides: { apiUrl?: string } = {}) {
 const text = (r: unknown) => (r as { content: Array<{ text: string }> }).content[0]!.text
 
 describe('the write tools', () => {
-  it('has 23 write tools, none of them delegating more than content', () => {
+  it('has 28 write-scope tools, none of them delegating more than content', () => {
     expect(WRITES.filter((t) => t.scope === 'participate')).toHaveLength(8)
-    expect(WRITES.filter((t) => t.scope === 'content')).toHaveLength(15)
+    expect(WRITES.filter((t) => t.scope === 'content')).toHaveLength(20)
     expect(WRITES.some((t) => t.method === ('DELETE' as string))).toBe(false)
   })
 
   it('declares its annotations: only the tools that replace something are destructive', () => {
     const destructive = WRITES.filter((t) => t.annotations.destructiveHint).map((t) => t.name)
     expect(destructive.sort()).toEqual([
+      'set_post_status',
       'set_ride_status',
+      'set_trip_status',
       'update_post',
       'update_ride',
       'update_trip',
@@ -102,6 +104,22 @@ describe('the write tools', () => {
       destructiveHint: false,
       idempotentHint: true,
     })
+  })
+
+  it('changes the status of a trip or a post alone, and creates a place from a position', () => {
+    for (const name of ['set_trip_status', 'set_post_status']) {
+      expect(tool(name).method).toBe('PATCH')
+      expect(tool(name).bodyParams).toEqual(['status'])
+    }
+    const place = {
+      teamSlug: 't',
+      name: 'Mairie',
+      startPlace: true,
+      endPlace: false,
+      geometry: { type: 'Point', coordinates: [-1.55, 47.21] },
+    }
+    expect(tool('create_place').inputSchema.parse(place)).toEqual(place)
+    expect(tool('locate_address').annotations.readOnlyHint).toBe(true)
   })
 
   it('flattens the body into the input, next to the path parameters', () => {

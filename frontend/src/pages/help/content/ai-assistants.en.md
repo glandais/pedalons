@@ -44,7 +44,7 @@ Check that the application describes itself on your assistant's own site, for ex
 
 - What the assistant reads goes to the company that runs it, including the names of the members you can see and your comments. Its own privacy rules apply.
 - The assistant cannot delete a ride, a trip, a route or a post. But by editing a ride or a trip, it can remove one of its groups or stages, and the group's sign-ups with it.
-- Publishing or cancelling a ride notifies members of the team. Ask for a draft, read it on Pédalons, then publish.
+- Publishing a ride, a trip or a post, or cancelling a ride or a trip, notifies members of the team. Ask for a draft, read it on Pédalons, then publish.
 - A saved route counts towards the team's monthly limit, if it has one. Delete on the website those you do not use.
 - An assistant can be wrong: check the dates, the places and the routes.
 

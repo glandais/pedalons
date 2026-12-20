@@ -60,9 +60,9 @@ Windows). The access token stays in memory.
 
 ## Tools
 
-41 tools: 18 `read`, 8 `participate`, 15 `content` (all are listed; a missing scope is asked for by the call
+53 tools: 25 `read`, 8 `participate`, 20 `content` (all are listed; a missing scope is asked for by the call
 that needs it: in the browser over stdio, with a `403 insufficient_scope` over HTTP). Writes that replace
-something (`update_ride`, `update_trip`, `update_post`, `set_ride_status`) carry `destructiveHint: true`.
+something (`update_ride`, `update_trip`, `update_post`, `set_ride_status`, `set_trip_status`, `set_post_status`) carry `destructiveHint: true`.
 Not offered: file uploads, GPX/FIT downloads, deletions, team administration, account management.
 
 Listed in `tools.yaml` (the allow-list: operation, name, description, what to hide or prune). The table

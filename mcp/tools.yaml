@@ -69,7 +69,7 @@ shared:
   sortDir: &sortDir
     description: 'ASC is soonest first, DESC newest first (the default). Overrides the order of when, except for UPCOMING_FIRST and EARLIER.'
   tags: &tags
-    description: "Only items carrying one of these tag ids, comma-separated or repeated. Needs type to be set."
+    description: "Only items carrying one of these tag ids (list_team_tags), comma-separated or repeated. Needs type to be set."
   template: &template
     description: 'Only the rides created from this ride template id (RideDto.templateId).'
 
@@ -155,7 +155,7 @@ tools:
     name: get_ride_participants
     title: List the participants of a ride
     description: >
-      Lists who rides, optionally in one group (groupId). Only members of the team see names; others get counts.
+      Lists who rides, optionally in one group (groupId). For members of the team only: refused to anybody else.
     params:
       size: { int: { min: 1, max: 50, default: 50 } }
 
@@ -169,6 +169,14 @@ tools:
     pick:
       'stages[].route': [slug, name, distance, elevationGain, elevationLoss, surfaceType, start, end]
     links: [{ at: '', route: trip }]
+
+  - operationId: getTripParticipants
+    name: get_trip_participants
+    title: List the participants of a trip
+    description: >
+      Lists who takes part in a trip, earliest registration first. For members of the team only: refused to anybody else.
+    params:
+      size: { int: { min: 1, max: 50, default: 50 } }
 
   - operationId: getPost
     name: get_post
@@ -233,6 +241,15 @@ tools:
       NO_LOCATION (no route to sample) or OUT_OF_RANGE (over, cancelled, or still a draft: for a draft, call
       get_departure_weather with the coordinates of its start place).
 
+  - operationId: getTripWeather
+    name: get_trip_weather
+    title: Weather of a trip
+    description: >
+      Returns the forecast for a trip, stage by stage (stageId is the id of a stage of get_trip), each with its own
+      status: the first stages can be OK while the last ones are NOT_YET_AVAILABLE. The statuses are those of
+      get_ride_weather. For a draft (OUT_OF_RANGE), call get_departure_weather with the start point and the time of
+      the stage.
+
   - operationId: getDepartureWeather
     name: get_departure_weather
     title: Weather at a place and time
@@ -272,6 +289,57 @@ tools:
       Lists the comments of a ride, newest first with sort=DESC. Replies are fetched with parentId.
     params:
       size: { int: { min: 1, max: 50, default: 20 } }
+
+  # ---- read (ledger MCP-7): what the site and the app show beside a trip, a post and a route ----
+
+  - operationId: listTripComments
+    name: list_trip_comments
+    title: List the comments of a trip
+    description: >
+      Lists the comments of a trip, newest first with sort=DESC. Replies are fetched with parentId.
+    params:
+      size: { int: { min: 1, max: 50, default: 20 } }
+
+  - operationId: listPostComments
+    name: list_post_comments
+    title: List the comments of a post
+    description: >
+      Lists the comments of a post, newest first with sort=DESC. Replies are fetched with parentId.
+    params:
+      size: { int: { min: 1, max: 50, default: 20 } }
+
+  - operationId: listTeamTags
+    name: list_team_tags
+    title: List the tags of a team
+    description: >
+      Lists the tags of a team with their kind (RIDE, TRIP, POST, ROUTE, AD) and how many contents carry each. Their id
+      is what the tags filters and tagIds expect; a tag only fits contents of its kind.
+    drop: ['**.color']
+
+  - operationId: getRouteUsages
+    name: get_route_usages
+    title: Where a route is used
+    description: >
+      Lists the rides and trips that use a route and that the person can see. viaChildNames names the ride groups or the
+      trip stages concerned. Use it to answer "when did we last ride this route".
+    links: [{ at: 'usages[]', by: type, team: teamSlug, routes: { RIDE: ride, TRIP: trip } }]
+
+  - operationId: listMyNotifications
+    name: list_my_notifications
+    title: List my notifications
+    description: >
+      Lists the person's notifications, newest first: what was published, changed or cancelled, replies and comments,
+      invitations. unreadOnly=true keeps the unread ones. Each is structured, not worded: type says what happened,
+      subjectType and subjectName what it is about, changes what moved (DATE_TIME, START_PLACE, ROUTE), actorName who did
+      it. Reading them here does not mark them as read.
+    params:
+      size: { int: { min: 1, max: 50, default: 20 } }
+    links:
+      - at: 'items[]'
+        by: subjectType
+        slug: subjectSlug
+        team: teamSlug
+        routes: { RIDE: ride, TRIP: trip, POST: post, ROUTE: route, TEAM: team }
 
   # ---- participate (ledger MCP-3): the person's own participation and comments ----
 
@@ -357,6 +425,37 @@ tools:
     description: Lists the places of a team (meeting points), to pick a startPlaceId or endPlaceId.
     params:
       size: { int: { min: 1, max: 50, default: 20 } }
+
+  - operationId: searchPlaces
+    name: search_address
+    title: Search an address
+    description: >
+      Looks an address, a town or a place name up on the map: at most 5 results, none for fewer than 3 characters. lat and lon
+      are usually null: take the id of the one result that fits to locate_address. Add the town when the name is
+      common, and ask the person when several results fit. For the meeting points a team already has, use
+      list_team_places. Source: Stadia Maps, OpenStreetMap contributors and others.
+    params:
+      q: { description: 'What to look for, at least 3 characters: "12 rue Crébillon, Nantes".' }
+
+  - operationId: resolvePlace
+    name: locate_address
+    title: Get the position of an address
+    description: >
+      Returns the lat and lon of one result of search_address. Each call is billed to Pedalons: call it once, for the
+      result chosen, never for every suggestion. The position serves as start or end of generate_routes ({lat, lng}), as
+      nearLat and nearLon of a route search, in get_departure_weather, or in create_place.
+    params:
+      id: { description: 'The id of the chosen result of search_address, unchanged.' }
+
+  - operationId: createPlace
+    name: create_place
+    title: Create a place of the team
+    description: >
+      Adds a place to a team's list, seen by its members and offered for every ride: look in list_team_places first, and
+      create one only when the person agreed. geometry is {type: "Point", coordinates: [longitude, latitude]}, in that
+      order, from locate_address: without it the place has no position on the map and no weather. startPlace and endPlace say whether it can be a
+      start, a finish, or both. No tool deletes a place. Use the id of the answer as startPlaceId or endPlaceId.
+    destructive: false
 
   - operationId: createRide
     name: create_ride
@@ -500,6 +599,19 @@ tools:
       'stages[].route': [slug, name, distance, elevationGain, elevationLoss, surfaceType, start, end]
     links: [{ at: '', route: trip }]
 
+  - operationId: changeTripStatus
+    name: set_trip_status
+    title: Change the status of a trip
+    description: >
+      Sets the status of a trip and its stages (DRAFT, PUBLISHED, CANCELLED) and changes nothing else. Publishing
+      announces the trip to the team, and cancelling a published trip warns the people who signed up: do either only when
+      the person said so explicitly.
+    destructive: true
+    drop: ['topParticipants', 'stages[].permissions']
+    pick:
+      'stages[].route': [slug, name, distance, elevationGain, elevationLoss, surfaceType, start, end]
+    links: [{ at: '', route: trip }]
+
   - operationId: createPost
     name: create_post
     title: Create a post
@@ -530,11 +642,21 @@ tools:
         media.assets: media.assets
     links: [{ at: '', route: post }]
 
+  - operationId: changePostStatus
+    name: set_post_status
+    title: Change the status of a post
+    description: >
+      Sets the status of a post (DRAFT, PUBLISHED, CANCELLED) and changes nothing else. Publishing announces the post to
+      the team: do it only when the person said so explicitly.
+    destructive: true
+    links: [{ at: '', route: post }]
+
   - operationId: generateRoutes
     name: generate_routes
     title: Propose routes with the generator
     description: >
-      Proposes loop or one-way routes of about distanceKm from a start, learned from the team's habits. Writes
+      Proposes loop or one-way routes of about distanceKm from a start (locate_address gives the position of an address,
+      list_team_places the one of a meeting point), learned from the team's habits. Writes
       nothing: it returns statistics only (distance, elevation, shares of team roads and unpaved), never the
       geometry. Each candidate, best first, carries a fingerprint; to keep one, call save_generated_route with the
       same arguments and its fingerprint. The same seed usually gives the same proposals, but they can change after

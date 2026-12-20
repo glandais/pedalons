@@ -21,9 +21,9 @@ function objectsAt(root: unknown, at: string): Obj[] {
 function link(spec: LinkSpec, object: Obj, args: Record<string, unknown>, base: string) {
   const kind = spec.kinds[spec.by === null ? '' : String(object[spec.by])]
   if (!kind) return undefined
-  const slug = object.slug
+  const slug = object[spec.slug ?? 'slug']
   if (typeof slug !== 'string' || slug === '') return undefined
-  const team = isObj(object.team) ? object.team.slug : undefined
+  const team = spec.team ? object[spec.team] : isObj(object.team) ? object.team.slug : undefined
   const teamSlug = kind.own ? slug : (team ?? args.teamSlug)
   if (typeof teamSlug !== 'string' || teamSlug === '') return undefined
   const path = kind.template

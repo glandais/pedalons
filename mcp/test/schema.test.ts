@@ -97,7 +97,7 @@ describe('the input schemas of the content tools', () => {
         t.description.length,
       0
     )
-    expect(total).toBeLessThan(70_000)
+    expect(total).toBeLessThan(80_000)
   })
 })
 

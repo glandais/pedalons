@@ -1,16 +1,14 @@
 ---
 id: MCP-7
 title: "Lectures manquantes du MCP : voyage (commentaires, participants, météo), commentaires d'une publication, étiquettes, notifications, usages d'un parcours"
-status: open
+status: done
 size: "S"
 group: "Serveur MCP (plan du 2026-12-20)"
-kind: code
-priority: P2
-verified: 2026-12-20
+done: 2026-12-20
 ---
 
-## Reste à faire
+## Livré
 
-`MCP-7` Le MCP écrit un commentaire sur un voyage ou une publication mais ne sait pas les lire, et ne donne ni les participants ni la météo d'un voyage. Les filtres et champs `tags` / `tagIds` attendent des identifiants qu'aucun outil ne liste. Rien sur les notifications, ni sur les sorties qui utilisent un parcours.
+`MCP-7` Sept outils de lecture de plus (`mcp/tools.yaml`, scope `read`), sans changement de contrat : `list_trip_comments`, `list_post_comments`, `get_trip_participants`, `get_trip_weather` (chaque étape a son propre état), `list_team_tags` (les identifiants qu'attendent `tags` et `tagIds`), `get_route_usages`, `list_my_notifications` (lire ici ne marque rien comme lu). Les deux derniers portent un `webUrl` : `links` accepte `slug` et `team` quand les slugs ne sont pas dans `slug` et `team.slug`. Les descriptions des participants disent maintenant le refus fait à qui n'est pas membre. Skills `ma-semaine`, `preparer-un-voyage` et `trouver-un-parcours` à jour.
 
-À ajouter dans `mcp/tools.yaml`, toutes au scope `read` : `listTripComments`, `listPostComments`, `getTripParticipants`, `getTripWeather`, `listTeamTags`, `listMyNotifications`, `getRouteUsages`. Après `MCP-6`, pour partir de réponses allégées.
+Tests : `links.test.ts`, `generateTools.test.ts`. Recette du 2026-12-20 contre le backend de staging, équipe privée `recette-app` : les sept répondent (aucune étiquette dans les équipes essayées).

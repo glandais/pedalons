@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **138 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **136 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -321,8 +321,6 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 
 ### Serveur MCP (plan du 2026-12-20)
 
-- [ ] **P2** [`MCP-8`](ledger/MCP/MCP-8.md) Gestes d'organisation manquants du MCP : statut d'un voyage ou d'une publication, recherche d'adresse, création d'un lieu (S)
-- [ ] **P2** [`MCP-7`](ledger/MCP/MCP-7.md) Lectures manquantes du MCP : voyage (commentaires, participants, météo), commentaires d'une publication, étiquettes, notifications, usages d'un parcours (S)
 - [ ] **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) (M) · *recette*
 - [ ] **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope (M) · *recette*
 - [ ] **P3** [`MCP-9`](ledger/MCP/MCP-9.md) Importer un GPX et joindre une photo depuis le MCP, quand l'extension fichiers sera stable (M) · *externe*

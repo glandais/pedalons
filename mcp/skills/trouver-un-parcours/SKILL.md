@@ -9,10 +9,11 @@ Reading routes needs only the `read` scope; the generator tools need `content`.
 
 1. Take the `teamSlug` from `list_teams` (never guess it; public teams the person has not joined are listed too).
 2. Search the team's routes with `search_team_routes`: text, distance and elevation bounds, surface type,
-   hilliness, or around a point (`nearLat`, `nearLon`, `nearRadius`). To search every team the person can see, use
+   hilliness, tags (`list_team_tags`), or around a point (`nearLat`, `nearLon`, `nearRadius`). For an address or a
+   town, `search_address` then `locate_address` on the one result that fits (scope `content`) gives the point. To search every team the person can see, use
    `search_routes`. Results are compact: ask for a small `size` and refine the filters rather than paging far.
 3. Compare two or three candidates: `get_route` for distance, elevation and surface, `get_route_climbs` for the
-   climbs (length, gain, average and maximum grade). Say what you compared, with the numbers the tools returned.
+   climbs (length, gain, average and maximum grade). `get_route_usages` tells when the team rode it. Say what you compared, with the numbers the tools returned.
 4. If nothing fits, ask the generator. First settle the start, the finish, the distance and the surface: ask where the
    ride ends when nothing says so (a café, another meeting point), and look at `endPlace` of the ride or its template.
    Then `generate_routes` with the start point, `end` when the finish is elsewhere, `distanceKm` and, if the person
@@ -33,5 +34,5 @@ Reading routes needs only the `read` scope; the generator tools need `content`.
 
 Rules
 
-- Never invent a route slug, coordinates or figures; quote what the tools returned.
+- Never invent a route slug, coordinates (use `locate_address` or `list_team_places`) or figures; quote what the tools returned.
 - A route found here can go in a ride group: follow the skill `organiser-une-sortie`.
