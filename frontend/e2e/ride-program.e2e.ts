@@ -183,6 +183,7 @@ test('an organizer puts a proposal of the night into the programme', async ({ pa
     const lats = line.map((c) => c[1])
     return {
       polyline: encode2(line),
+      fingerprint: encode2(line).slice(0, 16),
       distanceM: 6000,
       ascentM: 40,
       descentM: 40,

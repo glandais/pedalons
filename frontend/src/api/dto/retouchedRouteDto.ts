@@ -9,6 +9,8 @@ import type { RetouchVariant } from './retouchVariant.ts'
 export interface RetouchedRouteDto {
   /** The WHOLE retouched route as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import */
   polyline: string
+  /** Identifies this proposal: give it to saveRetouchedRoute with the request that produced it */
+  fingerprint: string
   /** Distance in metres */
   distanceM: number
   /** Elevation gain in metres, measured as the original's (originalAscentM). Absent when the profile was not ready in time */

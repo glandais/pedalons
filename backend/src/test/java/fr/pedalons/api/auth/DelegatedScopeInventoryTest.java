@@ -42,7 +42,8 @@ class DelegatedScopeInventoryTest {
   /**
    * The totals of the design (§3.1), the 304 operations of the lot's start, the two it adds, the
    * programme of rides (docs/LEDGER_*.md WEB-254) and the restart of a dead link (API-291)
-   * and the two operations on the applications in no table (API-307).
+   * and the two operations on the applications in no table (API-307), and the two that save a
+   * proposal of the generator or of a retouch (API-308).
    */
   private static final Map<String, Integer> TOTALS =
       Map.ofEntries(
@@ -51,7 +52,7 @@ class DelegatedScopeInventoryTest {
           Map.entry("PROFILE+EMAIL", 5),
           Map.entry("READ", 69),
           Map.entry("PARTICIPATE", 35),
-          Map.entry("CONTENT", 56),
+          Map.entry("CONTENT", 58),
           Map.entry("TEAM_ADMIN", 12),
           Map.entry("MSO", 60),
           Map.entry("ADMIN", 38),
@@ -168,6 +169,6 @@ class DelegatedScopeInventoryTest {
     }
 
     assertEquals(new TreeMap<>(TOTALS), counted);
-    assertEquals(320, fromTheCode().size());
+    assertEquals(322, fromTheCode().size());
   }
 }

@@ -24,6 +24,7 @@ function proposalTo(end: [number, number]): RetouchedRouteDto {
   const lats = line.map((c) => c[1])
   return {
     polyline: encode2(line),
+    fingerprint: encode2(line).slice(0, 16),
     distanceM: 8_100,
     ascentM: 40,
     descentM: 40,

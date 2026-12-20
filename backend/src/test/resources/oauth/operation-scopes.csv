@@ -272,10 +272,12 @@ POST;/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/switch;PARTICIPATE
 POST;/api/teams/{teamSlug}/rides/{rideSlug}/undelete;CONTENT
 POST;/api/teams/{teamSlug}/rides;CONTENT
 POST;/api/teams/{teamSlug}/route-generator;CONTENT
+POST;/api/teams/{teamSlug}/route-generator/routes;CONTENT
 POST;/api/teams/{teamSlug}/routes/{entitySlug}/comments;PARTICIPATE
 POST;/api/teams/{teamSlug}/routes/{routeSlug}/duplicate;CONTENT
 POST;/api/teams/{teamSlug}/routes/{routeSlug}/preview;CONTENT
 POST;/api/teams/{teamSlug}/routes/{routeSlug}/retouch;CONTENT
+POST;/api/teams/{teamSlug}/routes/{routeSlug}/retouch/routes;CONTENT
 POST;/api/teams/{teamSlug}/routes/{routeSlug}/undelete;CONTENT
 POST;/api/teams/{teamSlug}/routes;CONTENT
 POST;/api/teams/{teamSlug}/stages/{entitySlug}/comments;PARTICIPATE

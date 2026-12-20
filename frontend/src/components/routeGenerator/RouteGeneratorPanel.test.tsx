@@ -89,6 +89,7 @@ const TEAM = (over: Record<string, unknown> = {}) =>
 
 const candidate = (over: Partial<GeneratedRouteDto> = {}): GeneratedRouteDto => ({
   polyline: '_p~iF~ps|U',
+  fingerprint: '0123456789abcdef',
   distanceM: 82000,
   ascentM: 640,
   descentM: 640,

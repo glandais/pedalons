@@ -48,6 +48,7 @@ class RouteGeneratorResourceTest extends AbstractResourceTest {
 
   @Inject RouteGeneratorGuard guard;
   @Inject TeamRepository teamRepository;
+  @Inject jakarta.persistence.EntityManager em;
 
   private String teamRef;
 
@@ -551,5 +552,188 @@ class RouteGeneratorResourceTest extends AbstractResourceTest {
     post(USER1, team1Slug, loop(40)).statusCode(200);
 
     assertEquals(before, dataService.countPlannerSaves(team1, user1));
+  }
+
+  // ---------------------------------------------------------------- saving a proposal (API-308)
+
+  private ValidatableResponse save(String user, String slug, Map<String, Object> body) {
+    var spec = given().contentType(ContentType.JSON).body(body);
+    if (user != null) {
+      spec = spec.auth().oauth2(getAccessToken(user));
+    }
+    return spec.when().post("/api/teams/" + slug + "/route-generator/routes").then();
+  }
+
+  private Map<String, Object> saveBody(Map<String, Object> generation, String fingerprint) {
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("generation", generation);
+    body.put("fingerprint", fingerprint);
+    body.put("name", "Saved loop");
+    return body;
+  }
+
+  private String fingerprintOf(Map<String, Object> generation, int rank) {
+    return post(USER1, team1Slug, generation)
+        .statusCode(200)
+        .extract()
+        .path("candidates[" + rank + "].fingerprint");
+  }
+
+  private void setTeamVisibility(Visibility visibility) {
+    QuarkusTransaction.requiringNew()
+        .run(() -> teamRepository.findById(team1.getId()).setVisibility(visibility));
+  }
+
+  private long routeCount() {
+    return QuarkusTransaction.requiringNew()
+        .call(() -> em.createQuery("select count(r) from Route r", Long.class).getSingleResult());
+  }
+
+  @Test
+  void everyCandidateCarriesAStableFingerprint() {
+    FakeRouteGeneratorGateway.routeCount = 3;
+    List<String> first =
+        post(USER1, team1Slug, loop(40)).statusCode(200).extract().path("candidates.fingerprint");
+    List<String> second =
+        post(USER1, team1Slug, loop(40)).statusCode(200).extract().path("candidates.fingerprint");
+    assertEquals(3, first.size());
+    for (String f : first) {
+      assertTrue(f.matches("[0-9a-f]{16}"), f);
+    }
+    assertEquals(first, second);
+    assertEquals(3, first.stream().distinct().count());
+  }
+
+  @Test
+  void aSavedProposalIsANewRouteOfThePublicTeamUnlisted() {
+    FakeRouteGeneratorGateway.routeCount = 2;
+    setTeamVisibility(Visibility.PUBLIC);
+    Map<String, Object> generation = loop(40);
+    generation.put("type", "GRAVEL");
+    String fingerprint = fingerprintOf(generation, 1);
+
+    double distance =
+        save(USER1, team1Slug, saveBody(generation, fingerprint))
+            .statusCode(201)
+            .body("name", equalTo("Saved loop"))
+            .body("visibility", equalTo("PUBLIC_UNLISTED"))
+            .body("surfaceType", equalTo("GRAVEL"))
+            .extract()
+            .jsonPath()
+            .getDouble("distance");
+
+    assertEquals(40_000, distance, 40_000 * 0.15);
+    assertEquals(2, FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes"));
+  }
+
+  @Test
+  void aPrivateTeamSavesItsProposalsAsTeamAndExplicitChoicesAreKept() {
+    setTeamVisibility(Visibility.TEAM);
+    Map<String, Object> generation = loop(40);
+    String fingerprint = fingerprintOf(generation, 0);
+    save(USER1, team1Slug, saveBody(generation, fingerprint))
+        .statusCode(201)
+        .body("visibility", equalTo("TEAM"))
+        .body("surfaceType", equalTo("ROAD"));
+
+    Map<String, Object> body = saveBody(generation, fingerprint);
+    body.put("visibility", "PUBLIC");
+    body.put("surfaceType", "MIXED");
+    save(USER1, team1Slug, body)
+        .statusCode(201)
+        .body("visibility", equalTo("PUBLIC"))
+        .body("surfaceType", equalTo("MIXED"));
+  }
+
+  @Test
+  void aProposalThatChangedIsRefusedAndNothingIsStored() {
+    Map<String, Object> generation = loop(40);
+    String fingerprint = fingerprintOf(generation, 0);
+    FakeRouteGeneratorGateway.tamper =
+        route -> {
+          double[][] pts = PolylineCodec.decode2(route.get("polyline").asString(), 100_000);
+          pts[pts.length / 2][1] += 0.00001;
+          route.put("polyline", PolylineCodec.encode2(pts));
+        };
+    long routes = routeCount();
+    long saves = dataService.countPlannerSaves(team1, user1);
+
+    save(USER1, team1Slug, saveBody(generation, fingerprint))
+        .statusCode(409)
+        .body("code", equalTo("ROUTE_PROPOSAL_CHANGED"));
+
+    assertEquals(routes, routeCount());
+    assertEquals(saves, dataService.countPlannerSaves(team1, user1));
+  }
+
+  @Test
+  void aSaveCountsOnePlannerSaveAndAFullQuotaRefusesItBeforeTheEngine() {
+    Map<String, Object> generation = loop(40);
+    String fingerprint = fingerprintOf(generation, 0);
+    dataService.setTeamTier(team1, fr.pedalons.enums.TeamTier.FREE);
+    dataService.addPlannerSaves(user1, team1, 19, java.time.Instant.now());
+    long calls = FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes");
+
+    save(USER1, team1Slug, saveBody(generation, fingerprint)).statusCode(201);
+    assertEquals(20, dataService.countPlannerSaves(team1, user1));
+
+    save(USER1, team1Slug, saveBody(generation, fingerprint))
+        .statusCode(403)
+        .body("code", equalTo("PLANNER_QUOTA_REACHED"))
+        .body("errorDetails.scope", equalTo("TEAM"));
+    // one call for the save that went through, none for the refusal
+    assertEquals(calls + 1, FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes"));
+    assertEquals(20, dataService.countPlannerSaves(team1, user1));
+  }
+
+  @Test
+  void aPlatformAdminSavesWithoutCountingAnything() {
+    Map<String, Object> generation = loop(40);
+    String fingerprint = fingerprintOf(generation, 0);
+    dataService.setTeamTier(team1, fr.pedalons.enums.TeamTier.FREE);
+    dataService.addPlannerSaves(user1, team1, 20, java.time.Instant.now());
+    dataService.createPlatformAdminUser("platform@example.com", "Platform Admin");
+
+    save("platform", team1Slug, saveBody(generation, fingerprint)).statusCode(201);
+    assertEquals(20, dataService.countPlannerSaves(team1, user1));
+  }
+
+  @Test
+  void savingNeedsTheRightsOfTheGeneration() {
+    Map<String, Object> generation = loop(40);
+    String fingerprint = fingerprintOf(generation, 0);
+    long calls = FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes");
+    save(null, team1Slug, saveBody(generation, fingerprint)).statusCode(401);
+    save(USER4, team1Slug, saveBody(generation, fingerprint)).statusCode(403);
+    save(USER1, "no-such-team", saveBody(generation, fingerprint)).statusCode(404);
+    assertEquals(calls, FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes"));
+  }
+
+  @Test
+  void aMalformedSaveIsRefusedBeforeTheEngine() {
+    Map<String, Object> generation = loop(40);
+    long calls = FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes");
+    save(USER1, team1Slug, saveBody(generation, "XYZ"))
+        .statusCode(400)
+        .body("code", equalTo("VALIDATION"));
+    Map<String, Object> shortName = saveBody(generation, "0123456789abcdef");
+    shortName.put("name", "ab");
+    save(USER1, team1Slug, shortName).statusCode(400).body("code", equalTo("VALIDATION"));
+    Map<String, Object> noGeneration = saveBody(generation, "0123456789abcdef");
+    noGeneration.remove("generation");
+    save(USER1, team1Slug, noGeneration).statusCode(400).body("code", equalTo("VALIDATION"));
+    assertEquals(calls, FakeRouteGeneratorGateway.calls("POST", "/v1/generator/routes"));
+  }
+
+  @Test
+  void aSaveDrawsOnTheWindowOfRequests() {
+    Map<String, Object> generation = loop(40);
+    String fingerprint = fingerprintOf(generation, 0);
+    for (int i = 0; i < 29; i++) {
+      post(USER1, team1Slug, generation).statusCode(200);
+    }
+    save(USER1, team1Slug, saveBody(generation, fingerprint))
+        .statusCode(429)
+        .body("code", equalTo("ROUTE_GENERATOR_RATE_LIMITED"));
   }
 }

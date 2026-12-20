@@ -426,6 +426,7 @@ public class RouteRetouchService {
     }
     return new RetouchedRouteDto(
         r.polyline(),
+        ProposalFingerprint.of(r.polyline()),
         r.distanceM(),
         gain == null ? null : gain.ascentM(),
         gain == null ? null : gain.descentM(),

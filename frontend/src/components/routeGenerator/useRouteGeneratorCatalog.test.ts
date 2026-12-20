@@ -22,6 +22,7 @@ const USUAL: GeoPoint = { lat: 45, lng: 5 }
 
 const route: GeneratedRouteDto = {
   polyline: '_p~iF~ps|U',
+  fingerprint: '0123456789abcdef',
   distanceM: 81000,
   ascentM: 600,
   descentM: 600,

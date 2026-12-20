@@ -2,12 +2,15 @@ package fr.pedalons.api.routes;
 
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.routes.request.RouteGeneratorRequest;
+import fr.pedalons.dto.routes.request.SaveGeneratedRouteRequest;
+import fr.pedalons.dto.routes.response.RouteDto;
 import fr.pedalons.dto.routes.response.RouteGeneratorCatalogResponse;
 import fr.pedalons.dto.routes.response.RouteGeneratorResponse;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.RouteGeneratorType;
 import fr.pedalons.service.route.network.RouteGeneratorCatalogService;
 import fr.pedalons.service.route.network.RouteGeneratorService;
+import fr.pedalons.service.route.network.RouteProposalSaveService;
 import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -41,6 +44,7 @@ public class RouteGeneratorResource {
 
   @Inject RouteGeneratorService routeGeneratorService;
   @Inject RouteGeneratorCatalogService catalogService;
+  @Inject RouteProposalSaveService proposalSaveService;
 
   @POST
   @RequiresScope(OAuthScope.CONTENT)
@@ -168,5 +172,70 @@ public class RouteGeneratorResource {
           @QueryParam("distanceKm")
           @Nullable Double distanceKm) {
     return Response.ok(catalogService.catalog(teamSlug, type, distanceKm)).build();
+  }
+
+  @POST
+  @Path("/routes")
+  @RequiresScope(OAuthScope.CONTENT)
+  @Operation(
+      operationId = "saveGeneratedRoute",
+      summary = "Save a proposal of the generator as a route",
+      description =
+          "The body carries the request of generateRoutes and the fingerprint of the chosen"
+              + " candidate. The server computes the generation again, which costs one request of"
+              + " the shared window of 30 per 15 minutes and the time of a generation, and saves"
+              + " the proposal whose fingerprint matches as a new route. Otherwise 409"
+              + " ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in"
+              + " the night, a new engine, an unpaved share searched for in limited time). The save"
+              + " counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403,"
+              + " scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private"
+              + " team and PUBLIC_UNLISTED otherwise. Same rights as createRoute; the failures of"
+              + " generateRoutes apply.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "201",
+        description = "Route created",
+        content = @Content(schema = @Schema(implementation = RouteDto.class))),
+    @APIResponse(
+        responseCode = "400",
+        description =
+            "Invalid request (VALIDATION, INVALID_VISIBILITY), planner disabled"
+                + " (ROUTE_PLANNER_DISABLED), or a failure of the generation (GENERATOR_*)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "User may not create routes in the team, or the team's planner quota of the month is"
+                + " spent (PLANNER_QUOTA_REACHED)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team not found in this domain",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description = "The proposal is no longer among the proposals (ROUTE_PROPOSAL_CHANGED)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description =
+            "Too many requests (ROUTE_GENERATOR_RATE_LIMITED); Retry-After gives the seconds",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "503",
+        description =
+            "The engine has no free slot or took too long (ROUTE_GENERATOR_BUSY), or is off or"
+                + " unreachable (GENERATOR_UNAVAILABLE)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response save(
+      @PathParam("teamSlug") String teamSlug, @Valid @NotNull SaveGeneratedRouteRequest request) {
+    return Response.status(Response.Status.CREATED)
+        .entity(proposalSaveService.saveGenerated(teamSlug, request))
+        .build();
   }
 }

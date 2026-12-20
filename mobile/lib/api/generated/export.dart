@@ -374,6 +374,8 @@ export 'models/router_profile.dart';
 export 'models/router_request.dart';
 export 'models/router_response.dart';
 export 'models/routes_bulk_response.dart';
+export 'models/save_generated_route_request.dart';
+export 'models/save_retouched_route_request.dart';
 export 'models/searched_by.dart';
 export 'models/sitemap_dto.dart';
 export 'models/sitemap_entry_dto.dart';

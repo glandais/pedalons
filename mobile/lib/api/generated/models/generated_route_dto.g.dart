@@ -9,6 +9,7 @@ part of 'generated_route_dto.dart';
 _GeneratedRouteDto _$GeneratedRouteDtoFromJson(Map<String, dynamic> json) =>
     _GeneratedRouteDto(
       polyline: json['polyline'] as String,
+      fingerprint: json['fingerprint'] as String,
       distanceM: (json['distanceM'] as num).toDouble(),
       teamShare: (json['teamShare'] as num).toDouble(),
       unpavedShare: (json['unpavedShare'] as num).toDouble(),
@@ -25,6 +26,7 @@ _GeneratedRouteDto _$GeneratedRouteDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$GeneratedRouteDtoToJson(_GeneratedRouteDto instance) =>
     <String, dynamic>{
       'polyline': instance.polyline,
+      'fingerprint': instance.fingerprint,
       'distanceM': instance.distanceM,
       'teamShare': instance.teamShare,
       'unpavedShare': instance.unpavedShare,

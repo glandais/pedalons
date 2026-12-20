@@ -319,6 +319,7 @@ class _FakeGenerator implements RouteGeneratorClient {
     GeneratedRouteDto candidate(String polyline, double m, double share) =>
         GeneratedRouteDto(
           polyline: polyline,
+          fingerprint: '0123456789abcdef',
           distanceM: m,
           teamShare: share,
           unpavedShare: 0.04,

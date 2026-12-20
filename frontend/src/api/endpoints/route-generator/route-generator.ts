@@ -17,12 +17,15 @@ import type {
 import type {
   ErrorResponse,
   GetRouteGeneratorCatalogParams,
+  RouteDto,
   RouteGeneratorCatalogResponse,
   RouteGeneratorRequest,
   RouteGeneratorResponse,
   RouteRetouchOfferDto,
   RouteRetouchRequest,
   RouteRetouchResponse,
+  SaveGeneratedRouteRequest,
+  SaveRetouchedRouteRequest,
 } from '../../dto'
 
 import { axiosMutator } from '../../../lib/axiosInstance.ts'
@@ -318,6 +321,99 @@ export const prefetchGetRouteGeneratorCatalogQuery = async <
 }
 
 /**
+ * The body carries the request of generateRoutes and the fingerprint of the chosen candidate. The server computes the generation again, which costs one request of the shared window of 30 per 15 minutes and the time of a generation, and saves the proposal whose fingerprint matches as a new route. Otherwise 409 ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in the night, a new engine, an unpaved share searched for in limited time). The save counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise. Same rights as createRoute; the failures of generateRoutes apply.
+ * @summary Save a proposal of the generator as a route
+ */
+export const saveGeneratedRoute = (
+  teamSlug: string,
+  saveGeneratedRouteRequest: BodyType<SaveGeneratedRouteRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RouteDto>(
+    {
+      url: `/api/teams/${teamSlug}/route-generator/routes`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: saveGeneratedRouteRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSaveGeneratedRouteMutationKey = () => ['saveGeneratedRoute'] as const
+
+export const getSaveGeneratedRouteMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveGeneratedRoute>>,
+    TError,
+    SaveGeneratedRouteMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveGeneratedRoute>>,
+  TError,
+  SaveGeneratedRouteMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSaveGeneratedRouteMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveGeneratedRoute>>,
+    SaveGeneratedRouteMutationVariables
+  > = (props) => {
+    const { teamSlug, data } = props ?? {}
+
+    return saveGeneratedRoute(teamSlug, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SaveGeneratedRouteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveGeneratedRoute>>
+>
+export type SaveGeneratedRouteMutationBody = BodyType<SaveGeneratedRouteRequest>
+export type SaveGeneratedRouteMutationError = ErrorType<ErrorResponse>
+export type SaveGeneratedRouteMutationVariables = {
+  teamSlug: string
+  data: BodyType<SaveGeneratedRouteRequest>
+}
+
+/**
+ * The body carries the request of generateRoutes and the fingerprint of the chosen candidate. The server computes the generation again, which costs one request of the shared window of 30 per 15 minutes and the time of a generation, and saves the proposal whose fingerprint matches as a new route. Otherwise 409 ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in the night, a new engine, an unpaved share searched for in limited time). The save counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise. Same rights as createRoute; the failures of generateRoutes apply.
+ * @summary Save a proposal of the generator as a route
+ */
+export const useSaveGeneratedRoute = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof saveGeneratedRoute>>,
+      TError,
+      SaveGeneratedRouteMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof saveGeneratedRoute>>,
+  TError,
+  SaveGeneratedRouteMutationVariables,
+  TContext
+> => {
+  return useMutation(getSaveGeneratedRouteMutationOptions(options), queryClient)
+}
+/**
  * Proposes one to three routes that change ONE stretch of the saved route and keep the rest as it was drawn, by asking the route generator's engine (osm-route-details): `targetDistanceKm` aims at a total distance (within the offer's bounds, 30 percent of the route at most), `end` moves the finish (a point, or a place of the team); exactly one of the two. Each proposal carries the whole polyline and the indices of the stretch that changed. Ascent and descent come from the same profile for the original (`originalAscentM`) and the proposals. Nothing is stored and nothing is counted: the proposal is opened in the planner as a new route, and its save counts. A team whose planner quota of the month is spent is refused (PLANNER_QUOTA_REACHED, 403, scope TEAM). Same rights as the route planner plus reading the route; the route's street edges must be computed for its current track (ROUTE_RETOUCH_NOT_READY otherwise: nothing is computed on the fly). Refusals are answers, all 400: ROUTE_RETOUCH_NO_SHORTER (shortening fails about four times in ten, a normal case), ROUTE_RETOUCH_NO_PROPOSAL, ROUTE_RETOUCH_ORDER_ANOMALY (about one track in twenty), ROUTE_RETOUCH_CHANGE_TOO_SMALL, ROUTE_RETOUCH_CHANGE_TOO_LARGE, ROUTE_RETOUCH_END_UNREACHABLE, ROUTE_RETOUCH_UNSUPPORTED, ROUTE_RETOUCH_NOT_READY, GENERATOR_END_TOO_FAR, GENERATOR_OUT_OF_COVERAGE. The 30 requests per 15 minutes of the route generator are shared (ROUTE_GENERATOR_RATE_LIMITED, 429 with Retry-After); ROUTE_GENERATOR_BUSY (503), GENERATOR_UNAVAILABLE (503, also when the engine does not announce route edits: nothing is sent to it).
  * @summary Propose changes to a saved route: a total distance, or a new finish
  */
@@ -586,4 +682,100 @@ export const prefetchGetRouteRetouchOfferQuery = async <
   await queryClient.query(queryOptions).catch(() => {})
 
   return queryClient
+}
+
+/**
+ * The body carries the request of retouchRoute and the fingerprint of the chosen candidate. The server computes the retouch again, which costs one request of the shared window of 30 per 15 minutes and the time of a generation, and saves the proposal whose fingerprint matches as a new route. Otherwise 409 ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in the night, a new engine, an unpaved share searched for in limited time). The save counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise. The route is a variant of the original, which is left unchanged. Same rights as createRoute; the failures of retouchRoute apply.
+ * @summary Save a proposal of a retouch as a new route, a variant of the original
+ */
+export const saveRetouchedRoute = (
+  teamSlug: string,
+  routeSlug: string,
+  saveRetouchedRouteRequest: BodyType<SaveRetouchedRouteRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RouteDto>(
+    {
+      url: `/api/teams/${teamSlug}/routes/${routeSlug}/retouch/routes`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: saveRetouchedRouteRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSaveRetouchedRouteMutationKey = () => ['saveRetouchedRoute'] as const
+
+export const getSaveRetouchedRouteMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveRetouchedRoute>>,
+    TError,
+    SaveRetouchedRouteMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveRetouchedRoute>>,
+  TError,
+  SaveRetouchedRouteMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSaveRetouchedRouteMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveRetouchedRoute>>,
+    SaveRetouchedRouteMutationVariables
+  > = (props) => {
+    const { teamSlug, routeSlug, data } = props ?? {}
+
+    return saveRetouchedRoute(teamSlug, routeSlug, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SaveRetouchedRouteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveRetouchedRoute>>
+>
+export type SaveRetouchedRouteMutationBody = BodyType<SaveRetouchedRouteRequest>
+export type SaveRetouchedRouteMutationError = ErrorType<ErrorResponse>
+export type SaveRetouchedRouteMutationVariables = {
+  teamSlug: string
+  routeSlug: string
+  data: BodyType<SaveRetouchedRouteRequest>
+}
+
+/**
+ * The body carries the request of retouchRoute and the fingerprint of the chosen candidate. The server computes the retouch again, which costs one request of the shared window of 30 per 15 minutes and the time of a generation, and saves the proposal whose fingerprint matches as a new route. Otherwise 409 ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in the night, a new engine, an unpaved share searched for in limited time). The save counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise. The route is a variant of the original, which is left unchanged. Same rights as createRoute; the failures of retouchRoute apply.
+ * @summary Save a proposal of a retouch as a new route, a variant of the original
+ */
+export const useSaveRetouchedRoute = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof saveRetouchedRoute>>,
+      TError,
+      SaveRetouchedRouteMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof saveRetouchedRoute>>,
+  TError,
+  SaveRetouchedRouteMutationVariables,
+  TContext
+> => {
+  return useMutation(getSaveRetouchedRouteMutationOptions(options), queryClient)
 }

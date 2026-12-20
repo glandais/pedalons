@@ -19,6 +19,9 @@ abstract class RetouchedRouteDto with _$RetouchedRouteDto {
     /// The WHOLE retouched route as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import
     required String polyline,
 
+    /// Identifies this proposal: give it to saveRetouchedRoute with the request that produced it
+    required String fingerprint,
+
     /// Distance in metres
     required double distanceM,
 

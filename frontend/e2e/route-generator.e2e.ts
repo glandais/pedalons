@@ -69,6 +69,7 @@ function candidates(): GeneratedRouteDto[] {
     const lats = line.map((c) => c[1])
     return {
       polyline: encode2(line),
+      fingerprint: encode2(line).slice(0, 16),
       distanceM: 5950 + i * 400,
       ascentM: 40 + i * 10,
       descentM: 40 + i * 10,
@@ -111,6 +112,7 @@ function loops(n: number): GeneratedRouteDto[] {
     return {
       ...three[0],
       polyline: encode2(line),
+      fingerprint: encode2(line).slice(0, 16),
       distanceM: 5950 + i * 400,
       teamShare: 0.5,
       sharedM: 0,

@@ -138,5 +138,6 @@ un plus : les outils se suffisent chez un client qui ne lit pas l'extension.
 ### Corrigé au vu du code (API-305)
 
 - Le contrat n'est plus en `21.12.0` : `API-305` passe en `21.21.0`, `API-307` en `21.22.0`, `API-306` en `21.23.0`.
+- Enregistrer une proposition du générateur : l'API n'est pas déterministe à graine égale (part de non revêtu cherchée dans un temps limité, surcouche redéposée chaque nuit), donc la graine et le rang ne suffisent pas : `API-308` rejoue la requête côté serveur et retrouve le candidat par son empreinte (contrat `21.24.0`).
 - `aud` est vérifié dans `AccessTokenVerifier.check` seulement (égalité exacte avec une liste d'une valeur avant `API-305`) ; il exige désormais l'audience de l'API parmi au plus deux valeurs distinctes.
 - `@Transactional` annule le brûlage du code si `invalid_target` sort de l'échange : `dontRollbackOn` est nécessaire.

@@ -13,6 +13,12 @@ public record GeneratedRouteDto(
                     + " the planner's GPX import",
             required = true)
         String polyline,
+    @Schema(
+            description =
+                "Identifies this proposal: give it to saveGeneratedRoute"
+                    + " with the request that produced it",
+            required = true)
+        String fingerprint,
     @Schema(description = "Distance in metres", required = true) double distanceM,
     @Nullable
         @Schema(

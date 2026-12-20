@@ -252,6 +252,7 @@ public class RouteGeneratorService {
         target == null ? null : Math.abs(r.offpavementShare() - target) <= offroad.tolerance();
     return new GeneratedRouteDto(
         r.polyline(),
+        ProposalFingerprint.of(r.polyline()),
         r.distanceM(),
         gain == null ? null : gain.ascentM(),
         gain == null ? null : gain.descentM(),

@@ -9,6 +9,7 @@ part of 'retouched_route_dto.dart';
 _RetouchedRouteDto _$RetouchedRouteDtoFromJson(Map<String, dynamic> json) =>
     _RetouchedRouteDto(
       polyline: json['polyline'] as String,
+      fingerprint: json['fingerprint'] as String,
       distanceM: (json['distanceM'] as num).toDouble(),
       kind: json['kind'] as String,
       keptShare: (json['keptShare'] as num).toDouble(),
@@ -26,6 +27,7 @@ _RetouchedRouteDto _$RetouchedRouteDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$RetouchedRouteDtoToJson(_RetouchedRouteDto instance) =>
     <String, dynamic>{
       'polyline': instance.polyline,
+      'fingerprint': instance.fingerprint,
       'distanceM': instance.distanceM,
       'kind': instance.kind,
       'keptShare': instance.keptShare,

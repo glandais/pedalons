@@ -85,6 +85,7 @@ const ROUTE = {
 
 const candidate = (over: Partial<RetouchedRouteDto> = {}): RetouchedRouteDto => ({
   polyline: '_p~iF~ps|U',
+  fingerprint: '0123456789abcdef',
   distanceM: 70_000,
   ascentM: 900,
   descentM: 900,

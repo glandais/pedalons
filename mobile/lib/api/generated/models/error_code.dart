@@ -142,6 +142,8 @@ enum ErrorCode {
   routeRetouchNoShorter('ROUTE_RETOUCH_NO_SHORTER'),
   @JsonValue('ROUTE_LINEAGE_INVALID')
   routeLineageInvalid('ROUTE_LINEAGE_INVALID'),
+  @JsonValue('ROUTE_PROPOSAL_CHANGED')
+  routeProposalChanged('ROUTE_PROPOSAL_CHANGED'),
   @JsonValue('ROUTE_RETOUCH_NO_PROPOSAL')
   routeRetouchNoProposal('ROUTE_RETOUCH_NO_PROPOSAL'),
   @JsonValue('ROUTE_RETOUCH_END_UNREACHABLE')

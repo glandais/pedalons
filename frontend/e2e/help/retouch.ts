@@ -92,6 +92,7 @@ export function retouchProposals(): RouteRetouchResponse {
   const lats = p.line.map(([, lat]) => lat)
   const candidate: RetouchedRouteDto = {
     polyline: encode2(p.line),
+    fingerprint: encode2(p.line).slice(0, 16),
     distanceM: p.distanceM,
     ascentM: p.ascentM,
     descentM: p.ascentM,

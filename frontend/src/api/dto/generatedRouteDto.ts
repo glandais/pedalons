@@ -6,6 +6,8 @@ import type { BoundsDto } from './boundsDto.ts'
 export interface GeneratedRouteDto {
   /** Geometry as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import */
   polyline: string
+  /** Identifies this proposal: give it to saveGeneratedRoute with the request that produced it */
+  fingerprint: string
   /** Distance in metres */
   distanceM: number
   /** Elevation gain in metres. Absent when the profile was not ready in time: the editor computes it */

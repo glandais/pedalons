@@ -331,6 +331,7 @@ function candidate(key: string, ascent: number, teamShare: number): GeneratedRou
   const lats = line.map(([, lat]) => lat)
   return {
     polyline: encode2(line),
+    fingerprint: encode2(line).slice(0, 16),
     distanceM,
     ascentM,
     descentM: ascentM,

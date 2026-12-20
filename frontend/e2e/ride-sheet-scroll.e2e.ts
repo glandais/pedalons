@@ -325,6 +325,7 @@ function candidate(kind: 'MOVE_END' | 'SHORTEN', end: [number, number]): Retouch
   const lats = line.map((c) => c[1])
   return {
     polyline: encode2(line),
+    fingerprint: encode2(line).slice(0, 16),
     distanceM: kind === 'MOVE_END' ? 8_100 : 5_000,
     ascentM: 40,
     descentM: 40,

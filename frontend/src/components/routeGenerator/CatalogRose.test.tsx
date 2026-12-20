@@ -17,6 +17,7 @@ import { shownIndex } from './useRouteGeneratorCatalog'
 
 const route = (distanceM: number, teamShare: number): GeneratedRouteDto => ({
   polyline: '_p~iF~ps|U',
+  fingerprint: '0123456789abcdef',
   distanceM,
   ascentM: 600,
   descentM: 600,

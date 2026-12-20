@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$GeneratedRouteDto {
 
 /// Geometry as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import
- String get polyline;/// Distance in metres
+ String get polyline;/// Identifies this proposal: give it to saveGeneratedRoute with the request that produced it
+ String get fingerprint;/// Distance in metres
  double get distanceM;/// Share of the distance on the team's roads, short gaps between them included, 0 to 1
  double get teamShare;/// Share of the distance off pavement, 0 to 1, as the route page of a saved route measures it (surface tag, then track type, then road class)
  double get unpavedShare;/// Metres ridden twice (the way to and from the loop), counted once
@@ -42,20 +43,20 @@ $GeneratedRouteDtoCopyWith<GeneratedRouteDto> get copyWith => _$GeneratedRouteDt
 @override
 bool operator ==(Object other) {
   final _this = this as GeneratedRouteDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GeneratedRouteDto&&(identical(other.polyline, _this.polyline) || other.polyline == _this.polyline)&&(identical(other.distanceM, _this.distanceM) || other.distanceM == _this.distanceM)&&(identical(other.teamShare, _this.teamShare) || other.teamShare == _this.teamShare)&&(identical(other.unpavedShare, _this.unpavedShare) || other.unpavedShare == _this.unpavedShare)&&(identical(other.sharedM, _this.sharedM) || other.sharedM == _this.sharedM)&&(identical(other.crossings, _this.crossings) || other.crossings == _this.crossings)&&(identical(other.bounds, _this.bounds) || other.bounds == _this.bounds)&&(identical(other.ascentM, _this.ascentM) || other.ascentM == _this.ascentM)&&(identical(other.descentM, _this.descentM) || other.descentM == _this.descentM)&&(identical(other.bearingDeviationDeg, _this.bearingDeviationDeg) || other.bearingDeviationDeg == _this.bearingDeviationDeg)&&(identical(other.unpavedTarget, _this.unpavedTarget) || other.unpavedTarget == _this.unpavedTarget)&&(identical(other.unpavedTargetReached, _this.unpavedTargetReached) || other.unpavedTargetReached == _this.unpavedTargetReached));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GeneratedRouteDto&&(identical(other.polyline, _this.polyline) || other.polyline == _this.polyline)&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.distanceM, _this.distanceM) || other.distanceM == _this.distanceM)&&(identical(other.teamShare, _this.teamShare) || other.teamShare == _this.teamShare)&&(identical(other.unpavedShare, _this.unpavedShare) || other.unpavedShare == _this.unpavedShare)&&(identical(other.sharedM, _this.sharedM) || other.sharedM == _this.sharedM)&&(identical(other.crossings, _this.crossings) || other.crossings == _this.crossings)&&(identical(other.bounds, _this.bounds) || other.bounds == _this.bounds)&&(identical(other.ascentM, _this.ascentM) || other.ascentM == _this.ascentM)&&(identical(other.descentM, _this.descentM) || other.descentM == _this.descentM)&&(identical(other.bearingDeviationDeg, _this.bearingDeviationDeg) || other.bearingDeviationDeg == _this.bearingDeviationDeg)&&(identical(other.unpavedTarget, _this.unpavedTarget) || other.unpavedTarget == _this.unpavedTarget)&&(identical(other.unpavedTargetReached, _this.unpavedTargetReached) || other.unpavedTargetReached == _this.unpavedTargetReached));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GeneratedRouteDto;
-  return Object.hash(runtimeType,_this.polyline,_this.distanceM,_this.teamShare,_this.unpavedShare,_this.sharedM,_this.crossings,_this.bounds,_this.ascentM,_this.descentM,_this.bearingDeviationDeg,_this.unpavedTarget,_this.unpavedTargetReached);
+  return Object.hash(runtimeType,_this.polyline,_this.fingerprint,_this.distanceM,_this.teamShare,_this.unpavedShare,_this.sharedM,_this.crossings,_this.bounds,_this.ascentM,_this.descentM,_this.bearingDeviationDeg,_this.unpavedTarget,_this.unpavedTargetReached);
 }
 
 @override
 String toString() {
   final _this = this as GeneratedRouteDto;
-  return 'GeneratedRouteDto(polyline: ${_this.polyline}, distanceM: ${_this.distanceM}, teamShare: ${_this.teamShare}, unpavedShare: ${_this.unpavedShare}, sharedM: ${_this.sharedM}, crossings: ${_this.crossings}, bounds: ${_this.bounds}, ascentM: ${_this.ascentM}, descentM: ${_this.descentM}, bearingDeviationDeg: ${_this.bearingDeviationDeg}, unpavedTarget: ${_this.unpavedTarget}, unpavedTargetReached: ${_this.unpavedTargetReached})';
+  return 'GeneratedRouteDto(polyline: ${_this.polyline}, fingerprint: ${_this.fingerprint}, distanceM: ${_this.distanceM}, teamShare: ${_this.teamShare}, unpavedShare: ${_this.unpavedShare}, sharedM: ${_this.sharedM}, crossings: ${_this.crossings}, bounds: ${_this.bounds}, ascentM: ${_this.ascentM}, descentM: ${_this.descentM}, bearingDeviationDeg: ${_this.bearingDeviationDeg}, unpavedTarget: ${_this.unpavedTarget}, unpavedTargetReached: ${_this.unpavedTargetReached})';
 }
 
 
@@ -66,7 +67,7 @@ abstract mixin class $GeneratedRouteDtoCopyWith<$Res>  {
   factory $GeneratedRouteDtoCopyWith(GeneratedRouteDto value, $Res Function(GeneratedRouteDto) _then) = _$GeneratedRouteDtoCopyWithImpl;
 @useResult
 $Res call({
- String polyline, double distanceM, double teamShare, double unpavedShare, double sharedM, int crossings, BoundsDto bounds, double? ascentM, double? descentM, double? bearingDeviationDeg, double? unpavedTarget, bool? unpavedTargetReached
+ String polyline, String fingerprint, double distanceM, double teamShare, double unpavedShare, double sharedM, int crossings, BoundsDto bounds, double? ascentM, double? descentM, double? bearingDeviationDeg, double? unpavedTarget, bool? unpavedTargetReached
 });
 
 
@@ -83,9 +84,10 @@ class _$GeneratedRouteDtoCopyWithImpl<$Res>
 
 /// Create a copy of GeneratedRouteDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? polyline = null,Object? distanceM = null,Object? teamShare = null,Object? unpavedShare = null,Object? sharedM = null,Object? crossings = null,Object? bounds = null,Object? ascentM = freezed,Object? descentM = freezed,Object? bearingDeviationDeg = freezed,Object? unpavedTarget = freezed,Object? unpavedTargetReached = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? polyline = null,Object? fingerprint = null,Object? distanceM = null,Object? teamShare = null,Object? unpavedShare = null,Object? sharedM = null,Object? crossings = null,Object? bounds = null,Object? ascentM = freezed,Object? descentM = freezed,Object? bearingDeviationDeg = freezed,Object? unpavedTarget = freezed,Object? unpavedTargetReached = freezed,}) {
   return _then(GeneratedRouteDto(
 polyline: null == polyline ? _self.polyline : polyline // ignore: cast_nullable_to_non_nullable
+as String,fingerprint: null == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
 as String,distanceM: null == distanceM ? _self.distanceM : distanceM // ignore: cast_nullable_to_non_nullable
 as double,teamShare: null == teamShare ? _self.teamShare : teamShare // ignore: cast_nullable_to_non_nullable
 as double,unpavedShare: null == unpavedShare ? _self.unpavedShare : unpavedShare // ignore: cast_nullable_to_non_nullable
@@ -191,10 +193,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String polyline,  double distanceM,  double teamShare,  double unpavedShare,  double sharedM,  int crossings,  BoundsDto bounds,  double? ascentM,  double? descentM,  double? bearingDeviationDeg,  double? unpavedTarget,  bool? unpavedTargetReached)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String polyline,  String fingerprint,  double distanceM,  double teamShare,  double unpavedShare,  double sharedM,  int crossings,  BoundsDto bounds,  double? ascentM,  double? descentM,  double? bearingDeviationDeg,  double? unpavedTarget,  bool? unpavedTargetReached)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GeneratedRouteDto() when $default != null:
-return $default(_that.polyline,_that.distanceM,_that.teamShare,_that.unpavedShare,_that.sharedM,_that.crossings,_that.bounds,_that.ascentM,_that.descentM,_that.bearingDeviationDeg,_that.unpavedTarget,_that.unpavedTargetReached);case _:
+return $default(_that.polyline,_that.fingerprint,_that.distanceM,_that.teamShare,_that.unpavedShare,_that.sharedM,_that.crossings,_that.bounds,_that.ascentM,_that.descentM,_that.bearingDeviationDeg,_that.unpavedTarget,_that.unpavedTargetReached);case _:
   return orElse();
 
 }
@@ -212,10 +214,10 @@ return $default(_that.polyline,_that.distanceM,_that.teamShare,_that.unpavedShar
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String polyline,  double distanceM,  double teamShare,  double unpavedShare,  double sharedM,  int crossings,  BoundsDto bounds,  double? ascentM,  double? descentM,  double? bearingDeviationDeg,  double? unpavedTarget,  bool? unpavedTargetReached)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String polyline,  String fingerprint,  double distanceM,  double teamShare,  double unpavedShare,  double sharedM,  int crossings,  BoundsDto bounds,  double? ascentM,  double? descentM,  double? bearingDeviationDeg,  double? unpavedTarget,  bool? unpavedTargetReached)  $default,) {final _that = this;
 switch (_that) {
 case _GeneratedRouteDto():
-return $default(_that.polyline,_that.distanceM,_that.teamShare,_that.unpavedShare,_that.sharedM,_that.crossings,_that.bounds,_that.ascentM,_that.descentM,_that.bearingDeviationDeg,_that.unpavedTarget,_that.unpavedTargetReached);case _:
+return $default(_that.polyline,_that.fingerprint,_that.distanceM,_that.teamShare,_that.unpavedShare,_that.sharedM,_that.crossings,_that.bounds,_that.ascentM,_that.descentM,_that.bearingDeviationDeg,_that.unpavedTarget,_that.unpavedTargetReached);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -232,10 +234,10 @@ return $default(_that.polyline,_that.distanceM,_that.teamShare,_that.unpavedShar
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String polyline,  double distanceM,  double teamShare,  double unpavedShare,  double sharedM,  int crossings,  BoundsDto bounds,  double? ascentM,  double? descentM,  double? bearingDeviationDeg,  double? unpavedTarget,  bool? unpavedTargetReached)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String polyline,  String fingerprint,  double distanceM,  double teamShare,  double unpavedShare,  double sharedM,  int crossings,  BoundsDto bounds,  double? ascentM,  double? descentM,  double? bearingDeviationDeg,  double? unpavedTarget,  bool? unpavedTargetReached)?  $default,) {final _that = this;
 switch (_that) {
 case _GeneratedRouteDto() when $default != null:
-return $default(_that.polyline,_that.distanceM,_that.teamShare,_that.unpavedShare,_that.sharedM,_that.crossings,_that.bounds,_that.ascentM,_that.descentM,_that.bearingDeviationDeg,_that.unpavedTarget,_that.unpavedTargetReached);case _:
+return $default(_that.polyline,_that.fingerprint,_that.distanceM,_that.teamShare,_that.unpavedShare,_that.sharedM,_that.crossings,_that.bounds,_that.ascentM,_that.descentM,_that.bearingDeviationDeg,_that.unpavedTarget,_that.unpavedTargetReached);case _:
   return null;
 
 }
@@ -247,11 +249,13 @@ return $default(_that.polyline,_that.distanceM,_that.teamShare,_that.unpavedShar
 @JsonSerializable()
 
 class _GeneratedRouteDto implements GeneratedRouteDto {
-  const _GeneratedRouteDto({required this.polyline, required this.distanceM, required this.teamShare, required this.unpavedShare, required this.sharedM, required this.crossings, required this.bounds, this.ascentM, this.descentM, this.bearingDeviationDeg, this.unpavedTarget, this.unpavedTargetReached});
+  const _GeneratedRouteDto({required this.polyline, required this.fingerprint, required this.distanceM, required this.teamShare, required this.unpavedShare, required this.sharedM, required this.crossings, required this.bounds, this.ascentM, this.descentM, this.bearingDeviationDeg, this.unpavedTarget, this.unpavedTargetReached});
   factory _GeneratedRouteDto.fromJson(Map<String, dynamic> json) => _$GeneratedRouteDtoFromJson(json);
 
 /// Geometry as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import
 @override final  String polyline;
+/// Identifies this proposal: give it to saveGeneratedRoute with the request that produced it
+@override final  String fingerprint;
 /// Distance in metres
 @override final  double distanceM;
 /// Share of the distance on the team's roads, short gaps between them included, 0 to 1
@@ -288,18 +292,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GeneratedRouteDto&&(identical(other.polyline, polyline) || other.polyline == polyline)&&(identical(other.distanceM, distanceM) || other.distanceM == distanceM)&&(identical(other.teamShare, teamShare) || other.teamShare == teamShare)&&(identical(other.unpavedShare, unpavedShare) || other.unpavedShare == unpavedShare)&&(identical(other.sharedM, sharedM) || other.sharedM == sharedM)&&(identical(other.crossings, crossings) || other.crossings == crossings)&&(identical(other.bounds, bounds) || other.bounds == bounds)&&(identical(other.ascentM, ascentM) || other.ascentM == ascentM)&&(identical(other.descentM, descentM) || other.descentM == descentM)&&(identical(other.bearingDeviationDeg, bearingDeviationDeg) || other.bearingDeviationDeg == bearingDeviationDeg)&&(identical(other.unpavedTarget, unpavedTarget) || other.unpavedTarget == unpavedTarget)&&(identical(other.unpavedTargetReached, unpavedTargetReached) || other.unpavedTargetReached == unpavedTargetReached));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GeneratedRouteDto&&(identical(other.polyline, polyline) || other.polyline == polyline)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.distanceM, distanceM) || other.distanceM == distanceM)&&(identical(other.teamShare, teamShare) || other.teamShare == teamShare)&&(identical(other.unpavedShare, unpavedShare) || other.unpavedShare == unpavedShare)&&(identical(other.sharedM, sharedM) || other.sharedM == sharedM)&&(identical(other.crossings, crossings) || other.crossings == crossings)&&(identical(other.bounds, bounds) || other.bounds == bounds)&&(identical(other.ascentM, ascentM) || other.ascentM == ascentM)&&(identical(other.descentM, descentM) || other.descentM == descentM)&&(identical(other.bearingDeviationDeg, bearingDeviationDeg) || other.bearingDeviationDeg == bearingDeviationDeg)&&(identical(other.unpavedTarget, unpavedTarget) || other.unpavedTarget == unpavedTarget)&&(identical(other.unpavedTargetReached, unpavedTargetReached) || other.unpavedTargetReached == unpavedTargetReached));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,polyline,distanceM,teamShare,unpavedShare,sharedM,crossings,bounds,ascentM,descentM,bearingDeviationDeg,unpavedTarget,unpavedTargetReached);
+    return Object.hash(runtimeType,polyline,fingerprint,distanceM,teamShare,unpavedShare,sharedM,crossings,bounds,ascentM,descentM,bearingDeviationDeg,unpavedTarget,unpavedTargetReached);
 }
 
 @override
 String toString() {
-    return 'GeneratedRouteDto(polyline: $polyline, distanceM: $distanceM, teamShare: $teamShare, unpavedShare: $unpavedShare, sharedM: $sharedM, crossings: $crossings, bounds: $bounds, ascentM: $ascentM, descentM: $descentM, bearingDeviationDeg: $bearingDeviationDeg, unpavedTarget: $unpavedTarget, unpavedTargetReached: $unpavedTargetReached)';
+    return 'GeneratedRouteDto(polyline: $polyline, fingerprint: $fingerprint, distanceM: $distanceM, teamShare: $teamShare, unpavedShare: $unpavedShare, sharedM: $sharedM, crossings: $crossings, bounds: $bounds, ascentM: $ascentM, descentM: $descentM, bearingDeviationDeg: $bearingDeviationDeg, unpavedTarget: $unpavedTarget, unpavedTargetReached: $unpavedTargetReached)';
 }
 
 
@@ -310,7 +314,7 @@ abstract mixin class _$GeneratedRouteDtoCopyWith<$Res> implements $GeneratedRout
   factory _$GeneratedRouteDtoCopyWith(_GeneratedRouteDto value, $Res Function(_GeneratedRouteDto) _then) = __$GeneratedRouteDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String polyline, double distanceM, double teamShare, double unpavedShare, double sharedM, int crossings, BoundsDto bounds, double? ascentM, double? descentM, double? bearingDeviationDeg, double? unpavedTarget, bool? unpavedTargetReached
+ String polyline, String fingerprint, double distanceM, double teamShare, double unpavedShare, double sharedM, int crossings, BoundsDto bounds, double? ascentM, double? descentM, double? bearingDeviationDeg, double? unpavedTarget, bool? unpavedTargetReached
 });
 
 
@@ -327,9 +331,10 @@ class __$GeneratedRouteDtoCopyWithImpl<$Res>
 
 /// Create a copy of GeneratedRouteDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? polyline = null,Object? distanceM = null,Object? teamShare = null,Object? unpavedShare = null,Object? sharedM = null,Object? crossings = null,Object? bounds = null,Object? ascentM = freezed,Object? descentM = freezed,Object? bearingDeviationDeg = freezed,Object? unpavedTarget = freezed,Object? unpavedTargetReached = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? polyline = null,Object? fingerprint = null,Object? distanceM = null,Object? teamShare = null,Object? unpavedShare = null,Object? sharedM = null,Object? crossings = null,Object? bounds = null,Object? ascentM = freezed,Object? descentM = freezed,Object? bearingDeviationDeg = freezed,Object? unpavedTarget = freezed,Object? unpavedTargetReached = freezed,}) {
   return _then(_GeneratedRouteDto(
 polyline: null == polyline ? _self.polyline : polyline // ignore: cast_nullable_to_non_nullable
+as String,fingerprint: null == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
 as String,distanceM: null == distanceM ? _self.distanceM : distanceM // ignore: cast_nullable_to_non_nullable
 as double,teamShare: null == teamShare ? _self.teamShare : teamShare // ignore: cast_nullable_to_non_nullable
 as double,unpavedShare: null == unpavedShare ? _self.unpavedShare : unpavedShare // ignore: cast_nullable_to_non_nullable

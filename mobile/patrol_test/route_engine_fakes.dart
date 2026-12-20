@@ -54,6 +54,7 @@ List<(double, double)> _loop(double km) {
 GeneratedRouteDto _generated(List<(double, double)> line, int index) =>
     GeneratedRouteDto(
       polyline: encodePolyline6(line),
+      fingerprint: '0123456789abcdef',
       distanceM: lineLengthM(line),
       ascentM: 520 + index * 80,
       descentM: 520 + index * 80,
@@ -134,6 +135,7 @@ RetouchedRouteDto _lengthening(double detourM) {
   final int endIndex = 30 + steps + 20 + (steps - 1) + 1;
   return RetouchedRouteDto(
     polyline: encodePolyline6(line),
+    fingerprint: '0123456789abcdef',
     distanceM: lineLengthM(line),
     ascentM: 200 + detourM / 10,
     descentM: detourM / 10,

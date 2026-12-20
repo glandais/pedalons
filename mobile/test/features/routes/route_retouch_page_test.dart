@@ -322,6 +322,7 @@ class _FakeRetouch implements RouteGeneratorClient {
       candidates: <RetouchedRouteDto>[
         RetouchedRouteDto(
           polyline: 'abc',
+          fingerprint: '0123456789abcdef',
           distanceM: 92300,
           kind: 'LENGTHEN',
           keptShare: 0.88,

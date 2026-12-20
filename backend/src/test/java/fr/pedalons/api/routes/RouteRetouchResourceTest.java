@@ -762,4 +762,156 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
     assertFalse(body.contains(user1.getEmail()));
     assertFalse(body.contains("user2@"));
   }
+
+  // ---------------------------------------------------------------- saving a proposal (API-308)
+
+  private ValidatableResponse saveIn(
+      String teamSlug, String user, String slug, Map<String, Object> body) {
+    var spec = given().contentType(ContentType.JSON).body(body);
+    if (user != null) {
+      spec = spec.auth().oauth2(getAccessToken(user));
+    }
+    return spec.when()
+        .post("/api/teams/" + teamSlug + "/routes/" + slug + "/retouch/routes")
+        .then();
+  }
+
+  private Map<String, Object> saveBody(Map<String, Object> retouch, String fingerprint) {
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("retouch", retouch);
+    body.put("fingerprint", fingerprint);
+    body.put("name", "Retouched variant");
+    return body;
+  }
+
+  private JsonNode firstProposal(Map<String, Object> retouch) {
+    String body = retouch(USER2, routeSlug, retouch).statusCode(200).extract().asString();
+    return JSON.readTree(body).get("candidates").get(0);
+  }
+
+  private long routeCount() {
+    return QuarkusTransaction.requiringNew()
+        .call(() -> em.createQuery("select count(r) from Route r", Long.class).getSingleResult());
+  }
+
+  @Test
+  void aSavedProposalIsAVariantOfTheSourceWhichStaysUnchanged() {
+    Map<String, Object> retouch = resize(originalKm() * 1.2);
+    JsonNode proposal = firstProposal(retouch);
+    double keptM = proposal.get("keptShare").asDouble() * offerLength();
+    long saves = dataService.countPlannerSaves(team1, user1);
+    String slug =
+        saveIn(
+                team1Slug,
+                USER2,
+                routeSlug,
+                saveBody(retouch, proposal.get("fingerprint").asString()))
+            .statusCode(201)
+            .body("name", equalTo("Retouched variant"))
+            .body("derivedFrom.slug", equalTo(routeSlug))
+            .body("derivedFrom.sharedM", org.hamcrest.Matchers.greaterThan(0f))
+            .extract()
+            .path("slug");
+
+    assertEquals(saves + 1, dataService.countPlannerSaves(team1, user2));
+    var saved =
+        given()
+            .auth()
+            .oauth2(getAccessToken(USER2))
+            .get("/api/teams/" + team1Slug + "/routes/" + slug)
+            .then()
+            .statusCode(200)
+            .extract()
+            .jsonPath();
+    assertEquals(proposal.get("distanceM").asDouble(), saved.getDouble("distance"), 1500);
+    assertEquals(keptM, saved.getDouble("derivedFrom.sharedM"), Math.max(1, keptM * 0.01));
+    assertEquals("ROAD", saved.getString("surfaceType"));
+    // The source is the same: its length did not move
+    assertEquals(2 * 36 * 0.0045 * M_PER_DEG, offerLength(), offerLength() * 0.02);
+  }
+
+  @Test
+  void aProposalThatChangedIsRefusedAndNothingIsStored() {
+    Map<String, Object> retouch = resize(originalKm() * 1.2);
+    JsonNode proposal = firstProposal(retouch);
+    FakeRouteGeneratorGateway.editTamper =
+        r -> {
+          double[][] pts =
+              fr.pedalons.service.route.planner.PolylineCodec.decode2(
+                  r.get("polyline").asString(), 100_000);
+          pts[pts.length / 2][1] += 0.00001;
+          r.put("polyline", fr.pedalons.service.route.planner.PolylineCodec.encode2(pts));
+        };
+    long routes = routeCount();
+    long saves = dataService.countPlannerSaves(team1, user2);
+
+    saveIn(team1Slug, USER2, routeSlug, saveBody(retouch, proposal.get("fingerprint").asString()))
+        .statusCode(409)
+        .body("code", equalTo("ROUTE_PROPOSAL_CHANGED"));
+
+    assertEquals(routes, routeCount());
+    assertEquals(saves, dataService.countPlannerSaves(team1, user2));
+  }
+
+  @Test
+  void aSourceWhoseDocumentIsNotCurrentIsNotReady() {
+    Seeded none = seeder.seedPending(team1, user1, "No document");
+    setRaw(none.trackId(), outAndBackWkt());
+    int edits = FakeRouteGeneratorGateway.EDITS.size();
+    saveIn(team1Slug, USER2, none.route().getSlug(), saveBody(resize(30), "0123456789abcdef"))
+        .statusCode(400)
+        .body("code", equalTo("ROUTE_RETOUCH_NOT_READY"));
+    assertEquals(edits, FakeRouteGeneratorGateway.EDITS.size());
+  }
+
+  @Test
+  void aSpentQuotaRefusesTheSaveAndTheEngineIsNeverCalled() {
+    Map<String, Object> retouch = resize(originalKm() * 1.2);
+    JsonNode proposal = firstProposal(retouch);
+    dataService.setTeamTier(team1, fr.pedalons.enums.TeamTier.FREE);
+    dataService.addPlannerSaves(user1, team1, 20, java.time.Instant.now());
+    int edits = FakeRouteGeneratorGateway.EDITS.size();
+
+    saveIn(team1Slug, USER2, routeSlug, saveBody(retouch, proposal.get("fingerprint").asString()))
+        .statusCode(403)
+        .body("code", equalTo("PLANNER_QUOTA_REACHED"));
+    assertEquals(edits, FakeRouteGeneratorGateway.EDITS.size());
+  }
+
+  @Test
+  void aNonMemberCannotSaveAndTheRouteIsNotRevealed() {
+    Map<String, Object> retouch = resize(originalKm() * 1.2);
+    JsonNode proposal = firstProposal(retouch);
+    int status =
+        saveIn(
+                team1Slug,
+                USER4,
+                routeSlug,
+                saveBody(retouch, proposal.get("fingerprint").asString()))
+            .extract()
+            .statusCode();
+    assertTrue(status == 403 || status == 404, "answered " + status);
+    saveIn(team1Slug, null, routeSlug, saveBody(retouch, proposal.get("fingerprint").asString()))
+        .statusCode(401);
+  }
+
+  @Test
+  void aMalformedSaveIsRefusedBeforeTheEngine() {
+    int edits = FakeRouteGeneratorGateway.EDITS.size();
+    saveIn(team1Slug, USER2, routeSlug, saveBody(resize(30), "nope"))
+        .statusCode(400)
+        .body("code", equalTo("VALIDATION"));
+    assertEquals(edits, FakeRouteGeneratorGateway.EDITS.size());
+  }
+
+  @Test
+  void anOldSlugIsFollowedAndTheLineagePointsAtTheCanonicalOne() {
+    dataService.createTeamEntitySlugRedirect("old-name", team1, 2, route.route().getId());
+    Map<String, Object> retouch = resize(originalKm() * 1.2);
+    JsonNode proposal = firstProposal(retouch);
+
+    saveIn(team1Slug, USER2, "old-name", saveBody(retouch, proposal.get("fingerprint").asString()))
+        .statusCode(201)
+        .body("derivedFrom.slug", equalTo(routeSlug));
+  }
 }

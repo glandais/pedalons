@@ -890,6 +890,7 @@
   "errors.api.ROUTE_IN_USE": "This route is still used by rides or trips: it cannot be permanently deleted.",
   "errors.api.ROUTE_LINEAGE_INVALID": "The route this one is a variant of cannot be used: it must be a route of this team that you can read.",
   "errors.api.ROUTE_PLANNER_DISABLED": "Route drawing is not enabled on this site.",
+  "errors.api.ROUTE_PROPOSAL_CHANGED": "This proposal changed since it was shown. Run the generator again and choose among the new proposals.",
   "errors.api.ROUTE_RETOUCH_CHANGE_TOO_LARGE": "The change is too large for an adjustment. For such a different distance, the generator suggests a new route.",
   "errors.api.ROUTE_RETOUCH_CHANGE_TOO_SMALL": "The change is too small for an adjustment. Try a distance further from the route's own.",
   "errors.api.ROUTE_RETOUCH_END_UNREACHABLE": "The route can't reach this finish without a U-turn. Try a point a little further on or across the road.",

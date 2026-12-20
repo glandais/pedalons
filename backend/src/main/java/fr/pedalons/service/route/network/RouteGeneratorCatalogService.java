@@ -129,6 +129,7 @@ public class RouteGeneratorCatalogService {
   private static GeneratedRouteDto toDto(RouteGeneratorCatalogEntry r) {
     return new GeneratedRouteDto(
         r.getPolyline(),
+        ProposalFingerprint.of(r.getPolyline()),
         r.getDistanceM(),
         r.getAscentM(),
         r.getDescentM(),

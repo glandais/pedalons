@@ -188,6 +188,14 @@ public enum ErrorCode {
    * this team that the caller may read and that is not deleted (docs/LEDGER_*.md API-246).
    */
   ROUTE_LINEAGE_INVALID,
+  /**
+   * Saving a proposal of the generator or of a retouch, HTTP 409: the proposal named by its
+   * fingerprint is no longer among those the generator or the retouch gives again for the same
+   * request (the team's roads were prepared again in the night, a new engine, a share of unpaved
+   * searched for in a limited time, a source redrawn). Nothing is stored, no planner save is
+   * counted, only the window of requests is drawn on (docs/LEDGER_*.md API-308).
+   */
+  ROUTE_PROPOSAL_CHANGED,
   /** Route retouch, HTTP 400: no proposal for this lengthening or this new finish. */
   ROUTE_RETOUCH_NO_PROPOSAL,
   /** Route retouch, HTTP 400: the route does not reach the new finish without a U-turn. */
