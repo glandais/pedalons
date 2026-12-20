@@ -1,5 +1,7 @@
 # Tuile de chaleur : mesure sur des données synthétiques (16 décembre 2026, `API-216`)
 
+> Suite : la réécriture proposée ici est livrée et mesurée dans la [note du 20 décembre](2026-12-20-mesure-tuile-chaleur-reecriture.md).
+
 **Un compteur dénormalisé ne semble pas nécessaire.** À la taille de la plus grosse équipe, la requête
 dépasse de peu le seuil de 200 ms de la fiche (216 à 246 ms), à cause d'un seul terme, celui des voyages. Calculer le
 poids une seule fois par requête, sans rien stocker, la ramène sous 105 ms, moins que la tuile ordinaire.
