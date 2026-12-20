@@ -91,7 +91,8 @@ L'enregistrement dynamique (RFC 7591) reste écarté : la spécification MCP l'a
 - Demande initiale `openid profile read`. Un outil d'écriture appelé sans son scope répond `403`
   `insufficient_scope`, avec le scope lu dans la table des outils : le client redemande le consentement, et l'écran
   marque le scope « Nouveau » (lot 4 OIDC).
-- En stdio, les outils hors du scope accordé ne sont pas listés ; `--scope content` les demande à la connexion.
+- En stdio, tous les outils sont listés (depuis `0.1.1`) ; celui qui demande plus que le scope accordé ouvre le
+  navigateur pour le demander. `--scope content` demande tout dès la connexion.
 - Les invariants de l'API tiennent sans code côté MCP, qui ne voit que ce que l'API rend à cette session : les noms
   des membres (`API-144`), le secteur des annonces, les quotas de l'offre Essentielle, le croisement du scope avec le
   rôle réel dans chaque équipe.
