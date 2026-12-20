@@ -400,7 +400,7 @@ export const routesConfig: RoutesConfig = [
     auth: 'authenticated',
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('device.title') },
-    prefetch: (queryClient) => prefetchDeviceVerify(queryClient),
+    prefetch: (queryClient, _params, url) => prefetchDeviceVerify(queryClient, url),
   },
   {
     id: 'device-verify-karoo',
@@ -409,7 +409,7 @@ export const routesConfig: RoutesConfig = [
     auth: 'authenticated',
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('device.title') },
-    prefetch: (queryClient) => prefetchDeviceVerify(queryClient),
+    prefetch: (queryClient, _params, url) => prefetchDeviceVerify(queryClient, url),
   },
   {
     // The Hammerhead step of a Karoo pairing alone (docs/LEDGER_*.md API-63).
@@ -419,7 +419,7 @@ export const routesConfig: RoutesConfig = [
     auth: 'authenticated',
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('device.title') },
-    prefetch: (queryClient) => prefetchDeviceVerify(queryClient),
+    prefetch: (queryClient, _params, url) => prefetchDeviceVerify(queryClient, url),
   },
   {
     id: 'verify-email',

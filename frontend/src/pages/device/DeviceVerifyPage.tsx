@@ -28,35 +28,39 @@ import {
 } from '../../components/common/TransactionalCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useGpsConnections } from '../../hooks/useGpsConnections'
-import { GpsConnectReturn, GpsServiceType } from '../../api/dto'
+import { GpsConnectReturn, GpsServiceType, PairedDeviceType } from '../../api/dto'
 import type { CompleteRequest, DenyRequest, VerifyResponse } from '../../api/dto'
 import { useFormattedDate } from '../../utils/dateFormat'
 import { AXIOS_INSTANCE } from '../../lib/axiosInstance'
-import { pathVariants } from '../../config/paths'
-
-const hammerheadStepPaths = new Set(Object.values(pathVariants.deviceHammerhead()))
+import { paths } from '../../config/paths'
+import { PrefetchLink } from '../../components/common/PrefetchLink'
+import { useListPairedDevices } from '../../api/endpoints/users/users'
+import { isHammerheadStep, PAIRED_DEVICES_READ } from './deviceVerifyData'
 
 /**
  * Pairs a Karoo or a Garmin (device code, RFC 8628), then — for a Karoo — goes straight on to
  * linking Hammerhead, which carries the routes to it, and ends on « ready »
  * (docs/LEDGER_*.md API-63, plan docs/plans/archive/2026-10-02-karoo-onboarding.md). The Karoo follows
  * `/api/device/me` meanwhile, so the order of the two steps does not matter to it.
+ *
+ * It says the Karoo is authorized or ready only when it knows so: a code authorized here, or a Karoo
+ * among the paired devices when it opens on the Hammerhead step (docs/LEDGER_*.md MOB-285).
  */
 export function DeviceVerifyPage() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
-  const { user } = useAuth()
+  const { user, isAuthenticated } = useAuth()
   const { isConnected, isServiceAvailable, isLoadingAvailable, initiateConnect } =
     useGpsConnections()
 
   const gpsError = searchParams.get('gps_error')
-  // The Karoo's fallback QR (/karoo/hammerhead), or the return of the Hammerhead OAuth: a Karoo
-  // already authorized, at its Hammerhead step.
-  const hammerheadStep =
-    hammerheadStepPaths.has(location.pathname) ||
-    searchParams.has('gps_connected') ||
-    gpsError !== null
+  const hammerheadStep = isHammerheadStep(location.pathname, searchParams)
+  // `isLoading`, not `isPending`: the read is disabled, hence pending for good, after a code.
+  const { data: pairedDevices, isLoading: isLoadingDevices } = useListPairedDevices({
+    ...PAIRED_DEVICES_READ,
+    query: { ...PAIRED_DEVICES_READ.query, enabled: hammerheadStep && isAuthenticated },
+  })
 
   const userCode = hammerheadStep ? undefined : searchParams.get('code')?.toUpperCase()
 
@@ -137,11 +141,15 @@ export function DeviceVerifyPage() {
   }, [userCode, t])
 
   const isKaroo = hammerheadStep || pending?.clientId === 'karoo'
+  // Missing from the list, or the list unreadable: the same silence about the Karoo.
+  const karooKnown =
+    !hammerheadStep ||
+    (pairedDevices?.some((device) => device.type === PairedDeviceType.KAROO) ?? false)
 
   // A Karoo once authorized: Hammerhead, unless the account has it or this server does not offer
   // it (the Karoo would then wait for something nobody can give it).
   if (isKaroo && (completed || hammerheadStep)) {
-    if (isLoadingAvailable) {
+    if (isLoadingAvailable || isLoadingDevices) {
       return (
         <TransactionalCardShell>
           <Center>
@@ -150,7 +158,31 @@ export function DeviceVerifyPage() {
         </TransactionalCardShell>
       )
     }
-    if (isConnected(GpsServiceType.HAMMERHEAD) || !isServiceAvailable(GpsServiceType.HAMMERHEAD)) {
+    const hammerheadLinked = isConnected(GpsServiceType.HAMMERHEAD)
+    if (hammerheadLinked || !isServiceAvailable(GpsServiceType.HAMMERHEAD)) {
+      if (!karooKnown) {
+        return (
+          <TransactionalCard
+            data-testid="device-hammerhead-only"
+            icon={
+              <ThemeIcon size={64} radius="xl" color={hammerheadLinked ? 'green' : undefined}>
+                {hammerheadLinked ? <IconCheck size={32} /> : <IconDeviceDesktop size={32} />}
+              </ThemeIcon>
+            }
+            title={t(
+              hammerheadLinked ? 'device.hammerheadOnly.title' : 'device.hammerheadOnly.pairTitle'
+            )}
+            description={hammerheadLinked ? t('device.hammerheadOnly.message') : undefined}
+            actions={
+              <Button component={PrefetchLink} to={paths.apps()} variant="default" fullWidth>
+                {t('profile.devices.howTo.link')}
+              </Button>
+            }
+          >
+            <Text ta="center">{t('device.hammerheadOnly.howTo')}</Text>
+          </TransactionalCard>
+        )
+      }
       return (
         <TransactionalCard
           data-testid="device-ready"
@@ -197,10 +229,12 @@ export function DeviceVerifyPage() {
           </>
         }
       >
-        <Group gap="xs" justify="center">
-          <IconCheck size={16} color="var(--mantine-color-green-6)" />
-          <Text size="sm">{t('device.hammerhead.authorized')}</Text>
-        </Group>
+        {karooKnown && (
+          <Group gap="xs" justify="center">
+            <IconCheck size={16} color="var(--mantine-color-green-6)" />
+            <Text size="sm">{t('device.hammerhead.authorized')}</Text>
+          </Group>
+        )}
         {gpsError && (
           <Alert color="red" variant="light" w="100%">
             <Text size="sm">

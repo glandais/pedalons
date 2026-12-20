@@ -23,6 +23,9 @@ final class Device extends Module {
   /// Whether the page shows the bare « paired » state — never, for a Karoo without Hammerhead.
   bool get showsPaired => $(keys.device.success).exists;
 
+  /// Whether the Hammerhead step claims a Karoo — only with one paired (docs/LEDGER_*.md MOB-285).
+  bool get showsKarooAuthorized => $(keys.device.karooAuthorized).exists;
+
   /// Whether the Hammerhead step says why the last attempt failed.
   bool get showsHammerheadError => $(keys.device.hammerheadError).exists;
 
