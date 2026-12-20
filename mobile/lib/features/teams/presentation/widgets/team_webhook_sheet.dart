@@ -208,7 +208,8 @@ class _TeamWebhookSheetState extends ConsumerState<TeamWebhookSheet> {
     try {
       final TeamWebhookTestDto result = await repository.test(widget.teamSlug);
       notifyTeamChanged(container, widget.teamSlug);
-      // Le test est un envoi : « Dernier envoi » a changé.
+      // Le serveur n'enregistre pas un test comme un envoi : la relecture
+      // ne sert qu'à rattraper un envoi réel survenu entre-temps.
       TeamWebhookDto? refreshed;
       try {
         refreshed = await repository.get(widget.teamSlug);

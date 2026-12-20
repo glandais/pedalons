@@ -2584,6 +2584,12 @@
       "denied": "Vous avez refusé l'accès chez Hammerhead. Sans lui, le Karoo ne peut recevoir aucun parcours.",
       "failed": "L'association avec Hammerhead n'a pas abouti. Réessayez."
     },
+    "hammerheadOnly": {
+      "title": "Compte Hammerhead associé",
+      "message": "Votre compte Hammerhead est associé à Pédalons.",
+      "pairTitle": "Associer un Karoo",
+      "howTo": "Si votre Karoo n'est pas encore associé : installez-y l'application Pédalons, ouvrez-la, touchez « Se connecter », puis scannez le QR code affiché avec votre téléphone."
+    },
     "ready": {
       "title": "Votre Karoo est prêt",
       "message": "Votre Karoo et votre compte Hammerhead sont associés à Pédalons. Le Karoo se met à jour tout seul."
@@ -2720,6 +2726,7 @@
       "GROUP_FULL": "Ce groupe est complet",
       "INCOMPATIBLE_VISIBILITY": "Visibilités incompatibles : un parcours « Équipe uniquement » ne peut pas servir à une sortie ou un voyage visible hors de l'équipe",
       "RIDE_PAST": "Cette sortie est passée : on ne peut plus s'y inscrire",
+      "TRIP_FINISHED": "Ce voyage est terminé : on ne peut plus s'y inscrire",
       "INTERNAL_ERROR": "Erreur interne du serveur",
       "INVALID_CREDENTIALS": "Adresse e-mail ou mot de passe incorrect",
       "LOGIN_RATE_LIMITED": "Trop de mots de passe erronés pour cette adresse. Réessayez dans un quart d'heure, ou connectez-vous avec un code reçu par e-mail.",

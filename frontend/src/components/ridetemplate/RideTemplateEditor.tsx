@@ -67,7 +67,7 @@ export function RideTemplateEditor({
 
   const handleAddGroup = () => {
     form.insertListItem('groups', {
-      name: `Groupe ${groups.length + 1}`,
+      name: t('rideTemplates.form.groups.defaultName', { number: groups.length + 1 }),
     })
   }
 
