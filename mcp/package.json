@@ -1,6 +1,6 @@
 {
   "name": "@glandais/pedalons-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "MCP server for Pedalons cycling teams (rides, trips, routes, posts)",
   "license": "PolyForm-Noncommercial-1.0.0",

@@ -8,7 +8,7 @@ import { startServer } from './http/serve.js'
 import { createLogger } from './log.js'
 import { createServer } from './server.js'
 import { loadPedalonsSkills } from './skills.js'
-import { allows, isLadderScope } from './tools/scopes.js'
+import { isLadderScope } from './tools/scopes.js'
 import { VERSION } from './version.js'
 
 const HELP = `pedalons-mcp ${VERSION}: MCP server for Pedalons
@@ -122,19 +122,11 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
     return 1
   }
 
-  // stdio server. The tools listed are those the stored scope covers (read when nobody is signed in).
-  const stored = await tokens.storedScope()
-  const granted = stored ?? 'read'
-  if (values.scope && stored && !allows(stored, scope)) {
-    say(
-      `Signed in with "${stored}", but --scope ${scope} was asked: run \`pedalons-mcp login --scope ${scope}\`.`
-    )
-  }
+  // stdio server: every tool is listed, a missing scope is asked for in the browser by the call that needs it.
+  const granted = await tokens.storedScope()
   const skills = await loadPedalonsSkills()
   serveStdio(() =>
     createServer({
-      grantedScope: granted,
-      onScopeChange: (listener) => tokens.onScopeChange(listener),
       skills,
       invoke: {
         baseUrl: config.url,
@@ -147,7 +139,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
       },
     })
   )
-  log.info('stdio-ready', { url: config.url, scope: granted })
+  log.info('stdio-ready', { url: config.url, scope: granted ?? 'none' })
   return -1 // the server keeps the process alive
 }
 

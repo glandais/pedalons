@@ -7,33 +7,33 @@ import { discover } from '../src/auth/discovery.js'
 import { runLogin } from '../src/auth/login.js'
 import { TokenManager } from '../src/auth/tokens.js'
 import { TOOLS } from '../src/generated/tools.js'
-import { createServer, toolsFor } from '../src/server.js'
+import { createServer } from '../src/server.js'
 import { allows, closure } from '../src/tools/scopes.js'
-import type { ToolDefinition } from '../src/tools/types.js'
 import { VERSION } from '../src/version.js'
 import { browserStub, makeEnv } from './fake/helpers.js'
 
-async function connect(grantedScope: string, tools?: readonly ToolDefinition[]) {
-  const env = await makeEnv()
+async function connect(overrides: Parameters<typeof makeEnv>[0] = {}) {
+  const env = await makeEnv(overrides)
+  const asked: string[] = []
   const tokens = new TokenManager({
     config: env.config,
     store: env.store,
     log: env.log,
-    login: async (scope) =>
-      runLogin({
-        config: env.config,
+    login: async (scope) => {
+      asked.push(scope)
+      return runLogin({
+        config: { ...env.config, noBrowser: false },
         metadata: await discover(env.config.url, env.fake.fetch),
         scope,
         announce: () => {},
         open: browserStub(env.fake),
-      }),
+      })
+    },
   })
   const [serverSide, clientSide] = InMemoryTransport.createLinkedPair()
   serveStdio(
     () =>
       createServer({
-        grantedScope,
-        tools,
         invoke: {
           baseUrl: env.config.url,
           tokens,
@@ -49,7 +49,7 @@ async function connect(grantedScope: string, tools?: readonly ToolDefinition[]) 
     { versionNegotiation: { mode: 'auto' } }
   )
   await client.connect(clientSide)
-  return { client, env }
+  return { client, env, tokens, asked }
 }
 
 describe('scopes', () => {
@@ -62,11 +62,12 @@ describe('scopes', () => {
 })
 
 describe('stdio server', () => {
-  it('negotiates 2026-07-28 and lists the read tools with their annotations', async () => {
-    const { client } = await connect('openid profile read')
+  it('negotiates 2026-07-28 and lists every tool, whatever was granted, with their annotations', async () => {
+    const { client } = await connect()
     expect(client.getNegotiatedProtocolVersion?.()).toBe('2026-07-28')
     const { tools } = await client.listTools()
-    expect(tools).toHaveLength(18)
+    expect(tools).toHaveLength(TOOLS.length)
+    expect(tools.map((t) => t.name)).toContain('create_ride')
     const ride = tools.find((t) => t.name === 'get_ride')!
     expect(ride.annotations).toMatchObject({
       readOnlyHint: true,
@@ -81,15 +82,8 @@ describe('stdio server', () => {
     ).toBe(50)
   })
 
-  it('does not list a tool the granted scope does not cover', async () => {
-    const write = { ...TOOLS[0]!, name: 'join_something', scope: 'participate' as const }
-    expect(toolsFor('openid profile read', [...TOOLS, write])).toHaveLength(18)
-    const { client } = await connect('openid profile participate', [...TOOLS, write])
-    expect((await client.listTools()).tools.map((t) => t.name)).toContain('join_something')
-  })
-
   it('calls a tool against the fake API, signing in on the fly', async () => {
-    const { client } = await connect('openid profile read')
+    const { client } = await connect()
     const result = await client.callTool({
       name: 'get_ride',
       arguments: { teamSlug: 't', rideSlug: 'dimanche' },
@@ -102,7 +96,7 @@ describe('stdio server', () => {
   })
 
   it('answers a readable tool error, not a protocol error', async () => {
-    const { client } = await connect('openid profile read')
+    const { client } = await connect()
     const result = await client.callTool({
       name: 'get_ride',
       arguments: { teamSlug: 't', rideSlug: 'missing' },
@@ -119,53 +113,71 @@ describe('package', () => {
   })
 })
 
-describe('stdio server, scope changing while it runs', () => {
-  it('lists the tools a sign-in accepted later covers, and tells the client', async () => {
-    const env = await makeEnv()
-    const tokens = new TokenManager({
+describe('stdio server, asking for a wider scope', () => {
+  const join = {
+    name: 'join_ride_group',
+    arguments: { teamSlug: 't', rideSlug: 'dimanche', groupId: 'g1' },
+  }
+  const text = (result: unknown) =>
+    (result as { content: Array<{ text: string }> }).content[0]!.text
+  const accept = (env: Awaited<ReturnType<typeof makeEnv>>) => {
+    const tool = TOOLS.find((t) => t.name === 'join_ride_group')!
+    const path = tool.path
+      .replace('{teamSlug}', 't')
+      .replace('{rideSlug}', 'dimanche')
+      .replace('{groupId}', 'g1')
+    env.fake.extraRoutes.set(`${tool.method} ${path}`, () => new Response(null, { status: 204 }))
+  }
+
+  it('asks in the browser for the scope of the tool, runs the call and ends the narrower sign-in', async () => {
+    const { client, env, tokens, asked } = await connect()
+    accept(env)
+    await tokens.login('read')
+    const former = (await env.store.load(env.config.url))!.refreshToken
+    const result = await client.callTool(join)
+    expect(text(result)).toBe('{"ok":true}')
+    expect(asked).toEqual(['read', 'participate'])
+    expect((await env.store.load(env.config.url))!.scope).toBe('openid profile read participate')
+    expect(env.fake.revoked).toEqual([former])
+    await client.callTool(join)
+    expect(asked).toHaveLength(2)
+  })
+
+  it('asks once, for the scope of the tool, when nobody is signed in', async () => {
+    const { client, env, asked } = await connect()
+    accept(env)
+    expect((await client.callTool(join)).isError).toBeFalsy()
+    expect(asked).toEqual(['participate'])
+  })
+
+  it('takes the wider sign-in another process saved, without the browser', async () => {
+    const { client, env, tokens, asked } = await connect()
+    accept(env)
+    await tokens.login('read')
+    const other = await connect()
+    await other.tokens.login('content')
+    const saved = (await other.env.store.load(other.env.config.url))!
+    // The other process signed in on the same instance: its token is one this fake knows.
+    const issued = await runLogin({
       config: env.config,
-      store: env.store,
-      log: env.log,
-      login: async (scope) =>
-        runLogin({
-          config: env.config,
-          metadata: await discover(env.config.url, env.fake.fetch),
-          scope,
-          announce: () => {},
-          open: browserStub(env.fake),
-        }),
+      metadata: await discover(env.config.url, env.fake.fetch),
+      scope: 'content',
+      announce: () => {},
+      open: browserStub(env.fake),
     })
-    const [serverSide, clientSide] = InMemoryTransport.createLinkedPair()
-    serveStdio(
-      () =>
-        createServer({
-          grantedScope: 'openid profile read',
-          onScopeChange: (listener) => tokens.onScopeChange(listener),
-          invoke: {
-            baseUrl: env.config.url,
-            tokens,
-            fetch: env.fake.fetch,
-            maxResultChars: 60_000,
-            mode: 'stdio',
-          },
-        }),
-      { transport: serverSide }
-    )
-    let notified = 0
-    const client = new Client(
-      { name: 'test', version: '1' },
-      {
-        versionNegotiation: { mode: 'auto' },
-        listChanged: { tools: { debounceMs: 0, onChanged: () => void notified++ } },
-      }
-    )
-    await client.connect(clientSide)
-    const names = async () => (await client.listTools()).tools.map((t) => t.name)
-    expect(await names()).not.toContain('join_ride_group')
-    await tokens.login('participate')
-    await new Promise((r) => setTimeout(r, 20))
-    expect(await names()).toContain('join_ride_group')
-    expect(await names()).not.toContain('create_ride')
-    expect(notified).toBeGreaterThan(0)
+    await env.store.save(env.config.url, issued.refreshToken, saved.scope)
+    expect((await client.callTool(join)).isError).toBeFalsy()
+    expect(asked).toEqual(['read'])
+  })
+
+  it('gives the command instead when there is no browser', async () => {
+    const { client, env, tokens, asked } = await connect({ noBrowser: true })
+    accept(env)
+    await tokens.login('read')
+    const result = await client.callTool(join)
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain('login --scope participate')
+    expect(asked).toEqual(['read'])
+    expect(env.fake.calls.some((c) => c.path.includes('/rides/'))).toBe(false)
   })
 })

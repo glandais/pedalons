@@ -1,8 +1,10 @@
 import { CLIENT_ID, type Config } from '../config.js'
 import type { Logger } from '../log.js'
 import type { TokenProvider } from '../tools/invoke.js'
+import { allows, closure, LADDER } from '../tools/scopes.js'
+import type { ToolScope } from '../tools/types.js'
 import { discover, type AuthServerMetadata } from './discovery.js'
-import { runLogin } from './login.js'
+import { LoginError, runLogin } from './login.js'
 import { OAuthError, postToken, revoke, type TokenSet } from './oauth.js'
 import type { CredentialStore } from './store.js'
 
@@ -16,6 +18,8 @@ export class NotSignedIn extends Error {
     super(message)
   }
 }
+
+const loginCommand = (scope: string) => `npx @glandais/pedalons-mcp login --scope ${scope}`
 
 export interface TokenManagerOptions {
   config: Config
@@ -33,8 +37,8 @@ export class TokenManager implements TokenProvider {
   private access: { token: string; expiresAt: number } | null = null
   private refreshing: Promise<string> | null = null
   private signingIn: Promise<string> | null = null
+  private signingInScope: string | null = null
   private grantedScope: string | null = null
-  private scopeListeners: Array<(scope: string) => void> = []
 
   constructor(private readonly options: TokenManagerOptions) {}
 
@@ -46,28 +50,40 @@ export class TokenManager implements TokenProvider {
     return (this.metadata ??= await discover(this.issuer, this.options.config.fetch))
   }
 
-  /** Called with the new scope string each time a sign-in is accepted (stdio lists the tools it covers). */
-  onScopeChange(listener: (scope: string) => void): void {
-    this.scopeListeners.push(listener)
-  }
-
   /** The scope string saved at sign-in, or null when nobody is signed in. */
   async storedScope(): Promise<string | null> {
     return this.grantedScope ?? (await this.options.store.load(this.issuer))?.scope ?? null
   }
 
-  async getAccessToken(): Promise<string> {
-    if (this.access && this.access.expiresAt - Date.now() > SKEW_MS) return this.access.token
+  /**
+   * A token that covers `needed`. When the sign-in does not, the person is asked for more in the
+   * browser: the wider access is only ever given on the consent screen of Pedalons.
+   */
+  async getAccessToken(needed?: ToolScope): Promise<string> {
+    const covers = (scope: string | null) => !needed || (scope !== null && allows(scope, needed))
+    if (this.access && this.access.expiresAt - Date.now() > SKEW_MS && covers(this.grantedScope))
+      return this.access.token
+    // The store, not the memory: `login --scope` may have run in another process meanwhile.
     const credential = await this.options.store.load(this.issuer)
-    if (!credential) return this.signInOnTheFly()
-    return this.refresh(credential.refreshToken)
+    if (credential && covers(credential.scope))
+      return this.refresh(credential.refreshToken, credential.scope)
+    if (credential && this.options.config.noBrowser)
+      throw new NotSignedIn(
+        `This tool needs the "${needed}" scope. Ask the person to run \`${loginCommand(needed!)}\`, then retry.`
+      )
+    const token = await this.signInOnTheFly(needed)
+    if (!covers(this.grantedScope))
+      throw new NotSignedIn(
+        `This tool needs the "${needed}" scope, which was not granted. Ask the person to run \`${loginCommand(needed!)}\`, then retry.`
+      )
+    return token
   }
 
   async refreshAfterUnauthorized(): Promise<string | null> {
     this.access = null
     try {
       const credential = await this.options.store.load(this.issuer)
-      return credential ? await this.refresh(credential.refreshToken) : null
+      return credential ? await this.refresh(credential.refreshToken, credential.scope) : null
     } catch {
       return null
     }
@@ -76,7 +92,7 @@ export class TokenManager implements TokenProvider {
   /** Browser flow from the CLI `login` command: waits for the person, saves the result. */
   async login(scope: string): Promise<{ scope: string; storage: 'keyring' | 'file' }> {
     const tokens = await (this.options.login ?? ((s) => this.browserLogin(s)))(scope)
-    const storage = await this.accept(tokens)
+    const storage = await this.replaceSignIn(tokens)
     return { scope: tokens.scope, storage }
   }
 
@@ -93,18 +109,49 @@ export class TokenManager implements TokenProvider {
     const storage = await this.options.store.save(this.issuer, tokens.refreshToken, tokens.scope)
     this.access = { token: tokens.accessToken, expiresAt: Date.now() + tokens.expiresIn * 1000 }
     this.grantedScope = tokens.scope
-    for (const listener of this.scopeListeners) listener(tokens.scope)
     return storage
   }
 
-  private signInOnTheFly(): Promise<string> {
-    this.signingIn ??= (async () => {
-      const tokens = await (this.options.login ?? ((s) => this.browserLogin(s)))(
-        this.options.defaultScope ?? 'read'
+  /** Saves a new sign-in, then ends the one it replaces: a narrower session would stay listed in the profile. */
+  private async replaceSignIn(tokens: TokenSet): Promise<'keyring' | 'file'> {
+    // A renewal under way would otherwise save the former sign-in over the new one.
+    await this.refreshing?.catch(() => {})
+    const former = await this.options.store.load(this.issuer)
+    const storage = await this.accept(tokens)
+    if (former && former.refreshToken !== tokens.refreshToken) {
+      try {
+        await revoke(
+          await this.getMetadata(),
+          former.refreshToken,
+          CLIENT_ID,
+          this.options.config.fetch
+        )
+      } catch {
+        // the new sign-in stands; the former one expires by itself
+      }
+    }
+    return storage
+  }
+
+  /** One browser flow at a time: concurrent calls wait for the same one. */
+  private signInOnTheFly(needed: ToolScope = 'read'): Promise<string> {
+    const wanted = [this.options.defaultScope ?? 'read', needed]
+    const scope = closure(wanted).at(-1) ?? LADDER[0]!
+    if (this.signingIn && !allows(this.signingInScope ?? '', needed))
+      return Promise.reject(
+        new NotSignedIn('A Pedalons sign-in is open in the browser. Finish it first, then retry.')
       )
-      await this.accept(tokens)
+    if (!this.signingIn) this.signingInScope = scope
+    this.signingIn ??= (async () => {
+      const tokens = await (this.options.login ?? ((s) => this.browserLogin(s)))(scope)
+      await this.replaceSignIn(tokens)
       return tokens.accessToken
-    })()
+    })().catch((error: unknown) => {
+      if (!(error instanceof LoginError)) throw error
+      throw new NotSignedIn(
+        `${error.message}. Do not retry unless the person asks for it: each try opens their browser.`
+      )
+    })
     const flow = this.signingIn
     flow.then(
       () => (this.signingIn = null),
@@ -113,7 +160,13 @@ export class TokenManager implements TokenProvider {
     let timer: NodeJS.Timeout
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(
-        () => reject(new NotSignedIn('Finish signing in to Pedalons in the browser, then retry.')),
+        () =>
+          reject(
+            new NotSignedIn(
+              `Finish signing in to Pedalons in the browser (access asked: ${scope}), then retry. ` +
+                `If no browser opened, run \`${loginCommand(scope)}\`.`
+            )
+          ),
         this.options.onTheFlyWaitMs ?? ON_THE_FLY_WAIT_MS
       )
     })
@@ -122,12 +175,12 @@ export class TokenManager implements TokenProvider {
   }
 
   /** Single-flight: concurrent callers share one renewal. */
-  private refresh(refreshToken: string): Promise<string> {
-    this.refreshing ??= this.doRefresh(refreshToken).finally(() => (this.refreshing = null))
+  private refresh(refreshToken: string, scope: string): Promise<string> {
+    this.refreshing ??= this.doRefresh(refreshToken, scope).finally(() => (this.refreshing = null))
     return this.refreshing
   }
 
-  private async doRefresh(refreshToken: string): Promise<string> {
+  private async doRefresh(refreshToken: string, scope: string): Promise<string> {
     const metadata = await this.getMetadata()
     const exchange = (token: string) =>
       postToken(
@@ -155,12 +208,13 @@ export class TokenManager implements TokenProvider {
       }
       try {
         tokens = await exchange(latest.refreshToken)
+        scope = latest.scope
       } catch {
         this.access = null
         throw new NotSignedIn('The Pedalons sign-in ended. Run `npx @glandais/pedalons-mcp login`.')
       }
     }
-    await this.accept({ ...tokens, scope: tokens.scope || this.grantedScope || '' })
+    await this.accept({ ...tokens, scope: tokens.scope || scope })
     return tokens.accessToken
   }
 

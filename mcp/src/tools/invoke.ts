@@ -2,11 +2,12 @@ import { VERSION } from '../version.js'
 import type { Logger } from '../log.js'
 import { describeFailure, readFailure } from './errors.js'
 import { shape } from './prune.js'
-import type { ToolDefinition } from './types.js'
+import type { ToolDefinition, ToolScope } from './types.js'
 
 /** What the invoker needs from the sign-in: a bearer token, and a fresh one after a 401. */
 export interface TokenProvider {
-  getAccessToken(): Promise<string>
+  /** `needed`: the scope of the tool about to run; stdio asks the person for it when it is missing. */
+  getAccessToken(needed?: ToolScope): Promise<string>
   /** Renews once after a 401; null when it cannot (the person has to sign in again). */
   refreshAfterUnauthorized(): Promise<string | null>
 }
@@ -135,9 +136,17 @@ export async function invokeTool(
   args: Record<string, unknown>,
   ctx: InvokeContext
 ): Promise<ToolResult> {
+  try {
+    // Before the token: asking for one may open the browser, not worth it for a call refused here.
+    buildUrl(tool, args, ctx.baseUrl)
+    buildBody(tool, args)
+  } catch (error) {
+    if (error instanceof InvalidArgument) return fail(error.message)
+    throw error
+  }
   let token: string
   try {
-    token = await ctx.tokens.getAccessToken()
+    token = await ctx.tokens.getAccessToken(tool.scope)
   } catch (error) {
     return fail(error instanceof Error ? error.message : 'Not signed in to Pedalons.')
   }

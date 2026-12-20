@@ -5,8 +5,8 @@ description: Plan a team ride in Pedalons - start from a ride template or a rece
 
 # Organise a ride
 
-Needs the `content` scope. If `create_ride` is missing or answers "insufficient scope", tell the person to
-sign in again with `npx @glandais/pedalons-mcp login --scope content` (or to reconnect the server, over HTTP).
+Needs the `content` scope. A call may open the browser to ask the person for it. If it answers that
+the scope is missing, tell them to sign in again with `npx @glandais/pedalons-mcp login --scope content` (or to reconnect the server, over HTTP).
 
 1. Find the team with `list_teams`. Never guess a `teamSlug`; if the person belongs to several teams, ask which.
 2. Pick a starting point. Prefer a ride template: `list_ride_templates`, then `get_ride_template` for its groups and

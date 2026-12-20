@@ -27,7 +27,10 @@ Décisions à ne pas défaire : la page ne décrit que ce qui existe (le paquet 
 
 **Première publication npm** (2026-12-20) : `@glandais/pedalons-mcp` `0.1.0`, publié à la main (`npm publish --access public --provenance=false`, la provenance ne se générant qu'en CI), après le déploiement en production du client `pedalons:mcp` (`21.25.0`). Trusted Publisher déclaré sur npmjs.com par le propriétaire (dépôt `glandais/pedalons`, workflow `mcp-release.yml`). Vérifié depuis le registre, dans un dossier vide : `npx`, connexion sur `https://www.pedalons.fr`, 18 outils en `read`, `list_teams` sur de vraies données. **Jamais de tag `mcp.0.1.0`** : la version existe déjà, la CI échouerait.
 
+**Portée demandée à la volée en local** (2026-12-20, paquet `0.1.1`, pas encore publié) : en stdio, les 41 outils sont listés quelle que soit la portée accordée ; l'appel qui en demande plus ouvre le navigateur sur l'écran d'accord (`TokenManager.getAccessToken(needed)`), puis s'exécute. L'ancienne session, plus étroite, est révoquée une fois la nouvelle enregistrée. Une connexion élargie par `login --scope` dans un autre processus est reprise sans redémarrage. **À ne pas défaire** : les arguments sont validés avant de demander un jeton (sinon un appel refusé ouvre le navigateur) ; après un refus, le message dit à l'assistant de ne pas insister ; sans navigateur (`PEDALONS_MCP_NO_BROWSER`), l'outil répond avec la commande à lancer. Tests : `server.test.ts`, `auth.test.ts`.
+
 ## Reste à faire
 
+- **Publier `0.1.1`** par le tag `mcp.0.1.1` (premier essai du workflow), après l'essai de l'élargissement avec un vrai client (Claude Code, Claude Desktop).
 - **Le paquet local dans la page d'aide** : une section sur `npx @glandais/pedalons-mcp` (Node 22, `login --scope`, `logout`, le client intégré « Pédalons MCP ») ; le texte écrit d'abord se retrouve par `git show 74d11fae8:frontend/src/pages/help/unpublished/ai-assistants.fr.md`.
 - Le build Docker n'a pas de CI.

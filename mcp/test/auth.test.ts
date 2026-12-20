@@ -245,6 +245,27 @@ describe('token manager', () => {
     await expect(tokens.getAccessToken()).rejects.toThrow(/Finish signing in/)
   })
 
+  it('keeps the sign-in and says not to insist when the person refuses a wider scope', async () => {
+    const env = await makeEnv()
+    await (await manager(env)).login('read')
+    const before = await env.store.load(env.config.url)
+    const tokens = await manager(env, {
+      login: () => Promise.reject(new LoginError('Sign-in refused by Pedalons (access_denied)')),
+    })
+    await expect(tokens.getAccessToken('content')).rejects.toThrow(/access_denied.*Do not retry/)
+    expect(await env.store.load(env.config.url)).toEqual(before)
+    expect(await tokens.getAccessToken('read')).toMatch(/^at-/)
+  })
+
+  it('does not take a narrower sign-in under way for the one it needs', async () => {
+    const env = await makeEnv()
+    const tokens = await manager(env, { login: () => new Promise(() => {}), onTheFlyWaitMs: 20 })
+    const first = tokens.getAccessToken('read').catch((e: Error) => e.message)
+    await new Promise((r) => setTimeout(r, 5))
+    await expect(tokens.getAccessToken('content')).rejects.toThrow(/Finish it first/)
+    expect(await first).toContain('access asked: read')
+  })
+
   it('logout revokes the refresh token and forgets it', async () => {
     const env = await makeEnv()
     const tokens = await manager(env)

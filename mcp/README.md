@@ -15,7 +15,9 @@ Two ways to run it: a local process an assistant launches over stdio (`npx`), an
 { "mcpServers": { "pedalons": { "command": "npx", "args": ["-y", "@glandais/pedalons-mcp"] } } }
 ```
 
-The first tool call opens your browser to sign in (Pedalons MCP asks for your consent each time). To do it ahead:
+The first tool call opens your browser to sign in (Pedalons MCP asks for your consent each time). Access starts at
+`read`; a tool that needs more opens the browser again to ask you for it, and nothing changes if you refuse.
+To do it ahead:
 
 ```
 npx @glandais/pedalons-mcp login            # read access (default)
@@ -76,7 +78,7 @@ Windows). The access token stays in memory.
 | Variable | Meaning |
 |---|---|
 | `PEDALONS_URL` | instance, default `https://www.pedalons.fr` (http only for localhost) |
-| `PEDALONS_MCP_NO_BROWSER=1` | print the sign-in URL, do not open it |
+| `PEDALONS_MCP_NO_BROWSER=1` | print the sign-in URL, do not open it; a tool that needs a wider scope answers with the `login` command to run |
 | `PEDALONS_MCP_NO_KEYRING=1` | always use the file |
 | `PEDALONS_MCP_CONFIG_DIR` | where `credentials.json` goes |
 | `MCP_MAX_RESULT_CHARS` | tool answers over this size (default 60000) are refused with a hint |
@@ -84,8 +86,8 @@ Windows). The access token stays in memory.
 
 ## Tools
 
-41 tools: 18 `read`, 8 `participate`, 15 `content` (in stdio, only those the granted scope covers are listed; over HTTP
-all are listed and a missing scope is asked for with a `403 insufficient_scope`). Writes that replace
+41 tools: 18 `read`, 8 `participate`, 15 `content` (all are listed; a missing scope is asked for by the call
+that needs it: in the browser over stdio, with a `403 insufficient_scope` over HTTP). Writes that replace
 something (`update_ride`, `update_trip`, `update_post`, `set_ride_status`) carry `destructiveHint: true`.
 Not offered: file uploads, GPX/FIT downloads, deletions, team administration, account management.
 

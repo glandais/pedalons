@@ -80,7 +80,7 @@ describe.skipIf(!existsSync(bin))('dist/cli.js', () => {
       { versionNegotiation: { mode: 'auto' } }
     )
     await client.connect(new StdioClientTransport({ command: 'node', args: [bin], env: env() }))
-    expect((await client.listTools()).tools).toHaveLength(18)
+    expect((await client.listTools()).tools).toHaveLength(TOOLS.length)
     const result = await client.callTool({
       name: 'get_ride',
       arguments: { teamSlug: 't', rideSlug: 'dimanche' },

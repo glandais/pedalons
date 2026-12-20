@@ -4,7 +4,6 @@ import { TOOLS } from '../src/generated/tools.js'
 import { createApp } from '../src/http/app.js'
 import { TokenVerifier } from '../src/http/verifier.js'
 import { createLogger } from '../src/log.js'
-import { toolsFor } from '../src/server.js'
 import { makeEnv } from './fake/helpers.js'
 import { RESOURCE, makeKey, mint } from './fake/keys.js'
 
@@ -115,15 +114,6 @@ describe('the write tools', () => {
     expect(Object.keys(tool('update_ride').inputSchema.shape)).toEqual(
       expect.arrayContaining(['teamSlug', 'rideSlug', 'expectedVersion'])
     )
-  })
-
-  it('is hidden on stdio unless the granted scope covers it', () => {
-    const names = (scope: string) => toolsFor(scope, TOOLS).map((t) => t.name)
-    expect(names('openid profile read')).not.toContain('join_ride_group')
-    expect(names('openid profile participate')).toContain('join_ride_group')
-    expect(names('openid profile participate')).not.toContain('create_ride')
-    expect(names('openid profile content')).toContain('create_ride')
-    expect(names('openid profile content')).toHaveLength(TOOLS.length)
   })
 
   it('sends the flattened body of update_ride and relays a version conflict as a hint', async () => {
