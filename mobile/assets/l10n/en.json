@@ -2720,6 +2720,7 @@
       "GROUP_FULL": "This group is full",
       "INCOMPATIBLE_VISIBILITY": "Incompatible visibilities: a “Team only” route cannot be used by a ride or a trip visible outside the team",
       "RIDE_PAST": "This ride is over: registration is closed",
+      "TRIP_FINISHED": "This trip is over: registration is closed",
       "INTERNAL_ERROR": "Internal server error",
       "INVALID_CREDENTIALS": "Invalid email address or password",
       "LOGIN_RATE_LIMITED": "Too many wrong passwords for this address. Try again in a quarter of an hour, or sign in with a code sent by email.",
