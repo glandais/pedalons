@@ -1218,7 +1218,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'save_retouched_route',
     title: 'Save a retouched route',
     description:
-      'Saves one proposal of retouch_route as a NEW route of the team, a variant of the original route, which stays unchanged. Pass in retouch exactly the arguments given to retouch_route (without teamSlug and routeSlug), the fingerprint of the chosen candidate, and a name. The other rules are those of save_generated_route: ROUTE_PROPOSAL_CHANGED, one planner save counted, visibility default, asking first, timeout.',
+      'Saves one proposal of retouch_route as a NEW route of the team, a variant of the original route, which stays unchanged. Pass in retouch exactly the arguments given to retouch_route (without teamSlug and routeSlug), the fingerprint of the chosen candidate, and a name. The other rules are those of save_generated_route: ROUTE_PROPOSAL_CHANGED, one planner save counted, asking first, timeout. visibility defaults to TEAM in a private team and when the original route is TEAM, PUBLIC_UNLISTED otherwise; give PUBLIC only on explicit request.',
     operationId: 'saveRetouchedRoute',
     scope: 'content',
     method: 'POST',

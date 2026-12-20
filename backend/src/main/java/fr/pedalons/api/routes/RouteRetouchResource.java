@@ -158,9 +158,9 @@ public class RouteRetouchResource {
               + " the night, a new engine, an unpaved share searched for in limited time). The save"
               + " counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403,"
               + " scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private"
-              + " team and PUBLIC_UNLISTED otherwise. The route is a variant of the original, which"
-              + " is left unchanged. Same rights as createRoute; the failures of retouchRoute"
-              + " apply.")
+              + " team or when the original is TEAM, and PUBLIC_UNLISTED otherwise. The route is a"
+              + " variant of the original, which is left unchanged. Same rights as createRoute; the"
+              + " failures of retouchRoute apply.")
   @APIResponses({
     @APIResponse(
         responseCode = "201",

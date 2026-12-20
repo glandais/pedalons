@@ -831,6 +831,30 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
   }
 
   @Test
+  void aVariantOfATeamOnlyRouteStaysTeamOnlyByDefaultInAPublicTeam() {
+    seeder.sql("update teams set visibility = 'PUBLIC' where id = ?1", team1.getId());
+    seeder.sql("update team_entities set visibility = 'TEAM' where id = ?1", route.route().getId());
+    Map<String, Object> retouch = resize(originalKm() * 1.2);
+    JsonNode proposal = firstProposal(retouch);
+    saveIn(team1Slug, USER2, routeSlug, saveBody(retouch, proposal.get("fingerprint").asString()))
+        .statusCode(201)
+        .body("visibility", equalTo("TEAM"));
+  }
+
+  @Test
+  void aVariantOfAPublishedRouteTakesTheTeamsDefault() {
+    seeder.sql("update teams set visibility = 'PUBLIC' where id = ?1", team1.getId());
+    seeder.sql(
+        "update team_entities set visibility = 'PUBLIC_UNLISTED' where id = ?1",
+        route.route().getId());
+    Map<String, Object> retouch = resize(originalKm() * 1.2);
+    JsonNode proposal = firstProposal(retouch);
+    saveIn(team1Slug, USER2, routeSlug, saveBody(retouch, proposal.get("fingerprint").asString()))
+        .statusCode(201)
+        .body("visibility", equalTo("PUBLIC_UNLISTED"));
+  }
+
+  @Test
   void aProposalThatChangedIsRefusedAndNothingIsStored() {
     Map<String, Object> retouch = resize(originalKm() * 1.2);
     JsonNode proposal = firstProposal(retouch);

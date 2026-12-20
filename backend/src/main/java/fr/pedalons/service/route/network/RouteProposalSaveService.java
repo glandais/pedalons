@@ -68,7 +68,7 @@ public class RouteProposalSaveService {
             request.name(),
             new MediaDto("", null),
             surface,
-            visibility(teamSlug, request.visibility()),
+            visibility(teamSlug, request.visibility(), null),
             points(chosen.polyline()),
             null,
             null,
@@ -88,7 +88,7 @@ public class RouteProposalSaveService {
         QuarkusTransaction.requiringNew()
             .call(() -> {
               var route = routeService.findBySlug(team, routeSlug);
-              return new Source(route.getSlug(), route.getSurfaceType());
+              return new Source(route.getSlug(), route.getSurfaceType(), route.getVisibility());
             });
     RouteRetouchResponse answer = retouchService.retouch(teamSlug, routeSlug, request.retouch());
     RetouchedRouteDto chosen =
@@ -106,7 +106,7 @@ public class RouteProposalSaveService {
             request.name(),
             new MediaDto("", null),
             surface,
-            visibility(teamSlug, request.visibility()),
+            visibility(teamSlug, request.visibility(), source.visibility()),
             points(chosen.polyline()),
             null,
             null,
@@ -118,17 +118,26 @@ public class RouteProposalSaveService {
         null);
   }
 
-  private record Source(String slug, @Nullable SurfaceType surface) {}
+  private record Source(
+      String slug, @Nullable SurfaceType surface, @Nullable Visibility visibility) {}
 
   private ConflictException changed(String teamSlug) {
     LOG.warnf("Route proposal no longer among the proposals again computed (team %s)", teamSlug);
     return new ConflictException(ErrorCode.ROUTE_PROPOSAL_CHANGED);
   }
 
-  /** The rule of the ride sheet: never PUBLIC by default. */
-  private Visibility visibility(String teamSlug, @Nullable Visibility asked) {
+  /**
+   * The rule of the ride sheet: never PUBLIC by default. A variant of a route kept for the team
+   * stays for the team: its track is mostly the source's, so it must not become readable by link
+   * (the person saving through an agent sees no form that shows the visibility).
+   */
+  private Visibility visibility(
+      String teamSlug, @Nullable Visibility asked, @Nullable Visibility source) {
     if (asked != null) {
       return asked;
+    }
+    if (source == Visibility.TEAM) {
+      return Visibility.TEAM;
     }
     return teamService.getTeam(teamSlug).getVisibility() == Visibility.TEAM
         ? Visibility.TEAM
