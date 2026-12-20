@@ -222,8 +222,8 @@ export function MarkdownDisplay({
               <Code
                 block
                 // Dark in both themes, so the text is light in both: the theme's own text colour was
-                // black on it in the light one. Same pair as the editor's (tiptap.css).
-                bg="var(--mantine-color-dark-7)"
+                // black on it in the light one. One shade under the dark page, or the block would vanish there.
+                bg="var(--mantine-color-dark-8)"
                 c="var(--mantine-color-gray-1)"
                 p="md"
                 fz="sm"
