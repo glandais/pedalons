@@ -146,7 +146,8 @@ function normaliseCarryField(label, where, to, raw) {
     wallTime: field.wallTime === true,
     onlyWhen: field.onlyWhen ?? null,
     clear: field.clear !== false && to !== 'media.assets',
-    description: typeof field.description === 'string' ? field.description.replace(/\s+/g, ' ').trim() : null,
+    description:
+      typeof field.description === 'string' ? field.description.replace(/\s+/g, ' ').trim() : null,
   }
 }
 
@@ -243,7 +244,12 @@ function buildLinks(entry, label, routes) {
         ),
       })
     } else if (raw.route) {
-      links.push({ at: raw.at, by: null, ...from, kinds: { '': linkTarget(routes, raw.route, label) } })
+      links.push({
+        at: raw.at,
+        by: null,
+        ...from,
+        kinds: { '': linkTarget(routes, raw.route, label) },
+      })
     } else fail(label, 'links needs route or routes')
   }
   return links
