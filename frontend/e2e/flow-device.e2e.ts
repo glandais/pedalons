@@ -228,6 +228,15 @@ test("the Karoo's fallback QR opens the Hammerhead step alone, and a Garmin neve
   await page.goto('/karoo/hammerhead')
   await expect(heading(page, DEVICE_PAGE.hammerhead)).toBeVisible()
   await expect(heading(page, DEVICE_PAGE.confirm)).toHaveCount(0)
+  // « Karoo autorisé » only once a Karoo is paired (docs/LEDGER_*.md MOB-285).
+  const authorized = page
+    .getByRole('main')
+    .getByText('Karoo autorisé sur votre compte.', { exact: true })
+  await expect(authorized).toHaveCount(0)
+  await pairDevice(rider, 'karoo')
+  await page.reload()
+  await expect(heading(page, DEVICE_PAGE.hammerhead)).toBeVisible()
+  await expect(authorized).toBeVisible()
 
   // A Garmin pairs and stops there: Hammerhead is the Karoo's.
   const flow = await startDeviceFlow('garmin')
