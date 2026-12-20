@@ -142,6 +142,12 @@ export const HELP_PAGES = [
     section: 'account',
     slugs: { fr: 'applications-externes', en: 'external-applications' },
   },
+  {
+    // The local MCP package for AI assistants (docs/LEDGER_*.md MCP-5).
+    id: 'ai-assistants',
+    section: 'account',
+    slugs: { fr: 'assistants-ia', en: 'ai-assistants' },
+  },
 ] as const satisfies readonly {
   id: string
   section: HelpSection

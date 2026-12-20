@@ -1252,6 +1252,8 @@
   "help.pages.add-route.title": "Add a route",
   "help.pages.ads.summary": "An approximate sector, messages relayed by e-mail.",
   "help.pages.ads.title": "Post an ad or answer one",
+  "help.pages.ai-assistants.summary": "Read your rides and act on your behalf from an AI assistant, remove the access.",
+  "help.pages.ai-assistants.title": "Connect an AI assistant",
   "help.pages.calendar.summary": "Upcoming rides and trips, and their iCal feed.",
   "help.pages.calendar.title": "Follow the calendar and subscribe to it",
   "help.pages.create-ride.summary": "The ride sheet: groups, routes, start, draft, publication.",

@@ -1275,6 +1275,8 @@
   "help.pages.add-route.title": "Ajouter un parcours",
   "help.pages.ads.summary": "Un secteur approximatif, des messages relayés par e-mail.",
   "help.pages.ads.title": "Publier une annonce ou y répondre",
+  "help.pages.ai-assistants.summary": "Lire vos sorties et agir en votre nom depuis un assistant IA, retirer l'accès.",
+  "help.pages.ai-assistants.title": "Brancher un assistant IA",
   "help.pages.calendar.summary": "Les sorties et voyages à venir, et leur flux iCal.",
   "help.pages.calendar.title": "Suivre l'agenda et s'abonner au calendrier",
   "help.pages.create-ride.summary": "La feuille de sortie : groupes, parcours, départ, brouillon, publication.",

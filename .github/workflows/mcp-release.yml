@@ -1,0 +1,53 @@
+name: MCP Release
+
+# Publishes @glandais/pedalons-mcp to npm. Tag `mcp.X.Y.Z` must equal the version in mcp/package.json.
+# Trusted Publishing (OIDC): no NPM_TOKEN. The first publication of the name and the declaration of the
+# trusted publisher on npmjs.com are done outside the repository (ledger MCP-5).
+on:
+  push:
+    tags: ['mcp.*']
+
+jobs:
+  publish:
+    name: Test and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tag matches package.json
+        run: |
+          TAG="${GITHUB_REF_NAME#mcp.}"
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match mcp/package.json version $VERSION"
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: mcp/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Generated files are up to date
+        run: |
+          pnpm run generate
+          git diff --exit-code -- src/generated
+
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+
+      - name: Publish
+        run: npm publish --provenance --access public

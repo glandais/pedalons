@@ -4,10 +4,10 @@ MCP server for [Pedalons](https://pedalons.fr), the cycling team platform: read 
 of the teams you belong to from an AI assistant. It holds no data: each tool call is one call to the Pedalons API,
 with your own sign-in.
 
-State: lots 1 to 4 of the plan in `docs/plans/2026-12-20-serveur-mcp.md` (ledger `MCP-1` to `MCP-4`): 18 read
-tools, 8 `participate` tools (join, leave, comment) and 13 `content` tools (rides, trips, posts, generator
-proposals), over stdio and over HTTP (`serve`). In stdio only the tools covered by the granted scope are listed.
-Creating or editing a route is not possible yet (the generator only proposes). The six skills (`skills/`) are served by the `io.modelcontextprotocol/skills` extension over stdio and HTTP.
+Two ways to run it: a local process an assistant launches over stdio (`npx`), and a stateless HTTP endpoint
+(`serve`, the container image). Tools are listed below; six skills (`skills/`) are served by the
+`io.modelcontextprotocol/skills` extension. Creating or editing a route is not possible yet (the generator only
+proposes: finish on the site).
 
 ## Use
 
@@ -55,6 +55,14 @@ and this server, so the person's own rights apply, nothing more).
 The journal (stdout, one JSON line per request) carries method, path, status, duration, MCP method, tool name,
 API status and error code, protocol era and `client_id`: never a token, a person's id or an argument.
 
+### Claude Desktop, Claude Code, Inspector
+
+- Claude Desktop: add the JSON block above to `claude_desktop_config.json`, then restart.
+- Claude Code: `claude mcp add pedalons -- npx -y @glandais/pedalons-mcp`.
+- Inspector: `npx @modelcontextprotocol/inspector npx -y @glandais/pedalons-mcp`.
+
+Needs Node 22 or later. `--url <instance>` (or `PEDALONS_URL`) points at another instance; `--help` lists the commands.
+
 ## Where the token lives
 
 The refresh token goes to the system keyring (`@napi-rs/keyring`). Without one (Linux without a Secret Service,
@@ -75,6 +83,11 @@ Windows). The access token stays in memory.
 
 ## Tools
 
+39 tools: 18 `read`, 8 `participate`, 13 `content` (in stdio, only those the granted scope covers are listed; over HTTP
+all are listed and a missing scope is asked for with a `403 insufficient_scope`). Writes that replace
+something (`update_ride`, `update_trip`, `update_post`, `set_ride_status`) carry `destructiveHint: true`.
+Not offered: file uploads, GPX/FIT downloads, deletions, team administration, account management.
+
 Listed in `tools.yaml` (the allow-list: operation, name, description, what to hide or prune). The table
 `src/generated/tools.ts` is generated from it and from `contracts/openapi.json`; an operation whose
 `x-oauth-scope` is not `read`, `participate` or `content` is refused.
@@ -88,3 +101,26 @@ pnpm check        # install, generate, format, lint, typecheck, build, test
 ```
 
 Generated files are committed; CI fails on a stale table.
+
+## Docker image
+
+`./build.sh mcp` at the repository root builds `pedalons-mcp:<ENV_NAME>` from `mcp/Dockerfile` (context `mcp/`).
+The container runs `node dist/cli.js serve` on port 8080 as the `node` user, writes nothing to disk (it can run
+`read_only`) and answers `GET /healthz`. Deployment (service, hostname, `PEDALONS_OAUTH_RESOURCES`) is ledger `OPS-93`.
+
+## Publishing
+
+Tag `mcp.X.Y.Z` (equal to `version` in `package.json`) runs `.github/workflows/mcp-release.yml`: generate check,
+typecheck, build, test, then `npm publish --provenance` by Trusted Publishing (no npm token). The first publication
+of the package name and the declaration of the trusted publisher are done by hand on npmjs.com.
+
+## Security
+
+The access token is a JWT whose `aud` names both the API and this endpoint (`PEDALONS_OAUTH_RESOURCES`); the endpoint
+checks it and forwards that same token to the API, so a person's own rights apply and nothing more. Nothing is
+stored on the server; logs never carry a token, a person's id or an argument. The local package asks no `resource`:
+its token is worth nothing on a remote MCP server.
+
+## License
+
+PolyForm Noncommercial 1.0.0.

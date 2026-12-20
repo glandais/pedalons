@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# What to build: all (default) | frontend | backend
+# What to build: all (default) | frontend | backend | mcp
+# `mcp` is built on its own until OPS-93 adds the service to the stack: `all` leaves it out.
 # ENV_FILE picks another env file than ./.env — its ENV_NAME becomes the image tag (scripts/e2e.sh
 # builds the tribly-e2e images this way).
 TARGET="${1:-all}"
 case "$TARGET" in
-  all | frontend | backend) ;;
+  all | frontend | backend | mcp) ;;
   *)
-    echo "Usage: $0 [all|frontend|backend]" >&2
+    echo "Usage: $0 [all|frontend|backend|mcp]" >&2
     exit 1
     ;;
 esac
@@ -70,6 +71,11 @@ build_frontend() {
   rm -rf src/assets/legal
 }
 
+build_mcp() {
+  cd "$ROOT/mcp"
+  docker build --progress=plain -t "pedalons-mcp:$ENV_NAME" ${COMMIT_TAG:+-t "pedalons-mcp:$COMMIT_TAG"} .
+}
+
 # A partial build leaves the other image as it was: its latest build is what this commit runs with, so
 # it gets this commit's tag too, and deploy.sh finds both.
 carry_over() {
@@ -80,7 +86,7 @@ carry_over() {
   docker tag "$image:$ENV_NAME" "$image:$COMMIT_TAG"
 }
 
-if [ "$TARGET" != "backend" ]; then
+if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
   require_help_captures
 fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "backend" ]; then
@@ -89,8 +95,11 @@ fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
   build_frontend
 fi
+if [ "$TARGET" = "mcp" ]; then
+  build_mcp
+fi
 if [ "$TARGET" != "all" ]; then
-  for image in backend frontend; do
+  for image in backend frontend mcp; do
     [ "$image" = "$TARGET" ] || carry_over "$image"
   done
 fi
