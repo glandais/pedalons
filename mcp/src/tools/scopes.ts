@@ -21,3 +21,19 @@ export function allows(granted: string | readonly string[], needed: ToolScope): 
 export function isLadderScope(value: string): value is ToolScope {
   return (LADDER as readonly string[]).includes(value)
 }
+
+/**
+ * The challenge of a tool the token does not cover: the complete scope set to ask (identity
+ * scopes plus the ladder up to the tool's), for clients that do not unite scopes themselves.
+ * Undefined when there is no verified token (stdio) or the token already covers the tool.
+ */
+export function challengeFor(
+  needed: ToolScope,
+  tokenScopes: readonly string[] | undefined
+): { scopes: [string, ...string[]]; errorDescription: string } | undefined {
+  if (!tokenScopes || allows(tokenScopes, needed)) return undefined
+  return {
+    scopes: ['openid', 'profile', ...LADDER.slice(0, LADDER.indexOf(needed) + 1)],
+    errorDescription: `This tool needs the ${needed} scope`,
+  }
+}

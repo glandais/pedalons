@@ -3,11 +3,12 @@ import { existsSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { fileURLToPath } from 'node:url'
-import { Client } from '@modelcontextprotocol/client'
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { FakePedalons } from './fake/pedalons.js'
 import { tempDir } from './fake/helpers.js'
+import { RESOURCE, makeKey, mint } from './fake/keys.js'
 
 // Runs the built binary (`pnpm build` first; CI builds before testing), against a fake Pedalons on a real socket.
 const bin = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
@@ -91,5 +92,58 @@ describe.skipIf(!existsSync(bin))('dist/cli.js', () => {
     await new Promise((resolve) => status.on('close', resolve))
     expect(out).toContain('Person: Léa Test')
     expect(out).not.toMatch(/rt-|at-/)
+  })
+
+  it('serves the stateless HTTP endpoint: 401, then the tools with a token for the resource', async () => {
+    const key = await makeKey('k1')
+    fake.extraRoutes.set('GET /api/oauth/jwks', () => Response.json({ keys: [key.jwk] }))
+    const token = await mint({ key, issuer: url })
+    fake.trust(token)
+    const child = spawn('node', [bin, 'serve'], {
+      env: { ...env(), PEDALONS_MCP_RESOURCE: RESOURCE, PORT: '0', HOST: '127.0.0.1' },
+    })
+    try {
+      const port = await new Promise<number>((resolve, reject) => {
+        let out = ''
+        child.stdout.on('data', (chunk: Buffer) => {
+          out += chunk.toString()
+          const match = /"event":"listening","port":(\d+)/.exec(out)
+          if (match) resolve(Number(match[1]))
+        })
+        child.on('close', () => reject(new Error(`serve exited early: ${out}`)))
+      })
+      const target = `http://127.0.0.1:${port}/mcp`
+      const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} })
+      const headers = {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      }
+      const refused = await fetch(target, { method: 'POST', headers, body })
+      expect(refused.status).toBe(401)
+      expect(refused.headers.get('www-authenticate')).toContain('resource_metadata=')
+
+      const client = new Client(
+        { name: 'dry-run', version: '1' },
+        { versionNegotiation: { mode: 'auto' } }
+      )
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(target), {
+          requestInit: { headers: { Authorization: `Bearer ${token}` } },
+        })
+      )
+      expect((await client.listTools()).tools).toHaveLength(18)
+      const result = await client.callTool({
+        name: 'get_ride',
+        arguments: { teamSlug: 't', rideSlug: 'dimanche' },
+      })
+      expect(result.isError).toBeFalsy()
+      await client.close()
+
+      const closed = new Promise<number | null>((resolve) => child.on('close', resolve))
+      child.kill('SIGTERM')
+      expect(await closed).toBe(0)
+    } finally {
+      child.kill('SIGKILL')
+    }
   })
 })

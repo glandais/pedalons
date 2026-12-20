@@ -24,6 +24,35 @@ npx @glandais/pedalons-mcp logout           # revoke and forget
 
 Scopes are a ladder: `read` < `participate` < `content`; asking for one grants the ones below.
 
+## Remote endpoint: `pedalons-mcp serve`
+
+A stateless Streamable HTTP server (specifications `2026-07-28` and `2025-11-25`) for clients that connect
+to a URL instead of launching a process. It stores nothing: every request carries a bearer token, which is
+verified (RS256, `typ` `at+jwt`, `iss`, and `aud` containing `PEDALONS_MCP_RESOURCE` to the byte) against the
+keys of the instance, then forwarded to the Pedalons API as that same token (the audience names both the API
+and this server, so the person's own rights apply, nothing more).
+
+- `POST <resource path>` (`/mcp`): the protocol. `401` with `WWW-Authenticate: Bearer resource_metadata=...`
+  without a valid token; `403 insufficient_scope` naming the full scope set when a tool needs more than the
+  token holds (every tool is listed, so a client can ask for more).
+- `GET /.well-known/oauth-protected-resource[/mcp]`: RFC 9728 metadata, pointing at the instance as the
+  authorization server. `GET /healthz`: `{"status":"ok"}`.
+- An API `401` in the middle of a call cannot become an HTTP `401` (the response is under way): the tool
+  answers that access was revoked.
+
+| Variable | Meaning |
+|---|---|
+| `PEDALONS_URL` | the instance (issuer), required |
+| `PEDALONS_MCP_RESOURCE` | this endpoint's URL, `https://mcp.pedalons.fr/mcp`; must equal an entry of the instance's `PEDALONS_OAUTH_RESOURCES` |
+| `PORT`, `HOST` | `8080`, `0.0.0.0` |
+| `MCP_CORS_ORIGINS` | `*` (default, bearer only, no cookie) or a comma-separated list |
+| `MCP_MAX_BODY_BYTES` | request bodies over this size (default 1048576) are refused with 413 |
+| `MCP_API_TIMEOUT_MS` | overrides the per-tool timeout towards the API |
+| `PEDALONS_API_URL` | optional internal address of the API; `Host` and `X-Forwarded-Host` stay those of `PEDALONS_URL` |
+
+The journal (stdout, one JSON line per request) carries method, path, status, duration, MCP method, tool name,
+API status and error code, protocol era and `client_id`: never a token, a person's id or an argument.
+
 ## Where the token lives
 
 The refresh token goes to the system keyring (`@napi-rs/keyring`). Without one (Linux without a Secret Service,

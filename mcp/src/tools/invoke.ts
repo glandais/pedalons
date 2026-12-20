@@ -19,6 +19,8 @@ export interface InvokeContext {
   timeoutMsOverride?: number | null
   log?: Logger
   mode?: 'stdio' | 'http'
+  /** Added to every API request (Host and X-Forwarded-Host when the API is reached by an internal address). */
+  headers?: Record<string, string>
 }
 
 export interface ToolResult {
@@ -74,6 +76,7 @@ async function send(
 ): Promise<Response> {
   const body = buildBody(tool, args)
   const headers: Record<string, string> = {
+    ...ctx.headers,
     Authorization: `Bearer ${token}`,
     Accept: 'application/json',
     'User-Agent': `pedalons-mcp/${VERSION}`,

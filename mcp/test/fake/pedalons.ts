@@ -123,6 +123,11 @@ export class FakePedalons {
     })
   }
 
+  /** Lets the API accept a token that was not issued by the token endpoint (a minted JWT). */
+  trust(token: string): void {
+    this.accessTokens.add(token)
+  }
+
   /** Makes every access token handed out so far fail with 401. */
   expireAccessTokens(): void {
     this.accessTokens.clear()

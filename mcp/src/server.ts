@@ -2,22 +2,28 @@ import { McpServer } from '@modelcontextprotocol/server'
 import { TOOLS } from './generated/tools.js'
 import { VERSION } from './version.js'
 import { invokeTool, type InvokeContext } from './tools/invoke.js'
-import { allows } from './tools/scopes.js'
+import { allows, challengeFor } from './tools/scopes.js'
 import type { ToolDefinition } from './tools/types.js'
 
 export interface ServerOptions {
   invoke: InvokeContext
-  /** Scope string the person granted: the tools it does not cover are not listed. */
-  grantedScope: string
+  /**
+   * stdio: the scope string the person granted, the tools it does not cover are not listed.
+   * HTTP: leave it out, every tool is listed and a call the token does not cover is challenged
+   * (403 insufficient_scope), which is how a client learns it can ask for more.
+   */
+  grantedScope?: string
   tools?: readonly ToolDefinition[]
 }
 
 /** The tools a granted scope covers (the ladder is closed upwards). */
 export function toolsFor(
-  grantedScope: string,
+  grantedScope: string | undefined,
   tools: readonly ToolDefinition[] = TOOLS
 ): ToolDefinition[] {
-  return tools.filter((tool) => allows(grantedScope, tool.scope))
+  return grantedScope === undefined
+    ? [...tools]
+    : tools.filter((tool) => allows(grantedScope, tool.scope))
 }
 
 export function createServer(options: ServerOptions): McpServer {
@@ -30,6 +36,8 @@ export function createServer(options: ServerOptions): McpServer {
         description: tool.description,
         inputSchema: tool.inputSchema,
         annotations: tool.annotations,
+        // Only when the request carries a verified token (HTTP); stdio never has one.
+        scopeChallenge: ({ authInfo }) => challengeFor(tool.scope, authInfo?.scopes),
       },
       async (args: Record<string, unknown>) => {
         const result = await invokeTool(tool, args, options.invoke)

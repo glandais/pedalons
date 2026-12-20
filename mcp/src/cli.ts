@@ -3,7 +3,8 @@ import { parseArgs } from 'node:util'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { CredentialStore } from './auth/store.js'
 import { TokenManager } from './auth/tokens.js'
-import { ConfigError, loadConfig } from './config.js'
+import { ConfigError, loadConfig, loadServeConfig } from './config.js'
+import { startServer } from './http/serve.js'
 import { createLogger } from './log.js'
 import { createServer } from './server.js'
 import { allows, isLadderScope } from './tools/scopes.js'
@@ -15,11 +16,14 @@ Usage:
   pedalons-mcp [--scope read|participate|content] [--url <url>]   stdio server (default)
   pedalons-mcp login [--scope read|participate|content]            sign in with the browser
   pedalons-mcp logout                                              revoke and forget the sign-in
+  pedalons-mcp serve                                               stateless Streamable HTTP endpoint
   pedalons-mcp status                                              who is signed in, with which scope
   pedalons-mcp --version | --help
 
 Environment: PEDALONS_URL (default https://pedalons.fr), PEDALONS_MCP_NO_BROWSER=1,
 PEDALONS_MCP_NO_KEYRING=1, PEDALONS_MCP_CONFIG_DIR, MCP_MAX_RESULT_CHARS, MCP_LOG_LEVEL.
+serve: PEDALONS_URL and PEDALONS_MCP_RESOURCE (required), PORT, HOST, MCP_CORS_ORIGINS,
+MCP_MAX_BODY_BYTES, MCP_API_TIMEOUT_MS, PEDALONS_API_URL.
 `
 
 // stdout is the protocol channel in server mode: everything for people goes to stderr.
@@ -45,8 +49,11 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
   const { values, positionals } = parsed
   if (values.help) return (say(HELP), 0)
   if (values.version) return (say(VERSION), 0)
-  const command = positionals[0] ?? 'serve'
-  if (positionals.length > 1 || !['serve', 'login', 'logout', 'status'].includes(command)) {
+  const command = positionals[0] ?? 'stdio'
+  if (
+    positionals.length > 1 ||
+    !['stdio', 'serve', 'login', 'logout', 'status'].includes(command)
+  ) {
     say(`Unknown command: ${positionals.join(' ')}\n\n${HELP}`)
     return 2
   }
@@ -54,6 +61,23 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
   if (!isLadderScope(scope)) {
     say('--scope must be read, participate or content')
     return 2
+  }
+
+  if (command === 'serve') {
+    let serveConfig
+    try {
+      serveConfig = loadServeConfig(env, { url: values.url })
+    } catch (error) {
+      if (error instanceof ConfigError) return (say(error.message), 2)
+      throw error
+    }
+    const serveLog = createLogger(serveConfig.logLevel, (line) => process.stdout.write(line + '\n'))
+    const serving = await startServer(serveConfig, serveLog)
+    serveLog.info('listening', { port: serving.port, resource: serveConfig.resource })
+    const stop = () => void serving.close().then(() => process.exit(0))
+    process.once('SIGTERM', stop)
+    process.once('SIGINT', stop)
+    return -1
   }
 
   let config

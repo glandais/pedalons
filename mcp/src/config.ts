@@ -78,3 +78,69 @@ export function loadConfig(
     fetch: overrides.fetch ?? globalThis.fetch,
   }
 }
+
+export interface ServeConfig extends Config {
+  /** The protected resource identifier, `https://mcp.pedalons.fr/mcp`: the `aud` a token must carry. */
+  resource: string
+  port: number
+  host: string
+  /** `*` or an allow-list of origins. */
+  corsOrigins: '*' | string[]
+  maxBodyBytes: number
+  /** Base URL the API is called on (internal address); the issuer when unset. */
+  apiUrl: string
+}
+
+/** The resource identifier: an absolute URL without query or fragment, https (http for localhost). */
+export function normalizeResource(raw: string): string {
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    throw new ConfigError(`PEDALONS_MCP_RESOURCE is not a URL: ${raw}`)
+  }
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) {
+    throw new ConfigError(
+      'PEDALONS_MCP_RESOURCE must be https (http is accepted for localhost only)'
+    )
+  }
+  if (url.search || url.hash) {
+    throw new ConfigError('PEDALONS_MCP_RESOURCE must have no query or fragment')
+  }
+  // Kept to the byte: it is compared as a string with the audience of the tokens.
+  return raw
+}
+
+/** Configuration of `pedalons-mcp serve`: the stdio one, plus what a public endpoint needs. */
+export function loadServeConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  overrides: { url?: string; fetch?: typeof fetch } = {}
+): ServeConfig {
+  const base = loadConfig(env, overrides)
+  if (!overrides.url && !env.PEDALONS_URL) throw new ConfigError('PEDALONS_URL is required')
+  if (!env.PEDALONS_MCP_RESOURCE) throw new ConfigError('PEDALONS_MCP_RESOURCE is required')
+  const origins = env.MCP_CORS_ORIGINS?.trim()
+  return {
+    ...base,
+    resource: normalizeResource(env.PEDALONS_MCP_RESOURCE),
+    port: (() => {
+      const raw = env.PORT
+      if (raw === undefined || raw === '') return 8080
+      const value = Number(raw)
+      if (!Number.isInteger(value) || value < 0 || value > 65535)
+        throw new ConfigError('PORT must be a port number')
+      return value
+    })(),
+    host: env.HOST || '0.0.0.0',
+    corsOrigins:
+      !origins || origins === '*'
+        ? '*'
+        : origins
+            .split(',')
+            .map((o) => o.trim())
+            .filter(Boolean),
+    maxBodyBytes: positiveInt('MCP_MAX_BODY_BYTES', env.MCP_MAX_BODY_BYTES, 1_048_576) as number,
+    apiUrl: env.PEDALONS_API_URL ? normalizeUrl(env.PEDALONS_API_URL) : base.url,
+  }
+}
