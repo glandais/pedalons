@@ -154,6 +154,18 @@ describe('invokeTool', () => {
     expect(fine.text).not.toContain('wall time')
   })
 
+  it('refuses a plain date where the API reads an instant, before any call', async () => {
+    const calls = env.fake.calls.length
+    const list = (from: string) => invokeTool(tool('list_publications'), { from }, ctx)
+    for (const from of ['2026-12-27', '2026-12-27T00:00:00']) {
+      const result = await list(from)
+      expect(result.isError).toBe(true)
+      expect(result.text).toContain('must be an instant')
+    }
+    expect(env.fake.calls.length).toBe(calls)
+    expect((await list('2026-12-27T00:00:00Z')).text).not.toContain('must be an instant')
+  })
+
   it('names the scope of a 403 insufficient_scope', async () => {
     env.fake.nextApi = new Response('{}', {
       status: 403,

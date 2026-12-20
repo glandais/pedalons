@@ -40,8 +40,13 @@ async function setup(options: { tools?: readonly ToolDefinition[]; maxBodyBytes?
     fetch: env.fake.fetch,
   })
   const app = createApp(config, log, verifier, options.tools)
-  const token = async (scope = 'openid profile read') => {
-    const minted = await mint({ key, issuer: env.fake.issuer, scope })
+  const token = async (scope = 'openid profile read', clientId = 'pedalons:mcp') => {
+    const minted = await mint({
+      key,
+      issuer: env.fake.issuer,
+      scope,
+      claims: { client_id: clientId },
+    })
     env.fake.trust(minted)
     return minted
   }
@@ -173,6 +178,26 @@ describe('403 insufficient_scope', () => {
     expect(response.headers.get('www-authenticate')).toBe(
       `Bearer error="insufficient_scope", error_description="This tool needs the participate scope", scope="openid profile read participate", resource_metadata="${PRM_URL}"`
     )
+  })
+
+  it('answers ChatGPT by a tool result it can step up from, and never calls the API', async () => {
+    const { post, token, env } = await setup({ tools: [participateTool] })
+    const response = await post(
+      call('join_test'),
+      await token('openid profile read', 'https://chatgpt.com/oauth/client.json')
+    )
+    expect(response.status).toBe(200)
+    const text = await response.text()
+    const body = JSON.parse(/^data: (.*)$/m.exec(text)?.[1] ?? text)
+    expect(body.result.isError).toBe(true)
+    expect(body.result._meta['mcp/www_authenticate'][0]).toBe(
+      `Bearer error="insufficient_scope", error_description="This tool needs the participate scope", resource_metadata="${PRM_URL}", scope="openid profile read participate"`
+    )
+    // The discovery and the keys are read to verify the token; nothing under a team is.
+    expect(env.fake.calls.map((c) => c.path).sort()).toEqual([
+      '/.well-known/oauth-authorization-server',
+      '/api/oauth/jwks',
+    ])
   })
 
   it('also challenges a read tool when the token has no read', async () => {

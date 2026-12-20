@@ -127,7 +127,15 @@ export const TOOLS: readonly ToolDefinition[] = [
     inputSchema: z
       .object({ ...api.ListAllPublicationsQueryParams.shape })
       .omit({ view: true, minRole: true })
-      .extend({ size: z.int().min(1).max(50).default(10).describe('Page size') }),
+      .extend({
+        from: api.ListAllPublicationsQueryParams.shape['from'].describe(
+          'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.'
+        ),
+        size: z.int().min(1).max(50).default(10).describe('Page size'),
+        to: api.ListAllPublicationsQueryParams.shape['to'].describe(
+          'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.'
+        ),
+      }),
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -175,7 +183,15 @@ export const TOOLS: readonly ToolDefinition[] = [
     inputSchema: z
       .object({ ...api.ListPublicationsParams.shape, ...api.ListPublicationsQueryParams.shape })
       .omit({ view: true })
-      .extend({ size: z.int().min(1).max(50).default(10).describe('Page size') }),
+      .extend({
+        from: api.ListPublicationsQueryParams.shape['from'].describe(
+          'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.'
+        ),
+        size: z.int().min(1).max(50).default(10).describe('Page size'),
+        to: api.ListPublicationsQueryParams.shape['to'].describe(
+          'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.'
+        ),
+      }),
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -517,7 +533,15 @@ export const TOOLS: readonly ToolDefinition[] = [
     inputSchema: z
       .object({ ...api.ListMyParticipationsQueryParams.shape })
       .omit({ view: true })
-      .extend({ size: z.int().min(1).max(50).default(10).describe('Page size') }),
+      .extend({
+        from: api.ListMyParticipationsQueryParams.shape['from'].describe(
+          'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.'
+        ),
+        size: z.int().min(1).max(50).default(10).describe('Page size'),
+        to: api.ListMyParticipationsQueryParams.shape['to'].describe(
+          'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.'
+        ),
+      }),
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,

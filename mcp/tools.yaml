@@ -48,6 +48,8 @@ tools:
     fixed: { view: COMPACT }
     hidden: [minRole]
     params:
+      from: { description: 'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.' }
+      to: { description: 'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.' }
       size: { int: { min: 1, max: 50, default: 10 } }
     drop: ['publications[].topParticipants', 'publications[].groupSummaries']
 
@@ -59,6 +61,8 @@ tools:
       template, withoutRoute=true to find rides with no route yet. Compact view.
     fixed: { view: COMPACT }
     params:
+      from: { description: 'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.' }
+      to: { description: 'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.' }
       size: { int: { min: 1, max: 50, default: 10 } }
     drop: ['publications[].topParticipants', 'publications[].groupSummaries']
 
@@ -149,6 +153,8 @@ tools:
     description: Lists the rides and trips the person takes part in; from, to and status narrow the list. Compact view.
     fixed: { view: COMPACT }
     params:
+      from: { description: 'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.' }
+      to: { description: 'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.' }
       size: { int: { min: 1, max: 50, default: 10 } }
 
   - operationId: getMyProfileSummary

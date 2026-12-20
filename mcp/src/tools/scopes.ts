@@ -23,6 +23,16 @@ export function isLadderScope(value: string): value is ToolScope {
 }
 
 /**
+ * ChatGPT reads a 403 insufficient_scope as an expired connection and cannot recover from it. It
+ * asks for more scopes only on a tool result carrying `_meta["mcp/www_authenticate"]`
+ * (developers.openai.com/plugins/build/auth, read on 2026-12-20). Every other client keeps the 403
+ * of the MCP specification. The client_id comes from a verified token, never from a header.
+ */
+export function stepsUpByToolResult(clientId: string | undefined): boolean {
+  return clientId?.startsWith('https://chatgpt.com/') ?? false
+}
+
+/**
  * The challenge of a tool the token does not cover: the complete scope set to ask (identity
  * scopes plus the ladder up to the tool's), for clients that do not unite scopes themselves.
  * Undefined when there is no verified token (stdio) or the token already covers the tool.

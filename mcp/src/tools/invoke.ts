@@ -40,6 +40,9 @@ export function encodePathValue(name: string, value: unknown): string {
   return encodeURIComponent(text)
 }
 
+const INSTANT_PARAMS = new Set(['from', 'to', 'updatedSince'])
+const HAS_INSTANT = /T\d{2}:\d{2}.*(Z|[+-]\d{2}:\d{2})$/i
+
 export function buildUrl(
   tool: ToolDefinition,
   args: Record<string, unknown>,
@@ -53,6 +56,11 @@ export function buildUrl(
   for (const name of tool.queryParams) {
     const value = values[name]
     if (value === undefined || value === null) continue
+    // The API reads these as instants and answers a bare 400 to a plain date.
+    if (INSTANT_PARAMS.has(name) && !HAS_INSTANT.test(String(value)))
+      throw new InvalidArgument(
+        `${name} must be an instant with Z or an offset (2026-12-27T00:00:00Z), not a plain date.`
+      )
     for (const item of Array.isArray(value) ? value : [value])
       url.searchParams.append(name, String(item))
   }
