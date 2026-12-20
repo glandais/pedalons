@@ -11,6 +11,7 @@ test('plans', async ({ page, label, signInAs, shot, openInTeam }) => {
   await shot('plans-members', {
     region: [title, invite, page.getByText(label('teams.detail.members.you'), { exact: true })],
     highlight: count,
-    padding: 26,
+    // The label sits mid-row: a margin of half a row and a bit keeps the avatar whole.
+    padding: { top: 26, right: 26, left: 26, bottom: 44 },
   })
 })

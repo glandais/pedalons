@@ -24,7 +24,7 @@ Tap a group in the bar to read its **Route weather**, full width under the map. 
 
 On the map, the **Weather** mode colours the trace by the wind. The stronger the colour, the stronger the wind; grey means across or too light to matter. The point chosen in the list is marked on the map, and the other way round.
 
-![a group's Route weather, with the four highlights and the hour-by-hour table](ride-weather-route)
+![a group's Route weather, with the wind and the hour-by-hour forecasts](ride-weather-route)
 
 ## The estimated arrival time
 

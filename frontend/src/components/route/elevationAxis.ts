@@ -46,3 +46,17 @@ export function elevationAfterBuildTicks(multiplier: number) {
     axis.ticks = elevationTicks(axis.min, axis.max, multiplier, count).map((value) => ({ value }))
   }
 }
+
+/** Under this chart height, in pixels, the elevation axis is shorter than its own title. */
+const TITLED_MIN_HEIGHT = 140
+
+/**
+ * The y scale's `beforeFit`: on a low chart (the planner on a phone) the rotated title would be cut
+ * at the top of the canvas, so the unit alone stands for it.
+ */
+export function fitElevationTitle(title: string, unit: string) {
+  return (axis: Scale) => {
+    const options = axis.options as unknown as { title: { text: string } }
+    options.title.text = axis.chart.height < TITLED_MIN_HEIGHT ? unit : title
+  }
+}

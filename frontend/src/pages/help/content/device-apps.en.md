@@ -30,9 +30,9 @@ You find your upcoming rides, the rides and the routes of your teams. Choose a r
 
 ## Unpair a device
 
-In **Devices and services**, under **Paired devices**, tap **Unpair** next to the device, then confirm. It no longer has access to your account and must be paired again; your other devices stay signed in. You can also sign out on the bike computer.
+In **Devices and services**, under **Paired devices**, tap the icon next to the device, named **Unpair** (a broken link on the website, a grey cross in the app), then confirm. It no longer has access to your account and must be paired again; your other devices stay signed in. You can also sign out on the bike computer.
 
-![A paired Karoo, with the button to unpair it](device-apps-paired)
+![A paired Karoo, with the icon to unpair it](device-apps-paired)
 
 ## If pairing fails
 

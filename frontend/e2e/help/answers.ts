@@ -9,6 +9,7 @@ import type {
   GpsServiceType,
   NotificationListResponse,
   NotificationPreferencesDto,
+  PostDto,
   RideDto,
   RouteDetailDto,
   RouteGeneratorResponse,
@@ -19,7 +20,7 @@ import type {
 } from '../../src/api/dto'
 import { encode2 } from '../../src/lib/polyline.ts'
 import { retouchOffer, retouchProposals } from './retouch.ts'
-import { demoTrack } from './tracks.ts'
+import { demoTrack, lengthM, routeStats } from './tracks.ts'
 import { rideWeather, withWeatherLine } from './weather.ts'
 
 /**
@@ -196,9 +197,9 @@ function generator(): Answers {
   const replace = (): RouteGeneratorResponse => ({
     partialCoverage: false,
     candidates: [
-      candidate('forclaz', 55_400, 1070, 0.82),
-      candidate('lac', 41_200, 295, 0.64),
-      candidate('semnoz', 51_300, 1359, 0.47),
+      candidate('forclaz', 1070, 0.82),
+      candidate('lac', 295, 0.64),
+      candidate('semnoz', 1359, 0.47),
     ],
   })
   return {
@@ -215,7 +216,7 @@ export { demoTrack }
 const demoClubs = () =>
   (
     JSON.parse(readFileSync(new URL('../../../.e2e/demo.json', import.meta.url), 'utf8')) as {
-      clubs: Record<string, { team: string; ride: string; groups: string[] }>
+      clubs: Record<string, { team: string; ride: string; groups: string[]; posts: string[] }>
     }
   ).clubs
 
@@ -228,8 +229,30 @@ export const answersFor = (page: string, language: string): Answers => ({
       ? calendar(language)
       : page === 'sign-in'
         ? teamSite(language)
-        : byPage[page]),
+        : page === 'write-post'
+          ? datedPosts()
+          : byPage[page]),
 })
+
+/**
+ * The stack never runs the precise elevation (`.env.e2e`: put off by a day, so that no run depends on
+ * the IGN): a route's page would say « Profil d'altitude provisoire » for ever, where production
+ * says it for a few minutes only.
+ */
+const CARRIES_ELEVATION =
+  /^GET \/api\/(gpx-previews\/[^/]+|teams\/[^/]+\/(routes|rides|trips)\/[^/]+)$/
+
+const refined = (real: unknown): unknown =>
+  JSON.parse(JSON.stringify(real), (key, value) =>
+    key === 'elevationState' && value === 'PENDING' ? 'HD' : value
+  )
+
+/** What `answers` says of one « METHOD path », or undefined: the stack's own answer goes through. */
+export function answerTo(answers: Answers, request: string): Change | undefined {
+  const own = answers[request]
+  if ((own && 'replace' in own) || !CARRIES_ELEVATION.test(request)) return own
+  return change<unknown>((real) => refined(own ? own.change(real as never) : real))
+}
 
 /**
  * The team site a sign-in comes from: the stack's alias is « Épinglé E2E » on `pin-e2e.localhost`,
@@ -266,6 +289,23 @@ function calendar(language: string): Answers {
   }
 }
 
+/**
+ * The published posts carry the day the seed wrote them, which a picture of a post would show: the
+ * month's programme is dated as the club's June is, the jerseys' notice just after.
+ */
+function datedPosts(): Answers {
+  const answers: Answers = {}
+  for (const { team, posts } of Object.values(demoClubs())) {
+    posts.forEach((slug, i) => {
+      answers[`GET /api/teams/${team}/posts/${slug}`] = change<PostDto>((post) => ({
+        ...post,
+        dateTime: ['2027-05-28T06:30:00Z', '2027-05-31T16:00:00Z'][i] ?? post.dateTime,
+      }))
+    })
+  }
+  return answers
+}
+
 /** The Saturday ride's forecast. */
 function weather(): Answers {
   const answers: Answers = {}
@@ -277,13 +317,16 @@ function weather(): Answers {
   return answers
 }
 
-function candidate(
-  key: string,
-  distanceM: number,
-  ascentM: number,
-  teamShare: number
-): GeneratedRouteDto {
+/**
+ * A proposal that is the demo route `key` itself: its distance and climb as the stack stored them
+ * (`routeStats`, left by a scenario that read the route), else its geometry's and `ascent`.
+ */
+function candidate(key: string, ascent: number, teamShare: number): GeneratedRouteDto {
   const line = demoTrack(key)
+  const { distanceM, ascentM } = routeStats(key, {
+    distanceM: Math.round(lengthM(line)),
+    ascentM: ascent,
+  })
   const lons = line.map(([lng]) => lng)
   const lats = line.map(([, lat]) => lat)
   return {

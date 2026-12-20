@@ -33,6 +33,9 @@ Future<void> sendToGps(HelpCapture capture) async {
   await $(keys.gpsSheet.sheet).waitUntilVisible();
   await capture.shot(
     'send-to-gps-menu',
-    highlight: [find.byKey(keys.gpsSheet.toDevice)],
+    // The service's row, the thing to touch, not the heading above it.
+    highlight: [
+      find.byKey(keys.gpsSheet.service(GpsServiceType.garmin.toJson())),
+    ],
   );
 }

@@ -1,3 +1,4 @@
+import { WARNING_TEXT } from '@/lib/theme'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -118,10 +119,10 @@ export function PublicationHeader({
             )}
             {statusActions.status === Status.PUBLISHED && (
               <>
-                <Menu.Item onClick={() => statusActions.confirm('unpublish')} color="warning">
+                <Menu.Item onClick={() => statusActions.confirm('unpublish')} c={WARNING_TEXT}>
                   {t('actions.unpublish')}
                 </Menu.Item>
-                <Menu.Item onClick={() => statusActions.confirm('cancel')} color="warning">
+                <Menu.Item onClick={() => statusActions.confirm('cancel')} c={WARNING_TEXT}>
                   {t(labels.cancelAction)}
                 </Menu.Item>
               </>

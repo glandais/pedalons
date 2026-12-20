@@ -1,3 +1,4 @@
+import { WARNING_TEXT } from '@/lib/theme'
 import { useState } from 'react'
 import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 import { useParams, useNavigate } from 'react-router-dom'
@@ -222,10 +223,10 @@ export function PostDetailPage() {
                 )}
                 {post.status === Status.PUBLISHED && (
                   <>
-                    <Menu.Item onClick={() => setShowUnpublishConfirm(true)} color="warning">
+                    <Menu.Item onClick={() => setShowUnpublishConfirm(true)} c={WARNING_TEXT}>
                       {t('actions.unpublish')}
                     </Menu.Item>
-                    <Menu.Item onClick={() => setShowCancelConfirm(true)} color="warning">
+                    <Menu.Item onClick={() => setShowCancelConfirm(true)} c={WARNING_TEXT}>
                       {t('posts.detail.actions.cancel')}
                     </Menu.Item>
                   </>

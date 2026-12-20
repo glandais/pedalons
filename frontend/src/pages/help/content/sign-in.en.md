@@ -21,7 +21,7 @@ The site then offers **Set up a passkey** or **Maybe later**.
 
 ## Recover a forgotten password
 
-1. Tap **Forgot password?**, enter your address, then tap **Send reset link** (**Send link** in the app).
+1. Tap **Forgot password?** (**Forgot password** in the app), enter your address, then tap **Send reset link** (**Send link** in the app).
 2. Open the link within the hour and choose a new password. Your other sessions are closed.
 
 ## On a team's own site
@@ -56,7 +56,7 @@ It works only once and expires after 24 hours (activation) or 1 hour (password).
 
 ### An account already exists with this address
 
-Sign in, or tap **Forgot password?**.
+Sign in, or tap **Forgot password?** (**Forgot password** in the app).
 
 ### Too many wrong passwords
 

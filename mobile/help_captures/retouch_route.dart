@@ -12,14 +12,15 @@ Future<void> retouchRoute(HelpCapture capture) async {
   await capture.$.pump(const Duration(seconds: 3));
   await retouch.openManageMenu();
   await retouch.openResize();
-  // From 41 km to 55.
-  for (var i = 0; i < 14; i++) {
+  // From 41 km to 52, the proposal's own distance (`retouchTargetKm`, retouch.ts).
+  for (var i = 0; i < 11; i++) {
     await retouch.lengthenByOneKm();
   }
   await capture.shot(
     'retouch-route-resize',
+    // The slider the caption speaks of, not the value between its « − » and « + ».
     highlight: [
-      find.byKey(keys.routeRetouch.targetValue),
+      find.byKey(keys.routeRetouch.slider),
       find.byKey(keys.routeRetouch.submitButton),
     ],
   );

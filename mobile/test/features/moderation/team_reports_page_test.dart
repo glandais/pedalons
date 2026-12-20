@@ -525,7 +525,7 @@ void main() {
 
       expect(
         find.text(
-          'Les contenus signalés par les membres de l\'équipe. L\'identité '
+          'Les contenus signalés dans l\'équipe. L\'identité '
           'des personnes qui signalent n\'est pas communiquée.',
         ),
         findsOneWidget,

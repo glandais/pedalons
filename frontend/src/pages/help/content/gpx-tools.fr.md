@@ -15,9 +15,9 @@ Sur le site, choisissez **Outils GPX** dans le menu principal. Dans l'applicatio
 
 ## Partager et conserver
 
-Touchez **Partager** (**Partager le lien** dans l'application) : toute personne qui a le lien voit le fichier et le télécharge. Les fichiers sont conservés 30 jours après le dépôt, puis supprimés. **Mes fichiers GPX** liste ceux qui restent. Pour garder un fichier, touchez **Enregistrer comme parcours** et choisissez une équipe.
+Touchez **Partager** (**Partager le lien** dans l'application) : toute personne qui a le lien voit le fichier et le télécharge. Les fichiers sont conservés 30 jours après le dépôt, puis supprimés. **Mes fichiers GPX** liste ceux qui restent. Pour garder un fichier, touchez **Enregistrer comme parcours** (dans l'application, derrière le menu ⋯ **Actions sur le fichier**) et choisissez une équipe.
 
-![Un fichier GPX ouvert : sa carte, et les boutons pour le partager et le garder](gpx-tools-file)
+![Un fichier GPX ouvert : sa carte, et les boutons pour le partager, avec le menu ⋯ pour le garder](gpx-tools-file)
 
 ## Voir la météo
 

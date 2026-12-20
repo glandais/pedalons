@@ -18,7 +18,7 @@ In the team's list of routes, open the creation menu (the arrow next to the main
 
 ## Choose a proposal
 
-The generator proposes up to three routes, with their distance, elevation gain, share on the team's roads and unpaved share. **Other proposals** calculates more.
+The generator proposes up to three routes, with their distance, elevation gain, share on the team's roads and, except for a road route on the website, unpaved share. **Other proposals** (**Others** in the app) calculates more.
 
 Tap **Open in the editor**: the route opens in the editor, and nothing is saved until **Create route**. That save counts towards the monthly limit of the Essential plan; generating proposals does not.
 

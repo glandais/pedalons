@@ -12,6 +12,7 @@ Future<void> gpxTools(HelpCapture capture) async {
   final id = await capture.uploadGpxFile(viewer, name);
   await capture.open(viewer, Paths.gpxToolsView(id));
   await capture.modules.gpxTools.waitUntilTitleIs(name);
+  await capture.bringToTop(keys.gpxTools.previewTitle, above: 16);
   await capture.shot(
     'gpx-tools-file',
     highlight: [

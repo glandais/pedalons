@@ -153,7 +153,7 @@ void main() {
     expect(request.targetDistanceKm, 92);
     expect(request.end, isNull);
     expect(find.byKey(keys.routeRetouch.card(0)), findsOneWidget);
-    expect(find.text('88 % du parcours gardé'), findsOneWidget);
+    expect(find.text('88\u00A0% du parcours gardé'), findsOneWidget);
 
     await tester.tap(find.byKey(keys.routeRetouch.moreButton));
     await pumps(tester);

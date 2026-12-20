@@ -40,5 +40,10 @@ test('install-app', async ({ page, label, signInAs, shot }) => {
   })
   const installNow = banner.getByRole('button', { name: label('install.action'), exact: true })
   await installNow.waitFor()
-  await shot('install-app-banner', { region: banner, highlight: installNow, padding: 16 })
+  await shot('install-app-banner', {
+    region: banner,
+    highlight: installNow,
+    // Clear of the line under the site's header.
+    padding: { top: 6, right: 16, bottom: 16, left: 16 },
+  })
 })

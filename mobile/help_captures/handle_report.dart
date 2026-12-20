@@ -23,18 +23,21 @@ Future<void> handleReport(HelpCapture capture) async {
   final reports = capture.modules.teamReports;
   await reports.waitUntilShown();
   await reports.waitUntilCardIsShown(reported);
-  await capture.bringToTop(keys.teamReports.card(reported), above: 16);
+  // From the tabs down: the first card is the hidden one, whole with its buttons.
+  await capture.bringToStart(keys.teamReports.card(masked));
   await capture.shot(
     'handle-report-queue',
     highlight: [
-      find.byKey(keys.teamReports.removeButton(reported)),
-      find.byKey(keys.teamReports.dismissButton(reported)),
+      find.byKey(keys.teamReports.removeButton(masked)),
+      find.byKey(keys.teamReports.dismissButton(masked)),
     ],
   );
 
   await capture.bringToTop(keys.teamReports.card(masked), above: 16);
+  // One card, the one the picture speaks of.
   await capture.shot(
     'handle-report-hidden',
+    region: [find.byKey(keys.teamReports.card(masked))],
     highlight: [find.byKey(keys.teamReports.cardHidden(masked))],
   );
 }

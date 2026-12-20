@@ -2,7 +2,7 @@ An application that is not published by Pédalons can ask for access to your acc
 
 ## Authorize or deny
 
-The application sends you to the **Authorize this application?** screen. It shows the name given to the application by the person who declared it, its identifier and its return address, where your answer will go. It lists, in plain words, what the application asks for: to recognize you, your profile, your email address, to read your teams, to take part, organize or administer on your behalf. A **New** line flags what it asks for on top of what you already granted it. It never has more rights than you in each team, and it can never manage your account (email address, passkeys, export, deletion), your devices or your other applications, or permanently delete content. Only authorize an application you know. **Deny** takes you back to the application without giving it anything.
+The application sends you to the **Authorize this application?** screen. It shows the name given to the application by the person who declared it, its identifier and its return address, where your answer will go. It lists, in plain words, what the application asks for: to recognize you, your profile, your email address, to read your teams, to take part, organize or administer on your behalf. A **New** line flags what it asks for on top of what you already granted it. It never has more rights than you in each team, and it can never manage your account (email address, passkeys, export, deletion), your devices, your other applications, the invitations, the members' roles or your teams' chat channel, or permanently delete content. Only authorize an application you know. **Deny** takes you back to the application without giving it anything.
 
 ![The « Authorize this application? » screen of a declared application](external-apps-consent)
 
@@ -12,7 +12,7 @@ Pédalons remembers your agreement. Next time, the application signs in again wi
 
 ## Remove an access
 
-In your profile, open **Devices and services**, then **Authorized applications**: every application is listed there with what you granted it. Choose **Withdraw access**; its access ends at once and your agreement is forgotten. The data it already received stays with the person or organization that publishes it.
+In your profile, open **Devices and services**, then **Authorized applications**: every application is listed there with what you granted it. Tap the application's button, an icon named **Withdraw access** (a crossed-out plug); its access ends at once and your agreement is forgotten. The data it already received stays with the person or organization that publishes it.
 
 ![The « Authorized applications » card of « Devices and services »](external-apps-authorized)
 

@@ -56,4 +56,4 @@ Rejoignez-la d'abord.
 
 ## Emporter le parcours
 
-Sur le site, le bouton **GPS** est à côté du nom du groupe choisi ; sous **Tous**, il est en haut de la page, pour votre groupe. Dans l'application, il est en haut de l'écran, pour le groupe choisi. Il propose **Vers un appareil** et **Fichier GPX**. Si le groupe affiche **Parcours à venir**, aucun parcours n'est encore choisi.
+Sur le site, le bouton **GPS** est à côté du nom du groupe choisi ; sous **Tous**, il est en haut de la page, pour votre groupe. Dans l'application, c'est une icône en forme de flèche, en haut de l'écran, pour le groupe choisi. Il propose, sous l'intitulé **Vers un appareil**, vos services, puis **Fichier GPX**. Si le groupe affiche **Parcours à venir**, aucun parcours n'est encore choisi.

@@ -13,7 +13,7 @@ The report goes to the people who organize the team and to the Pédalons team. Y
 ## Block a person
 
 1. Tap "⋯" on one of their comments or ads, or go through the list of members.
-2. Tap **Block…**, then confirm with **Block**.
+2. Tap the "Block" row followed by their name, then confirm with **Block**.
 
 ![The menu of a comment, with Report and Block](report-block-menu)
 

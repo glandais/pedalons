@@ -23,7 +23,16 @@ test('ride-templates', async ({ page, club, language, label, signInAs, shot, ope
       main.getByText(label('rideTemplates.form.nextNumber.label'), { exact: true }),
       firstGroup,
     ],
-    highlight: [next, add],
+    // The whole field: its ring must not cut the floating label.
+    highlight: [
+      main
+        .locator('.mantine-NumberInput-root, .mantine-TextInput-root')
+        .filter({
+          has: page.getByRole('textbox', { name: label('rideTemplates.form.nextNumber.label') }),
+        })
+        .first(),
+      add,
+    ],
   })
 
   await page.setViewportSize({ width: 1120, height: 900 })

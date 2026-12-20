@@ -9,7 +9,7 @@ import type {
   ScheduleLabelsOverride,
   ScheduleViewLevel,
 } from '@mantine/schedule'
-import { Box, Group, LoadingOverlay, Stack, Text, Tooltip } from '@mantine/core'
+import { Box, Group, LoadingOverlay, Stack, Text, Tooltip, UnstyledButton } from '@mantine/core'
 import { useMounted } from '@mantine/hooks'
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
@@ -280,7 +280,9 @@ export function CalendarView({
       const mention = dto ? buildMention(dto) : null
 
       const button = (
-        <button
+        // Mantine's own default is an UnstyledButton: it carries the button reset and turns `mod`
+        // into the data attributes the event stylesheet is keyed on.
+        <UnstyledButton
           {...props}
           style={{
             ...props.style,

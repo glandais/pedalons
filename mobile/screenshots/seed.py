@@ -836,7 +836,7 @@ def seed_club(locale: str, acc: dict, viewer: dict) -> list | dict:
 
     ads = [
         ("emma", "SALE", 1450, None, "Vélo route carbone, taille M" if fr else "Carbon road bike, size M",
-         "Groupe Shimano 105 12 vitesses, freins à disque, 4 000 km. Révisé cet été." if fr else
+         "Groupe Shimano 105 12 vitesses, freins à disque, 4\u00a0000\u00a0km. Révisé cet été." if fr else
          "Shimano 105 12-speed, disc brakes, 4,000 km. Serviced this summer.", (45.9050, 6.1250), ["bike"]),
         ("marc", "RENTAL", 15, "DAY", "Porte-vélos d'attelage 3 vélos" if fr else "Tow-bar bike rack, 3 bikes",
          "Idéal pour le week-end dans le Beaufortain." if fr else "Just right for the Beaufortain weekend.",

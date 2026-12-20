@@ -14,7 +14,8 @@ test('webhook', async ({ page, label, signInAs, shot, openInTeam }) => {
   const test = section.getByRole('button', { name: label('teams.settings.webhook.test') })
   await test.waitFor()
   await shot('webhook-form', {
-    region: [title, test],
+    // The whole section: its introduction under the title, then its buttons.
+    region: section,
     highlight: [section.getByText('https://hooks.slack.com/…Xq7v'), save],
   })
 
@@ -23,7 +24,7 @@ test('webhook', async ({ page, label, signInAs, shot, openInTeam }) => {
     .locator('.mantine-Alert-root')
     .filter({ hasText: label('teams.settings.webhook.testSuccess', { status: '200' }) })
   await received.waitFor()
-  await shot('webhook-test', { region: [received, save, test], highlight: received })
+  await shot('webhook-test', { region: section, highlight: received })
 
   // The optional second hook, for the comments (NOTIF-23).
   const comments = main.getByRole('region', { name: label('teams.settings.commentWebhook.title') })

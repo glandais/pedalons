@@ -726,7 +726,7 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
     bool available = true,
   }) {
     return PdlSettingRow(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: 8),
       title: label,
       subtitle: hint,
       trailing: PdlSwitch(

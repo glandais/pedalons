@@ -56,4 +56,4 @@ Join the team first.
 
 ## Take the route with you
 
-On the website, the **GPS** button is beside the name of the chosen group; under **All**, it is at the top of the page, for your group. In the app, it is at the top of the screen, for the chosen group. It offers **To a device** and **GPX file**. If the group shows **Route to come**, no route has been chosen yet.
+On the website, the **GPS** button is beside the name of the chosen group; under **All**, it is at the top of the page, for your group. In the app, it is an arrow icon at the top of the screen, for the chosen group. It offers your services, under the heading **To a device**, then **GPX file**. If the group shows **Route to come**, no route has been chosen yet.

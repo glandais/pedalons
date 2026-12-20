@@ -14,7 +14,7 @@ A notification is kept for 90 days.
 ## Choose what you receive as push
 
 1. In your profile, open [Notifications](/profile/notifications). From the inbox, tap **Manage notifications**, or the gear in the app.
-2. Under **By type and channel**, each row is a type of notification, grouped by family. Tick or untick **Push**; in the app, tap the row's **Push** chip.
+2. Each row is a type of notification, grouped by family. On the website, under **By type and channel**, tick or untick **Push**. In the app, the list starts directly with the families: tap the row's **Push** chip.
 3. Under **Team announcements**, switch a team off to stop receiving its rides, trips and posts, without leaving it.
 
 ![The settings by type of notification, with the Push choice of each row](notifications-settings)

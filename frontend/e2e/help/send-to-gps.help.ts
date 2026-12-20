@@ -10,7 +10,14 @@ test('send-to-gps', async ({ page, club, label, signInAs, shot }) => {
   await connect.waitFor()
   await shot('send-to-gps-services', {
     region: page.locator('.mantine-Paper-root').filter({ has: connect }).first(),
-    highlight: [connect, page.getByText(label('gps.autoSync.label'))],
+    // The switch with its label and hint, not the label alone.
+    highlight: [
+      connect,
+      page
+        .locator('.mantine-Switch-root')
+        .filter({ hasText: label('gps.autoSync.label') })
+        .first(),
+    ],
   })
 
   await page.goto(routePath(club.team, club.routes.lac))
@@ -26,5 +33,9 @@ test('send-to-gps', async ({ page, club, label, signInAs, shot }) => {
   await gps.click()
   const menu = page.getByRole('menu')
   await menu.waitFor()
-  await shot('send-to-gps-menu', { region: [gps, menu], highlight: gps })
+  // The whole row of buttons beside GPS: « Partager » or « Modifier une copie » is not cut.
+  await shot('send-to-gps-menu', {
+    region: [page.getByRole('main').locator('header'), menu],
+    highlight: gps,
+  })
 })

@@ -19,14 +19,24 @@ test('report-block', async ({ page, language, club, label, signInAs, shot }) => 
   await more.click()
   const menu = page.getByRole('menu')
   await menu.waitFor()
-  await shot('report-block-menu', { region: [comment, menu], highlight: more })
+  // The avatar sits left of the comment's own block; the replies that follow are left out, the
+  // menu covers their top.
+  await shot('report-block-menu', {
+    region: [comment, menu],
+    padding: { left: 56 },
+    highlight: more,
+    hide: comment.locator(
+      'xpath=../following-sibling::* | ../../following-sibling::* | ../../../following-sibling::*'
+    ),
+  })
 
   await page.getByRole('menuitem', { name: label('moderation.report.menu') }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('radio').first().check()
   await shot('report-block-form', {
     region: dialog,
-    padding: 0,
+    padding: 16,
+    isolate: true,
     highlight: dialog.getByRole('button', { name: label('moderation.report.submit') }),
   })
 })

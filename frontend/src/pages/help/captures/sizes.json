@@ -40,12 +40,12 @@
     "height": 840
   },
   "ads-contact.site.en": {
-    "width": 456,
-    "height": 451
+    "width": 472,
+    "height": 467
   },
   "ads-contact.site.fr": {
-    "width": 456,
-    "height": 473
+    "width": 472,
+    "height": 489
   },
   "ads-editor.app.en": {
     "width": 411,
@@ -56,12 +56,12 @@
     "height": 840
   },
   "ads-editor.site.en": {
-    "width": 677,
-    "height": 878
+    "width": 728,
+    "height": 1153
   },
   "ads-editor.site.fr": {
-    "width": 677,
-    "height": 878
+    "width": 728,
+    "height": 1153
   },
   "ads-sector.app.en": {
     "width": 411,
@@ -113,11 +113,11 @@
   },
   "create-ride-route-panel.site.en": {
     "width": 636,
-    "height": 663
+    "height": 692
   },
   "create-ride-route-panel.site.fr": {
     "width": 636,
-    "height": 680
+    "height": 709
   },
   "create-ride-sheet.site.en": {
     "width": 944,
@@ -133,7 +133,7 @@
   },
   "create-team-form.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 770
   },
   "create-team-form.site.en": {
     "width": 648,
@@ -145,7 +145,7 @@
   },
   "create-team-settings.app.en": {
     "width": 411,
-    "height": 840
+    "height": 760
   },
   "create-team-settings.app.fr": {
     "width": 411,
@@ -153,11 +153,11 @@
   },
   "create-team-settings.site.en": {
     "width": 696,
-    "height": 369
+    "height": 443
   },
   "create-team-settings.site.fr": {
     "width": 696,
-    "height": 369
+    "height": 443
   },
   "data-account-delete.app.en": {
     "width": 411,
@@ -232,11 +232,11 @@
     "height": 840
   },
   "edit-ride-menu.site.en": {
-    "width": 938,
+    "width": 984,
     "height": 219
   },
   "edit-ride-menu.site.fr": {
-    "width": 938,
+    "width": 984,
     "height": 219
   },
   "edit-ride-sheet.site.en": {
@@ -256,28 +256,28 @@
     "height": 246
   },
   "external-apps-consent.site.en": {
-    "width": 392,
-    "height": 582
+    "width": 456,
+    "height": 1141
   },
   "external-apps-consent.site.fr": {
-    "width": 392,
-    "height": 599
+    "width": 456,
+    "height": 1198
   },
   "find-route-climb-detail.site.en": {
     "width": 1071,
-    "height": 687
+    "height": 720
   },
   "find-route-climb-detail.site.fr": {
     "width": 1071,
-    "height": 687
+    "height": 737
   },
   "find-route-climbs-layer.site.en": {
     "width": 1070,
-    "height": 484
+    "height": 476
   },
   "find-route-climbs-layer.site.fr": {
     "width": 1070,
-    "height": 484
+    "height": 476
   },
   "find-route-detail.app.en": {
     "width": 411,
@@ -337,11 +337,11 @@
   },
   "generate-route-proposals.site.en": {
     "width": 1103,
-    "height": 772
+    "height": 1131
   },
   "generate-route-proposals.site.fr": {
     "width": 1103,
-    "height": 772
+    "height": 1131
   },
   "gpx-tools-file.app.en": {
     "width": 411,
@@ -353,11 +353,11 @@
   },
   "gpx-tools-file.site.en": {
     "width": 1104,
-    "height": 579
+    "height": 571
   },
   "gpx-tools-file.site.fr": {
     "width": 1104,
-    "height": 579
+    "height": 571
   },
   "gpx-tools-home.app.en": {
     "width": 411,
@@ -377,11 +377,11 @@
   },
   "handle-report-hidden.app.en": {
     "width": 411,
-    "height": 840
+    "height": 371
   },
   "handle-report-hidden.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 393
   },
   "handle-report-hidden.site.en": {
     "width": 1072,
@@ -417,11 +417,11 @@
   },
   "install-app-banner.site.en": {
     "width": 390,
-    "height": 193
+    "height": 183
   },
   "install-app-banner.site.fr": {
     "width": 390,
-    "height": 193
+    "height": 183
   },
   "invite-members-form.app.en": {
     "width": 411,
@@ -432,20 +432,20 @@
     "height": 840
   },
   "invite-members-form.site.en": {
-    "width": 440,
-    "height": 400
+    "width": 472,
+    "height": 432
   },
   "invite-members-form.site.fr": {
-    "width": 440,
-    "height": 415
+    "width": 472,
+    "height": 447
   },
   "invite-members-pending.app.en": {
     "width": 411,
-    "height": 840
+    "height": 831
   },
   "invite-members-pending.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 831
   },
   "invite-members-pending.site.en": {
     "width": 1072,
@@ -457,11 +457,11 @@
   },
   "join-ride-climb-detail.site.en": {
     "width": 1071,
-    "height": 620
+    "height": 636
   },
   "join-ride-climb-detail.site.fr": {
     "width": 1071,
-    "height": 620
+    "height": 636
   },
   "join-ride-climbs-all.site.en": {
     "width": 1056,
@@ -473,11 +473,11 @@
   },
   "join-ride-groups.app.en": {
     "width": 411,
-    "height": 840
+    "height": 834
   },
   "join-ride-groups.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 834
   },
   "join-ride-groups.site.en": {
     "width": 456,
@@ -489,11 +489,11 @@
   },
   "join-ride-joined.app.en": {
     "width": 411,
-    "height": 840
+    "height": 834
   },
   "join-ride-joined.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 834
   },
   "join-ride-joined.site.en": {
     "width": 456,
@@ -528,20 +528,20 @@
     "height": 840
   },
   "join-team-list.site.en": {
-    "width": 1104,
-    "height": 477
+    "width": 1120,
+    "height": 510
   },
   "join-team-list.site.fr": {
-    "width": 1104,
-    "height": 477
+    "width": 1120,
+    "height": 510
   },
   "join-trip-climbs-all.site.en": {
     "width": 1056,
-    "height": 552
+    "height": 498
   },
   "join-trip-climbs-all.site.fr": {
     "width": 1056,
-    "height": 552
+    "height": 498
   },
   "join-trip-detail.app.en": {
     "width": 411,
@@ -552,12 +552,12 @@
     "height": 840
   },
   "join-trip-detail.site.en": {
-    "width": 1072,
-    "height": 909
+    "width": 1088,
+    "height": 1376
   },
   "join-trip-detail.site.fr": {
-    "width": 1072,
-    "height": 909
+    "width": 1088,
+    "height": 1376
   },
   "join-trip-stages.app.en": {
     "width": 411,
@@ -569,11 +569,11 @@
   },
   "join-trip-stages.site.en": {
     "width": 1072,
-    "height": 959
+    "height": 1050
   },
   "join-trip-stages.site.fr": {
     "width": 1072,
-    "height": 959
+    "height": 1050
   },
   "manage-roles-edit.app.en": {
     "width": 411,
@@ -585,11 +585,11 @@
   },
   "manage-roles-edit.site.en": {
     "width": 1108,
-    "height": 446
+    "height": 464
   },
   "manage-roles-edit.site.fr": {
     "width": 1108,
-    "height": 446
+    "height": 464
   },
   "manage-roles-members.app.en": {
     "width": 411,
@@ -601,11 +601,11 @@
   },
   "manage-roles-members.site.en": {
     "width": 1108,
-    "height": 446
+    "height": 464
   },
   "manage-roles-members.site.fr": {
     "width": 1108,
-    "height": 446
+    "height": 464
   },
   "notifications-inbox.app.en": {
     "width": 411,
@@ -613,7 +613,7 @@
   },
   "notifications-inbox.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 778
   },
   "notifications-inbox.site.en": {
     "width": 688,
@@ -641,11 +641,11 @@
   },
   "organize-trip-form.app.en": {
     "width": 411,
-    "height": 840
+    "height": 759
   },
   "organize-trip-form.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 763
   },
   "organize-trip-form.site.en": {
     "width": 944,
@@ -729,11 +729,11 @@
   },
   "plans-members.site.en": {
     "width": 1108,
-    "height": 446
+    "height": 464
   },
   "plans-members.site.fr": {
     "width": 1108,
-    "height": 446
+    "height": 464
   },
   "report-block-form.app.en": {
     "width": 411,
@@ -744,12 +744,12 @@
     "height": 840
   },
   "report-block-form.site.en": {
-    "width": 440,
-    "height": 547
+    "width": 472,
+    "height": 579
   },
   "report-block-form.site.fr": {
-    "width": 440,
-    "height": 547
+    "width": 472,
+    "height": 579
   },
   "report-block-menu.app.en": {
     "width": 411,
@@ -760,11 +760,11 @@
     "height": 840
   },
   "report-block-menu.site.en": {
-    "width": 968,
+    "width": 1016,
     "height": 128
   },
   "report-block-menu.site.fr": {
-    "width": 968,
+    "width": 1016,
     "height": 128
   },
   "retouch-route-proposals.app.en": {
@@ -792,12 +792,12 @@
     "height": 840
   },
   "retouch-route-resize.site.en": {
-    "width": 796,
-    "height": 725
+    "width": 812,
+    "height": 741
   },
   "retouch-route-resize.site.fr": {
-    "width": 796,
-    "height": 725
+    "width": 812,
+    "height": 741
   },
   "ride-templates-base.site.en": {
     "width": 944,
@@ -833,7 +833,7 @@
   },
   "ride-weather-route.app.en": {
     "width": 411,
-    "height": 840
+    "height": 829
   },
   "ride-weather-route.app.fr": {
     "width": 411,
@@ -872,12 +872,12 @@
     "height": 840
   },
   "send-to-gps-menu.site.en": {
-    "width": 256,
-    "height": 233
+    "width": 1072,
+    "height": 254
   },
   "send-to-gps-menu.site.fr": {
-    "width": 256,
-    "height": 211
+    "width": 1072,
+    "height": 232
   },
   "send-to-gps-services.app.en": {
     "width": 411,
@@ -885,7 +885,7 @@
   },
   "send-to-gps-services.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 780
   },
   "send-to-gps-services.site.en": {
     "width": 776,
@@ -961,11 +961,11 @@
   },
   "webhook-form.site.en": {
     "width": 688,
-    "height": 483
+    "height": 516
   },
   "webhook-form.site.fr": {
     "width": 688,
-    "height": 483
+    "height": 516
   },
   "webhook-test.app.en": {
     "width": 411,
@@ -977,11 +977,11 @@
   },
   "webhook-test.site.en": {
     "width": 688,
-    "height": 124
+    "height": 588
   },
   "webhook-test.site.fr": {
     "width": 688,
-    "height": 124
+    "height": 588
   },
   "write-post-editor.app.en": {
     "width": 411,
@@ -997,7 +997,7 @@
   },
   "write-post-editor.site.fr": {
     "width": 704,
-    "height": 319
+    "height": 333
   },
   "write-post-media.app.en": {
     "width": 411,
@@ -1005,15 +1005,15 @@
   },
   "write-post-media.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 762
   },
   "write-post-media.site.en": {
     "width": 704,
-    "height": 644
+    "height": 657
   },
   "write-post-media.site.fr": {
     "width": 704,
-    "height": 644
+    "height": 657
   },
   "write-post-menu.app.en": {
     "width": 411,

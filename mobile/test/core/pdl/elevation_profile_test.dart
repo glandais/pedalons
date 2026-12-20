@@ -591,6 +591,33 @@ void main() {
       expect(find.textContaining('km'), findsOneWidget);
     });
 
+    testWidgets('chaque graduation est centrée sur sa fraction', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          PdlElevationProfile(
+            samples: _synthetic(),
+            axisLabel: (double m, {required bool isLast}) =>
+                isLast ? 'dernière' : '${(m / 1000).round()}',
+            tipLabel: (ElevationReading r) => '',
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final Rect box = tester.getRect(find.byType(PdlElevationProfile));
+      expect(tester.getTopLeft(find.text('0')).dx, box.left);
+      expect(tester.getTopRight(find.text('dernière')).dx, box.right);
+      final Finder middle = find.text(
+        '${(_synthetic().totalDistance / 2000).round()}',
+      );
+      expect(
+        tester.getCenter(middle).dx,
+        closeTo(box.left + box.width / 2, 1.5),
+      );
+    });
+
     testWidgets(
       'les états de chargement et d\'échec ne peignent aucune barre',
       (WidgetTester tester) async {

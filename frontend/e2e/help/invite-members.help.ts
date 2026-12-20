@@ -18,7 +18,7 @@ test('invite-members', async ({ page, club, label, signInAs, shot, openInTeam })
   const dialog = page.getByRole('dialog', { name: label('teams.invitations.invite') })
   await dialog.getByRole('textbox', { name: label('teams.invitations.email') }).fill(INVITEE)
   const send = dialog.getByRole('button', { name: label('teams.invitations.send') })
-  await shot('invite-members-form', { region: dialog, highlight: send, padding: 0 })
+  await shot('invite-members-form', { region: dialog, highlight: send, isolate: true, padding: 16 })
 
   await send.click()
   await dialog.waitFor({ state: 'hidden' })

@@ -15,9 +15,9 @@ On the site, choose **GPX tools** in the main menu. In the app, open **Explore**
 
 ## Share and keep
 
-Tap **Share** (**Share the link** in the app): anyone with the link can see the file and download it. Files are kept for 30 days after upload, then deleted. **My GPX files** lists the ones still there. To keep a file, tap **Save as route** and choose a team.
+Tap **Share** (**Share the link** in the app): anyone with the link can see the file and download it. Files are kept for 30 days after upload, then deleted. **My GPX files** lists the ones still there. To keep a file, tap **Save as route** (in the app, behind the ⋯ **File actions** menu) and choose a team.
 
-![An open GPX file: its map, and the buttons to share and keep it](gpx-tools-file)
+![An open GPX file: its map, and the buttons to share it, with the ⋯ menu to keep it](gpx-tools-file)
 
 ## See the weather
 

@@ -6,9 +6,15 @@ Future<void> webhook(HelpCapture capture) async {
   final $ = capture.$;
   final julien = await capture.signIn('julien');
   await capture.open(julien, Paths.teamSettings(capture.club.team));
+  await capture.modules.teamEditor.waitUntilShown();
   await (await capture.modules.ride.scrolledTo(keys.teamEditor.webhookRow))
       .tap();
   await $(keys.teamWebhook.maskedUrl).waitUntilVisible();
+  // The test button whole above the save bar, the URL still in sight.
+  await capture.bringClear(
+    keys.teamWebhook.testButton,
+    above: keys.teamWebhook.saveButton,
+  );
   await capture.shot(
     'webhook-form',
     highlight: [

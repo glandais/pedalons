@@ -7,6 +7,7 @@ import type {
   PlaceListResponse,
   PostDto,
   PostRequest,
+  RouteDetailDto,
   RideTemplateDto,
   RideTemplateListResponse,
   RideTemplateRequest,
@@ -25,6 +26,7 @@ import {
   withApi,
   type AuthResponse,
 } from '../support/api'
+import { recordRoute } from './tracks'
 
 /**
  * What a few scenarios need on the demo club and the seed does not make (it serves the store's
@@ -262,5 +264,25 @@ export async function signInCardAccount(language: Language) {
         'another account on the stack',
       { cause: e }
     )
+  }
+}
+
+/**
+ * Leaves the stored distance and climb of demo routes for the answers that show them (retouch.ts,
+ * the generator's proposals).
+ */
+export async function recordRoutes(
+  who: AuthResponse,
+  team: string,
+  routes: Record<string, string>,
+  keys: string[]
+) {
+  for (const key of keys) {
+    const path = `/api/teams/${team}/routes/${routes[key]}`
+    const route = await apiGet<RouteDetailDto>(who, path)
+    recordRoute(key, {
+      distanceM: Math.round(route.distance),
+      ascentM: Math.round(route.elevationGain),
+    })
   }
 }

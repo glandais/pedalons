@@ -10,9 +10,9 @@ Il faut un compte Garmin Connect, Hammerhead ou Wahoo. Pour consulter vos sortie
 
 ## Envoyer un parcours
 
-1. Sur un parcours, une sortie ou une étape de voyage, touchez **GPS**.
+1. Sur un parcours, une sortie ou une étape de voyage, touchez **GPS** (dans l'application, ce bouton est une icône en forme de flèche, sans texte).
    ![Le bouton GPS, en haut de la page d'un parcours](send-to-gps-button)
-2. Touchez **Vers un appareil**, puis le service.
+2. Dans le menu, **Vers un appareil** est un intitulé : touchez directement le service qu'il liste.
 
 ![Le menu GPS d'un parcours : vers un appareil, fichier GPX, fichier FIT](send-to-gps-menu)
 

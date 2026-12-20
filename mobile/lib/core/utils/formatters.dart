@@ -113,7 +113,7 @@ class AppFormatters {
   static String formatElevationGain(
     num meters, [
     UnitSystem units = UnitSystem.metric,
-  ]) => '${formatElevation(meters, units)} ${'units.elevationGain'.tr()}';
+  ]) => withUnit(formatElevation(meters, units), 'units.elevationGain'.tr());
 
   /// Altitude d'un point du profil : même rendu qu'un dénivelé.
   static String formatAltitude(

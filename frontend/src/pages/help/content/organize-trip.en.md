@@ -8,7 +8,7 @@ You need the Organizer (or Administrator) role in the team, and the team must ha
 4. Add the stages (see below).
 5. On the website, the draft saves itself as soon as the trip has a title: close the page and come back later, or tap **Publish**. In the app, choose the **Status**, then tap **Create trip**.
 
-![the trip sheet: the title, the start and the first stage with its route](organize-trip-form)
+![the trip sheet: the title, the start and the dates](organize-trip-form)
 
 By default, a trip is created as a **Draft**: members cannot see it. It starts with one stage, which you can rename or remove. **Add stage** (**Add a stage** in the app) adds one after the others; on the website, it starts where the previous one ends.
 
@@ -20,7 +20,7 @@ Each stage has a name, a date and a time, and optional fields:
 
 - **Average speed**: it is used to estimate the weather's passage times; without it, the estimate uses 25 km/h.
 - **Start location** and **End location** (**Start place** and **Finish place** in the app): places of the team; the picker also offers **Create a place**. See [Manage places, tags and pages](/help/manage-places-tags-and-pages). On the website, a line between two stages says when the next one starts from somewhere else: a transfer, nothing to fix.
-- The stage's route (**Stage route** in the app): a route of the team. On the website, **Choose a route** opens a panel showing those that start at the stage's start, or else where the previous stage ends. It can also suggest some (**Suggest 3 routes**), **Draw on the map** or **Import a GPX file**: the route made takes the name of the trip and of the stage. When a route ends elsewhere than the **End location**, **Realign the finish** suggests another ending, when the route allows it; the original does not change. Without a route, the stage has no weather.
+- The stage's route (**Stage route** in the app): a route of the team. On the website, **Choose a route** (**Change** when a route is already chosen) opens a panel showing those that start at the stage's start, or else where the previous stage ends. It can also suggest some (**Suggest 3 routes**), **Draw on the map** or **Import a GPX file**: the route made takes the name of the trip and of the stage. When a route ends elsewhere than the **End location**, **Realign the finish** suggests another ending, when the route allows it; the original does not change. Without a route, the stage has no weather.
 - The stage's description. On the website, it shows when the stage is chosen in the trip's bar; the trip's own stays under **All**.
 
 The **Trip start** is the earliest stage's: changing its day moves every stage by the same number of days, each at its own time, and **Cancel** puts them back. Changing its time only changes the first stage.
@@ -29,7 +29,7 @@ Between two stages, a line says when the second one's date does not follow the f
 
 A new stage takes the previous one's time, on the next day. Stages are reordered with the arrows (**Move stage up** and **Move stage down** in the app): they swap their dates, so that the days stay in order. The trip can also have an overall route, which is optional: **Overall route**. On the trip's page, it is only used when the trip has no stage: the trip's map and **GPS** button then take that route.
 
-![an open stage with its date, its places and its route](organize-trip-stage)
+![an open stage with its date, its places and the choice of its route](organize-trip-stage)
 
 ## Publish, cancel, edit
 

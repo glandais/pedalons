@@ -176,3 +176,109 @@ function notedPasses(git, { page, surface, passesFile, after }) {
     })
     .map(([commit]) => commit)
 }
+
+// ------------------------------------------------------------------------------ the pixel comparison
+
+/** Two channels further apart than this are two colours, not two antialiasings of one. */
+export const PIXEL_GAP = 48
+/**
+ * The side, in pixels, of the tiles a picture is compared by (the pictures are drawn at twice). They
+ * overlap by half, so that a letter never falls between two of them.
+ */
+export const TILE = 32
+/**
+ * A tile with more differing pixels than this has changed: « Sign In » for « Sign in » is about 8
+ * (black on white) to 10 (white on the brand blue), a changed word 100 or more. The same screen
+ * drawn again on the same machine differs by none.
+ */
+export const TILE_LIMIT = 6
+
+/**
+ * The picture's worst zone: `{ worst, at }`, the number of differing pixels of the worst tile and
+ * its position, or `null` when the sizes differ. A share of the whole picture let a changed letter
+ * through. `a` and `b` are raw RGB, three bytes a pixel.
+ */
+export function worstTile(a, b, { tile = TILE, gap = PIXEL_GAP } = {}) {
+  if (a.width !== b.width || a.height !== b.height) return null
+  const { width, height } = a
+  // Counted by half tile, then summed two by two in both directions.
+  const step = tile / 2
+  const columns = Math.ceil(width / step)
+  const rows = Math.ceil(height / step)
+  const counts = new Uint32Array(columns * rows)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 3
+      const away = Math.max(
+        Math.abs(a.data[i] - b.data[i]),
+        Math.abs(a.data[i + 1] - b.data[i + 1]),
+        Math.abs(a.data[i + 2] - b.data[i + 2])
+      )
+      if (away > gap) counts[Math.floor(y / step) * columns + Math.floor(x / step)]++
+    }
+  }
+  const count = (row, column) =>
+    row < rows && column < columns ? counts[row * columns + column] : 0
+  let worst = 0
+  let at = { x: 0, y: 0 }
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const sum =
+        count(row, column) +
+        count(row, column + 1) +
+        count(row + 1, column) +
+        count(row + 1, column + 1)
+      if (sum > worst) {
+        worst = sum
+        at = { x: column * step, y: row * step }
+      }
+    }
+  }
+  return { worst, at }
+}
+
+// ------------------------------------------------------------------------------------- the rings
+
+/** The ring's look, in the page's own pixels: stroke `width`, preferred `gap` to the control. */
+export const RING = { width: 2.5, gap: 3, radius: 9 }
+/** Under this gap, in pixels, a ring would hide its control's border: it goes inside instead. */
+export const MIN_GAP = 1
+
+/**
+ * The rings to draw, `{ x, y, width, height }` each, in the order given. A ring stays outside its
+ * control, `gap` away. Where two controls are too close for two rings of that gap, both gaps shrink
+ * just enough to clear each other; controls that touch, or nearly (the rows of a menu), get their ring
+ * inside. Never out of the `crop`.
+ */
+export function ringBoxes(rings, crop, { width = RING.width, gap = RING.gap } = {}) {
+  const gaps = rings.map(() => gap)
+  const apart = (a, b) =>
+    Math.max(
+      0,
+      Math.max(b.x - (a.x + a.width), a.x - (b.x + b.width)),
+      Math.max(b.y - (a.y + a.height), a.y - (b.y + b.height))
+    )
+  const inside = new Set()
+  for (let i = 0; i < rings.length; i++) {
+    for (let j = i + 1; j < rings.length; j++) {
+      const room = apart(rings[i], rings[j])
+      if (gaps[i] + gaps[j] + width <= room) continue
+      const shared = (room - width) / 2
+      if (shared < MIN_GAP) {
+        inside.add(i)
+        inside.add(j)
+      } else {
+        gaps[i] = Math.min(gaps[i], shared)
+        gaps[j] = Math.min(gaps[j], shared)
+      }
+    }
+  }
+  return rings.map(({ x, y, width: w, height: h }, i) => {
+    const by = inside.has(i) ? -width : gaps[i]
+    const left = Math.max(x - by, crop.x + width)
+    const top = Math.max(y - by, crop.y + width)
+    const right = Math.min(x + w + by, crop.x + crop.width - width)
+    const bottom = Math.min(y + h + by, crop.y + crop.height - width)
+    return { x: left, y: top, width: right - left, height: bottom - top }
+  })
+}

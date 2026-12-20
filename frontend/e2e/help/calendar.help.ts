@@ -22,12 +22,13 @@ test('calendar', async ({ page, club, label, signInAs, shot }) => {
 
   const subscribe = main.getByRole('link', { name: label('calendar.ics.subscribe') })
   const regenerate = main.getByRole('button', { name: label('calendar.ics.regenerate') })
+  const copy = main.getByRole('button', { name: label('calendar.ics.copyLink') })
   await shot('calendar-feed', {
     region: [
       main.locator('.mantine-Alert-root').filter({ hasText: label('calendar.ics.description') }),
-      main.getByRole('button', { name: label('calendar.ics.copyLink') }),
+      copy,
       regenerate,
     ],
-    highlight: [subscribe, regenerate],
+    highlight: [subscribe, copy, regenerate],
   })
 })

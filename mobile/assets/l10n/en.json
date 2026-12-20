@@ -206,7 +206,7 @@
     "owner": "Owner",
     "admin": "Administrator",
     "member": "Member",
-    "organizer": "Organiser"
+    "organizer": "Organizer"
   },
   "practices": {
     "road": "Road",
@@ -595,6 +595,8 @@
         "other": "{} teams"
       },
       "countSortedByMembers": "{count} · sorted by member count",
+      "countSortedByMembersOne": "{count} · sorted by member count",
+      "countSortedByNameOne": "{count} · sorted by name",
       "searchPlaceholder": "Search teams…",
       "scope": {
         "all": "All",
@@ -624,7 +626,7 @@
     "dashboard": {
       "role": {
         "MEMBER": "Member",
-        "ORGANIZER": "Organiser",
+        "ORGANIZER": "Organizer",
         "ADMIN": "Administrator"
       },
       "createRide": "Create a ride",
@@ -721,9 +723,9 @@
             "other": "{} administrators"
           },
           "organizers": {
-            "zero": "No organiser",
-            "one": "{} organiser",
-            "other": "{} organisers"
+            "zero": "No organizer",
+            "one": "{} organizer",
+            "other": "{} organizers"
           },
           "members": {
             "zero": "No member",
@@ -920,7 +922,7 @@
       "summaryAvailableFrom": "Weather from {date}",
       "unavailableTitle": "Weather unavailable for now.",
       "unavailableMessage": "The forecast hasn't arrived yet, try again in a few minutes.",
-      "noLocation": "Add a start place or a route to show this ride's weather. Only organisers see this message.",
+      "noLocation": "Add a start place or a route to show this ride's weather. Only organizers see this message.",
       "legNoRoute": "This group has no route: the weather is only given at the start.",
       "legUnavailable": "The forecast along the route is not available yet.",
       "sunrise": "Sunrise {time}",
@@ -1483,7 +1485,7 @@
       "other": "Incomplete profile: {stages} could not be loaded."
     },
     "weather": {
-      "noLocation": "Add a route to this stage to show its weather. Only organisers see this message.",
+      "noLocation": "Add a route to this stage to show its weather. Only organizers see this message.",
       "emptyMessage": "There is no forecast to show for this stage.",
       "legSpeedDefault": "Passages estimated at {speed}, the default speed: the stage sets none",
       "mapSharesAll": "Shares added up over all {count} stages",
@@ -1641,7 +1643,7 @@
       "any": "All",
       "anyFeminine": "All",
       "search": "Search",
-      "searchPlaceholder": "Search for a route…",
+      "searchPlaceholder": "Search routes…",
       "distance": "Distance",
       "elevationGain": "Elevation gain",
       "surfaceType": "Surface",
@@ -1897,7 +1899,7 @@
       "title": "GPS",
       "toDevice": "To a device",
       "gpxFile": "GPX file",
-      "fitFile": "FIT file, for bike computers",
+      "fitFile": "FIT file, for a bike computer",
       "connectDevice": "Connect a bike computer",
       "connectDeviceHint": "Garmin, Karoo… to send the route without a file",
       "status": {
@@ -2324,10 +2326,10 @@
       "logoutAllTitle": "Sign out of every device?",
       "logoutAllMessage": "All your sessions will be closed, this one included. You will have to sign in again.",
       "dangerZone": "Danger zone",
-      "dangerHint": "Deleting the account erases your personal data right away: profile, teams, upcoming registrations, ads, comments and notifications. What you published for a team stays online, credited to \"Ancien membre\".",
+      "dangerHint": "Deleting the account erases your personal data right away: profile, teams, upcoming registrations, ads, comments and notifications. What you published for a team stays online, credited to \"Ancien membre\" (French for \"former member\").",
       "delete": "Delete the account",
       "deleteTitle": "Do you really want to delete your account?",
-      "deleteMessage": "This cannot be undone. Your personal data will be erased immediately. Rides, routes and posts published for a team will stay online, credited to \"Ancien membre\", and a comment others have replied to will remain, blank.",
+      "deleteMessage": "This cannot be undone. Your personal data will be erased immediately. Rides, routes and posts published for a team will stay online, credited to \"Ancien membre\" (French for \"former member\"), and a comment others have replied to will remain, blank.",
       "teamsDeleted": {
         "one": "You are the only member of the team {teams}: it will be deleted with your account.",
         "other": "You are the only member of the teams {teams}: they will be deleted with your account."
@@ -2444,7 +2446,7 @@
       "RIDE_REMINDER": "Reminder the day before a ride",
       "RIDE_UPDATED": "Ride changed",
       "RIDE_GROUP_REMOVED": "Group removed from a ride",
-      "RIDE_JOINED": "Someone joins your ride",
+      "RIDE_JOINED": "Someone joined your ride",
       "COMMENT_ON_MY_PUBLICATION": "Comment on your publication",
       "TEAM_INVITATION": "Team invitation",
       "CONTENT_REPORTED": "Reported content"
@@ -2881,7 +2883,7 @@
     "metric": "Metric",
     "imperial": "Imperial",
     "uk": "UK",
-    "elevationGain": "D+",
+    "elevationGain": "gain",
     "elevationGainLong": "Elevation gain",
     "byte": "B",
     "kilobyte": "kB",
@@ -3063,8 +3065,8 @@
       "OTHER": "Something else"
     },
     "messageHint": "Add details if needed (optional)",
-    "recipients": "Sent to the organisers of {team} and to the Pédalons team.",
-    "recipientsNoTeam": "Sent to the team's organisers and to the Pédalons team.",
+    "recipients": "Sent to the organizers of {team} and to the Pédalons team.",
+    "recipientsNoTeam": "Sent to the team's organizers and to the Pédalons team.",
     "send": "Send",
     "sending": "Sending…",
     "reported": "Thank you. This content is now hidden from you.",
@@ -3098,7 +3100,7 @@
     },
     "queue": {
       "title": "Reports",
-      "description": "Content reported by the team's members. Who reported it is not disclosed.",
+      "description": "Content reported within the team. Who reported it is not disclosed.",
       "tabs": {
         "open": "To review",
         "resolved": "Resolved"
@@ -3414,7 +3416,7 @@
       "shortenHint": "Shortening works a little more than half the time. If nothing comes, try a smaller change or move the finish."
     },
     "retouchedName": "{name} (adjusted)",
-    "proposing": "Looking for proposals…",
+    "proposing": "Looking for suggestions…",
     "slow": "Adjusting takes a few more seconds on long routes.",
     "submit": "Suggest",
     "title": "Adjust “{name}”",
@@ -3432,8 +3434,8 @@
       "original": "Current track"
     },
     "count": {
-      "one": "{} proposal",
-      "other": "{} proposals"
+      "one": "{} suggestion",
+      "other": "{} suggestions"
     },
     "editSettings": "Change settings",
     "mapLabel": "Adjustment map"

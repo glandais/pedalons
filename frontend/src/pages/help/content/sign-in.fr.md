@@ -21,7 +21,7 @@ La page propose ensuite **Configurer une clé d'accès** ou **Plus tard**.
 
 ## Retrouver un mot de passe oublié
 
-1. Touchez **Mot de passe oublié ?**, saisissez votre adresse, puis touchez **Envoyer le lien**.
+1. Touchez **Mot de passe oublié ?** (**Mot de passe oublié** dans l'application), saisissez votre adresse, puis touchez **Envoyer le lien**.
 2. Ouvrez le lien reçu dans l'heure et choisissez un nouveau mot de passe. Vos autres sessions se ferment.
 
 ## Sur le site d'une équipe
@@ -56,7 +56,7 @@ Il ne sert qu'une fois et expire après 24 heures (activation) ou 1 heure (mot d
 
 ### Un compte existe déjà avec cette adresse
 
-Connectez-vous, ou touchez **Mot de passe oublié ?**.
+Connectez-vous, ou touchez **Mot de passe oublié ?** (**Mot de passe oublié** dans l'application).
 
 ### Trop de mots de passe erronés
 

@@ -70,7 +70,7 @@ describe('ClimbDetail (WEB-339)', () => {
     const onBack = vi.fn()
     show(track(), onBack)
     expect(screen.getByRole('heading', { name: 'Col du Test' })).toBeTruthy()
-    expect(screen.getByText('3ème Catégorie')).toBeTruthy()
+    expect(screen.getByText('3e catégorie')).toBeTruthy()
     fireEvent.click(screen.getByLabelText('Revenir à la liste des montées'))
     expect(onBack).toHaveBeenCalled()
   })

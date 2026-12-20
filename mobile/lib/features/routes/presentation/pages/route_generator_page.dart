@@ -977,15 +977,22 @@ class _GeneratorScreenState extends ConsumerState<_GeneratorScreen> {
                 horizontal: PdlSpacing.chipGap / 2,
                 vertical: PdlSpacing.chipGap,
               ),
-              child: _CandidateCard(
-                key: keys.routeGenerator.card(i),
-                index: i,
-                count: count,
-                candidate: response.candidates[i],
-                palette: MapPalette.of(_tone),
-                selected: i == _selected,
-                units: units,
-                onTap: () => setState(() => _selected = i),
+              child: Align(
+                alignment: Alignment.topCenter,
+                // Content height: a card stretched to the page is half empty.
+                child: SizedBox(
+                  width: double.infinity,
+                  child: _CandidateCard(
+                    key: keys.routeGenerator.card(i),
+                    index: i,
+                    count: count,
+                    candidate: response.candidates[i],
+                    palette: MapPalette.of(_tone),
+                    selected: i == _selected,
+                    units: units,
+                    onTap: () => setState(() => _selected = i),
+                  ),
+                ),
               ),
             ),
           ),
@@ -1176,7 +1183,7 @@ class _CandidateCard extends StatelessWidget {
   final UnitSystem units;
   final VoidCallback onTap;
 
-  String _percent(double share) => '${(share * 100).round()} %';
+  String _percent(double share) => AppFormatters.formatPercent(share * 100);
 
   @override
   Widget build(BuildContext context) {

@@ -83,7 +83,7 @@ export function RouteFilterPanel({
               value={filters.sortBy ?? RouteSortBy.DATE_TIME}
               onChange={(value) => value && updateFilter('sortBy', value as RouteSortBy)}
               allowDeselect={false}
-              w={180}
+              w={210}
               data={Object.values(RouteSortBy)
                 .filter((sort) => sort !== RouteSortBy.LAST_USED)
                 .map((sort) => ({

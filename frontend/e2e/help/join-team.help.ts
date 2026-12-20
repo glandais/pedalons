@@ -11,13 +11,20 @@ test('join-team', async ({ page, club, label, signInAs, shot }) => {
   await page.goto(`/equipes?q=${club.openTeamSearch}&role=all&open=true`)
   const join = page.getByRole('button', { name: label('teams.detail.actions.join') })
   await join.first().waitFor()
+  // The whole card of the team, not only its button.
+  const teamCard = join
+    .first()
+    .locator(
+      'xpath=ancestor::*[contains(@class, "mantine-Card-root") or contains(@class, "mantine-Paper-root")][1]'
+    )
   await shot('join-team-list', {
     region: [
       page.getByRole('heading', { level: 1 }),
       page.getByRole('link', { name: label('list.create.team') }),
-      join.first(),
+      teamCard,
     ],
     highlight: join.first(),
+    padding: 16,
   })
 
   const invitations = `/api/teams/${club.openTeam}/invitations`

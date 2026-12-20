@@ -42,11 +42,18 @@ test('find-route', async ({ page, club, label, signInAs, shot }) => {
   }
   await layer.check()
   await page.getByTestId('route-climb-badge').first().waitFor()
-  await shot('find-route-climbs-layer', { region: map, highlight: layer })
+  await shot('find-route-climbs-layer', {
+    region: map,
+    highlight: layer,
+    // The next block starts a few pixels under the map.
+    padding: { bottom: 0 },
+  })
 
   await row.click()
   const panel = main.getByTestId('climb-panel')
   await panel.waitFor()
+  // The panel scrolls within the map's height: whole, for the picture.
+  await panel.evaluate((node) => (node.style.maxHeight = 'none'))
   await shot('find-route-climb-detail', {
     region: [map, panel],
     highlight: panel.getByTestId('climb-back'),

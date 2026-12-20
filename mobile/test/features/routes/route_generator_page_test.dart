@@ -209,7 +209,7 @@ void main() {
 
     expect(find.byKey(keys.routeGenerator.card(0)), findsOneWidget);
     expect(find.text('2 propositions'), findsOneWidget);
-    expect(find.text('72 % sur les routes de l\'équipe'), findsOneWidget);
+    expect(find.text('72\u00A0% sur les routes de l\'équipe'), findsOneWidget);
 
     await tester.tap(find.byKey(keys.routeGenerator.moreButton));
     await pumps(tester);

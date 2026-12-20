@@ -12,7 +12,9 @@ Future<void> organizeTrip(HelpCapture capture) async {
     'organize-trip-form',
     highlight: [
       find.byKey(keys.tripEditor.nameField),
-      find.byKey(keys.tripEditor.dateRow),
+      // Under the save bar on a small screen.
+      if (capture.isClear(find.byKey(keys.tripEditor.dateRow)))
+        find.byKey(keys.tripEditor.dateRow),
     ],
   );
 
@@ -22,6 +24,9 @@ Future<void> organizeTrip(HelpCapture capture) async {
     highlight: [
       find.byKey(keys.tripEditor.stageDate(0)),
       find.byKey(keys.tripEditor.stageStartPlace(0)),
+      // The route the caption speaks of, when the page holds it.
+      if (capture.isClear(find.byKey(keys.tripEditor.stageRoute(0))))
+        find.byKey(keys.tripEditor.stageRoute(0)),
     ],
   );
 }

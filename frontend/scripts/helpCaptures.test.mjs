@@ -25,6 +25,9 @@ import {
   pageOf,
   parsePasses,
   passInstant,
+  ringBoxes,
+  TILE_LIMIT,
+  worstTile,
 } from '../../scripts/lib/help-captures.mjs'
 
 const frontend = path.resolve(import.meta.dirname, '..')
@@ -173,7 +176,8 @@ describe('build and check --git', () => {
   async function repository() {
     const dir = mkdtempSync(path.join(tmpdir(), 'help-captures-'))
     made.push(dir)
-    const git = (...args) => execFileSync('git', args, { cwd: dir, env, stdio: 'pipe' }).toString().trim()
+    const git = (...args) =>
+      execFileSync('git', args, { cwd: dir, env, stdio: 'pipe' }).toString().trim()
     const write = (file, content) => {
       mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
       writeFileSync(path.join(dir, file), content)
@@ -383,5 +387,114 @@ else echo 'package:fr.pedalons.mobile installer=com.android.vending'; fi
     const { output } = app('', '--emulator')
     expect(output).toContain('Never publish some pages from the phone')
     expect(output).toContain("the store's app is on emulator-5554")
+  })
+})
+
+// ------------------------------------------------------------------------ the comparison by zone
+
+describe('worstTile', () => {
+  const text = (words, { size = 28, background = '#ffffff', color = '#000000' } = {}) =>
+    sharp(
+      Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="${size * 2.4}">` +
+          `<rect width="100%" height="100%" fill="${background}"/>` +
+          `<text x="200" y="${size * 1.6}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif"` +
+          ` font-size="${size}" font-weight="600" fill="${color}">${words}</text></svg>`
+      )
+    )
+      .png()
+      .toBuffer()
+  const pixels = async (input) => {
+    const { data, info } = await sharp(input)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    return { data, width: info.width, height: info.height }
+  }
+  const reencoded = async (input) =>
+    sharp(await sharp(input).webp({ quality: 82, effort: 6 }).toBuffer())
+      .png()
+      .toBuffer()
+  const worst = async (a, b) => (await worstTile(await pixels(a), await pixels(b))).worst
+
+  it('does not flag a re-encode of the same picture', async () => {
+    const picture = await text('Email address')
+    expect(await worst(picture, await reencoded(picture))).toBeLessThanOrEqual(TILE_LIMIT)
+    expect(await worst(picture, picture)).toBe(0)
+  })
+
+  it('flags a changed letter case, in a whole picture that is mostly the same', async () => {
+    for (const [a, b] of [
+      ['Email address', 'Email Address'],
+      ['Edit ride', 'Edit Ride'],
+      ['Sign In', 'Sign in'],
+    ]) {
+      expect(await worst(await text(a), await text(b))).toBeGreaterThan(TILE_LIMIT)
+    }
+    // White on the brand blue, the button's own look.
+    const button = { size: 30, background: '#4263eb', color: '#ffffff' }
+    expect(
+      await worst(await text('Sign In', button), await text('Sign in', button))
+    ).toBeGreaterThan(TILE_LIMIT)
+  })
+
+  it('is null for two sizes, and tells where the change is', async () => {
+    const small = { data: Buffer.alloc(12), width: 2, height: 2 }
+    expect(worstTile(small, { data: Buffer.alloc(18), width: 3, height: 2 })).toBeNull()
+    const black = { data: Buffer.alloc(100 * 100 * 3), width: 100, height: 100 }
+    const spot = { ...black, data: Buffer.from(black.data) }
+    for (let x = 70; x < 75; x++) spot.data.fill(255, (80 * 100 + x) * 3, (80 * 100 + x) * 3 + 3)
+    expect(worstTile(black, spot, { tile: 32 })).toEqual({ worst: 5, at: { x: 48, y: 64 } })
+  })
+
+  it('sees a small change wherever it falls on the grid', () => {
+    const black = { data: Buffer.alloc(100 * 100 * 3), width: 100, height: 100 }
+    for (let at = 20; at < 60; at++) {
+      const spot = { ...black, data: Buffer.from(black.data) }
+      for (let y = at; y < at + 8; y++) {
+        spot.data.fill(255, (y * 100 + at) * 3, (y * 100 + at) * 3 + 3)
+      }
+      expect(worstTile(black, spot).worst).toBe(8)
+    }
+  })
+})
+
+// --------------------------------------------------------------------------------- the rings
+
+describe('ringBoxes', () => {
+  const crop = { x: 0, y: 0, width: 400, height: 400 }
+  const box = (x, y, width, height) => ({ x, y, width, height })
+
+  it('keeps a lone ring outside its control, gap away', () => {
+    expect(ringBoxes([box(100, 100, 50, 20)], crop)).toEqual([box(97, 97, 56, 26)])
+  })
+
+  it('shrinks the gap of two close controls, both rings staying outside', () => {
+    const [a, b] = ringBoxes([box(100, 100, 40, 20), box(148, 100, 40, 20)], crop)
+    // 8 px between the controls: each ring takes (8 - 2.5) / 2 of it.
+    expect(a.x).toBe(97.25)
+    expect(a.x + a.width).toBeCloseTo(142.75)
+    expect(b.x).toBeCloseTo(145.25)
+    expect(a.x + a.width + 2.5).toBeLessThanOrEqual(b.x + 1e-9)
+    expect(a.y).toBe(97.25)
+  })
+
+  it('leaves the other rings at the full gap', () => {
+    const rings = [box(100, 100, 40, 20), box(148, 100, 40, 20), box(300, 300, 40, 20)]
+    expect(ringBoxes(rings, crop)[2]).toEqual(box(297, 297, 46, 26))
+  })
+
+  it('draws inside only the controls that touch', () => {
+    const rings = [box(100, 100, 100, 20), box(100, 120, 100, 20), box(300, 300, 40, 20)]
+    const [a, b, far] = ringBoxes(rings, crop)
+    expect(a).toEqual(box(102.5, 102.5, 95, 15))
+    expect(b).toEqual(box(102.5, 122.5, 95, 15))
+    expect(far).toEqual(box(297, 297, 46, 26))
+  })
+
+  it('never leaves the crop', () => {
+    const [ring] = ringBoxes([box(0, 0, 50, 20)], crop)
+    expect(ring.x).toBe(2.5)
+    expect(ring.y).toBe(2.5)
   })
 })

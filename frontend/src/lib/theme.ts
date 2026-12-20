@@ -102,9 +102,18 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--mantine-color-anchor': 'var(--mantine-color-primary-8)',
     '--mantine-color-dimmed': '#666d75',
     '--mantine-color-orange-text': '#c2410c',
+    // Yellow is a fill colour: its default text shades fall under 3:1 on white and on its own soft
+    // background. 5.58:1 on white, 5.0:1 on yellow-1.
+    '--mantine-color-warning-text': '#a35200',
+    '--mantine-color-yellow-text': '#a35200',
+    '--mantine-color-warning-light-color': '#a35200',
+    '--mantine-color-yellow-light-color': '#a35200',
   },
   dark: {
     '--mantine-color-dimmed': '#9a9a9a',
     '--mantine-color-anchor': 'var(--mantine-color-primary-3)',
   },
 })
+
+/** The `c` of a `Menu.Item` of warning tone: its `color` would take the fill shade, unreadable on white. */
+export const WARNING_TEXT = 'var(--mantine-color-warning-text)'

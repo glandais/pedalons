@@ -25,5 +25,9 @@ test('edit-ride', async ({ page, club, label, signInAs, shot, openMenu }) => {
   await shot('edit-ride-menu', {
     region: [main.getByRole('heading', { level: 1 }), menu],
     highlight: menu,
+    // The menu ends across the page's next line.
+    hide: main
+      .locator('.mantine-Group-root')
+      .filter({ hasText: new RegExp(`^${label('endPlace')}`) }),
   })
 })

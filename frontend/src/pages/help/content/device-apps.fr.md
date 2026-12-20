@@ -30,9 +30,9 @@ Trois listes : « Prochaines sorties » (vos inscriptions), « Sorties » et « 
 
 ## Délier un appareil
 
-Dans **Appareils et services**, sous **Appareils appairés**, touchez **Délier** à côté de l'appareil, puis confirmez. Il n'a plus accès à votre compte et doit être appairé de nouveau ; vos autres appareils restent connectés. Le compteur propose aussi « Se déconnecter » (Karoo) ou « Déconnexion » (Garmin).
+Dans **Appareils et services**, sous **Appareils appairés**, touchez l'icône à côté de l'appareil, qui se nomme **Délier** (un maillon rompu sur le site, une croix grise dans l'application), puis confirmez. Il n'a plus accès à votre compte et doit être appairé de nouveau ; vos autres appareils restent connectés. Le compteur propose aussi « Se déconnecter » (Karoo) ou « Déconnexion » (Garmin).
 
-![Un Karoo appairé, avec le bouton pour le délier](device-apps-paired)
+![Un Karoo appairé, avec l'icône pour le délier](device-apps-paired)
 
 ## Si l'appairage échoue
 

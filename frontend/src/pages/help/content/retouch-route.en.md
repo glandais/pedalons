@@ -9,7 +9,7 @@ It offers nothing until the route's analysis is finished, nor when the route gen
 3. Give the **Target distance**: a number on the website, a slider in the app. The bounds are shown under the field; the target must differ from the current distance by a small margin at least.
 4. Tap **Suggest**.
 
-![the retouch window, the target distance and the map with the suggestions](retouch-route-resize)
+![the retouch window, the target distance and the map of the route](retouch-route-resize)
 
 Shortening does not always work. If nothing comes back, try a smaller change or move the finish.
 
@@ -40,7 +40,7 @@ Suggesting does not count in the team's saves of the month; saving a suggestion 
 
 ### Adjust is greyed out
 
-The **Adjust** line of the menu stays greyed out while the route is being analysed: the retouch will be possible afterwards. Try again later.
+The **Adjust** line of the menu stays greyed out while the route is being analyzed: the retouch will be possible afterwards. Try again later.
 
 ### No suggestion
 

@@ -1,3 +1,5 @@
+import 'package:pedalons/core/pdl/pdl_setting_row.dart' show PdlSettingRow;
+
 import 'capture.dart';
 
 /// The app's captures of « Gérer les lieux, les tags et les pages » (`places-tags-pages`).
@@ -21,9 +23,22 @@ Future<void> placesTagsPages(HelpCapture capture) async {
   await placesModule.openEditForm(paquier);
   await capture.shot(
     'places-tags-pages-places',
-    highlight: [
-      find.byKey(keys.teamPlaces.formStartSwitch),
-      find.byKey(keys.teamPlaces.formEndSwitch),
+    // The two rows of switches as one block, not the switches alone.
+    surround: [
+      [
+        find
+            .ancestor(
+              of: find.byKey(keys.teamPlaces.formStartSwitch),
+              matching: find.byType(PdlSettingRow),
+            )
+            .first,
+        find
+            .ancestor(
+              of: find.byKey(keys.teamPlaces.formEndSwitch),
+              matching: find.byType(PdlSettingRow),
+            )
+            .first,
+      ],
     ],
   );
 

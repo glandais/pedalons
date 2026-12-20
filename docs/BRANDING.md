@@ -191,6 +191,7 @@ Valeurs exactes issues de Mantine 9 (palettes par défaut inchangées depuis Man
 | Texte accentué (titres) | `#000000` | `#ffffff` | `--mantine-color-bright` |
 | Texte secondaire / atténué | `#666d75` | `#9a9a9a` | `--mantine-color-dimmed` — hors palette : 4,71:1 sur `gray-1`, 4,83:1 sur `#2e2e2e` |
 | Texte orange (écart, réglage modifié) | `#c2410c` | `orange` de Mantine | `--mantine-color-orange-text` — hors palette en clair : 5,18:1 sur blanc, `orange-9` n'y fait que 4,3:1 |
+| Texte d'avertissement (« Dépublier », « Annuler », badge « Masqué aux membres ») | `#a35200` | `yellow` de Mantine | `--mantine-color-warning-text` — hors palette en clair : 5,58:1 sur blanc, 5,0:1 sur `yellow-1` ; pour un `Menu.Item`, `c={WARNING_TEXT}` (`theme.ts`) et non `color="warning"` |
 | Texte d'espace réservé | `#adb5bd` | `#696969` | `--mantine-color-placeholder` |
 | Lien / ancre | `#3b5bdb` | `#91a7ff` | `--mantine-color-anchor` (`primary-8` / `primary-3`) |
 | Texte d'erreur | `#fa5252` | `#e03131` | `--mantine-color-error` |

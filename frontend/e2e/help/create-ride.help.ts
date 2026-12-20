@@ -26,10 +26,18 @@ test('create-ride', async ({ page, club, language, label, signInAs, shot, openIn
   const panel = page.getByRole('dialog')
   const use = panel.getByRole('button', { name: new RegExp(`^${label('rides.sheet.panel.use')}`) })
   await use.nth(2).waitFor()
+  // The whole card of the second route, not only its button.
+  const second = use
+    .nth(1)
+    .locator(
+      'xpath=ancestor::*[contains(@class, "mantine-Paper-root") or contains(@class, "mantine-Card-root")][1]'
+    )
   await shot('create-ride-route-panel', {
-    region: [panel.getByRole('heading', { level: 2 }), panel.getByRole('searchbox'), use.nth(1)],
+    region: [panel.getByRole('heading', { level: 2 }), panel.getByRole('searchbox'), second],
     highlight: use.nth(1),
-    padding: 32,
+    isolate: true,
+    // The third card starts right under the second.
+    padding: { top: 32, right: 32, bottom: 4, left: 32 },
   })
   await use.nth(1).click()
   // The intermediate group rides the same, the discovery group the lake.
@@ -51,6 +59,10 @@ test('create-ride', async ({ page, club, language, label, signInAs, shot, openIn
         .locator('.mantine-Paper-root')
         .filter({ has: page.getByRole('heading', { level: 3 }) })
         .all()),
+    ],
+    highlight: [
+      main.getByTestId('sheet-group-0-edit'),
+      main.getByRole('button', { name: label('groups.add') }),
     ],
   })
 })

@@ -13,7 +13,7 @@ Le signalement part aux personnes qui organisent l'équipe et à l'équipe Péda
 ## Bloquer une personne
 
 1. Touchez « ⋯ » sur l'un de ses commentaires ou l'une de ses annonces, ou passez par la liste des membres.
-2. Touchez **Bloquer…**, puis confirmez avec **Bloquer**.
+2. Touchez la ligne « Bloquer » suivie de son nom, puis confirmez avec **Bloquer**.
 
 ![Le menu d'un commentaire, avec Signaler et Bloquer](report-block-menu)
 

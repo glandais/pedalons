@@ -7,7 +7,10 @@ Future<void> signIn(HelpCapture capture) async {
   await auth.waitUntilLoginPageIsVisible();
   await capture.shot(
     'sign-in-login',
-    highlight: [find.byKey(keys.login.showRegisterButton)],
+    highlight: [
+      find.byKey(keys.login.submitButton),
+      find.byKey(keys.login.showRegisterButton),
+    ],
   );
 
   await auth.showRegisterForm();

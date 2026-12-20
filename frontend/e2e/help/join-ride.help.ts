@@ -56,6 +56,7 @@ test('join-ride', async ({ page, club, label, signInAs, shot }) => {
   await shot('join-ride-climb-detail', {
     region: [page.locator('canvas.maplibregl-canvas').first(), panel],
     highlight: panel.getByTestId('climb-back'),
+    padding: { bottom: 24 },
   })
 })
 

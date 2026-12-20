@@ -846,15 +846,22 @@ class _RouteRetouchPageState extends ConsumerState<RouteRetouchPage> {
                 horizontal: PdlSpacing.chipGap / 2,
                 vertical: PdlSpacing.chipGap,
               ),
-              child: _RetouchCard(
-                key: keys.routeRetouch.card(i),
-                index: i,
-                count: count,
-                candidate: response.candidates[i],
-                response: response,
-                selected: i == _selected,
-                distance: _distance,
-                elevation: _elevation,
+              // Content height: a card stretched to the page is half empty.
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: _RetouchCard(
+                    key: keys.routeRetouch.card(i),
+                    index: i,
+                    count: count,
+                    candidate: response.candidates[i],
+                    response: response,
+                    selected: i == _selected,
+                    distance: _distance,
+                    elevation: _elevation,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1038,7 +1045,9 @@ class _RetouchCard extends StatelessWidget {
               PdlIcons.route,
               'routeRetouch.card.kept'.tr(
                 namedArgs: <String, String>{
-                  'percent': '${(candidate.keptShare * 100).round()} %',
+                  'percent': AppFormatters.formatPercent(
+                    candidate.keptShare * 100,
+                  ),
                 },
               ),
             ),

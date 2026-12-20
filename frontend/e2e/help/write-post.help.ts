@@ -23,7 +23,11 @@ test('write-post', async ({ page, club, language, label, signInAs, shot, openMen
   })
 
   await shot('write-post-media', {
-    region: [main.locator('.mantine-RichTextEditor-root, .ProseMirror').first(), attach],
+    // The whole card of the attachments, its bottom border too.
+    region: [
+      main.locator('.mantine-RichTextEditor-root, .ProseMirror').first(),
+      attach.locator('xpath=ancestor::*[contains(@class, "mantine-Paper-root")][1]'),
+    ],
     highlight: [image, attach],
   })
 

@@ -28,9 +28,9 @@ A past date is refused: "Publish date must be in the future".
 
 ## Edit, withdraw, delete
 
-On the post, tap **Edit** then **Save**. The menu also offers **Publish** for a draft, **Unpublish** (it becomes a draft again), **Cancel the post** (it stays readable, marked cancelled, and **Reinstate** makes it a draft again, to be published again) and **Delete** (**Delete post** in the app). A deleted post is only visible to the Administrator role, which can **Restore** it (**Restore post** in the app).
+On the post, tap **Edit** (in the app, the pencil at the top of the post) then **Save**. The menu also offers **Publish** for a draft, **Unpublish** (it becomes a draft again), **Cancel the post** (it stays readable, marked cancelled, and **Reinstate** makes it a draft again, to be published again) and **Delete** (**Delete post** in the app). A deleted post is only visible to the Administrator role, which can **Restore** it (**Restore post** in the app).
 
-![the menu of a post: edit, unpublish, cancel, delete](write-post-menu)
+![the menu of a post: unpublish, cancel, delete](write-post-menu)
 
 ## If you cannot publish
 

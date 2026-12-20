@@ -4,7 +4,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patrol/patrol.dart';
+import 'package:flutter/rendering.dart'
+    show HitTestEntry, RenderBox, RenderParagraph, TextBox;
 import 'package:pedalons/config/app_config.dart';
+import 'package:pedalons/core/pdl/pdl_action_bar.dart' show PdlActionBar;
+import 'package:pedalons/core/pdl/pdl_app_bar.dart' show PdlAppBar;
+import 'package:pedalons/core/pdl/pdl_bottom_tabs.dart' show PdlBottomTabs;
+import 'package:pedalons/core/pdl/pdl_pinned_toolbar.dart'
+    show PdlPinnedToolbar;
 
 import '../patrol_test/api/api_clients.dart';
 import '../patrol_test/api/backend_client.dart';
@@ -15,7 +22,7 @@ export 'package:easy_localization/easy_localization.dart'
     show StringTranslateExtension;
 export 'package:flutter_test/flutter_test.dart' show find;
 export 'package:pedalons/api/generated/export.dart'
-    show GpsServiceType, ReportReason;
+    show GpsServiceType, ReportQueueStatus, ReportReason;
 export 'package:pedalons/core/pdl/pdl_button.dart' show PdlButton;
 export 'package:pedalons/keys.dart';
 
@@ -190,7 +197,8 @@ final class HelpCapture {
 
   /// Scrolls the page so that [key] sits at the top of it, under the bar: Patrol's own scroll stops
   /// as soon as the widget's first pixels are in.
-  /// [above] keeps that much of what comes before it, its section's title for instance.
+  /// [above] keeps that much of what comes before it, its section's title for instance; a line the
+  /// bar would cut is scrolled away rather than left half drawn.
   Future<void> bringToTop(Key key, {double above = 0}) async {
     await modules.ride.scrolledIntoView(key);
     final element = $.tester.element(find.byKey(key));
@@ -198,6 +206,70 @@ final class HelpCapture {
     final position = Scrollable.of(element).position;
     position.jumpTo(math.max(0, position.pixels - above));
     await $.pump(const Duration(milliseconds: 500));
+    await _hideCutTop();
+  }
+
+  /// Scrolls the page to its very top, for a picture that starts with its first block.
+  Future<void> bringToStart(Key anchor) async {
+    final element = $.tester.element(find.byKey(anchor));
+    Scrollable.of(element).position.jumpTo(0);
+    await $.pump(const Duration(milliseconds: 500));
+  }
+
+  /// Scrolls the page so that [key] sits whole between the bar and the pinned bottom bar, at least
+  /// [margin] away from the latter. [above] is a control that covers the bottom of a sheet, whose
+  /// save button is no pinned bar of the page.
+  Future<void> bringClear(Key key, {double margin = 16, Key? above}) async {
+    if (above == null && isClear(find.byKey(key), margin: margin)) return;
+    await modules.ride.scrolledIntoView(key);
+    final element = $.tester.element(find.byKey(key));
+    await Scrollable.ensureVisible(element);
+    final Rect rect = _rectOf(find.byKey(key));
+    final double limit =
+        (above == null
+            ? _pinnedBottom(_screen().height)
+            : _rectOf(find.byKey(above)).top) -
+        margin;
+    final ScrollableState? scrollable = Scrollable.maybeOf(
+      element,
+      axis: Axis.vertical,
+    );
+    if (scrollable != null && rect.bottom > limit) {
+      final position = scrollable.position;
+      position.jumpTo(
+        (position.pixels + rect.bottom - limit).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+      await $.pump(const Duration(milliseconds: 500));
+    }
+    await _hideCutTop();
+  }
+
+  /// Whether [finder] is on screen whole, between the title bar and the pinned bottom bar.
+  bool isClear(Finder finder, {double margin = 8}) {
+    if (finder.evaluate().isEmpty) return false;
+    final Rect rect = _rectOf(finder);
+    final double statusBottom =
+        $.tester.view.viewPadding.top / $.tester.view.devicePixelRatio;
+    return rect.top >= _barBottom(statusBottom) + margin &&
+        rect.bottom <= _pinnedBottom(_screen().height) - margin;
+  }
+
+  /// Waits until [key] is no longer on screen: a state the app leaves by itself, « provisoire »
+  /// while an elevation profile is refined, for instance.
+  Future<void> waitUntilGone(
+    Key key, {
+    Duration timeout = const Duration(seconds: 90),
+  }) async {
+    final DateTime deadline = DateTime.now().add(timeout);
+    while (find.byKey(key).evaluate().isNotEmpty) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('$key is still on screen');
+      }
+      await $.pump(const Duration(milliseconds: 500));
+    }
   }
 
   /// Waits for the bottom message (« Invitation envoyée… ») to leave by itself.
@@ -212,32 +284,68 @@ final class HelpCapture {
   }
 
   /// Leaves the picture [id]: the screen without the system's bars, or the band of it that holds
-  /// [region], with a ring around each of [highlight]. A ring out of the picture fails the scenario.
+  /// [region], with a ring around each of [highlight] and around the union of each group of
+  /// [surround]. A ring out of the picture fails the scenario.
+  ///
+  /// The band never starts or ends through a line of text, nor through the page's bars: it ends just
+  /// above a pinned bottom bar and takes the title bar whole.
   Future<void> shot(
     String id, {
     List<Finder> region = const <Finder>[],
     List<Finder> highlight = const <Finder>[],
+    List<List<Finder>> surround = const <List<Finder>>[],
   }) async {
     // The last tap's ripple, and the binding's own mark where the finger was.
     await $.pump(const Duration(seconds: 2));
+    await _hideCutTop();
     final view = $.tester.view;
     final double scale = view.devicePixelRatio;
-    final Size screen = view.physicalSize / scale;
-    double top = view.viewPadding.top / scale;
-    double bottom = screen.height - view.viewPadding.bottom / scale;
+    final Size screen = _screen();
+    final double statusBottom = view.viewPadding.top / scale;
+    final double screenBottom = screen.height - view.viewPadding.bottom / scale;
+    final List<Rect> rings = <Rect>[
+      ...highlight.map(_ringRectOf),
+      ...surround.map(
+        (List<Finder> group) => group
+            .map(_ringRectOf)
+            .reduce((Rect a, Rect b) => a.expandToInclude(b)),
+      ),
+    ];
+    double top = statusBottom;
+    double bottom = screenBottom;
+    final double barBottom = _barBottom(statusBottom);
+    final double pinnedTop = _pinnedBottom(screenBottom);
     if (region.isNotEmpty) {
       final List<Rect> rects = region.map(_rectOf).toList();
       const double padding = 12;
-      top = math.max(top, rects.map((r) => r.top).reduce(math.min) - padding);
-      bottom = math.min(
-        bottom,
-        rects.map((r) => r.bottom).reduce(math.max) + padding,
-      );
+      final double first = rects.map((r) => r.top).reduce(math.min);
+      final double last = rects.map((r) => r.bottom).reduce(math.max);
+      // A band that would start inside the title bar takes it whole.
+      top = first - padding < barBottom
+          ? statusBottom
+          : math.max(top, first - padding);
+      bottom = math.min(bottom, math.min(last + padding, pinnedTop));
+      if (top > statusBottom) {
+        top = math.min(_pastCutLines(top), first);
+      }
+      // A region that goes on under the bottom bar is cut there, between two lines.
+      bottom = last <= bottom
+          ? math.max(_beforeCutLines(bottom), last)
+          : _beforeCutLines(bottom);
+    } else {
+      // The bar stays in the picture unless a line of text runs under it.
+      final double cutAtBar = _beforeCutLines(pinnedTop);
+      bottom = cutAtBar < pinnedTop ? cutAtBar : _beforeCutLines(bottom);
     }
-    for (final Finder finder in highlight) {
-      final Rect rect = _rectOf(finder);
-      if (rect.top < top || rect.bottom > bottom) {
-        throw TestFailure('$id: $finder is out of the picture ($rect)');
+    for (final Rect ring in rings) {
+      // A ring on the bottom bar brings the whole bar back.
+      if (ring.bottom > bottom) {
+        bottom = ring.bottom > pinnedTop
+            ? screenBottom
+            : math.min(ring.bottom + 8, screenBottom);
+      }
+      if (ring.top < top || ring.bottom > bottom) {
+        throw TestFailure('$id: a ring is out of the picture ($ring)');
       }
     }
     await _api.post<void>(
@@ -247,12 +355,197 @@ final class HelpCapture {
         'language': language,
         'scale': scale,
         'crop': _json(Rect.fromLTRB(0, top, screen.width, bottom)),
-        'rings': highlight.map(_rectOf).map(_json).toList(),
+        'rings': rings.map(_json).toList(),
       },
     );
   }
 
+  Size _screen() => $.tester.view.physicalSize / $.tester.view.devicePixelRatio;
+
   Rect _rectOf(Finder finder) => $.tester.getRect(finder);
+
+  /// The rect to ring: that of [finder], or, for a Material text field, with the rise of its
+  /// floating label, which the ring would cross otherwise.
+  Rect _ringRectOf(Finder finder) {
+    final Rect rect = _rectOf(finder);
+    final Finder decorators = find.descendant(
+      of: finder,
+      matching: find.byType(InputDecorator),
+      matchRoot: true,
+    );
+    if (decorators.evaluate().isEmpty) return rect;
+    final InputDecorator decorator =
+        decorators.evaluate().first.widget as InputDecorator;
+    final InputDecoration decoration = decorator.decoration;
+    final bool labelled =
+        decoration.labelText != null || decoration.label != null;
+    final bool floats =
+        decorator.isFocused ||
+        !decorator.isEmpty ||
+        decoration.floatingLabelBehavior == FloatingLabelBehavior.always;
+    if (!labelled || !floats) return rect;
+    final Rect field = _rectOf(decorators.first);
+    // The label sits astride the top border.
+    return Rect.fromLTRB(
+      rect.left,
+      math.min(rect.top, field.top - _labelRise),
+      rect.right,
+      rect.bottom,
+    );
+  }
+
+  static const double _labelRise = 8;
+
+  /// Where the title bar ends: the bar, then the toolbar pinned right under it if there is one.
+  double _barBottom(double statusBottom) {
+    double edge = statusBottom;
+    for (final Element e in <Element>[
+      ...find.byType(PdlAppBar).evaluate(),
+      ...find.byType(AppBar).evaluate(),
+    ]) {
+      final Rect? rect = _boxOf(e);
+      if (rect != null && rect.top <= statusBottom + 1 && _barShows(e, rect)) {
+        edge = math.max(edge, rect.bottom);
+      }
+    }
+    for (final Element e in find.byType(PdlPinnedToolbar).evaluate()) {
+      final Rect? rect = _boxOf(e);
+      if (rect != null &&
+          rect.top <= edge + 2 &&
+          rect.bottom > edge &&
+          _barShows(e, rect)) {
+        edge = rect.bottom;
+      }
+    }
+    return edge;
+  }
+
+  /// Where a bar pinned to the bottom starts, [screenBottom] when there is none.
+  double _pinnedBottom(double screenBottom) {
+    double edge = screenBottom;
+    for (final Element e in <Element>[
+      ...find.byType(PdlActionBar).evaluate(),
+      ...find.byType(PdlBottomTabs).evaluate(),
+    ]) {
+      final Rect? rect = _boxOf(e);
+      if (rect != null &&
+          rect.bottom >= screenBottom - 1 &&
+          _barShows(e, rect)) {
+        edge = math.min(edge, rect.top);
+      }
+    }
+    return edge;
+  }
+
+  Rect? _boxOf(Element element) {
+    final RenderObject? object = element.renderObject;
+    if (object is! RenderBox || !object.attached || !object.hasSize) {
+      return null;
+    }
+    return object.localToGlobal(Offset.zero) & object.size;
+  }
+
+  /// Whether [element] is what the screen shows at [point]: a page under an open sheet is still
+  /// there, its bars and its text too, and must not weigh on the band.
+  bool _shows(Element element, Offset point) => $.tester
+      .hitTestOnBinding(point)
+      .path
+      .any((HitTestEntry entry) => entry.target == element.renderObject);
+
+  bool _barShows(Element element, Rect rect) => <double>[0.1, 0.5, 0.9].any(
+    (double x) =>
+        _shows(element, Offset(rect.left + rect.width * x, rect.center.dy)),
+  );
+
+  /// The boxes of the lines of text on screen, with the element that draws each.
+  List<({Rect box, Element element})> _lines() {
+    final List<({Rect box, Element element})> lines = [];
+    for (final Element e in find.byType(RichText).evaluate()) {
+      final RenderObject? object = e.renderObject;
+      if (object is! RenderParagraph || !object.attached || !object.hasSize) {
+        continue;
+      }
+      final Offset origin = object.localToGlobal(Offset.zero);
+      final int length = object.text.toPlainText().length;
+      if (length == 0) continue;
+      for (final TextBox box in object.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: length),
+      )) {
+        lines.add((box: box.toRect().shift(origin), element: e));
+      }
+    }
+    return lines;
+  }
+
+  bool _cuts(double edge, ({Rect box, Element element}) line) =>
+      line.box.top < edge - 0.5 && line.box.bottom > edge + 0.5;
+
+  bool _showsUnder(double edge, ({Rect box, Element element}) line) => _shows(
+    line.element,
+    Offset(line.box.center.dx, (edge + line.box.bottom) / 2),
+  );
+
+  /// [edge] moved above the lines of text it would cut through.
+  double _beforeCutLines(double edge) {
+    double result = edge;
+    for (final line in _lines()) {
+      if (_cuts(edge, line) &&
+          _shows(
+            line.element,
+            Offset(line.box.center.dx, (line.box.top + edge) / 2),
+          )) {
+        result = math.min(result, line.box.top - 2);
+      }
+    }
+    return result;
+  }
+
+  /// [edge] moved below the lines of text it would cut through.
+  double _pastCutLines(double edge) {
+    double result = edge;
+    for (final line in _lines()) {
+      if (_cuts(edge, line) && _showsUnder(edge, line)) {
+        result = math.max(result, line.box.bottom + 2);
+      }
+    }
+    return result;
+  }
+
+  /// Scrolls away the lines of text the title bar cuts through, down to a few of them.
+  Future<void> _hideCutTop() async {
+    for (var i = 0; i < 6; i++) {
+      final double edge = _barBottom(
+        $.tester.view.viewPadding.top / $.tester.view.devicePixelRatio,
+      );
+      double delta = 0;
+      double back = 0;
+      Element? holder;
+      for (final line in _lines()) {
+        if (_cuts(edge, line) && _showsUnder(edge, line)) {
+          final double d = line.box.bottom - edge + 1;
+          if (d > delta) {
+            delta = d;
+            back = edge - line.box.top + 8;
+            holder = line.element;
+          }
+        }
+      }
+      if (holder == null) return;
+      final ScrollableState? scrollable = Scrollable.maybeOf(
+        holder,
+        axis: Axis.vertical,
+      );
+      if (scrollable == null) return;
+      final ScrollPosition position = scrollable.position;
+      // At the end of the page there is nothing left to scroll away: the line is shown whole.
+      final double target = position.pixels + delta <= position.maxScrollExtent
+          ? position.pixels + delta
+          : math.max(position.minScrollExtent, position.pixels - back);
+      if (target == position.pixels) return;
+      position.jumpTo(target);
+      await $.pump(const Duration(milliseconds: 100));
+    }
+  }
 
   Json _json(Rect rect) => {
     'x': rect.left,

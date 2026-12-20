@@ -8,7 +8,7 @@ Il faut le rôle Organisateur (ou Administrateur) dans l'équipe, et que l'équi
 4. Ajoutez les étapes (voir plus bas).
 5. Sur le site, le brouillon s'enregistre tout seul dès que le voyage a un titre : fermez la page et revenez-y plus tard, ou touchez **Publier**. Dans l'application, choisissez le **Statut**, puis touchez **Créer le voyage**.
 
-![la feuille d'un voyage : le titre, le départ et la première étape avec son parcours](organize-trip-form)
+![la feuille d'un voyage : le titre, le départ et les dates](organize-trip-form)
 
 Par défaut, un voyage se crée en **Brouillon** : les membres ne le voient pas. Il commence avec une première étape, que vous pouvez renommer ou retirer. **Ajouter une étape** en ajoute une à la suite ; sur le site, elle part de l'arrivée de la précédente.
 
@@ -20,7 +20,7 @@ Chaque étape a un nom, une date et une heure, et des champs facultatifs :
 
 - **Vitesse moyenne** : elle sert à estimer les heures de passage de la météo ; sans elle, l'estimation se fait à 25 km/h.
 - **Lieu de départ** et **Lieu d'arrivée** : des lieux de l'équipe ; le choix propose aussi **Créer un lieu**. Voir [Gérer les lieux, les tags et les pages](/aide/gerer-les-lieux-les-tags-et-les-pages). Sur le site, une ligne entre deux étapes dit quand la suivante repart d'ailleurs : un transfert, rien à corriger.
-- Le parcours de l'étape (**Parcours de l'étape** dans l'application) : un parcours de l'équipe. Sur le site, **Choisir un parcours** ouvre un panneau qui montre ceux qui partent du départ de l'étape, sinon de l'arrivée de la précédente. Il permet aussi d'en proposer (**Proposer 3 parcours**), de **Tracer sur la carte** ou d'**Importer un fichier GPX** : le parcours créé prend le nom du voyage et de l'étape. Quand un parcours finit ailleurs que le **Lieu d'arrivée**, **Recaler l'arrivée** propose une autre fin, quand le parcours s'y prête ; l'original ne change pas. Sans parcours, l'étape n'a pas de météo.
+- Le parcours de l'étape (**Parcours de l'étape** dans l'application) : un parcours de l'équipe. Sur le site, **Choisir un parcours** (**Changer** quand un parcours est déjà choisi) ouvre un panneau qui montre ceux qui partent du départ de l'étape, sinon de l'arrivée de la précédente. Il permet aussi d'en proposer (**Proposer 3 parcours**), de **Tracer sur la carte** ou d'**Importer un fichier GPX** : le parcours créé prend le nom du voyage et de l'étape. Quand un parcours finit ailleurs que le **Lieu d'arrivée**, **Recaler l'arrivée** propose une autre fin, quand le parcours s'y prête ; l'original ne change pas. Sans parcours, l'étape n'a pas de météo.
 - La description de l'étape. Sur le site, elle s'affiche quand on choisit l'étape dans la barre du voyage ; celle du voyage reste sous **Tous**.
 
 Le **Départ du voyage** est celui de l'étape la plus tôt : changer son jour décale toutes les étapes du même nombre de jours, chacune gardant son heure, et **Annuler** les remet à leur place. Changer son heure ne change que la première étape.
@@ -29,7 +29,7 @@ Entre deux étapes, une ligne dit quand la date de la seconde ne suit pas celle 
 
 Une nouvelle étape reprend l'heure de la précédente, le jour suivant. Les étapes se réordonnent avec les flèches (**Monter l'étape** et **Descendre l'étape** dans l'application) : elles échangent leurs dates, pour que les jours restent dans l'ordre. Le voyage peut aussi avoir un parcours d'ensemble, facultatif : **Parcours d'ensemble**. Sur la page du voyage, il ne sert que si le voyage n'a aucune étape : la carte et le bouton **GPS** du voyage prennent alors ce parcours.
 
-![une étape ouverte avec sa date, ses lieux et son parcours](organize-trip-stage)
+![une étape ouverte avec sa date, ses lieux et le choix de son parcours](organize-trip-stage)
 
 ## Publier, annuler, modifier
 

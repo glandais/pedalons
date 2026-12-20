@@ -16,7 +16,9 @@ Future<void> reportBlock(HelpCapture capture) async {
 
   await capture.open(viewer, Paths.ride(club.team, club.ride));
   await capture.modules.ride.waitUntilShown();
-  await (await capture.modules.ride.scrolledTo(more)).tap();
+  // The comment's header near the top, so that the sheet leaves it in sight.
+  await capture.bringToTop(more, above: 100);
+  await capture.$(more).tap();
   await capture.modules.moderation.waitUntilMenuIsShown();
   await capture.shot(
     'report-block-menu',

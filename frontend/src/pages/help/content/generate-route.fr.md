@@ -18,7 +18,7 @@ Dans la liste des parcours de l'équipe, ouvrez le menu de création (la flèche
 
 ## Choisir une proposition
 
-Le générateur propose jusqu'à trois parcours, avec distance, dénivelé positif, part sur les routes de l'équipe et part non revêtue. **Autres propositions** en calcule d'autres.
+Le générateur propose jusqu'à trois parcours, avec distance, dénivelé positif, part sur les routes de l'équipe et, sauf pour un parcours route sur le site, part non revêtue. **Autres propositions** (**Autres** dans l'application) en calcule d'autres.
 
 Touchez **Ouvrir dans l'éditeur** : le parcours s'ouvre dans l'éditeur, et rien n'est enregistré avant **Créer le parcours**. Cet enregistrement compte dans la limite mensuelle de l'offre Essentielle ; générer des propositions ne compte pas.
 

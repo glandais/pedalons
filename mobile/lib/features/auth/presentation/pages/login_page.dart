@@ -184,7 +184,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text('auth.login'.tr()), centerTitle: true),
+      appBar: AppBar(
+        title: Text(
+          (_mode == _Mode.register ? 'auth.register' : 'auth.login').tr(),
+        ),
+        centerTitle: true,
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

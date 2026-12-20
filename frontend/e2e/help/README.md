@@ -56,7 +56,9 @@ node scripts/help-captures.mjs check --git            # git alone: no stack, no 
 - **Pixels**, unless `--git`, the site only: the scenarios run again into
   `.e2e/help-captures-check/raw` (`HELP_CAPTURES_RAW`), never into `.e2e/help-captures/`, so a run
   waiting for `build` is left alone. Each picture is prepared exactly as `build` would and compared
-  with the published one, with the same threshold: what `check` flags is what `build` would
+  with the published one, with the same rule, by zone and not on the whole picture (one tile of 32 px, the tiles overlapping by half, with more than 6
+  differing pixels, `worstTile` in `scripts/lib/help-captures.mjs`, so that a letter's case is
+  seen): what `check` flags is what `build` would
   rewrite. A picture flagged leaves `.e2e/help-captures-check/<name>.png`, the published one and
   the new one side by side: **look at it**. A failing scenario, or a picture its page shows that
   the run did not take, is flagged too.
@@ -118,7 +120,8 @@ and on a capture still to take whose file already exists, or that differs betwee
   new run shows the same dates until May. `build` keeps the file of a picture that did not visibly
   change: the repository only takes the ones that did.
 - **The pictures show production**, not the stack: its name, push rather than e-mail, the three GPS
-  services, the generator's proposals, a route's surfaces, the calendar feed's address, a chat
+  services, the generator's proposals, a route's surfaces and its refined elevation (the stack
+  puts the HD profile off by a day), the calendar feed's address, a chat
   webhook (never saved on the stack, whose announcements would go out), a ride's forecast
   (`weather.ts`, the ride being a year ahead) and the retouch's proposal (`retouch.ts`, the stack's
   engine having no graph) are put right in `answers.ts`, once for the site and the app. The app

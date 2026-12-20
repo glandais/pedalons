@@ -24,14 +24,18 @@ test('sign-in', async ({ page, context, language, label, shot }) => {
       signUp,
       page.getByRole('button', { name: label('auth.login.methods.passkey') }),
       page.getByRole('button', { name: label('auth.login.methods.otp') }),
+      page.getByRole('button', { name: label('auth.login.button'), exact: true }),
     ],
   })
 
   await signUp.click()
-  await page
-    .getByRole('textbox', { name: label('auth.form.email') })
-    .fill('camille.martin@example.com')
-  await page.getByRole('textbox', { name: label('auth.form.displayName') }).fill('Camille Martin')
+  // The same person as the « Continuer en tant que » card of the language.
+  const [email, displayName] =
+    language === 'fr'
+      ? ['camille.martin@example.com', 'Camille Martin']
+      : ['alex.morgan@example.com', 'Alex Morgan']
+  await page.getByRole('textbox', { name: label('auth.form.email') }).fill(email)
+  await page.getByRole('textbox', { name: label('auth.form.displayName') }).fill(displayName)
   await page.getByRole('checkbox').first().check()
   await shot('sign-in-register', {
     region: card,

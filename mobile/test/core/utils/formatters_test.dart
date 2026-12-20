@@ -186,11 +186,11 @@ void main() {
     test('D+ porte son suffixe traduit', () {
       expect(
         withLocale('fr', fr, () => AppFormatters.formatElevationGain(1200)),
-        '1${String.fromCharCode(nbsp)}200${String.fromCharCode(nbsp)}m D+',
+        '1${String.fromCharCode(nbsp)}200${String.fromCharCode(nbsp)}m${String.fromCharCode(nbsp)}D+',
       );
       expect(
         withLocale('en', en, () => AppFormatters.formatElevationGain(1200)),
-        '1,200${String.fromCharCode(nbsp)}m D+',
+        '1,200${String.fromCharCode(nbsp)}m${String.fromCharCode(nbsp)}gain',
       );
     });
   });

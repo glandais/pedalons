@@ -6,7 +6,7 @@ Only members of the team can sign up, and only if the team has turned trips on. 
 2. Browse the **Stages**: each has its date, its route and, when known, its weather. Tap a stage to see it in detail (see below).
 3. Tap **Join trip** on the website, or **Join** in the app: to the right of the start time under **All**, under the trip's name when you look at a stage.
 
-![a trip's page with its stages and the Join Trip button](join-trip-detail)
+![a trip's page with the button to join it](join-trip-detail)
 
 A trip has no maximum number of people and no waiting list. A trip that has already started stays open: there are stages left to ride. In the app, the **Registered** badge replaces the button. On the website, the button becomes **Leave trip**, and the **Registered** badge shows beside the trip's name.
 
@@ -20,7 +20,7 @@ One map follows your choice. Under **All**, each stage has its colour there, tha
 
 Under **All**, on a wide screen on the website and always in the app, **Weather by stage** compares the stages, one row each, once a forecast exists. Tap a row to open the stage on its weather. See [Read a ride's weather](/help/read-a-ride-s-weather).
 
-On the website, a stage's **GPS** button is beside its name when you choose it, as soon as it has a route, for anyone who reads the trip, even over or cancelled. When the trip has a single route (one stage, or no stage and its own route), **GPS** is at the top of the page. In the app, **GPS** is at the top of the screen, beside sharing, with the same rules: it sends the route of the stage you are looking at, or the trip's when it has only one. Under **All**, a trip of several stages has no **GPS** button: choose a stage first. See [Send a route to a bike computer](/help/send-a-route-to-a-bike-computer).
+On the website, a stage's **GPS** button is beside its name when you choose it, as soon as it has a route, for anyone who reads the trip, even over or cancelled. When the trip has a single route (one stage, or no stage and its own route), **GPS** is at the top of the page. In the app, **GPS** is an arrow icon at the top of the screen, beside sharing, with the same rules: it sends the route of the stage you are looking at, or the trip's when it has only one. Under **All**, a trip of several stages has no **GPS** button: choose a stage first. See [Send a route to a bike computer](/help/send-a-route-to-a-bike-computer).
 
 ![a stage of a trip you take part in, with its GPS button](join-trip-stages)
 
@@ -44,7 +44,7 @@ Tap **Leave trip**; in the app, the button is under **Participants**. It no long
 
 ## If you cannot join a trip
 
-### Join Trip is missing
+### Join trip is missing
 
 The button is absent in four cases:
 

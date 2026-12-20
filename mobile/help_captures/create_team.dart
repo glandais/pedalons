@@ -11,12 +11,10 @@ Future<void> createTeam(HelpCapture capture) async {
   );
   // Typing scrolls the field under the bar.
   await capture.bringToTop(keys.teamEditor.nameField, above: 80);
+  // Not the save bar: the band ends above it, on the last line of the list that is whole.
   await capture.shot(
     'create-team-form',
-    highlight: [
-      find.byKey(keys.teamEditor.nameField),
-      find.byKey(keys.teamEditor.saveButton),
-    ],
+    highlight: [find.byKey(keys.teamEditor.nameField)],
   );
 
   await capture.open(julien, Paths.teamSettings(capture.club.team));

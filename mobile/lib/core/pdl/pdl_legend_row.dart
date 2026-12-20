@@ -42,6 +42,7 @@ class PdlLegendRow extends StatelessWidget {
     this.activeIndex,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
     this.gap = 12,
+    this.wrap = false,
   });
 
   final List<PdlLegendEntry> entries;
@@ -49,10 +50,34 @@ class PdlLegendRow extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final double gap;
 
+  /// Entries flow onto several lines instead of scrolling sideways, so that a
+  /// long legend is never cut at the edge.
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
+
+    if (wrap) {
+      return Padding(
+        padding: padding,
+        child: Wrap(
+          spacing: gap,
+          runSpacing: 4,
+          children: <Widget>[
+            for (int i = 0; i < entries.length; i++)
+              _Entry(
+                entry: entries[i],
+                active: activeIndex == i,
+                style: activeIndex == i
+                    ? t.xs.copyWith(color: c.text, fontWeight: FontWeight.w600)
+                    : t.xs,
+              ),
+          ],
+        ),
+      );
+    }
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

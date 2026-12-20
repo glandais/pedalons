@@ -23,7 +23,7 @@ import { Box, Flex, Text, useMantineTheme } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { elevationsInWindow, getElevationAxisBounds } from '../map/mapUtils'
 import { crosshairPlugin, type ChartWithCrosshair } from './chartCrosshair'
-import { elevationAfterBuildTicks } from './elevationAxis'
+import { elevationAfterBuildTicks, fitElevationTitle } from './elevationAxis'
 import { waypointAt, waypointMarkersPlugin } from './waypointMarkersPlugin'
 import { sortWaypoints, waypointTypeOf, waypointsNear } from '@/lib/waypoints'
 import type { WaypointDto } from '@/api/dto'
@@ -515,6 +515,10 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
             max: yBounds?.max,
             // Round ticks in feet too, labelled in the reader's unit and format (WEB-187)
             afterBuildTicks: elevationAfterBuildTicks(config.elevationMultiplier),
+            beforeFit: fitElevationTitle(
+              t('map.profile.elevationAxis', { unit: config.elevationUnit }),
+              config.elevationUnit
+            ),
             title: {
               display: true,
               text: t('map.profile.elevationAxis', { unit: config.elevationUnit }),

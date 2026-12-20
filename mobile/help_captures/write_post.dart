@@ -16,9 +16,15 @@ Future<void> writePost(HelpCapture capture) async {
   await capture.open(julien, Paths.postEdit(club.team, slug));
   await $(keys.postEditor.nameField).waitUntilVisible();
   await capture.bringToTop(keys.postEditor.markdownField, above: 32);
+  // The add buttons, not the text; the attachments' is often under the bar, its list above.
+  final addImage = find.byKey(keys.rideEditor.imageAddButton);
+  final addFile = find.byKey(keys.rideEditor.attachmentAddButton);
   await capture.shot(
     'write-post-media',
-    highlight: [find.byKey(keys.postEditor.markdownField)],
+    highlight: [
+      if (capture.isClear(addImage)) addImage,
+      if (capture.isClear(addFile)) addFile,
+    ],
   );
 
   await capture.bringToTop(keys.postEditor.visibility, above: 32);

@@ -1,8 +1,11 @@
-import { test } from './capture'
+import { expect, test } from './capture'
+import { recordRoutes } from './content'
 
 /** The captures of « Générer un parcours » (content/generate-route.*.md). */
-test('generate-route', async ({ page, label, signInAs, shot, openInTeam }) => {
-  await signInAs('julien')
+test('generate-route', async ({ page, club, label, signInAs, shot, openInTeam }) => {
+  const julien = await signInAs('julien')
+  // The proposals are demo routes: their figures are the routes' own, as the stack stored them.
+  await recordRoutes(julien, club.team, club.routes, ['forclaz', 'lac', 'semnoz'])
   await openInTeam('/parcours/generer')
   const generate = page.getByRole('button', { name: label('routeGenerator.generate'), exact: true })
   await generate.waitFor()
@@ -13,14 +16,23 @@ test('generate-route', async ({ page, label, signInAs, shot, openInTeam }) => {
       page.locator('canvas.maplibregl-canvas').first(),
     ],
     highlight: generate,
+    // « Aucune proposition » starts under the button.
+    hide: page
+      .locator('.mantine-Paper-root')
+      .filter({ hasText: label('routeGenerator.empty.title') }),
   })
 
+  // The three proposals stack under the form: taller than the usual window.
+  await page.setViewportSize({ width: 1120, height: 1400 })
   await generate.click()
   const open = page.getByRole('button', { name: label('routeGenerator.card.open') })
   await open.first().waitFor()
+  // The three proposals, and « Autres propositions » under them.
+  await expect(page.getByTestId('generated-route-card')).toHaveCount(3)
   await shot('generate-route-proposals', {
     region: [
-      page.getByTestId('generated-route-card').first(),
+      ...(await page.getByTestId('generated-route-card').all()),
+      page.getByRole('button', { name: label('routeGenerator.more') }),
       page.locator('canvas.maplibregl-canvas').first(),
     ],
     highlight: open.first(),

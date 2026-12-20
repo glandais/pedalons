@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { elevationTicks, niceStep } from './elevationAxis'
+import type { Scale } from 'chart.js'
+import { elevationTicks, fitElevationTitle, niceStep } from './elevationAxis'
 
 const M_TO_FT = 3.28084
 
@@ -27,5 +28,18 @@ describe('elevationTicks', () => {
   it('gives nothing for a flat or inverted range', () => {
     expect(elevationTicks(50, 50, M_TO_FT, 5)).toEqual([])
     expect(elevationTicks(60, 50, M_TO_FT, 5)).toEqual([])
+  })
+})
+
+describe('fitElevationTitle', () => {
+  const titled = (height: number) => {
+    const axis = { chart: { height }, options: { title: { text: '' } } }
+    fitElevationTitle('Altitude (m)', 'm')(axis as unknown as Scale)
+    return axis.options.title.text
+  }
+
+  it('keeps the whole title on a tall chart, the unit alone on a low one', () => {
+    expect(titled(260)).toBe('Altitude (m)')
+    expect(titled(90)).toBe('m')
   })
 })

@@ -14,7 +14,7 @@ Une notification est conservée 90 jours.
 ## Régler ce que vous recevez en push
 
 1. Dans votre profil, ouvrez [Notifications](/profil/notifications). Depuis la boîte de réception, touchez **Gérer les notifications**, ou la roue dentée dans l'application.
-2. Sous **Par type et par canal**, chaque ligne est un type de notification, regroupé par famille. Cochez ou décochez **Push** ; dans l'application, touchez la pastille **Push** de la ligne.
+2. Chaque ligne est un type de notification, regroupé par famille. Sur le site, sous **Par type et par canal**, cochez ou décochez **Push**. Dans l'application, la liste commence directement par les familles : touchez la pastille **Push** de la ligne.
 3. Sous **Annonces des équipes**, coupez une équipe pour ne plus recevoir ses sorties, voyages et publications, sans la quitter.
 
 ![Les réglages par type de notification, avec le choix Push de chaque ligne](notifications-settings)

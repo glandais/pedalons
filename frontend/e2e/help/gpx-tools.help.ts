@@ -49,6 +49,8 @@ test('gpx-tools', async ({ page, language, label, signInAs, shot }) => {
       main.getByRole('button', { name: label('share.button') }),
       main.getByRole('button', { name: label('gpxTools.preview.saveAsRoute') }),
     ],
+    // The next block starts a few pixels under the map.
+    padding: { bottom: 0 },
   })
   await deleteFiles(viewer)
 })

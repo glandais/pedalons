@@ -11,6 +11,10 @@ test('add-route', async ({ page, club, label, signInAs, shot }) => {
   await shot('add-route-menu', {
     region: [page.getByRole('main').getByRole('heading', { level: 2 }).first(), more, menu],
     highlight: more,
+    // The menu ends across the first cards.
+    hide: page
+      .getByRole('main')
+      .locator('.mantine-Card-root, .mantine-Paper-root, .mantine-ActionIcon-root'),
   })
 
   // The real router: two billed requests.
@@ -28,10 +32,17 @@ test('add-route', async ({ page, club, label, signInAs, shot }) => {
     await canvas.click({ position: { x: x * width, y: y * height } })
     await settled(page)
   }
+  // The magnifier follows the pointer: it would stay where the last click was. Told from the map
+  // itself, which has the same buttons, by letting the pointer through.
+  const magnifier = page
+    .locator('div[style*="pointer-events: none"]')
+    .filter({ has: page.getByRole('button', { name: label('map.zoomIn') }) })
+    .filter({ has: page.locator('canvas') })
   await shot('add-route-draw', {
     region: [
       page.getByRole('button', { name: label('routes.create.form.sourceModePlanner') }),
       canvas,
     ],
+    hide: magnifier,
   })
 })

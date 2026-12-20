@@ -13,7 +13,8 @@ test('manage-roles', async ({ page, label, signInAs, shot, openInTeam }) => {
   await shot('manage-roles-members', {
     region: [title, page.getByRole('button', { name: label('teams.invitations.invite') }), last],
     highlight: [edit, remove],
-    padding: 26,
+    // The label sits mid-row: a margin of half a row and a bit keeps the avatar whole.
+    padding: { top: 26, right: 26, left: 26, bottom: 44 },
   })
   await edit.click()
   const save = page.getByRole('button', { name: label('actions.save'), exact: true })
@@ -21,6 +22,7 @@ test('manage-roles', async ({ page, label, signInAs, shot, openInTeam }) => {
   await shot('manage-roles-edit', {
     region: [title, page.getByRole('button', { name: label('teams.invitations.invite') }), last],
     highlight: save,
-    padding: 26,
+    // The label sits mid-row: a margin of half a row and a bit keeps the avatar whole.
+    padding: { top: 26, right: 26, left: 26, bottom: 44 },
   })
 })

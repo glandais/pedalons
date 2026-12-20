@@ -1,7 +1,7 @@
 # Centre d'aide : défauts relevés sur les captures
 
 Relecture du 2026-12-19 des 258 captures publiées (129 par langue, site et app) des 31 pages de `/aide`, au commit
-`4a4599ec6`, chaque page lue avec ses images. Suivi : ledger `WEB-364`. Rien n'a été corrigé pendant la relecture.
+`4a4599ec6`, chaque page lue avec ses images. Suivi : ledger `WEB-364`, livré le 2026-12-20 ; ce document garde l'état relevé ce jour-là. Rien n'a été corrigé pendant la relecture.
 
 **Comment lire.** Cinq agents ont fait la relecture ; leurs constats sont repris ci-dessous, presque tels quels. Environ un tiers des
 images, surtout celles des défauts les plus nets, ont été regardées une seconde fois et confirmées. Le reste n'a été vu qu'une

@@ -28,9 +28,9 @@ Une date passée est refusée : « La date de publication doit être dans le fut
 
 ## Modifier, retirer, supprimer
 
-Sur la publication, touchez **Modifier** puis **Enregistrer**. Le menu propose aussi **Publier** pour un brouillon, **Dépublier** (elle redevient un brouillon), **Annuler la publication** (elle reste lisible, marquée annulée, et **Rétablir** en refait un brouillon, à publier de nouveau) et **Supprimer** (**Supprimer la publication** dans l'application). Une publication supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** (**Restaurer la publication** dans l'application).
+Sur la publication, touchez **Modifier** (dans l'application, le crayon en haut de la publication) puis **Enregistrer**. Le menu propose aussi **Publier** pour un brouillon, **Dépublier** (elle redevient un brouillon), **Annuler la publication** (elle reste lisible, marquée annulée, et **Rétablir** en refait un brouillon, à publier de nouveau) et **Supprimer** (**Supprimer la publication** dans l'application). Une publication supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** (**Restaurer la publication** dans l'application).
 
-![le menu d'une publication : modifier, dépublier, annuler, supprimer](write-post-menu)
+![le menu d'une publication : dépublier, annuler, supprimer](write-post-menu)
 
 ## Si vous ne pouvez pas publier
 

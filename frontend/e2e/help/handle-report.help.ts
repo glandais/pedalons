@@ -25,5 +25,7 @@ test('handle-report', async ({ page, club, language, label, signInAs, shot, open
       reported.getByRole('button', { name: label('moderation.queue.actions.dismiss') }),
     ],
   })
-  await shot('handle-report-hidden', { region: masked, highlight: hidden })
+  // The whole badge, its eye included: the text alone would cut it.
+  const badge = hidden.locator('xpath=ancestor::*[contains(@class, "mantine-Badge-root")][1]')
+  await shot('handle-report-hidden', { region: masked, highlight: badge })
 })

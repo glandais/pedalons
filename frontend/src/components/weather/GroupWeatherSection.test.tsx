@@ -192,7 +192,7 @@ describe('GroupWeatherSection', () => {
     renderSection({})
     const bar = screen.getByRole('group', { name: 'Le vent, tronçon par tronçon' })
     const phases = within(bar).getAllByRole('button')
-    expect(phases.map((p) => p.getAttribute('aria-label'))).toEqual([
+    expect(phases.map((p) => plain(p.getAttribute('aria-label')))).toEqual([
       'Vent de travers du km 0 au km 15, 08:30–09:00',
       'Vent de face du km 15 au km 45, 09:00–10:00',
       'Vent de travers du km 45 au km 60, 10:00–10:30',
@@ -278,7 +278,9 @@ describe('GroupWeatherSection', () => {
     fireEvent.click(within(bar).getAllByRole('button')[1])
     const blocks = within(bar).getAllByRole('button')
     expect(blocks.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false'])
-    expect(blocks[1].getAttribute('aria-label')).toBe('Vent de travers du km 20 au km 22, 09:00')
+    expect(plain(blocks[1].getAttribute('aria-label'))).toBe(
+      'Vent de travers du km 20 au km 22, 09:00'
+    )
     expect(columns()[1].getAttribute('aria-pressed')).toBe('true')
     expect(detail()).toContain('Travers du km 20 au km 22')
 
@@ -311,7 +313,7 @@ describe('GroupWeatherSection', () => {
     })
     fireEvent.change(slider, { target: { value: '2' } })
     expect(columns()[2].getAttribute('aria-pressed')).toBe('true')
-    expect(slider.getAttribute('aria-valuetext')).toContain('09:30, km 30,0')
+    expect(plain(slider.getAttribute('aria-valuetext'))).toContain('09:30, km 30,0')
   })
 
   describe('its selection held by the page (WEB-117)', () => {

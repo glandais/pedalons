@@ -35,6 +35,13 @@ Future<void> inviteMembers(HelpCapture capture) async {
   final id = pending.single['id'] as String;
   await module.waitUntilInvitationIsShown(id);
   await module.scrolledUpTo(keys.teamAdminMembers.inviteButton);
+  // The page from its start, the counter included, unless the buttons are then out of reach.
+  await capture.bringToStart(keys.teamAdminMembers.inviteButton);
+  if (!capture.isClear(
+    find.byKey(keys.teamAdminMembers.invitationRevoke(id)),
+  )) {
+    await capture.bringToTop(keys.teamAdminMembers.pendingSection, above: 8);
+  }
   await capture.waitUntilNoMessage();
   await capture.shot(
     'invite-members-pending',

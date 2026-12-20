@@ -8,9 +8,12 @@ import '../../../core/lists/list_states.dart';
 /// « Membre », « 47 équipes · triées par nombre de membres » sur toutes les
 /// équipes. Le nombre est formaté.
 String teamListCountLabel(int total, TeamSortBy sort) =>
-    switch (sort) {
-      TeamSortBy.memberCount => 'teams.discovery.countSortedByMembers',
-      _ => 'teams.discovery.countSortedByName',
+    switch ((sort, total == 1)) {
+      (TeamSortBy.memberCount, false) => 'teams.discovery.countSortedByMembers',
+      (TeamSortBy.memberCount, true) =>
+        'teams.discovery.countSortedByMembersOne',
+      (_, false) => 'teams.discovery.countSortedByName',
+      (_, true) => 'teams.discovery.countSortedByNameOne',
     }.tr(
       namedArgs: <String, String>{
         'count': listCountLabel('teams.discovery.count', total),

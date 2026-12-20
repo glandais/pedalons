@@ -6,7 +6,7 @@ L'inscription est réservée aux membres de l'équipe, et seulement si l'équipe
 2. Parcourez les **Étapes** : chacune a sa date, son parcours et, quand il est connu, sa météo. Touchez une étape pour la voir en détail (voir plus bas).
 3. Touchez **Rejoindre le voyage** sur le site, ou **Rejoindre** dans l'application : à droite de l'heure de départ sous **Tous**, sous le nom du voyage quand vous regardez une étape.
 
-![la page d'un voyage avec ses étapes et le bouton Rejoindre le voyage](join-trip-detail)
+![la page d'un voyage avec le bouton pour le rejoindre](join-trip-detail)
 
 Le voyage n'a pas de nombre maximum de personnes ni de liste d'attente. Un voyage déjà commencé reste ouvert : il reste des étapes à rouler. Dans l'application, le badge **J'y vais** remplace le bouton. Sur le site, le bouton devient **Quitter le voyage**, et le badge **J'y vais** s'affiche à côté du nom du voyage.
 
@@ -20,7 +20,7 @@ Une seule carte suit votre choix. Sous **Tous**, chaque étape y a sa couleur, c
 
 Sous **Tous**, sur grand écran pour le site et toujours dans l'application, **Météo des étapes** compare les étapes, une ligne chacune, dès qu'une prévision existe. Touchez une ligne pour ouvrir l'étape sur sa météo. Voir [Lire la météo d'une sortie](/aide/lire-la-meteo-d-une-sortie).
 
-Sur le site, le bouton **GPS** d'une étape est à côté de son nom quand vous la choisissez, dès qu'elle a un parcours, pour toute personne qui lit le voyage, même terminé ou annulé. Quand le voyage n'a qu'un parcours (une seule étape, ou aucune étape et son propre parcours), **GPS** est en haut de la page. Dans l'application, **GPS** est en haut de l'écran, à côté du partage, avec les mêmes règles : il envoie le parcours de l'étape que vous regardez, ou celui du voyage quand il n'en a qu'un. Sous **Tous**, un voyage de plusieurs étapes n'a pas de bouton **GPS** : choisissez d'abord une étape. Voir [Envoyer un parcours vers un compteur](/aide/envoyer-un-parcours-vers-un-compteur).
+Sur le site, le bouton **GPS** d'une étape est à côté de son nom quand vous la choisissez, dès qu'elle a un parcours, pour toute personne qui lit le voyage, même terminé ou annulé. Quand le voyage n'a qu'un parcours (une seule étape, ou aucune étape et son propre parcours), **GPS** est en haut de la page. Dans l'application, **GPS** est une icône en forme de flèche en haut de l'écran, à côté du partage, avec les mêmes règles : il envoie le parcours de l'étape que vous regardez, ou celui du voyage quand il n'en a qu'un. Sous **Tous**, un voyage de plusieurs étapes n'a pas de bouton **GPS** : choisissez d'abord une étape. Voir [Envoyer un parcours vers un compteur](/aide/envoyer-un-parcours-vers-un-compteur).
 
 ![une étape d'un voyage auquel vous participez, avec son bouton GPS](join-trip-stages)
 

@@ -115,7 +115,9 @@ export function TeamListPage() {
         total={teamsData?.total}
         resource="teams"
         order={
-          filters.membership === 'all' ? t('teams.list.order.members') : t('teams.list.order.name')
+          filters.membership === 'all'
+            ? t('teams.list.order.members', { count: teamsData?.total ?? 0 })
+            : t('teams.list.order.name', { count: teamsData?.total ?? 0 })
         }
       />
 

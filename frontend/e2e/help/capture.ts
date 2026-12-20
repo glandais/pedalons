@@ -8,7 +8,7 @@ import { signIn } from '../support/data'
 import { stack } from '../support/stack'
 import { test as base } from '../support/fixtures'
 import { hydrated, pageHydrated } from '../support/ui'
-import { answersFor } from './answers'
+import { answerTo, answersFor } from './answers'
 
 /**
  * The tools of a help-centre scenario on the site: a demo account, the labels of the language being
@@ -51,8 +51,15 @@ export interface ShotOptions {
   region: Locator | Locator[]
   /** The controls the step names, each ringed. */
   highlight?: Locator | Locator[]
-  /** Margin kept around the region, in CSS pixels. */
-  padding?: number
+  /** Margin kept around the region, in CSS pixels: one for every side, or per side. */
+  padding?: number | { top?: number; right?: number; bottom?: number; left?: number }
+  /** Left out of the picture, without moving anything: what the crop would cut through. */
+  hide?: Locator | Locator[]
+  /**
+   * A dialog alone: the page behind it, and the overlay that darkens it, are left out, so that the
+   * rounded corners show no dark corner.
+   */
+  isolate?: boolean
 }
 
 interface HelpFixtures {
@@ -142,18 +149,16 @@ async function likeProduction(page: Page, helpPage: string, language: Language) 
       .replace(/<div id="root">[\s\S]*<\/div>/, '<div id="root"></div>')
     await route.fulfill({ response, body })
   })
-  for (const [request, answer] of Object.entries(answersFor(helpPage, language))) {
-    const [method, path] = request.split(' ')
-    await page.route(
-      (url) => url.pathname === path,
-      async (route) => {
-        if (route.request().method() !== method) return route.fallback()
-        if ('replace' in answer) return route.fulfill({ json: answer.replace() })
-        const response = await route.fetch()
-        await route.fulfill({ response, json: answer.change((await response.json()) as never) })
-      }
-    )
-  }
+  const answers = answersFor(helpPage, language)
+  await page.route('**/api/**', async (route) => {
+    const request = route.request()
+    const answer = answerTo(answers, `${request.method()} ${new URL(request.url()).pathname}`)
+    if (!answer) return route.fallback()
+    if ('replace' in answer) return route.fulfill({ json: answer.replace() })
+    const response = await route.fetch()
+    if (!response.ok()) return route.fulfill({ response })
+    await route.fulfill({ response, json: answer.change((await response.json()) as never) })
+  })
 }
 
 export const test = base.extend<HelpFixtures>({
@@ -213,20 +218,54 @@ export const test = base.extend<HelpFixtures>({
     })
   },
   shot: async ({ page, language }, provide) => {
-    await provide(async (id, { region, highlight, padding = 8 }) => {
+    await provide(async (id, { region, highlight, padding = 8, hide, isolate }) => {
       await centre(page, list(region))
       await settled(page)
       // The page may have grown while it settled (a ride sheet's routes): framed again, then.
       if (await centre(page, list(region))) await settled(page)
+      // A field left focused would keep its blue border under the ring.
+      await page.evaluate(() => {
+        const field = document.activeElement
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.blur()
+      })
+      const sides =
+        typeof padding === 'number'
+          ? { top: padding, right: padding, bottom: padding, left: padding }
+          : { top: 8, right: 8, bottom: 8, left: 8, ...padding }
+      const css = [
+        // Never empty: addStyleTag refuses it.
+        '/**/',
+        isolate
+          ? '#root{visibility:hidden!important}.mantine-Modal-overlay,.mantine-Drawer-overlay{background:transparent!important;backdrop-filter:none!important}'
+          : '',
+      ]
+      const hidden = [...list(hide)]
+      // The sticky header, when the crop reaches under it, would leave a line of itself.
+      const header = page.locator('.mantine-AppShell-header')
+      const headerBox = (await header.count()) > 0 ? await header.first().boundingBox() : null
+      const reachesHeader = async () => {
+        const tops = await Promise.all(list(region).map(async (r) => (await boxOf(r)).y))
+        return headerBox !== null && Math.min(...tops) - sides.top < headerBox.y + headerBox.height
+      }
+      if (await reachesHeader()) css.push('.mantine-AppShell-header{visibility:hidden!important}')
+      for (const locator of hidden) {
+        await locator.evaluateAll((nodes) =>
+          nodes.forEach((node) => ((node as HTMLElement).style.visibility = 'hidden'))
+        )
+      }
+      const style = await page.addStyleTag({ content: css.join('') })
       const boxes = await Promise.all(list(region).map(boxOf))
       const rings = await Promise.all(list(highlight).map(boxOf))
       const viewport = page.viewportSize()!
-      const left = Math.max(0, Math.min(...boxes.map((b) => b.x)) - padding)
-      const top = Math.max(0, Math.min(...boxes.map((b) => b.y)) - padding)
-      const right = Math.min(viewport.width, Math.max(...boxes.map((b) => b.x + b.width)) + padding)
+      const left = Math.max(0, Math.min(...boxes.map((b) => b.x)) - sides.left)
+      const top = Math.max(0, Math.min(...boxes.map((b) => b.y)) - sides.top)
+      const right = Math.min(
+        viewport.width,
+        Math.max(...boxes.map((b) => b.x + b.width)) + sides.right
+      )
       const bottom = Math.min(
         viewport.height,
-        Math.max(...boxes.map((b) => b.y + b.height)) + padding
+        Math.max(...boxes.map((b) => b.y + b.height)) + sides.bottom
       )
       for (const box of [...boxes, ...rings]) {
         if (box.y < 0 || box.y + box.height > viewport.height) {
@@ -238,6 +277,13 @@ export const test = base.extend<HelpFixtures>({
       const file = resolve(raw, `${id}.site.${language}`)
       mkdirSync(dirname(file), { recursive: true })
       await page.screenshot({ path: `${file}.png`, animations: 'disabled', caret: 'hide' })
+      // Put back, for what the scenario does next.
+      await style.evaluate((node) => (node as Element).remove())
+      for (const locator of hidden) {
+        await locator.evaluateAll((nodes) =>
+          nodes.forEach((node) => ((node as HTMLElement).style.visibility = ''))
+        )
+      }
       writeFileSync(
         `${file}.json`,
         JSON.stringify({

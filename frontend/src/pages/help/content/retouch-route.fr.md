@@ -9,7 +9,7 @@ Elle ne propose rien tant que l'analyse du parcours n'est pas finie, ni si le g�
 3. Indiquez la **Distance visée** : un nombre sur le site, un curseur dans l'application. Les bornes s'affichent sous le champ ; il faut au moins un petit écart avec la distance actuelle.
 4. Touchez **Proposer**.
 
-![la fenêtre de retouche, la distance visée et la carte avec les propositions](retouch-route-resize)
+![la fenêtre de retouche, la distance visée et la carte du parcours](retouch-route-resize)
 
 Raccourcir ne réussit pas toujours. Si rien ne vient, essayez un écart plus petit ou déplacez l'arrivée.
 

@@ -24,7 +24,7 @@ Touchez un groupe dans la barre pour lire sa **Météo du parcours**, en pleine 
 
 Sur la carte, le mode **Météo** colore le tracé par le vent. Plus la couleur est franche, plus le vent est fort ; en gris, il est de travers ou trop faible pour compter. Le point choisi dans la liste est repéré sur la carte, et réciproquement.
 
-![la Météo du parcours d'un groupe, avec les quatre repères et le tableau heure par heure](ride-weather-route)
+![la Météo du parcours d'un groupe, avec le vent et les prévisions heure par heure](ride-weather-route)
 
 ## L'heure d'arrivée estimée
 

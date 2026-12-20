@@ -126,6 +126,7 @@ class RouteSurfaceSection extends StatelessWidget {
 
     final Widget legend = PdlLegendRow(
       padding: EdgeInsets.zero,
+      wrap: true,
       entries: <PdlLegendEntry>[
         for (int i = 0; i < shares.length; i++)
           PdlLegendEntry(

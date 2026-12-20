@@ -9,14 +9,15 @@ import { test } from './capture'
  * earlier consent marked « Nouveau », then the « Applications autorisées » card.
  */
 
-const APP_NAME = 'Tableau du club'
+const APP_NAMES = { fr: 'Tableau du club', en: 'Club dashboard' }
 const REDIRECT_URI = 'https://tableau.example.com/callback'
 const EARLIER = 'openid read'
 const ASKED = 'openid profile read participate'
 
-test('external-apps', async ({ page, label, signInAs, shot }) => {
+test('external-apps', async ({ page, language, label, signInAs, shot }) => {
+  const APP_NAME = APP_NAMES[language]
   const owner = await signInAs('julien')
-  const client = await clubApplication(owner)
+  const client = await clubApplication(owner, APP_NAME)
   const viewer = await signInAs('viewer')
   await forget(viewer, client.clientId)
   await authorizeAs(viewer, client.clientId, pkce().challenge, REDIRECT_URI, EARLIER)
@@ -30,12 +31,15 @@ test('external-apps', async ({ page, label, signInAs, shot }) => {
     state: 'aide',
     scope: ASKED,
   })
+  // The whole consent screen, taller than the usual window.
+  await page.setViewportSize({ width: 1120, height: 1350 })
   await page.goto(`/oauth/authorize?${query}`)
   const consent = page.getByTestId('oauth-consent')
   const authorize = consent.getByRole('button', { name: label('oauth.confirm.authorize') })
   await authorize.waitFor()
   await shot('external-apps-consent', {
-    region: [consent.getByTestId('oauth-scope-list'), authorize],
+    // The whole screen: its title, the application, what it asks, then Refuser and Autoriser.
+    region: consent,
     highlight: [
       authorize,
       consent.getByTestId('oauth-scope-new').nth(0),
@@ -57,14 +61,14 @@ test('external-apps', async ({ page, label, signInAs, shot }) => {
 })
 
 /** The club's application, declared by its owner once and found by its name afterwards. */
-async function clubApplication(owner: AuthResponse): Promise<OAuthClientDto> {
+async function clubApplication(owner: AuthResponse, appName: string): Promise<OAuthClientDto> {
   const { items: mine } = await apiGet<OAuthClientListResponse>(
     owner,
     '/api/users/me/oauth-clients'
   )
   return (
-    mine.find((client) => client.name === APP_NAME) ??
-    (await declareClient(owner, APP_NAME, [REDIRECT_URI]))
+    mine.find((client) => client.name === appName) ??
+    (await declareClient(owner, appName, [REDIRECT_URI]))
   )
 }
 

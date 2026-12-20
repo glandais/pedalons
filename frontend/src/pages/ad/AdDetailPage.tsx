@@ -1,3 +1,4 @@
+import { WARNING_TEXT } from '@/lib/theme'
 import { useState } from 'react'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { useParams, useNavigate, Navigate } from 'react-router-dom'
@@ -265,7 +266,7 @@ export function AdDetailPage() {
                 </Menu.Item>
               )}
               {ad.status === Status.PUBLISHED && canUnpublish && (
-                <Menu.Item onClick={() => setShowUnpublishConfirm(true)} color="warning">
+                <Menu.Item onClick={() => setShowUnpublishConfirm(true)} c={WARNING_TEXT}>
                   {t('actions.unpublish')}
                 </Menu.Item>
               )}

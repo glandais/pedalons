@@ -26,7 +26,7 @@ Everything the Organizer role allows, plus:
 ## Change a role
 
 1. Tap **Manage** (the gear on a phone), then **Members**.
-2. On the site, tap **Edit** on the person's row, choose the role, then save. In the app, tap the person, then **Change role**.
+2. On the site, tap **Edit** on the person's row, choose the role, then **Save**. In the app, tap the person, then **Change role**.
 
 ![The list of members and their roles, with the actions of a row](manage-roles-members)
 

@@ -13,7 +13,7 @@ test('join-trip', async ({ page, club, label, signInAs, shot }) => {
   const second = (await apiGet<TripDto>(viewer, path)).stages[1]
 
   // The header, the bar and the stages' column are taller than the usual window.
-  await page.setViewportSize({ width: 1120, height: 1150 })
+  await page.setViewportSize({ width: 1120, height: 1500 })
   // The bare address opens « Tous » whoever reads: no `?vue=tous` (docs/LEDGER_*.md WEB-329).
   await page.goto(tripPath(club.team, club.trip))
   const main = page.getByRole('main')
@@ -28,8 +28,11 @@ test('join-trip', async ({ page, club, label, signInAs, shot }) => {
         .last(),
       bar,
       main.getByTestId('trip-stages'),
+      // Down to the people: the map beside fills the window, its trace is above that line.
+      main.getByRole('region', { name: label('rides.group.participantsTitle') }),
     ],
     highlight: join,
+    padding: 16,
   })
 
   // The trip's climbs, all stages end to end (WEB-340).
@@ -46,11 +49,19 @@ test('join-trip', async ({ page, club, label, signInAs, shot }) => {
   await panel.getByRole('heading', { level: 2, name: second.name, exact: true }).waitFor()
   const gps = panel.getByTestId('gps-button')
   await hydrated(gps)
+  // The legend opens on arrival and would cover the middle of the trace.
+  const legend = page.getByRole('button', {
+    name: label('map.legend.title'),
+    exact: true,
+    pressed: true,
+  })
+  if ((await legend.count()) > 0) await legend.click()
   await shot('join-trip-stages', {
     region: [
       bar,
       main.getByTestId('trip-stage-view'),
-      page.locator('canvas.maplibregl-canvas').first(),
+      // The people, whole: the list is not cut under its fifth row.
+      main.getByRole('region', { name: label('rides.group.participantsTitle') }),
     ],
     highlight: [gps, item],
   })

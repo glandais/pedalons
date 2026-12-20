@@ -409,18 +409,47 @@ class _PdlElevationProfileState extends State<PdlElevationProfile> {
             ),
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                for (int i = 0; i < _axisTicks; i++)
-                  Text(
+            // Each label sits at its real fraction of the distance: the first
+            // flush left, the last flush right, the others centred on theirs.
+            child: SizedBox(
+              width: double.infinity,
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints box) {
+                  Widget label(int i) => Text(
                     widget.axisLabel!(
                       samples.totalDistance * i / (_axisTicks - 1),
                       isLast: i == _axisTicks - 1,
                     ),
                     style: t.monoAxis,
-                  ),
-              ],
+                    maxLines: 1,
+                    softWrap: false,
+                  );
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: <Widget>[
+                      Align(
+                        heightFactor: 1,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: label(0),
+                      ),
+                      for (int i = 1; i < _axisTicks - 1; i++)
+                        Positioned(
+                          left: box.maxWidth * i / (_axisTicks - 1),
+                          top: 0,
+                          child: FractionalTranslation(
+                            translation: const Offset(-0.5, 0),
+                            child: label(i),
+                          ),
+                        ),
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: label(_axisTicks - 1),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
           if (widget.credit case final String credit)

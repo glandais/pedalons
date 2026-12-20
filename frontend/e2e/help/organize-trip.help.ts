@@ -18,15 +18,16 @@ test('organize-trip', async ({ page, club, label, signInAs, shot }) => {
     highlight: [departure, first],
   })
 
-  const second = main.getByTestId('trip-stage-1')
-  await second.getByText(label('trips.sheet.stage.edit')).click()
-  const fields = second.getByTestId('stage-fields')
+  // The first stage: its places are set, the second's are still to choose.
+  const edited = main.getByTestId('trip-stage-0')
+  await edited.getByText(label('trips.sheet.stage.edit')).click()
+  const fields = edited.getByTestId('stage-fields')
   await fields.getByRole('textbox').first().waitFor()
   await shot('organize-trip-stage', {
-    region: [second],
+    region: [edited],
     highlight: [
       fields.getByRole('button', { name: label('trips.create.form.stages.date.label') }),
-      second.locator('button', { hasText: label('rides.sheet.block.change') }),
+      edited.locator('button', { hasText: label('rides.sheet.block.change') }),
     ],
   })
 })
