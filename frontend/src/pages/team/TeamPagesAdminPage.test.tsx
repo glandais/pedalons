@@ -85,6 +85,18 @@ describe('TeamPagesAdminPage cap', () => {
   })
 })
 
+/** The server no longer finds a page in the bin: no pencil leading to a 404 (WEB-349). */
+describe('TeamPagesAdminPage edit link', () => {
+  afterEach(cleanup)
+
+  it('offers « Modifier » on a live page, not on a page in the bin', () => {
+    renderPage([page(1), page(2, true)])
+    const links = screen.getAllByRole('link', { name: 'Modifier' })
+    expect(links).toHaveLength(1)
+    expect(links[0].getAttribute('href')).toContain('page-1')
+  })
+})
+
 describe('TeamPagesAdminPage permanent deletion', () => {
   afterEach(() => {
     cleanup()

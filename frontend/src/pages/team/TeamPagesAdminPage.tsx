@@ -255,15 +255,18 @@ export function TeamPagesAdminPage() {
                     </Stack>
                   </Group>
                   <Group gap="xs" ml="md">
-                    <ActionIcon
-                      component={PrefetchLink}
-                      to={paths.teamAdminPageEdit(teamSlug!, page.slug)}
-                      variant="subtle"
-                      color="gray"
-                      title={t('actions.edit')}
-                    >
-                      <IconPencil size={20} />
-                    </ActionIcon>
+                    {/* A page in the bin cannot be edited: the server answers 404 (WEB-349). */}
+                    {!page.deleted && (
+                      <ActionIcon
+                        component={PrefetchLink}
+                        to={paths.teamAdminPageEdit(teamSlug!, page.slug)}
+                        variant="subtle"
+                        color="gray"
+                        title={t('actions.edit')}
+                      >
+                        <IconPencil size={20} />
+                      </ActionIcon>
+                    )}
                     {page.deleted && (
                       <ActionIcon
                         variant="subtle"
