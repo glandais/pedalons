@@ -149,7 +149,9 @@ describe('the real table', () => {
   const spec = parse(readFileSync(new URL('mcp/tools.yaml', root), 'utf8'))
 
   it('exposes the read tools of lot MCP-1, each with its scope read', () => {
-    const tools = buildTools(realContract, spec)
+    const tools = buildTools(realContract, spec).filter(
+      (t: { scope: string }) => t.scope === 'read'
+    )
     expect(tools.map((t: { name: string }) => t.name)).toMatchInlineSnapshot(`
       [
         "list_teams",

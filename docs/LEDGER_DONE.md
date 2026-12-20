@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1043 entrées livrées**, et des 43 entrées encore ouvertes dont une part l'est.
+Index des **1043 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1131,5 +1131,6 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## MCP — Serveur MCP
 
+- [x] [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) — en partie, le reste est ouvert
 - [x] [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope — en partie, le reste est ouvert
 - [x] [`MCP-1`](ledger/MCP/MCP-1.md) Paquet mcp/ : génération depuis le contrat, liste blanche tools.yaml, outils de lecture en stdio — 2026-12-20

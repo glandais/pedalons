@@ -1,0 +1,239 @@
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import { describe, expect, it } from 'vitest'
+import { TOOLS } from '../src/generated/tools.js'
+import { createApp } from '../src/http/app.js'
+import { TokenVerifier } from '../src/http/verifier.js'
+import { createLogger } from '../src/log.js'
+import { toolsFor } from '../src/server.js'
+import { makeEnv } from './fake/helpers.js'
+import { RESOURCE, makeKey, mint } from './fake/keys.js'
+
+const WRITES = TOOLS.filter((t) => t.scope !== 'read')
+const tool = (name: string) => TOOLS.find((t) => t.name === name)!
+
+async function setup() {
+  const env = await makeEnv()
+  const key = await makeKey('k1')
+  env.fake.extraRoutes.set('GET /api/oauth/jwks', () => Response.json({ keys: [key.jwk] }))
+  const bodies: Array<{ method: string; path: string; body: unknown }> = []
+  const record = (answer: (body: any) => Response) => async (url: URL, req: Request) => {
+    const text = await req.text()
+    const body = text ? JSON.parse(text) : undefined
+    bodies.push({ method: req.method, path: url.pathname, body })
+    return answer(body)
+  }
+  const config = {
+    ...env.config,
+    resource: RESOURCE,
+    port: 0,
+    host: '127.0.0.1',
+    corsOrigins: '*' as const,
+    maxBodyBytes: 1_048_576,
+    apiUrl: env.config.url,
+  }
+  const verifier = new TokenVerifier({
+    issuer: config.url,
+    resource: RESOURCE,
+    fetch: env.fake.fetch,
+  })
+  const app = createApp(
+    config,
+    createLogger('error', () => {}),
+    verifier
+  )
+  const connect = async (scope: string) => {
+    const token = await mint({ key, issuer: env.fake.issuer, scope })
+    env.fake.trust(token)
+    const client = new Client({ name: 't', version: '1' }, { versionNegotiation: { mode: 'auto' } })
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(RESOURCE), {
+        fetch: ((input: string | URL | Request, init?: RequestInit) =>
+          app.fetch(new Request(input as string, init))) as typeof fetch,
+        requestInit: { headers: { Authorization: `Bearer ${token}` } },
+      })
+    )
+    return client
+  }
+  const post = async (body: unknown, scope: string) => {
+    const token = await mint({ key, issuer: env.fake.issuer, scope })
+    env.fake.trust(token)
+    return app.fetch(
+      new Request(RESOURCE, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      })
+    )
+  }
+  return { env, bodies, record, connect, post }
+}
+
+const text = (r: unknown) => (r as { content: Array<{ text: string }> }).content[0]!.text
+
+describe('the write tools', () => {
+  it('has 21 write tools, none of them delegating more than content', () => {
+    expect(WRITES.filter((t) => t.scope === 'participate')).toHaveLength(8)
+    expect(WRITES.filter((t) => t.scope === 'content')).toHaveLength(13)
+    expect(WRITES.some((t) => t.method === ('DELETE' as string))).toBe(false)
+  })
+
+  it('declares its annotations: only the tools that replace something are destructive', () => {
+    const destructive = WRITES.filter((t) => t.annotations.destructiveHint).map((t) => t.name)
+    expect(destructive.sort()).toEqual([
+      'set_ride_status',
+      'update_post',
+      'update_ride',
+      'update_trip',
+    ])
+    for (const t of WRITES.filter((t) => t.method !== 'GET')) {
+      expect(t.annotations.readOnlyHint).toBe(false)
+      expect(t.annotations.openWorldHint).toBe(false)
+    }
+    expect(tool('update_ride').annotations.idempotentHint).toBe(true)
+    expect(tool('create_ride').annotations.idempotentHint).toBe(false)
+    expect(tool('join_ride_group').annotations.idempotentHint).toBe(false)
+    expect(tool('leave_ride_group').annotations.idempotentHint).toBe(true)
+    expect(tool('generate_routes').annotations).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+    })
+  })
+
+  it('flattens the body into the input, next to the path parameters', () => {
+    const create = tool('create_ride')
+    expect(create.pathParams).toEqual(['teamSlug'])
+    expect(create.bodyParams).toContain('groups')
+    expect(Object.keys(create.inputSchema.shape)).toEqual(
+      expect.arrayContaining(['teamSlug', 'name', 'media', 'groups', 'expectedVersion'])
+    )
+    expect(Object.keys(tool('update_ride').inputSchema.shape)).toEqual(
+      expect.arrayContaining(['teamSlug', 'rideSlug', 'expectedVersion'])
+    )
+  })
+
+  it('is hidden on stdio unless the granted scope covers it', () => {
+    const names = (scope: string) => toolsFor(scope, TOOLS).map((t) => t.name)
+    expect(names('openid profile read')).not.toContain('join_ride_group')
+    expect(names('openid profile participate')).toContain('join_ride_group')
+    expect(names('openid profile participate')).not.toContain('create_ride')
+    expect(names('openid profile content')).toContain('create_ride')
+    expect(names('openid profile content')).toHaveLength(TOOLS.length)
+  })
+
+  it('sends the flattened body of update_ride and relays a version conflict as a hint', async () => {
+    const { env, bodies, record, connect } = await setup()
+    env.fake.extraRoutes.set(
+      'PUT /api/teams/t/rides/dimanche',
+      record((body) =>
+        body.expectedVersion === 3
+          ? Response.json({ slug: 'dimanche', version: 4 })
+          : Response.json({ code: 'RIDE_VERSION_CONFLICT' }, { status: 409 })
+      )
+    )
+    const client = await connect('openid profile read participate content')
+    const args = {
+      teamSlug: 't',
+      rideSlug: 'dimanche',
+      name: 'Dimanche',
+      media: { markdown: 'x', assets: { images: [], attachments: [] } },
+      dateTime: '2026-12-27T09:00:00',
+      status: 'DRAFT',
+      visibility: 'TEAM',
+      groups: [{ name: 'A', time: '09:00:00' }],
+    }
+    const stale = await client.callTool({
+      name: 'update_ride',
+      arguments: { ...args, expectedVersion: 2 },
+    })
+    expect(stale.isError).toBe(true)
+    expect(text(stale)).toContain('RIDE_VERSION_CONFLICT')
+    expect(text(stale)).toContain('expectedVersion')
+    const ok = await client.callTool({
+      name: 'update_ride',
+      arguments: { ...args, expectedVersion: 3 },
+    })
+    expect(ok.isError).toBeFalsy()
+    expect(JSON.parse(text(ok))).toMatchObject({ version: 4 })
+    // The path parameters stay out of the body.
+    expect(bodies[1]!.body).toMatchObject({ name: 'Dimanche', expectedVersion: 3 })
+    expect(bodies[1]!.body).not.toHaveProperty('teamSlug')
+    expect(bodies[1]!.body).not.toHaveProperty('rideSlug')
+    await client.close()
+  })
+
+  it('joins and leaves a group, with an empty body and a 204', async () => {
+    const { env, bodies, record, connect } = await setup()
+    env.fake.extraRoutes.set(
+      'POST /api/teams/t/rides/dimanche/groups/g1/join',
+      record(() => Response.json({ groupId: 'g1' }, { status: 201 }))
+    )
+    env.fake.extraRoutes.set(
+      'POST /api/teams/t/rides/dimanche/groups/g1/leave',
+      record(() => new Response(null, { status: 204 }))
+    )
+    const client = await connect('openid profile read participate')
+    const args = { teamSlug: 't', rideSlug: 'dimanche', groupId: 'g1' }
+    expect(
+      JSON.parse(text(await client.callTool({ name: 'join_ride_group', arguments: args })))
+    ).toEqual({
+      groupId: 'g1',
+    })
+    expect(
+      JSON.parse(text(await client.callTool({ name: 'leave_ride_group', arguments: args })))
+    ).toEqual({
+      ok: true,
+    })
+    expect(bodies.map((b) => b.body)).toEqual([undefined, undefined])
+    await client.close()
+  })
+
+  it('never returns the geometry of a generator proposal', async () => {
+    const { env, record, connect } = await setup()
+    env.fake.extraRoutes.set(
+      'POST /api/teams/t/route-generator',
+      record(() =>
+        Response.json({
+          candidates: [
+            { polyline: 'x'.repeat(5000), bounds: { n: 1 }, distanceM: 50_000, teamShare: 0.4 },
+          ],
+          partialCoverage: false,
+        })
+      )
+    )
+    const client = await connect('openid profile read content')
+    const result = await client.callTool({
+      name: 'generate_routes',
+      arguments: { teamSlug: 't', distanceKm: 50 },
+    })
+    expect(JSON.parse(text(result)).candidates[0]).toEqual({ distanceM: 50_000, teamShare: 0.4 })
+    await client.close()
+  })
+
+  it('answers 403 insufficient_scope to a participate tool called with a read token', async () => {
+    const { post } = await setup()
+    const call = (name: string, scope: string) =>
+      post(
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name, arguments: { teamSlug: 't', rideSlug: 'r', groupId: 'g' } },
+        },
+        scope
+      )
+    const refused = await call('join_ride_group', 'openid profile read')
+    expect(refused.status).toBe(403)
+    expect(refused.headers.get('www-authenticate')).toContain('error="insufficient_scope"')
+    expect(refused.headers.get('www-authenticate')).toContain(
+      'scope="openid profile read participate"'
+    )
+    const refusedContent = await call('create_ride', 'openid profile read participate')
+    expect(refusedContent.status).toBe(403)
+    expect(refusedContent.headers.get('www-authenticate')).toContain('read participate content')
+  })
+})

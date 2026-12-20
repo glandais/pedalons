@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { TOOLS } from '../src/generated/tools.js'
 import { FakePedalons } from './fake/pedalons.js'
 import { tempDir } from './fake/helpers.js'
 import { RESOURCE, makeKey, mint } from './fake/keys.js'
@@ -131,7 +132,7 @@ describe.skipIf(!existsSync(bin))('dist/cli.js', () => {
           requestInit: { headers: { Authorization: `Bearer ${token}` } },
         })
       )
-      expect((await client.listTools()).tools).toHaveLength(18)
+      expect((await client.listTools()).tools).toHaveLength(TOOLS.length)
       const result = await client.callTool({
         name: 'get_ride',
         arguments: { teamSlug: 't', rideSlug: 'dimanche' },

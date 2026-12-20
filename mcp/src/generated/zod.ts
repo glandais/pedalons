@@ -230,6 +230,831 @@ export const GetMembersQueryParams = zod.object({
 })
 
 /**
+ * Get all places for a team
+ * @summary List places
+ */
+export const ListPlacesParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const listPlacesQueryFilterEndDefault = false
+export const listPlacesQueryFilterStartDefault = false
+export const listPlacesQueryPageDefault = 0
+export const listPlacesQuerySizeDefault = 50
+
+export const ListPlacesQueryParams = zod.object({
+  filterEnd: zod
+    .boolean()
+    .default(listPlacesQueryFilterEndDefault)
+    .describe('Filter to end places only'),
+  filterStart: zod
+    .boolean()
+    .default(listPlacesQueryFilterStartDefault)
+    .describe('Filter to start places only'),
+  page: zod.int().default(listPlacesQueryPageDefault).describe('Page number'),
+  search: zod.string().optional().describe('Search by name or address'),
+  size: zod.int().default(listPlacesQuerySizeDefault).describe('Page size'),
+})
+
+/**
+ * Create a new post with optional groups
+ * @summary Create post
+ */
+export const CreatePostParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const createPostBodyNameMin = 1
+export const createPostBodyNameMax = 200
+
+export const createPostBodyNameRegExp = new RegExp('\\S')
+export const createPostBodyMediaMarkdownMax = 100000
+
+export const CreatePostBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(createPostBodyNameMin)
+      .max(createPostBodyNameMax)
+      .regex(createPostBodyNameRegExp)
+      .describe('Post name'),
+    media: zod
+      .object({
+        markdown: zod.string().max(createPostBodyMediaMarkdownMax).describe('Markdown'),
+        assets: zod
+          .object({
+            logo: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Logo'),
+            images: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Images'),
+            attachments: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Attachments'),
+            originalGpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Original GPX'),
+            gpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('GPX'),
+            fit: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('FIT'),
+            thumbnailLight: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Light thumbnail'),
+            thumbnailDark: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Dark thumbnail'),
+          })
+          .describe('Assets'),
+      })
+      .describe('Post description'),
+    dateTime: zod
+      .string()
+      .describe("Post date/time: a wall time without offset, read in the team's zone."),
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Post status'),
+    visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
+    publishAt: zod
+      .string()
+      .optional()
+      .describe(
+        "Publication time (for scheduled publishing), a wall time in the team's zone like dateTime."
+      ),
+    signedAsTeam: zod
+      .boolean()
+      .optional()
+      .describe(
+        "Sign the post as the team rather than as its author. Omitted: on creation, the team's postsAsTeamByDefault; on an update, left as it is."
+      ),
+    tagIds: zod
+      .array(zod.string())
+      .optional()
+      .describe(
+        "IDs (TSID) of the team's POST tags the post carries, replacing the whole set — at most 10, each a tag of this team and of kind POST, else 400 (TAG_INVALID, TOO_MANY_TAGS). An empty list removes them all. Omitted: none on a creation, left as they are on an update."
+      ),
+  })
+  .describe('Post request')
+
+/**
+ * @summary Create post comment
+ */
+export const CreatePostCommentParams = zod.object({
+  entitySlug: zod.string().describe('Post URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const createPostCommentBodyContentMax = 5000
+
+export const createPostCommentBodyContentRegExp = new RegExp('\\S')
+
+export const CreatePostCommentBody = zod
+  .object({
+    content: zod
+      .string()
+      .max(createPostCommentBodyContentMax)
+      .regex(createPostCommentBodyContentRegExp)
+      .describe('Comment content'),
+    parentId: zod.string().optional().describe('Parent comment ID for replies (optional)'),
+  })
+  .describe('Comment creation request')
+
+/**
+ * Update post information. Requires organizer permissions.
+ * @summary Update post
+ */
+export const UpdatePostParams = zod.object({
+  postSlug: zod.string().describe('Post URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const updatePostBodyNameMin = 1
+export const updatePostBodyNameMax = 200
+
+export const updatePostBodyNameRegExp = new RegExp('\\S')
+export const updatePostBodyMediaMarkdownMax = 100000
+
+export const UpdatePostBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(updatePostBodyNameMin)
+      .max(updatePostBodyNameMax)
+      .regex(updatePostBodyNameRegExp)
+      .describe('Post name'),
+    media: zod
+      .object({
+        markdown: zod.string().max(updatePostBodyMediaMarkdownMax).describe('Markdown'),
+        assets: zod
+          .object({
+            logo: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Logo'),
+            images: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Images'),
+            attachments: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Attachments'),
+            originalGpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Original GPX'),
+            gpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('GPX'),
+            fit: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('FIT'),
+            thumbnailLight: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Light thumbnail'),
+            thumbnailDark: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Dark thumbnail'),
+          })
+          .describe('Assets'),
+      })
+      .describe('Post description'),
+    dateTime: zod
+      .string()
+      .describe("Post date/time: a wall time without offset, read in the team's zone."),
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Post status'),
+    visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
+    publishAt: zod
+      .string()
+      .optional()
+      .describe(
+        "Publication time (for scheduled publishing), a wall time in the team's zone like dateTime."
+      ),
+    signedAsTeam: zod
+      .boolean()
+      .optional()
+      .describe(
+        "Sign the post as the team rather than as its author. Omitted: on creation, the team's postsAsTeamByDefault; on an update, left as it is."
+      ),
+    tagIds: zod
+      .array(zod.string())
+      .optional()
+      .describe(
+        "IDs (TSID) of the team's POST tags the post carries, replacing the whole set — at most 10, each a tag of this team and of kind POST, else 400 (TAG_INVALID, TOO_MANY_TAGS). An empty list removes them all. Omitted: none on a creation, left as they are on an update."
+      ),
+  })
+  .describe('Post request')
+
+/**
  * Get detailed post information including groups
  * @summary Get post details
  */
@@ -329,6 +1154,531 @@ export const ListPublicationsQueryParams = zod.object({
 })
 
 /**
+ * Get paginated list of ride templates for a team
+ * @summary List ride templates
+ */
+export const ListTemplatesParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const listTemplatesQueryPageDefault = 0
+export const listTemplatesQuerySizeDefault = 20
+
+export const ListTemplatesQueryParams = zod.object({
+  page: zod.int().default(listTemplatesQueryPageDefault).describe('Page number'),
+  search: zod.string().optional().describe('Search by name'),
+  size: zod.int().default(listTemplatesQuerySizeDefault).describe('Page size'),
+})
+
+/**
+ * Get detailed ride template information
+ * @summary Get ride template
+ */
+export const GetTemplateParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  templateSlug: zod.string().describe('Template URL slug'),
+})
+
+/**
+ * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups), without routes, captains nor scheduled publication — nobody is notified. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
+ * @summary Create rides from a ride template
+ */
+export const CreateRidesFromTemplateParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  templateSlug: zod.string().describe('Template URL slug'),
+})
+
+export const createRidesFromTemplateBodyDateTimesMin = 1
+export const createRidesFromTemplateBodyDateTimesMax = 26
+
+export const CreateRidesFromTemplateBody = zod
+  .object({
+    dateTimes: zod
+      .array(
+        zod
+          .string()
+          .describe(
+            'Wall time without offset (2026-10-11T08:00:00), in the zone the backend resolves for the entity. An instant with Z or an offset is refused with a 400.'
+          )
+      )
+      .min(createRidesFromTemplateBodyDateTimesMin)
+      .max(createRidesFromTemplateBodyDateTimesMax)
+      .describe(
+        "The rides' dates, 1 to 26, all distinct, each a wall time without offset read in the ride's zone like RideRequest.dateTime. In any order: the rides are numbered in chronological order."
+      ),
+  })
+  .describe('Rides to create from a ride template, one per date')
+
+/**
+ * Create a new ride with optional groups
+ * @summary Create ride
+ */
+export const CreateRideParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const createRideBodyNameMin = 3
+export const createRideBodyNameMax = 200
+
+export const createRideBodyNameRegExp = new RegExp('\\S')
+export const createRideBodyMediaMarkdownMax = 100000
+
+export const createRideBodyGroupsItemNameMin = 1
+export const createRideBodyGroupsItemNameMax = 200
+
+export const createRideBodyGroupsItemNameRegExp = new RegExp('\\S')
+export const createRideBodyGroupsItemAverageSpeedExclusiveMin = 0
+
+export const createRideBodyGroupsItemMaxParticipantsExclusiveMin = 0
+
+export const createRideBodyCreatedRouteSlugsItemMax = 200
+
+export const createRideBodyCreatedRouteSlugsItemRegExp = new RegExp('\\S')
+export const createRideBodyCreatedRouteSlugsMax = 50
+
+export const CreateRideBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(createRideBodyNameMin)
+      .max(createRideBodyNameMax)
+      .regex(createRideBodyNameRegExp)
+      .describe('Ride name'),
+    media: zod
+      .object({
+        markdown: zod.string().max(createRideBodyMediaMarkdownMax).describe('Markdown'),
+        assets: zod
+          .object({
+            logo: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Logo'),
+            images: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Images'),
+            attachments: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Attachments'),
+            originalGpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Original GPX'),
+            gpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('GPX'),
+            fit: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('FIT'),
+            thumbnailLight: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Light thumbnail'),
+            thumbnailDark: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Dark thumbnail'),
+          })
+          .describe('Assets'),
+      })
+      .describe('Ride media'),
+    dateTime: zod
+      .string()
+      .describe(
+        "Ride date/time: a wall time without offset, read in the ride's zone (start place, else the first route of its groups, else team)."
+      ),
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Ride status'),
+    visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
+    startPlaceId: zod.string().optional().describe('Start place ID (TSID)'),
+    endPlaceId: zod.string().optional().describe('End place ID (TSID)'),
+    publishAt: zod
+      .string()
+      .optional()
+      .describe(
+        "Publication time (for scheduled publishing), a wall time in the ride's zone like dateTime."
+      ),
+    groups: zod
+      .array(
+        zod
+          .object({
+            id: zod.string().optional().describe('id'),
+            name: zod
+              .string()
+              .min(createRideBodyGroupsItemNameMin)
+              .max(createRideBodyGroupsItemNameMax)
+              .regex(createRideBodyGroupsItemNameRegExp)
+              .describe('Group name'),
+            time: zod.string().optional(),
+            averageSpeed: zod
+              .number()
+              .gt(createRideBodyGroupsItemAverageSpeedExclusiveMin)
+              .optional()
+              .describe('Average speed in km/h'),
+            maxParticipants: zod
+              .int()
+              .gt(createRideBodyGroupsItemMaxParticipantsExclusiveMin)
+              .optional()
+              .describe(
+                'Maximum participants. Ignored when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity): the stored value is kept.'
+              ),
+            routeSlug: zod.string().optional().describe('Route slug for this group'),
+            leaderId: zod
+              .string()
+              .optional()
+              .describe(
+                "ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator. Ignored when the team has no capitaines (TeamDetailDto.enableGroupLeader): the stored one is kept."
+              ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe(
+                'What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it, like averageSpeed.'
+              ),
+          })
+          .describe('Ride group creation request')
+      )
+      .describe('Ride groups to create'),
+    tagIds: zod
+      .array(zod.string())
+      .optional()
+      .describe(
+        "IDs (TSID) of the team's RIDE tags the ride carries, replacing the whole set — at most 10, each a tag of this team and of kind RIDE, else 400 (TAG_INVALID, TOO_MANY_TAGS). An empty list removes them all. Omitted: none on a creation, left as they are on an update."
+      ),
+    templateId: zod
+      .string()
+      .optional()
+      .describe(
+        "ID (TSID) of the team's template the ride is created from. On a creation, raises the template's nextNumber by one when it has one. On an update, attaches the ride to that template when it is not already (same nextNumber raise); omitted, it never detaches. Ignored when the template no longer exists or is another team's."
+      ),
+    alignVisibility: zod
+      .boolean()
+      .optional()
+      .describe(
+        "When the ride is not TEAM and uses TEAM routes (its groups'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before."
+      ),
+    expectedVersion: zod
+      .int()
+      .optional()
+      .describe(
+        "The RideDto.version the caller last read. On an update, when it is no longer the ride's (someone saved it since, or a scheduled publication ran), the save is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation."
+      ),
+    createdRouteSlugs: zod
+      .array(
+        zod
+          .string()
+          .max(createRideBodyCreatedRouteSlugsItemMax)
+          .regex(createRideBodyCreatedRouteSlugsItemRegExp)
+      )
+      .max(createRideBodyCreatedRouteSlugsMax)
+      .optional()
+      .describe(
+        "Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
+      ),
+  })
+  .describe('Ride request')
+
+/**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List ride comments
  */
@@ -358,10 +1708,533 @@ export const ListRideCommentsQueryParams = zod.object({
 })
 
 /**
+ * @summary Create ride comment
+ */
+export const CreateRideCommentParams = zod.object({
+  entitySlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const createRideCommentBodyContentMax = 5000
+
+export const createRideCommentBodyContentRegExp = new RegExp('\\S')
+
+export const CreateRideCommentBody = zod
+  .object({
+    content: zod
+      .string()
+      .max(createRideCommentBodyContentMax)
+      .regex(createRideCommentBodyContentRegExp)
+      .describe('Comment content'),
+    parentId: zod.string().optional().describe('Parent comment ID for replies (optional)'),
+  })
+  .describe('Comment creation request')
+
+/**
+ * Update ride information. Requires organizer permissions.
+ * @summary Update ride
+ */
+export const UpdateRideParams = zod.object({
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const updateRideBodyNameMin = 3
+export const updateRideBodyNameMax = 200
+
+export const updateRideBodyNameRegExp = new RegExp('\\S')
+export const updateRideBodyMediaMarkdownMax = 100000
+
+export const updateRideBodyGroupsItemNameMin = 1
+export const updateRideBodyGroupsItemNameMax = 200
+
+export const updateRideBodyGroupsItemNameRegExp = new RegExp('\\S')
+export const updateRideBodyGroupsItemAverageSpeedExclusiveMin = 0
+
+export const updateRideBodyGroupsItemMaxParticipantsExclusiveMin = 0
+
+export const updateRideBodyCreatedRouteSlugsItemMax = 200
+
+export const updateRideBodyCreatedRouteSlugsItemRegExp = new RegExp('\\S')
+export const updateRideBodyCreatedRouteSlugsMax = 50
+
+export const UpdateRideBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(updateRideBodyNameMin)
+      .max(updateRideBodyNameMax)
+      .regex(updateRideBodyNameRegExp)
+      .describe('Ride name'),
+    media: zod
+      .object({
+        markdown: zod.string().max(updateRideBodyMediaMarkdownMax).describe('Markdown'),
+        assets: zod
+          .object({
+            logo: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Logo'),
+            images: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Images'),
+            attachments: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Attachments'),
+            originalGpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Original GPX'),
+            gpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('GPX'),
+            fit: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('FIT'),
+            thumbnailLight: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Light thumbnail'),
+            thumbnailDark: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Dark thumbnail'),
+          })
+          .describe('Assets'),
+      })
+      .describe('Ride media'),
+    dateTime: zod
+      .string()
+      .describe(
+        "Ride date/time: a wall time without offset, read in the ride's zone (start place, else the first route of its groups, else team)."
+      ),
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Ride status'),
+    visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
+    startPlaceId: zod.string().optional().describe('Start place ID (TSID)'),
+    endPlaceId: zod.string().optional().describe('End place ID (TSID)'),
+    publishAt: zod
+      .string()
+      .optional()
+      .describe(
+        "Publication time (for scheduled publishing), a wall time in the ride's zone like dateTime."
+      ),
+    groups: zod
+      .array(
+        zod
+          .object({
+            id: zod.string().optional().describe('id'),
+            name: zod
+              .string()
+              .min(updateRideBodyGroupsItemNameMin)
+              .max(updateRideBodyGroupsItemNameMax)
+              .regex(updateRideBodyGroupsItemNameRegExp)
+              .describe('Group name'),
+            time: zod.string().optional(),
+            averageSpeed: zod
+              .number()
+              .gt(updateRideBodyGroupsItemAverageSpeedExclusiveMin)
+              .optional()
+              .describe('Average speed in km/h'),
+            maxParticipants: zod
+              .int()
+              .gt(updateRideBodyGroupsItemMaxParticipantsExclusiveMin)
+              .optional()
+              .describe(
+                'Maximum participants. Ignored when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity): the stored value is kept.'
+              ),
+            routeSlug: zod.string().optional().describe('Route slug for this group'),
+            leaderId: zod
+              .string()
+              .optional()
+              .describe(
+                "ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator. Ignored when the team has no capitaines (TeamDetailDto.enableGroupLeader): the stored one is kept."
+              ),
+            practice: zod
+              .enum(['ROAD', 'GRAVEL', 'MTB'])
+              .optional()
+              .describe(
+                'What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it, like averageSpeed.'
+              ),
+          })
+          .describe('Ride group creation request')
+      )
+      .describe('Ride groups to create'),
+    tagIds: zod
+      .array(zod.string())
+      .optional()
+      .describe(
+        "IDs (TSID) of the team's RIDE tags the ride carries, replacing the whole set — at most 10, each a tag of this team and of kind RIDE, else 400 (TAG_INVALID, TOO_MANY_TAGS). An empty list removes them all. Omitted: none on a creation, left as they are on an update."
+      ),
+    templateId: zod
+      .string()
+      .optional()
+      .describe(
+        "ID (TSID) of the team's template the ride is created from. On a creation, raises the template's nextNumber by one when it has one. On an update, attaches the ride to that template when it is not already (same nextNumber raise); omitted, it never detaches. Ignored when the template no longer exists or is another team's."
+      ),
+    alignVisibility: zod
+      .boolean()
+      .optional()
+      .describe(
+        "When the ride is not TEAM and uses TEAM routes (its groups'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before."
+      ),
+    expectedVersion: zod
+      .int()
+      .optional()
+      .describe(
+        "The RideDto.version the caller last read. On an update, when it is no longer the ride's (someone saved it since, or a scheduled publication ran), the save is refused with 409 RIDE_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation."
+      ),
+    createdRouteSlugs: zod
+      .array(
+        zod
+          .string()
+          .max(updateRideBodyCreatedRouteSlugsItemMax)
+          .regex(updateRideBodyCreatedRouteSlugsItemRegExp)
+      )
+      .max(updateRideBodyCreatedRouteSlugsMax)
+      .optional()
+      .describe(
+        "Routes the caller made for this ride from the ride sheet. Each one that one of this request's groups names, that was created by the caller and that is made for no ride yet is marked as made for this ride (RouteDto.createdForRideId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
+      ),
+  })
+  .describe('Ride request')
+
+/**
  * Get detailed ride information including groups
  * @summary Get ride details
  */
 export const GetRideParams = zod.object({
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+/**
+ * Join a ride group
+ * @summary Join ride group
+ */
+export const JoinGroupParams = zod.object({
+  groupId: zod.string().describe('Group ID (TSID)'),
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+/**
+ * Leave a ride group
+ * @summary Leave ride group
+ */
+export const LeaveGroupParams = zod.object({
+  groupId: zod.string().describe('Group ID (TSID)'),
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+/**
+ * Moves the caller from their group of the ride to this one, in one transaction: on any refusal the registration stays where it was. The same checks as join for the group joined (full, already left, ride cancelled or not readable). Switching to the group already joined changes nothing (200). The organisers are told of the new group as of a join.
+ * @summary Switch ride group
+ */
+export const SwitchGroupParams = zod.object({
+  groupId: zod.string().describe('Group to move to (TSID)'),
   rideSlug: zod.string().describe('Ride URL slug'),
   teamSlug: zod.string().describe('Team URL slug'),
 })
@@ -389,6 +2262,21 @@ export const GetRideParticipantsQueryParams = zod.object({
 })
 
 /**
+ * Change the ride's status and nothing else — what a list row can do without the full ride. Same side effects as a status change through the update. Requires organizer permissions.
+ * @summary Change ride status
+ */
+export const ChangeRideStatusParams = zod.object({
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const ChangeRideStatusBody = zod
+  .object({
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('New status'),
+  })
+  .describe('Status change request')
+
+/**
  * The forecast for the ride: at the meeting point when it leaves, then along each group's route at its estimated passages (group speed, else 25 km/h). Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the ride, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get ride weather
  */
@@ -396,6 +2284,88 @@ export const GetRideWeatherParams = zod.object({
   rideSlug: zod.string().describe('Ride URL slug'),
   teamSlug: zod.string().describe('Team URL slug'),
 })
+
+/**
+ * Proposes one to three routes, loops or one-way, from the roads a route of the team already rides (prepared every night for the generator) and the rest of the map: the cursor `discovery` goes from the team's roads only (0) to no preference (1), default 0.25. The engine is osm-route-details and covers one region for now (GENERATOR_OUT_OF_COVERAGE elsewhere); each route was checked by an independent checker of the engine and by a geometric sanity check here. Ascent and descent are computed from the fast elevation profile and are absent when it was not ready in time. Same rights as the route planner: the caller must be allowed to create routes in the team and the team must have its route planner on (ROUTE_PLANNER_DISABLED otherwise). Nothing is stored, no routing provider is called and nothing is counted, but a team whose planner quota of the month is spent is refused (PLANNER_QUOTA_REACHED, 403, scope TEAM). Failures have their own codes, all 400: GENERATOR_START_TOO_FAR and GENERATOR_END_TOO_FAR (no suitable road near), GENERATOR_DISTANCE_TOO_SHORT, GENERATOR_NETWORK_TOO_SMALL, GENERATOR_OUT_OF_COVERAGE, GENERATOR_NETWORK_NOT_READY (the team's roads are not prepared yet; discovery needs no preparation) and GENERATOR_NO_ROUTE. At most 30 requests per user in 15 minutes (ROUTE_GENERATOR_RATE_LIMITED, 429 with Retry-After); ROUTE_GENERATOR_BUSY (503) when the engine has no free slot or took too long, GENERATOR_UNAVAILABLE (503) when it is off or unreachable.
+ * @summary Propose routes that favour the team's own roads
+ */
+export const GenerateRoutesParams = zod.object({
+  teamSlug: zod.string(),
+})
+
+export const generateRoutesBodyStartLngMin = -180
+export const generateRoutesBodyStartLngMax = 180
+
+export const generateRoutesBodyStartLatMin = -90
+export const generateRoutesBodyStartLatMax = 90
+
+export const generateRoutesBodyEndLngMin = -180
+export const generateRoutesBodyEndLngMax = 180
+
+export const generateRoutesBodyEndLatMin = -90
+export const generateRoutesBodyEndLatMax = 90
+
+export const generateRoutesBodyDistanceKmMin = 10
+export const generateRoutesBodyDistanceKmMax = 200
+
+export const generateRoutesBodyDiscoveryMin = 0
+export const generateRoutesBodyDiscoveryMax = 1
+
+export const generateRoutesBodySeedMin = 0
+
+export const GenerateRoutesBody = zod
+  .object({
+    start: zod
+      .object({
+        lng: zod.number().min(generateRoutesBodyStartLngMin).max(generateRoutesBodyStartLngMax),
+        lat: zod.number().min(generateRoutesBodyStartLatMin).max(generateRoutesBodyStartLatMax),
+      })
+      .optional()
+      .describe("Start. Absent: the team's location (400 VALIDATION if it has none)"),
+    end: zod
+      .object({
+        lng: zod.number().min(generateRoutesBodyEndLngMin).max(generateRoutesBodyEndLngMax),
+        lat: zod.number().min(generateRoutesBodyEndLatMin).max(generateRoutesBodyEndLatMax),
+      })
+      .optional()
+      .describe(
+        'End. Absent: a loop, the route ends where it starts. Present: a one-way route from start to end'
+      ),
+    bearing: zod
+      .enum(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])
+      .optional()
+      .describe(
+        'Wished direction, only used when the end is closer than half the distance (a loop included)'
+      ),
+    distanceKm: zod
+      .number()
+      .min(generateRoutesBodyDistanceKmMin)
+      .max(generateRoutesBodyDistanceKmMax)
+      .describe('Wished distance in kilometres, 10 to 200'),
+    discovery: zod
+      .number()
+      .min(generateRoutesBodyDiscoveryMin)
+      .max(generateRoutesBodyDiscoveryMax)
+      .optional()
+      .describe(
+        "From the team's roads (0, only the roads the team rides) to discovery (1, no preference for them); rounded to the hundredth by the engine. Absent: 0.25"
+      ),
+    type: zod.enum(['ROAD', 'GRAVEL', 'MTB']).optional().describe('What to ride. Absent: ROAD'),
+    seed: zod
+      .int()
+      .min(generateRoutesBodySeedMin)
+      .optional()
+      .describe(
+        'Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0'
+      ),
+    unpaved: zod
+      .enum(['LOW', 'USUAL', 'HIGH'])
+      .optional()
+      .describe(
+        'How much of the route to ride off pavement: LOW, USUAL or HIGH. Only for GRAVEL and MTB, ignored for ROAD. Absent: USUAL'
+      ),
+  })
+  .describe('What to ask the route generator for')
 
 /**
  * Get paginated list of routes for a team with optional filters and sorting
@@ -498,10 +2468,1711 @@ export const GetRouteParams = zod.object({
 })
 
 /**
+ * Proposes one to three routes that change ONE stretch of the saved route and keep the rest as it was drawn, by asking the route generator's engine (osm-route-details): `targetDistanceKm` aims at a total distance (within the offer's bounds, 30 percent of the route at most), `end` moves the finish (a point, or a place of the team); exactly one of the two. Each proposal carries the whole polyline and the indices of the stretch that changed. Ascent and descent come from the same profile for the original (`originalAscentM`) and the proposals. Nothing is stored and nothing is counted: the proposal is opened in the planner as a new route, and its save counts. A team whose planner quota of the month is spent is refused (PLANNER_QUOTA_REACHED, 403, scope TEAM). Same rights as the route planner plus reading the route; the route's street edges must be computed for its current track (ROUTE_RETOUCH_NOT_READY otherwise: nothing is computed on the fly). Refusals are answers, all 400: ROUTE_RETOUCH_NO_SHORTER (shortening fails about four times in ten, a normal case), ROUTE_RETOUCH_NO_PROPOSAL, ROUTE_RETOUCH_ORDER_ANOMALY (about one track in twenty), ROUTE_RETOUCH_CHANGE_TOO_SMALL, ROUTE_RETOUCH_CHANGE_TOO_LARGE, ROUTE_RETOUCH_END_UNREACHABLE, ROUTE_RETOUCH_UNSUPPORTED, ROUTE_RETOUCH_NOT_READY, GENERATOR_END_TOO_FAR, GENERATOR_OUT_OF_COVERAGE. The 30 requests per 15 minutes of the route generator are shared (ROUTE_GENERATOR_RATE_LIMITED, 429 with Retry-After); ROUTE_GENERATOR_BUSY (503), GENERATOR_UNAVAILABLE (503, also when the engine does not announce route edits: nothing is sent to it).
+ * @summary Propose changes to a saved route: a total distance, or a new finish
+ */
+export const RetouchRouteParams = zod.object({
+  routeSlug: zod.string(),
+  teamSlug: zod.string(),
+})
+
+export const retouchRouteBodyTargetDistanceKmMin = 1
+export const retouchRouteBodyTargetDistanceKmMax = 1000
+
+export const retouchRouteBodyEndPointLngMin = -180
+export const retouchRouteBodyEndPointLngMax = 180
+
+export const retouchRouteBodyEndPointLatMin = -90
+export const retouchRouteBodyEndPointLatMax = 90
+
+export const retouchRouteBodyDiscoveryMin = 0
+export const retouchRouteBodyDiscoveryMax = 1
+
+export const retouchRouteBodySeedMin = 0
+
+export const RetouchRouteBody = zod
+  .object({
+    targetDistanceKm: zod
+      .number()
+      .min(retouchRouteBodyTargetDistanceKmMin)
+      .max(retouchRouteBodyTargetDistanceKmMax)
+      .optional()
+      .describe(
+        "The total distance aimed at, in kilometres (not the change). The bounds of the field are the offer's (GET .../retouch): minDistanceKm to maxDistanceKm"
+      ),
+    end: zod
+      .object({
+        point: zod
+          .object({
+            lng: zod
+              .number()
+              .min(retouchRouteBodyEndPointLngMin)
+              .max(retouchRouteBodyEndPointLngMax),
+            lat: zod
+              .number()
+              .min(retouchRouteBodyEndPointLatMin)
+              .max(retouchRouteBodyEndPointLatMax),
+          })
+          .optional()
+          .describe('A position, e.g. a tap on the map'),
+        placeId: zod
+          .string()
+          .optional()
+          .describe(
+            "A place of the route's team, by id: its position is the finish (400 VALIDATION on end.placeId when it is not one of the team's)"
+          ),
+      })
+      .optional()
+      .describe('The new finish'),
+    discovery: zod
+      .number()
+      .min(retouchRouteBodyDiscoveryMin)
+      .max(retouchRouteBodyDiscoveryMax)
+      .optional()
+      .describe(
+        "From the team's roads (0) to discovery (1); rounded to the hundredth by the engine. Absent: 0.25"
+      ),
+    seed: zod
+      .int()
+      .min(retouchRouteBodySeedMin)
+      .optional()
+      .describe(
+        'Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0'
+      ),
+  })
+  .describe(
+    'What to change in a saved route: exactly one of targetDistanceKm (aim at a total distance) and end (move the finish)'
+  )
+
+/**
+ * Create a new trip with optional stages
+ * @summary Create trip
+ */
+export const CreateTripParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const createTripBodyNameMin = 1
+export const createTripBodyNameMax = 200
+
+export const createTripBodyNameRegExp = new RegExp('\\S')
+export const createTripBodyMediaMarkdownMax = 100000
+
+export const createTripBodyStagesItemNameMin = 1
+export const createTripBodyStagesItemNameMax = 200
+
+export const createTripBodyStagesItemNameRegExp = new RegExp('\\S')
+export const createTripBodyStagesItemAverageSpeedExclusiveMin = 0
+
+export const createTripBodyStagesItemMediaMarkdownMax = 100000
+
+export const createTripBodyCreatedRouteSlugsItemMax = 200
+
+export const createTripBodyCreatedRouteSlugsItemRegExp = new RegExp('\\S')
+export const createTripBodyCreatedRouteSlugsMax = 50
+
+export const CreateTripBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(createTripBodyNameMin)
+      .max(createTripBodyNameMax)
+      .regex(createTripBodyNameRegExp)
+      .describe('Trip name'),
+    media: zod
+      .object({
+        markdown: zod.string().max(createTripBodyMediaMarkdownMax).describe('Markdown'),
+        assets: zod
+          .object({
+            logo: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Logo'),
+            images: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Images'),
+            attachments: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Attachments'),
+            originalGpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Original GPX'),
+            gpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('GPX'),
+            fit: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('FIT'),
+            thumbnailLight: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Light thumbnail'),
+            thumbnailDark: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Dark thumbnail'),
+          })
+          .describe('Assets'),
+      })
+      .describe('Trip media'),
+    dateTime: zod
+      .string()
+      .describe(
+        "Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). With stages it is not read: the trip leaves with the earliest of them, whatever their order."
+      ),
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Trip status'),
+    visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
+    routeSlug: zod.string().optional().describe('Overall route slug for the trip'),
+    publishAt: zod
+      .string()
+      .optional()
+      .describe(
+        "Publication time (for scheduled publishing), a wall time in the trip's zone like dateTime."
+      ),
+    stages: zod
+      .array(
+        zod
+          .object({
+            id: zod.string().optional().describe('Stage ID (for updates)'),
+            name: zod
+              .string()
+              .min(createTripBodyStagesItemNameMin)
+              .max(createTripBodyStagesItemNameMax)
+              .regex(createTripBodyStagesItemNameRegExp)
+              .describe('Stage name'),
+            dateTime: zod
+              .string()
+              .describe(
+                "Stage date/time: a wall time without offset, read in the stage's zone (start place, else route, else the previous stage's, else the trip route's, else the team's)."
+              ),
+            averageSpeed: zod
+              .number()
+              .gt(createTripBodyStagesItemAverageSpeedExclusiveMin)
+              .optional()
+              .describe('Average speed in km/h'),
+            routeSlug: zod.string().optional().describe('Route slug for this stage'),
+            startPlaceId: zod.string().optional().describe('Start place ID (TSID)'),
+            endPlaceId: zod.string().optional().describe('End place ID (TSID)'),
+            media: zod
+              .object({
+                markdown: zod
+                  .string()
+                  .max(createTripBodyStagesItemMediaMarkdownMax)
+                  .describe('Markdown'),
+                assets: zod
+                  .object({
+                    logo: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('Logo'),
+                    images: zod
+                      .array(
+                        zod.object({
+                          id: zod.string().describe('ID (TSID)'),
+                          fileName: zod.string().describe('Filename'),
+                          contentType: zod.string().describe('Content-Type'),
+                          url: zod
+                            .string()
+                            .describe(
+                              'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                            ),
+                          imageUrl: zod
+                            .string()
+                            .optional()
+                            .describe(
+                              'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                            ),
+                          imageDimensions: zod
+                            .object({
+                              width: zod.int().optional(),
+                              height: zod.int().optional(),
+                            })
+                            .optional()
+                            .describe('image dimensions'),
+                          size: zod
+                            .int()
+                            .optional()
+                            .describe(
+                              'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                            ),
+                          trackExtent: zod
+                            .object({
+                              width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                              height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            })
+                            .optional()
+                            .describe(
+                              'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                            ),
+                        })
+                      )
+                      .describe('Images'),
+                    attachments: zod
+                      .array(
+                        zod.object({
+                          id: zod.string().describe('ID (TSID)'),
+                          fileName: zod.string().describe('Filename'),
+                          contentType: zod.string().describe('Content-Type'),
+                          url: zod
+                            .string()
+                            .describe(
+                              'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                            ),
+                          imageUrl: zod
+                            .string()
+                            .optional()
+                            .describe(
+                              'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                            ),
+                          imageDimensions: zod
+                            .object({
+                              width: zod.int().optional(),
+                              height: zod.int().optional(),
+                            })
+                            .optional()
+                            .describe('image dimensions'),
+                          size: zod
+                            .int()
+                            .optional()
+                            .describe(
+                              'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                            ),
+                          trackExtent: zod
+                            .object({
+                              width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                              height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            })
+                            .optional()
+                            .describe(
+                              'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                            ),
+                        })
+                      )
+                      .describe('Attachments'),
+                    originalGpx: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('Original GPX'),
+                    gpx: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('GPX'),
+                    fit: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('FIT'),
+                    thumbnailLight: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('Light thumbnail'),
+                    thumbnailDark: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('Dark thumbnail'),
+                  })
+                  .describe('Assets'),
+              })
+              .describe('Stage media'),
+          })
+          .describe('Trip stage creation request')
+      )
+      .describe('Trip stages to create'),
+    tagIds: zod
+      .array(zod.string())
+      .optional()
+      .describe(
+        "IDs (TSID) of the team's TRIP tags the trip carries, replacing the whole set — at most 10, each a tag of this team and of kind TRIP, else 400 (TAG_INVALID, TOO_MANY_TAGS). An empty list removes them all. Omitted: none on a creation, left as they are on an update."
+      ),
+    alignVisibility: zod
+      .boolean()
+      .optional()
+      .describe(
+        "When the trip is not TEAM and uses TEAM routes (its own, its stages'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before."
+      ),
+    createdRouteSlugs: zod
+      .array(
+        zod
+          .string()
+          .max(createTripBodyCreatedRouteSlugsItemMax)
+          .regex(createTripBodyCreatedRouteSlugsItemRegExp)
+      )
+      .max(createTripBodyCreatedRouteSlugsMax)
+      .optional()
+      .describe(
+        "Routes the caller made for this trip from the trip sheet. Each one that this request names (its own route, its stages'), that was created by the caller and that is made for no ride nor trip yet is marked as made for this trip (RouteDto.createdForTripId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
+      ),
+    expectedVersion: zod
+      .int()
+      .optional()
+      .describe(
+        "The TripDto.version the caller last read. On an update, when it is no longer the trip's (someone saved it since, or a scheduled publication ran), the save is refused with 409 TRIP_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation."
+      ),
+  })
+  .describe('Trip request')
+
+/**
+ * @summary Create trip comment
+ */
+export const CreateTripCommentParams = zod.object({
+  entitySlug: zod.string().describe('Trip URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const createTripCommentBodyContentMax = 5000
+
+export const createTripCommentBodyContentRegExp = new RegExp('\\S')
+
+export const CreateTripCommentBody = zod
+  .object({
+    content: zod
+      .string()
+      .max(createTripCommentBodyContentMax)
+      .regex(createTripCommentBodyContentRegExp)
+      .describe('Comment content'),
+    parentId: zod.string().optional().describe('Parent comment ID for replies (optional)'),
+  })
+  .describe('Comment creation request')
+
+/**
+ * Update trip information. Requires organizer permissions.
+ * @summary Update trip
+ */
+export const UpdateTripParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  tripSlug: zod.string().describe('Trip URL slug'),
+})
+
+export const updateTripBodyNameMin = 1
+export const updateTripBodyNameMax = 200
+
+export const updateTripBodyNameRegExp = new RegExp('\\S')
+export const updateTripBodyMediaMarkdownMax = 100000
+
+export const updateTripBodyStagesItemNameMin = 1
+export const updateTripBodyStagesItemNameMax = 200
+
+export const updateTripBodyStagesItemNameRegExp = new RegExp('\\S')
+export const updateTripBodyStagesItemAverageSpeedExclusiveMin = 0
+
+export const updateTripBodyStagesItemMediaMarkdownMax = 100000
+
+export const updateTripBodyCreatedRouteSlugsItemMax = 200
+
+export const updateTripBodyCreatedRouteSlugsItemRegExp = new RegExp('\\S')
+export const updateTripBodyCreatedRouteSlugsMax = 50
+
+export const UpdateTripBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(updateTripBodyNameMin)
+      .max(updateTripBodyNameMax)
+      .regex(updateTripBodyNameRegExp)
+      .describe('Trip name'),
+    media: zod
+      .object({
+        markdown: zod.string().max(updateTripBodyMediaMarkdownMax).describe('Markdown'),
+        assets: zod
+          .object({
+            logo: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Logo'),
+            images: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Images'),
+            attachments: zod
+              .array(
+                zod.object({
+                  id: zod.string().describe('ID (TSID)'),
+                  fileName: zod.string().describe('Filename'),
+                  contentType: zod.string().describe('Content-Type'),
+                  url: zod
+                    .string()
+                    .describe(
+                      'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                    ),
+                  imageUrl: zod
+                    .string()
+                    .optional()
+                    .describe(
+                      'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                    ),
+                  imageDimensions: zod
+                    .object({
+                      width: zod.int().optional(),
+                      height: zod.int().optional(),
+                    })
+                    .optional()
+                    .describe('image dimensions'),
+                  size: zod
+                    .int()
+                    .optional()
+                    .describe(
+                      'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                    ),
+                  trackExtent: zod
+                    .object({
+                      width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                      height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    })
+                    .optional()
+                    .describe(
+                      'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                    ),
+                })
+              )
+              .describe('Attachments'),
+            originalGpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Original GPX'),
+            gpx: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('GPX'),
+            fit: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('FIT'),
+            thumbnailLight: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Light thumbnail'),
+            thumbnailDark: zod
+              .object({
+                id: zod.string().describe('ID (TSID)'),
+                fileName: zod.string().describe('Filename'),
+                contentType: zod.string().describe('Content-Type'),
+                url: zod
+                  .string()
+                  .describe(
+                    'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                  ),
+                imageUrl: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                  ),
+                imageDimensions: zod
+                  .object({
+                    width: zod.int().optional(),
+                    height: zod.int().optional(),
+                  })
+                  .optional()
+                  .describe('image dimensions'),
+                size: zod
+                  .int()
+                  .optional()
+                  .describe(
+                    'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                  ),
+                trackExtent: zod
+                  .object({
+                    width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                    height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                  })
+                  .optional()
+                  .describe(
+                    'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                  ),
+              })
+              .optional()
+              .describe('Dark thumbnail'),
+          })
+          .describe('Assets'),
+      })
+      .describe('Trip media'),
+    dateTime: zod
+      .string()
+      .describe(
+        "Trip start date/time: a wall time without offset, read in the trip's zone (first stage, else route, else team). With stages it is not read: the trip leaves with the earliest of them, whatever their order."
+      ),
+    status: zod.enum(['DRAFT', 'PUBLISHED', 'CANCELLED']).describe('Trip status'),
+    visibility: zod.enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC']).describe('Visibility level'),
+    routeSlug: zod.string().optional().describe('Overall route slug for the trip'),
+    publishAt: zod
+      .string()
+      .optional()
+      .describe(
+        "Publication time (for scheduled publishing), a wall time in the trip's zone like dateTime."
+      ),
+    stages: zod
+      .array(
+        zod
+          .object({
+            id: zod.string().optional().describe('Stage ID (for updates)'),
+            name: zod
+              .string()
+              .min(updateTripBodyStagesItemNameMin)
+              .max(updateTripBodyStagesItemNameMax)
+              .regex(updateTripBodyStagesItemNameRegExp)
+              .describe('Stage name'),
+            dateTime: zod
+              .string()
+              .describe(
+                "Stage date/time: a wall time without offset, read in the stage's zone (start place, else route, else the previous stage's, else the trip route's, else the team's)."
+              ),
+            averageSpeed: zod
+              .number()
+              .gt(updateTripBodyStagesItemAverageSpeedExclusiveMin)
+              .optional()
+              .describe('Average speed in km/h'),
+            routeSlug: zod.string().optional().describe('Route slug for this stage'),
+            startPlaceId: zod.string().optional().describe('Start place ID (TSID)'),
+            endPlaceId: zod.string().optional().describe('End place ID (TSID)'),
+            media: zod
+              .object({
+                markdown: zod
+                  .string()
+                  .max(updateTripBodyStagesItemMediaMarkdownMax)
+                  .describe('Markdown'),
+                assets: zod
+                  .object({
+                    logo: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('Logo'),
+                    images: zod
+                      .array(
+                        zod.object({
+                          id: zod.string().describe('ID (TSID)'),
+                          fileName: zod.string().describe('Filename'),
+                          contentType: zod.string().describe('Content-Type'),
+                          url: zod
+                            .string()
+                            .describe(
+                              'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                            ),
+                          imageUrl: zod
+                            .string()
+                            .optional()
+                            .describe(
+                              'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                            ),
+                          imageDimensions: zod
+                            .object({
+                              width: zod.int().optional(),
+                              height: zod.int().optional(),
+                            })
+                            .optional()
+                            .describe('image dimensions'),
+                          size: zod
+                            .int()
+                            .optional()
+                            .describe(
+                              'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                            ),
+                          trackExtent: zod
+                            .object({
+                              width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                              height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            })
+                            .optional()
+                            .describe(
+                              'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                            ),
+                        })
+                      )
+                      .describe('Images'),
+                    attachments: zod
+                      .array(
+                        zod.object({
+                          id: zod.string().describe('ID (TSID)'),
+                          fileName: zod.string().describe('Filename'),
+                          contentType: zod.string().describe('Content-Type'),
+                          url: zod
+                            .string()
+                            .describe(
+                              'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                            ),
+                          imageUrl: zod
+                            .string()
+                            .optional()
+                            .describe(
+                              'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                            ),
+                          imageDimensions: zod
+                            .object({
+                              width: zod.int().optional(),
+                              height: zod.int().optional(),
+                            })
+                            .optional()
+                            .describe('image dimensions'),
+                          size: zod
+                            .int()
+                            .optional()
+                            .describe(
+                              'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                            ),
+                          trackExtent: zod
+                            .object({
+                              width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                              height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            })
+                            .optional()
+                            .describe(
+                              'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                            ),
+                        })
+                      )
+                      .describe('Attachments'),
+                    originalGpx: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('Original GPX'),
+                    gpx: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('GPX'),
+                    fit: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('FIT'),
+                    thumbnailLight: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('Light thumbnail'),
+                    thumbnailDark: zod
+                      .object({
+                        id: zod.string().describe('ID (TSID)'),
+                        fileName: zod.string().describe('Filename'),
+                        contentType: zod.string().describe('Content-Type'),
+                        url: zod
+                          .string()
+                          .describe(
+                            'Download URL. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); use it as is.'
+                          ),
+                        imageUrl: zod
+                          .string()
+                          .optional()
+                          .describe(
+                            'Image URL template. Opaque: it may carry a query string (a cache-buster that changes when the file is replaced); substitute {size} only.'
+                          ),
+                        imageDimensions: zod
+                          .object({
+                            width: zod.int().optional(),
+                            height: zod.int().optional(),
+                          })
+                          .optional()
+                          .describe('image dimensions'),
+                        size: zod
+                          .int()
+                          .optional()
+                          .describe(
+                            'Size in bytes of the file a download returns (an image as re-encoded on upload); null while not yet known. Ignored in requests.'
+                          ),
+                        trackExtent: zod
+                          .object({
+                            width: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                            height: zod.number().describe('Fraction of the side, in ]0, 1]'),
+                          })
+                          .optional()
+                          .describe(
+                            'Where the tracks are in a map thumbnail; null for any other asset, or a thumbnail not redrawn yet. Ignored in requests.'
+                          ),
+                      })
+                      .optional()
+                      .describe('Dark thumbnail'),
+                  })
+                  .describe('Assets'),
+              })
+              .describe('Stage media'),
+          })
+          .describe('Trip stage creation request')
+      )
+      .describe('Trip stages to create'),
+    tagIds: zod
+      .array(zod.string())
+      .optional()
+      .describe(
+        "IDs (TSID) of the team's TRIP tags the trip carries, replacing the whole set — at most 10, each a tag of this team and of kind TRIP, else 400 (TAG_INVALID, TOO_MANY_TAGS). An empty list removes them all. Omitted: none on a creation, left as they are on an update."
+      ),
+    alignVisibility: zod
+      .boolean()
+      .optional()
+      .describe(
+        "When the trip is not TEAM and uses TEAM routes (its own, its stages'), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused as before."
+      ),
+    createdRouteSlugs: zod
+      .array(
+        zod
+          .string()
+          .max(updateTripBodyCreatedRouteSlugsItemMax)
+          .regex(updateTripBodyCreatedRouteSlugsItemRegExp)
+      )
+      .max(updateTripBodyCreatedRouteSlugsMax)
+      .optional()
+      .describe(
+        "Routes the caller made for this trip from the trip sheet. Each one that this request names (its own route, its stages'), that was created by the caller and that is made for no ride nor trip yet is marked as made for this trip (RouteDto.createdForTripId), once and for good. Any other is ignored, without error. Omitted or empty: nothing. At most 50."
+      ),
+    expectedVersion: zod
+      .int()
+      .optional()
+      .describe(
+        "The TripDto.version the caller last read. On an update, when it is no longer the trip's (someone saved it since, or a scheduled publication ran), the save is refused with 409 TRIP_VERSION_CONFLICT and nothing changes. Omitted: no check, the last save wins. Ignored on a creation."
+      ),
+  })
+  .describe('Trip request')
+
+/**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
  */
 export const GetTripParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  tripSlug: zod.string().describe('Trip URL slug'),
+})
+
+/**
+ * Join a trip as a participant
+ * @summary Join trip
+ */
+export const JoinTripParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+  tripSlug: zod.string().describe('Trip URL slug'),
+})
+
+/**
+ * Leave a trip as a participant
+ * @summary Leave trip
+ */
+export const LeaveTripParams = zod.object({
   teamSlug: zod.string().describe('Team URL slug'),
   tripSlug: zod.string().describe('Trip URL slug'),
 })

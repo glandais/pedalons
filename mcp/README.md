@@ -4,8 +4,10 @@ MCP server for [Pedalons](https://pedalons.fr), the cycling team platform: read 
 of the teams you belong to from an AI assistant. It holds no data: each tool call is one call to the Pedalons API,
 with your own sign-in.
 
-State: lot 1 of the plan in `docs/plans/2026-12-20-serveur-mcp.md` (ledger `MCP-1`): 18 read-only tools over
-stdio. Writing tools, the remote HTTP server and the skills come in the next lots.
+State: lots 1 to 4 of the plan in `docs/plans/2026-12-20-serveur-mcp.md` (ledger `MCP-1` to `MCP-3`): 18 read
+tools, 8 `participate` tools (join, leave, comment) and 13 `content` tools (rides, trips, posts, generator
+proposals), over stdio and over HTTP (`serve`). In stdio only the tools covered by the granted scope are listed.
+Creating or editing a route is not possible yet (the generator only proposes). The skills come in the next lot.
 
 ## Use
 

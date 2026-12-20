@@ -13,7 +13,7 @@ export class FakePedalons {
   /** When set, the next API call answers it once. */
   nextApi: Response | null = null
   issuerOverride: string | null = null
-  extraRoutes = new Map<string, (url: URL, req: Request) => Response>()
+  extraRoutes = new Map<string, (url: URL, req: Request) => Response | Promise<Response>>()
 
   constructor(issuer = 'http://pedalons.test') {
     this.issuer = issuer
