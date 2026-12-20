@@ -341,6 +341,25 @@ class OAuthClientMetadataFlowTest extends AbstractResourceTest {
   }
 
   @Test
+  void aDocumentWithoutNameOnALongHost_isApprovedAndNamedByItsHost() {
+    String host = "mcp-client-metadata.integrations.some-company-name.example.com";
+    assertTrue(host.length() > 60);
+    String id = "https://" + host + "/client.json";
+    String cb = "https://" + host + "/cb";
+    publish(id, "", cb);
+    String code = approve(id, cb, "read");
+    exchange(id, cb, code).statusCode(200);
+    AuthSession session =
+        QuarkusTransaction.requiringNew()
+            .call(() ->
+                sessions.listAll().stream()
+                    .filter(s -> ("oauth:" + id).equals(s.getDeviceClient()))
+                    .findFirst()
+                    .orElseThrow());
+    assertEquals(null, session.getClientName());
+  }
+
+  @Test
   void aClientIdOf255Characters_isPersistedAndRead() {
     String id =
         "https://client.example.org/" + "a".repeat(255 - "https://client.example.org/".length());

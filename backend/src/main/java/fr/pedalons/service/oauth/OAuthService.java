@@ -382,7 +382,11 @@ public class OAuthService {
             Instant.now().plus(CODE_EXPIRY));
     authorizationCode.setScope(OAuthScopes.format(codeScopes));
     authorizationCode.setResource(v.resource());
-    if (v.client().kind() == OAuthClientKind.METADATA_DOCUMENT) {
+    // Only a name the document declared (checked, 60 characters at most): without one the name is
+    // the host, which can be longer than the column and which OAuthClientNames falls back to
+    // anyway.
+    if (v.client().kind() == OAuthClientKind.METADATA_DOCUMENT
+        && !v.client().name().equals(v.client().documentHost())) {
       authorizationCode.setClientName(v.client().name());
     }
     if (granted != null && OAuthScopes.hasOpenId(granted)) {
