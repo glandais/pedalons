@@ -22,7 +22,7 @@ mixin _$RouteGeneratorRequest {
  GeoPoint? get end;/// Wished direction, only used when the end is closer than half the distance (a loop included)
  String? get bearing;/// From the team's roads (0, only the roads the team rides) to discovery (1, no preference for them); rounded to the hundredth by the engine. Absent: 0.25
  double? get discovery;/// What to ride. Absent: ROAD
- String? get type;/// Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0
+ String? get type;/// Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0
  int? get seed;/// How much of the route to ride off pavement: LOW, USUAL or HIGH. Only for GRAVEL and MTB, ignored for ROAD. Absent: USUAL
  String? get unpaved;
 /// Create a copy of RouteGeneratorRequest
@@ -269,7 +269,7 @@ class _RouteGeneratorRequest implements RouteGeneratorRequest {
 @override final  double? discovery;
 /// What to ride. Absent: ROAD
 @override final  String? type;
-/// Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0
+/// Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0
 @override final  int? seed;
 /// How much of the route to ride off pavement: LOW, USUAL or HIGH. Only for GRAVEL and MTB, ignored for ROAD. Absent: USUAL
 @override final  String? unpaved;

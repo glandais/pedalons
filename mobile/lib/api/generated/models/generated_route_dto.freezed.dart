@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$GeneratedRouteDto {
 
 /// Geometry as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import
- String get polyline;/// Identifies this proposal: give it to saveGeneratedRoute with the request that produced it
+ String get polyline;/// Identifies this proposal: give it to saveGeneratedRoute with the request that produced it. The fingerprint of an entry of the nightly catalog is not saved by this operation: no request reproduces it
  String get fingerprint;/// Distance in metres
  double get distanceM;/// Share of the distance on the team's roads, short gaps between them included, 0 to 1
  double get teamShare;/// Share of the distance off pavement, 0 to 1, as the route page of a saved route measures it (surface tag, then track type, then road class)
@@ -254,7 +254,7 @@ class _GeneratedRouteDto implements GeneratedRouteDto {
 
 /// Geometry as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import
 @override final  String polyline;
-/// Identifies this proposal: give it to saveGeneratedRoute with the request that produced it
+/// Identifies this proposal: give it to saveGeneratedRoute with the request that produced it. The fingerprint of an entry of the nightly catalog is not saved by this operation: no request reproduces it
 @override final  String fingerprint;
 /// Distance in metres
 @override final  double distanceM;

@@ -19,7 +19,7 @@ mixin _$RouteRetouchRequest {
 /// The total distance aimed at, in kilometres (not the change). The bounds of the field are the offer's (GET .../retouch): minDistanceKm to maxDistanceKm
  double? get targetDistanceKm;/// The new finish
  RouteRetouchEnd? get end;/// From the team's roads (0) to discovery (1); rounded to the hundredth by the engine. Absent: 0.25
- double? get discovery;/// Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0
+ double? get discovery;/// Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0
  int? get seed;
 /// Create a copy of RouteRetouchRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -243,7 +243,7 @@ class _RouteRetouchRequest implements RouteRetouchRequest {
 @override final  RouteRetouchEnd? end;
 /// From the team's roads (0) to discovery (1); rounded to the hundredth by the engine. Absent: 0.25
 @override final  double? discovery;
-/// Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0
+/// Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0
 @override final  int? seed;
 
 /// Create a copy of RouteRetouchRequest

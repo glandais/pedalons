@@ -16,7 +16,8 @@ public record GeneratedRouteDto(
     @Schema(
             description =
                 "Identifies this proposal: give it to saveGeneratedRoute"
-                    + " with the request that produced it",
+                    + " with the request that produced it. The fingerprint of an entry of the"
+                    + " nightly catalog is not saved by this operation: no request reproduces it",
             required = true)
         String fingerprint,
     @Schema(description = "Distance in metres", required = true) double distanceM,

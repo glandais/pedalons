@@ -3577,7 +3577,8 @@ components:
         fingerprint:
           type: string
           description: "Identifies this proposal: give it to saveGeneratedRoute with\
-            \ the request that produced it"
+            \ the request that produced it. The fingerprint of an entry of the nightly\
+            \ catalog is not saved by this operation: no request reproduces it"
         distanceM:
           type: number
           format: double
@@ -8488,8 +8489,10 @@ components:
         seed:
           type: integer
           format: int32
-          description: "Makes \"other proposals\" reproducible: the same seed gives\
-            \ the same routes. Absent: 0"
+          description: "Varies the proposals: another seed, other routes. Not a guarantee\
+            \ of the same routes: gravel and mountain-bike proposals depend on a search\
+            \ limited in time and on the team's roads, prepared again every night.\
+            \ Absent: 0"
           minimum: 0
         unpaved:
           description: "How much of the route to ride off pavement: LOW, USUAL or\
@@ -8877,8 +8880,10 @@ components:
         seed:
           type: integer
           format: int32
-          description: "Makes \"other proposals\" reproducible: the same seed gives\
-            \ the same routes. Absent: 0"
+          description: "Varies the proposals: another seed, other routes. Not a guarantee\
+            \ of the same routes: gravel and mountain-bike proposals depend on a search\
+            \ limited in time and on the team's roads, prepared again every night.\
+            \ Absent: 0"
           minimum: 0
     RouteRetouchResponse:
       description: Proposals to retouch a saved route
@@ -25423,8 +25428,9 @@ paths:
         \ in limited time). The save counts one planner save of the team, like the\
         \ site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent).\
         \ Visibility defaults to TEAM in a private team or when the original is TEAM,\
-        \ and PUBLIC_UNLISTED otherwise. The route is a variant of the original, which is left unchanged. Same rights\
-        \ as createRoute; the failures of retouchRoute apply."
+        \ and PUBLIC_UNLISTED otherwise. The route is a variant of the original, which\
+        \ is left unchanged. Same rights as createRoute; the failures of retouchRoute\
+        \ apply."
       operationId: saveRetouchedRoute
       tags:
       - Route generator
@@ -28567,7 +28573,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.24.0
+  version: 21.24.1
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

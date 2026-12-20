@@ -20,6 +20,7 @@ import fr.pedalons.enums.Visibility;
 import fr.pedalons.service.route.GpxLimits;
 import fr.pedalons.service.route.RouteService;
 import fr.pedalons.service.route.planner.PolylineCodec;
+import fr.pedalons.service.router.PlannerAccess;
 import fr.pedalons.service.security.annotation.Logged;
 import fr.pedalons.service.team.TeamService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -43,6 +44,7 @@ public class RouteProposalSaveService {
 
   @Inject RouteGeneratorService generatorService;
   @Inject RouteRetouchService retouchService;
+  @Inject PlannerAccess plannerAccess;
   @Inject RouteService routeService;
   @Inject TeamService teamService;
 
@@ -82,6 +84,8 @@ public class RouteProposalSaveService {
   @Logged
   public RouteDto saveRetouched(
       String teamSlug, String routeSlug, SaveRetouchedRouteRequest request) {
+    // Rights first, as retouch() does: a non-member learns nothing about the route
+    plannerAccess.check(teamSlug);
     // A redirected slug is followed here: the lineage reads the canonical one only
     Team team = teamService.getTeam(teamSlug);
     var source =

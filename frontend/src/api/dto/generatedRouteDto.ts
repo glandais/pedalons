@@ -6,7 +6,7 @@ import type { BoundsDto } from './boundsDto.ts'
 export interface GeneratedRouteDto {
   /** Geometry as a polyline of precision 6 (latitude then longitude), the encoding of the planner's GPX import */
   polyline: string
-  /** Identifies this proposal: give it to saveGeneratedRoute with the request that produced it */
+  /** Identifies this proposal: give it to saveGeneratedRoute with the request that produced it. The fingerprint of an entry of the nightly catalog is not saved by this operation: no request reproduces it */
   fingerprint: string
   /** Distance in metres */
   distanceM: number

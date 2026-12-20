@@ -71,7 +71,7 @@ export const GenerateRoutesBody = zod
       .min(generateRoutesBodySeedMin)
       .optional()
       .describe(
-        'Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0'
+        "Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0"
       ),
     unpaved: zod
       .enum(['LOW', 'USUAL', 'HIGH'])
@@ -96,7 +96,7 @@ export const GenerateRoutesResponse = zod
             fingerprint: zod
               .string()
               .describe(
-                'Identifies this proposal: give it to saveGeneratedRoute with the request that produced it'
+                'Identifies this proposal: give it to saveGeneratedRoute with the request that produced it. The fingerprint of an entry of the nightly catalog is not saved by this operation: no request reproduces it'
               ),
             distanceM: zod.number().describe('Distance in metres'),
             ascentM: zod
@@ -233,7 +233,7 @@ export const GetRouteGeneratorCatalogResponse = zod
                 fingerprint: zod
                   .string()
                   .describe(
-                    'Identifies this proposal: give it to saveGeneratedRoute with the request that produced it'
+                    'Identifies this proposal: give it to saveGeneratedRoute with the request that produced it. The fingerprint of an entry of the nightly catalog is not saved by this operation: no request reproduces it'
                   ),
                 distanceM: zod.number().describe('Distance in metres'),
                 ascentM: zod
@@ -392,7 +392,7 @@ export const SaveGeneratedRouteBody = zod
           .min(saveGeneratedRouteBodyGenerationSeedMin)
           .optional()
           .describe(
-            'Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0'
+            "Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0"
           ),
         unpaved: zod
           .enum(['LOW', 'USUAL', 'HIGH'])
@@ -1065,7 +1065,7 @@ export const RetouchRouteBody = zod
       .min(retouchRouteBodySeedMin)
       .optional()
       .describe(
-        'Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0'
+        "Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0"
       ),
   })
   .describe(
@@ -1244,7 +1244,7 @@ export const GetRouteRetouchOfferResponse = zod
   )
 
 /**
- * The body carries the request of retouchRoute and the fingerprint of the chosen candidate. The server computes the retouch again, which costs one request of the shared window of 30 per 15 minutes and the time of a generation, and saves the proposal whose fingerprint matches as a new route. Otherwise 409 ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in the night, a new engine, an unpaved share searched for in limited time). The save counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise. The route is a variant of the original, which is left unchanged. Same rights as createRoute; the failures of retouchRoute apply.
+ * The body carries the request of retouchRoute and the fingerprint of the chosen candidate. The server computes the retouch again, which costs one request of the shared window of 30 per 15 minutes and the time of a generation, and saves the proposal whose fingerprint matches as a new route. Otherwise 409 ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in the night, a new engine, an unpaved share searched for in limited time). The save counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private team or when the original is TEAM, and PUBLIC_UNLISTED otherwise. The route is a variant of the original, which is left unchanged. Same rights as createRoute; the failures of retouchRoute apply.
  * @summary Save a proposal of a retouch as a new route, a variant of the original
  */
 export const SaveRetouchedRouteParams = zod.object({
@@ -1321,7 +1321,7 @@ export const SaveRetouchedRouteBody = zod
           .min(saveRetouchedRouteBodyRetouchSeedMin)
           .optional()
           .describe(
-            'Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0'
+            "Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0"
           ),
       })
       .describe('The exact arguments given to retouchRoute'),

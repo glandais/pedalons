@@ -906,15 +906,12 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
   void aNonMemberCannotSaveAndTheRouteIsNotRevealed() {
     Map<String, Object> retouch = resize(originalKm() * 1.2);
     JsonNode proposal = firstProposal(retouch);
-    int status =
-        saveIn(
-                team1Slug,
-                USER4,
-                routeSlug,
-                saveBody(retouch, proposal.get("fingerprint").asString()))
-            .extract()
-            .statusCode();
-    assertTrue(status == 403 || status == 404, "answered " + status);
+    int edits = FakeRouteGeneratorGateway.EDITS.size();
+    long routes = routeCount();
+    saveIn(team1Slug, USER4, routeSlug, saveBody(retouch, proposal.get("fingerprint").asString()))
+        .statusCode(403);
+    assertEquals(edits, FakeRouteGeneratorGateway.EDITS.size());
+    assertEquals(routes, routeCount());
     saveIn(team1Slug, null, routeSlug, saveBody(retouch, proposal.get("fingerprint").asString()))
         .statusCode(401);
   }

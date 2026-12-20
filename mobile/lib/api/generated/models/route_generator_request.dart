@@ -34,7 +34,7 @@ abstract class RouteGeneratorRequest with _$RouteGeneratorRequest {
     /// What to ride. Absent: ROAD
     String? type,
 
-    /// Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0
+    /// Varies the proposals: another seed, other routes. Not a guarantee of the same routes: gravel and mountain-bike proposals depend on a search limited in time and on the team's roads, prepared again every night. Absent: 0
     int? seed,
 
     /// How much of the route to ride off pavement: LOW, USUAL or HIGH. Only for GRAVEL and MTB, ignored for ROAD. Absent: USUAL

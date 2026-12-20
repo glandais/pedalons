@@ -48,7 +48,9 @@ public record RouteGeneratorRequest(
     @Nullable
         @Schema(
             description =
-                "Makes \"other proposals\" reproducible: the same seed gives the same routes."
+                "Varies the proposals: another seed, other routes. Not a guarantee of the"
+                    + " same routes: gravel and mountain-bike proposals depend on a search"
+                    + " limited in time and on the team's roads, prepared again every night."
                     + " Absent: 0")
         @PositiveOrZero
         Integer seed,
