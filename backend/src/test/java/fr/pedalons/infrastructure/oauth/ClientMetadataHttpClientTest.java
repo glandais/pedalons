@@ -2,6 +2,7 @@ package fr.pedalons.infrastructure.oauth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
 import fr.pedalons.infrastructure.http.PublicAddressGuard.ForbiddenTargetException;
@@ -115,6 +116,30 @@ class ClientMetadataHttpClientTest {
           exchange.close();
         });
     assertThrows(IOException.class, () -> client.fetch(url("/slow")));
+  }
+
+  @Test
+  void aServerTricklingBytes_losesItsConnectionWhenTheCallerGivesUp() throws Exception {
+    java.util.concurrent.CountDownLatch closed = new java.util.concurrent.CountDownLatch(1);
+    server.createContext(
+        "/drip",
+        exchange -> {
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, 1_000_000);
+          try (OutputStream out = exchange.getResponseBody()) {
+            // A byte every 500 ms never trips the 3 s idle timeout; only the total one ends it.
+            for (int i = 0; i < 60; i++) {
+              out.write(' ');
+              out.flush();
+              Thread.sleep(500);
+            }
+          } catch (IOException | InterruptedException e) {
+            closed.countDown();
+          }
+        });
+    assertThrows(IOException.class, () -> client.fetch(url("/drip")));
+    assertTrue(
+        closed.await(6, java.util.concurrent.TimeUnit.SECONDS), "the connection stayed open");
   }
 
   @Test

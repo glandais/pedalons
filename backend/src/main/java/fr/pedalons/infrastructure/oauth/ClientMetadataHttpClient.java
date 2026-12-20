@@ -8,7 +8,9 @@ import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientOptions;
+import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpClientResponse;
+import io.vertx.core.http.HttpConnection;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.RequestOptions;
 import io.vertx.core.net.SocketAddress;
@@ -22,6 +24,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -73,11 +76,16 @@ public class ClientMetadataHttpClient {
             .setIdleTimeout(IDLE_TIMEOUT_MS)
             .putHeader("Accept", "application/json")
             .putHeader("User-Agent", "Pedalons-OAuth/1");
+    AtomicReference<HttpClientRequest> sent = new AtomicReference<>();
     Future<String> body =
         client
             .request(options)
-            .compose(request ->
-                request.send().compose(response -> read(request.connection()::close, response)));
+            .compose(request -> {
+              sent.set(request);
+              return request
+                  .send()
+                  .compose(response -> read(request.connection()::close, response));
+            });
     try {
       return body.toCompletionStage()
           .toCompletableFuture()
@@ -86,10 +94,24 @@ public class ClientMetadataHttpClient {
       throw new IOException(
           "Client metadata read failed: " + e.getCause().getMessage(), e.getCause());
     } catch (TimeoutException e) {
+      abandon(sent);
       throw new IOException("Client metadata read timed out", e);
     } catch (InterruptedException e) {
+      abandon(sent);
       Thread.currentThread().interrupt();
       throw new IOException("Client metadata read interrupted", e);
+    }
+  }
+
+  /** The caller gave up: the request is reset, so a server that trickles bytes loses its socket. */
+  private static void abandon(AtomicReference<HttpClientRequest> sent) {
+    HttpClientRequest request = sent.get();
+    if (request != null) {
+      request.reset();
+      HttpConnection connection = request.connection();
+      if (connection != null) {
+        connection.close();
+      }
     }
   }
 

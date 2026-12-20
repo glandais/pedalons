@@ -94,8 +94,11 @@ public class ClientMetadataDocuments {
       defaultValue = "pedalons.fr")
   List<String> blockedHosts;
 
-  @ConfigProperty(name = "pedalons.oauth.client-metadata.rate.per-user", defaultValue = "10")
+  @ConfigProperty(name = "pedalons.oauth.client-metadata.rate.per-user", defaultValue = "5")
   int ratePerUser;
+
+  @ConfigProperty(name = "pedalons.oauth.client-metadata.rate.per-domain", defaultValue = "50")
+  int ratePerDomain;
 
   @ConfigProperty(name = "pedalons.oauth.client-metadata.rate.global", defaultValue = "200")
   int rateGlobal;
@@ -112,6 +115,7 @@ public class ClientMetadataDocuments {
   private Clock clock = Clock.systemUTC();
   private Cache<String, Result> cache;
   private Cache<String, ArrayDeque<Long>> perUserWindows;
+  private Cache<Long, ArrayDeque<Long>> perDomainWindows;
   private final ArrayDeque<Long> globalWindow = new ArrayDeque<>();
   private @Nullable Boolean enabledForTest;
   private @Nullable List<String> configuredBlockedHosts;
@@ -125,6 +129,7 @@ public class ClientMetadataDocuments {
       Supplier<Set<String>> ownHosts,
       List<String> blockedHosts,
       int ratePerUser,
+      int ratePerDomain,
       int rateGlobal,
       int windowMinutes,
       Clock clock) {
@@ -134,6 +139,7 @@ public class ClientMetadataDocuments {
     d.ownHosts = ownHosts;
     d.blockedHosts = blockedHosts;
     d.ratePerUser = ratePerUser;
+    d.ratePerDomain = ratePerDomain;
     d.rateGlobal = rateGlobal;
     d.windowMinutes = windowMinutes;
     d.clock = clock;
@@ -179,6 +185,11 @@ public class ClientMetadataDocuments {
             .ticker(ticker)
             .expireAfterAccess(Duration.ofMinutes(Math.max(1, windowMinutes)))
             .build();
+    perDomainWindows =
+        Caffeine.newBuilder()
+            .ticker(ticker)
+            .expireAfterAccess(Duration.ofMinutes(Math.max(1, windowMinutes)))
+            .build();
   }
 
   public boolean isEnabled() {
@@ -202,6 +213,7 @@ public class ClientMetadataDocuments {
   public void clear() {
     cache.invalidateAll();
     perUserWindows.invalidateAll();
+    perDomainWindows.invalidateAll();
     synchronized (globalWindow) {
       globalWindow.clear();
     }
@@ -387,7 +399,13 @@ public class ClientMetadataDocuments {
     String host = URI.create(clientId).getHost();
     String name = host;
     JsonNode declared = root.get("client_name");
-    if (declared != null) {
+    if (declared == null) {
+      // No name: the host is shown, so it must pass the rule a declared name passes. A host that
+      // reads as the platform's name is refused rather than shown (API-306).
+      if (OAuthClientService.passesForThePlatform(host)) {
+        throw new Failure("no client_name and a host that passes for the platform");
+      }
+    } else {
       if (!declared.isString()) {
         throw new Failure("client_name is not a string");
       }
@@ -414,22 +432,36 @@ public class ClientMetadataDocuments {
     return out;
   }
 
-  /** The sliding windows, counted on a miss of the cache only. */
+  /**
+   * The sliding windows, counted on a miss of the cache only: per person, per domain (so the
+   * accounts of one domain cannot use up the reads of the others) and global.
+   */
   private void admit(Long domainId, Long userId) {
     long now = clock.millis();
     long windowMs = Duration.ofMinutes(Math.max(1, windowMinutes)).toMillis();
     ArrayDeque<Long> user =
         perUserWindows.get(domainId + ":" + userId, k -> new ArrayDeque<>(ratePerUser + 1));
+    ArrayDeque<Long> domain =
+        perDomainWindows.get(domainId, k -> new ArrayDeque<>(ratePerDomain + 1));
     synchronized (this) {
       trim(user, now, windowMs);
+      trim(domain, now, windowMs);
       trim(globalWindow, now, windowMs);
-      if (user.size() >= ratePerUser || globalWindow.size() >= rateGlobal) {
-        ArrayDeque<Long> blocking = user.size() >= ratePerUser ? user : globalWindow;
+      ArrayDeque<Long> blocking = null;
+      if (user.size() >= ratePerUser) {
+        blocking = user;
+      } else if (domain.size() >= ratePerDomain) {
+        blocking = domain;
+      } else if (globalWindow.size() >= rateGlobal) {
+        blocking = globalWindow;
+      }
+      if (blocking != null) {
         long retryMs = blocking.peekFirst() + windowMs - now;
         throw new TooManyRequestsException(
             ErrorCode.OAUTH_CLIENT_METADATA_RATE_LIMITED, (retryMs + 999) / 1000);
       }
       user.addLast(now);
+      domain.addLast(now);
       globalWindow.addLast(now);
     }
   }

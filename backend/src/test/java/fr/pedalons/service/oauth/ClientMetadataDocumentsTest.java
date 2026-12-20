@@ -59,6 +59,10 @@ class ClientMetadataDocumentsTest {
   }
 
   private ClientMetadataDocuments build(int perUser, int global) {
+    return build(perUser, 1000, global);
+  }
+
+  private ClientMetadataDocuments build(int perUser, int perDomain, int global) {
     return ClientMetadataDocuments.of(
         url -> {
           fetches.incrementAndGet();
@@ -71,6 +75,7 @@ class ClientMetadataDocumentsTest {
         () -> Set.of("www.example-site.test", "alias.example-site.test"),
         List.of("pedalons.fr"),
         perUser,
+        perDomain,
         global,
         10,
         clock);
@@ -183,6 +188,17 @@ class ClientMetadataDocumentsTest {
   void aMissingName_isTheHost() {
     bodies.put(ID, doc(ID, ""));
     assertEquals("client.example.org", documents.resolve(ID, 1L, 1L).orElseThrow().name());
+  }
+
+  @Test
+  void aMissingName_onAHostThatPassesForThePlatform_isRefused() {
+    String id = "https://my-pedalons.example.org/client.json";
+    bodies.put(id, doc(id, ""));
+    assertEquals(ErrorCode.OAUTH_CLIENT_METADATA_INVALID, invalidCode(id));
+    // A declared name is judged by the same rule; a host that is fine still passes without one.
+    String other = "https://client.example.org/other.json";
+    bodies.put(other, doc(other, "\"client_name\":\"Assistant\""));
+    assertEquals("Assistant", documents.resolve(other, 1L, 1L).orElseThrow().name());
   }
 
   @Test
@@ -307,6 +323,23 @@ class ClientMetadataDocumentsTest {
     assertThrows(
         TooManyRequestsException.class,
         () -> documents.resolve("https://c3.example.org/x", 1L, 3L));
+  }
+
+  @Test
+  void perDomainLimit_keepsTheOtherDomainsReading() {
+    documents = build(10, 2, 200);
+    for (int i = 1; i <= 3; i++) {
+      bodies.put("https://c" + i + ".example.org/x", doc("https://c" + i + ".example.org/x", ""));
+    }
+    documents.resolve("https://c1.example.org/x", 1L, 1L);
+    documents.resolve("https://c2.example.org/x", 1L, 2L);
+    TooManyRequestsException e =
+        assertThrows(
+            TooManyRequestsException.class,
+            () -> documents.resolve("https://c3.example.org/x", 1L, 3L));
+    assertEquals(ErrorCode.OAUTH_CLIENT_METADATA_RATE_LIMITED, e.getErrorCode());
+    // Another domain is not concerned.
+    assertTrue(documents.resolve("https://c3.example.org/x", 2L, 4L).isPresent());
   }
 
   @SuppressWarnings("unused")

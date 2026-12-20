@@ -149,6 +149,19 @@ public class OAuthClientService {
     return false;
   }
 
+  /** Whether a text, once accents, case and everything but letters are ignored, holds the platform's name. */
+  static boolean passesForThePlatform(String text) {
+    String letters =
+        NOT_LETTERS
+            .matcher(
+                MARKS
+                    .matcher(Normalizer.normalize(text, Normalizer.Form.NFD))
+                    .replaceAll("")
+                    .toLowerCase(Locale.ROOT))
+            .replaceAll("");
+    return letters.contains("pedalons");
+  }
+
   /**
    * The name kept: trimmed, with no invisible character and nothing that passes for the platform's
    * own name. The filter on publications is the DTO's {@code @AcceptableText}.
@@ -167,15 +180,7 @@ public class OAuthClientService {
         throw new BadRequestException(ErrorCode.OAUTH_CLIENT_NAME_INVALID);
       }
     }
-    String letters =
-        NOT_LETTERS
-            .matcher(
-                MARKS
-                    .matcher(Normalizer.normalize(name, Normalizer.Form.NFD))
-                    .replaceAll("")
-                    .toLowerCase(Locale.ROOT))
-            .replaceAll("");
-    if (letters.contains("pedalons")) {
+    if (passesForThePlatform(name)) {
       throw new BadRequestException(ErrorCode.OAUTH_CLIENT_NAME_INVALID);
     }
     return name;
