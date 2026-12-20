@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **128 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **137 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (57) : ce qui reste à faire.
 
@@ -190,6 +190,12 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P3** [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours · *decision*
 - [ ] **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
 
+### Serveur MCP (plan du 2026-12-20)
+
+- [ ] **P2** [`API-307`](ledger/API/API-307.md) OAuth : un client intégré « Pédalons MCP » pour le paquet local, hors table et hors plafond (S)
+- [ ] **P2** [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour (L)
+- [ ] **P2** [`API-305`](ledger/API/API-305.md) OAuth : le paramètre resource (RFC 8707) et un jeton dont aud nomme aussi le serveur MCP (M)
+
 ## OPS — Exploitation
 
 Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
@@ -224,6 +230,10 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 - [ ] **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois (S) · *recette*
 - [ ] **P3** [`OPS-34`](ledger/OPS/OPS-34.md) Faire revalider la Search Console après `WEB-85`, `WEB-86` et `API-109` · *externe*
+
+### Serveur MCP (plan du 2026-12-20)
+
+- [ ] **P3** [`OPS-93`](ledger/OPS/OPS-93.md) Déployer le serveur MCP : DNS mcp.pedalons.fr, service dans la pile, réglage du backend (S) · *externe*
 
 ## NOTIF — Notifications
 
@@ -310,6 +320,16 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 
 - [ ] **P2** [`BILL-1`](ledger/BILL/BILL-1.md) Décider, vérifier, puis poser le socle (M)
 
+## MCP — Serveur MCP
+
+### Serveur MCP (plan du 2026-12-20)
+
+- [ ] **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) (M)
+- [ ] **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope (M)
+- [ ] **P2** [`MCP-1`](ledger/MCP/MCP-1.md) Paquet mcp/ : génération depuis le contrat, liste blanche tools.yaml, outils de lecture en stdio (L)
+- [ ] **P3** [`MCP-5`](ledger/MCP/MCP-5.md) Image Docker, publication npm de @glandais/pedalons-mcp, page d'aide (M)
+- [ ] **P3** [`MCP-4`](ledger/MCP/MCP-4.md) Skills servis par io.modelcontextprotocol/skills (M)
+
 ## Ce qui ne se ferme pas par du code
 
 Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne les fait pas avancer.
@@ -367,6 +387,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55`
 - **P2** [`OPS-33`](ledger/OPS/OPS-33.md) Publier l'extension Karoo dans l'Extension Library de Hammerhead
 - **P2** [`OPS-30`](ledger/OPS/OPS-30.md) Check Healthchecks du rafraîchissement des données des relecteurs des stores
+- **P3** [`OPS-93`](ledger/OPS/OPS-93.md) Déployer le serveur MCP : DNS mcp.pedalons.fr, service dans la pile, réglage du backend
 - **P3** [`OPS-91`](ledger/OPS/OPS-91.md) Points de parcours sur un compteur Wahoo
 - **P3** [`OPS-46`](ledger/OPS/OPS-46.md) (Optionnel) Alerte sur la taille du cache de tuiles du backend
 - **P3** [`OPS-34`](ledger/OPS/OPS-34.md) Faire revalider la Search Console après `WEB-85`, `WEB-86` et `API-109`

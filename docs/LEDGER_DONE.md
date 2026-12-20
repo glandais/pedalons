@@ -1125,3 +1125,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`BILL-12`](ledger/BILL/BILL-12.md) Refus de quota en cours de tracé : la fenêtre restait une fraction de seconde — 2026-11-12
 - [x] [`BILL-11`](ledger/BILL/BILL-11.md) Recette des limites de l'offre gratuite — 2026-12-01
 - [x] [`BILL-10`](ledger/BILL/BILL-10.md) Limites de l'offre gratuite, déblocage d'une équipe à la main — 2026-11-12
+
+## MCP — Serveur MCP
+
+Rien de livré sous ce préfixe.
