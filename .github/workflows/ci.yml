@@ -30,6 +30,7 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       mobile: ${{ steps.filter.outputs.mobile }}
       karoo: ${{ steps.filter.outputs.karoo }}
+      mcp: ${{ steps.filter.outputs.mcp }}
       dependency-graph: ${{ steps.filter.outputs.dependency-graph }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +64,12 @@ jobs:
             karoo:
               - *ci
               - 'karoo/**'
+            mcp:
+              - *ci
+              - 'mcp/**'
+              - 'contracts/openapi.json'
+              - 'scripts/generate-mcp-tools.mjs'
+              - 'scripts/lib/**'
             dependency-graph:
               - 'backend/pom.xml'
               - '.github/workflows/ci.yml'
@@ -208,6 +215,81 @@ jobs:
       - name: Run tests
         working-directory: ./frontend
         run: pnpm test run
+
+  mcp:
+    name: MCP
+    needs: [changes]
+    if: needs.changes.outputs.mcp == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: mcp/package.json
+
+      - name: Get pnpm store directory
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+
+      # Restored everywhere, saved from develop only, as for the frontend.
+      - name: Restore the pnpm store
+        id: pnpm-store
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-mcp-${{ hashFiles('mcp/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-mcp-
+
+      - name: Install dependencies
+        working-directory: ./mcp
+        run: pnpm install --frozen-lockfile
+
+      - name: Save the pnpm store
+        if: github.event_name == 'push' && steps.pnpm-store.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ steps.pnpm-store.outputs.cache-primary-key }}
+
+      # The tool table is generated from the contract and tools.yaml: a stale one fails.
+      - name: Generated files
+        working-directory: ./mcp
+        run: |
+          pnpm run generate
+          git diff --exit-code -- src/generated
+
+      - name: Format
+        working-directory: ./mcp
+        run: pnpm run format:check
+
+      - name: Lint
+        working-directory: ./mcp
+        run: pnpm run lint
+
+      - name: Type check
+        working-directory: ./mcp
+        run: pnpm run typecheck
+
+      - name: Build
+        working-directory: ./mcp
+        run: pnpm run build
+
+      # After the build: test/binary.test.ts runs dist/cli.js.
+      - name: Run tests
+        working-directory: ./mcp
+        run: pnpm test
+
+      - name: Published files
+        working-directory: ./mcp
+        run: npm pack --dry-run
 
   # Le ledger (docs/ledger/, un fichier par entrée) : index à jour, entrées bien formées, liens
   # vivants, et aucun commentaire de code qui cite un identifiant inexistant. Sans dépendance, il

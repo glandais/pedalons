@@ -16,3 +16,6 @@ pnpm check
 pnpm build:mobile-planner
 cd ../mobile
 bash check.sh --no-tests
+# The MCP server's tool table is generated from the contract (ledger MCP-1): a contract change makes it stale.
+cd ../mcp
+pnpm check

@@ -1,0 +1,59 @@
+# @glandais/pedalons-mcp
+
+MCP server for [Pedalons](https://pedalons.fr), the cycling team platform: read rides, trips, posts and routes
+of the teams you belong to from an AI assistant. It holds no data: each tool call is one call to the Pedalons API,
+with your own sign-in.
+
+State: lot 1 of the plan in `docs/plans/2026-12-20-serveur-mcp.md` (ledger `MCP-1`): 18 read-only tools over
+stdio. Writing tools, the remote HTTP server and the skills come in the next lots.
+
+## Use
+
+```json
+{ "mcpServers": { "pedalons": { "command": "npx", "args": ["-y", "@glandais/pedalons-mcp"] } } }
+```
+
+The first tool call opens your browser to sign in (Pedalons MCP asks for your consent each time). To do it ahead:
+
+```
+npx @glandais/pedalons-mcp login            # read access (default)
+npx @glandais/pedalons-mcp login --scope participate
+npx @glandais/pedalons-mcp status           # who, which scope, where the token is kept
+npx @glandais/pedalons-mcp logout           # revoke and forget
+```
+
+Scopes are a ladder: `read` < `participate` < `content`; asking for one grants the ones below.
+
+## Where the token lives
+
+The refresh token goes to the system keyring (`@napi-rs/keyring`). Without one (Linux without a Secret Service,
+a container, CI) it goes to `credentials.json`, mode 0600 in a 0700 directory (`~/.config/pedalons-mcp`,
+`~/Library/Application Support/pedalons-mcp`, `%APPDATA%\pedalons-mcp`; the permissions have no effect on
+Windows). The access token stays in memory.
+
+## Environment
+
+| Variable | Meaning |
+|---|---|
+| `PEDALONS_URL` | instance, default `https://pedalons.fr` (http only for localhost) |
+| `PEDALONS_MCP_NO_BROWSER=1` | print the sign-in URL, do not open it |
+| `PEDALONS_MCP_NO_KEYRING=1` | always use the file |
+| `PEDALONS_MCP_CONFIG_DIR` | where `credentials.json` goes |
+| `MCP_MAX_RESULT_CHARS` | tool answers over this size (default 60000) are refused with a hint |
+| `MCP_LOG_LEVEL` | `error`, `info` (default), `debug`; logs go to stderr, never tokens or arguments |
+
+## Tools
+
+Listed in `tools.yaml` (the allow-list: operation, name, description, what to hide or prune). The table
+`src/generated/tools.ts` is generated from it and from `contracts/openapi.json`; an operation whose
+`x-oauth-scope` is not `read`, `participate` or `content` is refused.
+
+## Development
+
+```
+pnpm install
+pnpm generate     # orval (zod schemas) + scripts/generate-mcp-tools.mjs
+pnpm check        # install, generate, format, lint, typecheck, build, test
+```
+
+Generated files are committed; CI fails on a stale table.

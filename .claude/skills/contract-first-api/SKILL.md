@@ -34,6 +34,7 @@ It performs, in order:
 3. `cd frontend && pnpm check` — see below
 4. `cd frontend && pnpm build:mobile-planner` — rebuilds the planner embedded in the app (`mobile/assets/planner/`, `mobile/tool/planner_bundle.sha256`), which bundles the generated DTOs; commit the result
 5. `cd mobile && bash check.sh --no-tests` — see below
+6. `cd mcp && pnpm check` — regenerates the MCP server's tool table (`mcp/src/generated/`, from `contracts/openapi.json` and `mcp/tools.yaml`); commit the result, CI fails on a stale one. A tool whose operation lost its `x-oauth-scope` or changed scope makes `pnpm generate` fail: fix `mcp/tools.yaml`
 
 Prefer this over running the steps by hand so nothing drifts out of sync.
 

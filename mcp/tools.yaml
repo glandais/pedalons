@@ -1,0 +1,166 @@
+# Liste blanche des outils MCP (ledger MCP-1) : une entrée par outil, lue par orval.config.js et par
+# scripts/generate-mcp-tools.mjs, qui écrit src/generated/tools.ts. Texte en anglais (le modèle le lit).
+# Le script refuse une opération absente du contrat, `never`, `none`, `team_admin`, à scopes multiples,
+# un DELETE, un corps qui n'est pas du JSON : voir scripts/generate-mcp-tools.mjs.
+version: 1
+defaults:
+  drop:
+    - '**.thumbnailUrl'
+    - '**.thumbnailLightUrl'
+    - '**.thumbnailDarkUrl'
+    - '**.thumbnailExtent'
+    - '**.media.assets'
+    - '**.gpsSyncStatuses'
+    - '**.bounds'
+    - '**.line'
+    - '**.polyline'
+    - '**.shape'
+  timeoutMs: 30000
+tools:
+  - operationId: listTeams
+    name: list_teams
+    title: List teams
+    description: >
+      Lists the teams the person belongs to (or can join with joinable=true). Every other tool needs a teamSlug
+      taken from here.
+    params:
+      size: { int: { min: 1, max: 50, default: 20 } }
+
+  - operationId: getTeam
+    name: get_team
+    title: Get a team
+    description: Returns one team by its slug (name, description, the person's role in it).
+
+  - operationId: getMembers
+    name: list_team_members
+    title: List team members
+    description: >
+      Lists the members of a team, with their role. Use it to find a leader's or a member's id. The API decides what
+      is shown: a person who is not a member of the team sees nothing but counts.
+    params:
+      size: { int: { min: 1, max: 50, default: 50 } }
+
+  - operationId: listAllPublications
+    name: list_publications
+    title: List rides, trips and posts
+    description: >
+      Lists the rides, trips and posts of every team the person can see. Use when=UPCOMING and participating=true for
+      "what am I riding". Returns a compact view; call get_ride, get_trip or get_post for the detail.
+    fixed: { view: COMPACT }
+    hidden: [minRole]
+    params:
+      size: { int: { min: 1, max: 50, default: 10 } }
+    drop: ['publications[].topParticipants', 'publications[].groupSummaries']
+
+  - operationId: listPublications
+    name: list_team_publications
+    title: List the rides, trips and posts of a team
+    description: >
+      Lists the rides, trips and posts of one team. Use when=UPCOMING for what is coming, template to filter on a ride
+      template, withoutRoute=true to find rides with no route yet. Compact view.
+    fixed: { view: COMPACT }
+    params:
+      size: { int: { min: 1, max: 50, default: 10 } }
+    drop: ['publications[].topParticipants', 'publications[].groupSummaries']
+
+  - operationId: getRide
+    name: get_ride
+    title: Get a ride
+    description: >
+      Returns a ride with its groups (time, route slug, distance, elevation, free places, leader). A group's leader is
+      null when nobody leads it: that is normal, never replace it by the ride's creator. Use the version field as
+      expectedVersion when updating.
+    drop: ['groupSummaries', 'topParticipants']
+
+  - operationId: getRideParticipants
+    name: get_ride_participants
+    title: List the participants of a ride
+    description: >
+      Lists who rides, optionally in one group (groupId). Only members of the team see names; others get counts.
+    params:
+      size: { int: { min: 1, max: 50, default: 50 } }
+
+  - operationId: getTrip
+    name: get_trip
+    title: Get a trip
+    description: Returns a trip with its stages (in stages[]), their dates, routes and the person's participation.
+    drop: ['topParticipants']
+
+  - operationId: getPost
+    name: get_post
+    title: Get a post
+    description: Returns a post (title, excerpt, content, author, tags).
+
+  - operationId: listAllRoutes
+    name: search_routes
+    title: Search routes across teams
+    description: >
+      Searches the routes of every team the person can see: by text, distance and elevation bounds, surface type,
+      hilliness, or near a point (nearLat, nearLon, nearRadius). Compact view, deleted routes excluded.
+    fixed: { view: COMPACT, excludeDeleted: true }
+    hidden: [lastUsedExceptRide, minRole]
+    params:
+      size: { int: { min: 1, max: 50, default: 10 } }
+
+  - operationId: listRoutes
+    name: search_team_routes
+    title: Search the routes of a team
+    description: >
+      Searches the routes of one team: by text, distance and elevation bounds, surface type, hilliness, tags, or near
+      a point. Compact view, deleted routes excluded.
+    fixed: { view: COMPACT, excludeDeleted: true }
+    hidden: [lastUsedExceptRide]
+    params:
+      size: { int: { min: 1, max: 50, default: 10 } }
+
+  - operationId: getRoute
+    name: get_route
+    title: Get a route
+    description: >
+      Returns a route: distance, elevation gain and loss, surface type, waypoints, start and end, and per track the
+      climbs. The geometry is left out: use the climbs for the profile.
+    drop: ['tracks[].surfaces', 'tracks[].climbs[].parts']
+
+  - operationId: getRoute
+    name: get_route_climbs
+    title: Climbs of a route
+    description: >
+      Returns only the climbs of a route (tracks[].climbs): start and end distance, length, elevation gain, average
+      and maximum grade. Use it to answer "how hard is this route".
+    keep: [id, slug, name, distance, elevationGain, elevationLoss, elevationState, 'tracks[].climbs']
+
+  - operationId: getRideWeather
+    name: get_ride_weather
+    title: Weather of a ride
+    description: >
+      Returns the forecast for a ride, per group. The status says when the forecast is not ready or out of date: call
+      again a few seconds later.
+
+  - operationId: getDepartureWeather
+    name: get_departure_weather
+    title: Weather at a place and time
+    description: >
+      Returns the forecast for a point (lat, lon) and an instant (at). The status can be UNAVAILABLE or STALE while
+      the forecast is being fetched: call again a few seconds later.
+
+  - operationId: listMyParticipations
+    name: list_my_participations
+    title: List my participations
+    description: Lists the rides and trips the person takes part in, soonest first with from set to now. Compact view.
+    fixed: { view: COMPACT }
+    params:
+      size: { int: { min: 1, max: 50, default: 10 } }
+
+  - operationId: getMyProfileSummary
+    name: get_my_profile
+    title: My profile
+    description: Returns the signed-in person's profile summary (name, teams, counters).
+    drop: [passkeyCount, pairedDevices]
+
+  - operationId: listRideComments
+    name: list_ride_comments
+    title: List the comments of a ride
+    description: >
+      Lists the comments of a ride, newest first with sort=DESC. Replies are fetched with parentId.
+    params:
+      size: { int: { min: 1, max: 50, default: 20 } }

@@ -1,14 +1,24 @@
 ---
 id: MCP-1
 title: "Paquet mcp/ : génération depuis le contrat, liste blanche tools.yaml, outils de lecture en stdio"
-status: open
+status: done
 size: "L"
 group: "Serveur MCP (plan du 2026-12-20)"
-kind: code
-priority: P2
-verified: 2026-12-20
+done: 2026-12-20
 ---
 
-## Reste à faire
+## Livré
 
-`MCP-1` **Paquet mcp/ : génération depuis le contrat, liste blanche tools.yaml, outils de lecture en stdio** — lot 2 du [plan du 2026-12-20](../../plans/2026-12-20-serveur-mcp.md), §1, §2 et §4. Rien n'existe : pas de dossier `mcp/`. À faire : le paquet, `orval` vers `mcp/src/generated/`, `mcp/tools.yaml` et `scripts/generate-mcp-tools.mjs` (refus des opérations `never` et `none`), l'entrée stdio avec la connexion OAuth locale (PKCE, boucle locale, trousseau), les outils du scope `read`, Vitest, le module dans `format.sh`, `regenerate.sh` et la CI (table périmée = échec).
+`MCP-1` **Paquet mcp/ : génération depuis le contrat, liste blanche tools.yaml, outils de lecture en stdio** — lot 2 du [plan du 2026-12-20](../../plans/2026-12-20-serveur-mcp.md), §1, §2 et §4. Paquet `@glandais/pedalons-mcp` 0.1.0 (pnpm autonome, SDK `@modelcontextprotocol/server` 2.6.0 épinglé exactement : l'extension skills est expérimentale), 18 outils de lecture servis en stdio.
+
+- **Génération.** `mcp/tools.yaml` est la liste blanche (nom, titre, description en anglais ; `fixed`, `hidden`, `params` avec bornes d'entier, `drop`, `keep`, `destructive`). `scripts/generate-mcp-tools.mjs` (fonction pure `buildTools`) refuse une opération absente du contrat, au scope `never`, `none`, `team_admin`, `openid`, `profile` ou à plusieurs scopes (« profile email »), un `DELETE`, un corps ou une réponse qui ne sont pas du JSON, un nom en double (un même `operationId` sous deux noms est permis), une collision de noms d'entrée, un `destructive` absent sur une écriture (MCP le met à vrai par défaut), un paramètre requis caché sans valeur fixe, une clé inconnue. Il écrit `mcp/src/generated/tools.ts` ; `orval` n'écrit que les schémas zod (`src/generated/zod.ts`). Les deux sont commités, la CI régénère et échoue sur une table périmée (`git diff --exit-code -- src/generated`).
+- **Appel de l'API générique, pas de client orval** : le client `fetch` d'orval n'encode pas les paramètres de chemin (traversée possible depuis un argument fourni par un modèle). `invoke.ts` encode chaque valeur (`encodeURIComponent`), refuse vide, `.` et `..`, ajoute les `fixed` par-dessus ce que dit le modèle, `redirect: 'error'` (le jeton ne suit aucune redirection), délai, un 401 renouvelé une fois puis rejoué. Plafond `MCP_MAX_RESULT_CHARS` (60 000) : au-delà, une erreur qui conseille `size`/page/filtres, jamais un JSON tronqué. Les erreurs sont toujours des résultats `isError`, jamais des exceptions de protocole, sans reprendre arguments ni jeton ; les indices sont indexés par `ErrorCode`, jamais par outil.
+- **Élagage** (`prune.ts`) : chemins `a.b`, `a[].b`, `**.b` ; `keep` (projection) puis `drop`. `get_route_climbs` est une projection de `getRoute` (`tracks[].climbs`) : aucune opération dédiée n'existe.
+- **Outils** : `list_teams`, `get_team`, `list_team_members`, `list_publications`, `list_team_publications`, `get_ride`, `get_ride_participants`, `get_trip`, `get_post`, `search_routes`, `search_team_routes`, `get_route`, `get_route_climbs`, `get_ride_weather`, `get_departure_weather`, `list_my_participations`, `get_my_profile` (`getMyProfileSummary` : `getMe` exige `profile email`), `list_ride_comments`. Vues en `COMPACT`, `size` borné à 50. Pas de GPX (des centaines de Kio).
+- **Connexion locale** (`pedalons-mcp login|logout|status`, sans commande : serveur stdio) : métadonnées lues sur `/.well-known/oauth-authorization-server`, `issuer` égal à l'octet à l'URL demandée et chaque point d'accès sur son origine ; PKCE `S256`, retour sur `http://127.0.0.1:<port libre>/callback` (usage unique, 5 min), client `pedalons:mcp`, `state` et `iss` (RFC 9207) obligatoires, `error_description` jamais affiché ; **pas de `resource` en stdio** (le jeton va à l'API seule, `aud` chaîne). Jeton de renouvellement dans le trousseau (`@napi-rs/keyring`, dépendance optionnelle) sinon fichier 0600 dans un répertoire 0700 écrit par renommage ; le jeton d'accès reste en mémoire. Renouvellement en single-flight, nouveau jeton enregistré avant d'être rendu, relecture du stockage sur `invalid_grant` (un autre processus a pu le faire tourner). Un appel d'outil sans connexion lance le flux et attend 45 s, puis une erreur invite à réessayer pendant que le flux continue. Outils listés = ceux que couvre le scope enregistré (`read` sans connexion ; l'échelle est fermée vers le haut, `scopes.ts`).
+- Pas de protocole par défaut : `serveStdio` du SDK sert `2026-07-28` et la poignée de main 2025 (testé avec un client en `versionNegotiation: auto`).
+- Intégration : module `mcp` dans `format.sh`, `pnpm check` du paquet à la fin de `regenerate.sh`, job `MCP` de la CI (filtre `mcp/**`, `contracts/openapi.json`, le script de génération ; installation figée, génération et `git diff`, format, lint, typecheck, build, tests, `npm pack --dry-run`). Le build précède les tests : `test/binary.test.ts` lance `dist/cli.js` (connexion par l'URL imprimée, liste des outils et un appel par un client du SDK en stdio, `status`) contre un faux Pédalons sur une vraie prise.
+
+Tests Vitest, sans Docker : `generateTools.test.ts` (chaque refus et la table réelle), `prune.test.ts`, `invoke.test.ts`, `auth.test.ts` (découverte, flux de bout en bout avec `state` ou `iss` faux, délai, stockage, gestionnaire de jetons), `server.test.ts` (client v2 en mémoire), `binary.test.ts`. Décisions à ne pas défaire : pas de client orval, `destructive` obligatoire hors `GET`, les `fixed` l'emportent sur les arguments, jamais de `resource` en stdio, jamais d'argument ni de jeton dans un message d'erreur ou un journal.
+
+Reste ailleurs : la recette avec un vrai client (Claude Desktop, Claude Code, Inspector) sur la pile `tribly-e2e` et l'entrée HTTP (`MCP-2`) ; les outils d'écriture (`MCP-3`) ; la skill `contract-first-api` gagne l'étape `mcp` (faite ici).

@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-ALL_MODULES=(backend frontend mobile karoo garmin-app scripts)
+ALL_MODULES=(backend frontend mobile karoo garmin-app scripts mcp)
 
 usage() {
   local joined
@@ -38,6 +38,15 @@ format_frontend() (
     { echo "format.sh: frontend/node_modules is missing — run 'pnpm install' first" >&2; exit 1; }
   # Formatting only needs prettier, so don't let pnpm's deps-vs-lockfile check (which wants a
   # TTY to purge node_modules) turn a slightly stale install into a failed format.
+  pnpm --config.verify-deps-before-run=false run format
+)
+
+format_mcp() (
+  banner mcp
+  need pnpm mcp
+  cd "$ROOT/mcp"
+  [ -d node_modules ] ||
+    { echo "format.sh: mcp/node_modules is missing — run 'pnpm install' first" >&2; exit 1; }
   pnpm --config.verify-deps-before-run=false run format
 )
 
@@ -113,6 +122,7 @@ format_module() {
     karoo) format_karoo ;;
     garmin-app) format_garmin_app ;;
     scripts) format_scripts ;;
+    mcp) format_mcp ;;
     *) echo "format.sh: unknown module '$1'" >&2; usage ;;
   esac
 }

@@ -1,0 +1,6 @@
+# Délai de publication : celui de pnpm par défaut, sans exception permanente. Une version trop
+# récente pour `pnpm update` s'attend ; s'il faut vraiment la prendre tout de suite, l'exclure par
+# `minimumReleaseAgeExclude: ['paquet@version']` dans le commit de la montée, et retirer l'entrée
+# à la mise à jour suivante.
+allowBuilds:
+  esbuild: true
