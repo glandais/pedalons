@@ -14,3 +14,7 @@ done: 2026-12-20
 Tests : `write.test.ts`, `schema.test.ts` (plafond à 80 000). Recette du 2026-12-20 contre le backend de staging, équipe privée `recette-app` : voyage publié puis annulé, article publié puis remis en brouillon, « 12 rue Crébillon, Nantes » trouvée, située, enregistrée comme lieu, et trois parcours proposés depuis ce point.
 
 **À ne pas défaire** : pas d'outil de suppression d'un lieu, comme pour le reste.
+
+**En production le 2026-12-20** (commit `b6c0e43a7`), paquet npm `0.1.3` publié par le tag `mcp.0.1.3`.
+
+Le générateur passe prettier deux fois (`scripts/generate-mcp-tools.mjs`) : une seule passe ne rendait pas la forme que `format.sh` laisse, et la CI refusait la table.
