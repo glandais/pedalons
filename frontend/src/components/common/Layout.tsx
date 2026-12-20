@@ -136,7 +136,10 @@ export function Layout() {
     const asked = state?.scrollToTop === true
     // `keepScroll` (`withKeptScroll`): the path changes, the screen does not — a ride's group bar
     // (docs/LEDGER_*.md WEB-310).
-    if (navigationType === 'PUSH' && (asked || (pathChanged && !state?.keepScroll))) {
+    // … unless the link names a section already on screen: the page below scrolled to it in this
+    // same commit, before this effect (the help's search, docs/LEDGER_*.md WEB-370).
+    const anchored = location.hash.length > 1 && document.getElementById(location.hash.slice(1))
+    if (navigationType === 'PUSH' && (asked || (pathChanged && !state?.keepScroll)) && !anchored) {
       window.scrollTo(0, 0)
     }
   }, [location.key, pathname, navigationType]) // eslint-disable-line react-hooks/exhaustive-deps -- `location.state` rides with the key

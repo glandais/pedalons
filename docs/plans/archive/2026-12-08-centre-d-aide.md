@@ -46,7 +46,7 @@ Choisi en codant :
 - Les pages sont indexées, au sitemap et dans `llms.txt`.
 
 Entrées : pied de page et `/profil/aide` du site, « Aide et à propos » dans l'app, page de contact. Pas de
-recherche dans la première version.
+recherche dans la première version (ajoutée depuis, WEB-370).
 
 **La FAQ est dans l'aide** (décidé le 2026-12-08) : ses questions sont réparties entre les pages, sans page
 « FAQ » qui les répéterait. `/support` s'intitule « Contact » et renvoie vers l'aide.

@@ -66,3 +66,23 @@ it('offers no choice on a page without a capture', () => {
   expect(screen.getByText('Du texte seul.')).toBeInTheDocument()
   expect(screen.queryByRole('radiogroup')).toBeNull()
 })
+
+it('scrolls to the section named by the address, also coming from another help page', () => {
+  const scrolled: string[] = []
+  const original = Element.prototype.scrollIntoView
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolled.push(this.id)
+  }
+  vi.mocked(helpContent).mockReturnValue('## Une étape\n\nTexte\n\n## Autre\n\nSuite')
+  try {
+    const first = open('/aide/participer-a-une-sortie#section-une-etape')
+    expect(first.container.querySelector('h2')?.id).toBe('section-une-etape')
+    expect(scrolled).toEqual(['section-une-etape'])
+    first.unmount()
+    open('/aide/inviter-des-membres#section-autre')
+    expect(scrolled).toEqual(['section-une-etape', 'section-autre'])
+  } finally {
+    Element.prototype.scrollIntoView = original
+    vi.mocked(helpContent).mockRestore()
+  }
+})

@@ -20,6 +20,8 @@ import type { AssetDto } from '@/api/dto'
 import { type ImageSize, ASSET_DIRECTIVE_REGEX } from '../../lib/assetMarkdown'
 import { remarkAssetDirective } from '../../lib/remarkAssetDirective'
 import { remarkHeadingLevels, type HeadingDepth } from '../../lib/remarkHeadingLevels'
+import { remarkHeadingAnchors } from '../../lib/remarkHeadingAnchors'
+import { HEADER_OFFSET } from '../../hooks/useScrollToListTop'
 import { AssetImage } from './AssetImage'
 import { PrefetchLink } from './PrefetchLink'
 
@@ -47,6 +49,11 @@ export interface MarkdownDisplayProps {
    * name. Inside a paragraph: phrasing content only.
    */
   renderImage?: (src: string, alt: string) => ReactNode
+  /**
+   * An `id` on each heading, from its text (`section-…`), to link to a section; the help centre's
+   * (docs/LEDGER_*.md WEB-370). Off for what people write.
+   */
+  headingAnchors?: boolean
 }
 
 export function MarkdownDisplay({
@@ -58,6 +65,7 @@ export function MarkdownDisplay({
   topHeadingLevel = 2,
   routerLinks = false,
   renderImage,
+  headingAnchors = false,
 }: MarkdownDisplayProps) {
   if (!markdown) {
     return null
@@ -81,15 +89,28 @@ export function MarkdownDisplay({
   // level it was moved to, its tag.
   const heading =
     (order: TitleOrder) =>
-    ({ children, 'data-written': written }: { children?: ReactNode; 'data-written'?: string }) => {
+    ({
+      children,
+      id,
+      'data-written': written,
+    }: {
+      children?: ReactNode
+      id?: string
+      'data-written'?: string
+    }) => {
       const look = (Number(written) || order) as HeadingDepth
       return (
         <Title
+          id={id}
           order={order}
           size={`h${look}` as TitleSize}
           mb={look === 1 ? 'md' : look === 2 ? 'sm' : 'xs'}
           mt={look <= 2 ? 'lg' : 'md'}
-          style={look <= 3 ? { letterSpacing: '-0.025em' } : undefined}
+          style={{
+            ...(look <= 3 ? { letterSpacing: '-0.025em' } : null),
+            // The pinned header must not cover a heading scrolled to
+            ...(id ? { scrollMarginTop: HEADER_OFFSET } : null),
+          }}
         >
           {children}
         </Title>
@@ -105,6 +126,7 @@ export function MarkdownDisplay({
           remarkDirective,
           remarkAssetDirective,
           [remarkHeadingLevels, { top: topHeadingLevel }],
+          ...(headingAnchors ? [remarkHeadingAnchors] : []),
         ]}
         components={{
           // Asset directive - handles ::asset{id="..." size="..." alt="..."}

@@ -20,6 +20,7 @@ const INVITES: Record<string, string> = {
   'rideTemplates.list.search.placeholder': 'Rechercher un modèle…',
   'routes.picker.search': 'Rechercher un parcours…',
   'places.search.placeholder': 'Rechercher un lieu…',
+  'help.search.placeholder': "Rechercher dans l'aide…",
   'admin.users.searchPlaceholder': 'Rechercher par nom ou e-mail…',
 }
 
