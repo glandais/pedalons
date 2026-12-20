@@ -402,8 +402,9 @@ class _PagesState extends ConsumerState<_Pages> {
               key: keys.teamPages.row(page.id),
               page: page,
               enabled: rowsEnabled,
-              // Restaurer ne vérifie pas la limite côté serveur : l'app ne
-              // propose pas d'en faire une quatrième page.
+              // Le serveur refuse une restauration au-delà de la limite
+              // (TOO_MANY_TEAM_PAGES) : l'app grise le bouton plutôt que de
+              // proposer une action vouée à l'échec.
               canRestore: canAdd,
               showDivider: index < pages.length - 1,
               // La première ne monte pas, la dernière ne descend pas.
