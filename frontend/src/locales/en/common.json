@@ -2377,6 +2377,7 @@
   "rides.create.form.title.placeholder": "e.g., Sunday Morning Ride",
   "rides.create.subtitle": "Plan a ride for {{teamName}}",
   "rides.create.title": "Create a ride",
+  "rides.departureWeather.draft.hint": "At the meeting point, at the ride's time. Each route's weather will show once the ride is published.",
   "rides.departureWeather.hint": "At the start place, at the form's time. Updated when the date or the place changes.",
   "rides.departureWeather.past": "The departure date has passed: no forecast.",
   "rides.departureWeather.pending": "Fetching the forecast…",

@@ -469,7 +469,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'get_ride_weather',
     title: 'Weather of a ride',
     description:
-      'Returns the forecast for a ride, per group. The status says whether it is usable: OK, STALE (older than it should be), NOT_YET_AVAILABLE (the ride leaves beyond the forecast horizon, see availableFrom), UNAVAILABLE, NO_LOCATION (no route to sample) or OUT_OF_RANGE.',
+      'Returns the forecast for a ride, per group. The status says whether it is usable: OK, STALE (older than it should be), NOT_YET_AVAILABLE (the ride leaves beyond the forecast horizon, see availableFrom), UNAVAILABLE, NO_LOCATION (no route to sample) or OUT_OF_RANGE (over, cancelled, or still a draft: for a draft, call get_departure_weather with the coordinates of its start place).',
     operationId: 'getRideWeather',
     scope: 'read',
     method: 'GET',
@@ -961,7 +961,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'set_ride_status',
     title: 'Change the status of a ride',
     description:
-      'Sets the status of a ride (DRAFT, PUBLISHED, CANCELLED...). Cancelling warns the people who signed up: do it only when the person said so explicitly.',
+      'Sets the status of a ride (DRAFT, PUBLISHED, CANCELLED...). Publishing announces the ride to the team, and cancelling warns the people who signed up: do either only when the person said so explicitly.',
     operationId: 'changeRideStatus',
     scope: 'content',
     method: 'PATCH',
@@ -1155,7 +1155,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'generate_routes',
     title: 'Propose routes with the generator',
     description:
-      "Proposes loop or one-way routes of about distanceKm from a start, learned from the team's habits. Writes nothing: it returns statistics only (distance, elevation, shares of team roads and unpaved), never the geometry. Each candidate, best first, carries a fingerprint; to keep one, call save_generated_route with the same arguments and its fingerprint. The same seed usually gives the same proposals, but they can change after the team's roads are prepared again at night, and for GRAVEL or MTB with an unpaved share they can differ from one call to the next.",
+      "Proposes loop or one-way routes of about distanceKm from a start, learned from the team's habits. Writes nothing: it returns statistics only (distance, elevation, shares of team roads and unpaved), never the geometry. Each candidate, best first, carries a fingerprint; to keep one, call save_generated_route with the same arguments and its fingerprint. The same seed usually gives the same proposals, but they can change after the team's roads are prepared again at night, and for GRAVEL or MTB with an unpaved share they can differ from one call to the next. Settle the finish before generating: when the ride ends elsewhere than it starts, give it as end here rather than saving a loop and retouching it afterwards.",
     operationId: 'generateRoutes',
     scope: 'content',
     method: 'POST',
@@ -1179,7 +1179,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'retouch_route',
     title: 'Propose a retouch of a route',
     description:
-      "Proposes a version of an existing route aimed at targetDistanceKm or at another end. Writes nothing: it returns statistics only, never the geometry. Each candidate carries a fingerprint; to keep one, call save_retouched_route with the same arguments and its fingerprint: it creates a new route, the original is never modified. The same seed usually gives the same proposal, but it can change when the team's roads are prepared again at night or when the original is redrawn.",
+      "Proposes a version of an existing route aimed at targetDistanceKm or at another end. Writes nothing: it returns statistics only, never the geometry. Each candidate carries a fingerprint; to keep one, call save_retouched_route with the same arguments and its fingerprint: it creates a new route, the original is never modified. The same seed usually gives the same proposal, but it can change when the team's roads are prepared again at night or when the original is redrawn. It is meant for a route the team already has: for one you are about to generate, call generate_routes again with the right distance or end instead.",
     operationId: 'retouchRoute',
     scope: 'content',
     method: 'POST',
@@ -1203,7 +1203,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'save_generated_route',
     title: 'Save a generated route',
     description:
-      "Saves one proposal of generate_routes as a route of the team. Pass in generation exactly the arguments given to generate_routes (without teamSlug), the fingerprint of the chosen candidate, and a name. The server computes the proposals again and saves the one with this fingerprint. If it is no longer among them (ROUTE_PROPOSAL_CHANGED), call generate_routes again and choose from the new candidates. Saving counts one of the team's monthly route planner saves when the team has a limit (PLANNER_QUOTA_REACHED once spent). Ask the person before saving. visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise; give PUBLIC only on explicit request. For a ride, use TEAM when the ride is TEAM. surfaceType defaults to the generation type. Use the returned slug as a group's routeSlug. If the call times out, look for the route with search_team_routes before trying again: it may have been saved.",
+      "Saves one proposal of generate_routes as a route of the team. Pass in generation exactly the arguments given to generate_routes (without teamSlug), the fingerprint of the chosen candidate, and a name. The server computes the proposals again and saves the one with this fingerprint. If it is no longer among them (ROUTE_PROPOSAL_CHANGED), call generate_routes again and choose from the new candidates. Saving counts one of the team's monthly route planner saves when the team has a limit (PLANNER_QUOTA_REACHED once spent). Ask the person before saving. visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise; give PUBLIC only on explicit request. For a ride, use TEAM when the ride is TEAM. surfaceType defaults to the generation type. Use the returned slug as a group's routeSlug. Save only the final choice: no tool deletes a route, so each one saved and then replaced stays in the team. If the call times out, look for the route with search_team_routes before trying again: it may have been saved.",
     operationId: 'saveGeneratedRoute',
     scope: 'content',
     method: 'POST',
@@ -1242,7 +1242,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'save_retouched_route',
     title: 'Save a retouched route',
     description:
-      'Saves one proposal of retouch_route as a NEW route of the team, a variant of the original route, which stays unchanged. Pass in retouch exactly the arguments given to retouch_route (without teamSlug and routeSlug), the fingerprint of the chosen candidate, and a name. The other rules are those of save_generated_route: ROUTE_PROPOSAL_CHANGED, one planner save counted, asking first, timeout. visibility defaults to TEAM in a private team and when the original route is TEAM, PUBLIC_UNLISTED otherwise; give PUBLIC only on explicit request.',
+      'Saves one proposal of retouch_route as a NEW route of the team, a variant of the original route, which stays unchanged. Pass in retouch exactly the arguments given to retouch_route (without teamSlug and routeSlug), the fingerprint of the chosen candidate, and a name. The other rules are those of save_generated_route: ROUTE_PROPOSAL_CHANGED, one planner save counted, asking first, final choice only, timeout. When it replaces a route saved earlier in the conversation, tell the person which one is now unused: they can delete it on the website. visibility defaults to TEAM in a private team and when the original route is TEAM, PUBLIC_UNLISTED otherwise; give PUBLIC only on explicit request.',
     operationId: 'saveRetouchedRoute',
     scope: 'content',
     method: 'POST',

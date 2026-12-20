@@ -60,6 +60,11 @@ vi.mock('./rideDetailData', async (importOriginal) => {
 vi.mock('@/components/common/PlaceNotesInfo', () => ({
   PlaceNotesInfo: ({ enabled }: { enabled: boolean }) => <span data-testid={`notes-${enabled}`} />,
 }))
+vi.mock('@/components/ride/DraftRideWeather', () => ({
+  DraftRideWeather: ({ teamSlug }: { teamSlug: string }) => (
+    <div data-testid="draft-weather">{teamSlug}</div>
+  ),
+}))
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ isAuthenticated: state.isAuthenticated }),
 }))
@@ -1979,5 +1984,31 @@ describe('RideDetailPage — the climbs of the group in view (WEB-340)', () => {
     // The page keeps its column behind the sheet
     expect(screen.getByTestId('group-panel')).toBeTruthy()
     expect((state.mapProps.chosen as { focus?: unknown }).focus).toBeNull()
+  })
+})
+
+describe('RideDetailPage, the weather of a draft (WEB-371)', () => {
+  const organizer = { ...MEMBER_RIGHTS, canEdit: true, canDelete: true }
+
+  beforeEach(() => {
+    state.team = { ...member, role: 'ORGANIZER' }
+    state.weather = { ...okWeather, status: WeatherStatus.OUT_OF_RANGE, legs: [] }
+  })
+  afterEach(cleanup)
+
+  it('shows the forecast at the departure to whoever can edit the draft', () => {
+    state.ride = ride({ permissions: organizer, status: Status.DRAFT })
+    renderPage()
+    expect(screen.getByTestId('draft-weather')).toBeTruthy()
+  })
+
+  it('leaves a published ride to its own weather, and asks nothing for a reader', () => {
+    state.ride = ride({ permissions: organizer })
+    renderPage()
+    expect(screen.queryByTestId('draft-weather')).toBeNull()
+    cleanup()
+    state.ride = ride({ status: Status.DRAFT })
+    renderPage()
+    expect(screen.queryByTestId('draft-weather')).toBeNull()
   })
 })

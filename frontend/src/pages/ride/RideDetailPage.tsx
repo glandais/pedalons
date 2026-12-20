@@ -29,6 +29,7 @@ import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
 import { GroupJoinActions } from '../../components/ride/group/GroupJoinActions'
 import { ChildClimbsTable } from '@/components/publication/ChildClimbsTable'
 import { GroupWeatherTable } from '@/components/weather/GroupWeatherTable'
+import { DraftRideWeather } from '@/components/ride/DraftRideWeather'
 import { RideGroupCard } from '../../components/ride/RideGroupCard'
 import { TeamContextBanner } from '../../components/team/TeamContextBanner'
 import { rideMapRoutes, rideMapWinds, routeItemId } from './rideMapRoutes'
@@ -636,6 +637,16 @@ export function RideDetailPage() {
                     </>
                   )}
                 </Box>
+                {/* A draft has no forecast of its own: the form's, at the departure (WEB-371) */}
+                {ride.status === Status.DRAFT && canEdit && (
+                  <ErrorBoundary variant="inline">
+                    <DraftRideWeather
+                      ride={ride}
+                      teamSlug={teamSlug!}
+                      routesBySlug={groupRoutesBySlug}
+                    />
+                  </ErrorBoundary>
+                )}
                 {/* Weather at the meeting point; each group's route follows the group chosen in the bar (WEB-310).
               A solo ride has its group's « Météo du parcours » instead, full width below. */}
                 {!one && (

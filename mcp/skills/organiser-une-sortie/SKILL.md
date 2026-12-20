@@ -11,14 +11,15 @@ sign in again with `npx @glandais/pedalons-mcp login --scope content` (or to rec
 1. Find the team with `list_teams`. Never guess a `teamSlug`; if the person belongs to several teams, ask which.
 2. Pick a starting point. Prefer a ride template: `list_ride_templates`, then `get_ride_template` for its groups and
    times. Otherwise copy a recent ride: `list_team_publications` with `when=PAST`, then `get_ride`.
-3. Ask for what is missing: date and time, name, meeting point (`list_team_places` gives `startPlaceId`), and the
-   groups (name, average speed, maximum number of participants).
+3. Ask for what is missing: date and time, name, meeting point and finish (`list_team_places` gives `startPlaceId`
+   and `endPlaceId`), and the groups (name, average speed, maximum number of participants). Settle the finish now:
+   the routes of step 4 depend on it.
 4. Give each group a route. Look in the team first with `search_team_routes` (distance, elevation, surface bounds, or
    a point with `nearLat`, `nearLon`, `nearRadius`) and check the candidate with `get_route` or `get_route_climbs`.
    Use the `slug` it returns as the group's `routeSlug`. If nothing fits, follow the skill `trouver-un-parcours`.
    When a route is saved from the generator (`save_generated_route`), use the returned `slug` as `routeSlug`, with
    `visibility` TEAM when the ride is TEAM. Warn the person before saving: it counts one of the team's route
-   planner saves.
+   planner saves, and no tool deletes a route. Agree on every group's route first, then save each one once.
 5. Show the person the plan in a few lines (name, date, each group with its route and distance) and ask for
    agreement before writing.
 6. Save it with `create_ride` and `status=DRAFT`. A draft warns nobody. Read it back with `get_ride`.

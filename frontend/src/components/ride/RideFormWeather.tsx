@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Button, Group, Loader, Paper, Skeleton, Stack, Text } from '@mantine/core'
+import { Button, Group, Loader, Paper, Skeleton, Stack, Text, Title } from '@mantine/core'
 import { IconCalendarTime, IconRefresh } from '@tabler/icons-react'
 import { WeatherStatus } from '@/api/dto'
 import type { DepartureWeatherState } from '@/hooks/useDepartureWeather'
@@ -17,10 +17,19 @@ export interface RideFormWeatherProps {
   at: string
   /** The ride's zone. */
   zone: string
+  /** On a draft's page rather than in the form: titled, and worded without the form (WEB-371). */
+  onDraftPage?: boolean
 }
 
 /** The forecast at departure under the form's date and time (docs/LEDGER_*.md WEB-232). */
-export function RideFormWeather({ state, source, routeName, at, zone }: RideFormWeatherProps) {
+export function RideFormWeather({
+  state,
+  source,
+  routeName,
+  at,
+  zone,
+  onDraftPage = false,
+}: RideFormWeatherProps) {
   const { t } = useTranslation()
   const { formatDate } = useFormattedDate()
   if (state.kind === 'idle') return null
@@ -80,7 +89,11 @@ export function RideFormWeather({ state, source, routeName, at, zone }: RideForm
                 <Text size="xs" c="dimmed">
                   {source === 'routeStart'
                     ? t('rides.departureWeather.routeStart.hint', { name: routeName ?? '' })
-                    : t('rides.departureWeather.hint')}
+                    : t(
+                        onDraftPage
+                          ? 'rides.departureWeather.draft.hint'
+                          : 'rides.departureWeather.hint'
+                      )}
                 </Text>
                 <WeatherAttribution attribution={attribution} fetchedAt={departure.fetchedAt} />
               </Stack>
@@ -114,12 +127,23 @@ export function RideFormWeather({ state, source, routeName, at, zone }: RideForm
   return (
     <Paper
       withBorder
-      p="sm"
+      p={onDraftPage ? 'lg' : 'sm'}
+      component={onDraftPage ? 'section' : 'div'}
+      aria-labelledby={onDraftPage ? 'ride-draft-weather-title' : undefined}
       data-testid="ride-form-weather"
       data-state={state.kind}
       data-status={state.kind === 'ready' ? state.weather.departure.status : undefined}
     >
-      {content}
+      {onDraftPage ? (
+        <Stack gap="md">
+          <Title order={3} size="h4" id="ride-draft-weather-title">
+            {t('rides.weather.departureTitle')}
+          </Title>
+          {content}
+        </Stack>
+      ) : (
+        content
+      )}
     </Paper>
   )
 }

@@ -2444,6 +2444,7 @@
   "rides.create.form.title.placeholder": "ex. Sortie du dimanche matin",
   "rides.create.subtitle": "Planifiez une sortie pour {{teamName}}",
   "rides.create.title": "Créer une sortie",
+  "rides.departureWeather.draft.hint": "Au lieu de départ, à l'heure de la sortie. La météo de chaque parcours s'affichera une fois la sortie publiée.",
   "rides.departureWeather.hint": "Au lieu de départ, à l'heure du formulaire. Se met à jour quand la date ou le lieu change.",
   "rides.departureWeather.past": "La date de départ est passée : pas de prévision.",
   "rides.departureWeather.pending": "Prévision en cours de récupération…",

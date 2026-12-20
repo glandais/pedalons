@@ -13,9 +13,13 @@ Reading routes needs only the `read` scope; the generator tools need `content`.
    `search_routes`. Results are compact: ask for a small `size` and refine the filters rather than paging far.
 3. Compare two or three candidates: `get_route` for distance, elevation and surface, `get_route_climbs` for the
    climbs (length, gain, average and maximum grade). Say what you compared, with the numbers the tools returned.
-4. If nothing fits, ask the generator: `generate_routes` with a start point, a distance (`distanceKm`) and, if the
-   person wants it, a share of unpaved roads. The same `seed` gives the same proposals; change it for new ones.
-   To adjust an existing route, `retouch_route` aims at a target distance or another end.
+4. If nothing fits, ask the generator. First settle the start, the finish, the distance and the surface: ask where the
+   ride ends when nothing says so (a café, another meeting point), and look at `endPlace` of the ride or its template.
+   Then `generate_routes` with the start point, `end` when the finish is elsewhere, `distanceKm` and, if the person
+   wants it, a share of unpaved roads. Change the `seed` for other proposals; the same one usually, not always, gives
+   the same proposals.
+   `retouch_route` is for a route the team already has: it aims at a target distance or another end. Do not save a
+   generated route in order to retouch it: generate again with the right arguments.
 5. The generator and the retouch return statistics only (distance, elevation, shares of team roads and unpaved),
    never a geometry, and a `fingerprint` per candidate. Show the candidates (distance, elevation, share of team
    roads, share of unpaved) and ask which one to keep. Saving counts one of the team's monthly route planner saves:
@@ -23,6 +27,9 @@ Reading routes needs only the `read` scope; the generator tools need `content`.
    `save_generated_route` (or `save_retouched_route` for a retouch) with the same arguments as the proposal call, the
    chosen `fingerprint` and a `name`, and read the result back with `get_route`. Never say a proposal is saved
    without the `slug` the tool returned. A retouch creates a variant and never modifies the original route.
+6. Save once, at the end: no tool deletes a route, and every one saved stays in the team's list. For several groups,
+   agree on all the routes before saving the first. If a saved route is replaced all the same, name the unused one so
+   that the person can delete it on the website.
 
 Rules
 
