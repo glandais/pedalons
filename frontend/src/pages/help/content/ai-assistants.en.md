@@ -38,6 +38,8 @@ Pédalons shows the screen **Authorize this application?** with the list of what
 
 Check that the application describes itself on your assistant's own site, for example `claude.ai` or `chatgpt.com`: Pédalons does not verify these applications. Then choose **Authorize** or **Deny**. This screen comes back at each connection.
 
+![The « Authorize this application? » screen opened by Claude, with the three accesses it asks for](ai-assistants-consent)
+
 ## What to know
 
 - What the assistant reads goes to the company that runs it, including the names of the members you can see and your comments. Its own privacy rules apply.

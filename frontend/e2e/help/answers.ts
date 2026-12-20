@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs'
 import type {
   CalendarEventsResponse,
-  CentralSignInRequestDto,
   CalendarTokenDto,
+  CentralSignInRequestDto,
   ConfigDto,
   GeneratedRouteDto,
   GpsServiceConnectionDto,
   GpsServiceType,
   NotificationListResponse,
   NotificationPreferencesDto,
+  OAuthAuthorizationRequestDto,
   PostDto,
   RideDto,
   RouteDetailDto,
@@ -69,6 +70,8 @@ const connected: GpsServiceConnectionDto = {
 }
 
 const byPage: Record<string, Answers> = {
+  // Claude describes itself by a document the stack would fetch from claude.ai at each run.
+  'ai-assistants': { 'GET /api/oauth/authorize': { replace: assistantRequest } },
   'device-apps': { 'GET /api/gps/available': available },
   'send-to-gps': {
     'GET /api/gps/available': available,
@@ -219,6 +222,31 @@ const demoClubs = () =>
       clubs: Record<string, { team: string; ride: string; groups: string[]; posts: string[] }>
     }
   ).clubs
+
+/** What Claude asks for when all three accesses are wanted, as production reads its document. */
+export const ASSISTANT = {
+  clientId: 'https://claude.ai/oauth/mcp-oauth-client-metadata',
+  redirectUri: 'https://claude.ai/api/mcp/auth_callback',
+  scope: 'openid profile read participate content',
+}
+
+function assistantRequest(): OAuthAuthorizationRequestDto {
+  const scopes = ['OPENID', 'PROFILE', 'READ', 'PARTICIPATE', 'CONTENT'] as const
+  return {
+    clientId: ASSISTANT.clientId,
+    applicationName: 'Claude',
+    redirectUri: ASSISTANT.redirectUri,
+    redirectKind: 'HTTPS',
+    scopes: [...scopes],
+    newScopes: [...scopes],
+    denyRedirectUri: `${ASSISTANT.redirectUri}?error=access_denied`,
+    decision: 'ASK',
+    clientKind: 'METADATA_DOCUMENT',
+    remembersConsent: false,
+    clientHost: 'claude.ai',
+    redirectHost: 'claude.ai',
+  }
+}
 
 /** The answers of the help page `page`, captured in `language`. */
 export const answersFor = (page: string, language: string): Answers => ({

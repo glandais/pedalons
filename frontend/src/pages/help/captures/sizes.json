@@ -79,6 +79,14 @@
     "width": 902,
     "height": 653
   },
+  "ai-assistants-consent.site.en": {
+    "width": 456,
+    "height": 1227
+  },
+  "ai-assistants-consent.site.fr": {
+    "width": 456,
+    "height": 1281
+  },
   "calendar-feed.site.en": {
     "width": 1062,
     "height": 201
@@ -257,11 +265,11 @@
   },
   "external-apps-consent.site.en": {
     "width": 456,
-    "height": 1141
+    "height": 1165
   },
   "external-apps-consent.site.fr": {
     "width": 456,
-    "height": 1198
+    "height": 1223
   },
   "find-route-climb-detail.site.en": {
     "width": 1071,

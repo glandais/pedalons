@@ -38,6 +38,8 @@ Pédalons affiche l'écran **Autoriser cette application ?** avec la liste de ce
 
 Vérifiez que l'application se décrit bien sur le site de votre assistant, par exemple `claude.ai` ou `chatgpt.com` : Pédalons ne vérifie pas ces applications. Puis choisissez **Autoriser** ou **Refuser**. Cet écran revient à chaque connexion.
 
+![L'écran « Autoriser cette application ? » ouvert par Claude, avec les trois accès demandés](ai-assistants-consent)
+
 ## Ce qu'il faut savoir
 
 - Ce que l'assistant lit part chez la société qui l'édite, y compris les noms des membres que vous pouvez voir et vos commentaires. Ses propres règles de confidentialité s'appliquent.
