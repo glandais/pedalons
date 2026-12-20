@@ -102,6 +102,8 @@ export const oauthAuthorizeBodyScopeMax = 500
 
 export const oauthAuthorizeBodyNonceMax = 500
 
+export const oauthAuthorizeBodyResourceMax = 300
+
 export const OauthAuthorizeBody = zod
   .object({
     clientId: zod
@@ -154,6 +156,13 @@ export const OauthAuthorizeBody = zod
       .describe(
         "True to approve without the consent screen (the decision ISSUE of GET /api/oauth/authorize): the server checks the member's remembered consent covers the scopes and that the return address is a plain https one, else OAUTH_CONSENT_REQUIRED. Absent or false: the member pressed « Autoriser », and the consent is remembered."
       ),
+    resource: zod
+      .string()
+      .max(oauthAuthorizeBodyResourceMax)
+      .optional()
+      .describe(
+        'The resource (RFC 8707) the access token is for, as sent to /oauth/authorize; one value at most, among the resources the server knows, else OAUTH_TARGET_INVALID'
+      ),
   })
   .describe('Approval of an OAuth 2.0 authorization request by the signed-in user')
 
@@ -177,6 +186,7 @@ export const OauthAuthorizationRequestQueryParams = zod.object({
   nonce: zod.string().optional(),
   prompt: zod.string().optional(),
   redirect_uri: zod.string().optional(),
+  resource: zod.array(zod.string()).optional(),
   response_mode: zod.string().optional(),
   response_type: zod.string().optional(),
   scope: zod.string().optional(),
@@ -264,7 +274,7 @@ export const OauthRevokeBody = zod.object({
 export const OauthRevokeResponse = zod.unknown()
 
 /**
- * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access.
+ * The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access. resource (RFC 8707): optional, one value; the access token's aud is then [API, resource]; at the exchange it must be the one sent to /oauth/authorize, at the refresh the access's own; else invalid_target.
  * @summary Exchange an authorization code, or refresh an access token
  */
 export const OauthTokenBody = zod.object({
@@ -275,6 +285,7 @@ export const OauthTokenBody = zod.object({
   code_verifier: zod.string().optional(),
   refresh_token: zod.string().optional(),
   scope: zod.string().optional(),
+  resource: zod.array(zod.string()).optional(),
 })
 
 export const OauthTokenResponse = zod

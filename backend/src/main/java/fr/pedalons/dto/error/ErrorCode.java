@@ -277,6 +277,11 @@ public enum ErrorCode {
   /** A prompt other than none or consent, or a max_age — HTTP 400 (docs/LEDGER_*.md API-270). */
   OAUTH_REQUEST_UNSUPPORTED,
   /**
+   * The {@code resource} (RFC 8707) of an authorization request is not one this server knows, or
+   * more than one was sent — HTTP 400 (docs/LEDGER_*.md API-305).
+   */
+  OAUTH_TARGET_INVALID,
+  /**
    * An approval without a screen that no remembered consent covers, or towards an address that is
    * not a plain https one — HTTP 400 (docs/LEDGER_*.md API-270).
    */

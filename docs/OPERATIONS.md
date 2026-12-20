@@ -213,6 +213,12 @@ request), except for the tile token and an open change stream, which live at mos
 
 ### OAuth applications (API-201)
 
+**Resource indicator (`API-305`, contract `21.21.0`, migration `V137`).** `PEDALONS_OAUTH_RESOURCES` (comma
+separated https URLs of resource servers, an MCP server first) is **empty by default**: the release changes nothing
+until it is set. Set it only once every instance runs the version that accepts a two-valued `aud` (a redeploy of the
+same code, `OPS-93`); a value that is not an absolute https URL stops the backend at startup, so the previous
+version stays in service. `V137` adds two nullable columns, which the previous release ignores.
+
 Contract `20.0.0`, migration `V123` (table `oauth_clients`, an index on `auth_sessions.device_client`). **Precondition**:
 step 1 of `API-268` in production (the release contains the code of `API-268`: shipped before, its deployment *would*
 be step 1, setting off — it works, but two recettes get mixed).

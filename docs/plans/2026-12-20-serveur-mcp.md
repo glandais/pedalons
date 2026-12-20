@@ -1,6 +1,6 @@
 # Serveur MCP Pédalons (`mcp/`)
 
-Plan du 2026-12-20, branche `feat/mcp`. État lu ce jour-là : contrat `21.12.0` à 312 opérations, toutes marquées
+Plan du 2026-12-20, branche `feat/mcp`. État lu ce jour-là : contrat `21.12.0` (relu le jour de l'`API-305` : `21.20.1`, API-305 -> `21.21.0`) à 312 opérations, toutes marquées
 `x-oauth-scope` (`API-278`) ; socle OIDC des lots 1 à 4 du [plan du 2026-12-12](2026-12-12-authentification-oidc.md)
 en production ; spécification MCP courante `2026-07-28` (sans état, `server/discover`, plus de poignée de main) ;
 extension `io.modelcontextprotocol/skills` (SEP-2640 finale, texte en bêta, support inégal chez les clients).
@@ -121,3 +121,10 @@ un plus : les outils se suffisent chez un client qui ne lit pas l'extension.
 4. `MCP-3` : outils d'écriture (`participate`, `content`).
 5. `MCP-4` : skills.
 6. `MCP-5` : image, publication npm, page d'aide ; le déploiement est `OPS-93`.
+
+
+### Corrigé au vu du code (API-305)
+
+- Le contrat n'est plus en `21.12.0` : `API-305` passe en `21.21.0`, `API-307` en `21.22.0`, `API-306` en `21.23.0`.
+- `aud` est vérifié dans `AccessTokenVerifier.check` seulement (égalité exacte avec une liste d'une valeur avant `API-305`) ; il exige désormais l'audience de l'API parmi au plus deux valeurs distinctes.
+- `@Transactional` annule le brûlage du code si `invalid_target` sort de l'échange : `dontRollbackOn` est nécessaire.

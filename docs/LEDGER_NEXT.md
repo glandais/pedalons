@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **137 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **136 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -194,7 +194,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-307`](ledger/API/API-307.md) OAuth : un client intégré « Pédalons MCP » pour le paquet local, hors table et hors plafond (S)
 - [ ] **P2** [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour (L)
-- [ ] **P2** [`API-305`](ledger/API/API-305.md) OAuth : le paramètre resource (RFC 8707) et un jeton dont aud nomme aussi le serveur MCP (M)
 
 ## OPS — Exploitation
 

@@ -228,6 +228,8 @@ enum ErrorCode {
   oauthScopeInvalid('OAUTH_SCOPE_INVALID'),
   @JsonValue('OAUTH_REQUEST_UNSUPPORTED')
   oauthRequestUnsupported('OAUTH_REQUEST_UNSUPPORTED'),
+  @JsonValue('OAUTH_TARGET_INVALID')
+  oauthTargetInvalid('OAUTH_TARGET_INVALID'),
   @JsonValue('OAUTH_CONSENT_REQUIRED')
   oauthConsentRequired('OAUTH_CONSENT_REQUIRED'),
   @JsonValue('INSUFFICIENT_SCOPE')

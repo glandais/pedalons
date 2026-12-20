@@ -65,6 +65,7 @@ class OAuthConsentKeys {
   /// Les deux demandes refusées sur place.
   final scopeInvalid = const _OAuthConsentKey('scopeInvalid');
   final requestUnsupported = const _OAuthConsentKey('requestUnsupported');
+  final targetInvalid = const _OAuthConsentKey('targetInvalid');
 
   final authorizeButton = const _OAuthConsentKey('authorize');
   final denyButton = const _OAuthConsentKey('deny');

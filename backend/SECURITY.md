@@ -68,6 +68,14 @@ the name). The previous form (`iss: pedalons`, `sub` = e-mail) and the setting `
 that chose between them were removed by ledger `API-273`: such a token is a 401. An `id_token` (`typ: JWT`,
 `aud` = a `client_id`, no `userId`) is refused (401) too: it never opens the API.
 
+**Resource indicator (`API-305`).** An application may name a resource (RFC 8707, `resource`) among the ones the
+setting `pedalons.oauth.resources` lists (empty by default, exact string comparison, one value at most). The access
+token's `aud` is then `[<iss>/api, resource]`; without a resource it stays the single string. The API requires its
+own audience among **at most two distinct values** and ignores the second (only this backend signs); an `aud`
+without the API's, with another domain's, with three values or the API twice is a 401. The resource is kept on the
+code and on the session, so a refresh cannot change it, and a resource withdrawn from the setting is no longer
+served (`invalid_target`). A wrong resource at the exchange burns the code first.
+
 **Key Components:**
 - `AccessTokenPrincipalFactory` / `AccessTokenVerifier` - Replace SmallRye's issuer check: signature against every
   known key (`JwtKeys`: the signing pair plus `accepted/*.pem`, by `kid`), then the

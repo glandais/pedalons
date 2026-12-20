@@ -82,6 +82,14 @@ public class AuthSession {
   @Column(name = "scope", length = 100)
   private @Nullable String scope;
 
+  /**
+   * The resource (RFC 8707) the application asked for, named in the {@code aud} of every access
+   * token of the session (docs/LEDGER_*.md API-305). Ignored for any session that is not an
+   * application's.
+   */
+  @Column(name = "resource", length = 300)
+  private @Nullable String resource;
+
   @Column(name = "revoked", nullable = false)
   private boolean revoked = false;
 

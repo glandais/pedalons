@@ -11,7 +11,7 @@ part 'o_auth_error_response.g.dart';
 @Freezed()
 abstract class OAuthErrorResponse with _$OAuthErrorResponse {
   const factory OAuthErrorResponse({
-    /// invalid_request, invalid_grant, invalid_scope or unsupported_grant_type
+    /// invalid_request, invalid_grant, invalid_scope, invalid_target or unsupported_grant_type
     required String error,
 
     /// What was wrong, for the developer

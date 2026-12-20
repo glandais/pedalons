@@ -37,6 +37,9 @@ abstract class OAuthAuthorizeRequest with _$OAuthAuthorizeRequest {
 
     /// True to approve without the consent screen (the decision ISSUE of GET /api/oauth/authorize): the server checks the member's remembered consent covers the scopes and that the return address is a plain https one, else OAUTH_CONSENT_REQUIRED. Absent or false: the member pressed « Autoriser », and the consent is remembered.
     bool? remembered,
+
+    /// The resource (RFC 8707) the access token is for, as sent to /oauth/authorize; one value at most, among the resources the server knows, else OAUTH_TARGET_INVALID
+    String? resource,
   }) = _OAuthAuthorizeRequest;
 
   factory OAuthAuthorizeRequest.fromJson(Map<String, Object?> json) =>

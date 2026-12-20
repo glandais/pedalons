@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OAuthErrorResponse {
 
-/// invalid_request, invalid_grant, invalid_scope or unsupported_grant_type
+/// invalid_request, invalid_grant, invalid_scope, invalid_target or unsupported_grant_type
  String get error;/// What was wrong, for the developer
 @JsonKey(name: 'error_description') String get errorDescription;
 /// Create a copy of OAuthErrorResponse
@@ -221,7 +221,7 @@ class _OAuthErrorResponse implements OAuthErrorResponse {
   const _OAuthErrorResponse({required this.error, @JsonKey(name: 'error_description') required this.errorDescription});
   factory _OAuthErrorResponse.fromJson(Map<String, dynamic> json) => _$OAuthErrorResponseFromJson(json);
 
-/// invalid_request, invalid_grant, invalid_scope or unsupported_grant_type
+/// invalid_request, invalid_grant, invalid_scope, invalid_target or unsupported_grant_type
 @override final  String error;
 /// What was wrong, for the developer
 @override@JsonKey(name: 'error_description') final  String errorDescription;

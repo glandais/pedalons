@@ -19,6 +19,8 @@ export interface OAuthAuthorizeParams {
   prompt?: string
   /** Not served: the backend refuses it, and the screen says so. */
   maxAge?: string
+  /** The resource (RFC 8707) the access token is for, one value at most (docs/LEDGER_*.md API-305). */
+  resource?: string
   /** Only `query` is served; any other value makes the request invalid. */
   responseMode?: 'query'
 }
@@ -62,6 +64,8 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
   const responseMode = search.get('response_mode') ?? undefined
   const prompt = search.get('prompt') ?? undefined
   const maxAge = search.get('max_age') ?? undefined
+  const resources = search.getAll('resource')
+  const resource = resources[0]
 
   if (
     search.get('response_type') !== 'code' ||
@@ -78,9 +82,22 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
     (nonce !== undefined && (nonce.length > 500 || INVISIBLE.test(nonce))) ||
     (prompt !== undefined && (prompt.length > 500 || INVISIBLE.test(prompt))) ||
     (maxAge !== undefined && (maxAge.length > 500 || INVISIBLE.test(maxAge))) ||
-    (responseMode !== undefined && responseMode !== 'query')
+    (responseMode !== undefined && responseMode !== 'query') ||
+    resources.length > 1 ||
+    (resource !== undefined && (resource.length > 300 || INVISIBLE.test(resource)))
   ) {
     return null
   }
-  return { clientId, redirectUri, codeChallenge, state, scope, nonce, responseMode, prompt, maxAge }
+  return {
+    clientId,
+    redirectUri,
+    codeChallenge,
+    state,
+    scope,
+    nonce,
+    responseMode,
+    prompt,
+    maxAge,
+    resource,
+  }
 }

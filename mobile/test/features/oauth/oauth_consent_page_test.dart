@@ -748,6 +748,18 @@ void main() {
     expect(launched, isEmpty);
   });
 
+  testWidgets('OAUTH_TARGET_INVALID : une carte sur place', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(describeError: _apiError(400, 'OAUTH_TARGET_INVALID')),
+    );
+    expect(find.byKey(keys.oauth.targetInvalid), findsOneWidget);
+    expect(find.text('Service inconnu'), findsOneWidget);
+    expect(launched, isEmpty);
+  });
+
   testWidgets('OAUTH_REQUEST_UNSUPPORTED : une carte sur place', (
     WidgetTester tester,
   ) async {

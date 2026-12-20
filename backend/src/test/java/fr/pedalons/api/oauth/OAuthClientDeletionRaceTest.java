@@ -147,7 +147,8 @@ class OAuthClientDeletionRaceTest extends AbstractBaseTest {
     AtomicReference<Throwable> deletionFailure = new AtomicReference<>();
 
     firstHoldsThenSecondRuns(
-        () -> exchanged.set(oauthService.exchangeCode("code-1", clientId, REDIRECT, VERIFIER)),
+        () ->
+            exchanged.set(oauthService.exchangeCode("code-1", clientId, REDIRECT, VERIFIER, null)),
         () -> {
           try {
             deleteTheClient();
@@ -174,7 +175,7 @@ class OAuthClientDeletionRaceTest extends AbstractBaseTest {
         this::deleteTheClientJoiningTheTransaction,
         () -> {
           try {
-            exchanged.set(oauthService.exchangeCode("code-2", clientId, REDIRECT, VERIFIER));
+            exchanged.set(oauthService.exchangeCode("code-2", clientId, REDIRECT, VERIFIER, null));
           } catch (Throwable t) {
             exchangeFailure.set(t);
           }
@@ -194,7 +195,7 @@ class OAuthClientDeletionRaceTest extends AbstractBaseTest {
     AtomicReference<Throwable> deletionFailure = new AtomicReference<>();
 
     firstHoldsThenSecondRuns(
-        () -> refreshed.set(oauthService.refresh("refresh-1", clientId, null)),
+        () -> refreshed.set(oauthService.refresh("refresh-1", clientId, null, null)),
         () -> {
           try {
             deleteTheClient();
@@ -219,7 +220,7 @@ class OAuthClientDeletionRaceTest extends AbstractBaseTest {
         this::deleteTheClientJoiningTheTransaction,
         () -> {
           try {
-            refreshed.set(oauthService.refresh("refresh-2", clientId, null));
+            refreshed.set(oauthService.refresh("refresh-2", clientId, null, null));
           } catch (Throwable t) {
             refreshFailure.set(t);
           }

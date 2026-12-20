@@ -298,6 +298,7 @@ describe('OAuthAuthorizePage', () => {
   it.each([
     [ErrorCode.OAUTH_SCOPE_INVALID, 'oauth-scope-invalid'],
     [ErrorCode.OAUTH_REQUEST_UNSUPPORTED, 'oauth-request-unsupported'],
+    [ErrorCode.OAUTH_TARGET_INVALID, 'oauth-target-invalid'],
   ])('shows %s in place', (code, testId) => {
     state.read = { isError: true, error: apiError(400, code) }
     renderPage()

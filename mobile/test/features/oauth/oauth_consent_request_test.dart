@@ -240,6 +240,31 @@ void main() {
       expect(OAuthConsentRequest.tryParse(_query())!.maxAge, isNull);
     });
 
+    test('resource : une valeur lue, deux refusées, bornes', () {
+      expect(OAuthConsentRequest.tryParse(_query())!.resource, isNull);
+      final Map<String, List<String>> one = _query()
+        ..['resource'] = <String>['https://mcp.example/mcp'];
+      expect(
+        OAuthConsentRequest.tryParse(one)!.resource,
+        'https://mcp.example/mcp',
+      );
+      final Map<String, List<String>> two = _query()
+        ..['resource'] = <String>['https://a.example', 'https://b.example'];
+      expect(OAuthConsentRequest.tryParse(two), isNull);
+      expect(
+        OAuthConsentRequest.tryParse(
+          _query()..['resource'] = <String>['r' * 301],
+        ),
+        isNull,
+      );
+      expect(
+        OAuthConsentRequest.tryParse(
+          _query()..['resource'] = <String>['a\u202Eb'],
+        ),
+        isNull,
+      );
+    });
+
     test('prompt et max_age : bornes et caractère invisible', () {
       expect(
         OAuthConsentRequest.tryParse(_query({'prompt': 'p' * 500})),

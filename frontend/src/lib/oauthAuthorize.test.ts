@@ -31,6 +31,7 @@ describe('parseAuthorizeParams', () => {
       responseMode: undefined,
       prompt: undefined,
       maxAge: undefined,
+      resource: undefined,
     })
   })
 
@@ -44,6 +45,16 @@ describe('parseAuthorizeParams', () => {
     const params = parseAuthorizeParams(search({ scope: 'openid profile email', nonce: 'n-1' }))
     expect(params?.scope).toBe('openid profile email')
     expect(params?.nonce).toBe('n-1')
+  })
+
+  it('reads one resource and refuses two, or one that is too long or invisible', () => {
+    const one = new URLSearchParams(search())
+    one.append('resource', 'https://mcp.example/mcp')
+    expect(parseAuthorizeParams(one)?.resource).toBe('https://mcp.example/mcp')
+    one.append('resource', 'https://other.example/mcp')
+    expect(parseAuthorizeParams(one)).toBeNull()
+    expect(parseAuthorizeParams(search({ resource: 'x'.repeat(301) }))).toBeNull()
+    expect(parseAuthorizeParams(search({ resource: 'https://a\u202Eb' }))).toBeNull()
   })
 
   it('reads prompt and max_age as sent, the backend decides what they mean', () => {

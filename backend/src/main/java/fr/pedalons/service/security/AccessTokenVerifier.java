@@ -7,6 +7,7 @@ import fr.pedalons.service.auth.TokenClaims;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import org.jose4j.jwa.AlgorithmConstraints;
@@ -24,7 +25,7 @@ import org.jose4j.keys.resolvers.JwksVerificationKeyResolver;
  * from the database (the session, the domain, the issuer against the domain's URL) is checked by
  * {@link PedalonsQueryContext}.
  *
- * <p>One form is accepted ({@code typ: at+jwt}, the domain's URL as issuer, the API as audience, a
+ * <p>One form is accepted ({@code typ: at+jwt}, the domain's URL as issuer, the API among the audiences, a
  * session); the previous release's ({@code iss: pedalons}, the e-mail as subject) is refused since
  * API-273, as is anything else, an {@code id_token} first: its {@code typ} is {@code JWT} with a URL
  * as issuer, and it has no {@code userId}.
@@ -113,7 +114,11 @@ public class AccessTokenVerifier {
       throw new InvalidAccessTokenException("The issuer is not a URL");
     }
     List<String> audience = claims.hasAudience() ? claims.getAudience() : List.of();
-    if (!audience.equals(List.of(Issuers.apiAudience(issuer)))) {
+    // The API's own audience among at most two (docs/LEDGER_*.md API-305): the second, a resource
+    // an application asked for, does not matter here, only this backend signs.
+    if (!audience.contains(Issuers.apiAudience(issuer))
+        || audience.size() > 2
+        || new HashSet<>(audience).size() != audience.size()) {
       throw new InvalidAccessTokenException("The audience is not the API");
     }
     // Every access token names its session, the site's and the app's included (docs/LEDGER_*.md

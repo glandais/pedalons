@@ -56,6 +56,7 @@ abstract class OAuthClient {
     @Query('nonce') String? nonce,
     @Query('prompt') String? prompt,
     @Query('redirect_uri') String? redirectUri,
+    @Query('resource') List<String>? resource,
     @Query('response_mode') String? responseMode,
     @Query('response_type') String? responseType,
     @Query('scope') String? scope,
@@ -79,7 +80,7 @@ abstract class OAuthClient {
 
   /// Exchange an authorization code, or refresh an access token.
   ///
-  /// The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access.
+  /// The OAuth 2.0 token endpoint (RFC 6749 §3.2), form-encoded. grant_type=authorization_code takes code, client_id, redirect_uri (both as sent to /oauth/authorize) and code_verifier (PKCE); a code is good once, for five minutes. grant_type=refresh_token takes refresh_token and client_id; the refresh token rotates: keep the one of the answer. Access tokens last 15 minutes, the access ends 90 days after the application was authorized, whatever its use (a refresh token does not extend it): the user must then authorize it again. The user can revoke it earlier from their profile. The response always carries scope, the scopes the access holds. A refresh may send scope, included in what the access holds: else invalid_scope, with nothing rotated; reducing the scope is not supported, the token keeps the scopes of the access. resource (RFC 8707): optional, one value; the access token's aud is then [API, resource]; at the exchange it must be the one sent to /oauth/authorize, at the refresh the access's own; else invalid_target.
   @FormUrlEncoded()
   @POST('/api/oauth/token')
   Future<OAuthTokenResponse> oauthToken({

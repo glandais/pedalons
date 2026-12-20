@@ -169,6 +169,46 @@ class AccessTokenVerificationTest extends AbstractResourceTest {
     assertRefused(forge("at+jwt", c -> c.put("aud", "Mon appli")));
   }
 
+  // --- The audience of API-305: the API's own among at most two ---
+
+  @Test
+  void aTokenNamingTheApiAndAResource_opensTheApi() {
+    assertOpens(
+        forge("at+jwt", c -> c.put("aud", List.of(issuer() + "/api", "https://mcp.example/mcp"))));
+  }
+
+  @Test
+  void aTokenNamingOnlyAResource_isRefused() {
+    assertRefused(forge("at+jwt", c -> c.put("aud", List.of("https://mcp.example/mcp"))));
+  }
+
+  @Test
+  void aTokenNamingAnotherDomainsApi_isRefused() {
+    assertRefused(
+        forge(
+            "at+jwt",
+            c ->
+                c.put("aud", List.of("https://elsewhere.example/api", "https://mcp.example/mcp"))));
+  }
+
+  @Test
+  void aTokenWithThreeAudiences_isRefused() {
+    assertRefused(
+        forge("at+jwt", c -> c.put("aud", List.of(issuer() + "/api", "https://a", "https://b"))));
+  }
+
+  @Test
+  void aTokenNamingTheApiTwice_isRefused() {
+    assertRefused(
+        forge("at+jwt", c -> c.put("aud", List.of(issuer() + "/api", issuer() + "/api"))));
+  }
+
+  @Test
+  void anIdTokenNamingTheApiAndAResource_isStillRefused() {
+    assertRefused(
+        forge("JWT", c -> c.put("aud", List.of(issuer() + "/api", "https://mcp.example/mcp"))));
+  }
+
   @Test
   void aTokenWithoutAnAudience_isRefused() {
     assertRefused(forge("at+jwt", c -> c.remove("aud")));

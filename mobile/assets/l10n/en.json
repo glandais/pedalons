@@ -2679,6 +2679,8 @@
       "unregisteredRedirect": "The requested return address is not one of those this application declared. To be safe, no access can be given to it.",
       "scopeInvalidTitle": "Invalid permissions requested",
       "scopeInvalid": "The application did not say what it wants to do, or asks for a permission Pédalons does not know. No access was given to it. Go back to the application and report the problem.",
+      "targetInvalidTitle": "Unknown service",
+      "targetInvalid": "Pédalons does not know the service this application asks access for. Nothing was sent to it.",
       "requestUnsupportedTitle": "Request not supported",
       "requestUnsupported": "The application asks for a forced sign-in, which Pédalons cannot do yet. No access was given to it.",
       "loadFailed": "The request could not be checked.",
@@ -2696,6 +2698,7 @@
     },
     "api": {
       "OAUTH_SCOPE_INVALID": "The requested permissions are invalid",
+      "OAUTH_TARGET_INVALID": "This service is not known to Pédalons",
       "OAUTH_REQUEST_UNSUPPORTED": "This request is not supported",
       "OAUTH_CONSENT_REQUIRED": "Your agreement must be given again",
       "INSUFFICIENT_SCOPE": "This application is not allowed to do this",

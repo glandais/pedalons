@@ -22,6 +22,7 @@ class OAuthConsentRequest {
     this.nonce,
     this.prompt,
     this.maxAge,
+    this.resource,
   });
 
   final String clientId;
@@ -36,6 +37,10 @@ class OAuthConsentRequest {
   /// docs/LEDGER_*.md API-270).
   final String? prompt;
   final String? maxAge;
+
+  /// La ressource (RFC 8707) à laquelle le jeton d'accès est destiné, une
+  /// valeur au plus (docs/LEDGER_*.md API-305).
+  final String? resource;
 
   /// La demande de [query] (`Uri.queryParametersAll`), ou `null` quand elle
   /// est incomplète ou n'est pas une que ce flux sert.
@@ -58,6 +63,8 @@ class OAuthConsentRequest {
     final String? responseMode = first('response_mode');
     final String? prompt = first('prompt');
     final String? maxAge = first('max_age');
+    final List<String> resources = query['resource'] ?? const <String>[];
+    final String? resource = resources.isEmpty ? null : resources.first;
 
     if (first('response_type') != 'code' ||
         first('code_challenge_method') != 'S256' ||
@@ -77,7 +84,10 @@ class OAuthConsentRequest {
             (prompt.length > 500 || _invisible.hasMatch(prompt))) ||
         (maxAge != null &&
             (maxAge.length > 500 || _invisible.hasMatch(maxAge))) ||
-        (responseMode != null && responseMode != 'query')) {
+        (responseMode != null && responseMode != 'query') ||
+        resources.length > 1 ||
+        (resource != null &&
+            (resource.length > 300 || _invisible.hasMatch(resource)))) {
       return null;
     }
     return OAuthConsentRequest(
@@ -89,6 +99,7 @@ class OAuthConsentRequest {
       nonce: nonce,
       prompt: prompt,
       maxAge: maxAge,
+      resource: resource,
     );
   }
 }

@@ -47,6 +47,10 @@ public class OAuthAuthorizationCode {
   @Column(name = "scope", length = 100)
   private @Nullable String scope;
 
+  /** The {@code resource} (RFC 8707) the application sent, if any (docs/LEDGER_*.md API-305). */
+  @Column(name = "resource", length = 300)
+  private @Nullable String resource;
+
   /** The {@code nonce} the application sent, copied into the id_token (docs/LEDGER_*.md API-268). */
   @Column(name = "nonce", length = 500)
   private @Nullable String nonce;

@@ -2679,6 +2679,8 @@
       "unregisteredRedirect": "L'adresse de retour demandée ne fait pas partie de celles que cette application a déclarées. Par prudence, aucun accès ne peut lui être donné.",
       "scopeInvalidTitle": "Autorisations demandées invalides",
       "scopeInvalid": "L'application n'a pas indiqué ce qu'elle veut faire, ou demande une autorisation que Pédalons ne connaît pas. Aucun accès ne lui a été donné. Revenez à l'application et signalez-lui le problème.",
+      "targetInvalidTitle": "Service inconnu",
+      "targetInvalid": "Pédalons ne connaît pas le service pour lequel cette application demande l'accès. Rien ne lui a été envoyé.",
       "requestUnsupportedTitle": "Demande non prise en charge",
       "requestUnsupported": "L'application demande une reconnexion forcée, que Pédalons ne sait pas encore faire. Aucun accès ne lui a été donné.",
       "loadFailed": "La demande n'a pas pu être vérifiée.",
@@ -2696,6 +2698,7 @@
     },
     "api": {
       "OAUTH_SCOPE_INVALID": "Les autorisations demandées sont invalides",
+      "OAUTH_TARGET_INVALID": "Ce service n'est pas connu de Pédalons",
       "OAUTH_REQUEST_UNSUPPORTED": "Cette demande n'est pas prise en charge",
       "OAUTH_CONSENT_REQUIRED": "Votre accord est à redonner",
       "INSUFFICIENT_SCOPE": "Cette application n'a pas l'autorisation d'effectuer cette action",

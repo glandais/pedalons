@@ -323,6 +323,15 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         message: 'oauth.errors.scopeInvalid'.tr(),
       );
     }
+    if (code == ErrorCode.oauthTargetInvalid.json) {
+      return PdlEmptyState(
+        key: keys.oauth.targetInvalid,
+        variant: PdlEmptyVariant.notFound,
+        icon: PdlIcons.devices,
+        title: 'oauth.errors.targetInvalidTitle'.tr(),
+        message: 'oauth.errors.targetInvalid'.tr(),
+      );
+    }
     if (code == ErrorCode.oauthRequestUnsupported.json) {
       return PdlEmptyState(
         key: keys.oauth.requestUnsupported,

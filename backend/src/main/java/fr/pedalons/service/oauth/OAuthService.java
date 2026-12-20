@@ -119,6 +119,7 @@ public class OAuthService {
   @Inject PedalonsQueryContext pedalonsQueryContext;
   @Inject IdTokenService idTokenService;
   @Inject AccessTokenVerifier accessTokenVerifier;
+  @Inject OAuthResources oauthResources;
 
   /**
    * The parameters of an authorization request as the application put them on {@code
@@ -135,7 +136,8 @@ public class OAuthService {
       @Nullable String nonce,
       @Nullable String responseMode,
       @Nullable String prompt,
-      @Nullable String maxAge) {}
+      @Nullable String maxAge,
+      List<String> resources) {}
 
   /** How the scope of a request is read: required, or absent allowed for the apps before 1.4. */
   private enum ScopeRule {
@@ -152,10 +154,20 @@ public class OAuthService {
       String redirectUri,
       OAuthRedirectKind kind,
       @Nullable EnumSet<OAuthScope> granted,
-      @Nullable String state) {}
+      @Nullable String state,
+      @Nullable String resource) {}
 
   /** The refresh asked for a scope the session does not hold: {@code invalid_scope}. */
   public static final class InvalidScopeException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+  }
+
+  /**
+   * The {@code resource} of the exchange or the refresh is not the one of the code or the session
+   * (RFC 8707): {@code invalid_target}. Thrown before anything is written, but after the code has
+   * been burnt at the exchange.
+   */
+  public static final class InvalidTargetException extends RuntimeException {
     private static final long serialVersionUID = 1L;
   }
 
@@ -297,7 +309,8 @@ public class OAuthService {
                 request.nonce(),
                 null,
                 null,
-                null),
+                null,
+                request.resource() == null ? List.of() : List.of(request.resource())),
             true,
             ScopeRule.LEGACY_ALLOWED);
     String clientId = v.client().getClientId();
@@ -346,6 +359,7 @@ public class OAuthService {
             user,
             Instant.now().plus(CODE_EXPIRY));
     authorizationCode.setScope(OAuthScopes.format(codeScopes));
+    authorizationCode.setResource(v.resource());
     if (granted != null && OAuthScopes.hasOpenId(granted)) {
       authorizationCode.setNonce(request.nonce());
     }
@@ -417,6 +431,14 @@ public class OAuthService {
               .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID));
     }
 
+    // The resource (RFC 8707, docs/LEDGER_*.md API-305): in place too, never a redirection.
+    String resource;
+    try {
+      resource = oauthResources.select(p.resources());
+    } catch (OAuthResources.InvalidTargetException e) {
+      throw new BadRequestException(ErrorCode.OAUTH_TARGET_INVALID);
+    }
+
     String challenge = p.codeChallenge();
     String state = p.state();
     String nonce = p.nonce();
@@ -429,19 +451,24 @@ public class OAuthService {
             && (nonce.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(nonce).find()))) {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
-    return new Validated(client, redirectUri, kind, granted, state);
+    return new Validated(client, redirectUri, kind, granted, state, resource);
   }
 
   /**
    * Exchanges an authorization code for tokens. Empty for anything that is not this application's
    * live code — unknown, expired, another site's, another {@code client_id} or {@code
    * redirect_uri}, a wrong verifier: the caller answers {@code invalid_grant} to all of them alike.
-   * A code that is found is deleted whatever follows, so one failed attempt burns it.
+   * A code that is found is deleted whatever follows, so one failed attempt burns it — a {@link
+   * InvalidTargetException} included, which therefore does not roll the transaction back.
    */
-  @Transactional
+  @Transactional(dontRollbackOn = InvalidTargetException.class)
   @Public
   public Optional<OAuthTokenResponse> exchangeCode(
-      String code, String clientId, String redirectUri, String codeVerifier) {
+      String code,
+      String clientId,
+      String redirectUri,
+      String codeVerifier,
+      @Nullable String resource) {
     // The client first (lock order, class javadoc): the one of the request, then the code.
     Optional<OAuthClient> client =
         oauthClientRepository.findByClientIdForShare(domainResolver.getDomainId(), clientId.trim());
@@ -467,6 +494,10 @@ public class OAuthService {
         || user.isDeleted()) {
       return Optional.empty();
     }
+    // The code is already burnt. A resource absent at the authorization is not added here.
+    if (resource != null && !resource.equals(authorizationCode.getResource())) {
+      throw new InvalidTargetException();
+    }
 
     String sessionClient = AuthSession.OAUTH_CLIENT_PREFIX + authorizationCode.getClientId();
     String refreshToken = generateSecureToken();
@@ -481,6 +512,7 @@ public class OAuthService {
     // What the code holds, kept as it is: a null (a code of the previous release) reads as every
     // scope on the session too (docs/LEDGER_*.md API-270).
     session.setScope(authorizationCode.getScope());
+    session.setResource(authorizationCode.getResource());
     authSessionRepository.persist(session);
     userRepository.recordLogin(user.getId());
 
@@ -515,13 +547,14 @@ public class OAuthService {
    *
    * <p>{@code scope}, when sent, must be included in what the session holds, else {@link
    * InvalidScopeException} before anything is written; the token keeps the session's scopes, and a
-   * reduction is not supported (docs/LEDGER_*.md API-270). The client and the session are judged
+   * reduction is not supported (docs/LEDGER_*.md API-270). {@code resource}, when sent, must be the
+   * access's own, else {@link InvalidTargetException} (docs/LEDGER_*.md API-305). The client and the session are judged
    * first: a token of another client says nothing of its scopes.
    */
   @Transactional
   @Public
   public Optional<OAuthTokenResponse> refresh(
-      String refreshToken, String clientId, @Nullable String scope) {
+      String refreshToken, String clientId, @Nullable String scope, @Nullable String resource) {
     Long domainId = domainResolver.getDomainId();
     String presentedClient = clientId.trim();
     // The client first (lock order, class javadoc), before the session is read or rotated.
@@ -540,6 +573,13 @@ public class OAuthService {
                     || !(AuthSession.OAUTH_CLIENT_PREFIX + presentedClient)
                         .equals(session.getDeviceClient())) {
                   throw new NotRefreshable();
+                }
+                // A resource withdrawn from the setting is no longer served; a different one
+                // than the access's is refused (docs/LEDGER_*.md API-305).
+                String heldResource = session.getResource();
+                if ((heldResource != null && !oauthResources.isKnown(heldResource))
+                    || (resource != null && !resource.equals(heldResource))) {
+                  throw new InvalidTargetException();
                 }
                 if (scope != null && !scope.isBlank()) {
                   Set<OAuthScope> held = OAuthScopes.parseStored(session.getScope());

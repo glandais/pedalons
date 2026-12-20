@@ -6,6 +6,7 @@ export type OauthAuthorizationRequestParams = {
   nonce?: string
   prompt?: string
   redirect_uri?: string
+  resource?: string[]
   response_mode?: string
   response_type?: string
   scope?: string

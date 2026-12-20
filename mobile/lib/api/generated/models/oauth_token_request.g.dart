@@ -15,6 +15,9 @@ _OauthTokenRequest _$OauthTokenRequestFromJson(Map<String, dynamic> json) =>
       codeVerifier: json['code_verifier'] as String?,
       refreshToken: json['refresh_token'] as String?,
       scope: json['scope'] as String?,
+      resource: (json['resource'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
     );
 
 Map<String, dynamic> _$OauthTokenRequestToJson(_OauthTokenRequest instance) =>
@@ -26,4 +29,5 @@ Map<String, dynamic> _$OauthTokenRequestToJson(_OauthTokenRequest instance) =>
       'code_verifier': instance.codeVerifier,
       'refresh_token': instance.refreshToken,
       'scope': instance.scope,
+      'resource': instance.resource,
     };

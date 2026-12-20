@@ -29,6 +29,7 @@ class OAuthRepository {
         nonce: r.nonce,
         prompt: r.prompt,
         maxAge: r.maxAge,
+        resource: r.resource == null ? null : <String>[r.resource!],
         responseMode: 'query',
       );
 
@@ -52,6 +53,7 @@ class OAuthRepository {
         state: request.state,
         scope: request.scope,
         nonce: request.nonce,
+        resource: request.resource,
         confirmed: true,
         remembered: remembered ? true : null,
       ),

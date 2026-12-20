@@ -75,4 +75,12 @@ public record OAuthAuthorizeRequest(
                     + " covers the scopes and that the return address is a plain https one, else"
                     + " OAUTH_CONSENT_REQUIRED. Absent or false: the member pressed « Autoriser »,"
                     + " and the consent is remembered.")
-        @Nullable Boolean remembered) {}
+        @Nullable Boolean remembered,
+    @Schema(
+            description =
+                "The resource (RFC 8707) the access token is for, as sent to /oauth/authorize; one"
+                    + " value at most, among the resources the server knows, else"
+                    + " OAUTH_TARGET_INVALID")
+        @Nullable
+        @Size(max = 300)
+        String resource) {}

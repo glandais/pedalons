@@ -18,6 +18,7 @@ _OAuthAuthorizeRequest _$OAuthAuthorizeRequestFromJson(
   scope: json['scope'] as String?,
   nonce: json['nonce'] as String?,
   remembered: json['remembered'] as bool?,
+  resource: json['resource'] as String?,
 );
 
 Map<String, dynamic> _$OAuthAuthorizeRequestToJson(
@@ -32,4 +33,5 @@ Map<String, dynamic> _$OAuthAuthorizeRequestToJson(
   'scope': instance.scope,
   'nonce': instance.nonce,
   'remembered': instance.remembered,
+  'resource': instance.resource,
 };

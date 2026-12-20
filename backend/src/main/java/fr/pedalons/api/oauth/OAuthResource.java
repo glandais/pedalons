@@ -10,6 +10,7 @@ import fr.pedalons.dto.oauth.OAuthTokenResponse;
 import fr.pedalons.dto.oauth.OidcUserInfoResponse;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.auth.JwtKeys;
+import fr.pedalons.service.oauth.OAuthResources;
 import fr.pedalons.service.oauth.OAuthService;
 import fr.pedalons.service.oauth.OidcDiscoveryService;
 import fr.pedalons.service.oauth.OidcUserInfoService;
@@ -31,6 +32,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.util.List;
 import java.util.Optional;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -69,7 +71,10 @@ import org.jspecify.annotations.Nullable;
             + " gives more than the member's role in each team. Some operations are never open to"
             + " an application: the account, the devices and the other applications, the"
             + " invitations and the roles, permanent deletion. prompt=none and prompt=consent are"
-            + " understood; prompt=login, any other prompt and max_age are refused in place.")
+            + " understood; prompt=login, any other prompt and max_age are refused in place."
+            + " resource (RFC 8707) is read at the authorization and the token endpoint: one value"
+            + " among the resources the server knows, else OAUTH_TARGET_INVALID or"
+            + " invalid_target; the access token's aud then names the API and that resource.")
 public class OAuthResource {
 
   private static final String AUTHORIZATION_CODE_GRANT = "authorization_code";
@@ -78,6 +83,7 @@ public class OAuthResource {
   @Inject OAuthService oauthService;
   @Inject OidcDiscoveryService discoveryService;
   @Inject OidcUserInfoService userInfoService;
+  @Inject OAuthResources oauthResources;
 
   @GET
   @Path("/authorize")
@@ -117,7 +123,8 @@ public class OAuthResource {
         responseCode = "400",
         description =
             "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED,"
-                + " OAUTH_SCOPE_INVALID or OAUTH_REQUEST_UNSUPPORTED",
+                + " OAUTH_SCOPE_INVALID, OAUTH_TARGET_INVALID (resource unknown, or sent more than"
+                + " once) or OAUTH_REQUEST_UNSUPPORTED",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
@@ -135,7 +142,8 @@ public class OAuthResource {
       @QueryParam("nonce") @Nullable String nonce,
       @QueryParam("response_mode") @Nullable String responseMode,
       @QueryParam("prompt") @Nullable String prompt,
-      @QueryParam("max_age") @Nullable String maxAge) {
+      @QueryParam("max_age") @Nullable String maxAge,
+      @QueryParam("resource") @Nullable List<String> resource) {
     return Response.ok(
             oauthService.describe(
                 new OAuthService.AuthorizationParams(
@@ -149,7 +157,8 @@ public class OAuthResource {
                     nonce,
                     responseMode,
                     prompt,
-                    maxAge)))
+                    maxAge,
+                    resource == null ? List.of() : resource)))
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
         .build();
   }
@@ -187,7 +196,8 @@ public class OAuthResource {
             "Invalid request: an unknown client_id, a redirect_uri that is not one of the"
                 + " application's registered ones, a challenge that is not S256, no explicit"
                 + " confirmation, OAUTH_SCOPE_INVALID (a scope that is present and empty or"
-                + " unknown), or OAUTH_CONSENT_REQUIRED (remembered without a consent that covers"
+                + " unknown), OAUTH_TARGET_INVALID (a resource the server does not know), or"
+                + " OAUTH_CONSENT_REQUIRED (remembered without a consent that covers"
                 + " the scopes, or towards an address that is not a plain https one)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
@@ -215,7 +225,10 @@ public class OAuthResource {
               + " user can revoke it earlier from their profile. The response always carries scope,"
               + " the scopes the access holds. A refresh may send scope, included in what the"
               + " access holds: else invalid_scope, with nothing rotated; reducing the scope is not"
-              + " supported, the token keeps the scopes of the access.")
+              + " supported, the token keeps the scopes of the access. resource (RFC 8707):"
+              + " optional, one value; the access token's aud is then [API, resource]; at the"
+              + " exchange it must be the one sent to /oauth/authorize, at the refresh the"
+              + " access's own; else invalid_target.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -223,7 +236,9 @@ public class OAuthResource {
         content = @Content(schema = @Schema(implementation = OAuthTokenResponse.class))),
     @APIResponse(
         responseCode = "400",
-        description = "invalid_request, invalid_grant, invalid_scope or unsupported_grant_type",
+        description =
+            "invalid_request, invalid_grant, invalid_scope, invalid_target or"
+                + " unsupported_grant_type",
         content = @Content(schema = @Schema(implementation = OAuthErrorResponse.class)))
   })
   public Response token(
@@ -233,9 +248,17 @@ public class OAuthResource {
       @FormParam("redirect_uri") @Nullable String redirectUri,
       @FormParam("code_verifier") @Nullable String codeVerifier,
       @FormParam("refresh_token") @Nullable String refreshToken,
-      @FormParam("scope") @Nullable String scope) {
+      @FormParam("scope") @Nullable String scope,
+      @FormParam("resource") @Nullable List<String> resource) {
     if (isBlank(grantType)) {
       return error(OAuthErrorResponse.INVALID_REQUEST, "grant_type is required");
+    }
+    // Before any code or session is read: this only reads the setting and tells nothing.
+    String target;
+    try {
+      target = oauthResources.select(resource);
+    } catch (OAuthResources.InvalidTargetException e) {
+      return invalidTarget();
     }
     Optional<OAuthTokenResponse> tokens;
     switch (grantType) {
@@ -245,7 +268,11 @@ public class OAuthResource {
               OAuthErrorResponse.INVALID_REQUEST,
               "code, client_id, redirect_uri and code_verifier are required");
         }
-        tokens = oauthService.exchangeCode(code, clientId, redirectUri, codeVerifier);
+        try {
+          tokens = oauthService.exchangeCode(code, clientId, redirectUri, codeVerifier, target);
+        } catch (OAuthService.InvalidTargetException e) {
+          return invalidTarget();
+        }
       }
       case REFRESH_TOKEN_GRANT -> {
         if (isBlank(refreshToken) || isBlank(clientId)) {
@@ -253,7 +280,9 @@ public class OAuthResource {
               OAuthErrorResponse.INVALID_REQUEST, "refresh_token and client_id are required");
         }
         try {
-          tokens = oauthService.refresh(refreshToken, clientId, scope);
+          tokens = oauthService.refresh(refreshToken, clientId, scope, target);
+        } catch (OAuthService.InvalidTargetException e) {
+          return invalidTarget();
         } catch (OAuthService.InvalidScopeException e) {
           return error(
               OAuthErrorResponse.INVALID_SCOPE,
@@ -401,6 +430,12 @@ public class OAuthResource {
 
   private static boolean isBlank(@Nullable String value) {
     return value == null || value.isBlank();
+  }
+
+  private static Response invalidTarget() {
+    return error(
+        OAuthErrorResponse.INVALID_TARGET,
+        "resource must be one of the resources this server knows");
   }
 
   private static Response error(String error, String description) {

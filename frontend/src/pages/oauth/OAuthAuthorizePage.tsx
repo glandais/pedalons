@@ -79,6 +79,7 @@ function OAuthAuthorizeFlow() {
             response_mode: request.responseMode,
             prompt: request.prompt,
             max_age: request.maxAge,
+            resource: request.resource === undefined ? undefined : [request.resource],
           }
         : undefined,
     [request]
@@ -137,6 +138,7 @@ function OAuthAuthorizeFlow() {
       state: request.state,
       scope: request.scope,
       nonce: request.nonce,
+      resource: request.resource,
       confirmed: true,
       ...(remembered ? { remembered: true } : {}),
     }
@@ -201,6 +203,12 @@ function OAuthAuthorizeFlow() {
       t('oauth.errors.scopeInvalidTitle'),
       t('oauth.errors.scopeInvalid', { appName })
     )
+  const targetInvalid = () =>
+    failureCard(
+      'oauth-target-invalid',
+      t('oauth.errors.targetInvalidTitle'),
+      t('oauth.errors.targetInvalid', { appName })
+    )
   const requestUnsupported = () =>
     failureCard(
       'oauth-request-unsupported',
@@ -231,6 +239,7 @@ function OAuthAuthorizeFlow() {
     if (code === ErrorCode.OAUTH_CLIENT_UNKNOWN) return unknownClient()
     if (code === ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED) return unregisteredRedirect()
     if (code === ErrorCode.OAUTH_SCOPE_INVALID) return scopeInvalid()
+    if (code === ErrorCode.OAUTH_TARGET_INVALID) return targetInvalid()
     if (code === ErrorCode.OAUTH_REQUEST_UNSUPPORTED) return requestUnsupported()
     const status = apiErrorStatus(description.error)
     if (status === 400) return invalid()
