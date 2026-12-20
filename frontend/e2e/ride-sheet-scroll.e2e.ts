@@ -751,7 +751,7 @@ test.describe('scroll: the base screen to the sheet', () => {
         'draft: rename group 3 (autosave, footer states)',
         { acted: g2name, still: true },
         async () => {
-          await g2name.fill(unique('Renommé'))
+          await g2name.fill('Renommé')
           await expect(footer).toContainText('attente')
           await expect(footer).toContainText('Enregistré à', { timeout: 20_000 })
         }
@@ -940,8 +940,10 @@ test.describe('scroll: the edit page', () => {
         },
         () => edit3.click()
       )
+      // Short fixed names, not unique(): the bar above repeats the name as it is typed, and a generated
+      // one wraps there on a phone, or not, by the width of its letters — the page then moves by a line.
       await rec.step('type in « Nom du groupe »', { acted: fields3, still: true }, () =>
-        fields3.fill(unique('Delta renommé'))
+        fields3.fill('Delta renommé')
       )
       await doneStep(rec, 3, '« Terminé »')
 
@@ -999,7 +1001,7 @@ test.describe('scroll: the edit page', () => {
       )
       const newName = page.locator('#sheet-group-5-name')
       await rec.step('name the new group', { acted: newName, still: true }, () =>
-        newName.fill(unique('Foxtrot'))
+        newName.fill('Foxtrot')
       )
       await doneStep(rec, 5, '« Terminé » on the new group')
 
