@@ -62,6 +62,11 @@ services:
       PEDALONS_ANDROID_BETA_EVERY: 2s
       PEDALONS_FEEDBACK_ERRORS_MAX_NEW_ISSUES_PER_DAY: "1000"
       PEDALONS_FEEDBACK_VISITOR_ERRORS_MAX_NEW_ISSUES_PER_DAY: "1000"
+      # The MCP server tried by hand beside this stack (`pedalons-mcp serve` on port 8195, ledger
+      # MCP-2): the resource a token may name besides the API (API-305), and clients named by a
+      # metadata document (API-306). Both are off in production until OPS-93.
+      PEDALONS_OAUTH_RESOURCES: http://localhost:8195/mcp
+      PEDALONS_OAUTH_CLIENT_METADATA_ENABLED: "true"
       # Small map thumbnails, drawn about fifteen times faster: no test looks at their pixels
       # (docs/LEDGER_*.md API-266). scripts/recette.sh, where people do, asks for production's size.
       STATIC_MAP_SIZE: ${E2E_STATIC_MAP_SIZE:-128}

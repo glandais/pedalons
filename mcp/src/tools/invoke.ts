@@ -65,7 +65,34 @@ export function buildBody(tool: ToolDefinition, args: Record<string, unknown>): 
   if (tool.bodyKey) return JSON.stringify(values[tool.bodyKey])
   const body: Record<string, unknown> = {}
   for (const name of tool.bodyParams) if (values[name] !== undefined) body[name] = values[name]
+  refuseInstants(body)
   return JSON.stringify(body)
+}
+
+const WALL_TIME_KEYS = new Set(['dateTime', 'endDateTime', 'publishAt', 'dateTimes'])
+const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i
+
+/**
+ * The API reads the dates of a body as wall times in the team's zone and answers a bare 400 to an
+ * instant, while the read tools return instants (`2026-12-21T08:00:00Z` with a `timezone` beside):
+ * sending back what was read is the natural mistake, so it is named here instead of by the API.
+ */
+function refuseInstants(value: unknown, key?: string): void {
+  if (Array.isArray(value)) {
+    for (const item of value) refuseInstants(item, key)
+  } else if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) refuseInstants(v, k)
+  } else if (
+    typeof value === 'string' &&
+    key &&
+    WALL_TIME_KEYS.has(key) &&
+    HAS_OFFSET.test(value)
+  ) {
+    throw new InvalidArgument(
+      `${key} must be a wall time in the team's zone, without Z or offset (2026-12-21T09:00:00). ` +
+        'The read tools return UTC instants with a timezone field: convert to that zone first.'
+    )
+  }
 }
 
 async function send(

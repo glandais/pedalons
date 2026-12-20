@@ -124,6 +124,34 @@ describe('invokeTool', () => {
     env.fake.nextApi = new Response('boom', { status: 502 })
     const down = await invokeTool(tool('get_ride'), { teamSlug: 't', rideSlug: 's' }, ctx)
     expect(down.text).toBe('Pedalons is unreachable, retry later.')
+    env.fake.nextApi = new Response(JSON.stringify({ code: 'GENERATOR_UNAVAILABLE' }), {
+      status: 503,
+    })
+    const part = await invokeTool(tool('get_ride'), { teamSlug: 't', rideSlug: 's' }, ctx)
+    expect(part.text).toBe(
+      'Pedalons cannot do this right now: HTTP 503 GENERATOR_UNAVAILABLE. Retry later.'
+    )
+    env.fake.nextApi = new Response('', { status: 400 })
+    const unread = await invokeTool(tool('get_ride'), { teamSlug: 't', rideSlug: 's' }, ctx)
+    expect(unread.text).toContain('could not read the request')
+  })
+
+  it('refuses an instant where the API reads a wall time, before any call', async () => {
+    const calls = env.fake.calls.length
+    const media = { markdown: 'x', assets: { images: [], attachments: [] } }
+    const post = { teamSlug: 't', name: 'n', media, status: 'DRAFT', visibility: 'TEAM' }
+    for (const dateTime of ['2026-12-21T08:00:00Z', '2026-12-21T09:00:00+01:00']) {
+      const result = await invokeTool(tool('create_post'), { ...post, dateTime }, ctx)
+      expect(result.isError).toBe(true)
+      expect(result.text).toContain('wall time')
+    }
+    expect(env.fake.calls.length).toBe(calls)
+    const fine = await invokeTool(
+      tool('create_post'),
+      { ...post, dateTime: '2026-12-21T09:00:00' },
+      ctx
+    )
+    expect(fine.text).not.toContain('wall time')
   })
 
   it('names the scope of a 403 insufficient_scope', async () => {

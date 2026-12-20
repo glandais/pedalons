@@ -75,9 +75,18 @@ export function describeFailure(f: ApiFailure, mode: 'stdio' | 'http' = 'stdio')
         .pop() ?? f.neededScope
     return `This call needs the "${needed}" scope. Run \`npx @glandais/pedalons-mcp login --scope ${needed}\`.`
   }
-  if (f.status >= 500 || f.status === 0) return 'Pedalons is unreachable, retry later.'
+  if (f.status >= 500 || f.status === 0) {
+    // A 503 with a code is a part of Pedalons that is down (the route generator), not the whole API.
+    return f.code
+      ? `Pedalons cannot do this right now: HTTP ${f.status} ${f.code}. Retry later.`
+      : 'Pedalons is unreachable, retry later.'
+  }
   const parts = [`Pedalons API refused the call: HTTP ${f.status}${f.code ? ` ${f.code}` : ''}.`]
-  const hint = (f.code && HINTS[f.code]) || undefined
+  const hint =
+    (f.code && HINTS[f.code]) ||
+    (f.status === 400 && !f.code && !f.details
+      ? 'The API could not read the request: check the shape and the types of the arguments against the tool schema.'
+      : undefined)
   if (hint) parts.push(hint)
   if (f.details) parts.push(`Details: ${f.details}.`)
   if (f.status === 429 || (f.code && /RATE_LIMITED|QUOTA/.test(f.code))) {

@@ -13,8 +13,9 @@ import {
   useRevokeAdminUnregisteredOAuthClient,
 } from '@/api/endpoints/admin-oauth-applications/admin-oauth-applications'
 import type { AdminUnregisteredOAuthClientDto } from '@/api/dto'
+import { ADMIN_UNREGISTERED_PAGE_SIZE } from './adminOAuthClientsData'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = ADMIN_UNREGISTERED_PAGE_SIZE
 
 /**
  * The OAuth applications that are in no table: the built-in « Pédalons MCP » client and, later,
