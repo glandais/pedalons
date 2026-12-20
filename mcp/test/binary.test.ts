@@ -4,6 +4,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import { SkillsClient } from '@modelcontextprotocol/client/ext/skills'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/generated/tools.js'
@@ -85,6 +86,9 @@ describe.skipIf(!existsSync(bin))('dist/cli.js', () => {
       arguments: { teamSlug: 't', rideSlug: 'dimanche' },
     })
     expect(result.isError).toBeFalsy()
+    const stdioSkills = new SkillsClient(client)
+    expect(stdioSkills.supported).toBe(true)
+    expect((await stdioSkills.list()).skills).toHaveLength(6)
     await client.close()
 
     const status = spawn('node', [bin, 'status'], { env: env() })
@@ -138,6 +142,10 @@ describe.skipIf(!existsSync(bin))('dist/cli.js', () => {
         arguments: { teamSlug: 't', rideSlug: 'dimanche' },
       })
       expect(result.isError).toBeFalsy()
+      const httpSkills = new SkillsClient(client)
+      expect((await httpSkills.list()).skills.map((s) => s.frontmatter.name)).toContain(
+        'ma-semaine'
+      )
       await client.close()
 
       const closed = new Promise<number | null>((resolve) => child.on('close', resolve))

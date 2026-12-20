@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { TOOLS } from './generated/tools.js'
+import type { SkillCatalog } from './skills.js'
 import { VERSION } from './version.js'
 import { invokeTool, type InvokeContext } from './tools/invoke.js'
 import { allows, challengeFor } from './tools/scopes.js'
@@ -14,6 +15,8 @@ export interface ServerOptions {
    */
   grantedScope?: string
   tools?: readonly ToolDefinition[]
+  /** Served by the io.modelcontextprotocol/skills extension; skills ask for no scope. */
+  skills?: SkillCatalog
 }
 
 /** The tools a granted scope covers (the ladder is closed upwards). */
@@ -27,7 +30,10 @@ export function toolsFor(
 }
 
 export function createServer(options: ServerOptions): McpServer {
-  const server = new McpServer({ name: 'pedalons', title: 'Pedalons', version: VERSION })
+  const server = new McpServer(
+    { name: 'pedalons', title: 'Pedalons', version: VERSION },
+    options.skills ? { extensions: [options.skills] } : undefined
+  )
   for (const tool of toolsFor(options.grantedScope, options.tools)) {
     server.registerTool(
       tool.name,

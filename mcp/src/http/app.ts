@@ -2,6 +2,7 @@ import { createMcpHandler, type McpHttpHandler } from '@modelcontextprotocol/ser
 import type { ServeConfig } from '../config.js'
 import type { Logger } from '../log.js'
 import { createServer } from '../server.js'
+import type { SkillCatalog } from '../skills.js'
 import type { ToolDefinition } from '../tools/types.js'
 import { unauthorized } from './challenge.js'
 import { TokenRefused, TokenVerifier, VerifierUnavailable } from './verifier.js'
@@ -73,7 +74,8 @@ export function createApp(
   config: ServeConfig,
   log: Logger,
   verifier: TokenVerifier,
-  tools?: readonly ToolDefinition[]
+  tools?: readonly ToolDefinition[],
+  skills?: SkillCatalog
 ): App {
   const resource = new URL(config.resource)
   const mcpPath = resource.pathname
@@ -113,6 +115,7 @@ export function createApp(
       const token = authInfo!.token
       return createServer({
         tools,
+        skills,
         invoke: {
           baseUrl: config.apiUrl,
           tokens: {

@@ -1,0 +1,33 @@
+---
+name: organiser-une-sortie
+description: Plan a team ride in Pedalons - start from a ride template or a recent ride, set the groups, give each group a route, save a draft, then publish only when the person agrees. Use when someone asks to organise, schedule or create a ride.
+---
+
+# Organise a ride
+
+Needs the `content` scope. If `create_ride` is missing or answers "insufficient scope", tell the person to
+sign in again with `npx @glandais/pedalons-mcp login --scope content` (or to reconnect the server, over HTTP).
+
+1. Find the team with `list_teams`. Never guess a `teamSlug`; if the person belongs to several teams, ask which.
+2. Pick a starting point. Prefer a ride template: `list_ride_templates`, then `get_ride_template` for its groups and
+   times. Otherwise copy a recent ride: `list_team_publications` with `when=PAST`, then `get_ride`.
+3. Ask for what is missing: date and time, name, meeting point (`list_team_places` gives `startPlaceId`), and the
+   groups (name, average speed, maximum number of participants).
+4. Give each group a route. Look in the team first with `search_team_routes` (distance, elevation, surface bounds, or
+   a point with `nearLat`, `nearLon`, `nearRadius`) and check the candidate with `get_route` or `get_route_climbs`.
+   Use the `slug` it returns as the group's `routeSlug`. If nothing fits, follow the skill `trouver-un-parcours`.
+5. Show the person the plan in a few lines (name, date, each group with its route and distance) and ask for
+   agreement before writing.
+6. Save it with `create_ride` and `status=DRAFT`. A draft warns nobody. Read it back with `get_ride`.
+7. Publish with `set_ride_status` only when the person explicitly asks for it: the team is then informed.
+   To announce it in writing, follow the skill `annoncer-une-sortie`.
+
+Rules
+
+- Never invent a slug, a group id or a place id: take them from the tools above.
+- A group's `leader` is often null. That is normal: show nothing, never replace it by the ride's creator.
+- To change an existing ride: `get_ride`, change only what was asked, then `update_ride` with the whole ride and
+  the `version` read as `expectedVersion`. A group left out of the body is removed with its participants.
+  On a version conflict, read the ride again and redo the change.
+- Cancelling (`set_ride_status` to `CANCELLED`) warns everybody who signed up: do it only on an explicit request.
+- Several dates from one template: use the skill `programme-de-sorties`.

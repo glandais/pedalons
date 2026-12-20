@@ -7,6 +7,7 @@ import { ConfigError, loadConfig, loadServeConfig } from './config.js'
 import { startServer } from './http/serve.js'
 import { createLogger } from './log.js'
 import { createServer } from './server.js'
+import { loadPedalonsSkills } from './skills.js'
 import { allows, isLadderScope } from './tools/scopes.js'
 import { VERSION } from './version.js'
 
@@ -129,9 +130,11 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
       `Signed in with "${stored}", but --scope ${scope} was asked: run \`pedalons-mcp login --scope ${scope}\`.`
     )
   }
+  const skills = await loadPedalonsSkills()
   serveStdio(() =>
     createServer({
       grantedScope: granted,
+      skills,
       invoke: {
         baseUrl: config.url,
         tokens,

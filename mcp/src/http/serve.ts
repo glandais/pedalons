@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http'
 import { toNodeHandler } from '@modelcontextprotocol/node'
 import type { ServeConfig } from '../config.js'
 import type { Logger } from '../log.js'
+import { loadPedalonsSkills } from '../skills.js'
 import { createApp, type App } from './app.js'
 import { TokenVerifier } from './verifier.js'
 
@@ -23,7 +24,7 @@ export async function startServer(config: ServeConfig, log: Logger): Promise<Ser
   await verifier
     .init()
     .catch((error: Error) => log.error('discovery-failed', { message: error.message }))
-  const app = createApp(config, log, verifier)
+  const app = createApp(config, log, verifier, undefined, await loadPedalonsSkills())
   const handler = toNodeHandler(
     { fetch: (request) => app.fetch(request) },
     {
