@@ -290,7 +290,19 @@ test('signing out everywhere sends the open page back to the sign-in at once', a
 
   await apiPost(rider, '/api/auth/logout-all')
 
-  // The page's next request is refused, its refresh too: it lands on the sign-in.
-  await page.goto('/profil')
+  // Without a reload, the page still holds the access token it had in memory: a client-side
+  // navigation sends it, the API refuses it at once (401), the refresh is refused too, and the
+  // page lands on the sign-in. A page.goto would go through the revoked cookie instead.
+  const refusedToken = page.waitForResponse(
+    (r) =>
+      r.url().includes('/api/') &&
+      r.status() === 401 &&
+      !!r.request().headers()['authorization']?.startsWith('Bearer ')
+  )
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/profil')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await refusedToken
   await expect(page).toHaveURL(/\/(connexion|login)/)
 })
