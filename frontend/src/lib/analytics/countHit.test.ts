@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryRouter, generatePath, matchRoutes, type RouteObject } from 'react-router-dom'
 import { QueryClient } from '@tanstack/react-query'
+import type { ConfigDto } from '@/api/dto'
+import { seedAppConfig } from '@/config/appConfig'
 import { buildRoutes } from '@/config/RouteGenerator'
 import { routesConfig } from '@/config/routes.config'
 import { LOCALES } from '@/config/paths'
@@ -23,6 +25,9 @@ function sentinel(name: string): string {
   if (name === 'rideSlug') return 'sortie-secrete'
   return `secret-${name.toLowerCase()}`
 }
+
+// Every page, the help page of the MCP server too: it exists only where that server runs (MCP-5).
+seedAppConfig({ mcpUrl: 'https://mcp.example.test/mcp' } as ConfigDto)
 
 /** The app's real route table, matched the way the data router matches a location. */
 const routes = buildRoutes(new QueryClient())
