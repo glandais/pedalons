@@ -184,6 +184,31 @@ class ClientMetadataDocumentsTest {
     assertEquals(List.of("https://client.example.org/cb"), metadata.redirectUris());
   }
 
+  /**
+   * The document ChatGPT serves (read on 2026-12-20, its id and redirect swapped for the test's): it
+   * prefers private_key_jwt, lists `none` beside it, and carries keys and a grant of its own.
+   * Accepted as a public client; its keys are never fetched.
+   */
+  @Test
+  void aClientThatAlsoWorksWithoutAuthentication_isRead() {
+    bodies.put(
+        ID,
+        doc(
+            ID,
+            "\"client_uri\":\"https://client.example.org/\",\"client_name\":\"ChatGPT\","
+                + "\"client_ip_ranges_uri\":\"https://client.example.org/ranges.json\","
+                + "\"logo_uri\":\"https://client.example.org/logo.png\","
+                + "\"token_endpoint_auth_method\":\"private_key_jwt\","
+                + "\"token_endpoint_auth_methods_supported\":[\"none\",\"private_key_jwt\"],"
+                + "\"grant_types\":[\"authorization_code\",\"refresh_token\","
+                + "\"urn:ietf:params:oauth:grant-type:jwt-bearer\"],\"response_types\":[\"code\"],"
+                + "\"token_endpoint_auth_signing_alg\":\"RS256\","
+                + "\"jwks_uri\":\"https://client.example.org/jwks.json\""));
+    var metadata = documents.resolve(ID, 1L, 1L).orElseThrow();
+    assertEquals("ChatGPT", metadata.name());
+    assertEquals(List.of("https://client.example.org/cb"), metadata.redirectUris());
+  }
+
   @Test
   void aMissingName_isTheHost() {
     bodies.put(ID, doc(ID, ""));
@@ -236,10 +261,17 @@ class ClientMetadataDocumentsTest {
             "{\"client_id\":\"" + ID + "\",\"redirect_uris\":[\"javascript:alert(1)\"]}",
             doc(ID, "\"client_secret\":\"s\""),
             doc(ID, "\"token_endpoint_auth_method\":\"client_secret_basic\""),
-            doc(ID, "\"jwks_uri\":\"https://client.example.org/jwks\""),
-            doc(ID, "\"jwks\":{\"keys\":[]}"),
+            // a client that can only authenticate: never run as a public one
+            doc(ID, "\"token_endpoint_auth_method\":\"private_key_jwt\""),
+            doc(
+                ID,
+                "\"token_endpoint_auth_method\":\"private_key_jwt\","
+                    + "\"token_endpoint_auth_methods_supported\":[\"private_key_jwt\"]"),
+            doc(
+                ID,
+                "\"token_endpoint_auth_method\":\"private_key_jwt\","
+                    + "\"token_endpoint_auth_methods_supported\":\"none\""),
             doc(ID, "\"grant_types\":[\"refresh_token\"]"),
-            doc(ID, "\"grant_types\":[\"authorization_code\",\"implicit\"]"),
             doc(ID, "\"response_types\":[\"code\",\"token\"]"),
             doc(ID, "\"client_name\":\"Pedalons Assistant\""),
             doc(ID, "\"client_name\":\"Pédalons officiel\""),

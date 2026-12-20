@@ -375,22 +375,30 @@ public class ClientMetadataDocuments {
       }
       redirects.add(uri);
     }
+    // Every client is public here: PKCE is the proof, nothing authenticates at the token endpoint.
+    // A document is accepted when the client can work that way: no method named, `none`, or a
+    // preferred method of its own beside a `token_endpoint_auth_methods_supported` that lists
+    // `none`
+    // (ChatGPT prefers private_key_jwt and says it also works without). A client that can only
+    // authenticate is refused rather than silently run as a public one (API-306).
     JsonNode method = root.get("token_endpoint_auth_method");
     if (method != null && !(method.isString() && method.asString().equals("none"))) {
-      throw new Failure("token_endpoint_auth_method is not none");
-    }
-    for (String forbidden : List.of("client_secret", "jwks", "jwks_uri")) {
-      if (root.has(forbidden)) {
-        throw new Failure(forbidden + " present");
+      JsonNode supported = root.get("token_endpoint_auth_methods_supported");
+      if (supported == null
+          || !strings(supported, "token_endpoint_auth_methods_supported").contains("none")) {
+        throw new Failure("token_endpoint_auth_method is not none");
       }
     }
+    // A secret has no place in a public document. Keys (jwks, jwks_uri) may be there for the
+    // client's other method: they are never read, nothing is fetched from them.
+    if (root.has("client_secret")) {
+      throw new Failure("client_secret present");
+    }
+    // The grants the client may use elsewhere do not matter: the token endpoint serves
+    // authorization_code and refresh_token, and nothing else.
     JsonNode grants = root.get("grant_types");
-    if (grants != null) {
-      Set<String> values = strings(grants, "grant_types");
-      if (!values.contains("authorization_code")
-          || !Set.of("authorization_code", "refresh_token").containsAll(values)) {
-        throw new Failure("grant_types not acceptable");
-      }
+    if (grants != null && !strings(grants, "grant_types").contains("authorization_code")) {
+      throw new Failure("grant_types without authorization_code");
     }
     JsonNode responses = root.get("response_types");
     if (responses != null && !strings(responses, "response_types").equals(Set.of("code"))) {
