@@ -7,7 +7,7 @@ kind: externe
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -33,3 +33,7 @@ validation. Attendu :
   canonique vers la sortie ou le parcours pour ces sous-pages, serait une décision à part.
 
 Le 404 d'`auth.pedalons.fr` est traité à part (`OPS-47`). Taille : XS (surtout de l'attente).
+
+Relu le 2026-12-20 : `https://www.pedalons.fr/robots.txt` porte toujours les `Allow` d'images et la ligne
+`Sitemap` (`https://www.pedalons.fr/sitemap.xml`), et `/api/version` répond toujours `X-Robots-Tag: noindex`. Le
+rapport de la Search Console n'est pas lisible depuis ici : l'issue des validations reste à relever à la main.

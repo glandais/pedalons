@@ -7,7 +7,7 @@ kind: externe
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-12
+verified: 2026-12-20
 ---
 
 ## Livré
@@ -20,3 +20,5 @@ Le marquer « Set as default » dans claude.ai (page Artifacts, menu Claude Desi
 
 Republier l'artefact depuis `docs/design-system/` : `tokens.json` y porte la pile de police servie depuis `WEB-170`
 (`Inter, system-ui, sans-serif`), l'artefact garde l'ancienne.
+
+Relu le 2026-12-20 : `docs/design-system/` a bougé depuis (dernier commit `3086ef8ac`, couche « Cols et montées », WEB-339) sans republication constatée ; `frontend/src/lib/theme.ts` porte toujours la pile `Inter, system-ui, sans-serif` (WEB-170). L'artefact en ligne n'a pas été relu, et le réglage « Set as default » ne se constate pas depuis le dépôt. Reste à faire inchangé.

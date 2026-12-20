@@ -6,7 +6,7 @@ kind: externe
 priority: P3
 e2e: none
 recette: prod:todo
-verified: 2026-12-19
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -27,3 +27,8 @@ chiffre que le VXLAN entre nœuds (inférence de la documentation Docker, non v�
 `ORD_ALLOWED_NAMESPACES=["…","…"]` dans `~/shared/.env`, `scripts/deploy.sh --shared`, puis vérifier qu'un dépôt
 forcé de chaque environnement passe encore. Risque restant : un conteneur du réseau peut encore générer au curseur 1
 (le seul sans surcouche), borné par la file du moteur.
+
+**Relu le 2026-12-20** : le code est tel que décrit (`docker-compose.shared.yml` passe `ORD_ALLOWED_NAMESPACES`, défaut
+`[]`). **En production, l'opération n'est pas faite** : le service `pedalons-shared_osm-route-details` porte
+`ORD_GENERATOR__STORAGE__ALLOWED_NAMESPACES=[]` (lecture seule de `docker service inspect`), donc aucune liste de clés
+admises ; le moteur tourne en 1.19.0. Staging et production partagent ce moteur : la liste doit nommer les deux `ns8`.

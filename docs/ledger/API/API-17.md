@@ -7,10 +7,12 @@ kind: decision
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-20
 ---
 
 ## Reste à faire
+
+*Relu le 20 décembre 2026 : aucun `format=polyline` sur la géométrie des parcours (seuls les DTO du générateur et de la retouche portent une polyline6), aucune mesure faite ; texte inchangé.*
 
 | ID | Manque | Écrans | Dégradation actuelle |
 |---|---|---|---|

@@ -6,7 +6,7 @@ kind: code
 priority: P3
 e2e: none
 recette: garmin:todo
-verified: 2026-12-15
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -47,3 +47,5 @@ avec gigue, après `SLOW_DOWN`, longue pause) et la section « Polling pace » d
 `DeviceOAuthFlowTest` (de bout en bout, le temps simulé en déplaçant `nextPollAt`) ; l'aide e2e
 `pollError` (`frontend/e2e/support/device.ts`) garde le rythme d'un appareil honnête. Tests backend
 à lancer par l'utilisateur.
+
+Relu le 2026-12-20 : `garmin-app/source/ApiClient.mc` et `PedalonsApp.mc` ne connaissent toujours pas `SLOW_DOWN` ; `PedalonsApp.mc` borne l'intervalle à 5 s au minimum (`pollInterval < 5000`), ce qui couvre le cas d'un `interval` à 0. Les journaux de production n'ont pas été lus (rien de constaté sur « Device code polled too fast »). Inchangé.

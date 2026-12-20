@@ -7,10 +7,12 @@ group: "Cache, fraîcheur et images — quatre briques indépendantes"
 kind: code
 priority: P3
 e2e: web:todo
-verified: 2026-11-29
+verified: 2026-12-20
 ---
 
 ## Reste à faire
+
+Relu le 2026-12-20 : toujours vrai, aucun endpoint `map/features` dans le backend.
 
 ### `API-26` Carte multi-entités `GET /api/map/features` (M)
 

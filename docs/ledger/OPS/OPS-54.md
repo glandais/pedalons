@@ -7,7 +7,7 @@ kind: decision
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-19
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -27,3 +27,9 @@ identifiant l'image publique `ghcr.io/glandais/static-map` avant de déployer et
 convergence. Laisse `AUD-1` dehors. Étude, découpage et décisions :
 [`2026-10-25-public-registry.md`](../../plans/2026-10-25-public-registry.md). Taille : M (deux à
 trois jours).
+
+Relu le 2026-12-20 : toujours rien de décidé ni d'entamé. Aucun workflow `images.yml` dans `.github/workflows/`
+(`ci.yml`, `codeql.yml`, `e2e.yml`, `karoo-release.yml`, `mcp-release.yml`, `mobile-release.yml`, `patrol.yml`), et en
+production les images applicatives sont toujours locales à l'hôte, taguées `pedalons-backend:pedalons-prod-dbe55dcdf8ef`
+(seules les images tierces, dont `ghcr.io/glandais/static-map:1.1.1`, viennent d'un registry). Le plan
+`2026-10-25-public-registry.md` existe toujours.

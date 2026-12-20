@@ -5,7 +5,7 @@ status: open
 size: "S"
 kind: decision
 priority: P3
-verified: 2026-12-16
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -17,3 +17,8 @@ l'aide (`webhook`, `data-account`) et la politique de confidentialité le disent
 de commentaire, sur le site comme dans l'application. Une mention demanderait un indicateur dans
 `TeamDetailDto` (l'équipe a un webhook des commentaires actif). À décider : mention sous le champ,
 ou l'aide suffit.
+
+Relu le 2026-12-20 : toujours ouvert. `TeamDetailDto` n'a pas d'indicateur de webhook des commentaires (seul
+`TeamDashboardAdminDto.commentWebhook` existe, pour les administrateurs), et rien n'a été ajouté sous le champ de
+commentaire du site ni de l'application. En production aucune équipe n'a de webhook des commentaires (table vide) :
+la question ne se pose pas encore en pratique, ce qui peut peser dans la décision.

@@ -6,16 +6,17 @@ kind: recette
 priority: P3
 e2e: mobile:green
 recette: prod:todo
-verified: 2026-12-16
+verified: 2026-12-20
 ---
 
 ## Reste à faire
 
 `NOTIF-1` **Recette du webhook d'équipe** contre un vrai Slack, un vrai Discord et un vrai
 Mattermost (bouton « Envoyer un test ») — vérifier au passage qu'un `@channel` dans un nom de
-sortie ne notifie personne sur Mattermost. Peu pressant : aucune équipe n'a de webhook, ni en
-production ni en staging (`team_webhooks` et `team_webhook_deliveries` vides au
-16 novembre 2026).
+sortie ne notifie personne sur Mattermost. Peu pressant : en production, au 20 décembre 2026
+(`SELECT count(*)` en lecture seule), `team_webhooks` compte 1 ligne — le webhook Mattermost de
+recette ci-dessous — et `team_webhook_deliveries` 9 ; aucune équipe réelle n'en a. Au 16 novembre 2026,
+les deux tables étaient vides.
 
 Mattermost en production, 16 décembre 2026 : webhook entrant (pas de compte bot ni de jeton,
 contrairement à biketeam qui postait par `/api/v4/posts`) créé sur un canal privé de recette,

@@ -5,7 +5,7 @@ status: open
 kind: code
 priority: P3
 e2e: web:todo
-verified: 2026-11-29
+verified: 2026-12-20
 ---
 
 ## Reste à faire

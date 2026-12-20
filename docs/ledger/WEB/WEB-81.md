@@ -8,7 +8,7 @@ kind: decision
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-16
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -23,7 +23,7 @@ distances désigne plusieurs traces à la fois. L'app, relue le 2026-12-16, n'a 
 son profil et son réticule passent par `PolylineIndex`, qui enchaîne les traces. Les km écrits
 d'une montée sont justes sur les deux clients depuis `MOB-265` ; l'axe du profil du site, son
 survol et le zoom sur une montée restent à trancher ici. Non reproduit sur un vrai
-fichier, et aucun cas en prod : 0 parcours à plus d'une trace sur 5 527 au 16 octobre 2026.
+fichier, et aucun cas en prod : 0 parcours à plus d'une trace sur 5 527 au 16 octobre 2026, et 0 sur 4 041 parcours ayant une trace le 2026-12-20 (lecture seule de `gpx_tracks` en production). `ElevationChart.tsx` aplatit toujours les traces (`flatMap`) sans décalage.
 L'import d'un fichier à plusieurs `<trk>` reste possible (`tracksAsPaths`). À trancher :
 enchaîner côté client comme `RouteSampleLookup`, côté API (contrat), ou fusionner les traces
 à l'import comme le fait déjà `GpxTrackMerger` (`API-112`) pour une fusion explicite.

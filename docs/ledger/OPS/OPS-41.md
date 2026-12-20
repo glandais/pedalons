@@ -8,7 +8,7 @@ kind: recette
 priority: P3
 e2e: none
 recette: prod:todo
-verified: 2026-12-19
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -35,6 +35,12 @@ L'en-tête du plan a été mis à jour et le plan archivé le 2026-12-19, avant 
 qui en reste est ici. Relu contre le dépôt le 2026-12-19 : rien de l'étape 6 n'est encore consigné
 dans `OPERATIONS.md` (sa section « Web analytics (GoatCounter) » ne décrit que les procédures).
 Taille : S, surtout manuel sur l'hôte.
+
+Constaté en production le 2026-12-20 (lecture seule) : `pedalons-prod_goatcounter` à 1/1, `/api/config` sert
+`analytics.countPath = /count`, la base `goatcounter` a `hits` vide et `store` vide, `hit_counts` à 5 822 lignes (dernière
+heure comptée : 2026-12-20 22:00), le Caddyfile de l'hôte porte un seul `log_skip` pour deux `@count` (donc pas dans
+chaque bloc, à vérifier bloc par bloc comme prévu). `OPERATIONS.md` ne consigne toujours aucune des vérifications de
+l'étape 6 : le reste à faire ci-dessus est inchangé.
 
 ## Livré
 

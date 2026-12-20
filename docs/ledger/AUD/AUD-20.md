@@ -6,7 +6,7 @@ kind: code
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -14,3 +14,5 @@ verified: 2026-11-29
 | ID | Thème | Audit | Gravité | Constat |
 |---|---|---|---|---|
 | `AUD-20` | Mobile | M11 | Important | Lints Flutter par défaut seulement (`analysis_options.yaml`) |
+
+Relu le 2026-12-20 : `mobile/analysis_options.yaml` n'inclut toujours que `package:flutter_lints/flutter.yaml`, sans règle ajoutée. Inchangé.

@@ -7,7 +7,7 @@ kind: externe
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -25,3 +25,8 @@ répertoires sont toujours là — `ign-lidar-hd-mnt` et `ign-lidar-hd-mns` à 8
 `mapterhorn` à 301 Mo dans `~/prod/data/cache`, les mêmes dans `~/staging/data/cache`. **Reste** :
 les supprimer à la main (commande de « The DEM tiles left on disk », `docs/OPERATIONS.md`), puis
 passer l'entrée à `out`. Taille : XS à S.
+
+Relu le 2026-12-20 : rien n'a changé. En production, `~/prod/data/cache` pèse encore `ign-lidar-hd-mnt` 8,8 Go,
+`ign-lidar-hd-mns` 8,8 Go et `mapterhorn` 301 Mo (plus deux répertoires de 30 Mo, `637ca091` et `b675d2ae`) ; en
+staging, 489 Mo, 489 Mo et 566 Mo. Le disque de l'hôte est à 62 % (337 Go libres) : aucune urgence. Le reste est la
+suppression à la main, puis le passage de l'entrée à `out`.

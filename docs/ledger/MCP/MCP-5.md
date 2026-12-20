@@ -39,3 +39,4 @@ Décisions à ne pas défaire : la page ne décrit que ce qui existe (le paquet 
 
 - **Le paquet local dans la page d'aide** : une section sur `npx @glandais/pedalons-mcp` (Node 22, `login --scope`, `logout`, le client intégré « Pédalons MCP ») ; le texte écrit d'abord se retrouve par `git show 74d11fae8:frontend/src/pages/help/unpublished/ai-assistants.fr.md`.
 - Le build Docker n'a pas de CI.
+- Constaté le 2026-12-20 : le service `mcp` tourne en production et en staging (même commit que le backend), `GET /api/config` rend `mcpUrl`, la page d'aide `/aide/assistants-ia` répond, et le registre npm sert `0.1.3`, égal à `mcp/package.json`. Les deux points ci-dessus sont encore vrais (aucune occurrence de `npx` dans la page d'aide, aucun workflow de build de l'image `mcp`).

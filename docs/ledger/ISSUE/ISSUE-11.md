@@ -7,7 +7,7 @@ kind: decision
 priority: P3
 e2e: mobile:green
 recette: android:done ios:done
-verified: 2026-12-12
+verified: 2026-12-20
 ---
 
 ## Livré
@@ -57,3 +57,5 @@ un compte »), le réglage des rapports automatiques se coupe et se rallume ; st
 dépôt de retours avec les labels `bug`, `feedback`, `android`, `staging.pedalons.fr`, `visitor`, le corps sans
 modèle ni équipe (« Membre : Sans session »). Vu en passant : en mode « Créer un compte », le titre de la page reste
 « Connexion ».
+
+Relu le 2026-12-20 : le code livré est toujours en place (`FeedbackService`, `VisitorRedactor`, `mobile/lib/core/logging/visitor_context.dart` ; contrat servi en production 21.25.0, au-delà de 19.0.1). Les deux points de « Reste à faire » relèvent d'une relecture ou d'une décision, rien à constater dans le code ; inchangé.

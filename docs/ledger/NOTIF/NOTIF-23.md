@@ -7,7 +7,7 @@ kind: recette
 priority: P3
 e2e: web:green
 recette: browser:done android:done prod:todo
-verified: 2026-12-16
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -64,3 +64,9 @@ Capture `webhook-comments-form` de l'aide prise. Réglages vus le 16 décembre 2
 téléphone émulé) : section à part, adresses en http, locale ou privée refusées. Reste : faire relire
 les textes légaux avant la mise en production, et la recette dans un vrai salon Mattermost (délai de 2 min, emojis, lien collé, `@channel`).
 Suite ouverte : `NOTIF-25` (`NOTIF-24` livrée).
+
+Relu le 2026-12-20 : le code est celui décrit ci-dessus (`TeamWebhookService`, `NotificationDispatchService`, tableau
+de bord admin du site). En production (lecture seule), la version servie est la 21.25.0 (`dbe55dc`), les
+migrations vont jusqu'à `V138` (donc `V131` appliquée), la table `team_comment_webhooks` existe et est vide : aucune
+équipe n'a encore configuré de webhook des commentaires, alors qu'une équipe a celui des annonces. La recette dans un
+vrai salon n'a donc pas pu être faite : `prod:todo` reste juste.

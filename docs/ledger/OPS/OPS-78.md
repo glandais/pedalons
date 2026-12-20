@@ -7,7 +7,7 @@ kind: code
 priority: P3
 e2e: web:todo
 recette: prod:todo
-verified: 2026-12-19
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -30,6 +30,14 @@ Ce qui reste porte sur le produit :
 - **Mesure en production** : l'enregistrement d'une sortie dont le parcours change ne doit plus attendre les deux
   rendus (6 à 7 s sur la pile e2e d'optiplex avant le lot, 57 ms sans parcours), et la vignette doit arriver par le signal
   `THUMBNAIL` sur une sortie ouverte, sans recharger.
+
+Relu le 2026-12-20 : les trois points restent exacts. `GpxProcessingService` appelle toujours
+`mapThumbnailRenderer.render` pendant l'enregistrement d'un parcours ; les cinq e2e de parcours cités sont aux mêmes
+endroits et `frontend/e2e/ride-sheet-edge.e2e.ts:254` porte encore l'attente de 30 s et son commentaire « The save
+answers once the ride's two thumbnails are drawn ». En production (lecture seule), la 21.25.0 est servie, les
+migrations vont jusqu'à `V138` (`V135` appliquée) et aucune demande de vignette n'est en attente
+(`thumbnail_requested_at` nul sur les 6 196 lignes de `team_entities`) : le dessin différé tourne sans file bloquée.
+La mesure du temps d'enregistrement et du signal `THUMBNAIL` reste à faire à la main.
 
 ## Livré
 

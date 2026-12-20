@@ -8,7 +8,7 @@ kind: decision
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -21,3 +21,5 @@ section Météo (`WeatherSection`) sur la page groupe, la sortie solo ou sans gr
 propriétaire : garder la ligne « Météo dès le … » (`NOT_YET_AVAILABLE`) sur les cartes du fil,
 qui ajoute une ligne à toutes les sorties à plus de 7 jours (`RideWeatherSummaryLine.shows`, appelé par `next_ride_card.dart` et `publication_card.dart`). C'est
 tout ce qui reste ici, d'où `kind: decision` (relu le 28 novembre 2026).
+
+Relu le 20 décembre 2026 : `RideWeatherSummaryLine.shows` est toujours appelé par `next_ride_card.dart` ; rien n'a été tranché.

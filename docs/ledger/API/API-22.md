@@ -8,10 +8,12 @@ kind: code
 priority: P3
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-20
 ---
 
 ## Reste à faire
+
+Relu le 2026-12-20 : toujours vrai. `ETag` n'existe que pour la météo et les réponses de bascule de groupe (`WeatherEtag`, `RideResource`, `TripResource`, `TeamWeatherResource`, `RideSwitchAnswer`) ; ni détails sortie, parcours, voyage ni listes n'en servent.
 
 `API-22` **`ETag` / `If-None-Match` (M)** — le verrou est que les champs « moi »
 (`registered`, `registeredGroupId`, `full`, `commentCount`) rendent les réponses dépendantes

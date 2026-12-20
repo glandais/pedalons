@@ -7,7 +7,7 @@ kind: recette
 priority: P3
 e2e: none
 recette: prod:todo
-verified: 2026-12-19
+verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -18,6 +18,13 @@ Prometheus que `caddy_http_response_duration_seconds_bucket` existe avec l'étiq
 site, que le panneau p95 de `pedalons-overview.json` ne monte plus à 10 s quand des flux
 `/api/me/changes` se ferment (au déploiement par exemple), et que `SlowResponses` ne passe plus `pending`
 dans ce cas.
+
+Constaté en production le 2026-12-20 (lecture seule, Prometheus de l'hôte) : la règle `SlowResponses` chargée lit bien
+`caddy_http_response_duration_seconds_*` ; la série existe avec l'étiquette `host` pour chaque site (une vingtaine
+d'hôtes) ; aucune alerte en cours hormis `Watchdog`. Sur www.pedalons.fr, le p95 maximal des trois dernières heures
+est de 0,29 s sur la durée totale et de 0,25 s sur le premier octet, déploiement de 22 h compris : les deux restent
+bas, donc le cas où des flux SSE faisaient monter le p95 à 10 s n'a pas pu être observé. Il reste à le voir à un
+déploiement ou à une fermeture groupée de flux `/api/me/changes`.
 
 ## Livré
 
