@@ -34,6 +34,7 @@ export class TokenManager implements TokenProvider {
   private refreshing: Promise<string> | null = null
   private signingIn: Promise<string> | null = null
   private grantedScope: string | null = null
+  private scopeListeners: Array<(scope: string) => void> = []
 
   constructor(private readonly options: TokenManagerOptions) {}
 
@@ -43,6 +44,11 @@ export class TokenManager implements TokenProvider {
 
   async getMetadata(): Promise<AuthServerMetadata> {
     return (this.metadata ??= await discover(this.issuer, this.options.config.fetch))
+  }
+
+  /** Called with the new scope string each time a sign-in is accepted (stdio lists the tools it covers). */
+  onScopeChange(listener: (scope: string) => void): void {
+    this.scopeListeners.push(listener)
   }
 
   /** The scope string saved at sign-in, or null when nobody is signed in. */
@@ -87,6 +93,7 @@ export class TokenManager implements TokenProvider {
     const storage = await this.options.store.save(this.issuer, tokens.refreshToken, tokens.scope)
     this.access = { token: tokens.accessToken, expiresAt: Date.now() + tokens.expiresIn * 1000 }
     this.grantedScope = tokens.scope
+    for (const listener of this.scopeListeners) listener(tokens.scope)
     return storage
   }
 

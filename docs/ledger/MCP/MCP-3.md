@@ -20,8 +20,9 @@ verified: 2026-12-20
 - Rien du scope `team_admin`, aucun `DELETE`, aucun `change*Slug`, aucun envoi chez un tiers.
 
 Tests Vitest, sans Docker : `write.test.ts` (21 outils d'écriture, annotations, corps mis à plat sans les paramètres de chemin, `RIDE_VERSION_CONFLICT` rendu avec son indice, jonction à un groupe et départ en 204, polyligne du générateur absente du résultat, 403 `insufficient_scope` à l'octet près sur un outil réel, outils cachés en stdio selon le scope accordé), `generateTools.test.ts`, `binary.test.ts` (le binaire construit liste 39 outils en HTTP, 18 en stdio après une connexion `read`).
+- **Relecture du lot** : `media.assets` n'est plus élagué des lectures (`defaults.drop` de `tools.yaml`), parce que `MediaDto.assets` est requis à l'écriture et que `AssetService.updateAssets` supprime ce que la requête ne cite pas ; sans cela, lire puis mettre à jour une sortie, un voyage ou une publication effaçait son logo, ses images et ses pièces jointes. Test `write.test.ts` : aller-retour `get_*` puis `update_*` pour les trois, les assets envoyés sont ceux lus. En stdio, `createServer` reçoit `onScopeChange` (branché sur `TokenManager.onScopeChange`) : une connexion acceptée pendant que le serveur tourne (`--scope content` à la volée, `login --scope participate`) enregistre les outils que le nouveau scope couvre et le client est prévenu (`notifications/tools/list_changed`) ; test `server.test.ts`.
 
-Décisions à ne pas défaire : `destructive` obligatoire sur toute écriture ; création en brouillon par défaut dit dans les descriptions ; les outils du générateur ne renvoient jamais de géométrie.
+Décisions à ne pas défaire : ne jamais élaguer `media.assets` des lectures tant que l'écriture le réclame en entier ; `destructive` obligatoire sur toute écriture ; création en brouillon par défaut dit dans les descriptions ; les outils du générateur ne renvoient jamais de géométrie.
 
 ## Reste à faire
 

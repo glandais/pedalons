@@ -9,7 +9,6 @@ defaults:
     - '**.thumbnailLightUrl'
     - '**.thumbnailDarkUrl'
     - '**.thumbnailExtent'
-    - '**.media.assets'
     - '**.gpsSyncStatuses'
     - '**.bounds'
     - '**.line'

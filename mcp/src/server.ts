@@ -15,6 +15,11 @@ export interface ServerOptions {
    */
   grantedScope?: string
   tools?: readonly ToolDefinition[]
+  /**
+   * stdio: subscribes to scope changes (a sign-in accepted while the server runs). The tools the new
+   * scope covers are registered on the live server, which tells the client its list changed.
+   */
+  onScopeChange?: (listener: (scope: string) => void) => void
   /** Served by the io.modelcontextprotocol/skills extension; skills ask for no scope. */
   skills?: SkillCatalog
 }
@@ -34,22 +39,32 @@ export function createServer(options: ServerOptions): McpServer {
     { name: 'pedalons', title: 'Pedalons', version: VERSION },
     options.skills ? { extensions: [options.skills] } : undefined
   )
-  for (const tool of toolsFor(options.grantedScope, options.tools)) {
-    server.registerTool(
-      tool.name,
-      {
-        title: tool.title,
-        description: tool.description,
-        inputSchema: tool.inputSchema,
-        annotations: tool.annotations,
-        // Only when the request carries a verified token (HTTP); stdio never has one.
-        scopeChallenge: ({ authInfo }) => challengeFor(tool.scope, authInfo?.scopes),
-      },
-      async (args: Record<string, unknown>) => {
-        const result = await invokeTool(tool, args, options.invoke)
-        return { content: [{ type: 'text' as const, text: result.text }], isError: result.isError }
-      }
-    )
+  const registered = new Set<string>()
+  const register = (scope: string | undefined) => {
+    for (const tool of toolsFor(scope, options.tools)) {
+      if (registered.has(tool.name)) continue
+      registered.add(tool.name)
+      server.registerTool(
+        tool.name,
+        {
+          title: tool.title,
+          description: tool.description,
+          inputSchema: tool.inputSchema,
+          annotations: tool.annotations,
+          // Only when the request carries a verified token (HTTP); stdio never has one.
+          scopeChallenge: ({ authInfo }) => challengeFor(tool.scope, authInfo?.scopes),
+        },
+        async (args: Record<string, unknown>) => {
+          const result = await invokeTool(tool, args, options.invoke)
+          return {
+            content: [{ type: 'text' as const, text: result.text }],
+            isError: result.isError,
+          }
+        }
+      )
+    }
   }
+  register(options.grantedScope)
+  options.onScopeChange?.((scope) => register(scope))
   return server
 }

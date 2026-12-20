@@ -11,7 +11,6 @@ const DEFAULT_DROP = [
   '**.thumbnailLightUrl',
   '**.thumbnailDarkUrl',
   '**.thumbnailExtent',
-  '**.media.assets',
   '**.gpsSyncStatuses',
   '**.bounds',
   '**.line',

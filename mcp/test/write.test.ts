@@ -166,6 +166,58 @@ describe('the write tools', () => {
     await client.close()
   })
 
+  it.each([
+    ['ride', 'rides', 'rideSlug'],
+    ['trip', 'trips', 'tripSlug'],
+    ['post', 'posts', 'postSlug'],
+  ])(
+    'read then update of a %s sends back the assets read (never erases the logo and images)',
+    async (kind, segment, slugParam) => {
+      const { env, bodies, record, connect } = await setup()
+      const assets = {
+        logo: { id: 'a0', fileName: 'logo.png', contentType: 'image/png', url: 'u0' },
+        images: [{ id: 'a1', fileName: 'i.jpg', contentType: 'image/jpeg', url: 'u1' }],
+        attachments: [{ id: 'a2', fileName: 'f.pdf', contentType: 'application/pdf', url: 'u2' }],
+      }
+      env.fake.extraRoutes.set(`GET /api/teams/t/${segment}/s`, () =>
+        Response.json({ slug: 's', version: 1, media: { markdown: 'x', assets } })
+      )
+      env.fake.extraRoutes.set(
+        `PUT /api/teams/t/${segment}/s`,
+        record(() => Response.json({ slug: 's', version: 2 }))
+      )
+      const client = await connect('openid profile read participate content')
+      const read = JSON.parse(
+        text(
+          await client.callTool({
+            name: `get_${kind}`,
+            arguments: { teamSlug: 't', [slugParam]: 's' },
+          })
+        )
+      )
+      expect(read.media.assets.images.map((i: { id: string }) => i.id)).toEqual(['a1'])
+      const upd = await client.callTool({
+        name: `update_${kind}`,
+        arguments: {
+          teamSlug: 't',
+          [slugParam]: 's',
+          name: 'Dimanche',
+          dateTime: '2026-12-27T09:00:00',
+          status: 'DRAFT',
+          visibility: 'TEAM',
+          ...(kind === 'ride' ? { groups: [{ name: 'A', time: '09:00:00' }] } : {}),
+          ...(kind === 'trip' ? { stages: [] } : {}),
+          media: read.media,
+          expectedVersion: read.version,
+        },
+      })
+      expect(upd.isError).toBeFalsy()
+      const sent = bodies.find((b) => b.method === 'PUT')!.body as { media: { assets: unknown } }
+      expect(sent.media.assets).toEqual(assets)
+      await client.close()
+    }
+  )
+
   it('joins and leaves a group, with an empty body and a 204', async () => {
     const { env, bodies, record, connect } = await setup()
     env.fake.extraRoutes.set(

@@ -118,3 +118,54 @@ describe('package', () => {
     expect(VERSION).toBe(pkg.version)
   })
 })
+
+describe('stdio server, scope changing while it runs', () => {
+  it('lists the tools a sign-in accepted later covers, and tells the client', async () => {
+    const env = await makeEnv()
+    const tokens = new TokenManager({
+      config: env.config,
+      store: env.store,
+      log: env.log,
+      login: async (scope) =>
+        runLogin({
+          config: env.config,
+          metadata: await discover(env.config.url, env.fake.fetch),
+          scope,
+          announce: () => {},
+          open: browserStub(env.fake),
+        }),
+    })
+    const [serverSide, clientSide] = InMemoryTransport.createLinkedPair()
+    serveStdio(
+      () =>
+        createServer({
+          grantedScope: 'openid profile read',
+          onScopeChange: (listener) => tokens.onScopeChange(listener),
+          invoke: {
+            baseUrl: env.config.url,
+            tokens,
+            fetch: env.fake.fetch,
+            maxResultChars: 60_000,
+            mode: 'stdio',
+          },
+        }),
+      { transport: serverSide }
+    )
+    let notified = 0
+    const client = new Client(
+      { name: 'test', version: '1' },
+      {
+        versionNegotiation: { mode: 'auto' },
+        listChanged: { tools: { debounceMs: 0, onChanged: () => void notified++ } },
+      }
+    )
+    await client.connect(clientSide)
+    const names = async () => (await client.listTools()).tools.map((t) => t.name)
+    expect(await names()).not.toContain('join_ride_group')
+    await tokens.login('participate')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(await names()).toContain('join_ride_group')
+    expect(await names()).not.toContain('create_ride')
+    expect(notified).toBeGreaterThan(0)
+  })
+})

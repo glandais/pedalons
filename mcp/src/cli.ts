@@ -134,6 +134,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
   serveStdio(() =>
     createServer({
       grantedScope: granted,
+      onScopeChange: (listener) => tokens.onScopeChange(listener),
       skills,
       invoke: {
         baseUrl: config.url,
