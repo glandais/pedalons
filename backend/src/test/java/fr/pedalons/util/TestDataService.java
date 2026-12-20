@@ -68,7 +68,9 @@ import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.repository.trip.TripStageRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.common.SlugService;
+import fr.pedalons.service.security.PedalonsQueryContext;
 import io.hypersistence.tsid.TSID;
+import io.quarkus.arc.Arc;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -92,6 +94,19 @@ public class TestDataService {
   @Inject TeamRepository teamRepository;
   @Inject TeamInvitationRepository teamInvitationRepository;
   @Inject UserTeamRepository userTeamRepository;
+  @Inject PedalonsQueryContext pedalonsQueryContext;
+
+  /**
+   * A service test keeps one request context for its whole method: a membership, a team or an
+   * account written here behind the services' back must not leave the caller's role remembered
+   * from before (docs/LEDGER_*.md API-177).
+   */
+  private void forgetCallerRoles() {
+    if (Arc.container().requestContext().isActive()) {
+      pedalonsQueryContext.invalidateTeamRoles();
+    }
+  }
+
   @Inject RideRepository rideRepository;
   @Inject RideGroupRepository rideGroupRepository;
   @Inject RideParticipationRepository participationRepository;
@@ -178,6 +193,7 @@ public class TestDataService {
   public void softDeleteTeam(Team team) {
     Team managed = teamRepository.findById(team.getId());
     managed.setDeleted(true);
+    forgetCallerRoles();
   }
 
   @Transactional
@@ -236,12 +252,14 @@ public class TestDataService {
   @Transactional
   public void updateUser(User user) {
     userRepository.getEntityManager().merge(user);
+    forgetCallerRoles();
   }
 
   @Transactional
   public void deleteUser(User user) {
     user.setDeleted(true);
     userRepository.getEntityManager().merge(user);
+    forgetCallerRoles();
   }
 
   @Transactional
@@ -408,6 +426,7 @@ public class TestDataService {
   public UserTeam addUserToTeam(User user, Team team, TeamRole role) {
     UserTeam userTeam = new UserTeam(user, user, team, role);
     userTeamRepository.persistAndFlush(userTeam);
+    forgetCallerRoles();
     return userTeam;
   }
 
@@ -945,6 +964,7 @@ public class TestDataService {
   public void deleteTeam(Team team) {
     team.setDeleted(true);
     teamRepository.getEntityManager().merge(team);
+    forgetCallerRoles();
   }
 
   /** Takes a member out of a team, on the managed membership. */
@@ -952,15 +972,18 @@ public class TestDataService {
   public void removeMember(User user, Team team) {
     userTeamRepository.delete(
         userTeamRepository.findByUserAndTeam(user.getId(), team.getId()).orElseThrow());
+    forgetCallerRoles();
   }
 
   @Transactional
   public void deleteUserTeam(UserTeam userTeam) {
     userTeamRepository.delete(userTeam);
+    forgetCallerRoles();
   }
 
   @Transactional
   public Team updateTeam(Team team) {
+    forgetCallerRoles();
     return teamRepository.getEntityManager().merge(team);
   }
 

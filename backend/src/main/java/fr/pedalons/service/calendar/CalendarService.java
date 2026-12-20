@@ -97,7 +97,20 @@ public class CalendarService {
     CalendarEventsResponse feed = getEventsForUserInternal(user, getDefaultFrom(), getDefaultTo());
     // Several teams, so no zone of the calendar's own: X-WR-TIMEZONE is left out and the
     // reader's agenda shows every UTC instant in its own zone (docs/LEDGER_*.md API-60).
-    return icsGenerationService.generateIcs(feed.events(), "Pedalons - Mes sorties", null);
+    return icsGenerationService.generateIcs(
+        feed.events(), personalFeedName(user.getLanguage()), null);
+  }
+
+  /**
+   * The name a calendar app shows for the personal feed, in the language of the account: the app
+   * that fetches the feed sends its own {@code Accept-Language}, not the member's choice. Null
+   * means French, as for the names sent to a GPS unit ({@code GpsSyncNames}); the French name is
+   * the one agendas already subscribed carry, not to change (docs/LEDGER_*.md WEB-349).
+   */
+  static String personalFeedName(@Nullable String language) {
+    boolean english =
+        language != null && Locale.forLanguageTag(language).getLanguage().equals("en");
+    return english ? "Pedalons - My rides" : "Pedalons - Mes sorties";
   }
 
   @CheckAccess(entityType = EntityType.CALENDAR, action = ActionType.LIST)

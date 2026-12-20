@@ -14,7 +14,8 @@ n'existe plus. Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous
 entrée : les recettes en production et sur appareils (`API-201`, `API-268`, `API-269`, `API-270`, `MOB-248`,
 `MOB-251`, `API-291`, `SEC-60`, `MOB-250`), le
 cookie de session passé sous `__Host-` (`SEC-61`, en production depuis le 2026-12-19 ; reste `SEC-63`, pas avant le 2027-01-18), la fermeture d'un flux SSE à la
-révocation (`API-274`), les tests listés dans `API-268`, et les suites du lot 4 (`API-275`, `API-276`, `API-277`,
+révocation (`API-274`), l'e2e de déconnexion immédiate à reprendre (`API-268` ; ses tests backend sont écrits depuis le
+2026-12-20), et les suites du lot 4 (`API-275`, `API-276`, `API-277`,
 `API-202`). Le ledger fait foi ; les sections ci-dessous gardent la conception.
 
 Ledger : `API-201` (rouverte), `API-268` à `API-271`, `API-273`, `API-274`, `WEB-316`, `WEB-317`, `MOB-248`,

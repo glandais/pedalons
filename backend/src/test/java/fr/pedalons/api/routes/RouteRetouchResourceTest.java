@@ -555,6 +555,39 @@ class RouteRetouchResourceTest extends AbstractResourceTest {
     assertEquals(-1.41, point.get("lon").asDouble(), 1e-6);
   }
 
+  /**
+   * docs/LEDGER_*.md API-257: a finish beside the second kilometre of the way out. The engine's
+   * « leave as close to the finish as possible » leaves the route there and keeps 2 km of 37: that
+   * proposal is not shown, the others are.
+   */
+  @Test
+  void aFinishNearTheStartDoesNotOfferARouteOfAKilometre() {
+    double original = offerLength();
+    var answer =
+        retouch(USER2, routeSlug, moveEnd(47.018, -1.51))
+            .statusCode(200)
+            .body("candidates[0].variant", equalTo("BEST"))
+            .extract()
+            .jsonPath();
+    List<String> variants = answer.getList("candidates.variant", String.class);
+    List<Float> distances = answer.getList("candidates.distanceM", Float.class);
+    assertFalse(variants.contains("NEAREST"), variants + " " + distances);
+    for (Float d : distances) {
+      assertTrue(d >= original / 2, d + " m of " + original);
+    }
+  }
+
+  /** A finish east of the way back: leaving at the closest point keeps most of the route. */
+  @Test
+  void aNearestProposalThatKeepsMostOfTheRouteIsOffered() {
+    var answer =
+        retouch(USER2, routeSlug, moveEnd(47.05, -1.4)).statusCode(200).extract().jsonPath();
+    List<String> variants = answer.getList("candidates.variant", String.class);
+    int nearest = variants.indexOf("NEAREST");
+    assertTrue(nearest > 0, variants.toString());
+    assertTrue(answer.getDouble("candidates[" + nearest + "].keptShare") > 0.5);
+  }
+
   @Test
   void theTypeAndTheSeedAndTheCursorAreForwarded() throws Exception {
     Map<String, Object> body = resize(originalKm() * 1.1);

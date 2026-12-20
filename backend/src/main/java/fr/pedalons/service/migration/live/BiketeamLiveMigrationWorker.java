@@ -339,6 +339,7 @@ public class BiketeamLiveMigrationWorker {
   private void setAside(LiveJobContext ctx, BiketeamSource source, long teamId) {
     Team team = teamRepository.findById(teamId);
     team.setDeleted(true);
+    pedalonsContext.invalidateTeamRoles();
     team.setSlug(setAsideSlug(team.getSlug(), ctx.jobTsid()));
     long forgotten =
         mapRepo.deleteByTeamOrKeys(

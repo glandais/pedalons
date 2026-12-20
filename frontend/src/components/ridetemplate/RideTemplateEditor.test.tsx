@@ -3,11 +3,19 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MantineProvider } from '@mantine/core'
 import type { RideTemplateRequest, TeamDetailDto } from '@/api/dto'
 
+const i18nState = vi.hoisted(() => ({ english: false }))
+
 vi.mock('react-i18next', async (importOriginal) => {
   const { frenchT } = await import('@/test/frenchT')
+  const en = (await import('@/locales/en/common.json')).default as Record<string, string>
+  const englishT = (key: string, options?: Record<string, unknown>) =>
+    (en[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(options?.[name] ?? ''))
   return {
     ...(await importOriginal<typeof import('react-i18next')>()),
-    useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }),
+    useTranslation: () =>
+      i18nState.english
+        ? { t: englishT, i18n: { language: 'en' } }
+        : { t: frenchT, i18n: { language: 'fr' } },
   }
 })
 vi.mock('@/hooks/useUnits', () => ({
@@ -78,7 +86,10 @@ function renderEditor(values: Partial<RideTemplateRequest>, onSubmit = vi.fn()) 
   return { onSubmit }
 }
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  i18nState.english = false
+})
 
 describe('RideTemplateEditor, start and end places', () => {
   it('renders both place fields with the template values', () => {
@@ -100,5 +111,33 @@ describe('RideTemplateEditor, start and end places', () => {
       startPlaceId: 'start-picked',
       endPlaceId: 'end-picked',
     })
+  })
+})
+
+/** An added group takes its name from the catalogue, in the language on screen (WEB-349). */
+describe('RideTemplateEditor, name of an added group', () => {
+  it('names it « Groupe n » in French', async () => {
+    const { onSubmit } = renderEditor({})
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un groupe' }))
+    fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0][0].groups).toMatchObject([{ name: 'Groupe 1' }])
+  })
+
+  it('names it « Group n » in English', async () => {
+    i18nState.english = true
+    const { onSubmit } = renderEditor({})
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add group' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add group' }))
+    fireEvent.click(screen.getByRole('button', { name: /save/i }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0][0].groups).toMatchObject([
+      { name: 'Group 1' },
+      { name: 'Group 2' },
+    ])
   })
 })

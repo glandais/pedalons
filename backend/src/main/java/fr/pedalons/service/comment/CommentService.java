@@ -14,11 +14,11 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.ReportTargetType;
+import fr.pedalons.enums.TeamRole;
 import fr.pedalons.infrastructure.exception.NotFoundException;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.moderation.UserBlockRepository;
-import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.notification.NotificationPublisher;
 import fr.pedalons.service.notification.event.CommentOnPublication;
 import fr.pedalons.service.notification.event.CommentReplied;
@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
 public class CommentService {
@@ -54,7 +55,6 @@ public class CommentService {
   @Inject NotificationPublisher notificationPublisher;
   @Inject UserBlockRepository userBlockRepository;
   @Inject ContentReportRepository contentReportRepository;
-  @Inject UserTeamRepository userTeamRepository;
 
   TeamEntity getTeamEntity(Team team, String slug, EntityType entityType) {
     if (entityType == EntityType.POST) {
@@ -221,19 +221,21 @@ public class CommentService {
         contentReportRepository.findReportedTargetIds(
             readerId, ReportTargetType.COMMENT, loaded.stream().map(Comment::getId).toList());
     boolean anyHidden = loaded.stream().anyMatch(c -> c.getModerationHiddenAt() != null);
-    boolean seesHidden = anyHidden && isModerator(team, readerId);
+    boolean seesHidden = anyHidden && isModerator(team);
     return comment ->
         blocked.contains(comment.getCreatedBy().getId())
             || reported.contains(comment.getId())
             || (comment.getModerationHiddenAt() != null && !seesHidden);
   }
 
-  private boolean isModerator(Team team, Long userId) {
+  /** The reader is the caller: their role comes from the request's memo (API-177). */
+  private boolean isModerator(Team team) {
     return pedalonsQueryContext.isPlatformAdmin()
-        || userTeamRepository
-            .findByUserAndTeam(userId, team.getId())
-            .map(userTeam -> userTeam.getRole().isOrganizer())
-            .orElse(false);
+        || isOrganizer(pedalonsQueryContext.teamRole(team.getId()));
+  }
+
+  private static boolean isOrganizer(@Nullable TeamRole role) {
+    return role != null && role.isOrganizer();
   }
 
   @Transactional

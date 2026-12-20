@@ -108,7 +108,7 @@ and the standalone `Passkey` / `GpsServiceConnection` use hard delete.
 
 - **JWT**: `JwtService` generates tokens with claims: userId, domainId, groups, `sub` = the member's id, `iss` = the domain's URL, `aud`, `client_id`, `sid`, header `typ: at+jwt`, `kid` (no e-mail, no name). 15 min expiry, 30-day refresh tokens. One form only, issued and accepted (`AccessTokenPrincipalFactory`); the previous form (`iss: pedalons`) and its setting are gone (ledger `API-273`). Keys come from `JwtKeys` (`accepted/` for a rotation): `docs/OPERATIONS.md` « Token form (API-268, API-273) ».
 - **`@CheckAccess(entityType=..., action=...)`**: Method-level interceptor on services. `CheckAccessInterceptor` extracts parameters (teamSlug, entitySlug) and delegates to `SecurityVerifier`.
-- **Request context**: `PedalonsQueryContext` (RequestScoped) holds current user/domain. `DomainResolver` resolves domain from `X-Forwarded-Host` → `Host` header.
+- **Request context**: `PedalonsQueryContext` (RequestScoped) holds current user/domain. `DomainResolver` resolves domain from `X-Forwarded-Host` → `Host` header. It also remembers the caller's role per team for the request (`teamRoles` / `teamRole`): read the caller's role there, never through `UserTeamRepository`, and call `invalidateTeamRoles()` after any write to a membership or a team's `deleted` (ledger `API-177`).
 - **Other annotations**: `@Public` (no login required), `@Admin`, `@Logged`. Every service method a
   resource calls must carry one of `@Admin` / `@CheckAccess` / `@Logged` / `@Public` —
   `ArchitectureTest` fails otherwise. `@Public` has no interceptor: it is the explicit statement that

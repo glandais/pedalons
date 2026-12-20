@@ -53,6 +53,26 @@ class IssuerResolutionTest extends AbstractResourceTest {
     return given().auth().oauth2(token).when().get(ME).then().extract().statusCode();
   }
 
+  private static final String ALIAS_HOST = "club.localhost";
+  private static final String ALIAS_URL = "http://club.localhost";
+
+  /** An alias of the default domain, pinned on team1, as a team's own domain is. */
+  private void createAlias() {
+    dataService.createDomainAlias(ALIAS_HOST, domain, team1, "Club Exemple", ALIAS_URL);
+  }
+
+  private static int statusOnAlias(String token) {
+    return given()
+        .header("X-Forwarded-Host", ALIAS_HOST)
+        .auth()
+        .oauth2(token)
+        .when()
+        .get(ME)
+        .then()
+        .extract()
+        .statusCode();
+  }
+
   @Test
   void theDomainsOwnIssuerIsAccepted() {
     assertEquals(200, status(forge(Issuers.of(domain))));
@@ -81,5 +101,20 @@ class IssuerResolutionTest extends AbstractResourceTest {
                 .executeUpdate());
 
     assertEquals(200, status(forge(issuer)));
+  }
+
+  @Test
+  void onAnAliasTheParentsIssuerIsAccepted() {
+    createAlias();
+    // A token of the site names the parent domain: every host of the domain accepts it.
+    assertEquals(200, statusOnAlias(forge(Issuers.of(domain))));
+    assertEquals(200, statusOnAlias(testTokens.site(user1)));
+  }
+
+  @Test
+  void anIssuerNamingTheAliasItselfIsAnonymous() {
+    createAlias();
+    // The backend never signs the alias's URL as an issuer: it is as foreign as any other.
+    assertEquals(403, statusOnAlias(forge(ALIAS_URL)));
   }
 }

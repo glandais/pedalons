@@ -150,6 +150,7 @@ public class TeamMembershipService {
     memberLimit.requireRoomForInvitedMember(team, invitation.getCreatedBy());
     UserTeam membership = new UserTeam(invitation.getCreatedBy(), user, team, invitation.getRole());
     userTeamRepository.persist(membership);
+    pedalonsContext.invalidateTeamRoles();
     return MemberDto.from(membership);
   }
 
@@ -169,6 +170,7 @@ public class TeamMembershipService {
     // Create new membership
     UserTeam membership = new UserTeam(creator, user, team, role);
     userTeamRepository.persist(membership);
+    pedalonsContext.invalidateTeamRoles();
 
     return MemberDto.from(membership);
   }
@@ -186,6 +188,8 @@ public class TeamMembershipService {
 
     targetMembership.setRole(newRole);
     userTeamRepository.persist(targetMembership);
+    // The caller may have changed their own role (docs/LEDGER_*.md API-177).
+    pedalonsContext.invalidateTeamRoles();
 
     return MemberDto.from(targetMembership);
   }
@@ -215,6 +219,7 @@ public class TeamMembershipService {
     requireNotLastAdmin(team, targetMembership);
 
     userTeamRepository.delete(targetMembership);
+    pedalonsContext.invalidateTeamRoles();
   }
 
   void requireCanRemoveMember(User actor, TeamRole teamRole, User target) {

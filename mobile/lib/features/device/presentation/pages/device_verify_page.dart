@@ -30,11 +30,16 @@ import '../../../profile/presentation/widgets/connected_services_section.dart';
 /// plan `docs/plans/archive/2026-10-02-karoo-onboarding.md`). The Karoo follows
 /// `/api/device/me` meanwhile, so the order of the two steps does not matter
 /// to it.
+///
+/// It says the Karoo is authorized or ready only when it knows so: a code
+/// authorized here, or a Karoo among the paired devices when it opens on the
+/// Hammerhead step (docs/LEDGER_*.md MOB-285).
 class DeviceVerifyPage extends ConsumerStatefulWidget {
   final String? code;
 
-  /// Opens on the Hammerhead step of a Karoo already authorized: the Karoo's
-  /// fallback QR (`/karoo/hammerhead`), or the return of the OAuth.
+  /// Opens on the Hammerhead step of a Karoo: its fallback QR
+  /// (`/karoo/hammerhead`), or the return of the OAuth. Nothing there says that
+  /// a Karoo is paired.
   final bool hammerheadStep;
 
   /// `gps_error` of the OAuth return, when it failed.
@@ -69,11 +74,22 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
   bool _connectingHammerhead = false;
   String? _hammerheadError;
 
+  /// Whether a Karoo is among the paired devices, `null` until read. Read on
+  /// [DeviceVerifyPage.hammerheadStep] only: right after a code is authorized,
+  /// the Karoo may not be in that list yet (docs/LEDGER_*.md API-63).
+  bool? _karooPaired;
+
+  bool get _karooKnown => !widget.hammerheadStep || (_karooPaired ?? false);
+
   /// An OAuth started here ends in `_DeepLinkHandler` (docs/LEDGER_*.md
   /// SEC-47), which re-reads the account's connections. Coming back to the
-  /// foreground does too: they may have changed on the site meanwhile.
+  /// foreground does too: they may have changed on the site meanwhile, as the
+  /// paired devices may have.
   late final AppLifecycleListener _resumeListener = AppLifecycleListener(
-    onResume: () => unawaited(refreshCurrentUser(ref).catchError((_) {})),
+    onResume: () {
+      unawaited(refreshCurrentUser(ref).catchError((_) {}));
+      if (widget.hammerheadStep) unawaited(_readPairedDevices());
+    },
   );
 
   @override
@@ -90,6 +106,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
       };
       // Back from the OAuth: the connection was just made.
       unawaited(refreshCurrentUser(ref).catchError((_) {}));
+      unawaited(_readPairedDevices());
     } else if (widget.code != null && widget.code!.isNotEmpty) {
       _verifyCode(widget.code!.toUpperCase());
     }
@@ -100,6 +117,24 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
     _resumeListener.dispose();
     _codeController.dispose();
     super.dispose();
+  }
+
+  /// Straight from the repository: `pairedDevicesProvider` keeps a list that may
+  /// date from before the pairing. A failure claims nothing about the Karoo, and
+  /// does not undo what an earlier read found.
+  Future<void> _readPairedDevices() async {
+    bool paired;
+    try {
+      final List<PairedDeviceDto> devices = await ref
+          .read(profileRepositoryProvider)
+          .pairedDevices();
+      paired = devices.any(
+        (PairedDeviceDto d) => d.type == PairedDeviceType.karoo.json,
+      );
+    } catch (_) {
+      paired = _karooPaired ?? false;
+    }
+    if (mounted) setState(() => _karooPaired = paired);
   }
 
   Future<void> _connectHammerhead() async {
@@ -262,8 +297,15 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
 
     if (_completed) {
       if (_clientId == 'karoo') {
-        final Widget? hammerhead = _buildHammerheadStep(theme);
+        if (widget.hammerheadStep && _karooPaired == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final bool hammerheadLinked = _watchHammerheadLinked();
+        final Widget? hammerhead = hammerheadLinked
+            ? null
+            : _buildHammerheadStep(theme);
         if (hammerhead != null) return hammerhead;
+        if (!_karooKnown) return _buildHammerheadOnly(theme, hammerheadLinked);
         return _buildReady(
           theme,
           title: 'device.ready.title'.tr(),
@@ -390,25 +432,50 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
     );
   }
 
+  /// The end of the Hammerhead step when no Karoo is known: the account alone,
+  /// and how to pair the Karoo. Conditional wording, because the Karoo may be
+  /// authorized without being listed yet, or the list unreadable. On a server
+  /// that does not offer Hammerhead, nothing says the account is linked.
+  Widget _buildHammerheadOnly(ThemeData theme, bool hammerheadLinked) =>
+      _buildReady(
+        theme,
+        key: keys.device.hammerheadOnly,
+        icon: hammerheadLinked ? Icons.check_circle : Icons.devices,
+        title: hammerheadLinked
+            ? 'device.hammerheadOnly.title'.tr()
+            : 'device.hammerheadOnly.pairTitle'.tr(),
+        message: hammerheadLinked ? 'device.hammerheadOnly.message'.tr() : null,
+        hint: 'device.hammerheadOnly.howTo'.tr(),
+        secondaryAction: TextButton(
+          onPressed: () => context.push(Paths.apps()),
+          child: Text('profile.devices.howToPair'.tr()),
+        ),
+      );
+
   Widget _buildReady(
     ThemeData theme, {
+    Key? key,
+    IconData icon = Icons.check_circle,
     required String title,
-    required String message,
+    String? message,
     String? hint,
+    Widget? secondaryAction,
   }) {
     return Column(
-      key: keys.device.success,
+      key: key ?? keys.device.success,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.check_circle, size: 80, color: theme.colorScheme.primary),
+        Icon(icon, size: 80, color: theme.colorScheme.primary),
         const SizedBox(height: 24),
         Text(
           title,
           style: theme.textTheme.headlineSmall,
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 16),
-        Text(message, textAlign: TextAlign.center),
+        if (message != null) ...[
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center),
+        ],
         if (hint != null) ...[
           const SizedBox(height: 16),
           Card(
@@ -427,25 +494,30 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
           onPressed: () => context.go(Paths.home()),
           child: Text('common.continue'.tr()),
         ),
+        if (secondaryAction != null) ...[
+          const SizedBox(height: 8),
+          secondaryAction,
+        ],
       ],
     );
   }
 
-  /// The Hammerhead step of a Karoo, or `null` when there is nothing to do:
-  /// the account already has Hammerhead, or this server does not offer it
-  /// (the Karoo would then wait for something nobody can give it).
-  Widget? _buildHammerheadStep(ThemeData theme) {
+  bool _watchHammerheadLinked() {
     final List<GpsServiceConnectionDto> connected =
         ref.watch(
           authProvider.select((AuthState s) => s.user?.connectedServices),
         ) ??
         const <GpsServiceConnectionDto>[];
-    if (connected.any(
+    return connected.any(
       (GpsServiceConnectionDto c) =>
           c.serviceType == GpsServiceType.hammerhead.json,
-    )) {
-      return null;
-    }
+    );
+  }
+
+  /// The Hammerhead step of a Karoo whose account has no Hammerhead, or `null`
+  /// when this server does not offer it (the Karoo would then wait for
+  /// something nobody can give it).
+  Widget? _buildHammerheadStep(ThemeData theme) {
     final AsyncValue<List<GpsServiceType>> available = ref.watch(
       availableGpsProvider,
     );
@@ -462,19 +534,22 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
       key: keys.device.hammerhead,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.check_circle,
-              size: 20,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 8),
-            Flexible(child: Text('device.hammerhead.authorized'.tr())),
-          ],
-        ),
-        const SizedBox(height: 24),
+        if (_karooKnown) ...[
+          Row(
+            key: keys.device.karooAuthorized,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.check_circle,
+                size: 20,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Flexible(child: Text('device.hammerhead.authorized'.tr())),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
         Icon(Icons.sync, size: 64, color: theme.colorScheme.primary),
         const SizedBox(height: 24),
         Text(

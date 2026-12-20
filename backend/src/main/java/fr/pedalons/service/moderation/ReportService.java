@@ -187,7 +187,9 @@ public class ReportService {
     if (pedalonsContext.isPlatformAdmin()) {
       return;
     }
-    if (userTeamRepository.findByUserAndTeam(user.getId(), team.getId()).isEmpty()) {
+    // Always called for the reporter, who is the caller: the request's memo answers
+    // (docs/LEDGER_*.md API-177).
+    if (pedalonsContext.teamRole(team.getId()) == null) {
       throw notFound(type, targetId);
     }
   }

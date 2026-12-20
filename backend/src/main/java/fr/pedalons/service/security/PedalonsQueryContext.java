@@ -7,7 +7,6 @@ import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.team.Team;
-import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.repository.auth.AuthSessionRepository;
@@ -22,8 +21,12 @@ import io.quarkus.security.identity.SecurityIdentity;
 import io.vertx.ext.web.RoutingContext;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jspecify.annotations.Nullable;
 
@@ -57,6 +60,12 @@ public class PedalonsQueryContext {
   @Nullable User activeUser;
 
   boolean activeUserResolved = false;
+
+  /**
+   * The caller's role per team, as read during this request — see {@link #teamRoles}. An empty
+   * {@code Optional} is an answer too: read, not a member.
+   */
+  final Map<Long, Optional<TeamRole>> teamRoles = new HashMap<>();
 
   @Inject TeamService teamService;
 
@@ -145,6 +154,64 @@ public class PedalonsQueryContext {
   public void invalidateUser() {
     activeUser = null;
     activeUserResolved = false;
+    invalidateTeamRoles();
+  }
+
+  /**
+   * The caller's role in each of these teams they belong to; a team they are not a member of is
+   * absent. Anonymous: empty, no query.
+   *
+   * <p>Read at most once per team and per request (docs/LEDGER_*.md API-177). The access checker,
+   * the entity lookups that ask whether the trash shows and the permissions block of the answer
+   * each need the role; they used to read it one after the other, four times on a detail. Only the
+   * teams not asked about yet go to the database, in one query, so a list keeps its single lookup
+   * per page. The role is the real one: a platform admin's bypass and the scopes of an
+   * application's token are applied by the callers, never here.
+   *
+   * <p>The answer depends on the membership row and on neither the team nor the account being
+   * deleted. A request that writes any of the three must call {@link #invalidateTeamRoles()}
+   * after the write: joining, accepting an invitation, changing a role, removing a member or
+   * leaving ({@code TeamMembershipService}), creating or trashing a team ({@code TeamService}),
+   * the biketeam migration; deleting the account goes through {@link #invalidateUser()}. A new
+   * write to {@code user_teams} needs the same call.
+   */
+  public Map<Long, TeamRole> teamRoles(Collection<Long> teamIds) {
+    init();
+    User caller = user;
+    if (caller == null || teamIds.isEmpty()) {
+      return Map.of();
+    }
+    List<Long> unread =
+        teamIds.stream().distinct().filter(id -> !teamRoles.containsKey(id)).toList();
+    if (!unread.isEmpty()) {
+      // The account's own domain: the clause that keeps a membership in one domain from vouching
+      // for a team in another, without depending on the host (a Garmin resolves its account from
+      // the token alone).
+      Map<Long, TeamRole> read =
+          userTeamRepository.findMemberRoles(caller.getId(), caller.getDomain().getId(), unread);
+      for (Long teamId : unread) {
+        teamRoles.put(teamId, Optional.ofNullable(read.get(teamId)));
+      }
+    }
+    Map<Long, TeamRole> roles = new HashMap<>();
+    for (Long teamId : teamIds) {
+      teamRoles.get(teamId).ifPresent(role -> roles.put(teamId, role));
+    }
+    return roles;
+  }
+
+  /** {@link #teamRoles} for one team: the caller's role, null when they are not a member. */
+  public @Nullable TeamRole teamRole(Long teamId) {
+    return teamRoles(List.of(teamId)).get(teamId);
+  }
+
+  /**
+   * Forgets every role read so far, so the next {@link #teamRoles} hits the database again. Call
+   * it after this request changed a membership, or trashed a team — the list is on {@link
+   * #teamRoles}. Everything goes, not one team: such a write is rare, and nothing can be missed.
+   */
+  public void invalidateTeamRoles() {
+    teamRoles.clear();
   }
 
   /**
@@ -320,11 +387,8 @@ public class PedalonsQueryContext {
     User user = getUserNullable();
     TeamRole teamRole = null;
     if (user != null && team != null) {
-      teamRole =
-          userTeamRepository
-              .findByUserAndTeam(user.getId(), team.getId())
-              .map(UserTeam::getRole)
-              .orElse(null);
+      // Once per request and per team (docs/LEDGER_*.md API-177).
+      teamRole = teamRole(team.getId());
     }
     return new Context(team, user, teamRole);
   }
