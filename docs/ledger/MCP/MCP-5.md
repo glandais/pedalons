@@ -31,6 +31,8 @@ Décisions à ne pas défaire : la page ne décrit que ce qui existe (le paquet 
 
 **`0.1.1` publié par le workflow** (2026-12-20, tag `mcp.0.1.1`, provenance signée), après l'essai de l'élargissement par le propriétaire avec un vrai client ; relu depuis le registre par `npx` (41 outils, lecture en production). Premier envoi refusé, `403 OIDC permission denied for this action` : un Trusted Publisher récent n'autorise par défaut que `npm stage publish`. Il faut y autoriser `npm publish` (npmjs.com, Settings, Trusted publishing, « Allowed actions »), puis relancer le job. npm met ensuite quelques minutes à servir la version.
 
+**Page de retour de connexion** (2026-12-20, à publier avec la prochaine version du paquet) : la page servie sur `127.0.0.1` après l'écran d'accord reprend la carte des pages de connexion du site (`mcp/src/auth/callbackPage.ts`), en clair et en sombre, en français ou en anglais selon le navigateur, avec trois états : réussie, refusée, impossible. La réussite tente de fermer la fenêtre au bout de 2 s. **À ne pas défaire** : la réponse au navigateur attend la fin de l'échange du code, sinon la page annonce une connexion qui échoue ensuite ; aucune valeur reçue dans l'URL n'entre dans la page ; aucune ressource externe, et pas d'affichage dans un cadre (CSP) ; pas de commande `npx` de secours. Tests : `auth.test.ts`.
+
 ## Reste à faire
 
 - **Le paquet local dans la page d'aide** : une section sur `npx @glandais/pedalons-mcp` (Node 22, `login --scope`, `logout`, le client intégré « Pédalons MCP ») ; le texte écrit d'abord se retrouve par `git show 74d11fae8:frontend/src/pages/help/unpublished/ai-assistants.fr.md`.

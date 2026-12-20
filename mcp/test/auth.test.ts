@@ -1,6 +1,7 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { pickLanguage } from '../src/auth/callbackPage.js'
 import { discover, DiscoveryError } from '../src/auth/discovery.js'
 import { runLogin, LoginError } from '../src/auth/login.js'
 import { CredentialStore } from '../src/auth/store.js'
@@ -96,6 +97,59 @@ describe('login flow', () => {
     const error = await run(env, open).catch((e: Error) => e)
     expect((error as Error).message).toContain('access_denied')
     expect((error as Error).message).not.toContain('SECRET-TEXT')
+  })
+
+  describe('the page the browser ends on', () => {
+    const signIn = async (tamper?: (u: URL) => void, language?: string) => {
+      const env = await makeEnv()
+      const page = new Promise<Response>((resolve) => {
+        void run(env, browserStub(env.fake, tamper, resolve, language)).catch(() => {})
+      })
+      const response = await page
+      return { response, html: await response.text() }
+    }
+
+    it('announces the sign-in, in the language of the browser, and closes itself', async () => {
+      const { response, html } = await signIn()
+      expect(response.status).toBe(200)
+      expect(html).toContain('<html lang="fr">')
+      expect(html).toContain('Connexion réussie')
+      expect(html).toContain('window.close()')
+      const english = await signIn(undefined, 'en-GB,en;q=0.9,fr;q=0.8')
+      expect(english.html).toContain("You're signed in")
+    })
+
+    it('says the access was refused, and stays open', async () => {
+      const { html } = await signIn((u) => {
+        u.searchParams.delete('code')
+        u.searchParams.set('error', 'access_denied')
+        u.searchParams.set('error_description', 'SECRET-TEXT')
+      })
+      expect(html).toContain('Accès refusé')
+      expect(html).not.toContain('SECRET-TEXT')
+      expect(html).not.toContain('<script')
+    })
+
+    it('never announces a sign-in that fails after the browser came back', async () => {
+      const forged = await signIn((u) => u.searchParams.set('state', 'forged'))
+      expect(forged.html).toContain('Connexion impossible')
+      const exchange = await signIn((u) => u.searchParams.set('code', 'unknown'))
+      expect(exchange.html).toContain('Connexion impossible')
+    })
+
+    it('cannot be framed and loads nothing', async () => {
+      const { response } = await signIn()
+      const csp = response.headers.get('content-security-policy')!
+      expect(csp).toContain("default-src 'none'")
+      expect(csp).toContain("frame-ancestors 'none'")
+      expect(response.headers.get('cache-control')).toBe('no-store')
+    })
+
+    it('falls back to English', () => {
+      expect(pickLanguage(undefined)).toBe('en')
+      expect(pickLanguage('de-DE,de;q=0.9')).toBe('en')
+      expect(pickLanguage('de-DE,fr;q=0.8,en;q=0.5')).toBe('fr')
+    })
   })
 
   it('times out when the browser never comes back', async () => {

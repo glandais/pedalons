@@ -1,5 +1,6 @@
 import { CLIENT_ID, type Config } from '../config.js'
 import { openBrowser } from './browser.js'
+import type { SignInOutcome } from './callbackPage.js'
 import type { AuthServerMetadata } from './discovery.js'
 import { startLoopback } from './loopback.js'
 import { postToken, type TokenSet } from './oauth.js'
@@ -26,6 +27,7 @@ export async function runLogin(options: LoginOptions): Promise<TokenSet> {
   const pkce = createPkce()
   const state = createState()
   const loopback = await startLoopback(options.timeoutMs)
+  let outcome: SignInOutcome = 'failed'
   try {
     const url = new URL(metadata.authorization_endpoint)
     url.search = new URLSearchParams({
@@ -50,6 +52,7 @@ export async function runLogin(options: LoginOptions): Promise<TokenSet> {
     if (params.get('iss') !== metadata.issuer)
       throw new LoginError('Sign-in refused: unexpected issuer')
     if (params.has('error')) {
+      if (params.get('error') === 'access_denied') outcome = 'refused'
       throw new LoginError(
         `Sign-in refused by Pedalons (${params
           .get('error')!
@@ -59,7 +62,7 @@ export async function runLogin(options: LoginOptions): Promise<TokenSet> {
     }
     const code = params.get('code')
     if (!code) throw new LoginError('Sign-in refused: no code returned')
-    return await postToken(
+    const tokens = await postToken(
       metadata,
       {
         grant_type: 'authorization_code',
@@ -70,7 +73,10 @@ export async function runLogin(options: LoginOptions): Promise<TokenSet> {
       },
       config.fetch
     )
+    outcome = 'success'
+    return tokens
   } finally {
+    await loopback.respond(outcome)
     loopback.close()
   }
 }

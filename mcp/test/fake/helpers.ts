@@ -30,15 +30,21 @@ export async function makeEnv(overrides: Partial<Config> = {}) {
 
 /**
  * Plays the browser: asks the fake authorization endpoint, follows its 302 to the real loopback
- * listener of the login flow. `tamper` edits the callback URL (wrong state, missing iss...).
+ * listener of the login flow. `tamper` edits the callback URL (wrong state, missing iss...);
+ * `onPage` gets the page the browser ends on.
  */
-export function browserStub(fake: FakePedalons, tamper: (url: URL) => void = () => {}) {
+export function browserStub(
+  fake: FakePedalons,
+  tamper: (url: URL) => void = () => {},
+  onPage: (response: Response) => void = () => {},
+  language = 'fr-FR,fr;q=0.9,en;q=0.8'
+) {
   return (url: string): void => {
     void (async () => {
       const redirect = await fake.fetch(url, { redirect: 'manual' })
       const location = new URL(redirect.headers.get('location')!)
       tamper(location)
-      await fetch(location).catch(() => {})
+      await fetch(location, { headers: { 'Accept-Language': language } }).then(onPage, () => {})
     })()
   }
 }
