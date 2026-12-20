@@ -14,8 +14,8 @@ la nouvelle forme était *plus lente* que l'ancienne (842 ms contre 651). `heatT
 de cette note, et il touche aussi la tuile ordinaire (ledger `API-309`).
 
 **Les millisecondes ne se comparent pas à celles du 16** : autre machine, autre image PostgreSQL, temps pris dans la
-JVM. Seuls les rapports avant/après, mesurés ici dans les mêmes conditions, comptent. La mesure sur une copie de la
-vraie base reste à faire.
+JVM. Seuls les rapports avant/après, mesurés ici dans les mêmes conditions, comptent. **Sur une copie de la vraie base,
+le gain est bien plus petit** : voir « Sur une copie de la base de prod ».
 
 ## Conditions
 
@@ -140,6 +140,33 @@ Le test sait échouer : avec `union all` à la place de `union`, cinq de ses tre
 Un constat en passant : `team_entities.date_time` est `NOT NULL`, donc une étape « sans date » n'existe pas en base
 (créée sans date, elle prend celle de son voyage). Le `coalesce` de la règle ne rencontre jamais de nul ; il est gardé.
 
+## Sur une copie de la base de prod
+
+Faite le même jour, avant le merge : `pg_dump` de la prod restauré dans un conteneur jetable sur optiplex (même image
+PostgreSQL, 4 cœurs, données en `tmpfs`, réglages par défaut), avec les seules tables que lit la requête. Les requêtes sont une
+**transcription SQL à la main** du HQL des deux formes, préparées par `PREPARE` et jouées 16 fois dans `psql` : ni
+Hibernate, ni le pilote JDBC, et les signalements de contenu vides. Médianes des exécutions 2 à 6, puis 11 à 16.
+
+Base : 4 041 parcours, 1 451 sorties, 5 254 groupes, 77 voyages, 578 étapes.
+
+**Comptes** : aucune différence, parcours par parcours, sur 42 tuiles (14 équipes, zooms 6, 8 et 11). Les quatre tuiles
+comparées en entier ont la même taille à l'octet près.
+
+| Équipe | Zoom | Avant, premières | Après, premières | Avant, établi | Après, établi |
+|---|---|---|---|---|---|
+| 2 780 parcours, 1 voyage | 6 | 913 | **694** | 876 | **736** |
+| | 8 | 952 | **765** | 922 | **765** |
+| | 11 | 1 205 | **1 049** | 1 182 | **1 037** |
+| 484 parcours, 45 voyages | 6 | 76 | **54** | 68 | **54** |
+| | 8 | 15 | 16 | 11 | 16 |
+| | 11 | 8 | 8 | 4 | 7 |
+
+- **Le gain réel est de 12 à 17 % en régime établi pour la plus grosse équipe**, pas d'un facteur 3 à 4. L'hypothèse des
+  60 voyages était fausse pour elle (un seul), et 2 577 de ses 2 780 parcours sont roulés : il reste surtout de la géométrie.
+- **Le réglage est indispensable** : sans lui, au zoom 6, la même tuile prend 721 ms aux premières exécutions, puis
+  **5 230 ms** une fois le plan générique adopté.
+- Sur les petites tuiles, la planification à chaque appel coûte 3 à 5 ms de plus.
+
 ## Rejouer
 
 Depuis `backend/` (Docker requis, environ vingt-cinq minutes, dont la plus grande part pour « avant » en « ×5 ») :
@@ -161,6 +188,5 @@ pendant le lancement. La variante sans JIT n'a pas été lancée cette nuit.
 
 ## Reste
 
-- La mesure sur une copie de la vraie base (fiche `API-216`), par ce banc pointé sur elle ou par la requête du 16.
 - La tuile ordinaire sous plan générique (`API-309`).
 - Le piège en « ×5 » sans le réglage n'a pas été chiffré ; rien ne dit non plus ce que donne `jit = off`.
