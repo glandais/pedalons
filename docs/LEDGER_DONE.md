@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1049 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **1050 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1135,7 +1135,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## MCP — Serveur MCP
 
-- [x] [`MCP-6`](ledger/MCP/MCP-6.md) Outils MCP existants : lectures trop lourdes, modification qui efface, descriptions fausses, aucun lien — en partie, le reste est ouvert
+- [x] [`MCP-6`](ledger/MCP/MCP-6.md) Outils MCP existants : lectures trop lourdes, modification qui efface, descriptions fausses, aucun lien — 2026-12-20
 - [x] [`MCP-5`](ledger/MCP/MCP-5.md) Image Docker, publication npm de @glandais/pedalons-mcp, page d'aide — en partie, le reste est ouvert
 - [x] [`MCP-4`](ledger/MCP/MCP-4.md) Skills servis par io.modelcontextprotocol/skills — 2026-12-20
 - [x] [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) — en partie, le reste est ouvert

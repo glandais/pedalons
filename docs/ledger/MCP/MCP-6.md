@@ -1,13 +1,11 @@
 ---
 id: MCP-6
 title: "Outils MCP existants : lectures trop lourdes, modification qui efface, descriptions fausses, aucun lien"
-status: open
+status: done
 size: "M"
 group: "Serveur MCP (plan du 2026-12-20)"
-kind: recette
-recette: prod:todo
-priority: P2
-verified: 2026-12-20
+recette: prod:done
+done: 2026-12-20
 ---
 
 ## Livré
@@ -29,6 +27,4 @@ Tests : `carry.test.ts`, `links.test.ts`, `schema.test.ts`, `write.test.ts`, `in
 
 Une photo ajoutée sur le site au brouillon, que le MCP n'a pas vue, reste dans le texte et rattachée à la sortie en base après un `update_ride` (même jour).
 
-## Reste à faire
-
-- Publier le paquet npm (`0.1.1` est l'ancien code) et déployer en production.
+**En production le 2026-12-20** (commit `006fb9bda`), paquet npm `0.1.2` publié par le tag `mcp.0.1.2`. Constaté par le connecteur claude.ai : `get_trip` rend Paris-Brest-Paris 2019 (16 étapes), refusé avant, avec son `webUrl`.
