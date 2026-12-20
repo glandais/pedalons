@@ -266,6 +266,16 @@ class NotificationPhase5UnitTest {
     assertFalse(t.contains("vous"), t);
   }
 
+  /** The lexicon says « publication », never « article » (docs/LEDGER_*.md WEB-349). */
+  @Test
+  void webhook_testMessage_saysPublications() {
+    String fr = text(messages().test(SLACK, "fr", "N Peloton", "Pédalons"));
+    assertTrue(fr.contains("sorties, voyages et publications publiés"), fr);
+    assertFalse(fr.contains("article"), fr);
+    String en = text(messages().test(SLACK, "en", "N Peloton", "Pédalons"));
+    assertTrue(en.contains("posts"), en);
+  }
+
   @Test
   void webhook_genericJson_carriesGroupsAndEndDate_andNothingWhenUnknown() {
     var ride =

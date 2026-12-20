@@ -90,7 +90,7 @@ export function AdContactModal({
           color: 'orange',
           message: error.retryAfterSeconds
             ? t('ads.contact.error.rateLimitedIn', {
-                minutes: Math.max(1, Math.ceil(error.retryAfterSeconds / 60)),
+                count: Math.max(1, Math.ceil(error.retryAfterSeconds / 60)),
               })
             : t('ads.contact.error.rateLimited'),
         }
