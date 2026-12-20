@@ -183,3 +183,29 @@
 .ProseMirror-selectednode .asset-directive-container .asset-controls {
   opacity: 1;
 }
+
+/* Toolbar under a finger: 44 px targets instead of Mantine's 26 px, icons enlarged with them. The
+   toolbar then stays on ONE line that scrolls sideways rather than wrapping: wrapped, its 14
+   buttons take three lines at 390 px, and the toolbar is sticky, so it would hold near half of
+   what a phone shows above its keyboard. Removing `flex-wrap` and `overflow-x` brings the wrap
+   back. Nothing here applies to a mouse. docs/LEDGER_*.md WEB-368. */
+@media (pointer: coarse) {
+  .tiptap-editor .mantine-RichTextEditor-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .tiptap-editor .mantine-RichTextEditor-controlsGroup {
+    flex-shrink: 0;
+  }
+
+  .tiptap-editor .mantine-RichTextEditor-control {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .tiptap-editor .mantine-RichTextEditor-control svg {
+    width: 20px;
+    height: 20px;
+  }
+}

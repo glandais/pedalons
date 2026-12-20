@@ -24,8 +24,10 @@ import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -43,6 +45,7 @@ class CalendarServiceTest extends AbstractBaseTest {
   @Inject TestDataCleaner dataCleaner;
   @Inject PedalonsQueryContext queryContext;
   @Inject DomainResolver domainResolver;
+  @Inject EntityManager entityManager;
 
   private Domain domain;
   private User user1;
@@ -255,6 +258,36 @@ class CalendarServiceTest extends AbstractBaseTest {
     assertTrue(ics.contains("END:VCALENDAR"));
     // The personal feed mixes teams: it announces no zone of its own (docs/LEDGER_*.md API-60).
     assertFalse(ics.contains("X-WR-TIMEZONE"), ics);
+  }
+
+  /**
+   * A calendar app does not send the member's language: the personal feed is named after the
+   * account's, French when it has none (docs/LEDGER_*.md WEB-349).
+   */
+  @Test
+  void generateIcs_namesThePersonalFeedInFrenchByDefault() {
+    CalendarToken token = dataService.createCalendarToken(user1, "valid-token-123");
+    queryContext.setUserForTest(user1);
+
+    String ics = calendarService.generateIcs(AuthMode.TOKEN, token.getToken());
+
+    assertTrue(ics.contains("X-WR-CALNAME:Pedalons - Mes sorties\r\n"), ics);
+    assertEquals("Pedalons - Mes sorties", CalendarService.personalFeedName(null));
+    assertEquals("Pedalons - Mes sorties", CalendarService.personalFeedName("fr"));
+    assertEquals("Pedalons - Mes sorties", CalendarService.personalFeedName("fr-CA"));
+  }
+
+  @Test
+  void generateIcs_namesThePersonalFeedInEnglishForAnEnglishAccount() {
+    CalendarToken token = dataService.createCalendarToken(user1, "valid-token-123");
+    QuarkusTransaction.requiringNew()
+        .run(() -> entityManager.find(User.class, user1.getId()).setLanguage("en-GB"));
+    queryContext.setUserForTest(user1);
+
+    String ics = calendarService.generateIcs(AuthMode.TOKEN, token.getToken());
+
+    assertTrue(ics.contains("X-WR-CALNAME:Pedalons - My rides\r\n"), ics);
+    assertEquals("Pedalons - My rides", CalendarService.personalFeedName("en"));
   }
 
   /**

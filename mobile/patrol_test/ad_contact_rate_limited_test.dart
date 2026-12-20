@@ -4,7 +4,8 @@ import 'common.dart';
 /// Web counterpart: `ad-contact.e2e.ts` › « AD_CONTACT_RATE_LIMITED (429) ».
 ///
 /// The relay takes 10 messages per sender per hour (`pedalons.ads.contact.*`). The eleventh is
-/// refused with a 429 whose `Retry-After` (3600 s) the sheet turns into words; the sheet stays
+/// refused with a 429 whose `Retry-After` (what is left of the hour, WEB-349) the sheet turns into
+/// words; the sheet stays
 /// open with the draft, its button becomes « Réessayer », and the page keeps « Contacter le
 /// vendeur » since a later attempt may go through.
 void main() {
@@ -37,11 +38,13 @@ void main() {
       await modules.adContact.send();
       await modules.adContact.waitUntilErrorIsShown();
 
-      // Retry-After: 3600 s, rounded to the hour.
+      // Retry-After is what is left of the hour since the first message of the quota: a little
+      // under sixty minutes, the time it took to sign in and open the sheet (WEB-349).
       expect(
-        modules.adContact.errorSays(
-          'Vous avez envoyé trop de messages. Réessayez dans 1 heure.',
-        ),
+        <String>[
+          for (int minutes = 55; minutes <= 59; minutes++)
+            'Vous avez envoyé trop de messages. Réessayez dans $minutes minutes.',
+        ].any(modules.adContact.errorSays),
         isTrue,
       );
       expect(modules.adContact.draft, draft);

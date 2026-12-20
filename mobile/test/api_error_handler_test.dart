@@ -178,6 +178,26 @@ void main() {
       }
     });
 
+    test('a finished trip has the text of the site (WEB-349)', () {
+      const Map<String, String> expected = <String, String>{
+        'fr': "Ce voyage est terminé : on ne peut plus s'y inscrire",
+        'en': 'This trip is over: registration is closed',
+      };
+      for (final MapEntry<String, String> e in expected.entries) {
+        _loadLocale(e.key);
+        final resolved = resolveApiError(
+          _dio(
+            DioExceptionType.badResponse,
+            response: _errorResponse(<String, dynamic>{
+              'code': 'TRIP_FINISHED',
+            }),
+          ),
+        );
+        expect(resolved.kind, ApiErrorKind.api, reason: e.key);
+        expect(resolved.message, e.value);
+      }
+    });
+
     test('an unknown business code falls back but keeps the code', () {
       _loadLocale('fr');
       final resolved = resolveApiError(
