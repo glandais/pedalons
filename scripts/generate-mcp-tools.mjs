@@ -568,12 +568,11 @@ async function main() {
   const routes = YAML.parse(readFileSync(path.join(repoRoot, 'contracts', 'routes.yaml'), 'utf8'))
   const tools = buildTools(contract, spec, routes)
   const config = JSON.parse(readFileSync(path.join(mcpDir, '.prettierrc'), 'utf8'))
-  const source = await prettier.format(
-    emitTools(tools, contract.info.version, spec.defaults?.drop ?? []),
-    {
-      ...config,
-      parser: 'typescript',
-    }
+  const format = (text) => prettier.format(text, { ...config, parser: 'typescript' })
+  // Twice: prettier breaks some call chains otherwise when it reads its own output, and format.sh
+  // passes over this file after us. CI compares what is written here with what is committed.
+  const source = await format(
+    await format(emitTools(tools, contract.info.version, spec.defaults?.drop ?? []))
   )
   const target = path.join(mcpDir, 'src', 'generated', 'tools.ts')
   const changed = writeIfChanged(target, source)
