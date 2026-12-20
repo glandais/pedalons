@@ -1,8 +1,8 @@
 name: MCP Release
 
 # Publishes @glandais/pedalons-mcp to npm. Tag `mcp.X.Y.Z` must equal the version in mcp/package.json.
-# Trusted Publishing (OIDC): no NPM_TOKEN. The first publication of the name and the declaration of the
-# trusted publisher on npmjs.com are done outside the repository (ledger MCP-5).
+# Trusted Publishing (OIDC): no NPM_TOKEN. 0.1.0 was published by hand: the first tag is mcp.0.1.1
+# (ledger MCP-5).
 on:
   push:
     tags: ['mcp.*']

@@ -4,7 +4,7 @@ title: "Image Docker, publication npm de @glandais/pedalons-mcp, page d'aide"
 status: open
 size: "M"
 group: "Serveur MCP (plan du 2026-12-20)"
-kind: externe
+kind: code
 priority: P3
 verified: 2026-12-20
 ---
@@ -14,7 +14,7 @@ verified: 2026-12-20
 `MCP-5` — lot 6 du [plan du 2026-12-20](../../plans/2026-12-20-serveur-mcp.md), le paquet, l'image et la page d'aide.
 
 - **Image.** `mcp/Dockerfile` (contexte `mcp/`, node 26.15.0-alpine comme le frontend, à garder en phase avec `.nvmrc`) : dépendances de production sans `optionalDependencies` ni scripts, build `tsc`, exécution en `node` sans écriture disque, code copié en root (lecture seule pour `node`), `LICENSE` copiée dans l'image (compatible `read_only`), `HEALTHCHECK` sur `/healthz`, `CMD node dist/cli.js serve`. `./build.sh mcp` construit `pedalons-mcp:<ENV_NAME>` (et l'étiquette du commit) ; `all` ne la construit pas tant que `OPS-93` n'a pas ajouté le service. `require_help_captures` ne s'exécute plus que pour `all` et `frontend`.
-- **Publication.** `.github/workflows/mcp-release.yml`, sur tag `mcp.X.Y.Z` (doit égaler `version` de `mcp/package.json`) : génération sans écart, typecheck, build, tests, puis `npm publish --provenance` par Trusted Publishing (OIDC, sans jeton npm). Écrit, jamais déclenché.
+- **Publication.** `.github/workflows/mcp-release.yml`, sur tag `mcp.X.Y.Z` (doit égaler `version` de `mcp/package.json`) : génération sans écart, typecheck, build, tests, puis `npm publish --provenance` par Trusted Publishing (OIDC, sans jeton npm). Pas encore déclenché : le premier tag sera `mcp.0.1.1`.
 - **Licence** : `mcp/LICENSE` est une copie suivie de `LICENSE` à la racine, dans `files` de l'archive et dans l'image ; `test/license.test.ts` vérifie l'égalité (PolyForm exige le texte et la ligne Required Notice).
 - **README** de `mcp/` : branchement de Claude Desktop, Claude Code et Inspector, outils, image, publication, sécurité, licence.
 - **Page d'aide** `ai-assistants` (`assistants-ia`), section Compte, en français épicène et en anglais : brancher le paquet local, choisir le scope, l'écran d'autorisation de « Pédalons MCP » (qui revient à chaque fois), retirer l'accès. La partie « serveur distant » n'y figure pas : elle s'écrit avec `OPS-93`. Elle n'est **pas au catalogue** tant que le paquet n'est pas publié (voir « Reste à faire »). Elle dit la vérité sur les suppressions : aucun outil de suppression, mais une modification peut retirer un groupe ou une étape et l'assistant peut annuler une sortie.
@@ -25,8 +25,9 @@ Décisions à ne pas défaire : la page ne décrit que ce qui existe (le paquet 
 
 **Préparation de la publication** (2026-12-20) : l'adresse par défaut du paquet est `https://www.pedalons.fr`, l'émetteur réel ; `https://pedalons.fr` redirige et le paquet refuse toute redirection. `package.json` porte `repository`, que la provenance exige. Licence PolyForm Noncommercial confirmée pour le paquet public.
 
+**Première publication npm** (2026-12-20) : `@glandais/pedalons-mcp` `0.1.0`, publié à la main (`npm publish --access public --provenance=false`, la provenance ne se générant qu'en CI), après le déploiement en production du client `pedalons:mcp` (`21.25.0`). Trusted Publisher déclaré sur npmjs.com par le propriétaire (dépôt `glandais/pedalons`, workflow `mcp-release.yml`). Vérifié depuis le registre, dans un dossier vide : `npx`, connexion sur `https://www.pedalons.fr`, 18 outils en `read`, `list_teams` sur de vraies données. **Jamais de tag `mcp.0.1.0`** : la version existe déjà, la CI échouerait.
+
 ## Reste à faire
 
-- **Première publication npm** de `@glandais/pedalons-mcp` `0.1.0`, à la main (double authentification du compte) : `pnpm build && npm publish --access public --provenance=false` dans `mcp/`, la provenance ne se générant qu'en CI. Elle demande une production qui connaît le client `pedalons:mcp`. Puis déclarer le Trusted Publisher sur npmjs.com (dépôt `glandais/pedalons`, workflow `mcp-release.yml`). Pas de tag `mcp.0.1.0` : la version existerait déjà et la CI échouerait ; le premier tag est `mcp.0.1.1`.
-- **Le paquet local dans la page d'aide**, à la publication : une section sur `npx @glandais/pedalons-mcp` (Node 22, `login --scope`, `logout`, le client intégré « Pédalons MCP ») ; le texte écrit d'abord se retrouve par `git show 74d11fae8:frontend/src/pages/help/unpublished/ai-assistants.fr.md`.
+- **Le paquet local dans la page d'aide** : une section sur `npx @glandais/pedalons-mcp` (Node 22, `login --scope`, `logout`, le client intégré « Pédalons MCP ») ; le texte écrit d'abord se retrouve par `git show 74d11fae8:frontend/src/pages/help/unpublished/ai-assistants.fr.md`.
 - Le build Docker n'a pas de CI.

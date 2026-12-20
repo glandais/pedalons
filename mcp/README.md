@@ -112,8 +112,8 @@ The container runs `node dist/cli.js serve` on port 8080 as the `node` user, wri
 ## Publishing
 
 Tag `mcp.X.Y.Z` (equal to `version` in `package.json`) runs `.github/workflows/mcp-release.yml`: generate check,
-typecheck, build, test, then `npm publish --provenance` by Trusted Publishing (no npm token). The first publication
-of the package name and the declaration of the trusted publisher are done by hand on npmjs.com.
+typecheck, build, test, then `npm publish --provenance` by Trusted Publishing (no npm token). `0.1.0` was
+published by hand, without provenance: the first tag is `mcp.0.1.1`.
 
 ## Security
 
