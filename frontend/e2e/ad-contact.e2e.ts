@@ -181,9 +181,12 @@ test.describe('contacting the seller of an ad', () => {
     const response = await answered
     expect(response.status()).toBe(429)
     expect(((await response.json()) as ErrorResponse).code).toBe('AD_CONTACT_RATE_LIMITED')
-    expect(response.headers()['retry-after']).toBe('3600')
+    // What is left of the hour since the first message of the quota, sent a moment ago (WEB-349).
+    const retryAfter = Number(response.headers()['retry-after'])
+    expect(retryAfter).toBeGreaterThan(3540)
+    expect(retryAfter).toBeLessThanOrEqual(3600)
 
-    // Retry-After is used: 3600 s → 60 minutes.
+    // Retry-After is used, rounded up to the minute: 60 minutes.
     await expect(
       dialog(page).getByRole('alert').filter({ hasText: 'trop de messages' })
     ).toHaveText('Vous avez envoyé trop de messages récemment. Réessayez dans 60 minutes.')
