@@ -9,6 +9,10 @@ const HINTS: Record<string, string> = {
     'The ride changed meanwhile: read it again with get_ride and send its version as expectedVersion.',
   TRIP_VERSION_CONFLICT:
     'The trip changed meanwhile: read it again with get_trip and send its version as expectedVersion.',
+  ROUTE_PROPOSAL_CHANGED:
+    'The proposal changed since it was shown: call generate_routes or retouch_route again with the same arguments and choose a new fingerprint.',
+  PLANNER_QUOTA_REACHED:
+    "The team's monthly route planner saves are spent (see resetsOn in details): tell the person; nothing was saved.",
   INCOMPATIBLE_VISIBILITY:
     'The visibility of this content does not fit the one of its route or team: align them.',
 }
@@ -89,7 +93,10 @@ export function describeFailure(f: ApiFailure, mode: 'stdio' | 'http' = 'stdio')
       : undefined)
   if (hint) parts.push(hint)
   if (f.details) parts.push(`Details: ${f.details}.`)
-  if (f.status === 429 || (f.code && /RATE_LIMITED|QUOTA/.test(f.code))) {
+  if (
+    f.status === 429 ||
+    (f.code && f.code !== 'PLANNER_QUOTA_REACHED' && /RATE_LIMITED|QUOTA/.test(f.code))
+  ) {
     parts.push(f.retryAfter ? `Retry after ${f.retryAfter} seconds.` : 'Retry later.')
   }
   return parts.join(' ')

@@ -15,7 +15,7 @@ Needs the `content` scope.
    announced: nobody is warned until a ride is published.
 4. Read the result with `list_team_publications` (`when=UPCOMING`, `withoutRoute=true` shows what still lacks a route)
    and `get_ride` for one ride. Present a table of dates by groups: each cell is the route, or empty.
-5. Fill the empty cells one by one: find a route with `search_team_routes` (see the skill `trouver-un-parcours`), then
+5. Fill the empty cells one by one: find a route with `search_team_routes` (see the skill `trouver-un-parcours`, which also saves a generated route), then
    `get_ride` and `update_ride` with the whole ride, the route slug on the group and the `version` read as
    `expectedVersion`. Several cells of the same ride are one `update_ride`.
 6. Publish a ride with `set_ride_status` only when the person asks for it, ride by ride or all at once as they say.

@@ -11,7 +11,9 @@ Needs the `content` scope.
    each night.
 2. For each stage find a route with `search_team_routes` or `search_routes` (see the skill `trouver-un-parcours`),
    and read it with `get_route` and `get_route_climbs`. Stages must follow one another: a stage starts where the
-   previous one ended. Tell the person if a route does not.
+   previous one ended. Tell the person if a route does not. If no route suits a stage, call `generate_routes` with
+   `start` at the end of the previous stage and `end` at the night's place (one way), then `save_generated_route`
+   once the person has chosen, then `get_route` (see the skill `trouver-un-parcours`).
 3. Add up the distance and the elevation gain of all the stages from the figures the tools returned, and show a
    table: stage, date, route, distance, elevation. Say that the sums are yours.
 4. After agreement, `create_trip` with `status=DRAFT`: a draft warns nobody. Read it back with `get_trip`

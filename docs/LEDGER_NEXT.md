@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **135 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **134 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-80 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+81 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (59) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (60) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -192,7 +192,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Serveur MCP (plan du 2026-12-20)
 
-- [ ] **P3** [`API-308`](ledger/API/API-308.md) Enregistrer en JSON une proposition du générateur ou d'une retouche comme parcours (M)
 - [ ] **P3** [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour (L) · *recette*
 
 ## OPS — Exploitation
@@ -324,7 +323,7 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 
 ### Serveur MCP (plan du 2026-12-20)
 
-- [ ] **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) (M)
+- [ ] **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) (M) · *recette*
 - [ ] **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope (M) · *recette*
 - [ ] **P3** [`MCP-5`](ledger/MCP/MCP-5.md) Image Docker, publication npm de @glandais/pedalons-mcp, page d'aide (M) · *externe*
 
@@ -372,6 +371,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe
 - **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
+- **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
 - **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope
 
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
@@ -554,6 +554,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 - **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur…
+- **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
 - **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope
 
 ## Délibérément dehors

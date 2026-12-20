@@ -6,8 +6,8 @@ with your own sign-in.
 
 Two ways to run it: a local process an assistant launches over stdio (`npx`), and a stateless HTTP endpoint
 (`serve`, the container image). Tools are listed below; six skills (`skills/`) are served by the
-`io.modelcontextprotocol/skills` extension. Creating or editing a route is not possible yet (the generator only
-proposes: finish on the site).
+`io.modelcontextprotocol/skills` extension. A route proposed by the generator or a retouch can be saved as a new route
+(`save_generated_route`, `save_retouched_route`); editing an existing route is not possible.
 
 ## Use
 
@@ -83,7 +83,7 @@ Windows). The access token stays in memory.
 
 ## Tools
 
-39 tools: 18 `read`, 8 `participate`, 13 `content` (in stdio, only those the granted scope covers are listed; over HTTP
+41 tools: 18 `read`, 8 `participate`, 15 `content` (in stdio, only those the granted scope covers are listed; over HTTP
 all are listed and a missing scope is asked for with a `403 insufficient_scope`). Writes that replace
 something (`update_ride`, `update_trip`, `update_post`, `set_ride_status`) carry `destructiveHint: true`.
 Not offered: file uploads, GPX/FIT downloads, deletions, team administration, account management.

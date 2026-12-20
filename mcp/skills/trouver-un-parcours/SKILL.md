@@ -17,8 +17,12 @@ Reading routes needs only the `read` scope; the generator tools need `content`.
    person wants it, a share of unpaved roads. The same `seed` gives the same proposals; change it for new ones.
    To adjust an existing route, `retouch_route` aims at a target distance or another end.
 5. The generator and the retouch return statistics only (distance, elevation, shares of team roads and unpaved),
-   never a geometry. Saving a proposal as a route is not possible from here yet: tell the person to open the route
-   generator on the Pedalons website to keep one. Never claim a proposal was saved.
+   never a geometry, and a `fingerprint` per candidate. Show the candidates (distance, elevation, share of team
+   roads, share of unpaved) and ask which one to keep. Saving counts one of the team's monthly route planner saves:
+   `get_team` gives `plannerQuota` (`limit`, `used`, `resetsOn`); when `limit` is set, say how many remain. Then call
+   `save_generated_route` (or `save_retouched_route` for a retouch) with the same arguments as the proposal call, the
+   chosen `fingerprint` and a `name`, and read the result back with `get_route`. Never say a proposal is saved
+   without the `slug` the tool returned. A retouch creates a variant and never modifies the original route.
 
 Rules
 

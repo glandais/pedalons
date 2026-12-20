@@ -2368,6 +2368,130 @@ export const GenerateRoutesBody = zod
   .describe('What to ask the route generator for')
 
 /**
+ * The body carries the request of generateRoutes and the fingerprint of the chosen candidate. The server computes the generation again, which costs one request of the shared window of 30 per 15 minutes and the time of a generation, and saves the proposal whose fingerprint matches as a new route. Otherwise 409 ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in the night, a new engine, an unpaved share searched for in limited time). The save counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise. Same rights as createRoute; the failures of generateRoutes apply.
+ * @summary Save a proposal of the generator as a route
+ */
+export const SaveGeneratedRouteParams = zod.object({
+  teamSlug: zod.string(),
+})
+
+export const saveGeneratedRouteBodyGenerationStartLngMin = -180
+export const saveGeneratedRouteBodyGenerationStartLngMax = 180
+
+export const saveGeneratedRouteBodyGenerationStartLatMin = -90
+export const saveGeneratedRouteBodyGenerationStartLatMax = 90
+
+export const saveGeneratedRouteBodyGenerationEndLngMin = -180
+export const saveGeneratedRouteBodyGenerationEndLngMax = 180
+
+export const saveGeneratedRouteBodyGenerationEndLatMin = -90
+export const saveGeneratedRouteBodyGenerationEndLatMax = 90
+
+export const saveGeneratedRouteBodyGenerationDistanceKmMin = 10
+export const saveGeneratedRouteBodyGenerationDistanceKmMax = 200
+
+export const saveGeneratedRouteBodyGenerationDiscoveryMin = 0
+export const saveGeneratedRouteBodyGenerationDiscoveryMax = 1
+
+export const saveGeneratedRouteBodyGenerationSeedMin = 0
+
+export const saveGeneratedRouteBodyFingerprintRegExp = new RegExp('[0-9a-f]{16}')
+export const saveGeneratedRouteBodyNameMin = 3
+export const saveGeneratedRouteBodyNameMax = 200
+
+export const saveGeneratedRouteBodyNameRegExp = new RegExp('\\S')
+
+export const SaveGeneratedRouteBody = zod
+  .object({
+    generation: zod
+      .object({
+        start: zod
+          .object({
+            lng: zod
+              .number()
+              .min(saveGeneratedRouteBodyGenerationStartLngMin)
+              .max(saveGeneratedRouteBodyGenerationStartLngMax),
+            lat: zod
+              .number()
+              .min(saveGeneratedRouteBodyGenerationStartLatMin)
+              .max(saveGeneratedRouteBodyGenerationStartLatMax),
+          })
+          .optional()
+          .describe("Start. Absent: the team's location (400 VALIDATION if it has none)"),
+        end: zod
+          .object({
+            lng: zod
+              .number()
+              .min(saveGeneratedRouteBodyGenerationEndLngMin)
+              .max(saveGeneratedRouteBodyGenerationEndLngMax),
+            lat: zod
+              .number()
+              .min(saveGeneratedRouteBodyGenerationEndLatMin)
+              .max(saveGeneratedRouteBodyGenerationEndLatMax),
+          })
+          .optional()
+          .describe(
+            'End. Absent: a loop, the route ends where it starts. Present: a one-way route from start to end'
+          ),
+        bearing: zod
+          .enum(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])
+          .optional()
+          .describe(
+            'Wished direction, only used when the end is closer than half the distance (a loop included)'
+          ),
+        distanceKm: zod
+          .number()
+          .min(saveGeneratedRouteBodyGenerationDistanceKmMin)
+          .max(saveGeneratedRouteBodyGenerationDistanceKmMax)
+          .describe('Wished distance in kilometres, 10 to 200'),
+        discovery: zod
+          .number()
+          .min(saveGeneratedRouteBodyGenerationDiscoveryMin)
+          .max(saveGeneratedRouteBodyGenerationDiscoveryMax)
+          .optional()
+          .describe(
+            "From the team's roads (0, only the roads the team rides) to discovery (1, no preference for them); rounded to the hundredth by the engine. Absent: 0.25"
+          ),
+        type: zod.enum(['ROAD', 'GRAVEL', 'MTB']).optional().describe('What to ride. Absent: ROAD'),
+        seed: zod
+          .int()
+          .min(saveGeneratedRouteBodyGenerationSeedMin)
+          .optional()
+          .describe(
+            'Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0'
+          ),
+        unpaved: zod
+          .enum(['LOW', 'USUAL', 'HIGH'])
+          .optional()
+          .describe(
+            'How much of the route to ride off pavement: LOW, USUAL or HIGH. Only for GRAVEL and MTB, ignored for ROAD. Absent: USUAL'
+          ),
+      })
+      .describe('The exact arguments given to generateRoutes'),
+    fingerprint: zod
+      .string()
+      .regex(saveGeneratedRouteBodyFingerprintRegExp)
+      .describe('The fingerprint of the chosen candidate, as the proposal gave it'),
+    name: zod
+      .string()
+      .min(saveGeneratedRouteBodyNameMin)
+      .max(saveGeneratedRouteBodyNameMax)
+      .regex(saveGeneratedRouteBodyNameRegExp)
+      .describe('Route name'),
+    visibility: zod
+      .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
+      .optional()
+      .describe(
+        'Visibility of the new route. Omitted: TEAM in a private team, PUBLIC_UNLISTED otherwise, never PUBLIC'
+      ),
+    surfaceType: zod
+      .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+      .optional()
+      .describe("Surface type. Omitted: the generation's type, or the original's"),
+  })
+  .describe('Saves a proposal of the generator as a route: the server computes the proposals again')
+
+/**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
  */
@@ -2543,6 +2667,111 @@ export const RetouchRouteBody = zod
   .describe(
     'What to change in a saved route: exactly one of targetDistanceKm (aim at a total distance) and end (move the finish)'
   )
+
+/**
+ * The body carries the request of retouchRoute and the fingerprint of the chosen candidate. The server computes the retouch again, which costs one request of the shared window of 30 per 15 minutes and the time of a generation, and saves the proposal whose fingerprint matches as a new route. Otherwise 409 ROUTE_PROPOSAL_CHANGED and nothing is stored (the team's roads prepared again in the night, a new engine, an unpaved share searched for in limited time). The save counts one planner save of the team, like the site's (PLANNER_QUOTA_REACHED, 403, scope TEAM, once the quota is spent). Visibility defaults to TEAM in a private team and PUBLIC_UNLISTED otherwise. The route is a variant of the original, which is left unchanged. Same rights as createRoute; the failures of retouchRoute apply.
+ * @summary Save a proposal of a retouch as a new route, a variant of the original
+ */
+export const SaveRetouchedRouteParams = zod.object({
+  routeSlug: zod.string(),
+  teamSlug: zod.string(),
+})
+
+export const saveRetouchedRouteBodyRetouchTargetDistanceKmMin = 1
+export const saveRetouchedRouteBodyRetouchTargetDistanceKmMax = 1000
+
+export const saveRetouchedRouteBodyRetouchEndPointLngMin = -180
+export const saveRetouchedRouteBodyRetouchEndPointLngMax = 180
+
+export const saveRetouchedRouteBodyRetouchEndPointLatMin = -90
+export const saveRetouchedRouteBodyRetouchEndPointLatMax = 90
+
+export const saveRetouchedRouteBodyRetouchDiscoveryMin = 0
+export const saveRetouchedRouteBodyRetouchDiscoveryMax = 1
+
+export const saveRetouchedRouteBodyRetouchSeedMin = 0
+
+export const saveRetouchedRouteBodyFingerprintRegExp = new RegExp('[0-9a-f]{16}')
+export const saveRetouchedRouteBodyNameMin = 3
+export const saveRetouchedRouteBodyNameMax = 200
+
+export const saveRetouchedRouteBodyNameRegExp = new RegExp('\\S')
+
+export const SaveRetouchedRouteBody = zod
+  .object({
+    retouch: zod
+      .object({
+        targetDistanceKm: zod
+          .number()
+          .min(saveRetouchedRouteBodyRetouchTargetDistanceKmMin)
+          .max(saveRetouchedRouteBodyRetouchTargetDistanceKmMax)
+          .optional()
+          .describe(
+            "The total distance aimed at, in kilometres (not the change). The bounds of the field are the offer's (GET .../retouch): minDistanceKm to maxDistanceKm"
+          ),
+        end: zod
+          .object({
+            point: zod
+              .object({
+                lng: zod
+                  .number()
+                  .min(saveRetouchedRouteBodyRetouchEndPointLngMin)
+                  .max(saveRetouchedRouteBodyRetouchEndPointLngMax),
+                lat: zod
+                  .number()
+                  .min(saveRetouchedRouteBodyRetouchEndPointLatMin)
+                  .max(saveRetouchedRouteBodyRetouchEndPointLatMax),
+              })
+              .optional()
+              .describe('A position, e.g. a tap on the map'),
+            placeId: zod
+              .string()
+              .optional()
+              .describe(
+                "A place of the route's team, by id: its position is the finish (400 VALIDATION on end.placeId when it is not one of the team's)"
+              ),
+          })
+          .optional()
+          .describe('The new finish'),
+        discovery: zod
+          .number()
+          .min(saveRetouchedRouteBodyRetouchDiscoveryMin)
+          .max(saveRetouchedRouteBodyRetouchDiscoveryMax)
+          .optional()
+          .describe(
+            "From the team's roads (0) to discovery (1); rounded to the hundredth by the engine. Absent: 0.25"
+          ),
+        seed: zod
+          .int()
+          .min(saveRetouchedRouteBodyRetouchSeedMin)
+          .optional()
+          .describe(
+            'Makes "other proposals" reproducible: the same seed gives the same routes. Absent: 0'
+          ),
+      })
+      .describe('The exact arguments given to retouchRoute'),
+    fingerprint: zod
+      .string()
+      .regex(saveRetouchedRouteBodyFingerprintRegExp)
+      .describe('The fingerprint of the chosen candidate, as the proposal gave it'),
+    name: zod
+      .string()
+      .min(saveRetouchedRouteBodyNameMin)
+      .max(saveRetouchedRouteBodyNameMax)
+      .regex(saveRetouchedRouteBodyNameRegExp)
+      .describe('Route name'),
+    visibility: zod
+      .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
+      .optional()
+      .describe(
+        'Visibility of the new route. Omitted: TEAM in a private team, PUBLIC_UNLISTED otherwise, never PUBLIC'
+      ),
+    surfaceType: zod
+      .enum(['ROAD', 'GRAVEL', 'MTB', 'MIXED'])
+      .optional()
+      .describe("Surface type. Omitted: the generation's type, or the original's"),
+  })
+  .describe('Saves a proposal of a retouch as a new route, a variant of the original')
 
 /**
  * Create a new trip with optional stages

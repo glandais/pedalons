@@ -137,6 +137,7 @@ describe.skipIf(!existsSync(bin))('dist/cli.js', () => {
         })
       )
       expect((await client.listTools()).tools).toHaveLength(TOOLS.length)
+      expect(TOOLS).toHaveLength(41)
       const result = await client.callTool({
         name: 'get_ride',
         arguments: { teamSlug: 't', rideSlug: 'dimanche' },

@@ -16,6 +16,9 @@ sign in again with `npx @glandais/pedalons-mcp login --scope content` (or to rec
 4. Give each group a route. Look in the team first with `search_team_routes` (distance, elevation, surface bounds, or
    a point with `nearLat`, `nearLon`, `nearRadius`) and check the candidate with `get_route` or `get_route_climbs`.
    Use the `slug` it returns as the group's `routeSlug`. If nothing fits, follow the skill `trouver-un-parcours`.
+   When a route is saved from the generator (`save_generated_route`), use the returned `slug` as `routeSlug`, with
+   `visibility` TEAM when the ride is TEAM. Warn the person before saving: it counts one of the team's route
+   planner saves.
 5. Show the person the plan in a few lines (name, date, each group with its route and distance) and ask for
    agreement before writing.
 6. Save it with `create_ride` and `status=DRAFT`. A draft warns nobody. Read it back with `get_ride`.

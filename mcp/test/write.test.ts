@@ -75,9 +75,9 @@ async function setup() {
 const text = (r: unknown) => (r as { content: Array<{ text: string }> }).content[0]!.text
 
 describe('the write tools', () => {
-  it('has 21 write tools, none of them delegating more than content', () => {
+  it('has 23 write tools, none of them delegating more than content', () => {
     expect(WRITES.filter((t) => t.scope === 'participate')).toHaveLength(8)
-    expect(WRITES.filter((t) => t.scope === 'content')).toHaveLength(13)
+    expect(WRITES.filter((t) => t.scope === 'content')).toHaveLength(15)
     expect(WRITES.some((t) => t.method === ('DELETE' as string))).toBe(false)
   })
 
@@ -251,7 +251,13 @@ describe('the write tools', () => {
       record(() =>
         Response.json({
           candidates: [
-            { polyline: 'x'.repeat(5000), bounds: { n: 1 }, distanceM: 50_000, teamShare: 0.4 },
+            {
+              polyline: 'x'.repeat(5000),
+              bounds: { n: 1 },
+              fingerprint: '0123456789abcdef',
+              distanceM: 50_000,
+              teamShare: 0.4,
+            },
           ],
           partialCoverage: false,
         })
@@ -262,7 +268,100 @@ describe('the write tools', () => {
       name: 'generate_routes',
       arguments: { teamSlug: 't', distanceKm: 50 },
     })
-    expect(JSON.parse(text(result)).candidates[0]).toEqual({ distanceM: 50_000, teamShare: 0.4 })
+    expect(JSON.parse(text(result)).candidates[0]).toEqual({
+      fingerprint: '0123456789abcdef',
+      distanceM: 50_000,
+      teamShare: 0.4,
+    })
+    await client.close()
+  })
+
+  it('declares save_* as non destructive, non idempotent writes of the content scope', () => {
+    for (const name of ['save_generated_route', 'save_retouched_route']) {
+      expect(tool(name).scope).toBe('content')
+      expect(tool(name).annotations).toMatchObject({
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+      })
+    }
+    expect(Object.keys(tool('save_generated_route').inputSchema.shape).sort()).toEqual(
+      ['fingerprint', 'generation', 'name', 'surfaceType', 'teamSlug', 'visibility'].sort()
+    )
+    expect(Object.keys(tool('save_retouched_route').inputSchema.shape)).toEqual(
+      expect.arrayContaining(['teamSlug', 'routeSlug', 'retouch', 'fingerprint', 'name'])
+    )
+    expect(tool('save_generated_route').inputSchema.shape.generation).toBeDefined()
+  })
+
+  it('sends generation intact with the fingerprint and keeps only the summary of the route', async () => {
+    const { env, bodies, record, connect } = await setup()
+    env.fake.extraRoutes.set(
+      'POST /api/teams/t/route-generator/routes',
+      record(() =>
+        Response.json(
+          { id: 'r1', slug: 'boucle', name: 'Boucle', distance: 50_000, track: 'x'.repeat(100) },
+          { status: 201 }
+        )
+      )
+    )
+    const client = await connect('openid profile read content')
+    const generation = {
+      start: { lng: 2.35, lat: 48.85 },
+      distanceKm: 50,
+      type: 'GRAVEL',
+      seed: 7,
+    }
+    const result = await client.callTool({
+      name: 'save_generated_route',
+      arguments: { teamSlug: 't', generation, fingerprint: '0123456789abcdef', name: 'Boucle' },
+    })
+    expect(result.isError).toBeFalsy()
+    expect(bodies[0]!.body).toMatchObject({
+      generation,
+      fingerprint: '0123456789abcdef',
+      name: 'Boucle',
+    })
+    expect(bodies[0]!.body).not.toHaveProperty('teamSlug')
+    expect(JSON.parse(text(result))).toEqual({
+      id: 'r1',
+      slug: 'boucle',
+      name: 'Boucle',
+      distance: 50_000,
+    })
+    await client.close()
+  })
+
+  it('renders ROUTE_PROPOSAL_CHANGED and PLANNER_QUOTA_REACHED with their hints', async () => {
+    const { env, record, connect } = await setup()
+    env.fake.extraRoutes.set(
+      'POST /api/teams/t/route-generator/routes',
+      record(() => Response.json({ code: 'ROUTE_PROPOSAL_CHANGED' }, { status: 409 }))
+    )
+    env.fake.extraRoutes.set(
+      'POST /api/teams/q/route-generator/routes',
+      record(() => Response.json({ code: 'PLANNER_QUOTA_REACHED' }, { status: 403 }))
+    )
+    const client = await connect('openid profile read content')
+    const args = {
+      generation: { start: { lng: 2.35, lat: 48.85 }, distanceKm: 50 },
+      fingerprint: '0123456789abcdef',
+      name: 'Boucle',
+    }
+    const changed = await client.callTool({
+      name: 'save_generated_route',
+      arguments: { teamSlug: 't', ...args },
+    })
+    expect(changed.isError).toBe(true)
+    expect(text(changed)).toContain('ROUTE_PROPOSAL_CHANGED')
+    expect(text(changed)).toContain('choose a new fingerprint')
+    const spent = await client.callTool({
+      name: 'save_generated_route',
+      arguments: { teamSlug: 'q', ...args },
+    })
+    expect(spent.isError).toBe(true)
+    expect(text(spent)).toContain('PLANNER_QUOTA_REACHED')
+    expect(text(spent)).toContain('nothing was saved')
     await client.close()
   })
 
