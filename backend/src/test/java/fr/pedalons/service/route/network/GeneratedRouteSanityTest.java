@@ -242,18 +242,85 @@ class GeneratedRouteSanityTest {
       lat[i] = points.get(i)[0];
       lon[i] = points.get(i)[1];
     }
+    return variantOf(
+        null,
+        new EditedRoute(
+            kind,
+            null,
+            Polyline6Encoder.encode(lat, lon, 0, lat.length - 1),
+            distance,
+            null,
+            0,
+            kept,
+            null,
+            null,
+            0,
+            new Changed(0, 0, 0, List.of(from, to), 0, 0, team, 0, 0.1, 0)));
+  }
+
+  private static EditedRoute variantOf(String variant, EditedRoute r) {
     return new EditedRoute(
-        kind,
-        null,
-        Polyline6Encoder.encode(lat, lon, 0, lat.length - 1),
-        distance,
-        null,
-        0,
-        kept,
-        null,
-        null,
-        0,
-        new Changed(0, 0, 0, List.of(from, to), 0, 0, team, 0, 0.1, 0));
+        r.kind(),
+        variant,
+        r.polyline(),
+        r.distanceM(),
+        r.errorShare(),
+        r.keptM(),
+        r.keptShare(),
+        r.abandonedM(),
+        r.endSnapM(),
+        r.unmatchedM(),
+        r.changed());
+  }
+
+  /** A finish moved to a point beside the line, which is left at its twentieth point. */
+  private static EditedRoute movedEnd(String kind, String variant, double kept, int to) {
+    List<double[]> original = line(20, 500);
+    List<double[]> route = new ArrayList<>(original.subList(0, 20));
+    route.add(new double[] {LAT + 10_000 / M_PER_DEG, LON + 0.01});
+    return variantOf(variant, editedWith(route, length(route), kind, 19, to, kept, 0.5));
+  }
+
+  /**
+   * docs/LEDGER_*.md API-257: a {@code nearest} proposal that leaves the route in its first half is
+   * dropped, and it is the only one judged on what it keeps.
+   */
+  @Test
+  void aNearestProposalThatKeepsLessThanHalfIsDropped() {
+    List<double[]> original = line(20, 500);
+    var ctx = context(original, null, new GeoPoint(LAT + 10_000 / M_PER_DEG, LON + 0.01));
+    // 1. the case seen on staging: 1 % kept
+    assertEquals(
+        GeneratedRouteSanity.Check.KEPT,
+        GeneratedRouteSanity.checkEdit(ctx, movedEnd("move_end", "nearest", 0.01, 20)).failed());
+    assertEquals(
+        GeneratedRouteSanity.Check.KEPT,
+        GeneratedRouteSanity.checkEdit(ctx, movedEnd("move_end", "NEAREST", 0.01, 20)).failed());
+    // 2. the half itself passes
+    assertTrue(
+        GeneratedRouteSanity.checkEdit(ctx, movedEnd("move_end", "nearest", 0.5, 20)).sane());
+    assertEquals(
+        GeneratedRouteSanity.Check.KEPT,
+        GeneratedRouteSanity.checkEdit(ctx, movedEnd("move_end", "nearest", 0.49, 20)).failed());
+    // 3. best is the criterion of the operation: never judged
+    assertTrue(GeneratedRouteSanity.checkEdit(ctx, movedEnd("move_end", "best", 0.01, 20)).sane());
+    // 4. a truncation is a wanted result
+    assertTrue(GeneratedRouteSanity.checkEdit(ctx, movedEnd("truncate", null, 0.2, 20)).sane());
+    // 6. the geometry is judged first: a drift of the contract keeps its name
+    assertEquals(
+        GeneratedRouteSanity.Check.INDICES,
+        GeneratedRouteSanity.checkEdit(ctx, movedEnd("move_end", "nearest", 0.01, 5000)).failed());
+  }
+
+  /** 5. A resize has its own bound, the target: what it keeps is not judged. */
+  @Test
+  void aResizeIsNotJudgedOnWhatItKeeps() {
+    List<double[]> original = line(20, 500);
+    assertTrue(
+        GeneratedRouteSanity.checkEdit(
+                context(original, null, null),
+                editedWith(original, length(original), "shorten", 10, 12, 0.3, 0.5))
+            .sane());
   }
 
   /** The points are [lat, lon]; the context wants [lon, lat]. */
