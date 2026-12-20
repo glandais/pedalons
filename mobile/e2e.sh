@@ -16,9 +16,10 @@ if ! curl -fsS -o /dev/null "$E2E_API_URL/api/config"; then
 fi
 e2e_prepare_device
 # On Android, patrol builds the app through Gradle: stop the daemon it spawned, even when a
-# test fails.
+# test fails. The screen stays on until then.
 if [[ "$E2E_PLATFORM" == android ]]; then
-  trap '(cd android && ./gradlew --quiet --stop)' EXIT
+  trap 'e2e_release_device || true; (cd android && ./gradlew --quiet --stop)' EXIT
+  e2e_keep_awake
 fi
 
 # shellcheck disable=SC2086 # E2E_DART_DEFINES holds several flags, none with a space.

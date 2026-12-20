@@ -39,6 +39,9 @@ twice (2026-10-01 and 2026-10-02); the same tests pass alone and on 4 cores.
 `<sdk>` is `$ANDROID_HOME`; without it, `e2e.sh` looks for adb where Android Studio installs the SDK:
 `~/Library/Android/sdk` on macOS, `~/Android/Sdk` on Linux.
 
+`e2e.sh` wakes the device and keeps its screen on until the end (the phone's own setting is then put back): behind a
+lock screen every test fails on its first finder. A phone locked by a code is refused: unlock it first.
+
 `E2E_PLATFORM=android` runs on `emulator-5554` (or the adb serial in `PATROL_DEVICE`) and never
 touches a simulator, so it runs beside an iOS run on the same stack — the tests seed under unique
 names. Don't `reset`, `down` or `build` the stack while the other one runs. The app keeps

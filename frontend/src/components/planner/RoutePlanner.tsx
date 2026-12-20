@@ -67,7 +67,7 @@ import { PlannerWaypointMarker } from './PlannerWaypointMarker'
 import { getOverlayBg } from '@/lib/colors'
 import { isEditableTarget } from '@/lib/editableTarget'
 import { isApplePlatform } from '@/lib/platform'
-import { markPanelDismissed, panelJustDismissed, useMapPanel } from '@/components/map/mapPanelState'
+import { markMenuDismissed, panelJustDismissed, useMapPanel } from '@/components/map/mapPanelState'
 
 const DEFAULT_ZOOM = 12
 /**
@@ -2231,7 +2231,7 @@ export function RoutePlanner({
             if (opened) return
             // Closed on the press, before the click of that press: the map must not add a point for it
             // (docs/LEDGER_*.md WEB-369)
-            markPanelDismissed()
+            markMenuDismissed()
             const wasKeyboard = contextMenu?.byKeyboard
             setContextMenu(null)
             // Opened from a marker with the keyboard: the focus goes back to it

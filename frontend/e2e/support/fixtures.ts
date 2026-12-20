@@ -1,3 +1,4 @@
+import { stamp } from './stamp'
 import { readFileSync } from 'node:fs'
 import { test as base, type BrowserContext } from '@playwright/test'
 import { storageStateOf } from './api'
@@ -72,7 +73,7 @@ let counter = 0
 export function unique(label: string): string {
   const { project, workerIndex } = base.info()
   counter += 1
-  return `${label} ${project.name}-${workerIndex}-${counter}-${Date.now().toString(36)}`
+  return `${label} ${project.name}-${workerIndex}-${counter}-${stamp()}`
 }
 
 /**

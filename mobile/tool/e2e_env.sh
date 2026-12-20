@@ -1,6 +1,6 @@
 # Sourced by e2e.sh and tool/patrol_mcp.sh: where the e2e stack answers and which device runs
 # the tests. Sets E2E_API_URL, E2E_MAILPIT_URL, E2E_ADMIN_EMAIL, E2E_PLATFORM, E2E_DEVICE and
-# E2E_DART_DEFINES, and defines e2e_prepare_device.
+# E2E_DART_DEFINES, and defines e2e_prepare_device, e2e_keep_awake and e2e_release_device.
 #
 # Ports come from the committed ../.env.e2e, written down once for the web and the mobile suites.
 # E2E_PLATFORM picks the platform, `ios` by default:
@@ -70,6 +70,25 @@ e2e_prepare_device() {
     port="${url##*:}"
     "$_e2e_adb" -s "$E2E_DEVICE" reverse "tcp:$port" "tcp:$port" >/dev/null
   done
+  # Behind a lock screen the app draws nothing and every test times out on its first finder.
+  "$_e2e_adb" -s "$E2E_DEVICE" shell 'input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard' >/dev/null
+  sleep 2
+  if "$_e2e_adb" -s "$E2E_DEVICE" shell dumpsys window | grep -q 'isKeyguardShowing=true'; then
+    echo "e2e: $E2E_DEVICE is locked — unlock it, then run again" >&2
+    return 1
+  fi
+}
+
+# Keeps the Android screen on while plugged in, for the length of a run: the taps of a test are
+# Flutter's own, so Android sees no activity and puts the phone to sleep. e2e_release_device puts
+# the phone's own setting back.
+e2e_keep_awake() {
+  _e2e_stay_on="$("$_e2e_adb" -s "$E2E_DEVICE" shell settings get global stay_on_while_plugged_in | tr -d '\r')"
+  [[ "$_e2e_stay_on" =~ ^[0-9]+$ ]] || _e2e_stay_on=0
+  "$_e2e_adb" -s "$E2E_DEVICE" shell settings put global stay_on_while_plugged_in 7
+}
+e2e_release_device() {
+  "$_e2e_adb" -s "$E2E_DEVICE" shell settings put global stay_on_while_plugged_in "$_e2e_stay_on"
 }
 
 export PATH="$PATH:$HOME/.pub-cache/bin"

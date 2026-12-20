@@ -506,4 +506,11 @@ Json markdownMedia([String markdown = '']) => {
 
 /// [label] made unique to this run — the database is never reset between runs.
 String unique(String label) =>
-    '$label ${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
+    '$label ${_spelled(DateTime.now().microsecondsSinceEpoch)}';
+
+/// [value]'s last digits in consonants that spell nothing: the backend refuses a name holding a
+/// blocked word (`TextFilter`), and base 36, cut into words at its digits, makes one at times.
+String _spelled(int value) => '${value % 1000000000000}'.replaceAllMapped(
+  RegExp(r'\d'),
+  (digit) => 'bhjkmqvwxz'[int.parse(digit[0]!)],
+);

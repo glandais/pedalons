@@ -17,6 +17,15 @@ export function markPanelDismissed() {
 }
 
 /**
+ * The same for a menu, whose one close callback serves every way of closing it. Only a press outside
+ * (`mousedown`, `touchstart`) is followed by a click on the map: its own button and its items close it
+ * on their `click`, and the next tap on the map is a real one.
+ */
+export function markMenuDismissed() {
+  if (window.event?.type !== 'click') markPanelDismissed()
+}
+
+/**
  * True right after a panel was dismissed by a press outside it. The press that closes a panel on
  * the map is followed by a `click` the map would take for a new point (a billed routing request):
  * the map's click handler drops that click.

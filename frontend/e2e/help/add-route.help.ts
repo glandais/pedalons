@@ -24,12 +24,16 @@ test('add-route', async ({ page, club, label, signInAs, shot }) => {
   await settled(page)
   const { width, height } = (await canvas.boundingBox())!
   // From Annecy-le-Vieux to the lake, then along the east shore to Veyrier.
-  for (const [x, y] of [
+  for (const [i, [x, y]] of [
     [0.52, 0.25],
     [0.55, 0.48],
     [0.77, 0.8],
-  ]) {
+  ].entries()) {
     await canvas.click({ position: { x: x * width, y: y * height } })
+    const count = label(i === 0 ? 'planner.pointCount_one' : 'planner.pointCount_other', {
+      count: String(i + 1),
+    })
+    await page.getByText(count, { exact: true }).first().waitFor()
     await settled(page)
   }
   // The magnifier follows the pointer: it would stay where the last click was. Told from the map

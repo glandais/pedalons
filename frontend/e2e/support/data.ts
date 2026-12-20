@@ -1,3 +1,4 @@
+import { stamp } from './stamp'
 import { readFileSync } from 'node:fs'
 import type { BrowserContext } from '@playwright/test'
 import type {
@@ -95,7 +96,7 @@ function uniqueTag(label: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, '-')
     .slice(0, 30)
-  return `${slug}-${process.pid}-${tagCounter}-${Date.now().toString(36)}`
+  return `${slug}-${process.pid}-${tagCounter}-${stamp()}`
 }
 
 /** A verified account nobody else uses, signed up through the real register + e-mail link flow. */
