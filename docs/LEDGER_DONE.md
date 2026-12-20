@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1040 entrées livrées**, et des 39 entrées encore ouvertes dont une part l'est.
+Index des **1040 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -651,6 +651,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-260`](ledger/API/API-260.md) Canal de changements : changement de slug, purge et suppression d'aperçu n'émettent rien — 2026-12-09
 - [x] [`API-259`](ledger/API/API-259.md) Canal de changements : l'abandon du calcul HD n'émet aucun signal — 2026-12-09
 - [x] [`API-258`](ledger/API/API-258.md) Revenir au fuseau de l'appareil après en avoir choisi un — 2026-12-19
+- [x] [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ — en partie, le reste est ouvert
 - [x] [`API-256`](ledger/API/API-256.md) « Signaler » proposé sur sa propre sortie et son propre voyage dans l'app — 2026-12-19
 - [x] [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise — en partie, le reste est ouvert
 - [x] [`API-254`](ledger/API/API-254.md) Annonces supprimées dans la liste de l'équipe pour le rôle Administrateur — 2026-12-18
