@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1040 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
+Index des **1040 entrées livrées**, et des 38 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé — en partie, le reste est ouvert
 - [x] [`MOB-284`](ledger/MOB/MOB-284.md) Le rôle « mono » de l'app ne s'affiche jamais en chasse fixe sous un texte en Inter — 2026-12-20
 - [x] [`MOB-283`](ledger/MOB/MOB-283.md) Markdown de l'app : code sans chasse fixe, corps de tableau en gras — 2026-12-19
 - [x] [`MOB-282`](ledger/MOB/MOB-282.md) App : un second lien e-mailé ouvert par-dessus le premier gardait l'état du premier — 2026-12-19

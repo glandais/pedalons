@@ -2584,6 +2584,12 @@
       "denied": "You denied access at Hammerhead. Without it, the Karoo cannot receive any routes.",
       "failed": "Linking Hammerhead did not succeed. Please try again."
     },
+    "hammerheadOnly": {
+      "title": "Hammerhead account linked",
+      "message": "Your Hammerhead account is linked to Pédalons.",
+      "pairTitle": "Link a Karoo",
+      "howTo": "If your Karoo is not linked yet: install the Pédalons app on it, open it, tap “Sign in”, then scan the QR code it shows with your phone."
+    },
     "ready": {
       "title": "Your Karoo is ready",
       "message": "Your Karoo and your Hammerhead account are linked to Pédalons. The Karoo updates on its own."
