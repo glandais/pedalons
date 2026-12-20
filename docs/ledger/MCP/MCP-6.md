@@ -25,6 +25,9 @@ Tests : `carry.test.ts`, `links.test.ts`, `schema.test.ts`, `write.test.ts`, `in
 
 **À ne pas défaire** : `media.assets` ne s'élague des lectures que parce que `carry` le reporte (remplace la règle de `MCP-3`) ; une écriture réussie ne se rend jamais en erreur.
 
+**Recette staging** (2026-12-20, commit `fe14563c3`, paquet local construit du même code, équipe privée `recette-app`) : `update_ride` qui omet lieux, capitaine, places, vitesse, pratique, heure et publication programmée les garde, et `null` les vide ; version périmée refusée en 409, instant en `Z` refusé avant l'appel ; `update_post` garde la publication programmée ; un voyage Nantes (Europe/Paris) puis Lisbonne (Europe/Lisbon) modifié sans qu'aucune étape ne bouge ; une page de 35 publications tient en 31 902 caractères ; les `webUrl` publics d'une sortie, d'un voyage, d'un article, d'un parcours et d'une équipe répondent 200.
+
 ## Reste à faire
 
-Rien n'est publié (paquet `0.1.1`) ni déployé. À constater sur staging puis en production, contre le vrai backend : `update_ride` sans `startPlaceId` garde le lieu, `null` le vide ; une sortie avec photo garde sa photo ; `update_trip` d'un voyage sur deux fuseaux ne déplace pas ses étapes ; les liens `webUrl` s'ouvrent.
+- Voir sur staging qu'une sortie avec photo garde sa photo après `update_ride` : le MCP ne sait pas en joindre une, il faut l'ajouter sur le site.
+- Publier le paquet npm (`0.1.1` est l'ancien code) et déployer en production.
