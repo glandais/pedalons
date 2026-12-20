@@ -2,12 +2,17 @@ package fr.pedalons.api.auth;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TokenUtils;
 import fr.pedalons.domain.auth.AuthSession;
+import fr.pedalons.domain.auth.AuthToken;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.AuthTokenType;
 import fr.pedalons.repository.auth.AuthSessionRepository;
+import fr.pedalons.repository.auth.AuthTokenRepository;
+import fr.pedalons.repository.user.UserRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -34,6 +39,8 @@ class ImmediateLogoutTest extends AbstractResourceTest {
   private static final String ME = "/api/users/me";
 
   @Inject AuthSessionRepository authSessionRepository;
+  @Inject AuthTokenRepository authTokenRepository;
+  @Inject UserRepository userRepository;
 
   private record Opened(AuthSession session, String refresh, String access) {}
 
@@ -113,5 +120,69 @@ class ImmediateLogoutTest extends AbstractResourceTest {
     Opened ofUser2 = open(user2);
 
     assertEquals(401, status(testTokens.forSession(user1, ofUser2.session())));
+  }
+
+  /** A password reset link for {@code user}, as forgot-password would mail it. */
+  private String resetLink(User user) {
+    String link = "reset-" + UUID.randomUUID();
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            authTokenRepository.persist(
+                new AuthToken(
+                    userRepository.getEntityManager().getReference(User.class, user.getId()),
+                    user.getEmail(),
+                    TokenUtils.hashToken(link),
+                    AuthTokenType.PASSWORD_RESET,
+                    Instant.now().plus(Duration.ofMinutes(5)),
+                    domain.getId())));
+    return link;
+  }
+
+  @Test
+  void aPasswordResetEndsTheTokensBeforeItButNotTheOneItIssues() {
+    Opened before = open(user1);
+    assertEquals(200, status(before.access()));
+
+    String issued =
+        given()
+            .contentType(ContentType.JSON)
+            .body("{\"token\": \"" + resetLink(user1) + "\", \"newPassword\": \"brand-new-pass\"}")
+            .when()
+            .post("/api/auth/reset-password")
+            .then()
+            .statusCode(200)
+            .extract()
+            .path("accessToken");
+
+    assertEquals(401, status(before.access()));
+    // The reset revokes every session before opening its own: the token it returns still works.
+    assertEquals(200, status(issued));
+  }
+
+  @Test
+  void deletingTheAccountEndsEverySessionsToken() {
+    User leaving = dataService.createUser(domain, "leaving@example.com", "Leaving");
+    Opened current = open(leaving);
+    Opened other = open(leaving);
+    assertEquals(200, status(other.access()));
+
+    given().auth().oauth2(current.access()).when().delete(ME).then().statusCode(204);
+
+    assertEquals(401, status(current.access()));
+    assertEquals(401, status(other.access()));
+  }
+
+  @Test
+  void deletingAProtectedAccountKeepsItButEndsItsToken() {
+    // The store reviewers' demo account (pedalons.account-deletion.protected-emails, %test value).
+    User reviewer = dataService.createUser(domain, "store-reviewer@example.com", "Store reviewer");
+    Opened opened = open(reviewer);
+
+    given().auth().oauth2(opened.access()).when().delete(ME).then().statusCode(204);
+
+    User after =
+        QuarkusTransaction.requiringNew().call(() -> userRepository.findById(reviewer.getId()));
+    assertFalse(after.isDeleted());
+    assertEquals(401, status(opened.access()));
   }
 }

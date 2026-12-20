@@ -124,6 +124,57 @@ class OAuthRevokeTest extends AbstractResourceTest {
   }
 
   @Test
+  void theRefreshTokenARenewalJustReplacedStillEndsIt() {
+    Long id = applicationSession("rt-before", "oauth:" + CLIENT);
+    // What a renewal does: the presented token becomes the previous one, a new one replaces it.
+    assertEquals(
+        1,
+        QuarkusTransaction.requiringNew()
+            .call(() ->
+                authSessionRepository.rotate(
+                    id, TokenUtils.hashToken("rt-before"), TokenUtils.hashToken("rt-after"))));
+
+    revoke(Map.of("token", "rt-before")).statusCode(200);
+
+    assertEquals(true, revoked(id));
+  }
+
+  @Test
+  void theApplicationsOwnClientIdEndsIt() {
+    Long id = applicationSession("rt-own", "oauth:" + CLIENT);
+
+    revoke(Map.of("token", "rt-own", "client_id", CLIENT)).statusCode(200);
+
+    assertEquals(true, revoked(id));
+  }
+
+  @Test
+  void anAccessTokenOfTheSiteOrOfADeviceChangesNothing_andStillAnswers200() {
+    Long site = applicationSession("rt-site-access", null);
+    String siteAccess =
+        QuarkusTransaction.requiringNew()
+            .call(() -> testTokens.forSession(user1, authSessionRepository.findById(site)));
+    // A paired device's token, signed as the device flow signs it, on a session of its own.
+    String karooAccess = testTokens.device(user1, "karoo");
+    Long karoo =
+        QuarkusTransaction.requiringNew()
+            .call(() ->
+                authSessionRepository
+                    .find("user.id = ?1 and deviceClient = ?2", user1.getId(), "karoo")
+                    .singleResult()
+                    .getId());
+
+    revoke(Map.of("token", siteAccess)).statusCode(200).body(emptyString());
+    revoke(Map.of("token", karooAccess, "token_type_hint", "access_token"))
+        .statusCode(200)
+        .body(emptyString());
+
+    assertEquals(false, revoked(site));
+    assertEquals(false, revoked(karoo));
+    given().auth().oauth2(siteAccess).when().get("/api/users/me").then().statusCode(200);
+  }
+
+  @Test
   void aRefreshTokenOfAnotherDomainChangesNothing() {
     Long id = applicationSession("rt-other", "oauth:" + CLIENT);
     dataService.createDomain("other.example.com", "Other", "https://other.example.com");

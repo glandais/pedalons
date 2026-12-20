@@ -71,6 +71,24 @@ class OidcDiscoveryTest extends AbstractResourceTest {
   }
 
   @Test
+  void anAliasAnswersWithItsParentsIssuer() {
+    dataService.createDomainAlias(
+        "club.localhost", domain, team1, "Club Exemple", "http://club.localhost");
+
+    for (String path : new String[] {OPENID, RFC8414}) {
+      given()
+          .header("X-Forwarded-Host", "club.localhost")
+          .when()
+          .get(path)
+          .then()
+          .statusCode(200)
+          .body("issuer", equalTo(ISSUER))
+          .body("token_endpoint", equalTo(ISSUER + "/api/oauth/token"))
+          .body("jwks_uri", equalTo(ISSUER + "/api/oauth/jwks"));
+    }
+  }
+
+  @Test
   void anUnknownHostIsNotFound() {
     given()
         .header("X-Forwarded-Host", "nobody.example.com")
