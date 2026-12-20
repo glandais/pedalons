@@ -27,7 +27,8 @@ Tests : `carry.test.ts`, `links.test.ts`, `schema.test.ts`, `write.test.ts`, `in
 
 **Recette staging** (2026-12-20, commit `fe14563c3`, paquet local construit du même code, équipe privée `recette-app`) : `update_ride` qui omet lieux, capitaine, places, vitesse, pratique, heure et publication programmée les garde, et `null` les vide ; version périmée refusée en 409, instant en `Z` refusé avant l'appel ; `update_post` garde la publication programmée ; un voyage Nantes (Europe/Paris) puis Lisbonne (Europe/Lisbon) modifié sans qu'aucune étape ne bouge ; une page de 35 publications tient en 31 902 caractères ; les `webUrl` publics d'une sortie, d'un voyage, d'un article, d'un parcours et d'une équipe répondent 200.
 
+Une photo ajoutée sur le site au brouillon, que le MCP n'a pas vue, reste dans le texte et rattachée à la sortie en base après un `update_ride` (même jour).
+
 ## Reste à faire
 
-- Voir sur staging qu'une sortie avec photo garde sa photo après `update_ride` : le MCP ne sait pas en joindre une, il faut l'ajouter sur le site.
 - Publier le paquet npm (`0.1.1` est l'ancien code) et déployer en production.
