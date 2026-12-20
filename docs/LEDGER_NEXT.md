@@ -6,9 +6,9 @@ Index des **128 entrées ouvertes** et des 87 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+74 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (10) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (10) et par surface de [recette](#recettes-à-faire) (56) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -76,7 +76,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
-- [ ] **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px (XS)
+- [ ] **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px (XS) · *recette*
 - [ ] **P3** [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X » (S) · *decision*
 - [ ] **P3** [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code (M)
 - [ ] **P3** [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon (S) · *externe*
@@ -332,6 +332,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
+- **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
@@ -447,6 +448,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Site sur un téléphone (`phone-web`)
 
+- **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
