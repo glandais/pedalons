@@ -198,6 +198,16 @@ class _AuthorizedApplicationsCardState
                 ),
                 const SizedBox(height: PdlSpacing.badgeGap),
               ],
+              if (app.clientKind == 'METADATA_DOCUMENT') ...<Widget>[
+                Text(
+                  'profile.authorizedApps.describedBy'.tr(
+                    namedArgs: <String, String>{'host': app.clientHost ?? ''},
+                  ),
+                  key: keys.profile.authorizedAppDescribedBy(app.clientId),
+                  style: t.xs,
+                ),
+                const SizedBox(height: PdlSpacing.badgeGap),
+              ],
               Text(app.clientId, style: t.mono.copyWith(color: c.textDimmed)),
               if (scopes.isNotEmpty) ...<Widget>[
                 const SizedBox(height: PdlSpacing.badgeGap),

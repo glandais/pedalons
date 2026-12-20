@@ -79,6 +79,11 @@ export function AdminUnregisteredOAuthClients({ domainId }: { domainId?: string 
               >
                 <Table.Td>
                   <Text fw={500}>{client.name}</Text>
+                  {client.clientHost && (
+                    <Text size="xs" c="dimmed">
+                      {client.clientHost}
+                    </Text>
+                  )}
                 </Table.Td>
                 <Table.Td>
                   <Code style={{ wordBreak: 'break-all' }}>{client.clientId}</Code>

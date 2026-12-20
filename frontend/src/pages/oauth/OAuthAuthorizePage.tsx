@@ -119,7 +119,9 @@ function OAuthAuthorizeFlow() {
         }
         if (
           code === ErrorCode.OAUTH_CLIENT_UNKNOWN ||
-          code === ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED
+          code === ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED ||
+          code === ErrorCode.OAUTH_CLIENT_METADATA_INVALID ||
+          code === ErrorCode.OAUTH_CLIENT_METADATA_RATE_LIMITED
         ) {
           setAuthorizeRefusal(code)
           return
@@ -209,6 +211,18 @@ function OAuthAuthorizeFlow() {
       t('oauth.errors.targetInvalidTitle'),
       t('oauth.errors.targetInvalid', { appName })
     )
+  const metadataInvalid = () =>
+    failureCard(
+      'oauth-metadata-invalid',
+      t('oauth.errors.metadataInvalidTitle'),
+      t('oauth.errors.metadataInvalid')
+    )
+  const metadataRateLimited = () =>
+    failureCard(
+      'oauth-metadata-rate-limited',
+      t('oauth.errors.title'),
+      t('oauth.errors.metadataRateLimited')
+    )
   const requestUnsupported = () =>
     failureCard(
       'oauth-request-unsupported',
@@ -233,6 +247,10 @@ function OAuthAuthorizeFlow() {
   if (authorizeRefusal === ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED) {
     return unregisteredRedirect()
   }
+  if (authorizeRefusal === ErrorCode.OAUTH_CLIENT_METADATA_INVALID) return metadataInvalid()
+  if (authorizeRefusal === ErrorCode.OAUTH_CLIENT_METADATA_RATE_LIMITED) {
+    return metadataRateLimited()
+  }
 
   if (description.isError) {
     const code = apiErrorCode(description.error)
@@ -240,6 +258,8 @@ function OAuthAuthorizeFlow() {
     if (code === ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED) return unregisteredRedirect()
     if (code === ErrorCode.OAUTH_SCOPE_INVALID) return scopeInvalid()
     if (code === ErrorCode.OAUTH_TARGET_INVALID) return targetInvalid()
+    if (code === ErrorCode.OAUTH_CLIENT_METADATA_INVALID) return metadataInvalid()
+    if (code === ErrorCode.OAUTH_CLIENT_METADATA_RATE_LIMITED) return metadataRateLimited()
     if (code === ErrorCode.OAUTH_REQUEST_UNSUPPORTED) return requestUnsupported()
     const status = apiErrorStatus(description.error)
     if (status === 400) return invalid()
@@ -395,17 +415,35 @@ function OAuthAuthorizeFlow() {
             {t('oauth.confirm.localApp')}
           </Text>
         )}
+        {consent.redirectHost && (
+          <Text size="sm" c="dimmed" data-testid="oauth-redirect-host">
+            {t('oauth.confirm.redirectHost', { host: consent.redirectHost })}
+          </Text>
+        )}
       </Stack>
       <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
         <Stack gap={4}>
           <Text size="sm">
-            {t(
-              consent.clientKind === 'BUILTIN'
-                ? 'oauth.confirm.builtin'
-                : 'oauth.confirm.unverified',
-              { appName }
-            )}
+            {consent.clientKind === 'BUILTIN'
+              ? t('oauth.confirm.builtin', { appName })
+              : consent.clientKind === 'METADATA_DOCUMENT'
+                ? t('oauth.confirm.metadataDocument', {
+                    appName,
+                    host: consent.clientHost ?? '',
+                  })
+                : t('oauth.confirm.unverified', { appName })}
           </Text>
+          {consent.clientKind === 'METADATA_DOCUMENT' &&
+            consent.clientHost &&
+            consent.redirectHost &&
+            consent.clientHost !== consent.redirectHost && (
+              <Text size="sm" fw={500} data-testid="oauth-hosts-differ">
+                {t('oauth.confirm.hostsDiffer', {
+                  clientHost: consent.clientHost,
+                  redirectHost: consent.redirectHost,
+                })}
+              </Text>
+            )}
         </Stack>
       </Alert>
       <Text size="sm" fw={500} w="100%">
@@ -416,9 +454,14 @@ function OAuthAuthorizeFlow() {
         {t('oauth.confirm.limits')}
       </Text>
       <Text size="sm" c="dimmed">
-        {t(consent.remembersConsent ? 'oauth.confirm.remember' : 'oauth.confirm.noRemember', {
-          appName,
-        })}
+        {t(
+          consent.remembersConsent
+            ? 'oauth.confirm.remember'
+            : consent.clientKind === 'METADATA_DOCUMENT'
+              ? 'oauth.confirm.noRememberUnregistered'
+              : 'oauth.confirm.noRemember',
+          { appName }
+        )}
       </Text>
     </TransactionalCard>
   )

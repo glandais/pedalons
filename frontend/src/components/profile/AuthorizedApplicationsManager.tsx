@@ -7,7 +7,7 @@ import { IconApps, IconPlugConnectedX } from '@tabler/icons-react'
 import {
   getListMyAuthorizedApplicationsQueryKey,
   useListMyAuthorizedApplications,
-  useRevokeMyAuthorizedApplication,
+  useRevokeMyAuthorizedApplicationByClientId,
 } from '@/api/endpoints/oauth-applications/oauth-applications'
 import { getListPairedDevicesQueryKey } from '@/api/endpoints/users/users'
 import type { AuthorizedApplicationDto } from '@/api/dto'
@@ -28,7 +28,7 @@ export function AuthorizedApplicationsManager() {
   const { data: applications = [], isLoading } = useListMyAuthorizedApplications()
   const [toRevoke, setToRevoke] = useState<AuthorizedApplicationDto | null>(null)
 
-  const revoke = useRevokeMyAuthorizedApplication({
+  const revoke = useRevokeMyAuthorizedApplicationByClientId({
     mutation: {
       onSuccess: () => {
         setToRevoke(null)
@@ -78,6 +78,11 @@ export function AuthorizedApplicationsManager() {
                         {t('oauth.authorized.builtin', { appName })}
                       </Text>
                     )}
+                    {application.clientKind === 'METADATA_DOCUMENT' && (
+                      <Text size="xs" c="dimmed">
+                        {t('oauth.authorized.describedBy', { host: application.clientHost ?? '' })}
+                      </Text>
+                    )}
                     <Text size="xs" c="dimmed">
                       <Code style={{ wordBreak: 'break-all' }}>{application.clientId}</Code>
                     </Text>
@@ -124,7 +129,7 @@ export function AuthorizedApplicationsManager() {
       <ConfirmDialog
         isOpen={toRevoke !== null}
         onClose={() => setToRevoke(null)}
-        onConfirm={() => toRevoke && revoke.mutate({ clientId: toRevoke.clientId })}
+        onConfirm={() => toRevoke && revoke.mutate({ params: { clientId: toRevoke.clientId } })}
         title={t('oauth.authorized.revokeConfirm.title')}
         message={t('oauth.authorized.revokeConfirm.message', {
           application: toRevoke?.applicationName ?? '',

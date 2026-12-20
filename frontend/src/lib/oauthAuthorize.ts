@@ -71,7 +71,7 @@ export function parseAuthorizeParams(search: URLSearchParams): OAuthAuthorizePar
     search.get('response_type') !== 'code' ||
     search.get('code_challenge_method') !== 'S256' ||
     !clientId ||
-    clientId.length > 40 ||
+    clientId.length > 255 ||
     INVISIBLE.test(clientId) ||
     !redirectUri ||
     !isUsableRedirectUri(redirectUri) ||

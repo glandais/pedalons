@@ -17,7 +17,7 @@ const state = vi.hoisted(() => ({ list: [] as AuthorizedApplicationDto[], mutate
 vi.mock('@/api/endpoints/oauth-applications/oauth-applications', () => ({
   getListMyAuthorizedApplicationsQueryKey: () => ['/api/users/me/authorized-applications'],
   useListMyAuthorizedApplications: () => ({ data: state.list, isLoading: false }),
-  useRevokeMyAuthorizedApplication: () => ({ mutate: state.mutate, isPending: false }),
+  useRevokeMyAuthorizedApplicationByClientId: () => ({ mutate: state.mutate, isPending: false }),
 }))
 vi.mock('@/api/endpoints/users/users', () => ({
   getListPairedDevicesQueryKey: () => ['/api/users/me/devices'],
@@ -74,6 +74,20 @@ describe('AuthorizedApplicationsManager', () => {
     expect(screen.getByText('oauth.authorized.builtin')).toBeInTheDocument()
   })
 
+  it('says who describes a metadata-document application', () => {
+    state.list = [
+      {
+        ...APP,
+        clientId: 'https://client.example.org/c.json',
+        clientKind: 'METADATA_DOCUMENT',
+        clientHost: 'client.example.org',
+        remembered: false,
+      },
+    ]
+    renderManager()
+    expect(screen.getByText('oauth.authorized.describedBy')).toBeInTheDocument()
+  })
+
   it('says when the consent is not remembered', () => {
     state.list = [{ ...APP, remembered: false }]
     renderManager()
@@ -88,6 +102,6 @@ describe('AuthorizedApplicationsManager', () => {
     fireEvent.click(
       await screen.findByText('oauth.authorized.revoke', { selector: 'button *, button' })
     )
-    expect(state.mutate).toHaveBeenCalledWith({ clientId: 'pdl_other' })
+    expect(state.mutate).toHaveBeenCalledWith({ params: { clientId: 'pdl_other' } })
   })
 })

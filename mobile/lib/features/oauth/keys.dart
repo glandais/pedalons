@@ -66,6 +66,13 @@ class OAuthConsentKeys {
   final scopeInvalid = const _OAuthConsentKey('scopeInvalid');
   final requestUnsupported = const _OAuthConsentKey('requestUnsupported');
   final targetInvalid = const _OAuthConsentKey('targetInvalid');
+  final metadataInvalid = const _OAuthConsentKey('metadataInvalid');
+  final metadataRateLimited = const _OAuthConsentKey('metadataRateLimited');
+
+  /// Le consentement d'un client décrit par un document : l'hôte où part le
+  /// code, et l'avertissement quand il n'est pas celui du document.
+  final redirectHost = const _OAuthConsentKey('redirectHost');
+  final hostsDiffer = const _OAuthConsentKey('hostsDiffer');
 
   final authorizeButton = const _OAuthConsentKey('authorize');
   final denyButton = const _OAuthConsentKey('deny');

@@ -131,6 +131,31 @@ void main() {
     );
   });
 
+  testWidgets('un client décrit par un document : par qui, non vérifié', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(tester, <AuthorizedApplicationDto>[
+      notRemembered.copyWith(
+        clientId: 'https://client.example.org/c.json',
+        clientKind: 'METADATA_DOCUMENT',
+        clientHost: 'client.example.org',
+      ),
+    ]);
+
+    expect(
+      find.byKey(
+        keys.profile.authorizedAppDescribedBy(
+          'https://client.example.org/c.json',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Décrite par client.example.org, non vérifiée'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('sans application : la ligne vide', (WidgetTester tester) async {
     await pumpCard(tester, const <AuthorizedApplicationDto>[]);
 

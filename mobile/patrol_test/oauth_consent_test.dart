@@ -88,6 +88,34 @@ void main() {
     },
   );
 
+  testApp(
+    'The built-in « Pédalons MCP » client asks in place, on its loopback address',
+    ($, modules, apiClients) async {
+      final member = await apiClients.backend.newUser('OAuth builtin');
+      await openAppSignedIn($, member);
+      const redirect = 'http://127.0.0.1:49152/callback';
+      await openLink(
+        $,
+        Uri(
+          path: Paths.oauthAuthorize(),
+          queryParameters: <String, String>{
+            'response_type': 'code',
+            'client_id': 'pedalons:mcp',
+            'redirect_uri': redirect,
+            'state': 'x',
+            'scope': 'openid read',
+            'code_challenge': 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+            'code_challenge_method': 'S256',
+          },
+        ).toString(),
+      );
+      await modules.oauthConsent.waitUntilAsked();
+      expect(modules.oauthConsent.question, contains('Pédalons MCP'));
+      expect(await modules.oauthConsent.readRedirectUri(), redirect);
+      // No « Refuser » here: the return address is a local one that would leave the app under Patrol.
+    },
+  );
+
   testApp('An OAuth link for an unknown application is refused in place', (
     $,
     modules,

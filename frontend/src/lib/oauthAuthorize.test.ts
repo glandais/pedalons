@@ -82,6 +82,12 @@ describe('parseAuthorizeParams', () => {
     expect(parseAuthorizeParams(search({ [name]: value }))).toBeNull()
   })
 
+  it('takes a client_id of up to 255 characters (a metadata document URL), not more', () => {
+    const url = (n: number) => `https://client.example.org/${'a'.repeat(n - 27)}`
+    expect(parseAuthorizeParams(search({ client_id: url(255) }))?.clientId).toBe(url(255))
+    expect(parseAuthorizeParams(search({ client_id: url(256) }))).toBeNull()
+  })
+
   it('takes a request without state', () => {
     expect(parseAuthorizeParams(search({ state: null }))?.state).toBeUndefined()
   })

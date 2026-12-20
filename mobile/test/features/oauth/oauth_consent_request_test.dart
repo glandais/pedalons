@@ -82,13 +82,13 @@ void main() {
       expect(request?.redirectUri, 'myapp://cb');
     });
 
-    test('bornes : nom de 40, state de 500 passent ; 41 et 501 non', () {
+    test('bornes : nom de 255, state de 500 passent ; 256 et 501 non', () {
       expect(
-        OAuthConsentRequest.tryParse(_query({'client_id': 'a' * 40})),
+        OAuthConsentRequest.tryParse(_query({'client_id': 'a' * 255})),
         isNotNull,
       );
       expect(
-        OAuthConsentRequest.tryParse(_query({'client_id': 'a' * 41})),
+        OAuthConsentRequest.tryParse(_query({'client_id': 'a' * 256})),
         isNull,
       );
       expect(

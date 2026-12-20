@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1043 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
+Index des **1042 entrées livrées**, et des 42 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -615,7 +615,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
-- [x] [`API-307`](ledger/API/API-307.md) OAuth : un client intégré « Pédalons MCP » pour le paquet local, hors table et hors plafond — 2026-12-20
+- [x] [`API-307`](ledger/API/API-307.md) OAuth : un client intégré « Pédalons MCP » pour le paquet local, hors table et hors plafond — en partie, le reste est ouvert
+- [x] [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour — en partie, le reste est ouvert
 - [x] [`API-305`](ledger/API/API-305.md) OAuth : le paramètre resource (RFC 8707) et un jeton dont aud nomme aussi le serveur MCP — 2026-12-20
 - [x] [`API-304`](ledger/API/API-304.md) Pente maximale d'une montée : plus faible que ses propres passages raides — 2026-12-19
 - [x] [`API-303`](ledger/API/API-303.md) Créer le lieu de rendez-vous de l'équipe dès sa création — 2026-12-19

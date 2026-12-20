@@ -229,6 +229,68 @@ describe('OAuthAuthorizePage', () => {
     expect(screen.getByText('oauth.confirm.noRemember(appName=Pédalons)')).toBeInTheDocument()
   })
 
+  const CIMD: OAuthAuthorizationRequestDto = {
+    ...DESCRIPTION,
+    clientId: 'https://client.example.org/oauth/client.json',
+    applicationName: 'Assistant',
+    redirectKind: 'HTTPS',
+    clientKind: 'METADATA_DOCUMENT',
+    remembersConsent: false,
+    clientHost: 'client.example.org',
+    redirectHost: 'client.example.org',
+  }
+
+  it('says a metadata-document client is described by its host, unvetted, and asks every time', () => {
+    state.read = { data: CIMD }
+    renderPage()
+    expect(
+      screen.getByText('oauth.confirm.metadataDocument(appName=Pédalons,host=client.example.org)')
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('oauth.confirm.redirectHost(host=client.example.org)')
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('oauth-hosts-differ')).toBeNull()
+    expect(
+      screen.getByText('oauth.confirm.noRememberUnregistered(appName=Pédalons)')
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/oauth.confirm.remember\(/)).toBeNull()
+  })
+
+  it('warns when the code goes to another host than the one describing the application', () => {
+    state.read = { data: { ...CIMD, redirectHost: 'elsewhere.example.net' } }
+    renderPage()
+    expect(screen.getByTestId('oauth-hosts-differ')).toHaveTextContent(
+      'oauth.confirm.hostsDiffer(clientHost=client.example.org,redirectHost=elsewhere.example.net)'
+    )
+  })
+
+  it('takes a client_id that is a URL of up to 255 characters', () => {
+    const clientId = `https://client.example.org/${'a'.repeat(228)}`
+    expect(clientId).toHaveLength(255)
+    state.read = { data: CIMD }
+    renderPage(QUERY.replace('pdl_0123', encodeURIComponent(clientId)))
+    expect(screen.getByTestId('oauth-consent')).toBeInTheDocument()
+  })
+
+  it('shows the metadata cards, from the read and from « Autoriser »', () => {
+    state.read = { isError: true, error: apiError(400, ErrorCode.OAUTH_CLIENT_METADATA_INVALID) }
+    renderPage()
+    expect(screen.getByTestId('oauth-metadata-invalid')).toBeInTheDocument()
+    cleanup()
+    state.read = {
+      isError: true,
+      error: apiError(429, ErrorCode.OAUTH_CLIENT_METADATA_RATE_LIMITED),
+    }
+    renderPage()
+    expect(screen.getByTestId('oauth-metadata-rate-limited')).toBeInTheDocument()
+    cleanup()
+    state.read = { data: CIMD }
+    state.authorizeError = apiError(400, ErrorCode.OAUTH_CLIENT_METADATA_INVALID)
+    renderPage()
+    fireEvent.click(screen.getByText('oauth.confirm.authorize'))
+    expect(screen.getByTestId('oauth-metadata-invalid')).toBeInTheDocument()
+  })
+
   it('sends « Autoriser » without remembered', () => {
     state.read = { data: DESCRIPTION }
     renderPage()

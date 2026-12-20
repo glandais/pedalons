@@ -173,9 +173,7 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         _load();
         return;
       }
-      final bool blocked =
-          code == ErrorCode.oauthClientUnknown.json ||
-          code == ErrorCode.oauthRedirectUriNotRegistered.json;
+      final bool blocked = _isRejection(code);
       _forceAsk = true;
       setState(() {
         _step = _Step.form;
@@ -199,9 +197,7 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     } catch (e, st) {
       if (mounted) {
         final String? code = resolveApiError(e, st).code;
-        final bool blocked =
-            code == ErrorCode.oauthClientUnknown.json ||
-            code == ErrorCode.oauthRedirectUriNotRegistered.json;
+        final bool blocked = _isRejection(code);
         setState(() {
           _step = _Step.form;
           _authorizeFailed = !blocked;
@@ -292,7 +288,32 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
 
   /// Un client ou une adresse que le serveur ne connaît pas : dit sur place,
   /// rien n'est envoyé nulle part.
+  /// Les refus que `Autoriser` apprend après la lecture : dits sur place.
+  static bool _isRejection(String? code) =>
+      code == ErrorCode.oauthClientUnknown.json ||
+      code == ErrorCode.oauthRedirectUriNotRegistered.json ||
+      code == ErrorCode.oauthClientMetadataInvalid.json ||
+      code == ErrorCode.oauthClientMetadataRateLimited.json;
+
   Widget _rejected(String code) {
+    if (code == ErrorCode.oauthClientMetadataInvalid.json) {
+      return PdlEmptyState(
+        key: keys.oauth.metadataInvalid,
+        variant: PdlEmptyVariant.notFound,
+        icon: PdlIcons.devices,
+        title: 'oauth.errors.metadataInvalidTitle'.tr(),
+        message: 'oauth.errors.metadataInvalid'.tr(),
+      );
+    }
+    if (code == ErrorCode.oauthClientMetadataRateLimited.json) {
+      return PdlEmptyState(
+        key: keys.oauth.metadataRateLimited,
+        variant: PdlEmptyVariant.notFound,
+        icon: PdlIcons.devices,
+        title: 'oauth.errors.title'.tr(),
+        message: 'oauth.errors.metadataRateLimited'.tr(),
+      );
+    }
     final bool unknown = code == ErrorCode.oauthClientUnknown.json;
     return PdlEmptyState(
       key: unknown ? keys.oauth.unknownClient : keys.oauth.unregisteredRedirect,
@@ -310,8 +331,7 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
   Widget _loadError(Object error) {
     final ApiError resolved = resolveApiError(error);
     final String? code = resolved.code;
-    if (code == ErrorCode.oauthClientUnknown.json ||
-        code == ErrorCode.oauthRedirectUriNotRegistered.json) {
+    if (_isRejection(code)) {
       return _rejected(code!);
     }
     if (code == ErrorCode.oauthScopeInvalid.json) {
@@ -419,6 +439,16 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: PdlSpacing.section),
+        if (description.redirectHost != null) ...<Widget>[
+          Text(
+            'oauth.confirm.redirectHost'.tr(
+              namedArgs: <String, String>{'host': description.redirectHost!},
+            ),
+            key: keys.oauth.redirectHost,
+            style: t.sub,
+          ),
+          const SizedBox(height: PdlSpacing.badgeGap),
+        ],
         if (description.redirectKind !=
             OAuthRedirectKind.https.json) ...<Widget>[
           Text(
@@ -450,6 +480,8 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         Text(
           description.remembersConsent
               ? 'oauth.confirm.rememberHttps'.tr()
+              : description.clientKind == 'METADATA_DOCUMENT'
+              ? 'oauth.confirm.rememberUnregistered'.tr()
               : 'oauth.confirm.rememberLocal'.tr(),
           key: keys.oauth.remember,
           style: t.sub.copyWith(color: c.textDimmed),
@@ -469,10 +501,30 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         PdlBanner(
           key: keys.oauth.unverified,
           tone: PdlBannerTone.warn,
-          message: description.clientKind == 'BUILTIN'
-              ? 'oauth.confirm.builtin'.tr()
-              : 'oauth.confirm.unverified'.tr(),
+          message: switch (description.clientKind) {
+            'BUILTIN' => 'oauth.confirm.builtin'.tr(),
+            'METADATA_DOCUMENT' => 'oauth.confirm.metadataDocument'.tr(
+              namedArgs: <String, String>{'host': description.clientHost ?? ''},
+            ),
+            _ => 'oauth.confirm.unverified'.tr(),
+          },
         ),
+        if (description.clientKind == 'METADATA_DOCUMENT' &&
+            description.clientHost != null &&
+            description.redirectHost != null &&
+            description.clientHost != description.redirectHost) ...<Widget>[
+          const SizedBox(height: PdlSpacing.badgeGap),
+          PdlBanner(
+            key: keys.oauth.hostsDiffer,
+            tone: PdlBannerTone.danger,
+            message: 'oauth.confirm.hostsDiffer'.tr(
+              namedArgs: <String, String>{
+                'clientHost': description.clientHost!,
+                'redirectHost': description.redirectHost!,
+              },
+            ),
+          ),
+        ],
         const SizedBox(height: PdlSpacing.section),
         if (_authorizeFailed) ...<Widget>[
           PdlBanner(

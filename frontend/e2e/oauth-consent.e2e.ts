@@ -120,6 +120,35 @@ test('an application installed on the device asks every time, and the screen say
   expect(seen).toHaveLength(0)
 })
 
+test('the built-in « Pédalons MCP » client warns it runs on this computer, asks every time and lists in « Applications autorisées »', async ({
+  page,
+  context,
+}) => {
+  const member = await newUser(unique('Membre'))
+  await signIn(context, member)
+  const seen = await interceptApp(page, 'http://127.0.0.1:49152/**')
+
+  const query = authorizeQuery('pedalons:mcp', pkce().challenge, {
+    redirect_uri: 'http://127.0.0.1:49152/callback',
+  })
+  await page.goto(`/oauth/authorize?${query}`)
+  const consent = page.getByTestId('oauth-consent')
+  await expect(consent).toBeVisible()
+  await expect(consent).toContainText('Pédalons MCP')
+  await expect(consent).toContainText('il tourne sur votre ordinateur')
+  await expect(consent).toContainText('vous demandera votre accord à chaque fois')
+  expect(seen).toHaveLength(0)
+
+  const authorize = consent.getByRole('button', { name: 'Autoriser' })
+  await hydrated(authorize)
+  await authorize.click()
+  await expect.poll(() => seen.length).toBe(1)
+
+  // The same request asks again: nothing is remembered for a client in no table.
+  await page.goto(`/oauth/authorize?${query}`)
+  await expect(page.getByTestId('oauth-consent')).toBeVisible()
+})
+
 test('« Applications autorisées » lists the application and its scopes; withdrawing it makes the next authorization ask again', async ({
   page,
   context,

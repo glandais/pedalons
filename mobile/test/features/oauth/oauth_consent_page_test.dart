@@ -646,6 +646,92 @@ void main() {
   });
 
   testWidgets(
+    'un client décrit par un document : hôtes, non vérifié, à chaque fois',
+    (WidgetTester tester) async {
+      await open(
+        tester,
+        _FakeOAuth(
+          response: 'x',
+          description: _described.copyWith(
+            clientId: 'https://client.example.org/oauth/client.json',
+            applicationName: 'Assistant',
+            clientKind: 'METADATA_DOCUMENT',
+            remembersConsent: false,
+            clientHost: 'client.example.org',
+            redirectHost: 'client.example.org',
+          ),
+        ),
+      );
+      expect(
+        find.textContaining('publié sur client.example.org'),
+        findsOneWidget,
+      );
+      expect(find.byKey(keys.oauth.redirectHost), findsOneWidget);
+      expect(find.byKey(keys.oauth.hostsDiffer), findsNothing);
+      expect(find.textContaining('à chaque connexion'), findsOneWidget);
+      expect(find.textContaining('retiendra votre accord'), findsNothing);
+    },
+  );
+
+  testWidgets('hôtes différents : l\'avertissement', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(
+        response: 'x',
+        description: _described.copyWith(
+          clientKind: 'METADATA_DOCUMENT',
+          remembersConsent: false,
+          clientHost: 'client.example.org',
+          redirectHost: 'elsewhere.example.net',
+        ),
+      ),
+    );
+    expect(find.byKey(keys.oauth.hostsDiffer), findsOneWidget);
+    expect(find.textContaining('elsewhere.example.net'), findsWidgets);
+  });
+
+  testWidgets(
+    'document illisible, à la lecture ou à Autoriser : dit sur place',
+    (WidgetTester tester) async {
+      await open(
+        tester,
+        _FakeOAuth(
+          describeError: _apiError(400, 'OAUTH_CLIENT_METADATA_INVALID'),
+        ),
+      );
+      expect(find.byKey(keys.oauth.metadataInvalid), findsOneWidget);
+      expect(find.byKey(keys.oauth.authorizeButton), findsNothing);
+    },
+  );
+
+  testWidgets('trop de demandes de lecture : dit sur place', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(
+        describeError: _apiError(429, 'OAUTH_CLIENT_METADATA_RATE_LIMITED'),
+      ),
+    );
+    expect(find.byKey(keys.oauth.metadataRateLimited), findsOneWidget);
+  });
+
+  testWidgets('Autoriser : le document a changé, dit sur place', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(error: _apiError(400, 'OAUTH_CLIENT_METADATA_INVALID')),
+    );
+    await tester.tap(find.byKey(keys.oauth.authorizeButton));
+    await settle(tester);
+    expect(find.byKey(keys.oauth.metadataInvalid), findsOneWidget);
+    expect(launched, isEmpty);
+  });
+
+  testWidgets(
     'ISSUE : un seul authorize(remembered), puis l\'adresse du serveur',
     (WidgetTester tester) async {
       const String serverRedirect =

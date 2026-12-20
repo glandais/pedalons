@@ -70,7 +70,7 @@ class OAuthConsentRequest {
         first('code_challenge_method') != 'S256' ||
         clientId == null ||
         clientId.isEmpty ||
-        clientId.length > 40 ||
+        clientId.length > 255 ||
         _invisible.hasMatch(clientId) ||
         redirectUri == null ||
         redirectUri.isEmpty ||

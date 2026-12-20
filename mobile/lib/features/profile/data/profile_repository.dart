@@ -123,7 +123,11 @@ class ProfileRepository {
       _oauthApplications.listMyAuthorizedApplications();
 
   /// Retire l'accès d'une application : l'accord mémorisé, ses connexions et
-  /// ses codes en attente, d'un coup (`DELETE`, 404 si rien n'est retiré).
+  /// ses codes en attente, d'un coup (`DELETE`, 404 si rien n'est retiré). Le
+  /// `client_id` passe en paramètre de requête : l'URL d'un document de
+  /// métadonnées ne tient pas dans un chemin.
   Future<void> revokeAuthorizedApplication(String clientId) =>
-      _oauthApplications.revokeMyAuthorizedApplication(clientId: clientId);
+      _oauthApplications.revokeMyAuthorizedApplicationByClientId(
+        clientId: clientId,
+      );
 }
