@@ -279,6 +279,64 @@ deletes any code whose `client_id` is in no `oauth_clients` row **of the person'
 | to before `API-268` | Only by the rules of « Token form »: never with the setting on |
 | an app with `MOB-248` in front of a backend without lot 2 | The consent screen reads « The request could not be checked »: hence the order above |
 
+### The MCP server
+
+`pedalons-mcp serve` (`mcp/`, ledger `OPS-93`), the service `mcp` of `docker-compose.yml`: a stateless HTTP endpoint
+that turns a tool call into one call to this environment's API, with the caller's own token. It holds no data and no
+secret, and nothing in it is specific to an environment but three values. It is **off unless `.env` names
+`MCP_VHOST`**: `scripts/deploy.sh` then runs one replica of the commit's build and waits for it like the backend, and
+leaves the service at 0 replicas everywhere else (the file cannot leave a service out: `docker stack deploy` refuses
+profiles).
+
+Three values must agree, and `deploy.sh` refuses a deploy where the first two do not:
+
+| Where | Key | Value (staging) |
+|---|---|---|
+| `.env` | `MCP_VHOST` | `mcp.staging.pedalons.fr`: the host traefik routes to the service, and the resource `https://<host>/mcp` |
+| `.env`, read by the backend | `PEDALONS_OAUTH_RESOURCES` | `https://mcp.staging.pedalons.fr/mcp`, the same resource, to the byte (ledger `API-305`) |
+| `.env`, read by the backend | `PEDALONS_OAUTH_CLIENT_METADATA_ENABLED` | `true`: a remote client has no declared application, it names itself by a metadata document (ledger `API-306`) |
+
+Opening it on an environment, in this order:
+
+1. **DNS**: an `A` record of the name to the host.
+2. **`.env`**: the three keys above. Production: `mcp.pedalons.fr`.
+3. **Deploy**: `./build.sh && scripts/deploy.sh` (`build.sh` builds `pedalons-mcp` with the rest). The backend restarts
+   with the two settings; the discovery document then says `client_id_metadata_document_supported: true`.
+4. **Caddy**, last, so that the name never reaches traefik before a router takes it (traefik's other rules match
+   paths, not hosts: the whole site would answer under the name). A block that imports the access-log snippet
+   (`Authorization` is never logged, and the snippet masks `code` and `state`):
+
+```caddyfile
+mcp.staging.pedalons.fr {
+	header X-Robots-Tag "noindex, nofollow"
+	import pedalons_access_log pedalons-mcp-staging-access
+	reverse_proxy 127.0.0.1:8089
+}
+```
+
+   Production: `mcp.pedalons.fr`, `pedalons-mcp-access`, `127.0.0.1:8090`, no `X-Robots-Tag` line (traefik's
+   `mcp-headers` sets it anyway). Then `caddy validate`, `chown caddy:caddy` of the new log file,
+   `systemctl reload caddy`.
+5. **Check**: `curl -s https://<host>/healthz` answers `{"status":"ok"}`;
+   `curl -s https://<host>/.well-known/oauth-protected-resource/mcp` names the resource and the environment as its
+   authorization server; `curl -si -X POST https://<host>/mcp` answers `401` with
+   `WWW-Authenticate: Bearer resource_metadata=…`.
+
+What to know:
+
+- **The service calls the API by the stack's network** (`PEDALONS_API_URL=http://backend:8080`), not back through
+  Caddy: the per-address rate limit of `/api` would see every member as one address. The public host reaches the
+  backend in `X-Forwarded-Host`. The discovery document and the keys are read at the public address
+  (`PEDALONS_BOOTSTRAP_BASE_URL`), once at start and then on a cache: a server that cannot reach it logs
+  `discovery-failed` and retries at the first request.
+- **Its own rate limit** is traefik's `ratelimit-mcp` (`RATE_LIMIT_MCP_AVERAGE`, 20 a second, `RATE_LIMIT_MCP_BURST`,
+  60), per client address; memory is `MCP_MEMORY` (192M). The container is read-only.
+- **Closing it**: remove `MCP_VHOST` (and the resource from `PEDALONS_OAUTH_RESOURCES`), deploy, and put the Caddy
+  block back to `respond 503`. Tokens already issued for the resource keep working on the API until they expire or
+  are revoked: the resource in `aud` grants nothing by itself.
+- **A previous build** (`scripts/deploy.sh --rev`) needs the `pedalons-mcp` image of that commit: one from before the
+  service existed has none, so unset `MCP_VHOST` for it.
+
 ### Team domains (aliases)
 
 A team's own domain (`DomainAlias`) signs its members in **through the main site** (`/api/auth/central/*`, ledger

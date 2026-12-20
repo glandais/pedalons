@@ -2,7 +2,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { Client as LegacyClient } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport as LegacyTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadServeConfig, type ServeConfig } from '../src/config.js'
+import { loadServeConfig, normalizeApiUrl, type ServeConfig } from '../src/config.js'
 import { TOOLS } from '../src/generated/tools.js'
 import { createApp } from '../src/http/app.js'
 import { startServer } from '../src/http/serve.js'
@@ -375,5 +375,20 @@ describe('configuration', () => {
       maxBodyBytes: 1_048_576,
       apiUrl: 'https://pedalons.fr',
     })
+  })
+})
+
+describe('PEDALONS_API_URL', () => {
+  it('accepts the plain http address of a neighbour container, as a bare origin only', () => {
+    expect(normalizeApiUrl('http://backend:8080')).toBe('http://backend:8080')
+    expect(normalizeApiUrl('https://staging.pedalons.fr/')).toBe('https://staging.pedalons.fr')
+    for (const bad of [
+      'backend:8080',
+      'ftp://backend',
+      'http://u:p@backend:8080',
+      'http://backend:8080/api',
+      'http://backend:8080?x=1',
+    ])
+      expect(() => normalizeApiUrl(bad), bad).toThrow()
   })
 })

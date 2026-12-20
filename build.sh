@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # What to build: all (default) | frontend | backend | mcp
-# `mcp` is built on its own until OPS-93 adds the service to the stack: `all` leaves it out.
+# `mcp` is the image of the MCP server (docker-compose.yml, service `mcp`): built with `all`, run only
+# where .env names MCP_VHOST (scripts/deploy.sh).
 # ENV_FILE picks another env file than ./.env — its ENV_NAME becomes the image tag (scripts/e2e.sh
 # builds the tribly-e2e images this way).
 TARGET="${1:-all}"
@@ -95,7 +96,7 @@ fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
   build_frontend
 fi
-if [ "$TARGET" = "mcp" ]; then
+if [ "$TARGET" = "all" ] || [ "$TARGET" = "mcp" ]; then
   build_mcp
 fi
 if [ "$TARGET" != "all" ]; then

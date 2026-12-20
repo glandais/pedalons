@@ -163,11 +163,27 @@ $GOATCOUNTER || [[ -z "${PEDALONS_ANALYTICS_COUNT_PATH:-}" ]] \
 
 docker network inspect pedalons-shared >/dev/null 2>&1 \
   || die "network pedalons-shared missing — deploy the shared stack first (scripts/deploy.sh --shared)"
+# The MCP server (ledger OPS-93) runs where .env names its host, MCP_VHOST. Its resource identifier
+# is then https://<host>/mcp, and the backend must list that very value in PEDALONS_OAUTH_RESOURCES:
+# a token is issued for a resource the backend knows, and the server accepts a token only if its
+# `aud` names its own, to the byte. One without the other would deploy a server refusing every token.
+if [[ -n "${MCP_VHOST:-}" ]]; then
+  MCP=true
+  [[ "$MCP_VHOST" =~ ^[a-z0-9.-]+$ ]] || die "MCP_VHOST must be a bare host name: $MCP_VHOST"
+  mcp_resource="https://$MCP_VHOST/mcp"
+  [[ ",${PEDALONS_OAUTH_RESOURCES:-}," == *",$mcp_resource,"* ]] \
+    || die "MCP_VHOST is set but PEDALONS_OAUTH_RESOURCES does not list $mcp_resource"
+else
+  MCP=false
+fi
+
 if [[ -z "$REV" ]] && worktree_dirty; then
   die "uncommitted changes in $REPO_ROOT: deploy a commit — commit or stash them, or pass --rev"
 fi
 suffix="$(image_suffix "${REV:-HEAD}")" || die "unknown commit: $REV"
-for image in "pedalons-backend:$ENV_NAME$suffix" "pedalons-frontend:$ENV_NAME$suffix"; do
+images=("pedalons-backend:$ENV_NAME$suffix" "pedalons-frontend:$ENV_NAME$suffix")
+$MCP && images+=("pedalons-mcp:$ENV_NAME$suffix")
+for image in "${images[@]}"; do
   docker image inspect "$image" >/dev/null 2>&1 || die "image $image missing — run ./build.sh"
 done
 # The planet file static-map reads its tiles from (docs/OPERATIONS.md, « The street tiles »): it exits
@@ -199,6 +215,14 @@ pg_volume="$(docker service inspect -f \
   || die "postgres runs on $pg_volume, the file declares ${ENV_NAME}_pg_clusters — run scripts/postgres-upgrade.sh (docs/OPERATIONS.md, « PostgreSQL major upgrade »)"
 # Read by docker-compose.yml, one per service so that each could move alone.
 export BACKEND_IMAGE_SUFFIX="$suffix" FRONTEND_IMAGE_SUFFIX="$suffix"
+# The MCP server: its build and one replica where MCP_VHOST names it, none elsewhere. Unset, the
+# suffix is left out so that the spec of a service at 0 replicas does not change with every commit.
+if $MCP; then
+  export MCP_IMAGE_SUFFIX="$suffix" MCP_REPLICAS=1
+else
+  unset MCP_IMAGE_SUFFIX
+  export MCP_REPLICAS=0
+fi
 [[ -f data/keys/privateKey.pem && -f data/keys/publicKey.pem ]] \
   || die "no JWT keys in data/keys — run data/keys/generate-keys.sh"
 # Compose creates a missing bind-mount source; Swarm refuses to start the task instead.
@@ -228,7 +252,9 @@ update_status() {
     "${ENV_NAME}_$1" 2>/dev/null || true
 }
 declare -A before
-for service in backend frontend static-map; do
+watched=(backend frontend static-map)
+$MCP && watched+=(mcp)
+for service in "${watched[@]}"; do
   before[$service]="$(update_status "$service")"
 done
 
@@ -285,9 +311,9 @@ rollout_state() {
   return 0
 }
 
-log "waiting for backend and frontend to run the build of ${suffix#-}, static-map $static_map_image (up to ${DEPLOY_TIMEOUT}s)"
+log "waiting for ${watched[*]} to run the build of ${suffix#-}, static-map $static_map_image (up to ${DEPLOY_TIMEOUT}s)"
 deadline=$((SECONDS + DEPLOY_TIMEOUT))
-pending=(backend frontend static-map)
+pending=("${watched[@]}")
 while ((${#pending[@]} > 0)); do
   still=()
   for service in "${pending[@]}"; do
@@ -315,7 +341,9 @@ done
 
 # Drop old builds, newest KEEP_BUILDS kept. The image in each service's spec is never dropped, nor
 # the one of its previous spec — what `docker service rollback` goes back to.
-for service in backend frontend; do
+built=(backend frontend)
+$MCP && built+=(mcp)
+for service in "${built[@]}"; do
   keep=()
   for field in Spec PreviousSpec; do
     keep+=("$(docker service inspect -f "{{with .$field}}{{.TaskTemplate.ContainerSpec.Image}}{{end}}" \

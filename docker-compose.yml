@@ -571,6 +571,70 @@ services:
           memory: 128M
       labels: *goatcounter-labels
 
+  # The MCP server (ledger OPS-93, docs/OPERATIONS.md « The MCP server »): `pedalons-mcp serve`, a
+  # stateless HTTP endpoint that turns a tool call into one call to this environment's API, with the
+  # caller's own token. It holds no data and no secret. Off unless .env names MCP_VHOST: deploy.sh
+  # then sets MCP_REPLICAS=1 and the image suffix; a workstation leaves it at 0.
+  mcp:
+    image: pedalons-mcp:${ENV_NAME}${MCP_IMAGE_SUFFIX:-}
+    container_name: ${ENV_NAME}-mcp
+    restart: unless-stopped
+    read_only: true
+    networks:
+      # Not « shared »: with two networks traefik would pick the IP at random (see its command).
+      - pedalons
+    environment:
+      # The issuer: where the tokens come from, and what their `iss` must say.
+      PEDALONS_URL: ${PEDALONS_BOOTSTRAP_BASE_URL:?set it in .env}
+      # The protected resource, compared to the byte with the `aud` of the tokens: the backend must
+      # list the very same value in PEDALONS_OAUTH_RESOURCES (deploy.sh checks it).
+      PEDALONS_MCP_RESOURCE: https://${MCP_VHOST:-unset.invalid}/mcp
+      # The API by the stack's network, not back through Caddy and traefik: one hop less, and the
+      # per-address rate limit of /api would otherwise see every member as one address. The public
+      # host still reaches the backend, in X-Forwarded-Host (DomainResolver reads it first).
+      PEDALONS_API_URL: http://backend:8080
+    # Container labels for compose's Docker provider, the same list as service labels for Swarm's.
+    labels: &mcp-labels
+      - "traefik.enable=true"
+      - "traefik.stack=${ENV_NAME}"
+      # The whole host, above every path rule of the site (karoo-manifest is 200): nothing of the
+      # site or of the API is served under this name.
+      - "traefik.http.routers.mcp.rule=Host(`${MCP_VHOST:-unset.invalid}`)"
+      - "traefik.http.routers.mcp.priority=300"
+      - "traefik.http.routers.mcp.entrypoints=web"
+      - "traefik.http.routers.mcp.service=mcp"
+      - "traefik.http.routers.mcp.middlewares=ratelimit-mcp,mcp-headers"
+      - "traefik.http.services.mcp.loadbalancer.server.port=8080"
+      - "traefik.http.services.mcp.loadbalancer.healthcheck.path=/healthz"
+      - "traefik.http.services.mcp.loadbalancer.healthcheck.interval=10s"
+      - "traefik.http.middlewares.ratelimit-mcp.ratelimit.average=${RATE_LIMIT_MCP_AVERAGE:-20}"
+      - "traefik.http.middlewares.ratelimit-mcp.ratelimit.burst=${RATE_LIMIT_MCP_BURST:-60}"
+      - "traefik.http.middlewares.ratelimit-mcp.ratelimit.sourcecriterion.ipstrategy.depth=1"
+      - "traefik.http.middlewares.mcp-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.mcp-headers.headers.forceSTSHeader=true"
+      - "traefik.http.middlewares.mcp-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.mcp-headers.headers.frameDeny=true"
+      - "traefik.http.middlewares.mcp-headers.headers.referrerPolicy=no-referrer"
+      - "traefik.http.middlewares.mcp-headers.headers.customResponseHeaders.X-Robots-Tag=noindex, nofollow"
+    # wget is busybox's: the image has no curl. What Swarm waits for before stopping the old task.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      update_config: *rolling-update
+      rollback_config:
+        order: start-first
+      # 0 unless deploy.sh found MCP_VHOST in .env: the file cannot leave the service out
+      # (`docker stack deploy` refuses profiles), and compose honours this count too.
+      replicas: ${MCP_REPLICAS:-0}
+      resources:
+        limits:
+          memory: ${MCP_MEMORY:-192M}
+      labels: *mcp-labels
+
 volumes:
   pg_clusters:
   minio_data:

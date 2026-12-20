@@ -112,6 +112,33 @@ export function normalizeResource(raw: string): string {
   return raw
 }
 
+/**
+ * The internal address of the API, on the stack's own network (`http://backend:8080`): plain http to
+ * any host is accepted there, unlike PEDALONS_URL, because the operator names a neighbour container
+ * and the public name still travels in X-Forwarded-Host. A bare origin all the same.
+ */
+export function normalizeApiUrl(raw: string): string {
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    throw new ConfigError(`PEDALONS_API_URL is not a URL: ${raw}`)
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:')
+    throw new ConfigError('PEDALONS_API_URL must be http or https')
+  if (
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    (url.pathname !== '/' && url.pathname !== '')
+  )
+    throw new ConfigError(
+      'PEDALONS_API_URL must be a bare origin, without credentials, path or query'
+    )
+  return url.origin
+}
+
 /** Configuration of `pedalons-mcp serve`: the stdio one, plus what a public endpoint needs. */
 export function loadServeConfig(
   env: NodeJS.ProcessEnv = process.env,
@@ -141,6 +168,6 @@ export function loadServeConfig(
             .map((o) => o.trim())
             .filter(Boolean),
     maxBodyBytes: positiveInt('MCP_MAX_BODY_BYTES', env.MCP_MAX_BODY_BYTES, 1_048_576) as number,
-    apiUrl: env.PEDALONS_API_URL ? normalizeUrl(env.PEDALONS_API_URL) : base.url,
+    apiUrl: env.PEDALONS_API_URL ? normalizeApiUrl(env.PEDALONS_API_URL) : base.url,
   }
 }

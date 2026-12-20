@@ -50,7 +50,7 @@ and this server, so the person's own rights apply, nothing more).
 | `MCP_CORS_ORIGINS` | `*` (default, bearer only, no cookie) or a comma-separated list |
 | `MCP_MAX_BODY_BYTES` | request bodies over this size (default 1048576) are refused with 413 |
 | `MCP_API_TIMEOUT_MS` | overrides the per-tool timeout towards the API |
-| `PEDALONS_API_URL` | optional internal address of the API; `Host` and `X-Forwarded-Host` stay those of `PEDALONS_URL` |
+| `PEDALONS_API_URL` | optional internal address of the API (`http://backend:8080` in the stack; plain http to a neighbour container is accepted here only); the public host of `PEDALONS_URL` travels in `X-Forwarded-Host` |
 
 The journal (stdout, one JSON line per request) carries method, path, status, duration, MCP method, tool name,
 API status and error code, protocol era and `client_id`: never a token, a person's id or an argument.
