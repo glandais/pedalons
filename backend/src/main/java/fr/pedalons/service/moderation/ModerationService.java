@@ -24,10 +24,10 @@ import fr.pedalons.enums.ReportQueueStatus;
 import fr.pedalons.enums.ReportReason;
 import fr.pedalons.enums.ReportStatus;
 import fr.pedalons.enums.ReportTargetType;
+import fr.pedalons.enums.TeamRole;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.notification.NotificationRepository;
-import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
 import fr.pedalons.service.change.ContentChanges;
@@ -78,7 +78,6 @@ public class ModerationService {
   @Inject ContentReportRepository reportRepository;
   @Inject NotificationRepository notificationRepository;
   @Inject CommentRepository commentRepository;
-  @Inject UserTeamRepository userTeamRepository;
   @Inject CommentService commentService;
   @Inject PublicationEndCalculator publicationEndCalculator;
 
@@ -146,12 +145,9 @@ public class ModerationService {
     if (pedalonsContext.isPlatformAdmin()) {
       return user;
     }
-    boolean moderates =
-        userTeamRepository
-            .findByUserAndTeam(user.getId(), team.getId())
-            .map(userTeam -> userTeam.getRole().isOrganizer())
-            .orElse(false);
-    if (!moderates) {
+    // The caller's role, from the request's memo (docs/LEDGER_*.md API-177).
+    TeamRole role = pedalonsContext.teamRole(team.getId());
+    if (role == null || !role.isOrganizer()) {
       throw new ForbiddenException();
     }
     return user;

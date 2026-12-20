@@ -183,6 +183,9 @@ public class TeamService {
 
     UserTeam membership = new UserTeam(creator, creator, team, TeamRole.ADMIN);
     userTeamRepository.persist(membership);
+    // The creator's role in the new team is to be read, not remembered as absent
+    // (docs/LEDGER_*.md API-177).
+    pedalonsContext.invalidateTeamRoles();
 
     // The meeting place, in the same transaction, set as the default start and end
     // (docs/LEDGER_*.md API-303).
@@ -530,6 +533,8 @@ public class TeamService {
   private void trash(Team team) {
     team.setDeleted(true);
     teamRepository.persist(team);
+    // Nobody has a role in a trashed team (docs/LEDGER_*.md API-177).
+    pedalonsContext.invalidateTeamRoles();
   }
 
   @Transactional
