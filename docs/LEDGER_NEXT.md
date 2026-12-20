@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **135 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **138 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -19,6 +19,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
+- **P1** [`MCP-6`](ledger/MCP/MCP-6.md) Outils MCP existants : lectures trop lourdes, modification qui efface, descriptions fausses, aucun lien (M)
 
 ## MOB — Application mobile
 
@@ -321,6 +322,9 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 
 ### Serveur MCP (plan du 2026-12-20)
 
+- [ ] **P1** [`MCP-6`](ledger/MCP/MCP-6.md) Outils MCP existants : lectures trop lourdes, modification qui efface, descriptions fausses, aucun lien (M)
+- [ ] **P2** [`MCP-8`](ledger/MCP/MCP-8.md) Gestes d'organisation manquants du MCP : statut d'un voyage ou d'une publication, recherche d'adresse, création d'un lieu (S)
+- [ ] **P2** [`MCP-7`](ledger/MCP/MCP-7.md) Lectures manquantes du MCP : voyage (commentaires, participants, météo), commentaires d'une publication, étiquettes, notifications, usages d'un parcours (S)
 - [ ] **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) (M) · *recette*
 - [ ] **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope (M) · *recette*
 - [ ] **P3** [`MCP-5`](ledger/MCP/MCP-5.md) Image Docker, publication npm de @glandais/pedalons-mcp, page d'aide (M)
