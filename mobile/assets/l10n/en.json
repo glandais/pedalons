@@ -2701,6 +2701,8 @@
     "api": {
       "OAUTH_SCOPE_INVALID": "The requested permissions are invalid",
       "OAUTH_TARGET_INVALID": "This service is not known to Pédalons",
+      "OAUTH_CLIENT_METADATA_INVALID": "The document describing this application could not be read or is not valid",
+      "OAUTH_CLIENT_METADATA_RATE_LIMITED": "Too many authorization requests in a short time, try again in a few minutes",
       "OAUTH_REQUEST_UNSUPPORTED": "This request is not supported",
       "OAUTH_CONSENT_REQUIRED": "Your agreement must be given again",
       "INSUFFICIENT_SCOPE": "This application is not allowed to do this",

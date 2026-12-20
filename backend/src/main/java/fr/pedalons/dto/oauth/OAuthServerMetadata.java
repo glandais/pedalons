@@ -72,4 +72,11 @@ public record OAuthServerMetadata(
         boolean claimsParameterSupported,
     @JsonProperty("authorization_response_iss_parameter_supported")
         @Schema(description = "Always true: the response carries iss (RFC 9207)", required = true)
-        boolean authorizationResponseIssParameterSupported) {}
+        boolean authorizationResponseIssParameterSupported,
+    @JsonProperty("client_id_metadata_document_supported")
+        @Schema(
+            description =
+                "Whether a client_id may be the https URL of its metadata document"
+                    + " (draft-ietf-oauth-client-id-metadata-document)",
+            required = true)
+        boolean clientIdMetadataDocumentSupported) {}

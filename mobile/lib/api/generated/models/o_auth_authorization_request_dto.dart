@@ -49,6 +49,12 @@ abstract class OAuthAuthorizationRequestDto
 
     /// redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none.
     String? errorRedirectUri,
+
+    /// METADATA_DOCUMENT only: the host serving the document, the only guarantee of the name
+    String? clientHost,
+
+    /// The host the code goes to, for an http or https address; null for a private scheme
+    String? redirectHost,
   }) = _OAuthAuthorizationRequestDto;
 
   factory OAuthAuthorizationRequestDto.fromJson(Map<String, Object?> json) =>

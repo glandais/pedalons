@@ -47,6 +47,7 @@ class OAuthFlowTest extends AbstractResourceTest {
   private static final String VERIFIER = "a-verifier-of-at-least-forty-three-characters-0123456789";
   private static final String OTHER_HOST = "other.example.com";
 
+  @Inject fr.pedalons.service.oauth.ClientMetadataDocuments documents;
   @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
   @Inject OAuthClientRepository oauthClientRepository;
   @Inject AuthSessionRepository authSessionRepository;
@@ -838,10 +839,20 @@ class OAuthFlowTest extends AbstractResourceTest {
 
   @Test
   void approve_aReservedNameIsAnUnknownClient() {
-    for (String reserved : List.of("pedalons", "Karoo", "garmin", "a:b", "https://x/api")) {
+    for (String reserved : List.of("pedalons", "Karoo", "garmin", "a:b")) {
       Map<String, Object> body = approval(REDIRECT);
       body.put("clientId", reserved);
       authorize(USER1, body).statusCode(400).body("code", equalTo("OAUTH_CLIENT_UNKNOWN"));
+    }
+    // A URL names a metadata document (API-306), unless the feature is off: then it is unknown too,
+    // and nothing is read.
+    documents.setEnabledForTest(false);
+    try {
+      Map<String, Object> body = approval(REDIRECT);
+      body.put("clientId", "https://x/api");
+      authorize(USER1, body).statusCode(400).body("code", equalTo("OAUTH_CLIENT_UNKNOWN"));
+    } finally {
+      documents.setEnabledForTest(null);
     }
   }
 

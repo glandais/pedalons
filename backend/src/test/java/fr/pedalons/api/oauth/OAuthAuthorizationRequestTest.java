@@ -113,6 +113,7 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
     assertEquals(
         Set.of(
             "clientKind",
+            "redirectHost",
             "remembersConsent",
             "clientId",
             "applicationName",

@@ -44,4 +44,6 @@ export interface OAuthServerMetadata {
   claims_parameter_supported: boolean
   /** Always true: the response carries iss (RFC 9207) */
   authorization_response_iss_parameter_supported: boolean
+  /** Whether a client_id may be the https URL of its metadata document (draft-ietf-oauth-client-id-metadata-document) */
+  client_id_metadata_document_supported: boolean
 }

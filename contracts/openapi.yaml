@@ -1247,6 +1247,9 @@ components:
           type: string
         clientKind:
           $ref: "#/components/schemas/OAuthClientKind"
+        clientHost:
+          type: string
+          description: "METADATA_DOCUMENT only: the host serving its document"
         domainId:
           type: string
           description: Domain ID (TSID)
@@ -1655,6 +1658,10 @@ components:
             \ document its client_id points to, not vetted"
           type: string
           $ref: "#/components/schemas/OAuthClientKind"
+        clientHost:
+          type: string
+          description: "METADATA_DOCUMENT only: the host serving the document describing\
+            \ the application"
     BlockedUsersResponse:
       description: "The members the current user blocked, most recent first"
       type: object
@@ -3343,6 +3350,8 @@ components:
       - OAUTH_SCOPE_INVALID
       - OAUTH_REQUEST_UNSUPPORTED
       - OAUTH_TARGET_INVALID
+      - OAUTH_CLIENT_METADATA_INVALID
+      - OAUTH_CLIENT_METADATA_RATE_LIMITED
       - OAUTH_CONSENT_REQUIRED
       - INSUFFICIENT_SCOPE
       - SIGN_IN_ON_MAIN_SITE
@@ -5313,6 +5322,14 @@ components:
           description: "Whether approving remembers the consent, so that the screen\
             \ does not come back: only a declared application towards a plain https\
             \ address"
+        clientHost:
+          type: string
+          description: "METADATA_DOCUMENT only: the host serving the document, the\
+            \ only guarantee of the name"
+        redirectHost:
+          type: string
+          description: "The host the code goes to, for an http or https address; null\
+            \ for a private scheme"
     OAuthAuthorizeDecision:
       type: string
       enum:
@@ -5336,7 +5353,7 @@ components:
           description: The client_id of an application declared in Profile > Devices
             and services > My applications
           pattern: \S
-          maxLength: 40
+          maxLength: 255
         redirectUri:
           type: string
           description: "Where the code is sent (redirect_uri): one of the application's\
@@ -5546,6 +5563,7 @@ components:
       - request_uri_parameter_supported
       - claims_parameter_supported
       - authorization_response_iss_parameter_supported
+      - client_id_metadata_document_supported
       properties:
         issuer:
           type: string
@@ -5633,6 +5651,10 @@ components:
         authorization_response_iss_parameter_supported:
           type: boolean
           description: "Always true: the response carries iss (RFC 9207)"
+        client_id_metadata_document_supported:
+          type: boolean
+          description: Whether a client_id may be the https URL of its metadata document
+            (draft-ietf-oauth-client-id-metadata-document)
     OAuthTokenResponse:
       description: OAuth 2.0 token response (RFC 6749 §5.1)
       type: object
@@ -12275,7 +12297,10 @@ tags:
     \ are understood; prompt=login, any other prompt and max_age are refused in place.\
     \ resource (RFC 8707) is read at the authorization and the token endpoint: one\
     \ value among the resources the server knows, else OAUTH_TARGET_INVALID or invalid_target;\
-    \ the access token's aud then names the API and that resource."
+    \ the access token's aud then names the API and that resource. A client_id may\
+    \ also be the https URL of the application's metadata document (draft-ietf-oauth-client-id-metadata-document,\
+    \ client_id_metadata_document_supported in the discovery): read at the authorization\
+    \ for a signed-in member only, never vetted, with the consent asked every time."
 - name: OAuth applications
   description: Applications the current user declared for the OAuth flow
 - name: Passkeys
@@ -17413,6 +17438,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "OAUTH_CLIENT_METADATA_RATE_LIMITED: too many client metadata\
+            \ documents read lately, with Retry-After"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "200":
           description: Where to send the browser
           content:
@@ -17424,9 +17456,10 @@ paths:
             \ is not one of the application's registered ones, a challenge that is\
             \ not S256, no explicit confirmation, OAUTH_SCOPE_INVALID (a scope that\
             \ is present and empty or unknown), OAUTH_TARGET_INVALID (a resource the\
-            \ server does not know), or OAUTH_CONSENT_REQUIRED (remembered without\
-            \ a consent that covers the scopes, or towards an address that is not\
-            \ a plain https one)"
+            \ server does not know), OAUTH_CLIENT_METADATA_INVALID (the document of\
+            \ a client_id URL), or OAUTH_CONSENT_REQUIRED (remembered without a consent\
+            \ that covers the scopes, or towards an address that is not a plain https\
+            \ one)"
           content:
             application/json:
               schema:
@@ -17524,13 +17557,22 @@ paths:
         "400":
           description: "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED,\
             \ OAUTH_SCOPE_INVALID, OAUTH_TARGET_INVALID (resource unknown, or sent\
-            \ more than once) or OAUTH_REQUEST_UNSUPPORTED"
+            \ more than once), OAUTH_CLIENT_METADATA_INVALID (the document a client_id\
+            \ URL points to could not be read or is not valid) or OAUTH_REQUEST_UNSUPPORTED"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
-          description: "Not signed in, unless prompt=none"
+          description: "Not signed in, unless prompt=none; always for a client_id\
+            \ that is a URL: no document is read for an anonymous request"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "OAUTH_CLIENT_METADATA_RATE_LIMITED: too many client metadata\
+            \ documents read lately, with Retry-After"
           content:
             application/json:
               schema:
@@ -27320,6 +27362,48 @@ paths:
         - user
       x-oauth-scope: never
   /api/users/me/authorized-applications:
+    delete:
+      summary: "Withdraw an application's access, by client_id in the query"
+      description: "As revokeMyAuthorizedApplication, for a client_id that does not\
+        \ fit in a path: the URL of an application described by a metadata document."
+      operationId: revokeMyAuthorizedApplicationByClientId
+      tags:
+      - OAuth applications
+      parameters:
+      - description: The application's public client_id
+        required: true
+        name: clientId
+        in: query
+        schema:
+          type: string
+          pattern: \S
+          maxLength: 300
+      responses:
+        "204":
+          description: Withdrawn
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: An application's or a device's token cannot withdraw an access
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: The user gave this application neither a consent nor a live
+            access
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
     get:
       summary: List the applications I authorized
       description: "One line per application the user gave a consent or holds a live\
@@ -28229,7 +28313,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.22.0
+  version: 21.23.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

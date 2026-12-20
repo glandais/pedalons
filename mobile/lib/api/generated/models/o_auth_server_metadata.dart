@@ -87,6 +87,10 @@ abstract class OAuthServerMetadata with _$OAuthServerMetadata {
     /// Always true: the response carries iss (RFC 9207)
     @JsonKey(name: 'authorization_response_iss_parameter_supported')
     required bool authorizationResponseIssParameterSupported,
+
+    /// Whether a client_id may be the https URL of its metadata document (draft-ietf-oauth-client-id-metadata-document)
+    @JsonKey(name: 'client_id_metadata_document_supported')
+    required bool clientIdMetadataDocumentSupported,
   }) = _OAuthServerMetadata;
 
   factory OAuthServerMetadata.fromJson(Map<String, Object?> json) =>

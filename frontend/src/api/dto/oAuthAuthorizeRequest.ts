@@ -4,7 +4,7 @@
 export interface OAuthAuthorizeRequest {
   /**
    * The client_id of an application declared in Profile > Devices and services > My applications
-   * @maxLength 40
+   * @maxLength 255
    * @pattern \S
    */
   clientId: string

@@ -9,6 +9,8 @@ export interface AdminUnregisteredOAuthClientDto {
   clientId: string
   name: string
   clientKind: OAuthClientKind
+  /** METADATA_DOCUMENT only: the host serving its document */
+  clientHost?: string
   /** Domain ID (TSID) */
   domainId: string
   /** Domain hostname */

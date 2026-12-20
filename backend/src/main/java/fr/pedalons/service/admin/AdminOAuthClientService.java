@@ -12,6 +12,7 @@ import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
 import fr.pedalons.repository.auth.OAuthClientRepository;
 import fr.pedalons.repository.platform.DomainRepository;
+import fr.pedalons.service.oauth.ClientMetadataDocuments;
 import fr.pedalons.service.oauth.OAuthClientDeletion;
 import fr.pedalons.service.oauth.OAuthClientNames;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -104,8 +105,16 @@ public class AdminOAuthClientService {
       items.add(
           new AdminUnregisteredOAuthClientDto(
               clientId,
-              oauthClientNames.names(rowDomain, List.of(clientId)).get(clientId),
+              oauthClientNames
+                  .names(
+                      rowDomain,
+                      List.of(clientId),
+                      row[4] == null ? Map.of() : Map.of(clientId, (String) row[4]))
+                  .get(clientId),
               OAuthClientNames.kindOf(clientId),
+              ClientMetadataDocuments.looksLikeDocument(clientId)
+                  ? ClientMetadataDocuments.hostOf(clientId)
+                  : null,
               TsidUtils.toString(rowDomain),
               d.getDomain(),
               ((Number) row[2]).longValue(),

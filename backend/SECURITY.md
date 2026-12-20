@@ -741,6 +741,22 @@ addresses; ten per account. Without a declared application, no code is issued.
   (`OAUTH_CONSENT_REQUIRED`), « new » scopes are computed from the member's live accesses, and the legacy path that
   gives every scope when `scope` is absent is closed to it. The platform admin lists them per domain and can only cut
   their accesses (`/api/admin/oauth-clients/unregistered`, client_id in the body).
+- **Client metadata documents (`API-306`).** A `client_id` may be an https URL naming a JSON document (draft-ietf-oauth-client-id-metadata-document),
+  off unless `PEDALONS_OAUTH_CLIENT_METADATA_ENABLED`. The document is **read only at `GET` and `POST /api/oauth/authorize`
+  of a signed-in member** (`@MainSiteOnly @MemberSessionOnly`), after every check of the request's form, through
+  `PublicAddressGuard` (the host is resolved once, every address must be public, the address checked is the one called, no
+  redirect, https, 200 + JSON + no content encoding, 8 KiB, 2/3/4 s, one try), a cache (5 min, a failure 1 min) and a rate limit
+  per member and global. **The token endpoint never reads a document**: it is anonymous, a read there would make the API a
+  request relay. The exchange and the renewal trust the code (checked against the document at most five minutes before) and
+  the session; they check the form of the id and the blocked hosts again (a host blocked afterwards stops renewing), not the
+  return addresses: an exception to « the exchange replays the comparison » for these clients. The `client_id` must equal the
+  document's, byte for byte, hold no secret or `jwks`, and neither its host nor a platform host (`blocked-hosts`, the
+  domain, its aliases) may be the platform's (« no application can bear the audience of the API »). `client_name` goes
+  through `OAuthClientService.checkName`; `logo_uri` and the other links are never read nor shown. **No remembered consent**
+  (the document may change after the agreement, and a lapsed domain bought again would inherit it): the screen comes back
+  every time and shows « not vetted », the host of the document and the host of the return address. `http://localhost` is a
+  return address of a document only (loopback rank); a declared application still cannot register it. Every failure is one
+  answer (`OAUTH_CLIENT_METADATA_INVALID`), logged with its reason, so it is no oracle on what the server can reach.
 - **The renewal takes `client_id`**, compared with the session's and checked against the table, before anything
   rotates: a wrong `client_id` renews nothing.
 - **The clean cut**: `V123` deletes every code and every `oauth:` session; from then on only a declared application

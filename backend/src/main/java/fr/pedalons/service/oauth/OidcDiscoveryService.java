@@ -20,6 +20,7 @@ public class OidcDiscoveryService {
 
   @Inject DomainResolver domainResolver;
   @Inject JwtKeys jwtKeys;
+  @Inject ClientMetadataDocuments clientMetadataDocuments;
 
   /**
    * The metadata of the domain the request names (an alias answers with its parent's). Not found
@@ -66,7 +67,8 @@ public class OidcDiscoveryService {
         false,
         false,
         false,
-        true);
+        true,
+        clientMetadataDocuments.isEnabled());
   }
 
   @Public

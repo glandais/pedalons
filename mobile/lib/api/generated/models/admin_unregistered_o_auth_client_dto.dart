@@ -29,6 +29,9 @@ abstract class AdminUnregisteredOAuthClientDto
     /// Members holding a live access through it
     required int authorizedMembers,
     required String lastUsedAt,
+
+    /// METADATA_DOCUMENT only: the host serving its document
+    String? clientHost,
   }) = _AdminUnregisteredOAuthClientDto;
 
   factory AdminUnregisteredOAuthClientDto.fromJson(Map<String, Object?> json) =>

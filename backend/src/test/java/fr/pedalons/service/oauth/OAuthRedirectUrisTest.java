@@ -233,4 +233,31 @@ class OAuthRedirectUrisTest {
     assertEquals(false, OAuthRedirectUris.isUsable("https://pedalons.fr@evil.example/"));
     assertEquals(false, OAuthRedirectUris.isUsable("/relative"));
   }
+
+  @Test
+  void httpLocalhost_isForAMetadataDocumentOnly() {
+    assertThrows(
+        BadRequestException.class, () -> OAuthRedirectUris.normalize("http://localhost/cb"));
+    OAuthRedirectUris.Normalized n =
+        OAuthRedirectUris.normalizeForMetadataDocument("http://LocalHost:4711/cb");
+    assertEquals("http://localhost/cb", n.uri());
+    assertEquals(OAuthRedirectKind.LOOPBACK, n.kind());
+    assertEquals(
+        Optional.of(OAuthRedirectKind.LOOPBACK),
+        OAuthRedirectUris.match(List.of("http://localhost/cb"), "http://localhost:4711/cb"));
+    assertEquals(
+        Optional.empty(),
+        OAuthRedirectUris.match(List.of("http://localhost/cb"), "http://localhost:0/cb"));
+    assertThrows(
+        BadRequestException.class,
+        () -> OAuthRedirectUris.normalizeForMetadataDocument("http://example.org/cb"));
+  }
+
+  @Test
+  void redirectHostOf_namesTheHostOfAnHttpAddressOnly() {
+    assertEquals(
+        "client.example.org", OAuthRedirectUris.redirectHostOf("https://Client.example.org/cb"));
+    assertEquals("127.0.0.1", OAuthRedirectUris.redirectHostOf("http://127.0.0.1/cb"));
+    assertEquals(null, OAuthRedirectUris.redirectHostOf("com.example.app://cb"));
+  }
 }

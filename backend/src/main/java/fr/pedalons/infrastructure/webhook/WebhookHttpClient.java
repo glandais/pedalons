@@ -1,5 +1,6 @@
 package fr.pedalons.infrastructure.webhook;
 
+import fr.pedalons.infrastructure.http.PublicAddressGuard;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
@@ -13,10 +14,8 @@ import jakarta.inject.Inject;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.URI;
-import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -108,79 +107,19 @@ public class WebhookHttpClient {
     }
   }
 
-  /** How a name is resolved; tests stand in for the DNS. */
-  @FunctionalInterface
-  interface Resolver {
-    InetAddress[] resolve(String host) throws UnknownHostException;
-  }
-
-  /**
-   * The syntactic half of the check, cheap enough to run when the URL is saved: https, a host, no
-   * credentials in the URL, and no literal local address or {@code localhost}.
-   */
+  /** The syntactic half of the check; see {@link PublicAddressGuard#isAcceptable}. */
   public static boolean isAcceptable(URI url) {
-    if (!"https".equalsIgnoreCase(url.getScheme())
-        || url.getHost() == null
-        || url.getRawUserInfo() != null) {
-      return false;
-    }
-    String host = url.getHost().toLowerCase(Locale.ROOT);
-    if (host.equals("localhost") || host.endsWith(".localhost") || host.endsWith(".local")) {
-      return false;
-    }
-    if (isIpLiteral(host)) {
-      try {
-        return !isInternal(InetAddress.getByName(host));
-      } catch (UnknownHostException e) {
-        return false;
-      }
-    }
-    return true;
+    return PublicAddressGuard.isAcceptable(url);
   }
 
   /** The address to connect to, every address of the host having been checked. */
-  static InetAddress checkTarget(URI url, boolean allowPrivate, Resolver resolver)
+  static InetAddress checkTarget(
+      URI url, boolean allowPrivate, PublicAddressGuard.Resolver resolver)
       throws ForbiddenTargetException {
-    if (!"https".equalsIgnoreCase(url.getScheme()) && !allowPrivate) {
-      throw new ForbiddenTargetException("Only https webhooks are allowed");
-    }
-    if (url.getHost() == null) {
-      throw new ForbiddenTargetException("No host");
-    }
-    InetAddress[] addresses;
     try {
-      addresses = resolver.resolve(url.getHost());
-    } catch (UnknownHostException e) {
-      throw new ForbiddenTargetException("Unknown host " + url.getHost());
+      return PublicAddressGuard.checkTarget(url, allowPrivate, resolver);
+    } catch (PublicAddressGuard.ForbiddenTargetException e) {
+      throw new ForbiddenTargetException(e.getMessage());
     }
-    for (InetAddress address : addresses) {
-      if (!allowPrivate && isInternal(address)) {
-        throw new ForbiddenTargetException("Host resolves to a non-public address");
-      }
-    }
-    return addresses[0];
-  }
-
-  static boolean isInternal(InetAddress address) {
-    if (address.isAnyLocalAddress()
-        || address.isLoopbackAddress()
-        || address.isLinkLocalAddress()
-        || address.isSiteLocalAddress()
-        || address.isMulticastAddress()) {
-      return true;
-    }
-    byte[] bytes = address.getAddress();
-    if (bytes.length == 4) {
-      int first = bytes[0] & 0xff;
-      int second = bytes[1] & 0xff;
-      // 100.64.0.0/10 (carrier-grade NAT) and 0.0.0.0/8, which the JDK predicates do not cover.
-      return (first == 100 && second >= 64 && second <= 127) || first == 0;
-    }
-    // fc00::/7, unique local — the IPv6 private range, which isSiteLocalAddress (fec0::/10) misses.
-    return (bytes[0] & 0xfe) == 0xfc;
-  }
-
-  private static boolean isIpLiteral(String host) {
-    return host.startsWith("[") || host.contains(":") || host.matches("[0-9.]+");
   }
 }

@@ -29,7 +29,7 @@ public final class BuiltinOAuthClients {
     if (MCP_CLIENT_ID.equals(clientId)) {
       return Optional.of(
           new OAuthClientResolver.ResolvedClient(
-              OAuthClientKind.BUILTIN, MCP_CLIENT_ID, MCP_NAME, MCP_REDIRECT_URIS, null));
+              OAuthClientKind.BUILTIN, MCP_CLIENT_ID, MCP_NAME, MCP_REDIRECT_URIS, null, null));
     }
     return Optional.empty();
   }

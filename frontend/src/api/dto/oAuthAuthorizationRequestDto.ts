@@ -29,4 +29,8 @@ export interface OAuthAuthorizationRequestDto {
   clientKind: OAuthClientKind
   /** Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address */
   remembersConsent: boolean
+  /** METADATA_DOCUMENT only: the host serving the document, the only guarantee of the name */
+  clientHost?: string
+  /** The host the code goes to, for an http or https address; null for a private scheme */
+  redirectHost?: string
 }

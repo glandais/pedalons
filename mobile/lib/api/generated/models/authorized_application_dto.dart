@@ -38,6 +38,9 @@ abstract class AuthorizedApplicationDto with _$AuthorizedApplicationDto {
 
     /// The most recent use of the consent or of a live access
     String? lastUsedAt,
+
+    /// METADATA_DOCUMENT only: the host serving the document describing the application
+    String? clientHost,
   }) = _AuthorizedApplicationDto;
 
   factory AuthorizedApplicationDto.fromJson(Map<String, Object?> json) =>

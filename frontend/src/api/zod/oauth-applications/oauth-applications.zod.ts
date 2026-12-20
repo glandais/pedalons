@@ -1,6 +1,24 @@
 import * as zod from 'zod'
 
 /**
+ * As revokeMyAuthorizedApplication, for a client_id that does not fit in a path: the URL of an application described by a metadata document.
+ * @summary Withdraw an application's access, by client_id in the query
+ */
+export const revokeMyAuthorizedApplicationByClientIdQueryClientIdMax = 300
+
+export const revokeMyAuthorizedApplicationByClientIdQueryClientIdRegExp = new RegExp('\\S')
+
+export const RevokeMyAuthorizedApplicationByClientIdQueryParams = zod.object({
+  clientId: zod
+    .string()
+    .max(revokeMyAuthorizedApplicationByClientIdQueryClientIdMax)
+    .regex(revokeMyAuthorizedApplicationByClientIdQueryClientIdRegExp)
+    .describe("The application's public client_id"),
+})
+
+export const RevokeMyAuthorizedApplicationByClientIdResponse = zod.void()
+
+/**
  * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
  * @summary List the applications I authorized
  */
@@ -37,6 +55,10 @@ export const ListMyAuthorizedApplicationsResponseItem = zod
       .describe(
         "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted"
       ),
+    clientHost: zod
+      .string()
+      .optional()
+      .describe('METADATA_DOCUMENT only: the host serving the document describing the application'),
   })
   .describe('An application the current user authorized, and what they gave it')
 export const ListMyAuthorizedApplicationsResponse = zod.array(

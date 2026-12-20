@@ -219,6 +219,14 @@ until it is set. Set it only once every instance runs the version that accepts a
 same code, `OPS-93`); a value that is not an absolute https URL stops the backend at startup, so the previous
 version stays in service. `V137` adds two nullable columns, which the previous release ignores.
 
+**Client metadata documents (`API-306`, contract `21.23.0`, migration `V138`).** A `client_id` may be the https URL of
+its metadata document. `PEDALONS_OAUTH_CLIENT_METADATA_ENABLED` is **false by default** (discovery then says so, and a URL
+`client_id` is an unknown client); turn it on, as `PEDALONS_OAUTH_RESOURCES`, only once every instance runs the version
+that understands it (`OPS-93`). `PEDALONS_OAUTH_CLIENT_METADATA_BLOCKED_HOSTS` (default `pedalons.fr`, exact host or `.host`
+suffix, comma separated) is how an abusive client is kept from coming back: a redeploy, the list is not in the database.
+`V138` widens two varchars (no rewrite) and adds two nullable columns, which the previous release ignores; it answers
+`invalid_grant` to such a client, and its nightly sweep revokes their sessions on a rollback.
+
 Contract `20.0.0`, migration `V123` (table `oauth_clients`, an index on `auth_sessions.device_client`). **Precondition**:
 step 1 of `API-268` in production (the release contains the code of `API-268`: shipped before, its deployment *would*
 be step 1, setting off — it works, but two recettes get mixed).

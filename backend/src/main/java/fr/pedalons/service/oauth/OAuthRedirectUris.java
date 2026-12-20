@@ -49,7 +49,7 @@ public final class OAuthRedirectUris {
   private static final String OWN_NAMESPACE = "fr.pedalons";
 
   private static final Pattern LOOPBACK_WITH_PORT =
-      Pattern.compile("^http://(127\\.0\\.0\\.1|\\[::1\\]):([0-9]{1,5})(?=[/?]|$)");
+      Pattern.compile("^http://(127\\.0\\.0\\.1|\\[::1\\]|localhost):([0-9]{1,5})(?=[/?]|$)");
 
   private static final Pattern LOOPBACK_V4 = Pattern.compile("^127(\\.[0-9]{1,3}){3}$");
 
@@ -80,6 +80,19 @@ public final class OAuthRedirectUris {
 
   /** Validates and normalizes an address to register; any violation is {@code OAUTH_REDIRECT_URI_INVALID}. */
   public static Normalized normalize(String raw) {
+    return normalize(raw, false);
+  }
+
+  /**
+   * As {@link #normalize}, for an address read in a client's metadata document (docs/LEDGER_*.md
+   * API-306): {@code http://localhost} is accepted too, as a loopback address. A declared
+   * application never registers it.
+   */
+  public static Normalized normalizeForMetadataDocument(String raw) {
+    return normalize(raw, true);
+  }
+
+  private static Normalized normalize(String raw, boolean allowLocalhost) {
     String s = raw == null ? "" : raw.trim();
     if (s.isEmpty() || s.length() > MAX_LENGTH) {
       throw invalid();
@@ -110,7 +123,13 @@ public final class OAuthRedirectUris {
       }
       case "http" -> {
         String host = uri.getHost();
-        if (host == null || !(host.equals("127.0.0.1") || host.equals("[::1]"))) {
+        if (host != null && allowLocalhost) {
+          host = host.toLowerCase(Locale.ROOT);
+        }
+        if (host == null
+            || !(host.equals("127.0.0.1")
+                || host.equals("[::1]")
+                || (allowLocalhost && host.equals("localhost")))) {
           throw invalid();
         }
         return new Normalized("http://" + host + rawPath + query, OAuthRedirectKind.LOOPBACK);
@@ -179,6 +198,18 @@ public final class OAuthRedirectUris {
       return OAuthRedirectKind.LOOPBACK;
     }
     return OAuthRedirectKind.PRIVATE_SCHEME;
+  }
+
+  /**
+   * The host an http or https address leads to, in lower case; null for a private scheme or an
+   * address with no host (what the consent screen names as where the code goes).
+   */
+  public static @org.jspecify.annotations.Nullable String redirectHostOf(String address) {
+    if (!address.startsWith("https://") && !address.startsWith("http://")) {
+      return null;
+    }
+    String host = hostOf(address);
+    return host.isEmpty() ? null : host;
   }
 
   private static String hostOf(String httpsAddress) {

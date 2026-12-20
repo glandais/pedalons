@@ -29,6 +29,7 @@ DELETE;/api/teams/{teamSlug}/trips/{tripSlug};CONTENT
 DELETE;/api/teams/{teamSlug}/webhook/comments;MSO
 DELETE;/api/teams/{teamSlug}/webhook;MSO
 DELETE;/api/teams/{teamSlug};MSO
+DELETE;/api/users/me/authorized-applications;MSO
 DELETE;/api/users/me/authorized-applications/{clientId};MSO
 DELETE;/api/users/me/avatar;PROFILE+EMAIL
 DELETE;/api/users/me/blocks/{userId};PARTICIPATE

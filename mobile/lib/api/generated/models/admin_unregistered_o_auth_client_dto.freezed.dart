@@ -20,7 +20,8 @@ mixin _$AdminUnregisteredOAuthClientDto {
  String get clientId; String get name; OAuthClientKind get clientKind;/// Domain ID (TSID)
  String get domainId;/// Domain hostname
  String get domainName;/// Members holding a live access through it
- int get authorizedMembers; String get lastUsedAt;
+ int get authorizedMembers; String get lastUsedAt;/// METADATA_DOCUMENT only: the host serving its document
+ String? get clientHost;
 /// Create a copy of AdminUnregisteredOAuthClientDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,20 +35,20 @@ $AdminUnregisteredOAuthClientDtoCopyWith<AdminUnregisteredOAuthClientDto> get co
 @override
 bool operator ==(Object other) {
   final _this = this as AdminUnregisteredOAuthClientDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdminUnregisteredOAuthClientDto&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.clientKind, _this.clientKind) || other.clientKind == _this.clientKind)&&(identical(other.domainId, _this.domainId) || other.domainId == _this.domainId)&&(identical(other.domainName, _this.domainName) || other.domainName == _this.domainName)&&(identical(other.authorizedMembers, _this.authorizedMembers) || other.authorizedMembers == _this.authorizedMembers)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdminUnregisteredOAuthClientDto&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.clientKind, _this.clientKind) || other.clientKind == _this.clientKind)&&(identical(other.domainId, _this.domainId) || other.domainId == _this.domainId)&&(identical(other.domainName, _this.domainName) || other.domainName == _this.domainName)&&(identical(other.authorizedMembers, _this.authorizedMembers) || other.authorizedMembers == _this.authorizedMembers)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.clientHost, _this.clientHost) || other.clientHost == _this.clientHost));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AdminUnregisteredOAuthClientDto;
-  return Object.hash(runtimeType,_this.clientId,_this.name,_this.clientKind,_this.domainId,_this.domainName,_this.authorizedMembers,_this.lastUsedAt);
+  return Object.hash(runtimeType,_this.clientId,_this.name,_this.clientKind,_this.domainId,_this.domainName,_this.authorizedMembers,_this.lastUsedAt,_this.clientHost);
 }
 
 @override
 String toString() {
   final _this = this as AdminUnregisteredOAuthClientDto;
-  return 'AdminUnregisteredOAuthClientDto(clientId: ${_this.clientId}, name: ${_this.name}, clientKind: ${_this.clientKind}, domainId: ${_this.domainId}, domainName: ${_this.domainName}, authorizedMembers: ${_this.authorizedMembers}, lastUsedAt: ${_this.lastUsedAt})';
+  return 'AdminUnregisteredOAuthClientDto(clientId: ${_this.clientId}, name: ${_this.name}, clientKind: ${_this.clientKind}, domainId: ${_this.domainId}, domainName: ${_this.domainName}, authorizedMembers: ${_this.authorizedMembers}, lastUsedAt: ${_this.lastUsedAt}, clientHost: ${_this.clientHost})';
 }
 
 
@@ -58,7 +59,7 @@ abstract mixin class $AdminUnregisteredOAuthClientDtoCopyWith<$Res>  {
   factory $AdminUnregisteredOAuthClientDtoCopyWith(AdminUnregisteredOAuthClientDto value, $Res Function(AdminUnregisteredOAuthClientDto) _then) = _$AdminUnregisteredOAuthClientDtoCopyWithImpl;
 @useResult
 $Res call({
- String clientId, String name, OAuthClientKind clientKind, String domainId, String domainName, int authorizedMembers, String lastUsedAt
+ String clientId, String name, OAuthClientKind clientKind, String domainId, String domainName, int authorizedMembers, String lastUsedAt, String? clientHost
 });
 
 
@@ -75,7 +76,7 @@ class _$AdminUnregisteredOAuthClientDtoCopyWithImpl<$Res>
 
 /// Create a copy of AdminUnregisteredOAuthClientDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? name = null,Object? clientKind = null,Object? domainId = null,Object? domainName = null,Object? authorizedMembers = null,Object? lastUsedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? name = null,Object? clientKind = null,Object? domainId = null,Object? domainName = null,Object? authorizedMembers = null,Object? lastUsedAt = null,Object? clientHost = freezed,}) {
   return _then(AdminUnregisteredOAuthClientDto(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -84,7 +85,8 @@ as OAuthClientKind,domainId: null == domainId ? _self.domainId : domainId // ign
 as String,domainName: null == domainName ? _self.domainName : domainName // ignore: cast_nullable_to_non_nullable
 as String,authorizedMembers: null == authorizedMembers ? _self.authorizedMembers : authorizedMembers // ignore: cast_nullable_to_non_nullable
 as int,lastUsedAt: null == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
-as String,
+as String,clientHost: freezed == clientHost ? _self.clientHost : clientHost // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -169,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String name,  OAuthClientKind clientKind,  String domainId,  String domainName,  int authorizedMembers,  String lastUsedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String name,  OAuthClientKind clientKind,  String domainId,  String domainName,  int authorizedMembers,  String lastUsedAt,  String? clientHost)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AdminUnregisteredOAuthClientDto() when $default != null:
-return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.domainName,_that.authorizedMembers,_that.lastUsedAt);case _:
+return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.domainName,_that.authorizedMembers,_that.lastUsedAt,_that.clientHost);case _:
   return orElse();
 
 }
@@ -190,10 +192,10 @@ return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String name,  OAuthClientKind clientKind,  String domainId,  String domainName,  int authorizedMembers,  String lastUsedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String name,  OAuthClientKind clientKind,  String domainId,  String domainName,  int authorizedMembers,  String lastUsedAt,  String? clientHost)  $default,) {final _that = this;
 switch (_that) {
 case _AdminUnregisteredOAuthClientDto():
-return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.domainName,_that.authorizedMembers,_that.lastUsedAt);case _:
+return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.domainName,_that.authorizedMembers,_that.lastUsedAt,_that.clientHost);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -210,10 +212,10 @@ return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String name,  OAuthClientKind clientKind,  String domainId,  String domainName,  int authorizedMembers,  String lastUsedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String name,  OAuthClientKind clientKind,  String domainId,  String domainName,  int authorizedMembers,  String lastUsedAt,  String? clientHost)?  $default,) {final _that = this;
 switch (_that) {
 case _AdminUnregisteredOAuthClientDto() when $default != null:
-return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.domainName,_that.authorizedMembers,_that.lastUsedAt);case _:
+return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.domainName,_that.authorizedMembers,_that.lastUsedAt,_that.clientHost);case _:
   return null;
 
 }
@@ -225,7 +227,7 @@ return $default(_that.clientId,_that.name,_that.clientKind,_that.domainId,_that.
 @JsonSerializable()
 
 class _AdminUnregisteredOAuthClientDto implements AdminUnregisteredOAuthClientDto {
-  const _AdminUnregisteredOAuthClientDto({required this.clientId, required this.name, required this.clientKind, required this.domainId, required this.domainName, required this.authorizedMembers, required this.lastUsedAt});
+  const _AdminUnregisteredOAuthClientDto({required this.clientId, required this.name, required this.clientKind, required this.domainId, required this.domainName, required this.authorizedMembers, required this.lastUsedAt, this.clientHost});
   factory _AdminUnregisteredOAuthClientDto.fromJson(Map<String, dynamic> json) => _$AdminUnregisteredOAuthClientDtoFromJson(json);
 
 /// Public client_id
@@ -239,6 +241,8 @@ class _AdminUnregisteredOAuthClientDto implements AdminUnregisteredOAuthClientDt
 /// Members holding a live access through it
 @override final  int authorizedMembers;
 @override final  String lastUsedAt;
+/// METADATA_DOCUMENT only: the host serving its document
+@override final  String? clientHost;
 
 /// Create a copy of AdminUnregisteredOAuthClientDto
 /// with the given fields replaced by the non-null parameter values.
@@ -253,18 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdminUnregisteredOAuthClientDto&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.name, name) || other.name == name)&&(identical(other.clientKind, clientKind) || other.clientKind == clientKind)&&(identical(other.domainId, domainId) || other.domainId == domainId)&&(identical(other.domainName, domainName) || other.domainName == domainName)&&(identical(other.authorizedMembers, authorizedMembers) || other.authorizedMembers == authorizedMembers)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdminUnregisteredOAuthClientDto&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.name, name) || other.name == name)&&(identical(other.clientKind, clientKind) || other.clientKind == clientKind)&&(identical(other.domainId, domainId) || other.domainId == domainId)&&(identical(other.domainName, domainName) || other.domainName == domainName)&&(identical(other.authorizedMembers, authorizedMembers) || other.authorizedMembers == authorizedMembers)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.clientHost, clientHost) || other.clientHost == clientHost));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientId,name,clientKind,domainId,domainName,authorizedMembers,lastUsedAt);
+    return Object.hash(runtimeType,clientId,name,clientKind,domainId,domainName,authorizedMembers,lastUsedAt,clientHost);
 }
 
 @override
 String toString() {
-    return 'AdminUnregisteredOAuthClientDto(clientId: $clientId, name: $name, clientKind: $clientKind, domainId: $domainId, domainName: $domainName, authorizedMembers: $authorizedMembers, lastUsedAt: $lastUsedAt)';
+    return 'AdminUnregisteredOAuthClientDto(clientId: $clientId, name: $name, clientKind: $clientKind, domainId: $domainId, domainName: $domainName, authorizedMembers: $authorizedMembers, lastUsedAt: $lastUsedAt, clientHost: $clientHost)';
 }
 
 
@@ -275,7 +279,7 @@ abstract mixin class _$AdminUnregisteredOAuthClientDtoCopyWith<$Res> implements 
   factory _$AdminUnregisteredOAuthClientDtoCopyWith(_AdminUnregisteredOAuthClientDto value, $Res Function(_AdminUnregisteredOAuthClientDto) _then) = __$AdminUnregisteredOAuthClientDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String clientId, String name, OAuthClientKind clientKind, String domainId, String domainName, int authorizedMembers, String lastUsedAt
+ String clientId, String name, OAuthClientKind clientKind, String domainId, String domainName, int authorizedMembers, String lastUsedAt, String? clientHost
 });
 
 
@@ -292,7 +296,7 @@ class __$AdminUnregisteredOAuthClientDtoCopyWithImpl<$Res>
 
 /// Create a copy of AdminUnregisteredOAuthClientDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? name = null,Object? clientKind = null,Object? domainId = null,Object? domainName = null,Object? authorizedMembers = null,Object? lastUsedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? name = null,Object? clientKind = null,Object? domainId = null,Object? domainName = null,Object? authorizedMembers = null,Object? lastUsedAt = null,Object? clientHost = freezed,}) {
   return _then(_AdminUnregisteredOAuthClientDto(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -301,7 +305,8 @@ as OAuthClientKind,domainId: null == domainId ? _self.domainId : domainId // ign
 as String,domainName: null == domainName ? _self.domainName : domainName // ignore: cast_nullable_to_non_nullable
 as String,authorizedMembers: null == authorizedMembers ? _self.authorizedMembers : authorizedMembers // ignore: cast_nullable_to_non_nullable
 as int,lastUsedAt: null == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
-as String,
+as String,clientHost: freezed == clientHost ? _self.clientHost : clientHost // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

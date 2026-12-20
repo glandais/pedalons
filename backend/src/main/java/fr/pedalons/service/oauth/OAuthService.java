@@ -16,6 +16,7 @@ import fr.pedalons.dto.oauth.OAuthAuthorizeRequest;
 import fr.pedalons.dto.oauth.OAuthAuthorizeResponse;
 import fr.pedalons.dto.oauth.OAuthTokenResponse;
 import fr.pedalons.enums.OAuthAuthorizeDecision;
+import fr.pedalons.enums.OAuthClientKind;
 import fr.pedalons.enums.OAuthRedirectKind;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.auth.AuthSessionRepository;
@@ -98,7 +99,7 @@ public class OAuthService {
    */
   private static final Pattern INVISIBLE = Pattern.compile("[\\p{Cc}\\p{Cf}]");
 
-  private static final int MAX_CLIENT_ID_LENGTH = 40;
+  private static final int MAX_CLIENT_ID_LENGTH = ClientMetadataDocuments.MAX_CLIENT_ID_LENGTH;
   private static final int MAX_PARAM_LENGTH = 500;
 
   /** RFC 7636 §4.2: BASE64URL of a SHA-256 digest, 43 characters. */
@@ -118,6 +119,7 @@ public class OAuthService {
   @Inject IdTokenService idTokenService;
   @Inject AccessTokenVerifier accessTokenVerifier;
   @Inject OAuthResources oauthResources;
+  @Inject ClientMetadataDocuments clientMetadataDocuments;
 
   /**
    * The parameters of an authorization request as the application put them on {@code
@@ -188,6 +190,13 @@ public class OAuthService {
     if (userId == null && !"none".equals(promptParam)) {
       throw new NotAuthorizedException("Bearer");
     }
+    // A client described by a document is read for a signed-in member alone, prompt=none included:
+    // nothing is fetched on behalf of an anonymous request (docs/LEDGER_*.md API-306).
+    if (userId == null
+        && params.clientId() != null
+        && ClientMetadataDocuments.looksLikeDocument(params.clientId().trim())) {
+      throw new NotAuthorizedException("Bearer");
+    }
     Validated v = validate(params, false, ScopeRule.REQUIRED);
     Prompt prompt = readPrompt(params.prompt(), params.maxAge());
     EnumSet<OAuthScope> requested = Objects.requireNonNull(v.granted());
@@ -252,7 +261,9 @@ public class OAuthService {
         decision,
         errorRedirectUri,
         v.client().kind(),
-        v.client().isRegistered() && plainHttps);
+        v.client().isRegistered() && plainHttps,
+        v.client().documentHost(),
+        OAuthRedirectUris.redirectHostOf(v.redirectUri()));
   }
 
   private enum Prompt {
@@ -371,6 +382,9 @@ public class OAuthService {
             Instant.now().plus(CODE_EXPIRY));
     authorizationCode.setScope(OAuthScopes.format(codeScopes));
     authorizationCode.setResource(v.resource());
+    if (v.client().kind() == OAuthClientKind.METADATA_DOCUMENT) {
+      authorizationCode.setClientName(v.client().name());
+    }
     if (granted != null && OAuthScopes.hasOpenId(granted)) {
       authorizationCode.setNonce(request.nonce());
     }
@@ -421,39 +435,62 @@ public class OAuthService {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
     Long domainId = domainResolver.getDomainId();
+    // A client described by a document is read from the network: every check of the form of the
+    // request comes first, so that a malformed request costs no read. For any other client the
+    // order is the historical one, where an unknown client with a wrong challenge is an unknown
+    // one.
+    boolean document =
+        ClientMetadataDocuments.looksLikeDocument(clientId) && clientMetadataDocuments.isEnabled();
+    EnumSet<OAuthScope> granted = null;
+    String resource = null;
+    if (document) {
+      granted = readScope(p, true);
+      resource = readResource(p);
+      checkForm(p);
+    }
     OAuthClientResolver.ResolvedClient client =
         oauthClientResolver
-            .resolve(domainId, clientId, lock)
+            .forAuthorization(domainId, clientId, lock, pedalonsQueryContext.getUserIdNullable())
             .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_CLIENT_UNKNOWN));
     OAuthRedirectKind kind =
         OAuthRedirectUris.match(client.redirectUris(), redirectUri)
             .orElseThrow(
                 () -> new BadRequestException(ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED));
-
-    // After the client and its address, before the rest (a client that does not exist stays one)
-    // and in place, never as a redirection: docs/LEDGER_*.md API-270.
-    String scope = p.scope();
-    EnumSet<OAuthScope> granted = null;
-    // The legacy path, which gives every scope, belongs to the declared applications of the apps
-    // before 1.4: a client that is in no table always names its scopes (docs/LEDGER_*.md API-307).
-    boolean scopeRequired = scopeRule == ScopeRule.REQUIRED || !client.isRegistered();
-    if (scope != null || scopeRequired) {
-      if (scope != null && scope.length() > MAX_PARAM_LENGTH) {
-        throw new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID);
-      }
-      granted =
-          OAuthScopes.parse(scope)
-              .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID));
+    if (!document) {
+      // After the client and its address, before the rest (a client that does not exist stays one)
+      // and in place, never as a redirection: docs/LEDGER_*.md API-270. The legacy path, which
+      // gives
+      // every scope, belongs to the declared applications of the apps before 1.4: a client that is
+      // in no table always names its scopes (docs/LEDGER_*.md API-307).
+      granted = readScope(p, scopeRule == ScopeRule.REQUIRED || !client.isRegistered());
+      resource = readResource(p);
+      checkForm(p);
     }
+    return new Validated(client, redirectUri, kind, granted, p.state(), resource);
+  }
 
-    // The resource (RFC 8707, docs/LEDGER_*.md API-305): in place too, never a redirection.
-    String resource;
+  private @Nullable EnumSet<OAuthScope> readScope(AuthorizationParams p, boolean required) {
+    String scope = p.scope();
+    if (scope == null && !required) {
+      return null;
+    }
+    if (scope != null && scope.length() > MAX_PARAM_LENGTH) {
+      throw new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID);
+    }
+    return OAuthScopes.parse(scope)
+        .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID));
+  }
+
+  /** The resource (RFC 8707, docs/LEDGER_*.md API-305): in place too, never a redirection. */
+  private @Nullable String readResource(AuthorizationParams p) {
     try {
-      resource = oauthResources.select(p.resources());
+      return oauthResources.select(p.resources());
     } catch (OAuthResources.InvalidTargetException e) {
       throw new BadRequestException(ErrorCode.OAUTH_TARGET_INVALID);
     }
+  }
 
+  private static void checkForm(AuthorizationParams p) {
     String challenge = p.codeChallenge();
     String state = p.state();
     String nonce = p.nonce();
@@ -466,7 +503,6 @@ public class OAuthService {
             && (nonce.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(nonce).find()))) {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
-    return new Validated(client, redirectUri, kind, granted, state, resource);
   }
 
   /**
@@ -486,7 +522,7 @@ public class OAuthService {
       @Nullable String resource) {
     // The client first (lock order, class javadoc): the one of the request, then the code.
     Optional<OAuthClientResolver.ResolvedClient> client =
-        oauthClientResolver.resolve(domainResolver.getDomainId(), clientId.trim(), true);
+        oauthClientResolver.forToken(domainResolver.getDomainId(), clientId.trim(), true);
     Optional<OAuthAuthorizationCode> found =
         authorizationCodeRepository.findByCodeHashForUpdate(hashToken(code));
     if (found.isEmpty()) {
@@ -497,8 +533,12 @@ public class OAuthService {
 
     User user = authorizationCode.getUser();
     if (client.isEmpty()
-        || OAuthRedirectUris.match(client.get().redirectUris(), authorizationCode.getRedirectUri())
-            .isEmpty()
+        // A client described by a document is not read here (the token endpoint is anonymous): the
+        // code was checked against it when issued, and the address presented must equal the code's.
+        || (client.get().kind() != OAuthClientKind.METADATA_DOCUMENT
+            && OAuthRedirectUris.match(
+                    client.get().redirectUris(), authorizationCode.getRedirectUri())
+                .isEmpty())
         || !authorizationCode.isValid()
         || !authorizationCode.getDomainId().equals(domainResolver.getDomainId())
         || !authorizationCode.getClientId().equals(clientId.trim())
@@ -527,6 +567,7 @@ public class OAuthService {
     // scope on the session too (docs/LEDGER_*.md API-270).
     session.setScope(authorizationCode.getScope());
     session.setResource(authorizationCode.getResource());
+    session.setClientName(authorizationCode.getClientName());
     authSessionRepository.persist(session);
     userRepository.recordLogin(user.getId());
 
@@ -572,7 +613,7 @@ public class OAuthService {
     Long domainId = domainResolver.getDomainId();
     String presentedClient = clientId.trim();
     // The client first (lock order, class javadoc), before the session is read or rotated.
-    if (oauthClientResolver.resolve(domainId, presentedClient, true).isEmpty()) {
+    if (oauthClientResolver.forToken(domainId, presentedClient, true).isEmpty()) {
       return Optional.empty();
     }
     RefreshTokenRotation.Refresh refresh;

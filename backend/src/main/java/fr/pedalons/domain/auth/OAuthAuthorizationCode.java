@@ -28,7 +28,7 @@ public class OAuthAuthorizationCode {
   private String codeHash;
 
   /** The registered client's public client_id (oauth_clients.client_id). */
-  @Column(name = "client_id", nullable = false, length = 40)
+  @Column(name = "client_id", nullable = false, length = 300)
   private String clientId;
 
   /** Where the code was sent: the exchange must repeat it exactly (RFC 6749 §4.1.3). */
@@ -46,6 +46,13 @@ public class OAuthAuthorizationCode {
    */
   @Column(name = "scope", length = 100)
   private @Nullable String scope;
+
+  /**
+   * The name read in the application's metadata document when the authorization was approved,
+   * carried to the session the exchange opens (docs/LEDGER_*.md API-306); null for any other client.
+   */
+  @Column(name = "client_name", length = 60)
+  private @Nullable String clientName;
 
   /** The {@code resource} (RFC 8707) the application sent, if any (docs/LEDGER_*.md API-305). */
   @Column(name = "resource", length = 300)

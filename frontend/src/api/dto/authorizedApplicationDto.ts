@@ -22,4 +22,6 @@ export interface AuthorizedApplicationDto {
   activeSessions: number
   /** REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted */
   clientKind: OAuthClientKind
+  /** METADATA_DOCUMENT only: the host serving the document describing the application */
+  clientHost?: string
 }

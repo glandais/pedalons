@@ -875,6 +875,8 @@
   "errors.api.NOT_REGISTERED": "Vous ne participez pas.",
   "errors.api.notFound": "La ressource demandée est introuvable.",
   "errors.api.OAUTH_CLIENT_LIMIT_REACHED": "Vous avez atteint la limite d'applications déclarées.",
+  "errors.api.OAUTH_CLIENT_METADATA_INVALID": "Le document qui décrit cette application n'a pas pu être lu ou n'est pas valable.",
+  "errors.api.OAUTH_CLIENT_METADATA_RATE_LIMITED": "Trop de demandes d'autorisation en peu de temps. Réessayez dans quelques minutes.",
   "errors.api.OAUTH_CLIENT_NAME_INVALID": "Ce nom d'application ne peut pas être utilisé.",
   "errors.api.OAUTH_CLIENT_UNKNOWN": "Cette application n'est pas déclarée.",
   "errors.api.OAUTH_CONSENT_REQUIRED": "Votre accord est à redonner à cette application.",

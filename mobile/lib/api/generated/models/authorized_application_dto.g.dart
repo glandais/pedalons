@@ -19,6 +19,7 @@ _AuthorizedApplicationDto _$AuthorizedApplicationDtoFromJson(
   activeSessions: (json['activeSessions'] as num).toInt(),
   clientKind: json['clientKind'] as String,
   lastUsedAt: json['lastUsedAt'] as String?,
+  clientHost: json['clientHost'] as String?,
 );
 
 Map<String, dynamic> _$AuthorizedApplicationDtoToJson(
@@ -32,4 +33,5 @@ Map<String, dynamic> _$AuthorizedApplicationDtoToJson(
   'activeSessions': instance.activeSessions,
   'clientKind': instance.clientKind,
   'lastUsedAt': instance.lastUsedAt,
+  'clientHost': instance.clientHost,
 };

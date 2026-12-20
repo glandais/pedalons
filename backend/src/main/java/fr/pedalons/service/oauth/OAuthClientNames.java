@@ -21,11 +21,26 @@ public class OAuthClientNames {
 
   /** An entry for every id given. */
   public Map<String, String> names(Long domainId, Collection<String> clientIds) {
+    return names(domainId, clientIds, Map.of());
+  }
+
+  /**
+   * An entry for every id given. {@code sessionNames} maps a client_id to the name read in its
+   * metadata document, kept on its sessions (docs/LEDGER_*.md API-306): a document is read once, at
+   * the authorization, never to name an application in a list. An application described by a
+   * document with no name known falls back to its host.
+   */
+  public Map<String, String> names(
+      Long domainId, Collection<String> clientIds, Map<String, String> sessionNames) {
     Map<String, String> names = new HashMap<>();
     Set<String> declared = new java.util.HashSet<>();
     for (String id : clientIds) {
       if (BuiltinOAuthClients.isBuiltin(id)) {
         names.put(id, BuiltinOAuthClients.MCP_NAME);
+      } else if (ClientMetadataDocuments.looksLikeDocument(id)) {
+        String name = sessionNames.get(id);
+        String host = ClientMetadataDocuments.hostOf(id);
+        names.put(id, name != null ? name : host != null ? host : id);
       } else if (id.indexOf(':') < 0) {
         declared.add(id);
       }

@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,6 +54,8 @@ public class OAuthConsentService {
     int sessions;
     @Nullable Instant oldestSession;
     @Nullable Instant lastSession;
+    @Nullable String sessionName;
+    @Nullable Instant sessionNameAt;
   }
 
   /**
@@ -78,6 +81,12 @@ public class OAuthConsentService {
               entries,
               session.getDeviceClient().substring(AuthSession.OAUTH_CLIENT_PREFIX.length()));
       e.sessions++;
+      // The name read in the document, from the most recently created session that holds one.
+      if (session.getClientName() != null
+          && (e.sessionNameAt == null || session.getCreatedAt().isAfter(e.sessionNameAt))) {
+        e.sessionName = session.getClientName();
+        e.sessionNameAt = session.getCreatedAt();
+      }
       e.sessionScopes.addAll(OAuthScopes.parseStored(session.getScope()));
       Instant created = session.getCreatedAt();
       if (e.oldestSession == null || created.isBefore(e.oldestSession)) {
@@ -90,7 +99,12 @@ public class OAuthConsentService {
     }
     Set<String> unnamed = new HashSet<>();
     entries.values().stream().filter(e -> e.name == null).forEach(e -> unnamed.add(e.clientId));
-    Map<String, String> names = oauthClientNames.names(pedalonsContext.getDomainId(), unnamed);
+    Map<String, String> sessionNames = new HashMap<>();
+    entries.values().stream()
+        .filter(e -> e.sessionName != null)
+        .forEach(e -> sessionNames.put(e.clientId, e.sessionName));
+    Map<String, String> names =
+        oauthClientNames.names(pedalonsContext.getDomainId(), unnamed, sessionNames);
 
     List<AuthorizedApplicationDto> out = new ArrayList<>();
     for (Entry e : entries.values()) {
@@ -137,7 +151,10 @@ public class OAuthConsentService {
         authorizedAt,
         lastUsed,
         e.sessions,
-        OAuthClientNames.kindOf(e.clientId));
+        OAuthClientNames.kindOf(e.clientId),
+        ClientMetadataDocuments.looksLikeDocument(e.clientId)
+            ? ClientMetadataDocuments.hostOf(e.clientId)
+            : null);
   }
 
   /**

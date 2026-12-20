@@ -858,6 +858,8 @@
   "errors.api.NOT_REGISTERED": "You are not taking part.",
   "errors.api.notFound": "The requested resource was not found.",
   "errors.api.OAUTH_CLIENT_LIMIT_REACHED": "You have reached the limit of declared applications.",
+  "errors.api.OAUTH_CLIENT_METADATA_INVALID": "The document describing this application could not be read or is not valid.",
+  "errors.api.OAUTH_CLIENT_METADATA_RATE_LIMITED": "Too many authorization requests in a short time. Try again in a few minutes.",
   "errors.api.OAUTH_CLIENT_NAME_INVALID": "This application name cannot be used.",
   "errors.api.OAUTH_CLIENT_UNKNOWN": "This application is not declared.",
   "errors.api.OAUTH_CONSENT_REQUIRED": "Your consent must be given again to this application.",

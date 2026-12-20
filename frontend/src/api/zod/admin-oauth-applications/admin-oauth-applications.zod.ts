@@ -80,6 +80,10 @@ export const ListAdminUnregisteredOAuthClientsResponse = zod
               .describe(
                 "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted"
               ),
+            clientHost: zod
+              .string()
+              .optional()
+              .describe('METADATA_DOCUMENT only: the host serving its document'),
             domainId: zod.string().describe('Domain ID (TSID)'),
             domainName: zod.string().describe('Domain hostname'),
             authorizedMembers: zod.int().describe('Members holding a live access through it'),

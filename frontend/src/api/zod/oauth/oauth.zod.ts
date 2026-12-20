@@ -39,6 +39,11 @@ export const OauthAuthorizationServerMetadataResponse = zod
     authorization_response_iss_parameter_supported: zod
       .boolean()
       .describe('Always true: the response carries iss (RFC 9207)'),
+    client_id_metadata_document_supported: zod
+      .boolean()
+      .describe(
+        'Whether a client_id may be the https URL of its metadata document (draft-ietf-oauth-client-id-metadata-document)'
+      ),
   })
   .describe('OpenID Connect discovery / OAuth 2.0 authorization server metadata')
 
@@ -81,6 +86,11 @@ export const OpenidConfigurationResponse = zod
     authorization_response_iss_parameter_supported: zod
       .boolean()
       .describe('Always true: the response carries iss (RFC 9207)'),
+    client_id_metadata_document_supported: zod
+      .boolean()
+      .describe(
+        'Whether a client_id may be the https URL of its metadata document (draft-ietf-oauth-client-id-metadata-document)'
+      ),
   })
   .describe('OpenID Connect discovery / OAuth 2.0 authorization server metadata')
 
@@ -88,7 +98,7 @@ export const OpenidConfigurationResponse = zod
  * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.
  * @summary Approve an OAuth authorization request
  */
-export const oauthAuthorizeBodyClientIdMax = 40
+export const oauthAuthorizeBodyClientIdMax = 255
 
 export const oauthAuthorizeBodyClientIdRegExp = new RegExp('\\S')
 export const oauthAuthorizeBodyRedirectUriMax = 2000
@@ -242,6 +252,18 @@ export const OauthAuthorizationRequestResponse = zod
       .boolean()
       .describe(
         'Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address'
+      ),
+    clientHost: zod
+      .string()
+      .optional()
+      .describe(
+        'METADATA_DOCUMENT only: the host serving the document, the only guarantee of the name'
+      ),
+    redirectHost: zod
+      .string()
+      .optional()
+      .describe(
+        'The host the code goes to, for an http or https address; null for a private scheme'
       ),
   })
   .describe('What the consent screen shows, read from a validated authorization request')

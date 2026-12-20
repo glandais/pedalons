@@ -74,4 +74,16 @@ public record OAuthAuthorizationRequestDto(
                 "Whether approving remembers the consent, so that the screen does not come back:"
                     + " only a declared application towards a plain https address",
             required = true)
-        boolean remembersConsent) {}
+        boolean remembersConsent,
+    @Nullable
+        @Schema(
+            description =
+                "METADATA_DOCUMENT only: the host serving the document, the only guarantee of the"
+                    + " name")
+        String clientHost,
+    @Nullable
+        @Schema(
+            description =
+                "The host the code goes to, for an http or https address; null for a private"
+                    + " scheme")
+        String redirectHost) {}

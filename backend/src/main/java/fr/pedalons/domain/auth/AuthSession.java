@@ -64,7 +64,7 @@ public class AuthSession {
    * {@code garmin}…), null for the site and the app. What lists paired devices (docs/LEDGER_*.md
    * API-64) — never parse {@link #userAgent} for it.
    */
-  @Column(name = "device_client", length = 50)
+  @Column(name = "device_client", length = 300)
   private @Nullable String deviceClient;
 
   /**
@@ -81,6 +81,13 @@ public class AuthSession {
    */
   @Column(name = "scope", length = 100)
   private @Nullable String scope;
+
+  /**
+   * The name of an application described by a metadata document, as read when the member approved
+   * it (docs/LEDGER_*.md API-306); null for any other session.
+   */
+  @Column(name = "client_name", length = 60)
+  private @Nullable String clientName;
 
   /**
    * The resource (RFC 8707) the application asked for, named in the {@code aud} of every access

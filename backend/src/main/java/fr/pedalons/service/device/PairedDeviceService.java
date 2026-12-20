@@ -44,7 +44,15 @@ public class PairedDeviceService {
             .filter(AuthSession::isOAuthApplication)
             .map(s -> s.getDeviceClient().substring(AuthSession.OAUTH_CLIENT_PREFIX.length()))
             .collect(Collectors.toSet());
-    Map<String, String> names = oauthClientNames.names(pedalonsContext.getDomainId(), clientIds);
+    Map<String, String> sessionNames = new java.util.HashMap<>();
+    sessions.stream()
+        .filter(s -> s.isOAuthApplication() && s.getClientName() != null)
+        .forEach(s ->
+            sessionNames.put(
+                s.getDeviceClient().substring(AuthSession.OAUTH_CLIENT_PREFIX.length()),
+                s.getClientName()));
+    Map<String, String> names =
+        oauthClientNames.names(pedalonsContext.getDomainId(), clientIds, sessionNames);
     return sessions.stream().map(s -> PairedDeviceDto.from(s, applicationName(s, names))).toList();
   }
 

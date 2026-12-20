@@ -16,6 +16,7 @@ _AdminUnregisteredOAuthClientDto _$AdminUnregisteredOAuthClientDtoFromJson(
   domainName: json['domainName'] as String,
   authorizedMembers: (json['authorizedMembers'] as num).toInt(),
   lastUsedAt: json['lastUsedAt'] as String,
+  clientHost: json['clientHost'] as String?,
 );
 
 Map<String, dynamic> _$AdminUnregisteredOAuthClientDtoToJson(
@@ -28,4 +29,5 @@ Map<String, dynamic> _$AdminUnregisteredOAuthClientDtoToJson(
   'domainName': instance.domainName,
   'authorizedMembers': instance.authorizedMembers,
   'lastUsedAt': instance.lastUsedAt,
+  'clientHost': instance.clientHost,
 };

@@ -16,6 +16,8 @@ class OidcDiscoveryTest extends AbstractResourceTest {
   private static final String RFC8414 = "/.well-known/oauth-authorization-server";
   private static final String ISSUER = "http://localhost:5173";
 
+  @jakarta.inject.Inject fr.pedalons.service.oauth.ClientMetadataDocuments documents;
+
   @Override
   @BeforeEach
   public void setUp() {
@@ -45,7 +47,23 @@ class OidcDiscoveryTest extends AbstractResourceTest {
           .body("code_challenge_methods_supported", contains("S256"))
           .body("id_token_signing_alg_values_supported", contains("RS256"))
           .body("request_uri_parameter_supported", equalTo(false))
-          .body("authorization_response_iss_parameter_supported", equalTo(true));
+          .body("authorization_response_iss_parameter_supported", equalTo(true))
+          .body("client_id_metadata_document_supported", equalTo(true));
+    }
+  }
+
+  @Test
+  void clientIdMetadataDocumentSupported_followsTheSetting() {
+    documents.setEnabledForTest(false);
+    try {
+      given()
+          .when()
+          .get(OPENID)
+          .then()
+          .statusCode(200)
+          .body("client_id_metadata_document_supported", equalTo(false));
+    } finally {
+      documents.setEnabledForTest(null);
     }
   }
 

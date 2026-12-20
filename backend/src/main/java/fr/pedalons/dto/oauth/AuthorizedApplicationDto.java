@@ -48,4 +48,9 @@ public record AuthorizedApplicationDto(
                     + " MCP package; METADATA_DOCUMENT: described by the document its client_id"
                     + " points to, not vetted",
             required = true)
-        OAuthClientKind clientKind) {}
+        OAuthClientKind clientKind,
+    @Nullable
+        @Schema(
+            description =
+                "METADATA_DOCUMENT only: the host serving the document describing the application")
+        String clientHost) {}

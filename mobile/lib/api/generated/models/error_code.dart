@@ -230,6 +230,10 @@ enum ErrorCode {
   oauthRequestUnsupported('OAUTH_REQUEST_UNSUPPORTED'),
   @JsonValue('OAUTH_TARGET_INVALID')
   oauthTargetInvalid('OAUTH_TARGET_INVALID'),
+  @JsonValue('OAUTH_CLIENT_METADATA_INVALID')
+  oauthClientMetadataInvalid('OAUTH_CLIENT_METADATA_INVALID'),
+  @JsonValue('OAUTH_CLIENT_METADATA_RATE_LIMITED')
+  oauthClientMetadataRateLimited('OAUTH_CLIENT_METADATA_RATE_LIMITED'),
   @JsonValue('OAUTH_CONSENT_REQUIRED')
   oauthConsentRequired('OAUTH_CONSENT_REQUIRED'),
   @JsonValue('INSUFFICIENT_SCOPE')

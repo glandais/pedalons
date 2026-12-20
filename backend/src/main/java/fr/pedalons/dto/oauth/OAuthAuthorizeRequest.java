@@ -22,7 +22,7 @@ public record OAuthAuthorizeRequest(
                     + " applications",
             required = true)
         @NotBlank
-        @Size(max = 40)
+        @Size(max = 255)
         String clientId,
     @Schema(
             description =

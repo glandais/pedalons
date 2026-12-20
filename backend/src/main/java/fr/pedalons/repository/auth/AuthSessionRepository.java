@@ -209,7 +209,8 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
     return getEntityManager()
         .createNativeQuery(
             "select s.device_client, u.domain_id, count(distinct s.user_id),"
-                + " max(coalesce(s.last_used_at, s.created_at)) as last_used"
+                + " max(coalesce(s.last_used_at, s.created_at)) as last_used,"
+                + " max(s.client_name)"
                 + UNREGISTERED_FROM
                 + " group by u.domain_id, s.device_client order by last_used desc,"
                 + " s.device_client, u.domain_id",

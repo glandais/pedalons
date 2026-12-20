@@ -24,6 +24,8 @@ _OAuthAuthorizationRequestDto _$OAuthAuthorizationRequestDtoFromJson(
   clientKind: json['clientKind'] as String,
   remembersConsent: json['remembersConsent'] as bool,
   errorRedirectUri: json['errorRedirectUri'] as String?,
+  clientHost: json['clientHost'] as String?,
+  redirectHost: json['redirectHost'] as String?,
 );
 
 Map<String, dynamic> _$OAuthAuthorizationRequestDtoToJson(
@@ -40,4 +42,6 @@ Map<String, dynamic> _$OAuthAuthorizationRequestDtoToJson(
   'clientKind': instance.clientKind,
   'remembersConsent': instance.remembersConsent,
   'errorRedirectUri': instance.errorRedirectUri,
+  'clientHost': instance.clientHost,
+  'redirectHost': instance.redirectHost,
 };

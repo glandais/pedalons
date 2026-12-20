@@ -282,6 +282,17 @@ public enum ErrorCode {
    */
   OAUTH_TARGET_INVALID,
   /**
+   * The document a {@code client_id} points to could not be read or is not valid, or the client_id
+   * is not an acceptable URL — HTTP 400, shown in place (docs/LEDGER_*.md API-306). Always the same
+   * answer, whatever went wrong: it must not tell what the server could reach.
+   */
+  OAUTH_CLIENT_METADATA_INVALID,
+  /**
+   * Too many metadata documents read for this member or for the server lately — HTTP 429 with
+   * {@code Retry-After} (docs/LEDGER_*.md API-306).
+   */
+  OAUTH_CLIENT_METADATA_RATE_LIMITED,
+  /**
    * An approval without a screen that no remembered consent covers, or towards an address that is
    * not a plain https one — HTTP 400 (docs/LEDGER_*.md API-270).
    */

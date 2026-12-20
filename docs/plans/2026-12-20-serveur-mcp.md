@@ -66,6 +66,11 @@ l'instance (production par défaut, la pile e2e pour les tests).
   `client_id_metadata_document_supported`. L'écran de consentement dit « non vérifiée » et montre l'hôte du document
   et celui de l'URL de retour. `http://localhost` est accepté en retour pour ces clients (des clients MCP n'envoient
   que cela), au rang de la boucle locale : le consentement revient donc à chaque fois, règle du lot 4 OIDC.
+  **Précisé au code (API-306, backend)** : le document n'est lu qu'à l'autorisation d'une personne connectée, jamais au
+  point de jeton (anonyme : une lecture y ferait de l'API un relais SSRF) ; l'échange et le renouvellement se fient au code
+  et à la session, écart assumé à la règle « l'échange rejoue la comparaison » de `SECURITY.md`. Pas de consentement
+  mémorisé pour un CIMD (document non vérifié, clé étrangère de `oauth_consents`). `client_id` jusqu'à 255 caractères
+  (`V138`), hôtes bloqués en réglage du backend. Restent le site et l'app (`API-306`, « Reste à faire »).
 - `API-307` — un client intégré « Pédalons MCP » pour le paquet local : il se déduit du code, comme le client interne
   des alias (lot 3 OIDC), hors table `oauth_clients` et hors plafond des dix par compte ; retours en boucle locale
   seulement, session `oauth:` ordinaire, scopes et consentement comme tout autre client.

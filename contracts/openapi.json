@@ -1262,6 +1262,10 @@
           "clientKind" : {
             "$ref" : "#/components/schemas/OAuthClientKind"
           },
+          "clientHost" : {
+            "type" : "string",
+            "description" : "METADATA_DOCUMENT only: the host serving its document"
+          },
           "domainId" : {
             "type" : "string",
             "description" : "Domain ID (TSID)"
@@ -1704,6 +1708,10 @@
             "description" : "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted",
             "type" : "string",
             "$ref" : "#/components/schemas/OAuthClientKind"
+          },
+          "clientHost" : {
+            "type" : "string",
+            "description" : "METADATA_DOCUMENT only: the host serving the document describing the application"
           }
         }
       },
@@ -3245,7 +3253,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "ALREADY_MEMBER", "PASSKEY_ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_TARGET_INVALID", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "ALREADY_MEMBER", "PASSKEY_ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_TARGET_INVALID", "OAUTH_CLIENT_METADATA_INVALID", "OAUTH_CLIENT_METADATA_RATE_LIMITED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -5123,6 +5131,14 @@
           "remembersConsent" : {
             "type" : "boolean",
             "description" : "Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address"
+          },
+          "clientHost" : {
+            "type" : "string",
+            "description" : "METADATA_DOCUMENT only: the host serving the document, the only guarantee of the name"
+          },
+          "redirectHost" : {
+            "type" : "string",
+            "description" : "The host the code goes to, for an http or https address; null for a private scheme"
           }
         }
       },
@@ -5139,7 +5155,7 @@
             "type" : "string",
             "description" : "The client_id of an application declared in Profile > Devices and services > My applications",
             "pattern" : "\\S",
-            "maxLength" : 40
+            "maxLength" : 255
           },
           "redirectUri" : {
             "type" : "string",
@@ -5319,7 +5335,7 @@
       "OAuthServerMetadata" : {
         "description" : "OpenID Connect discovery / OAuth 2.0 authorization server metadata",
         "type" : "object",
-        "required" : [ "issuer", "authorization_endpoint", "token_endpoint", "userinfo_endpoint", "jwks_uri", "revocation_endpoint", "scopes_supported", "prompt_values_supported", "response_types_supported", "response_modes_supported", "grant_types_supported", "code_challenge_methods_supported", "token_endpoint_auth_methods_supported", "revocation_endpoint_auth_methods_supported", "subject_types_supported", "id_token_signing_alg_values_supported", "claims_supported", "request_parameter_supported", "request_uri_parameter_supported", "claims_parameter_supported", "authorization_response_iss_parameter_supported" ],
+        "required" : [ "issuer", "authorization_endpoint", "token_endpoint", "userinfo_endpoint", "jwks_uri", "revocation_endpoint", "scopes_supported", "prompt_values_supported", "response_types_supported", "response_modes_supported", "grant_types_supported", "code_challenge_methods_supported", "token_endpoint_auth_methods_supported", "revocation_endpoint_auth_methods_supported", "subject_types_supported", "id_token_signing_alg_values_supported", "claims_supported", "request_parameter_supported", "request_uri_parameter_supported", "claims_parameter_supported", "authorization_response_iss_parameter_supported", "client_id_metadata_document_supported" ],
         "properties" : {
           "issuer" : {
             "type" : "string",
@@ -5437,6 +5453,10 @@
           "authorization_response_iss_parameter_supported" : {
             "type" : "boolean",
             "description" : "Always true: the response carries iss (RFC 9207)"
+          },
+          "client_id_metadata_document_supported" : {
+            "type" : "boolean",
+            "description" : "Whether a client_id may be the https URL of its metadata document (draft-ietf-oauth-client-id-metadata-document)"
           }
         }
       },
@@ -11797,7 +11817,7 @@
     "description" : "Notification inbox and preferences"
   }, {
     "name" : "OAuth",
-    "description" : "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Register the application first in Profile > Devices and services > My applications: its client_id is generated and its return addresses (redirect_uri) are compared exactly. Then send the browser to the site's /oauth/authorize, and exchange the code on /api/oauth/token; the refresh takes client_id too. With the openid scope the exchange also returns an id_token (OpenID Connect), verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and /api/oauth/revoke ends an application's access. The two discovery documents are at /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No client secret. The scope parameter is required and case sensitive: openid, profile, email (identity) and read < participate < content < team_admin (data, a ladder: asking for content gives read and participate too). The access token is the bearer JWT every secured operation takes, but an operation refuses it with 403 insufficient_scope (WWW-Authenticate: Bearer error=\"insufficient_scope\", scope=\"…\") when the scopes of the application do not cover it, and a scope never gives more than the member's role in each team. Some operations are never open to an application: the account, the devices and the other applications, the invitations and the roles, permanent deletion. prompt=none and prompt=consent are understood; prompt=login, any other prompt and max_age are refused in place. resource (RFC 8707) is read at the authorization and the token endpoint: one value among the resources the server knows, else OAUTH_TARGET_INVALID or invalid_target; the access token's aud then names the API and that resource."
+    "description" : "OAuth 2.0 authorization code flow with PKCE (S256), for external applications. Register the application first in Profile > Devices and services > My applications: its client_id is generated and its return addresses (redirect_uri) are compared exactly. Then send the browser to the site's /oauth/authorize, and exchange the code on /api/oauth/token; the refresh takes client_id too. With the openid scope the exchange also returns an id_token (OpenID Connect), verified with the keys of /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and /api/oauth/revoke ends an application's access. The two discovery documents are at /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No client secret. The scope parameter is required and case sensitive: openid, profile, email (identity) and read < participate < content < team_admin (data, a ladder: asking for content gives read and participate too). The access token is the bearer JWT every secured operation takes, but an operation refuses it with 403 insufficient_scope (WWW-Authenticate: Bearer error=\"insufficient_scope\", scope=\"…\") when the scopes of the application do not cover it, and a scope never gives more than the member's role in each team. Some operations are never open to an application: the account, the devices and the other applications, the invitations and the roles, permanent deletion. prompt=none and prompt=consent are understood; prompt=login, any other prompt and max_age are refused in place. resource (RFC 8707) is read at the authorization and the token endpoint: one value among the resources the server knows, else OAUTH_TARGET_INVALID or invalid_target; the access token's aud then names the API and that resource. A client_id may also be the https URL of the application's metadata document (draft-ietf-oauth-client-id-metadata-document, client_id_metadata_document_supported in the discovery): read at the authorization for a signed-in member only, never vetted, with the consent asked every time."
   }, {
     "name" : "OAuth applications",
     "description" : "Applications the current user declared for the OAuth flow"
@@ -18858,6 +18878,16 @@
               }
             }
           },
+          "429" : {
+            "description" : "OAUTH_CLIENT_METADATA_RATE_LIMITED: too many client metadata documents read lately, with Retry-After",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Where to send the browser",
             "content" : {
@@ -18869,7 +18899,7 @@
             }
           },
           "400" : {
-            "description" : "Invalid request: an unknown client_id, a redirect_uri that is not one of the application's registered ones, a challenge that is not S256, no explicit confirmation, OAUTH_SCOPE_INVALID (a scope that is present and empty or unknown), OAUTH_TARGET_INVALID (a resource the server does not know), or OAUTH_CONSENT_REQUIRED (remembered without a consent that covers the scopes, or towards an address that is not a plain https one)",
+            "description" : "Invalid request: an unknown client_id, a redirect_uri that is not one of the application's registered ones, a challenge that is not S256, no explicit confirmation, OAUTH_SCOPE_INVALID (a scope that is present and empty or unknown), OAUTH_TARGET_INVALID (a resource the server does not know), OAUTH_CLIENT_METADATA_INVALID (the document of a client_id URL), or OAUTH_CONSENT_REQUIRED (remembered without a consent that covers the scopes, or towards an address that is not a plain https one)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -18990,7 +19020,7 @@
             }
           },
           "400" : {
-            "description" : "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED, OAUTH_SCOPE_INVALID, OAUTH_TARGET_INVALID (resource unknown, or sent more than once) or OAUTH_REQUEST_UNSUPPORTED",
+            "description" : "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED, OAUTH_SCOPE_INVALID, OAUTH_TARGET_INVALID (resource unknown, or sent more than once), OAUTH_CLIENT_METADATA_INVALID (the document a client_id URL points to could not be read or is not valid) or OAUTH_REQUEST_UNSUPPORTED",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -19000,7 +19030,17 @@
             }
           },
           "401" : {
-            "description" : "Not signed in, unless prompt=none",
+            "description" : "Not signed in, unless prompt=none; always for a client_id that is a URL: no document is read for an anonymous request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "OAUTH_CLIENT_METADATA_RATE_LIMITED: too many client metadata documents read lately, with Retry-After",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -32108,6 +32148,62 @@
       }
     },
     "/api/users/me/authorized-applications" : {
+      "delete" : {
+        "summary" : "Withdraw an application's access, by client_id in the query",
+        "description" : "As revokeMyAuthorizedApplication, for a client_id that does not fit in a path: the URL of an application described by a metadata document.",
+        "operationId" : "revokeMyAuthorizedApplicationByClientId",
+        "tags" : [ "OAuth applications" ],
+        "parameters" : [ {
+          "description" : "The application's public client_id",
+          "required" : true,
+          "name" : "clientId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "\\S",
+            "maxLength" : 300
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Withdrawn"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "An application's or a device's token cannot withdraw an access",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "The user gave this application neither a consent nor a live access",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      },
       "get" : {
         "summary" : "List the applications I authorized",
         "description" : "One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.",
@@ -33346,7 +33442,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.22.0",
+    "version" : "21.23.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

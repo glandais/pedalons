@@ -27,24 +27,76 @@ public class OAuthClientResolver {
       String clientId,
       String name,
       List<String> redirectUris,
-      @Nullable Long registeredId) {
+      @Nullable Long registeredId,
+      @Nullable String documentHost) {
     public boolean isRegistered() {
       return registeredId != null;
     }
   }
 
   @Inject OAuthClientRepository oauthClientRepository;
+  @Inject ClientMetadataDocuments clientMetadataDocuments;
 
   /**
-   * For {@code GET} and {@code POST /api/oauth/authorize}.
+   * For {@code GET} and {@code POST /api/oauth/authorize}: the only place a metadata document is
+   * read (docs/LEDGER_*.md API-306), for a signed-in member.
    *
    * @param lock read a declared client with a shared lock ({@code FOR SHARE}), for a write
    */
-  public Optional<ResolvedClient> resolve(Long domainId, String clientId, boolean lock) {
+  public Optional<ResolvedClient> forAuthorization(
+      Long domainId, String clientId, boolean lock, @Nullable Long userId) {
     Optional<ResolvedClient> builtin = BuiltinOAuthClients.find(clientId);
     if (builtin.isPresent()) {
       return builtin;
     }
+    if (ClientMetadataDocuments.looksLikeDocument(clientId)) {
+      if (!clientMetadataDocuments.isEnabled() || userId == null) {
+        return Optional.empty();
+      }
+      return clientMetadataDocuments
+          .resolve(clientId, domainId, userId)
+          .map(m ->
+              new ResolvedClient(
+                  OAuthClientKind.METADATA_DOCUMENT,
+                  m.clientId(),
+                  m.name(),
+                  m.redirectUris(),
+                  null,
+                  m.host()));
+    }
+    return declared(domainId, clientId, lock);
+  }
+
+  /**
+   * For the exchange and the renewal, which are anonymous: never reads a document, so the token
+   * endpoint cannot be made to fetch an address. A client described by a document is only checked
+   * for the form of its id and the list of blocked hosts; the code was validated against the
+   * document when it was issued, and the session holds the client_id (docs/LEDGER_*.md API-306).
+   * Its return addresses are not checked again, and it takes no lock: it is in no table.
+   */
+  public Optional<ResolvedClient> forToken(Long domainId, String clientId, boolean lock) {
+    Optional<ResolvedClient> builtin = BuiltinOAuthClients.find(clientId);
+    if (builtin.isPresent()) {
+      return builtin;
+    }
+    if (ClientMetadataDocuments.looksLikeDocument(clientId)) {
+      if (!clientMetadataDocuments.isEnabled()
+          || clientMetadataDocuments.parseClientId(clientId).isEmpty()) {
+        return Optional.empty();
+      }
+      return Optional.of(
+          new ResolvedClient(
+              OAuthClientKind.METADATA_DOCUMENT,
+              clientId,
+              clientId,
+              List.of(),
+              null,
+              ClientMetadataDocuments.hostOf(clientId)));
+    }
+    return declared(domainId, clientId, lock);
+  }
+
+  private Optional<ResolvedClient> declared(Long domainId, String clientId, boolean lock) {
     if (clientId.indexOf(':') >= 0) {
       return Optional.empty();
     }
@@ -58,6 +110,7 @@ public class OAuthClientResolver {
             c.getClientId(),
             c.getName(),
             c.getRedirectUris(),
-            c.getId()));
+            c.getId(),
+            null));
   }
 }

@@ -24,7 +24,8 @@ mixin _$AuthorizedApplicationDto {
  String get authorizedAt;/// Live accesses of this application for this user
  int get activeSessions;/// REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted
  String get clientKind;/// The most recent use of the consent or of a live access
- String? get lastUsedAt;
+ String? get lastUsedAt;/// METADATA_DOCUMENT only: the host serving the document describing the application
+ String? get clientHost;
 /// Create a copy of AuthorizedApplicationDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -38,20 +39,20 @@ $AuthorizedApplicationDtoCopyWith<AuthorizedApplicationDto> get copyWith => _$Au
 @override
 bool operator ==(Object other) {
   final _this = this as AuthorizedApplicationDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorizedApplicationDto&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.applicationName, _this.applicationName) || other.applicationName == _this.applicationName)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.remembered, _this.remembered) || other.remembered == _this.remembered)&&(identical(other.authorizedAt, _this.authorizedAt) || other.authorizedAt == _this.authorizedAt)&&(identical(other.activeSessions, _this.activeSessions) || other.activeSessions == _this.activeSessions)&&(identical(other.clientKind, _this.clientKind) || other.clientKind == _this.clientKind)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorizedApplicationDto&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.applicationName, _this.applicationName) || other.applicationName == _this.applicationName)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.remembered, _this.remembered) || other.remembered == _this.remembered)&&(identical(other.authorizedAt, _this.authorizedAt) || other.authorizedAt == _this.authorizedAt)&&(identical(other.activeSessions, _this.activeSessions) || other.activeSessions == _this.activeSessions)&&(identical(other.clientKind, _this.clientKind) || other.clientKind == _this.clientKind)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.clientHost, _this.clientHost) || other.clientHost == _this.clientHost));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AuthorizedApplicationDto;
-  return Object.hash(runtimeType,_this.clientId,_this.applicationName,const DeepCollectionEquality().hash(_this.scopes),_this.remembered,_this.authorizedAt,_this.activeSessions,_this.clientKind,_this.lastUsedAt);
+  return Object.hash(runtimeType,_this.clientId,_this.applicationName,const DeepCollectionEquality().hash(_this.scopes),_this.remembered,_this.authorizedAt,_this.activeSessions,_this.clientKind,_this.lastUsedAt,_this.clientHost);
 }
 
 @override
 String toString() {
   final _this = this as AuthorizedApplicationDto;
-  return 'AuthorizedApplicationDto(clientId: ${_this.clientId}, applicationName: ${_this.applicationName}, scopes: ${_this.scopes}, remembered: ${_this.remembered}, authorizedAt: ${_this.authorizedAt}, activeSessions: ${_this.activeSessions}, clientKind: ${_this.clientKind}, lastUsedAt: ${_this.lastUsedAt})';
+  return 'AuthorizedApplicationDto(clientId: ${_this.clientId}, applicationName: ${_this.applicationName}, scopes: ${_this.scopes}, remembered: ${_this.remembered}, authorizedAt: ${_this.authorizedAt}, activeSessions: ${_this.activeSessions}, clientKind: ${_this.clientKind}, lastUsedAt: ${_this.lastUsedAt}, clientHost: ${_this.clientHost})';
 }
 
 
@@ -62,7 +63,7 @@ abstract mixin class $AuthorizedApplicationDtoCopyWith<$Res>  {
   factory $AuthorizedApplicationDtoCopyWith(AuthorizedApplicationDto value, $Res Function(AuthorizedApplicationDto) _then) = _$AuthorizedApplicationDtoCopyWithImpl;
 @useResult
 $Res call({
- String clientId, String applicationName, List<OAuthScope> scopes, bool remembered, String authorizedAt, int activeSessions, String clientKind, String? lastUsedAt
+ String clientId, String applicationName, List<OAuthScope> scopes, bool remembered, String authorizedAt, int activeSessions, String clientKind, String? lastUsedAt, String? clientHost
 });
 
 
@@ -79,7 +80,7 @@ class _$AuthorizedApplicationDtoCopyWithImpl<$Res>
 
 /// Create a copy of AuthorizedApplicationDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? applicationName = null,Object? scopes = null,Object? remembered = null,Object? authorizedAt = null,Object? activeSessions = null,Object? clientKind = null,Object? lastUsedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? applicationName = null,Object? scopes = null,Object? remembered = null,Object? authorizedAt = null,Object? activeSessions = null,Object? clientKind = null,Object? lastUsedAt = freezed,Object? clientHost = freezed,}) {
   return _then(AuthorizedApplicationDto(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,applicationName: null == applicationName ? _self.applicationName : applicationName // ignore: cast_nullable_to_non_nullable
@@ -89,6 +90,7 @@ as bool,authorizedAt: null == authorizedAt ? _self.authorizedAt : authorizedAt /
 as String,activeSessions: null == activeSessions ? _self.activeSessions : activeSessions // ignore: cast_nullable_to_non_nullable
 as int,clientKind: null == clientKind ? _self.clientKind : clientKind // ignore: cast_nullable_to_non_nullable
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
+as String?,clientHost: freezed == clientHost ? _self.clientHost : clientHost // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -174,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  List<OAuthScope> scopes,  bool remembered,  String authorizedAt,  int activeSessions,  String clientKind,  String? lastUsedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  List<OAuthScope> scopes,  bool remembered,  String authorizedAt,  int activeSessions,  String clientKind,  String? lastUsedAt,  String? clientHost)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthorizedApplicationDto() when $default != null:
-return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remembered,_that.authorizedAt,_that.activeSessions,_that.clientKind,_that.lastUsedAt);case _:
+return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remembered,_that.authorizedAt,_that.activeSessions,_that.clientKind,_that.lastUsedAt,_that.clientHost);case _:
   return orElse();
 
 }
@@ -195,10 +197,10 @@ return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remember
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  List<OAuthScope> scopes,  bool remembered,  String authorizedAt,  int activeSessions,  String clientKind,  String? lastUsedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  List<OAuthScope> scopes,  bool remembered,  String authorizedAt,  int activeSessions,  String clientKind,  String? lastUsedAt,  String? clientHost)  $default,) {final _that = this;
 switch (_that) {
 case _AuthorizedApplicationDto():
-return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remembered,_that.authorizedAt,_that.activeSessions,_that.clientKind,_that.lastUsedAt);case _:
+return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remembered,_that.authorizedAt,_that.activeSessions,_that.clientKind,_that.lastUsedAt,_that.clientHost);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -215,10 +217,10 @@ return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remember
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String applicationName,  List<OAuthScope> scopes,  bool remembered,  String authorizedAt,  int activeSessions,  String clientKind,  String? lastUsedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String applicationName,  List<OAuthScope> scopes,  bool remembered,  String authorizedAt,  int activeSessions,  String clientKind,  String? lastUsedAt,  String? clientHost)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthorizedApplicationDto() when $default != null:
-return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remembered,_that.authorizedAt,_that.activeSessions,_that.clientKind,_that.lastUsedAt);case _:
+return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remembered,_that.authorizedAt,_that.activeSessions,_that.clientKind,_that.lastUsedAt,_that.clientHost);case _:
   return null;
 
 }
@@ -230,7 +232,7 @@ return $default(_that.clientId,_that.applicationName,_that.scopes,_that.remember
 @JsonSerializable()
 
 class _AuthorizedApplicationDto implements AuthorizedApplicationDto {
-  const _AuthorizedApplicationDto({required this.clientId, required this.applicationName, required  List<OAuthScope> scopes, required this.remembered, required this.authorizedAt, required this.activeSessions, required this.clientKind, this.lastUsedAt}): _scopes = scopes;
+  const _AuthorizedApplicationDto({required this.clientId, required this.applicationName, required  List<OAuthScope> scopes, required this.remembered, required this.authorizedAt, required this.activeSessions, required this.clientKind, this.lastUsedAt, this.clientHost}): _scopes = scopes;
   factory _AuthorizedApplicationDto.fromJson(Map<String, dynamic> json) => _$AuthorizedApplicationDtoFromJson(json);
 
 /// Public client_id of the application
@@ -256,6 +258,8 @@ class _AuthorizedApplicationDto implements AuthorizedApplicationDto {
 @override final  String clientKind;
 /// The most recent use of the consent or of a live access
 @override final  String? lastUsedAt;
+/// METADATA_DOCUMENT only: the host serving the document describing the application
+@override final  String? clientHost;
 
 /// Create a copy of AuthorizedApplicationDto
 /// with the given fields replaced by the non-null parameter values.
@@ -270,18 +274,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorizedApplicationDto&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.applicationName, applicationName) || other.applicationName == applicationName)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.remembered, remembered) || other.remembered == remembered)&&(identical(other.authorizedAt, authorizedAt) || other.authorizedAt == authorizedAt)&&(identical(other.activeSessions, activeSessions) || other.activeSessions == activeSessions)&&(identical(other.clientKind, clientKind) || other.clientKind == clientKind)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorizedApplicationDto&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.applicationName, applicationName) || other.applicationName == applicationName)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.remembered, remembered) || other.remembered == remembered)&&(identical(other.authorizedAt, authorizedAt) || other.authorizedAt == authorizedAt)&&(identical(other.activeSessions, activeSessions) || other.activeSessions == activeSessions)&&(identical(other.clientKind, clientKind) || other.clientKind == clientKind)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.clientHost, clientHost) || other.clientHost == clientHost));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientId,applicationName,const DeepCollectionEquality().hash(_scopes),remembered,authorizedAt,activeSessions,clientKind,lastUsedAt);
+    return Object.hash(runtimeType,clientId,applicationName,const DeepCollectionEquality().hash(_scopes),remembered,authorizedAt,activeSessions,clientKind,lastUsedAt,clientHost);
 }
 
 @override
 String toString() {
-    return 'AuthorizedApplicationDto(clientId: $clientId, applicationName: $applicationName, scopes: $scopes, remembered: $remembered, authorizedAt: $authorizedAt, activeSessions: $activeSessions, clientKind: $clientKind, lastUsedAt: $lastUsedAt)';
+    return 'AuthorizedApplicationDto(clientId: $clientId, applicationName: $applicationName, scopes: $scopes, remembered: $remembered, authorizedAt: $authorizedAt, activeSessions: $activeSessions, clientKind: $clientKind, lastUsedAt: $lastUsedAt, clientHost: $clientHost)';
 }
 
 
@@ -292,7 +296,7 @@ abstract mixin class _$AuthorizedApplicationDtoCopyWith<$Res> implements $Author
   factory _$AuthorizedApplicationDtoCopyWith(_AuthorizedApplicationDto value, $Res Function(_AuthorizedApplicationDto) _then) = __$AuthorizedApplicationDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String clientId, String applicationName, List<OAuthScope> scopes, bool remembered, String authorizedAt, int activeSessions, String clientKind, String? lastUsedAt
+ String clientId, String applicationName, List<OAuthScope> scopes, bool remembered, String authorizedAt, int activeSessions, String clientKind, String? lastUsedAt, String? clientHost
 });
 
 
@@ -309,7 +313,7 @@ class __$AuthorizedApplicationDtoCopyWithImpl<$Res>
 
 /// Create a copy of AuthorizedApplicationDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? applicationName = null,Object? scopes = null,Object? remembered = null,Object? authorizedAt = null,Object? activeSessions = null,Object? clientKind = null,Object? lastUsedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? applicationName = null,Object? scopes = null,Object? remembered = null,Object? authorizedAt = null,Object? activeSessions = null,Object? clientKind = null,Object? lastUsedAt = freezed,Object? clientHost = freezed,}) {
   return _then(_AuthorizedApplicationDto(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,applicationName: null == applicationName ? _self.applicationName : applicationName // ignore: cast_nullable_to_non_nullable
@@ -319,6 +323,7 @@ as bool,authorizedAt: null == authorizedAt ? _self.authorizedAt : authorizedAt /
 as String,activeSessions: null == activeSessions ? _self.activeSessions : activeSessions // ignore: cast_nullable_to_non_nullable
 as int,clientKind: null == clientKind ? _self.clientKind : clientKind // ignore: cast_nullable_to_non_nullable
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
+as String?,clientHost: freezed == clientHost ? _self.clientHost : clientHost // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

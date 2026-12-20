@@ -15,6 +15,9 @@ public record AdminUnregisteredOAuthClientDto(
     @Schema(description = "Public client_id", required = true) String clientId,
     @Schema(required = true) String name,
     @Schema(required = true) OAuthClientKind clientKind,
+    @org.jspecify.annotations.Nullable
+        @Schema(description = "METADATA_DOCUMENT only: the host serving its document")
+        String clientHost,
     @Schema(description = "Domain ID (TSID)", required = true) String domainId,
     @Schema(description = "Domain hostname", required = true) String domainName,
     @Schema(description = "Members holding a live access through it", required = true)

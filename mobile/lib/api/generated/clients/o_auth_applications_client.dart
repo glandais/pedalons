@@ -18,6 +18,16 @@ abstract class OAuthApplicationsClient {
   factory OAuthApplicationsClient(Dio dio, {String? baseUrl}) =
       _OAuthApplicationsClient;
 
+  /// Withdraw an application's access, by client_id in the query.
+  ///
+  /// As revokeMyAuthorizedApplication, for a client_id that does not fit in a path: the URL of an application described by a metadata document.
+  ///
+  /// [clientId] - The application's public client_id.
+  @DELETE('/api/users/me/authorized-applications')
+  Future<void> revokeMyAuthorizedApplicationByClientId({
+    @Query('clientId') required String clientId,
+  });
+
   /// List the applications I authorized.
   ///
   /// One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.

@@ -20,6 +20,7 @@ import type {
   OAuthClientDto,
   OAuthClientListResponse,
   OAuthClientRequest,
+  RevokeMyAuthorizedApplicationByClientIdParams,
 } from '../../dto'
 
 import { axiosMutator } from '../../../lib/axiosInstance.ts'
@@ -42,6 +43,98 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
+/**
+ * As revokeMyAuthorizedApplication, for a client_id that does not fit in a path: the URL of an application described by a metadata document.
+ * @summary Withdraw an application's access, by client_id in the query
+ */
+export const revokeMyAuthorizedApplicationByClientId = (
+  params: RevokeMyAuthorizedApplicationByClientIdParams,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/users/me/authorized-applications`, method: 'DELETE', params, signal },
+    options
+  )
+}
+
+export const getRevokeMyAuthorizedApplicationByClientIdMutationKey = () =>
+  ['revokeMyAuthorizedApplicationByClientId'] as const
+
+export const getRevokeMyAuthorizedApplicationByClientIdMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeMyAuthorizedApplicationByClientId>>,
+    TError,
+    RevokeMyAuthorizedApplicationByClientIdMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof revokeMyAuthorizedApplicationByClientId>>,
+  TError,
+  RevokeMyAuthorizedApplicationByClientIdMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRevokeMyAuthorizedApplicationByClientIdMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof revokeMyAuthorizedApplicationByClientId>>,
+    RevokeMyAuthorizedApplicationByClientIdMutationVariables
+  > = (props) => {
+    const { params } = props ?? {}
+
+    return revokeMyAuthorizedApplicationByClientId(params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type RevokeMyAuthorizedApplicationByClientIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof revokeMyAuthorizedApplicationByClientId>>
+>
+
+export type RevokeMyAuthorizedApplicationByClientIdMutationError = ErrorType<ErrorResponse>
+export type RevokeMyAuthorizedApplicationByClientIdMutationVariables = {
+  params: RevokeMyAuthorizedApplicationByClientIdParams
+}
+
+/**
+ * As revokeMyAuthorizedApplication, for a client_id that does not fit in a path: the URL of an application described by a metadata document.
+ * @summary Withdraw an application's access, by client_id in the query
+ */
+export const useRevokeMyAuthorizedApplicationByClientId = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof revokeMyAuthorizedApplicationByClientId>>,
+      TError,
+      RevokeMyAuthorizedApplicationByClientIdMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof revokeMyAuthorizedApplicationByClientId>>,
+  TError,
+  RevokeMyAuthorizedApplicationByClientIdMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getRevokeMyAuthorizedApplicationByClientIdMutationOptions(options),
+    queryClient
+  )
+}
 /**
  * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
  * @summary List the applications I authorized

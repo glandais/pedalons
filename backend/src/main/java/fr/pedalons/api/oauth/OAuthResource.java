@@ -62,10 +62,10 @@ import org.jspecify.annotations.Nullable;
             + " /api/oauth/jwks; /api/oauth/userinfo gives the member's identity and"
             + " /api/oauth/revoke ends an application's access. The two discovery documents are at"
             + " /.well-known/openid-configuration and /.well-known/oauth-authorization-server. No"
-            + " client secret. The scope parameter is required and case sensitive: openid,"
-            + " profile, email (identity) and read < participate < content < team_admin (data, a"
-            + " ladder: asking for content gives read and participate too). The access token is the"
-            + " bearer JWT every secured operation takes, but an operation refuses it with 403"
+            + " client secret. The scope parameter is required and case sensitive: openid, profile,"
+            + " email (identity) and read < participate < content < team_admin (data, a ladder:"
+            + " asking for content gives read and participate too). The access token is the bearer"
+            + " JWT every secured operation takes, but an operation refuses it with 403"
             + " insufficient_scope (WWW-Authenticate: Bearer error=\"insufficient_scope\","
             + " scope=\"…\") when the scopes of the application do not cover it, and a scope never"
             + " gives more than the member's role in each team. Some operations are never open to"
@@ -73,8 +73,12 @@ import org.jspecify.annotations.Nullable;
             + " invitations and the roles, permanent deletion. prompt=none and prompt=consent are"
             + " understood; prompt=login, any other prompt and max_age are refused in place."
             + " resource (RFC 8707) is read at the authorization and the token endpoint: one value"
-            + " among the resources the server knows, else OAUTH_TARGET_INVALID or"
-            + " invalid_target; the access token's aud then names the API and that resource.")
+            + " among the resources the server knows, else OAUTH_TARGET_INVALID or invalid_target;"
+            + " the access token's aud then names the API and that resource. A client_id may also"
+            + " be the https URL of the application's metadata document"
+            + " (draft-ietf-oauth-client-id-metadata-document,"
+            + " client_id_metadata_document_supported in the discovery): read at the authorization"
+            + " for a signed-in member only, never vetted, with the consent asked every time.")
 public class OAuthResource {
 
   private static final String AUTHORIZATION_CODE_GRANT = "authorization_code";
@@ -124,11 +128,20 @@ public class OAuthResource {
         description =
             "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED,"
                 + " OAUTH_SCOPE_INVALID, OAUTH_TARGET_INVALID (resource unknown, or sent more than"
-                + " once) or OAUTH_REQUEST_UNSUPPORTED",
+                + " once), OAUTH_CLIENT_METADATA_INVALID (the document a client_id URL points to"
+                + " could not be read or is not valid) or OAUTH_REQUEST_UNSUPPORTED",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
-        description = "Not signed in, unless prompt=none",
+        description =
+            "Not signed in, unless prompt=none; always for a client_id that is a URL: no document"
+                + " is read for an anonymous request",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description =
+            "OAUTH_CLIENT_METADATA_RATE_LIMITED: too many client metadata documents read lately,"
+                + " with Retry-After",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response authorizationRequest(
@@ -187,6 +200,12 @@ public class OAuthResource {
             "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
+        responseCode = "429",
+        description =
+            "OAUTH_CLIENT_METADATA_RATE_LIMITED: too many client metadata documents read lately,"
+                + " with Retry-After",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
         responseCode = "200",
         description = "Where to send the browser",
         content = @Content(schema = @Schema(implementation = OAuthAuthorizeResponse.class))),
@@ -196,7 +215,8 @@ public class OAuthResource {
             "Invalid request: an unknown client_id, a redirect_uri that is not one of the"
                 + " application's registered ones, a challenge that is not S256, no explicit"
                 + " confirmation, OAUTH_SCOPE_INVALID (a scope that is present and empty or"
-                + " unknown), OAUTH_TARGET_INVALID (a resource the server does not know), or"
+                + " unknown), OAUTH_TARGET_INVALID (a resource the server does not know),"
+                + " OAUTH_CLIENT_METADATA_INVALID (the document of a client_id URL), or"
                 + " OAUTH_CONSENT_REQUIRED (remembered without a consent that covers"
                 + " the scopes, or towards an address that is not a plain https one)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))

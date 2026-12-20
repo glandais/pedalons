@@ -6,11 +6,14 @@ import fr.pedalons.service.oauth.OAuthConsentService;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -68,6 +71,39 @@ public class UserAuthorizedApplicationResource {
     return Response.ok(oauthConsentService.listMine())
         .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
         .build();
+  }
+
+  @DELETE
+  @MemberSessionOnly
+  @Operation(
+      operationId = "revokeMyAuthorizedApplicationByClientId",
+      summary = "Withdraw an application's access, by client_id in the query",
+      description =
+          "As revokeMyAuthorizedApplication, for a client_id that does not fit in a path: the URL"
+              + " of an application described by a metadata document.")
+  @APIResponses({
+    @APIResponse(responseCode = "204", description = "Withdrawn"),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "An application's or a device's token cannot withdraw an access",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "The user gave this application neither a consent nor a live access",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response revokeMyAuthorizedApplicationByClientId(
+      @Parameter(description = "The application's public client_id", required = true)
+          @QueryParam("clientId")
+          @NotBlank
+          @Size(max = 300)
+          String clientId) {
+    oauthConsentService.revokeMine(clientId.trim());
+    return Response.noContent().build();
   }
 
   @DELETE
