@@ -17,7 +17,7 @@ import java.util.Map;
  * this covers the protobuf subset of the spec (vector-tile-spec 2.1) a tile from {@code ST_AsMVT}
  * uses (docs/LEDGER_*.md API-216).
  */
-final class MvtDecoder {
+public final class MvtDecoder {
 
   private MvtDecoder() {}
 
@@ -37,7 +37,7 @@ final class MvtDecoder {
   }
 
   /** The {@code rides} of each feature of the {@code heat} layer, by its {@code slug}. */
-  static Map<String, Long> ridesBySlug(byte[] tile) {
+  public static Map<String, Long> ridesBySlug(byte[] tile) {
     Map<String, Long> rides = new HashMap<>();
     for (Map<String, Object> feature : layers(tile).getOrDefault("heat", List.of())) {
       rides.put((String) feature.get("slug"), ((Number) feature.get("rides")).longValue());

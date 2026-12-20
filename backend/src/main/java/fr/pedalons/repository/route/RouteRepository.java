@@ -17,6 +17,7 @@ import fr.pedalons.repository.query.PedalonsQuery;
 import fr.pedalons.repository.tag.TagFilter;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.TypedQuery;
+import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
@@ -53,14 +54,13 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
 
   /**
    * The team route heat tile (docs/LEDGER_*.md API-216): walks the tracks like {@link #MVT_SHAPE},
-   * each feature weighted by {@link RouteRideCount}. An aggregate as well, hence no ordering.
+   * each feature weighted by {@link RouteRideCount}, whose weights are joined once: a route nothing
+   * rode has no row there, and so no feature. An aggregate as well, hence no ordering.
    */
   private static final QueryShape HEAT_SHAPE =
       new QueryShape(
-          "route_heat_mvt(gt.geometry, :z, :x, :y, te.slug, te.name, "
-              + RouteRideCount.of("te")
-              + ")",
-          "GpxTrack gt join gt.route te",
+          "route_heat_mvt(gt.geometry, :z, :x, :y, te.slug, te.name, " + RouteRideCount.COUNT + ")",
+          "GpxTrack gt join gt.route te" + RouteRideCount.join("te"),
           false);
 
   /**
@@ -116,9 +116,26 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
    * its route before {@code now} (see {@link RouteRideCount}). A route nothing rode is left out:
    * the ordinary tile already draws it.
    *
+   * <p><strong>In a transaction, and planned with its actual values</strong> ({@code
+   * plan_cache_mode = force_custom_plan}, for this transaction only). From its fifth execution on a
+   * connection the driver prepares the statement on the server, and PostgreSQL then settles on a
+   * generic plan: not knowing the tile, it expects one track, walks the spatial index first and
+   * joins the weights by a nested loop without an index — every track of the tile × every ridden
+   * route. Measured at 842 ms against 200 ms planned with the values, and far worse on a larger
+   * database (docs/research/2026-12-20-mesure-tuile-chaleur-reecriture.md). Do not drop the
+   * setting without running {@code HeatTileBench} again.
+   *
    * @return the protobuf layer, or an empty array when no ridden route intersects the tile
+   * @throws IllegalArgumentException when {@code query} is not scoped to exactly one team: the
+   *     weights are computed for one team, and a wrong tile is worse than an error
    */
+  @Transactional
   public byte[] heatTile(RouteQuery query, int z, int x, int y, Instant now) {
+    Set<Long> teamIds = query.teamIds();
+    if (teamIds == null || teamIds.size() != 1) {
+      throw new IllegalArgumentException("The route heat tile is computed for exactly one team");
+    }
+    Long teamId = teamIds.iterator().next();
     if (query.minRole() != null && query.userId() == null) {
       // As in mvtTile(): an anonymous visitor belongs to no team.
       return EMPTY_TILE;
@@ -128,11 +145,16 @@ public class RouteRepository implements TeamEntityRepository<Route, RouteQuery> 
         .and(
             "st_intersects(gt.geometry, :tileEnvelope) = true",
             Map.of("tileEnvelope", TileUtils.tileEnvelope4326(z, x, y)))
-        .and(RouteRideCount.of("te") + " > 0", RouteRideCount.params(now))
         .addParam("z", z)
         .addParam("x", x)
         .addParam("y", y);
+    RouteRideCount.params(teamId, now).forEach(pedalonsQuery::addParam);
 
+    // `set local` lasts until the end of the transaction; executeUpdate refuses to run outside one,
+    // so the setting can never leak onto a pooled connection nor be silently skipped.
+    getEntityManager()
+        .createNativeQuery("set local plan_cache_mode = force_custom_plan")
+        .executeUpdate();
     TypedQuery<byte[]> typedQuery =
         getEntityManager().createQuery(pedalonsQuery.getStringQuery(), byte[].class);
     pedalonsQuery.getParams().forEach(typedQuery::setParameter);

@@ -1118,4 +1118,34 @@ class RouteRepositoryTest extends AbstractBaseTest {
       assertEquals(EntityType.ROUTE, routeRepository.getAllEntityType());
     }
   }
+
+  /** The weights of the heat tile are computed for one team (docs/LEDGER_*.md API-216). */
+  @Nested
+  @DisplayName("Heat Tile")
+  class HeatTile {
+
+    @Test
+    void heatTile_withoutATeam_shouldRefuse() {
+      RouteQuery query = RouteQuery.builder().domainId(domain.getId()).userId(user.getId()).build();
+
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> routeRepository.heatTile(query, 8, 126, 89, java.time.Instant.now()));
+    }
+
+    @Test
+    void heatTile_acrossTwoTeams_shouldRefuse() {
+      Team otherTeam = dataService.createTeam(user, "Heat Other", "heat-other", Visibility.PUBLIC);
+      RouteQuery query =
+          RouteQuery.builder()
+              .domainId(domain.getId())
+              .userId(user.getId())
+              .teamIds(Set.of(team.getId(), otherTeam.getId()))
+              .build();
+
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> routeRepository.heatTile(query, 8, 126, 89, java.time.Instant.now()));
+    }
+  }
 }
