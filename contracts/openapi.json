@@ -2420,6 +2420,10 @@
             "description" : "On a team's own domain (an alias): the main site, where signing in, signing up, password resets and passkeys happen. Null on the main site.",
             "type" : "object",
             "$ref" : "#/components/schemas/MainSiteDto"
+          },
+          "mcpUrl" : {
+            "type" : "string",
+            "description" : "Address of the MCP server, to paste in an AI assistant (https://mcp.example.org/mcp). Null when the deployment runs none — the site then hides its help page. The mobile app ignores it."
           }
         }
       },
@@ -33749,7 +33753,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.24.1",
+    "version" : "21.25.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

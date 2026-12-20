@@ -10,6 +10,7 @@ import { Layout } from '../components/common/Layout'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { paths } from './paths'
 import { appOnlyFallbacks } from './paths.generated'
+import { HELP_PAGES, isHelpPageAvailable } from '@/pages/help/helpCatalog'
 import { getPinnedTeamSlug, isSingleTeam } from './appConfig'
 import { PinnedHrefs } from './PinnedHrefs'
 import { notFoundMeta } from './routeMeta'
@@ -125,8 +126,13 @@ export function buildRoutes(queryClient: QueryClient): RouteObject[] {
   // `layout: 'bare'` routes render outside the shared <Layout> AppShell (no header/footer/
   // breadcrumbs), as siblings of the "/" branch. Auth wrapping still applies via
   // buildRoutesForConfig.
-  const bareConfigs = routesConfig.filter((config) => config.layout === 'bare')
-  const appConfigs = routesConfig.filter((config) => config.layout !== 'bare')
+  // A help page this deployment does not have falls through to the 404 (docs/LEDGER_*.md MCP-5).
+  const hidden = new Set(
+    HELP_PAGES.filter((page) => !isHelpPageAvailable(page)).map((page) => `help-${page.id}`)
+  )
+  const configs = routesConfig.filter((config) => !hidden.has(config.id))
+  const bareConfigs = configs.filter((config) => config.layout === 'bare')
+  const appConfigs = configs.filter((config) => config.layout !== 'bare')
 
   const routes: RouteObject[] = [
     ...appOnlyFallbackRoutes(),

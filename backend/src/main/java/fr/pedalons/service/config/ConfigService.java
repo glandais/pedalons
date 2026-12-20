@@ -81,6 +81,14 @@ public class ConfigService {
   @ConfigProperty(name = "pedalons.gps-sync.enabled", defaultValue = "false")
   boolean gpsAutoSyncEnabled;
 
+  /**
+   * Host of the MCP server, the very {@code MCP_VHOST} that makes scripts/deploy.sh run it
+   * (docs/LEDGER_*.md OPS-93, MCP-5): blank where there is none. {@code Optional} for the same
+   * reason as {@link #minSupportedAppVersion}.
+   */
+  @ConfigProperty(name = "pedalons.mcp.host")
+  Optional<String> mcpHost;
+
   @Public
   public ConfigDto getConfig() {
     ResolvedSite site = domainResolver.getResolvedSite();
@@ -105,9 +113,13 @@ public class ConfigService {
         webPush(),
         analytics(analyticsCountPath),
         gpsAutoSyncEnabled,
-        site.isAlias()
-            ? new MainSiteDto(site.domain().getName(), Issuers.of(site.domain()))
-            : null);
+        site.isAlias() ? new MainSiteDto(site.domain().getName(), Issuers.of(site.domain())) : null,
+        mcpUrl(mcpHost));
+  }
+
+  /** The resource of docker-compose.yml's {@code mcp} service, to the byte; null without a host. */
+  static @Nullable String mcpUrl(Optional<String> host) {
+    return isBlank(host) ? null : "https://" + host.get().trim() + "/mcp";
   }
 
   /**

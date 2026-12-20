@@ -45,6 +45,16 @@ class ConfigServiceTest extends AbstractBaseTest {
     assertNotNull(config.appName());
   }
 
+  /** The help centre's page on AI assistants shows only where the server runs (MCP-5). */
+  @Test
+  void mcpUrl_isTheServersResourceOrNull() {
+    assertNull(configService.getConfig().mcpUrl());
+    assertNull(ConfigService.mcpUrl(Optional.empty()));
+    assertNull(ConfigService.mcpUrl(Optional.of(" ")));
+    assertEquals(
+        "https://mcp.example.org/mcp", ConfigService.mcpUrl(Optional.of("mcp.example.org")));
+  }
+
   /**
    * The flag of pedalons.gps-sync.enabled (GPS_SYNC_ENABLED, off by default in production — the
    * clients then show no switch, API-120), which the test profile turns on.

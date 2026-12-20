@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import type { Locale } from '@/config/paths'
 import { createHeadingSlugger, foldText } from '@/lib/headingSlug'
-import { HELP_PAGES, type HelpPage } from './helpCatalog'
+import { HELP_PAGES, isHelpPageAvailable, type HelpPage } from './helpCatalog'
 import { helpContent } from './helpContent'
 import { isHelpQuery } from './helpQuery'
 
@@ -143,12 +143,16 @@ export function splitSections(markdown: string): RawSection[] {
 }
 
 function bodyText(lines: string[]): string {
-  return lines
-    .filter((line) => line.trim() !== '' && !isRule(line) && !isTableSeparator(line))
-    .map(plainBlock)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+  return (
+    lines
+      // A line with a variable (`{{mcpUrl}}`) is the deployment's, the index is everyone's.
+      .filter((line) => !line.includes('{{'))
+      .filter((line) => line.trim() !== '' && !isRule(line) && !isTableSeparator(line))
+      .map(plainBlock)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  )
 }
 
 // --- Index ---
@@ -412,7 +416,10 @@ export function searchHelp(query: string, locale: Locale, t: TFunction): HelpSea
   if (!isHelpQuery(query)) return []
   const index = getHelpIndex(locale, t)
   const terms = buildTerms(query, locale, index)
-  const scored = index.pages.map((entry, i) => scorePage(entry, terms, i))
+  // The index holds every page, shared between hosts: what this one has is told here, per request.
+  const scored = index.pages
+    .filter(({ page }) => isHelpPageAvailable(page))
+    .map((entry, i) => scorePage(entry, terms, i))
   const most = Math.max(...scored.map((s) => s.matched))
   if (most === 0) return []
   return scored

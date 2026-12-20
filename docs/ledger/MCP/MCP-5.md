@@ -21,9 +21,11 @@ verified: 2026-12-20
 
 Décisions à ne pas défaire : la page ne décrit que ce qui existe (le paquet local) ; le gras y est réservé aux libellés de l'interface ; la capture de l'écran d'autorisation est une marque `<!-- capture: ai-assistants-consent -->`, pas une image.
 
+**Page d'aide « Brancher un assistant IA »** (2026-12-20, contrat `21.25.0`) : réécrite autour du serveur distant (adresse, Claude, ChatGPT et ses portées, accord, limites, retrait de l'accès), dans les deux langues, et remise au catalogue (`/aide/assistants-ia`, `/help/ai-assistants`). Elle n'existe que là où le serveur tourne : `GET /api/config` rend `mcpUrl`, tiré de `MCP_VHOST` (`pedalons.mcp.host`), la clé même qui fait lancer le service à `deploy.sh`. Sans serveur, `buildRoutes` n'a pas la route (vrai 404), et ni le sommaire, ni la recherche, ni le plan du site ne la citent (`isHelpPageAvailable`). Tests : `helpAvailability.test.tsx`, `ConfigServiceTest`. **À ne pas défaire** : l'adresse vient de la configuration (`{{mcpUrl}}` dans le Markdown), jamais du texte ; l'index de recherche est partagé entre les hôtes, donc le filtre se fait à la requête et la ligne de la variable n'y entre pas.
+
 ## Reste à faire
 
-- **Remettre la page d'aide au catalogue à la publication** : elle est écrite mais non publiée, ses fichiers sont dans `frontend/src/pages/help/unpublished/` (le paquet n'est pas sur npm). À la première publication : les déplacer dans `content/` et rétablir l'entrée `ai-assistants` (section `account`, slugs `assistants-ia` / `ai-assistants`) dans `helpCatalog.ts` ; les clés `help.pages.ai-assistants.*` des deux `common.json` sont déjà là.
 - **Première publication npm** de `@glandais/pedalons-mcp` et déclaration du Trusted Publisher sur npmjs.com (hors dépôt), puis un tag `mcp.0.1.0`. La licence PolyForm Noncommercial sur un paquet public est à confirmer.
-- **Capture** `ai-assistants-consent` : un scénario `frontend/e2e/help/ai-assistants.help.ts` (l'écran **Autoriser cette application ?** pour le client `pedalons:mcp`), puis `scripts/help-captures.mjs`.
-- Le build Docker n'a pas de CI. Le déploiement du service et la page « serveur distant » sont `OPS-93`.
+- **Le paquet local dans la page d'aide**, à la publication : une section sur `npx @glandais/pedalons-mcp` (Node 22, `login --scope`, `logout`, le client intégré « Pédalons MCP ») ; le texte écrit d'abord se retrouve par `git show 74d11fae8:frontend/src/pages/help/unpublished/ai-assistants.fr.md`.
+- **Capture** de l'écran **Autoriser cette application ?** pour la page d'aide : un scénario `frontend/e2e/help/ai-assistants.help.ts`, puis `scripts/help-captures.mjs`. La pile e2e n'a pas de serveur MCP, donc pas la page : y poser `MCP_VHOST` d'abord.
+- Le build Docker n'a pas de CI.

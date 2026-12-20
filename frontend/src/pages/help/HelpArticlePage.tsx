@@ -4,6 +4,7 @@ import { useScrollToAnchor } from '@/hooks/useScrollToAnchor'
 import { Container, Divider, Stack, Title } from '@mantine/core'
 import { MarkdownDisplay } from '@/components/common/MarkdownDisplay'
 import { findMatchingRoute } from '@/config/routeUtils'
+import { getMcpUrl } from '@/config/appConfig'
 import { getCurrentLocale } from '@/config/locale-context'
 import { HELP_PAGES, type HelpPage } from './helpCatalog'
 import { helpContent } from './helpContent'
@@ -25,7 +26,10 @@ export function HelpArticlePage() {
 function HelpArticle({ page }: { page: HelpPage }) {
   const { t } = useTranslation()
   const { hash } = useLocation()
-  const markdown = helpContent(page.id, getCurrentLocale())
+  const markdown = helpContent(page.id, getCurrentLocale()).replaceAll(
+    '{{mcpUrl}}',
+    getMcpUrl() ?? ''
+  )
   // The text is there from the first render; the captures have their sizes, so the settle window
   // is short (docs/LEDGER_*.md WEB-370).
   useScrollToAnchor(hash.slice(1), true, { settleMs: 1500 })

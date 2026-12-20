@@ -33,6 +33,7 @@ _ConfigDto _$ConfigDtoFromJson(Map<String, dynamic> json) => _ConfigDto(
   mainSite: json['mainSite'] == null
       ? null
       : MainSiteDto.fromJson(json['mainSite'] as Map<String, dynamic>),
+  mcpUrl: json['mcpUrl'] as String?,
 );
 
 Map<String, dynamic> _$ConfigDtoToJson(_ConfigDto instance) =>
@@ -51,4 +52,5 @@ Map<String, dynamic> _$ConfigDtoToJson(_ConfigDto instance) =>
       'webPush': instance.webPush?.toJson(),
       'analytics': instance.analytics?.toJson(),
       'mainSite': instance.mainSite?.toJson(),
+      'mcpUrl': instance.mcpUrl,
     };

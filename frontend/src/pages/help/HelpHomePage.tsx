@@ -19,7 +19,7 @@ import { getCurrentLocale } from '@/config/locale-context'
 import { helpFilterOptions } from '@/hooks/filters/helpFilters'
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
-import { HELP_PAGES, HELP_SECTIONS } from './helpCatalog'
+import { availableHelpPages, HELP_SECTIONS } from './helpCatalog'
 import { HelpContact } from './HelpContact'
 import { isHelpQuery } from './helpQuery'
 
@@ -72,7 +72,7 @@ export function HelpHomePage() {
           </Suspense>
         ) : (
           HELP_SECTIONS.map((section) => {
-            const pages = HELP_PAGES.filter((page) => page.section === section)
+            const pages = availableHelpPages().filter((page) => page.section === section)
             if (pages.length === 0) return null
             return (
               <Stack key={section} gap="sm">

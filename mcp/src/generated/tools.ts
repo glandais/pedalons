@@ -3,7 +3,7 @@ import * as z from 'zod'
 import * as api from './zod.js'
 import type { ToolDefinition } from '../tools/types.js'
 
-export const CONTRACT_VERSION = '21.24.1'
+export const CONTRACT_VERSION = '21.25.0'
 
 // defaults.drop of tools.yaml: what a model never reads (geometries, thumbnails).
 const DEFAULT_DROP = [

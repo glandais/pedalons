@@ -1,3 +1,4 @@
+import { getMcpUrl } from '@/config/appConfig'
 import type { Locale } from '@/config/paths'
 
 /** The help centre's sections, in the order the summary shows them. */
@@ -142,8 +143,13 @@ export const HELP_PAGES = [
     section: 'account',
     slugs: { fr: 'applications-externes', en: 'external-applications' },
   },
-  // `ai-assistants` (the local MCP package) is written in `unpublished/` and comes back here with its
-  // two files, moved to `content/`, once the package is on npm (docs/LEDGER_*.md MCP-5).
+  {
+    // Connecting Claude or ChatGPT to the MCP server (docs/LEDGER_*.md MCP-5). Only where one runs:
+    // `isHelpPageAvailable`.
+    id: 'ai-assistants',
+    section: 'account',
+    slugs: { fr: 'assistants-ia', en: 'ai-assistants' },
+  },
 ] as const satisfies readonly {
   id: string
   section: HelpSection
@@ -151,3 +157,17 @@ export const HELP_PAGES = [
 }[]
 
 export type HelpPage = (typeof HELP_PAGES)[number]
+
+/**
+ * Whether this deployment has the page. One that has not shows it nowhere: no route (a real 404,
+ * `buildRoutes`), and neither the summary, the search nor the sitemap. Read per request on the
+ * server, so never at module level.
+ */
+export function isHelpPageAvailable(page: HelpPage): boolean {
+  return page.id !== 'ai-assistants' || getMcpUrl() !== null
+}
+
+/** The pages of this deployment, in reading order. */
+export function availableHelpPages(): HelpPage[] {
+  return HELP_PAGES.filter(isHelpPageAvailable)
+}

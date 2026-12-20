@@ -59,6 +59,9 @@ abstract class ConfigDto with _$ConfigDto {
 
     /// On a team's own domain (an alias): the main site, where signing in, signing up, password resets and passkeys happen. Null on the main site.
     MainSiteDto? mainSite,
+
+    /// Address of the MCP server, to paste in an AI assistant (https://mcp.example.org/mcp). Null when the deployment runs none — the site then hides its help page. The mobile app ignores it.
+    String? mcpUrl,
   }) = _ConfigDto;
 
   factory ConfigDto.fromJson(Map<String, Object?> json) =>

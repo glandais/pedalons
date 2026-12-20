@@ -324,6 +324,9 @@ mcp.staging.pedalons.fr {
 
 What to know:
 
+- **`MCP_VHOST` also opens the help centre's page** « Brancher un assistant IA » (`/aide/assistants-ia`), with this address
+  in it: the backend hands it out as `mcpUrl` in `GET /api/config`. So finish with Caddy without delay: until then the page
+  names a server that does not answer (ledger `MCP-5`).
 - **The service calls the API by the stack's network** (`PEDALONS_API_URL=http://backend:8080`), not back through
   Caddy: the per-address rate limit of `/api` would see every member as one address. The public host reaches the
   backend in `X-Forwarded-Host`. The discovery document and the keys are read at the public address

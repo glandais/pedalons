@@ -85,3 +85,11 @@ export function isGpxPlannerEnabled(): boolean {
 export function isGpsAutoSyncEnabled(): boolean {
   return getAppConfig()?.gpsAutoSyncEnabled ?? false
 }
+
+/**
+ * The address of this deployment's MCP server, null where none runs (docs/LEDGER_*.md MCP-5): the
+ * help centre's page on AI assistants then does not exist.
+ */
+export function getMcpUrl(): string | null {
+  return getAppConfig()?.mcpUrl ?? null
+}

@@ -173,6 +173,12 @@ export const GetConfigResponse = zod
       .describe(
         "On a team's own domain (an alias): the main site, where signing in, signing up, password resets and passkeys happen. Null on the main site."
       ),
+    mcpUrl: zod
+      .string()
+      .optional()
+      .describe(
+        'Address of the MCP server, to paste in an AI assistant (https://mcp.example.org/mcp). Null when the deployment runs none — the site then hides its help page. The mobile app ignores it.'
+      ),
   })
   .describe('Application configuration')
 

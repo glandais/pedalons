@@ -1,4 +1,4 @@
-import { HELP_PAGES } from '@/pages/help/helpCatalog'
+import { availableHelpPages } from '@/pages/help/helpCatalog'
 import { describe, it, expect } from 'vitest'
 import { SitemapEntryType } from '@/api/dto'
 import type { SitemapEntryDto } from '@/api/dto'
@@ -48,7 +48,7 @@ describe('sitemapPath', () => {
 
 const helpLocs = (origin: string) => [
   `${origin}/aide`,
-  ...HELP_PAGES.map((page) => `${origin}/aide/${page.slugs.fr}`),
+  ...availableHelpPages().map((page) => `${origin}/aide/${page.slugs.fr}`),
 ]
 
 describe('buildSitemapXml', () => {
