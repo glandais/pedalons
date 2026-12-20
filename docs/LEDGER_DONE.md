@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1046 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
+Index des **1046 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -869,6 +869,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-93`](ledger/OPS/OPS-93.md) Déployer le serveur MCP : DNS mcp.pedalons.fr, service dans la pile, réglage du backend — en partie, le reste est ouvert
 - [x] [`OPS-88`](ledger/OPS/OPS-88.md) Un déploiement ne redémarre plus traefik à l'improviste — 2026-12-18
 - [x] [`OPS-87`](ledger/OPS/OPS-87.md) e2e.sh sans clé Stadia échoue à l'interpolation au lieu de simuler le routeur — 2026-12-18
 - [x] [`OPS-86`](ledger/OPS/OPS-86.md) Un rolling update ne laisse plus /api sans serveur — 2026-12-18
