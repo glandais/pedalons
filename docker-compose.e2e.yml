@@ -103,7 +103,7 @@ services:
 
   # The MCP server (docker-compose.yml, ledger OPS-93), off here: nothing starts it unless asked for,
   # with `--profile mcp`, MCP_REPLICAS=1 and an MCP_VHOST the backend lists in PEDALONS_OAUTH_RESOURCES.
-  # To try the server beside a stack, `pedalons-mcp serve` from mcp/ is simpler (mcp/README.md).
+  # To try the server beside a stack, `pedalons-mcp serve` from mcp/ is simpler (mcp/DEVELOPMENT.md).
   mcp:
     profiles: [mcp]
 

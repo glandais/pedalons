@@ -33,6 +33,8 @@ Décisions à ne pas défaire : la page ne décrit que ce qui existe (le paquet 
 
 **Page de retour de connexion** (2026-12-20, à publier avec la prochaine version du paquet) : la page servie sur `127.0.0.1` après l'écran d'accord reprend la carte des pages de connexion du site (`mcp/src/auth/callbackPage.ts`), en clair et en sombre, en français ou en anglais selon le navigateur, avec trois états : réussie, refusée, impossible. La réussite tente de fermer la fenêtre au bout de 2 s. **À ne pas défaire** : la réponse au navigateur attend la fin de l'échange du code, sinon la page annonce une connexion qui échoue ensuite ; aucune valeur reçue dans l'URL n'entre dans la page ; aucune ressource externe, et pas d'affichage dans un cadre (CSP) ; pas de commande `npx` de secours. Tests : `auth.test.ts`.
 
+**README pour les utilisateurs** (2026-12-20, visible sur npm à la prochaine version) : `mcp/README.md`, que npm affiche, s'adresse à la personne qui branche son assistant (exemples de demandes, adresse distante d'abord, paquet local, niveaux d'accès, limites, retrait, dépannage) ; l'exploitation et le développement sont dans `mcp/DEVELOPMENT.md`, hors de l'archive npm. `homepage` mène à la page d'aide. **À ne pas défaire** : rien d'interne au dépôt dans le README.
+
 ## Reste à faire
 
 - **Le paquet local dans la page d'aide** : une section sur `npx @glandais/pedalons-mcp` (Node 22, `login --scope`, `logout`, le client intégré « Pédalons MCP ») ; le texte écrit d'abord se retrouve par `git show 74d11fae8:frontend/src/pages/help/unpublished/ai-assistants.fr.md`.
