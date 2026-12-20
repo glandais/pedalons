@@ -420,12 +420,26 @@ public class AdService extends TeamEntityService<Ad, AdRepository, AdDto> {
           "Ad contact rate limit exceeded for user=%d ad=%d (%d in %d min)",
           sender.getId(), ad.getId(), recent, contactWindowMinutes);
       throw new TooManyRequestsException(
-          ErrorCode.AD_CONTACT_RATE_LIMITED, Duration.ofMinutes(contactWindowMinutes).toSeconds());
+          ErrorCode.AD_CONTACT_RATE_LIMITED, contactRetryAfterSeconds(sender.getId()));
     }
 
     AdContact contact = new AdContact(sender, ad);
     adContactRepository.persist(contact);
     return contact.getId();
+  }
+
+  /**
+   * Seconds until the sender may write again: when the message that fills the quota leaves the
+   * window, rounded up, one second at least — the rule of {@code RouteGeneratorGuard}. The whole
+   * window when that message cannot be found (docs/LEDGER_*.md WEB-349).
+   */
+  private long contactRetryAfterSeconds(Long senderId) {
+    Duration window = Duration.ofMinutes(contactWindowMinutes);
+    return adContactRepository
+        .createdAtOfRecentBySender(senderId, contactWindowMinutes, contactMaxPerWindow)
+        .map(freed -> Duration.between(Instant.now(), freed.plus(window)).toMillis())
+        .map(millis -> Math.clamp((millis + 999) / 1000, 1, window.toSeconds()))
+        .orElse(window.toSeconds());
   }
 
   /**
