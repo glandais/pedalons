@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1039 entrées livrées**, et des 37 entrées encore ouvertes dont une part l'est.
+Index des **1040 entrées livrées**, et des 36 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -339,7 +339,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-296`](ledger/WEB/WEB-296.md) Planificateur : la mini-carte ne dessine jamais le tracé — 2026-12-09
 - [x] [`WEB-295`](ledger/WEB/WEB-295.md) Passer de la feuille de sortie à l'ancien formulaire fait refuser l'enregistrement — 2026-12-09
 - [x] [`WEB-294`](ledger/WEB/WEB-294.md) Profil d'altitude au doigt : glisser ne parcourt pas le profil — 2026-12-08
-- [x] [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script — en partie, le reste est ouvert
+- [x] [`WEB-293`](ledger/WEB/WEB-293.md) Captures d'écran du centre d'aide, site et application, refaites par un script — 2026-12-20
 - [x] [`WEB-292`](ledger/WEB/WEB-292.md) Page Fonctionnalités à jour au 8 décembre : vent en dégradé, difficulté, sortie à refaire, vignette GPS — 2026-12-08
 - [x] [`WEB-291`](ledger/WEB/WEB-291.md) Premier rendu du serveur : les styles des composants arrivent avec le HTML — 2026-12-08
 - [x] [`WEB-290`](ledger/WEB/WEB-290.md) Vignettes de carte : tracé entier dans chaque boîte, sans flou ni bande vide — 2026-12-08
