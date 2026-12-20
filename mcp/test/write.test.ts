@@ -96,7 +96,7 @@ describe('the write tools', () => {
     expect(tool('update_ride').annotations.idempotentHint).toBe(true)
     expect(tool('create_ride').annotations.idempotentHint).toBe(false)
     expect(tool('join_ride_group').annotations.idempotentHint).toBe(false)
-    expect(tool('leave_ride_group').annotations.idempotentHint).toBe(true)
+    expect(tool('leave_ride_group').annotations.idempotentHint).toBe(false)
     expect(tool('generate_routes').annotations).toMatchObject({
       readOnlyHint: false,
       destructiveHint: false,

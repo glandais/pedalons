@@ -1,4 +1,4 @@
-Un assistant IA (Claude Desktop, Claude Code ou un autre client compatible MCP) peut lire vos sorties, voyages, publications et parcours, et, si vous le lui permettez, y participer ou en créer. Il agit en votre nom, avec vos droits : jamais plus que vous dans chaque équipe. Il ne gère pas votre compte, vos appareils, vos invitations ni les rôles des membres, et il ne supprime rien.
+Un assistant IA (Claude Desktop, Claude Code ou un autre client compatible MCP) peut lire vos sorties, voyages, publications et parcours, et, si vous le lui permettez, y participer ou en créer. Il agit en votre nom, avec vos droits : jamais plus que vous dans chaque équipe. Il ne gère pas votre compte, vos appareils, vos invitations ni les rôles des membres. Il n'a aucun outil pour supprimer une sortie, un voyage, un parcours ou une publication. En revanche, modifier une sortie ou un voyage peut en retirer un groupe ou une étape (avec les inscriptions du groupe), et l'assistant peut annuler une sortie, ce qui prévient les personnes inscrites : relisez ce qu'il propose avant d'accepter.
 
 ## Brancher le paquet local
 

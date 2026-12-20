@@ -23,7 +23,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'list_teams',
     title: 'List teams',
     description:
-      'Lists the teams the person belongs to (or can join with joinable=true). Every other tool needs a teamSlug taken from here.',
+      'Lists the teams the person belongs to (joinable=true keeps the teams that accept join requests). Every other tool needs a teamSlug taken from here.',
     operationId: 'listTeams',
     scope: 'read',
     method: 'GET',
@@ -48,7 +48,8 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: 'get_team',
     title: 'Get a team',
-    description: "Returns one team by its slug (name, description, the person's role in it).",
+    description:
+      "Returns one team by its slug (name, about, enabled features, member and upcoming counts, the person's role in it).",
     operationId: 'getTeam',
     scope: 'read',
     method: 'GET',
@@ -452,7 +453,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'get_ride_weather',
     title: 'Weather of a ride',
     description:
-      'Returns the forecast for a ride, per group. The status says when the forecast is not ready or out of date: call again a few seconds later.',
+      'Returns the forecast for a ride, per group. The status says whether it is usable: OK, STALE (older than it should be), NOT_YET_AVAILABLE (the ride leaves beyond the forecast horizon, see availableFrom), UNAVAILABLE, NO_LOCATION (no route to sample) or OUT_OF_RANGE.',
     operationId: 'getRideWeather',
     scope: 'read',
     method: 'GET',
@@ -476,7 +477,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'get_departure_weather',
     title: 'Weather at a place and time',
     description:
-      'Returns the forecast for a point (lat, lon) and an instant (at). The status can be UNAVAILABLE or STALE while the forecast is being fetched: call again a few seconds later.',
+      'Returns the forecast for a point (lat, lon) and an instant (at). The status says whether it is usable: OK, STALE, NOT_YET_AVAILABLE (too far ahead), UNAVAILABLE or OUT_OF_RANGE.',
     operationId: 'getDepartureWeather',
     scope: 'read',
     method: 'GET',
@@ -503,7 +504,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'list_my_participations',
     title: 'List my participations',
     description:
-      'Lists the rides and trips the person takes part in, soonest first with from set to now. Compact view.',
+      'Lists the rides and trips the person takes part in; from, to and status narrow the list. Compact view.',
     operationId: 'listMyParticipations',
     scope: 'read',
     method: 'GET',
@@ -529,7 +530,8 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: 'get_my_profile',
     title: 'My profile',
-    description: "Returns the signed-in person's profile summary (name, teams, counters).",
+    description:
+      "Returns the signed-in person's profile summary: their teams on this site with their role in each, the number of accounts they blocked and where their notifications go. It carries no name.",
     operationId: 'getMyProfileSummary',
     scope: 'read',
     method: 'GET',
@@ -581,7 +583,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'join_ride_group',
     title: 'Join a ride group',
     description:
-      'Signs the person up to one group of a ride (groupId comes from get_ride). Does nothing for anybody else. Use switch_ride_group to change group when already signed up.',
+      'Signs the person up to one group of a ride (groupId comes from get_ride). Refused when the person is already signed up to the ride (use switch_ride_group to change group), when the ride is not published, or when the group is full or has already left. Does nothing for anybody else.',
     operationId: 'joinGroup',
     scope: 'participate',
     method: 'POST',
@@ -605,7 +607,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'leave_ride_group',
     title: 'Leave a ride group',
     description:
-      'Withdraws the person from a group of a ride. Nothing happens if they were not signed up.',
+      'Withdraws the person from a group of a ride. Fails with NOT_REGISTERED if they were not signed up to that group.',
     operationId: 'leaveGroup',
     scope: 'participate',
     method: 'POST',
@@ -619,7 +621,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: {
       readOnlyHint: false,
       destructiveHint: false,
-      idempotentHint: true,
+      idempotentHint: false,
       openWorldHint: false,
     },
     response: { drop: [...DEFAULT_DROP], keep: null },
@@ -629,7 +631,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'switch_ride_group',
     title: 'Switch ride group',
     description:
-      'Moves the person from the group they are in to another group of the same ride (groupId is the new one).',
+      'Moves the person from the group they are in to another group of the same ride (groupId is the new one). The person must already be signed up to the ride (NOT_REGISTERED otherwise); switching to the group they are in changes nothing.',
     operationId: 'switchGroup',
     scope: 'participate',
     method: 'POST',
@@ -652,7 +654,8 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: 'join_trip',
     title: 'Join a trip',
-    description: 'Signs the person up to a trip.',
+    description:
+      'Signs the person up to a published trip. Refused when already signed up or when the trip is over.',
     operationId: 'joinTrip',
     scope: 'participate',
     method: 'POST',
@@ -675,7 +678,8 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: 'leave_trip',
     title: 'Leave a trip',
-    description: 'Withdraws the person from a trip.',
+    description:
+      'Withdraws the person from a trip. Fails with NOT_REGISTERED if they were not signed up.',
     operationId: 'leaveTrip',
     scope: 'participate',
     method: 'POST',
@@ -689,7 +693,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: {
       readOnlyHint: false,
       destructiveHint: false,
-      idempotentHint: true,
+      idempotentHint: false,
       openWorldHint: false,
     },
     response: { drop: [...DEFAULT_DROP], keep: null },

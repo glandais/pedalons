@@ -1,4 +1,4 @@
-An AI assistant (Claude Desktop, Claude Code or another MCP-compatible client) can read your rides, trips, posts and routes and, if you let it, take part in them or create them. It acts on your behalf, with your rights: never more than you have in each team. It does not manage your account, your devices, your invitations or the members' roles, and it deletes nothing.
+An AI assistant (Claude Desktop, Claude Code or another MCP-compatible client) can read your rides, trips, posts and routes and, if you let it, take part in them or create them. It acts on your behalf, with your rights: never more than you have in each team. It does not manage your account, your devices, your invitations or the members' roles. It has no tool to delete a ride, a trip, a route or a post. However, editing a ride or a trip can remove one of its groups or stages (and the group's sign-ups), and the assistant can cancel a ride, which warns the people who signed up: read what it proposes before you accept.
 
 ## Connect the local package
 

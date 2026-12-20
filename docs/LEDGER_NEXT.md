@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **134 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **135 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -192,6 +192,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Serveur MCP (plan du 2026-12-20)
 
+- [ ] **P3** [`API-308`](ledger/API/API-308.md) Enregistrer en JSON une proposition du générateur ou d'une retouche comme parcours (M)
 - [ ] **P3** [`API-307`](ledger/API/API-307.md) OAuth : un client intégré « Pédalons MCP » pour le paquet local, hors table et hors plafond (S) · *tests*
 - [ ] **P3** [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour (L) · *tests*
 

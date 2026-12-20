@@ -40,17 +40,18 @@ COPY . .
 RUN pnpm build
 
 ####
-# Runtime: nothing is written to disk, so the container can run read_only.
+# Runtime: nothing is written to disk, so the container can run read_only. The code is owned by root and
+# only readable by `node`, which runs it. LICENSE travels with it (PolyForm requires the text and the notice).
 ####
 FROM node:26.15.0-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY --from=prod-deps --chown=node:node /app/node_modules/ ./node_modules/
-COPY --from=build --chown=node:node /app/package.json ./
-COPY --from=build --chown=node:node /app/skills/ ./skills/
-COPY --from=build --chown=node:node /app/dist/ ./dist/
+COPY --from=prod-deps /app/node_modules/ ./node_modules/
+COPY --from=build /app/package.json /app/LICENSE ./
+COPY --from=build /app/skills/ ./skills/
+COPY --from=build /app/dist/ ./dist/
 
 EXPOSE 8080
 

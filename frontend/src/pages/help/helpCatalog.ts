@@ -142,12 +142,8 @@ export const HELP_PAGES = [
     section: 'account',
     slugs: { fr: 'applications-externes', en: 'external-applications' },
   },
-  {
-    // The local MCP package for AI assistants (docs/LEDGER_*.md MCP-5).
-    id: 'ai-assistants',
-    section: 'account',
-    slugs: { fr: 'assistants-ia', en: 'ai-assistants' },
-  },
+  // `ai-assistants` (the local MCP package) is written in `unpublished/` and comes back here with its
+  // two files, moved to `content/`, once the package is on npm (docs/LEDGER_*.md MCP-5).
 ] as const satisfies readonly {
   id: string
   section: HelpSection
