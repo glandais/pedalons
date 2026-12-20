@@ -30,6 +30,7 @@ async function setup() {
     corsOrigins: '*' as const,
     maxBodyBytes: 1_048_576,
     apiUrl: env.config.url,
+    challengeScope: 'read' as const,
   }
   const verifier = new TokenVerifier({
     issuer: config.url,

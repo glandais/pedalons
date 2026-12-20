@@ -4,7 +4,7 @@ import type { Logger } from '../log.js'
 import { createServer } from '../server.js'
 import type { SkillCatalog } from '../skills.js'
 import type { ToolDefinition } from '../tools/types.js'
-import { unauthorized } from './challenge.js'
+import { challengeScopes, unauthorized } from './challenge.js'
 import { TokenRefused, TokenVerifier, VerifierUnavailable } from './verifier.js'
 
 export interface App {
@@ -84,6 +84,7 @@ export function createApp(
     '/.well-known/oauth-protected-resource',
     new URL(metadataUrl).pathname,
   ])
+  const firstScopes = challengeScopes(config.challengeScope)
   const prm = JSON.stringify({
     resource: config.resource,
     authorization_servers: [config.url],
@@ -185,12 +186,14 @@ export function createApp(
 
     const header = request.headers.get('authorization')
     const match = header ? /^Bearer\s+(\S+)$/i.exec(header) : null
-    if (!match) return unauthorized(metadataUrl, header ? 'Expected a Bearer token' : undefined)
+    if (!match)
+      return unauthorized(metadataUrl, firstScopes, header ? 'Expected a Bearer token' : undefined)
     let authInfo
     try {
       authInfo = await verifier.verify(match[1]!)
     } catch (error) {
-      if (error instanceof TokenRefused) return unauthorized(metadataUrl, error.message)
+      if (error instanceof TokenRefused)
+        return unauthorized(metadataUrl, firstScopes, error.message)
       if (error instanceof VerifierUnavailable) {
         log.error('verifier-unavailable', { message: error.message })
         return Response.json(

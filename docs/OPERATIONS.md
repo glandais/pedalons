@@ -329,6 +329,11 @@ What to know:
   backend in `X-Forwarded-Host`. The discovery document and the keys are read at the public address
   (`PEDALONS_BOOTSTRAP_BASE_URL`), once at start and then on a cache: a server that cannot reach it logs
   `discovery-failed` and retries at the first request.
+- **`MCP_CHALLENGE_SCOPE`** (`.env`, `read` by default) is the scope the server tells a client to ask for on its
+  first authorization. `read` is least privilege and counts on the client stepping up when a tool answers
+  `403 insufficient_scope`. ChatGPT does not (2026-12-20: it reports an expired connection, and its reconnection
+  fails with « no browser configuration URL »): with `content`, the consent screen asks for the whole ladder at once
+  and no tool is refused later. The person still sees every scope on the consent screen and can refuse.
 - **Its own rate limit** is traefik's `ratelimit-mcp` (`RATE_LIMIT_MCP_AVERAGE`, 20 a second, `RATE_LIMIT_MCP_BURST`,
   60), per client address; memory is `MCP_MEMORY` (192M). The container is read-only.
 - **Closing it**: remove `MCP_VHOST` (and the resource from `PEDALONS_OAUTH_RESOURCES`), deploy, and put the Caddy

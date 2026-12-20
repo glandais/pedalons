@@ -593,6 +593,10 @@ services:
       # per-address rate limit of /api would otherwise see every member as one address. The public
       # host still reaches the backend, in X-Forwarded-Host (DomainResolver reads it first).
       PEDALONS_API_URL: http://backend:8080
+      # What a client is told to ask for on its first authorization: `read` (least privilege, the
+      # client steps up on a 403) or the whole ladder at once, `content`, for clients that cannot
+      # step up (ChatGPT). docs/OPERATIONS.md, « The MCP server ».
+      MCP_CHALLENGE_SCOPE: ${MCP_CHALLENGE_SCOPE:-read}
     # Container labels for compose's Docker provider, the same list as service labels for Swarm's.
     labels: &mcp-labels
       - "traefik.enable=true"

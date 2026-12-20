@@ -47,6 +47,7 @@ and this server, so the person's own rights apply, nothing more).
 | `PEDALONS_URL` | the instance (issuer), required |
 | `PEDALONS_MCP_RESOURCE` | this endpoint's URL, `https://mcp.pedalons.fr/mcp`; must equal an entry of the instance's `PEDALONS_OAUTH_RESOURCES` |
 | `PORT`, `HOST` | `8080`, `0.0.0.0` |
+| `MCP_CHALLENGE_SCOPE` | `read` (default), `participate` or `content`: the top of the ladder the 401 challenge asks for; `content` for clients that cannot step up on a 403 |
 | `MCP_CORS_ORIGINS` | `*` (default, bearer only, no cookie) or a comma-separated list |
 | `MCP_MAX_BODY_BYTES` | request bodies over this size (default 1048576) are refused with 413 |
 | `MCP_API_TIMEOUT_MS` | overrides the per-tool timeout towards the API |

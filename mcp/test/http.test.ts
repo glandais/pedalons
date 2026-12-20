@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadServeConfig, normalizeApiUrl, type ServeConfig } from '../src/config.js'
 import { TOOLS } from '../src/generated/tools.js'
 import { createApp } from '../src/http/app.js'
+import { challengeScopes, unauthorized } from '../src/http/challenge.js'
 import { startServer } from '../src/http/serve.js'
 import { TokenVerifier } from '../src/http/verifier.js'
 import { createLogger, silentLogger } from '../src/log.js'
@@ -29,6 +30,7 @@ async function setup(options: { tools?: readonly ToolDefinition[]; maxBodyBytes?
     corsOrigins: '*',
     maxBodyBytes: options.maxBodyBytes ?? 1_048_576,
     apiUrl: env.config.url,
+    challengeScope: 'read' as const,
   }
   const lines: string[] = []
   const log = createLogger('info', (line) => lines.push(line))
@@ -374,7 +376,33 @@ describe('configuration', () => {
       corsOrigins: ['https://a.test', 'https://b.test'],
       maxBodyBytes: 1_048_576,
       apiUrl: 'https://pedalons.fr',
+      challengeScope: 'read' as const,
     })
+  })
+
+  it('asks for the whole ladder at once where MCP_CHALLENGE_SCOPE says so', () => {
+    const base = {
+      PEDALONS_URL: 'https://pedalons.fr',
+      PEDALONS_MCP_RESOURCE: 'https://mcp.pedalons.fr/mcp',
+    }
+    expect(loadServeConfig({ ...base, MCP_CHALLENGE_SCOPE: 'content' }).challengeScope).toBe(
+      'content'
+    )
+    expect(() => loadServeConfig({ ...base, MCP_CHALLENGE_SCOPE: 'team_admin' })).toThrow(
+      /MCP_CHALLENGE_SCOPE/
+    )
+    expect(challengeScopes('read')).toEqual(['openid', 'profile', 'read'])
+    expect(challengeScopes('content')).toEqual([
+      'openid',
+      'profile',
+      'read',
+      'participate',
+      'content',
+    ])
+    const response = unauthorized('https://mcp.pedalons.fr/x', challengeScopes('content'))
+    expect(response.headers.get('www-authenticate')).toBe(
+      'Bearer resource_metadata="https://mcp.pedalons.fr/x", scope="openid profile read participate content"'
+    )
   })
 })
 

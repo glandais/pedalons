@@ -1,7 +1,17 @@
 /** WWW-Authenticate challenges and the 401 response of the endpoint (RFC 6750, RFC 9728). */
 
-/** The scopes a client asks on a first authorization: the identity ones, and the ladder's bottom. */
-export const BASE_SCOPES = ['openid', 'profile', 'read'] as const
+import { LADDER } from '../tools/scopes.js'
+import type { ToolScope } from '../tools/types.js'
+
+/**
+ * The scopes the 401 challenge names, which a client asks on its first authorization: the identity
+ * ones and the ladder up to `top`. `read` is least privilege, and counts on the client stepping up
+ * on a 403 insufficient_scope; a client that cannot (ChatGPT, seen on 2026-12-20: it reports an
+ * expired connection and fails to reconnect) needs the whole ladder asked at once, MCP_CHALLENGE_SCOPE.
+ */
+export function challengeScopes(top: ToolScope): string[] {
+  return ['openid', 'profile', ...LADDER.slice(0, LADDER.indexOf(top) + 1)]
+}
 
 /** `https://mcp.pedalons.fr/mcp` -> `https://mcp.pedalons.fr/.well-known/oauth-protected-resource/mcp` (RFC 9728 §3.1). */
 export function resourceMetadataUrl(resource: string): string {
@@ -28,12 +38,16 @@ export function wwwAuthenticate(params: ChallengeParams): string {
 }
 
 /** 401: no token (no `error`, RFC 6750 §3.1) or a refused one. */
-export function unauthorized(resourceMetadata: string, description?: string): Response {
+export function unauthorized(
+  resourceMetadata: string,
+  scope: readonly string[],
+  description?: string
+): Response {
   const header = wwwAuthenticate({
     error: description ? 'invalid_token' : undefined,
     description,
     resourceMetadata,
-    scope: BASE_SCOPES,
+    scope,
   })
   return Response.json(
     description

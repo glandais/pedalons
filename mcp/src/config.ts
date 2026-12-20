@@ -89,6 +89,8 @@ export interface ServeConfig extends Config {
   maxBodyBytes: number
   /** Base URL the API is called on (internal address); the issuer when unset. */
   apiUrl: string
+  /** The top of the ladder the 401 challenge asks for: `read` unless MCP_CHALLENGE_SCOPE says more. */
+  challengeScope: 'read' | 'participate' | 'content'
 }
 
 /** The resource identifier: an absolute URL without query or fragment, https (http for localhost). */
@@ -169,5 +171,11 @@ export function loadServeConfig(
             .filter(Boolean),
     maxBodyBytes: positiveInt('MCP_MAX_BODY_BYTES', env.MCP_MAX_BODY_BYTES, 1_048_576) as number,
     apiUrl: env.PEDALONS_API_URL ? normalizeApiUrl(env.PEDALONS_API_URL) : base.url,
+    challengeScope: (() => {
+      const raw = env.MCP_CHALLENGE_SCOPE || 'read'
+      if (raw !== 'read' && raw !== 'participate' && raw !== 'content')
+        throw new ConfigError('MCP_CHALLENGE_SCOPE must be read, participate or content')
+      return raw
+    })(),
   }
 }
