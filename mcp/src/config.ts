@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 import path from 'node:path'
 
-export const DEFAULT_URL = 'https://pedalons.fr'
+export const DEFAULT_URL = 'https://www.pedalons.fr'
 export const CLIENT_ID = 'pedalons:mcp'
 
 export interface Config {
@@ -19,7 +19,7 @@ export interface Config {
 
 export class ConfigError extends Error {}
 
-/** `https://pedalons.fr/` and `https://pedalons.fr` are the same issuer; http only for a local stack. */
+/** `https://www.pedalons.fr/` and `https://www.pedalons.fr` are the same issuer; http only for a local stack. */
 export function normalizeUrl(raw: string): string {
   let url: URL
   try {

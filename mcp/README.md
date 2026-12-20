@@ -1,6 +1,6 @@
 # @glandais/pedalons-mcp
 
-MCP server for [Pedalons](https://pedalons.fr), the cycling team platform: read rides, trips, posts and routes
+MCP server for [Pedalons](https://www.pedalons.fr), the cycling team platform: read rides, trips, posts and routes
 of the teams you belong to from an AI assistant. It holds no data: each tool call is one call to the Pedalons API,
 with your own sign-in.
 
@@ -75,7 +75,7 @@ Windows). The access token stays in memory.
 
 | Variable | Meaning |
 |---|---|
-| `PEDALONS_URL` | instance, default `https://pedalons.fr` (http only for localhost) |
+| `PEDALONS_URL` | instance, default `https://www.pedalons.fr` (http only for localhost) |
 | `PEDALONS_MCP_NO_BROWSER=1` | print the sign-in URL, do not open it |
 | `PEDALONS_MCP_NO_KEYRING=1` | always use the file |
 | `PEDALONS_MCP_CONFIG_DIR` | where `credentials.json` goes |

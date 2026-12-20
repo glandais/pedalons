@@ -4,6 +4,12 @@
   "type": "module",
   "description": "MCP server for Pedalons cycling teams (rides, trips, routes, posts)",
   "license": "PolyForm-Noncommercial-1.0.0",
+  "homepage": "https://github.com/glandais/pedalons/tree/develop/mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/glandais/pedalons.git",
+    "directory": "mcp"
+  },
   "bin": {
     "pedalons-mcp": "dist/cli.js"
   },

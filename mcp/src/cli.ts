@@ -21,7 +21,7 @@ Usage:
   pedalons-mcp status                                              who is signed in, with which scope
   pedalons-mcp --version | --help
 
-Environment: PEDALONS_URL (default https://pedalons.fr), PEDALONS_MCP_NO_BROWSER=1,
+Environment: PEDALONS_URL (default https://www.pedalons.fr), PEDALONS_MCP_NO_BROWSER=1,
 PEDALONS_MCP_NO_KEYRING=1, PEDALONS_MCP_CONFIG_DIR, MCP_MAX_RESULT_CHARS, MCP_LOG_LEVEL.
 serve: PEDALONS_URL and PEDALONS_MCP_RESOURCE (required), PORT, HOST, MCP_CORS_ORIGINS,
 MCP_MAX_BODY_BYTES, MCP_API_TIMEOUT_MS, PEDALONS_API_URL.
