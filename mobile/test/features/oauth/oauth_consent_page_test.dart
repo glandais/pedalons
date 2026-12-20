@@ -123,6 +123,8 @@ const OAuthAuthorizationRequestDto _described = OAuthAuthorizationRequestDto(
   denyRedirectUri: _denyRedirect,
   newScopes: <OAuthScope>[OAuthScope.openid, OAuthScope.read],
   decision: 'ASK',
+  clientKind: 'REGISTERED',
+  remembersConsent: true,
 );
 
 const String _errorRedirect =
@@ -612,11 +614,35 @@ void main() {
       tester,
       _FakeOAuth(
         response: 'x',
-        description: _described.copyWith(redirectKind: 'PRIVATE_SCHEME'),
+        description: _described.copyWith(
+          redirectKind: 'PRIVATE_SCHEME',
+          remembersConsent: false,
+        ),
       ),
     );
     expect(find.textContaining('à chaque fois'), findsOneWidget);
     expect(find.textContaining('retiendra votre accord'), findsNothing);
+  });
+
+  testWidgets('le client intégré : prévenu qu\'il tourne sur cet ordinateur', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      _FakeOAuth(
+        response: 'x',
+        description: _described.copyWith(
+          clientId: 'pedalons:mcp',
+          applicationName: 'Pédalons MCP',
+          redirectKind: 'LOOPBACK',
+          clientKind: 'BUILTIN',
+          remembersConsent: false,
+        ),
+      ),
+    );
+    expect(find.textContaining('serveur MCP de Pédalons'), findsOneWidget);
+    expect(find.textContaining("n'a pas vérifié"), findsNothing);
+    expect(find.textContaining('à chaque fois'), findsOneWidget);
   });
 
   testWidgets(

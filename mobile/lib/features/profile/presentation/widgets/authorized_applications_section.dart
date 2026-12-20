@@ -190,6 +190,14 @@ class _AuthorizedApplicationsCardState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              if (app.clientKind == 'BUILTIN') ...<Widget>[
+                Text(
+                  'profile.authorizedApps.builtin'.tr(),
+                  key: keys.profile.authorizedAppBuiltin(app.clientId),
+                  style: t.xs,
+                ),
+                const SizedBox(height: PdlSpacing.badgeGap),
+              ],
               Text(app.clientId, style: t.mono.copyWith(color: c.textDimmed)),
               if (scopes.isNotEmpty) ...<Widget>[
                 const SizedBox(height: PdlSpacing.badgeGap),

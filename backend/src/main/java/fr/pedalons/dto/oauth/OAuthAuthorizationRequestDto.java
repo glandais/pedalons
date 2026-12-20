@@ -2,6 +2,7 @@ package fr.pedalons.dto.oauth;
 
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.OAuthAuthorizeDecision;
+import fr.pedalons.enums.OAuthClientKind;
 import fr.pedalons.enums.OAuthRedirectKind;
 import fr.pedalons.enums.OAuthScope;
 import java.util.List;
@@ -60,4 +61,17 @@ public record OAuthAuthorizationRequestDto(
                 "redirect_uri with the error of prompt=none (login_required or consent_required),"
                     + " state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the"
                     + " fallback of ISSUE under prompt=none.")
-        String errorRedirectUri) {}
+        String errorRedirectUri,
+    @Schema(
+            description =
+                "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local"
+                    + " MCP package; METADATA_DOCUMENT: described by the document its client_id"
+                    + " points to, not vetted",
+            required = true)
+        OAuthClientKind clientKind,
+    @Schema(
+            description =
+                "Whether approving remembers the consent, so that the screen does not come back:"
+                    + " only a declared application towards a plain https address",
+            required = true)
+        boolean remembersConsent) {}

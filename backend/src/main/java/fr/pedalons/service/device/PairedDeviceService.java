@@ -4,8 +4,8 @@ import fr.pedalons.common.exception.NotFoundException;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.dto.users.response.PairedDeviceDto;
 import fr.pedalons.repository.auth.AuthSessionRepository;
-import fr.pedalons.repository.auth.OAuthClientRepository;
 import fr.pedalons.repository.auth.OAuthConsentRepository;
+import fr.pedalons.service.oauth.OAuthClientNames;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -28,7 +28,7 @@ public class PairedDeviceService {
 
   @Inject AuthSessionRepository authSessionRepository;
 
-  @Inject OAuthClientRepository oauthClientRepository;
+  @Inject OAuthClientNames oauthClientNames;
 
   @Inject OAuthConsentRepository oauthConsentRepository;
 
@@ -44,8 +44,7 @@ public class PairedDeviceService {
             .filter(AuthSession::isOAuthApplication)
             .map(s -> s.getDeviceClient().substring(AuthSession.OAUTH_CLIENT_PREFIX.length()))
             .collect(Collectors.toSet());
-    Map<String, String> names =
-        oauthClientRepository.namesByClientId(pedalonsContext.getDomainId(), clientIds);
+    Map<String, String> names = oauthClientNames.names(pedalonsContext.getDomainId(), clientIds);
     return sessions.stream().map(s -> PairedDeviceDto.from(s, applicationName(s, names))).toList();
   }
 

@@ -76,6 +76,8 @@ class ProfilePageKeys {
       _ProfilePageKey('authorizedApp_$clientId');
   Key revokeAuthorizedApp(String clientId) =>
       _ProfilePageKey('revokeAuthorizedApp_$clientId');
+  Key authorizedAppBuiltin(String clientId) =>
+      _ProfilePageKey('authorizedAppBuiltin_$clientId');
   Key authorizedAppNotRemembered(String clientId) =>
       _ProfilePageKey('authorizedAppNotRemembered_$clientId');
   final noAuthorizedApp = const _ProfilePageKey('noAuthorizedApp');

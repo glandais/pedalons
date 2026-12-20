@@ -1,4 +1,5 @@
 import type { Instant } from './instant.ts'
+import type { OAuthClientKind } from './oAuthClientKind.ts'
 import type { OAuthScope } from './oAuthScope.ts'
 
 /**
@@ -19,4 +20,6 @@ export interface AuthorizedApplicationDto {
   lastUsedAt?: Instant
   /** Live accesses of this application for this user */
   activeSessions: number
+  /** REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted */
+  clientKind: OAuthClientKind
 }

@@ -112,6 +112,8 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
     keys.remove("errorRedirectUri");
     assertEquals(
         Set.of(
+            "clientKind",
+            "remembersConsent",
             "clientId",
             "applicationName",
             "redirectUri",

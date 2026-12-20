@@ -2279,6 +2279,7 @@
       "none": "Aucune application n'a accès à votre compte.",
       "authorizedOn": "Autorisée le {date}",
       "lastUsed": "Dernière utilisation {when}",
+      "builtin": "Application de Pédalons",
       "notRemembered": "Accord non mémorisé : l'application vous redemandera votre accord.",
       "revoke": "Retirer l'accès",
       "revokeSemantic": "Retirer l'accès à {application}",
@@ -2609,6 +2610,7 @@
       "clientId": "Identifiant de l'application :",
       "localApp": "Le code partira vers une application installée sur cet appareil.",
       "unverified": "Pédalons n'a pas vérifié cette application. Une personne inscrite sur Pédalons l'a déclarée et répond seule de ce qu'elle fait de vos données.",
+      "builtin": "Pédalons MCP est le serveur MCP de Pédalons : il tourne sur votre ordinateur et laisse un assistant d'IA agir sur votre compte. N'autorisez que si vous venez de le lancer vous-même.",
       "authorize": "Autoriser",
       "deny": "Refuser"
     },

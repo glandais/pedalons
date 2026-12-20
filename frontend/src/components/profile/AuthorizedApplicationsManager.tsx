@@ -11,6 +11,7 @@ import {
 } from '@/api/endpoints/oauth-applications/oauth-applications'
 import { getListPairedDevicesQueryKey } from '@/api/endpoints/users/users'
 import type { AuthorizedApplicationDto } from '@/api/dto'
+import { useAppName } from '@/hooks/useAppName'
 import { useFormattedDate } from '@/utils/dateFormat'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 
@@ -21,6 +22,7 @@ import { ConfirmDialog } from '../common/ConfirmDialog'
  */
 export function AuthorizedApplicationsManager() {
   const { t } = useTranslation()
+  const appName = useAppName()
   const { formatDate, formatRelative } = useFormattedDate()
   const queryClient = useQueryClient()
   const { data: applications = [], isLoading } = useListMyAuthorizedApplications()
@@ -71,6 +73,11 @@ export function AuthorizedApplicationsManager() {
                     <Text size="sm" fw={500}>
                       {application.applicationName}
                     </Text>
+                    {application.clientKind === 'BUILTIN' && (
+                      <Text size="xs" c="dimmed">
+                        {t('oauth.authorized.builtin', { appName })}
+                      </Text>
+                    )}
                     <Text size="xs" c="dimmed">
                       <Code style={{ wordBreak: 'break-all' }}>{application.clientId}</Code>
                     </Text>

@@ -24,7 +24,9 @@ mixin _$OAuthAuthorizationRequestDto {
  List<OAuthScope> get scopes;/// Where « Refuser » sends the browser: redirect_uri with error=access_denied, state and iss (RFC 9207)
  String get denyRedirectUri;/// The scopes the member never accepted from this application: all of them without a remembered consent, else those the consent lacks. The screen marks them « new » when they are not all of scopes.
  List<OAuthScope> get newScopes;/// What to do: ASK shows the consent screen; ISSUE approves without a screen (POST /api/oauth/authorize with remembered=true); RETURN_ERROR sends the browser to errorRedirectUri without a click; OFFER_RETURN offers a card and a click to it, never an automatic redirect.
- String get decision;/// redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none.
+ String get decision;/// REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted
+ String get clientKind;/// Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address
+ bool get remembersConsent;/// redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none.
  String? get errorRedirectUri;
 /// Create a copy of OAuthAuthorizationRequestDto
 /// with the given fields replaced by the non-null parameter values.
@@ -39,20 +41,20 @@ $OAuthAuthorizationRequestDtoCopyWith<OAuthAuthorizationRequestDto> get copyWith
 @override
 bool operator ==(Object other) {
   final _this = this as OAuthAuthorizationRequestDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OAuthAuthorizationRequestDto&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.applicationName, _this.applicationName) || other.applicationName == _this.applicationName)&&(identical(other.redirectUri, _this.redirectUri) || other.redirectUri == _this.redirectUri)&&(identical(other.redirectKind, _this.redirectKind) || other.redirectKind == _this.redirectKind)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.denyRedirectUri, _this.denyRedirectUri) || other.denyRedirectUri == _this.denyRedirectUri)&&const DeepCollectionEquality().equals(other.newScopes, _this.newScopes)&&(identical(other.decision, _this.decision) || other.decision == _this.decision)&&(identical(other.errorRedirectUri, _this.errorRedirectUri) || other.errorRedirectUri == _this.errorRedirectUri));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OAuthAuthorizationRequestDto&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.applicationName, _this.applicationName) || other.applicationName == _this.applicationName)&&(identical(other.redirectUri, _this.redirectUri) || other.redirectUri == _this.redirectUri)&&(identical(other.redirectKind, _this.redirectKind) || other.redirectKind == _this.redirectKind)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.denyRedirectUri, _this.denyRedirectUri) || other.denyRedirectUri == _this.denyRedirectUri)&&const DeepCollectionEquality().equals(other.newScopes, _this.newScopes)&&(identical(other.decision, _this.decision) || other.decision == _this.decision)&&(identical(other.clientKind, _this.clientKind) || other.clientKind == _this.clientKind)&&(identical(other.remembersConsent, _this.remembersConsent) || other.remembersConsent == _this.remembersConsent)&&(identical(other.errorRedirectUri, _this.errorRedirectUri) || other.errorRedirectUri == _this.errorRedirectUri));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OAuthAuthorizationRequestDto;
-  return Object.hash(runtimeType,_this.clientId,_this.applicationName,_this.redirectUri,_this.redirectKind,const DeepCollectionEquality().hash(_this.scopes),_this.denyRedirectUri,const DeepCollectionEquality().hash(_this.newScopes),_this.decision,_this.errorRedirectUri);
+  return Object.hash(runtimeType,_this.clientId,_this.applicationName,_this.redirectUri,_this.redirectKind,const DeepCollectionEquality().hash(_this.scopes),_this.denyRedirectUri,const DeepCollectionEquality().hash(_this.newScopes),_this.decision,_this.clientKind,_this.remembersConsent,_this.errorRedirectUri);
 }
 
 @override
 String toString() {
   final _this = this as OAuthAuthorizationRequestDto;
-  return 'OAuthAuthorizationRequestDto(clientId: ${_this.clientId}, applicationName: ${_this.applicationName}, redirectUri: ${_this.redirectUri}, redirectKind: ${_this.redirectKind}, scopes: ${_this.scopes}, denyRedirectUri: ${_this.denyRedirectUri}, newScopes: ${_this.newScopes}, decision: ${_this.decision}, errorRedirectUri: ${_this.errorRedirectUri})';
+  return 'OAuthAuthorizationRequestDto(clientId: ${_this.clientId}, applicationName: ${_this.applicationName}, redirectUri: ${_this.redirectUri}, redirectKind: ${_this.redirectKind}, scopes: ${_this.scopes}, denyRedirectUri: ${_this.denyRedirectUri}, newScopes: ${_this.newScopes}, decision: ${_this.decision}, clientKind: ${_this.clientKind}, remembersConsent: ${_this.remembersConsent}, errorRedirectUri: ${_this.errorRedirectUri})';
 }
 
 
@@ -63,7 +65,7 @@ abstract mixin class $OAuthAuthorizationRequestDtoCopyWith<$Res>  {
   factory $OAuthAuthorizationRequestDtoCopyWith(OAuthAuthorizationRequestDto value, $Res Function(OAuthAuthorizationRequestDto) _then) = _$OAuthAuthorizationRequestDtoCopyWithImpl;
 @useResult
 $Res call({
- String clientId, String applicationName, String redirectUri, String redirectKind, List<OAuthScope> scopes, String denyRedirectUri, List<OAuthScope> newScopes, String decision, String? errorRedirectUri
+ String clientId, String applicationName, String redirectUri, String redirectKind, List<OAuthScope> scopes, String denyRedirectUri, List<OAuthScope> newScopes, String decision, String clientKind, bool remembersConsent, String? errorRedirectUri
 });
 
 
@@ -80,7 +82,7 @@ class _$OAuthAuthorizationRequestDtoCopyWithImpl<$Res>
 
 /// Create a copy of OAuthAuthorizationRequestDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? applicationName = null,Object? redirectUri = null,Object? redirectKind = null,Object? scopes = null,Object? denyRedirectUri = null,Object? newScopes = null,Object? decision = null,Object? errorRedirectUri = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? applicationName = null,Object? redirectUri = null,Object? redirectKind = null,Object? scopes = null,Object? denyRedirectUri = null,Object? newScopes = null,Object? decision = null,Object? clientKind = null,Object? remembersConsent = null,Object? errorRedirectUri = freezed,}) {
   return _then(OAuthAuthorizationRequestDto(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,applicationName: null == applicationName ? _self.applicationName : applicationName // ignore: cast_nullable_to_non_nullable
@@ -90,7 +92,9 @@ as String,scopes: null == scopes ? _self.scopes : scopes // ignore: cast_nullabl
 as List<OAuthScope>,denyRedirectUri: null == denyRedirectUri ? _self.denyRedirectUri : denyRedirectUri // ignore: cast_nullable_to_non_nullable
 as String,newScopes: null == newScopes ? _self.newScopes : newScopes // ignore: cast_nullable_to_non_nullable
 as List<OAuthScope>,decision: null == decision ? _self.decision : decision // ignore: cast_nullable_to_non_nullable
-as String,errorRedirectUri: freezed == errorRedirectUri ? _self.errorRedirectUri : errorRedirectUri // ignore: cast_nullable_to_non_nullable
+as String,clientKind: null == clientKind ? _self.clientKind : clientKind // ignore: cast_nullable_to_non_nullable
+as String,remembersConsent: null == remembersConsent ? _self.remembersConsent : remembersConsent // ignore: cast_nullable_to_non_nullable
+as bool,errorRedirectUri: freezed == errorRedirectUri ? _self.errorRedirectUri : errorRedirectUri // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -176,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<OAuthScope> scopes,  String denyRedirectUri,  List<OAuthScope> newScopes,  String decision,  String? errorRedirectUri)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<OAuthScope> scopes,  String denyRedirectUri,  List<OAuthScope> newScopes,  String decision,  String clientKind,  bool remembersConsent,  String? errorRedirectUri)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OAuthAuthorizationRequestDto() when $default != null:
-return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri,_that.newScopes,_that.decision,_that.errorRedirectUri);case _:
+return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri,_that.newScopes,_that.decision,_that.clientKind,_that.remembersConsent,_that.errorRedirectUri);case _:
   return orElse();
 
 }
@@ -197,10 +201,10 @@ return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.red
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<OAuthScope> scopes,  String denyRedirectUri,  List<OAuthScope> newScopes,  String decision,  String? errorRedirectUri)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<OAuthScope> scopes,  String denyRedirectUri,  List<OAuthScope> newScopes,  String decision,  String clientKind,  bool remembersConsent,  String? errorRedirectUri)  $default,) {final _that = this;
 switch (_that) {
 case _OAuthAuthorizationRequestDto():
-return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri,_that.newScopes,_that.decision,_that.errorRedirectUri);case _:
+return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri,_that.newScopes,_that.decision,_that.clientKind,_that.remembersConsent,_that.errorRedirectUri);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,10 +221,10 @@ return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.red
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<OAuthScope> scopes,  String denyRedirectUri,  List<OAuthScope> newScopes,  String decision,  String? errorRedirectUri)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String applicationName,  String redirectUri,  String redirectKind,  List<OAuthScope> scopes,  String denyRedirectUri,  List<OAuthScope> newScopes,  String decision,  String clientKind,  bool remembersConsent,  String? errorRedirectUri)?  $default,) {final _that = this;
 switch (_that) {
 case _OAuthAuthorizationRequestDto() when $default != null:
-return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri,_that.newScopes,_that.decision,_that.errorRedirectUri);case _:
+return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.redirectKind,_that.scopes,_that.denyRedirectUri,_that.newScopes,_that.decision,_that.clientKind,_that.remembersConsent,_that.errorRedirectUri);case _:
   return null;
 
 }
@@ -232,7 +236,7 @@ return $default(_that.clientId,_that.applicationName,_that.redirectUri,_that.red
 @JsonSerializable()
 
 class _OAuthAuthorizationRequestDto implements OAuthAuthorizationRequestDto {
-  const _OAuthAuthorizationRequestDto({required this.clientId, required this.applicationName, required this.redirectUri, required this.redirectKind, required  List<OAuthScope> scopes, required this.denyRedirectUri, required  List<OAuthScope> newScopes, required this.decision, this.errorRedirectUri}): _scopes = scopes,_newScopes = newScopes;
+  const _OAuthAuthorizationRequestDto({required this.clientId, required this.applicationName, required this.redirectUri, required this.redirectKind, required  List<OAuthScope> scopes, required this.denyRedirectUri, required  List<OAuthScope> newScopes, required this.decision, required this.clientKind, required this.remembersConsent, this.errorRedirectUri}): _scopes = scopes,_newScopes = newScopes;
   factory _OAuthAuthorizationRequestDto.fromJson(Map<String, dynamic> json) => _$OAuthAuthorizationRequestDtoFromJson(json);
 
 /// The application's public client_id
@@ -265,6 +269,10 @@ class _OAuthAuthorizationRequestDto implements OAuthAuthorizationRequestDto {
 
 /// What to do: ASK shows the consent screen; ISSUE approves without a screen (POST /api/oauth/authorize with remembered=true); RETURN_ERROR sends the browser to errorRedirectUri without a click; OFFER_RETURN offers a card and a click to it, never an automatic redirect.
 @override final  String decision;
+/// REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted
+@override final  String clientKind;
+/// Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address
+@override final  bool remembersConsent;
 /// redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none.
 @override final  String? errorRedirectUri;
 
@@ -281,18 +289,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OAuthAuthorizationRequestDto&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.applicationName, applicationName) || other.applicationName == applicationName)&&(identical(other.redirectUri, redirectUri) || other.redirectUri == redirectUri)&&(identical(other.redirectKind, redirectKind) || other.redirectKind == redirectKind)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.denyRedirectUri, denyRedirectUri) || other.denyRedirectUri == denyRedirectUri)&&const DeepCollectionEquality().equals(other.newScopes, _newScopes)&&(identical(other.decision, decision) || other.decision == decision)&&(identical(other.errorRedirectUri, errorRedirectUri) || other.errorRedirectUri == errorRedirectUri));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OAuthAuthorizationRequestDto&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.applicationName, applicationName) || other.applicationName == applicationName)&&(identical(other.redirectUri, redirectUri) || other.redirectUri == redirectUri)&&(identical(other.redirectKind, redirectKind) || other.redirectKind == redirectKind)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.denyRedirectUri, denyRedirectUri) || other.denyRedirectUri == denyRedirectUri)&&const DeepCollectionEquality().equals(other.newScopes, _newScopes)&&(identical(other.decision, decision) || other.decision == decision)&&(identical(other.clientKind, clientKind) || other.clientKind == clientKind)&&(identical(other.remembersConsent, remembersConsent) || other.remembersConsent == remembersConsent)&&(identical(other.errorRedirectUri, errorRedirectUri) || other.errorRedirectUri == errorRedirectUri));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientId,applicationName,redirectUri,redirectKind,const DeepCollectionEquality().hash(_scopes),denyRedirectUri,const DeepCollectionEquality().hash(_newScopes),decision,errorRedirectUri);
+    return Object.hash(runtimeType,clientId,applicationName,redirectUri,redirectKind,const DeepCollectionEquality().hash(_scopes),denyRedirectUri,const DeepCollectionEquality().hash(_newScopes),decision,clientKind,remembersConsent,errorRedirectUri);
 }
 
 @override
 String toString() {
-    return 'OAuthAuthorizationRequestDto(clientId: $clientId, applicationName: $applicationName, redirectUri: $redirectUri, redirectKind: $redirectKind, scopes: $scopes, denyRedirectUri: $denyRedirectUri, newScopes: $newScopes, decision: $decision, errorRedirectUri: $errorRedirectUri)';
+    return 'OAuthAuthorizationRequestDto(clientId: $clientId, applicationName: $applicationName, redirectUri: $redirectUri, redirectKind: $redirectKind, scopes: $scopes, denyRedirectUri: $denyRedirectUri, newScopes: $newScopes, decision: $decision, clientKind: $clientKind, remembersConsent: $remembersConsent, errorRedirectUri: $errorRedirectUri)';
 }
 
 
@@ -303,7 +311,7 @@ abstract mixin class _$OAuthAuthorizationRequestDtoCopyWith<$Res> implements $OA
   factory _$OAuthAuthorizationRequestDtoCopyWith(_OAuthAuthorizationRequestDto value, $Res Function(_OAuthAuthorizationRequestDto) _then) = __$OAuthAuthorizationRequestDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String clientId, String applicationName, String redirectUri, String redirectKind, List<OAuthScope> scopes, String denyRedirectUri, List<OAuthScope> newScopes, String decision, String? errorRedirectUri
+ String clientId, String applicationName, String redirectUri, String redirectKind, List<OAuthScope> scopes, String denyRedirectUri, List<OAuthScope> newScopes, String decision, String clientKind, bool remembersConsent, String? errorRedirectUri
 });
 
 
@@ -320,7 +328,7 @@ class __$OAuthAuthorizationRequestDtoCopyWithImpl<$Res>
 
 /// Create a copy of OAuthAuthorizationRequestDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? applicationName = null,Object? redirectUri = null,Object? redirectKind = null,Object? scopes = null,Object? denyRedirectUri = null,Object? newScopes = null,Object? decision = null,Object? errorRedirectUri = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? applicationName = null,Object? redirectUri = null,Object? redirectKind = null,Object? scopes = null,Object? denyRedirectUri = null,Object? newScopes = null,Object? decision = null,Object? clientKind = null,Object? remembersConsent = null,Object? errorRedirectUri = freezed,}) {
   return _then(_OAuthAuthorizationRequestDto(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,applicationName: null == applicationName ? _self.applicationName : applicationName // ignore: cast_nullable_to_non_nullable
@@ -330,7 +338,9 @@ as String,scopes: null == scopes ? _self._scopes : scopes // ignore: cast_nullab
 as List<OAuthScope>,denyRedirectUri: null == denyRedirectUri ? _self.denyRedirectUri : denyRedirectUri // ignore: cast_nullable_to_non_nullable
 as String,newScopes: null == newScopes ? _self._newScopes : newScopes // ignore: cast_nullable_to_non_nullable
 as List<OAuthScope>,decision: null == decision ? _self.decision : decision // ignore: cast_nullable_to_non_nullable
-as String,errorRedirectUri: freezed == errorRedirectUri ? _self.errorRedirectUri : errorRedirectUri // ignore: cast_nullable_to_non_nullable
+as String,clientKind: null == clientKind ? _self.clientKind : clientKind // ignore: cast_nullable_to_non_nullable
+as String,remembersConsent: null == remembersConsent ? _self.remembersConsent : remembersConsent // ignore: cast_nullable_to_non_nullable
+as bool,errorRedirectUri: freezed == errorRedirectUri ? _self.errorRedirectUri : errorRedirectUri // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

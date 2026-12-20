@@ -1,4 +1,5 @@
 import type { OAuthAuthorizeDecision } from './oAuthAuthorizeDecision.ts'
+import type { OAuthClientKind } from './oAuthClientKind.ts'
 import type { OAuthRedirectKind } from './oAuthRedirectKind.ts'
 import type { OAuthScope } from './oAuthScope.ts'
 
@@ -24,4 +25,8 @@ export interface OAuthAuthorizationRequestDto {
   decision: OAuthAuthorizeDecision
   /** redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none. */
   errorRedirectUri?: string
+  /** REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted */
+  clientKind: OAuthClientKind
+  /** Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address */
+  remembersConsent: boolean
 }

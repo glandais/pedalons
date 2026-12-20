@@ -74,6 +74,7 @@ void main() {
     authorizedAt: '2026-09-01T08:00:00Z',
     activeSessions: 2,
     lastUsedAt: '2026-09-02T08:00:00Z',
+    clientKind: 'REGISTERED',
   );
   const AuthorizedApplicationDto notRemembered = AuthorizedApplicationDto(
     clientId: 'pdl_b',
@@ -82,6 +83,7 @@ void main() {
     remembered: false,
     authorizedAt: '2026-08-01T08:00:00Z',
     activeSessions: 1,
+    clientKind: 'REGISTERED',
   );
 
   testWidgets('chaque application : nom, identifiant, badges, connexions', (
@@ -110,6 +112,23 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('1 connexion active'), findsOneWidget);
+  });
+
+  testWidgets('le client intégré se dit de Pédalons', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(tester, <AuthorizedApplicationDto>[
+      notRemembered.copyWith(
+        clientId: 'pedalons:mcp',
+        applicationName: 'Pédalons MCP',
+        clientKind: 'BUILTIN',
+      ),
+    ]);
+
+    expect(
+      find.byKey(keys.profile.authorizedAppBuiltin('pedalons:mcp')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('sans application : la ligne vide', (WidgetTester tester) async {

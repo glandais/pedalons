@@ -40,6 +40,7 @@ public class OAuthConsentService {
   @Inject OAuthConsentRepository oauthConsentRepository;
   @Inject AuthSessionRepository authSessionRepository;
   @Inject OAuthClientRepository oauthClientRepository;
+  @Inject OAuthClientNames oauthClientNames;
   @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
   @Inject PedalonsQueryContext pedalonsContext;
 
@@ -89,8 +90,7 @@ public class OAuthConsentService {
     }
     Set<String> unnamed = new HashSet<>();
     entries.values().stream().filter(e -> e.name == null).forEach(e -> unnamed.add(e.clientId));
-    Map<String, String> names =
-        oauthClientRepository.namesByClientId(pedalonsContext.getDomainId(), unnamed);
+    Map<String, String> names = oauthClientNames.names(pedalonsContext.getDomainId(), unnamed);
 
     List<AuthorizedApplicationDto> out = new ArrayList<>();
     for (Entry e : entries.values()) {
@@ -136,7 +136,8 @@ public class OAuthConsentService {
         e.consent != null,
         authorizedAt,
         lastUsed,
-        e.sessions);
+        e.sessions,
+        OAuthClientNames.kindOf(e.clientId));
   }
 
   /**

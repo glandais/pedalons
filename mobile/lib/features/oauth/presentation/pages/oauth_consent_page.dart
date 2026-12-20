@@ -448,7 +448,7 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         ),
         const SizedBox(height: PdlSpacing.badgeGap),
         Text(
-          description.redirectKind == OAuthRedirectKind.https.json
+          description.remembersConsent
               ? 'oauth.confirm.rememberHttps'.tr()
               : 'oauth.confirm.rememberLocal'.tr(),
           key: keys.oauth.remember,
@@ -469,7 +469,9 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         PdlBanner(
           key: keys.oauth.unverified,
           tone: PdlBannerTone.warn,
-          message: 'oauth.confirm.unverified'.tr(),
+          message: description.clientKind == 'BUILTIN'
+              ? 'oauth.confirm.builtin'.tr()
+              : 'oauth.confirm.unverified'.tr(),
         ),
         const SizedBox(height: PdlSpacing.section),
         if (_authorizeFailed) ...<Widget>[

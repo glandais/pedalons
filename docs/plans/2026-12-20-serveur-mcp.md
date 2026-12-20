@@ -69,6 +69,13 @@ l'instance (production par défaut, la pile e2e pour les tests).
 - `API-307` — un client intégré « Pédalons MCP » pour le paquet local : il se déduit du code, comme le client interne
   des alias (lot 3 OIDC), hors table `oauth_clients` et hors plafond des dix par compte ; retours en boucle locale
   seulement, session `oauth:` ordinaire, scopes et consentement comme tout autre client.
+  **Précisé au code (API-307)** : `client_id` `pedalons:mcp` (le `:` le classe parmi les clients internes) ; retours
+  `http://127.0.0.1/callback` et `http://[::1]/callback`, port libre, ni `localhost`, ni https ; le paquet écoute donc sur
+  `http://127.0.0.1:<port libre>/callback` (à reporter dans `MCP-1`). « Consentement comme tout autre client » n'est pas
+  possible tel quel : `oauth_consents` a une clé étrangère vers `oauth_clients`, donc **aucun consentement mémorisé** pour
+  un client hors table, l'écran revient à chaque autorisation, et « Nouveau » se lit sur les sessions vivantes de la
+  personne. Le balayage nocturne des sessions révoquait tout `oauth:` hors table : l'exemption du `:` que `SECURITY.md`
+  annonçait n'existait que pour les codes, elle est posée aussi sur les sessions.
 
 L'enregistrement dynamique (RFC 7591) reste écarté : la spécification MCP l'a déprécié en juillet 2026.
 

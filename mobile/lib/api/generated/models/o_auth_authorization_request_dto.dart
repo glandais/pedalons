@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'o_auth_authorize_decision.dart';
+import 'o_auth_client_kind.dart';
 import 'o_auth_redirect_kind.dart';
 import 'o_auth_scope.dart';
 
@@ -39,6 +40,12 @@ abstract class OAuthAuthorizationRequestDto
 
     /// What to do: ASK shows the consent screen; ISSUE approves without a screen (POST /api/oauth/authorize with remembered=true); RETURN_ERROR sends the browser to errorRedirectUri without a click; OFFER_RETURN offers a card and a click to it, never an automatic redirect.
     required String decision,
+
+    /// REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted
+    required String clientKind,
+
+    /// Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address
+    required bool remembersConsent,
 
     /// redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none.
     String? errorRedirectUri,

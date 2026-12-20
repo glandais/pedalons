@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
 public class AuthSessionRepository implements PanacheRepository<AuthSession> {
@@ -173,6 +174,8 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
   /**
    * Revokes the application accesses whose client is not one declared on the member's domain:
    * what the previous release opened during an update or a rollback (docs/LEDGER_*.md API-201).
+   * A client_id holding {@code :} is never swept: it is an internal client's, built in or read from
+   * a document, which is in no table (docs/LEDGER_*.md API-269, API-307).
    */
   public int revokeOrphanOAuthSessions() {
     return getEntityManager()
@@ -180,7 +183,73 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
             "update auth_sessions s set revoked = true, revoked_at = now()"
                 + " where s.revoked = false and starts_with(s.device_client, 'oauth:')"
                 + " and not exists (select 1 from oauth_clients c join users u on u.id = s.user_id"
-                + " where c.client_id = substr(s.device_client, 7) and c.domain_id = u.domain_id)")
+                + " where c.client_id = substr(s.device_client, 7) and c.domain_id = u.domain_id)"
+                + " and position(':' in substr(s.device_client, 7)) = 0")
+        .executeUpdate();
+  }
+
+  /** The scopes of the live accesses a member holds for one client; a null is every scope. */
+  public List<@Nullable String> liveScopesOf(Long userId, String deviceClient) {
+    return getEntityManager()
+        .createQuery(
+            "select s.scope from AuthSession s where s.user.id = :u and s.deviceClient = :c"
+                + " and s.revoked = false and s.expiresAt > :now",
+            String.class)
+        .setParameter("u", userId)
+        .setParameter("c", deviceClient)
+        .setParameter("now", Instant.now())
+        .getResultList();
+  }
+
+  /**
+   * The applications in no table holding a live access, per domain (docs/LEDGER_*.md API-307):
+   * device_client, domain id, distinct members, last use; the most recently used first.
+   */
+  public List<Object[]> liveUnregisteredClients(@Nullable Long domainId, int page, int size) {
+    return getEntityManager()
+        .createNativeQuery(
+            "select s.device_client, u.domain_id, count(distinct s.user_id),"
+                + " max(coalesce(s.last_used_at, s.created_at)) as last_used"
+                + UNREGISTERED_FROM
+                + " group by u.domain_id, s.device_client order by last_used desc,"
+                + " s.device_client, u.domain_id",
+            Object[].class)
+        .setParameter("d", domainId)
+        .setParameter("now", Instant.now())
+        .setFirstResult(page * size)
+        .setMaxResults(size)
+        .getResultList();
+  }
+
+  public long countLiveUnregisteredClients(@Nullable Long domainId) {
+    return ((Number)
+            getEntityManager()
+                .createNativeQuery(
+                    "select count(*) from (select 1"
+                        + UNREGISTERED_FROM
+                        + " group by u.domain_id, s.device_client) t")
+                .setParameter("d", domainId)
+                .setParameter("now", Instant.now())
+                .getSingleResult())
+        .longValue();
+  }
+
+  private static final String UNREGISTERED_FROM =
+      " from auth_sessions s join users u on u.id = s.user_id"
+          + " where s.revoked = false and s.expires_at > :now"
+          + " and starts_with(s.device_client, 'oauth:')"
+          + " and position(':' in substr(s.device_client, 7)) > 0"
+          + " and (cast(:d as bigint) is null or u.domain_id = :d)";
+
+  /** Ends the accesses every member of one domain holds for a client; {@code deviceClient} is {@code oauth:<client_id>}. */
+  public int revokeOAuthClientInDomain(Long domainId, String deviceClient) {
+    return getEntityManager()
+        .createNativeQuery(
+            "update auth_sessions s set revoked = true, revoked_at = now()"
+                + " where s.revoked = false and s.device_client = :c"
+                + " and s.user_id in (select u.id from users u where u.domain_id = :d)")
+        .setParameter("c", deviceClient)
+        .setParameter("d", domainId)
         .executeUpdate();
   }
 }

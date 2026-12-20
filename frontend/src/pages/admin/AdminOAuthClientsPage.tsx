@@ -35,6 +35,7 @@ import {
   adminOAuthClientFiltersAlias,
   adminOAuthClientFiltersSchema,
 } from '@/hooks/filters/adminFilters'
+import { AdminUnregisteredOAuthClients } from './AdminUnregisteredOAuthClients'
 import { useAdminOAuthClientsData } from './adminOAuthClientsData'
 import { ADMIN_DOMAIN_FILTER_PARAMS } from './adminTeamsData'
 
@@ -213,6 +214,7 @@ export function AdminOAuthClientsPage() {
             </Center>
           </Paper>
         )}
+        <AdminUnregisteredOAuthClients domainId={filters.domainId} />
       </Stack>
 
       <ConfirmDialog

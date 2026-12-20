@@ -7,6 +7,8 @@ import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
 import '../models/admin_o_auth_client_list_response.dart';
+import '../models/admin_unregistered_o_auth_client_list_response.dart';
+import '../models/admin_unregistered_o_auth_client_revoke_request.dart';
 
 part 'admin_o_auth_applications_client.g.dart';
 
@@ -32,6 +34,33 @@ abstract class AdminOAuthApplicationsClient {
     @Query('size') int? size = 20,
     @Query('domainId') String? domainId,
     @Query('search') String? search,
+  });
+
+  /// List the OAuth applications in no table.
+  ///
+  /// The platform's own clients and those described by a document, with a live access, per domain. They have no owner: their accesses can only be cut.
+  ///
+  /// [domainId] - Filter by domain ID.
+  ///
+  /// [page] - Page number (0-indexed).
+  ///
+  /// [size] - Page size (100 at most).
+  @GET('/api/admin/oauth-clients/unregistered')
+  Future<AdminUnregisteredOAuthClientListResponse>
+  listAdminUnregisteredOAuthClients({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('domainId') String? domainId,
+  });
+
+  /// Cut every access to an OAuth application in no table.
+  ///
+  /// In one domain: ends every access it opened and deletes its pending codes, at once.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/admin/oauth-clients/unregistered/revoke')
+  Future<void> revokeAdminUnregisteredOAuthClient({
+    @Body() required AdminUnregisteredOAuthClientRevokeRequest body,
   });
 
   /// Delete a declared OAuth application.

@@ -150,6 +150,7 @@ class AuthorizedApplicationsResourceTest extends AbstractResourceTest {
                 .keySet());
     assertEquals(
         Set.of(
+            "clientKind",
             "clientId",
             "applicationName",
             "scopes",

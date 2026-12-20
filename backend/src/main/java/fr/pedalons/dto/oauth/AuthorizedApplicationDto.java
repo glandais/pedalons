@@ -1,6 +1,7 @@
 package fr.pedalons.dto.oauth;
 
 import fr.pedalons.dto.validation.ValidateSchema;
+import fr.pedalons.enums.OAuthClientKind;
 import fr.pedalons.enums.OAuthScope;
 import java.time.Instant;
 import java.util.List;
@@ -40,4 +41,11 @@ public record AuthorizedApplicationDto(
     @Nullable @Schema(description = "The most recent use of the consent or of a live access")
         Instant lastUsedAt,
     @Schema(description = "Live accesses of this application for this user", required = true)
-        int activeSessions) {}
+        int activeSessions,
+    @Schema(
+            description =
+                "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local"
+                    + " MCP package; METADATA_DOCUMENT: described by the document its client_id"
+                    + " points to, not vetted",
+            required = true)
+        OAuthClientKind clientKind) {}

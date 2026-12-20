@@ -233,6 +233,16 @@ export const OauthAuthorizationRequestResponse = zod
       .describe(
         'redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none.'
       ),
+    clientKind: zod
+      .enum(['REGISTERED', 'BUILTIN', 'METADATA_DOCUMENT'])
+      .describe(
+        "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted"
+      ),
+    remembersConsent: zod
+      .boolean()
+      .describe(
+        'Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address'
+      ),
   })
   .describe('What the consent screen shows, read from a validated authorization request')
 

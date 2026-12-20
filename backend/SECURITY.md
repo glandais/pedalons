@@ -726,7 +726,21 @@ addresses; ten per account. Without a declared application, no code is issued.
   session**, so a deletion either waits for the write and then sees its session, or finishes first and the write
   finds no client; and a **nightly sweep** (`AuthCleanupScheduler`) that revokes any `oauth:` session and deletes any
   code whose client is not in the table, **for the person's own domain** — except a `client_id` holding `:`, the
-  form of internal clients, whose codes expire on their own.
+  form of internal clients, whose codes expire on their own. The sweep of sessions applies the same exemption
+  (`revokeOrphanOAuthSessions`: `position(':' in substr(device_client, 7)) = 0`), which it did not before `API-307`: without
+  it every night would have revoked the sessions of the built-in client.
+- **Built-in client `pedalons:mcp` « Pédalons MCP » (`API-307`).** The local MCP package (`npx @glandais/pedalons-mcp`)
+  has no owner, so it is a constant of the code (`BuiltinOAuthClients`), in no table and outside the ten-per-account
+  cap. Its `client_id` holds `:` (an internal client's: refused to a declared application by
+  `TokenClaims.isReservedClientId`, left alone by both sweeps). Return addresses are `http://127.0.0.1/callback` and
+  `http://[::1]/callback` only (free port, RFC 8252 §7.3; never `localhost`, https or a private scheme), so the screen
+  comes back every time (the loopback rule of `API-270`). `OAuthClientResolver` is the one place a client is found: a
+  `client_id` with `:` other than a built-in one is never resolved, so `alias:<tsid>` (whose codes share
+  `oauth_authorization_codes`) cannot be redeemed at the public token endpoint. A client in no table has **no
+  remembered consent** (`oauth_consents.oauth_client_id` is a foreign key to the table): `remembered` is refused
+  (`OAUTH_CONSENT_REQUIRED`), « new » scopes are computed from the member's live accesses, and the legacy path that
+  gives every scope when `scope` is absent is closed to it. The platform admin lists them per domain and can only cut
+  their accesses (`/api/admin/oauth-clients/unregistered`, client_id in the body).
 - **The renewal takes `client_id`**, compared with the session's and checked against the table, before anything
   rotates: a wrong `client_id` renews nothing.
 - **The clean cut**: `V123` deletes every code and every `oauth:` session; from then on only a declared application

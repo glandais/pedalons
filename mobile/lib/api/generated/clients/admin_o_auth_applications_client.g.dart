@@ -59,6 +59,65 @@ class _AdminOAuthApplicationsClient implements AdminOAuthApplicationsClient {
   }
 
   @override
+  Future<AdminUnregisteredOAuthClientListResponse>
+  listAdminUnregisteredOAuthClients({
+    int? page = 0,
+    int? size = 20,
+    String? domainId,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'page': page,
+      r'size': size,
+      r'domainId': domainId,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<AdminUnregisteredOAuthClientListResponse>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/admin/oauth-clients/unregistered',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late AdminUnregisteredOAuthClientListResponse _value;
+    try {
+      _value = AdminUnregisteredOAuthClientListResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<void> revokeAdminUnregisteredOAuthClient({
+    required AdminUnregisteredOAuthClientRevokeRequest body,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
+    final _options = _setStreamType<void>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/admin/oauth-clients/unregistered/revoke',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    await _dio.fetch<void>(_options);
+  }
+
+  @override
   Future<void> deleteAdminOAuthClient({required String oauthClientId}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

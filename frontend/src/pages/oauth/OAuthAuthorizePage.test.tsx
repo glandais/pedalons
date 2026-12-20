@@ -73,6 +73,8 @@ const DESCRIPTION: OAuthAuthorizationRequestDto = {
   decision: 'ASK',
   denyRedirectUri:
     'https://app.example.org/cb?error=access_denied&state=s1&iss=https%3A%2F%2Fpedalons.fr',
+  clientKind: 'REGISTERED',
+  remembersConsent: true,
 }
 
 function apiError(status: number, code: ErrorCode) {
@@ -205,8 +207,25 @@ describe('OAuthAuthorizePage', () => {
     renderPage()
     expect(screen.getByText('oauth.confirm.remember(appName=Pédalons)')).toBeInTheDocument()
     cleanup()
-    state.read = { data: { ...DESCRIPTION, redirectKind: 'LOOPBACK' } }
+    state.read = { data: { ...DESCRIPTION, redirectKind: 'LOOPBACK', remembersConsent: false } }
     renderPage()
+    expect(screen.getByText('oauth.confirm.noRemember(appName=Pédalons)')).toBeInTheDocument()
+  })
+
+  it('warns that the built-in client runs on this computer, and remembers nothing', () => {
+    state.read = {
+      data: {
+        ...DESCRIPTION,
+        clientId: 'pedalons:mcp',
+        applicationName: 'Pédalons MCP',
+        redirectKind: 'LOOPBACK',
+        clientKind: 'BUILTIN',
+        remembersConsent: false,
+      },
+    }
+    renderPage()
+    expect(screen.getByText('oauth.confirm.builtin(appName=Pédalons)')).toBeInTheDocument()
+    expect(screen.queryByText(/oauth.confirm.unverified/)).toBeNull()
     expect(screen.getByText('oauth.confirm.noRemember(appName=Pédalons)')).toBeInTheDocument()
   })
 

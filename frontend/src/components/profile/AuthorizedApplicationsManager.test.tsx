@@ -33,6 +33,7 @@ const APP: AuthorizedApplicationDto = {
   authorizedAt: '2026-12-01T08:00:00Z',
   lastUsedAt: '2026-12-10T08:00:00Z',
   activeSessions: 2,
+  clientKind: 'REGISTERED',
 }
 
 function renderManager() {
@@ -65,6 +66,12 @@ describe('AuthorizedApplicationsManager', () => {
     expect(screen.getByText('oauth.scopes.OPENID.short')).toBeInTheDocument()
     expect(screen.getByText('oauth.scopes.READ.short')).toBeInTheDocument()
     expect(screen.queryByText('oauth.authorized.notRemembered')).toBeNull()
+  })
+
+  it("names the built-in client as the platform's own", () => {
+    state.list = [{ ...APP, clientId: 'pedalons:mcp', clientKind: 'BUILTIN', remembered: false }]
+    renderManager()
+    expect(screen.getByText('oauth.authorized.builtin')).toBeInTheDocument()
   })
 
   it('says when the consent is not remembered', () => {

@@ -1247,6 +1247,87 @@
           }
         }
       },
+      "AdminUnregisteredOAuthClientDto" : {
+        "description" : "Admin view of an OAuth application in no table, per domain: no owner",
+        "type" : "object",
+        "required" : [ "clientId", "name", "clientKind", "domainId", "domainName", "authorizedMembers", "lastUsedAt" ],
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "description" : "Public client_id"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "clientKind" : {
+            "$ref" : "#/components/schemas/OAuthClientKind"
+          },
+          "domainId" : {
+            "type" : "string",
+            "description" : "Domain ID (TSID)"
+          },
+          "domainName" : {
+            "type" : "string",
+            "description" : "Domain hostname"
+          },
+          "authorizedMembers" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Members holding a live access through it"
+          },
+          "lastUsedAt" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }
+      },
+      "AdminUnregisteredOAuthClientListResponse" : {
+        "description" : "Paginated admin list of the OAuth applications in no table",
+        "type" : "object",
+        "required" : [ "items", "total", "page", "size" ],
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminUnregisteredOAuthClientDto"
+            },
+            "description" : "Most recently used first"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total number of applications"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Current page number"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Page size"
+          }
+        }
+      },
+      "AdminUnregisteredOAuthClientRevokeRequest" : {
+        "description" : "The application in no table whose accesses are cut, in one domain",
+        "type" : "object",
+        "required" : [ "domainId", "clientId" ],
+        "properties" : {
+          "domainId" : {
+            "type" : "string",
+            "description" : "Domain ID (TSID)",
+            "pattern" : "\\S"
+          },
+          "clientId" : {
+            "type" : "string",
+            "description" : "The client_id, which holds a colon",
+            "pattern" : "\\S",
+            "maxLength" : 300
+          }
+        }
+      },
       "AdminUserDto" : {
         "description" : "Admin user view with domain info",
         "type" : "object",
@@ -1583,7 +1664,7 @@
       "AuthorizedApplicationDto" : {
         "description" : "An application the current user authorized, and what they gave it",
         "type" : "object",
-        "required" : [ "clientId", "applicationName", "scopes", "remembered", "authorizedAt", "activeSessions" ],
+        "required" : [ "clientId", "applicationName", "scopes", "remembered", "authorizedAt", "activeSessions", "clientKind" ],
         "properties" : {
           "clientId" : {
             "type" : "string",
@@ -1618,6 +1699,11 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "Live accesses of this application for this user"
+          },
+          "clientKind" : {
+            "description" : "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted",
+            "type" : "string",
+            "$ref" : "#/components/schemas/OAuthClientKind"
           }
         }
       },
@@ -4983,7 +5069,7 @@
       "OAuthAuthorizationRequestDto" : {
         "description" : "What the consent screen shows, read from a validated authorization request",
         "type" : "object",
-        "required" : [ "clientId", "applicationName", "redirectUri", "redirectKind", "scopes", "denyRedirectUri", "newScopes", "decision" ],
+        "required" : [ "clientId", "applicationName", "redirectUri", "redirectKind", "scopes", "denyRedirectUri", "newScopes", "decision", "clientKind", "remembersConsent" ],
         "properties" : {
           "clientId" : {
             "type" : "string",
@@ -5028,6 +5114,15 @@
           "errorRedirectUri" : {
             "type" : "string",
             "description" : "redirect_uri with the error of prompt=none (login_required or consent_required), state and iss. Present with RETURN_ERROR and OFFER_RETURN, and as the fallback of ISSUE under prompt=none."
+          },
+          "clientKind" : {
+            "description" : "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted",
+            "type" : "string",
+            "$ref" : "#/components/schemas/OAuthClientKind"
+          },
+          "remembersConsent" : {
+            "type" : "boolean",
+            "description" : "Whether approving remembers the consent, so that the screen does not come back: only a declared application towards a plain https address"
           }
         }
       },
@@ -5140,6 +5235,11 @@
             "description" : "Members holding a live access through it — a count, never who"
           }
         }
+      },
+      "OAuthClientKind" : {
+        "description" : "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted",
+        "type" : "string",
+        "enum" : [ "REGISTERED", "BUILTIN", "METADATA_DOCUMENT" ]
       },
       "OAuthClientListResponse" : {
         "description" : "The current user's applications and the limits that apply",
@@ -13204,6 +13304,122 @@
           },
           "401" : {
             "description" : "Not Authorized"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
+    "/api/admin/oauth-clients/unregistered" : {
+      "get" : {
+        "summary" : "List the OAuth applications in no table",
+        "description" : "The platform's own clients and those described by a document, with a live access, per domain. They have no owner: their accesses can only be cut.",
+        "operationId" : "listAdminUnregisteredOAuthClients",
+        "tags" : [ "Admin - OAuth applications" ],
+        "parameters" : [ {
+          "description" : "Filter by domain ID",
+          "name" : "domainId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Page number (0-indexed)",
+          "name" : "page",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Page size (100 at most)",
+          "name" : "size",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Applications retrieved successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUnregisteredOAuthClientListResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden - not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
+    "/api/admin/oauth-clients/unregistered/revoke" : {
+      "post" : {
+        "summary" : "Cut every access to an OAuth application in no table",
+        "description" : "In one domain: ends every access it opened and deletes its pending codes, at once.",
+        "operationId" : "revokeAdminUnregisteredOAuthClient",
+        "tags" : [ "Admin - OAuth applications" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminUnregisteredOAuthClientRevokeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Cut"
+          },
+          "403" : {
+            "description" : "Forbidden - not a platform admin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not an application in no table",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "400" : {
+            "description" : "Bad Request"
           }
         },
         "security" : [ {
@@ -33130,7 +33346,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "21.21.0",
+    "version" : "21.22.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

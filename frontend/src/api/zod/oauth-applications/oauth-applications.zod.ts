@@ -32,6 +32,11 @@ export const ListMyAuthorizedApplicationsResponseItem = zod
       .optional()
       .describe('The most recent use of the consent or of a live access'),
     activeSessions: zod.int().describe('Live accesses of this application for this user'),
+    clientKind: zod
+      .enum(['REGISTERED', 'BUILTIN', 'METADATA_DOCUMENT'])
+      .describe(
+        "REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted"
+      ),
   })
   .describe('An application the current user authorized, and what they gave it')
 export const ListMyAuthorizedApplicationsResponse = zod.array(

@@ -45,6 +45,7 @@ GET;/api/admin/domains/{domainId}/aliases;ADMIN
 GET;/api/admin/domains/{domainId}/gps-credentials;ADMIN
 GET;/api/admin/domains/{domainId};ADMIN
 GET;/api/admin/domains;ADMIN
+GET;/api/admin/oauth-clients/unregistered;ADMIN
 GET;/api/admin/oauth-clients;ADMIN
 GET;/api/admin/reports;ADMIN
 GET;/api/admin/teams/{teamId};ADMIN
@@ -183,6 +184,7 @@ PATCH;/api/teams/{teamSlug}/trips/{tripSlug}/slug;CONTENT
 PATCH;/api/teams/{teamSlug}/trips/{tripSlug}/status;CONTENT
 PATCH;/api/users/me/preferences;PROFILE+EMAIL
 POST;/api/admin/android-beta-signups/{signupId}/link;ADMIN
+POST;/api/admin/oauth-clients/unregistered/revoke;ADMIN
 POST;/api/admin/domains/{domainId}/aliases/{aliasId}/toggle-active;ADMIN
 POST;/api/admin/domains/{domainId}/aliases;ADMIN
 POST;/api/admin/domains/{domainId}/gps-credentials;ADMIN

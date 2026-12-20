@@ -8,7 +8,6 @@ import fr.pedalons.common.Pkce;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.domain.auth.AuthSession;
 import fr.pedalons.domain.auth.OAuthAuthorizationCode;
-import fr.pedalons.domain.auth.OAuthClient;
 import fr.pedalons.domain.auth.OAuthConsent;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.error.ErrorCode;
@@ -21,7 +20,6 @@ import fr.pedalons.enums.OAuthRedirectKind;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
-import fr.pedalons.repository.auth.OAuthClientRepository;
 import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.auth.Issuers;
@@ -109,7 +107,7 @@ public class OAuthService {
   /** RFC 7636 §4.1: 43 to 128 unreserved characters. */
   @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
 
-  @Inject OAuthClientRepository oauthClientRepository;
+  @Inject OAuthClientResolver oauthClientResolver;
   @Inject OAuthConsentRepository oauthConsentRepository;
   @Inject AuthSessionRepository authSessionRepository;
   @Inject UserRepository userRepository;
@@ -150,7 +148,7 @@ public class OAuthService {
    * the legacy path only (an app 1.0.0 to 1.3.5 that sends no scope).
    */
   private record Validated(
-      OAuthClient client,
+      OAuthClientResolver.ResolvedClient client,
       String redirectUri,
       OAuthRedirectKind kind,
       @Nullable EnumSet<OAuthScope> granted,
@@ -200,13 +198,24 @@ public class OAuthService {
     // private-scheme address, asked again every time, never lets a code out without a screen.
     Set<OAuthScope> silent = Set.of();
     boolean agreed = false;
-    if (userId != null) {
-      Optional<OAuthConsent> consent = oauthConsentRepository.find(userId, v.client().getId());
+    if (userId != null && v.client().isRegistered()) {
+      Optional<OAuthConsent> consent =
+          oauthConsentRepository.find(userId, v.client().registeredId());
       if (consent.isPresent()) {
         agreed = true;
         accepted = OAuthScopes.parseStored(String.join(" ", consent.get().getScopes()));
         silent = OAuthScopes.parseStored(String.join(" ", consent.get().getSilentScopes()));
       }
+    } else if (userId != null) {
+      // A client that is in no table has no remembered consent (docs/LEDGER_*.md API-307): the
+      // screen comes back every time. What « new » means is read from the member's live accesses.
+      Set<OAuthScope> held = EnumSet.noneOf(OAuthScope.class);
+      for (String stored :
+          authSessionRepository.liveScopesOf(
+              userId, AuthSession.OAUTH_CLIENT_PREFIX + v.client().clientId())) {
+        held.addAll(OAuthScopes.parseStored(stored));
+      }
+      accepted = held;
     }
     boolean covered = agreed && silent.containsAll(requested);
     EnumSet<OAuthScope> newScopes = EnumSet.copyOf(requested);
@@ -233,15 +242,17 @@ public class OAuthService {
       decision = plainHttps && covered ? OAuthAuthorizeDecision.ISSUE : OAuthAuthorizeDecision.ASK;
     }
     return new OAuthAuthorizationRequestDto(
-        v.client().getClientId(),
-        v.client().getName(),
+        v.client().clientId(),
+        v.client().name(),
         v.redirectUri(),
         v.kind(),
         ordered(requested),
         withError(v.redirectUri(), "access_denied", v.state(), issuer),
         ordered(newScopes),
         decision,
-        errorRedirectUri);
+        errorRedirectUri,
+        v.client().kind(),
+        v.client().isRegistered() && plainHttps);
   }
 
   private enum Prompt {
@@ -313,7 +324,7 @@ public class OAuthService {
                 request.resource() == null ? List.of() : List.of(request.resource())),
             true,
             ScopeRule.LEGACY_ALLOWED);
-    String clientId = v.client().getClientId();
+    String clientId = v.client().clientId();
     String redirectUri = v.redirectUri();
     EnumSet<OAuthScope> granted = v.granted();
 
@@ -326,12 +337,12 @@ public class OAuthService {
     // path — a body with remembered and no scope never gets every scope.
     OAuthConsent consent = null;
     if (remembered) {
-      if (granted == null || v.kind() != OAuthRedirectKind.HTTPS) {
+      if (granted == null || v.kind() != OAuthRedirectKind.HTTPS || !v.client().isRegistered()) {
         throw new BadRequestException(ErrorCode.OAUTH_CONSENT_REQUIRED);
       }
       consent =
           oauthConsentRepository
-              .find(userId, v.client().getId())
+              .find(userId, v.client().registeredId())
               .filter(c ->
                   OAuthScopes.parseStored(String.join(" ", c.getSilentScopes()))
                       .containsAll(granted))
@@ -370,8 +381,11 @@ public class OAuthService {
           "OAuth authorization renewed from the remembered consent of user {0} to client={1}",
           userId, clientId);
     } else if (granted != null) {
-      oauthConsentRepository.recordUnion(
-          userId, v.client().getId(), granted, v.kind() == OAuthRedirectKind.HTTPS);
+      // Nothing is remembered for a client that is in no table (docs/LEDGER_*.md API-307).
+      if (v.client().isRegistered()) {
+        oauthConsentRepository.recordUnion(
+            userId, v.client().registeredId(), granted, v.kind() == OAuthRedirectKind.HTTPS);
+      }
       LOG.infov("OAuth authorization granted by user {0} to client={1}", userId, clientId);
     } else {
       LOG.infov(
@@ -407,14 +421,12 @@ public class OAuthService {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
     Long domainId = domainResolver.getDomainId();
-    Optional<OAuthClient> found =
-        lock
-            ? oauthClientRepository.findByClientIdForShare(domainId, clientId)
-            : oauthClientRepository.findByClientId(domainId, clientId);
-    OAuthClient client =
-        found.orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_CLIENT_UNKNOWN));
+    OAuthClientResolver.ResolvedClient client =
+        oauthClientResolver
+            .resolve(domainId, clientId, lock)
+            .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_CLIENT_UNKNOWN));
     OAuthRedirectKind kind =
-        OAuthRedirectUris.match(client.getRedirectUris(), redirectUri)
+        OAuthRedirectUris.match(client.redirectUris(), redirectUri)
             .orElseThrow(
                 () -> new BadRequestException(ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED));
 
@@ -422,7 +434,10 @@ public class OAuthService {
     // and in place, never as a redirection: docs/LEDGER_*.md API-270.
     String scope = p.scope();
     EnumSet<OAuthScope> granted = null;
-    if (scope != null || scopeRule == ScopeRule.REQUIRED) {
+    // The legacy path, which gives every scope, belongs to the declared applications of the apps
+    // before 1.4: a client that is in no table always names its scopes (docs/LEDGER_*.md API-307).
+    boolean scopeRequired = scopeRule == ScopeRule.REQUIRED || !client.isRegistered();
+    if (scope != null || scopeRequired) {
       if (scope != null && scope.length() > MAX_PARAM_LENGTH) {
         throw new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID);
       }
@@ -470,8 +485,8 @@ public class OAuthService {
       String codeVerifier,
       @Nullable String resource) {
     // The client first (lock order, class javadoc): the one of the request, then the code.
-    Optional<OAuthClient> client =
-        oauthClientRepository.findByClientIdForShare(domainResolver.getDomainId(), clientId.trim());
+    Optional<OAuthClientResolver.ResolvedClient> client =
+        oauthClientResolver.resolve(domainResolver.getDomainId(), clientId.trim(), true);
     Optional<OAuthAuthorizationCode> found =
         authorizationCodeRepository.findByCodeHashForUpdate(hashToken(code));
     if (found.isEmpty()) {
@@ -482,8 +497,7 @@ public class OAuthService {
 
     User user = authorizationCode.getUser();
     if (client.isEmpty()
-        || OAuthRedirectUris.match(
-                client.get().getRedirectUris(), authorizationCode.getRedirectUri())
+        || OAuthRedirectUris.match(client.get().redirectUris(), authorizationCode.getRedirectUri())
             .isEmpty()
         || !authorizationCode.isValid()
         || !authorizationCode.getDomainId().equals(domainResolver.getDomainId())
@@ -558,7 +572,7 @@ public class OAuthService {
     Long domainId = domainResolver.getDomainId();
     String presentedClient = clientId.trim();
     // The client first (lock order, class javadoc), before the session is read or rotated.
-    if (oauthClientRepository.findByClientIdForShare(domainId, presentedClient).isEmpty()) {
+    if (oauthClientResolver.resolve(domainId, presentedClient, true).isEmpty()) {
       return Optional.empty();
     }
     RefreshTokenRotation.Refresh refresh;

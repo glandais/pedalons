@@ -398,7 +398,14 @@ function OAuthAuthorizeFlow() {
       </Stack>
       <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
         <Stack gap={4}>
-          <Text size="sm">{t('oauth.confirm.unverified', { appName })}</Text>
+          <Text size="sm">
+            {t(
+              consent.clientKind === 'BUILTIN'
+                ? 'oauth.confirm.builtin'
+                : 'oauth.confirm.unverified',
+              { appName }
+            )}
+          </Text>
         </Stack>
       </Alert>
       <Text size="sm" fw={500} w="100%">
@@ -409,10 +416,9 @@ function OAuthAuthorizeFlow() {
         {t('oauth.confirm.limits')}
       </Text>
       <Text size="sm" c="dimmed">
-        {t(
-          consent.redirectKind === 'HTTPS' ? 'oauth.confirm.remember' : 'oauth.confirm.noRemember',
-          { appName }
-        )}
+        {t(consent.remembersConsent ? 'oauth.confirm.remember' : 'oauth.confirm.noRemember', {
+          appName,
+        })}
       </Text>
     </TransactionalCard>
   )

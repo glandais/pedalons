@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'instant.dart';
+import 'o_auth_client_kind.dart';
 import 'o_auth_scope.dart';
 
 part 'authorized_application_dto.freezed.dart';
@@ -31,6 +32,9 @@ abstract class AuthorizedApplicationDto with _$AuthorizedApplicationDto {
 
     /// Live accesses of this application for this user
     required int activeSessions,
+
+    /// REGISTERED: declared by a member, not vetted; BUILTIN: the platform's own local MCP package; METADATA_DOCUMENT: described by the document its client_id points to, not vetted
+    required String clientKind,
 
     /// The most recent use of the consent or of a live access
     String? lastUsedAt,

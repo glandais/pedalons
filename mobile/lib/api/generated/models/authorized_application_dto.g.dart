@@ -17,6 +17,7 @@ _AuthorizedApplicationDto _$AuthorizedApplicationDtoFromJson(
   remembered: json['remembered'] as bool,
   authorizedAt: json['authorizedAt'] as String,
   activeSessions: (json['activeSessions'] as num).toInt(),
+  clientKind: json['clientKind'] as String,
   lastUsedAt: json['lastUsedAt'] as String?,
 );
 
@@ -29,5 +30,6 @@ Map<String, dynamic> _$AuthorizedApplicationDtoToJson(
   'remembered': instance.remembered,
   'authorizedAt': instance.authorizedAt,
   'activeSessions': instance.activeSessions,
+  'clientKind': instance.clientKind,
   'lastUsedAt': instance.lastUsedAt,
 };

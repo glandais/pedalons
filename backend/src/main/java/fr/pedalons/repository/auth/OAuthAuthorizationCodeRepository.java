@@ -47,4 +47,9 @@ public class OAuthAuthorizationCodeRepository implements PanacheRepository<OAuth
                 + " and k.domain_id = c.domain_id)")
         .executeUpdate();
   }
+
+  /** The pending codes of a client of one domain, for an application in no table (docs/LEDGER_*.md API-307). */
+  public long deleteByClientIdInDomain(Long domainId, String clientId) {
+    return delete("domainId = ?1 and clientId = ?2", domainId, clientId);
+  }
 }

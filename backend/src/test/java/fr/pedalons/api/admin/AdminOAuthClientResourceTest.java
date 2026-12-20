@@ -152,4 +152,77 @@ class AdminOAuthClientResourceTest extends AbstractResourceTest {
             .extract()
             .statusCode());
   }
+
+  @Test
+  void unregistered_listsTheBuiltInClientWithItsMembers_andCutsOneDomainOnly() {
+    String deviceClient = AuthSession.OAUTH_CLIENT_PREFIX + "pedalons:mcp";
+    AuthSession first = testTokens.newSession(user1, deviceClient);
+    AuthSession second = testTokens.newSession(user2, deviceClient);
+    testTokens.newSession(user1, deviceClient);
+    String domainId = TsidUtils.toString(domain.getId());
+
+    asAdmin()
+        .queryParam("domainId", domainId)
+        .when()
+        .get(BASE + "/unregistered")
+        .then()
+        .statusCode(200)
+        .body("total", equalTo(1))
+        .body("items[0].clientId", equalTo("pedalons:mcp"))
+        .body("items[0].name", equalTo("Pédalons MCP"))
+        .body("items[0].clientKind", equalTo("BUILTIN"))
+        .body("items[0].authorizedMembers", equalTo(2))
+        .body("items[0].domainId", equalTo(domainId));
+
+    // Another domain's access to the same client is left alone.
+    Domain other =
+        dataService.createDomain("other.example.org", "Other", "https://other.example.org");
+    User foreign = dataService.createUser(other, "foreign@example.org", "Foreign");
+    AuthSession foreignSession = testTokens.newSession(foreign, deviceClient);
+
+    asAdmin()
+        .contentType("application/json")
+        .body(java.util.Map.of("domainId", domainId, "clientId", "pedalons:mcp"))
+        .when()
+        .post(BASE + "/unregistered/revoke")
+        .then()
+        .statusCode(204);
+
+    QuarkusTransaction.requiringNew()
+        .run(() -> {
+          assertTrue(authSessionRepository.findById(first.getId()).isRevoked());
+          assertTrue(authSessionRepository.findById(second.getId()).isRevoked());
+          assertEquals(false, authSessionRepository.findById(foreignSession.getId()).isRevoked());
+        });
+  }
+
+  @Test
+  void unregistered_aClientIdWithoutAColon_isNotFound_andAMemberOrAnApplicationIsRefused() {
+    String domainId = TsidUtils.toString(domain.getId());
+    asAdmin()
+        .contentType("application/json")
+        .body(
+            java.util.Map.of(
+                "domainId", domainId, "clientId", "pdl_00000000000000000000000000000000"))
+        .when()
+        .post(BASE + "/unregistered/revoke")
+        .then()
+        .statusCode(404);
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get(BASE + "/unregistered")
+        .then()
+        .statusCode(403);
+    given()
+        .auth()
+        .oauth2(testTokens.device(platformAdmin, AuthSession.OAUTH_CLIENT_PREFIX + "pdl_x"))
+        .contentType("application/json")
+        .body(java.util.Map.of("domainId", domainId, "clientId", "pedalons:mcp"))
+        .when()
+        .post(BASE + "/unregistered/revoke")
+        .then()
+        .statusCode(403);
+  }
 }

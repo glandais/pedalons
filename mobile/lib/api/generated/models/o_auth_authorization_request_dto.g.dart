@@ -21,6 +21,8 @@ _OAuthAuthorizationRequestDto _$OAuthAuthorizationRequestDtoFromJson(
       .map((e) => OAuthScope.fromJson(e as String))
       .toList(),
   decision: json['decision'] as String,
+  clientKind: json['clientKind'] as String,
+  remembersConsent: json['remembersConsent'] as bool,
   errorRedirectUri: json['errorRedirectUri'] as String?,
 );
 
@@ -35,5 +37,7 @@ Map<String, dynamic> _$OAuthAuthorizationRequestDtoToJson(
   'denyRedirectUri': instance.denyRedirectUri,
   'newScopes': instance.newScopes.map((e) => e.toJson()).toList(),
   'decision': instance.decision,
+  'clientKind': instance.clientKind,
+  'remembersConsent': instance.remembersConsent,
   'errorRedirectUri': instance.errorRedirectUri,
 };
