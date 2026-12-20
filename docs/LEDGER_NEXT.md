@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (10) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -415,6 +415,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
 
 - **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé
+- **P3** [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
@@ -425,6 +426,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
 - **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé
+- **P3** [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code
 
 ## Recettes à faire
 

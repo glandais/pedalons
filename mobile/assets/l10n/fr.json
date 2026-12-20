@@ -2726,6 +2726,7 @@
       "GROUP_FULL": "Ce groupe est complet",
       "INCOMPATIBLE_VISIBILITY": "Visibilités incompatibles : un parcours « Équipe uniquement » ne peut pas servir à une sortie ou un voyage visible hors de l'équipe",
       "RIDE_PAST": "Cette sortie est passée : on ne peut plus s'y inscrire",
+      "TRIP_FINISHED": "Ce voyage est terminé : on ne peut plus s'y inscrire",
       "INTERNAL_ERROR": "Erreur interne du serveur",
       "INVALID_CREDENTIALS": "Adresse e-mail ou mot de passe incorrect",
       "LOGIN_RATE_LIMITED": "Trop de mots de passe erronés pour cette adresse. Réessayez dans un quart d'heure, ou connectez-vous avec un code reçu par e-mail.",

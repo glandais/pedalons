@@ -13,8 +13,10 @@ import fr.pedalons.enums.AdType;
 import fr.pedalons.enums.Status;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.MockMailbox;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.util.List;
 import org.hamcrest.Matchers;
@@ -29,6 +31,7 @@ import org.junit.jupiter.api.Test;
 class AdContactResourceTest extends AbstractResourceTest {
 
   @Inject MockMailbox mailbox;
+  @Inject EntityManager entityManager;
 
   private String adSlug;
 
@@ -229,6 +232,75 @@ class AdContactResourceTest extends AbstractResourceTest {
         .body("errorDetails.fieldErrors[0]", Matchers.not(Matchers.hasKey("rejectedValue")));
 
     assertEquals(0, mailbox.getTotalMessagesSent(), "nothing is relayed when the call is refused");
+  }
+
+  private void fillTheQuota() {
+    for (int i = 0; i < 10; i++) {
+      as(USER2)
+          .when()
+          .post("/api/teams/" + team1Slug + "/classifieds/" + adSlug + "/contact")
+          .then()
+          .statusCode(204);
+    }
+  }
+
+  private int retryAfterOfTheRefusal() {
+    String header =
+        as(USER2)
+            .when()
+            .post("/api/teams/" + team1Slug + "/classifieds/" + adSlug + "/contact")
+            .then()
+            .statusCode(429)
+            .body("code", Matchers.equalTo("AD_CONTACT_RATE_LIMITED"))
+            .extract()
+            .header("Retry-After");
+    return Integer.parseInt(header);
+  }
+
+  /** The delay announced is what is left of the window, not the window (docs/LEDGER_*.md WEB-349). */
+  @Test
+  void contact_pastTheQuota_announcesTheWholeWindowWhenTheMessagesAreFresh() {
+    fillTheQuota();
+
+    int retryAfter = retryAfterOfTheRefusal();
+
+    assertTrue(retryAfter <= 3600, "never more than the window: " + retryAfter);
+    assertTrue(retryAfter > 3600 - 120, "the messages were just sent: " + retryAfter);
+  }
+
+  @Test
+  void contact_pastTheQuota_announcesWhatIsLeftOfTheWindow() {
+    fillTheQuota();
+    // created_at is not updatable through the entity: the rows are aged in SQL.
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            entityManager
+                .createNativeQuery(
+                    "update ad_contacts set created_at = created_at - interval '59 minutes'")
+                .executeUpdate());
+
+    int retryAfter = retryAfterOfTheRefusal();
+
+    assertTrue(retryAfter >= 1 && retryAfter <= 60, "a minute at most is left: " + retryAfter);
+  }
+
+  /** A place is free once the oldest message has left the window, and only one. */
+  @Test
+  void contact_pastTheQuota_countsFromTheMessageThatFreesAPlace() {
+    fillTheQuota();
+    // Five messages are 59 minutes old, five are fresh: the oldest of the ten frees the place.
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            entityManager
+                .createNativeQuery(
+                    "update ad_contacts set created_at = created_at - interval '59 minutes'"
+                        + " where id in (select id from ad_contacts order by created_at"
+                        + " limit 5)")
+                .executeUpdate());
+
+    int retryAfter = retryAfterOfTheRefusal();
+
+    assertTrue(retryAfter >= 1 && retryAfter <= 60, "the oldest leaves in a minute: " + retryAfter);
   }
 
   @Test
