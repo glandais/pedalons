@@ -198,6 +198,7 @@ public class BiketeamMigrationService {
 
   @Inject TeamRepository teamRepository;
   @Inject UserTeamRepository userTeamRepository;
+  @Inject PedalonsQueryContext pedalonsContext;
   @Inject PlaceRepository placeRepository;
   @Inject RouteRepository routeRepository;
   @Inject RideRepository rideRepository;
@@ -435,11 +436,15 @@ public class BiketeamMigrationService {
       if (ut.getRole() != role) {
         ut.setRole(role);
         userTeamRepository.persist(ut);
+        pedalonsContext.invalidateTeamRoles();
       }
       return;
     }
     UserTeam ut = new UserTeam(user, user, team, role);
     userTeamRepository.persist(ut);
+    // The acting user's role, which every @CheckAccess of the import reads from the request's
+    // memo (docs/LEDGER_*.md API-177).
+    pedalonsContext.invalidateTeamRoles();
   }
 
   // ─── Team description ─────────────────────────────────────────────────────

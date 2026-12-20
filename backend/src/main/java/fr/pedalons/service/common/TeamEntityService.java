@@ -49,8 +49,9 @@ public abstract class TeamEntityService<
   protected abstract D toDto(T entity);
 
   /**
-   * The caller's rights on one entity, for a detail or a write's answer: one query for a logged-in
-   * caller, none for the others (docs/LEDGER_*.md API-176). A detail that also needs the member
+   * The caller's rights on one entity, for a detail or a write's answer: no query of its own once the
+   * access check has read the caller's role, which the request remembers (docs/LEDGER_*.md
+   * API-176, API-177). A detail that also needs the member
    * names resolves {@link MemberNamesVisibility#callerRoles} itself and reuses it for both.
    */
   protected ContentPermissions detailPermissions(TeamEntity entity) {

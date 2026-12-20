@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1040 entrées livrées**, et des 36 entrées encore ouvertes dont une part l'est.
+Index des **1041 entrées livrées**, et des 36 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -717,6 +717,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-180`](ledger/API/API-180.md) Aperçu GPX créé depuis un parcours — 2026-11-12
 - [x] [`API-179`](ledger/API/API-179.md) Dupliquer un parcours — 2026-11-12
 - [x] [`API-178`](ledger/API/API-178.md) Distance et dénivelé d'affichage d'une sortie, calculés par l'API — 2026-11-12
+- [x] [`API-177`](ledger/API/API-177.md) Le rôle de l'appelant dans l'équipe, lu une fois par requête — 2026-12-20
 - [x] [`API-176`](ledger/API/API-176.md) Contenu public d'une équipe privée, par lien, et droits calculés par le backend — 2026-11-11
 - [x] [`API-174`](ledger/API/API-174.md) Recalcul du parc terminé, `RouteDetailsBackfill` retiré — 2026-11-10
 - [x] [`API-173`](ledger/API/API-173.md) La ligne météo d'un voyage dans les listes s'arrête au départ de sa dernière étape — 2026-11-17

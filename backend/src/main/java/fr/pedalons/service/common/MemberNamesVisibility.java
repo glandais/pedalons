@@ -1,7 +1,6 @@
 package fr.pedalons.service.common;
 
 import fr.pedalons.enums.OAuthScope;
-import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.security.CallerSession;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -19,13 +18,13 @@ import java.util.Set;
  * platformAdmin} rule as the comments, the member directory and the dashboard.
  *
  * <p>Costs a page, not a row: an anonymous caller and a platform administrator cost no query, any
- * other caller one {@code findMemberRoles} for the whole page. A list that needs the answer in
+ * other caller at most one {@code findMemberRoles} for the whole page — none for the teams the
+ * request already asked about, {@code PedalonsQueryContext#teamRoles} remembers them
+ * (docs/LEDGER_*.md API-177). A list that needs the answer in
  * several places should compute {@link #teamsWithNames} once and reuse the set.
  */
 @ApplicationScoped
 public class MemberNamesVisibility {
-
-  @Inject UserTeamRepository userTeamRepository;
 
   @Inject PedalonsQueryContext pedalonsContext;
 
@@ -34,7 +33,8 @@ public class MemberNamesVisibility {
   /**
    * Who the caller is to these teams — the one lookup a page makes for its member names and for
    * the permissions block of its entities (docs/LEDGER_*.md API-176): at most one query, none for
-   * an anonymous caller or a platform admin. A list computes it once and reuses it.
+   * an anonymous caller or a platform admin, none either for a team whose access check already
+   * read the role (docs/LEDGER_*.md API-177). A list computes it once and reuses it.
    */
   public CallerRoles callerRoles(Collection<Long> teamIds) {
     Long userId = pedalonsContext.getUserIdNullable();
@@ -53,7 +53,9 @@ public class MemberNamesVisibility {
     return new CallerRoles(
         userId,
         false,
-        userTeamRepository.findMemberRoles(userId, pedalonsContext.getDomainId(), teamIds),
+        // The request's memo: no query when the access check already asked
+        // (docs/LEDGER_*.md API-177).
+        pedalonsContext.teamRoles(teamIds),
         scopes);
   }
 
