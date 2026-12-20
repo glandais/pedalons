@@ -20,9 +20,11 @@ Needs the `content` scope to save the post; writing the text needs none.
    - Role names stay as they are: « Administrateur », « Organisateur ».
 3. Keep it short: what, when, where, how far and how steep, which groups, how to sign up (« Je participe »).
    Quote figures exactly as the tools gave them.
+   End with the ride's or trip's `webUrl` (given by `get_ride` and `get_trip`) so that readers can open it.
 4. Show the text to the person and ask for agreement.
 5. Save it with `create_post` and `status=DRAFT` (the body is `media.markdown`). A draft warns nobody. Publishing
-   (`update_post` with the whole post read by `get_post`, or the status) happens only when the person asks.
+   (`update_post` with name, `media.markdown`, dateTime, status and visibility read by `get_post`, keeping every line `::asset{id="..."}` of the
+   markdown, which is a picture, or the status) happens only when the person asks.
 
 Rules
 

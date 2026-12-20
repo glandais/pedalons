@@ -8,7 +8,9 @@ description: Plan a team ride in Pedalons - start from a ride template or a rece
 Needs the `content` scope. A call may open the browser to ask the person for it. If it answers that
 the scope is missing, tell them to sign in again with `npx @glandais/pedalons-mcp login --scope content` (or to reconnect the server, over HTTP).
 
-1. Find the team with `list_teams`. Never guess a `teamSlug`; if the person belongs to several teams, ask which.
+1. Find the team with `list_teams`: it lists public teams the person has not joined too, so use `minRole=MEMBER`
+   (or the `role` field, absent without membership) to keep their own. Never guess a `teamSlug`; if the person
+   belongs to several teams, ask which.
 2. Pick a starting point. Prefer a ride template: `list_ride_templates`, then `get_ride_template` for its groups and
    times. Otherwise copy a recent ride: `list_team_publications` with `when=PAST`, then `get_ride`.
 3. Ask for what is missing: date and time, name, meeting point and finish (`list_team_places` gives `startPlaceId`
@@ -22,7 +24,7 @@ the scope is missing, tell them to sign in again with `npx @glandais/pedalons-mc
    planner saves, and no tool deletes a route. Agree on every group's route first, then save each one once.
 5. Show the person the plan in a few lines (name, date, each group with its route and distance) and ask for
    agreement before writing.
-6. Save it with `create_ride` and `status=DRAFT`. A draft warns nobody. Read it back with `get_ride`.
+6. Save it with `create_ride` and `status=DRAFT`. A draft warns nobody. Give the person the `webUrl` of the answer.
 7. Publish with `set_ride_status` only when the person explicitly asks for it: the team is then informed.
    To announce it in writing, follow the skill `annoncer-une-sortie`.
 
@@ -30,8 +32,11 @@ Rules
 
 - Never invent a slug, a group id or a place id: take them from the tools above.
 - A group's `leader` is often null. That is normal: show nothing, never replace it by the ride's creator.
-- To change an existing ride: `get_ride`, change only what was asked, then `update_ride` with the whole ride and
-  the `version` read as `expectedVersion`. A group left out of the body is removed with its participants.
+- To change an existing ride: `get_ride`, then `update_ride` with name, media (`markdown` only), dateTime, status,
+  visibility, ALL the groups with their `id`, and the `version` read as `expectedVersion`. What you leave out of a
+  field stays as it is (places, leaders, routes, files); `null` clears it. A group left out of the body is removed
+  with its participants. Dates go as wall times without Z (2026-12-27T09:00:00), in the ride's `timezone`.
+  A line `::asset{id="..."}` in the markdown is a picture: copy it unchanged, removing it deletes the picture.
   On a version conflict, read the ride again and redo the change.
 - Cancelling (`set_ride_status` to `CANCELLED`) warns everybody who signed up: do it only on an explicit request.
 - Several dates from one template: use the skill `programme-de-sorties`.

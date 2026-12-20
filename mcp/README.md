@@ -81,6 +81,13 @@ npx @glandais/pedalons-mcp login --scope participate
   a team.
 - By editing a ride or a trip, it can remove one of its groups or stages, with the group's sign-ups. Read what it
   proposes before you accept.
+- When it edits a ride, a trip or a post, what it leaves out stays as it is (places, leader, speed, routes, scheduled
+  publication, attached files); only a group or a stage it leaves out is removed. It never sees the pictures and
+  files themselves: an edit keeps them as long as the markdown still carries each picture's line
+  `::asset{id="..."}`, and a picture whose line it drops is deleted. It cannot attach a new one.
+- Every ride, trip, post, route and team it reads or writes comes with the address of its page on the website.
+- The answers are trimmed to what an assistant needs (no maps, no thumbnails); a page of a list is capped so that it
+  fits, and a very large trip may be too long to read: open it on the website.
 - Publishing or cancelling a ride notifies members of the team. Ask for a draft, read it on Pédalons, then publish.
 - It can save a new route, not edit an existing one. A saved route counts towards the team's monthly limit, if it has
   one.

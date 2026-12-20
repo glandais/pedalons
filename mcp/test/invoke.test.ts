@@ -84,6 +84,7 @@ describe('invokeTool', () => {
       name: 'Sortie du dimanche',
       version: 3,
       groups: [{ id: 'g1', leader: null, routeSlug: 'boucle' }],
+      webUrl: 'http://pedalons.test/equipes/t/sorties/s',
     })
     const call = env.fake.calls.at(-1)!
     expect(call.auth).toMatch(/^Bearer at-/)
@@ -184,6 +185,119 @@ describe('invokeTool', () => {
     const result = await invokeTool(big, {}, { ...ctx, maxResultChars: 1000 })
     expect(result.isError).toBe(true)
     expect(result.text).toContain('over the 1000 limit')
+  })
+
+  it('advises a smaller page only when the tool has a size, else says to open the website', async () => {
+    const huge = { ...tool('get_ride'), path: '/api/big', pathParams: [] }
+    const noSize = await invokeTool(huge, {}, { ...ctx, maxResultChars: 1000 })
+    expect(noSize.text).toContain('too large to read here')
+    expect(noSize.text).toContain('website')
+    expect(noSize.text).not.toMatch(/smaller size|another page/)
+    const list = { ...tool('list_publications'), path: '/api/big' }
+    const sized = await invokeTool(list, {}, { ...ctx, maxResultChars: 1000 })
+    expect(sized.text).toContain('a smaller size')
+    expect(sized.text).not.toContain('website')
+  })
+
+  it('never reports a write that went through as an error when its answer is large', async () => {
+    const huge = {
+      rides: Array.from({ length: 30 }, (_, i) => ({
+        slug: `r${i}`,
+        team: { slug: 't' },
+        pad: 'x'.repeat(100),
+      })),
+    }
+    env.fake.extraRoutes.set('POST /api/teams/t/ride-templates/x/rides', () => Response.json(huge))
+    const create = {
+      ...tool('create_rides_from_template'),
+      path: '/api/teams/t/ride-templates/x/rides',
+    }
+    const result = await invokeTool(create, { teamSlug: 't' }, { ...ctx, maxResultChars: 500 })
+    expect(result.isError).toBe(false)
+    const out = JSON.parse(result.text)
+    expect(out.ok).toBe(true)
+    expect(out.note).toMatch(/Do not repeat/)
+    expect(out.webUrls).toHaveLength(30)
+  })
+
+  describe('a write that reads first', () => {
+    const update = tool('update_ride')
+    const args = {
+      teamSlug: 't',
+      rideSlug: 's',
+      name: 'Dimanche',
+      dateTime: '2026-12-27T09:00:00',
+      status: 'DRAFT',
+      visibility: 'TEAM',
+      media: { markdown: 'x' },
+      groups: [],
+    }
+    const puts: string[] = []
+    const routes = (readStatus = 200) => {
+      puts.length = 0
+      env.fake.extraRoutes.set('GET /api/teams/t/rides/s', () =>
+        readStatus === 200
+          ? Response.json({ version: 9, timezone: 'Europe/Paris', startPlace: { id: 'p1' } })
+          : Response.json({ code: 'NOT_FOUND' }, { status: readStatus })
+      )
+      env.fake.extraRoutes.set('PUT /api/teams/t/rides/s', async (_url, req) => {
+        puts.push(await req.text())
+        return Response.json({ slug: 's', version: 10, team: { slug: 't' } })
+      })
+    }
+
+    it('renews a 401 of the read like the one of the write, then writes with the new token', async () => {
+      routes()
+      env.fake.expireAccessTokens()
+      const result = await invokeTool(update, args, ctx)
+      expect(result.isError).toBe(false)
+      expect(JSON.parse(puts[0]!)).toMatchObject({ startPlaceId: 'p1', expectedVersion: 9 })
+      const auth = env.fake.calls
+        .filter((c) => c.path === '/api/teams/t/rides/s')
+        .map((c) => c.auth)
+      expect(new Set(auth.slice(-2)).size).toBe(1)
+    })
+
+    it('stops on a read that fails, without asking anything of the write', async () => {
+      routes(404)
+      const result = await invokeTool(update, args, ctx)
+      expect(result.isError).toBe(true)
+      expect(result.text).toContain('NOT_FOUND')
+      expect(puts).toHaveLength(0)
+      expect(env.fake.calls.some((c) => c.method === 'PUT')).toBe(false)
+    })
+
+    it('stops on a read that times out or cannot connect', async () => {
+      routes()
+      const result = await invokeTool(update, args, {
+        ...ctx,
+        fetch: async (input, init) => {
+          if (init?.method === 'GET') throw new DOMException('timeout', 'TimeoutError')
+          return env.fake.fetch(input, init)
+        },
+      })
+      expect(result).toEqual({ isError: true, text: 'Pedalons is unreachable, retry later.' })
+      expect(puts).toHaveLength(0)
+    })
+
+    it('refuses a bad argument before asking for a token or reading anything', async () => {
+      routes()
+      let asked = 0
+      const counting = {
+        ...ctx,
+        tokens: {
+          getAccessToken: async () => (asked++, 'x'),
+          refreshAfterUnauthorized: async () => null,
+        },
+      }
+      const before = env.fake.calls.length
+      const bad = await invokeTool(update, { ...args, publishAt: '2026-12-20T08:00:00Z' }, counting)
+      const dots = await invokeTool(update, { ...args, rideSlug: '..' }, counting)
+      expect(bad.isError && dots.isError).toBe(true)
+      expect(bad.text).toContain('wall time')
+      expect(asked).toBe(0)
+      expect(env.fake.calls.length).toBe(before)
+    })
   })
 
   it('answers {"ok":true} on a 204', async () => {

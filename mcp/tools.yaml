@@ -14,21 +14,83 @@ defaults:
     - '**.line'
     - '**.polyline'
     - '**.shape'
+    # What a model never uses: coordinate reference systems, pictures and their sizes, flags of the screens.
+    - '**.crs'
+    - '**.logoUrl'
+    - '**.avatarUrl'
+    - '**.imageUrl'
+    - '**.imageDimensions'
+    - '**.trackExtent'
+    - '**.indexable'
+    - '**.canReport'
+    - '**.team.accessible'
+    - '**.team.enableRoutes'
+    - '**.visibilityEditable'
+    - '**.addMemberAllowed'
+    - '**.enableRoutePlanner'
+    - '**.publicContentAllowed'
+    # A ride's place says nothing more by being a start or an end place; a list of places keeps both flags.
+    - '**.startPlace.startPlace'
+    - '**.startPlace.endPlace'
+    - '**.endPlace.startPlace'
+    - '**.endPlace.endPlace'
+    # Writes complete the files themselves (carry), so a read shows none of them, only the names of the
+    # attachments.
+    - '**.assets.images'
+    - '**.assets.logo'
+    - '**.assets.gpx'
+    - '**.assets.fit'
+    - '**.assets.originalGpx'
+    - '**.assets.thumbnailLight'
+    - '**.assets.thumbnailDark'
+    - '**.attachments[].id'
+    - '**.attachments[].contentType'
+    - '**.attachments[].url'
+    - '**.attachments[].size'
   timeoutMs: 30000
+# Shortened descriptions shared by the list tools (the contract's are several hundred characters each).
+shared:
+  from: &from
+    description: 'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.'
+  to: &to
+    description: 'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.'
+  updatedSince: &updatedSince
+    description: >
+      Only items written at or after this instant (compared with updatedAt), an instant with Z or an offset:
+      2026-12-14T10:00:00Z, a plain date is refused. Order and pages are unchanged. To follow changes, take the
+      largest updatedAt received minus a few minutes.
+  when: &when
+    description: >
+      UPCOMING: not over yet (end >= now), soonest first. PAST: already over, latest first. Both keep rides and trips
+      only. UPCOMING_FIRST: two sections, UPCOMING then everything else latest first, upcomingTotal counts the first;
+      sortDir ignored. EARLIER: only the second section of UPCOMING_FIRST. Omitted: no filter, newest first.
+  dated: &dated
+    description: 'true keeps only rides and trips (posts left out), also inside UPCOMING_FIRST and EARLIER.'
+  sortDir: &sortDir
+    description: 'ASC is soonest first, DESC newest first (the default). Overrides the order of when, except for UPCOMING_FIRST and EARLIER.'
+  tags: &tags
+    description: "Only items carrying one of these tag ids, comma-separated or repeated. Needs type to be set."
+  template: &template
+    description: 'Only the rides created from this ride template id (RideDto.templateId).'
+
 tools:
   - operationId: listTeams
     name: list_teams
     title: List teams
     description: >
-      Lists the teams the person belongs to (joinable=true keeps the teams that accept join requests). Every other tool
-      needs a teamSlug taken from here.
+      Lists every team the person can see, including public teams they have not joined: role is absent when they are
+      not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams that accept join
+      requests. Every other tool needs a teamSlug taken from here.
     params:
       size: { int: { min: 1, max: 50, default: 20 } }
+    links: [{ at: 'teams[]', route: team }]
+    drop: ['teams[].about', 'teams[].pages', 'teams[].allowedContentVisibilities']
 
   - operationId: getTeam
     name: get_team
     title: Get a team
     description: Returns one team by its slug (name, about, enabled features, member and upcoming counts, the person's role in it).
+    links: [{ at: '', route: team }]
 
   - operationId: getMembers
     name: list_team_members
@@ -44,14 +106,20 @@ tools:
     title: List rides, trips and posts
     description: >
       Lists the rides, trips and posts of every team the person can see. Use when=UPCOMING and participating=true for
-      "what am I riding". Returns a compact view; call get_ride, get_trip or get_post for the detail.
+      "what am I riding". Returns a compact view with a webUrl for each; call get_ride, get_trip or get_post for the
+      detail.
     fixed: { view: COMPACT }
     hidden: [minRole]
     params:
-      from: { description: 'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.' }
-      to: { description: 'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.' }
-      size: { int: { min: 1, max: 50, default: 10 } }
-    drop: ['publications[].topParticipants', 'publications[].groupSummaries']
+      from: *from
+      to: *to
+      when: *when
+      dated: *dated
+      sortDir: *sortDir
+      updatedSince: *updatedSince
+      size: { int: { min: 1, max: 35, default: 10 } }
+    drop: ['publications[].topParticipants', 'publications[].groupSummaries', 'publications[].media']
+    links: [{ at: 'publications[]', by: type, routes: { RIDE: ride, TRIP: trip, POST: post } }]
 
   - operationId: listPublications
     name: list_team_publications
@@ -61,10 +129,17 @@ tools:
       template, withoutRoute=true to find rides with no route yet. Compact view.
     fixed: { view: COMPACT }
     params:
-      from: { description: 'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.' }
-      to: { description: 'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.' }
-      size: { int: { min: 1, max: 50, default: 10 } }
-    drop: ['publications[].topParticipants', 'publications[].groupSummaries']
+      from: *from
+      to: *to
+      when: *when
+      dated: *dated
+      tags: *tags
+      template: *template
+      sortDir: *sortDir
+      updatedSince: *updatedSince
+      size: { int: { min: 1, max: 35, default: 10 } }
+    drop: ['publications[].topParticipants', 'publications[].groupSummaries', 'publications[].media']
+    links: [{ at: 'publications[]', by: type, routes: { RIDE: ride, TRIP: trip, POST: post } }]
 
   - operationId: getRide
     name: get_ride
@@ -72,8 +147,9 @@ tools:
     description: >
       Returns a ride with its groups (time, route slug, distance, elevation, free places, leader). A group's leader is
       null when nobody leads it: that is normal, never replace it by the ride's creator. Use the version field as
-      expectedVersion when updating.
-    drop: ['groupSummaries', 'topParticipants']
+      expectedVersion when updating. The pictures sit in media.markdown as lines `::asset{id="..."}`: an update must keep those lines.
+    drop: ['groupSummaries', 'topParticipants', 'registeredGroup']
+    links: [{ at: '', route: ride }]
 
   - operationId: getRideParticipants
     name: get_ride_participants
@@ -86,13 +162,21 @@ tools:
   - operationId: getTrip
     name: get_trip
     title: Get a trip
-    description: Returns a trip with its stages (in stages[]), their dates, routes and the person's participation.
-    drop: ['topParticipants']
+    description: >
+      Returns a trip with its stages (in stages[]), their dates, a summary of their routes (get_route gives the rest)
+      and the person's participation. Use the version field as expectedVersion when updating. The pictures sit in media.markdown as lines `::asset{id="..."}` (also in each stage): an update must keep those lines.
+    drop: ['topParticipants', 'stages[].permissions']
+    pick:
+      'stages[].route': [slug, name, distance, elevationGain, elevationLoss, surfaceType, start, end]
+    links: [{ at: '', route: trip }]
 
   - operationId: getPost
     name: get_post
     title: Get a post
-    description: Returns a post (title, excerpt, content, author, tags).
+    description: >
+      Returns a post (title, excerpt, content, author, tags). The pictures sit in the content as lines
+      `::asset{id="..."}`: an update must keep those lines.
+    links: [{ at: '', route: post }]
 
   - operationId: listAllRoutes
     name: search_routes
@@ -103,7 +187,10 @@ tools:
     fixed: { view: COMPACT, excludeDeleted: true }
     hidden: [lastUsedExceptRide, minRole]
     params:
+      updatedSince: *updatedSince
       size: { int: { min: 1, max: 50, default: 10 } }
+    drop: ['routes[].media']
+    links: [{ at: 'routes[]', route: route }]
 
   - operationId: listRoutes
     name: search_team_routes
@@ -114,7 +201,10 @@ tools:
     fixed: { view: COMPACT, excludeDeleted: true }
     hidden: [lastUsedExceptRide]
     params:
+      updatedSince: *updatedSince
       size: { int: { min: 1, max: 50, default: 10 } }
+    drop: ['routes[].media']
+    links: [{ at: 'routes[]', route: route }]
 
   - operationId: getRoute
     name: get_route
@@ -123,6 +213,7 @@ tools:
       Returns a route: distance, elevation gain and loss, surface type, waypoints, start and end, and per track the
       climbs. The geometry is left out: use the climbs for the profile.
     drop: ['tracks[].surfaces', 'tracks[].climbs[].parts']
+    links: [{ at: '', route: route }]
 
   - operationId: getRoute
     name: get_route_climbs
@@ -131,6 +222,7 @@ tools:
       Returns only the climbs of a route (tracks[].climbs): start and end distance, length, elevation gain, average
       and maximum grade. Use it to answer "how hard is this route".
     keep: [id, slug, name, distance, elevationGain, elevationLoss, elevationState, 'tracks[].climbs']
+    links: [{ at: '', route: route }]
 
   - operationId: getRideWeather
     name: get_ride_weather
@@ -151,12 +243,19 @@ tools:
   - operationId: listMyParticipations
     name: list_my_participations
     title: List my participations
-    description: Lists the rides and trips the person takes part in; from, to and status narrow the list. Compact view.
+    description: >
+      Lists the rides and trips the person takes part in, oldest first and past ones included: from keeps what starts at
+      or after it, so from=now leaves out a ride or a trip already under way: for what is coming or going on, prefer
+      list_publications with when=UPCOMING and participating=true. to and status narrow the list. Compact view with a
+      webUrl for each.
     fixed: { view: COMPACT }
     params:
-      from: { description: 'Start of the window, an instant with Z or an offset: 2026-12-27T00:00:00Z. A plain date is refused.' }
-      to: { description: 'End of the window, an instant with Z or an offset: 2026-12-28T00:00:00Z. A plain date is refused.' }
-      size: { int: { min: 1, max: 50, default: 10 } }
+      from: *from
+      to: *to
+      updatedSince: *updatedSince
+      size: { int: { min: 1, max: 35, default: 10 } }
+    drop: ['publications[].topParticipants', 'publications[].groupSummaries', 'publications[].registeredGroup.participants', 'publications[].media']
+    links: [{ at: 'publications[]', by: type, routes: { RIDE: ride, TRIP: trip, POST: post } }]
 
   - operationId: getMyProfileSummary
     name: get_my_profile
@@ -264,18 +363,61 @@ tools:
     title: Create a ride
     description: >
       Creates a ride with its groups. Give it status=DRAFT unless the person asked to publish: only a published ride
-      is announced to the team. media is {markdown, assets: {images: [], attachments: []}}. Each group may carry a
-      routeSlug taken from search_team_routes. Read the ride back with get_ride.
+      is announced to the team. media is {markdown}. Each group may carry a routeSlug taken from search_team_routes.
+      dateTime and the groups' time are wall times in the team's zone, without Z or offset (2026-12-27T09:00:00).
+      The answer carries the webUrl of the ride.
     destructive: false
+    params:
+      media: &media { pick: [markdown] }
+    links: [{ at: '', route: ride }]
 
   - operationId: updateRide
     name: update_ride
     title: Update a ride
     description: >
-      Replaces a ride and its groups with the body given: read it with get_ride first, change what the person asked,
-      send everything back, and pass the version read as expectedVersion. A group left out is removed with its
-      participants. Never invent a slug or a group id.
+      Updates a ride and its groups: read it with get_ride first, then send name, media {markdown}, dateTime, status,
+      visibility and ALL the groups, with the id of each group kept (a group without id is a new one). A group left
+      out is removed, with its participants. What a field leaves out stays as it is (places, leader, speed, route,
+      time of a group, publishAt, attached files); null clears it. dateTime, time and publishAt are wall times in the
+      ride's timezone, without Z or offset (2026-12-27T09:00:00): get_ride returns UTC instants, convert them. A line
+      `::asset{id="..."}` in media.markdown is a picture: copy it unchanged, because removing it deletes the picture
+      for good. Pass the version read as expectedVersion. Never invent a slug or an id.
     destructive: true
+    params:
+      media: *media
+    carry:
+      read: getRide
+      fields:
+        startPlaceId: startPlace.id
+        endPlaceId: endPlace.id
+        publishAt: { from: publishAt, wallTime: true, onlyWhen: { status: DRAFT } }
+        expectedVersion:
+          from: version
+          clear: false
+          description: >
+            The version field of get_ride, to refuse the save if somebody changed the ride since. Omitted: the
+            version the server has just read is used, so no conflict is detected.
+        media.assets: media.assets
+      lists:
+        groups:
+          fields:
+            leaderId:
+              from: leader.id
+              description: >
+                ID (TSID) of the member who leads the group (list_team_members). Ignored when the team has no
+                capitaines.
+            maxParticipants: maxParticipants
+            averageSpeed: averageSpeed
+            practice:
+              from: practice
+              description: 'What the group rides: ROAD, GRAVEL or MTB.'
+            routeSlug: routeSlug
+            time:
+              from: time
+              description: >
+                When the group leaves, a wall time without Z or offset (09:00:00). null: the group leaves with the
+                ride.
+    links: [{ at: '', route: ride }]
 
   - operationId: changeRideStatus
     name: set_ride_status
@@ -284,6 +426,8 @@ tools:
       Sets the status of a ride (DRAFT, PUBLISHED, CANCELLED...). Publishing announces the ride to the team, and
       cancelling warns the people who signed up: do either only when the person said so explicitly.
     destructive: true
+    drop: ['groupSummaries', 'topParticipants', 'registeredGroup']
+    links: [{ at: '', route: ride }]
 
   - operationId: createRidesFromTemplate
     name: create_rides_from_template
@@ -292,38 +436,99 @@ tools:
       Creates one draft ride per date (dateTimes) from a ride template. Drafts are not announced: nobody is warned
       until the person publishes them.
     destructive: false
+    # Up to 26 rides come back: only what says which ones exist (get_ride gives the rest).
+    keep: ['rides[].id', 'rides[].slug', 'rides[].name', 'rides[].dateTime', 'rides[].timezone', 'rides[].status', 'rides[].version']
+    links: [{ at: 'rides[]', route: ride }]
 
   - operationId: createTrip
     name: create_trip
     title: Create a trip
     description: >
-      Creates a trip with its stages. Give it status=DRAFT unless the person asked to publish. media is {markdown,
-      assets: {images: [], attachments: []}}. Read it back with get_trip.
+      Creates a trip with its stages. Give it status=DRAFT unless the person asked to publish. media is {markdown},
+      for the trip and for each stage. dateTime of the trip and of each stage are wall times without Z or offset
+      (2026-07-12T08:00:00): a stage's is read in the zone of its start place, else of its route, else of the
+      previous stage, else of the team (so a stage abroad gets its own zone); the trip leaves with its earliest
+      stage. The answer carries the webUrl of the trip.
     destructive: false
+    params:
+      media: &media { pick: [markdown] }
+      stages: &stages { items: { fields: { media: { pick: [markdown] } } } }
+    drop: ['topParticipants', 'stages[].permissions']
+    pick:
+      'stages[].route': [slug, name, distance, elevationGain, elevationLoss, surfaceType, start, end]
+    links: [{ at: '', route: trip }]
 
   - operationId: updateTrip
     name: update_trip
     title: Update a trip
     description: >
-      Replaces a trip and its stages with the body given: read it with get_trip first, change what the person asked,
-      send everything back, and pass the version read as expectedVersion. A stage left out is removed.
+      Updates a trip and its stages: read it with get_trip first, then send name, media {markdown}, dateTime, status,
+      visibility and ALL the stages (name, dateTime, media {markdown}), with the id of each stage kept (a stage
+      without id is a new one). A stage left out is removed, with its participants. What a field leaves out stays as
+      it is (the trip's route, publishAt, the places, speed and route of a stage, attached files); null clears it.
+      Wall times have no Z or offset (2026-07-12T08:00:00) and get_trip returns UTC instants, so convert them: a
+      stage's dateTime in the timezone of that stage (stages[].timezone, which may differ from the trip's: a trip
+      can cross zones), publishAt in the trip's timezone. A line `::asset{id="..."}` in a media.markdown is a
+      picture: copy it unchanged, because removing it deletes the picture for good. Pass the version read as
+      expectedVersion. Never invent a slug or an id.
     destructive: true
+    params:
+      media: *media
+      stages: *stages
+    carry:
+      read: getTrip
+      fields:
+        routeSlug: routeSlug
+        publishAt: { from: publishAt, wallTime: true, onlyWhen: { status: DRAFT } }
+        expectedVersion:
+          from: version
+          clear: false
+          description: >
+            The version field of get_trip, to refuse the save if somebody changed the trip since. Omitted: the
+            version the server has just read is used, so no conflict is detected.
+        media.assets: media.assets
+      lists:
+        stages:
+          fields:
+            startPlaceId: startPlace.id
+            endPlaceId: endPlace.id
+            averageSpeed: averageSpeed
+            routeSlug: route.slug
+            media.assets: media.assets
+    drop: ['topParticipants', 'stages[].permissions']
+    pick:
+      'stages[].route': [slug, name, distance, elevationGain, elevationLoss, surfaceType, start, end]
+    links: [{ at: '', route: trip }]
 
   - operationId: createPost
     name: create_post
     title: Create a post
     description: >
-      Creates a post. Give it status=DRAFT unless the person asked to publish. media is {markdown, assets: {images:
-      [], attachments: []}}. Write French copy that is gender-neutral for a French-speaking team.
+      Creates a post. Give it status=DRAFT unless the person asked to publish. media is {markdown}. Write French copy
+      that is gender-neutral for a French-speaking team. The answer carries the webUrl of the post.
     destructive: false
+    params:
+      media: *media
+    links: [{ at: '', route: post }]
 
   - operationId: updatePost
     name: update_post
     title: Update a post
     description: >
-      Replaces a post with the body given: read it with get_post first, change what the person asked and send
-      everything back.
+      Updates a post: read it with get_post first, then send name, media {markdown}, dateTime, status and visibility.
+      What a field leaves out stays as it is (publishAt, attached files); null clears it. dateTime and publishAt are
+      wall times in the team's timezone, without Z or offset (2026-12-20T09:00:00): get_post returns UTC instants,
+      convert them. A line `::asset{id="..."}` in media.markdown is a picture: copy it unchanged, because removing it
+      deletes the picture for good.
     destructive: true
+    params:
+      media: *media
+    carry:
+      read: getPost
+      fields:
+        publishAt: { from: publishAt, wallTime: true, onlyWhen: { status: DRAFT } }
+        media.assets: media.assets
+    links: [{ at: '', route: post }]
 
   - operationId: generateRoutes
     name: generate_routes
@@ -372,6 +577,7 @@ tools:
     idempotent: false
     timeoutMs: 90000
     keep: [id, slug, name, distance, elevationGain, elevationLoss, surfaceType, visibility]
+    links: [{ at: '', route: route }]
 
   - operationId: saveRetouchedRoute
     name: save_retouched_route
@@ -389,3 +595,4 @@ tools:
     idempotent: false
     timeoutMs: 90000
     keep: [id, slug, name, distance, elevationGain, elevationLoss, surfaceType, visibility, derivedFrom]
+    links: [{ at: '', route: route }]

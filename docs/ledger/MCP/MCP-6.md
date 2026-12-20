@@ -4,21 +4,27 @@ title: "Outils MCP existants : lectures trop lourdes, modification qui efface, d
 status: open
 size: "M"
 group: "Serveur MCP (plan du 2026-12-20)"
-kind: code
-priority: P1
+kind: recette
+recette: prod:todo
+priority: P2
 verified: 2026-12-20
 ---
 
+## Livré
+
+`MCP-6` Audit du 2026-12-20 (41 outils comparés au site et à l'app, dix lectures essayées en production), sept défauts corrigés le jour même dans `mcp/`, sans changement de contrat.
+
+- **Modification qui n'efface plus** (`carry` de `tools.yaml`, `src/tools/carry.ts`). `update_ride`, `update_trip` et `update_post` relisent le contenu avant d'écrire et complètent ce que l'appel omet : lieux, capitaine, vitesse, pratique, places, parcours, heure d'un groupe, `publishAt` d'un brouillon (converti dans le fuseau du contenu), version, fichiers joints. Omis veut dire inchangé, `null` veut dire effacé. Une relecture qui échoue arrête l'écriture. Avant, la lecture rendait `startPlace.id`, l'écriture attendait `startPlaceId`, et un oubli vidait le lieu.
+- **`media.assets` sort des schémas d'entrée et des lectures** : le serveur le reporte lui-même. Les schémas et descriptions passent de 159 844 à 61 647 caractères.
+- **Lectures allégées** (`defaults.drop`, `pick`) : `get_trip` de 43 étapes passe de 215 938 à environ 40 000 caractères, sous la limite de 60 000. Listes de publications : 35 lignes au plus, une page tient toujours.
+- **Lien `webUrl`** sur chaque sortie, voyage, publication, parcours et équipe (`links`, chemins français lus dans `contracts/routes.yaml`), toujours sur l'adresse publique, jamais sur `PEDALONS_API_URL`.
+- **Descriptions** : `list_teams` dit qu'il rend aussi des équipes publiques non rejointes ; `list_my_participations` dit qu'il commence par les plus anciennes ; chaque étape d'un voyage a son propre fuseau ; `::asset{id="..."}` dans le texte est une photo, et la retirer la supprime. Les six skills suivent.
+- **Réponse trop longue** : `size` n'est conseillé que si l'outil l'a ; une écriture réussie dont la réponse dépasse la limite le dit au lieu de passer pour un échec, qui ferait recommencer.
+
+Tests : `carry.test.ts`, `links.test.ts`, `schema.test.ts`, `write.test.ts`, `invoke.test.ts`, `generateTools.test.ts`.
+
+**À ne pas défaire** : `media.assets` ne s'élague des lectures que parce que `carry` le reporte (remplace la règle de `MCP-3`) ; une écriture réussie ne se rend jamais en erreur.
+
 ## Reste à faire
 
-`MCP-6` Audit du 2026-12-20 (41 outils comparés au site et à l'app, dix lectures essayées en production). Sept défauts :
-
-1. `get_trip` refuse un long voyage : 215 938 caractères pour 43 étapes, la limite est de 60 000 (`MCP_MAX_RESULT_CHARS`) ; des voyages de 10 à 19 étapes dépassent aussi. Le message conseille `size`, que l'outil n'a pas.
-2. `update_ride` et `update_trip` effacent ce que l'assistant omet : la lecture rend `startPlace.id`, l'écriture attend `startPlaceId`. Lieu vidé, inscrits prévenus. Même piège pour l'arrivée, `leaderId`, `publishAt`.
-3. `list_teams` dit « les équipes de la personne » et rend aussi les équipes publiques.
-4. `list_my_participations` commence par les plus anciennes ; la skill `ma-semaine` ne donne pas de `from`.
-5. Les listes portent les vignettes, `crs`, logos et permissions inutiles ; `list_publications` accepte `size=50` et refuse sa réponse (121 624 caractères).
-6. Les schémas d'entrée pèsent 160 000 caractères, dont 72 % pour les six outils `create_*` / `update_*` (détail de `media.assets`).
-7. Aucune réponse ne porte l'adresse de la page sur le site.
-
-**Conception.** Sur une modification, le serveur relit le contenu (`carry` dans `mcp/tools.yaml`) et complète ce que l'appel omet : les fichiers joints, les lieux, le capitaine, la vitesse, le parcours, l'heure d'un groupe, la publication programmée, la version. Omis veut dire inchangé, `null` veut dire effacé. `media.assets` sort alors des schémas d'entrée et des lectures.
+Rien n'est publié (paquet `0.1.1`) ni déployé. À constater sur staging puis en production, contre le vrai backend : `update_ride` sans `startPlaceId` garde le lieu, `null` le vide ; une sortie avec photo garde sa photo ; `update_trip` d'un voyage sur deux fuseaux ne déplace pas ses étapes ; les liens `webUrl` s'ouvrent.

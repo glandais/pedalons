@@ -7,7 +7,7 @@ description: Create the same ride on several dates from a Pedalons ride template
 
 Needs the `content` scope.
 
-1. `list_teams` for the `teamSlug`, then `list_ride_templates` and `get_ride_template`: show the person the
+1. `list_teams` for the `teamSlug` (`minRole=MEMBER` keeps the person's own teams), then `list_ride_templates` and `get_ride_template`: show the person the
    template's groups and times and check it is the right one.
 2. Agree the list of dates and the start time of each. Check them against the calendar the person gave you: weekday
    and year matter, and do not invent a date.
@@ -16,8 +16,10 @@ Needs the `content` scope.
 4. Read the result with `list_team_publications` (`when=UPCOMING`, `withoutRoute=true` shows what still lacks a route)
    and `get_ride` for one ride. Present a table of dates by groups: each cell is the route, or empty.
 5. Fill the empty cells one by one: find a route with `search_team_routes` (see the skill `trouver-un-parcours`, which also saves a generated route), then
-   `get_ride` and `update_ride` with the whole ride, the route slug on the group and the `version` read as
-   `expectedVersion`. Several cells of the same ride are one `update_ride`.
+   `get_ride`, then `update_ride` with name, media (`markdown` only, keeping every line `::asset{id="..."}`),
+   `dateTime` as a wall time without Z in the ride's `timezone` (get_ride gives a UTC instant: convert it), status,
+   visibility, ALL the groups with their `id`, the `routeSlug` on the group to fill, and the `version` read as
+   `expectedVersion`. The rest stays as it is. Several cells of the same ride are one `update_ride`.
 6. Publish a ride with `set_ride_status` only when the person asks for it, ride by ride or all at once as they say.
 
 Rules

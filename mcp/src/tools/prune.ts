@@ -78,10 +78,44 @@ export function project<T extends Json>(value: T, paths: readonly string[]): Jso
   return walk(value, root)
 }
 
+function pickAt(node: Json, segments: Segment[], keys: readonly string[]): void {
+  if (segments.length === 0 || node === null || typeof node !== 'object') return
+  if (Array.isArray(node)) {
+    for (const item of node) pickAt(item, segments, keys)
+    return
+  }
+  const [head, ...rest] = segments as [Segment, ...Segment[]]
+  const obj = node as Obj
+  if (!(head.key in obj)) return
+  if (rest.length > 0) return pickAt(obj[head.key], rest, keys)
+  const trim = (target: Json): void => {
+    if (Array.isArray(target)) return target.forEach(trim)
+    if (!isObj(target)) return
+    for (const key of Object.keys(target)) if (!keys.includes(key)) delete target[key]
+  }
+  trim(obj[head.key])
+}
+
+/** Narrows the object (or each object of the array) at `path` to the listed keys. */
+export function pick<T extends Json>(
+  value: T,
+  picks: Readonly<Record<string, readonly string[]>>
+): T {
+  const copy = structuredClone(value)
+  for (const [path, keys] of Object.entries(picks)) pickAt(copy, parse(path), keys)
+  return copy
+}
+
 export function shape(
   value: Json,
-  response: { drop: readonly string[]; keep: readonly string[] | null }
+  response: {
+    drop: readonly string[]
+    keep: readonly string[] | null
+    pick?: Readonly<Record<string, readonly string[]>>
+  }
 ): Json {
   const kept = response.keep ? project(value, response.keep) : value
-  return drop(kept, response.drop)
+  const picked =
+    response.pick && Object.keys(response.pick).length ? pick(kept, response.pick) : kept
+  return drop(picked, response.drop)
 }

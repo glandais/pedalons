@@ -130,6 +130,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
       skills,
       invoke: {
         baseUrl: config.url,
+        publicUrl: config.url,
         tokens,
         fetch: config.fetch,
         maxResultChars: config.maxResultChars,

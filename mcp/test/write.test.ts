@@ -10,7 +10,7 @@ import { RESOURCE, makeKey, mint } from './fake/keys.js'
 const WRITES = TOOLS.filter((t) => t.scope !== 'read')
 const tool = (name: string) => TOOLS.find((t) => t.name === name)!
 
-async function setup() {
+async function setup(overrides: { apiUrl?: string } = {}) {
   const env = await makeEnv()
   const key = await makeKey('k1')
   env.fake.extraRoutes.set('GET /api/oauth/jwks', () => Response.json({ keys: [key.jwk] }))
@@ -28,7 +28,7 @@ async function setup() {
     host: '127.0.0.1',
     corsOrigins: '*' as const,
     maxBodyBytes: 1_048_576,
-    apiUrl: env.config.url,
+    apiUrl: overrides.apiUrl ?? env.config.url,
     challengeScope: 'read' as const,
   }
   const verifier = new TokenVerifier({
@@ -157,27 +157,96 @@ describe('the write tools', () => {
     await client.close()
   })
 
+  const assets = {
+    logo: { id: 'a0', fileName: 'logo.png', contentType: 'image/png', url: 'u0' },
+    images: [{ id: 'a1', fileName: 'i.jpg', contentType: 'image/jpeg', url: 'u1' }],
+    attachments: [{ id: 'a2', fileName: 'f.pdf', contentType: 'application/pdf', url: 'u2' }],
+    gpx: { id: 'a3', fileName: 'x.gpx', contentType: 'application/gpx+xml', url: 'u3' },
+    thumbnailLight: { id: 'a4', fileName: 't.webp', contentType: 'image/webp', url: 'u4' },
+  }
+  const full = {
+    ride: {
+      slug: 's',
+      version: 7,
+      timezone: 'Europe/Paris',
+      publishAt: '2026-12-20T08:00:00Z',
+      startPlace: { id: 'p1', name: 'Gare' },
+      endPlace: { id: 'p2', name: 'Port' },
+      media: { markdown: 'x', assets },
+      groups: [
+        {
+          id: 'g1',
+          name: 'A',
+          time: '09:00:00',
+          leader: { id: 'u1', displayName: 'Léa' },
+          maxParticipants: 8,
+          averageSpeed: 25,
+          practice: 'GRAVEL',
+          routeSlug: 'boucle',
+        },
+        { id: 'g2', name: 'B', time: '09:30:00', leader: null, routeSlug: 'plat' },
+      ],
+    },
+    trip: {
+      slug: 's',
+      version: 7,
+      timezone: 'Europe/Paris',
+      routeSlug: 'grand-tour',
+      publishAt: '2026-12-20T08:00:00Z',
+      media: { markdown: 'x', assets },
+      stages: [
+        {
+          id: 'st1',
+          name: 'J1',
+          startPlace: { id: 'p1' },
+          endPlace: { id: 'p2' },
+          averageSpeed: 20,
+          route: { slug: 'etape-1', name: 'E1' },
+          media: { markdown: 'j1', assets: { images: [assets.images[0]], attachments: [] } },
+        },
+      ],
+    },
+    post: {
+      slug: 's',
+      version: 1,
+      timezone: 'Europe/Paris',
+      publishAt: '2026-12-20T08:00:00Z',
+      media: { markdown: 'x', assets },
+    },
+  }
+  const base = {
+    name: 'Dimanche',
+    dateTime: '2026-12-27T09:00:00',
+    status: 'DRAFT',
+    visibility: 'TEAM',
+  }
+
+  async function withStored(kind: 'ride' | 'trip' | 'post', stored: unknown = full[kind]) {
+    const ctx = await setup()
+    const segment = `${kind}s`
+    ctx.env.fake.extraRoutes.set(`GET /api/teams/t/${segment}/s`, () => Response.json(stored))
+    ctx.env.fake.extraRoutes.set(
+      `PUT /api/teams/t/${segment}/s`,
+      ctx.record(() => Response.json({ slug: 's', version: 8 }))
+    )
+    const client = await ctx.connect('openid profile read participate content')
+    const update = (args: Record<string, unknown>) =>
+      client.callTool({
+        name: `update_${kind}`,
+        arguments: { teamSlug: 't', [`${kind}Slug`]: 's', ...args },
+      })
+    const puts = () => ctx.bodies.filter((b) => b.method === 'PUT')
+    return { ...ctx, client, update, puts }
+  }
+
   it.each([
-    ['ride', 'rides', 'rideSlug'],
-    ['trip', 'trips', 'tripSlug'],
-    ['post', 'posts', 'postSlug'],
-  ])(
-    'read then update of a %s sends back the assets read (never erases the logo and images)',
-    async (kind, segment, slugParam) => {
-      const { env, bodies, record, connect } = await setup()
-      const assets = {
-        logo: { id: 'a0', fileName: 'logo.png', contentType: 'image/png', url: 'u0' },
-        images: [{ id: 'a1', fileName: 'i.jpg', contentType: 'image/jpeg', url: 'u1' }],
-        attachments: [{ id: 'a2', fileName: 'f.pdf', contentType: 'application/pdf', url: 'u2' }],
-      }
-      env.fake.extraRoutes.set(`GET /api/teams/t/${segment}/s`, () =>
-        Response.json({ slug: 's', version: 1, media: { markdown: 'x', assets } })
-      )
-      env.fake.extraRoutes.set(
-        `PUT /api/teams/t/${segment}/s`,
-        record(() => Response.json({ slug: 's', version: 2 }))
-      )
-      const client = await connect('openid profile read participate content')
+    ['ride', 'rideSlug', { groups: [{ id: 'g1', name: 'A' }] }],
+    ['trip', 'tripSlug', { stages: [] }],
+    ['post', 'postSlug', {}],
+  ] as const)(
+    'read then update of a %s never shows the files, and still keeps them (the API gives them back)',
+    async (kind, slugParam, extra) => {
+      const { client, update, puts } = await withStored(kind)
       const read = JSON.parse(
         text(
           await client.callTool({
@@ -186,28 +255,194 @@ describe('the write tools', () => {
           })
         )
       )
-      expect(read.media.assets.images.map((i: { id: string }) => i.id)).toEqual(['a1'])
-      const upd = await client.callTool({
-        name: `update_${kind}`,
-        arguments: {
-          teamSlug: 't',
-          [slugParam]: 's',
-          name: 'Dimanche',
-          dateTime: '2026-12-27T09:00:00',
-          status: 'DRAFT',
-          visibility: 'TEAM',
-          ...(kind === 'ride' ? { groups: [{ name: 'A', time: '09:00:00' }] } : {}),
-          ...(kind === 'trip' ? { stages: [] } : {}),
-          media: read.media,
-          expectedVersion: read.version,
-        },
+      // The read keeps the name of an attachment and nothing else of the files.
+      expect(read.media.assets).toEqual({ attachments: [{ fileName: 'f.pdf' }] })
+      const result = await update({
+        ...base,
+        ...extra,
+        media: read.media,
+        expectedVersion: read.version,
       })
-      expect(upd.isError).toBeFalsy()
-      const sent = bodies.find((b) => b.method === 'PUT')!.body as { media: { assets: unknown } }
-      expect(sent.media.assets).toEqual(assets)
+      expect(result.isError).toBeFalsy()
+      // What the model could not see is what the API sent, to the byte.
+      expect((puts()[0]!.body as { media: { assets: unknown } }).media.assets).toEqual(assets)
       await client.close()
     }
   )
+
+  it('completes what an update of a ride leaves out, group by group', async () => {
+    const { client, update, puts } = await withStored('ride')
+    const result = await update({
+      ...base,
+      media: { markdown: 'y' },
+      groups: [
+        { id: 'g1', name: 'A' },
+        { id: 'g2', name: 'B', routeSlug: 'autre' },
+        { name: 'Nouveau' },
+      ],
+    })
+    expect(result.isError).toBeFalsy()
+    expect(puts()).toHaveLength(1)
+    const body = puts()[0]!.body as Record<string, any>
+    expect(body).toMatchObject({
+      startPlaceId: 'p1',
+      endPlaceId: 'p2',
+      expectedVersion: 7,
+      // The read says 08:00Z, the API reads wall times: 09:00 in Paris, in December.
+      publishAt: '2026-12-20T09:00:00',
+      media: { markdown: 'y', assets },
+    })
+    expect(body.groups[0]).toEqual({
+      id: 'g1',
+      name: 'A',
+      leaderId: 'u1',
+      maxParticipants: 8,
+      averageSpeed: 25,
+      practice: 'GRAVEL',
+      routeSlug: 'boucle',
+      time: '09:00:00',
+    })
+    // A field sent is never touched, a null leader read is left out.
+    expect(body.groups[1]).toEqual({ id: 'g2', name: 'B', routeSlug: 'autre', time: '09:30:00' })
+    // A new group has no id: nothing is carried.
+    expect(body.groups[2]).toEqual({ name: 'Nouveau' })
+    expect(body).not.toHaveProperty('teamSlug')
+    await client.close()
+  })
+
+  it('sends null as null: it clears, and what is sent is never touched', async () => {
+    const { client, update, puts } = await withStored('ride')
+    await update({
+      ...base,
+      media: { markdown: 'y' },
+      startPlaceId: null,
+      publishAt: null,
+      endPlaceId: 'p9',
+      expectedVersion: 3,
+      groups: [{ id: 'g1', name: 'A', leaderId: null, averageSpeed: 30, time: null }],
+    })
+    const body = puts()[0]!.body as Record<string, any>
+    expect(body.startPlaceId).toBeNull()
+    expect(body.publishAt).toBeNull()
+    expect(body.endPlaceId).toBe('p9')
+    expect(body.expectedVersion).toBe(3)
+    expect(body.groups[0]).toMatchObject({
+      leaderId: null,
+      averageSpeed: 30,
+      routeSlug: 'boucle',
+      time: null,
+    })
+    await client.close()
+  })
+
+  it('carries publishAt only while the ride is a draft', async () => {
+    const { client, update, puts } = await withStored('ride')
+    await update({ ...base, status: 'PUBLISHED', media: { markdown: 'y' }, groups: [] })
+    expect(puts()[0]!.body).not.toHaveProperty('publishAt')
+    await client.close()
+  })
+
+  it('completes the stages of a trip by id and gives a new stage empty files', async () => {
+    const { client, update, puts } = await withStored('trip')
+    const result = await update({
+      ...base,
+      media: { markdown: 'y' },
+      stages: [
+        { id: 'st1', name: 'J1', dateTime: '2026-12-27T09:00:00', media: { markdown: 'j1' } },
+        { name: 'J2', dateTime: '2026-12-28T09:00:00', media: { markdown: 'j2' } },
+      ],
+    })
+    expect(result.isError).toBeFalsy()
+    const body = puts()[0]!.body as Record<string, any>
+    expect(body).toMatchObject({
+      routeSlug: 'grand-tour',
+      expectedVersion: 7,
+      publishAt: '2026-12-20T09:00:00',
+      media: { assets },
+    })
+    expect(body.stages[0]).toEqual({
+      id: 'st1',
+      name: 'J1',
+      dateTime: '2026-12-27T09:00:00',
+      startPlaceId: 'p1',
+      endPlaceId: 'p2',
+      averageSpeed: 20,
+      routeSlug: 'etape-1',
+      media: { markdown: 'j1', assets: { images: [assets.images[0]], attachments: [] } },
+    })
+    expect(body.stages[1]).toEqual({
+      name: 'J2',
+      dateTime: '2026-12-28T09:00:00',
+      media: { markdown: 'j2', assets: { images: [], attachments: [] } },
+    })
+    await client.close()
+  })
+
+  it('does not send the write when the read fails, and says why', async () => {
+    for (const [status, expected] of [
+      [404, 'NOT_FOUND'],
+      [403, 'FORBIDDEN'],
+      [500, 'unreachable'],
+    ] as const) {
+      const { env, client, update, puts } = await withStored('ride')
+      env.fake.extraRoutes.set('GET /api/teams/t/rides/s', () =>
+        status === 500
+          ? new Response('boom', { status })
+          : Response.json({ code: expected }, { status })
+      )
+      const result = await update({ ...base, media: { markdown: 'y' }, groups: [] })
+      expect(result.isError).toBe(true)
+      expect(text(result)).toContain(expected)
+      expect(puts()).toHaveLength(0)
+      await client.close()
+    }
+  })
+
+  it('strips what a client sends under media and in a stage, and gives empty files to a creation', async () => {
+    const { env, bodies, record, connect } = await setup()
+    env.fake.extraRoutes.set(
+      'POST /api/teams/t/rides',
+      record(() => Response.json({ slug: 's', version: 1, team: { slug: 't' } }, { status: 201 }))
+    )
+    const client = await connect('openid profile read participate content')
+    const result = await client.callTool({
+      name: 'create_ride',
+      arguments: {
+        teamSlug: 't',
+        ...base,
+        media: { markdown: 'x', assets: { images: [{ id: 'evil' }], attachments: [] } },
+        groups: [{ name: 'A' }],
+      },
+    })
+    expect(result.isError).toBeFalsy()
+    expect((bodies[0]!.body as any).media).toEqual({
+      markdown: 'x',
+      assets: { images: [], attachments: [] },
+    })
+    await client.close()
+  })
+
+  it('puts the address of the public website on the answers, not the internal one', async () => {
+    const { env, record, connect } = await setup({ apiUrl: 'http://backend.internal:8080' })
+    env.fake.extraRoutes.set(
+      'POST /api/teams/t/rides',
+      record(() =>
+        Response.json(
+          { slug: 'sortie du dimanche', version: 1, team: { slug: 't' } },
+          { status: 201 }
+        )
+      )
+    )
+    const client = await connect('openid profile read participate content')
+    const result = await client.callTool({
+      name: 'create_ride',
+      arguments: { teamSlug: 't', ...base, media: { markdown: 'x' }, groups: [{ name: 'A' }] },
+    })
+    const webUrl = JSON.parse(text(result)).webUrl as string
+    expect(webUrl).toBe('http://pedalons.test/equipes/t/sorties/sortie%20du%20dimanche')
+    expect(webUrl).not.toContain('backend.internal')
+    await client.close()
+  })
 
   it('joins and leaves a group, with an empty body and a 204', async () => {
     const { env, bodies, record, connect } = await setup()
@@ -319,6 +554,7 @@ describe('the write tools', () => {
       slug: 'boucle',
       name: 'Boucle',
       distance: 50_000,
+      webUrl: 'http://pedalons.test/equipes/t/parcours/boucle',
     })
     await client.close()
   })

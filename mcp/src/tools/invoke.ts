@@ -1,6 +1,8 @@
 import { VERSION } from '../version.js'
 import type { Logger } from '../log.js'
 import { describeFailure, readFailure } from './errors.js'
+import { applyCarry } from './carry.js'
+import { addLinks } from './links.js'
 import { shape } from './prune.js'
 import type { ToolDefinition, ToolScope } from './types.js'
 
@@ -13,7 +15,10 @@ export interface TokenProvider {
 }
 
 export interface InvokeContext {
+  /** Where the API is reached: the internal address when the server runs beside it. */
   baseUrl: string
+  /** The public website, for the webUrl of the answers; never the internal address. Default: baseUrl. */
+  publicUrl?: string
   tokens: TokenProvider
   fetch: typeof fetch
   maxResultChars: number
@@ -44,16 +49,17 @@ export function encodePathValue(name: string, value: unknown): string {
 const INSTANT_PARAMS = new Set(['from', 'to', 'updatedSince'])
 const HAS_INSTANT = /T\d{2}:\d{2}.*(Z|[+-]\d{2}:\d{2})$/i
 
+function expandPath(template: string, values: Record<string, unknown>): string {
+  return template.replace(/\{(\w+)\}/g, (_, name: string) => encodePathValue(name, values[name]))
+}
+
 export function buildUrl(
   tool: ToolDefinition,
   args: Record<string, unknown>,
   baseUrl: string
 ): URL {
   const values = { ...args, ...tool.fixed }
-  const path = tool.path.replace(/\{(\w+)\}/g, (_, name: string) =>
-    encodePathValue(name, values[name])
-  )
-  const url = new URL(baseUrl + path)
+  const url = new URL(baseUrl + expandPath(tool.path, values))
   for (const name of tool.queryParams) {
     const value = values[name]
     if (value === undefined || value === null) continue
@@ -75,7 +81,35 @@ export function buildBody(tool: ToolDefinition, args: Record<string, unknown>): 
   const body: Record<string, unknown> = {}
   for (const name of tool.bodyParams) if (values[name] !== undefined) body[name] = values[name]
   refuseInstants(body)
+  withAssets(body)
   return JSON.stringify(body)
+}
+
+const NO_ASSETS = () => ({ images: [], attachments: [] })
+
+/**
+ * The API wants `media.assets` on every media object, and the model never writes it: a media with
+ * none (a creation, a new stage) gets empty lists. What a read carried over is already there.
+ * The arguments are copied, never changed: the carry must still see the assets as absent.
+ */
+function withAssets(body: Record<string, unknown>): void {
+  const filled = (media: unknown): unknown => {
+    if (!media || typeof media !== 'object' || Array.isArray(media)) return media
+    const m = media as Record<string, unknown>
+    return m.assets === undefined || m.assets === null ? { ...m, assets: NO_ASSETS() } : media
+  }
+  body.media = filled(body.media)
+  if (body.media === undefined) delete body.media
+  if (Array.isArray(body.stages)) {
+    body.stages = body.stages.map((stage: unknown) =>
+      stage && typeof stage === 'object'
+        ? {
+            ...(stage as Record<string, unknown>),
+            media: filled((stage as Record<string, unknown>).media),
+          }
+        : stage
+    )
+  }
 }
 
 const WALL_TIME_KEYS = new Set(['dateTime', 'endDateTime', 'publishAt', 'dateTimes'])
@@ -104,6 +138,15 @@ function refuseInstants(value: unknown, key?: string): void {
   }
 }
 
+function headersFor(token: string, ctx: InvokeContext): Record<string, string> {
+  return {
+    ...ctx.headers,
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/json',
+    'User-Agent': `pedalons-mcp/${VERSION}`,
+  }
+}
+
 async function send(
   tool: ToolDefinition,
   args: Record<string, unknown>,
@@ -111,12 +154,7 @@ async function send(
   ctx: InvokeContext
 ): Promise<Response> {
   const body = buildBody(tool, args)
-  const headers: Record<string, string> = {
-    ...ctx.headers,
-    Authorization: `Bearer ${token}`,
-    Accept: 'application/json',
-    'User-Agent': `pedalons-mcp/${VERSION}`,
-  }
+  const headers = headersFor(token, ctx)
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   return ctx.fetch(buildUrl(tool, args, ctx.baseUrl), {
     method: tool.method,
@@ -129,7 +167,87 @@ async function send(
   })
 }
 
+/** The GET that says what the write would otherwise erase, with the same token, headers and timeout. */
+async function sendRead(
+  tool: ToolDefinition,
+  args: Record<string, unknown>,
+  token: string,
+  ctx: InvokeContext
+): Promise<Response> {
+  const carry = tool.carry!
+  return ctx.fetch(new URL(ctx.baseUrl + expandPath(carry.path, args)), {
+    method: 'GET',
+    headers: headersFor(token, ctx),
+    redirect: 'error',
+    credentials: 'omit',
+    signal: AbortSignal.timeout(ctx.timeoutMsOverride ?? tool.timeoutMs),
+  })
+}
+
+/** One call, and one more with a renewed token when the first gets a 401. */
+async function withRenewal(
+  make: (token: string) => Promise<Response>,
+  token: string,
+  ctx: InvokeContext
+): Promise<{ response: Response; token: string }> {
+  let response = await make(token)
+  if (response.status === 401) {
+    const renewed = await ctx.tokens.refreshAfterUnauthorized()
+    if (renewed) {
+      token = renewed
+      response = await make(token)
+    }
+  }
+  return { response, token }
+}
+
 const fail = (text: string): ToolResult => ({ isError: true, text })
+
+async function refused(tool: ToolDefinition, response: Response, ctx: InvokeContext) {
+  const failure = await readFailure(response)
+  ctx.log?.info('upstream-refused', {
+    tool: tool.name,
+    status: failure.status,
+    errorCode: failure.code,
+  })
+  return fail(describeFailure(failure, ctx.mode))
+}
+
+async function readJson(response: Response): Promise<unknown | undefined> {
+  try {
+    const raw = await response.text()
+    return raw === '' ? { ok: true } : JSON.parse(raw)
+  } catch {
+    return undefined
+  }
+}
+
+function collectWebUrls(value: unknown, into: string[]): void {
+  if (into.length >= 100) return
+  if (Array.isArray(value)) for (const item of value) collectWebUrls(item, into)
+  else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      if (key === 'webUrl' && typeof child === 'string') into.push(child)
+      else collectWebUrls(child, into)
+    }
+  }
+}
+
+/** The answer of a write that is too large to show: the write is done, say so and give the pages. */
+function writtenButLarge(length: number, shaped: unknown, ctx: InvokeContext): ToolResult {
+  const webUrls: string[] = []
+  collectWebUrls(shaped, webUrls)
+  return {
+    isError: false,
+    text: JSON.stringify({
+      ok: true,
+      note:
+        `The change was made: the answer (${length} characters, over the ${ctx.maxResultChars} limit) is not shown. ` +
+        'Do not repeat the call. Read the result with the get_ tool if you need it.',
+      webUrls,
+    }),
+  }
+}
 
 export async function invokeTool(
   tool: ToolDefinition,
@@ -140,6 +258,7 @@ export async function invokeTool(
     // Before the token: asking for one may open the browser, not worth it for a call refused here.
     buildUrl(tool, args, ctx.baseUrl)
     buildBody(tool, args)
+    if (tool.carry) expandPath(tool.carry.path, args)
   } catch (error) {
     if (error instanceof InvalidArgument) return fail(error.message)
     throw error
@@ -150,13 +269,30 @@ export async function invokeTool(
   } catch (error) {
     return fail(error instanceof Error ? error.message : 'Not signed in to Pedalons.')
   }
+  let sent = args
+  if (tool.carry) {
+    // What the call leaves out is not erased: it is read first, and a read that fails stops the write.
+    let current: unknown
+    try {
+      const read = await withRenewal((t) => sendRead(tool, args, t, ctx), token, ctx)
+      token = read.token
+      ctx.log?.debug('upstream-read', { tool: tool.name, status: read.response.status })
+      if (!read.response.ok) return await refused(tool, read.response, ctx)
+      current = await readJson(read.response)
+    } catch (error) {
+      if (error instanceof InvalidArgument) return fail(error.message)
+      ctx.log?.debug('upstream-error', {
+        tool: tool.name,
+        name: error instanceof Error ? error.name : 'unknown',
+      })
+      return fail('Pedalons is unreachable, retry later.')
+    }
+    if (current === undefined) return fail('Pedalons answered with something that is not JSON.')
+    sent = applyCarry(tool.carry, args, current)
+  }
   let response: Response
   try {
-    response = await send(tool, args, token, ctx)
-    if (response.status === 401) {
-      const renewed = await ctx.tokens.refreshAfterUnauthorized()
-      if (renewed) response = await send(tool, args, renewed, ctx)
-    }
+    ;({ response, token } = await withRenewal((t) => send(tool, sent, t, ctx), token, ctx))
   } catch (error) {
     if (error instanceof InvalidArgument) return fail(error.message)
     ctx.log?.debug('upstream-error', {
@@ -166,28 +302,23 @@ export async function invokeTool(
     return fail('Pedalons is unreachable, retry later.')
   }
   ctx.log?.debug('upstream', { tool: tool.name, status: response.status })
-  if (!response.ok) {
-    const failure = await readFailure(response)
-    ctx.log?.info('upstream-refused', {
-      tool: tool.name,
-      status: failure.status,
-      errorCode: failure.code,
-    })
-    return fail(describeFailure(failure, ctx.mode))
-  }
+  if (!response.ok) return await refused(tool, response, ctx)
   if (response.status === 204) return { isError: false, text: '{"ok":true}' }
-  let json: unknown
-  try {
-    const raw = await response.text()
-    json = raw === '' ? { ok: true } : JSON.parse(raw)
-  } catch {
-    return fail('Pedalons answered with something that is not JSON.')
-  }
-  const text = JSON.stringify(shape(json, tool.response))
+  const json = await readJson(response)
+  if (json === undefined) return fail('Pedalons answered with something that is not JSON.')
+  addLinks(tool, json, args, ctx.publicUrl ?? ctx.baseUrl)
+  const shaped = shape(json, tool.response)
+  const text = JSON.stringify(shaped)
   if (text.length > ctx.maxResultChars) {
+    // A write that went through must never read as a failure: a retry would do it twice.
+    if (tool.method !== 'GET') return writtenButLarge(text.length, shaped, ctx)
+    const webUrl = (json as { webUrl?: unknown } | null)?.webUrl
     return fail(
       `The answer is ${text.length} characters, over the ${ctx.maxResultChars} limit. ` +
-        'Ask for less: a smaller size, another page, or narrower filters.'
+        (tool.queryParams.includes('size')
+          ? 'Ask for less: a smaller size, another page, or narrower filters.'
+          : 'It is too large to read here: tell the person to open it on the website' +
+            (typeof webUrl === 'string' ? `: ${webUrl}` : '.'))
     )
   }
   return { isError: false, text }

@@ -7,7 +7,8 @@ description: Prepare a multi-day trip in Pedalons - stages that follow the depar
 
 Needs the `content` scope.
 
-1. `list_teams` for the `teamSlug` (never guess it). Ask for the departure date, the number of stages and the place
+1. `list_teams` for the `teamSlug` (never guess it; `minRole=MEMBER` keeps the person's own teams, public teams
+   they have not joined are listed too). Ask for the departure date, the number of stages and the place
    each night.
 2. For each stage find a route with `search_team_routes` or `search_routes` (see the skill `trouver-un-parcours`),
    and read it with `get_route` and `get_route_climbs`. Stages must follow one another: a stage starts where the
@@ -16,10 +17,15 @@ Needs the `content` scope.
    once the person has chosen, then `get_route` (see the skill `trouver-un-parcours`).
 3. Add up the distance and the elevation gain of all the stages from the figures the tools returned, and show a
    table: stage, date, route, distance, elevation. Say that the sums are yours.
-4. After agreement, `create_trip` with `status=DRAFT`: a draft warns nobody. Read it back with `get_trip`
-   (stages are in `stages[]`).
-5. To change a trip: `get_trip`, change what was asked, `update_trip` with the whole trip and the `version` read as
-   `expectedVersion`. A stage left out of the body is removed.
+4. After agreement, `create_trip` with `status=DRAFT`: a draft warns nobody. The answer carries the `webUrl` of the
+   trip: give it to the person. Stages are in `stages[]` (`get_trip`).
+5. To change a trip: `get_trip`, then `update_trip` with name, media (`markdown` only), dateTime, status,
+   visibility, ALL the stages (with their `id`; a stage without id is new) and the `version` read as
+   `expectedVersion`. What you leave out of a field stays as it is (routes, places, files); `null` clears it. A
+   stage left out of the body is removed. Dates go as wall times without Z (2026-07-12T08:00:00): each stage's
+   `dateTime` in that stage's own `timezone` (`stages[].timezone`, which can differ from the trip's when it crosses
+   zones), `publishAt` in the trip's `timezone`. A line `::asset{id="..."}` in a markdown is a picture: copy it
+   unchanged, removing it deletes the picture.
 6. Publishing is the person's decision: do it only when they explicitly ask.
 
 Rules

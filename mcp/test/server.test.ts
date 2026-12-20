@@ -79,7 +79,7 @@ describe('stdio server', () => {
     expect(Object.keys(list.inputSchema.properties ?? {})).not.toContain('view')
     expect(
       (list.inputSchema.properties as Record<string, { maximum?: number }>).size?.maximum
-    ).toBe(50)
+    ).toBe(35)
   })
 
   it('calls a tool against the fake API, signing in on the fly', async () => {

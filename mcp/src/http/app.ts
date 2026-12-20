@@ -119,6 +119,7 @@ export function createApp(
         skills,
         invoke: {
           baseUrl: config.apiUrl,
+          publicUrl: config.url,
           tokens: {
             getAccessToken: async () => token,
             // A 401 from the API cannot become a 401 of ours (the response is under way): the

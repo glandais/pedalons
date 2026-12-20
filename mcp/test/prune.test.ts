@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { drop, project, shape } from '../src/tools/prune.js'
+import { drop, pick, project, shape } from '../src/tools/prune.js'
 
 const sample = {
   id: 'r',
@@ -43,5 +43,35 @@ describe('prune', () => {
     expect(shape(sample, { keep: ['tracks[].climbs'], drop: ['**.parts'] })).toEqual({
       tracks: [{ climbs: [{ id: 'c', length: 3 }] }],
     })
+  })
+})
+
+describe('pick', () => {
+  const trip = {
+    stages: [
+      { id: 's1', route: { slug: 'a', name: 'A', media: { big: 1 }, team: {} } },
+      { id: 's2' },
+      { id: 's3', route: null },
+    ],
+  }
+
+  it('narrows an object at the end of a path through an array, and ignores the missing ones', () => {
+    expect(pick(trip, { 'stages[].route': ['slug', 'name'] })).toEqual({
+      stages: [
+        { id: 's1', route: { slug: 'a', name: 'A' } },
+        { id: 's2' },
+        { id: 's3', route: null },
+      ],
+    })
+    expect(trip.stages[0]!.route).toHaveProperty('media')
+  })
+
+  it('goes between keep and drop in shape()', () => {
+    const out = shape(trip, {
+      keep: null,
+      pick: { 'stages[].route': ['slug', 'name'] },
+      drop: ['stages[].route.name'],
+    })
+    expect((out as typeof trip).stages[0]!.route).toEqual({ slug: 'a' })
   })
 })

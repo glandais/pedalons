@@ -7,7 +7,7 @@ description: Find a route for a Pedalons team - search the team's routes by dist
 
 Reading routes needs only the `read` scope; the generator tools need `content`.
 
-1. Take the `teamSlug` from `list_teams` (never guess it).
+1. Take the `teamSlug` from `list_teams` (never guess it; public teams the person has not joined are listed too).
 2. Search the team's routes with `search_team_routes`: text, distance and elevation bounds, surface type,
    hilliness, or around a point (`nearLat`, `nearLon`, `nearRadius`). To search every team the person can see, use
    `search_routes`. Results are compact: ask for a small `size` and refine the filters rather than paging far.
