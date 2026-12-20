@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Group, Text, TextInput, ActionIcon, Stack } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconPencil, IconCheck, IconX } from '@tabler/icons-react'
+import { useMediaMatch } from '@/hooks/useResponsive'
 
 interface SlugEditorProps {
   currentSlug: string
@@ -20,6 +21,8 @@ export function SlugEditor({
   disabled = false,
 }: SlugEditorProps) {
   const { t } = useTranslation()
+  // 44 px under a finger, as the planner's buttons; the icons keep their size. docs/LEDGER_*.md WEB-368.
+  const actionSize = useMediaMatch('(pointer: coarse)') ? 44 : 'sm'
   const [isEditing, setIsEditing] = useState(false)
   const [newSlug, setNewSlug] = useState(currentSlug)
   const [isLoading, setIsLoading] = useState(false)
@@ -112,7 +115,7 @@ export function SlugEditor({
           <ActionIcon
             variant="subtle"
             color="gray"
-            size="sm"
+            size={actionSize}
             onClick={handleStartEdit}
             title={t('slug.edit')}
             aria-label={t('slug.edit')}
@@ -147,7 +150,7 @@ export function SlugEditor({
         <ActionIcon
           variant="subtle"
           color="green"
-          size="sm"
+          size={actionSize}
           onClick={handleSave}
           disabled={isLoading}
           title={t('actions.save')}
@@ -158,7 +161,7 @@ export function SlugEditor({
         <ActionIcon
           variant="subtle"
           color="gray"
-          size="sm"
+          size={actionSize}
           onClick={handleCancel}
           disabled={isLoading}
           title={t('actions.cancelAction')}

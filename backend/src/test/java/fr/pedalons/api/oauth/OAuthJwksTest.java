@@ -50,4 +50,25 @@ class OAuthJwksTest extends AbstractResourceTest {
     }
     assertTrue(keys.stream().anyMatch(k -> jwtKeys.signingKid().equals(k.get("kid"))));
   }
+
+  @Test
+  void anAliasServesTheSameKeys() {
+    dataService.createDomainAlias(
+        "club.localhost", domain, team1, "Club Exemple", "http://club.localhost");
+    String onTheDomain =
+        given().when().get("/api/oauth/jwks").then().statusCode(200).extract().asString();
+
+    List<String> kids =
+        given()
+            .header("X-Forwarded-Host", "club.localhost")
+            .when()
+            .get("/api/oauth/jwks")
+            .then()
+            .statusCode(200)
+            .body(equalTo(onTheDomain))
+            .extract()
+            .path("keys.kid");
+
+    assertTrue(kids.contains(jwtKeys.signingKid()));
+  }
 }

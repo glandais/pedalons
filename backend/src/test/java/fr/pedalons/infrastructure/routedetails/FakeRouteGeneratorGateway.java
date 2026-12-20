@@ -418,7 +418,8 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
   /**
    * An edit: {@code resize} lengthens by an out and back in the middle, or shortens by cutting the
    * tip of the farthest point; {@code move_end} keeps the route up to its middle and goes straight
-   * to the point. The proposals differ by the side of the detour. The saved route must be one that
+   * to the point ({@code best}), then once more from the point of the route closest to the finish
+   * ({@code nearest}). The proposals differ by the side of the detour. The saved route must be one that
    * comes back (an out and back) for a shortening to save anything.
    */
   private Exchange edit(Call call, String team) {
@@ -487,6 +488,16 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
         }
         routes.add(route);
       }
+      ObjectNode nearest =
+          moveEndNearest(
+              original, length, point.path("lat").asDouble(), point.path("lon").asDouble());
+      if (nearest != null) {
+        Consumer<ObjectNode> t = editTamper;
+        if (t != null) {
+          t.accept(nearest);
+        }
+        routes.add(nearest);
+      }
     }
     return json(200, response);
   }
@@ -552,7 +563,34 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
 
   private static ObjectNode moveEnd(
       List<double[]> original, double length, double lat, double lon) {
-    int m = original.size() / 2;
+    return moveEndFrom(original, length, lat, lon, original.size() / 2, "best");
+  }
+
+  /**
+   * The {@code nearest} proposal of a {@code move_end}: the route is left at its point closest to
+   * the finish asked (the first one on a tie), wherever that is, so a finish beside the first
+   * kilometres leaves almost nothing of the route (docs/LEDGER_*.md API-257). Null when that point
+   * is the one {@code best} leaves at.
+   */
+  private static @Nullable ObjectNode moveEndNearest(
+      List<double[]> original, double length, double lat, double lon) {
+    int nearest = 0;
+    double least = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < original.size(); i++) {
+      double d = GeoDistance.haversineMeters(original.get(i)[0], original.get(i)[1], lat, lon);
+      if (d < least) {
+        least = d;
+        nearest = i;
+      }
+    }
+    if (nearest == original.size() / 2) {
+      return null;
+    }
+    return moveEndFrom(original, length, lat, lon, nearest, "nearest");
+  }
+
+  private static ObjectNode moveEndFrom(
+      List<double[]> original, double length, double lat, double lon, int m, String variant) {
     List<double[]> out = new ArrayList<>(original.subList(0, m + 1));
     double[] from = original.get(m);
     double leg = GeoDistance.haversineMeters(from[0], from[1], lat, lon);
@@ -565,7 +603,7 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
     for (int i = 1; i <= m; i++) {
       at += step(original, i);
     }
-    return edited(out, "move_end", "best", at, length, leg, m, out.size() - 1, length, 5.0);
+    return edited(out, "move_end", variant, at, length, leg, m, out.size() - 1, length, 5.0);
   }
 
   private static ObjectNode edited(

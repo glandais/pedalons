@@ -18,5 +18,7 @@ class DeviceVerifyKeys {
   final connectHammerheadButton = const _DeviceVerifyKey(
     'connectHammerheadButton',
   );
+  final karooAuthorized = const _DeviceVerifyKey('karooAuthorized');
+  final hammerheadOnly = const _DeviceVerifyKey('hammerheadOnly');
   final hammerheadError = const _DeviceVerifyKey('hammerheadError');
 }

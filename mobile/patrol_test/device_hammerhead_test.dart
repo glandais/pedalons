@@ -19,6 +19,8 @@ void main() {
       await openLink($, Paths.deviceHammerhead());
       await modules.device.waitUntilHammerheadStep();
       expect(modules.device.showsHammerheadError, isFalse);
+      // This account has no Karoo: the step must not claim one (docs/LEDGER_*.md MOB-285).
+      expect(modules.device.showsKarooAuthorized, isFalse);
 
       // What the OAuth callback sends back after a refusal at Hammerhead: the same step, saying so.
       // The step is already on screen: wait for the error, not the step, or the page underneath
@@ -27,6 +29,7 @@ void main() {
       await modules.device.waitUntilHammerheadError();
       await modules.device.waitUntilHammerheadStep();
       expect(modules.device.showsPaired, isFalse);
+      expect(modules.device.showsKarooAuthorized, isFalse);
     },
   );
 }

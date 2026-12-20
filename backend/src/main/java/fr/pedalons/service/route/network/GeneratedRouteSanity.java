@@ -26,7 +26,8 @@ final class GeneratedRouteSanity {
     ENDS,
     JUMP,
     SHARES,
-    INDICES
+    INDICES,
+    KEPT
   }
 
   static final int MAX_POINTS = 100_000;
@@ -35,6 +36,13 @@ final class GeneratedRouteSanity {
   static final double END_RADIUS_M = 2_000;
   static final double LOOP_CLOSING_M = 50;
   static final double MAX_STEP_M = 10_000;
+
+  /**
+   * The least share of the route a {@code nearest} proposal of a moved finish must keep: below it
+   * the route was left in its first half, where it merely passes by the finish on its way out
+   * (docs/LEDGER_*.md API-257: 56 km cut to 1 km).
+   */
+  static final double NEAREST_KEPT_SHARE_MIN = 0.5;
 
   /** The failed check ({@code null}: the route is sane) and the frame of the route. */
   record Verdict(@Nullable Check failed, @Nullable BoundsDto bounds) {
@@ -109,6 +117,7 @@ final class GeneratedRouteSanity {
    * The route is the person's track with one stretch replaced: its ends are the original's (or the
    * finish asked), its length is the engine's, and only the NEW stretch is searched for a jump,
    * since the kept parts are the person's own GPS trace and a hole in it is not the engine's fault.
+   * A {@code nearest} proposal must also keep half of the route ({@link #NEAREST_KEPT_SHARE_MIN}).
    */
   static Verdict checkEdit(EditContext ctx, EditedRoute route) {
     if (!editShares(route)) {
@@ -174,6 +183,12 @@ final class GeneratedRouteSanity {
     }
     if (jump) {
       return new Verdict(Check.JUMP, null);
+    }
+    // Last, and unlike the checks above: this proposal is what the engine means to answer, only
+    // of no use to anyone. Only "nearest" is judged; "best" is the criterion of the operation and
+    // a truncation is a wanted result, whatever they keep (docs/LEDGER_*.md API-257)
+    if ("nearest".equalsIgnoreCase(route.variant()) && route.keptShare() < NEAREST_KEPT_SHARE_MIN) {
+      return new Verdict(Check.KEPT, null);
     }
     return new Verdict(null, new BoundsDto(minLon, minLat, maxLon, maxLat));
   }

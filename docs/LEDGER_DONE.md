@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1041 entrées livrées**, et des 36 entrées encore ouvertes dont une part l'est.
+Index des **1041 entrées livrées**, et des 40 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé — en partie, le reste est ouvert
 - [x] [`MOB-284`](ledger/MOB/MOB-284.md) Le rôle « mono » de l'app ne s'affiche jamais en chasse fixe sous un texte en Inter — 2026-12-20
 - [x] [`MOB-283`](ledger/MOB/MOB-283.md) Markdown de l'app : code sans chasse fixe, corps de tableau en gras — 2026-12-19
 - [x] [`MOB-282`](ledger/MOB/MOB-282.md) App : un second lien e-mailé ouvert par-dessus le premier gardait l'état du premier — 2026-12-19
@@ -272,6 +273,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## WEB — Site web
 
 - [x] [`WEB-369`](ledger/WEB/WEB-369.md) Planificateur : l'appui qui ferme un menu ajoute un point au tracé — 2026-12-19
+- [x] [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px — en partie, le reste est ouvert
 - [x] [`WEB-366`](ledger/WEB/WEB-366.md) Nouveau point de parcours au doigt : le clavier s'ouvre aussitôt et cache le champ Nom — 2026-12-19
 - [x] [`WEB-365`](ledger/WEB/WEB-365.md) Panneau d'administration : sorties et voyages annoncés actifs sans les parcours — 2026-12-19
 - [x] [`WEB-364`](ledger/WEB/WEB-364.md) Défauts relevés sur les captures du centre d'aide, image par image — 2026-12-20
@@ -284,6 +286,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-357`](ledger/WEB/WEB-357.md) Administration de la plateforme : « Signalements » remonte, « Domaines » descend — 2026-12-19
 - [x] [`WEB-356`](ledger/WEB/WEB-356.md) Gestion d'équipe : « Membres » remonte juste après « Paramètres » (site et app) — 2026-12-19
 - [x] [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app — 2026-12-19
+- [x] [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code — en partie, le reste est ouvert
 - [x] [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon — en partie, le reste est ouvert
 - [x] [`WEB-347`](ledger/WEB/WEB-347.md) Accueil « Les 7 prochains jours » : voyages et étapes à la couleur des sorties — 2026-12-18
 - [x] [`WEB-346`](ledger/WEB/WEB-346.md) Page d'un voyage : alignée sur celle d'une sortie — 2026-12-18
@@ -648,6 +651,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-260`](ledger/API/API-260.md) Canal de changements : changement de slug, purge et suppression d'aperçu n'émettent rien — 2026-12-09
 - [x] [`API-259`](ledger/API/API-259.md) Canal de changements : l'abandon du calcul HD n'émet aucun signal — 2026-12-09
 - [x] [`API-258`](ledger/API/API-258.md) Revenir au fuseau de l'appareil après en avoir choisi un — 2026-12-19
+- [x] [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ — en partie, le reste est ouvert
 - [x] [`API-256`](ledger/API/API-256.md) « Signaler » proposé sur sa propre sortie et son propre voyage dans l'app — 2026-12-19
 - [x] [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise — en partie, le reste est ouvert
 - [x] [`API-254`](ledger/API/API-254.md) Annonces supprimées dans la liste de l'équipe pour le rôle Administrateur — 2026-12-18
