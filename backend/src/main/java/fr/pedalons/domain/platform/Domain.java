@@ -62,6 +62,14 @@ public class Domain {
 
   @Version private Long version = 0L;
 
+  /**
+   * Whether the site is up: neither deactivated nor deleted. The background jobs, which resolve no
+   * hostname, ask it before they write to someone (docs/LEDGER_*.md API-313).
+   */
+  public boolean isInService() {
+    return active && !deleted;
+  }
+
   public Domain(String domain, String name, String baseUrl) {
     this.domain = domain;
     this.name = name;

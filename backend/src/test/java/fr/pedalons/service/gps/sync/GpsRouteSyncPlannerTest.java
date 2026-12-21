@@ -775,4 +775,21 @@ class GpsRouteSyncPlannerTest extends AbstractResourceTest {
     assertEquals(otherStage.getId(), rows.getFirst().getRideId());
     assertEquals(domain.getId(), stageRow(stage1).getDomainId());
   }
+
+  /** Frozen, not cleared: a deactivation takes no route off a device (docs/LEDGER_*.md API-313). */
+  @Test
+  void deactivatedDomain_isLeftAsItIs_andCatchesUpOnceReactivated() {
+    planner.plan(now);
+    sync.markSynced(row().getId(), "ext-1");
+    dataService.deleteParticipation(registration);
+    dataService.setDomainActive(domain, false);
+
+    assertEquals(0, planner.plan(now));
+    assertNotNull(row().getDesiredHash());
+
+    dataService.setDomainActive(domain, true);
+    planner.plan(now);
+    assertNull(row().getDesiredHash());
+    assertEquals("ext-1", row().getExternalRouteId());
+  }
 }

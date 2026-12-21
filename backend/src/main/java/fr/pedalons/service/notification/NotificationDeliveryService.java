@@ -116,12 +116,16 @@ public class NotificationDeliveryService {
     return new Batch(messages, skipped);
   }
 
-  /** Null when there is nothing left to send to: the recipient was deleted since the fan-out. */
+  /**
+   * Null when there is nothing left to send to: the recipient was deleted, or their domain
+   * deactivated (docs/LEDGER_*.md API-313), since the fan-out.
+   */
   static @Nullable NotificationMessage toMessage(NotificationDelivery delivery) {
     Notification notification = delivery.getNotification();
     NotificationEventEntry event = notification.getEvent();
     User recipient = notification.getRecipient();
     if (recipient.isDeleted()
+        || !recipient.getDomain().isInService()
         || event.getTeamSlug() == null
         || event.getTeamName() == null
         || event.getSubjectType() == null

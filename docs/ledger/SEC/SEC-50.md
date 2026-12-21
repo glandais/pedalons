@@ -18,4 +18,4 @@ actif et non supprimé ; `PedalonsQueryContext` et `AuthService.activateAccount`
 (`existsByDomain`) : il l'aurait remplacé, puis perdu à sa réactivation. Tests : `DomainResolverTest`,
 `AccessTokenDomainTest`, `DomainRepositoryTest`.
 
-Hors de portée, sans changement : les tâches de fond (notifications, synchronisation GPS) ne regardent pas `active`.
+Les tâches de fond étaient hors de portée ; les notifications et la synchronisation GPS regardent `active` depuis `API-313`.

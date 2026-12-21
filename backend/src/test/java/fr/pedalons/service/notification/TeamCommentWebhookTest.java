@@ -463,4 +463,19 @@ class TeamCommentWebhookTest extends AbstractResourceTest {
         notifications.commentWebhookDeliveryStatuses());
     verify(webhookHttp, never()).post(any(), anyString());
   }
+
+  @Test
+  void aCommentOfADeactivatedDomain_isNotPosted() throws Exception {
+    saveComments(OTHER_URL);
+    Ride ride = dataService.createRide(team1, user1, "Sortie", "sortie", nextWeek);
+    comment(USER3, "rides", ride.getSlug(), "Là", null);
+    drain();
+    dataService.setDomainActive(domain, false);
+
+    assertEquals(1, sendAll());
+    assertEquals(
+        List.of(NotificationDeliveryStatus.SKIPPED),
+        notifications.commentWebhookDeliveryStatuses());
+    verify(webhookHttp, never()).post(any(), anyString());
+  }
 }

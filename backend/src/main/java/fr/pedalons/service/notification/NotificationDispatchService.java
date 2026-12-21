@@ -175,7 +175,13 @@ public class NotificationDispatchService {
             entry.getPayload(), NotificationEvent.recordClass(entry.getType()));
     Instant now = Instant.now();
 
-    Optional<Resolution> resolution = resolver.resolve(event);
+    // A deactivated domain notifies nobody, not even the inbox: its site and its links are down.
+    // Dropped rather than held, or its reactivation would announce weeks of stale news at once
+    // (docs/LEDGER_*.md API-313).
+    Optional<Resolution> resolution =
+        domainRepository.findActiveById(entry.getDomainId()).isPresent()
+            ? resolver.resolve(event)
+            : Optional.empty();
     if (resolution.isEmpty()) {
       LOG.debugf("Notification %s skipped: no longer relevant", entry.getDedupKey());
       entry.setStatus(NotificationEventStatus.SKIPPED);

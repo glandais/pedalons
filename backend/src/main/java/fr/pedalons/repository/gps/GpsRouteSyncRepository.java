@@ -47,16 +47,22 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
    * The domains the planner has something to do on: those with a connection that asked for the
    * sync, and those with automatic rows left (a sync turned off still has routes to remove). Across
    * domains by nature — it is what decides which domain to look at.
+   *
+   * <p>A deactivated domain is left as it is, neither here nor in {@link #findDomainsWithDueWork}:
+   * nothing is sent to its members' devices nor removed from them, and the first tick after its
+   * reactivation catches up (docs/LEDGER_*.md API-313).
    */
   public List<Long> findDomainsToPlan() {
     return getEntityManager()
         .createNativeQuery(
             """
-            select u.domain_id from gps_service_connections c
-              join users u on u.id = c.user_id
-              where c.auto_sync = true
-            union
-            select s.domain_id from gps_route_syncs s where s.ride_id is not null
+            select d.id from domains d
+              where d.active and not d.deleted
+                and (d.id in (select u.domain_id from gps_service_connections c
+                                join users u on u.id = c.user_id
+                                where c.auto_sync = true)
+                  or d.id in (select s.domain_id from gps_route_syncs s
+                                where s.ride_id is not null))
             """,
             Long.class)
         .getResultList();
@@ -247,6 +253,7 @@ public class GpsRouteSyncRepository implements PanacheRepository<GpsRouteSync> {
             """
             select distinct s.domain_id from gps_route_syncs s
               join gps_service_connections c on c.id = s.connection_id
+              join domains d on d.id = s.domain_id and d.active and not d.deleted
               where s.ride_id is not null
                 and s.desired_hash is distinct from s.synced_hash
                 and s.attempts < :maxAttempts

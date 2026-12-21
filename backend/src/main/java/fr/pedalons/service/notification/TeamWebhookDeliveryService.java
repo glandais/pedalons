@@ -111,8 +111,9 @@ public class TeamWebhookDeliveryService {
   }
 
   /**
-   * The rows whose webhook was switched off, whose team was deleted, or whose URL can no longer be
-   * parsed, are marked {@code SKIPPED} here rather than sent.
+   * The rows whose webhook was switched off, whose team was deleted, whose domain was deactivated
+   * (docs/LEDGER_*.md API-313), or whose URL can no longer be parsed, are marked {@code SKIPPED}
+   * here rather than sent.
    */
   private List<Post> load(List<Long> ids) {
     List<Post> posts = new ArrayList<>();
@@ -122,6 +123,7 @@ public class TeamWebhookDeliveryService {
       URI url = parse(webhook.getUrl());
       if (!webhook.isEnabled()
           || webhook.getTeam().isDeleted()
+          || !webhook.getTeam().getDomain().isInService()
           || url == null
           || event.getTeamName() == null) {
         delivery.setStatus(NotificationDeliveryStatus.SKIPPED);
@@ -203,6 +205,7 @@ public class TeamWebhookDeliveryService {
       Comment comment = comments.get(delivery.getCommentId());
       if (!webhook.isEnabled()
           || webhook.getTeam().isDeleted()
+          || !webhook.getTeam().getDomain().isInService()
           || url == null
           || event.getTeamName() == null
           || event.getCreatedAt().isBefore(tooOld)

@@ -582,4 +582,17 @@ class GpsRouteSyncWorkerTest extends AbstractResourceTest {
         GpsSyncNames.wahooExternalId(domain.getId(), ride.getId())
             .equals(GpsSyncNames.wahooExternalId(domain.getId(), group.getId())));
   }
+
+  @Test
+  void deactivatedDomain_callsNoService_untilItsReactivation() {
+    planner.plan(Instant.now());
+    dataService.setDomainActive(domain, false);
+
+    assertEquals(0, worker.processDue());
+    verify(hammerhead, never()).createRoute(any(), any(), any());
+
+    dataService.setDomainActive(domain, true);
+    assertEquals(1, worker.processDue());
+    assertEquals("ext-1", row().getExternalRouteId());
+  }
 }

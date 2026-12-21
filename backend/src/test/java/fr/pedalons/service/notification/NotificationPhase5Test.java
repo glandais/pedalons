@@ -25,6 +25,7 @@ import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
+import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.comments.request.CommentRequest;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.notifications.request.NotificationPreferenceUpdate;
@@ -1399,5 +1400,75 @@ class NotificationPhase5Test extends AbstractResourceTest {
     drain();
     assertTrue(notifications.webhookDeliveryStatuses().isEmpty());
     verify(webhookHttp, never()).post(any(), anyString());
+  }
+
+  // ------------------------------------------------------------------ deactivated domain (API-313)
+
+  @Test
+  void deactivatedDomain_isNotRemindedOfItsRides_untilItsReactivation() {
+    registeredRide(Instant.now().plus(22, ChronoUnit.HOURS));
+
+    dataService.setDomainActive(domain, false);
+    assertEquals(0, reminderScheduler.queueReminders(Instant.now()));
+
+    dataService.setDomainActive(domain, true);
+    assertEquals(1, reminderScheduler.queueReminders(Instant.now()));
+  }
+
+  @Test
+  void deactivatedDomain_dropsItsQueuedEvents_forGood() {
+    createRide(USER1);
+
+    dataService.setDomainActive(domain, false);
+    drain();
+    dataService.setDomainActive(domain, true);
+    drain();
+
+    assertEquals(
+        List.of(NotificationEventStatus.SKIPPED),
+        notifications.events().stream().map(NotificationTestData.EventView::status).toList());
+    assertEquals(0, notifications.notificationCount());
+  }
+
+  @Test
+  void deactivatedDomain_sendsNothingAlreadyFannedOut() throws Exception {
+    saveWebhook(USER1, "https://hooks.slack.com/services/T0/B0/secretsecret", 200);
+    putPreferences(
+        USER2,
+        new NotificationPreferencesRequest(
+            List.of(
+                new NotificationPreferenceUpdate(
+                    NotificationType.RIDE_PUBLISHED, NotificationChannel.EMAIL, true)),
+            null,
+            false));
+    putPreferences(
+        USER3,
+        new NotificationPreferencesRequest(
+            List.of(
+                new NotificationPreferenceUpdate(
+                    NotificationType.RIDE_PUBLISHED, NotificationChannel.EMAIL, true)),
+            null,
+            true));
+    createRide(USER1);
+    drain();
+    mailbox.clear();
+
+    dataService.setDomainActive(domain, false);
+    notifications.makeDeliveriesDue();
+    assertEquals(1, deliveryService.sendDue(NotificationChannel.EMAIL), "user2, at once");
+    assertEquals(0, digestService.sendDue(), "user3, in the digest");
+    assertEquals(1, webhookDeliveryService.sendDue());
+
+    assertEquals(0, mailbox.getTotalMessagesSent());
+    verify(webhookHttp, never()).post(any(), anyString());
+    assertEquals(
+        List.of(NotificationDeliveryStatus.SKIPPED), notifications.webhookDeliveryStatuses());
+    for (User reader : List.of(user2, user3)) {
+      assertEquals(
+          List.of(NotificationDeliveryStatus.SKIPPED),
+          notifications.deliveriesFor(reader).stream()
+              .map(NotificationDelivery::getStatus)
+              .toList());
+    }
   }
 }

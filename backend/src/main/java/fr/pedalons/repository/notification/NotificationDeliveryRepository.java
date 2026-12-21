@@ -85,7 +85,7 @@ public class NotificationDeliveryRepository implements PanacheRepository<Notific
 
   /**
    * The deliveries with everything a sender needs: notification, its event snapshot and the
-   * recipient, in one query.
+   * recipient with their domain, in one query.
    */
   public List<NotificationDelivery> findWithContent(List<Long> ids) {
     return getEntityManager()
@@ -93,7 +93,8 @@ public class NotificationDeliveryRepository implements PanacheRepository<Notific
             "select d from NotificationDelivery d"
                 + " join fetch d.notification n"
                 + " join fetch n.event"
-                + " join fetch n.recipient"
+                + " join fetch n.recipient r"
+                + " join fetch r.domain"
                 + " where d.id in :ids",
             NotificationDelivery.class)
         .setParameter("ids", ids)

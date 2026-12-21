@@ -45,7 +45,8 @@ public class TeamCommentWebhookDeliveryRepository
             "select d from TeamCommentWebhookDelivery d"
                 + " join fetch d.event"
                 + " join fetch d.webhook w"
-                + " join fetch w.team"
+                + " join fetch w.team t"
+                + " join fetch t.domain"
                 + " where d.id in :ids",
             TeamCommentWebhookDelivery.class)
         .setParameter("ids", ids)
