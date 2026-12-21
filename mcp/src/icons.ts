@@ -1,0 +1,23 @@
+/**
+ * The site's icons (frontend/public/), inlined: the image is built from mcp/ alone, and the server
+ * reads no file at run time. http.test.ts compares them with the originals (docs/LEDGER_*.md MCP-11).
+ */
+const FAVICON_ICO =
+  'AAABAAEAMDAAAAEACAAMAwAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAwAAAAMAgGAAAAVwL5hwAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAr5JREFUaIHdmk9O4zAUxrtCc4DZgy3Nlg13IJvcYTaVEEsuAFQzCBFLnKBL9pUQR2DRE6DZjagU7zlAFPSFuljuo9jPdixYPKlqmub9/L73J3Em9enZ5CvbhPpy/+L/D6HaqWjaB9HoZ6l0X8JEo58HH1Q7hU9eAELpqqTTcheM0tVOAJCWdlR+BqLaKQkAupA/Omqe+pPru8GObx5HhtCbSLxr3kM2cHrx53e/ujzsu/OfW4bvl7Oqv766Gn73keE4wGWEnH7d/tvbAPhKBxelHHcNTvr8bnV5OMDESOkNoGkffE6CVD5z6uXioJ//PfMC6NaGqCG6QRCNvrcA/KuOkQ8cxYVhtqTwORSgW0OEymgDEHIiooCww0n3ojhmzCQ4ZTgXC9A5EKFyYgHYUYBxkxGSWc6qLfmFSCkYACvrygMJywEwECunooUsCAuASlougFR6kA13QVgSonpATE0/cUpzSDKzkxgXtZMQskoFsMgdASoS+MwFmDs5FbIYbACq03LmoeObx61ymjWJdwGE1nA4v3LyKTSSbABqJrKTzzSrj8yt/93YjQz12w29XU45o8SC0U+ikhirBTPjsz0ihwLMmVUsCsCYLQczCvgCLGdVVA9JAkDpGE6ZqFCG48HjsxohArE9QZYAoCpSjCzk2AAwt56H3pzI0gDuRMntzLIUANUXYu4T5NgAMKp0pqg0ciwAOJuqQckSANSQF3u3JscGoG45c5bUOjUAFYWcJbXOAUBFIVdJrXMAwFI+epElANy+EPrASpYGoKLAfQotSwG4UcgxpdY5AagZKXVJrTmP12Mm1ZTJLOzH674bHCmikCyZG3uDI/PupB2FVMks7C0mbJjllJF915aiMwt3k4+zzcopq8iBFF1ZuNus32Kju/4OrxrUaxtyAtFo9H3plz0kfFDt1GjeC+Ar2Svm5sCZdI7e0gAAAABJRU5ErkJggg=='
+const ICON_PNG =
+  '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'
+
+/** What a client that shows an icon asks the host for, by path. */
+export const ICON_FILES: ReadonlyMap<string, { type: string; body: Uint8Array<ArrayBuffer> }> =
+  new Map([
+    [
+      '/favicon.ico',
+      { type: 'image/x-icon', body: Uint8Array.from(Buffer.from(FAVICON_ICO, 'base64')) },
+    ],
+    ['/favicon.png', { type: 'image/png', body: Uint8Array.from(Buffer.from(ICON_PNG, 'base64')) }],
+  ])
+
+/** The icon the server declares of itself (MCP `serverInfo.icons`), without a request to any host. */
+export const SERVER_ICONS = [
+  { src: `data:image/png;base64,${ICON_PNG}`, mimeType: 'image/png', sizes: ['192x192'] },
+]

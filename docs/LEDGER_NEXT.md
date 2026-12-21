@@ -6,9 +6,9 @@ Index des **139 entrées ouvertes** et des 97 entrées écartées. Chaque entré
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-71 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+72 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (16) et par surface de [recette](#recettes-à-faire) (63) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (16) et par surface de [recette](#recettes-à-faire) (64) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -314,7 +314,7 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 
 ## MCP — Serveur MCP
 
-- [ ] **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP (XS)
+- [ ] **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP (XS) · *recette*
 
 ### Serveur MCP (plan du 2026-12-20)
 
@@ -376,6 +376,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
 - **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
 - **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope
+- **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP
 
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
 
@@ -546,6 +547,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur…
 - **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
 - **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope
+- **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP
 
 ## Délibérément dehors
 

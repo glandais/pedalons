@@ -1,5 +1,6 @@
 import { createMcpHandler, type McpHttpHandler } from '@modelcontextprotocol/server'
 import type { ServeConfig } from '../config.js'
+import { ICON_FILES } from '../icons.js'
 import type { Logger } from '../log.js'
 import { createServer } from '../server.js'
 import type { SkillCatalog } from '../skills.js'
@@ -175,6 +176,12 @@ export function createApp(
           'Content-Type': 'application/json',
           'Cache-Control': 'public, max-age=3600',
         },
+      })
+    }
+    const icon = ICON_FILES.get(path)
+    if (icon && (request.method === 'GET' || request.method === 'HEAD')) {
+      return new Response(icon.body, {
+        headers: { 'Content-Type': icon.type, 'Cache-Control': 'public, max-age=86400' },
       })
     }
     if (path !== mcpPath) return Response.json({ error: 'not_found' }, { status: 404 })

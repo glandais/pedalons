@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { TOOLS } from './generated/tools.js'
+import { SERVER_ICONS } from './icons.js'
 import type { SkillCatalog } from './skills.js'
 import { VERSION } from './version.js'
 import { invokeTool, type InvokeContext } from './tools/invoke.js'
@@ -21,7 +22,7 @@ export interface ServerOptions {
  */
 export function createServer(options: ServerOptions): McpServer {
   const server = new McpServer(
-    { name: 'pedalons', title: 'Pedalons', version: VERSION },
+    { name: 'pedalons', title: 'Pedalons', version: VERSION, icons: SERVER_ICONS },
     options.skills ? { extensions: [options.skills] } : undefined
   )
   for (const tool of options.tools ?? TOOLS) {

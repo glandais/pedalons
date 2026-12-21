@@ -2,6 +2,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { Client as LegacyClient } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport as LegacyTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { loadServeConfig, normalizeApiUrl, type ServeConfig } from '../src/config.js'
 import { TOOLS } from '../src/generated/tools.js'
 import { createApp } from '../src/http/app.js'
@@ -250,6 +251,20 @@ describe('transport', () => {
     expect(env.fake.calls.length).toBe(before)
     expect((await app.fetch(new Request('https://mcp.test.example/nope'))).status).toBe(404)
     expect((await app.fetch(new Request(RESOURCE))).status).toBe(405)
+  })
+
+  it('serves the site icon where clients look for it, without a token (MCP-11)', async () => {
+    const { app } = await setup()
+    for (const [path, type, file] of [
+      ['/favicon.ico', 'image/x-icon', 'favicon.ico'],
+      ['/favicon.png', 'image/png', 'pwa-192x192.png'],
+    ]) {
+      const response = await app.fetch(new Request(`https://mcp.test.example${path}`))
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-type')).toBe(type)
+      const original = readFileSync(new URL(`../../frontend/public/${file}`, import.meta.url))
+      expect(Buffer.from(await response.arrayBuffer()).equals(original)).toBe(true)
+    }
   })
 
   it('logs one line per request, never a token, a subject or an argument', async () => {
