@@ -46,8 +46,9 @@ Tests (verts le 1er octobre 2026, suite backend complète comprise) :
 suppression), `ContentTaggingTest` (droits d'édition, type et équipe du tag, > 10, `tagIds`
 absent vs `[]`, `aTemplatesTags_areAnswered_andARideCreatedWithThem_carriesThem` pour D14),
 `TagFilterTest` (OU sans doublon, ids inconnus, fil mixte, listes multi-équipes),
-`TagLookupQueryCountTest`. La course de deux créations simultanées n'est pas testable : les tests
-construisent le schéma depuis les entités, sans l'index sur `lower(label)`. **À ne pas défaire** :
+`TagLookupQueryCountTest`. La course de deux créations simultanées est couverte depuis le
+2026-12-21 par `TagLabelRaceTest` (`API-313`), qui crée le temps du test l'index sur `lower(label)`,
+absent du schéma construit depuis les entités. **À ne pas défaire** :
 la copie modèle → sortie (D14) est celle du client — pas de « création depuis un modèle » côté
 API ; le fil mixte ignore `?tags=` ; un id inconnu ne filtre rien plutôt que de vider la liste ;
 un changement de tags ne notifie pas (D23 : ne pas l'ajouter à `RIDE_UPDATED`) ; les tags d'une

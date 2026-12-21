@@ -16,8 +16,8 @@ commentaire signalé avant de compter (`ContentReportRepository.lockReported`,
 commit du premier, et son comptage, une nouvelle instruction en `READ COMMITTED`, voit alors le
 signalement de l'autre. Un `refresh` et non un `lock()` : la ligne a pu être masquée par la
 transaction qui tenait le verrou, et `lock()` échouerait sur la vérification de version là où le
-`refresh` relit cet état. Un signalement de membre ne verrouille rien (rien n'est masqué). Pas de
-test de concurrence, qui serait instable : le chemin séquentiel reste couvert par
+`refresh` relit cet état. Un signalement de membre ne verrouille rien (rien n'est masqué). Le
+chemin séquentiel est couvert par
 `ModerationResourceTest.thirdDistinctReporter_hidesTheContentFromMembers_butNotFromModerators` et
 `thirdDistinctReporter_hidesACommentFromMembers`, qui passent par le verrou ; l'exclusion
-elle-même repose sur la sémantique de PostgreSQL. Garder le verrou **avant** le comptage.
+elle-même, depuis le 2026-12-21, par `ReportThresholdRaceTest` (`API-313`). Garder le verrou **avant** le comptage.
