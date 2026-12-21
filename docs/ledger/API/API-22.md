@@ -1,26 +1,33 @@
 ---
 id: API-22
 title: "`ETag` / `If-None-Match`"
-status: open
-size: "M"
+status: out
 group: "Cache, fraîcheur et images — quatre briques indépendantes"
-kind: code
-priority: P3
-e2e: none
-recette: none
-verified: 2026-12-20
 ---
 
-## Reste à faire
+## Écarté
 
-Relu le 2026-12-20 : toujours vrai. `ETag` n'existe que pour la météo et les réponses de bascule de groupe (`WeatherEtag`, `RideResource`, `TripResource`, `TeamWeatherResource`, `RideSwitchAnswer`) ; ni détails sortie, parcours, voyage ni listes n'en servent.
+| ID | Sujet | Décision | Ce que ça implique |
+|---|---|---|---|
+| `API-22` | **`ETag` / `If-None-Match`** sur les détails sortie, parcours et voyage, puis sur les listes (chantier C.1 du [document d'API archivé](../../plans/archive/2026-07-26-api-v2-livraison-et-suites.md)) | Écarté le 21 décembre 2026 avec le propriétaire | Ces réponses restent en `Cache-Control: private, no-store` ; l'`ETag` de la météo (`API-74`) ne change pas |
 
-`API-22` **`ETag` / `If-None-Match` (M)** — le verrou est que les champs « moi »
-(`registered`, `registeredGroupId`, `full`, `commentCount`) rendent les réponses dépendantes
-de l'appelant. Un `ETag` calculé sur le contenu métier seul serait faux et un cache partagé
-servirait à Alice la réponse de Bob. Recommandation actée : intégrer `userId` au calcul et
-servir `Cache-Control: private` — le gain visé est le cache **du client**, pas d'un CDN.
-La mécanique existe déjà pour la météo (`API-74`) : `ETag` faible, `If-None-Match` → 304 et
-`Cache-Control: private, no-cache` (`RideResource`, `TripResource`, `RideWeatherAnswer`), à
-prendre pour modèle. Reste à l'étendre aux détails sortie, parcours et voyage, puis aux
-listes, avec `userId` dans le calcul.
+Le gain ne vaut plus le coût. Mesuré en prod le 21 décembre 2026, en anonyme, réponses compressées :
+11 à 19 ko pour un détail de parcours (4 lus), 1,6 à 2,4 ko pour une sortie (3 lues), 10 ko pour
+20 publications et 4 ko pour 20 parcours en vue `COMPACT`, le tout en 56 à 76 ms, presque
+entièrement l'attente du premier octet. Voyages non mesurés.
+
+- **Serveur** : rien à gagner, il faut construire tout le corps pour en calculer le condensé.
+- **App** : rien à gagner en l'état, Dio n'y a pas de cache HTTP ; il en faudrait un, isolé par
+  compte et vidé à la déconnexion.
+- **Site** : React Query évite déjà les relectures pendant 3 minutes ; resterait une dizaine de ko
+  par parcours relu.
+- **Confidentialité** : il faudrait passer de `no-store` à `no-cache`, donc laisser le navigateur
+  garder sur disque des contenus d'équipes privées et des noms de membres, même après la déconnexion.
+- **Hors-ligne** (`AUD-21`) : un `ETag` ne le donne pas ; il demande un stockage local dans l'app,
+  que `updatedSince` (`API-23`) sert mieux.
+
+À rouvrir si l'app se dote d'un cache HTTP, ou si les détails grossissent nettement ; commencer alors
+par le détail d'un parcours. Deux points à savoir : condenser le corps envoyé, comme `WeatherEtag`,
+rend `userId` inutile dans le calcul, les champs « moi » y étant déjà ; un `ETag` fondé sur
+`updatedAt` serait faux, puisque compteurs, météo, vignettes et champs « moi » changent sans lui
+(`API-23`).

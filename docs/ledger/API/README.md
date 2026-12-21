@@ -25,15 +25,14 @@ arbitrages, ce qui suit est ici (et les recettes des sorties, `WEB-61`, `MOB-52`
 
 Quatre chantiers ont été chiffrés au §4 du
 [document d'API archivé](../../plans/archive/2026-07-26-api-v2-livraison-et-suites.md) (contrat, modèle,
-déclenchement, risques). Seul le push a été livré depuis (`NOTIF-9`) ; les trois autres n'ont pas été
-commencés, si ce n'est l'`ETag` privé de la météo, qui sert de modèle à `API-22`. Résumé et ordre
-recommandé :
+déclenchement, risques). Le push a été livré depuis (`NOTIF-9`). Du chantier cache, `updatedSince` est
+livré (`API-23`), l'`ETag` des détails et des listes (`API-22`) et les images signées (`API-24`) sont
+écartés, `blurHash` reste ouvert (`API-25`).
 
 #### Cache, fraîcheur et images — quatre briques indépendantes
 
-Ensemble, elles débloquent le chargement progressif du parcours, de vrais placeholders colorés à la
-place des squelettes, et le **hors-ligne — qui n'est dans aucune maquette et devrait l'être avant
-d'être promis**.
+Reste à en tirer de vrais placeholders colorés à la place des squelettes (`API-25`). Le **hors-ligne**
+(`AUD-21`) n'est dans aucune maquette et devrait l'être avant d'être promis.
 
 ### Petites évolutions d'API qui suppriment chacune une dégradation nommée
 

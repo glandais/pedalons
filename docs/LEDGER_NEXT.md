@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **125 entrées ouvertes** et des 97 entrées écartées. Chaque entrée a son fichier
+Index des **124 entrées ouvertes** et des 98 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -127,7 +127,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P3** [`API-27`](ledger/API/API-27.md) Coût du lot de géométries — ce qui reste après 2.0.0 · *externe*
 - [ ] **P3** [`API-26`](ledger/API/API-26.md) Carte multi-entités `GET /api/map/features` (M)
 - [ ] **P3** [`API-25`](ledger/API/API-25.md) `blurHash` (S)
-- [ ] **P3** [`API-22`](ledger/API/API-22.md) `ETag` / `If-None-Match` (M)
 
 ### Cartes des parcours : chaleur et fréquentation
 
@@ -281,7 +280,7 @@ Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
 - [ ] **P2** [`AUD-25`](ledger/AUD/AUD-25.md) `BASE_URL` de production en dur (`ApiClient.mc`) : bloque le multi-tenant
 - [ ] **P3** [`AUD-30`](ledger/AUD/AUD-30.md) Aucune limite **CPU** dans les compose (la mémoire est bornée : `AUD-7`). À poser une fois les charges…
 - [ ] **P3** [`AUD-27`](ledger/AUD/AUD-27.md) Garmin : décalages fixes dans les layouts
-- [ ] **P3** [`AUD-21`](ledger/AUD/AUD-21.md) Pas de hors-ligne — voir `API-22` à `API-25`
+- [ ] **P3** [`AUD-21`](ledger/AUD/AUD-21.md) Pas de hors-ligne — voir `API-23`
 - [ ] **P3** [`AUD-20`](ledger/AUD/AUD-20.md) Lints Flutter par défaut seulement (`analysis_options.yaml`)
 - [ ] **P3** [`AUD-6`](ledger/AUD/AUD-6.md) `forwardedHeaders.insecure=true` sur Traefik (atténué par les règles `DOCKER-USER` qui ne laissent que Caddy…
 
@@ -610,6 +609,7 @@ identifiant.
 - [`API-30`](ledger/API/API-30.md) Repli sur `createdBy` pour le meneur
 - [`API-29`](ledger/API/API-29.md) Liste d'attente (`waitlisted`)
 - [`API-24`](ledger/API/API-24.md) URLs d'images signées
+- [`API-22`](ledger/API/API-22.md) `ETag` / `If-None-Match`
 - [`API-21`](ledger/API/API-21.md) Pagination par curseur
 - [`API-19`](ledger/API/API-19.md) `GET /api/search?q&types=&limit` unifié
 - [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours
