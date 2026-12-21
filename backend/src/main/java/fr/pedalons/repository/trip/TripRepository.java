@@ -90,6 +90,7 @@ public class TripRepository implements TeamEntityRepository<Trip, TeamEntityQuer
     return list(
         "from Trip t where t.status = ?1 and t.deleted = false and t.team.deleted = false"
             + " and t.team.enableTrips = true and t.team.enableRoutes = true"
+            + " and t.team.domain.active = true and t.team.domain.deleted = false"
             + " and coalesce(t.endDateTime, t.dateTime) >= ?2 and t.dateTime <= ?3"
             + " and not exists (select 1 from TripStage s where s.trip = t and s.deleted = false)",
         Status.PUBLISHED,
@@ -106,6 +107,7 @@ public class TripRepository implements TeamEntityRepository<Trip, TeamEntityQuer
         "from Trip t where t.id = ?1 and t.status = ?2 and t.deleted = false"
             + " and t.team.deleted = false"
             + " and t.team.enableTrips = true and t.team.enableRoutes = true"
+            + " and t.team.domain.active = true and t.team.domain.deleted = false"
             + " and coalesce(t.endDateTime, t.dateTime) >= ?3 and t.dateTime <= ?4"
             + " and not exists (select 1 from TripStage s where s.trip = t and s.deleted = false)",
         tripId,

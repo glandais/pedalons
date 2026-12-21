@@ -29,7 +29,7 @@ public class TripStageRepository implements BaseRepository<TripStage> {
   /**
    * The weather planner's stages: live stages of published live trips, leaving within {@code [from,
    * to]} or under way at {@code from}, of a team whose trips and routes are on (the trip answers
-   * 404 otherwise, docs/LEDGER_*.md API-313), across all domains (the weather cache is global), in
+   * 404 otherwise, docs/LEDGER_*.md API-313), across all domains in service (the weather cache is global), in
    * trip then stage order.
    *
    * <p>Not over by {@code from} rather than leaving after it: a stage under way keeps its forecast to
@@ -41,6 +41,7 @@ public class TripStageRepository implements BaseRepository<TripStage> {
         "from TripStage s where s.deleted = false and s.team.deleted = false"
             + " and s.trip.deleted = false and s.trip.status = ?1"
             + " and s.team.enableTrips = true and s.team.enableRoutes = true"
+            + " and s.team.domain.active = true and s.team.domain.deleted = false"
             + " and coalesce(s.endDateTime, s.dateTime) >= ?2 and s.dateTime <= ?3"
             + " order by s.trip.id, s.sortOrder, s.id",
         Status.PUBLISHED,
@@ -57,6 +58,7 @@ public class TripStageRepository implements BaseRepository<TripStage> {
         "from TripStage s where s.trip.id = ?1 and s.deleted = false and s.team.deleted = false"
             + " and s.trip.deleted = false and s.trip.status = ?2"
             + " and s.team.enableTrips = true and s.team.enableRoutes = true"
+            + " and s.team.domain.active = true and s.team.domain.deleted = false"
             + " and coalesce(s.endDateTime, s.dateTime) >= ?3 and s.dateTime <= ?4"
             + " order by s.sortOrder, s.id",
         tripId,

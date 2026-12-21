@@ -458,6 +458,40 @@ class WeatherPlannerTest extends AbstractResourceTest {
     assertFalse(plannedAround(48.0), "beyond the horizon");
   }
 
+  /** API-313: no forecast is paid for on a site that is down. */
+  @Test
+  void plan_aDeactivatedDomain_isLeftOut_untilItsReactivation() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    Instant until = now.plus(Duration.ofDays(2));
+    Instant tomorrow = now.plus(Duration.ofDays(1));
+    Ride ride = ride(otherTeam, otherUser, "off", tomorrow, Status.PUBLISHED);
+    locate(ride, 43.0, 4.0);
+    Trip trip =
+        dataService.createTrip(
+            otherTeam, otherUser, "Off trip", now, Visibility.PUBLIC, Status.PUBLISHED, null);
+    routedStage(trip, "Off stage", 44.0, tomorrow);
+    Trip stageless = dataService.createTrip(otherTeam, otherUser, "Off stageless", tomorrow);
+    GpxPreview preview = datedPreview(otherDomain, otherUser, 45.0, tomorrow, null);
+
+    dataService.setDomainActive(otherDomain, false);
+
+    assertEquals(0, planner.plan(now));
+    assertTrue(cells().isEmpty());
+    assertTrue(tripRepository.findStagelessForWeather(now, until).isEmpty());
+    assertTrue(rideRepository.findForWeather(ride.getId(), now, until).isEmpty());
+    assertTrue(tripStageRepository.findForWeather(trip.getId(), now, until).isEmpty());
+    assertTrue(tripRepository.findStagelessForWeather(stageless.getId(), now, until).isEmpty());
+    assertTrue(previewRepository.findForWeather(preview.getId(), now, until).isEmpty());
+
+    dataService.setDomainActive(otherDomain, true);
+
+    planner.plan(now);
+    assertTrue(plannedAround(43.0), "the ride");
+    assertTrue(plannedAround(44.0), "the stage");
+    assertTrue(plannedAround(45.0), "the preview");
+    assertEquals(1, tripRepository.findStagelessForWeather(stageless.getId(), now, until).size());
+  }
+
   @Test
   void plan_aPreviewOfADeletedDomain_isLeftOut() {
     Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);

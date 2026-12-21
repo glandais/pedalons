@@ -100,14 +100,15 @@ public class GpxPreviewRepository implements PanacheRepository<GpxPreview> {
   /**
    * The dated previews leaving within {@code [from, to]}, for the weather planner. Across every
    * domain on purpose — the weather cache is global and this feeds no response — but not those of a
-   * deleted domain. At most {@code limit}, the soonest first.
+   * deactivated or deleted domain (docs/LEDGER_*.md API-313). At most {@code limit}, the soonest first.
    */
   public List<PreviewWeatherRow> findForWeather(Instant from, Instant to, int limit) {
     return getEntityManager()
         .createQuery(
             WEATHER_ROW
                 + "p.departureAt is not null and p.departureAt >= :from and p.departureAt <= :to"
-                + " and p.domain.deleted = false order by p.departureAt, p.id",
+                + " and p.domain.active = true and p.domain.deleted = false order by p.departureAt,"
+                + " p.id",
             PreviewWeatherRow.class)
         .setParameter("from", from)
         .setParameter("to", to)
@@ -120,8 +121,8 @@ public class GpxPreviewRepository implements PanacheRepository<GpxPreview> {
     return getEntityManager()
         .createQuery(
             WEATHER_ROW
-                + "p.id = :id and p.departureAt is not null and p.departureAt >= :from"
-                + " and p.departureAt <= :to and p.domain.deleted = false",
+                + "p.id = :id and p.departureAt is not null and p.departureAt >= :from and"
+                + " p.departureAt <= :to and p.domain.active = true and p.domain.deleted = false",
             PreviewWeatherRow.class)
         .setParameter("id", previewId)
         .setParameter("from", from)
