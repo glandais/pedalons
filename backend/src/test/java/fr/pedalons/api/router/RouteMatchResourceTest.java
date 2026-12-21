@@ -273,6 +273,7 @@ class RouteMatchResourceTest extends AbstractResourceTest {
     engineMatches(
         "[{\"kind\":\"teleport\",\"from\":1,\"to\":3,\"length_m\":10},"
             + "{\"kind\":\"detour\",\"from\":19,\"to\":400,\"length_m\":10,\"added_m\":5},"
+            + "{\"kind\":\"detour\",\"from\":20,\"to\":400,\"length_m\":10},"
             + "{\"kind\":\"detour\",\"from\":7,\"to\":2,\"length_m\":10}]");
 
     JsonPath json = match("BIKE", sent(45.78)).statusCode(200).extract().jsonPath();
@@ -373,7 +374,13 @@ class RouteMatchResourceTest extends AbstractResourceTest {
             FakeRouterEngineGateway.answer(
                 200, "application/json", FakeRouterEngineGateway.matchBody("", "[]")),
             FakeRouterEngineGateway.answer(
-                200, "application/json", FakeRouterEngineGateway.matchBody("_p~iF~ps|U_", "[]")));
+                200, "application/json", FakeRouterEngineGateway.matchBody("_p~iF~ps|U_", "[]")),
+            // Decodes, but to latitudes past the pole
+            FakeRouterEngineGateway.answer(
+                200,
+                "application/json",
+                FakeRouterEngineGateway.matchBody(
+                    PolylineCodec.encode2(new double[][] {{2.0, 95.0}, {2.1, 95.1}}), "[]")));
     for (var reply : replies) {
       FakeRouterEngineGateway.responder = () -> reply;
       match("BIKE", sent(45.78)).statusCode(503).body("code", equalTo("ROUTING_UNAVAILABLE"));

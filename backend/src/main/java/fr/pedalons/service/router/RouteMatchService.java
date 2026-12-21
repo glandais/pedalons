@@ -80,7 +80,7 @@ public class RouteMatchService {
   @Inject MeterRegistry registry;
 
   /** A line the engine fitted, before the elevations: the raw geometry and its flags. */
-  private record Fitted(List<double[]> coords, List<FlagDraft> flags) {}
+  private record Fitted(List<double[]> coords, Path path, List<FlagDraft> flags) {}
 
   private record FlagDraft(
       RouteMatchFlagKind kind, int from, int to, double lengthM, Double addedM) {}
@@ -168,15 +168,15 @@ public class RouteMatchService {
       fitted.add(one);
     }
 
-    // The raw tracks are carried into the state as they are, unless together past the planner's
-    // point budget (as an imported file's).
-    boolean withShapes = points <= GpxLimits.MAX_PLANNER_POINTS;
     List<RouteMatchTrack> tracks = new ArrayList<>(fitted.size());
     boolean fallback = false;
     for (Fitted one : fitted) {
-      Path raw = toPath(one.coords());
-      GpxLimits.checkTracks(List.of(raw));
-      String shape = withShapes ? PlannerTracks.shapeOf(raw) : null;
+      // The same budget covers the elevations: checked between two lines, not inside one.
+      if (deadline - System.nanoTime() <= 0) {
+        throw unavailable("budget");
+      }
+      Path raw = one.path();
+      String shape = PlannerTracks.shapeOf(raw);
       GpxPipeline.ProcessedWithClimb result =
           pipeline.processWithClimb(raw, "match", ElevationQuality.FAST);
       fallback |= result.processed().fallbackAfterErrorKm() > 0.0;
@@ -239,7 +239,15 @@ public class RouteMatchService {
     if (coords.size() < 2) {
       throw unavailable("empty");
     }
-    return new Fitted(coords, flagDrafts(answer.flags(), coords.size()));
+    // A corrupt answer may decode outside WGS84, or be absurdly long: the engine's fault, a 503.
+    Path path;
+    try {
+      path = toPath(coords);
+      GpxLimits.checkTracks(List.of(path));
+    } catch (RuntimeException e) {
+      throw unavailable("bad_response");
+    }
+    return new Fitted(coords, path, flagDrafts(answer.flags(), coords.size()));
   }
 
   /** The flags the engine sent, bounded to its polyline; one of a kind unknown here is dropped. */
@@ -259,7 +267,7 @@ public class RouteMatchService {
       }
       int from = Math.max(0, f.from());
       int to = Math.min(size - 1, f.to());
-      if (from > to) {
+      if (from >= to) {
         continue;
       }
       double length =
