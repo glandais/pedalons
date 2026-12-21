@@ -56,13 +56,10 @@ together:
   # Les passages signalés après une inversion (WEB-350) se posent sur le tracé, quelle que soit sa
   # coloration : entre eux, avec les couleurs d'une retouche, avec le tracé seul et avec la pente.
   - name: signalements
-    members: [matchOnFoot, matchWrongWay, trackChanged, trackMuted, track]
-  - name: signalements-pente-pied
-    members: [matchOnFoot, slope]
-    against: matchOnFoot
-  - name: signalements-pente-contresens
-    members: [matchWrongWay, slope]
-    against: matchWrongWay
+    members: [matchOneWay, trackChanged, trackMuted, track]
+  - name: signalements-pente
+    members: [matchOneWay, slope]
+    against: matchOneWay
   - name: masse
     members: [trackMass, trackHover]
   - name: chaleur # la rampe : chaque palier se compare à ses voisins
@@ -107,8 +104,7 @@ tones:
       trackMuted: '#5c5f66' # l'origine d'une retouche, les propositions non retenues
       trackChanged: '#e64980' # la portion modifiée d'une retouche
       trackGhost: '#3b5bdb' # ligne fantôme d'un glissement, tronçon en ligne droite
-      matchOnFoot: '#000000' # un passage resté à pied après « Inverser le sens » (WEB-350)
-      matchWrongWay: '#087f5b' # un passage à contresens, au même endroit
+      matchOneWay: '#000000' # un sens interdit gardé après « Inverser le sens » (WEB-350) : pointillé à pied, plein à contresens
       start: '#2b8a3e'
       end: '#c92a2a'
       cursor: '#1c7ed6'
@@ -169,8 +165,7 @@ tones:
       trackMuted: '#ced4da'
       trackChanged: '#ff6b6b'
       trackGhost: '#ffd43b'
-      matchOnFoot: '#66d9e8'
-      matchWrongWay: '#fcc2d7'
+      matchOneWay: '#66d9e8'
       start: '#69db7c'
       end: '#ff8787'
       cursor: '#74c0fc'

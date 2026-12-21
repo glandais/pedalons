@@ -5,7 +5,7 @@ export type MapTone = 'light' | 'dark'
 
 export interface MapTonePalette {
   casing: string
-  roles: Record<'track' | 'trackMass' | 'trackHover' | 'trackMuted' | 'trackChanged' | 'trackGhost' | 'matchOnFoot' | 'matchWrongWay' | 'start' | 'end' | 'cursor' | 'climb' | 'climbSelected', string>
+  roles: Record<'track' | 'trackMass' | 'trackHover' | 'trackMuted' | 'trackChanged' | 'trackGhost' | 'matchOneWay' | 'start' | 'end' | 'cursor' | 'climb' | 'climbSelected', string>
   multiTrack: readonly string[]
 }
 
@@ -19,8 +19,7 @@ export const MAP_PALETTE = {
       trackMuted: '#5c5f66',
       trackChanged: '#e64980',
       trackGhost: '#3b5bdb',
-      matchOnFoot: '#000000',
-      matchWrongWay: '#087f5b',
+      matchOneWay: '#000000',
       start: '#2b8a3e',
       end: '#c92a2a',
       cursor: '#1c7ed6',
@@ -38,8 +37,7 @@ export const MAP_PALETTE = {
       trackMuted: '#ced4da',
       trackChanged: '#ff6b6b',
       trackGhost: '#ffd43b',
-      matchOnFoot: '#66d9e8',
-      matchWrongWay: '#fcc2d7',
+      matchOneWay: '#66d9e8',
       start: '#69db7c',
       end: '#ff8787',
       cursor: '#74c0fc',

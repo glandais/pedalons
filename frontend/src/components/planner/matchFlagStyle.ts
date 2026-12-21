@@ -11,11 +11,11 @@ export const MATCH_FLAG_KINDS: readonly RouteMatchFlagKind[] = [
 
 /**
  * How a flagged stretch is drawn over the trace (docs/LEDGER_*.md WEB-350), from the palette of the
- * basemap on screen and nothing else, in line roles only (never a marker's colour): `matchOnFoot`
- * for a stretch on foot and `matchWrongWay` for one against the traffic, two roles of their own that
- * `contracts/map-colors.yaml` checks apart from each other, from the colours of a retouch, from the
- * trace and from every slope stop; `trackChanged` for the way round the engine added and
- * `trackMuted` for what it left as drawn, the two of them dashed, since they are no gravity.
+ * basemap on screen and nothing else, in line roles only (never a marker's colour). A one-way street
+ * kept has one colour of its own, `matchOneWay`, that `contracts/map-colors.yaml` checks apart from the
+ * trace, a retouch and every slope stop: dashed when it is short enough to walk, solid when it is
+ * ridden against the traffic. `trackChanged` is the way round the engine added and `trackMuted` what it
+ * left as drawn, both dashed. Never a green: the slope colouring paints the descents with it.
  */
 export function matchFlagStyle(
   palette: MapTonePalette,
@@ -23,9 +23,9 @@ export function matchFlagStyle(
 ): { color: string; dashed: boolean } {
   switch (kind) {
     case RouteMatchFlagKind.ON_FOOT:
-      return { color: palette.roles.matchOnFoot, dashed: false }
+      return { color: palette.roles.matchOneWay, dashed: true }
     case RouteMatchFlagKind.WRONG_WAY:
-      return { color: palette.roles.matchWrongWay, dashed: false }
+      return { color: palette.roles.matchOneWay, dashed: false }
     case RouteMatchFlagKind.OFF_NETWORK:
       return { color: palette.roles.trackMuted, dashed: true }
     case RouteMatchFlagKind.DETOUR:

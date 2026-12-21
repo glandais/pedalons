@@ -1985,7 +1985,7 @@
   "planner.match.summary.clean": "No stretch flagged.",
   "planner.match.summary.kept_one": "{{count}} stretch kept as it was: one-way streets are not checked there.",
   "planner.match.summary.kept_other": "{{count}} stretches kept as they were: one-way streets are not checked there.",
-  "planner.match.summary.title": "Fitted on the road network, review the flagged stretches",
+  "planner.match.summary.title": "Track fitted on the road network",
   "planner.menu.addWaypoint": "Add a route point",
   "planner.menu.addWaypoint.full": "500 route points at most",
   "planner.menu.delete": "Delete point",

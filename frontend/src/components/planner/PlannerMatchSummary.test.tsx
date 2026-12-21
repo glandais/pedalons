@@ -108,12 +108,12 @@ describe('PlannerMatchSummary (WEB-350)', () => {
     expect(kept.getAttribute('style') ?? '').toContain('--mantine-color-warning-text')
   })
 
-  it('dashes the swatch of a way round and of a stretch left as drawn', () => {
+  it('dashes the swatch of a way round, of a stretch left as drawn and of one on foot', () => {
     show({ fitted: 1, kept: 0, flags: MATCH_FLAG_KINDS.map(flag) })
     const dashedKinds = [...document.querySelectorAll('[data-flag-kind]')]
       .filter((row) => row.querySelector('[data-dashed]'))
       .map((row) => row.getAttribute('data-flag-kind'))
-    expect(dashedKinds.sort()).toEqual(['DETOUR', 'OFF_NETWORK'])
+    expect(dashedKinds.sort()).toEqual(['DETOUR', 'OFF_NETWORK', 'ON_FOOT'])
   })
 })
 
@@ -141,9 +141,9 @@ describe('matchFlagStyle (WEB-350)', () => {
         expect(matchFlagStyle(palette, kind).color).not.toBe(palette.roles.track)
         expect(matchFlagStyle(palette, kind).color).not.toBe(palette.roles.end)
       }
-      // The two solid ones, the gravest, own roles that the colour check keeps apart
-      expect(matchFlagStyle(palette, 'ON_FOOT' as never).color).toBe(palette.roles.matchOnFoot)
-      expect(matchFlagStyle(palette, 'WRONG_WAY' as never).color).toBe(palette.roles.matchWrongWay)
+      // The two one-way streets kept share a role that the colour check keeps apart from the rest
+      expect(matchFlagStyle(palette, 'ON_FOOT' as never).color).toBe(palette.roles.matchOneWay)
+      expect(matchFlagStyle(palette, 'WRONG_WAY' as never).color).toBe(palette.roles.matchOneWay)
     }
   )
 })

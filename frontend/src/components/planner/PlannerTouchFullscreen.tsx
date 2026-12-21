@@ -88,7 +88,7 @@ export function PlannerTouchFullscreen({
               >
                 {t('planner.returnToStart')}
               </Menu.Item>
-              {/* WEB-350: by the geometry, no request; the warning is the editing's notification */}
+              {/* WEB-350: one request at most, none without the engine; the warning is the editing's notification */}
               <Menu.Item
                 leftSection={<IconArrowsExchange size={18} />}
                 onClick={() => void editing.handleReverse()}

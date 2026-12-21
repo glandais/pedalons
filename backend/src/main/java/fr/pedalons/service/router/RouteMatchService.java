@@ -65,10 +65,10 @@ public class RouteMatchService {
   /** Most flags kept for one line: what the engine sends beyond is of no use on a map. */
   static final int MAX_FLAGS_PER_LINE = 500;
 
-  @ConfigProperty(name = "pedalons.router-engine.match-timeout", defaultValue = "PT15S")
+  @ConfigProperty(name = "pedalons.router-engine.match-timeout", defaultValue = "PT10S")
   Duration callTimeout;
 
-  @ConfigProperty(name = "pedalons.router-engine.match-budget", defaultValue = "PT40S")
+  @ConfigProperty(name = "pedalons.router-engine.match-budget", defaultValue = "PT25S")
   Duration budget;
 
   @Inject PlannerAccess plannerAccess;

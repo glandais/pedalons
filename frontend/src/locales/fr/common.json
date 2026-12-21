@@ -2041,7 +2041,7 @@
   "planner.match.summary.kept_one": "{{count}} portion gardée telle quelle : les sens uniques n'y sont pas vérifiés.",
   "planner.match.summary.kept_many": "{{count}} portions gardées telles quelles : les sens uniques n'y sont pas vérifiés.",
   "planner.match.summary.kept_other": "{{count}} portions gardées telles quelles : les sens uniques n'y sont pas vérifiés.",
-  "planner.match.summary.title": "Recalé sur le réseau, relisez les passages signalés",
+  "planner.match.summary.title": "Tracé recalé sur le réseau",
   "planner.menu.addWaypoint": "Ajouter un point de parcours",
   "planner.menu.addWaypoint.full": "500 points de parcours au plus",
   "planner.menu.delete": "Supprimer le point",

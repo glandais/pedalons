@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
+import { matchFlagStyle } from './matchFlagStyle'
 import { MAP_PALETTE } from '@/lib/mapColors.generated'
 import type { MatchFlag } from '@/lib/plannerMatch'
 
@@ -73,8 +74,7 @@ describe('MatchFlagsLayer (WEB-350)', () => {
     const paint = trace.paint as Record<string, unknown>
     const colors = (paint['line-color'] as unknown[]).filter((x) => typeof x === 'string')
     const palette = MAP_PALETTE[tone]
-    expect(colors).toContain(palette.roles.matchOnFoot)
-    expect(colors).toContain(palette.roles.matchWrongWay)
+    expect(colors).toContain(palette.roles.matchOneWay)
     expect(colors).toContain(palette.roles.trackChanged)
     expect(colors).toContain(palette.roles.trackMuted)
     const casing = seen.layers.find((l) => l.id === 'match-flags-line-casing')!
@@ -88,11 +88,14 @@ describe('MatchFlagsLayer (WEB-350)', () => {
     expect(seen.layers.map((l) => l.id)).toContain('match-flags-line')
   })
 
-  it('tells a stretch on foot from one against the traffic by their colour on both tones', () => {
+  it('tells a stretch on foot from one against the traffic by the dash, never by a slope colour', () => {
     for (const tone of ['light', 'dark'] as const) {
-      const { roles } = MAP_PALETTE[tone]
-      expect(roles.matchOnFoot).not.toBe(roles.matchWrongWay)
-      expect(roles.matchOnFoot).not.toBe(roles.end)
+      const palette = MAP_PALETTE[tone]
+      const foot = matchFlagStyle(palette, 'ON_FOOT' as never)
+      const wrong = matchFlagStyle(palette, 'WRONG_WAY' as never)
+      expect([foot.dashed, wrong.dashed]).toEqual([true, false])
+      // The descents of the slope colouring are painted with the surface's teal
+      expect(Object.values(palette.surface)).not.toContain(wrong.color)
     }
   })
 })

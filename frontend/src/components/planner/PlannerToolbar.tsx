@@ -37,11 +37,11 @@ interface PlannerToolbarProps {
   onReturnToStart?: () => void
   /** Two points at least, the end away from the start, no calculation running. */
   canReturnToStart?: boolean
-  /** « Inverser le sens » (WEB-350): the whole trace the other way, no request. */
+  /** « Inverser le sens » (WEB-350): the whole trace the other way, fitted by one request at most. */
   onReverse?: () => void
   /** Two points at least, no calculation running. */
   canReverse?: boolean
-  /** « Aller-retour » (WEB-350): the same roads back to the start, no request. */
+  /** « Aller-retour » (WEB-350): the same roads back to the start, one request at most. */
   onOutAndBack?: () => void
   /** Like `canReturnToStart`. */
   canOutAndBack?: boolean
