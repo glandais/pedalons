@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **123 entrées ouvertes** et des 100 entrées écartées. Chaque entrée a son fichier
+Index des **122 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -237,7 +237,6 @@ Contexte du domaine : [`ledger/ISSUE/README.md`](ledger/ISSUE/README.md).
 - [ ] **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés · *recette*
 - [ ] **P2** [`ISSUE-3`](ledger/ISSUE/ISSUE-3.md) Plantages natifs
 - [ ] **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
-- [ ] **P3** [`ISSUE-2`](ledger/ISSUE/ISSUE-2.md) Côté mobile
 - [ ] **P3** [`ISSUE-1`](ledger/ISSUE/ISSUE-1.md) Piles web illisibles
 
 ## MIG — Migration biketeam → Pédalons
@@ -632,6 +631,7 @@ identifiant.
 - [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
 - [`MOD-5`](ledger/MOD/MOD-5.md) Contenu masqué d'un compte effacé
 - [`ISSUE-10`](ledger/ISSUE/ISSUE-10.md) Staging et la production servent publiquement leurs sourcemaps
+- [`ISSUE-2`](ledger/ISSUE/ISSUE-2.md) Obfusquer le code Dart des builds release de l'appli
 - [`MIG-19`](ledger/MIG/MIG-19.md) Équipes à la corbeille : purge automatique ou non
 - [`BRAND-3`](ledger/BRAND/BRAND-3.md) Test de concordance des tables de couleurs web et mobile
 - [`SEC-14`](ledger/SEC/SEC-14.md) Images externes dans le markdown ; le parseur XML et le paramètre non encodé sont livrés sous `SEC-21`
