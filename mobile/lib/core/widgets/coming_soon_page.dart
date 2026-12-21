@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/pdl_icons.dart';
+
 /// Explicit placeholder for a route that exists in the contract and in the
 /// router, but whose screen is delivered by a later batch.
 ///
@@ -20,7 +22,7 @@ class ComingSoonPage extends StatelessWidget {
     super.key,
     required this.titleKey,
     required this.messageKey,
-    this.icon = Icons.construction_outlined,
+    this.icon = PdlIcons.construction,
   });
 
   @override

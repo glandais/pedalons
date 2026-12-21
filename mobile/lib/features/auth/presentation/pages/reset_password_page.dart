@@ -12,6 +12,7 @@ import '../../../../keys.dart';
 import '../../providers/auth_provider.dart';
 import '../widgets/auth_report_problem_button.dart';
 import '../widgets/continue_to_team_site.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 class ResetPasswordPage extends ConsumerStatefulWidget {
   final String token;
@@ -134,7 +135,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(Icons.error_outline, size: 64, color: theme.colorScheme.error),
+        Icon(PdlIcons.error, size: 64, color: theme.colorScheme.error),
         const SizedBox(height: 16),
         Text(
           'auth.resetPassword.error.title'.tr(),
@@ -212,7 +213,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
               labelText: 'auth.resetPassword.newPasswordLabel'.tr(),
-              prefixIcon: const Icon(Icons.lock),
+              prefixIcon: const Icon(PdlIcons.lock),
               border: const OutlineInputBorder(),
             ),
             validator: (value) {
@@ -232,7 +233,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
               labelText: 'auth.resetPassword.confirmPasswordLabel'.tr(),
-              prefixIcon: const Icon(Icons.lock_outline),
+              prefixIcon: const Icon(PdlIcons.security),
               border: const OutlineInputBorder(),
             ),
             validator: (value) {

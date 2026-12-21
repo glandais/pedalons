@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,9 +41,20 @@ class _StubTrips implements TripRepository {
   final List<TripRequest> updated = <TripRequest>[];
   ContentPermissionsDto? permissions;
 
+  /// Si posé, la prochaine lecture du voyage attend ce completer.
+  Completer<TripDto>? nextRead;
+
   @override
-  Future<TripDto> getTrip(String teamSlug, String tripSlug) async =>
-      permissions == null ? trip : trip.copyWith(permissions: permissions!);
+  Future<TripDto> getTrip(String teamSlug, String tripSlug) async {
+    final Completer<TripDto>? pending = nextRead;
+    if (pending != null) {
+      nextRead = null;
+      return pending.future;
+    }
+    return permissions == null
+        ? trip
+        : trip.copyWith(permissions: permissions!);
+  }
 
   @override
   Future<TripDto> createTrip(String teamSlug, TripRequest request) async {
@@ -733,5 +746,81 @@ void main() {
         findsNothing,
       );
     });
+  });
+
+  // Ledger `MOB-279`, `MOB-289` : le voyage vient d'être enregistré, donc
+  // invalidé ; le formulaire ne se construit pas sur sa valeur précédente.
+  testWidgets('rouvrir pendant la relecture attend le voyage à jour', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const TripKey key = TripKey(
+      teamSlug: 'n-peloton',
+      tripSlug: 'gtmc-bromance',
+    );
+    final _StubTrips trips = _StubTrips(
+      fixtureTrip().copyWith(name: 'Ancien nom'),
+    )..permissions = permissionsFor(member: true, role: 'ORGANIZER');
+    final GoRouter router = GoRouter(
+      initialLocation: '/',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext _, GoRouterState _) => Consumer(
+            builder: (BuildContext _, WidgetRef ref, Widget? _) {
+              ref.watch(tripDetailProvider(key));
+              return const Text('fiche');
+            },
+          ),
+        ),
+        GoRoute(
+          path: '/editor',
+          builder: (BuildContext _, GoRouterState _) => const TripEditorPage(
+            teamSlug: 'n-peloton',
+            tripSlug: 'gtmc-bromance',
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (int _, Object _) => null,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          tripRepositoryProvider.overrideWithValue(trips),
+          rideEditorRepositoryProvider.overrideWithValue(_StubEditor()),
+          teamRepositoryProvider.overrideWithValue(_StubTeams('ORGANIZER')),
+          teamTagsProvider.overrideWith(
+            (Ref ref, ({String teamSlug, TagTarget type}) key) async =>
+                <TagWithUsageDto>[],
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: PedalonsTheme.build(Brightness.light),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await settle(tester);
+
+    final Completer<TripDto> reread = Completer<TripDto>();
+    trips.nextRead = reread;
+    ProviderScope.containerOf(tester.element(find.text('fiche')))
+        .invalidate(tripDetailProvider(key));
+    await tester.pump();
+    router.go('/editor');
+    await settle(tester);
+    expect(find.byKey(keys.tripEditor.nameField), findsNothing);
+
+    reread.complete(
+      trips.trip.copyWith(name: 'Nouveau nom', permissions: trips.permissions!),
+    );
+    await settle(tester);
+    expect(find.byKey(keys.tripEditor.nameField), findsOneWidget);
+    expect(find.text('Nouveau nom'), findsOneWidget);
+    expect(find.text('Ancien nom'), findsNothing);
   });
 }

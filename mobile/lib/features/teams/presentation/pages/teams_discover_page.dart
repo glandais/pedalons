@@ -14,6 +14,7 @@ import '../../providers/team_discovery_provider.dart';
 import '../../providers/team_permission_providers.dart';
 import '../team_list_labels.dart';
 import '../widgets/team_discovery_card.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 /// L'annuaire public : rejoindre une équipe dont on n'est pas membre.
 ///
@@ -169,7 +170,7 @@ class _TeamsDiscoverPageState extends ConsumerState<TeamsDiscoverPage> {
                 )
               : PdlEmptyState(
                   variant: PdlEmptyVariant.empty,
-                  icon: Icons.travel_explore_outlined,
+                  icon: PdlIcons.discover,
                   title: 'teams.discovery.none'.tr(),
                   message: 'teams.discovery.noneHint'.tr(),
                 ),

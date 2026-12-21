@@ -214,4 +214,25 @@ void main() {
       expect(find.byKey(keys.home.nextRideGps), findsNothing);
     });
   });
+
+  testWidgets('« En cours » au départ de son groupe, pas avant (MOB-289)', (
+    WidgetTester tester,
+  ) async {
+    String at(Duration fromNow) =>
+        DateTime.now().toUtc().add(fromNow).toIso8601String();
+    final Finder underWay = find.byWidgetPredicate(
+      (Widget w) => w is PdlBadge && w.label == 'En cours',
+    );
+    final RideGroupDto waiting = _group().copyWith(
+      startAt: at(const Duration(hours: 1)),
+    );
+    await _pump(tester, _ride(startedAgo: const Duration(hours: 1)), waiting);
+    expect(underWay, findsNothing);
+
+    final RideGroupDto riding = _group().copyWith(
+      startAt: at(const Duration(minutes: -10)),
+    );
+    await _pump(tester, _ride(startedAgo: const Duration(hours: 1)), riding);
+    expect(underWay, findsOneWidget);
+  });
 }

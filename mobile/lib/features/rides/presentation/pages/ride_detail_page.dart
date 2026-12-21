@@ -1352,7 +1352,13 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final RideGroupDto? mine = single ? null : ride.joinedGroup;
-    final PublicationPhase phase = ridePhase(ride, now: widget.now);
+    // Le départ du groupe de la personne, comme au site (ledger `WEB-374`) ;
+    // `single` n'y change rien : c'est une affaire d'affichage.
+    final PublicationPhase phase = ridePhase(
+      ride,
+      joined: ride.joinedGroup,
+      now: widget.now,
+    );
 
     return Padding(
       padding: const EdgeInsets.all(PdlSpacing.section),

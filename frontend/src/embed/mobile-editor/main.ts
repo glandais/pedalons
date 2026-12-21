@@ -242,6 +242,10 @@ const api = {
     lastEmitted = markdown
     editor.commands.setContent(markdownToEditor(markdown), { emitUpdate: false })
   },
+  /** The theme or the text size changed while the editor is open: only the colours and the size. */
+  setTheme(theme: Theme) {
+    applyTheme(theme)
+  },
   /** The text's images changed (one uploaded): only the lookup table, never the text. */
   setImages(images: AssetRef[]) {
     assets = images

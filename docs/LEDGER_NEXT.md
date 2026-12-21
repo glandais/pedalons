@@ -26,8 +26,8 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin (S) · *recette*
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
+- [ ] **P3** [`MOB-292`](ledger/MOB/MOB-292.md) Texte très agrandi : une ligne du profil d'altitude déborde (XS)
 - [ ] **P3** [`MOB-291`](ledger/MOB/MOB-291.md) App : fuseau de l'appareil pour une nouvelle équipe, carte dans « Position sur la carte » (S) · *recette*
-- [ ] **P3** [`MOB-289`](ledger/MOB/MOB-289.md) Petits défauts de l'app laissés par des entrées livrées (M)
 - [ ] **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé (S) · *recette*
 - [ ] **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS (S) · *recette*
 

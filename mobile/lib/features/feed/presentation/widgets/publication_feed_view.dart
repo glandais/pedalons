@@ -20,6 +20,7 @@ import '../../../teams/presentation/widgets/team_sections.dart';
 import '../../../teams/providers/team_providers.dart';
 import '../../providers/feed_type_options.dart';
 import '../../providers/publication_feed_provider.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 /// A publication feed: search, type chips, infinite scroll, pull-to-refresh
 /// and the four list states.
@@ -573,7 +574,7 @@ class _PublicationFeedViewState extends ConsumerState<PublicationFeedView> {
                 ? PdlEmptyState(
                     key: keys.feed.emptyState,
                     variant: PdlEmptyVariant.empty,
-                    icon: Icons.dynamic_feed,
+                    icon: PdlIcons.feedFilled,
                     title: widget.emptyMessage,
                     message: widget.emptyHint ?? 'home.feed.emptyHint'.tr(),
                     actions: widget.emptyActions,
@@ -950,9 +951,9 @@ class _FilterChips extends StatelessWidget {
   };
 
   static IconData? _typeIcon(PublicationType? type) => switch (type) {
-    PublicationType.ride => Icons.directions_bike,
-    PublicationType.post => Icons.article,
-    PublicationType.trip => Icons.hiking,
+    PublicationType.ride => PdlIcons.ride,
+    PublicationType.post => PdlIcons.postFilled,
+    PublicationType.trip => PdlIcons.tripHiking,
     _ => null,
   };
 

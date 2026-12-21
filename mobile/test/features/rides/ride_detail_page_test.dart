@@ -1271,6 +1271,27 @@ void main() {
       expect(find.byKey(keys.ride.finishedBadge), findsNothing);
     });
 
+    testWidgets('inscrit dans un groupe qui part plus tard : pas « En cours » '
+        'avant lui (WEB-374, MOB-289)', (WidgetTester tester) async {
+      final RideDto ride = fixtureRide(
+        dateTime: '2026-10-11T06:00:00Z',
+        registered: true,
+        registeredGroupId: 'g2',
+        groups: <RideGroupDto>[
+          fixtureGroup(startAt: '2026-10-11T06:00:00Z'),
+          fixtureGroup(
+            id: 'g2',
+            name: 'Tranquille',
+            sortOrder: 1,
+            registered: true,
+            startAt: '2026-10-11T08:00:00Z',
+          ),
+        ],
+      );
+      await open(tester, ride, now: DateTime.utc(2026, 10, 11, 7));
+      expect(find.byKey(keys.ride.underWayBadge), findsNothing);
+    });
+
     testWidgets('« Terminée » une fois arrivée, plus « En cours »', (
       WidgetTester tester,
     ) async {

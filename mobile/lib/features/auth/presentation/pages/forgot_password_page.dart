@@ -8,6 +8,7 @@ import '../../../../core/utils/api_error_handler.dart';
 import '../../../../keys.dart';
 import '../../providers/auth_provider.dart';
 import '../widgets/auth_report_problem_button.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 class ForgotPasswordPage extends ConsumerStatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -83,7 +84,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(Icons.mark_email_read, size: 64, color: theme.colorScheme.primary),
+        Icon(PdlIcons.emailRead, size: 64, color: theme.colorScheme.primary),
         const SizedBox(height: 16),
         Text(
           'auth.forgotPassword.sent.title'.tr(),
@@ -117,7 +118,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(Icons.lock_reset, size: 64, color: theme.colorScheme.primary),
+          Icon(PdlIcons.password, size: 64, color: theme.colorScheme.primary),
           const SizedBox(height: 16),
           Text(
             'auth.forgotPassword.subtitle'.tr(),
@@ -134,7 +135,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
             autofillHints: const [AutofillHints.email],
             decoration: InputDecoration(
               labelText: 'auth.email'.tr(),
-              prefixIcon: const Icon(Icons.email),
+              prefixIcon: const Icon(PdlIcons.emailFilled),
               border: const OutlineInputBorder(),
             ),
             validator: (value) {

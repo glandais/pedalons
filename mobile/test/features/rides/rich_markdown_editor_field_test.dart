@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -721,6 +722,64 @@ void main() {
     images.value = const <AssetDto>[_image];
     await tester.pumpAndSettle();
     expect(page.callsTo('setImages').single, contains('"id":"a1"'));
+  });
+
+  testWidgets('an open editor follows a change of theme or of text size '
+      'without reloading the text (MOB-161)', (WidgetTester tester) async {
+    // iOS: Android's WebView applies the text size by itself.
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final TextEditingController controller = TextEditingController(
+      text: 'Texte',
+    );
+    addTearDown(controller.dispose);
+    final _FakeEditorPage page = _FakeEditorPage();
+    final ValueNotifier<(Brightness, double)> look =
+        ValueNotifier<(Brightness, double)>((Brightness.light, 1));
+    addTearDown(look.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          richEditorWebViewFactoryProvider.overrideWithValue(page.create),
+        ],
+        child: ValueListenableBuilder<(Brightness, double)>(
+          valueListenable: look,
+          builder: (_, (Brightness, double) v, _) => MaterialApp(
+            theme: PedalonsTheme.build(v.$1),
+            builder: (BuildContext context, Widget? child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(v.$2)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: RichMarkdownEditorField(
+                title: 'Description',
+                fieldKey: const ValueKey<String>('field'),
+                controller: controller,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openEditor(tester, page);
+    expect(page.callsTo('setTheme'), isEmpty);
+
+    look.value = (Brightness.dark, 1);
+    await tester.pumpAndSettle();
+    // The theme animates: the page gets the steps, the last is the dark one.
+    expect(page.callsTo('setTheme'), isNotEmpty);
+    expect(page.callsTo('setTheme').last, contains('"background":"#242424"'));
+
+    final int before = page.callsTo('setTheme').length;
+    look.value = (Brightness.dark, 1.5);
+    await tester.pumpAndSettle();
+    expect(page.callsTo('setTheme').length, before + 1);
+
+    // Neither the text nor the caret is touched.
+    expect(page.callsTo('load'), hasLength(1));
+    expect(page.callsTo('focusEnd'), hasLength(1));
   });
 
   testWidgets('the Patrol hook types at the end of the text, and is cleared '

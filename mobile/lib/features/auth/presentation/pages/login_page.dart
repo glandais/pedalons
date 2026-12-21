@@ -264,7 +264,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  Icon(Icons.error, color: theme.colorScheme.error),
+                  Icon(PdlIcons.errorFilled, color: theme.colorScheme.error),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -275,7 +275,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(PdlIcons.close),
                     onPressed: () => setState(() => _errorMessage = null),
                   ),
                 ],
@@ -298,7 +298,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   autofillHints: const [AutofillHints.email],
                   decoration: InputDecoration(
                     labelText: 'auth.email'.tr(),
-                    prefixIcon: const Icon(Icons.email),
+                    prefixIcon: const Icon(PdlIcons.emailFilled),
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -319,7 +319,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   autofillHints: const [AutofillHints.password],
                   decoration: InputDecoration(
                     labelText: 'auth.password'.tr(),
-                    prefixIcon: const Icon(Icons.lock),
+                    prefixIcon: const Icon(PdlIcons.lock),
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -374,7 +374,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: _isLoading ? null : _handlePasskeyLogin,
-            icon: const Icon(Icons.fingerprint),
+            icon: const Icon(PdlIcons.passkey),
             label: Text('auth.passkey.login'.tr()),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
@@ -426,7 +426,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ],
                   decoration: InputDecoration(
                     labelText: 'auth.email'.tr(),
-                    prefixIcon: const Icon(Icons.email),
+                    prefixIcon: const Icon(PdlIcons.emailFilled),
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -446,7 +446,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   autofillHints: const [AutofillHints.name],
                   decoration: InputDecoration(
                     labelText: 'auth.displayName'.tr(),
-                    prefixIcon: const Icon(Icons.person),
+                    prefixIcon: const Icon(PdlIcons.personFilled),
                     border: const OutlineInputBorder(),
                   ),
                   validator: (value) {

@@ -206,6 +206,71 @@ void main() {
     );
   });
 
+  test('un écran resté sous l\'ancienne adresse reçoit les signaux suivants '
+      '(MOB-289)', () {
+    final FormerSlugs former = FormerSlugs();
+    void sendEvent(
+      String slug, {
+      String? previousSlug,
+      String nature = 'EDITED',
+    }) => invalidateForChange(
+      (ProviderOrFamily p) {
+        seen.add(p);
+        container.invalidate(p);
+      },
+      ChangeEventDto(
+        type: ChangeEventDtoTypeType.ride,
+        id: 'x1',
+        natures: <String>[nature],
+        team: 'n-peloton',
+        slug: slug,
+        previousSlug: previousSlug,
+      ),
+      reloadGeometries: reloaded.add,
+      formerSlugs: former,
+    );
+    RideKey key(String s) => RideKey(teamSlug: 'n-peloton', rideSlug: s);
+
+    sendEvent('b', previousSlug: 'a');
+    seen.clear();
+    // Plus tard, l'événement ne porte que l'adresse d'aujourd'hui.
+    sendEvent('b', nature: 'WEATHER');
+    expect(seen, contains(rideWeatherProvider(key('b'))));
+    expect(seen, contains(rideWeatherProvider(key('a'))));
+
+    // Une deuxième nouvelle adresse garde la première.
+    sendEvent('c', previousSlug: 'b');
+    seen.clear();
+    sendEvent('c', nature: 'WEATHER');
+    expect(seen, contains(rideWeatherProvider(key('a'))));
+    expect(seen, contains(rideWeatherProvider(key('b'))));
+    expect(seen, contains(rideWeatherProvider(key('c'))));
+
+    // Une autre sortie n'est pas touchée.
+    seen.clear();
+    sendEvent('z', nature: 'WEATHER');
+    expect(seen, <ProviderOrFamily>[rideWeatherProvider(key('z'))]);
+  });
+
+  test('FormerSlugs : mémoire bornée', () {
+    final FormerSlugs former = FormerSlugs(maxObjects: 2, maxPerObject: 2);
+    const ChangeEventDtoTypeType t = ChangeEventDtoTypeType.ride;
+    former.remember(t, 'e', 'b1', 'a1');
+    former.remember(t, 'e', 'b2', 'a2');
+    former.remember(t, 'e', 'b3', 'a3');
+    expect(former.of(t, 'e', 'b1'), isEmpty);
+    expect(former.of(t, 'e', 'b3'), <String>['a3']);
+    former.remember(t, 'e', 'b3', 'x');
+    former.remember(t, 'e', 'b3', 'y');
+    // Les plus récentes restent.
+    expect(former.of(t, 'e', 'b3'), <String>['x', 'y']);
+    // Une chaîne de renommages aussi : la dernière adresse n'est pas celle
+    // qu'on oublie.
+    former.remember(t, 'e', 'b4', 'b3');
+    expect(former.of(t, 'e', 'b4'), <String>['y', 'b3']);
+    expect(former.of(t, 'e', 'b3'), isEmpty);
+  });
+
   test('un aperçu modifié : sa fiche, sa météo et « Mes fichiers »', () {
     send(
       ChangeEventDtoTypeType.preview,

@@ -109,6 +109,9 @@ final changeStreamProvider = Provider<ChangeStreamService>((Ref ref) {
     schedule();
   }
 
+  // Les anciennes adresses vues pendant la session (ledger `MOB-289`).
+  final FormerSlugs formerSlugs = FormerSlugs();
+
   final ChangeStreamService service = ChangeStreamService(
     opener: ref.watch(changeStreamOpenerProvider),
     batchWindow: ref.watch(changeBatchWindowProvider),
@@ -122,6 +125,7 @@ final changeStreamProvider = Provider<ChangeStreamService>((Ref ref) {
       invalidate,
       event,
       reloadGeometries: reloadGeometries,
+      formerSlugs: formerSlugs,
     ),
     onResync: () =>
         invalidateAllComputed(invalidate, reloadGeometries: reloadGeometries),

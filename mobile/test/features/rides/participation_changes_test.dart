@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/api/pedalons_api_client.dart';
 import 'package:pedalons/features/calendar/providers/calendar_month_provider.dart';
+import 'package:pedalons/features/feed/providers/publication_feed_provider.dart';
 import 'package:pedalons/features/home/providers/next_ride_leave_controller.dart';
 import 'package:pedalons/features/home/providers/next_ride_provider.dart';
 import 'package:pedalons/features/home/providers/week_events_provider.dart';
@@ -41,6 +42,9 @@ class _FakeRideRepository implements RideRepository {
 
   /// Retient la réponse de `joinGroup` jusqu'à ce que le test la libère.
   Completer<void>? gate;
+
+  /// `switchGroup` aboutit au lieu d'échouer.
+  bool allowSwitch = false;
 
   /// L'erreur que `joinGroup` rend au lieu d'inscrire.
   Object? joinError;
@@ -80,6 +84,19 @@ class _FakeRideRepository implements RideRepository {
     String groupId,
   ) async {
     _server.ride = _twoGroups();
+  }
+
+  @override
+  Future<RideParticipationDto> switchGroup(
+    String teamSlug,
+    String rideSlug,
+    String groupId,
+  ) async {
+    // Refusé par défaut : « un échec ne recharge pas les vues dérivées » compte
+    // sur cet échec.
+    if (!allowSwitch) throw _apiError('GROUP_FULL');
+    _server.ride = _twoGroups(registeredIn: groupId);
+    return const RideParticipationDto(id: 'p1', userId: 'u0');
   }
 
   @override
@@ -144,6 +161,43 @@ class _FakeUsersClient implements UsersClient {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// Le fil : la sortie du serveur, lue au départ de l'appel.
+class _FakeFeedClient implements PublicationsClient {
+  _FakeFeedClient(this._server);
+  final _Server _server;
+
+  /// Retient la réponse jusqu'à ce que le test la libère.
+  Completer<void>? gate;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName != #listAllPublications) {
+      return super.noSuchMethod(invocation);
+    }
+    final PublicationListResponse page = PublicationListResponse(
+      publications: <PublicationDto>[_asListRow(_server.ride)],
+      total: 1,
+      page: 0,
+      size: 20,
+    );
+    return Future<PublicationListResponse>(() async {
+      await gate?.future;
+      return page;
+    });
+  }
+}
+
+const PublicationFeedKey _feedKey = (
+  teamSlug: null,
+  type: null,
+  search: null,
+  minRole: null,
+  tags: null,
+  when: null,
+  participating: false,
+  datedOnly: false,
+);
 
 RideDto _twoGroups({String? registeredIn}) => fixtureRide(
   registered: registeredIn != null,
@@ -215,6 +269,7 @@ void main() {
   late _Server server;
   late _FakeUsersClient users;
   late _FakeRideRepository rides;
+  late _FakeFeedClient feedClient;
   late ProviderContainer container;
   late int weekBuilds;
   late int calendarBuilds;
@@ -223,6 +278,7 @@ void main() {
     server = _Server()..ride = _twoGroups();
     users = _FakeUsersClient(server);
     rides = _FakeRideRepository(server);
+    feedClient = _FakeFeedClient(server);
     weekBuilds = 0;
     calendarBuilds = 0;
     container = ProviderContainer(
@@ -230,6 +286,7 @@ void main() {
         rideRepositoryProvider.overrideWithValue(rides),
         tripRepositoryProvider.overrideWithValue(_FakeTripRepository(server)),
         usersClientProvider.overrideWithValue(users),
+        publicationsClientProvider.overrideWithValue(feedClient),
         accessTokenHolderProvider.overrideWith((ref) => 'token'),
         weekEventsProvider.overrideWith((Ref ref) async {
           weekBuilds++;
@@ -398,6 +455,60 @@ void main() {
 
     await controller.leave('g1');
     expect(overrides(), <String, bool>{server.ride.id: false});
+  });
+
+  test('le groupe rejoint suit rejoindre, changer et quitter, pour que la '
+      'carte du fil montre la bonne heure (MOB-289)', () async {
+    rides.allowSwitch = true;
+    final RideRegistrationController controller = await openRide();
+    String? joined() =>
+        container.read(joinedGroupOverridesProvider)[server.ride.id]?.id;
+
+    await controller.join('g1');
+    expect(joined(), 'g1');
+
+    await controller.switchGroup('g2');
+    expect(joined(), 'g2');
+
+    await controller.leave('g2');
+    expect(joined(), isNull);
+  });
+
+  test('une page de fil demandée après le geste l\'emporte sur le groupe '
+      'rejoint ; demandée avant, non (MOB-289)', () async {
+    rides.allowSwitch = true;
+    final RideRegistrationController controller = await openRide();
+    await controller.join('g1');
+    String? joined() =>
+        container.read(joinedGroupOverridesProvider)[server.ride.id]?.id;
+    container.listen(publicationFeedProvider(_feedKey), (_, _) {});
+    final PublicationFeedNotifier feed = container.read(
+      publicationFeedProvider(_feedKey).notifier,
+    );
+    await pumpEventQueue();
+    expect(joined(), 'g1');
+
+    // Passé dans l'autre groupe depuis le site, puis le fil est relu.
+    server.ride = _twoGroups(registeredIn: 'g2');
+    await feed.refresh();
+    expect(joined(), 'g2');
+
+    // La page est en route quand la personne change de groupe dans l'app.
+    container.invalidate(rideDetailProvider(rideKey));
+    await container.read(rideDetailProvider(rideKey).future);
+    feedClient.gate = Completer<void>();
+    final Future<void> reading = feed.refresh();
+    await controller.switchGroup('g1');
+    expect(joined(), 'g1');
+    feedClient.gate!.complete();
+    await reading;
+    expect(joined(), 'g1');
+
+    // Parti de la sortie depuis le site : plus de groupe à montrer.
+    feedClient.gate = null;
+    server.ride = _twoGroups();
+    await feed.refresh();
+    expect(joined(), isNull);
   });
 
   test('« déjà inscrit » : le serveur dément l\'app, les vues dérivées sont '

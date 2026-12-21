@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../core/utils/formatters.dart';
+import '../../rides/domain/group_start.dart';
 
 /// « En cours » : une sortie ou un voyage parti et pas encore rentré —
 /// `dateTime <= now < endDateTime`, la fin que le serveur stocke (ledger
@@ -82,8 +83,22 @@ PublicationPhase publicationPhase({
 
 /// La phase d'une sortie entière : de son `dateTime` à son `endDateTime`,
 /// la fin que le serveur calcule (le plus tardif de ses groupes).
-PublicationPhase ridePhase(RideDto ride, {DateTime? now}) => publicationPhase(
-  start: ride.dateTime,
+///
+/// Pour **montrer** « En cours » à une personne inscrite, [joined] — son
+/// groupe — donne le départ qui la concerne (`myStartAt`, ledger `WEB-374`,
+/// `MOB-289`) : celle dont le groupe part plus tard n'est pas en cours avant
+/// lui. La fin reste celle de la sortie. Une sortie annulée garde le départ de
+/// la sortie : elle est terminée dès que celui-ci est passé. Ce qui décide de
+/// « terminée » ou de « encore ouverte » (météo, inscription, export) ne passe
+/// pas [joined].
+PublicationPhase ridePhase(
+  RideDto ride, {
+  RideGroupDto? joined,
+  DateTime? now,
+}) => publicationPhase(
+  start: ride.status == 'CANCELLED'
+      ? ride.dateTime
+      : myStartAt(ride.dateTime, joined),
   end: ride.endDateTime,
   status: ride.status,
   now: now,

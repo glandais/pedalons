@@ -242,7 +242,7 @@ class _TeamMembersPageState extends ConsumerState<TeamMembersPage> {
                 )
               : PdlEmptyState(
                   variant: PdlEmptyVariant.empty,
-                  icon: Icons.people_outline,
+                  icon: PdlIcons.people,
                   title: 'teams.membersList.none'.tr(),
                   message: 'teams.membersList.noneHint'.tr(),
                 ),

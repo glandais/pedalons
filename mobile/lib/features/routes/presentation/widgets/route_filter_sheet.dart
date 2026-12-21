@@ -13,6 +13,7 @@ import '../../domain/route_filter_labels.dart';
 import '../../domain/route_filters.dart';
 import '../../providers/route_count_provider.dart';
 import '../../providers/route_tags_provider.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 /// Opens the filter sheet and returns the filters to apply, or null if the
 /// user dismissed it.
@@ -367,7 +368,7 @@ class _NavigationRow extends StatelessWidget {
               color: theme.colorScheme.outline,
             ),
           ),
-          const Icon(Icons.chevron_right, size: 20),
+          const Icon(PdlIcons.chevronRight, size: 20),
         ],
       ),
       onTap: onTap,
@@ -408,7 +409,7 @@ class _OptionRow extends StatelessWidget {
             : theme.textTheme.bodyLarge,
       ),
       trailing: isSelected
-          ? Icon(Icons.check, color: theme.colorScheme.primary)
+          ? Icon(PdlIcons.check, color: theme.colorScheme.primary)
           : null,
       onTap: onTap,
     );
@@ -498,12 +499,12 @@ class _SortSheetState extends State<_SortSheet> {
             segments: [
               ButtonSegment(
                 value: SortDirection.asc,
-                icon: const Icon(Icons.arrow_upward, size: 16),
+                icon: const Icon(PdlIcons.arrowUp, size: 16),
                 label: Text('routes.sort.asc'.tr()),
               ),
               ButtonSegment(
                 value: SortDirection.desc,
-                icon: const Icon(Icons.arrow_downward, size: 16),
+                icon: const Icon(PdlIcons.arrowDown, size: 16),
                 label: Text('routes.sort.desc'.tr()),
               ),
             ],

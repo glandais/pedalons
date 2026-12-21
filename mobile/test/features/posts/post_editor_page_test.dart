@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/posts/data/post_repository.dart';
 import 'package:pedalons/features/posts/presentation/pages/post_editor_page.dart';
+import 'package:pedalons/features/posts/providers/post_providers.dart';
 import 'package:pedalons/features/tags/providers/team_tags_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
@@ -30,6 +33,9 @@ class _StubPosts implements PostRepository {
   final PostDto post;
   int reads = 0;
 
+  /// Si posé, la prochaine lecture de la publication attend ce completer.
+  Completer<PostDto>? nextRead;
+
   /// Si posé, `createPost` / `updatePost` lèvent cette erreur.
   Object? failWith;
 
@@ -39,6 +45,11 @@ class _StubPosts implements PostRepository {
   @override
   Future<PostDto> getPost(String teamSlug, String postSlug) async {
     reads++;
+    final Completer<PostDto>? pending = nextRead;
+    if (pending != null) {
+      nextRead = null;
+      return pending.future;
+    }
     return post;
   }
 
@@ -430,5 +441,75 @@ void main() {
       expect(find.text('Abandonner les modifications ?'), findsOneWidget);
       expect(posts.updated, isEmpty);
     });
+  });
+
+  // Ledger `MOB-279`, `MOB-289` : la publication vient d'être enregistrée, donc
+  // invalidée ; le formulaire ne se construit pas sur sa valeur précédente.
+  testWidgets('rouvrir pendant la relecture attend la publication à jour', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const PostKey key = (teamSlug: 'n-peloton', postSlug: 'retour-de-sortie');
+    final _StubPosts posts = _StubPosts(post: fixturePost(name: 'Ancien nom'));
+    router = GoRouter(
+      initialLocation: '/',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext _, GoRouterState _) => Consumer(
+            builder: (BuildContext _, WidgetRef ref, Widget? _) {
+              ref.watch(postDetailProvider(key));
+              return const Text('fiche');
+            },
+          ),
+        ),
+        GoRoute(
+          path: '/editor',
+          builder: (BuildContext _, GoRouterState _) => const PostEditorPage(
+            teamSlug: 'n-peloton',
+            postSlug: 'retour-de-sortie',
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (int _, Object _) => null,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          postRepositoryProvider.overrideWithValue(posts),
+          teamRepositoryProvider.overrideWithValue(
+            _StubTeams(fixtureRouteTeam(role: 'ORGANIZER')),
+          ),
+          teamTagsProvider.overrideWith(
+            (Ref ref, ({String teamSlug, TagTarget type}) key) async =>
+                <TagWithUsageDto>[],
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: PedalonsTheme.build(Brightness.light),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await settle(tester);
+
+    final Completer<PostDto> reread = Completer<PostDto>();
+    posts.nextRead = reread;
+    ProviderScope.containerOf(tester.element(find.text('fiche')))
+        .invalidate(postDetailProvider(key));
+    await tester.pump();
+    router.go('/editor');
+    await settle(tester);
+    expect(find.byKey(keys.postEditor.nameField), findsNothing);
+
+    reread.complete(fixturePost(name: 'Nouveau nom'));
+    await settle(tester);
+    expect(find.byKey(keys.postEditor.nameField), findsOneWidget);
+    expect(find.text('Nouveau nom'), findsOneWidget);
+    expect(find.text('Ancien nom'), findsNothing);
   });
 }

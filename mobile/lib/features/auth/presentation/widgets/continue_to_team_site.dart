@@ -7,6 +7,7 @@ import '../../../../config/router.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../keys.dart';
 import '../../data/auth_repository.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 /// L'adresse du site d'équipe où continuer, ou `null` si [continuation] est
 /// absent ou ne mérite pas d'être ouvert.
@@ -81,7 +82,7 @@ class _ContinueToTeamSiteState extends ConsumerState<ContinueToTeamSite> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(Icons.check_circle, size: 80, color: theme.colorScheme.primary),
+        Icon(PdlIcons.checkCircle, size: 80, color: theme.colorScheme.primary),
         const SizedBox(height: 24),
         Text(
           widget.title,

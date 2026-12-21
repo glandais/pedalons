@@ -276,7 +276,7 @@ class NextRideCard extends ConsumerWidget {
       ),
       if (ride.isCancelled)
         PdlBadge(label: 'status.cancelled'.tr(), tone: Status.cancelled.tone(c))
-      else if (ridePhase(ride) == PublicationPhase.underWay)
+      else if (ridePhase(ride, joined: group) == PublicationPhase.underWay)
         PdlBadge(
           label: 'teams.agenda.underWay'.tr(),
           tone: PdlDerivedTones.underWay(c),

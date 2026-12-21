@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../config/locale_context.dart';
 import '../../config/paths.generated.dart';
+import '../theme/pdl_icons.dart';
 
 /// Abstract navigation destination used by both NavigationBar and NavigationRail.
 class AppDestination {
@@ -33,20 +34,20 @@ class AppDestination {
 final List<AppDestination> kAppDestinations = [
   AppDestination(
     paths: PathVariants.home(),
-    icon: Icons.home_outlined,
-    selectedIcon: Icons.home,
+    icon: PdlIcons.home,
+    selectedIcon: PdlIcons.homeActive,
     label: 'nav.home',
   ),
   AppDestination(
     paths: PathVariants.teams(),
-    icon: Icons.group_outlined,
-    selectedIcon: Icons.group,
+    icon: PdlIcons.teams,
+    selectedIcon: PdlIcons.teamsActive,
     label: 'nav.teams',
   ),
   AppDestination(
     paths: PathVariants.calendar(),
-    icon: Icons.calendar_today_outlined,
-    selectedIcon: Icons.calendar_today,
+    icon: PdlIcons.calendar,
+    selectedIcon: PdlIcons.calendarActive,
     label: 'nav.calendar',
   ),
   // « Explorer » : the route library across every team, which the tab opens on
@@ -55,14 +56,14 @@ final List<AppDestination> kAppDestinations = [
   // WEB-114).
   AppDestination(
     paths: PathVariants.allRoutes(),
-    icon: Icons.explore_outlined,
-    selectedIcon: Icons.explore,
+    icon: PdlIcons.exploreTab,
+    selectedIcon: PdlIcons.exploreTabActive,
     label: 'nav.explore',
   ),
   AppDestination(
     paths: PathVariants.profile(),
-    icon: Icons.person_outlined,
-    selectedIcon: Icons.person,
+    icon: PdlIcons.profile,
+    selectedIcon: PdlIcons.profileActive,
     label: 'nav.profile',
   ),
 ];

@@ -37,6 +37,7 @@ class _StubCommentRepository implements CommentRepository {
 
   final int count;
   final List<String> deleted = <String>[];
+  final List<String> posted = <String>[];
 
   @override
   Future<CommentListResponse> list(
@@ -60,6 +61,16 @@ class _StubCommentRepository implements CommentRepository {
   @override
   Future<void> delete(CommentTarget target, String commentId) async =>
       deleted.add(commentId);
+
+  @override
+  Future<CommentDto> create(
+    CommentTarget target, {
+    required String content,
+    String? parentId,
+  }) async {
+    posted.add(content);
+    return _comment(99);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -142,5 +153,72 @@ void main() {
     await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
     await tester.pumpAndSettle();
     expect(repository.deleted, <String>['c0']);
+  });
+
+  /// MOB-141 : le clavier se rouvrait après un envoi ou une suppression, parce
+  /// que le focus du composeur revenait seul (la feuille qui se ferme rend le
+  /// focus à ce qui l'avait). Le composeur ne l'a plus après l'un ou l'autre.
+  Future<_StubCommentRepository> pumpThread(WidgetTester tester) async {
+    final _StubCommentRepository repository = _StubCommentRepository(1);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          commentRepositoryProvider.overrideWithValue(repository),
+          authProvider.overrideWith((ref) => _StubAuthNotifier(ref)),
+          myTeamsProvider.overrideWith((ref) async => <TeamDetailDto>[]),
+        ],
+        child: MaterialApp(
+          theme: PedalonsTheme.build(Brightness.light),
+          home: Scaffold(
+            body: ListView(
+              children: const <Widget>[
+                CommentThread(target: _target, canComment: true),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return repository;
+  }
+
+  bool composerFocused(WidgetTester tester) => tester
+      .widget<TextField>(find.byKey(keys.comments.composerField))
+      .focusNode!
+      .hasFocus;
+
+  testWidgets('le composeur ne reprend pas le focus après une suppression', (
+    WidgetTester tester,
+  ) async {
+    final _StubCommentRepository repository = await pumpThread(tester);
+    await tester.tap(find.byKey(keys.comments.composerField));
+    await tester.pumpAndSettle();
+    expect(composerFocused(tester), isTrue);
+
+    await tester.tap(find.byKey(keys.comments.moreButton('c0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(keys.moderation.deleteAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+    await tester.pumpAndSettle();
+
+    expect(repository.deleted, <String>['c0']);
+    expect(composerFocused(tester), isFalse);
+  });
+
+  testWidgets('le composeur ne garde pas le focus après un envoi', (
+    WidgetTester tester,
+  ) async {
+    final _StubCommentRepository repository = await pumpThread(tester);
+    await tester.enterText(find.byKey(keys.comments.composerField), 'Salut');
+    await tester.pumpAndSettle();
+    expect(composerFocused(tester), isTrue);
+
+    await tester.tap(find.byKey(keys.comments.sendButton));
+    await tester.pumpAndSettle();
+
+    expect(repository.posted, <String>['Salut']);
+    expect(composerFocused(tester), isFalse);
   });
 }

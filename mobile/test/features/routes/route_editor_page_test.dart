@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -44,6 +45,9 @@ class _StubRoutes implements RouteRepository {
 
   final RouteDetailDto detail;
 
+  /// Si posé, la prochaine lecture du parcours attend ce completer.
+  Completer<RouteDetailDto>? nextRead;
+
   /// Si posé, `createRoute` / `updateRoute` lèvent cette erreur.
   Object? failWith;
 
@@ -76,6 +80,11 @@ class _StubRoutes implements RouteRepository {
   ) async {
     final Object? failure = detailFailsWith;
     if (failure != null) throw failure;
+    final Completer<RouteDetailDto>? pending = nextRead;
+    if (pending != null) {
+      nextRead = null;
+      return pending.future;
+    }
     return detail;
   }
 
@@ -2245,5 +2254,100 @@ void main() {
         expect(routes.updated.single.request.excludedFromGenerator, isFalse);
       });
     });
+  });
+
+  // Ledger `MOB-279`, `MOB-289` : le parcours vient d'être enregistré, donc
+  // invalidé ; le formulaire ne se construit pas sur sa valeur précédente.
+  testWidgets('rouvrir pendant la relecture attend le parcours à jour', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const RouteKey key = RouteKey(
+      teamSlug: 'n-peloton',
+      routeSlug: 'col-de-la-croix',
+    );
+    final _StubRoutes routes = _StubRoutes(
+      detail: fixtureRouteDetail(
+        name: 'Ancien nom',
+        permissions: permissionsFor(member: true, role: 'ORGANIZER'),
+      ),
+    );
+    router = GoRouter(
+      initialLocation: '/',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext _, GoRouterState _) => Consumer(
+            builder: (BuildContext _, WidgetRef ref, Widget? _) {
+              ref.watch(routeDetailProvider(key));
+              return const Text('fiche');
+            },
+          ),
+        ),
+        GoRoute(
+          path: '/editor',
+          builder: (BuildContext _, GoRouterState _) => const RouteEditorPage(
+            teamSlug: 'n-peloton',
+            routeSlug: 'col-de-la-croix',
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (int _, Object _) => null,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          routeRepositoryProvider.overrideWithValue(routes),
+          teamRepositoryProvider.overrideWithValue(
+            _StubTeams(fixtureRouteTeam(role: 'ORGANIZER')),
+          ),
+          gpxFilePickerProvider.overrideWith(
+            (Ref _) => _FakePicker(<GpxFile?>[]),
+          ),
+          gpxFilesPickerProvider.overrideWith(
+            (Ref _) => _FakePicker(<GpxFile?>[]),
+          ),
+          appConfigProvider.overrideWith((Ref _) async => _config),
+          teamTagsProvider.overrideWith(
+            (Ref ref, ({String teamSlug, TagTarget type}) key) async =>
+                <TagWithUsageDto>[],
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: PedalonsTheme.build(Brightness.light),
+          routerConfig: router,
+        ),
+      ),
+    );
+    Future<void> pumps() async {
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await pumps();
+    final Completer<RouteDetailDto> reread = Completer<RouteDetailDto>();
+    routes.nextRead = reread;
+    ProviderScope.containerOf(tester.element(find.text('fiche')))
+        .invalidate(routeDetailProvider(key));
+    await tester.pump();
+    router.go('/editor');
+    await pumps();
+    expect(find.byKey(keys.routeEditor.nameField), findsNothing);
+
+    reread.complete(
+      fixtureRouteDetail(
+        name: 'Nouveau nom',
+        permissions: permissionsFor(member: true, role: 'ORGANIZER'),
+      ),
+    );
+    await pumps();
+    expect(find.byKey(keys.routeEditor.nameField), findsOneWidget);
+    expect(find.text('Nouveau nom'), findsOneWidget);
+    expect(find.text('Ancien nom'), findsNothing);
   });
 }

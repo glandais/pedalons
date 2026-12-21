@@ -7,6 +7,7 @@ import '../../../api/generated/export.dart';
 import '../../../api/pedalons_api_client.dart';
 import '../../../core/pagination/pagination.dart';
 import '../../changes/change_signals.dart';
+import '../../rides/providers/participation_changes.dart';
 import '../../teams/presentation/widgets/team_sections.dart';
 import '../data/publication_feed_repository.dart';
 
@@ -107,6 +108,7 @@ final publicationFeedProvider = StateNotifierProvider.autoDispose
       final PublicationFeedNotifier notifier = PublicationFeedNotifier(
         ref.watch(publicationsClientProvider),
         key,
+        ref: ref,
       );
       // Le canal de changements relit sur place les pages chargées (ledger
       // `MOB-210`, `MOB-236`).
@@ -128,15 +130,32 @@ final publicationFeedCountProvider = FutureProvider.autoDispose
     );
 
 class PublicationFeedNotifier extends PagedListNotifier<PublicationDto> {
-  PublicationFeedNotifier(PublicationsClient client, this._key)
+  /// [ref] : de quoi mettre à jour le groupe rejoint à l'arrivée d'une page
+  /// (ledger `MOB-289`) ; nul dans les tests qui n'en ont pas l'usage.
+  PublicationFeedNotifier(PublicationsClient client, this._key, {this._ref})
     : _repository = PublicationFeedRepository(client);
 
+  final Ref? _ref;
   final PublicationFeedRepository _repository;
   final PublicationFeedKey _key;
 
   @override
-  Future<PageResult<PublicationDto>> fetchPage(int page) =>
-      _repository.fetchPage(_key, page: page, size: pageSize);
+  Future<PageResult<PublicationDto>> fetchPage(int page) async {
+    final Ref? ref = _ref;
+    final Map<String, RideGroupDto> before =
+        ref?.read(joinedGroupOverridesProvider) ??
+        const <String, RideGroupDto>{};
+    final PageResult<PublicationDto> result = await _repository.fetchPage(
+      _key,
+      page: page,
+      size: pageSize,
+    );
+    // Une page neuve l'emporte sur le groupe rejoint avant elle.
+    if (ref != null && before.isNotEmpty && mounted) {
+      refreshJoinedGroups(ref, before, result.items);
+    }
+    return result;
+  }
 
   @override
   Object? itemKey(PublicationDto item) => item.id;

@@ -14,6 +14,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/passkey_service.dart';
 import '../widgets/auth_report_problem_button.dart';
 import '../widgets/continue_to_team_site.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 enum _Step { loading, activate, activated, continueToSite, emailChanged, error }
 
@@ -280,7 +281,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
               autofillHints: const [AutofillHints.newPassword],
               decoration: InputDecoration(
                 labelText: 'auth.password'.tr(),
-                prefixIcon: const Icon(Icons.lock),
+                prefixIcon: const Icon(PdlIcons.lock),
                 border: const OutlineInputBorder(),
               ),
               validator: (value) {
@@ -298,7 +299,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
               autofillHints: const [AutofillHints.newPassword],
               decoration: InputDecoration(
                 labelText: 'auth.confirmPassword'.tr(),
-                prefixIcon: const Icon(Icons.lock_outline),
+                prefixIcon: const Icon(PdlIcons.security),
                 border: const OutlineInputBorder(),
               ),
               validator: (value) {
@@ -338,7 +339,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.check_circle, size: 80, color: theme.colorScheme.primary),
+        Icon(PdlIcons.checkCircle, size: 80, color: theme.colorScheme.primary),
         const SizedBox(height: 24),
         Text(
           'auth.verifyEmail.success'.tr(),
@@ -358,7 +359,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
               child: Column(
                 children: [
                   Icon(
-                    Icons.fingerprint,
+                    PdlIcons.passkey,
                     size: 48,
                     color: theme.colorScheme.primary,
                   ),
@@ -375,7 +376,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: _isSubmitting ? null : _registerPasskey,
-                    icon: const Icon(Icons.fingerprint),
+                    icon: const Icon(PdlIcons.passkey),
                     label: Text('auth.passkey.register'.tr()),
                   ),
                   const SizedBox(height: 8),
@@ -407,7 +408,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.check_circle, size: 80, color: theme.colorScheme.primary),
+        Icon(PdlIcons.checkCircle, size: 80, color: theme.colorScheme.primary),
         const SizedBox(height: 24),
         Text(
           'auth.verifyEmail.emailChangedTitle'.tr(),
@@ -443,7 +444,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.error_outline, size: 80, color: theme.colorScheme.error),
+        Icon(PdlIcons.error, size: 80, color: theme.colorScheme.error),
         const SizedBox(height: 24),
         Text('common.error'.tr(), style: theme.textTheme.headlineSmall),
         const SizedBox(height: 16),

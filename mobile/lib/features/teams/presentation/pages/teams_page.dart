@@ -79,7 +79,7 @@ class _TeamsPageState extends ConsumerState<TeamsPage> {
           ),
           IconButton(
             key: keys.teams.discoverButton,
-            icon: const Icon(Icons.travel_explore_outlined),
+            icon: const Icon(PdlIcons.discover),
             tooltip: 'teams.discover'.tr(),
             onPressed: _openDiscover,
           ),
@@ -114,7 +114,9 @@ class _TeamsPageState extends ConsumerState<TeamsPage> {
     MyTeamsListNotifier notifier,
   ) {
     if (state.showsSkeletons) {
-      return Padding(
+      // Ce qui dépasse d'un petit écran est coupé, sans déborder (`MOB-289`).
+      return SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.all(PdlSpacing.section),
         child: Column(
           children: List.generate(

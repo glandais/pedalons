@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/config/locale_context.dart';
+import 'package:pedalons/core/animations/animations.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
@@ -53,6 +56,18 @@ class _StubTeamRepository implements TeamRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// La première page n'arrive jamais : le squelette reste.
+class _PendingTeamRepository extends _StubTeamRepository {
+  _PendingTeamRepository() : super(const <TeamDetailDto>[]);
+
+  @override
+  Future<PageResult<TeamDetailDto>> fetchMyTeams({
+    String? search,
+    int page = 0,
+    int size = kDefaultPageSize,
+  }) => Completer<PageResult<TeamDetailDto>>().future;
+}
+
 /// Ledger `MOB-139` — la carte de l'onglet Équipes : D3 (« 1 membre », jamais
 /// « 1 membres »), D4 (« Administrateur »), D9 (logo lu dans `team.logoUrl`)
 /// et règle R12 (la carte de la découverte, seule carte d'équipe de l'app).
@@ -97,6 +112,19 @@ void main() {
 
   Future<void> open(WidgetTester tester, List<TeamDetailDto> teams) =>
       openWith(tester, _StubTeamRepository(teams));
+
+  testWidgets('le squelette ne déborde pas d\'un petit écran (MOB-289)', (
+    WidgetTester tester,
+  ) async {
+    // Ce qu'il reste de 320 x 640 avec le clavier ouvert, pendant une recherche.
+    tester.view.physicalSize = const Size(320, 380);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openWith(tester, _PendingTeamRepository(), settle: false);
+
+    expect(find.byType(ShimmerTeamCard), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('le compte de membres s\'accorde, le rôle garde son nom', (
     WidgetTester tester,

@@ -483,10 +483,17 @@ class _RideBody extends ConsumerWidget {
     // (docs/LEDGER_*.md MOB-112). L'instant du contrat : la plage et la date
     // se lisent dans le fuseau de la sortie, la mention se calcule au départ
     // affiché (docs/LEDGER_*.md API-60).
-    final String start = myStartAt(
-      ride.dateTime,
-      registered ? ride.registeredGroup : null,
-    );
+    // Un changement de groupe fait depuis le chargement du fil l'emporte aussi
+    // sur le groupe de la ligne (ledger `MOB-289`).
+    final RideGroupDto? joined = registered
+        ? (ref.watch(
+                joinedGroupOverridesProvider.select(
+                  (Map<String, RideGroupDto> m) => m[ride.id],
+                ),
+              ) ??
+              ride.registeredGroup)
+        : null;
+    final String start = myStartAt(ride.dateTime, joined);
     final DateTime? at = DateTime.tryParse(start);
     final bool isPast = ride.finished;
     // Arrivée, et non seulement partie : la météo se garde pendant qu'on roule
@@ -500,8 +507,10 @@ class _RideBody extends ConsumerWidget {
         PublicationPhase.finished;
     // Partie et pas rentrée : « En cours » plutôt que « Terminée », que
     // `finished` (départ passé) aurait affiché (ledger `MOB-60`).
+    // Le départ de son groupe : « En cours » ne l'est pas avant lui (ledger
+    // `WEB-374`, `MOB-289`).
     final bool underWay = isUnderWay(
-      dateTime: ride.dateTime,
+      dateTime: start,
       endDateTime: ride.endDateTime,
       status: ride.status,
     );
@@ -526,11 +535,10 @@ class _RideBody extends ConsumerWidget {
 
     // Sous « Départ 09:30 », « Groupe B · Place de la Mairie » : le groupe
     // quand la personne y est inscrite, le lieu, nom seul, s'il existe (règle
-    // R11, KIT §9). Une inscription faite depuis le chargement du fil n'a pas
-    // encore de groupe sur la ligne : le lieu seul, jusqu'au rechargement.
+    // R11, KIT §9).
     final Widget? groupPlace = RideGroupPlaceLine.maybe(
       key: keys.feed.groupPlaceLine(ride.slug),
-      groupName: registered ? ride.registeredGroup?.name : null,
+      groupName: joined?.name,
       placeName: ride.startPlace?.name,
     );
     final Widget? departureLine = departure?.line();
@@ -567,7 +575,9 @@ class _RideBody extends ConsumerWidget {
           tone: PdlDerivedTones.underWay(c),
           dot: true,
         )
-      else if (isPast)
+      // L'arrivée passée, pas le seul départ (`isPast`) : entre le départ de la
+      // sortie et celui de son groupe, la personne ne lit aucun état.
+      else if (over)
         PdlBadge(label: 'rides.finished'.tr(), tone: PdlDerivedTones.done(c)),
       // La visibilité, seulement quand elle diffère de celle de l'équipe
       // (règle R1, KIT §9) : une sortie lisible par lien d'une équipe privée.

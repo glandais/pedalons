@@ -392,6 +392,10 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
       await _notifier.post(content: content, parentId: _replyTo?.id);
       if (!mounted) return;
       _composer.clear();
+      // Le clavier se ferme avec l'envoi : sans cela le composeur garde le
+      // focus, et le clavier revient avec la moindre feuille qui se ferme
+      // (MOB-141).
+      _focus.unfocus();
       setState(() => _replyTo = null);
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -405,6 +409,9 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     _Viewer viewer, {
     required bool mine,
   }) {
+    // Une feuille qui se ferme rend le focus à ce qui l'avait : le composeur,
+    // et le clavier se rouvrait après une suppression (MOB-141).
+    _focus.unfocus();
     return showModerationMenu(
       context,
       subject: ModerationSubject(

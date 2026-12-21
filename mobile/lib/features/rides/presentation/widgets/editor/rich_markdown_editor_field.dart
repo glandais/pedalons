@@ -243,6 +243,9 @@ class _RichMarkdownEditorScreenState
   final Dio _imageClient = Dio();
   bool _ready = false;
 
+  /// Le dernier thème envoyé à la page ([_themeJson]).
+  String _sentTheme = '';
+
   /// Le texte est dans la page : avant, `window.pedalons` peut ne pas exister
   /// et la barre d'outils reste inactive (docs/LEDGER_*.md MOB-221).
   bool _loaded = false;
@@ -266,6 +269,42 @@ class _RichMarkdownEditorScreenState
   void didChangeDependencies() {
     super.didChangeDependencies();
     _web.setBackgroundColor(context.pdl.surface);
+    // Le thème et la taille de texte ne sont lus qu'au chargement : un
+    // changement pendant que l'éditeur est ouvert part seul à la page, sans
+    // toucher au texte, au curseur ni à l'historique (MOB-161).
+    _syncTheme();
+  }
+
+  void _syncTheme() {
+    if (!_loaded) return;
+    final String theme = _themeJson();
+    if (theme == _sentTheme) return;
+    _sentTheme = theme;
+    _js('pedalons.setTheme($theme)');
+  }
+
+  /// Les couleurs et la taille de texte du thème courant, en JSON.
+  String _themeJson() {
+    final PdlColors c = context.pdl;
+    final PdlTypography t = context.pdlText;
+    String css(Color color) {
+      final int argb = color.toARGB32();
+      return '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    }
+
+    return jsonEncode(<String, Object>{
+      'text': css(c.text),
+      'muted': css(c.textDimmed),
+      'background': css(c.surface),
+      'border': css(c.border),
+      'accent': css(c.primary),
+      'surface': css(c.surfaceAlt),
+      'fontSize': editorFontSize(
+        t.body.fontSize ?? 15,
+        MediaQuery.textScalerOf(context),
+        defaultTargetPlatform,
+      ),
+    });
   }
 
   @override
@@ -312,35 +351,19 @@ class _RichMarkdownEditorScreenState
   Future<void> _onReady() async {
     if (_ready || !mounted) return;
     _ready = true;
-    final PdlColors c = context.pdl;
-    final PdlTypography t = context.pdlText;
-    String css(Color color) {
-      final int argb = color.toARGB32();
-      return '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
-    }
-
-    final Map<String, Object> theme = <String, Object>{
-      'text': css(c.text),
-      'muted': css(c.textDimmed),
-      'background': css(c.surface),
-      'border': css(c.border),
-      'accent': css(c.primary),
-      'surface': css(c.surfaceAlt),
-      'fontSize': editorFontSize(
-        t.body.fontSize ?? 15,
-        MediaQuery.textScalerOf(context),
-        defaultTargetPlatform,
-      ),
-    };
+    final String theme = _themeJson();
+    _sentTheme = theme;
     // Sans [_js] : un texte qui ne se charge pas doit être remonté, et la barre
     // rester inactive.
     await _web.runJavaScript(
       'pedalons.load(${jsonEncode(widget.controller.text)}, '
       '${jsonEncode(_assetRefs())}, ${jsonEncode(widget.hintText ?? '')}, '
-      '${jsonEncode(theme)})',
+      '$theme)',
     );
     if (!mounted) return;
     setState(() => _loaded = true);
+    // Un changement survenu pendant le chargement.
+    _syncTheme();
     await _js('pedalons.focusEnd()');
     await _showKeyboard();
     if (!mounted) return;

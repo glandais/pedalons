@@ -82,6 +82,10 @@ void main() {
     await openLink($, '${Paths.ride(teamSlug, rideSlug)}?montee=2');
     await modules.routes.waitUntilClimbDetailIsShown();
     await modules.routes.closeClimbDetail();
+    // The same link again, the sheet closed: it opens again (ledger `MOB-289`).
+    await openLink($, '${Paths.ride(teamSlug, rideSlug)}?montee=2');
+    await modules.routes.waitUntilClimbDetailIsShown();
+    await modules.routes.closeClimbDetail();
     await openLink($, '${Paths.ride(teamSlug, rideSlug)}?montee=9');
     await modules.ride.waitUntilShown();
     expect(modules.routes.showsClimbDetail, isFalse);

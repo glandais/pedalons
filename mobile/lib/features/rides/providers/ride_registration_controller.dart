@@ -203,6 +203,7 @@ class RideRegistrationController extends StateNotifier<RideRegistrationState> {
         _ref,
         publicationId: ride.id,
         registered: true,
+        group: target,
       );
     } catch (error, stackTrace) {
       // (5) Rétablissement **complet** avant d'expliquer : le bouton doit
@@ -291,6 +292,7 @@ class RideRegistrationController extends StateNotifier<RideRegistrationState> {
         _ref,
         publicationId: ride.id,
         registered: true,
+        group: target,
       );
     } catch (error, stackTrace) {
       _fail(

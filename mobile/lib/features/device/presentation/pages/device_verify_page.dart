@@ -18,6 +18,7 @@ import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../profile/presentation/widgets/connected_services_section.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 /// Device verification page for Karoo/Garmin device code flow.
 /// The user enters or receives a 6-character code from their GPS device,
@@ -325,7 +326,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
         key: keys.device.denied,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.block, size: 80, color: theme.colorScheme.outline),
+          Icon(PdlIcons.block, size: 80, color: theme.colorScheme.outline),
           const SizedBox(height: 24),
           Text(
             'device.denied.title'.tr(),
@@ -347,7 +348,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
         key: keys.device.error,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 80, color: theme.colorScheme.error),
+          Icon(PdlIcons.error, size: 80, color: theme.colorScheme.error),
           const SizedBox(height: 24),
           Text(
             'device.errors.title'.tr(),
@@ -384,7 +385,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.devices, size: 64, color: theme.colorScheme.primary),
+        Icon(PdlIcons.devices, size: 64, color: theme.colorScheme.primary),
         const SizedBox(height: 24),
         Text(
           'device.manualEntry.title'.tr(),
@@ -440,7 +441,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
       _buildReady(
         theme,
         key: keys.device.hammerheadOnly,
-        icon: hammerheadLinked ? Icons.check_circle : Icons.devices,
+        icon: hammerheadLinked ? PdlIcons.checkCircle : PdlIcons.devices,
         title: hammerheadLinked
             ? 'device.hammerheadOnly.title'.tr()
             : 'device.hammerheadOnly.pairTitle'.tr(),
@@ -455,7 +456,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
   Widget _buildReady(
     ThemeData theme, {
     Key? key,
-    IconData icon = Icons.check_circle,
+    IconData icon = PdlIcons.checkCircle,
     required String title,
     String? message,
     String? hint,
@@ -540,7 +541,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.check_circle,
+                PdlIcons.checkCircle,
                 size: 20,
                 color: theme.colorScheme.primary,
               ),
@@ -550,7 +551,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
           ),
           const SizedBox(height: 24),
         ],
-        Icon(Icons.sync, size: 64, color: theme.colorScheme.primary),
+        Icon(PdlIcons.sync, size: 64, color: theme.colorScheme.primary),
         const SizedBox(height: 24),
         Text(
           'device.hammerhead.title'.tr(),
@@ -605,7 +606,7 @@ class _DeviceVerifyPageState extends ConsumerState<DeviceVerifyPage> {
       key: keys.device.confirm,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.devices, size: 64, color: theme.colorScheme.primary),
+        Icon(PdlIcons.devices, size: 64, color: theme.colorScheme.primary),
         const SizedBox(height: 24),
         Text(
           'device.confirm.title'.tr(),

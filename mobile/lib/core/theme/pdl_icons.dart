@@ -9,12 +9,9 @@ import 'package:material_ui/material_ui.dart';
 /// `flutter_svg` plus un jeu d'assets pour cela est disproportionné en regard
 /// des ~65 composants à écrire.
 ///
-/// Ce fichier est le **seul** endroit de la bibliothèque `core/pdl` autorisé à
-/// nommer `Icons.*`. La règle de revue associée :
-///
-/// ```
-/// grep -rn "Icons\." mobile/lib/core/pdl   # ne doit rien renvoyer
-/// ```
+/// Ce fichier est le **seul** de `lib/` autorisé à nommer `Icons.*`, code
+/// généré mis à part : `no_icons_outside_pdl_icons_test` y veille (ledger
+/// `MOB-22`).
 ///
 /// Basculer vers Tabler devient alors mécanique : seul le corps de ce fichier
 /// change.
@@ -253,4 +250,22 @@ abstract final class PdlIcons {
   static const IconData waypointRealStart = Icons.play_arrow;
   static const IconData waypointSplit = Icons.call_split;
   static const IconData waypointInfo = Icons.info_outline;
+
+  // ── Glyphes pleins ou propres à un écran (ledger MOB-22) ───────────────
+  static const IconData exploreTab = Icons.explore_outlined;
+  static const IconData exploreTabActive = Icons.explore;
+  static const IconData discover = Icons.travel_explore_outlined;
+  static const IconData construction = Icons.construction_outlined;
+  static const IconData personFilled = Icons.person;
+  static const IconData lock = Icons.lock;
+  static const IconData errorFilled = Icons.error;
+  static const IconData emailFilled = Icons.email;
+  static const IconData emailRead = Icons.mark_email_read;
+  static const IconData sync = Icons.sync;
+  static const IconData arrowUp = Icons.arrow_upward;
+  static const IconData arrowDown = Icons.arrow_downward;
+  static const IconData adFilled = Icons.sell;
+  static const IconData postFilled = Icons.article;
+  static const IconData tripHiking = Icons.hiking;
+  static const IconData feedFilled = Icons.dynamic_feed;
 }

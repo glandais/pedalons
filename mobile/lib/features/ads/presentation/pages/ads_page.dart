@@ -21,6 +21,7 @@ import '../../providers/ad_providers.dart';
 import '../widgets/ad_card.dart';
 import '../widgets/ad_price_sheet.dart';
 import '../widgets/ads_toolbar.dart';
+import '../../../../core/theme/pdl_icons.dart';
 
 /// La rubrique Annonces d'une équipe.
 ///
@@ -171,7 +172,7 @@ class _AdsPageState extends ConsumerState<AdsPage> {
               ? _AdsDeadEnd(filters: filters, onChanged: _setFilters)
               : PdlEmptyState(
                   variant: PdlEmptyVariant.empty,
-                  icon: Icons.sell,
+                  icon: PdlIcons.adFilled,
                   title: 'ads.empty'.tr(),
                   message: 'ads.emptyHint'.tr(),
                   actions: <Widget>[

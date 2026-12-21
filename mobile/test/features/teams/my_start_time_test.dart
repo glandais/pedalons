@@ -113,6 +113,7 @@ void main() {
     WidgetTester tester,
     Widget child, {
     Map<String, bool> overrides = const <String, bool>{},
+    Map<String, RideGroupDto> groupOverrides = const <String, RideGroupDto>{},
   }) async {
     tester.view.physicalSize = const Size(1000, 3000);
     tester.view.devicePixelRatio = 1;
@@ -124,6 +125,7 @@ void main() {
           unitSystemProvider.overrideWithValue(UnitSystem.metric),
           authProvider.overrideWith((ref) => _StubAuthNotifier(ref)),
           registrationOverridesProvider.overrideWith((ref) => overrides),
+          joinedGroupOverridesProvider.overrideWith((ref) => groupOverrides),
         ],
         child: MaterialApp(
           theme: PedalonsTheme.build(Brightness.light),
@@ -177,6 +179,34 @@ void main() {
       );
       expect(shows('21:30'), findsWidgets);
       expect(shows('22:30'), findsNothing);
+    });
+
+    testWidgets('groupe changé depuis le chargement : l’heure du nouveau '
+        '(MOB-289)', (WidgetTester tester) async {
+      await pump(
+        tester,
+        PublicationCard(
+          publication: row(registered: true, registeredGroup: groupB),
+        ),
+        overrides: <String, bool>{'r1': true},
+        groupOverrides: <String, RideGroupDto>{
+          'r1': groupB.copyWith(id: 'g-a', name: 'Groupe A', startAt: rideAt),
+        },
+      );
+      expect(shows('21:30'), findsWidgets);
+      expect(shows('22:30'), findsNothing);
+    });
+
+    testWidgets('inscrit depuis le chargement : l’heure du groupe rejoint '
+        '(MOB-289)', (WidgetTester tester) async {
+      await pump(
+        tester,
+        PublicationCard(publication: row()),
+        overrides: <String, bool>{'r1': true},
+        groupOverrides: <String, RideGroupDto>{'r1': groupB},
+      );
+      expect(shows('22:30'), findsWidgets);
+      expect(shows('21:30'), findsNothing);
     });
 
     testWidgets('sans inscription : l’heure de la sortie', (
@@ -321,6 +351,41 @@ void main() {
       expect(await of(row().copyWith(status: 'CANCELLED')), <String>['Annulé']);
       expect(find.text("S'inscrire"), findsNothing);
     });
+
+    testWidgets(
+      'un groupe qui part plus tard : ni « En cours » ni « Terminée » '
+      'avant lui, ici et sur la carte du fil (MOB-289)',
+      (WidgetTester tester) async {
+        // Partie depuis une heure (`finished`, le départ passé), rentrée dans
+        // trois ; le groupe part dans une heure, ou est parti il y a dix minutes.
+        PublicationDtoRide mine(Duration groupStart) =>
+            row(
+              registered: true,
+              registeredGroup: groupB.copyWith(startAt: at(groupStart)),
+            ).copyWith(
+              dateTime: at(const Duration(hours: -1)),
+              endDateTime: at(const Duration(hours: 3)),
+              finished: true,
+            );
+        final PublicationDtoRide waiting = mine(const Duration(hours: 1));
+        final PublicationDtoRide riding = mine(const Duration(minutes: -10));
+
+        for (final Widget Function(PublicationDtoRide) card
+            in <Widget Function(PublicationDtoRide)>[
+              (PublicationDtoRide r) =>
+                  DashboardRideCard(ride: r, canEdit: false),
+              (PublicationDtoRide r) => PublicationCard(publication: r),
+            ]) {
+          await pump(tester, card(waiting));
+          expect(badges(tester), contains("J'y vais"));
+          expect(badges(tester), isNot(contains('En cours')));
+          expect(badges(tester), isNot(contains('Terminée')));
+
+          await pump(tester, card(riding));
+          expect(badges(tester), contains('En cours'));
+        }
+      },
+    );
 
     testWidgets('un groupe sans plafond compte des personnes', (
       WidgetTester tester,

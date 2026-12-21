@@ -123,6 +123,48 @@ void main() {
     });
   });
 
+  group('ridePhase et le groupe de la personne (WEB-374, MOB-289)', () {
+    final RideDto ride = fixtureRide(dateTime: '2026-10-11T07:00:00Z')
+        .copyWith(endDateTime: '2026-10-11T15:00:00Z');
+    final RideGroupDto late = fixtureGroup(
+      id: 'g2',
+      startAt: '2026-10-11T10:30:00Z',
+    );
+    final RideGroupDto early = fixtureGroup(startAt: '2026-10-11T08:00:00Z');
+
+    test('le groupe part plus tard : pas en cours avant lui', () {
+      expect(ridePhase(ride, now: now), PublicationPhase.underWay);
+      expect(
+        ridePhase(ride, joined: late, now: now),
+        PublicationPhase.upcoming,
+      );
+      expect(
+        ridePhase(ride, joined: late, now: DateTime.utc(2026, 10, 11, 11)),
+        PublicationPhase.underWay,
+      );
+    });
+
+    test('le groupe part tôt, la fin reste celle de la sortie', () {
+      expect(
+        ridePhase(ride, joined: early, now: now),
+        PublicationPhase.underWay,
+      );
+      expect(
+        ridePhase(ride, joined: early, now: DateTime.utc(2026, 10, 11, 16)),
+        PublicationPhase.finished,
+      );
+    });
+
+    test('annulée : terminée dès le départ de la sortie, quel que soit le '
+        'groupe', () {
+      final RideDto cancelled = ride.copyWith(status: 'CANCELLED');
+      expect(
+        ridePhase(cancelled, joined: late, now: now),
+        PublicationPhase.finished,
+      );
+    });
+  });
+
   group('tripDaySpan', () {
     test(
       'un voyage multi-fuseaux finit dans le fuseau de sa dernière étape',

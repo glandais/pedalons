@@ -502,7 +502,8 @@ class DashboardRideCard extends ConsumerWidget {
     final PublicationPhase phase = finished
         ? PublicationPhase.finished
         : publicationPhase(
-            start: ride.dateTime,
+            // Le départ de son groupe, comme le fil (ledger `MOB-289`).
+            start: start,
             end: ride.endDateTime,
             status: ride.status,
           );

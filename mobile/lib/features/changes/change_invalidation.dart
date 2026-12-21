@@ -68,12 +68,56 @@ bool _thumbnailOnly(Set<String> natures) =>
     natures.contains('THUMBNAIL') &&
     natures.every((String n) => n == 'THUMBNAIL' || n == 'WEATHER');
 
+/// Les anciennes adresses d'une sortie, d'un voyage ou d'un parcours vues
+/// pendant la session, par adresse actuelle : une borne sur le nombre
+/// d'objets suivis (les plus anciens sont oubliés) et sur les anciennes
+/// adresses de chacun. Une adresse changée plusieurs fois les garde toutes.
+class FormerSlugs {
+  FormerSlugs({this.maxObjects = 64, this.maxPerObject = 8});
+
+  final int maxObjects;
+  final int maxPerObject;
+  final Map<String, List<String>> _byCurrent = <String, List<String>>{};
+
+  static String _key(ChangeEventDtoTypeType type, String team, String slug) =>
+      '${type.name}/$team/$slug';
+
+  /// [former] est l'ancienne adresse de [current] ; les anciennes de
+  /// [former] deviennent aussi les siennes.
+  void remember(
+    ChangeEventDtoTypeType type,
+    String team,
+    String current,
+    String former,
+  ) {
+    final List<String> inherited =
+        _byCurrent.remove(_key(type, team, former)) ?? const <String>[];
+    final String key = _key(type, team, current);
+    final List<String> olds = <String>[
+      ...?_byCurrent.remove(key),
+      ...inherited,
+      former,
+    ].where((String o) => o != current).toSet().toList();
+    // De la plus ancienne à la plus récente : on oublie les plus anciennes.
+    _byCurrent[key] = olds.length > maxPerObject
+        ? olds.sublist(olds.length - maxPerObject)
+        : olds;
+    while (_byCurrent.length > maxObjects) {
+      _byCurrent.remove(_byCurrent.keys.first);
+    }
+  }
+
+  Iterable<String> of(ChangeEventDtoTypeType type, String team, String slug) =>
+      _byCurrent[_key(type, team, slug)] ?? const <String>[];
+}
+
 /// [reloadGeometries] relit sur place les géométries de parcours des cartes
 /// ([slug] du parcours, null pour tous) : une invalidation les viderait.
 void invalidateForChange(
   Invalidate invalidate,
   ChangeEventDto event, {
   required void Function(String? routeSlug) reloadGeometries,
+  FormerSlugs? formerSlugs,
 }) {
   // Une nouvelle adresse (ledger `API-260`) : ce qui est ouvert sous l'ancienne
   // se relit aussi — le serveur résout un ancien slug.
@@ -84,6 +128,29 @@ void invalidateForChange(
       event.copyWith(slug: previous, previousSlug: null),
       reloadGeometries: reloadGeometries,
     );
+  }
+  // Un écran resté ouvert sous une ancienne adresse garde sa clé : les
+  // événements suivants, qui ne portent que l'adresse d'aujourd'hui, doivent
+  // l'atteindre aussi (ledger `MOB-289`). Les anciennes adresses vues pendant
+  // la session sont retenues, en nombre borné.
+  final String? currentSlug = event.slug;
+  final String? currentTeam = event.team;
+  if (formerSlugs != null && currentSlug != null && currentTeam != null) {
+    if (previous != null && previous != currentSlug) {
+      formerSlugs.remember(event.type, currentTeam, currentSlug, previous);
+    }
+    for (final String old in formerSlugs.of(
+      event.type,
+      currentTeam,
+      currentSlug,
+    )) {
+      if (old == previous) continue;
+      invalidateForChange(
+        invalidate,
+        event.copyWith(slug: old, previousSlug: null),
+        reloadGeometries: reloadGeometries,
+      );
+    }
   }
   final Set<String> natures = event.natures
       .where(kKnownChangeNatures.contains)
