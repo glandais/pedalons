@@ -18,7 +18,8 @@ cache d'élévation IGN (`~/prod/data/cache/ign-lidar-hd-mnt/` et `ign-lidar-hd-
 veille manuelle d'`OPS-31` n'a rien trouvé d'alarmant (disque à 15 %), mais personne ne
 regardera la prochaine fois. Une alerte Prometheus sur la taille du répertoire (ou un plafond
 dans le code du cache) remplacerait cette veille. Depuis la phase E d'`API-150`, le backend
-ne lit ni n'écrit plus ce cache, et le cache IGN d'osm-route-details est plafonné à 20 Go : une
+ne lit ni n'écrit plus ce cache. Celui d'osm-route-details n'a pas de plafond non plus (`ORD_CACHE__DISK_MAX_GB_IGN` n'est
+lu par rien, 27 Go le 8 décembre 2026) : c'est assumé par `OPS-58`, `DiskAlmostFull` prévient. Une
 fois la prod passée et les répertoires supprimés (`docs/OPERATIONS.md`), cette entrée va dans
 « Délibérément dehors ». **Constaté le 28 novembre 2026** : la prod est passée, mais les
 répertoires sont toujours là — `ign-lidar-hd-mnt` et `ign-lidar-hd-mns` à 8,8 Go chacun,

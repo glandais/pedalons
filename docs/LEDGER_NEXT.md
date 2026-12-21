@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **137 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **156 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-84 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+91 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (8) et par surface de [recette](#recettes-à-faire) (60) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (62) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -24,7 +24,11 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
+- [ ] **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin (S) · *recette*
+- [ ] **P2** [`MOB-288`](ledger/MOB/MOB-288.md) Éditeur de voyage de l'app : un enregistrement périmé écrase celui d'une autre personne (S)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
+- [ ] **P3** [`MOB-291`](ledger/MOB/MOB-291.md) À décider dans l'app : fuseau d'une équipe, carte d'une position, partage d'un GPX, version de l'API (S) · *decision*
+- [ ] **P3** [`MOB-289`](ledger/MOB/MOB-289.md) Petits défauts de l'app laissés par des entrées livrées (M)
 - [ ] **P3** [`MOB-286`](ledger/MOB/MOB-286.md) Météo au départ sur la page d'une sortie en brouillon, comme sur le site (S)
 - [ ] **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé (S) · *recette*
 - [ ] **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application (M) · *decision*
@@ -38,10 +42,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
 - [ ] **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes (S) · *recette*
-
-### Cartes : maplibre 0.4, contrôles, météo et points de parcours
-
-- [ ] **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native (S) · *externe*
 
 ### Couverture e2e Patrol — ce que les tests ne couvrent pas encore
 
@@ -76,7 +76,12 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P2** [`WEB-372`](ledger/WEB/WEB-372.md) « Déjà envoyé » reste périmé sur une sortie et l'accueil après un envoi GPS manuel (XS)
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
+- [ ] **P3** [`WEB-376`](ledger/WEB/WEB-376.md) À décider : « Refaire cette sortie » depuis sa page, et le plancher de navigateurs du site (XS) · *decision*
+- [ ] **P3** [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées (S) · *tests*
+- [ ] **P3** [`WEB-374`](ledger/WEB/WEB-374.md) Petits défauts du site laissés par des entrées livrées (M)
+- [ ] **P3** [`WEB-373`](ledger/WEB/WEB-373.md) Une liste préchargée peut montrer l'état d'avant une publication ou une annulation (XS)
 - [ ] **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px (XS) · *recette*
 - [ ] **P3** [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X » (S) · *decision*
 - [ ] **P3** [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code (M)
@@ -110,7 +115,11 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
+- [ ] **P2** [`API-312`](ledger/API/API-312.md) Catalogue nocturne : servir toutes les équipes, même quand la passe dépasse son budget (S)
+- [ ] **P2** [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage (XS)
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
+- [ ] **P3** [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures (XS) · *recette*
+- [ ] **P3** [`API-313`](ledger/API/API-313.md) Petits défauts du backend laissés par des entrées livrées (M)
 - [ ] **P3** [`API-309`](ledger/API/API-309.md) Tuiles de parcours : le plan générique de PostgreSQL ralentit la tuile ordinaire (S)
 - [ ] **P3** [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ (S) · *recette*
 - [ ] **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas (S) · *decision*
@@ -200,9 +209,12 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
+- [ ] **P2** [`OPS-95`](ledger/OPS/OPS-95.md) Répéter la rotation des secrets sur staging (S) · *externe*
 - [ ] **P2** [`OPS-94`](ledger/OPS/OPS-94.md) Une version précédente ne redémarre pas sur un schéma migré par la suivante (validation Flyway) (S) · *decision*
 - [ ] **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine (M) · *externe*
 - [ ] **P2** [`OPS-80`](ledger/OPS/OPS-80.md) Borner journald à 14 jours sur l'hôte de production (XS) · *externe*
+- [ ] **P3** [`OPS-97`](ledger/OPS/OPS-97.md) À vérifier sur l'hôte : masquage du journal de Caddy, suppressions jamais confirmées (S) · *externe*
+- [ ] **P3** [`OPS-96`](ledger/OPS/OPS-96.md) Petits restes d'exploitation : relais des alertes, style des vignettes, profil iOS (S) · *externe*
 - [ ] **P3** [`OPS-91`](ledger/OPS/OPS-91.md) Points de parcours sur un compteur Wahoo (S) · *externe*
 - [ ] **P3** [`OPS-90`](ledger/OPS/OPS-90.md) Points de parcours sur un Garmin Edge par la Courses API, puis le drapeau en production (S) · *recette*
 - [ ] **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette (M)
@@ -263,6 +275,8 @@ Contexte du domaine : [`ledger/ISSUE/README.md`](ledger/ISSUE/README.md).
 
 Contexte du domaine : [`ledger/MIG/README.md`](ledger/MIG/README.md).
 
+- [ ] **P3** [`MIG-19`](ledger/MIG/MIG-19.md) Équipes à la corbeille : purge automatique ou non (M) · *decision*
+
 ### Mise en production
 
 - [ ] **P2** [`MIG-7`](ledger/MIG/MIG-7.md) Avant l'arrêt de biketeam · *externe*
@@ -308,6 +322,8 @@ Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
 
 Contexte du domaine : [`ledger/LEGAL/README.md`](ledger/LEGAL/README.md).
 
+- [ ] **P2** [`LEGAL-33`](ledger/LEGAL/LEGAL-33.md) Politique de confidentialité : une application externe peut se présenter sans être déclarée (XS)
+- [ ] **P2** [`LEGAL-32`](ledger/LEGAL/LEGAL-32.md) Politique de confidentialité : les noms des personnes inscrites ne sont plus publics (XS)
 - [ ] **P3** [`LEGAL-30`](ledger/LEGAL/LEGAL-30.md) La politique ne nomme pas les tags parmi le contenu créé (XS)
 - [ ] **P3** [`LEGAL-26`](ledger/LEGAL/LEGAL-26.md) Revêtement des parcours : ODbL et mention de VersaTiles côté serveur (S)
 
@@ -318,6 +334,8 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 - [ ] **P2** [`BILL-1`](ledger/BILL/BILL-1.md) Décider, vérifier, puis poser le socle (M)
 
 ## MCP — Serveur MCP
+
+- [ ] **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP (XS)
 
 ### Serveur MCP (plan du 2026-12-20)
 
@@ -333,6 +351,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### À constater à la main (`recette`)
 
+- **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
@@ -360,6 +379,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-119`](ledger/API/API-119.md) « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
 - **P2** [`API-63`](ledger/API/API-63.md) Onboarding d'un Karoo refait de bout en bout (M, backend + web + mobile + Karoo)
+- **P3** [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures
 - **P3** [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour
 - **P3** [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
@@ -379,16 +399,18 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play
-- **P2** [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native
 - **P3** [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon
 - **P3** [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié
 - **P3** [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours
 - **P3** [`API-27`](ledger/API/API-27.md) Coût du lot de géométries — ce qui reste après 2.0.0
+- **P2** [`OPS-95`](ledger/OPS/OPS-95.md) Répéter la rotation des secrets sur staging
 - **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine
 - **P2** [`OPS-80`](ledger/OPS/OPS-80.md) Borner journald à 14 jours sur l'hôte de production
 - **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55`
 - **P2** [`OPS-33`](ledger/OPS/OPS-33.md) Publier l'extension Karoo dans l'Extension Library de Hammerhead
 - **P2** [`OPS-30`](ledger/OPS/OPS-30.md) Check Healthchecks du rafraîchissement des données des relecteurs des stores
+- **P3** [`OPS-97`](ledger/OPS/OPS-97.md) À vérifier sur l'hôte : masquage du journal de Caddy, suppressions jamais confirmées
+- **P3** [`OPS-96`](ledger/OPS/OPS-96.md) Petits restes d'exploitation : relais des alertes, style des vignettes, profil iOS
 - **P3** [`OPS-91`](ledger/OPS/OPS-91.md) Points de parcours sur un compteur Wahoo
 - **P3** [`OPS-46`](ledger/OPS/OPS-46.md) (Optionnel) Alerte sur la taille du cache de tuiles du backend
 - **P3** [`OPS-34`](ledger/OPS/OPS-34.md) Faire revalider la Search Console après `WEB-85`, `WEB-86` et `API-109`
@@ -400,10 +422,12 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### Attend une décision (`decision`)
 
+- **P3** [`MOB-291`](ledger/MOB/MOB-291.md) À décider dans l'app : fuseau d'une équipe, carte d'une position, partage d'un GPX, version de l'API
 - **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application
 - **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda
 - **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
 - **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil
+- **P3** [`WEB-376`](ledger/WEB/WEB-376.md) À décider : « Refaire cette sortie » depuis sa page, et le plancher de navigateurs du site
 - **P3** [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X »
 - **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons
 - **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
@@ -422,6 +446,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`NOTIF-25`](ledger/NOTIF/NOTIF-25.md) Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe
 - **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
 - **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
+- **P3** [`MIG-19`](ledger/MIG/MIG-19.md) Équipes à la corbeille : purge automatique ou non
 - **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory)
 
 ## Tests e2e à écrire ou à faire passer
@@ -431,6 +456,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
+- **P3** [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées
 - **P3** [`API-26`](ledger/API/API-26.md) Carte multi-entités `GET /api/map/features`
 - **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
@@ -456,6 +482,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
+- **P3** [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures
 - **P3** [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
@@ -470,6 +497,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
+- **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
 - **P2** [`MOB-73`](ledger/MOB/MOB-73.md) Vérifier l'APK sur un Android sans Google Play Services
@@ -480,6 +508,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application iOS (`ios`)
 
+- **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
@@ -508,6 +537,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Garmin (`garmin`)
 
+- **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`API-196`](ledger/API/API-196.md) Garmin : fuseau de la sortie, lieu, équipe, état — ce que `details=true` donnerait
 - **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge
@@ -532,6 +562,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52`
 - **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes
 - **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : ce que l'étape 0 n'a pas encore observé
+- **P3** [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures
 - **P3** [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour
 - **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web
 - **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine

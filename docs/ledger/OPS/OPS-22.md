@@ -14,7 +14,7 @@ l'interface publique, v4 et v6, et en timeout vus de l'extérieur — en IPv4 se
 `:2020` dans le Caddyfile, check Healthchecks du `Watchdog` au vert, relais d'alertes Scaleway TEM
 — **le même que l'application**, contrairement au conseil d'`OPERATIONS.md` : une panne de TEM
 tairait les alertes qui la signalent (le `Watchdog`, qui passe par Healthchecks, n'en dépend
-pas ; à changer : `OPS-23`) —, Gatus sur l'hôte de sauvegarde. Recetté ce qui ne
+pas ; à changer : `OPS-96`) —, Gatus sur l'hôte de sauvegarde. Recetté ce qui ne
 l'avait été qu'hors Swarm : un backend découvert par environnement (label `env`), cAdvisor avec
 les deux labels Swarm sur les quatre stacks, `agroal_awaiting_count` et
 `jvm_gc_live_data_size_bytes` des deux backends, journaux JSON dans Loki (`level`, `job="caddy"`),

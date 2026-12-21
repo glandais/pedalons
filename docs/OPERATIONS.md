@@ -809,7 +809,7 @@ log, and on `log default` in the global options for the **error log**. When trae
 Caddy writes a second line, `http.log.error`, to stderr, hence journald, with the IP, the whole URI
 and the `Referer`; the snippet's filter never sees it, nor does its `log_skip` (ledger `OPS-79`).
 `log default` also covers the sites that keep no access log, such as `auth.pedalons.fr` and its OAuth
-`?code=`. journald is not under the logrotate rule: its retention is its own (ledger `OPS-86`).
+`?code=`. journald is not under the logrotate rule: its retention is its own (ledger `OPS-80`).
 
 ```caddyfile
 # Global options, beside `metrics` (see « Monitoring »).

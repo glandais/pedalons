@@ -50,7 +50,7 @@ passés :
 - **Hors plan** : un Karoo retiré depuis le profil reçoit un 401 au lancement et revient proprement à
   « Se connecter », sans tentative de rafraîchissement (`API-65`).
 
-Défauts mineurs relevés, sans entrée pour l'instant :
+Défauts mineurs relevés, suivis par `API-311` :
 
 - au lancement, `/me` est lu deux fois à 300 ms d'intervalle, une fois par `MainActivity` et une fois
   par `GpsConnectActivity` ;

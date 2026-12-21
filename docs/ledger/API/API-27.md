@@ -7,18 +7,17 @@ kind: externe
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-20
+verified: 2026-12-21
 ---
 
 ## Reste à faire
 
 Le code est écrit (contrat **19.0.0**, ci-dessous) et en production le 2026-12-20 (contrat servi 21.25.0, commit `dbe55dc`, qui contient le plafond de 15 et le découpage de l'app). Il reste un geste hors du code :
 
-- **Lancer les tests backend** : `cd backend && mvn test
-  -Dtest='RouteBulkWeightTest,RouteBulkResourceTest,RouteQueryCountTest'`. Ils n'ont pas encore
-  tourné. Puis remplacer le calcul du tableau ci-dessous par les octets réels d'un lot plein de 15
-  et de 50 (bruts et gzip), mesurés sur la pile locale, `RouteBulkWeightTest` n'en vérifiant que
-  les proportions.
+- **Mesurer le poids réel** : remplacer le calcul du tableau ci-dessous par les octets réels d'un lot plein de 15 et de 50
+  (bruts et gzip), mesurés sur la pile locale, `RouteBulkWeightTest` n'en vérifiant que les proportions.
+- Fait, pour mémoire — **les tests backend** : `RouteBulkWeightTest`, `RouteBulkResourceTest` et `RouteQueryCountTest` sont verts
+  dans la CI (31 tests, lu dans le journal du 21 décembre 2026, commit `649b1e4cd`).
 - Fait, pour mémoire — **déployer le backend avec une app republiée** : 19.0.0 est cassant (un client d'avant qui
   demande plus de 15 parcours avec géométrie reçoit un 400). Le site part dans le même déploiement
   que le backend ; l'app découpée doit être publiée en même temps (choix d'`API-42`, 6.0.0 : un

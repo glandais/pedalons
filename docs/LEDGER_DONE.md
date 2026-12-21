@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1054 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
+Index des **1055 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -96,6 +96,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-196`](ledger/MOB/MOB-196.md) Offre gratuite : tests Flutter et Patrol manquants — 2026-11-29
 - [x] [`MOB-195`](ledger/MOB/MOB-195.md) Quota du planificateur : quota personnel et équipe de la retouche jamais relus à l'ouverture — 2026-11-28
 - [x] [`MOB-194`](ledger/MOB/MOB-194.md) Équipe pleine : « Rejoindre » remplacé, invitations comptées, bannière unique, offres renommées — 2026-11-28
+- [x] [`MOB-193`](ledger/MOB/MOB-193.md) Carte quittée pendant le chargement de son style : double dispose dans maplibre_native — 2026-12-21
 - [x] [`MOB-192`](ledger/MOB/MOB-192.md) Outils GPX en onglet d'Explorer : recette sur appareil — 2026-12-11
 - [x] [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app — en partie, le reste est ouvert
 - [x] [`MOB-190`](ledger/MOB/MOB-190.md) Retouche en nouveau parcours et « Modifier une copie » pour qui lit sans modifier — 2026-11-25
