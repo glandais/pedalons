@@ -164,6 +164,17 @@ class ApiClient {
                 return;
             }
 
+            // RFC 8628 §3.5: still pending, but the interval grows by 5 s (the app does it).
+            if (errorCode != null && errorCode.equals("SLOW_DOWN")) {
+                if (callback != null) {
+                    callback.invoke({
+                        "success" => false,
+                        "slowDown" => true,
+                    });
+                }
+                return;
+            }
+
             // The code is gone: expired, or already exchanged for tokens whose answer was lost.
             // Either way only a new code helps (docs/LEDGER_*.md AUD-29).
             if (

@@ -21,6 +21,8 @@ class PedalonsApp extends Application.AppBase {
     private var _codeExpiresAt;
     // A poll request has not answered yet: the next tick waits for it.
     private var _pollInFlight;
+    // The current polling interval in milliseconds; grows by 5 s on each SLOW_DOWN (RFC 8628).
+    private var _pollInterval;
 
     function initialize() {
         AppBase.initialize();
@@ -28,6 +30,7 @@ class PedalonsApp extends Application.AppBase {
         _apiClient = new ApiClient(_authManager);
         _loginView = null;
         _pollTimer = null;
+        _pollInterval = PollInterval.MIN_MS;
         _deviceCode = null;
         _codeExpiresAt = null;
         _pollInFlight = false;
@@ -113,13 +116,10 @@ class PedalonsApp extends Application.AppBase {
 
             // Start polling timer
             // Connect IQ Timer expects milliseconds
-            var pollInterval = interval * 1000;
-            if (pollInterval < 5000) {
-                pollInterval = 5000; // Minimum 5 seconds per RFC 8628
-            }
+            _pollInterval = PollInterval.initial(interval); // Minimum 5 seconds per RFC 8628
 
             _pollTimer = new Timer.Timer();
-            _pollTimer.start(method(:pollForToken), pollInterval, true);
+            _pollTimer.start(method(:pollForToken), _pollInterval, true);
         } else {
             // Request failed, show error
             WatchUi.switchToView(
@@ -175,6 +175,16 @@ class PedalonsApp extends Application.AppBase {
 
         if (result.get("pending") == true) {
             // Normal state - authorization pending, keep polling
+            return;
+        }
+
+        if (result.get("slowDown") == true) {
+            // RFC 8628 §3.5: 5 s more between polls, and the pairing goes on.
+            if (_pollTimer != null) {
+                _pollInterval = PollInterval.slowedDown(_pollInterval);
+                _pollTimer.stop();
+                _pollTimer.start(method(:pollForToken), _pollInterval, true);
+            }
             return;
         }
 

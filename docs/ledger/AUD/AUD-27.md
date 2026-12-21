@@ -1,21 +1,24 @@
 ---
 id: AUD-27
-title: "Garmin : `SLOW_DOWN` arrête l'appairage au lieu d'allonger l'intervalle ; décalages fixes dans les layouts"
+title: "Garmin : décalages fixes dans les layouts"
 status: open
 kind: code
 priority: P3
 e2e: none
 recette: garmin:todo
-verified: 2026-12-20
+verified: 2026-12-21
 ---
 
 ## Reste à faire
 
-| ID | Thème | Audit | Gravité | Constat |
-|---|---|---|---|---|
-| `AUD-27` | Garmin | G8, G9 | Important | Le backend émet `SLOW_DOWN` depuis le contrat `21.3.0` (voir « Livré »), mais le Garmin ne le connaît pas : `ApiClient.mc` ne reconnaît que `AUTHORIZATION_PENDING`, `TOKEN_EXPIRED` et `TOKEN_INVALID`, et `PedalonsApp.mc` affiche `AuthError` et arrête l'appairage sur tout autre code au lieu d'ajouter 5 s à son intervalle (RFC 8628 §3.5). Un Garmin honnête ne devrait jamais l'entendre (règle tolérante, voir plus bas) ; à vérifier dans les journaux de production (« Device code polled too fast »). Offsets fixes dans les layouts. G6 est livré sous `AUD-31` |
+`AUD-27` **Garmin : décalages fixes dans les layouts** (audit G9, important) — les écrans posent encore des éléments à des positions
+fixes. G6 est livré sous `AUD-31`.
 
 ## Livré
+
+Le 2026-12-21, côté montre (G8) : l'app Garmin connaît `SLOW_DOWN`. Elle ajoute 5 s à son intervalle et poursuit l'appairage au lieu
+d'afficher une erreur ; un nouveau code repart de l'intervalle du serveur, 5 s au moins (`PollInterval.mc`). `PollIntervalTest` compile
+mais n'a pas été lancé (il faut le simulateur) ; à voir avec la recette garmin.
 
 Le 15 décembre 2026, côté serveur (contrat `21.3.0`) : `POST /api/device/oauth/token` répond
 `400 SLOW_DOWN` (nouvelle valeur d'`ErrorCode`) à un appareil qui interroge plus vite que son
@@ -47,5 +50,3 @@ avec gigue, après `SLOW_DOWN`, longue pause) et la section « Polling pace » d
 `DeviceOAuthFlowTest` (de bout en bout, le temps simulé en déplaçant `nextPollAt`) ; l'aide e2e
 `pollError` (`frontend/e2e/support/device.ts`) garde le rythme d'un appareil honnête. Tests backend
 à lancer par l'utilisateur.
-
-Relu le 2026-12-20 : `garmin-app/source/ApiClient.mc` et `PedalonsApp.mc` ne connaissent toujours pas `SLOW_DOWN` ; `PedalonsApp.mc` borne l'intervalle à 5 s au minimum (`pollInterval < 5000`), ce qui couvre le cas d'un `interval` à 0. Les journaux de production n'ont pas été lus (rien de constaté sur « Device code polled too fast »). Inchangé.

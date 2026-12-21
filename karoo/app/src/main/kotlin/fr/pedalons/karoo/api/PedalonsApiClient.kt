@@ -116,6 +116,7 @@ private constructor(
                 val error = response.body<ErrorResponse>()
                 when (error.code) {
                     "AUTHORIZATION_PENDING" -> throw AuthorizationPendingException()
+                    "SLOW_DOWN" -> throw SlowDownException()
                     // The code is gone: expired, or already exchanged for tokens whose answer
                     // was lost. Either way only a new code helps (docs/LEDGER_*.md AUD-29).
                     "TOKEN_EXPIRED",
@@ -264,6 +265,9 @@ private constructor(
 class ApiException(message: String, val status: Int, val code: String? = null) : Exception(message)
 
 class AuthorizationPendingException : Exception("Authorization pending")
+
+/** RFC 8628 §3.5: the server wants a longer polling interval. */
+class SlowDownException : Exception("Slow down")
 
 class TokenExpiredException : Exception("Token expired")
 

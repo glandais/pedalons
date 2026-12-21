@@ -56,6 +56,8 @@ source/
 ├── PedalonsApp.mc                  # Main app entry, Device Code Flow orchestration
 ├── AuthManager.mc                  # Token storage (Toybox.Storage), expiry management, logout
 ├── ApiClient.mc                    # HTTP client, all API calls, token refresh
+├── PollInterval.mc                 # Pace of the pairing: 5 s at least, 5 s more on each SLOW_DOWN
+├── PollIntervalTest.mc             # (:test) PollInterval
 ├── LoginView.mc                    # Device code display: QR code (firmware's, else QrCode.mc), site and user code
 ├── QrCode.mc                       # QR encoder (byte mode, level L, versions 3-4, mask 0): the fallback
 ├── QrCodeTest.mc                   # (:test) QrCode vs python-qrcode, from scripts/qr-vectors.py
@@ -107,7 +109,7 @@ Uses Device Code Flow (RFC 8628) since Edge devices have no keyboard:
   theme on Edge. A row's focus is read from its height, not only `isFocused()`, which never
   answers true on API 3.3 — see the comments in `PdlMenu.mc` before touching row heights.
 - **Callbacks**: Async operations use method references: `method(:onDeviceCodeReceived)`
-- **Polling timer**: `Timer.Timer` with 5s minimum interval per RFC 8628
+- **Polling timer**: `Timer.Timer` with 5s minimum interval per RFC 8628, 5s more on each `SLOW_DOWN` (`PollInterval`)
 - **Token refresh**: Automatic before API calls when token expires in <10 min
 - **Position-based sorting**: Routes sorted by proximity if GPS available
 - **FIT download**: Uses `HTTP_RESPONSE_CONTENT_TYPE_FIT` for direct device import

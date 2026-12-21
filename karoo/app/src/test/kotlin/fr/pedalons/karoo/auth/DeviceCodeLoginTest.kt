@@ -179,4 +179,34 @@ class DeviceCodeLoginTest {
         assertEquals(AuthState.Error("down"), rig.login.state.value)
         assertTrue(rig.pollTimes.isEmpty())
     }
+
+    @Test
+    fun aSlowDown_addsFiveSecondsToTheInterval_andGoesOn() = runTest {
+        val rig =
+            rig({ code() }) { n ->
+                when (n) {
+                    1 -> json("""{"code":"SLOW_DOWN"}""", HttpStatusCode.BadRequest)
+                    2 -> json("""{"code":"SLOW_DOWN"}""", HttpStatusCode.BadRequest)
+                    else -> json(Fixtures.tokenJson("tok", "ref"))
+                }
+            }
+        assertTrue(rig.login.run())
+        // 2 s, then 2 + 5 = 7 s later, then 7 + 5 = 12 s later.
+        assertEquals(listOf(2_000L, 9_000L, 21_000L), rig.pollTimes)
+        assertEquals("tok", rig.tokens.access)
+    }
+
+    @Test
+    fun anIntervalOfZeroOrLess_fallsBackToFiveSeconds() {
+        for (interval in listOf(0, -3)) {
+            runTest {
+                val rig =
+                    rig({ code(interval = interval) }) { n ->
+                        if (n < 2) pending() else json(Fixtures.tokenJson("tok", "ref"))
+                    }
+                assertTrue(rig.login.run())
+                assertEquals(listOf(5_000L, 10_000L), rig.pollTimes)
+            }
+        }
+    }
 }

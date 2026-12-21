@@ -4,6 +4,7 @@ import fr.pedalons.karoo.api.ApiException
 import fr.pedalons.karoo.api.AuthorizationPendingException
 import fr.pedalons.karoo.api.DeviceCodeResponse
 import fr.pedalons.karoo.api.PedalonsApiClient
+import fr.pedalons.karoo.api.SlowDownException
 import fr.pedalons.karoo.api.TokenExpiredException
 import fr.pedalons.karoo.api.TokenResponse
 import kotlinx.coroutines.CancellationException
@@ -20,6 +21,9 @@ internal sealed interface DevicePoll {
     data object Pending : DevicePoll
 
     data object Expired : DevicePoll
+
+    /** RFC 8628 §3.5: still pending, but the interval must grow by 5 s. */
+    data object SlowDown : DevicePoll
 
     /**
      * No answer, or one that says « later » (a 5xx, 429, 408): the code may still be good, the loop
@@ -52,6 +56,7 @@ internal class DeviceAuthRepository(private val api: PedalonsApiClient) {
                     when (it) {
                         is CancellationException -> throw it
                         is AuthorizationPendingException -> DevicePoll.Pending
+                        is SlowDownException -> DevicePoll.SlowDown
                         is TokenExpiredException -> DevicePoll.Expired
                         is ApiException ->
                             if (it.status >= 500 || it.status == 429 || it.status == 408) {

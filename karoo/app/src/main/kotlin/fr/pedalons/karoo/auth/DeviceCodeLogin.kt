@@ -49,7 +49,8 @@ internal class DeviceCodeLogin(
             }
         _state.value = AuthState.ShowingCode(code)
 
-        val intervalMs = (code.interval * 1000).toLong()
+        // An interval of 0 or less would poll in a tight loop: 5 s by default (RFC 8628 §3.2).
+        var intervalMs = (if (code.interval > 0) code.interval else DEFAULT_INTERVAL_S) * 1000L
         val expiresAt = clock.millis() + (code.expiresIn * 1000)
 
         while (clock.millis() < expiresAt) {
@@ -67,6 +68,8 @@ internal class DeviceCodeLogin(
                 // AUD-29).
                 DevicePoll.Pending,
                 DevicePoll.Unavailable -> Unit
+                // RFC 8628 §3.5: 5 s more from now on, and the loop goes on.
+                DevicePoll.SlowDown -> intervalMs += SLOW_DOWN_STEP_S * 1000L
                 DevicePoll.Expired -> {
                     _state.value = AuthState.Expired
                     return false
@@ -81,5 +84,10 @@ internal class DeviceCodeLogin(
         // Timeout
         _state.value = AuthState.Expired
         return false
+    }
+
+    private companion object {
+        const val DEFAULT_INTERVAL_S = 5
+        const val SLOW_DOWN_STEP_S = 5
     }
 }
