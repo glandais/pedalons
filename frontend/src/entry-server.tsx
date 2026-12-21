@@ -6,6 +6,7 @@ import {
   StaticRouterProvider,
   parsePath,
   createPath,
+  matchRoutes,
 } from 'react-router-dom'
 import { dehydrate } from '@tanstack/react-query'
 import { AppProviders } from './AppProviders'
@@ -25,7 +26,7 @@ import { getGetTeamQueryKey } from './api/endpoints/teams/teams'
 import type { TeamDetailDto } from './api/dto'
 import { getPinnedTeamSlug } from './config/appConfig'
 import { toRouter, toBrowser } from './config/pinnedHistory'
-import type { Locale } from './config/paths'
+import { paths, type Locale } from './config/paths'
 import {
   buildMetaTags,
   buildCanonicalUrl,
@@ -47,6 +48,7 @@ import { listTeams } from './api/endpoints/teams/teams'
 import { TeamSortBy, SortDirection } from './api/dto'
 import { buildLlmsTxt } from './lib/llmsTxt'
 import { aliasAuthRedirect } from './lib/centralSignIn'
+import { ssrAuthRedirect } from './lib/ssrAuthRedirect'
 
 // Bridge the SSR per-request store (AsyncLocalStorage) to the client-safe getter used by
 // axiosInstance / appConfig / locale-context. Called once at module load.
@@ -208,6 +210,23 @@ export async function render(
         signedIn: !!session?.user,
       })
       if (handoff) return { redirect: handoff, statusCode: 302 }
+
+      // The sign-in guard, before any loader runs: a real redirect, where ProtectedRoute's
+      // <Navigate> would answer 200 with an empty page (docs/LEDGER_*.md WEB-378). Matched on the
+      // routes just built: a route gated on a single-team site carries no handle, and is left alone.
+      const routerPath = pinned ? toRouter(pathname) : pathname
+      const guarded = matchRoutes(routes, routerPath)?.at(-1)?.route.handle as
+        { routeId?: string } | undefined
+      const toBrowserPath = (path: string) => (pinned ? mapPathname(path, toBrowser) : path)
+      const authRedirect = ssrAuthRedirect({
+        route: guarded?.routeId ? getRouteById(guarded.routeId) : undefined,
+        url,
+        search: suffix,
+        signedIn: session && session.accessToken !== null,
+        loginPath: toBrowserPath(paths.login()),
+        homePath: toBrowserPath(paths.home()),
+      })
+      if (authRedirect) return { redirect: authRedirect, statusCode: 302 }
 
       const context = await handler.query(
         new Request(`${origin}${routerUrl}`, { headers: new Headers(headers) })

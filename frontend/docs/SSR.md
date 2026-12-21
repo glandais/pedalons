@@ -76,11 +76,11 @@ Consequences worth knowing:
   of where it lives, and it is why the cache headers above are non-negotiable.
 - **Anonymous renders are byte-identical to before**, so bots, SEO and link previews are
   untouched.
-- **Guarded routes**: with no session the store keeps `isLoading: true`, so `ProtectedRoute`
-  stays on its loading branch exactly as it used to — no server-side redirect to `/login`.
-  With a session, `authenticated` routes now render for real. One rough edge: a logged-in
-  visitor loading `/login` gets an empty route outlet (`<Navigate>` is a no-op under a static
-  router) until hydration redirects them; today's behaviour was a loading page.
+- **Guarded routes** redirect before any loader runs (`lib/ssrAuthRedirect.ts`, ledger `WEB-378`):
+  an `authenticated` route without a session answers a 302 to `/connexion?next=…`, and an
+  `unauthenticated` one with a session a 302 to the home page (never to `next`, like the client).
+  When the session is *unknown* (the refresh timed out) nothing redirects: the store keeps
+  `isLoading: true`, `ProtectedRoute` stays on its loading branch and the client decides.
 - **Migration**: sessions issued before the cookie moved to `path=/` are invisible to SSR.
   The client's own `/api/auth/refresh` re-issues the cookie on the new path, so those
   sessions start rendering server-side from the next navigation. No reconnection.
@@ -290,8 +290,9 @@ Consequences of `<Navigate>` worth knowing, both benign here:
   a route's `dataRedirect` (checked after the prefetch, reading only its cache: a ride group's
   page of a ride with at most one group leaves for the ride, ledger `WEB-79`). A `dataRedirect`
   whose data is missing (an anonymous render of a private team) answers nothing, and the page
-  falls back on `useCanonicalPath` after hydration. Guard pages still use `<Navigate>`; moving one
-  to a loader redirect is possible, not done.
+  falls back on `useCanonicalPath` after hydration. The sign-in guard redirects before the loaders
+  (`ssrAuthRedirect`, above). Guards that depend on the page's data still use `<Navigate>`; moving
+  one to a `dataRedirect` is possible, case by case (ledger `WEB-378`).
 
 Found by the SSR crawler (since retired for `e2e/routes-render.e2e.ts`) on a guard page since
 removed; open SSR defects are ledger entries (`docs/LEDGER_NEXT.md`, `WEB` prefix).

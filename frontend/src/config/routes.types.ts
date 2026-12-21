@@ -75,6 +75,13 @@ export interface RouteConfig {
   auth: AuthRequirement
 
   /**
+   * The requirement read from the query string, for a `public` route whose page wraps itself in the
+   * sign-in guard depending on it. The server render redirects on it (`lib/ssrAuthRedirect.ts`,
+   * docs/LEDGER_*.md WEB-378); keep it in step with the page.
+   */
+  authFromSearch?: (search: URLSearchParams) => AuthRequirement
+
+  /**
    * Which shell wraps this route.
    * - 'app' (default): rendered inside the shared `<Layout>` AppShell (header, footer, breadcrumbs).
    * - 'bare': rendered outside `<Layout>` — no header/footer/breadcrumbs. Auth guards still apply.

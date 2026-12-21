@@ -53,7 +53,6 @@ import { wallTimeOf } from './support/dates'
 
 const NEXT_RIDE = 'Ma prochaine sortie'
 const REGISTERED = "J'y vais"
-const BREADCRUMB = "Fil d'Ariane"
 /** The profile's overview, and the state line of « Sécurité » for a fresh account: it reads the
  * profile summary, which only a session can fetch. */
 const PROFILE_PATH = '/profil'
@@ -133,20 +132,20 @@ test.describe('server HTML, JavaScript disabled', () => {
     ).toBeVisible()
   })
 
-  test('anonymous: the profile overview shows no state line', async ({ page }) => {
+  test('anonymous: the profile answers with the login, which brings back to it', async ({
+    page,
+  }) => {
+    // A redirect of the server (docs/LEDGER_*.md WEB-378), not the 200 with an empty page a
+    // <Navigate> leaves on it.
     const response = await page.goto(PROFILE_PATH)
     expect(response?.status()).toBe(200)
-    // The server did render the page for a visitor (the guarded route stays on its loading
-    // branch): its breadcrumb, and a way to sign in. Attached rather than visible — the mobile
-    // layout hides both the breadcrumb and the header link.
+    expect(response?.request().redirectedFrom()?.url()).toBe(`${stack.baseURL}${PROFILE_PATH}`)
+    await expect(page).toHaveURL(
+      `${stack.baseURL}/connexion?next=${encodeURIComponent(PROFILE_PATH)}`
+    )
     await expect(
-      page.locator(`main nav[aria-label="${BREADCRUMB}"]`),
-      'the anonymous profile page rendered its breadcrumb'
-    ).toContainText('Profil')
-    await expect(
-      page.locator('a[href="/connexion"]').first(),
-      'the anonymous page offers a login'
-    ).toBeAttached()
+      page.getByRole('main').getByRole('button', { name: 'Se connecter', exact: true })
+    ).toBeVisible()
     await expect(page.getByText(OVERVIEW_SECURITY)).toHaveCount(0)
   })
 })
@@ -177,17 +176,20 @@ test.describe('raw document response', () => {
 
     const signedProfile = await outletOf(PROFILE_PATH, cookie)
     expect(signedProfile.html).toContain(OVERVIEW_SECURITY.replaceAll("'", '&#x27;'))
-    const anonymousProfile = await outletOf(PROFILE_PATH)
-    // What the anonymous page does render — its breadcrumb and the login link — so that a broken
-    // page cannot pass the absence check below.
-    expect(anonymousProfile.html, 'the anonymous profile rendered its breadcrumb').toContain(
-      `aria-label="${BREADCRUMB.replaceAll("'", '&#x27;')}"`
+    const anonymousProfile = await rawDocument(PROFILE_PATH)
+    expect(anonymousProfile.status).toBe(302)
+    expect(anonymousProfile.headers['location']).toBe(
+      `/connexion?next=${encodeURIComponent(PROFILE_PATH)}`
     )
-    // Its localized path (paths.login(), since ef9e2c3b), in this French interface.
-    expect(anonymousProfile.html, 'the anonymous profile offers a login').toContain(
-      'href="/connexion"'
-    )
+    // The answer depends on the session: never cached.
+    expect(anonymousProfile.headers['cache-control']).toContain('no-store')
+    expect(anonymousProfile.headers['vary']?.toLowerCase()).toContain('cookie')
     expect(anonymousProfile.html).not.toContain(OVERVIEW_SECURITY.replaceAll("'", '&#x27;'))
+
+    // The login with a session: home, whatever `next` says.
+    const signedLogin = await rawDocument('/connexion?next=%2Fprofil', { cookie })
+    expect(signedLogin.status).toBe(302)
+    expect(signedLogin.headers['location']).toBe('/')
   })
 })
 
@@ -485,9 +487,8 @@ test.describe('private team: nothing in the server document', () => {
         expect
           .soft(teamQueriesWithData(document.html), `${where}: team data handed over`)
           .toEqual([])
-        // The preview falls back to the site defaults: nothing entity-specific to unfurl.
-        const preview = ogTags(document.html)
-        expect.soft(preview['og:type'], `${where}: og:type`).toEqual(['website'])
+        // Nothing to unfurl: a chat keeps the card it read, even off a 404 (seo.ts, noPreview).
+        expect.soft(Object.keys(ogTags(document.html)), `${where}: og tags`).toEqual(['title'])
       }
     })
 

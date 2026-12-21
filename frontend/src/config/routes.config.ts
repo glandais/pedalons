@@ -389,6 +389,7 @@ export const routesConfig: RoutesConfig = [
     // Public so that `prompt=none` can answer without a session (docs/LEDGER_*.md API-270): the page
     // wraps itself in the sign-in guard otherwise. Never indexed (routeIndexable reads `public`).
     auth: 'public',
+    authFromSearch: (search) => (search.get('prompt') === 'none' ? 'public' : 'authenticated'),
     noindex: true,
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('oauth.title') },
