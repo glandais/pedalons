@@ -803,7 +803,8 @@ live in the host's Caddy configuration, outside this repository:
     cannot set a header — `?t=` on `/api/…/tiles/{z}/{x}/{y}.mvt` (the tile token, ~15 min, see
     `TileTokenService`; MapLibre fetches tiles itself, so dozens of lines per map session),
     `?token=` on the ICS calendar feed (it only expires after 90 days *without a fetch*, `SEC-17`: a feed still polled stays valid for ever), and the OAuth
-    `?code=`/`?state=` of the GPS-service callbacks;
+    `?code=`/`?state=` of the GPS-service callbacks; and `?client_secret=`, `?refresh_token=` and
+    `?access_token=`, which the clients of `auth.pedalons.fr` put in the URL (ledger `OPS-97`);
   - the device's position: `?lat=`/`?lon=` from the Garmin app (`DeviceRoutesResource`),
     `?nearLat=`/`?nearLon=` from "around me" and the ad proximity probe; and the points a member
     picked in the route generator, `?s=`/`?e=` (start and end, five decimals), which reach the log
@@ -821,7 +822,10 @@ log, and on `log default` in the global options for the **error log**. When trae
 Caddy writes a second line, `http.log.error`, to stderr, hence journald, with the IP, the whole URI
 and the `Referer`; the snippet's filter never sees it, nor does its `log_skip` (ledger `OPS-79`).
 `log default` also covers the sites that keep no access log, such as `auth.pedalons.fr` and its OAuth
-`?code=`. journald is not under the logrotate rule: its retention is its own (ledger `OPS-80`).
+`?code=`, `?client_secret=`, `?refresh_token=` and `?access_token=`. journald is not under the
+logrotate rule: `MaxRetentionSec=14day` and `MaxFileSec=1day` in `/etc/systemd/journald.conf` keep the same 14 days,
+for every service of the host (ledger `OPS-80`). Keep the daily files: journald deletes whole files, as soon as
+their first line is too old, so with its default of one month recent lines would go with the old ones.
 
 ```caddyfile
 # Global options, beside `metrics` (see « Monitoring »).
@@ -845,6 +849,10 @@ and the `Referer`; the snippet's filter never sees it, nor does its `log_skip` (
 				replace token REDACTED
 				replace code REDACTED
 				replace state REDACTED
+				# strava-auth-proxy's token exchange and API calls (OPS-97).
+				replace client_secret REDACTED
+				replace refresh_token REDACTED
+				replace access_token REDACTED
 				# A path to come back to after signing in — it can hold a token (an export link).
 				replace next REDACTED
 				delete lat

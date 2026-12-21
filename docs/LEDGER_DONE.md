@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1081 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1083 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -895,6 +895,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-97`](ledger/OPS/OPS-97.md) Journaux de l'hôte et reliquats vérifiés, secret du proxy Strava renouvelé — 2026-12-21
 - [x] [`OPS-94`](ledger/OPS/OPS-94.md) Une version précédente ne redémarre pas sur un schéma migré par la suivante (validation Flyway) — 2026-12-21
 - [x] [`OPS-93`](ledger/OPS/OPS-93.md) Déployer le serveur MCP : DNS mcp.pedalons.fr, service dans la pile, réglage du backend — 2026-12-20
 - [x] [`OPS-88`](ledger/OPS/OPS-88.md) Un déploiement ne redémarre plus traefik à l'improviste — 2026-12-18
@@ -905,6 +906,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`OPS-83`](ledger/OPS/OPS-83.md) Fond cycling-style épinglé sur sa version exacte — 2026-12-15
 - [x] [`OPS-82`](ledger/OPS/OPS-82.md) Durée de la CI : E2E en quatre, build Android à part, plus de run annulé sur develop — 2026-12-11
 - [x] [`OPS-81`](ledger/OPS/OPS-81.md) static-map 1.1.1 : cycling-style 1.1.1, tuiles lues dans la planète de la pile partagée — 2026-12-11
+- [x] [`OPS-80`](ledger/OPS/OPS-80.md) Journald borné à 14 jours sur l'hôte de production — 2026-12-21
 - [x] [`OPS-79`](ledger/OPS/OPS-79.md) Journal d'erreurs de Caddy masqué, staging hors des moteurs de recherche — 2026-12-08
 - [x] [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette — en partie, le reste est ouvert
 - [x] [`OPS-77`](ledger/OPS/OPS-77.md) static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt — 2026-12-08

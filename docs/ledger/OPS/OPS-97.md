@@ -1,24 +1,29 @@
 ---
 id: OPS-97
-title: "À vérifier sur l'hôte : masquage du journal de Caddy, suppressions jamais confirmées"
-status: open
-size: "S"
-kind: externe
-priority: P3
+title: "Journaux de l'hôte et reliquats vérifiés, secret du proxy Strava renouvelé"
+status: done
+done: 2026-12-21
 e2e: none
-verified: 2026-12-21
-recette: none
+recette: prod:done
 ---
 
-## Reste à faire
+## Livré
 
-`OPS-97` **À vérifier sur l'hôte : masquage du journal de Caddy, suppressions jamais confirmées** — regarder d'abord, supprimer ensuite :
+`OPS-97` **Journaux de l'hôte et reliquats vérifiés, secret du proxy Strava renouvelé** (2026-12-21) — relevé en relisant
+tout le ledger contre le code.
 
-- **Journal d'erreurs de Caddy** (`OPS-79`) : relire quelques lignes de production (commande dans `OPERATIONS.md`) et vérifier
-  qu'aucun jeton ni position n'y reste.
-- **Suppressions à la main jamais notées comme faites** : `data/valhalla` et sa copie sur l'hôte de sauvegarde (`OPS-48`,
-  `OPS-9`), volume `pedalons-shared_osm-surface-data` (`OPS-59`), graphes `pdl-2026-11-14` et `~/shared/.env.bak-pdl`
-  (`OPS-61`), styles `colorful` et `eclipse` du cache tileserver (`OPS-52`), et sur les postes `tribly-e2e_postgres_data`
-  (`OPS-53`).
+- **Filtre du journal de Caddy** : aucun jeton ni position dans les 221 lignes d'erreur écrites depuis `OPS-79`, mais
+  aucune ne portait de paramètre sensible. Les lignes d'août ont montré trois paramètres oubliés, `client_secret`,
+  `refresh_token` et `access_token` : ils sont ajoutés aux deux copies du filtre, sur l'hôte et dans
+  [`OPERATIONS.md`](../../OPERATIONS.md#access-logs). Constaté dans le journal d'accès après rechargement ; le journal
+  d'erreurs n'a pas été provoqué, sa configuration chargée porte les mêmes champs.
+- **Déjà supprimés** : `data/valhalla`, le volume `pedalons-shared_osm-surface-data`, les graphes `pdl-2026-11-14`, le cache
+  `tileserver_8080` entier. Aucune copie de Valhalla trouvée sur l'hôte de sauvegarde.
+- **Supprimés ce jour** : `~/shared/.env.bak-pdl` et `~/shared/.env.bak-20261121-fr` ; `~/shared/.env` passe en 600.
+- **Images Docker `valhalla-scripted`** (`OPS-48`) : les trois qui restaient en production sont parties avec un `prune`.
+- **Volume `tribly-e2e_postgres_data`** (`OPS-53`) : absent d'optiplex, du Mac mini et du PC Linux.
+- **Secret du proxy Strava renouvelé** : celui du client virtuel `90003` (brevets) était resté en clair dans journald d'août
+  au 21 décembre, avec 134 `refresh_token` et quelques `access_token` ; les lignes sont purgées (`OPS-80`). Vérifié : le
+  proxy refuse l'ancien secret (401) et accepte le nouveau.
 
-Relevé le 2026-12-21 en relisant tout le ledger contre le code.
+Pas de test automatisé (configuration des hôtes).
