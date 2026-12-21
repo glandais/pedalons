@@ -18,6 +18,8 @@ interface KindLabels {
   restored: TranslationKey
   purged: TranslationKey
   cancelAction: TranslationKey
+  /** The button that closes the cancel dialog: « Annuler » beside « Annuler la sortie » reads as the same thing (MOB-206). */
+  cancelKeep: TranslationKey
   uncancelAction: TranslationKey
   confirmUnpublish: TranslationKey
   confirmCancel: TranslationKey
@@ -46,6 +48,7 @@ export const KIND_LABELS: Record<PublicationKind, KindLabels> = {
     restored: 'rides.notifications.restored',
     purged: 'rides.notifications.purged',
     cancelAction: 'rides.detail.actions.cancel',
+    cancelKeep: 'rides.detail.actions.cancelKeep',
     uncancelAction: 'rides.detail.actions.uncancel',
     confirmUnpublish: 'rides.detail.confirmations.unpublish',
     confirmCancel: 'rides.detail.confirmations.cancel',
@@ -68,6 +71,7 @@ export const KIND_LABELS: Record<PublicationKind, KindLabels> = {
     restored: 'trips.notifications.restored',
     purged: 'trips.notifications.purged',
     cancelAction: 'trips.detail.actions.cancel',
+    cancelKeep: 'trips.detail.actions.cancelKeep',
     uncancelAction: 'trips.detail.actions.uncancel',
     confirmUnpublish: 'trips.detail.confirmations.unpublish',
     confirmCancel: 'trips.detail.confirmations.cancel',

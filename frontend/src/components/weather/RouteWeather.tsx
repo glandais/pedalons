@@ -135,6 +135,8 @@ export function RouteWeather({
   const { t } = useTranslation()
   const { speed } = useUnits()
   const route = useRouteLabels()
+  // A GPX track's weather is a section of its page (h2), a group's or a stage's lies under its title (h3)
+  const titleOrder = subject === 'track' ? 3 : 4
   const checkpoints = leg.checkpoints
   const phases = useMemo(() => windPhases(leg.segments, checkpoints), [leg.segments, checkpoints])
   const [ownSelection, setOwnSelection] = useState<RouteWeatherSelection>(FIRST_ROUTE_POINT)
@@ -173,7 +175,7 @@ export function RouteWeather({
 
       <Stack gap="sm">
         <Stack gap={2}>
-          <Title order={4} size="h5">
+          <Title order={titleOrder} size="h5">
             {t('rides.weather.route.timeline.title')}
           </Title>
           <Text size="sm">
@@ -228,6 +230,7 @@ export function RouteWeather({
             exposure={leg.windExposure}
             timezone={timezone}
             onSelect={selectPhase}
+            titleOrder={titleOrder}
           />
         </Box>
       )}
@@ -784,6 +787,7 @@ function PhaseList({
   exposure,
   timezone,
   onSelect,
+  titleOrder,
 }: {
   phases: WindPhase[]
   checkpoints: WeatherCheckpointDto[]
@@ -791,6 +795,7 @@ function PhaseList({
   timezone?: string
   /** Selects the phase (by its index) and the point it opens on. */
   onSelect: (phase: number) => void
+  titleOrder: 3 | 4
 }) {
   const { t } = useTranslation()
   const { temperature, speed, formatSpeed } = useUnits()
@@ -802,7 +807,7 @@ function PhaseList({
 
   return (
     <Stack gap="xs">
-      <Title order={4} size="h5">
+      <Title order={titleOrder} size="h5">
         {t('rides.weather.route.phaseList.title')}
       </Title>
       <ol className={classes.phaseList}>

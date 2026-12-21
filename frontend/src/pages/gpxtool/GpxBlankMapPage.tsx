@@ -8,6 +8,7 @@ import { MapFullscreenShell } from '@/components/map/MapFullscreenShell'
 import { MapSearchControl } from '@/components/map/MapSearchControl'
 import { PedalonsMap } from '@/components/map/PedalonsMap'
 import { paths } from '@/config/paths'
+import { useAuth } from '@/hooks/useAuth'
 import { useBarePageTitle } from '@/hooks/useDocumentTitle'
 import { useDefaultMapView } from '@/hooks/useDefaultMapView'
 import { useMapViewParam } from '@/hooks/useMapViewParam'
@@ -21,6 +22,9 @@ import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
  */
 export function GpxBlankMapPage() {
   const { t } = useTranslation()
+  // The tools' home asks for a sign-in: an anonymous visitor, who may open this map from a link, goes
+  // back to the site's home instead (WEB-374)
+  const { isAuthenticated } = useAuth()
   const colorScheme = useResolvedColorScheme()
   const defaultView = useDefaultMapView()
   // `?map=z/lat/lon` opens where a shared link or a reload left the map; the default otherwise.
@@ -37,7 +41,7 @@ export function GpxBlankMapPage() {
       leading={
         <ActionIcon
           component={PrefetchLink}
-          to={paths.gpxTools()}
+          to={isAuthenticated ? paths.gpxTools() : paths.home()}
           variant="subtle"
           size="lg"
           aria-label={t('actions.back')}

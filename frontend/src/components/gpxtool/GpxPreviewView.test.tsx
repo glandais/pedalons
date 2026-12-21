@@ -19,7 +19,7 @@ const weatherState = vi.hoisted(() => ({ data: undefined as unknown }))
 const copyState = vi.hoisted(() => ({ mutate: vi.fn() }))
 const navState = vi.hoisted(() => ({ navigate: vi.fn() }))
 const teamsState = vi.hoisted(() => ({
-  teams: [] as { slug: string; name: string; enableRoutes: boolean }[],
+  teams: [] as { slug: string; name: string; enableRoutes: boolean; role?: string }[],
 }))
 
 vi.mock('@/hooks/useAuth', () => ({
@@ -237,6 +237,38 @@ describe('GpxPreviewView', () => {
     expect(await screen.findByTestId('planner-quota-modal')).toBeTruthy()
     expect(screen.getByText(/Les Copains est en offre Essentielle/)).toBeTruthy()
     expect(screen.getByText(/repart le 1er décembre/)).toBeTruthy()
+  })
+
+  describe.each([
+    ['ADMIN', true],
+    ['ORGANIZER', false],
+  ])('a team quota refusal for a team where the reader is %s (WEB-374)', (role, offered) => {
+    it(offered ? 'links to the support page' : 'does not link to the support page', async () => {
+      Element.prototype.scrollIntoView = vi.fn()
+      state.isAuthenticated = true
+      teamsState.teams = [{ slug: 'open', name: 'Les Copains', enableRoutes: true, role }]
+      vi.mocked(createRouteFromPreview).mockRejectedValue(
+        new ApiClientError(403, {
+          code: 'PLANNER_QUOTA_REACHED',
+          errorDetails: {
+            type: 'PLANNER_QUOTA_REACHED',
+            scope: 'TEAM',
+            limit: 20,
+            current: 20,
+            resetsOn: '2026-12-01',
+            teamName: 'Les Copains',
+          },
+        })
+      )
+      renderView({ ...preview, drawn: true, owned: true })
+      fireEvent.click(screen.getByText('Enregistrer comme parcours'))
+      fireEvent.click(await screen.findByRole('combobox'))
+      const listbox = screen.getByRole('listbox', { hidden: true })
+      fireEvent.click(within(listbox).getByText('Les Copains'))
+      fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+      const modal = await screen.findByTestId('planner-quota-modal')
+      expect(within(modal).queryByText('Nous contacter') !== null).toBe(offered)
+    })
   })
 
   describe('departure', () => {

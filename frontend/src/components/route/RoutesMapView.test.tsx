@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
   // WEB-310: what the chosen group's map is handed and does
   map: {} as Record<string, unknown>,
   mounts: 0,
+  // The points the km markers are measured on, one list per trace (WEB-81)
+  kmCoords: [] as number[][][],
   fitted: [] as unknown[][],
   resets: 0,
   waypointLayer: {} as Record<string, unknown>,
@@ -128,9 +130,10 @@ vi.mock('../map/MapMarkers', () => ({
   StartMarker: () => null,
   EndMarker: () => null,
   HoverMarker: () => null,
-  KmMarkersTracesLayer: ({ traces }: { traces: { id: string }[] }) => (
-    <span data-testid="km-markers">{traces.map((trace) => trace.id).join(',')}</span>
-  ),
+  KmMarkersTracesLayer: ({ traces }: { traces: { id: string; coords: number[][] }[] }) => {
+    state.kmCoords = traces.map((trace) => trace.coords)
+    return <span data-testid="km-markers">{traces.map((trace) => trace.id).join(',')}</span>
+  },
 }))
 vi.mock('@/components/weather/WeatherCheckpointMarkers', () => ({
   WeatherCheckpointMarkers: (props: Record<string, unknown>) => {
@@ -242,6 +245,18 @@ describe('RoutesMapView', () => {
       shown(true)
       act(() => state.toggleTrace!('s2'))
       expect(screen.getByTestId('km-markers').textContent).toBe('s1,s3')
+    })
+
+    it('measures the second track of a GPX after the first (WEB-81)', () => {
+      const single = ROUTES[0]
+      ROUTES[0] = { ...single, distance: 40_000, tracks: [single.tracks[0], single.tracks[0]] }
+      try {
+        shown(true)
+        const distances = state.kmCoords[0].map((point) => point[3])
+        expect([distances[20], distances[21], distances[41]]).toEqual([20_000, 20_000, 40_000])
+      } finally {
+        ROUTES[0] = single
+      }
     })
   })
 

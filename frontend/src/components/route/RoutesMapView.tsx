@@ -16,7 +16,7 @@ import type { WaypointSelection } from '@/lib/waypoints'
 import { WeatherLegsMarkers } from '@/components/weather/WeatherLegsMarkers'
 import { rampColors, type TraceLegendContent, type WindLegendContent } from '@/lib/traceLegend'
 import type { MapItemWind } from '@/lib/tripWeatherOnMap'
-import { attributionHtml } from '@/lib/weatherOnRoute'
+import { attributionHtml, chainedCoordinates } from '@/lib/weatherOnRoute'
 import { DASHED_FILTER, windTraceLines } from './routesMapWind'
 import type { RouteMapViewProps } from './RouteMapView'
 import { StartMarker, EndMarker, HoverMarker, KmMarkersTracesLayer } from '../map/MapMarkers'
@@ -257,7 +257,8 @@ export function RoutesMapView({
         const { color, dashed } = multiTrackStroke(palette, i)
         const routeDetail = routesBySlug.get(item.routeSlug!)
         if (!routeDetail) return []
-        const trackPoints = routeDetail.tracks?.flatMap((track) => track.line.coordinates) || []
+        // The tracks of a multi-track GPX end to end, for the km markers (WEB-81)
+        const trackPoints = chainedCoordinates(routeDetail.tracks ?? []).flat()
         if (trackPoints.length === 0) return []
         return [
           {

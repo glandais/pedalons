@@ -35,7 +35,7 @@ export function RouteWaypointList({ waypoints, selected, onSelect }: RouteWaypoi
 
   return (
     <Box component="section" aria-labelledby={titleId}>
-      <Title order={4} mb="sm" id={titleId}>
+      <Title order={2} size="h4" mb="sm" id={titleId}>
         {t('routes.waypoints.title')} ({waypoints.length})
       </Title>
       <Stack component="ul" gap={0} m={0} p={0} style={{ listStyle: 'none' }}>

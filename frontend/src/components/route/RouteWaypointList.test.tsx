@@ -53,6 +53,11 @@ describe('RouteWaypointList', () => {
     expect(screen.getByText('Points du parcours (3)')).toBeTruthy()
   })
 
+  it('titles the list with a section heading, never a level below the page title (WEB-374)', () => {
+    renderList([wp('Fontaine', 12400)])
+    expect(screen.getByRole('heading', { level: 2, name: 'Points du parcours (1)' })).toBeTruthy()
+  })
+
   it('shows the type when the name is empty, and the description', () => {
     renderList([wp('', 100, 'DANGER', 'Gravillons en descente')])
     expect(screen.getByText('Danger')).toBeTruthy()

@@ -113,6 +113,14 @@ describe('GpxPreviewWeatherSection', () => {
     expect(plain(document.body.textContent)).toContain('Départ, 09:00')
   })
 
+  it('skips no heading level under the page title (WEB-374)', () => {
+    renderSection({ weather: { ...routeWeather, legs: routeWeather.legs.slice(0, 1) } })
+    const levels = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((h) => h.tagName)
+    expect(levels[0]).toBe('H2')
+    expect(levels.length).toBeGreaterThan(1)
+    expect(levels.slice(1).every((level) => level === 'H3')).toBe(true)
+  })
+
   it("names the default speed as the track's, not the group's", () => {
     const leg = { ...routeWeather.legs[0], speedIsDefault: true, averageSpeed: 25 }
     renderSection({ weather: { ...routeWeather, legs: [leg] } })

@@ -3,6 +3,7 @@ import { RelativeWind, WeatherStatus, type TrackDto } from '@/api/dto'
 import { routeLeg, weatherLeg, windCheckpoints } from '@/test/weatherFixtures'
 import {
   attributionHtml,
+  chainedCoordinates,
   chainedDistances,
   checkpointPoint,
   hasWindForecast,
@@ -469,5 +470,34 @@ describe('badges and the map controls (WEB-190)', () => {
       room
     )
     expect(placed).toEqual([{ dx: 52, dy: 0 }, null, { dx: 0, dy: 0 }])
+  })
+})
+
+describe('chainedCoordinates (WEB-81)', () => {
+  const line = (points: number[][]) => ({
+    line: { type: 'LineString' as const, coordinates: points },
+  })
+
+  it('lays the tracks end to end on the 4th coordinate, the rest untouched', () => {
+    const out = chainedCoordinates([
+      line([
+        [1, 2, 3, 0],
+        [1, 2, 4, 100],
+      ]),
+      line([
+        [5, 6, 7, 0],
+        [5, 6, 8, 50],
+      ]),
+    ])
+    expect(out[1].map((p) => p[3])).toEqual([100, 150])
+    expect(out[1][1].slice(0, 3)).toEqual([5, 6, 8])
+  })
+
+  it('keeps the very same points for one track', () => {
+    const track = line([
+      [1, 2, 3, 0],
+      [1, 2, 4, 100],
+    ])
+    expect(chainedCoordinates([track])[0]).toBe(track.line.coordinates)
   })
 })

@@ -4,6 +4,7 @@ import type { PaddingOptions } from 'maplibre-gl'
 import { calculateBounds } from '../components/map/mapUtils'
 import type { ElevationChartHandle } from '../components/route/ElevationChart'
 import type { MappableRoute } from '../components/route/RouteMapView'
+import { chainedCoordinates } from '../lib/weatherOnRoute'
 import { pointsInDistanceRange, visibleDistanceRange } from '../components/route/trackDistanceRange'
 
 /** Minimum chart x-range (meters) so very short routes/gestures never collapse to a sliver. */
@@ -32,9 +33,9 @@ export interface MapChartZoomSync {
   onChartMoveComplete: (min: number, max: number) => void
   /**
    * Zooms the chart on [min, max] and the map on the same stretch of track (a climb, WEB-339).
-   * With a `trackIndex`, the stretch is read on that track alone (its M frame); the chart's x axis
-   * is the raw M of the points, so the same number reads on both on the assumption the existing
-   * sync makes: one common frame. Without it, every track is scanned.
+   * With a `trackIndex`, the stretch is read on that track alone, in its own M frame, and put on the
+   * chart's axis by that track's offset (the tracks of a multi-track GPX lie end to end there, WEB-81).
+   * Without it, `min` and `max` are on the chart's axis and every track is scanned.
    */
   focusRange: (min: number, max: number, trackIndex?: number) => void
   /** Back to the whole track, chart and map. */
@@ -79,7 +80,12 @@ export function useMapChartZoomSync(
    */
   const focused = useRef(false)
 
-  const tracks = useMemo(() => route.tracks.map((track) => track.line.coordinates), [route.tracks])
+  // The chart's axis and the sync's frame: the tracks end to end (WEB-81), the points' own for one track
+  const tracks = useMemo(() => chainedCoordinates(route.tracks), [route.tracks])
+  const ownTracks = useMemo(
+    () => route.tracks.map((track) => track.line.coordinates),
+    [route.tracks]
+  )
   const totalDistance = route.distance
 
   const clearFallbackTimer = useCallback(() => {
@@ -189,12 +195,14 @@ export function useMapChartZoomSync(
       const chart = chartRef.current
       if (!chart) return
       focused.current = true
-      chart.setXRange(min, max)
+      const own = trackIndex === undefined ? undefined : ownTracks[trackIndex]
+      // A track's own frame to the chart's axis: where the track starts there, less where it starts itself
+      const shift = own ? (tracks[trackIndex!][0]?.[3] ?? 0) - (own[0]?.[3] ?? 0) : 0
+      chart.setXRange(min + shift, max + shift)
       // The map follows as it does a chart gesture: one induced, guarded fit
-      const own = trackIndex === undefined ? undefined : tracks[trackIndex]
       fitToRange(min, max, own ? [own] : tracks)
     },
-    [fitToRange, tracks]
+    [fitToRange, tracks, ownTracks]
   )
 
   const resetRange = useCallback(() => {

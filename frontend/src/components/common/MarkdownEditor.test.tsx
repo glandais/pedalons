@@ -304,6 +304,27 @@ describe('MarkdownEditor in a table cell (WEB-315)', () => {
     expect(markdownOf(editor)).toBe(DOC)
   })
 
+  it('uploads an image dropped outside a table (WEB-32, WEB-375)', async () => {
+    const { view, onImageUpload } = openWithUpload(DOC)
+    const editor = await editorOf(view.container)
+    caretAfter(editor, 'texte')
+    const paragraphEnd = editor.state.selection.to
+    editor.view.posAtCoords = () => ({ pos: paragraphEnd, inside: -1, affinity: 0 })
+    const event = {
+      clientX: 10,
+      clientY: 10,
+      dataTransfer: { files: [png()] },
+      preventDefault: vi.fn(),
+    } as unknown as DragEvent
+    const handled = editor.view.someProp('handleDrop', (f) =>
+      f(editor.view, event, editor.state.doc.slice(0, 0), false)
+    )
+    expect(handled).toBe(true)
+    expect(event.preventDefault).toHaveBeenCalled()
+    expect(onImageUpload).toHaveBeenCalledTimes(1)
+    expect(notifications.show).not.toHaveBeenCalled()
+  })
+
   it('puts an image after the table when its place has become a cell while it uploaded', async () => {
     const { view, onImageUpload } = openWithUpload(DOC)
     const editor = await editorOf(view.container)

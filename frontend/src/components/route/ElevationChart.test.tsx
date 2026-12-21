@@ -114,6 +114,35 @@ describe('ElevationChart', () => {
     expect(onMoveStart).toHaveBeenCalledOnce()
   })
 
+  it('lays the tracks of a multi-track GPX end to end on the distance axis (WEB-81)', async () => {
+    const two = {
+      ...route,
+      tracks: [
+        route.tracks[0],
+        {
+          line: {
+            type: 'LineString',
+            coordinates: [
+              [0.5, 0, 10, 0],
+              [0.51, 0, 20, 800],
+            ],
+          },
+          climbs: [],
+        },
+      ],
+      distance: 1800,
+    } as unknown as MappableRoute
+    render(
+      <MantineProvider>
+        <ElevationChart route={two} hoveredPointIndex={-1} onHoverPoint={() => {}} />
+      </MantineProvider>
+    )
+    await waitFor(() => expect(lastData.value).not.toBeNull())
+    const datasets = lastData.value?.datasets as { data: { x: number }[] }[]
+    const data = datasets[0].data
+    expect(data.map((p) => p.x)).toEqual([0, 1000, 1000, 1800])
+  })
+
   it('colours the segments by surface when asked, and by grade otherwise', async () => {
     const surfaceAt = (i: number) => (i === 0 ? '#aa0000' : '#00aa00')
     const segmentColor = () => {
@@ -337,8 +366,8 @@ describe('ElevationChart', () => {
       expect(options().plugins.windBand.runs).toEqual([
         { from: 0, to: 500, color: '#ff0000' },
         { from: 500, to: 1000, color: FLAT },
-        // The second track at its own points, where the profile draws them
-        { from: 0, to: 1000, color: '#00ff00' },
+        // The second track after the first, where the profile draws its points (WEB-81)
+        { from: 1000, to: 2000, color: '#00ff00' },
       ])
       // Room for it between the plot and the axis labels
       expect(options().scales.x.ticks.padding).toBeGreaterThan(0)

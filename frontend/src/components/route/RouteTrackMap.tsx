@@ -28,6 +28,7 @@ import type { ClimbRef } from '@/lib/climbSections'
 import { useMapStyle } from '@/hooks/useMapStyle'
 import { slopeColor, useMapPalette } from '@/lib/mapPalette'
 import type { WaypointSelection } from '@/lib/waypoints'
+import { chainedCoordinates } from '@/lib/weatherOnRoute'
 import { useHideTrackKey } from '@/hooks/useHideTrackKey'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import type { MappableRoute } from './RouteMapView'
@@ -143,6 +144,8 @@ export function RouteTrackMap({
     () => route.tracks.flatMap((track) => track.line.coordinates) || [],
     [route.tracks]
   )
+  // The km markers read the route's own measure: the tracks of a multi-track GPX end to end (WEB-81)
+  const kmCoords = useMemo(() => chainedCoordinates(route.tracks).flat(), [route.tracks])
   const waypoints = useMemo(() => route.waypoints ?? [], [route.waypoints])
   const findNearest = useMemo(() => nearestPointFinder(trackPoints), [trackPoints])
 
@@ -342,7 +345,7 @@ export function RouteTrackMap({
             />
 
             {/* Km markers */}
-            {kmMarkers && <KmMarkersLayer coords={trackPoints} totalDistanceM={route.distance} />}
+            {kmMarkers && <KmMarkersLayer coords={kmCoords} totalDistanceM={route.distance} />}
 
             {/* Hover marker */}
             {hoveredPoint && <HoverMarker longitude={hoveredPoint[0]} latitude={hoveredPoint[1]} />}

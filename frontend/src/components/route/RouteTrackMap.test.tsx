@@ -12,6 +12,7 @@ const seen = vi.hoisted(() => ({
   layers: [] as { id: string; paint?: Record<string, unknown> }[],
   sources: [] as { id: string; data: GeoJSON.FeatureCollection }[],
   dark: false,
+  kmCoords: [] as number[][],
 }))
 vi.mock('react-map-gl/maplibre', () => ({
   Source: ({
@@ -46,7 +47,10 @@ vi.mock('../map/MapMarkers', () => ({
   StartMarker: () => null,
   EndMarker: () => null,
   HoverMarker: () => null,
-  KmMarkersLayer: () => <span data-testid="km-markers" />,
+  KmMarkersLayer: ({ coords }: { coords: number[][] }) => {
+    seen.kmCoords = coords
+    return <span data-testid="km-markers" />
+  },
 }))
 
 import { RouteTrackMap } from './RouteTrackMap'
@@ -183,6 +187,12 @@ describe('RouteTrackMap', () => {
     const line = seen.layers.find((l) => l.id === 'route-line')!
     expect(line.paint?.['line-opacity']).toBe(1)
     expect(line.paint?.['line-color']).toEqual(['get', 'color'])
+  })
+
+  it('measures the km markers of the second track of a GPX after the first (WEB-81)', () => {
+    const track = ROUTE.tracks[0]
+    show({ kmMarkers: true, route: { ...ROUTE, distance: 40_000, tracks: [track, track] } })
+    expect(seen.kmCoords.map((point) => point[3])).toEqual([0, 20_000, 20_000, 40_000])
   })
 
   it('changes palette with the basemap, the theme left alone', () => {

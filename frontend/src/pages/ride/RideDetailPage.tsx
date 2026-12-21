@@ -1,8 +1,15 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
-import { IconTemplate, IconUsersGroup } from '@tabler/icons-react'
+import { IconCopy, IconTemplate, IconUsersGroup } from '@tabler/icons-react'
 import { Alert, Container, Stack, Title, Box, Divider, Menu } from '@mantine/core'
 import {
   allGroupsPath,
@@ -381,12 +388,23 @@ export function RideDetailPage() {
           editMenuItems={
             ride.status !== Status.DRAFT &&
             !ride.deleted && (
-              <Menu.Item
-                leftSection={<IconTemplate size={16} />}
-                onClick={() => setSaveAsTemplate(true)}
-              >
-                {t('rides.saveAsTemplate.action')}
-              </Menu.Item>
+              <>
+                {teamQuery.data?.permissions?.canCreateRide && (
+                  <Menu.Item
+                    component={Link}
+                    to={`${paths.rideNew(team.slug)}?from=${encodeURIComponent(ride.slug)}`}
+                    leftSection={<IconCopy size={16} />}
+                  >
+                    {t('rides.redo.action')}
+                  </Menu.Item>
+                )}
+                <Menu.Item
+                  leftSection={<IconTemplate size={16} />}
+                  onClick={() => setSaveAsTemplate(true)}
+                >
+                  {t('rides.saveAsTemplate.action')}
+                </Menu.Item>
+              </>
             )
           }
           gps={shown ? undefined : gpsButton}

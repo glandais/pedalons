@@ -61,7 +61,7 @@ export function GpxPreviewWeatherSection({
       <Stack gap="lg">
         <Group justify="space-between" wrap="wrap" gap="xs" align="baseline">
           <Group gap="xs" wrap="wrap">
-            <Title order={3} size="h4" id="gpx-preview-weather-title">
+            <Title order={2} size="h4" id="gpx-preview-weather-title">
               {t('rides.group.weatherTitle')}
             </Title>
             {status === WeatherStatus.STALE && <WeatherStaleBadge />}

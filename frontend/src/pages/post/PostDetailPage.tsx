@@ -342,6 +342,7 @@ export function PostDetailPage() {
           title={t('posts.detail.actions.cancel')}
           message={t('posts.detail.confirmations.cancel')}
           confirmText={t('posts.detail.actions.cancel')}
+          cancelText={t('posts.detail.actions.cancelKeep')}
           variant="warning"
           isLoading={updateMutation.isPending}
         />

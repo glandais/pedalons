@@ -936,8 +936,11 @@ test.describe('app defects', () => {
     await (await openActionsMenu(page)).getByRole('menuitem', { name: /^Annuler/ }).click()
     const dialog = page.getByRole('dialog', { name: /^Annuler/ })
     await expect(dialog).toBeVisible()
-    // The dismiss button and the confirmation: one of them only may say « Annuler ».
-    await expect(dialog.getByRole('button', { name: 'Annuler', exact: true })).toHaveCount(1)
+    // The dismiss button says what it keeps, never « Annuler » beside the confirmation (WEB-374).
+    await expect(dialog.getByRole('button', { name: 'Annuler', exact: true })).toHaveCount(0)
+    await expect(
+      dialog.getByRole('button', { name: 'Garder la publication', exact: true })
+    ).toBeVisible()
     await expect(
       dialog.getByRole('button', { name: 'Annuler la publication', exact: true })
     ).toBeVisible()

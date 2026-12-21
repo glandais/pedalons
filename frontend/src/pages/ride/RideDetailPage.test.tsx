@@ -834,6 +834,36 @@ describe('RideDetailPage — « Enregistrer comme modèle » (WEB-252)', () => {
   })
 })
 
+describe('RideDetailPage — « Refaire cette sortie » (WEB-376)', () => {
+  const organizer = { ...MEMBER_RIGHTS, canEdit: true, canDelete: true }
+  const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Options de gestion' }))
+
+  beforeEach(() => {
+    state.weather = okWeather
+  })
+  afterEach(cleanup)
+
+  it('links to the creation page on this ride when the team lets the reader create rides', async () => {
+    state.team = { ...member, role: 'ORGANIZER', permissions: { canCreateRide: true } }
+    state.ride = ride({ permissions: organizer })
+    renderPage()
+    openMenu()
+    const item = await screen.findByRole('menuitem', { name: 'Refaire cette sortie' })
+    expect(item.getAttribute('href')).toBe(
+      `${paths.rideNew(member.slug)}?from=${(state.ride as RideDto).slug}`
+    )
+  })
+
+  it('is not offered when the reader cannot create a ride', async () => {
+    state.team = { ...member, role: 'ORGANIZER', permissions: { canCreateRide: false } }
+    state.ride = ride({ permissions: organizer })
+    renderPage()
+    openMenu()
+    await screen.findByRole('menuitem', { name: 'Enregistrer comme modèle' })
+    expect(screen.queryByRole('menuitem', { name: 'Refaire cette sortie' })).toBeNull()
+  })
+})
+
 // ---- WEB-310: the ride's page opened on a group of its own ride ----------------------------------
 
 /** The other group: the page is a ride's with several groups. */

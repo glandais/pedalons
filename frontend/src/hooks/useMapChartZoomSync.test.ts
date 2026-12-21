@@ -23,8 +23,8 @@ const route = {
   distance: 3000,
 } as unknown as MappableRoute
 
-function setUp() {
-  const { result } = renderHook(() => useMapChartZoomSync(route))
+function setUp(testRoute: MappableRoute = route) {
+  const { result } = renderHook(() => useMapChartZoomSync(testRoute))
   const sync = result.current
   const fitBounds = vi.fn()
   sync.mapRef.current = {
@@ -107,5 +107,66 @@ describe('useMapChartZoomSync', () => {
     sync.onChartMoveComplete(1200, 1800)
     vi.advanceTimersByTime(1500)
     expect(sync.chartMoving.current).toBe(false)
+  })
+
+  describe('a GPX of two tracks (WEB-81)', () => {
+    // Two tracks of 1000 m, the second one starting at 0 again: end to end, 0 to 2000 on the chart
+    const two = {
+      tracks: [
+        {
+          line: {
+            type: 'LineString',
+            coordinates: [
+              [0, 0, 10, 0],
+              [0.01, 0, 20, 1000],
+            ],
+          },
+          climbs: [],
+        },
+        {
+          line: {
+            type: 'LineString',
+            coordinates: [
+              [0.5, 0, 10, 0],
+              [0.51, 0, 20, 1000],
+            ],
+          },
+          climbs: [],
+        },
+      ],
+      waypoints: [],
+      distance: 2000,
+    } as unknown as MappableRoute
+
+    it('reads the distance of the second track after the first, from the map', () => {
+      const { sync, setXRange } = setUp(two)
+      sync.mapRef.current = {
+        fitBounds: vi.fn(),
+        getBounds: () => ({
+          getWest: () => 0.49,
+          getEast: () => 0.52,
+          getSouth: () => -1,
+          getNorth: () => 1,
+        }),
+      } as unknown as MapRef
+      sync.onMapMoveEnd({})
+      expect(setXRange).toHaveBeenCalledWith(expect.closeTo(1000), expect.closeTo(2000))
+    })
+
+    it('fits the map on the second track for a chart range past the first', () => {
+      const { sync, fitBounds } = setUp(two)
+      sync.onChartMoveStart()
+      sync.onChartMoveComplete(1200, 1800)
+      const bounds = fitBounds.mock.calls[0][0] as [[number, number], [number, number]]
+      expect(bounds[0][0]).toBeGreaterThan(0.5)
+    })
+
+    it('puts a climb of the second track, read in its own frame, on the chart after the first', () => {
+      const { sync, setXRange, fitBounds } = setUp(two)
+      sync.focusRange(200, 600, 1)
+      expect(setXRange).toHaveBeenCalledWith(1200, 1600)
+      const bounds = fitBounds.mock.calls[0][0] as [[number, number], [number, number]]
+      expect(bounds[0][0]).toBeGreaterThan(0.5)
+    })
   })
 })

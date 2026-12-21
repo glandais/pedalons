@@ -130,3 +130,31 @@ describe('usePublicationStatusActions permanent deletion', () => {
     expect(m.purgeRide).not.toHaveBeenCalled()
   })
 })
+
+describe('usePublicationStatusActions cancel dialog (MOB-206)', () => {
+  afterEach(cleanup)
+
+  it.each([
+    ['ride', ride({ canDelete: true }, false), 'Annuler la sortie', 'Garder la sortie'],
+    [
+      'trip',
+      { ...trip(), dto: { ...trip().dto, deleted: false } },
+      'Annuler le voyage',
+      'Garder le voyage',
+    ],
+  ] as const)(
+    'closes the %s cancellation with a button that says what it keeps',
+    async (kind, publication, action, keep) => {
+      const { result } = renderHook(
+        () => usePublicationStatusActions('copains', kind, publication),
+        { wrapper }
+      )
+      act(() => result.current.confirm('cancel'))
+      render(<>{result.current.dialogs}</>, { wrapper })
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByRole('button', { name: action })).toBeTruthy()
+      expect(within(dialog).getByRole('button', { name: keep })).toBeTruthy()
+      expect(within(dialog).queryByRole('button', { name: 'Annuler' })).toBeNull()
+    }
+  )
+})

@@ -7,7 +7,7 @@ import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { useWeatherLabels } from './useWeatherLabels'
 import { WindFromArrow } from './WindFromArrow'
 import { useRouteLabels } from './useRouteLabels'
-import { rainAlertCondition } from './weatherDisplay'
+import { isRainAtStart, rainAlertCondition } from './weatherDisplay'
 import {
   NIGHT_AFTER_SUNSET_MINUTES,
   daylightVerdict,
@@ -44,7 +44,7 @@ export function useRouteVerdictTiles({
   timezone,
 }: RouteVerdictsProps): VerdictTileData[] {
   const { t } = useTranslation()
-  const { temperature, speed } = useUnits()
+  const { temperature, speed, config } = useUnits()
   const { formatTime, isGuessedText } = useRendezvousFormat(timezone)
   const labels = useWeatherLabels()
   const route = useRouteLabels()
@@ -90,11 +90,17 @@ export function useRouteVerdictTiles({
       guessed: isGuessedText,
       sentence: [
         alert.distance !== undefined
-          ? t('rides.weather.route.verdict.rain.alert', {
-              time: formatTime(alert.time),
-              distance: route.marker(alert.distance),
-              probability: alert.probability,
-            })
+          ? // « km 0 » is the start: said so, as the banner does (WEB-322, WEB-374)
+            isRainAtStart(alert.distance, config.distanceMultiplier, 0)
+            ? t('rides.weather.route.verdict.rain.alertAtStart', {
+                time: formatTime(alert.time),
+                probability: alert.probability,
+              })
+            : t('rides.weather.route.verdict.rain.alert', {
+                time: formatTime(alert.time),
+                distance: route.marker(alert.distance),
+                probability: alert.probability,
+              })
           : t('rides.weather.route.verdict.rain.alertNoDistance', {
               time: formatTime(alert.time),
               probability: alert.probability,

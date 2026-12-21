@@ -209,6 +209,7 @@ export function usePublicationStatusActions(
         title={t(labels.cancelAction)}
         message={t(labels.confirmCancel)}
         confirmText={t(labels.cancelAction)}
+        cancelText={t(labels.cancelKeep)}
         variant="warning"
         isLoading={update.isPending}
       />

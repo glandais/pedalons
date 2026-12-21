@@ -22,6 +22,7 @@ import {
   useCopyGpxPreview,
   useDeletePreview,
 } from '@/api/endpoints/gpx-previews/gpx-previews'
+import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { useListTeams } from '@/api/endpoints/teams/teams'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DuplicateRouteModal } from '@/components/route/DuplicateRouteModal'
@@ -84,13 +85,18 @@ export function GpxPreviewView({ preview }: GpxPreviewViewProps) {
 
   const deletePreviewMutation = useDeletePreview()
   const copyPreviewMutation = useCopyGpxPreview()
-  // Promoting a drawn preview counts against the chosen team's quota (docs/LEDGER_*.md BILL-10)
-  const quotaRefusal = usePlannerQuotaRefusal()
-
   // Only teams the user may create routes on.
   const { data: teams } = useListTeams(
     { minRole: 'ORGANIZER', size: 100 },
     { query: { enabled: saveOpened && isAuthenticated } }
+  )
+  // Promoting a drawn preview counts against the chosen team's quota (docs/LEDGER_*.md BILL-10): the
+  // dialog links to the support page for whoever administers that team (WEB-227, WEB-374)
+  const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
+  const chosenTeam = teams?.teams.find((candidate) => candidate.slug === selectedTeam)
+  const quotaRefusal = usePlannerQuotaRefusal(
+    undefined,
+    chosenTeam?.role === 'ADMIN' || isPlatformAdmin
   )
   const teamOptions = (teams?.teams ?? [])
     .filter((team) => team.enableRoutes)

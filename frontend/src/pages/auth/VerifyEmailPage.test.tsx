@@ -12,23 +12,36 @@ vi.mock('react-i18next', () => ({
   }),
   Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
 }))
+const auth = vi.hoisted(() => ({ isAuthenticated: false }))
 vi.mock('@/store/authStore', () => ({
-  useAuthStore: Object.assign(() => ({ isAuthenticated: false, user: null }), {
-    getState: () => ({ isAuthenticated: false }),
-  }),
+  useAuthStore: Object.assign(
+    () => ({
+      isAuthenticated: auth.isAuthenticated,
+      user: null,
+      setAccessToken: vi.fn(),
+      setUser: vi.fn(),
+    }),
+    { getState: () => ({ isAuthenticated: auth.isAuthenticated }) }
+  ),
 }))
 vi.mock('@/components/team/useAcceptPendingInvitation', () => ({
   useAcceptPendingInvitation: () => ({ acceptInvitation: vi.fn(), isPending: false }),
 }))
 vi.mock('@/api/endpoints/invitations/invitations', () => ({ listMyInvitations: vi.fn() }))
 
-const mocks = vi.hoisted(() => ({ restart: vi.fn(), preview: vi.fn(), activate: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  restart: vi.fn(),
+  preview: vi.fn(),
+  activate: vi.fn(),
+  confirmChange: vi.fn(),
+  refresh: vi.fn(),
+}))
 vi.mock('@/api/endpoints/authentication/authentication', async () => {
   const { useQuery } = await import('@tanstack/react-query')
   return {
     activateAccount: (...args: unknown[]) => mocks.activate(...args),
-    confirmEmailChange: vi.fn(),
-    refresh: vi.fn(),
+    confirmEmailChange: (...args: unknown[]) => mocks.confirmChange(...args),
+    refresh: (...args: unknown[]) => mocks.refresh(...args),
     previewEmailLink: (...args: unknown[]) => mocks.preview(...args),
     useRestartOnTeamSite: (params: unknown, options: { query?: { enabled?: boolean } }) =>
       useQuery({
@@ -132,5 +145,33 @@ describe('VerifyEmailPage, a dead link from a team site (docs/LEDGER_*.md API-29
     await vi.waitFor(() => expect(mocks.restart).toHaveBeenCalled())
     expect(screen.queryByTestId('restart-on-team-site')).toBeNull()
     expect(screen.getByText('auth.verifyEmail.success.login')).toBeTruthy()
+  })
+})
+
+describe('VerifyEmailPage, an address change (docs/LEDGER_*.md WEB-59, WEB-374)', () => {
+  beforeEach(() => {
+    mocks.preview.mockReset().mockResolvedValue({ kind: 'EMAIL_CHANGE', email: 'lea@example.fr' })
+    mocks.confirmChange.mockReset().mockResolvedValue(undefined)
+    mocks.refresh.mockReset()
+  })
+  afterEach(() => {
+    auth.isAuthenticated = false
+    cleanup()
+  })
+
+  it('stays a success when the signed-in session cannot be refreshed afterwards', async () => {
+    auth.isAuthenticated = true
+    mocks.refresh.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
+    renderAt('?token=T')
+    await screen.findByText('auth.verifyEmail.emailChanged.title')
+    expect(mocks.confirmChange).toHaveBeenCalledOnce()
+    expect(mocks.refresh).toHaveBeenCalledOnce()
+    expect(screen.queryByText('auth.verifyEmail.error.title')).toBeNull()
+  })
+
+  it('asks for no new session when nobody is signed in', async () => {
+    renderAt('?token=T')
+    await screen.findByText('auth.verifyEmail.emailChanged.title')
+    expect(mocks.refresh).not.toHaveBeenCalled()
   })
 })

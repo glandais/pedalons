@@ -40,6 +40,20 @@ export function chainedDistances(tracks: Tracks): number[][] {
   })
 }
 
+/**
+ * The points of every track with their 4th coordinate on the route's own measure
+ * (`chainedDistances`): what the profile, the km markers and the zoom sync read, so that the tracks
+ * of a multi-track GPX follow one another on one axis (ledger WEB-81). A route of one track keeps
+ * its points as they are, the very same arrays.
+ */
+export function chainedCoordinates(tracks: Tracks): number[][][] {
+  if (tracks.length <= 1) return tracks.map((track) => track.line.coordinates)
+  const chained = chainedDistances(tracks)
+  return tracks.map((track, t) =>
+    track.line.coordinates.map((point, i) => [point[0], point[1], point[2], chained[t][i]])
+  )
+}
+
 /** Half the length the direction of travel is read over around a segment: GPS points a few metres apart turn every way. */
 const HEADING_HALF_WINDOW = 50
 

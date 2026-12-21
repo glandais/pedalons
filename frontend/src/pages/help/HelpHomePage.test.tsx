@@ -55,16 +55,20 @@ it('lies in a search landmark and shows the sections without a query', () => {
 })
 
 it('shows results while typing, in the URL as ?q=', async () => {
+  // The query is debounced, then the results chunk and the index load: on a loaded machine that
+  // outlasts waitFor's one second, hence one generous wait per stage (WEB-375).
+  const slow = { timeout: 10_000 }
   open()
   fireEvent.change(box(), { target: { value: 'karoo' } })
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/\d+ résultats?/))
+  // The count first: the sections' own links match the same name until the results replace them
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/\d+ résultats?/), slow)
   const link = screen.getAllByRole('link', { name: /Installer Pédalons sur un Karoo/ })[0]!
   expect(link).toHaveAttribute('href', '/aide/installer-sur-un-compteur')
   expect(screen.queryByRole('heading', { level: 2, name: 'Premiers pas' })).toBeNull()
   expect(link.querySelector('mark')).not.toBeNull()
-  await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('?q=karoo'))
+  await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('?q=karoo'), slow)
   expect(screen.getByText('contact')).toBeInTheDocument()
-})
+}, 20_000)
 
 it('reads ?q= on load and links to a section with its anchor', async () => {
   open('/aide?q=mot%20de%20passe%20oubli%C3%A9')

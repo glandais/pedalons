@@ -31,7 +31,7 @@ import { useUnits } from '../../hooks/useUnits'
 import { getOverlayBg } from '@/lib/colors'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 import { slopeColor, useThemePalette } from '@/lib/mapPalette'
-import { windSectorOf, type PointWind } from '@/lib/weatherOnRoute'
+import { chainedCoordinates, windSectorOf, type PointWind } from '@/lib/weatherOnRoute'
 import { difficultyOf, pointGrades } from '@/lib/routeDifficulty'
 import type { MappableRoute } from './RouteMapView'
 import { breaksGradient, colorBreaks, sampleProfile, sampledIndexOf } from './profileSampling'
@@ -199,7 +199,11 @@ export const ElevationChart = forwardRef<ElevationChartHandle, ElevationChartPro
       [route.tracks]
     )
     const grades = useMemo(() => pointGrades(route.tracks).flat(), [route.tracks])
-    const xs = useMemo(() => Float64Array.from(trackPoints, (p) => p[3]), [trackPoints])
+    // The tracks of a multi-track GPX end to end on one axis, as the API measures (WEB-81)
+    const xs = useMemo(
+      () => Float64Array.from(chainedCoordinates(route.tracks).flat(), (p) => p[3]),
+      [route.tracks]
+    )
     const ys = useMemo(() => Float64Array.from(trackPoints, (p) => p[2]), [trackPoints])
 
     // Waypoints on the track only: one that is off it (no distance) has no place on the profile.
