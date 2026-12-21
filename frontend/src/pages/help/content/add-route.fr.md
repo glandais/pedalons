@@ -13,11 +13,13 @@ Un fichier pèse 10 Mo au plus.
 ## Tracer sur la carte
 
 1. Choisissez **Tracer sur la carte**.
-2. Posez des points : le tracé suit les routes. Pour revenir au premier point, choisissez **Retour au départ**, une icône de la barre d'outils de la carte (sur téléphone, dans le menu **Plus d'actions** en haut de l'écran). **Inverser le sens** fait rouler le tracé dans l'autre sens et **Aller-retour** revient au départ par les mêmes routes, au même endroit. Avec le moteur de routes Pédalons (profils vélo), le tracé inversé est recalé sur le réseau : un contournement est ajouté là où un sens unique l'impose, et les passages que le moteur n'a pas pu rendre légaux (à pied, à contresens, hors des routes connues, détour) sont dessinés sur la carte, avec un résumé, jusqu'à votre prochaine modification ; vos lignes droites sont gardées, et un seul calcul compte pour la limite du jour. Sans ce moteur, ou si le calcul échoue, le tracé reprend les mêmes routes et les sens uniques ne sont pas vérifiés : un message vous le dit, relisez le tracé. Sur téléphone, touchez **Terminer** pour quitter la carte en plein écran.
+2. Posez des points : le tracé suit les routes. Pour revenir au premier point, choisissez **Retour au départ**, une icône de la barre d'outils de la carte (sur téléphone, dans le menu **Plus d'actions** en haut de l'écran). Sur téléphone, touchez **Terminer** pour quitter la carte en plein écran.
 3. Pour un point de parcours, faites un clic droit sur le tracé (appui long sur téléphone), puis **Ajouter un point de parcours**. Un parcours en compte 500 au plus.
 4. Nommez le parcours et touchez **Créer le parcours**.
 
 ![Un tracé en cours sur la carte, avec sa distance et son dénivelé](add-route-draw)
+
+**Inverser le sens** fait rouler le tracé dans l'autre sens et **Aller-retour** revient au départ par les mêmes routes, au même endroit. Avec le moteur de routes Pédalons (profils vélo), le tracé inversé est recalé sur le réseau : un contournement est ajouté là où un sens unique l'impose. Sont dessinés sur la carte, avec un résumé, jusqu'à votre prochaine modification, les contournements ajoutés et les passages restés à pied, à contresens ou hors des routes connues : le moteur n'a pas pu rendre ces derniers légaux, relisez-les. Vos lignes droites sont gardées, et un seul calcul compte pour la limite du jour. Sans ce moteur, ou si le calcul échoue, le tracé reprend les mêmes routes et les sens uniques ne sont pas vérifiés : un message vous le dit, relisez le tracé.
 
 ## Remplacer un tracé
 

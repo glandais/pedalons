@@ -3,6 +3,8 @@ import { ActionIcon, Group, Paper, Stack, Text } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
 import type { RouteMatchFlagKind } from '@/api/dto'
 import { useMapPalette } from '@/lib/mapPalette'
+import { WARNING_TEXT } from '@/lib/theme'
+import { useMediaMatch } from '@/hooks/useResponsive'
 import type { MatchOutcome } from '@/lib/plannerMatch'
 import { TraceSwatch } from '../map/TraceSwatch'
 import { MATCH_FLAG_KINDS, matchFlagStyle } from './matchFlagStyle'
@@ -21,6 +23,8 @@ interface PlannerMatchSummaryProps {
 export function PlannerMatchSummary({ outcome, onDismiss }: PlannerMatchSummaryProps) {
   const { t } = useTranslation()
   const palette = useMapPalette()
+  // A finger needs 44 px (BRANDING.md): a miss would fall through to the map and add a point
+  const coarse = useMediaMatch('(pointer: coarse)')
   // One literal key per kind: the plural forms are found by the extractor, not by a table of keys
   const label = (kind: RouteMatchFlagKind, count: number) => {
     switch (kind) {
@@ -67,7 +71,7 @@ export function PlannerMatchSummary({ outcome, onDismiss }: PlannerMatchSummaryP
             )
           })}
           {outcome.kept > 0 && (
-            <Text size="sm" c="yellow.9" data-testid="planner-match-kept">
+            <Text size="sm" c={WARNING_TEXT} data-testid="planner-match-kept">
               {t('planner.match.summary.kept', { count: outcome.kept })}
             </Text>
           )}
@@ -75,11 +79,11 @@ export function PlannerMatchSummary({ outcome, onDismiss }: PlannerMatchSummaryP
         <ActionIcon
           variant="subtle"
           color="gray"
-          size="sm"
+          size={coarse ? 44 : 36}
           aria-label={t('planner.match.dismiss')}
           onClick={onDismiss}
         >
-          <IconX size={14} />
+          <IconX size={coarse ? 20 : 16} />
         </ActionIcon>
       </Group>
     </Paper>

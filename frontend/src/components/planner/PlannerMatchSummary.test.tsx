@@ -12,6 +12,9 @@ import { PlannerMatchSummary } from './PlannerMatchSummary'
 const basemap = vi.hoisted(() => ({ dark: false }))
 vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: basemap.dark }) }))
 
+const pointer = vi.hoisted(() => ({ coarse: false }))
+vi.mock('@/hooks/useResponsive', () => ({ useMediaMatch: () => pointer.coarse }))
+
 let fr: I18n
 let en: I18n
 beforeAll(async () => {
@@ -21,6 +24,7 @@ beforeAll(async () => {
 afterEach(() => {
   cleanup()
   basemap.dark = false
+  pointer.coarse = false
 })
 
 const flag = (kind: MatchFlag['kind']): MatchFlag => ({
@@ -85,6 +89,25 @@ describe('PlannerMatchSummary (WEB-350)', () => {
     expect(onDismiss).toHaveBeenCalledOnce()
   })
 
+  it('has a 44 px cross on a finger, 36 px on a mouse', () => {
+    const size = () =>
+      (
+        screen.getByRole('button', { name: 'Fermer le résumé' }) as HTMLElement
+      ).style.getPropertyValue('--ai-size')
+    show({ fitted: 1, kept: 0, flags: [] })
+    expect(size()).toContain('2.25rem')
+    cleanup()
+    pointer.coarse = true
+    show({ fitted: 1, kept: 0, flags: [] })
+    expect(size()).toContain('2.75rem')
+  })
+
+  it('writes the portions kept as geometry in the warning text colour', () => {
+    show({ fitted: 1, kept: 2, flags: [] })
+    const kept = screen.getByTestId('planner-match-kept')
+    expect(kept.getAttribute('style') ?? '').toContain('--mantine-color-warning-text')
+  })
+
   it('dashes the swatch of a way round and of a stretch left as drawn', () => {
     show({ fitted: 1, kept: 0, flags: MATCH_FLAG_KINDS.map(flag) })
     const dashedKinds = [...document.querySelectorAll('[data-flag-kind]')]
@@ -113,10 +136,14 @@ describe('matchFlagStyle (WEB-350)', () => {
         return `${color}/${dashed}`
       })
       expect(new Set(looks).size).toBe(4)
-      // Never the colour of the trace itself
+      // Never the colour of the trace itself, nor a marker's (`end` is a line colour nowhere)
       for (const kind of MATCH_FLAG_KINDS) {
         expect(matchFlagStyle(palette, kind).color).not.toBe(palette.roles.track)
+        expect(matchFlagStyle(palette, kind).color).not.toBe(palette.roles.end)
       }
+      // The two solid ones, the gravest, own roles that the colour check keeps apart
+      expect(matchFlagStyle(palette, 'ON_FOOT' as never).color).toBe(palette.roles.matchOnFoot)
+      expect(matchFlagStyle(palette, 'WRONG_WAY' as never).color).toBe(palette.roles.matchWrongWay)
     }
   )
 })

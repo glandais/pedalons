@@ -13,11 +13,13 @@ A file is at most 10 MB.
 ## Draw on the map
 
 1. Choose **Draw on map**.
-2. Place points: the track follows the roads. To come back to the first point, choose **Back to start**, an icon in the map's toolbar (on a phone, in the **More actions** menu at the top of the screen). **Reverse direction** runs the route the other way and **Out and back** comes back to the start along the same roads, from the same place. With the Pédalons routing engine (bicycle profiles) the reversed route is fitted to the road network: a way round is added where a one-way street requires it, and the stretches the engine could not make legal (on foot, wrong way, off the known roads, detour) are drawn on the map, with a summary, until your next edit; your straight lines are kept, and one calculation counts towards the daily limit. Without that engine, or if the calculation fails, the route follows the same roads and one-way streets are not checked: a message says so, so review the route. On a phone, tap **Done** to leave the full-screen map.
+2. Place points: the track follows the roads. To come back to the first point, choose **Back to start**, an icon in the map's toolbar (on a phone, in the **More actions** menu at the top of the screen). On a phone, tap **Done** to leave the full-screen map.
 3. For a route point, right-click the track (press and hold on a phone), then **Add a route point**. A route has at most 500.
 4. Name the route and tap **Create route**.
 
 ![A track being drawn on the map, with its distance and elevation gain](add-route-draw)
+
+**Reverse direction** runs the route the other way and **Out and back** comes back to the start along the same roads, from the same place. With the Pédalons routing engine (bicycle profiles) the reversed route is fitted to the road network: a way round is added where a one-way street requires it. Drawn on the map, with a summary, until your next edit, are the ways round that were added and the stretches left on foot, the wrong way or off the known roads: the engine could not make the latter legal, so review them. Your straight lines are kept, and one calculation counts towards the daily limit. Without that engine, or if the calculation fails, the route follows the same roads and one-way streets are not checked: a message says so, so review the route.
 
 ## Replace a track
 

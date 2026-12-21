@@ -66,6 +66,7 @@ import {
 import { PlannerWaypointMarker } from './PlannerWaypointMarker'
 import { MatchFlagsLayer } from './MatchFlagsLayer'
 import { PlannerMatchSummary } from './PlannerMatchSummary'
+import type { MatchFlag } from '@/lib/plannerMatch'
 import { getOverlayBg } from '@/lib/colors'
 import { isEditableTarget } from '@/lib/editableTarget'
 import { isApplePlatform } from '@/lib/platform'
@@ -182,6 +183,8 @@ const UNKNOWN_SURFACE_FILTER = [
   '!',
   ['in', ['get', 'surface'], ['literal', ['paved', 'unpaved', 'offNetwork']]],
 ] as FilterSpecification
+/** No flagged stretch: a stable value for the layer that is always mounted (WEB-350). */
+const NO_FLAGS: readonly MatchFlag[] = []
 /** Matches nothing: keeps `route-line-dashed` mounted (and in its place in the stack) when no surface is drawn. */
 const NO_FEATURE = ['==', ['get', 'surface'], '__none__'] as FilterSpecification
 
@@ -1930,10 +1933,10 @@ export function RoutePlanner({
                     />
                   </Source>
                 )}
-                {/* What the engine flagged after a reversal, over the trace, under its anchors (WEB-350) */}
-                {matchOutcome && matchOutcome.flags.length > 0 && (
-                  <MatchFlagsLayer flags={matchOutcome.flags} />
-                )}
+                {/* What the engine flagged after a reversal, over the trace, under its arrows and
+                    anchors (WEB-350). Always mounted, empty without a flag, to keep its place in
+                    the stack: a layer added late would cover them */}
+                <MatchFlagsLayer flags={matchOutcome?.flags ?? NO_FLAGS} />
                 {/* On the whole line: the pieces of one colour are too short to hold a chevron */}
                 {routeGeoJson && (
                   <Source id="route-direction" type="geojson" data={routeGeoJson}>
@@ -2249,8 +2252,15 @@ export function RoutePlanner({
             pos="absolute"
             top={TOUCH_INSTRUCTIONS_TOP_PX}
             left={PLANNER_TOOLBAR_OFFSET_PX}
-            right={PLANNER_TOOLBAR_OFFSET_PX}
-            style={{ display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 3 }}
+            right={`calc(${PLANNER_TOOLBAR_OFFSET_PX}px + var(--planner-dock-inset, 0px))`}
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              pointerEvents: 'none',
+              // On a finger no z-index: the place search results (a map corner, z-index 2) open over
+              // the summary, as over the first-use instructions
+              ...(!isCoarsePointer && { zIndex: 3 }),
+            }}
           >
             <PlannerMatchSummary
               outcome={matchOutcome}
