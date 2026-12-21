@@ -368,6 +368,7 @@ export const bridgeTransport: PlannerTransport = {
   route: (request, signal) => bridgeRequest('POST', '/api/router', request, signal),
   lineElevation: (request, signal) =>
     bridgeRequest('POST', '/api/router/elevation', request, signal),
+  match: (request, signal) => bridgeRequest('POST', '/api/router/match', request, signal),
   importGpx: async (body, signal) => {
     const file = body.gpxFile
     const multipart: MultipartBody = {

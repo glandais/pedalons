@@ -16,7 +16,7 @@ import 'gpx_file_source.dart';
 import 'planner_web_view.dart';
 
 /// Les seules requêtes que la page a le droit de faire passer par l'app
-/// (`frontend/src/embed/mobile-planner/README.md`) : les trois appels du
+/// (`frontend/src/embed/mobile-planner/README.md`) : les quatre appels du
 /// routeur, la liste de ses moteurs et la recherche de lieux. Tout le reste est refusé (statut 0) —
 /// la page ne choisit ni l'hôte ni un autre chemin de l'API.
 @visibleForTesting
@@ -25,6 +25,7 @@ bool plannerRequestAllowed(Object? method, Object? path) {
   if (method == 'POST') {
     return path == '/api/router' ||
         path == '/api/router/elevation' ||
+        path == '/api/router/match' ||
         path == '/api/router/import-gpx';
   }
   if (method != 'GET') return false;

@@ -163,9 +163,10 @@ void main() {
       web.of('response')[index]! as Map<String, dynamic>;
 
   group('liste fermée des chemins', () {
-    test('les six appels du planificateur, et rien d\'autre', () {
+    test('les sept appels du planificateur, et rien d\'autre', () {
       expect(plannerRequestAllowed('POST', '/api/router'), isTrue);
       expect(plannerRequestAllowed('POST', '/api/router/elevation'), isTrue);
+      expect(plannerRequestAllowed('POST', '/api/router/match'), isTrue);
       expect(plannerRequestAllowed('POST', '/api/router/import-gpx'), isTrue);
       expect(
         plannerRequestAllowed('GET', '/api/geocode/search?q=annecy%20lac'),
@@ -186,6 +187,9 @@ void main() {
         ('POST', '/api/router?x=1'),
         ('POST', '/api/router/'),
         ('POST', '/api/router/elevation/../../users/me'),
+        ('POST', '/api/router/match?x=1'),
+        ('POST', '/api/router/match/'),
+        ('GET', '/api/router/match'),
         ('POST', '/api/teams/x/routes'),
         ('PUT', '/api/router'),
         ('DELETE', '/api/teams/x/routes/col'),

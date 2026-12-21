@@ -156,6 +156,15 @@ describe('bridgeTransport', () => {
     })
   })
 
+  it('fits lines on the road graph over the bridge (WEB-350)', () => {
+    void bridgeTransport.match({ profile: 'FASTBIKE', teamSlug: 't', lines: ['abc'] })
+    expect(lastRequest()).toMatchObject({
+      method: 'POST',
+      path: '/api/router/match',
+      body: { profile: 'FASTBIKE', teamSlug: 't', lines: ['abc'] },
+    })
+  })
+
   it('asks the engines on offer, with the team when there is one', () => {
     void bridgeTransport.engines('les-mollets')
     expect(lastRequest()).toMatchObject({
