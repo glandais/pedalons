@@ -112,8 +112,12 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   1 ; chaque modification de ce tracé au planificateur compte 1 de plus. Un tracé est « dessiné » quand il n'y a
   pas de fichier GPX et qu'il y a des points ou un `PlannerState` dont `drawn()` est vrai : au moins un morceau
   routé ou dessiné, ou un morceau issu d'une proposition du générateur (`generated`). Un tracé dessiné puis
-  **inversé** (recalé par `POST /api/router/match`, `API-317`) continue de compter : le client pose `generated` sur
-  la source recalée quand elle vient de tronçons routés. Aucune règle de plus côté serveur, le drapeau suffit.
+  **inversé** (« Inverser le sens », « Aller-retour » ; recalé par `POST /api/router/match`, `API-317`, ou, sans
+  moteur ou en cas d'échec, par la géométrie seule) continue de compter : le client (`lib/plannerMatch.ts`, `WEB-350`)
+  pose `generated` sur toute source inversée ou recalée qui contient un tronçon calculé par le planificateur —
+  un morceau routé, ou une source déjà marquée (proposition du générateur, tracé déjà recalé) —, que le recalage ait
+  réussi ou non ; un tracé fait seulement de fichiers importés ne compte pas, inversé ou non, et les lignes droites
+  dessinées comptent déjà comme dessin. Aucune règle de plus côté serveur, le drapeau suffit.
 - **RG-21 — Ce qui ne compte pas.** L'import ou le remplacement par un fichier GPX ; un renommage ; les points de
   parcours seuls ; le départ et l'allure ; un `PlannerState` fait seulement de morceaux importés ; une copie
   (dupliquer un parcours, `API-179` ; faire un aperçu depuis un parcours, `API-180` ; copier un aperçu, `API-197`) ;
@@ -154,7 +158,8 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   Un calcul refusé par le quota n'entame pas ce plafond. `POST /api/router/match` prend **un seul point par
   requête**, quel que soit le nombre de lignes (1 à 8), et le prend même si la requête échoue ensuite (ligne
   illisible, moteur absent) : les droits et le plafond passent avant tout le reste, comme pour `/api/router`. Il ne
-  se rabat jamais sur Stadia. `import-gpx`, `elevation` et `engines` ne sont pas plafonnés (aucun fournisseur
+  se rabat jamais sur Stadia ; le client n'en envoie qu'un par geste (« Inverser le sens », « Aller-retour »), et aucun quand le
+  moteur n'est pas offert (option `MATCH` de `GET /api/router/engines`) : le repli par la géométrie ne coûte rien. `import-gpx`, `elevation` et `engines` ne sont pas plafonnés (aucun fournisseur
   facturé).
 - **RG-32 — Générateur et retouche.** `POST /api/teams/{t}/route-generator` et `…/routes/{slug}/retouch` ne
   calculent pas par un fournisseur facturé : hors plafond journalier, bornés par `RouteGeneratorGuard` (30 demandes
