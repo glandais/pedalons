@@ -2257,9 +2257,9 @@ export function RoutePlanner({
               display: 'flex',
               justifyContent: 'center',
               pointerEvents: 'none',
-              // On a finger no z-index: the place search results (a map corner, z-index 2) open over
-              // the summary, as over the first-use instructions
-              ...(!isCoarsePointer && { zIndex: 3 }),
+              // Over the points of the trace (z-index 2, earlier in the DOM). On a finger no higher: the
+              // place search results open in a corner raised to 3 (index.css), over the summary
+              zIndex: isCoarsePointer ? 2 : 3,
             }}
           >
             <PlannerMatchSummary

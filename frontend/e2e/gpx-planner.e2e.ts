@@ -984,7 +984,7 @@ test.describe('reverse and out-and-back (WEB-350)', () => {
   })
 
   // The e2e stack has no routing engine: the engines on offer and POST /api/router/match are
-  // answered here (written, not run: ledger WEB-350).
+  // answered here.
   test('with the engine on offer, the reversal is fitted by one request, summed up, and undone for free', async ({
     context,
     page,
