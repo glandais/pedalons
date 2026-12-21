@@ -284,7 +284,12 @@ void main() {
     );
     addTearDown(silent.stop);
     silent.start();
-    await Future<void>.delayed(const Duration(milliseconds: 80));
+    // Attendre la fermeture, pas une durée : sur une machine chargée, un délai
+    // fixe finissait avant que le silence de 20 ms soit traité.
+    final Stopwatch elapsed = Stopwatch()..start();
+    while (waits.isEmpty && elapsed.elapsed < const Duration(seconds: 5)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
     expect(waits, hasLength(1), reason: 'le silence a fermé la connexion');
     waitGates.single.complete();
     await settle();
