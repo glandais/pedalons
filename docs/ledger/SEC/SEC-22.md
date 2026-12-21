@@ -16,7 +16,7 @@ déclaré par `escape '!'` (`LikePatterns.ESCAPE`) dans chaque clause. `%` renvo
 n'importe quel caractère. **Ne pas compter sur l'échappement par défaut de PostgreSQL** (la barre
 oblique inverse) : essayé d'abord, il n'est pas en vigueur dans le SQL que génère Hibernate — un
 `%` littéral n'était plus trouvé du tout. Toute nouvelle clause qui prend un motif de
-`LikePatterns` doit porter `ESCAPE`. **L13** : `DeviceRoutesResource` construit le nom du fichier
+`LikePatterns` passe par `LikePatterns.matches`, qui porte l'`escape` (et ignore casse et accents, `API-313`). **L13** : `DeviceRoutesResource` construit le nom du fichier
 FIT/GPX de `Content-Disposition` à partir du slug de l'URL ; il est ramené à `[a-zA-Z0-9._-]`
 (un vrai slug n'y perd rien). Test : `search-wildcards.e2e.ts` (vu échouer avant le correctif :
 `%` et `_` sur le trombinoscope, `_` et `100%` sur les publications, recherche ordinaire

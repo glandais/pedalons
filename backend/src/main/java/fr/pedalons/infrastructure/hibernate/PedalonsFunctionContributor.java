@@ -10,7 +10,8 @@ import org.hibernate.type.BasicTypeRegistry;
 import org.hibernate.type.StandardBasicTypes;
 
 /**
- * Registers PostGIS functions that hibernate-spatial does not ship, so that route vector tiles and
+ * Registers {@code search_text}, the folding every text search goes through, and the PostGIS
+ * functions that hibernate-spatial does not ship, so that route vector tiles and
  * route bounds can be produced by a single HQL query and therefore reuse the visibility clauses
  * built by {@code TeamEntityRepository} verbatim. Writing those queries in native SQL would mean
  * duplicating the clauses, and a drift between the copies would silently leak private routes.
@@ -112,6 +113,11 @@ public class PedalonsFunctionContributor implements FunctionContributor {
         .setExactArgumentCount(1)
         .setReturnTypeResolver(StandardFunctionReturnTypeResolvers.useArgType(1))
         .register();
+
+    // What a search compares, on both sides of its LIKE: neither case nor accents
+    // (docs/LEDGER_*.md API-313). See LikePatterns.matches.
+    registry.registerPattern(
+        "search_text", "lower(unaccent(?1))", types.resolve(StandardBasicTypes.STRING));
 
     BasicType<Double> doubleType = types.resolve(StandardBasicTypes.DOUBLE);
     for (String name : BBOX_FUNCTIONS) {

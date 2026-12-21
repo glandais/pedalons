@@ -1,5 +1,6 @@
 package fr.pedalons.repository.auth;
 
+import fr.pedalons.common.LikePatterns;
 import fr.pedalons.domain.auth.OAuthClient;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -95,13 +96,15 @@ public class OAuthClientRepository implements PanacheRepository<OAuthClient> {
 
   private static Filter filter(@Nullable Long domainId, @Nullable String search) {
     String s = search == null ? "" : search.trim();
-    String lower = s.toLowerCase(java.util.Locale.ROOT);
     return new Filter(
         " where (:d0 is null or d.id = :d0)"
-            + " and (:s1 = '' or lower(c.name) like :s0 or c.clientId = :s1"
-            + " or lower(u.email) like :s0)",
+            + " and (:s1 = '' or c.clientId = :s1 or "
+            + LikePatterns.matches("c.name", ":s0")
+            + " or "
+            + LikePatterns.matches("u.email", ":s0")
+            + ")",
         domainId,
-        "%" + lower.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%",
+        LikePatterns.contains(s),
         s);
   }
 }

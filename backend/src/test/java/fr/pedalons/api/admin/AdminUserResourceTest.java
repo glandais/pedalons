@@ -54,4 +54,23 @@ class AdminUserResourceTest extends AbstractResourceTest {
     assignRole(user1, "\"PLATFORM_ADMIN\"", 200);
     assignRole(user1, "null", 200);
   }
+
+  /** docs/LEDGER_*.md API-313. */
+  @Test
+  void searchIgnoresCaseAndAccents_inNamesAndEmails() {
+    User etienne = dataService.createUser("velo@example.com", "Étienne");
+
+    for (String search : new String[] {"etienne", "ÉTIENNE", "Velo@", "vélo@"}) {
+      given()
+          .auth()
+          .oauth2(testTokens.site(platformAdmin))
+          .queryParam("search", search)
+          .when()
+          .get("/api/admin/users")
+          .then()
+          .statusCode(200)
+          .body("total", equalTo(1))
+          .body("users[0].id", equalTo(TsidUtils.toString(etienne.getId())));
+    }
+  }
 }

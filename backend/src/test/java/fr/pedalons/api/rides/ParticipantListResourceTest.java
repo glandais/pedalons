@@ -150,6 +150,30 @@ class ParticipantListResourceTest extends AbstractResourceTest {
         .body("total", equalTo(0));
   }
 
+  /** docs/LEDGER_*.md API-313. */
+  @Test
+  void rideParticipants_searchIgnoresAccents() {
+    Ride ride = createRide("accent-ride", Visibility.PUBLIC);
+    RideGroup group = dataService.createRideGroup(user1, ride, "Only", 0);
+    dataService.createParticipation(
+        group, dataService.createUser("etienne@example.com", "Étienne"));
+    dataService.createParticipation(group, dataService.createUser("zoe@example.com", "Zoe"));
+    String base = "/api/teams/" + team1Slug + "/rides/accent-ride/participants";
+
+    for (String[] searchAndName : new String[][] {{"Etienne", "Étienne"}, {"zoé", "Zoe"}}) {
+      given()
+          .auth()
+          .oauth2(getAccessToken(USER1))
+          .queryParam("search", searchAndName[0])
+          .when()
+          .get(base)
+          .then()
+          .statusCode(200)
+          .body("total", equalTo(1))
+          .body("participants.displayName", contains(searchAndName[1]));
+    }
+  }
+
   @Test
   void rideParticipants_groupOfAnotherRide_is404() {
     createRide("first-ride", Visibility.PUBLIC);

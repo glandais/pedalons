@@ -41,16 +41,12 @@ public class AdminUserService {
     }
 
     if (search != null && !search.isBlank()) {
+      String param = "?" + paramIndex;
       queryBuilder
-          .append(" and (LOWER(email) LIKE LOWER(?")
-          .append(paramIndex)
-          .append(") ")
-          .append(LikePatterns.ESCAPE);
-      queryBuilder
-          .append(" or LOWER(displayName) LIKE LOWER(?")
-          .append(paramIndex)
-          .append(") ")
-          .append(LikePatterns.ESCAPE)
+          .append(" and (")
+          .append(LikePatterns.matches("email", param))
+          .append(" or ")
+          .append(LikePatterns.matches("displayName", param))
           .append(")");
       params.add(LikePatterns.contains(search.trim()));
       paramIndex++;

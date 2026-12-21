@@ -12,6 +12,7 @@ import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -251,6 +252,39 @@ class PlaceRepositoryTest extends AbstractBaseTest {
           placeRepository.findByTeam(team.getId(), 0, 10, "GARE", false, false);
 
       assertEquals(1, result.items().size());
+    }
+
+    @Test
+    @DisplayName("Should ignore accents in the search and in the places")
+    void findByTeam_shouldIgnoreAccents() {
+      dataService.createPlaceWithAddress(team, user, "Église", "1 rue du Bœuf");
+      dataService.createPlaceWithAddress(team, user, "Ecluse", "2 quai Francois");
+
+      for (String search : List.of("eglise", "ÉGLISE", "boeuf")) {
+        PedalonsPage<Place> result =
+            placeRepository.findByTeam(team.getId(), 0, 10, search, false, false);
+        assertEquals(1, result.total(), search);
+        assertEquals("Église", result.items().getFirst().getName(), search);
+      }
+      for (String search : List.of("écluse", "François")) {
+        PedalonsPage<Place> result =
+            placeRepository.findByTeam(team.getId(), 0, 10, search, false, false);
+        assertEquals(1, result.total(), search);
+        assertEquals("Ecluse", result.items().getFirst().getName(), search);
+      }
+    }
+
+    @Test
+    @DisplayName("Should take full-width wildcards literally, though unaccent makes them ASCII")
+    void findByTeam_shouldTreatFullWidthWildcardsAsLiterals() {
+      dataService.createPlace(team, user, "Gare de Lyon");
+
+      for (String search : List.of("％", "＿", "%", "_")) {
+        assertEquals(
+            0,
+            placeRepository.findByTeam(team.getId(), 0, 10, search, false, false).total(),
+            search);
+      }
     }
 
     @Test

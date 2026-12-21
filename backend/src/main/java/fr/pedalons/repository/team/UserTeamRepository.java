@@ -79,17 +79,15 @@ public class UserTeamRepository implements BaseRepository<UserTeam> {
             .and("user.deleted = false", Map.of())
             .and("team.deleted = false", Map.of());
     if (search != null && !search.isBlank()) {
-      String searchParam = LikePatterns.contains(search.toLowerCase());
+      String searchParam = LikePatterns.contains(search);
       OrClause orClause = new OrClause();
       orClause.add(
           new SimpleClause(
-              "LOWER(user.displayName) LIKE :search " + LikePatterns.ESCAPE,
-              Map.of("search", searchParam)));
+              LikePatterns.matches("user.displayName", ":search"), Map.of("search", searchParam)));
       if (searchEmail) {
         orClause.add(
             new SimpleClause(
-                "LOWER(user.email) LIKE :search " + LikePatterns.ESCAPE,
-                Map.of("search", searchParam)));
+                LikePatterns.matches("user.email", ":search"), Map.of("search", searchParam)));
       }
       pedalonsQuery.and(orClause);
     }

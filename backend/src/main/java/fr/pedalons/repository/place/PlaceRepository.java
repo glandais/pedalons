@@ -28,14 +28,13 @@ public class PlaceRepository implements BaseRepository<Place> {
             // a place between two pages.
             .order("lower(name) asc, id asc");
     if (search != null && !search.isBlank()) {
-      String searchParam = LikePatterns.contains(search.toLowerCase());
+      String searchParam = LikePatterns.contains(search);
       OrClause orClause = new OrClause();
       orClause.add(
-          new SimpleClause(
-              "LOWER(name) LIKE :search " + LikePatterns.ESCAPE, Map.of("search", searchParam)));
+          new SimpleClause(LikePatterns.matches("name", ":search"), Map.of("search", searchParam)));
       orClause.add(
           new SimpleClause(
-              "LOWER(address) LIKE :search " + LikePatterns.ESCAPE, Map.of("search", searchParam)));
+              LikePatterns.matches("address", ":search"), Map.of("search", searchParam)));
       pedalonsQuery.and(orClause);
     }
     if (filterStart) {

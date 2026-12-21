@@ -31,8 +31,8 @@ public final class ParticipantPages {
       int page,
       int size) {
     if (search != null && !search.isBlank()) {
-      where.append(" and lower(u.displayName) like :search ").append(LikePatterns.ESCAPE);
-      params.put("search", LikePatterns.contains(search.trim().toLowerCase()));
+      where.append(" and ").append(LikePatterns.matches("u.displayName", ":search"));
+      params.put("search", LikePatterns.contains(search.trim()));
     }
     String from = " from " + entity + " p join p.user u" + where;
     int pageSize = BaseRepository.effectivePageSize(size);

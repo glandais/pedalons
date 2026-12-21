@@ -47,8 +47,7 @@ public class RideTemplateRepository implements BaseRepository<RideTemplate> {
 
     if (search != null && !search.isBlank()) {
       pedalonsQuery.and(
-          "LOWER(name) LIKE :search " + LikePatterns.ESCAPE,
-          Map.of("search", LikePatterns.contains(search.toLowerCase())));
+          LikePatterns.matches("name", ":search"), Map.of("search", LikePatterns.contains(search)));
     }
 
     return getPage(pedalonsQuery, page, size);

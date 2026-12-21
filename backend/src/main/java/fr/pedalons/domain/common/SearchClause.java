@@ -17,15 +17,14 @@ public class SearchClause {
       int i = 0;
       for (String term : terms) {
         String trimmed = term.trim();
-        String searchPattern = LikePatterns.contains(trimmed.toLowerCase());
+        String searchPattern = LikePatterns.contains(trimmed);
 
         OrClause orClause = new OrClause();
         String param = "search" + i;
         for (String field : on) {
           orClause.add(
               new SimpleClause(
-                  "lower(" + field + ") like :" + param + " " + LikePatterns.ESCAPE,
-                  Map.of(param, searchPattern)));
+                  LikePatterns.matches(field, ":" + param), Map.of(param, searchPattern)));
         }
 
         pedalonsQuery = pedalonsQuery.and(orClause);
