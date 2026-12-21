@@ -178,7 +178,7 @@
             <artifactId>vcyclist-engine-jvm</artifactId>
         </dependency>
 
-        <!-- FIT decoding of attached files (TrackAttachmentSanitizer, FitClockBackfill): runtime-only
+        <!-- FIT decoding of attached files (TrackAttachmentSanitizer): runtime-only
              through vcyclist-fit, declared to compile against it. Its version comes from vcyclist-bom,
              so it follows vcyclist.version. -->
         <dependency>
