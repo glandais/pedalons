@@ -69,6 +69,8 @@ export interface RouteMeta {
    * canonical link: pointing engines at a URL they are told not to index contradicts.
    */
   noindex?: boolean
+  /** The page is not there (entry-server, any status but 200): its title and `noindex`, no preview. */
+  noPreview?: boolean
 }
 
 /** Everything a route's `meta()` needs; assembled per-request in entry-server. */
@@ -311,6 +313,18 @@ export function buildMetaTags(
   const type: OgType = meta?.type || 'website'
   const url = meta?.url || canonical || `${origin}${path}`
   const image = meta?.image || defaultImage(origin, appName)
+
+  // Nothing to preview: a chat reads the og: tags whatever the status, and keeps what it read. The
+  // site's card would then stand for good on a link shared just before its content was made public.
+  if (meta?.noPreview) {
+    return [
+      `<title>${escapeHtml(tabTitle)}</title>`,
+      named('robots', 'noindex'),
+      named('apple-mobile-web-app-title', appName),
+    ]
+      .filter((line): line is string => line !== null)
+      .join('\n    ')
+  }
 
   const lines: (string | null)[] = [
     `<title>${escapeHtml(tabTitle)}</title>`,

@@ -469,6 +469,17 @@ describe('routes kept out of the index', () => {
   })
 })
 
+describe('a page that is not there', () => {
+  it('has a title and noindex, and nothing a chat could turn into a card', () => {
+    const head = buildMetaTags({ noindex: true, noPreview: true }, context('PUBLIC'), {
+      label: 'Sortie',
+    })
+    expect(head).toContain('<title>Sortie — Pédalons</title>')
+    expect(head).toContain('<meta name="robots" content="noindex" />')
+    expect(head).not.toMatch(/og:|twitter:|name="description"|canonical/)
+  })
+})
+
 describe("the tab's title (WEB-205)", () => {
   it('<title> is the page title, og:title stays the one of meta()', () => {
     const ctx = context('PUBLIC')

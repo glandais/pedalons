@@ -286,7 +286,8 @@ export async function render(
       // noindex for anything not PUBLIC — the content's own visibility (from meta()) or its team's —
       // and for a route that is not indexable as such (members-only, transactional).
       routeMeta = withIndexing(routeMeta, metaCtx, routeConfig)
-      if (statusCode !== 200) routeMeta = { ...routeMeta, noindex: true }
+      // A page that is not there has no link preview either (seo.ts).
+      if (statusCode !== 200) routeMeta = { ...routeMeta, noindex: true, noPreview: true }
       // The tab's title: the client's own computation, fed by the names the prefetch cached.
       let pageTitle: PageTitleParts | undefined
       try {

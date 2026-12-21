@@ -70,7 +70,8 @@ admin, edit, and transient utility routes carry no `meta` and unfurl with site-w
 | trip | `article` | trip map thumbnail → trip image → team logo → default |
 | stage | `article` | stage route thumbnail → stage image → trip thumbnail → default |
 | route / route map (carte) | `website` | route map thumbnail → team logo → default |
-| privacy / terms / support / login / 404 | `website` | default (static description; title is the tab's; login and 404 stay `noindex`) |
+| privacy / terms / support / login | `website` | default (static description; title is the tab's; login stays `noindex`) |
+| any page answered with a status other than 200 (unknown, or content the anonymous visitor may not read) | none | none: `<title>` and `noindex` only (`RouteMeta.noPreview`). Mattermost reads `og:` tags on a 404 too and keeps them with the message |
 | gpx tools preview | `website` | rendered map thumbnail → default (dynamic stats in title/description) |
 
 **Ads carry no preview**, deliberately: the ad API is `@RolesAllowed("user")` and `ads`/`ad-detail`
@@ -107,7 +108,7 @@ exactly that reason — don't reinstate one without opening the endpoint first.
 
 - **`meta()` builders only READ the cache and never throw.** They run after `prefetch`; a missing
   entity, or a private one the visitor's session doesn't grant — crawlers and other anonymous SSR
-  renders included — returns `undefined` and `buildMetaTags` emits site-wide defaults.
+  renders included — returns `undefined` and `buildMetaTags` emits site-wide defaults (no preview at all on a 404).
   `entry-server` wraps the call in try/catch as a backstop, but a throwing builder is a bug.
 - **Anything a builder reads must be `prefetch`ed on the same route.** No extra fetches in
   `meta()`; if the data isn't in the QueryClient, the card silently degrades to defaults.

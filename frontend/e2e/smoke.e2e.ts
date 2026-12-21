@@ -66,6 +66,8 @@ test.describe('an unknown URL', () => {
 
       const response = await page.goto(url)
       expect(response?.status(), `${url}: document status`).toBe(404)
+      // No link preview: a chat would keep the site's card with the message.
+      expect(await response!.text(), `${url}: og tags`).not.toContain('property="og:')
       await pageHydrated(page)
       const main = page.getByRole('main')
       await expect(
