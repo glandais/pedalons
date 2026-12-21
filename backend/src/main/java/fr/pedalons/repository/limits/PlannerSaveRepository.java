@@ -22,19 +22,6 @@ public class PlannerSaveRepository implements PanacheRepository<PlannerSave> {
         since);
   }
 
-  /**
-   * Takes the transaction-scoped advisory lock of one quota, waiting for whoever holds it: the count
-   * and the insert of two concurrent saves are then served one after the other. Released when the
-   * caller's transaction ends.
-   */
-  public void lockUntilEndOfTransaction(String key) {
-    getEntityManager()
-        .createNativeQuery(
-            "select 1 from pg_advisory_xact_lock(hashtextextended(:key, 0))", Integer.class)
-        .setParameter("key", key)
-        .getSingleResult();
-  }
-
   /** Deletes the rows saved before {@code before}; idempotent. */
   public long purgeBefore(Instant before) {
     return delete("savedAt < ?1", before);

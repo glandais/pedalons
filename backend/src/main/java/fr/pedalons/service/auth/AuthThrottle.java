@@ -4,6 +4,7 @@ import fr.pedalons.common.exception.TooManyRequestsException;
 import fr.pedalons.domain.auth.AuthFailure;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.AuthFailureKind;
+import fr.pedalons.infrastructure.hibernate.AdvisoryLock;
 import fr.pedalons.repository.auth.AuthFailureRepository;
 import io.quarkus.logging.Log;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -54,6 +55,7 @@ public class AuthThrottle {
   static final String ANONYMOUS = "-";
 
   @Inject AuthFailureRepository authFailureRepository;
+  @Inject AdvisoryLock advisoryLock;
 
   /**
    * Wrong passwords an address survives per window. The lock is per address whoever tries, so a
@@ -172,7 +174,7 @@ public class AuthThrottle {
    * the lock lives as long as the {@code requiringNew} transaction that counts and records.
    */
   private void lock(Long domainId, AuthFailureKind kind, String subject) {
-    authFailureRepository.lockUntilEndOfTransaction(
+    advisoryLock.lockUntilEndOfTransaction(
         "auth_failures:" + domainId + ":" + kind + ":" + subject);
   }
 

@@ -23,7 +23,7 @@ import fr.pedalons.dto.auth.response.RefreshResult;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.AuthTokenType;
 import fr.pedalons.enums.EmailLinkKind;
-import fr.pedalons.repository.auth.AuthFailureRepository;
+import fr.pedalons.infrastructure.hibernate.AdvisoryLock;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.AuthTokenRepository;
 import fr.pedalons.repository.auth.OAuthConsentRepository;
@@ -57,7 +57,7 @@ public class AuthService {
   @Inject OAuthConsentRepository oauthConsentRepository;
   @Inject RefreshTokenRotation refreshTokenRotation;
   @Inject AuthTokenRepository authTokenRepository;
-  @Inject AuthFailureRepository authFailureRepository;
+  @Inject AdvisoryLock advisoryLock;
   @Inject JwtService jwtService;
   @Inject AuthEmailService authEmailService;
   @Inject PasskeyService passkeyService;
@@ -156,8 +156,7 @@ public class AuthService {
     // the address and the site instead, until the commit. The count, the invalidation and the
     // insert are a check-then-act that concurrent sign-ups would each pass blind to the others'
     // uncommitted links (docs/LEDGER_*.md SEC-59).
-    authFailureRepository.lockUntilEndOfTransaction(
-        "register:" + domain.getId() + ":" + request.email());
+    advisoryLock.lockUntilEndOfTransaction("register:" + domain.getId() + ":" + request.email());
 
     // Rate limit, same window and count as the code and the password reset: the address did not
     // ask for these mails. Checked before the invalidation, so the last link stays valid.

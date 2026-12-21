@@ -15,6 +15,7 @@ import fr.pedalons.dto.feedback.request.ErrorReportRequest;
 import fr.pedalons.dto.feedback.request.FeedbackRequest;
 import fr.pedalons.enums.ClientPlatform;
 import fr.pedalons.enums.FeedbackKind;
+import fr.pedalons.infrastructure.hibernate.AdvisoryLock;
 import fr.pedalons.repository.feedback.ErrorOccurrenceRepository;
 import fr.pedalons.repository.feedback.ErrorSignatureRepository;
 import fr.pedalons.repository.feedback.FeedbackReportRepository;
@@ -80,6 +81,7 @@ public class FeedbackService {
       defaultValue = "200")
   int maxVisitorErrorsPerDay;
 
+  @Inject AdvisoryLock advisoryLock;
   @Inject VisitorFeedbackGuard visitorGuard;
   @Inject ClientAddress clientAddress;
   @Inject VersionService versionService;
@@ -217,6 +219,8 @@ public class FeedbackService {
   }
 
   // ------------------------------------------------------------------ quotas
+  // Each count below is followed by an insert: the lock of that quota, held until the commit, keeps
+  // requests in flight together from all passing it (docs/LEDGER_*.md SEC-55).
 
   /**
    * Whether the version of an error report may reopen an issue. An unseen version reopens a closed
@@ -239,6 +243,7 @@ public class FeedbackService {
   }
 
   private void admitMemberReport(User user) {
+    advisoryLock.lockUntilEndOfTransaction("feedback:report:user:" + user.getId());
     long recent =
         feedbackReportRepository.countByUserSince(
             user.getId(), Instant.now().minus(windowMinutes, ChronoUnit.MINUTES));
@@ -252,6 +257,7 @@ public class FeedbackService {
   }
 
   private boolean admitMemberError(User user, Instant now) {
+    advisoryLock.lockUntilEndOfTransaction("feedback:error:user:" + user.getId());
     long recent =
         errorOccurrenceRepository.countByUserSince(user.getId(), now.minus(1, ChronoUnit.HOURS));
     if (recent >= maxErrorsPerHour) {
@@ -266,6 +272,7 @@ public class FeedbackService {
   private void admitVisitorReport() {
     Long domainId = pedalonsContext.getDomainId();
     visitorGuard.admitReport(domainId, clientAddress.counterKey());
+    advisoryLock.lockUntilEndOfTransaction("feedback:report:visitors:" + domainId);
     if (feedbackReportRepository.countVisitorsSince(
             domainId, Instant.now().minus(1, ChronoUnit.DAYS))
         >= maxVisitorReportsPerDay) {
@@ -277,9 +284,12 @@ public class FeedbackService {
 
   private boolean admitVisitorError(Instant now) {
     Long domainId = pedalonsContext.getDomainId();
-    return visitorGuard.admitError(domainId, clientAddress.counterKey())
-        && errorOccurrenceRepository.countVisitorsSince(domainId, now.minus(1, ChronoUnit.DAYS))
-            < maxVisitorErrorsPerDay;
+    if (!visitorGuard.admitError(domainId, clientAddress.counterKey())) {
+      return false;
+    }
+    advisoryLock.lockUntilEndOfTransaction("feedback:error:visitors:" + domainId);
+    return errorOccurrenceRepository.countVisitorsSince(domainId, now.minus(1, ChronoUnit.DAYS))
+        < maxVisitorErrorsPerDay;
   }
 
   /** What the site itself sends as its version: it is built and deployed with the API. */

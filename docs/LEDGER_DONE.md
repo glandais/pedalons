@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1078 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1080 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -635,6 +635,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-318`](ledger/API/API-318.md) Deux admins qui partent en même temps peuvent laisser une équipe sans admin — 2026-12-21
 - [x] [`API-317`](ledger/API/API-317.md) Recaler une trace sur le graphe du moteur : POST /v1/router/match et POST /api/router/match — 2026-12-21
 - [x] [`API-313`](ledger/API/API-313.md) Petits défauts du backend laissés par des entrées livrées — 2026-12-21
 - [x] [`API-312`](ledger/API/API-312.md) Catalogue nocturne : servir toutes les équipes, même quand la passe dépasse son budget — 2026-12-21
@@ -1043,6 +1044,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`SEC-58`](ledger/SEC/SEC-58.md) Le jeton de réinitialisation du mot de passe est cherché sans le site — 2026-12-12
 - [x] [`SEC-57`](ledger/SEC/SEC-57.md) Un jeton d'application peut poser le webhook d'équipe, changer un rôle, supprimer l'équipe — 2026-12-12
 - [x] [`SEC-56`](ledger/SEC/SEC-56.md) Le refresh token part dans le corps JSON des connexions du site, lisible par un script — 2026-12-12
+- [x] [`SEC-55`](ledger/SEC/SEC-55.md) D'autres quotas gardent le motif compter-puis-insérer fermé par `SEC-49` — 2026-12-21
 - [x] [`SEC-54`](ledger/SEC/SEC-54.md) Une demande d'envoi liée au compte n'est bornée que par adresse de destination — 2026-12-07
 - [x] [`SEC-53`](ledger/SEC/SEC-53.md) Liste de refus des pièces jointes : le label du modèle, pas seulement celui de Magika — 2026-11-16
 - [x] [`SEC-51`](ledger/SEC/SEC-51.md) Une réponse de l'API distingue deux cas qu'elle devrait confondre pour un appelant sans droit — 2026-11-17

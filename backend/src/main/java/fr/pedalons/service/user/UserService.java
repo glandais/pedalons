@@ -16,6 +16,7 @@ import fr.pedalons.enums.UnitSystem;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
+import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.gps.sync.GpsRouteSyncService;
@@ -69,6 +70,8 @@ public class UserService {
   @Inject AccountErasureService accountErasureService;
 
   @Inject UserTeamRepository userTeamRepository;
+
+  @Inject TeamRepository teamRepository;
 
   @Inject GpsRouteSyncService gpsRouteSyncService;
 
@@ -218,7 +221,7 @@ public class UserService {
    * so that nothing is removed from a service for an account whose deletion is then refused; the
    * routes the automatic sync placed at the member's services are removed next, with no
    * transaction open and within a bounded time; the deletion itself runs last, in one transaction,
-   * the refusals checked again.
+   * the refusals checked again, the member's teams locked first.
    */
   @Logged
   public void deleteUser() {
@@ -240,6 +243,9 @@ public class UserService {
     accountErasureService.removeSyncedRoutes(userId);
     QuarkusTransaction.requiringNew()
         .run(() -> {
+          // Held until the memberships are gone: another admin of these teams leaving or erasing
+          // their account waits, or is waited for (docs/LEDGER_*.md API-318).
+          teamRepository.lockTeamsOf(userId);
           checkDeletable(userId, domainId);
           // A team they administer alone would be left with no member at all: it goes with the
           // account, through the same deletion as DELETE /teams/{slug}. The confirmation named

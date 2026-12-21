@@ -15,6 +15,7 @@ import fr.pedalons.enums.MemberSortBy;
 import fr.pedalons.enums.SortDirection;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.infrastructure.exception.*;
+import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.limits.TeamMemberLimit;
@@ -23,6 +24,7 @@ import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +34,8 @@ import org.jspecify.annotations.Nullable;
 public class TeamMembershipService {
 
   @Inject UserTeamRepository userTeamRepository;
+
+  @Inject TeamRepository teamRepository;
 
   @Inject UserRepository userRepository;
 
@@ -234,8 +238,23 @@ public class TeamMembershipService {
     }
   }
 
+  /**
+   * For a caller about to take an admin away, within its transaction: the team row stays locked
+   * until commit, so that two admins leaving or demoted at once are counted one after the other
+   * (docs/LEDGER_*.md API-318).
+   */
   void requireNotLastAdmin(Team team, UserTeam targetMembership) {
     if (targetMembership.getRole() == TeamRole.ADMIN) {
+      teamRepository.lockForMembership(team.getId());
+      // Read before the lock: the transaction waited for may have demoted or removed the target. A
+      // removed one is an EntityNotFoundException, hence a 404.
+      EntityManager em = userTeamRepository.getEntityManager();
+      if (em.contains(targetMembership)) {
+        em.refresh(targetMembership);
+        if (targetMembership.getRole() != TeamRole.ADMIN) {
+          return;
+        }
+      }
       long adminCount = userTeamRepository.countAdminsByTeam(team.getId());
       if (adminCount <= 1) {
         throw new BusinessException(ErrorCode.LAST_ADMIN);

@@ -32,12 +32,34 @@ public class TeamRepository implements BaseRepository<Team> {
    * commit, and its count — a fresh statement under READ COMMITTED — includes it. Native rather
    * than {@code lock()}: a lock on the versioned entity would fail if an edit of the team committed
    * since it was read, and nothing here writes the row.
+   *
+   * <p>The same lock comes before the admins are counted, when one leaves, is removed or demoted:
+   * otherwise two of them at once each still count the other and the team is left with none
+   * (docs/LEDGER_*.md API-318). An account erasure does both, through {@link
+   * #lockTeamsOf}.
    */
   public void lockForMembership(Long teamId) {
     getEntityManager()
         .createNativeQuery("select id from teams where id = :id for update", Long.class)
         .setParameter("id", teamId)
         .getSingleResult();
+  }
+
+  /**
+   * {@link #lockForMembership} on every team the user belongs to, before their account erasure
+   * checks what it would leave without an admin (docs/LEDGER_*.md API-318). Whatever their role: a
+   * plain member may be promoted, and the promoter leave, while the erasure runs. In id order, so
+   * that two erasures sharing teams cannot deadlock.
+   */
+  public void lockTeamsOf(Long userId) {
+    getEntityManager()
+        .createNativeQuery(
+            "select id from teams where id in"
+                + " (select team_id from user_teams where user_id = :userId)"
+                + " order by id for update",
+            Long.class)
+        .setParameter("userId", userId)
+        .getResultList();
   }
 
   public Optional<Team> findBySlugAndDomain(Long domainId, String slug) {

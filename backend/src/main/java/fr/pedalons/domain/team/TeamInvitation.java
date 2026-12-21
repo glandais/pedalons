@@ -116,6 +116,13 @@ public class TeamInvitation extends BaseEntity {
     this.revokedBy = revokedBy;
   }
 
+  /** Undoes a revocation whose replacement was never delivered. */
+  public void restorePending() {
+    this.status = InvitationStatus.PENDING;
+    this.revokedAt = null;
+    this.revokedBy = null;
+  }
+
   public void markExpired() {
     this.status = InvitationStatus.EXPIRED;
   }

@@ -10,6 +10,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.error.PlannerQuotaDetails;
 import fr.pedalons.dto.limits.response.PlannerQuotaDto;
 import fr.pedalons.enums.PlannerQuotaScope;
+import fr.pedalons.infrastructure.hibernate.AdvisoryLock;
 import fr.pedalons.repository.limits.PlannerSaveRepository;
 import fr.pedalons.repository.limits.RouterDailyCallRepository;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -47,6 +48,7 @@ public class PlannerQuota {
   @Inject PlanLimits planLimits;
 
   @Inject PlannerSaveRepository plannerSaveRepository;
+  @Inject AdvisoryLock advisoryLock;
 
   @Inject RouterDailyCallRepository routerDailyCallRepository;
 
@@ -113,7 +115,7 @@ public class PlannerQuota {
     if (limit == null) {
       return;
     }
-    plannerSaveRepository.lockUntilEndOfTransaction("planner_saves:team:" + team.getId());
+    advisoryLock.lockUntilEndOfTransaction("planner_saves:team:" + team.getId());
     Month month = month(zoneOf(team));
     requireBelowTeam(team, limit, month);
     plannerSaveRepository.persist(
@@ -170,7 +172,7 @@ public class PlannerQuota {
     if (limit == null) {
       return;
     }
-    plannerSaveRepository.lockUntilEndOfTransaction("planner_saves:user:" + userId);
+    advisoryLock.lockUntilEndOfTransaction("planner_saves:user:" + userId);
     requireBelowPersonal(limit, month(ZoneId.of(Crons.ZONE)));
     plannerSaveRepository.persist(
         new PlannerSave(pedalonsContext.getDomainId(), userId, null, clock.now(), previewId));

@@ -115,6 +115,14 @@ public class TeamInvitationRepository implements BaseRepository<TeamInvitation> 
         .getSingleResult();
   }
 
+  /**
+   * Removes an invitation nobody has answered or revoked yet — one whose mail did not leave. A bulk
+   * delete, so it is in the database when it returns.
+   */
+  public boolean deleteIfPending(Long id) {
+    return delete("id = ?1 and status = ?2", id, InvitationStatus.PENDING) > 0;
+  }
+
   /** Marks lapsed invitations, which is also what frees the (team, email) slot for a re-invite. */
   public long expireOverdue() {
     return update(

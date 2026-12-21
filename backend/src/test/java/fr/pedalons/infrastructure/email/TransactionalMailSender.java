@@ -6,7 +6,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.Map;
 
-/** Sends a mail from inside a transaction, as TeamInvitationService.invite does. */
+/** Sends a mail from inside a transaction. */
 @ApplicationScoped
 public class TransactionalMailSender {
 
