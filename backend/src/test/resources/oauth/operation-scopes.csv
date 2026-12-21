@@ -247,6 +247,7 @@ POST;/api/push-devices;MSO
 POST;/api/reports;PARTICIPATE
 POST;/api/router/elevation;CONTENT
 POST;/api/router/import-gpx;CONTENT
+POST;/api/router/match;CONTENT
 POST;/api/router;CONTENT
 POST;/api/teams/{teamSlug}/assets;PARTICIPATE
 POST;/api/teams/{teamSlug}/classifieds/{slug}/contact;PARTICIPATE
