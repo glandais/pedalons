@@ -25,6 +25,21 @@ describe('isUnderWay', () => {
     expect(isUnderWay(pub({ endDateTime: '2026-10-11T10:00:00Z' }), NOW)).toBe(false)
   })
 
+  it("starts with the reader's own group, earlier or later than the ride (WEB-374)", () => {
+    const later = { registeredGroup: { startAt: '2026-10-11T10:30:00Z' } }
+    expect(isUnderWay(pub(later), NOW)).toBe(false)
+    expect(isUnderWay(pub(later), Date.parse('2026-10-11T10:30:00Z'))).toBe(true)
+    expect(
+      isUnderWay(
+        pub({
+          dateTime: '2026-10-11T10:30:00Z',
+          registeredGroup: { startAt: '2026-10-11T09:30:00Z' },
+        }),
+        NOW
+      )
+    ).toBe(true)
+  })
+
   it('is never true for a cancelled ride, nor for a post', () => {
     expect(isUnderWay(pub({ status: 'CANCELLED' }), NOW)).toBe(false)
     expect(isUnderWay(pub({ type: 'POST' }), NOW)).toBe(false)

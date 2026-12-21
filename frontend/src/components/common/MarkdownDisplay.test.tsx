@@ -188,3 +188,15 @@ describe('MarkdownDisplay text that looks like a directive (WEB-318)', () => {
     expect(container.querySelector('p')?.textContent).toBe('Départ 8:30.')
   })
 })
+
+describe('MarkdownDisplay tasks (WEB-374)', () => {
+  it('shows a task with its box, without a bullet', () => {
+    renderMd('- [ ] Pompe\n- [x] Clés')
+    const boxes = screen.getAllByRole('checkbox') as HTMLInputElement[]
+    expect(boxes.map((box) => [box.checked, box.disabled])).toEqual([
+      [false, true],
+      [true, true],
+    ])
+    expect(boxes[0].closest('li')!.style.listStyle).toBe('none')
+  })
+})

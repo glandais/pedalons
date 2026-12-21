@@ -596,6 +596,55 @@ test.describe('regressions', () => {
   })
 })
 
+/** What the editor writes and how it handles under a finger (docs/LEDGER_*.md WEB-374). */
+test('a list of tasks typed in a post is kept, and shown with its boxes', async ({
+  page,
+  isMobile,
+}) => {
+  const author = await newUser(unique('Autrice'))
+  const team = await newTeam(author, unique('Publications à cocher'))
+  const post = await newPost(author, team.slug, unique('Liste à cocher'), {
+    media: markdownMedia('- [x] Pompe'),
+  })
+  await signIn(page.context(), author)
+  await page.goto(`/equipes/${team.slug}/articles/${post.slug}/modifier`)
+  const main = page.getByRole('main')
+  const save = main.getByRole('button', { name: 'Enregistrer' })
+  await hydrated(save)
+  const editor = richText(main)
+  await expect(editor.getByRole('checkbox', { name: 'Pompe' })).toBeChecked()
+  // In the task: the end of the document is the empty paragraph Tiptap keeps after a list.
+  const inTask = async () => {
+    await editor.locator('p', { hasText: 'Pompe' }).click()
+    await caretToBlockEnd(page, editor, KEY.lineEnd)
+  }
+  await inTask()
+
+  if (isMobile) {
+    await main.getByRole('button', { name: 'Lien', exact: true }).click()
+    const url = page.locator('.mantine-RichTextEditor-linkEditorInput')
+    await expect(url).toBeVisible()
+    // Under 16 px, iOS zooms the page on the field.
+    await expect(url).toHaveCSS('font-size', '16px')
+    for (const part of ['Input', 'ExternalControl', 'Save']) {
+      const box = await page.locator(`.mantine-RichTextEditor-linkEditor${part}`).boundingBox()
+      expect(box!.height, `${part}: height`).toBeGreaterThanOrEqual(44)
+    }
+    await page.keyboard.press('Escape')
+    await expect(url).toBeHidden()
+    await inTask()
+  }
+
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('Clés')
+  await save.click()
+  await expect(main.getByRole('heading', { level: 1, name: post.name })).toBeVisible()
+  await expect(main.getByRole('checkbox')).toHaveCount(2)
+  expect((await fetchPost(author, team.slug, post.slug)).media.markdown.trim()).toBe(
+    '- [x] Pompe\n- [ ] Clés'
+  )
+})
+
 /**
  * Undoing from the post page's menu: « Dépublier » (back to a draft), « Annuler » and « Rétablir »,
  * and « Restaurer » once deleted. The menu sends the PostDto back as the request with a new status

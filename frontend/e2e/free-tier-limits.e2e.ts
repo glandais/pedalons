@@ -29,7 +29,12 @@ import {
   signInOn,
 } from './support/domains'
 import { expect, test, unique } from './support/fixtures'
-import { FREE_MEMBER_LIMIT, refusal, teamWithMembers } from './support/free-tier'
+import {
+  FREE_MEMBER_LIMIT,
+  refusal,
+  teamWithMembers,
+  wholeTestInOneMonth,
+} from './support/free-tier'
 import { inviteByApi, membershipsOf } from './support/invitations'
 import { ADMIN_TEAMS_PATH, adminTeam, adminTeamRow } from './support/platform-admin'
 import { stubBasemap, stubRouter } from './support/routes'
@@ -272,6 +277,7 @@ test.describe('a refused save opens the dialog', () => {
     isMobile,
   }) => {
     test.skip(isMobile, 'drawn on the inline map of a mouse')
+    await wholeTestInOneMonth()
     const owner = await newUser('Quota enregistrement')
     const team = await newTeam(owner, unique('Quota refusé'))
     const saveDrawn = (name: string) => {
@@ -352,6 +358,7 @@ test.describe('a refused save opens the dialog', () => {
     isMobile,
   }) => {
     test.skip(isMobile, 'drawn on the inline map of a mouse')
+    await wholeTestInOneMonth()
     const user = await registerOn(PLANNER_HOST, {
       email: freshAddress('quota-perso-refus'),
       displayName: 'Quota perso refusé',

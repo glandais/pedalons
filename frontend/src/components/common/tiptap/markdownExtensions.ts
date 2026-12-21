@@ -6,6 +6,7 @@ import TableCell from '@tiptap/extension-table-cell'
 import Placeholder from '@tiptap/extension-placeholder'
 import { Markdown } from 'tiptap-markdown'
 import { MarkdownTable } from './markdownTable'
+import { MarkdownTaskItem, MarkdownTaskList } from './taskItem'
 
 /**
  * The extensions that decide which markdown an editor reads and writes, `::asset{}` aside (each
@@ -25,6 +26,9 @@ export function markdownEditorExtensions(options: {
       // Disable code block (not in original editor)
       codeBlock: false,
     }),
+    // « - [ ] »: without them the brackets come back escaped (docs/LEDGER_*.md WEB-374).
+    MarkdownTaskList,
+    MarkdownTaskItem,
     // Escapes « | » in a cell (docs/LEDGER_*.md WEB-308).
     MarkdownTable.configure({ resizable: options.resizableTables }),
     TableRow,

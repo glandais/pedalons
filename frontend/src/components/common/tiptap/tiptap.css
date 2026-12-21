@@ -45,6 +45,22 @@
   list-style-type: square;
 }
 
+/* Tasks: the box in place of the bullet (docs/LEDGER_*.md WEB-374) */
+.tiptap-editor .ProseMirror ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tiptap-editor .ProseMirror ul[data-type='taskList'] > li {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tiptap-editor .ProseMirror ul[data-type='taskList'] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Table styles */
 .tiptap-editor .ProseMirror table {
   border-collapse: collapse;
@@ -207,5 +223,24 @@
   .tiptap-editor .mantine-RichTextEditor-control svg {
     width: 20px;
     height: 20px;
+  }
+}
+
+/* The link's panel is drawn in a portal, out of `.tiptap-editor`: the same 44 px, and 16 px of text,
+   under which iOS zooms the page when the field takes the focus. docs/LEDGER_*.md WEB-374. */
+@media (pointer: coarse) {
+  .mantine-RichTextEditor-linkEditorInput {
+    height: 44px;
+    font-size: 16px;
+    padding-inline-end: 44px;
+  }
+
+  .mantine-RichTextEditor-linkEditorExternalControl {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mantine-RichTextEditor-linkEditorSave {
+    height: 44px;
   }
 }

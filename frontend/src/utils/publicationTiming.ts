@@ -22,15 +22,16 @@ export function isDated(publication: PublicationDto): publication is DatedPublic
 }
 
 /**
- * « En cours »: a ride or a trip that has started and is not over yet — `dateTime <= now <
- * endDateTime`, the end the server stores (API-85). A state derived on the client, like
+ * « En cours »: a ride or a trip that has started and is not over yet — `spanStart <= now <
+ * endDateTime`, the end the server stores (API-85). The start is the reader's: a person whose group
+ * leaves later is not under way before it does (docs/LEDGER_*.md WEB-374). A state derived on the client, like
  * « J'y vais »: the API's `finished` only says the start has passed. A cancelled one is never under
  * way. Such a ride keeps its place in the agenda's « À venir » (`when=UPCOMING` reads the same
  * end).
  */
 export function isUnderWay(publication: PublicationDto, now: number = Date.now()): boolean {
   if (!isDated(publication) || publication.status === 'CANCELLED') return false
-  const start = Date.parse(publication.dateTime)
+  const start = Date.parse(spanStart(publication))
   const end = Date.parse(publication.endDateTime)
   return Number.isFinite(start) && Number.isFinite(end) && start <= now && now < end
 }

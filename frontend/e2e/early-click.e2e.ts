@@ -69,3 +69,28 @@ test('a link pressed before hydration is followed by the browser', async ({ page
   await link.click({ noWaitAfter: true })
   await page.waitForURL((url) => url.pathname === href, { waitUntil: 'commit' })
 })
+
+// What a person types, or ticks, in the server markup is theirs: React hydrates a controlled field on
+// its own empty state and says nothing of it (docs/LEDGER_*.md WEB-374).
+test('what is typed before hydration is kept, and sent', async ({ page }) => {
+  let sent: unknown
+  await page.route('**/api/auth/login', async (route) => {
+    sent = route.request().postDataJSON()
+    await route.fulfill({ status: 401, contentType: 'application/json', body: '{}' })
+  })
+  const scripts = await openBeforeScripts(page, '/connexion')
+  const email = page.locator('input[name="email"]')
+  const password = page.locator('input[name="password"]')
+  await email.pressSequentially('tape-trop-tot@e2e.test')
+  await password.pressSequentially('un-mot-de-passe')
+  await scripts.release()
+  await expect(email).toHaveValue('tape-trop-tot@e2e.test')
+  await expect(password).toHaveValue('un-mot-de-passe')
+  await password.press('Enter')
+  await expect
+    .poll(() => sent)
+    .toMatchObject({
+      email: 'tape-trop-tot@e2e.test',
+      password: 'un-mot-de-passe',
+    })
+})

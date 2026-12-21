@@ -17,6 +17,7 @@ import {
   signInOn,
 } from './support/domains'
 import { expect, test, unique } from './support/fixtures'
+import { wholeTestInOneMonth } from './support/free-tier'
 import { routePath, stubBasemap } from './support/routes'
 import { hydrated, watchToasts } from './support/ui'
 
@@ -94,6 +95,7 @@ test.describe('team quota', () => {
     context,
     page,
   }) => {
+    await wholeTestInOneMonth()
     const owner = await newUser('quota-owner')
     const team = await newTeam(owner, unique('Quota plein'))
     expect(team.tier).toBe('FREE')
@@ -121,6 +123,7 @@ test.describe('team quota', () => {
   }) => {
     // The inline map is the mouse's; on a finger the same refusal goes through the fullscreen editor
     test.skip(isMobile, 'drawn on the inline map of a mouse')
+    await wholeTestInOneMonth()
     const owner = await newUser('quota-race')
     const team = await newTeam(owner, unique('Quota en route'))
     await fillTeamQuota(owner, team.slug, 19)
@@ -173,6 +176,7 @@ test.describe('team quota', () => {
   }) => {
     // The marker's menu is a mouse's right click
     test.skip(isMobile, 'a right click on the inline map of a mouse')
+    await wholeTestInOneMonth()
     const owner = await newUser('quota-edit')
     const team = await newTeam(owner, unique('Quota modification'))
     const route = await saveDrawnRoute(owner, team.slug, 'Tracé existant')
@@ -235,6 +239,7 @@ test.describe('personal quota of the GPX tools', () => {
     page,
   }) => {
     // The GPX planner is only open on the planner site; a user of its own there, in no team
+    await wholeTestInOneMonth()
     const user = await registerOn(PLANNER_HOST, {
       email: freshAddress('quota-perso'),
       displayName: 'Quota perso',

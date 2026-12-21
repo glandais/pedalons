@@ -185,7 +185,15 @@ export function MarkdownDisplay({
               {children}
             </List>
           ),
-          li: ({ children }) => <List.Item mb={4}>{children}</List.Item>,
+          // A task (« - [ ] ») has its box in place of the bullet
+          li: ({ className, children }) => (
+            <List.Item
+              mb={4}
+              style={className?.includes('task-list-item') ? { listStyle: 'none' } : undefined}
+            >
+              {children}
+            </List.Item>
+          ),
           // Links
           a: ({ href, children }) =>
             routerLinks && href && /^\/(?!\/)/.test(href) ? (

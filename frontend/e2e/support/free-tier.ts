@@ -1,4 +1,5 @@
 import type { TeamDetailDto } from '../../src/api/dto'
+import { test } from './fixtures'
 import { withApi, type AuthResponse } from './api'
 import { addMember, newTeam, newUser, type NewTeamOptions } from './data'
 
@@ -47,4 +48,38 @@ export async function refusal(by: AuthResponse, path: string, data?: unknown) {
     }
     return { status: response.status(), code: body.code, details: body.errorDetails }
   })
+}
+
+/** Milliseconds left in the month, on the wall clock of `zone` (where the quotas are counted). */
+export function untilMonthEnd(now: Date, zone = 'Europe/Paris'): number {
+  const wall = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: zone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    })
+      .formatToParts(now)
+      .map(({ type, value }) => [type, Number(value)])
+  )
+  return (
+    Date.UTC(wall.year, wall.month, 1) -
+    Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute, wall.second)
+  )
+}
+
+/**
+ * To call before filling a monthly quota: a midnight of the 1st between the saves and the refusal
+ * would empty it (docs/LEDGER_*.md WEB-375). Too close to it, waits for the new month instead.
+ */
+export async function wholeTestInOneMonth() {
+  const left = untilMonthEnd(new Date())
+  const needed = test.info().timeout
+  if (left > needed) return
+  test.setTimeout(needed + left + 5_000)
+  await new Promise((resolve) => setTimeout(resolve, left + 2_000))
 }

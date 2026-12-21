@@ -251,12 +251,16 @@ test.describe('private team: nothing in the server document', () => {
     path: string
     /** Rendered by the page, and in its preview title, for a member. */
     name: string
+    /** The tab's title for a member, the site's name aside: « Libellé · Contexte ». */
+    tab: string
     /** In the preview description, for a member — pages whose entity has a text of its own. */
     description?: string
   }
 
   interface PrivateTeam {
     slug: string
+    /** The site's name, as `GET /api/config` gives it. */
+    site: string
     member: AuthResponse
     outsider: AuthResponse
     pages: PrivatePage[]
@@ -352,51 +356,69 @@ test.describe('private team: nothing in the server document', () => {
     // Searched by the unique suffix alone: the page echoes its search (input value, query key),
     // and the echo of a secret typed into the URL would be no leak.
     const q = (name: string) => encodeURIComponent(name.split(' ').at(-1)!)
+    const { appName } = await withApi(undefined, async (api) =>
+      expectOk<{ appName: string }>(await api.get('/api/config'))
+    )
+    const inTeam = (...labels: string[]) => [...labels, teamName].join(' · ')
     priv = {
       slug: team.slug,
+      site: appName,
       member,
       outsider,
       pages: [
-        { label: 'team', path: `/equipes/${team.slug}`, name: teamName, description: teamAbout },
+        {
+          label: 'team',
+          path: `/equipes/${team.slug}`,
+          name: teamName,
+          tab: teamName,
+          description: teamAbout,
+        },
         {
           label: 'team about',
           path: `/equipes/${team.slug}/a-propos`,
           name: teamName,
+          tab: inTeam('À propos'),
           description: teamAbout,
         },
         {
           label: 'ride',
           path: ridePath(team.slug, ride.slug),
           name: names.ride,
+          tab: inTeam(names.ride),
           description: texts.ride,
         },
         {
           label: 'post',
           path: `/equipes/${team.slug}/articles/${post.slug}`,
           name: names.post,
+          tab: inTeam(names.post),
           description: texts.post,
         },
         {
           label: 'route',
           path: routePath(team.slug, route.slug),
           name: names.route,
+          tab: inTeam(names.route),
           description: texts.route,
         },
         {
           label: 'trip',
           path: tripPath(team.slug, trip.slug),
           name: names.trip,
+          tab: inTeam(names.trip),
           description: texts.trip,
         },
         {
           label: 'stage',
           path: stagePath(team.slug, trip.slug, trip.stages[0].slug),
           name: names.stage,
+          tab: inTeam(names.stage, names.trip),
         },
         {
           label: 'team page',
           path: `/equipes/${team.slug}/pages/${teamPage.slug}`,
           name: names.page,
+          tab: inTeam(names.page),
           description: texts.page,
         },
       ],
@@ -504,7 +526,8 @@ test.describe('private team: nothing in the server document', () => {
       expect.soft(markup.includes(page.name), `${where}: the name in the markup`).toBe(true)
       expect.soft(state.includes(page.name), `${where}: the name in the query state`).toBe(true)
       expect.soft(preview['og:title']?.[0], `${where}: og:title`).toContain(page.name)
-      expect.soft(preview['title']?.[0], `${where}: <title>`).toContain(page.name)
+      // « Libellé · Contexte — Site » (docs/LEDGER_*.md WEB-205, WEB-375), as the tab will say it.
+      expect.soft(preview['title']?.[0], `${where}: <title>`).toBe(`${page.tab} — ${priv.site}`)
       if (page.description) {
         expect
           .soft(state.includes(page.description), `${where}: the text in the query state`)

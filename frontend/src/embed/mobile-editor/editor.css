@@ -64,6 +64,31 @@ blockquote {
   color: var(--muted);
 }
 
+ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+
+ul[data-type='taskList'] > li {
+  display: flex;
+  gap: 10px;
+}
+
+ul[data-type='taskList'] > li > label input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+ul[data-type='taskList'] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+ul[data-type='taskList'] > li > div > p {
+  margin-top: 0;
+}
+
 table {
   border-collapse: collapse;
   width: 100%;

@@ -60,8 +60,12 @@
       the last press on a button; HydrationMarker.tsx presses it again once the commit is done. The
       press is stopped here, so that it can neither run twice nor submit a form natively (its fields
       in the URL). Links are left alone: the browser follows them without JavaScript.
+      Likewise for what is typed or ticked: React hydrates a controlled field on its own empty state
+      and wipes it (docs/LEDGER_*.md WEB-374). The last value of each field is kept, in the page only,
+      and handed to HydrationMarker.tsx.
     -->
     <script>(function(){var held=null;function hold(e){if(!e.isTrusted)return;held=null;var el=e.target.closest&&e.target.closest('a[href],button,[role="button"],input,select,textarea,summary');if(!el||!el.matches('button,[role="button"]'))return;e.preventDefault();e.stopImmediatePropagation();held=el;}window.addEventListener('click',hold,true);window.__releaseEarlyClick=function(){window.removeEventListener('click',hold,true);var el=held;held=null;return el;};})();</script>
+    <script>(function(){var typed=new Map();function keep(e){var el=e.target;if(!e.isTrusted||!el.matches||!el.matches('input:not([type="file"]),textarea'))return;typed.set(el,el.type==='checkbox'||el.type==='radio'?el.checked:el.value);}window.addEventListener('input',keep,true);window.__releaseEarlyInput=function(){window.removeEventListener('input',keep,true);var kept=typed;typed=new Map();return kept;};})();</script>
   </head>
   <body>
     <div id="root"><!--ssr-outlet--></div>

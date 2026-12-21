@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { replayEarlyInput, type EarlyInput } from '@/lib/earlyInput'
 
 declare global {
   interface Window {
@@ -7,6 +8,8 @@ declare global {
      * pressed, if any.
      */
     __releaseEarlyClick?: () => HTMLElement | null
+    /** Its twin for the fields: stops keeping what is typed, and returns it. */
+    __releaseEarlyInput?: () => EarlyInput
   }
 }
 
@@ -24,12 +27,20 @@ declare global {
  * inline script of index.html held that click back. Only the last one, so that tapping a menu button
  * twice while nothing answers does not open and close it. A button React has replaced or disabled
  * meanwhile is left alone.
+ *
+ * What was typed or ticked meanwhile is given back first (docs/LEDGER_*.md WEB-374), and the press
+ * then waits for a task: a form sent at once would still read the empty state.
  */
 export function HydrationMarker() {
   useEffect(() => {
     document.documentElement.dataset.hydrated = 'true'
     const pressed = window.__releaseEarlyClick?.()
-    if (pressed?.isConnected) pressed.click()
+    const press = () => {
+      if (pressed?.isConnected) pressed.click()
+    }
+    const early = window.__releaseEarlyInput?.()
+    if (early && replayEarlyInput(early)) setTimeout(press)
+    else press()
   }, [])
   return null
 }

@@ -1015,6 +1015,21 @@ test('tripMap of a trip with stages: redirects to the trip', async ({ page }) =>
 })
 
 /**
+ * The shared trip rides its stages' routes; this one rides a route of its own, which the edit page
+ * reads too (`tripFormData.ts`) and its loader must prefetch (docs/LEDGER_*.md WEB-375).
+ */
+test('tripEdit of a trip without stages: its own route is prefetched', async ({ page }) => {
+  const d = await data()
+  const prefetchAudit = watchPrefetchAudit(page)
+  await signIn(page.context(), d.sessions.organizer)
+  await page.goto(`${teamPath(d)}/voyages/${d.soloTrip.slug}/modifier`)
+  await pageHydrated(page)
+  await heading('Modifier le voyage')(page.getByRole('main'))
+  const audit = await prefetchAudit.result()
+  expect(audit.verdict, audit.text).toBe('covered')
+})
+
+/**
  * The English paths of the contract. The router registers every locale's path whatever the
  * interface language (RouteGenerator.tsx), so a link shared from an English interface opens in a
  * French one: the document answers 200, in French, and the page then replaces the address with its
