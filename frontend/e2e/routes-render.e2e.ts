@@ -297,6 +297,13 @@ const screens: Record<string, Screen> = {
       () => 'Carte',
       () => '/outils-gpx'
     ),
+    // The GPX tools need an account: without one, back goes to the home page (WEB-374).
+    seesAs: {
+      anonymous: fullscreenMap(
+        () => 'Carte',
+        () => '/'
+      ),
+    },
   },
   gpxToolsView: { roles: EVERYONE, sees: (main, d) => heading(d.preview.name)(main) },
   gpxToolsMap: {
