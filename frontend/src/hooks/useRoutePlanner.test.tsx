@@ -1513,6 +1513,29 @@ describe('useRoutePlanner reverse and out-and-back (WEB-350)', () => {
 
   const coords = (points: { lng: number; lat: number }[]) => points.map((p) => [p.lng, p.lat])
 
+  it('deletes a control point of a reversed trace of straight lines, which stay straight (WEB-350)', async () => {
+    const D = { lng: 5.03, lat: 45 }
+    const hook = renderHook(() => useRoutePlanner())
+    for (const [k, p] of [A, B, C, D].entries()) {
+      act(() => hook.result.current.addControlPoint(p, true))
+      await waitFor(() => expect(hook.result.current.controlPoints).toHaveLength(k + 1))
+    }
+    const { result } = hook
+    expect(result.current.route.points.slice(1).every((p) => p.direct)).toBe(true)
+    // Without the engine: the geometry reversal, every point of one source
+    await act(async () => {
+      await result.current.reverse()
+    })
+    expect(coords(result.current.route.points)).toEqual(coords([D, C, B, A]))
+    routeMock.mockClear()
+    // C is an inner control point now: it must not be given back as a file's vertex
+    act(() => result.current.removeControlPoint(1))
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(3))
+    expect(coords(result.current.route.points)).toEqual(coords([D, B, A]))
+    expect(result.current.route.points.slice(1).every((p) => p.direct)).toBe(true)
+    expect(result.current.route.points.every((p) => p.manual)).toBe(true)
+  })
+
   it('reverses without a request, as one history entry; undo and redo cost none', async () => {
     const { result } = await drawThreePoints()
     expect(result.current.canReverse).toBe(true)

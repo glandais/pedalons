@@ -117,7 +117,10 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   pose `generated` sur toute source inversée ou recalée qui contient un tronçon calculé par le planificateur —
   un morceau routé, ou une source déjà marquée (proposition du générateur, tracé déjà recalé) —, que le recalage ait
   réussi ou non ; un tracé fait seulement de fichiers importés ne compte pas, inversé ou non, et les lignes droites
-  dessinées comptent déjà comme dessin. Aucune règle de plus côté serveur, le drapeau suffit.
+  dessinées comptent déjà comme dessin. Un « aller-retour » dont l'aller finit sur un fichier importé joint les deux
+  sources par un **raccord** (un morceau routé sans longueur ni dénivelé, entre deux jonctions au même endroit) :
+  `PlannerState#drawn()` et le client (`isHop`) ne le comptent pas comme un dessin, de sorte qu'un aller-retour d'un
+  fichier seul ne compte pas non plus. Pour le reste, le drapeau suffit.
 - **RG-21 — Ce qui ne compte pas.** L'import ou le remplacement par un fichier GPX ; un renommage ; les points de
   parcours seuls ; le départ et l'allure ; un `PlannerState` fait seulement de morceaux importés ; une copie
   (dupliquer un parcours, `API-179` ; faire un aperçu depuis un parcours, `API-180` ; copier un aperçu, `API-197`) ;

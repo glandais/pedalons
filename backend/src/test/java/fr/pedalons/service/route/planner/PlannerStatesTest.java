@@ -63,6 +63,52 @@ class PlannerStatesTest {
     assertEquals(SOURCE_POINTS, states.validateAndDerive(state).size());
   }
 
+  /** WEB-350: the join of two sources at the turning point of an out-and-back is no drawing. */
+  @Test
+  void aHopBetweenImportedPiecesIsNotDrawn() {
+    PlannerState state = withHop(null);
+    assertFalse(state.drawn());
+    states.validateAndDerive(state);
+  }
+
+  @Test
+  void aRoutedPieceWithAClimbOrALengthIsDrawnEvenAtOnePlace() {
+    assertTrue(withHop(2.0).drawn());
+    PlannerState state = importedOnly();
+    List<PlannerJunction> junctions =
+        List.of(
+            fromSource(PlannerJunctionKind.CONTROL, 0),
+            fromSource(PlannerJunctionKind.CONTROL, 5),
+            fromSource(PlannerJunctionKind.CONTROL, SOURCE_POINTS - 1));
+    PlannerPiece detour =
+        routed(new double[][] {{sourceCoords()[5][0] + 0.001, sourceCoords()[5][1]}});
+    assertTrue(
+        new PlannerState(
+                1,
+                state.profile(),
+                state.sources(),
+                junctions,
+                List.of(imported(0, 5), detour, imported(5, SOURCE_POINTS - 1)))
+            .drawn());
+  }
+
+  private PlannerState withHop(Double ascend) {
+    PlannerState state = importedOnly();
+    PlannerJunction at = fromSource(PlannerJunctionKind.CONTROL, 5);
+    PlannerPiece hop =
+        new PlannerPiece(PlannerPieceMode.ROUTED, "", null, ascend, null, null, null, null);
+    return new PlannerState(
+        1,
+        state.profile(),
+        state.sources(),
+        List.of(
+            fromSource(PlannerJunctionKind.CONTROL, 0),
+            at,
+            at,
+            fromSource(PlannerJunctionKind.CONTROL, SOURCE_POINTS - 1)),
+        List.of(imported(0, 5), hop, imported(5, SOURCE_POINTS - 1)));
+  }
+
   @Test
   void aDrawnStateIsDrawn() {
     assertTrue(drawn().drawn());

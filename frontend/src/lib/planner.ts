@@ -167,6 +167,17 @@ export interface PlannerSource {
    * state says so, and its imported pieces then count as a drawing in the planner quota.
    */
   generated?: true
+  /**
+   * Indices k of `coords` whose arriving edge (`coords[k - 1] -> coords[k]`) is a straight line
+   * drawn on purpose, in a source made by a reversal (WEB-350): the file must never be given back
+   * across one ({@link spansStraightLine}). Absent on a file.
+   */
+  straightAt?: number[]
+}
+
+/** The source has a straight line among the edges between its points `from` and `to` (WEB-350). */
+export function spansStraightLine(source: PlannerSource, from: number, to: number): boolean {
+  return source.straightAt?.some((k) => k > from && k <= to) === true
 }
 
 /**
@@ -1037,10 +1048,37 @@ export function reversedTrace(
   })
   let generated = false
   for (let i = 1; i < n && !generated; i++) generated = isPlannedEdge(points, i, sources)
+  const straightAt = out.flatMap((p, k) => (k > 0 && p.direct ? [k] : []))
   return {
     points: out,
-    source: { coords, cumul, ascendScale: scale, ...(generated && { generated: true as const }) },
+    source: {
+      coords,
+      cumul,
+      ascendScale: scale,
+      ...(generated && { generated: true as const }),
+      ...(straightAt.length > 0 && { straightAt }),
+    },
   }
+}
+
+/** Two points this close (degrees, about 10 cm) are the same place: what a saved junction keeps. */
+const HOP_EPSILON = 1e-6
+
+/**
+ * The edge `points[i-1] -> points[i]` is a hop (WEB-350): a routed edge of no length and no climb,
+ * the join of two sources at one place (the turning point of an out-and-back of an import). It is
+ * not a drawing: the planner quota ignores it, here and on the server (`PlannerState#drawn`).
+ */
+export function isHop(points: RoutePoint[], i: number): boolean {
+  const p = points[i]
+  const q = points[i - 1]
+  return (
+    !p.direct &&
+    p.legAscend === 0 &&
+    p.legShape === undefined &&
+    Math.abs(p.lng - q.lng) <= HOP_EPSILON &&
+    Math.abs(p.lat - q.lat) <= HOP_EPSILON
+  )
 }
 
 /**
@@ -1056,7 +1094,7 @@ export function isPlannedEdge(
   sources: readonly PlannerSource[]
 ): boolean {
   const mode = edgeMode(points, i)
-  if (mode === 'ROUTED') return true
+  if (mode === 'ROUTED') return !isHop(points, i)
   if (mode === 'DIRECT') return false
   const id = points[i].sourceId
   return id !== undefined && sources[id]?.generated === true
@@ -1082,8 +1120,8 @@ export function reverseRoute(
  * piece of a new source `sourceId` (D1: the way out keeps its provenance, only the way back is
  * imported). The end is the turning point, one point shared by both: when it has no provenance it
  * becomes the first point of the new source; when it comes from another source it keeps that one,
- * and the first edge of the way back, joining two sources, is a routed leg of one edge whose climb
- * is the net one (the invariant of {@link edgeMode}). No request. Throws when {@link canOutAndBack}
+ * and the first point of the way back stays beside it, as a hop of no length that is no drawing
+ * ({@link isHop}). No request. Throws when {@link canOutAndBack}
  * is false.
  */
 export function outAndBack(
@@ -1100,8 +1138,8 @@ export function outAndBack(
  * The way out of `route`, then `back` (the points of the trace reversed, `back[0]` standing at the
  * turning point) as one route: the turning point is the end of the way out, shared by both. When it
  * has no provenance it takes the one of `back[0]` (it becomes the first point of the way back's
- * source); when it comes from a source it keeps it, and the first edge of the way back, joining two
- * sources, is a routed leg of one edge whose climb is the net one. The way out is never touched;
+ * source); when it comes from a source it keeps it, and the first point of the way back stays beside
+ * it as a hop of no length, no climb and no drawing ({@link isHop}). The way out is never touched;
  * `back` is consumed.
  */
 export function joinWayBack(route: Route, back: RoutePoint[]): Route {
@@ -1121,13 +1159,21 @@ export function joinWayBack(route: Route, back: RoutePoint[]): Route {
         }),
       }
     : { ...end, manual: true }
-  const next = back[1]
-  if (!adopted && !next.direct) {
-    const a = turn.ele
-    const b = next.ele
-    next.legAscend = a !== undefined && b !== undefined ? Math.max(0, b - a) : 0
+  if (adopted) return finishRoute([...route.points.slice(0, -1), turn, ...back.slice(1)])
+  // The turning point keeps its own source: `back[0]` stays as a point of its own, at the same
+  // place, so that the way back's first edge (`back[0] -> back[1]`) is still a stretch of the new
+  // source, with its real climb and shape. The join is a hop of no length and no climb, which is
+  // no drawing ({@link isHop}).
+  const hopped: RoutePoint = {
+    ...first,
+    lng: turn.lng,
+    lat: turn.lat,
+    ele: turn.ele ?? first.ele,
+    manual: false,
+    direct: false,
+    legAscend: 0,
   }
-  return finishRoute([...route.points.slice(0, -1), turn, ...back.slice(1)])
+  return finishRoute([...route.points.slice(0, -1), turn, hopped, ...back.slice(1)])
 }
 
 // keep route up to startPoint, compute points between startPoint and p, compute points between p and endPoint, keep route after endPoint

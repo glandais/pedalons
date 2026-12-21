@@ -22,6 +22,8 @@ import {
   directStats,
   edgeKey,
   edgeMode,
+  isHop,
+  isPlannedEdge,
   fillElevations,
   geojson,
   insert,
@@ -1996,7 +1998,7 @@ describe('WEB-350 reverse and out-and-back', () => {
     expect(canOutAndBack(both)).toBe(false)
   })
 
-  it('keeps the provenance of an imported end, the first edge back joining the two sources', () => {
+  it('keeps the provenance of an imported end, a hop of no length joining the two sources', () => {
     const route = createRoute([
       [A.lng, A.lat, 100],
       [BN.lng, BN.lat, 200],
@@ -2006,14 +2008,16 @@ describe('WEB-350 reverse and out-and-back', () => {
     const n = route.points.length
     const turn = both.points[n - 1]
     expect(turn).toMatchObject({ sourceId: 0, sourceIdx: n - 1 })
-    // A routed leg of one edge, its climb the net one (downhill: 0)
+    // WEB-350: the way back's first point stays beside the turn, at the same place
+    expect(both.points).toHaveLength(2 * n)
+    const hop = both.points[n]
+    expect([hop.lng, hop.lat]).toEqual([turn.lng, turn.lat])
+    expect(hop).toMatchObject({ sourceId: 1, sourceIdx: 0, manual: false, legAscend: 0 })
     expect(edgeMode(both.points, n)).toBe('ROUTED')
-    expect(both.points[n].legAscend).toBe(0)
-    expect(
-      modes(both)
-        .slice(n)
-        .every((m) => m === 'IMPORTED')
-    ).toBe(true)
+    expect(isHop(both.points, n)).toBe(true)
+    expect(isPlannedEdge(both.points, n, [])).toBe(false)
+    // The way back is a stretch of the new source, with its own climb
+    expect(edgeMode(both.points, n + 1)).toBe('IMPORTED')
     expect(
       modes(both)
         .slice(0, n - 1)

@@ -5,7 +5,10 @@ import { ApiClientError } from '@/lib/apiError'
 import {
   computeRoute,
   createPoint,
+  cumulativeClimb,
   edgeMode,
+  isHop,
+  sourceOf,
   routedLegs,
   type PlannerSource,
   type Route,
@@ -20,7 +23,7 @@ import {
 } from '@/lib/plannerMatch'
 import { MAX_PLANNER_SOURCES, serializePlannerState } from '@/lib/plannerState'
 import { RouterProfile } from '@/api/dto'
-import { decode2, encode2 } from '@/lib/polyline'
+import { decode2, encode1, encode2 } from '@/lib/polyline'
 
 // Points every 0.01 degree of longitude (~786 m at latitude 45), each a control point, so that the
 // simplification keeps them all; `edges` says how each is reached: 'd' a straight line, 'r' a routed
@@ -360,17 +363,124 @@ describe('reverseOnNetwork: out and back (WEB-350)', () => {
       SIGNAL()
     )
     expect(result.route.points[2]).toMatchObject({ lng: lng(2), lat: LAT })
-    expect(result.route.points).toHaveLength(5)
+    // The way out, the turn, its coincident hop point (WEB-350), then the way back
+    expect(result.route.points).toHaveLength(6)
   })
 
-  it('joins a way out that comes from a source by a routed leg of one edge', async () => {
+  it('joins a way out that comes from a source by a hop of no length', async () => {
     const route = trace(['i', 'i'])
     const result = await reverseOnNetwork('outAndBack', route, [], 1, fakeAsk().ask, SIGNAL())
     const turn = result.route.points[2]
     expect(turn.sourceId).toBe(9)
-    const next = result.route.points[3]
-    expect(next.legAscend).toBeDefined()
+    const hop = result.route.points[3]
+    expect(hop).toMatchObject({ lng: turn.lng, lat: turn.lat, legAscend: 0, manual: false })
     expect(edgeMode(result.route.points, 3)).toBe('ROUTED')
+    expect(isHop(result.route.points, 3)).toBe(true)
+    // The way back starts at the hop, a stretch of the new source
+    expect(edgeMode(result.route.points, 4)).toBe('IMPORTED')
+    expect(result.route.points[3].sourceId).toBe(1)
+  })
+})
+
+// An imported file of seven points, a hill in the middle, straight along a parallel: what a track
+// opened without a planner state is (WEB-350). 100 m up on the way out, 100 m up on the way back.
+describe('out and back of an imported way out (WEB-350)', () => {
+  const ELE = [0, 0, 20, 100, 60, 10, 0]
+  const fileCoords = ELE.map((e, k) => [lng(k), LAT, e])
+  const file = (): { route: Route; sources: PlannerSource[] } => {
+    const source = sourceOf(fileCoords)
+    const points = fileCoords.map((c, i) => {
+      const p = createPoint(c[0], c[1], c[2], true)
+      p.sourceId = 0
+      p.sourceIdx = i
+      p.importAscend = source.cumul[i]
+      p.manual = true // the hill's vertices stay: a simplified file is the same case, fitted
+      return p
+    })
+    return { route: computeRoute(points), sources: [source] }
+  }
+  // The engine answers the line with the file's own track again, climb included
+  const engineAsk: MatchAsk = async () => {
+    const back = fileCoords.slice().reverse()
+    const cumul = cumulativeClimb(back)
+    return {
+      tracks: [
+        {
+          track: {
+            line: encode2(back.map((c) => [c[0], c[1]])),
+            ele: encode1(back.map((c) => c[2])),
+            climb: encode1(cumul),
+            dist: 4700,
+            ascend: cumul.at(-1)!,
+          },
+          flags: [],
+        },
+      ],
+      elevationFallback: false,
+    }
+  }
+  /** Mirrors `PlannerState#drawn()`: a routed piece that is not a hop, or a proposal's stretch. */
+  const drawnBy = (state: NonNullable<ReturnType<typeof serializePlannerState>>) =>
+    state.pieces.some((piece, k) => {
+      if (piece.mode === 'IMPORTED') return state.sources[piece.source!].generated === true
+      const [a, b] = [state.junctions[k], state.junctions[k + 1]]
+      const hop =
+        piece.mode === 'ROUTED' &&
+        !piece.line &&
+        !(piece.ascend! > 0) &&
+        Math.abs(a.lng - b.lng) <= 1e-6 &&
+        Math.abs(a.lat - b.lat) <= 1e-6
+      return !hop
+    })
+
+  it.each([
+    ['fitted by the engine', engineAsk],
+    ['reversed by the geometry', undefined],
+  ])('counts the climb of the way back, %s', async (_, ask) => {
+    const { route, sources } = file()
+    expect(route.ascend).toBeCloseTo(100, 0)
+    const result = await reverseOnNetwork('outAndBack', route, sources, 1, ask, SIGNAL())
+    expect(result.route.ascend).toBeCloseTo(200, 0)
+    const state = serializePlannerState(
+      result.route,
+      [...sources, ...result.sources],
+      RouterProfile.BIKE
+    )!
+    // The way out, the hop of the turning point, the way back from the start of the new source
+    const modes = state.pieces.map((piece) => piece.mode)
+    const hop = modes.indexOf('ROUTED')
+    expect(modes.filter((m) => m === 'ROUTED')).toHaveLength(1)
+    expect(modes.slice(0, hop).every((m) => m === 'IMPORTED')).toBe(true)
+    expect(modes.slice(hop + 1).every((m) => m === 'IMPORTED')).toBe(true)
+    expect(state.pieces[hop]).toMatchObject({ line: '' })
+    // The way back is cut from the very start of its source
+    expect(state.pieces[hop + 1].from).toBe(0)
+    expect(state.junctions[hop + 1].idx).toBe(0)
+    // An out-and-back of a file alone is no drawing: it takes nothing from the planner quota
+    expect(drawnBy(state)).toBe(false)
+  })
+
+  it('keeps the way out untouched and the way back from the same place', async () => {
+    const { route, sources } = file()
+    const result = await reverseOnNetwork('outAndBack', route, sources, 1, engineAsk, SIGNAL())
+    const n = route.points.length
+    expect(coords(result.route).slice(0, n)).toEqual(coords(route))
+    const turn = result.route.points[n - 1]
+    const hop = result.route.points[n]
+    expect([hop.lng, hop.lat]).toEqual([turn.lng, turn.lat])
+  })
+
+  it('is drawn once the way out holds a routed leg', async () => {
+    const { route, sources } = file()
+    route.points[3].legAscend = 3
+    route.points[3].imported = false
+    const result = await reverseOnNetwork('outAndBack', route, sources, 1, engineAsk, SIGNAL())
+    const state = serializePlannerState(
+      result.route,
+      [...sources, ...result.sources],
+      RouterProfile.BIKE
+    )!
+    expect(drawnBy(state)).toBe(true)
   })
 })
 

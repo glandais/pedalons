@@ -948,8 +948,9 @@ test.describe('reverse and out-and-back (WEB-350)', () => {
     await drawThreePoints(planner)
     const routed = elevationRequests.length
 
-    // The figures of the trace: its distance, as the status line shows it
-    const status = surface.getByText(/\d+(,\d+)? km/).first()
+    // The figures of the trace: its distance, as the planner's status shows it (not the map's own
+    // scale, which also reads « 10 km »; the figure is written with a non-breaking space)
+    const status = surface.getByTestId('planner-distance').first()
     const length = async () =>
       Number((await status.innerText()).match(/[\d,]+/)![0].replace(',', '.'))
     const before = await length()

@@ -31,14 +31,45 @@ public record PlannerState(
     implements Serializable {
 
   /**
-   * Whether the user drew any of it: one routed or straight piece (docs/LEDGER_*.md API-127), or a
+   * Whether the user drew any of it: one routed or straight piece (docs/LEDGER_*.md API-127; a hop
+   * of no length between two sources is none, WEB-350), or a
    * piece of a proposal of the route generator, which counts as a drawing (docs/LEDGER_*.md WEB-179,
    * owner's decision §10.3 of the generator's plan).
    */
   public boolean drawn() {
-    return pieces.stream()
-        .anyMatch(p -> p.mode() != PlannerPieceMode.IMPORTED || generatedSource(p.source()));
+    for (int k = 0; k < pieces.size(); k++) {
+      PlannerPiece piece = pieces.get(k);
+      if (piece.mode() == PlannerPieceMode.IMPORTED) {
+        if (generatedSource(piece.source())) {
+          return true;
+        }
+      } else if (!isHop(k)) {
+        return true;
+      }
+    }
+    return false;
   }
+
+  /**
+   * A routed piece of no length and no climb between two junctions at one place: the join of two
+   * sources at the turning point of an out-and-back of an import (docs/LEDGER_*.md WEB-350). It is
+   * no drawing.
+   */
+  private boolean isHop(int k) {
+    PlannerPiece piece = pieces.get(k);
+    if (piece.mode() != PlannerPieceMode.ROUTED
+        || (piece.line() != null && !piece.line().isEmpty())
+        || (piece.ascend() != null && piece.ascend() > 0)
+        || k + 1 >= junctions.size()) {
+      return false;
+    }
+    PlannerJunction a = junctions.get(k);
+    PlannerJunction b = junctions.get(k + 1);
+    return Math.abs(a.lng() - b.lng()) <= HOP_EPSILON && Math.abs(a.lat() - b.lat()) <= HOP_EPSILON;
+  }
+
+  /** Degrees (about 10 cm): the resolution of a saved junction. */
+  private static final double HOP_EPSILON = 1e-6;
 
   private boolean generatedSource(@Nullable Integer index) {
     return index != null

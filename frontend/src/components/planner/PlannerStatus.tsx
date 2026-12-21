@@ -41,7 +41,7 @@ export function PlannerStatus({
 
   const figures = stats && (
     <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-      <Text size="sm" fw={500}>
+      <Text size="sm" fw={500} data-testid="planner-distance">
         {distance(stats.distance)}
       </Text>
       <Text size="sm" c="green">

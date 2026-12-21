@@ -25,6 +25,7 @@ import {
   remove,
   rerouteLegs,
   restoreSourceSpan,
+  spansStraightLine,
   routedLegs,
   routeFromSources,
   Route,
@@ -866,7 +867,9 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
         start!.sourceId === end!.sourceId &&
         start!.sourceIdx !== undefined &&
         end!.sourceIdx !== undefined &&
-        start!.sourceIdx < end!.sourceIdx
+        start!.sourceIdx < end!.sourceIdx &&
+        // A reversed source remembers its straight lines: never given back across one (WEB-350)
+        !spansStraightLine(source, start!.sourceIdx, end!.sourceIdx)
       ) {
         executeRouteOperation(async (route, signal) => {
           signal.throwIfAborted()
