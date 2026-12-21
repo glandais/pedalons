@@ -15,5 +15,5 @@ e2e: none
 | `AUD-21` | Mobile | M13 | Mineur | Pas de hors-ligne — voir `API-23` |
 
 Relu le 2026-12-21 : le hors-ligne n'est toujours pas livré. Il demande un stockage local dans l'app, que
-`updatedSince` (`API-23`, livrée) peut alimenter. `API-22` (`ETag`) et `API-24` (images signées) sont
-écartées et ne l'auraient pas donné ; `API-25` (`blurHash`, ouverte) ne porte que sur l'attente des images.
+`updatedSince` (`API-23`, livrée) peut alimenter. `API-22` (`ETag`), `API-24` (images signées)
+et `API-25` (`blurHash`) sont écartées et ne l'auraient pas donné.

@@ -26,13 +26,12 @@ arbitrages, ce qui suit est ici (et les recettes des sorties, `WEB-61`, `MOB-52`
 Quatre chantiers ont été chiffrés au §4 du
 [document d'API archivé](../../plans/archive/2026-07-26-api-v2-livraison-et-suites.md) (contrat, modèle,
 déclenchement, risques). Le push a été livré depuis (`NOTIF-9`). Du chantier cache, `updatedSince` est
-livré (`API-23`), l'`ETag` des détails et des listes (`API-22`) et les images signées (`API-24`) sont
-écartés, `blurHash` reste ouvert (`API-25`).
+livré (`API-23`) ; l'`ETag` des détails et des listes (`API-22`), les images signées (`API-24`) et
+`blurHash` (`API-25`) sont écartés.
 
 #### Cache, fraîcheur et images — quatre briques indépendantes
 
-Reste à en tirer de vrais placeholders colorés à la place des squelettes (`API-25`). Le **hors-ligne**
-(`AUD-21`) n'est dans aucune maquette et devrait l'être avant d'être promis.
+Rien n'y reste ouvert. Le **hors-ligne** (`AUD-21`) n'est dans aucune maquette et devrait l'être avant d'être promis.
 
 ### Petites évolutions d'API qui suppriment chacune une dégradation nommée
 

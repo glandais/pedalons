@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **125 entrées ouvertes** et des 98 entrées écartées. Chaque entrée a son fichier
+Index des **124 entrées ouvertes** et des 99 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -126,7 +126,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P3** [`API-27`](ledger/API/API-27.md) Coût du lot de géométries — ce qui reste après 2.0.0 · *externe*
 - [ ] **P3** [`API-26`](ledger/API/API-26.md) Carte multi-entités `GET /api/map/features` (M)
-- [ ] **P3** [`API-25`](ledger/API/API-25.md) `blurHash` (S)
 
 ### Cartes des parcours : chaleur et fréquentation
 
@@ -611,6 +610,7 @@ identifiant.
 - [`API-31`](ledger/API/API-31.md) Position exacte d'une annonce
 - [`API-30`](ledger/API/API-30.md) Repli sur `createdBy` pour le meneur
 - [`API-29`](ledger/API/API-29.md) Liste d'attente (`waitlisted`)
+- [`API-25`](ledger/API/API-25.md) `blurHash`
 - [`API-24`](ledger/API/API-24.md) URLs d'images signées
 - [`API-22`](ledger/API/API-22.md) `ETag` / `If-None-Match`
 - [`API-21`](ledger/API/API-21.md) Pagination par curseur

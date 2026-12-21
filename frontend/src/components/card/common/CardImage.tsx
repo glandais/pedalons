@@ -83,6 +83,8 @@ export function CardImage({
         sizes={sizes}
         alt={alt}
         h={height}
+        // Holds the place while the photo loads, as `MapThumbnail` does for a map.
+        bg="var(--mantine-color-default-hover)"
         fit="cover"
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
