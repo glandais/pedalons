@@ -406,10 +406,10 @@ describe('createConfigOriginResolver', () => {
 })
 
 describe('nonceInlineScripts', () => {
-  it('stamps the theme, early-press and early-input scripts of index.html, and not the module entry', () => {
+  it('stamps the polyfill, theme, early-press and early-input scripts of index.html, and not the module entry', () => {
     const template = fs.readFileSync(path.resolve(import.meta.dirname, '../index.html'), 'utf-8')
     const stamped = nonceInlineScripts(template, 'abc')
-    expect(stamped.match(/<script nonce="abc">\(function\(\)\{/g)).toHaveLength(3)
+    expect(stamped.match(/<script nonce="abc">\(function\(\)\{/g)).toHaveLength(4)
     expect(stamped).toContain('<script type="module" src="/src/entry-client.tsx"></script>')
     // Every inline script of the template now carries it: none would be blocked.
     expect(stamped).not.toMatch(/<script>/)

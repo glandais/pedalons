@@ -146,6 +146,12 @@ export default defineConfig(({ mode, isSsrBuild }) => {
       // shares the zone of the process, and writing TZ in a worker's own env changes nothing.
     },
     build: {
+      // Below Vite's default (Chrome 111, Safari 16.4) for the syntax only: a `static {}` block in a
+      // chunk every page loads is a parse error before Chrome 94, so nothing runs, not even the error
+      // reporter (docs/LEDGER_*.md WEB-379). The missing methods are in index.html. The CSS keeps
+      // the targets of Vite's default, which cannot be named here.
+      target: isSsrBuild ? undefined : ['chrome90', 'edge90', 'firefox90', 'safari15'],
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
       sourcemap: process.env.VITE_BUILD_SOURCEMAP === 'true',
       // dist/client/.vite/manifest.json: server.js reads it to preload the rendered language's
       // catalogue chunk (src/i18n/index.ts). The dot directory is never served (send 404s it).

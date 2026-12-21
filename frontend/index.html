@@ -42,6 +42,13 @@
     <!--ssr-head-->
     <title>Pédalons</title>
     <!--
+      The methods every page calls and Chrome 90 lacks: Object.hasOwn (Chrome 93), in Mantine's theme
+      merge, at() (92), in the page title, and findLastIndex (97), in Mantine's useMatches, for the
+      menu (docs/LEDGER_*.md WEB-379). Here and not in entry-client.tsx, whose own code runs after
+      every chunk it imports.
+    -->
+    <script>(function(){function define(o,name,fn){if(!o[name])Object.defineProperty(o,name,{value:fn,writable:true,configurable:true});}define(Object,'hasOwn',function hasOwn(o,key){return Object.prototype.hasOwnProperty.call(o,key);});function at(i){i=Math.trunc(i)||0;return this[i<0?i+this.length:i];}define(Array.prototype,'at',at);define(String.prototype,'at',at);define(Array.prototype,'findLastIndex',function findLastIndex(test,self){for(var i=this.length-1;i>=0;i--)if(test.call(self,this[i],i,this))return i;return -1;});})();</script>
+    <!--
       Set data-mantine-color-scheme before first paint so SSR-shipped markup styles correctly.
       Mantine only defines CSS variables for the concrete "light"/"dark" values, so "auto" must be
       resolved to the OS preference here (mirroring @mantine/core's ColorSchemeScript). Writing the
