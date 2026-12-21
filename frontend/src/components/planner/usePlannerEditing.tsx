@@ -297,20 +297,23 @@ export function usePlannerEditing(
   const dismissPendingFile = useCallback(() => setPendingFile(null), [])
 
   // --- Reverse and out-and-back (WEB-350) ---
-  // Done by the geometry until the re-fit on the network exists (WEB-350): every gesture says that
-  // one-way streets were not checked. Nothing tells later that an imported piece came from a
-  // reversal, so the warning is a notification of the gesture, not a lasting alert.
-  const { reverse, outAndBack } = planner
+  // Fitted on the network, a gesture says what it found in the summary over the map. Done by the
+  // geometry alone (the engine is not offered, or failed), it says in yellow that one-way streets
+  // were not checked. Nothing tells later that an imported piece came from a reversal, so the
+  // warning is a notification of the gesture, not a lasting alert.
+  const { reverse, outAndBack, currentMatch } = planner
   const handleReverse = useCallback(async () => {
-    if (await reverse()) {
+    if (!(await reverse())) return
+    if ((currentMatch()?.fitted ?? 0) === 0) {
       notifications.show({ message: t('planner.reverse.done'), color: 'yellow' })
     }
-  }, [reverse, t])
+  }, [reverse, currentMatch, t])
   const handleOutAndBack = useCallback(async () => {
-    if (await outAndBack()) {
+    if (!(await outAndBack())) return
+    if ((currentMatch()?.fitted ?? 0) === 0) {
       notifications.show({ message: t('planner.outAndBack.done'), color: 'yellow' })
     }
-  }, [outAndBack, t])
+  }, [outAndBack, currentMatch, t])
 
   const stats =
     route.points.length >= 2 ? { distance: route.dist, ascend: route.ascend } : undefined

@@ -5,7 +5,7 @@ import type {
   LineElevationResponse,
   RouterResponse,
 } from '../src/api/dto'
-import { decode2 } from '../src/lib/polyline'
+import { decode2, encode2 } from '../src/lib/polyline'
 import { expectOk } from './support/api'
 import { newTeam, newUser, signIn } from './support/data'
 import {
@@ -933,13 +933,18 @@ async function wholeTraceAction(
 test.describe('reverse and out-and-back (WEB-350)', () => {
   test.setTimeout(90_000)
 
-  test('both follow the same roads without any request, warn about one-way streets, and undo', async ({
+  test('on a stack without the engine, both follow the same roads by the geometry, warn about one-way streets, and undo', async ({
     context,
     page,
     isMobile,
   }) => {
     const planner = await openPlanner({ context, page, isMobile })
     const { surface, points, settled, routerRequests, elevationRequests } = planner
+    // The engine is not offered here (GET /api/router/engines lists Stadia alone): nothing is fitted
+    const matchRequests: string[] = []
+    page.on('request', (r) => {
+      if (r.url().endsWith('/api/router/match')) matchRequests.push(r.url())
+    })
     await drawThreePoints(planner)
     const routed = elevationRequests.length
 
@@ -972,8 +977,87 @@ test.describe('reverse and out-and-back (WEB-350)', () => {
     expect(await length()).toBeCloseTo(before, 1)
     await page.waitForTimeout(600)
     expect(routerRequests, 'no billed request, undo included').toHaveLength(0)
+    expect(matchRequests, 'no engine, no fitting request').toHaveLength(0)
     // The routed legs had no straight line to read: neither has the reversed trace
     expect(elevationRequests).toHaveLength(routed)
+  })
+
+  // The e2e stack has no routing engine: the engines on offer and POST /api/router/match are
+  // answered here (written, not run: ledger WEB-350).
+  test('with the engine on offer, the reversal is fitted by one request, summed up, and undone for free', async ({
+    context,
+    page,
+    isMobile,
+  }) => {
+    await page.route('**/api/router/engines**', (route) =>
+      route.fulfill({
+        json: {
+          engines: [
+            {
+              engine: 'STADIA',
+              profiles: ['BIKE', 'FASTBIKE', 'GRAVEL', 'MTB', 'RUN_HIKE', 'MOTORCYCLE'],
+              options: [],
+            },
+            {
+              engine: 'PEDALONS',
+              profiles: ['BIKE', 'FASTBIKE', 'GRAVEL', 'MTB'],
+              options: ['USE_ROADS', 'AVOID_MAIN_ROADS', 'MATCH'],
+            },
+          ],
+        },
+      })
+    )
+    const matchRequests: { profile: string; lines: string[] }[] = []
+    await page.route('**/api/router/match', async (route) => {
+      const body = route.request().postDataJSON() as { profile: string; lines: string[] }
+      matchRequests.push(body)
+      // The engine answers every line with itself, and flags a way round on the first
+      const [from, to] = decode2(body.lines[0])
+      await route.fulfill({
+        json: {
+          tracks: body.lines.map((line, j) => ({
+            track: { line, dist: 1000, ascend: 0 },
+            flags:
+              j === 0
+                ? [{ kind: 'DETOUR', line: encode2([from, to]), lengthM: 120, addedM: 80 }]
+                : [],
+          })),
+          elevationFallback: false,
+        },
+      })
+    })
+    const planner = await openPlanner({ context, page, isMobile })
+    const { surface, points, settled, routerRequests } = planner
+    await drawThreePoints(planner)
+
+    await (await wholeTraceAction(page, surface, isMobile, 'Inverser le sens')).click()
+    const summary = page.getByTestId('planner-match-summary')
+    await expect(summary).toBeVisible()
+    await expect(summary.getByText(/1 détour/)).toBeVisible()
+    await settled()
+    expect(matchRequests).toHaveLength(1)
+    expect(matchRequests[0].lines).toHaveLength(1)
+    // Fitted: no « one-way streets are not checked » warning
+    await expect(page.getByText(/les sens uniques ne sont pas vérifiés/)).toHaveCount(0)
+    await expect(points(3)).toBeVisible()
+
+    // The summary closes; the flagged stretches stay drawn until the next edit
+    await summary.getByRole('button', { name: 'Fermer le résumé' }).click()
+    await expect(summary).toHaveCount(0)
+
+    const undo = isMobile ? 'Annuler' : 'Annuler (Ctrl+Z)'
+    await surface.getByRole('button', { name: undo, exact: true }).click()
+    await expect(summary).toHaveCount(0)
+    await surface.getByRole('button', { name: 'Rétablir' }).click()
+    await expect(points(3)).toBeVisible()
+    await settled()
+
+    await (await wholeTraceAction(page, surface, isMobile, 'Aller-retour')).click()
+    await expect(page.getByTestId('planner-match-summary')).toBeVisible()
+    await expect(points(5)).toBeVisible()
+    await settled()
+    expect(matchRequests, 'one request per gesture, none for undo and redo').toHaveLength(2)
+    expect(routerRequests, 'the router is not asked').toHaveLength(0)
   })
 })
 

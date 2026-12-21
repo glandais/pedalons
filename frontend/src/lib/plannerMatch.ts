@@ -9,7 +9,7 @@
 // stays as the reversed geometry. Every fitted line becomes an imported source exactly as a GPX
 // file does (`sourceFromImport`), so what is saved, simplified and measured is what the planner
 // already knows how to do with an import.
-import { ErrorCode } from '@/api/dto'
+import { ErrorCode, RouterProfile } from '@/api/dto'
 import type { RouteMatchFlagKind, RouteMatchResponse, RouteMatchTrack } from '@/api/dto'
 import { apiErrorCode } from '@/lib/apiError'
 import { distance } from '@/components/map/mapUtils'
@@ -71,6 +71,16 @@ export interface MatchOutcome {
   fitted: number
   /** Runs kept as the reversed geometry, one-way streets unchecked (straight lines not counted). */
   kept: number
+}
+
+/** The profiles the engine fits lines for: the bicycle ones (`RouteMatchRequest.profile`). */
+export function isMatchProfile(profile: RouterProfile): boolean {
+  return (
+    profile === RouterProfile.BIKE ||
+    profile === RouterProfile.FASTBIKE ||
+    profile === RouterProfile.GRAVEL ||
+    profile === RouterProfile.MTB
+  )
 }
 
 /** The runs of `reversed`, cut at every straight line (an edge whose arrival point is `direct`). */

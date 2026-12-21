@@ -60,7 +60,7 @@ const coords = (route: Route) => route.points.map((p) => [p.lng, p.lat])
 function fakeAsk(options: { shift?: number; flags?: RouteMatchTrack['flags'] } = {}) {
   const { shift = 0.00002, flags = [] } = options
   const calls: string[][] = []
-  const ask: MatchAsk = vi.fn(async (lines) => {
+  const ask: MatchAsk = vi.fn(async (lines: string[]) => {
     calls.push(lines)
     const tracks: RouteMatchTrack[] = lines.map((line, j) => ({
       track: {
@@ -444,7 +444,7 @@ describe('reverseOnNetwork: fallbacks and refusals (WEB-350)', () => {
       reverseOnNetwork('reverse', route(), [], 0, ask, controller.signal)
     ).rejects.toThrow()
     const done = new AbortController()
-    const answered: MatchAsk = vi.fn(async (lines) => {
+    const answered: MatchAsk = vi.fn(async (lines: string[]) => {
       done.abort()
       return fakeAsk().ask(lines, done.signal)
     })

@@ -6,13 +6,15 @@ import { ErrorCode } from '@/api/dto'
 import { DIRECT_WARNING_METERS, edgeSurface, routeFromSources, sourceOf } from '@/lib/planner'
 import { serializePlannerState } from '@/lib/plannerState'
 import { RouterProfile } from '@/api/dto'
-import { encode1, encode2 } from '@/lib/polyline'
+import { decode2, encode1, encode2 } from '@/lib/polyline'
 
 const routeMock = vi.hoisted(() => vi.fn())
 const lineElevationMock = vi.hoisted(() => vi.fn())
+const routerMatchMock = vi.hoisted(() => vi.fn())
 vi.mock('@/api/endpoints/router/router', () => ({
   route: routeMock,
   lineElevation: lineElevationMock,
+  routerMatch: routerMatchMock,
 }))
 const offersMock = vi.hoisted(() => vi.fn())
 vi.mock('@/hooks/useRouterEngineOffers', () => ({ useRouterEngineOffers: offersMock }))
@@ -1625,5 +1627,282 @@ describe('useRoutePlanner reverse and out-and-back (WEB-350)', () => {
     })
     expect(applied).toBe(true)
     expect(result.current.snapshot().plannerState!.sources).toHaveLength(1)
+  })
+})
+
+describe('useRoutePlanner reverse fitted on the network (WEB-350)', () => {
+  const OFFERS = [
+    { engine: 'STADIA', profiles: ['BIKE', 'FASTBIKE', 'GRAVEL', 'MTB', 'RUN_HIKE'] },
+    {
+      engine: 'PEDALONS',
+      profiles: ['BIKE', 'FASTBIKE', 'GRAVEL', 'MTB'],
+      options: ['USE_ROADS', 'AVOID_MAIN_ROADS', 'MATCH'],
+    },
+  ]
+  const FLAG_LINE = encode2([
+    [5.0, 45.0],
+    [5.001, 45.0],
+  ])
+  const AT = { lng: 5.005, lat: 45.001, distance: 400 }
+  const FIELDS = { type: 'CAFE', name: 'Café', description: '' } as const
+  const coords = (points: { lng: number; lat: number }[]) => points.map((p) => [p.lng, p.lat])
+
+  beforeEach(() => {
+    routeMock.mockReset()
+    routerMatchMock.mockReset()
+    offersMock.mockReset()
+    offersMock.mockReturnValue(OFFERS)
+    localStorage.clear()
+    routeMock.mockImplementation(async ({ from, to }: { from: typeof A; to: typeof A }) => ({
+      route: {
+        coordinates: [
+          [from.lng, from.lat, 100],
+          [(from.lng + to.lng) / 2, from.lat + 0.001, 110],
+          [to.lng, to.lat, 100],
+        ],
+      },
+      ascend: 10,
+    }))
+    // The engine answers every line with itself, and flags a stretch on the first
+    routerMatchMock.mockImplementation(async (request: { lines: string[] }) => ({
+      tracks: request.lines.map((line, j) => ({
+        track: { line, dist: 1000, ascend: 5 },
+        flags: j === 0 ? [{ kind: 'ON_FOOT', line: FLAG_LINE, lengthM: 70, addedM: 800 }] : [],
+      })),
+      elevationFallback: false,
+    }))
+  })
+
+  afterEach(() => offersMock.mockReset())
+
+  async function drawThreePoints(options?: { teamSlug?: string }) {
+    const hook = renderHook(() => useRoutePlanner(options))
+    for (const [k, p] of [A, B, C].entries()) {
+      act(() => hook.result.current.addControlPoint(p))
+      await waitFor(() => expect(hook.result.current.controlPoints).toHaveLength(k + 1))
+    }
+    routeMock.mockClear()
+    return hook
+  }
+
+  async function apply(run: () => Promise<boolean>) {
+    let applied = false
+    await act(async () => {
+      applied = await run()
+    })
+    return applied
+  }
+
+  it('sends the trace the other way in one request, with the profile and the team', async () => {
+    const { result } = await drawThreePoints({ teamSlug: 'club' })
+    const before = coords(result.current.route.points)
+    expect(await apply(() => result.current.reverse())).toBe(true)
+    expect(routerMatchMock).toHaveBeenCalledTimes(1)
+    const [request] = routerMatchMock.mock.calls[0]
+    expect(request).toMatchObject({ profile: 'FASTBIKE', teamSlug: 'club' })
+    expect(request.lines).toHaveLength(1)
+    expect(decode2(request.lines[0]).map((c) => [c[0], c[1]])).toEqual([...before].reverse())
+    expect(routeMock).not.toHaveBeenCalled()
+    expect(coords(result.current.route.points)).toEqual([...before].reverse())
+    expect(result.current.matchOutcome).toMatchObject({ fitted: 1, kept: 0 })
+    expect(result.current.matchOutcome!.flags).toHaveLength(1)
+    // Routed legs were reversed: what is saved still counts in the planner quota
+    const state = result.current.snapshot().plannerState!
+    expect(state.sources.every((source) => source.generated === true)).toBe(true)
+    expect(state.pieces.every((piece) => piece.mode === 'IMPORTED')).toBe(true)
+  })
+
+  it('sends no team slug from the GPX tools', async () => {
+    const { result } = await drawThreePoints()
+    await apply(() => result.current.reverse())
+    expect(routerMatchMock.mock.calls[0][0].teamSlug).toBeUndefined()
+  })
+
+  it('is one history entry: undo and redo cost no request, and carry the flags', async () => {
+    const { result } = await drawThreePoints()
+    const before = coords(result.current.route.points)
+    await apply(() => result.current.reverse())
+    const flags = result.current.matchOutcome
+    expect(flags).not.toBeNull()
+    act(() => result.current.undo())
+    expect(coords(result.current.route.points)).toEqual(before)
+    expect(result.current.matchOutcome).toBeNull()
+    act(() => result.current.redo())
+    expect(coords(result.current.route.points)).toEqual([...before].reverse())
+    expect(result.current.matchOutcome).toBe(flags)
+    act(() => result.current.undo())
+    act(() => result.current.undo())
+    expect(result.current.controlPoints).toHaveLength(2)
+    expect(routerMatchMock).toHaveBeenCalledTimes(1)
+    expect(routeMock).not.toHaveBeenCalled()
+  })
+
+  it('clears the flags at the next edit, and an undo of that edit gives them back', async () => {
+    const { result } = await drawThreePoints()
+    await apply(() => result.current.reverse())
+    const flags = result.current.matchOutcome
+    act(() => result.current.addControlPoint({ lng: 5.03, lat: 45 }, true))
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(4))
+    expect(result.current.matchOutcome).toBeNull()
+    act(() => result.current.undo())
+    expect(result.current.matchOutcome).toBe(flags)
+  })
+
+  it('keeps the flags through an edit of the route points', async () => {
+    const { result } = await drawThreePoints()
+    await apply(() => result.current.reverse())
+    const flags = result.current.matchOutcome
+    act(() => {
+      result.current.addWaypoint(AT, FIELDS)
+    })
+    expect(result.current.matchOutcome).toBe(flags)
+  })
+
+  it('does not move a route point, and counts it from the other end', async () => {
+    const { result } = await drawThreePoints()
+    act(() => {
+      result.current.addWaypoint(AT, FIELDS)
+    })
+    const total = result.current.route.dist
+    const d = result.current.placedWaypoints[0].distance!
+    await apply(() => result.current.reverse())
+    const [w] = result.current.waypoints
+    expect([w.lng, w.lat]).toEqual([AT.lng, AT.lat])
+    expect(w.hint!.distance).toBeCloseTo(total - d, 3)
+    act(() => result.current.undo())
+    expect(result.current.placedWaypoints[0].distance!).toBeCloseTo(d, 3)
+  })
+
+  it('asks only for the way back of an out-and-back, the way out untouched', async () => {
+    const { result } = await drawThreePoints()
+    const out = coords(result.current.route.points)
+    expect(await apply(() => result.current.outAndBack())).toBe(true)
+    expect(routerMatchMock).toHaveBeenCalledTimes(1)
+    const sent = decode2(routerMatchMock.mock.calls[0][0].lines[0]).map((c) => [c[0], c[1]])
+    expect(sent).toEqual([...out].reverse())
+    expect(coords(result.current.route.points).slice(0, out.length)).toEqual(out)
+    expect(result.current.matchOutcome).toMatchObject({ fitted: 1 })
+    act(() => result.current.undo())
+    expect(coords(result.current.route.points)).toEqual(out)
+    expect(result.current.matchOutcome).toBeNull()
+  })
+
+  it.each([
+    ['the engine does not offer the option', [OFFERS[0], { ...OFFERS[1], options: ['USE_ROADS'] }]],
+    ['the offers are not known yet', undefined],
+  ])('is the geometry alone when %s, with no request', async (_name, offers) => {
+    offersMock.mockReturnValue(offers)
+    const { result } = await drawThreePoints()
+    const before = coords(result.current.route.points)
+    expect(await apply(() => result.current.reverse())).toBe(true)
+    expect(routerMatchMock).not.toHaveBeenCalled()
+    expect(coords(result.current.route.points)).toEqual([...before].reverse())
+    expect(result.current.matchOutcome).toMatchObject({ fitted: 0, flags: [] })
+  })
+
+  it('is the geometry alone for a profile the engine does not fit', async () => {
+    const { result } = await drawThreePoints()
+    act(() => result.current.setRouterProfile('RUN_HIKE' as never))
+    await apply(() => result.current.reverse())
+    expect(routerMatchMock).not.toHaveBeenCalled()
+    expect(result.current.matchOutcome).toMatchObject({ fitted: 0 })
+  })
+
+  it.each([
+    [ErrorCode.ROUTING_UNAVAILABLE, 503],
+    [ErrorCode.ROUTING_NO_ROUTE, 400],
+    [ErrorCode.UNKNOWN, 500],
+  ])('falls back on the geometry on %s, with no error shown', async (code, status) => {
+    routerMatchMock.mockRejectedValue(apiError(code, status))
+    const { result } = await drawThreePoints()
+    const before = coords(result.current.route.points)
+    expect(await apply(() => result.current.reverse())).toBe(true)
+    expect(coords(result.current.route.points)).toEqual([...before].reverse())
+    expect(result.current.error).toBeNull()
+    expect(result.current.matchOutcome).toMatchObject({ fitted: 0, flags: [] })
+    expect(result.current.canUndo).toBe(true)
+  })
+
+  it('leaves the route untouched on a spent plan quota, and opens the dialog', async () => {
+    const details = {
+      type: 'PLANNER_QUOTA_REACHED',
+      scope: 'TEAM',
+      limit: 20,
+      current: 20,
+      resetsOn: '2026-12-01',
+      teamName: 'Club',
+    } as const
+    routerMatchMock.mockRejectedValue(
+      new ApiClientError(403, { code: ErrorCode.PLANNER_QUOTA_REACHED, errorDetails: details })
+    )
+    const { result } = await drawThreePoints({ teamSlug: 'club' })
+    const before = coords(result.current.route.points)
+    const historyBefore = result.current.canUndo
+    expect(await apply(() => result.current.reverse())).toBe(false)
+    expect(coords(result.current.route.points)).toEqual(before)
+    expect(result.current.quotaRefusal).toMatchObject({ scope: 'TEAM' })
+    expect(result.current.matchOutcome).toBeNull()
+    expect(result.current.canUndo).toBe(historyBefore)
+    expect(result.current.isLoading).toBe(false)
+  })
+
+  it("leaves the route untouched on the day's cap, with its message", async () => {
+    routerMatchMock.mockRejectedValue(apiError(ErrorCode.ROUTING_DAILY_LIMIT_REACHED, 429))
+    const { result } = await drawThreePoints()
+    const before = coords(result.current.route.points)
+    expect(await apply(() => result.current.outAndBack())).toBe(false)
+    expect(coords(result.current.route.points)).toEqual(before)
+    expect(result.current.error).toBe('planner.error.dailyLimit')
+    expect(result.current.matchOutcome).toBeNull()
+  })
+
+  it('is cancellable: an undo abandons the request, nothing changes, no fallback', async () => {
+    routerMatchMock.mockImplementation(
+      (_body: unknown, _opts: unknown, signal?: AbortSignal) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('aborted')))
+        })
+    )
+    const { result } = await drawThreePoints()
+    const before = coords(result.current.route.points)
+    const history = result.current.canUndo
+    let pending!: Promise<boolean>
+    act(() => {
+      pending = result.current.reverse()
+    })
+    await waitFor(() => expect(result.current.isLoading).toBe(true))
+    // The calculation lock: a second gesture is ignored, and the buttons are off
+    expect(result.current.canReverse).toBe(false)
+    expect(await apply(() => result.current.outAndBack())).toBe(false)
+    expect(routerMatchMock).toHaveBeenCalledTimes(1)
+    act(() => result.current.undo())
+    await act(async () => {
+      expect(await pending).toBe(false)
+    })
+    expect(result.current.isLoading).toBe(false)
+    expect(coords(result.current.route.points)).toEqual(before)
+    expect(result.current.canUndo).toBe(history)
+    expect(result.current.error).toBeNull()
+    expect(result.current.matchOutcome).toBeNull()
+  })
+
+  it('does not count a trace made only of imported files in the planner quota', async () => {
+    const sources = [
+      sourceOf([
+        [5.0, 45.0, 100],
+        [5.005, 45.002, 100],
+        [5.01, 45.0, 100],
+      ]),
+    ]
+    const initialState = serializePlannerState(
+      routeFromSources(sources, 0),
+      sources,
+      RouterProfile.FASTBIKE
+    )!
+    const { result } = renderHook(() => useRoutePlanner({ initialState }))
+    await apply(() => result.current.reverse())
+    expect(routerMatchMock).toHaveBeenCalledTimes(1)
+    const state = result.current.snapshot().plannerState!
+    expect(state.sources.some((source) => source.generated)).toBe(false)
   })
 })

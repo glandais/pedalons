@@ -7,8 +7,6 @@ import {
   returnToStart as routeReturnToStart,
   canReverse as routeCanReverse,
   canOutAndBack as routeCanOutAndBack,
-  reverseRoute,
-  outAndBack as routeOutAndBack,
   appendImport,
   computeRoute,
   createPoint,
@@ -71,6 +69,14 @@ import {
   type WaypointPlacement,
 } from '@/lib/plannerWaypoints'
 import { plannerTransport } from '@/lib/plannerTransport'
+import {
+  isMatchProfile,
+  referencedSources,
+  reverseOnNetwork,
+  type MatchAsk,
+  type MatchGesture,
+  type MatchOutcome,
+} from '@/lib/plannerMatch'
 import { tRegister, type TranslationKey } from '@/lib/i18nUtils'
 import { plannerErrorMessage } from '@/lib/plannerErrors'
 import { plannerQuotaRefusalOf } from '@/lib/plannerQuota'
@@ -270,22 +276,35 @@ export interface RoutePlannerState {
   /** Two points at least, the end more than 50 m from the start, and no calculation running. */
   canReturnToStart: boolean
   /**
-   * « Inverser le sens » (WEB-350): the whole trace the other way, by its geometry (one-way streets
-   * unchecked), as one imported piece of a new source. No request, one history entry; the route
-   * points keep their place, their distances follow. Resolves true when applied, false when
-   * refused (under two points, a calculation running).
+   * « Inverser le sens » (WEB-350): the whole trace the other way, fitted on the road network by
+   * `POST /api/router/match` when the Pédalons engine offers it for the profile (one request, the
+   * straight lines drawn on purpose kept), as imported pieces of new sources; otherwise, or when
+   * the engine fails, by the geometry alone (one-way streets unchecked: `currentMatch().fitted` is
+   * 0). One history entry, undone and redone without any request; the route points keep their
+   * place, their distances follow. A refusal of the plan's quota or of the day's calculations leaves
+   * the route as it was, with `error` / `quotaRefusal` saying why. Resolves true when applied,
+   * false when refused (under two points, a calculation running), failed or cancelled.
    */
   reverse: () => Promise<boolean>
   /** Two points at least and no calculation running. */
   canReverse: boolean
   /**
-   * « Aller-retour » (WEB-350): the trace, then the same roads back to the start (a new source, the
-   * way out untouched). No request, one history entry. Refused, with `error`, when the trace
-   * already references the most sources a state carries (8).
+   * « Aller-retour » (WEB-350): the trace, then the same roads back to the start, fitted like
+   * `reverse` (the way back only: the way out is never touched). One history entry. Refused, with
+   * `error`, when the trace already references the most sources a state carries (8).
    */
   outAndBack: () => Promise<boolean>
   /** Like `canReturnToStart`: two points, the end more than 50 m from the start, nothing running. */
   canOutAndBack: boolean
+  /**
+   * What the last reverse or out-and-back did on the network, for as long as it is the last thing
+   * done: its flags (drawn on the map), how many runs were fitted and how many kept as geometry.
+   * Part of the history entry of the gesture: an undo removes it, a redo restores it, any later edit
+   * of the track clears it. Never saved with the route.
+   */
+  matchOutcome: MatchOutcome | null
+  /** The same, read now: what a caller that just awaited `reverse` or `outAndBack` needs. */
+  currentMatch: () => MatchOutcome | null
   /**
    * Loads a GPX file: it replaces the route, or is added after its last point. Resolves with what
    * was loaded, null when nothing was (refused, failed, cancelled, or another operation running).
@@ -323,6 +342,8 @@ export interface RoutePlannerState {
 interface PlannerEntry {
   route: Route
   waypoints: PlannerWaypoint[]
+  /** What a reverse or out-and-back said about this state (WEB-350); null for any other. */
+  match: MatchOutcome | null
   track: boolean
 }
 
@@ -455,6 +476,16 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
   )
   const [waypoints, setWaypoints] = useState<PlannerWaypoint[]>(openingWaypoints)
   const waypointsRef = useRef(openingWaypoints)
+  // What the last reverse or out-and-back said, drawn while it is the last thing done (WEB-350):
+  // like the route and the route points, a state of the history. The ref is what an operation
+  // reads and writes; the state is what the view renders.
+  const [matchOutcome, setMatchOutcome] = useState<MatchOutcome | null>(null)
+  const matchRef = useRef<MatchOutcome | null>(null)
+  const setMatch = useCallback((outcome: MatchOutcome | null) => {
+    matchRef.current = outcome
+    setMatchOutcome(outcome)
+  }, [])
+  const currentMatch = useCallback(() => matchRef.current, [])
   const [history, setHistory] = useState<PlannerEntry[]>([])
   const [future, setFuture] = useState<PlannerEntry[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -592,7 +623,9 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
       operation: (
         route: Route,
         signal: AbortSignal
-      ) => Promise<Route | { route: Route; waypoints: PlannerWaypoint[] }>,
+      ) => Promise<
+        Route | { route: Route; waypoints?: PlannerWaypoint[]; match?: MatchOutcome | null }
+      >,
       fallbackKey?: TranslationKey
     ): Promise<boolean> => {
       if (inFlightRef.current) return false // lock
@@ -609,17 +642,25 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
       try {
         const outcome = await operation(routeRef.current, controller.signal)
         if (controller.signal.aborted) return false
-        const newRoute = 'waypoints' in outcome ? outcome.route : outcome
+        const detailed = 'route' in outcome
+        const newRoute = detailed ? outcome.route : outcome
         if (importedRef.current?.routes.has(routeRef.current))
           importedRef.current.routes.add(snapshot)
-        const entry: PlannerEntry = { route: snapshot, waypoints: before, track: true }
+        const entry: PlannerEntry = {
+          route: snapshot,
+          waypoints: before,
+          match: matchRef.current,
+          track: true,
+        }
         lastEntryRef.current = entry
         setHistory((prev) => [...prev, entry])
         setFuture([])
-        if ('waypoints' in outcome && outcome.waypoints !== before) {
+        if (detailed && outcome.waypoints && outcome.waypoints !== before) {
           waypointsRef.current = outcome.waypoints
           setWaypoints(outcome.waypoints)
         }
+        // Any edit of the track clears what the last gesture flagged; a reversal sets its own
+        setMatch(detailed ? (outcome.match ?? null) : null)
         setRoute(newRoute)
         return true
       } catch (e) {
@@ -636,7 +677,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
         }
       }
     },
-    [t, teamSlug]
+    [t, teamSlug, setMatch]
   )
 
   // The relief of the straight edges (POST /api/router/elevation), read in the background and kept
@@ -728,36 +769,53 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     )
   }, [executeRouteOperation, routerSettings, teamSlug])
 
-  // WEB-350: the reversed trace is a new source, added only once the gesture went through (like an
-  // import); the route points keep their place and their hint follows.
-  const reverse = useCallback(async (): Promise<boolean> => {
-    if (!routeCanReverse(routeRef.current)) return false
-    return executeRouteOperation(async (route, signal) => {
-      signal.throwIfAborted()
-      const { route: next, source } = reverseRoute(route, sourcesRef.current.length)
-      const moved = waypointsAfterReverse(route, waypointsRef.current, 'reverse')
-      sourcesRef.current.push(source)
-      return { route: next, waypoints: moved }
-    })
-  }, [executeRouteOperation])
-
-  const outAndBack = useCallback(async (): Promise<boolean> => {
-    if (!routeCanOutAndBack(routeRef.current)) return false
-    return executeRouteOperation(async (route, signal) => {
-      signal.throwIfAborted()
-      // The same bound as an import: the way out keeps its sources, the way back adds one
-      const referenced = new Set(
-        route.points.map((p) => p.sourceId).filter((id) => id !== undefined)
-      )
-      if (referenced.size + 1 > MAX_PLANNER_SOURCES) {
-        throw new PlannerRefusedError(REVERSE_TOO_MANY_KEY)
+  // WEB-350: the reversed trace is fitted on the network when the engine offers it for the profile,
+  // and falls back on its geometry otherwise or on any failure. Its sources are added only once the
+  // gesture went through (like an import); the route points keep their place and their hint follows.
+  const matchOffered =
+    isMatchProfile(routerProfile) &&
+    isOptionOffered(engineOffers, RouterEngine.PEDALONS, RouterEngineOption.MATCH)
+  const matchAsk = useMemo<MatchAsk | undefined>(
+    () =>
+      matchOffered
+        ? (lines, signal) =>
+            plannerTransport().match(
+              { profile: routerProfile, lines, ...(teamSlug !== undefined && { teamSlug }) },
+              signal
+            )
+        : undefined,
+    [matchOffered, routerProfile, teamSlug]
+  )
+  const reverseGesture = useCallback(
+    async (gesture: MatchGesture): Promise<boolean> => {
+      const current = routeRef.current
+      if (!(gesture === 'reverse' ? routeCanReverse(current) : routeCanOutAndBack(current))) {
+        return false
       }
-      const { route: next, source } = routeOutAndBack(route, sourcesRef.current.length)
-      const kept = waypointsAfterReverse(route, waypointsRef.current, 'outAndBack')
-      sourcesRef.current.push(source)
-      return { route: next, waypoints: kept }
-    })
-  }, [executeRouteOperation])
+      return executeRouteOperation(async (route, signal) => {
+        signal.throwIfAborted()
+        // The same bound as an import: the way out keeps its sources, the way back adds one
+        if (gesture === 'outAndBack' && referencedSources(route) + 1 > MAX_PLANNER_SOURCES) {
+          throw new PlannerRefusedError(REVERSE_TOO_MANY_KEY)
+        }
+        const done = await reverseOnNetwork(
+          gesture,
+          route,
+          sourcesRef.current,
+          sourcesRef.current.length,
+          matchAsk,
+          signal
+        )
+        signal.throwIfAborted()
+        const moved = waypointsAfterReverse(route, waypointsRef.current, gesture)
+        sourcesRef.current.push(...done.sources)
+        return { route: done.route, waypoints: moved, match: done.outcome }
+      })
+    },
+    [executeRouteOperation, matchAsk]
+  )
+  const reverse = useCallback(() => reverseGesture('reverse'), [reverseGesture])
+  const outAndBack = useCallback(() => reverseGesture('outAndBack'), [reverseGesture])
 
   // Insert a new control point after the given index (returns the new point for immediate dragging)
   const insertControlPoint = useCallback(
@@ -857,12 +915,18 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     const snapshot = copyRoute(routeRef.current)
     if (importedRef.current?.routes.has(routeRef.current)) importedRef.current.routes.add(snapshot)
     // The route points stay (off the track): clearing the line does not clear the author's work
-    const entry: PlannerEntry = { route: snapshot, waypoints: waypointsRef.current, track: true }
+    const entry: PlannerEntry = {
+      route: snapshot,
+      waypoints: waypointsRef.current,
+      match: matchRef.current,
+      track: true,
+    }
     setHistory((prev) => [...prev, entry])
     setFuture([])
+    setMatch(null)
     setRoute(computeRoute([]))
     setError(null)
-  }, [cancelInFlight])
+  }, [cancelInFlight, setMatch])
 
   // The last answer of the import endpoint, by identity of the file: a retry (a join that failed)
   // does not send the file again.
@@ -950,14 +1014,16 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     const undone: PlannerEntry = {
       route: routeRef.current,
       waypoints: waypointsRef.current,
+      match: matchRef.current,
       track: entry.track,
     }
     setFuture((prev) => [undone, ...prev])
     setHistory((h) => h.slice(0, -1))
     waypointsRef.current = entry.waypoints
     setWaypoints(entry.waypoints)
+    setMatch(entry.match)
     setRoute(entry.route)
-  }, [history, cancelInFlight])
+  }, [history, cancelInFlight, setMatch])
 
   const redo = useCallback(() => {
     if (inFlightRef.current) {
@@ -969,14 +1035,16 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     const redone: PlannerEntry = {
       route: routeRef.current,
       waypoints: waypointsRef.current,
+      match: matchRef.current,
       track: next.track,
     }
     setHistory((prev) => [...prev, redone])
     setFuture((f) => f.slice(1))
     waypointsRef.current = next.waypoints
     setWaypoints(next.waypoints)
+    setMatch(next.match)
     setRoute(next.route)
-  }, [future, cancelInFlight])
+  }, [future, cancelInFlight, setMatch])
 
   // --- The author's route points: no router, one history entry per operation ---
   const commitWaypoints = useCallback(
@@ -990,7 +1058,10 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
       // current route keeps its identity, so an import left intact still is the file.
       const copy = copyRoute(routeRef.current)
       if (importedRef.current?.routes.has(routeRef.current)) importedRef.current.routes.add(copy)
-      setHistory((prev) => [...prev, { route: copy, waypoints: before, track: false }])
+      setHistory((prev) => [
+        ...prev,
+        { route: copy, waypoints: before, match: matchRef.current, track: false },
+      ])
       setFuture([])
       waypointsRef.current = after
       setWaypoints(after)
@@ -1148,6 +1219,8 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     canReverse: !isLoading && routeCanReverse(route),
     outAndBack,
     canOutAndBack: !isLoading && routeCanOutAndBack(route),
+    matchOutcome,
+    currentMatch,
     importGpx,
     canUndo,
     canRedo,

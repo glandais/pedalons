@@ -64,6 +64,8 @@ import {
   type WaypointPlacement,
 } from '@/lib/plannerWaypoints'
 import { PlannerWaypointMarker } from './PlannerWaypointMarker'
+import { MatchFlagsLayer } from './MatchFlagsLayer'
+import { PlannerMatchSummary } from './PlannerMatchSummary'
 import { getOverlayBg } from '@/lib/colors'
 import { isEditableTarget } from '@/lib/editableTarget'
 import { isApplePlatform } from '@/lib/platform'
@@ -266,6 +268,7 @@ export function RoutePlanner({
     canReturnToStart,
     canReverse,
     canOutAndBack,
+    matchOutcome,
     waypoints,
     placedWaypoints,
     moveWaypoint,
@@ -275,6 +278,8 @@ export function RoutePlanner({
     redo,
   } = planner
   const routeSettings = useRouteSettings(planner)
+  // The summary of the reversal the person closed: by identity, so a redo does not bring it back
+  const [dismissedMatch, setDismissedMatch] = useState<typeof matchOutcome>(null)
 
   // By grade, the line is cut where its colour changes; without an elevation it stays in its legs
   const gradeLine = useMemo(
@@ -1925,6 +1930,10 @@ export function RoutePlanner({
                     />
                   </Source>
                 )}
+                {/* What the engine flagged after a reversal, over the trace, under its anchors (WEB-350) */}
+                {matchOutcome && matchOutcome.flags.length > 0 && (
+                  <MatchFlagsLayer flags={matchOutcome.flags} />
+                )}
                 {/* On the whole line: the pieces of one colour are too short to hold a chevron */}
                 {routeGeoJson && (
                   <Source id="route-direction" type="geojson" data={routeGeoJson}>
@@ -2231,6 +2240,22 @@ export function RoutePlanner({
             }}
           >
             <Loader size="md" />
+          </Box>
+        )}
+
+        {/* After a reversal fitted on the network: what was flagged, until closed (WEB-350) */}
+        {matchOutcome && matchOutcome.fitted > 0 && dismissedMatch !== matchOutcome && (
+          <Box
+            pos="absolute"
+            top={TOUCH_INSTRUCTIONS_TOP_PX}
+            left={PLANNER_TOOLBAR_OFFSET_PX}
+            right={PLANNER_TOOLBAR_OFFSET_PX}
+            style={{ display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 3 }}
+          >
+            <PlannerMatchSummary
+              outcome={matchOutcome}
+              onDismiss={() => setDismissedMatch(matchOutcome)}
+            />
           </Box>
         )}
 
