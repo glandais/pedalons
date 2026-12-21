@@ -52,6 +52,10 @@ import org.jspecify.annotations.Nullable;
 @ApplicationScoped
 public class AuthService {
 
+  /** Of a random secret nobody knows, at the cost of the real ones — see {@link #spendABcrypt}. */
+  private static final String UNUSABLE_PASSWORD_HASH =
+      BcryptUtil.bcryptHash(generateSecureToken().toCharArray());
+
   @Inject UserRepository userRepository;
   @Inject AuthSessionRepository authSessionRepository;
   @Inject OAuthConsentRepository oauthConsentRepository;
@@ -417,25 +421,15 @@ public class AuthService {
   }
 
   /**
-   * The code is committed before the mail leaves, and a delivery failure is only logged: the answer
-   * is the same whether or not the address has an account (anti-enumeration), and the visitor can
-   * ask for another code. Sent inside the transaction, a slow SMTP relay would let the reaper abort
-   * it — a 500 despite the catch, and no code at all.
+   * The code is committed before the mail leaves, the answer does not wait for the relay, and a
+   * delivery failure is only logged: neither the answer nor its delay tells whether the address has
+   * an account (docs/LEDGER_*.md SEC-64), and the visitor can ask for another code.
    */
   @Public
   public void requestOtp(OtpRequest request) {
     String otpCode = QuarkusTransaction.joiningExisting().call(() -> createOtp(request));
-    if (otpCode == null) {
-      return;
-    }
-    try {
+    if (otpCode != null) {
       authEmailService.sendOtpEmail(request.email(), otpCode);
-    } catch (Exception e) {
-      Log.errorf(
-          e,
-          "Failed to send OTP email to email=%s domain=%d",
-          request.email(),
-          domainResolver.getDomain().getId());
     }
   }
 
@@ -541,6 +535,7 @@ public class AuthService {
     authThrottle.admitPassword(domain.getId(), email);
     User user = userRepository.findByEmailAndDomain(domain.getId(), email).orElse(null);
     if (user == null) {
+      spendABcrypt(password);
       logFailedLogin("password", "unknown_account", email, domain.getId(), ipAddress);
       throw invalidPassword();
     }
@@ -548,6 +543,7 @@ public class AuthService {
     if (user.getPasswordHash() == null) {
       // Return INVALID_CREDENTIALS to avoid leaking whether the account exists
       // (same response as user-not-found above)
+      spendABcrypt(password);
       logFailedLogin("password", "no_password", email, domain.getId(), ipAddress);
       throw invalidPassword();
     }
@@ -562,7 +558,7 @@ public class AuthService {
     return createAuthResult(user, userAgent, ipAddress);
   }
 
-  /** Same shape as {@link #requestOtp}: token committed first, delivery failure only logged. */
+  /** Same shape as {@link #requestOtp}: token committed first, mail sent after the answer. */
   @Public
   public void requestPasswordReset(String email) {
     requestPasswordReset(email, null);
@@ -573,17 +569,8 @@ public class AuthService {
   public void requestPasswordReset(String email, @Nullable CentralReturnRequest returnTo) {
     IssuedLink link =
         QuarkusTransaction.joiningExisting().call(() -> createPasswordResetToken(email, returnTo));
-    if (link == null) {
-      return;
-    }
-    try {
+    if (link != null) {
       authEmailService.sendPasswordResetEmail(email, link.token(), link.returnSite());
-    } catch (Exception e) {
-      Log.errorf(
-          e,
-          "Failed to send password reset email to email=%s domain=%d",
-          email,
-          domainResolver.getDomain().getId());
     }
   }
 
@@ -793,6 +780,14 @@ public class AuthService {
     Log.warnf(
         "Login failed method=%s reason=%s email=%s domain=%d ip=%s",
         method, reason, email, domainId, ipAddress);
+  }
+
+  /**
+   * The bcrypt a wrong password costs, when there is no hash to compare with: answered at once, a
+   * refusal told by its delay that the address has no account (docs/LEDGER_*.md SEC-64, audit L3).
+   */
+  private static void spendABcrypt(String password) {
+    BcryptUtil.matches(password.toCharArray(), UNUSABLE_PASSWORD_HASH);
   }
 
   /** Already counted by {@link AuthThrottle#admitPassword}. */

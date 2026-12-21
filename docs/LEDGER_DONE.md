@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1083 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1083 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1039,6 +1039,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## SEC — Sécurité applicative
 
+- [x] [`SEC-64`](ledger/SEC/SEC-64.md) Énumération des comptes (L3) : reste à trancher la réponse de l'inscription et du changement d'adresse — en partie, le reste est ouvert
 - [x] [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente — 2026-12-14
 - [x] [`SEC-61`](ledger/SEC/SEC-61.md) Le cookie refresh_token peut être posé par un sous-domaine voisin : connexion forcée dans le compte d'un autre — 2026-12-19
 - [x] [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur — en partie, le reste est ouvert
@@ -1087,6 +1088,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`SEC-16`](ledger/SEC/SEC-16.md) Les faits hors dépôt de l'audit, V3 à V8, tous tranchés — 2026-09-30
 - [x] [`SEC-15`](ledger/SEC/SEC-15.md) Reliquat V2 (comptes rattachés par l'ancien import biketeam) : sans objet — 2026-09-29
 - [x] [`SEC-13`](ledger/SEC/SEC-13.md) Durcissement des workflows GitHub Actions — permissions minimales posées sur les quatre workflows d'alors… — 2026-12-08
+- [x] [`SEC-12`](ledger/SEC/SEC-12.md) Jetons du Karoo hors des sauvegardes (L10) : à constater sur l'appareil — en partie, le reste est ouvert
 - [x] [`SEC-11`](ledger/SEC/SEC-11.md) Le jeton d'accès des appareils vit 15 minutes, et leur refresh token tourne : M9 — 2026-09-30
 - [x] [`SEC-10`](ledger/SEC/SEC-10.md) L'expression régulière des directives d'image est linéaire — 2026-09-30
 - [x] [`SEC-9`](ledger/SEC/SEC-9.md) Un lien de vérification ne connecte plus personne à lui seul : M5 — 2026-09-30

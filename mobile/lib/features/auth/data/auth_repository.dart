@@ -102,12 +102,10 @@ class AuthRepository {
 
   /// Get passkey authentication options
   /// Note: Uses Dio directly because the generated client returns void
-  Future<Map<String, dynamic>> getPasskeyAuthenticationOptions({
-    String? email,
-  }) async {
+  Future<Map<String, dynamic>> getPasskeyAuthenticationOptions() async {
     final response = await _dio.post(
       '/api/auth/passkeys/authentication-options',
-      data: email != null ? {'email': email} : {},
+      data: <String, dynamic>{},
     );
     return response.data as Map<String, dynamic>;
   }

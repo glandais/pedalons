@@ -171,28 +171,4 @@ class WebAuthnChallengeRepositoryTest extends AbstractBaseTest {
     assertTrue(webAuthnChallengeRepository.findValidByChallenge("user-challenge").isEmpty());
     assertTrue(webAuthnChallengeRepository.findValidByChallenge("other-challenge").isPresent());
   }
-
-  @Test
-  @Transactional
-  void deleteByEmail_shouldDeleteEmailChallenges() {
-    Instant expiresAt = Instant.now().plus(5, ChronoUnit.MINUTES);
-    dataService.createWebAuthnChallenge(
-        null,
-        "test@example.com",
-        "test-challenge",
-        WebAuthnChallengeType.AUTHENTICATION,
-        expiresAt);
-    dataService.createWebAuthnChallenge(
-        null,
-        "other@example.com",
-        "other-challenge",
-        WebAuthnChallengeType.AUTHENTICATION,
-        expiresAt);
-
-    long deletedCount = webAuthnChallengeRepository.deleteByEmail("test@example.com");
-
-    assertEquals(1, deletedCount);
-    assertTrue(webAuthnChallengeRepository.findValidByChallenge("test-challenge").isEmpty());
-    assertTrue(webAuthnChallengeRepository.findValidByChallenge("other-challenge").isPresent());
-  }
 }

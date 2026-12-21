@@ -23,8 +23,9 @@ internal fun isUsable(expiresAt: Long, nowMillis: Long): Boolean =
     nowMillis < expiresAt - REFRESH_MARGIN_MS
 
 /**
- * Keeps the authentication tokens in a DataStore: plain app-private storage, not encrypted. It only
- * stores and reads them; refreshing an expired access token is [Session]'s job.
+ * Keeps the authentication tokens in a DataStore: plain app-private storage, not encrypted on
+ * purpose, and left out of every backup (docs/LEDGER_*.md SEC-12). It only stores and reads them;
+ * refreshing an expired access token is [Session]'s job.
  */
 class AuthManager(
     private val context: Context,

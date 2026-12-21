@@ -183,7 +183,7 @@ restent ouvertes :
   remplacé par vcyclist dans le backend, exécuté (fusionné le 14 octobre 2026) et déployé. Suivi
   clos sous `OPS-31` ; plan archivé.
 - [`plans/archive/2026-07-25-privacy-improvement-opportunities.md`](../plans/archive/2026-07-25-privacy-improvement-opportunities.md) :
-  les options d'amélioration de la vie privée ; ce qui en reste ouvert, le chiffrement des jetons
+  les options d'amélioration de la vie privée ; ce qui en reste ouvert, le sort des jetons
   Karoo, est suivi sous `SEC-12`.
 
 ## D'où vient ce format

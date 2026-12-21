@@ -25,6 +25,8 @@ public class AuthEmailService {
 
   @Inject LanguageResolver languageResolver;
 
+  @Inject AuthMailSender mailSender;
+
   /**
    * @param returnSite the {@code alias:<tsid>} of the team site the sign-up was asked from, if any:
    *     put on the link as {@code site=}, so that its page can offer that site again even once the
@@ -44,27 +46,39 @@ public class AuthEmailService {
         Map.of("displayName", displayName, "appName", appName, "verifyUrl", verifyUrl));
   }
 
+  /**
+   * Returns before the mail leaves, like {@link #sendPasswordResetEmail}: see {@link
+   * AuthMailSender}. The site and the language belong to the request, hence read here.
+   */
   public void sendOtpEmail(String email, String code) {
     String appName = domainResolver.getEffectiveName();
-    emailService.sendEmail(
-        email,
-        EmailService.OTP,
-        languageResolver.getLanguage(),
-        Map.of("appName", appName, "code", code));
+    String language = languageResolver.getLanguage();
+    mailSender.send(
+        "OTP email to email=%s domain=%d".formatted(email, domainResolver.getDomainId()),
+        () ->
+            emailService.sendEmail(
+                email, EmailService.OTP, language, Map.of("appName", appName, "code", code)));
   }
 
-  /** As {@link #sendVerificationEmail}, {@code returnSite} the same hint. */
+  /**
+   * As {@link #sendVerificationEmail}, {@code returnSite} the same hint, but returns before the
+   * mail leaves.
+   */
   public void sendPasswordResetEmail(String email, String token, @Nullable String returnSite) {
     ResolvedSite site = domainResolver.getResolvedSite();
     String appName = site.effectiveName();
     // The page is on the main site, whatever site asked (docs/LEDGER_*.md API-269).
     String resetUrl =
         Issuers.of(site.domain()) + "/reset-password?token=" + token + siteHint(returnSite);
-    emailService.sendEmail(
-        email,
-        EmailService.PASSWORD_RESET,
-        languageResolver.getLanguage(),
-        Map.of("appName", appName, "resetUrl", resetUrl));
+    String language = languageResolver.getLanguage();
+    mailSender.send(
+        "password reset email to email=%s domain=%d".formatted(email, site.domain().getId()),
+        () ->
+            emailService.sendEmail(
+                email,
+                EmailService.PASSWORD_RESET,
+                language,
+                Map.of("appName", appName, "resetUrl", resetUrl)));
   }
 
   private static String siteHint(@Nullable String returnSite) {

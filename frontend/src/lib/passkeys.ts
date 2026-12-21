@@ -40,9 +40,9 @@ export async function registerNewPasskey(deviceName?: string, skipErrorToast = f
  * Authenticate using a passkey.
  * Can be called without being logged in.
  */
-export async function authenticateWithPasskey(email?: string) {
+export async function authenticateWithPasskey() {
   // 1. Get authentication options from server
-  const optionsResponse = await getAuthenticationOptions({ email })
+  const optionsResponse = await getAuthenticationOptions({})
   const options = optionsResponse as PublicKeyCredentialRequestOptionsJSON
 
   // 2. Get assertion using browser WebAuthn API

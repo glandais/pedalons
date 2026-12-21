@@ -3,7 +3,8 @@
  */
 export interface PasskeyAuthenticationRequest {
   /**
-   * Optional email to filter passkeys
+   * Ignored: the options are the same for everyone
+   * @deprecated
    * @maxLength 250
    */
   email?: string

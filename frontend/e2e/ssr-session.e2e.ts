@@ -768,7 +768,7 @@ test.describe('link previews of public content', () => {
 })
 
 /**
- * docs/LEDGER_*.md SEC-12 (audit L7): server.js splices the markup and the dehydrated state into
+ * docs/LEDGER_*.md SEC-20 (audit L7): server.js splices the markup and the dehydrated state into
  * index.html with String.replace. Given a replacement *string*, `` $` `` and `$'` in user content
  * would paste the template's head or tail into the page; React escapes `'` but not the backtick,
  * and the dehydrated JSON escapes neither. The document must come out whole, exactly once.

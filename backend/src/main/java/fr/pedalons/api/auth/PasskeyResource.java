@@ -116,8 +116,8 @@ public class PasskeyResource {
     @APIResponse(responseCode = "200", description = "Authentication options")
   })
   public Response getAuthenticationOptions(@Valid @Nullable PasskeyAuthenticationRequest request) {
-    String email = request != null ? request.email() : null;
-    Map<String, Object> options = passkeyService.generateAuthenticationOptions(email);
+    // The request is still accepted, never read (docs/LEDGER_*.md SEC-64).
+    Map<String, Object> options = passkeyService.generateAuthenticationOptions();
     return Response.ok(options).build();
   }
 

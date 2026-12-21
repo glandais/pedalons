@@ -271,7 +271,7 @@ Relevés aussi, relus dans le code, et laissés sans entrée :
 - **Les liens `https` reçus par l'app sont journalisés en entier** (`_loggable`, `mobile/lib/main.dart`, ne masque
   que `pedalons://`), par `dart:developer`, et le routeur a `debugLogDiagnostics: true`. Ces journaux ne sortent que
   sous un débogueur ; à constater sur une app publiée avant d'en faire une entrée.
-- **`passkeys/authentication-options` renvoie `allowCredentials` pour un e-mail** : déjà dans `SEC-12`.
+- **`passkeys/authentication-options` renvoie `allowCredentials` pour un e-mail** : corrigé sous `SEC-64`.
 
 ## 5. Mesures du 2026-12-12, production et staging (lecture seule)
 

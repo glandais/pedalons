@@ -426,7 +426,7 @@ async function createServer() {
 
       // Replacer functions, not strings: a replacement string interprets `$&`, `$'` and `$\``, and
       // the markup carries user content — a title holding `$'` would splice the rest of the
-      // template into the page (docs/LEDGER_*.md SEC-12, audit L7).
+      // template into the page (docs/LEDGER_*.md SEC-20, audit L7).
       // The nonce goes on the template's own inline script (the theme script of index.html) before
       // anything else is spliced in, so only the template's tags can receive it.
       let finalHtml = nonceInlineScripts(currentTemplate, nonce)

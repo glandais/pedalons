@@ -163,7 +163,7 @@ export const GetAuthenticationOptionsBody = zod
       .string()
       .max(getAuthenticationOptionsBodyEmailMax)
       .optional()
-      .describe('Optional email to filter passkeys'),
+      .describe('Ignored: the options are the same for everyone'),
   })
   .describe('Request for passkey authentication options')
 

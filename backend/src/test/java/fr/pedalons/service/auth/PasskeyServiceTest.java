@@ -156,7 +156,7 @@ class PasskeyServiceTest extends AbstractBaseTest {
 
   @Test
   void generateAuthenticationOptions_shouldReturnValidOptions() {
-    Map<String, Object> options = passkeyService.generateAuthenticationOptions(user.getEmail());
+    Map<String, Object> options = passkeyService.generateAuthenticationOptions();
 
     assertNotNull(options.get("challenge"));
     assertNotNull(options.get("rpId"));
@@ -164,45 +164,17 @@ class PasskeyServiceTest extends AbstractBaseTest {
     assertEquals("required", options.get("userVerification"));
   }
 
+  /** Tied to nobody, and leaving the pending ones alone (docs/LEDGER_*.md SEC-64). */
   @Test
-  void generateAuthenticationOptions_shouldCreateChallenge() {
-    passkeyService.generateAuthenticationOptions(user.getEmail());
+  void generateAuthenticationOptions_shouldCreateAnAnonymousChallenge() {
+    String first = (String) passkeyService.generateAuthenticationOptions().get("challenge");
+    String second = (String) passkeyService.generateAuthenticationOptions().get("challenge");
 
-    Optional<WebAuthnChallenge> challenge =
-        challengeRepository.findValidByEmailAndType(
-            user.getEmail(), WebAuthnChallengeType.AUTHENTICATION);
-
-    assertTrue(challenge.isPresent());
-    assertEquals(WebAuthnChallengeType.AUTHENTICATION, challenge.get().getChallengeType());
-  }
-
-  @Test
-  void generateAuthenticationOptions_withNullEmail_shouldWork() {
-    Map<String, Object> options = passkeyService.generateAuthenticationOptions(null);
-
-    assertNotNull(options.get("challenge"));
-    assertNull(options.get("allowCredentials"));
-  }
-
-  @Test
-  void generateAuthenticationOptions_shouldIncludeAllowCredentials() {
-    dataService.createPasskey(user, "cred-1".getBytes(), "key".getBytes());
-
-    Map<String, Object> options = passkeyService.generateAuthenticationOptions(user.getEmail());
-
-    @SuppressWarnings("unchecked")
-    List<Map<String, Object>> allowCredentials =
-        (List<Map<String, Object>>) options.get("allowCredentials");
-    assertNotNull(allowCredentials);
-    assertEquals(1, allowCredentials.size());
-  }
-
-  @Test
-  void generateAuthenticationOptions_shouldNotIncludeAllowCredentialsForUnknownEmail() {
-    Map<String, Object> options =
-        passkeyService.generateAuthenticationOptions("unknown@example.com");
-
-    assertNull(options.get("allowCredentials"));
+    assertTrue(challengeRepository.findValidByChallenge(first).isPresent());
+    WebAuthnChallenge challenge = challengeRepository.findValidByChallenge(second).orElseThrow();
+    assertEquals(WebAuthnChallengeType.AUTHENTICATION, challenge.getChallengeType());
+    assertNull(challenge.getUser());
+    assertNull(challenge.getEmail());
   }
 
   // --- verifyRegistration tests ---
@@ -542,7 +514,7 @@ class PasskeyServiceTest extends AbstractBaseTest {
 
   private Map<String, Object> assertionOf(SoftAuthenticator device, boolean userVerified)
       throws Exception {
-    String challenge = (String) passkeyService.generateAuthenticationOptions(null).get("challenge");
+    String challenge = (String) passkeyService.generateAuthenticationOptions().get("challenge");
     byte[] clientDataBytes = clientData("webauthn.get", challenge).getBytes(StandardCharsets.UTF_8);
 
     ByteArrayOutputStream authData = new ByteArrayOutputStream();

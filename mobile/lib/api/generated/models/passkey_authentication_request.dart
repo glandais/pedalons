@@ -12,8 +12,8 @@ part 'passkey_authentication_request.g.dart';
 abstract class PasskeyAuthenticationRequest
     with _$PasskeyAuthenticationRequest {
   const factory PasskeyAuthenticationRequest({
-    /// Optional email to filter passkeys
-    String? email,
+    /// Ignored: the options are the same for everyone
+    @Deprecated('This is marked as deprecated') String? email,
   }) = _PasskeyAuthenticationRequest;
 
   factory PasskeyAuthenticationRequest.fromJson(Map<String, Object?> json) =>

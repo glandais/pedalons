@@ -15,7 +15,10 @@ public record PasskeyAuthenticationRequest(
     @Nullable
         @Email
         @Size(max = 250)
-        @Schema(description = "Optional email to filter passkeys", examples = "user@example.com")
+        @Schema(
+            description = "Ignored: the options are the same for everyone",
+            deprecated = true,
+            examples = "user@example.com")
         String email) {
   public PasskeyAuthenticationRequest {
     email = EmailAddresses.normalize(email);

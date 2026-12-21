@@ -35,11 +35,9 @@ class PasskeyService {
   }
 
   /// Authenticate with a passkey
-  Future<void> authenticate({String? email}) async {
+  Future<void> authenticate() async {
     // Get authentication options from server
-    final options = await _repository.getPasskeyAuthenticationOptions(
-      email: email,
-    );
+    final options = await _repository.getPasskeyAuthenticationOptions();
 
     // Create authentication request
     final request = AuthenticateRequestType(

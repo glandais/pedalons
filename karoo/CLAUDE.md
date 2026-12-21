@@ -48,7 +48,7 @@ app/src/main/kotlin/fr/pedalons/karoo/
 │   ├── GpsConnectActivity.kt # Hammerhead step: polls /me, follows the account
 │   ├── GpsConnectContent.kt  # Stateless UI of that step (QR to the Hammerhead step only, never the profile; logout)
 │   ├── QrCode.kt             # generateQrCode
-│   ├── AuthManager.kt        # TokenStore on DataStore (plain app-private storage)
+│   ├── AuthManager.kt        # TokenStore on DataStore (plain app-private storage, never backed up: SEC-12)
 │   ├── Session.kt            # Token policy: refresh behind a Mutex (SEC-11 rotation)
 │   ├── DeviceCodeLogin.kt    # RFC 8628 loop (state + run), started from a LaunchedEffect
 │   └── HammerheadLinkWatcher.kt # Polls /me every 5 s until Hammerhead is linked

@@ -19,14 +19,12 @@ import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.common.exception.NotFoundException;
 import fr.pedalons.domain.auth.Passkey;
 import fr.pedalons.domain.auth.WebAuthnChallenge;
-import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.auth.response.PasskeyDto;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.WebAuthnChallengeType;
 import fr.pedalons.repository.auth.PasskeyRepository;
 import fr.pedalons.repository.auth.WebAuthnChallengeRepository;
-import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.ResolvedSite;
@@ -55,7 +53,6 @@ public class PasskeyService {
 
   @Inject PasskeyRepository passkeyRepository;
   @Inject WebAuthnChallengeRepository challengeRepository;
-  @Inject UserRepository userRepository;
   @Inject DomainResolver domainResolver;
   @Inject PedalonsQueryContext pedalonsContext;
 
@@ -234,46 +231,24 @@ public class PasskeyService {
     }
   }
 
+  /**
+   * The same options for everyone: no e-mail taken, no {@code allowCredentials}. Listing an
+   * account's passkeys told an anonymous caller that it exists (docs/LEDGER_*.md SEC-64, audit L3).
+   * The browser or the phone finds the passkey by itself (discoverable credentials).
+   */
   @Transactional
   @Public
-  public Map<String, Object> generateAuthenticationOptions(@Nullable String email) {
-    // Clean up old challenges if email provided
-    if (email != null) {
-      challengeRepository.deleteByEmail(email);
-    }
-
+  public Map<String, Object> generateAuthenticationOptions() {
     // Generate challenge
     byte[] challengeBytes = new byte[32];
     SECURE_RANDOM.nextBytes(challengeBytes);
     String challengeBase64 = Base64.getUrlEncoder().withoutPadding().encodeToString(challengeBytes);
 
-    // Get allowed credentials if email provided
-    List<Map<String, Object>> allowCredentials = new ArrayList<>();
-    User user = null;
-
-    if (email != null) {
-      Domain domain = domainResolver.getDomain();
-      user = userRepository.findByEmailAndDomain(domain.getId(), email).orElse(null);
-      if (user != null) {
-        allowCredentials =
-            passkeyRepository.findByUserId(user.getId()).stream()
-                .map(p ->
-                    Map.<String, Object>of(
-                        "type",
-                        "public-key",
-                        "id",
-                        Base64.getUrlEncoder().withoutPadding().encodeToString(p.getCredentialId()),
-                        "transports",
-                        p.getTransports() != null ? p.getTransports() : List.of()))
-                .toList();
-      }
-    }
-
     // Store challenge
     WebAuthnChallenge challenge =
         new WebAuthnChallenge(
-            user,
-            email,
+            null,
+            null,
             challengeBase64,
             WebAuthnChallengeType.AUTHENTICATION,
             Instant.now().plus(Duration.ofMinutes(challengeExpiryMinutes)));
@@ -285,10 +260,6 @@ public class PasskeyService {
     options.put("timeout", 60000);
     options.put("rpId", domainResolver.getResolvedSite().domain().getDomain());
     options.put("userVerification", "required");
-    if (!allowCredentials.isEmpty()) {
-      options.put("allowCredentials", allowCredentials);
-    }
-
     return options;
   }
 

@@ -13,6 +13,8 @@ import fr.pedalons.util.TestDataService;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -124,31 +126,21 @@ class PasskeyResourceTest extends AbstractResourceTest {
         .body("timeout", is(notNullValue()));
   }
 
+  /** Neither the passkeys nor the existence of an account (docs/LEDGER_*.md SEC-64). */
   @Test
-  void getAuthenticationOptions_withEmail_shouldIncludeAllowCredentials() {
+  void getAuthenticationOptions_tellNothingAboutTheAddress() {
     dataService.createPasskey(user, "user-cred".getBytes(), "key".getBytes());
 
-    given()
-        .contentType(ContentType.JSON)
-        .body("{\"email\": \"passkey@example.com\"}")
-        .when()
-        .post("/api/auth/passkeys/authentication-options")
-        .then()
-        .statusCode(200)
-        .body("allowCredentials", is(notNullValue()))
-        .body("allowCredentials.size()", equalTo(1));
-  }
-
-  @Test
-  void getAuthenticationOptions_withUnknownEmail_shouldNotIncludeAllowCredentials() {
-    given()
-        .contentType(ContentType.JSON)
-        .body("{\"email\": \"unknown@example.com\"}")
-        .when()
-        .post("/api/auth/passkeys/authentication-options")
-        .then()
-        .statusCode(200)
-        .body("allowCredentials", is(nullValue()));
+    for (String email : List.of("passkey@example.com", "unknown@example.com")) {
+      given()
+          .contentType(ContentType.JSON)
+          .body("{\"email\": \"" + email + "\"}")
+          .when()
+          .post("/api/auth/passkeys/authentication-options")
+          .then()
+          .statusCode(200)
+          .body("keySet()", equalTo(Set.of("challenge", "timeout", "rpId", "userVerification")));
+    }
   }
 
   // --- Authenticate tests ---

@@ -16,8 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PasskeyAuthenticationRequest {
 
-/// Optional email to filter passkeys
- String? get email;
+/// Ignored: the options are the same for everyone
+@Deprecated('This is marked as deprecated') String? get email;
 /// Create a copy of PasskeyAuthenticationRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -55,7 +55,7 @@ abstract mixin class $PasskeyAuthenticationRequestCopyWith<$Res>  {
   factory $PasskeyAuthenticationRequestCopyWith(PasskeyAuthenticationRequest value, $Res Function(PasskeyAuthenticationRequest) _then) = _$PasskeyAuthenticationRequestCopyWithImpl;
 @useResult
 $Res call({
- String? email
+@Deprecated('This is marked as deprecated') String? email
 });
 
 
@@ -160,7 +160,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? email)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@Deprecated('This is marked as deprecated')  String? email)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PasskeyAuthenticationRequest() when $default != null:
 return $default(_that.email);case _:
@@ -181,7 +181,7 @@ return $default(_that.email);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? email)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@Deprecated('This is marked as deprecated')  String? email)  $default,) {final _that = this;
 switch (_that) {
 case _PasskeyAuthenticationRequest():
 return $default(_that.email);case _:
@@ -201,7 +201,7 @@ return $default(_that.email);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? email)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@Deprecated('This is marked as deprecated')  String? email)?  $default,) {final _that = this;
 switch (_that) {
 case _PasskeyAuthenticationRequest() when $default != null:
 return $default(_that.email);case _:
@@ -216,11 +216,11 @@ return $default(_that.email);case _:
 @JsonSerializable()
 
 class _PasskeyAuthenticationRequest implements PasskeyAuthenticationRequest {
-  const _PasskeyAuthenticationRequest({this.email});
+  const _PasskeyAuthenticationRequest({@Deprecated('This is marked as deprecated') this.email});
   factory _PasskeyAuthenticationRequest.fromJson(Map<String, dynamic> json) => _$PasskeyAuthenticationRequestFromJson(json);
 
-/// Optional email to filter passkeys
-@override final  String? email;
+/// Ignored: the options are the same for everyone
+@override@Deprecated('This is marked as deprecated') final  String? email;
 
 /// Create a copy of PasskeyAuthenticationRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -257,7 +257,7 @@ abstract mixin class _$PasskeyAuthenticationRequestCopyWith<$Res> implements $Pa
   factory _$PasskeyAuthenticationRequestCopyWith(_PasskeyAuthenticationRequest value, $Res Function(_PasskeyAuthenticationRequest) _then) = __$PasskeyAuthenticationRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String? email
+@Deprecated('This is marked as deprecated') String? email
 });
 
 

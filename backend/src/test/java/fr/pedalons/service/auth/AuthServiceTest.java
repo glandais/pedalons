@@ -22,6 +22,7 @@ import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
+import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.mailer.MockMailbox;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -547,6 +548,36 @@ class AuthServiceTest extends AbstractBaseTest {
   }
 
   // --- Failed sign-in log (docs/LEDGER_*.md SEC-23, audit L14) ---
+
+  /**
+   * An unknown address and an account without a password cost a bcrypt too (docs/LEDGER_*.md
+   * SEC-64). Only a floor, far under the cost of a hash and far over that of a query.
+   */
+  @Test
+  void loginWithPassword_withNoHashToCompare_stillSpendsABcrypt() {
+    dataService.createVerifiedUser("nopwd@example.com", "No Password");
+    String hash = BcryptUtil.bcryptHash("whatever");
+    long bcrypt = fastest(() -> BcryptUtil.matches("other".toCharArray(), hash));
+
+    for (String email : List.of("ghost@example.com", "nopwd@example.com")) {
+      long refusal =
+          fastest(() ->
+              assertThrows(
+                  BadRequestException.class,
+                  () -> authService.loginWithPassword(email, "whatever", "JUnit", "127.0.0.1")));
+      assertTrue(refusal > bcrypt / 2, email + ": " + refusal + " ns, bcrypt " + bcrypt + " ns");
+    }
+  }
+
+  private static long fastest(Runnable action) {
+    long best = Long.MAX_VALUE;
+    for (int i = 0; i < 3; i++) {
+      long start = System.nanoTime();
+      action.run();
+      best = Math.min(best, System.nanoTime() - start);
+    }
+    return best;
+  }
 
   @Test
   void loginWithPassword_wrongPassword_logsTheFailureWithoutThePassword() {

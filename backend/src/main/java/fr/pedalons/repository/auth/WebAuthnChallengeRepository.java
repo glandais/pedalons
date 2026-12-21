@@ -50,8 +50,4 @@ public class WebAuthnChallengeRepository implements PanacheRepository<WebAuthnCh
   public long deleteByUserId(Long userId) {
     return delete("user.id = ?1", userId);
   }
-
-  public long deleteByEmail(String email) {
-    return delete("email = ?1", email);
-  }
 }

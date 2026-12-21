@@ -161,7 +161,7 @@ class PasskeyChallengeDoubleUseRaceTest extends AbstractBaseTest {
   // --- software authenticator ---
 
   private Map<String, Object> signFreshChallenge(int signCount) throws Exception {
-    Map<String, Object> options = passkeyService.generateAuthenticationOptions(null);
+    Map<String, Object> options = passkeyService.generateAuthenticationOptions();
     String challenge = (String) options.get("challenge");
 
     ResolvedSite site = domainResolver.getResolvedSite();

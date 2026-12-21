@@ -5635,7 +5635,8 @@
         "properties" : {
           "email" : {
             "type" : "string",
-            "description" : "Optional email to filter passkeys",
+            "description" : "Ignored: the options are the same for everyone",
+            "deprecated" : true,
             "examples" : [ "user@example.com" ],
             "maxLength" : 250
           }
@@ -33909,7 +33910,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "22.3.0",
+    "version" : "22.3.1",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {
