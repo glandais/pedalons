@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useControl, useMap } from 'react-map-gl/maplibre'
 import { Marker, type IControl } from 'maplibre-gl'
-import type { GeocodeResultDto } from '@/api/dto'
+import { ErrorCode, type GeocodeResultDto } from '@/api/dto'
 import type { SearchedPlace } from '@/components/map/MapSearchControl'
 import { useMapZones } from '@/components/map/mapZones'
+import { apiErrorCode } from '@/lib/apiError'
 import { onPosition, post, resolvePlace, searchPlaces } from './bridge'
 // The site's search box styles, which this one wears (the package's script stays out: stubs/)
 import '@stadiamaps/maplibre-search-box/dist/maplibre-search-box.css'
@@ -49,6 +50,7 @@ export function BridgeSearchControl({
   // Null: no list on screen. An empty list says « no result ».
   const [results, setResults] = useState<GeocodeResultDto[] | null>(null)
   const [failed, setFailed] = useState(false)
+  const [dailyLimit, setDailyLimit] = useState(false)
   const resolving = useRef<AbortController | null>(null)
   useEffect(() => () => resolving.current?.abort(), [])
 
@@ -73,12 +75,14 @@ export function BridgeSearchControl({
   const handleChange = (value: string) => {
     setQuery(value)
     setFailed(false)
+    setDailyLimit(false)
     if (value.trim().length < MIN_QUERY_LENGTH) setResults(null)
   }
 
   const pick = async (result: GeocodeResultDto) => {
     setQuery('')
     setResults(null)
+    setDailyLimit(false)
     resolving.current?.abort()
     const controller = new AbortController()
     resolving.current = controller
@@ -95,8 +99,10 @@ export function BridgeSearchControl({
       }
       map?.flyTo({ center: [place.lon, place.lat], zoom: PLACE_ZOOM })
       onResultSelected?.({ lng: place.lon, lat: place.lat, label: result.displayName })
-    } catch {
-      if (!controller.signal.aborted) setFailed(true)
+    } catch (error) {
+      if (controller.signal.aborted) return
+      if (apiErrorCode(error) === ErrorCode.GEOCODING_DAILY_LIMIT_REACHED) setDailyLimit(true)
+      else setFailed(true)
     }
   }
 
@@ -113,10 +119,11 @@ export function BridgeSearchControl({
           onChange={(event) => handleChange(event.currentTarget.value)}
         />
       </div>
-      {(results || failed) && (
+      {(results || failed || dailyLimit) && (
         <div className="results">
           <div className="results-list" role="listbox">
             {failed && <div className="result no-result">{t('geocoder.resolveFailed')}</div>}
+            {dailyLimit && <div className="result no-result">{t('map.search.dailyLimit')}</div>}
             {results?.length === 0 && (
               <div className="result no-result">{t('map.search.noResults')}</div>
             )}

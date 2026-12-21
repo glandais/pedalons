@@ -144,6 +144,21 @@ describe('GeocoderAutocomplete', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it('says the daily address budget is spent, keeping the field usable', async () => {
+    state.resolvePlace.mockRejectedValue(
+      new ApiClientError(429, { code: ErrorCode.GEOCODING_DAILY_LIMIT_REACHED })
+    )
+    const onChange = renderField()
+
+    await pick('Annecy, France')
+
+    expect(
+      await screen.findByText(frenchT('errors.api.GEOCODING_DAILY_LIMIT_REACHED'))
+    ).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toBeEnabled()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
   it('says the position could not be found for any other failure', async () => {
     state.resolvePlace.mockRejectedValue(new ApiClientError(404, { code: ErrorCode.NOT_FOUND }))
     renderField()

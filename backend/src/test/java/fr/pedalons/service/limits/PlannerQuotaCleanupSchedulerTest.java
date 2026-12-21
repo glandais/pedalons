@@ -75,8 +75,13 @@ class PlannerQuotaCleanupSchedulerTest extends AbstractBaseTest {
     addForecastCounter(1, today.minusDays(2));
     addForecastCounter(2, today.minusDays(1));
     addForecastCounter(3, today);
+    addGeocodeCounter(1, today.minusDays(2));
+    addGeocodeCounter(2, today.minusDays(1));
+    addGeocodeCounter(3, today);
 
     scheduler.purge();
+
+    assertEquals(List.of(today.minusDays(1), today), geocodeCounterDays());
 
     assertEquals(List.of(today.minusDays(1), today), forecastCounterDays());
     assertEquals(List.of(cutoff, cutoff.plusSeconds(3600)), oldestSaves(2));
@@ -122,6 +127,25 @@ class PlannerQuotaCleanupSchedulerTest extends AbstractBaseTest {
                 .setParameter("userId", user.getId())
                 .setParameter("day", day)
                 .execute());
+  }
+
+  private void addGeocodeCounter(long id, LocalDate day) {
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            em.createNativeStatement(
+                    "insert into geocode_daily_credits (id, user_id, day, credits)"
+                        + " values (:id, :userId, :day, 40)")
+                .setParameter("id", id)
+                .setParameter("userId", user.getId())
+                .setParameter("day", day)
+                .execute());
+  }
+
+  private List<LocalDate> geocodeCounterDays() {
+    return QuarkusTransaction.requiringNew()
+        .call(() ->
+            em.createQuery("select c.day from GeocodeDailyCredit c order by c.day", LocalDate.class)
+                .getResultList());
   }
 
   private List<LocalDate> forecastCounterDays() {

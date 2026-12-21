@@ -1199,7 +1199,11 @@ ways that must not be confused:
   picks one, `GET /api/geocode/place?id=` (24 h cache `geocode-place`) calls
   `/geocoding/v2/place_details?ids=` for that one. Credits (stadiamaps.com/pricing, 2026-10-17): v2
   autocomplete 1 per request, Place Lookup 20 per id — about 24 credits for a typed search and a
-  pick, against about 80 with the v1 autocomplete (20 per request) used until then. A failed place
+  pick, against about 80 with the v1 autocomplete (20 per request) used until then. Each user has a
+  budget of 2,000 credits per UTC day for the two calls together
+  (`pedalons.limits.geocode-daily-credits-per-user`, table `geocode_daily_credits`, ledger `API-313`),
+  cached answers included; once it is spent the place lookup is a 429
+  (`GEOCODING_DAILY_LIMIT_REACHED`) and the search answers an empty list. A failed place
   lookup is a 503 the form shows (search and pick again, or leave the position empty). Nominatim is
   gone with it: no `NOMINATIM_URL`, no `GEOCODE_USER_AGENT`, no usage-policy `User-Agent` to
   maintain (the Open-Meteo client now has a `User-Agent` of its own, `pedalons.weather.user-agent`, which a fork

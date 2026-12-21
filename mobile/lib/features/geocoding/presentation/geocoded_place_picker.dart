@@ -18,12 +18,16 @@ enum GeocodeFailure {
   /// Le relais de géocodage ne répond pas (`GEOCODING_UNAVAILABLE`).
   unavailable,
 
+  /// Le budget d'adresses du jour est épuisé (`GEOCODING_DAILY_LIMIT_REACHED`).
+  dailyLimit,
+
   /// Tout autre échec, ou une réponse sans position.
   failed;
 
   /// Le message à montrer, dans la langue de l'app.
   String get message => switch (this) {
     GeocodeFailure.unavailable => 'geocoder.unavailable'.tr(),
+    GeocodeFailure.dailyLimit => 'geocoder.dailyLimit'.tr(),
     GeocodeFailure.failed => 'geocoder.resolveFailed'.tr(),
   };
 }
@@ -131,11 +135,14 @@ Future<GeocodedPick?> pickGeocodedPlace(
       lat = place.lat;
       lon = place.lon;
     } catch (error, stackTrace) {
-      return GeocodedPlaceFailure(
-        resolveApiError(error, stackTrace).code == 'GEOCODING_UNAVAILABLE'
-            ? GeocodeFailure.unavailable
-            : GeocodeFailure.failed,
-      );
+      return GeocodedPlaceFailure(switch (resolveApiError(
+        error,
+        stackTrace,
+      ).code) {
+        'GEOCODING_UNAVAILABLE' => GeocodeFailure.unavailable,
+        'GEOCODING_DAILY_LIMIT_REACHED' => GeocodeFailure.dailyLimit,
+        _ => GeocodeFailure.failed,
+      });
     } finally {
       onResolvingChange?.call(false);
     }

@@ -43,3 +43,4 @@ ALTER TABLE weather_cells ALTER COLUMN preview_only SET DEFAULT false;
 ALTER TABLE preview_forecast_daily_saves ADD CONSTRAINT fk_preview_forecast_daily_saves_user FOREIGN KEY (user_id) REFERENCES users;
 -- Mirrors V139__unaccent.sql: every text search goes through unaccent (docs/LEDGER_*.md API-313).
 CREATE EXTENSION IF NOT EXISTS unaccent;
+ALTER TABLE geocode_daily_credits ADD CONSTRAINT fk_geocode_daily_credits_user FOREIGN KEY (user_id) REFERENCES users;

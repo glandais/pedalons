@@ -205,6 +205,12 @@ public enum ErrorCode {
    * position of a picked place (GET /api/geocode/place) — HTTP 503.
    */
   GEOCODING_UNAVAILABLE,
+  /**
+   * The caller spent their daily geocoder credit budget (UTC day), whatever the plan, resolving a
+   * picked place (GET /api/geocode/place) — HTTP 429 with a Retry-After up to the next day
+   * (docs/LEDGER_*.md API-313). The search answers an empty list instead.
+   */
+  GEOCODING_DAILY_LIMIT_REACHED,
   INVALID_FORMAT,
   INVALID_TIMEZONE,
   RENTAL_PERIOD_MISSING,

@@ -220,6 +220,20 @@ void main() {
     expect(resolving, <bool>[true, false]);
   });
 
+  testWidgets('GEOCODING_DAILY_LIMIT_REACHED : un échec « limite du jour »', (
+    WidgetTester tester,
+  ) async {
+    final _Places places = _Places()
+      ..resolveError = _apiError(429, 'GEOCODING_DAILY_LIMIT_REACHED');
+    await open(tester, places);
+    await search(tester, 'Perrache');
+    await choose(tester);
+
+    final GeocodedPlaceFailure failure = picks.single! as GeocodedPlaceFailure;
+    expect(failure.reason, GeocodeFailure.dailyLimit);
+    expect(failure.reason.message, contains('Trop de recherches d\'adresse'));
+  });
+
   testWidgets('tout autre échec, ou une réponse sans position : « échec »', (
     WidgetTester tester,
   ) async {

@@ -2786,6 +2786,7 @@
       "TEAM_CREATION_DISABLED": "La création d'équipes est désactivée sur cette plateforme",
       "PLANNER_QUOTA_REACHED": "Les enregistrements de tracés sur la carte de ce mois sont tous utilisés ({limit}). L'import de GPX reste possible.",
       "ROUTING_DAILY_LIMIT_REACHED": "Trop de calculs d'itinéraire aujourd'hui. Réessayez demain.",
+      "GEOCODING_DAILY_LIMIT_REACHED": "Trop de recherches d'adresse aujourd'hui. Réessayez demain.",
       "PREVIEW_FORECAST_DAILY_LIMIT_REACHED": "Trop de traces datées enregistrées aujourd'hui pour en demander la météo. Retirez la date de départ ou réessayez demain.",
       "PREVIEW_UPCOMING_DATED_LIMIT_REACHED": "Vous avez déjà 20 fichiers GPX avec un départ à venir, le maximum. Retirez cette date de départ, ou celle d'un autre fichier, puis réessayez.",
       "TEAM_MEMBER_LIMIT_REACHED": "Équipe complète : {limit} membres, la limite de l'offre Essentielle. Pour aller au-delà, une personne qui administre l'équipe peut nous contacter.",
@@ -2847,6 +2848,7 @@
     "resolving": "Localisation de l'adresse…",
     "resolveFailed": "Impossible d'obtenir la position de cette adresse. Recherchez-la et choisissez-la de nouveau, ou laissez la position vide.",
     "unavailable": "Le service de recherche d'adresse est indisponible. Réessayez dans un instant, ou laissez la position vide.",
+    "dailyLimit": "Trop de recherches d'adresse aujourd'hui. Réessayez demain, ou laissez la position vide.",
     "none": "Aucune localisation",
     "saved": "Localisation enregistrée"
   },

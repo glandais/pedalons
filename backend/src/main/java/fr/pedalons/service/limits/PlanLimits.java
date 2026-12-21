@@ -93,6 +93,11 @@ public class PlanLimits {
     return config.routerDailyPerUser();
   }
 
+  /** Stadia Maps geocoder credits per user and UTC day, whatever the plan. */
+  public int geocodeDailyCreditsPerUser() {
+    return config.geocodeDailyCreditsPerUser();
+  }
+
   /** Saves of a GPX preview asking for new weather cells per user and UTC day, whatever the plan. */
   public int previewForecastDailyPerUser() {
     return config.previewForecastDailyPerUser();

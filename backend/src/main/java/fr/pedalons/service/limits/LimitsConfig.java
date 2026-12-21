@@ -28,6 +28,13 @@ public interface LimitsConfig {
   @WithDefault("50")
   int previewForecastDailyPerUser();
 
+  /**
+   * Stadia Maps geocoder credits one user may spend per UTC day, whatever the plan: a search costs
+   * 1, resolving a picked place 20 ({@link GeocodeQuota}, docs/LEDGER_*.md API-313).
+   */
+  @WithDefault("2000")
+  int geocodeDailyCreditsPerUser();
+
   interface Free {
     /** Members of a free team, pending invitations included. */
     @WithDefault("25")

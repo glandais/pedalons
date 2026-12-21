@@ -2,6 +2,7 @@ package fr.pedalons.api.geocode;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -9,13 +10,24 @@ import static org.mockito.Mockito.when;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.exception.ServiceUnavailableException;
+import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.infrastructure.stadiamaps.GeocodingFeature;
 import fr.pedalons.infrastructure.stadiamaps.GeocodingLookup;
+import fr.pedalons.service.limits.GeocodeQuota;
+import fr.pedalons.service.limits.LimitsClock;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,12 +45,68 @@ import org.junit.jupiter.api.Test;
 @QuarkusTest
 class GeocodeResourceTest extends AbstractResourceTest {
 
+  /** Midday UTC, so that the day of the counters seeded below is the one the clock reads. */
+  private static final Instant NOW = Instant.parse("2026-12-21T12:00:00Z");
+
+  private static final LocalDate TODAY = LocalDate.of(2026, 12, 21);
+  private static final int CAP = 2000;
+
   @InjectMock GeocodingLookup geocodingLookup;
+
+  @Inject LimitsClock clock;
+  @Inject EntityManager em;
 
   @Override
   @BeforeEach
   public void setUp() {
     super.setUp();
+    clock.setForTest(Clock.fixed(NOW, ZoneOffset.UTC));
+  }
+
+  @AfterEach
+  void resetClock() {
+    clock.setForTest(null);
+  }
+
+  /** Puts the user's counter of {@code day} at {@code credits}, without making hundreds of calls. */
+  private void seedCredits(User user, LocalDate day, int credits) {
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            em.createNativeStatement(
+                    "insert into geocode_daily_credits (id, user_id, day, credits)"
+                        + " values (:id, :userId, :day, :credits)")
+                .setParameter("id", System.nanoTime())
+                .setParameter("userId", user.getId())
+                .setParameter("day", day)
+                .setParameter("credits", credits)
+                .execute());
+  }
+
+  private int creditsOf(User user, LocalDate day) {
+    return QuarkusTransaction.requiringNew()
+        .call(() ->
+            em.createQuery(
+                    "select coalesce(sum(c.credits), 0) from GeocodeDailyCredit c"
+                        + " where c.userId = :u and c.day = :d",
+                    Number.class)
+                .setParameter("u", user.getId())
+                .setParameter("d", day)
+                .getSingleResult()
+                .intValue());
+  }
+
+  private io.restassured.response.ValidatableResponse place(String token) {
+    return given()
+        .auth()
+        .oauth2(token)
+        .queryParam("id", "whosonfirst:locality:101750851")
+        .when()
+        .get("/api/geocode/place")
+        .then();
+  }
+
+  private io.restassured.response.ValidatableResponse search(String token, String q) {
+    return given().auth().oauth2(token).queryParam("q", q).when().get("/api/geocode/search").then();
   }
 
   private static GeocodingFeature feature(
@@ -249,5 +317,132 @@ class GeocodeResourceTest extends AbstractResourceTest {
         .statusCode(404);
 
     verifyNoInteractions(geocodingLookup);
+  }
+
+  // ==================== the daily credit budget (API-313) ====================
+
+  @Test
+  void place_countsTwentyCredits_andSearchOne() {
+    when(geocodingLookup.place(anyString(), anyString()))
+        .thenReturn(Optional.of(feature("whosonfirst:locality:1", "Annecy", null, 6.1, 45.9)));
+    when(geocodingLookup.search(anyString(), anyString())).thenReturn(List.of());
+
+    place(getAccessToken(USER1)).statusCode(200);
+    search(getAccessToken(USER1), "annecy-credits").statusCode(200);
+
+    assertEquals(GeocodeQuota.PLACE_COST + GeocodeQuota.SEARCH_COST, creditsOf(user1, TODAY));
+    assertEquals(20, GeocodeQuota.PLACE_COST);
+    assertEquals(1, GeocodeQuota.SEARCH_COST);
+  }
+
+  @Test
+  void place_onceTheBudgetIsSpent_is429_withRetryAfter_andTheLookupIsNotReached() {
+    seedCredits(user1, TODAY, CAP - 19);
+
+    place(getAccessToken(USER1))
+        .statusCode(429)
+        .header("Retry-After", "43200")
+        .body("code", equalTo("GEOCODING_DAILY_LIMIT_REACHED"));
+
+    verifyNoInteractions(geocodingLookup);
+    assertEquals(CAP - 19, creditsOf(user1, TODAY));
+  }
+
+  @Test
+  void place_withExactlyTwentyCreditsLeft_isAdmitted() {
+    when(geocodingLookup.place(anyString(), anyString()))
+        .thenReturn(Optional.of(feature("whosonfirst:locality:1", "Annecy", null, 6.1, 45.9)));
+    seedCredits(user1, TODAY, CAP - 20);
+
+    place(getAccessToken(USER1)).statusCode(200);
+
+    assertEquals(CAP, creditsOf(user1, TODAY));
+  }
+
+  @Test
+  void search_onceTheBudgetIsSpent_answersAnEmptyList_withoutReachingTheLookup() {
+    seedCredits(user1, TODAY, CAP);
+
+    search(getAccessToken(USER1), "chambery-epuise").statusCode(200).body("size()", is(0));
+
+    verifyNoInteractions(geocodingLookup);
+    assertEquals(CAP, creditsOf(user1, TODAY));
+  }
+
+  @Test
+  void placeAndSearch_drawOnTheSameBudget() {
+    when(geocodingLookup.search(anyString(), anyString()))
+        .thenReturn(List.of(feature("whosonfirst:locality:1", "Annecy", null, 6.1, 45.9)));
+    // Room for one search only: the place no longer fits, the next search does not either.
+    seedCredits(user1, TODAY, CAP - 1);
+
+    search(getAccessToken(USER1), "annecy-un").statusCode(200).body("size()", is(1));
+    search(getAccessToken(USER1), "annecy-deux").statusCode(200).body("size()", is(0));
+    place(getAccessToken(USER1)).statusCode(429);
+  }
+
+  @Test
+  void theBudgetIsPerUser() {
+    when(geocodingLookup.place(anyString(), anyString()))
+        .thenReturn(Optional.of(feature("whosonfirst:locality:1", "Annecy", null, 6.1, 45.9)));
+    seedCredits(user1, TODAY, CAP);
+
+    place(getAccessToken(USER1)).statusCode(429);
+    place(getAccessToken(USER2)).statusCode(200);
+  }
+
+  @Test
+  void aPlatformAdmin_isExempt_andNotCounted() {
+    when(geocodingLookup.place(anyString(), anyString()))
+        .thenReturn(Optional.of(feature("whosonfirst:locality:1", "Annecy", null, 6.1, 45.9)));
+    User admin = dataService.createPlatformAdminUser("geocodeadmin@example.com", "Admin");
+    seedCredits(admin, TODAY, CAP);
+
+    place(getAccessToken("geocodeadmin")).statusCode(200);
+
+    assertEquals(CAP, creditsOf(admin, TODAY));
+  }
+
+  @Test
+  void whatCostsNothing_countsNothing() {
+    String token = getAccessToken(USER1);
+    for (String id : List.of("", "annecy", "whosonfirst:locality:1&size=40")) {
+      given()
+          .auth()
+          .oauth2(token)
+          .queryParam("id", id)
+          .when()
+          .get("/api/geocode/place")
+          .then()
+          .statusCode(404);
+    }
+    search(token, "ch").statusCode(200).body("size()", is(0));
+    search(token, "a".repeat(201)).statusCode(200).body("size()", is(0));
+    search(token, "a".repeat(201) + " é").statusCode(200).body("size()", is(0));
+
+    verifyNoInteractions(geocodingLookup);
+    assertEquals(0, creditsOf(user1, TODAY));
+  }
+
+  @Test
+  void aSearchAtTheLengthLimit_isStillAnswered() {
+    when(geocodingLookup.search(anyString(), anyString())).thenReturn(List.of());
+
+    search(getAccessToken(USER1), "a".repeat(200)).statusCode(200).body("size()", is(0));
+
+    assertEquals(GeocodeQuota.SEARCH_COST, creditsOf(user1, TODAY));
+  }
+
+  @Test
+  void theNextUtcDay_startsAfresh() {
+    when(geocodingLookup.place(anyString(), anyString()))
+        .thenReturn(Optional.of(feature("whosonfirst:locality:1", "Annecy", null, 6.1, 45.9)));
+    seedCredits(user1, TODAY, CAP);
+    place(getAccessToken(USER1)).statusCode(429);
+
+    clock.setForTest(Clock.fixed(Instant.parse("2026-12-22T00:01:00Z"), ZoneOffset.UTC));
+
+    place(getAccessToken(USER1)).statusCode(200);
+    assertEquals(20, creditsOf(user1, TODAY.plusDays(1)));
   }
 }

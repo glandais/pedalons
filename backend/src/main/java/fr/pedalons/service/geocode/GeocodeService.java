@@ -7,6 +7,7 @@ import fr.pedalons.dto.geocode.GeocodeResultDto;
 import fr.pedalons.infrastructure.i18n.LanguageResolver;
 import fr.pedalons.infrastructure.stadiamaps.GeocodingFeature;
 import fr.pedalons.infrastructure.stadiamaps.GeocodingLookup;
+import fr.pedalons.service.limits.GeocodeQuota;
 import fr.pedalons.service.security.annotation.Public;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -32,6 +33,10 @@ import org.jspecify.annotations.Nullable;
  * the user picks (20 credits). Never the five suggestions at once — that is 100 credits a
  * keystroke.
  *
+ * <p>Both draw on one daily credit budget per user ({@link GeocodeQuota}, API-313), counted here —
+ * after the free validations, before the cache, so a cached answer counts too — and never inside
+ * the cached lookup, whose computation is shared between concurrent callers.
+ *
  * <p>The credit itself is not this service's job — it is a visible one, rendered next to the results
  * by each client: « Stadia Maps, © OpenStreetMap contributors & others ».
  */
@@ -40,6 +45,9 @@ public class GeocodeService {
 
   /** Longer than any GID we have seen by far; a bound before the pattern even runs. */
   static final int MAX_ID_LENGTH = 200;
+
+  /** A normalised search query longer than this is answered empty, counting and asking nothing. */
+  static final int MAX_QUERY_LENGTH = 200;
 
   /**
    * The shape of a GID — {@code source:layer:id}, e.g. {@code whosonfirst:locality:101750851} or
@@ -52,6 +60,8 @@ public class GeocodeService {
 
   @Inject LanguageResolver languageResolver;
 
+  @Inject GeocodeQuota geocodeQuota;
+
   /**
    * The places matching {@code query}, in the language of the current request.
    *
@@ -62,11 +72,19 @@ public class GeocodeService {
    * so an outage upstream (or a spent quota) must not stop someone from saving the rest of the
    * form. The conversion is here, outside the cache, on purpose: {@link GeocodingLookup#search}
    * throws, so the failure is not stored and the next query reaches the provider again (API-130).
+   *
+   * <p>A query longer than {@value #MAX_QUERY_LENGTH} characters once normalised is an empty list
+   * too, counting nothing. Otherwise the search draws {@value GeocodeQuota#SEARCH_COST} credit on
+   * the daily budget; once it is spent the answer is an empty list, never an error, and the
+   * provider is not reached.
    */
   @Public
   public List<GeocodeResultDto> search(String query) {
     String normalized = GeocodingLookup.normalize(query);
-    if (normalized.length() < 3) {
+    if (normalized.length() < 3 || normalized.length() > MAX_QUERY_LENGTH) {
+      return List.of();
+    }
+    if (!geocodeQuota.tryAdmit(GeocodeQuota.SEARCH_COST)) {
       return List.of();
     }
     List<GeocodingFeature> features;
@@ -87,6 +105,11 @@ public class GeocodeService {
    * Stadia Maps. The answer keeps the id asked for (the provider may answer another GID for the
    * same place) so a client can match it to its suggestion.
    *
+   * <p>Once checked, the call draws {@value GeocodeQuota#PLACE_COST} credits on the daily budget,
+   * refused with a 429 when they are not left.
+   *
+   * @throws fr.pedalons.common.exception.TooManyRequestsException {@code
+   *     GEOCODING_DAILY_LIMIT_REACHED} when the daily budget is spent
    * @throws NotFoundException for a malformed id or a place the provider does not know
    * @throws fr.pedalons.common.exception.ServiceUnavailableException when the provider fails
    */
@@ -95,6 +118,7 @@ public class GeocodeService {
     if (!isValidId(id)) {
       throw new NotFoundException(ErrorCode.NOT_FOUND);
     }
+    geocodeQuota.admitOrThrow(GeocodeQuota.PLACE_COST);
     GeocodingFeature feature =
         geocodingLookup
             .place(id, languageResolver.getLanguage())

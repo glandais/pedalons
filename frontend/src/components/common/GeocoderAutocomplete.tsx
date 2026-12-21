@@ -145,10 +145,13 @@ export function GeocoderAutocomplete({
         })
         .catch((e: unknown) => {
           if (controller.signal.aborted) return
+          const code = e instanceof ApiClientError ? e.error.code : undefined
           setResolveError(
-            e instanceof ApiClientError && e.error.code === ErrorCode.GEOCODING_UNAVAILABLE
+            code === ErrorCode.GEOCODING_UNAVAILABLE
               ? t('errors.api.GEOCODING_UNAVAILABLE')
-              : t('geocoder.resolveFailed')
+              : code === ErrorCode.GEOCODING_DAILY_LIMIT_REACHED
+                ? t('errors.api.GEOCODING_DAILY_LIMIT_REACHED')
+                : t('geocoder.resolveFailed')
           )
         })
         .finally(() => {

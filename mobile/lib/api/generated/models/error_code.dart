@@ -150,6 +150,8 @@ enum ErrorCode {
   routeRetouchEndUnreachable('ROUTE_RETOUCH_END_UNREACHABLE'),
   @JsonValue('GEOCODING_UNAVAILABLE')
   geocodingUnavailable('GEOCODING_UNAVAILABLE'),
+  @JsonValue('GEOCODING_DAILY_LIMIT_REACHED')
+  geocodingDailyLimitReached('GEOCODING_DAILY_LIMIT_REACHED'),
   @JsonValue('INVALID_FORMAT')
   invalidFormat('INVALID_FORMAT'),
   @JsonValue('INVALID_TIMEZONE')

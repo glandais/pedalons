@@ -22,6 +22,7 @@ Chaque règle porte un numéro stable `RG-n`. Un écart connu entre la règle et
 | Météo d'une sortie, d'un voyage ou d'un aperçu | sortie ou voyage : prévision attendue au plus environ 6 min après la publication ; aperçu : planifié à l'enregistrement, récupéré dans la minute | prévision en quelques secondes : planifiée et récupérée dès la publication, et pour les aperçus de qui organise ou administre une équipe Illimitée (RG-46) |
 | Calculs d'itinéraire par personne et par jour | 300 | 300 |
 | Enregistrements d'un aperçu GPX daté qui demandent une nouvelle météo, par personne et par jour | 50 | 50 |
+| Recherches d'adresse, par personne et par jour | 2 000 crédits | 2 000 crédits |
 | Tout le reste : sorties, groupes, voyages, import GPX, publications, annonces, calendrier, notifications, applis, envoi vers les compteurs, webhooks (annonces, commentaires) | ✓ | ✓ |
 
 Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La facturation viendra avec
@@ -37,7 +38,7 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
 - **RG-2 — Les nombres.** Dans `application.properties`, changés par un redéploiement :
   `pedalons.limits.free.member-limit=25`, `pedalons.limits.free.team-planner-monthly=20`,
   `pedalons.limits.free.personal-planner-monthly=10`, `pedalons.limits.router-daily-per-user=300`,
-  `pedalons.limits.preview-forecast-daily-per-user=50`.
+  `pedalons.limits.preview-forecast-daily-per-user=50`, `pedalons.limits.geocode-daily-credits-per-user=2000`.
 - **RG-3 — Qui change l'offre.** L'administration de la plateforme seule, par
   `PATCH /api/admin/teams/{id}/attributes` (`tier`, `tierNote`) : sélecteur dans les paramètres de l'équipe,
   colonne et filtre dans la liste des équipes de l'administration. Un champ omis reste inchangé : un client qui
@@ -203,6 +204,11 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   nouvelles cellules météo (création datée, date posée, tracé remplacé, départ dans les 7 jours), comptés en base ;
   au-delà, `429 PREVIEW_FORECAST_DAILY_LIMIT_REACHED` avec `Retry-After`, et le même enregistrement sans date passe.
   Les cellules des sorties et des voyages sont récupérées avant celles des seuls aperçus (`API-154`).
+- **RG-48 — Recherche d'adresse, toutes offres.** 2 000 crédits par personne et par jour UTC, comptés en base
+  (`geocode_daily_credits`) : 1 par recherche, 20 par position demandée, réponses en cache comprises, soit environ
+  80 recherches suivies d'un choix. Au-delà, la position répond `429 GEOCODING_DAILY_LIMIT_REACHED` avec
+  `Retry-After` et la recherche rend une liste vide. L'administration de la plateforme est exemptée. La barre de
+  recherche des cartes du site, qui interroge Stadia Maps depuis le navigateur, n'est pas comptée (`API-313`).
 
 ---
 
