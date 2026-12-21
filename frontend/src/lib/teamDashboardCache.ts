@@ -26,10 +26,13 @@ export function invalidateTeamDashboard(queryClient: QueryClient, teamSlug: stri
  * (`listMyParticipations`: a ride rescheduled, renamed or cancelled) and the dashboard, which shows
  * drafts, upcoming rides and rides without a route. Without the feed and the calendars, a new ride
  * stayed out of the home page for 3 min and out of the calendar for 5 — the same set
- * `invalidateRegistration` refreshes.
+ * `invalidateRegistration` refreshes. Like there, a list still on its way to a screen not shown yet
+ * is cancelled first: its answer, from before the change, would land as fresh
+ * (docs/LEDGER_*.md WEB-373).
  */
 export function invalidateTeamPublications(queryClient: QueryClient, teamSlug: string): void {
   for (const queryKey of teamPublicationQueryKeys(teamSlug)) {
+    void queryClient.cancelQueries({ queryKey, type: 'inactive' })
     void queryClient.invalidateQueries({ queryKey })
   }
 }

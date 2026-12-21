@@ -142,10 +142,17 @@ bool isGoneOrConflictError(Object error) {
 /// Le serveur a refusé l'écriture d'une sortie parce que sa version a changé
 /// depuis la lecture (409 `RIDE_VERSION_CONFLICT`, ledger `WEB-262`).
 bool isRideVersionConflict(Object error) =>
+    _isConflictWithCode(error, 'RIDE_VERSION_CONFLICT');
+
+/// Le même refus pour un voyage (409 `TRIP_VERSION_CONFLICT`, ledger `MOB-288`).
+bool isTripVersionConflict(Object error) =>
+    _isConflictWithCode(error, 'TRIP_VERSION_CONFLICT');
+
+bool _isConflictWithCode(Object error, String code) =>
     error is DioException &&
     error.response?.statusCode == 409 &&
     error.response?.data is Map &&
-    (error.response!.data as Map)['code'] == 'RIDE_VERSION_CONFLICT';
+    (error.response!.data as Map)['code'] == code;
 
 /// Extracts a user-friendly, localized error message from an exception.
 ///

@@ -1495,6 +1495,9 @@
     },
     "privateTeamBanner": "Ce voyage appartient à une équipe privée : seules ses personnes membres peuvent s'y inscrire et voir qui y participe.",
     "editor": {
+      "conflictTitle": "Le voyage a changé",
+      "conflictMessage": "Quelqu'un d'autre a modifié ce voyage pendant votre saisie. Rien n'a été écrasé. Rechargez le voyage pour repartir de sa version à jour : ce que vous avez saisi sera perdu.",
+      "conflictReload": "Recharger le voyage",
       "createTitle": "Créer un voyage",
       "editTitle": "Modifier le voyage",
       "create": "Créer le voyage",

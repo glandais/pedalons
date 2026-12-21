@@ -246,6 +246,11 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
   String? _error;
 
   TripDto? get _trip => widget.trip;
+
+  /// La version lue à l'ouverture du formulaire, et non celle de `widget.trip` :
+  /// une relecture sous l'écran la remplacerait, et l'écrasement passerait sans
+  /// 409 (docs/LEDGER_*.md MOB-288).
+  int? _loadedVersion;
   String get _teamSlug => widget.team.slug;
   RideEditorRepository get _repo => ref.read(rideEditorRepositoryProvider);
 
@@ -253,6 +258,7 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
   void initState() {
     super.initState();
     final TripDto? trip = _trip;
+    _loadedVersion = trip?.version;
     _initial = trip == null
         ? TripForm.initial(widget.team, firstStageName: _defaultStageName(1))
         : TripForm.fromTrip(trip);
@@ -787,6 +793,33 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
     confirmLabel: 'rides.editor.discardConfirm'.tr(),
   );
 
+  /// Quelqu'un a modifié le voyage pendant la saisie : rien n'est écrasé. On
+  /// propose de recharger le voyage (les saisies d'ici sont alors perdues) ou
+  /// de rester sur le formulaire.
+  Future<void> _offerReloadAfterConflict() async {
+    setState(() => _saving = false);
+    final bool reload = await confirmDestructive(
+      context,
+      title: 'trips.editor.conflictTitle'.tr(),
+      message: 'trips.editor.conflictMessage'.tr(),
+      confirmLabel: 'trips.editor.conflictReload'.tr(),
+    );
+    if (!reload || !mounted) return;
+    final TripDto trip = _trip!;
+    notifyTripChanged(
+      ref,
+      teamSlug: _teamSlug,
+      tripKey: TripKey(teamSlug: _teamSlug, tripSlug: trip.slug),
+    );
+    _saved = true;
+    final GoRouter router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go(Paths.trip(_teamSlug, trip.slug));
+    }
+  }
+
   Future<void> _save(String zone) async {
     if (_saving || _uploading) return;
     FocusScope.of(context).unfocus();
@@ -816,9 +849,16 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
     final TripRepository trips = ref.read(tripRepositoryProvider);
     final TripDto? trip = _trip;
     try {
+      // La version lue à l'ouverture : si quelqu'un a modifié le voyage
+      // depuis, le serveur refuse (409 `TRIP_VERSION_CONFLICT`) plutôt que
+      // d'écraser (docs/LEDGER_*.md MOB-288).
       final TripDto saved = trip == null
           ? await trips.createTrip(_teamSlug, request)
-          : await trips.updateTrip(_teamSlug, trip.slug, request);
+          : await trips.updateTrip(
+              _teamSlug,
+              trip.slug,
+              request.copyWith(expectedVersion: _loadedVersion),
+            );
       if (!mounted) return;
       notifyTripChanged(
         ref,
@@ -854,6 +894,10 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
       }
     } catch (error, stackTrace) {
       if (!mounted) return;
+      if (isTripVersionConflict(error)) {
+        await _offerReloadAfterConflict();
+        return;
+      }
       final IncompatibleVisibility? refusal = incompatibleVisibilityOf(error);
       if (refusal != null &&
           refusal.routes.isNotEmpty &&

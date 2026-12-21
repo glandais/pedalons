@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1058 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **1060 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-288`](ledger/MOB/MOB-288.md) Éditeur de voyage de l'app : un enregistrement périmé écrase celui d'une autre personne — 2026-12-21
 - [x] [`MOB-287`](ledger/MOB/MOB-287.md) Carte d'un voyage dans l'app : toutes les étapes, sans plafond — 2026-12-21
 - [x] [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé — en partie, le reste est ouvert
 - [x] [`MOB-284`](ledger/MOB/MOB-284.md) Le rôle « mono » de l'app ne s'affiche jamais en chasse fixe sous un texte en Inter — 2026-12-20
@@ -274,6 +275,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-373`](ledger/WEB/WEB-373.md) Une liste préchargée peut montrer l'état d'avant une publication ou une annulation — 2026-12-21
 - [x] [`WEB-372`](ledger/WEB/WEB-372.md) « Déjà envoyé » reste périmé sur une sortie et l'accueil après un envoi GPS manuel — 2026-12-21
 - [x] [`WEB-371`](ledger/WEB/WEB-371.md) Météo au départ sur la page d'une sortie en brouillon — 2026-12-20
 - [x] [`WEB-370`](ledger/WEB/WEB-370.md) Centre d'aide : un moteur de recherche dans le navigateur, sans backend — 2026-12-20

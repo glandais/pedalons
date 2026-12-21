@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **153 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **151 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -25,7 +25,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin (S) · *recette*
-- [ ] **P2** [`MOB-288`](ledger/MOB/MOB-288.md) Éditeur de voyage de l'app : un enregistrement périmé écrase celui d'une autre personne (S)
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
 - [ ] **P3** [`MOB-291`](ledger/MOB/MOB-291.md) À décider dans l'app : fuseau d'une équipe, carte d'une position, partage d'un GPX, version de l'API (S) · *decision*
 - [ ] **P3** [`MOB-289`](ledger/MOB/MOB-289.md) Petits défauts de l'app laissés par des entrées livrées (M)
@@ -80,7 +79,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P3** [`WEB-376`](ledger/WEB/WEB-376.md) À décider : « Refaire cette sortie » depuis sa page, et le plancher de navigateurs du site (XS) · *decision*
 - [ ] **P3** [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées (S) · *tests*
 - [ ] **P3** [`WEB-374`](ledger/WEB/WEB-374.md) Petits défauts du site laissés par des entrées livrées (M)
-- [ ] **P3** [`WEB-373`](ledger/WEB/WEB-373.md) Une liste préchargée peut montrer l'état d'avant une publication ou une annulation (XS)
 - [ ] **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px (XS) · *recette*
 - [ ] **P3** [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X » (S) · *decision*
 - [ ] **P3** [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code (M)

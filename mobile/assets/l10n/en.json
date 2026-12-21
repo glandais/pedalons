@@ -1495,6 +1495,9 @@
     },
     "privateTeamBanner": "This trip belongs to a private team: only its members can register and see who takes part.",
     "editor": {
+      "conflictTitle": "The trip has changed",
+      "conflictMessage": "Someone else changed this trip while you were editing. Nothing was overwritten. Reload the trip to start from its current version: what you entered will be lost.",
+      "conflictReload": "Reload the trip",
       "createTitle": "Create a trip",
       "editTitle": "Edit trip",
       "create": "Create trip",

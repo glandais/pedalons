@@ -24,4 +24,26 @@ describe('invalidateTeamPublications (DL17)', () => {
     expect(keys.slice(0, 8).every(invalidated)).toBe(true)
     expect(invalidated(keys[8])).toBe(false)
   })
+
+  it('drops the answer of a list asked before the change, for a screen not shown yet (WEB-373)', async () => {
+    const queryClient = new QueryClient()
+    const queryKey = ['/api/publications', { page: 0, when: 'UPCOMING' }]
+    let answer!: (rides: string[]) => void
+    const prefetch = queryClient.prefetchQuery({
+      queryKey,
+      queryFn: () => new Promise<string[]>((resolve) => (answer = resolve)),
+      staleTime: 60_000,
+    })
+
+    invalidateTeamPublications(queryClient, 'vc')
+    answer(['the ride just cancelled'])
+    await prefetch
+
+    const read = await queryClient.fetchQuery({
+      queryKey,
+      queryFn: async () => [] as string[],
+      staleTime: 60_000,
+    })
+    expect(read).toEqual([])
+  })
 })

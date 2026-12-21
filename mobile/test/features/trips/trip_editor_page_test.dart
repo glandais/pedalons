@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import 'package:pedalons/features/tags/providers/team_tags_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/trips/data/trip_repository.dart';
 import 'package:pedalons/features/trips/presentation/pages/trip_editor_page.dart';
+import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,7 +27,10 @@ import 'trip_fixtures.dart';
 class _StubTrips implements TripRepository {
   _StubTrips(this.trip);
 
-  final TripDto trip;
+  TripDto trip;
+
+  /// Les refus à rendre, un par écriture.
+  final List<Object> failures = <Object>[];
   final List<TripRequest> created = <TripRequest>[];
   final List<TripRequest> updated = <TripRequest>[];
   ContentPermissionsDto? permissions;
@@ -47,6 +52,7 @@ class _StubTrips implements TripRepository {
     TripRequest request,
   ) async {
     updated.add(request);
+    if (failures.isNotEmpty) throw failures.removeAt(0);
     return trip.copyWith(name: request.name);
   }
 
@@ -323,6 +329,66 @@ void main() {
     expect(request.stages.first.dateTime, '2026-08-12T09:00:00');
     expect(request.stages.last.dateTime, '2026-08-13T09:00:00');
     expect(request.dateTime, '2026-08-12T09:00:00');
+    // La version lue à l'ouverture part avec l'écriture (MOB-288).
+    expect(request.expectedVersion, trip.version);
+  });
+
+  testWidgets(
+    'la version envoyée est celle lue à l\'ouverture, même si la fiche est '
+    'rechargée entre-temps (MOB-288)',
+    (WidgetTester tester) async {
+      final TripDto trip = fixtureTrip();
+      final _StubTrips trips = _StubTrips(trip);
+      await open(tester, trips: trips, tripSlug: trip.slug);
+
+      // Quelqu'un d'autre enregistre : la fiche est relue sous le formulaire.
+      trips.trip = trip.copyWith(version: trip.version + 3);
+      ProviderScope.containerOf(
+        tester.element(find.byType(TripEditorPage)),
+      ).invalidate(
+        tripDetailProvider(TripKey(teamSlug: 'n-peloton', tripSlug: trip.slug)),
+      );
+      await settle(tester);
+
+      await tester.enterText(
+        find.byKey(keys.tripEditor.nameField),
+        'Autre nom',
+      );
+      await tester.tap(find.byKey(keys.tripEditor.saveButton));
+      await settle(tester);
+      expect(trips.updated.single.expectedVersion, trip.version);
+    },
+  );
+
+  testWidgets('409 TRIP_VERSION_CONFLICT : rien d\'écrasé, recharger ramène au '
+      'voyage (MOB-288)', (WidgetTester tester) async {
+    final TripDto trip = fixtureTrip();
+    final _StubTrips trips = _StubTrips(trip)
+      ..failures.add(
+        DioException(
+          requestOptions: RequestOptions(path: '/trips'),
+          type: DioExceptionType.badResponse,
+          response: Response<dynamic>(
+            requestOptions: RequestOptions(path: '/trips'),
+            statusCode: 409,
+            data: <String, dynamic>{'code': 'TRIP_VERSION_CONFLICT'},
+          ),
+        ),
+      );
+    await open(tester, trips: trips, tripSlug: trip.slug);
+    await tester.enterText(find.byKey(keys.tripEditor.nameField), 'Autre nom');
+    await tester.tap(find.byKey(keys.tripEditor.saveButton));
+    for (int i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Le voyage a changé'), findsOneWidget);
+
+    await tester.tap(find.text('Recharger le voyage'));
+    for (int i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('voyage ${trip.slug}'), findsOneWidget);
+    expect(trips.updated, hasLength(1));
   });
 
   testWidgets(

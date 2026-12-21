@@ -510,8 +510,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     Long versionBeforeSave = trip.getVersion();
 
     // The caller's copy is stale — someone saved, or the trip was published on schedule, since it
-    // was read. Before anything changes; no expectedVersion, no check (the mobile app, the
-    // imports).
+    // was read. Before anything changes; no expectedVersion, no check (the imports).
     Long expectedVersion = request.expectedVersion();
     if (expectedVersion != null && !expectedVersion.equals(versionBeforeSave)) {
       throw new ConflictException(ErrorCode.TRIP_VERSION_CONFLICT);
