@@ -40,6 +40,7 @@ import fr.pedalons.karoo.ui.components.NavArrow
 import fr.pedalons.karoo.ui.components.ScreenTopBar
 import fr.pedalons.karoo.ui.components.ScreenWithOverlay
 import fr.pedalons.karoo.ui.components.SelectableRow
+import fr.pedalons.karoo.ui.components.SignOutDialog
 import fr.pedalons.karoo.ui.formatDeparture
 
 @Composable
@@ -53,7 +54,18 @@ internal fun HomeScreen(
     onDisconnect: () -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    var confirmSignOut by remember { mutableStateOf(false) }
     val context = LocalContext.current
+
+    if (confirmSignOut) {
+        SignOutDialog(
+            onConfirm = {
+                confirmSignOut = false
+                onDisconnect()
+            },
+            onDismiss = { confirmSignOut = false },
+        )
+    }
 
     ScreenWithOverlay(onBack = onBack) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -81,7 +93,7 @@ internal fun HomeScreen(
                                 text = { Text(stringResource(R.string.disconnect)) },
                                 onClick = {
                                     showMenu = false
-                                    onDisconnect()
+                                    confirmSignOut = true
                                 },
                             )
                         }

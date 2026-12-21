@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1055 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
+Index des **1058 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -274,6 +274,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-372`](ledger/WEB/WEB-372.md) « Déjà envoyé » reste périmé sur une sortie et l'accueil après un envoi GPS manuel — 2026-12-21
 - [x] [`WEB-371`](ledger/WEB/WEB-371.md) Météo au départ sur la page d'une sortie en brouillon — 2026-12-20
 - [x] [`WEB-370`](ledger/WEB/WEB-370.md) Centre d'aide : un moteur de recherche dans le navigateur, sans backend — 2026-12-20
 - [x] [`WEB-369`](ledger/WEB/WEB-369.md) Planificateur : l'appui qui ferme un menu ajoute un point au tracé — 2026-12-19
@@ -619,6 +620,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage — en partie, le reste est ouvert
 - [x] [`API-308`](ledger/API/API-308.md) Enregistrer en JSON une proposition du générateur ou d'une retouche comme parcours — 2026-12-20
 - [x] [`API-307`](ledger/API/API-307.md) OAuth : un client intégré « Pédalons MCP » pour le paquet local, hors table et hors plafond — 2026-12-20
 - [x] [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour — en partie, le reste est ouvert
@@ -1102,6 +1104,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## LEGAL — Politique de confidentialité
 
+- [x] [`LEGAL-33`](ledger/LEGAL/LEGAL-33.md) Politique de confidentialité : une application externe peut se présenter sans être déclarée — 2026-12-21
+- [x] [`LEGAL-32`](ledger/LEGAL/LEGAL-32.md) Politique de confidentialité : les noms des personnes inscrites ne sont plus publics — 2026-12-21
 - [x] [`LEGAL-31`](ledger/LEGAL/LEGAL-31.md) Politique de confidentialité : applications déclarées, scopes, connexion par le domaine principal — 2026-12-14
 - [x] [`LEGAL-29`](ledger/LEGAL/LEGAL-29.md) La politique ne dit plus le point exact d'une annonce visible du rôle Administrateur de l'équipe — 2026-11-14
 - [x] [`LEGAL-28`](ledger/LEGAL/LEGAL-28.md) La politique ne parle pas des applications externes autorisées par OAuth — 2026-12-08

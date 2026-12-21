@@ -80,6 +80,13 @@ class GpsConnectActivityTest : AppTestBase() {
         start()
         waitForText("Sign out")
         click("Sign out")
+        // API-311: asked first, and declining stays on the step.
+        clickInDialog("Stay signed in")
+        waitForNoText("Sign out of this Karoo?")
+        assertFalse(gps.isFinishing)
+
+        click("Sign out")
+        clickInDialog("Sign out")
         assertTrue(gps.isFinishing)
         assertEquals(GpsConnectActivity.RESULT_LOGOUT, result())
         // Clearing the tokens is MainActivity's job on RESULT_LOGOUT.

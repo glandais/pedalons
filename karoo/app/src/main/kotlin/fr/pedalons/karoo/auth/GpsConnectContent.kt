@@ -18,7 +18,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -27,11 +30,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.pedalons.karoo.R
+import fr.pedalons.karoo.ui.components.SignOutDialog
 
 /** The stateless Hammerhead step: waiting text, the fallback QR and the way out. */
 @Composable
 internal fun GpsConnectContent(resumeUrl: String, onLogout: () -> Unit) {
     val qrBitmap = remember(resumeUrl) { generateQrCode(resumeUrl) }
+    var confirmSignOut by remember { mutableStateOf(false) }
+
+    if (confirmSignOut) {
+        SignOutDialog(
+            onConfirm = {
+                confirmSignOut = false
+                onLogout()
+            },
+            onDismiss = { confirmSignOut = false },
+        )
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -89,7 +104,7 @@ internal fun GpsConnectContent(resumeUrl: String, onLogout: () -> Unit) {
             }
 
             OutlinedButton(
-                onClick = onLogout,
+                onClick = { confirmSignOut = true },
                 modifier = Modifier.fillMaxWidth(0.8f),
                 colors =
                     ButtonDefaults.outlinedButtonColors(

@@ -668,6 +668,24 @@ class StartupAndAuthFlowTest : AppTestBase() {
         waitForText(NO_NETWORK)
     }
 
+    /** API-311: signing back in takes a phone, so a slip of the finger must not sign out. */
+    @Test
+    fun disconnect_asksFirst_andKeepsTheSessionWhenDeclined() {
+        signIn()
+        launch()
+        waitForHome()
+
+        clickDescription("Settings")
+        click("Sign out")
+        waitForText("Sign out of this Karoo?")
+        assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
+        clickInDialog("Stay signed in")
+
+        waitForNoText("Sign out of this Karoo?")
+        assertShown("My next rides")
+        assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
+    }
+
     @Test
     fun disconnect_clearsTheTokensAndShowsConnect() {
         signIn()
@@ -677,6 +695,8 @@ class StartupAndAuthFlowTest : AppTestBase() {
 
         clickDescription("Settings")
         click("Sign out")
+        waitForText("Sign out of this Karoo?")
+        clickInDialog("Sign out")
 
         waitForText("Sign in")
         assertNull(runBlocking { auth.getRefreshToken() })

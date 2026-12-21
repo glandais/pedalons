@@ -42,6 +42,9 @@
     <string name="error_network">Network error</string>
     <string name="error_unknown">An error occurred</string>
     <string name="disconnect">Sign out</string>
+    <string name="disconnect_confirm_title">Sign out of this Karoo?</string>
+    <string name="disconnect_confirm_text">You will need your phone to sign in again.</string>
+    <string name="disconnect_keep">Stay signed in</string>
     <string name="settings">Settings</string>
     <string name="close">Close</string>
     <string name="back">Back</string>

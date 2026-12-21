@@ -8,6 +8,9 @@ import android.provider.Settings
 import android.view.KeyEvent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText as withText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -180,6 +183,12 @@ abstract class AppTestBase {
 
     fun click(text: String) {
         compose.onNodeWithText(text).performClick()
+        compose.waitForIdle()
+    }
+
+    /** Clicks [text] in the dialog, when the screen behind it shows the same words. */
+    fun clickInDialog(text: String) {
+        compose.onNode(withText(text) and hasAnyAncestor(isDialog())).performClick()
         compose.waitForIdle()
     }
 

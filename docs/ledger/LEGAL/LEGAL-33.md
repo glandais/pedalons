@@ -1,20 +1,18 @@
 ---
 id: LEGAL-33
 title: "Politique de confidentialité : une application externe peut se présenter sans être déclarée"
-status: open
+status: done
 size: "XS"
-kind: code
-priority: P2
-verified: 2026-12-21
+e2e: none
+recette: none
+done: 2026-12-21
 ---
 
-## Reste à faire
+## Livré
 
-`LEGAL-33` **Politique de confidentialité : une application externe peut se présenter sans être déclarée** — la section 4 de `privacy/privacy-policy.fr.md` (l. 244) et
-de `.en.md` dit qu'une application externe n'est autorisable que « si une personne inscrite sur Pedalons l'a déclarée », et
-que la page d'autorisation montre le nom « enregistré ». Depuis `API-306`, un client MCP distant se présente par l'adresse
-d'un document de métadonnées, sans déclaration, et le connecteur claude.ai s'en sert en production (`MCP-6`) ; le client
-intégré du paquet MCP (`API-307`) n'est pas déclaré non plus. À faire : décrire les deux cas dans les deux langues, et dire
-ce qu'un assistant relié reçoit. Relire aussi la section 4 des conditions d'utilisation, qui parle des applications déclarées.
-
-Relevé le 2026-12-21 en relisant tout le ledger contre le code.
+`LEGAL-33` **Politique de confidentialité : une application externe peut se présenter sans être déclarée** (2026-12-21, sans changement de contrat) — texte seul, en français et en anglais.
+La section 4 de la politique décrit les trois cas de la page d'autorisation : application déclarée par une personne inscrite,
+application qui se décrit dans un document publié sur son site (`API-306`), et « Pédalons MCP » lancé sur son ordinateur
+(`API-307`). Elle dit que l'accord est redemandé à chaque fois pour une application que personne n'a déclarée, et que les
+réponses demandées par un assistant d'IA partent chez son éditeur, noms d'autres membres compris. Les conditions
+d'utilisation restent justes : elles ne parlent que des devoirs de qui déclare une application.

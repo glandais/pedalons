@@ -4,6 +4,7 @@ import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
 import { useAuth } from './useAuth'
 import { AXIOS_INSTANCE } from '@/lib/axiosInstance'
+import { invalidateGpsSyncStatuses } from '@/lib/gpsSyncCache'
 import { ApiClientError } from '@/lib/apiError'
 import { getGetMeQueryKey } from '@/api/endpoints/users/users'
 import {
@@ -184,13 +185,8 @@ export function useGpsConnections() {
     }) => uploadRoute(serviceType, teamSlug, routeSlug),
     onSuccess: (result, { teamSlug }) => {
       notifyUploadResult(result)
-      // The upload is recorded: the team's routes re-read their `gpsSyncStatuses`, so the device
-      // menu says the route is there (docs/LEDGER_*.md WEB-163).
-      const prefix = `/api/teams/${teamSlug}/routes`
-      queryClient.invalidateQueries({
-        predicate: ({ queryKey }) =>
-          typeof queryKey[0] === 'string' && queryKey[0].startsWith(prefix),
-      })
+      // The upload is recorded: every device menu re-reads where the route stands.
+      invalidateGpsSyncStatuses(queryClient, teamSlug)
     },
     onError: notifyUploadFailure,
   })
