@@ -114,6 +114,26 @@ test.describe('the « Sur quelle base » screen', () => {
     expect(after?.nextNumber).toBe(49)
   })
 
+  test('redoes a ride from the menu of its own page (WEB-376)', async ({ page }) => {
+    const { team, organizer } = await ridingTeam('refaire depuis la page')
+    const group = unique('Groupe')
+    const original = await newRide(organizer, team.slug, unique('Sortie à refaire'), {
+      groups: [{ name: group, maxParticipants: 9 }],
+    })
+
+    await signIn(page.context(), organizer)
+    await openRide(page, team.slug, original)
+    const menu = await openActionsMenu(page)
+    await menu.getByRole('menuitem', { name: 'Refaire cette sortie' }).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/equipes/${team.slug}/sorties/nouvelle\\?from=${original.slug}`)
+    )
+    await sheetReady(page)
+    await expect(rideTitle(page)).toHaveValue(original.name)
+    await expect(page.getByTestId('sheet-group-0')).toContainText(group)
+  })
+
   test('finds the base picked again after « Changer de base », the back button or a reload (WEB-270)', async ({
     page,
   }) => {
