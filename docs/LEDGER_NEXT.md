@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 74 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (65) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (65) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -72,7 +72,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
-- [ ] **P3** [`WEB-376`](ledger/WEB/WEB-376.md) « Refaire cette sortie » depuis la page d'une sortie (XS) · *tests*
 - [ ] **P3** [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées (S) · *tests*
 - [ ] **P3** [`WEB-374`](ledger/WEB/WEB-374.md) Petits défauts du site laissés par des entrées livrées (M)
 - [ ] **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px (XS) · *recette*
@@ -107,6 +106,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
+- [ ] **P3** [`API-315`](ledger/API/API-315.md) Planificateur météo : la passe échoue quand des milliers de sorties sont à venir (S)
 - [ ] **P3** [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures (XS) · *recette*
 - [ ] **P3** [`API-313`](ledger/API/API-313.md) Petits défauts du backend laissés par des entrées livrées (M)
 - [ ] **P3** [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage (XS) · *recette*
@@ -409,7 +409,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
-- **P3** [`WEB-376`](ledger/WEB/WEB-376.md) « Refaire cette sortie » depuis la page d'une sortie
 - **P3** [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées
 - **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons
 - **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time)

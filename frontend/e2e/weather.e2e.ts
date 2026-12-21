@@ -823,7 +823,7 @@ test("a stage's view shows the whole weather of its route", async ({ page, conte
   const section = main.getByRole('region', { name: WEATHER_TITLE })
   await expect(section).toBeVisible()
   await expect(section).toContainText('11 °C au départ, ressenti 9 °C')
-  await expect(section).toContainText('Dès 08:00 (km 0), 80 %.')
+  await expect(section).toContainText('Dès le départ (08:00), 80 %.')
   await expect(section).toContainText('Vent dans le dos')
   await expect(section).toContainText('Passages estimés à 20 km/h')
   await expect(section).not.toContainText('vitesse par défaut')
@@ -841,7 +841,7 @@ test("a stage's view shows the whole weather of its route", async ({ page, conte
   await expect(other).toHaveCount(1)
   await expect(other).toContainText('19 °C au départ')
   await expect(other).toContainText('vitesse par défaut')
-  await expect(other).not.toContainText('Dès 08:00')
+  await expect(other).not.toContainText('Dès le départ')
 })
 
 test('a trip of one stage unrolls that stage weather on its own page', async ({
