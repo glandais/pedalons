@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   IconArrowLoopLeft2,
+  IconArrowsExchange,
+  IconArrowsLeftRight,
   IconDotsVertical,
   IconFileImport,
   IconTrash,
@@ -85,6 +87,21 @@ export function PlannerTouchFullscreen({
                 disabled={!planner.canReturnToStart}
               >
                 {t('planner.returnToStart')}
+              </Menu.Item>
+              {/* WEB-350: by the geometry, no request; the warning is the editing's notification */}
+              <Menu.Item
+                leftSection={<IconArrowsExchange size={18} />}
+                onClick={() => void editing.handleReverse()}
+                disabled={!planner.canReverse}
+              >
+                {t('planner.reverse')}
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconArrowsLeftRight size={18} />}
+                onClick={() => void editing.handleOutAndBack()}
+                disabled={!planner.canOutAndBack}
+              >
+                {t('planner.outAndBack')}
               </Menu.Item>
               {menuItems}
               <Menu.Item

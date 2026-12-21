@@ -122,6 +122,13 @@ interface RoutePlannerProps {
   onWaypointOpen?: (key: string) => void
   /** A route point is to be removed (Delete on it): the owner removes it and offers to take it back. */
   onWaypointRemove?: (key: string) => void
+  /**
+   * « Inverser le sens » (WEB-350), with its warning: the owner's `usePlannerEditing.handleReverse`.
+   * Given on a mouse: adds the button to the toolbar.
+   */
+  onReverse?: () => void
+  /** « Aller-retour » (WEB-350), likewise: `usePlannerEditing.handleOutAndBack`. */
+  onOutAndBack?: () => void
 }
 
 // The press is cancelled once the finger moves as far as maplibre needs to start a marker drag
@@ -229,6 +236,8 @@ export function RoutePlanner({
   onWaypointAdd,
   onWaypointOpen,
   onWaypointRemove,
+  onReverse,
+  onOutAndBack,
 }: RoutePlannerProps) {
   const { t } = useTranslation()
   const colorScheme = useResolvedColorScheme()
@@ -255,6 +264,8 @@ export function RoutePlanner({
     clearRoute,
     returnToStart,
     canReturnToStart,
+    canReverse,
+    canOutAndBack,
     waypoints,
     placedWaypoints,
     moveWaypoint,
@@ -2330,6 +2341,10 @@ export function RoutePlanner({
               settings={routeSettings}
               onReturnToStart={returnToStart}
               canReturnToStart={canReturnToStart}
+              onReverse={onReverse}
+              canReverse={canReverse}
+              onOutAndBack={onOutAndBack}
+              canOutAndBack={canOutAndBack}
               onImport={onImport}
               onClear={layout === 'inline' ? clearRoute : undefined}
             />

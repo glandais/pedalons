@@ -186,6 +186,31 @@ export function placeWaypoints(
   }))
 }
 
+/**
+ * The list once the trace was reversed or doubled by an out-and-back (docs/LEDGER_*.md WEB-350)
+ * `route` being the trace before. A point never moves (C3e); only its hint follows, so that
+ * it stays on the same passage: reversed, a point at `d` of a trace of length `L` is at `L − d`,
+ * counted from the other end; after an out-and-back it stays on the way out, at the same absolute
+ * distance (no `total`: rescaled onto the doubled length it would jump onto the way back). A point
+ * off the track keeps its hint. An empty list is returned as it is (by identity: not « touched »).
+ */
+export function waypointsAfterReverse(
+  route: Route,
+  waypoints: PlannerWaypoint[],
+  mode: 'reverse' | 'outAndBack'
+): PlannerWaypoint[] {
+  if (waypoints.length === 0) return waypoints
+  const cum = cumulativeDistances(route.points)
+  const total = cum.length > 0 ? cum[cum.length - 1] : 0
+  return waypoints.map((w) => {
+    const d = locateOnRoute(route, cum, w, w.hint)
+    if (d === null) return w
+    const hint: WaypointHint =
+      mode === 'reverse' ? { distance: Math.max(0, total - d), total } : { distance: d }
+    return { ...w, hint }
+  })
+}
+
 /** A point of a saved route or preview; `total` is the stored length its distance was measured on. */
 export function waypointFromDto(dto: WaypointDto, total?: number): PlannerWaypoint {
   return {

@@ -11,6 +11,7 @@ import {
   toWaypointRequests,
   waypointFromDto,
   waypointFromImport,
+  waypointsAfterReverse,
   type PlannerWaypoint,
 } from './plannerWaypoints'
 
@@ -265,5 +266,39 @@ describe('conversions', () => {
       distance: undefined,
       origin: 'AUTHOR',
     })
+  })
+})
+
+describe('waypointsAfterReverse (WEB-350)', () => {
+  it('counts a point on the track from the other end once reversed', () => {
+    const route = straight()
+    const total = cumulativeDistances(route.points).at(-1)!
+    const w = waypoint({ lng: 5.002 })
+    const d = placeWaypoints(route, [w])[0].distance!
+    const [moved] = waypointsAfterReverse(route, [w], 'reverse')
+    // Never moved, only its hint follows
+    expect([moved.lng, moved.lat]).toEqual([w.lng, w.lat])
+    expect(moved.hint!.total).toBeCloseTo(total, 6)
+    expect(moved.hint!.distance).toBeCloseTo(total - d, 6)
+    const reversed = routeOf(eastward(5, 5.01).reverse())
+    expect(placeWaypoints(reversed, [moved])[0].distance!).toBeCloseTo(total - d, 3)
+  })
+
+  it('keeps a point on the way out of an out-and-back (absolute hint)', () => {
+    const route = straight()
+    const w = waypoint({ lng: 5.002 })
+    const d = placeWaypoints(route, [w])[0].distance!
+    const [kept] = waypointsAfterReverse(route, [w], 'outAndBack')
+    expect(kept.hint).toEqual({ distance: expect.closeTo(d, 6) })
+    // Rescaled onto the doubled length, it would land on the way back; absolute, it stays out
+    expect(placeWaypoints(outAndBack(), [kept])[0].distance!).toBeCloseTo(d, 3)
+  })
+
+  it('leaves a point off the track and an empty list as they are', () => {
+    const route = straight()
+    const far = waypoint({ lat: north(80), hint: { distance: 12 } })
+    expect(waypointsAfterReverse(route, [far], 'reverse')[0]).toBe(far)
+    const empty: PlannerWaypoint[] = []
+    expect(waypointsAfterReverse(route, empty, 'reverse')).toBe(empty)
   })
 })
