@@ -23,6 +23,8 @@ class MapPalette {
     required this.trackMuted,
     required this.trackChanged,
     required this.trackGhost,
+    required this.matchOnFoot,
+    required this.matchWrongWay,
     required this.start,
     required this.end,
     required this.cursor,
@@ -46,6 +48,8 @@ class MapPalette {
     trackMuted: Color(0xFF5C5F66),
     trackChanged: Color(0xFFE64980),
     trackGhost: Color(0xFF3B5BDB),
+    matchOnFoot: Color(0xFF000000),
+    matchWrongWay: Color(0xFF087F5B),
     start: Color(0xFF2B8A3E),
     end: Color(0xFFC92A2A),
     cursor: Color(0xFF1C7ED6),
@@ -94,6 +98,8 @@ class MapPalette {
     trackMuted: Color(0xFFCED4DA),
     trackChanged: Color(0xFFFF6B6B),
     trackGhost: Color(0xFFFFD43B),
+    matchOnFoot: Color(0xFF66D9E8),
+    matchWrongWay: Color(0xFFFCC2D7),
     start: Color(0xFF69DB7C),
     end: Color(0xFFFF8787),
     cursor: Color(0xFF74C0FC),
@@ -143,6 +149,8 @@ class MapPalette {
   final Color trackMuted;
   final Color trackChanged;
   final Color trackGhost;
+  final Color matchOnFoot;
+  final Color matchWrongWay;
   final Color start;
   final Color end;
   final Color cursor;

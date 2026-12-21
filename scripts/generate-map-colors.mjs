@@ -31,6 +31,8 @@ const ROLES = [
   'trackMuted',
   'trackChanged',
   'trackGhost',
+  'matchOnFoot',
+  'matchWrongWay',
   'start',
   'end',
   'cursor',

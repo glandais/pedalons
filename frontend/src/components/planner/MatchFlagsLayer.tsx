@@ -12,9 +12,11 @@ interface MatchFlagsLayerProps {
 
 /**
  * The stretches the engine flagged after « Inverser le sens » or « Aller-retour » (docs/LEDGER_*.md
- * WEB-350), over the trace and under its anchors: each one with its own geometry, in the palette of
- * the basemap (`matchFlagStyle`), on the casing every trace has. Display only; not part of what is
- * saved. Render it inside the map.
+ * WEB-350), over the trace and under its direction arrows and anchors: each one with its own
+ * geometry, in the palette of the basemap (`matchFlagStyle`), on the casing every trace has. Display
+ * only; not part of what is saved. Render it inside the map, always: a layer added to the map late
+ * goes on top of the stack whatever its place in the JSX, so the source and the layers stay mounted,
+ * empty when nothing is flagged, to keep their place under the arrows.
  */
 export function MatchFlagsLayer({ flags }: MatchFlagsLayerProps) {
   const palette = useMapPalette()
@@ -50,7 +52,6 @@ export function MatchFlagsLayer({ flags }: MatchFlagsLayerProps) {
       ] as unknown as FilterSpecification,
     }
   }, [palette])
-  if (data.features.length === 0) return null
   return (
     <Source id="match-flags" type="geojson" data={data}>
       <TraceLayers id="match-flags-line" stroke="trackChanged" color={color} dashed={dashed} />

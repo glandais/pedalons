@@ -73,15 +73,26 @@ describe('MatchFlagsLayer (WEB-350)', () => {
     const paint = trace.paint as Record<string, unknown>
     const colors = (paint['line-color'] as unknown[]).filter((x) => typeof x === 'string')
     const palette = MAP_PALETTE[tone]
-    expect(colors).toContain(palette.roles.end)
+    expect(colors).toContain(palette.roles.matchOnFoot)
+    expect(colors).toContain(palette.roles.matchWrongWay)
     expect(colors).toContain(palette.roles.trackChanged)
     expect(colors).toContain(palette.roles.trackMuted)
     const casing = seen.layers.find((l) => l.id === 'match-flags-line-casing')!
     expect((casing.paint as Record<string, unknown>)['line-color']).toBe(palette.casing)
   })
 
-  it('draws nothing without a stretch', () => {
+  it('stays mounted without a stretch, empty, to keep its place under the arrows', () => {
     render(<MatchFlagsLayer flags={[]} />)
-    expect(seen.sources).toHaveLength(0)
+    expect(seen.sources).toHaveLength(1)
+    expect((seen.sources[0].data as GeoJSON.FeatureCollection).features).toEqual([])
+    expect(seen.layers.map((l) => l.id)).toContain('match-flags-line')
+  })
+
+  it('tells a stretch on foot from one against the traffic by their colour on both tones', () => {
+    for (const tone of ['light', 'dark'] as const) {
+      const { roles } = MAP_PALETTE[tone]
+      expect(roles.matchOnFoot).not.toBe(roles.matchWrongWay)
+      expect(roles.matchOnFoot).not.toBe(roles.end)
+    }
   })
 })
