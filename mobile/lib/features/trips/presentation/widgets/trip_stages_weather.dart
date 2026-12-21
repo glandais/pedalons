@@ -142,7 +142,10 @@ class _StageWeatherRow extends StatelessWidget {
         '${TripStageBar.chipLabel(stage)} · '
         '${formatWeatherTime(weather.leg.startTime, stage.timezone)}';
     final RideWeatherSummaryDto? summary = weather.summary;
-    final bool line = RideWeatherSummaryLine.shows(summary);
+    final bool line = RideWeatherSummaryLine.shows(
+      summary,
+      announcesOpening: true,
+    );
 
     return Semantics(
       button: true,
@@ -178,6 +181,7 @@ class _StageWeatherRow extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 2),
                           child: RideWeatherSummaryLine(
                             summary: summary,
+                            announcesOpening: true,
                             timezone: stage.timezone,
                           ),
                         ),

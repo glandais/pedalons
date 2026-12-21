@@ -12,6 +12,7 @@ import '../../../../keys.dart';
 import '../../data/auth_repository.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/passkey_service.dart';
+import '../widgets/auth_report_problem_button.dart';
 import '../widgets/continue_to_team_site.dart';
 
 enum _Step { loading, activate, activated, continueToSite, emailChanged, error }
@@ -203,26 +204,29 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: switch (_step) {
-              _Step.loading => Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 24),
-                  Text('auth.verifyEmail.verifying'.tr()),
-                ],
-              ),
-              _Step.activate => _buildActivate(context),
-              _Step.activated => _buildActivated(context),
-              _Step.continueToSite => ContinueToTeamSite(
-                title: 'auth.verifyEmail.success'.tr(),
-                continuation: _continueTo!,
-                uri: _continueUri!,
-                onStay: () => goAfterSignIn(ref),
-              ),
-              _Step.emailChanged => _buildEmailChanged(context),
-              _Step.error => _buildError(context),
-            },
+            child: WithAuthReportProblem(
+              buttonKey: keys.login.verifyReportProblemButton,
+              child: switch (_step) {
+                _Step.loading => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 24),
+                    Text('auth.verifyEmail.verifying'.tr()),
+                  ],
+                ),
+                _Step.activate => _buildActivate(context),
+                _Step.activated => _buildActivated(context),
+                _Step.continueToSite => ContinueToTeamSite(
+                  title: 'auth.verifyEmail.success'.tr(),
+                  continuation: _continueTo!,
+                  uri: _continueUri!,
+                  onStay: () => goAfterSignIn(ref),
+                ),
+                _Step.emailChanged => _buildEmailChanged(context),
+                _Step.error => _buildError(context),
+              },
+            ),
           ),
         ),
       ),

@@ -145,14 +145,27 @@ void main() {
       }
     }
 
-    Future<void> pump(WidgetTester tester, {required TripDto trip}) async {
+    Future<void> pump(
+      WidgetTester tester, {
+      required TripDto trip,
+      bool openedFromOrigin = false,
+    }) async {
       tester.view.physicalSize = const Size(1200, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
       final GoRouter router = GoRouter(
-        initialLocation: '/',
+        initialLocation: openedFromOrigin ? '/origine' : '/',
         routes: <RouteBase>[
+          GoRoute(
+            path: '/origine',
+            builder: (BuildContext context, GoRouterState _) => Scaffold(
+              body: TextButton(
+                onPressed: () => context.push('/'),
+                child: const Text('ouvrir le voyage'),
+              ),
+            ),
+          ),
           GoRoute(
             path: '/',
             builder: (BuildContext _, GoRouterState _) => Consumer(
@@ -184,6 +197,10 @@ void main() {
           ),
         ),
       );
+      if (openedFromOrigin) {
+        await tester.tap(find.text('ouvrir le voyage'));
+        await settle(tester);
+      }
       await tester.tap(find.text('ouvrir'));
       await settle(tester);
     }
@@ -275,6 +292,21 @@ void main() {
       expect(trips.deleted, <String>['n-peloton/gtmc-bromance']);
       // Rien dessous : retour à l'Agenda de l'équipe.
       expect(find.text('agenda de l\'équipe'), findsOneWidget);
+    });
+
+    testWidgets('supprimé depuis un écran, on revient à cet écran (MOB-203)', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, trip: _trip(), openedFromOrigin: true);
+
+      await tester.tap(find.byKey(keys.tripManage.delete));
+      await settle(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+
+      expect(trips.deleted, <String>['n-peloton/gtmc-bromance']);
+      expect(find.text('ouvrir le voyage'), findsOneWidget);
+      expect(find.text('agenda de l\'équipe'), findsNothing);
     });
 
     testWidgets(

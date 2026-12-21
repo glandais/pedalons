@@ -266,31 +266,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Request OTP code
-  Future<MessageResponse> requestOtp(String email) async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final response = await _repository.requestOtp(email);
-      state = state.copyWith(isLoading: false);
-      return response;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: getErrorMessage(e));
-      rethrow;
-    }
-  }
-
-  /// Verify OTP code
-  Future<void> verifyOtp(String email, String code) async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final response = await _repository.verifyOtp(email, code);
-      await _handleAuthSuccess(response);
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: getErrorMessage(e));
-      rethrow;
-    }
-  }
-
   /// Authenticate with passkey
   Future<void> authenticateWithPasskey(Map<String, dynamic> credential) async {
     state = state.copyWith(isLoading: true, error: null);

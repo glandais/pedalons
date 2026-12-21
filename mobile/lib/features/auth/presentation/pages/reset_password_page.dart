@@ -10,6 +10,7 @@ import '../../../../config/router.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../keys.dart';
 import '../../providers/auth_provider.dart';
+import '../widgets/auth_report_problem_button.dart';
 import '../widgets/continue_to_team_site.dart';
 
 class ResetPasswordPage extends ConsumerStatefulWidget {
@@ -109,16 +110,19 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
-              child: _continueUri != null
-                  ? ContinueToTeamSite(
-                      title: 'auth.continueToSite.passwordChanged'.tr(),
-                      continuation: _continueTo!,
-                      uri: _continueUri!,
-                      onStay: () => goAfterSignIn(ref),
-                    )
-                  : widget.token.isEmpty || _tokenInvalid
-                  ? _buildErrorState(theme)
-                  : _buildForm(theme),
+              child: WithAuthReportProblem(
+                buttonKey: keys.login.resetReportProblemButton,
+                child: _continueUri != null
+                    ? ContinueToTeamSite(
+                        title: 'auth.continueToSite.passwordChanged'.tr(),
+                        continuation: _continueTo!,
+                        uri: _continueUri!,
+                        onStay: () => goAfterSignIn(ref),
+                      )
+                    : widget.token.isEmpty || _tokenInvalid
+                    ? _buildErrorState(theme)
+                    : _buildForm(theme),
+              ),
             ),
           ),
         ),

@@ -7,6 +7,7 @@ import '../../../../config/paths.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../keys.dart';
 import '../../providers/auth_provider.dart';
+import '../widgets/auth_report_problem_button.dart';
 
 class ForgotPasswordPage extends ConsumerStatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -67,7 +68,10 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
-              child: _sent ? _buildSentState(theme) : _buildForm(theme),
+              child: WithAuthReportProblem(
+                buttonKey: keys.login.forgotReportProblemButton,
+                child: _sent ? _buildSentState(theme) : _buildForm(theme),
+              ),
             ),
           ),
         ),

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/api/pedalons_api_client.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
@@ -23,6 +24,7 @@ import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/presentation/pages/ride_detail_page.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_group_card.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
+import 'package:pedalons/features/rides/providers/departure_weather_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
@@ -237,6 +239,35 @@ class _StubTeamRepository implements TeamRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// `GET …/weather/departure`, noté.
+class _FakeWeatherClient implements WeatherClient {
+  _FakeWeatherClient(this.status);
+
+  final String status;
+  final List<({String teamSlug, String at, double lat, double lon})> calls =
+      <({String teamSlug, String at, double lat, double lon})>[];
+
+  @override
+  Future<PointWeatherDto> getDepartureWeather({
+    required String teamSlug,
+    required String at,
+    required double lat,
+    required double lon,
+  }) async {
+    calls.add((teamSlug: teamSlug, at: at, lat: lat, lon: lon));
+    return PointWeatherDto(
+      departure: DepartureWeatherDto(
+        status: status,
+        conditions: status == 'OK' ? fixtureConditions() : null,
+      ),
+      attribution: const WeatherAttributionDto(
+        name: 'Open-Meteo.com',
+        url: 'https://open-meteo.com/',
+      ),
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -259,6 +290,7 @@ void main() {
     List<RouteDetailDto> routes = const <RouteDetailDto>[],
     DateTime? now,
     bool showAll = true,
+    WeatherClient? weatherClient,
   }) {
     return ProviderScope(
       // Pas de nouvel essai : une erreur se lit tout de suite, comme avec la
@@ -279,6 +311,13 @@ void main() {
         // Les tracés d'une sortie qui a un parcours : aucun appel réseau.
         routeRepositoryProvider.overrideWithValue(_StubRoutes(routes)),
         commentRepositoryProvider.overrideWithValue(_StubComments()),
+        if (weatherClient != null)
+          weatherClientProvider.overrideWithValue(weatherClient),
+        departureWeatherRereadDelaysProvider.overrideWithValue(const <Duration>[
+          Duration(milliseconds: 1),
+          Duration(milliseconds: 1),
+          Duration(milliseconds: 1),
+        ]),
       ],
       child: MaterialApp(
         theme: PedalonsTheme.build(brightness ?? Brightness.light),
@@ -305,6 +344,7 @@ void main() {
     List<RouteDetailDto> routes = const <RouteDetailDto>[],
     DateTime? now,
     double? height,
+    WeatherClient? weatherClient,
   }) async {
     // Une page assez haute pour que ce qui est sous le pli soit construit :
     // un `CustomScrollView` ne livre pas aux `find` ce qu'il n'affiche pas.
@@ -322,6 +362,7 @@ void main() {
         role: role,
         routes: routes,
         now: now,
+        weatherClient: weatherClient,
       ),
     );
     // Trois paliers asynchrones s'enchaînent : le chargement des traductions,
@@ -1529,6 +1570,159 @@ void main() {
         isTrue,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    // MOB-286 : un brouillon n'a pas de météo de sortie (`OUT_OF_RANGE`) ; sa
+    // page montre la prévision au départ, à qui peut le modifier.
+    group('la météo au départ d\'un brouillon (MOB-286)', () {
+      final RideDto draft = fixtureRide(status: 'DRAFT').copyWith(
+        startPlace: const PlaceDetailDto(
+          id: 'p1',
+          name: 'Place Stan',
+          startPlace: true,
+          endPlace: false,
+          geometry: GeoJsonPoint(
+            type: GeoJsonPointTypeType.point,
+            coordinates: <double>[6.18, 48.69],
+          ),
+        ),
+      );
+
+      Future<_FakeWeatherClient> openDraft(
+        WidgetTester tester, {
+        bool canEdit = true,
+        RideDto? ride,
+        String status = 'OK',
+      }) async {
+        final _FakeWeatherClient client = _FakeWeatherClient(status);
+        final RideDto r = ride ?? draft;
+        await open(
+          tester,
+          r,
+          height: 4000,
+          weatherClient: client,
+          repository: _StubRideRepository(r)
+            ..permissions = permissionsFor(
+              member: true,
+              role: canEdit ? 'ORGANIZER' : 'MEMBER',
+            ),
+        );
+        await tester.pump();
+        await tester.pump();
+        return client;
+      }
+
+      testWidgets('au lieu de départ, à l\'heure de la sortie', (
+        WidgetTester tester,
+      ) async {
+        final _FakeWeatherClient client = await openDraft(tester);
+
+        expect(find.byKey(keys.ride.draftWeather), findsOneWidget);
+        expect(find.byKey(keys.ride.draftWeatherHint), findsOneWidget);
+        expect(
+          find.byKey(keys.rideGroup.departureWeatherTitle),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Météo au départ'), findsWidgets);
+        expect(client.calls, hasLength(1));
+        expect(client.calls.single.teamSlug, 'n-peloton');
+        expect(client.calls.single.lat, 48.69);
+        expect(client.calls.single.lon, 6.18);
+        expect(client.calls.single.at, '2099-07-29T19:30:00Z');
+      });
+
+      testWidgets(
+        'sans lieu de départ : le début du parcours du premier groupe',
+        (WidgetTester tester) async {
+          final RideDto ride = fixtureRide(
+            status: 'DRAFT',
+            groups: <RideGroupDto>[fixtureGroup(routeSlug: 'col-de-la-croix')],
+          );
+          final _FakeWeatherClient client = _FakeWeatherClient('OK');
+          await open(
+            tester,
+            ride,
+            height: 4000,
+            weatherClient: client,
+            routes: <RouteDetailDto>[
+              fixtureRouteDetail().copyWith(
+                start: const GeoJsonPoint(
+                  type: GeoJsonPointTypeType.point,
+                  coordinates: <double>[5.5, 45.5],
+                ),
+              ),
+            ],
+            repository: _StubRideRepository(ride)
+              ..permissions = permissionsFor(member: true, role: 'ORGANIZER'),
+          );
+          await tester.pump();
+          await tester.pump();
+
+          expect(client.calls, hasLength(1));
+          expect(client.calls.single.lat, 45.5);
+          expect(client.calls.single.lon, 5.5);
+          expect(find.byKey(keys.ride.draftWeatherHint), findsOneWidget);
+          expect(find.textContaining('Col de la Croix'), findsWidgets);
+        },
+      );
+
+      testWidgets('sans droit de modification, rien n\'est demandé', (
+        WidgetTester tester,
+      ) async {
+        final _FakeWeatherClient client = await openDraft(
+          tester,
+          canEdit: false,
+        );
+
+        expect(find.byKey(keys.ride.draftWeather), findsNothing);
+        expect(client.calls, isEmpty);
+      });
+
+      testWidgets('une sortie publiée n\'a pas ce bloc', (
+        WidgetTester tester,
+      ) async {
+        final _FakeWeatherClient client = await openDraft(
+          tester,
+          ride: fixtureRide(),
+        );
+
+        expect(find.byKey(keys.ride.draftWeather), findsNothing);
+        expect(client.calls, isEmpty);
+      });
+
+      testWidgets('sans lieu de départ ni parcours, rien', (
+        WidgetTester tester,
+      ) async {
+        final _FakeWeatherClient client = await openDraft(
+          tester,
+          ride: fixtureRide(status: 'DRAFT'),
+        );
+
+        expect(find.byKey(keys.ride.draftWeather), findsNothing);
+        expect(client.calls, isEmpty);
+      });
+
+      testWidgets('UNAVAILABLE : « Réessayer » relit', (
+        WidgetTester tester,
+      ) async {
+        final _FakeWeatherClient client = await openDraft(
+          tester,
+          status: 'UNAVAILABLE',
+        );
+
+        // Trois relectures espacées, puis « indisponible ».
+        expect(client.calls, hasLength(4));
+        expect(find.byKey(keys.ride.weatherUnavailable), findsOneWidget);
+        await tester.tap(find.byKey(keys.ride.weatherRetryButton));
+        await tester.pump();
+        // Le geste se voit : l'attente reprend pendant les relectures.
+        expect(find.byKey(keys.ride.draftWeatherPending), findsOneWidget);
+        for (int i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+        }
+        expect(client.calls, hasLength(8));
+        expect(find.byKey(keys.ride.weatherUnavailable), findsOneWidget);
+      });
     });
 
     testWidgets('UNAVAILABLE propose de réessayer, et réessaie', (

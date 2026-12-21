@@ -48,6 +48,7 @@ import '../../domain/ride_form.dart' show practiceOf;
 import '../../domain/ride_group_action.dart';
 import '../../domain/ride_route_pending.dart';
 import '../../domain/solo_group.dart';
+import '../../providers/departure_weather_provider.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
 import '../../providers/ride_registration_controller.dart';
@@ -64,6 +65,7 @@ import '../widgets/ride_groups_section.dart';
 import '../widgets/ride_manage_menu.dart';
 import '../widgets/ride_registration_control.dart';
 import '../widgets/ride_route_section.dart';
+import '../widgets/draft_ride_weather.dart';
 import '../widgets/ride_weather_widgets.dart';
 import '../widgets/weather_section.dart';
 
@@ -579,6 +581,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       onRefresh: () async {
         ref.invalidate(rideDetailProvider(rideKey));
         ref.invalidate(rideWeatherProvider(rideKey));
+        ref.invalidate(departureWeatherProvider);
         // La feuille des personnes inscrites relit sa liste à sa prochaine
         // ouverture.
         ref.invalidate(participantListProvider);
@@ -847,7 +850,9 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           padding: block(top: PdlSpacing.chipGap),
         ),
       ),
-      if (weatherState != null)
+      if (DraftRideWeather.shows(ride))
+        SliverToBoxAdapter(child: DraftRideWeather(ride: ride))
+      else if (weatherState != null)
         SliverToBoxAdapter(
           child: KeyedSubtree(
             key: _weatherAnchor,
@@ -1105,7 +1110,9 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           onOpen: _openClimbOfGroup,
         ),
       ),
-      if (weatherState != null)
+      if (DraftRideWeather.shows(ride))
+        SliverToBoxAdapter(child: DraftRideWeather(ride: ride))
+      else if (weatherState != null)
         SliverToBoxAdapter(
           child: KeyedSubtree(
             key: _weatherAnchor,
@@ -1297,8 +1304,11 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           padding: block(top: PdlSpacing.chipGap),
         ),
       ),
-      // Repliée, comme sur la sortie solo : les commentaires la suivent.
-      if (weatherState != null)
+      // Celle d'une sortie publiée, repliée comme sur la sortie solo : les
+      // commentaires la suivent.
+      if (DraftRideWeather.shows(ride))
+        SliverToBoxAdapter(child: DraftRideWeather(ride: ride))
+      else if (weatherState != null)
         SliverToBoxAdapter(
           child: KeyedSubtree(
             key: _weatherAnchor,

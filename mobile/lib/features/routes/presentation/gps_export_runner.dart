@@ -12,6 +12,7 @@ import '../../../core/utils/share_link.dart';
 import '../../../keys.dart';
 import '../../auth/domain/auth_state.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../profile/providers/gps_connect_origin_provider.dart';
 import 'gps_sheet.dart';
 import 'route_export.dart';
 
@@ -170,7 +171,14 @@ mixin GpsExportRunner<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         // Pas `context.push` : les fiches (sortie, parcours, étape…) sont
         // plein écran, et y pousser une page de l'onglet Profil laissait un
         // écran vide (docs/LEDGER_*.md MOB-138, même cause que MOB-46).
-        pushLocation(context, Paths.profileDevices());
+        // Depuis une fiche plein écran, la page des appareils ouvre l'onglet
+        // Profil : son retour ramène à la fiche (ledger `MOB-203`).
+        pushLocation(
+          context,
+          Paths.profileDevices(),
+          onLeaving: (String left) =>
+              ref.read(gpsConnectOriginProvider.notifier).opening(left),
+        );
       case GpsDeliverFile(
         :final AssetDto asset,
         :final AssetDestination destination,

@@ -31,10 +31,14 @@ final availableGpsProvider = FutureProvider<List<GpsServiceType>>((ref) async {
 /// ajoutera — chacun avec son logo embarqué ([gpsServiceLogoAsset]). Les
 /// appareils appairés par code sont dans `PairedDevicesCard`.
 class GpsServicesCard extends ConsumerStatefulWidget {
-  const GpsServicesCard({super.key, this.returnError});
+  const GpsServicesCard({super.key, this.returnError, this.onAuthorizing});
 
   /// Pourquoi l'autorisation dont on revient n'a pas abouti, `null` sinon.
   final String? returnError;
+
+  /// Appelé juste avant d'ouvrir l'autorisation d'un service dans le
+  /// navigateur : son retour rouvrira une page neuve.
+  final VoidCallback? onAuthorizing;
 
   @override
   ConsumerState<GpsServicesCard> createState() => _GpsServicesCardState();
@@ -97,6 +101,7 @@ class _GpsServicesCardState extends ConsumerState<GpsServicesCard> {
       // L'autorisation se donne chez le fournisseur, dans son navigateur : la
       // rejouer dans une webvue embarquée est ce que les fournisseurs OAuth
       // refusent, et ce que les magasins d'applications sanctionnent.
+      widget.onAuthorizing?.call();
       await openLink(context, url);
       if (mounted) setState(() => _busy = null);
     } catch (error, stackTrace) {

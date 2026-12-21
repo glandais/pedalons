@@ -92,9 +92,13 @@ class ProfileSubpage extends StatelessWidget {
     this.intro,
     this.onRefresh,
     this.actions = const <Widget>[],
+    this.onBack,
   });
 
   final String title;
+
+  /// Le retour, quand il ne ramène pas au Profil (ledger `MOB-203`).
+  final VoidCallback? onBack;
 
   /// Une phrase sous la barre, avant la première section : ce que la page
   /// règle, quand le titre ne suffit pas à le dire.
@@ -111,7 +115,7 @@ class ProfileSubpage extends StatelessWidget {
       child: PdlScreenScaffold(
         appBar: PdlAppBar(
           title: title,
-          onBack: () => leaveProfileSubpage(context),
+          onBack: onBack ?? () => leaveProfileSubpage(context),
           backSemanticLabel: 'profile.backToProfile'.tr(),
           backKey: keys.profile.backButton,
           actions: actions,

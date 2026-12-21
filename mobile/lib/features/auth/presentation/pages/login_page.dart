@@ -13,9 +13,9 @@ import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../keys.dart';
-import '../../../feedback/presentation/feedback_sheet.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/passkey_service.dart';
+import '../widgets/auth_report_problem_button.dart';
 
 enum _Mode { login, register }
 
@@ -231,12 +231,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   // signalement part alors réduit, sans jeton
                   // (docs/LEDGER_*.md ISSUE-11) — le pendant du pied de page
                   // du site.
-                  TextButton.icon(
-                    key: keys.login.reportProblemButton,
-                    onPressed: () => showFeedbackSheet(context),
-                    icon: const Icon(PdlIcons.bug),
-                    label: Text('feedback.reportProblem'.tr()),
-                  ),
+                  AuthReportProblemButton(key: keys.login.reportProblemButton),
+                  // En connexion, la politique de confidentialité (et le
+                  // réglage des rapports automatiques qu'elle porte en tête)
+                  // n'était atteignable que par « Créer un compte » (ledger
+                  // `ISSUE-11`) ; en inscription, la case des conditions a
+                  // déjà son lien.
+                  if (_mode == _Mode.login)
+                    TextButton(
+                      key: keys.login.loginPrivacyLink,
+                      onPressed: () => context.push(Paths.privacy()),
+                      child: Text('profile.privacy'.tr()),
+                    ),
                 ],
               ),
             ),

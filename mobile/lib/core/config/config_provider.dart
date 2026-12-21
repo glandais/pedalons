@@ -298,11 +298,6 @@ final defaultCenterProvider = Provider<AsyncValue<MapCenterDto>>(
       ref.watch(appConfigProvider).whenData((ConfigDto c) => c.defaultCenter),
 );
 
-/// L'équipe à laquelle le domaine est épinglé, quand il l'est.
-final pinnedTeamSlugProvider = Provider<String?>(
-  (Ref ref) => ref.watch(appConfigProvider).value?.pinnedTeamSlug,
-);
-
 /// Vrai quand cette version du client est plus ancienne que le plancher servi.
 ///
 /// Alimente un bandeau d'avertissement persistant. `null` tant que la

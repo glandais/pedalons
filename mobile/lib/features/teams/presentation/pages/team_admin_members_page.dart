@@ -196,10 +196,26 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
   void initState() {
     super.initState();
     if (widget.openInvite) {
-      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-        if (mounted && _canInvite) _openInvite();
-      });
+      // Après la lecture des invitations en attente : le serveur les compte
+      // parmi les places, et sans elles une équipe qui n'a plus de place
+      // verrait la feuille s'ouvrir quand même (ledger `MOB-289`).
+      ref.listenManual(teamInvitationsProvider(_slug), (
+        AsyncValue<List<TeamInvitationDto>>? _,
+        AsyncValue<List<TeamInvitationDto>> next,
+      ) {
+        _openInviteOnce(next);
+      }, fireImmediately: true);
     }
+  }
+
+  bool _inviteRequestHandled = false;
+
+  void _openInviteOnce(AsyncValue<List<TeamInvitationDto>> invitations) {
+    if (_inviteRequestHandled || invitations.isLoading) return;
+    _inviteRequestHandled = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted && _canInvite) _openInvite();
+    });
   }
 
   void _setFilters(MemberFilters next) {

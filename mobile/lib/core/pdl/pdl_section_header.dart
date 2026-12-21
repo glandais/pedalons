@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/pdl_tokens.dart';
 import '../theme/pdl_typography.dart';
 
 /// A13 — Titre de section, compteur, action.
@@ -22,6 +23,7 @@ class PdlSectionHeader extends StatelessWidget {
     this.padding = const EdgeInsets.only(bottom: 8),
     this.countAtEnd = false,
     this.subsection = false,
+    this.onTap,
   });
 
   final String title;
@@ -39,6 +41,11 @@ class PdlSectionHeader extends StatelessWidget {
   /// Sous-titre de section : `cardTitle` au lieu de `sectionTitle`.
   final bool subsection;
 
+  /// Toucher le titre fait la même chose que l'action : quand celle-ci mène à
+  /// la liste que le titre nomme (« Mes fichiers GPX » · « Voir tout »), le
+  /// titre est une cible de 44 px lui aussi (ledger `MOB-289`).
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final PdlTypography t = context.pdlText;
@@ -51,24 +58,7 @@ class PdlSectionHeader extends StatelessWidget {
           // Titre et compteur prennent toute la place que l'action laisse. Un
           // `Flexible` à côté d'un `Spacer` lui en cédait la moitié, et tronquait
           // « Vos prochaines sorties » sur l'écran le plus large.
-          Expanded(
-            child: Row(
-              children: <Widget>[
-                Flexible(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: subsection ? t.cardTitle : t.sectionTitle,
-                  ),
-                ),
-                if (count != null && !countAtEnd) ...<Widget>[
-                  const SizedBox(width: 8),
-                  Text(count!, style: t.count),
-                ],
-              ],
-            ),
-          ),
+          Expanded(child: _titleRow(t)),
           if (count != null && countAtEnd) ...<Widget>[
             const SizedBox(width: 8),
             Text(count!, style: t.xs),
@@ -77,6 +67,37 @@ class PdlSectionHeader extends StatelessWidget {
             const SizedBox(width: 8),
           ?action,
         ],
+      ),
+    );
+  }
+
+  Widget _titleRow(PdlTypography t) {
+    final Widget row = Row(
+      children: <Widget>[
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: subsection ? t.cardTitle : t.sectionTitle,
+          ),
+        ),
+        if (count != null && !countAtEnd) ...<Widget>[
+          const SizedBox(width: 8),
+          Text(count!, style: t.count),
+        ],
+      ],
+    );
+    final VoidCallback? onTap = this.onTap;
+    if (onTap == null) return row;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: PdlMetrics.tapTarget),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: row),
+        ),
       ),
     );
   }

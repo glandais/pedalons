@@ -22,10 +22,20 @@ import '../../config/router.dart';
 ///
 /// Partout ailleurs — depuis une page du shell, ou vers une page plein écran
 /// — c'est un `push` ordinaire, qui garde le retour vers la page quittée.
-void pushLocation(BuildContext context, String location, {Object? extra}) {
+///
+/// [onLeaving], dans le seul cas du détail quitté, reçoit l'adresse de la page
+/// plein écran avant l'ouverture : l'appelant qui veut y ramener la personne
+/// (ledger `MOB-203`) la retient.
+void pushLocation(
+  BuildContext context,
+  String location, {
+  Object? extra,
+  void Function(String leftLocation)? onLeaving,
+}) {
   final GoRouter router = GoRouter.of(context);
   if (_endsInShell(router.configuration.findMatch(Uri.parse(location))) &&
       !_endsInShell(_shownStack(router))) {
+    onLeaving?.call(_shownStack(router).uri.toString());
     openWithHierarchy(router, location);
     return;
   }

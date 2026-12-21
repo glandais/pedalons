@@ -1867,6 +1867,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 PathVariants.profileDevices(),
                 (ctx, st) => ProfileDevicesPage(
                   gpsError: st.uri.queryParameters['gps_error'],
+                  fromAuthorization:
+                      st.uri.queryParameters.containsKey('gps_connected') ||
+                      st.uri.queryParameters.containsKey('gps_error'),
                 ),
               ),
               ..._perLocale(

@@ -30,7 +30,8 @@ import '../../domain/ride_weather_display.dart';
 /// puis la pluie : l'alerte « Pluie 60 % vers 11:00 » en ton d'alerte quand il
 /// y en a une, sinon la plus forte probabilité. Ni ciel en toutes lettres ni
 /// badge Face / Dos. Pour `STALE`, la marque « Prévision ancienne » (comme le
-/// web) ; pour `NOT_YET_AVAILABLE`, la date d'ouverture de la prévision. Rien
+/// web) ; pour `NOT_YET_AVAILABLE`, la date d'ouverture de la prévision, sur
+/// les pages de détail seulement ([announcesOpening], ledger `MOB-52`). Rien
 /// pour un statut inconnu, une sortie terminée ou annulée.
 ///
 /// Aucune requête : la ligne de liste porte tout (0 ou 1 requête par page
@@ -42,6 +43,7 @@ class RideWeatherSummaryLine extends StatelessWidget {
     required this.timezone,
     this.finished = false,
     this.cancelled = false,
+    this.announcesOpening = false,
     this.units,
   });
 
@@ -65,17 +67,24 @@ class RideWeatherSummaryLine extends StatelessWidget {
   final bool finished;
   final bool cancelled;
 
+  /// Dire « Météo dès le … » quand la prévision n'est pas ouverte : la page
+  /// d'une sortie ou d'un voyage le dit, une carte du fil ou « Votre prochaine
+  /// sortie » non (ledger `MOB-52`).
+  final bool announcesOpening;
+
   /// La ligne a-t-elle quelque chose à montrer ? Les cartes s'en servent pour
   /// ne pas réserver d'espacement à une ligne vide.
   static bool shows(
     RideWeatherSummaryDto? summary, {
     bool finished = false,
     bool cancelled = false,
+    bool announcesOpening = false,
   }) {
     if (finished || cancelled || !showsWeatherSummary(summary)) return false;
     if (WeatherStatus.fromJson(summary!.status) ==
         WeatherStatus.notYetAvailable) {
-      return summary.availableFrom != null &&
+      return announcesOpening &&
+          summary.availableFrom != null &&
           DateTime.tryParse(summary.availableFrom!) != null;
     }
     return summary.temperature != null ||
@@ -86,7 +95,13 @@ class RideWeatherSummaryLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RideWeatherSummaryDto? s = summary;
-    if (s == null || !shows(s, finished: finished, cancelled: cancelled)) {
+    if (s == null ||
+        !shows(
+          s,
+          finished: finished,
+          cancelled: cancelled,
+          announcesOpening: announcesOpening,
+        )) {
       return const SizedBox.shrink();
     }
     final UnitSystem? given = units;

@@ -1,16 +1,18 @@
 ---
 id: ISSUE-11
 title: "App mobile : signaler un problème et remonter les erreurs sans session"
-status: open
+status: done
 size: "S"
-priority: P3
 e2e: mobile:green
 recette: android:done ios:done
-kind: code
-verified: 2026-12-21
+done: 2026-12-21
 ---
 
 ## Livré
+
+**Autres pages d'authentification** (2026-12-21, décision du propriétaire) : « Signaler un problème » paraît aussi sous mot de passe
+oublié, réinitialisation et vérification d'e-mail (`AuthReportProblemButton`), et le mode connexion a un lien « Politique de
+confidentialité ». Test : `auth_pages_report_problem_test`. Le complément de la politique pour l'app a été validé tel quel le même jour.
 
 `ISSUE-11` **L'app signale et remonte ses erreurs sans session** (2026-12-12, contrat `19.0.1`, descriptions seules).
 Avant, l'app n'envoyait rien sans session et le backend répondait 401 à toute plateforme autre que `WEB` : une erreur
@@ -40,25 +42,3 @@ Couvert par `FeedbackVisitorResourceTest` (cas `theApp_*`, `anApps*`), `VisitorR
 **À ne pas défaire** : la version d'une app sans session ne compte jamais pour rouvrir une issue ; `VisitorRedactor`,
 `visitorContext.ts` et `visitor_context.dart` changent ensemble ; sans session, l'app envoie sans jeton ; la réduction
 se fait à l'envoi, pas à la capture. Le backend `19.0.1` sort avant tout build de l'app qui contient ce changement.
-
-## Reste à faire
-
-**Décidé le 2026-12-21** (propriétaire) : voir les deux ajouts ci-dessous ; le complément de la politique de confidentialité pour l'app est validé tel quel.
-
-- **« Signaler un problème » sur les autres pages d'authentification** (mot de passe oublié, réinitialisation, vérification
-  d'e-mail), le bouton de l'écran de connexion.
-- **Un lien vers la politique de confidentialité en mode connexion**, où le réglage des rapports automatiques n'est
-  aujourd'hui accessible que par « Créer un compte ».
-
-Le 2026-12-12 : suite backend complète verte sur optiplex (5647 tests) ; Patrol `report_problem_test.dart` vert sur le simulateur iOS et sur le Pixel 6a. Recette Android
-(Pixel 6a, sombre, français) sur la pile e2e puis sur **staging** (19.0.1), et iOS (simulateur, clair, anglais) sur la
-pile e2e : déconnexion ; « Signaler un problème » de l'écran de connexion montre l'avis ; l'aperçu dit plateforme,
-version, `Android 17` / `iOS 26`, `/connexion`, langue, ni modèle ni équipe ; l'envoi remercie ; sur staging le 4ᵉ dans
-l'heure répond « Réessayez dans 59 minutes, votre texte est conservé » (la pile e2e relève ce quota à 1000,
-`docker-compose.e2e.yml`, d'où quatre envois acceptés là) ; en tête de « Politique de confidentialité » (depuis « Créer
-un compte »), le réglage des rapports automatiques se coupe et se rallume ; staging a ouvert les issues #29 à #31 du
-dépôt de retours avec les labels `bug`, `feedback`, `android`, `staging.pedalons.fr`, `visitor`, le corps sans
-modèle ni équipe (« Membre : Sans session »). Vu en passant : en mode « Créer un compte », le titre de la page reste
-« Connexion ».
-
-Relu le 2026-12-20 : le code livré est toujours en place (`FeedbackService`, `VisitorRedactor`, `mobile/lib/core/logging/visitor_context.dart` ; contrat servi en production 21.25.0, au-delà de 19.0.1). Les deux points de « Reste à faire » attendaient alors une relecture et une décision, prises le lendemain.

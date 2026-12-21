@@ -53,18 +53,6 @@ class AuthRepository {
     );
   }
 
-  /// Request OTP
-  Future<MessageResponse> requestOtp(String email) {
-    return _authClient.requestOtp(body: OtpRequest(email: email));
-  }
-
-  /// Verify OTP code
-  Future<AuthResponse> verifyOtp(String email, String code) {
-    return _authClient.verifyOtp(
-      body: VerifyOtpRequest(email: email, code: code),
-    );
-  }
-
   /// Login with email and password
   Future<AuthResponse> loginWithPassword(String email, String password) {
     return _authClient.loginWithPassword(

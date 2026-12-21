@@ -200,11 +200,15 @@ class StageCard extends ConsumerWidget {
                       units: units,
                     ),
                   ),
-                if (RideWeatherSummaryLine.shows(weather))
+                if (RideWeatherSummaryLine.shows(
+                  weather,
+                  announcesOpening: true,
+                ))
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: RideWeatherSummaryLine(
                       summary: weather,
+                      announcesOpening: true,
                       timezone: stage.timezone,
                       units: units,
                     ),

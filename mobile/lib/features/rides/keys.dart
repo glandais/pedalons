@@ -96,6 +96,12 @@ class RideDetailKeys {
   /// L'attente du bloc « Météo », tant que la prévision se charge.
   final weatherLoading = const _RideDetailKey('weatherLoading');
 
+  /// « Météo au départ » d'une sortie en brouillon (ledger `MOB-286`) : le
+  /// bloc, son attente et sa phrase sous la prévision.
+  final draftWeather = const _RideDetailKey('draftWeather');
+  final draftWeatherPending = const _RideDetailKey('draftWeatherPending');
+  final draftWeatherHint = const _RideDetailKey('draftWeatherHint');
+
   final commentsSection = const _RideDetailKey('commentsSection');
 
   /// Les lieux de départ et d'arrivée du bloc de départ, en liens

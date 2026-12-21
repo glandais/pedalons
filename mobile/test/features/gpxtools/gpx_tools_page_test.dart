@@ -452,6 +452,17 @@ void main() {
       expect(find.byKey(keys.gpxTools.listEmpty), findsOneWidget);
     });
 
+    testWidgets(
+      'le titre de la ligne ouvre « Mes fichiers » comme « Voir tout » '
+      '(MOB-289)',
+      (WidgetTester tester) async {
+        await open(tester);
+        await tester.tap(find.text('Mes fichiers GPX'));
+        await settle(tester);
+        expect(find.byKey(keys.gpxTools.listEmpty), findsOneWidget);
+      },
+    );
+
     testWidgets('les deux derniers, chacun ouvre sa fiche', (
       WidgetTester tester,
     ) async {

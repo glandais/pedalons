@@ -869,6 +869,10 @@
     "weather": {
       "title": "Météo",
       "atDeparture": "Météo au départ",
+      "draftPending": "Récupération de la prévision en cours…",
+      "draftHint": "Au lieu de départ, à l'heure de la sortie. La météo de chaque parcours s'affichera une fois la sortie publiée.",
+      "draftRouteStartHint": "Au départ du parcours « {name} ». Indiquez un lieu de départ pour une prévision au point de rendez-vous.",
+      "draftPast": "La date de départ est passée : pas de prévision.",
       "atDepartureTime": "Météo au départ de {time}",
       "atRideDepartureTime": "Météo au départ de la sortie, {time}",
       "condition": {
@@ -2709,6 +2713,7 @@
       "message": "Vérifiez votre connexion internet, puis réessayez."
     },
     "api": {
+      "DEPARTURE_WEATHER_RATE_LIMITED": "Trop de demandes de météo. Réessayez dans quelques minutes.",
       "OAUTH_SCOPE_INVALID": "Les autorisations demandées sont invalides",
       "OAUTH_TARGET_INVALID": "Ce service n'est pas connu de Pédalons",
       "OAUTH_CLIENT_METADATA_INVALID": "Le document qui décrit cette application n'a pas pu être lu ou n'est pas valable",

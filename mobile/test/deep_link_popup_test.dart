@@ -51,4 +51,60 @@ void main() {
     expect(find.text('fichier reçu'), findsNothing);
     expect(find.text('page du lien'), findsOneWidget);
   });
+
+  // La feuille de `?montee=N` s'ouvre une fois par page : le même lien rouvert
+  // après l'avoir fermée la rouvre parce que la page est neuve (ledger
+  // `MOB-289`).
+  testWidgets('le même lien rouvert monte une page neuve', (
+    WidgetTester tester,
+  ) async {
+    int opened = 0;
+    final GoRouter router = GoRouter(
+      initialLocation: Paths.teams(),
+      routes: <RouteBase>[
+        GoRoute(
+          path: Paths.teams(),
+          builder: (_, _) => const Scaffold(body: Text('équipes')),
+        ),
+        GoRoute(
+          path: Paths.team(':teamSlug'),
+          builder: (_, _) => const Scaffold(body: Text('équipe')),
+        ),
+        GoRoute(
+          path: Paths.ride(':teamSlug', ':rideSlug'),
+          builder: (_, _) => _CountsOpenings(() => opened++),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    final String link = '${Paths.ride('vc', 'rando')}?montee=2';
+
+    openWithHierarchy(router, link);
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+    openWithHierarchy(router, link);
+    await tester.pumpAndSettle();
+    expect(opened, 2);
+  });
+}
+
+class _CountsOpenings extends StatefulWidget {
+  const _CountsOpenings(this.onOpen);
+
+  final VoidCallback onOpen;
+
+  @override
+  State<_CountsOpenings> createState() => _CountsOpeningsState();
+}
+
+class _CountsOpeningsState extends State<_CountsOpenings> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onOpen();
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Text('sortie'));
 }

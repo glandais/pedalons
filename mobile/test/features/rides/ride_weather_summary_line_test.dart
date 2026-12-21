@@ -200,7 +200,33 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('NOT_YET_AVAILABLE donne la date', (WidgetTester tester) async {
+  testWidgets('NOT_YET_AVAILABLE : la date, sur une page de détail', (
+    WidgetTester tester,
+  ) async {
+    const RideWeatherSummaryDto summary = RideWeatherSummaryDto(
+      status: 'NOT_YET_AVAILABLE',
+      availableFrom: '2099-07-22T12:00:00Z',
+    );
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: RideWeatherSummaryLine(
+              summary: summary,
+              timezone: 'Europe/Paris',
+              units: UnitSystem.metric,
+              announcesOpening: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.textContaining('Météo dès le 22 juillet'), findsOneWidget);
+  });
+
+  testWidgets('NOT_YET_AVAILABLE : pas de ligne « Météo dès le … » (MOB-52)', (
+    WidgetTester tester,
+  ) async {
     await pump(
       tester,
       const RideWeatherSummaryDto(
@@ -209,7 +235,17 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('Météo dès le 22 juillet'), findsOneWidget);
+    expect(find.byKey(keys.ride.weatherSummary), findsNothing);
+    expect(find.textContaining('Météo dès le'), findsNothing);
+    expect(
+      RideWeatherSummaryLine.shows(
+        const RideWeatherSummaryDto(
+          status: 'NOT_YET_AVAILABLE',
+          availableFrom: '2099-07-22T12:00:00Z',
+        ),
+      ),
+      isFalse,
+    );
   });
 
   testWidgets('en impérial', (WidgetTester tester) async {

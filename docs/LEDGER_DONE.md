@@ -2,14 +2,16 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1062 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1066 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-289`](ledger/MOB/MOB-289.md) Petits défauts de l'app laissés par des entrées livrées — en partie, le reste est ouvert
 - [x] [`MOB-288`](ledger/MOB/MOB-288.md) Éditeur de voyage de l'app : un enregistrement périmé écrase celui d'une autre personne — 2026-12-21
 - [x] [`MOB-287`](ledger/MOB/MOB-287.md) Carte d'un voyage dans l'app : toutes les étapes, sans plafond — 2026-12-21
+- [x] [`MOB-286`](ledger/MOB/MOB-286.md) Météo au départ sur la page d'une sortie en brouillon, comme sur le site — 2026-12-21
 - [x] [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé — en partie, le reste est ouvert
 - [x] [`MOB-284`](ledger/MOB/MOB-284.md) Le rôle « mono » de l'app ne s'affiche jamais en chasse fixe sous un texte en Inter — 2026-12-20
 - [x] [`MOB-283`](ledger/MOB/MOB-283.md) Markdown de l'app : code sans chasse fixe, corps de tableau en gras — 2026-12-19
@@ -89,6 +91,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-206`](ledger/MOB/MOB-206.md) Confirmation « Annuler le voyage ? » : « Annuler » et « Annuler le voyage » côte à côte — 2026-12-15
 - [x] [`MOB-205`](ledger/MOB/MOB-205.md) Agenda d'équipe en vue Calendrier : la liste du jour cachée sous la grille dépliée — 2026-12-15
 - [x] [`MOB-204`](ledger/MOB/MOB-204.md) « Pluie probable … à 0,0 mi » pour une pluie au départ — 2026-12-15
+- [x] [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression — en partie, le reste est ouvert
 - [x] [`MOB-202`](ledger/MOB/MOB-202.md) Recette iOS et thème clair des corrections de MOB-175 — 2026-12-08
 - [x] [`MOB-201`](ledger/MOB/MOB-201.md) Pastilles météo coupées par le bord de la carte ou cachées sous ⓘ — 2026-12-08
 - [x] [`MOB-200`](ledger/MOB/MOB-200.md) L'invite de recherche des parcours coupée à côté de « Créer » — 2026-12-08
@@ -227,6 +230,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-55`](ledger/MOB/MOB-55.md) La carte des parcours levait à chaque ouverture sous Android
 - [x] [`MOB-54`](ledger/MOB/MOB-54.md) Adresses du site du tableau de bord générées depuis `routes.yaml` — 2026-10-06
 - [x] [`MOB-53`](ledger/MOB/MOB-53.md) Tableau de bord d'équipe, parité avec le web — 2026-10-06
+- [x] [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil — 2026-12-21
 - [x] [`MOB-51`](ledger/MOB/MOB-51.md) Météo des sorties au mobile — 2026-10-05
 - [x] [`MOB-49`](ledger/MOB/MOB-49.md) Tests Patrol du profil refondu lancés — 2026-10-06
 - [x] [`MOB-48`](ledger/MOB/MOB-48.md) Le profil en vue d'ensemble et sous-pages, même arbre que le site — 2026-10-04
@@ -276,6 +280,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## WEB — Site web
 
 - [x] [`WEB-376`](ledger/WEB/WEB-376.md) « Refaire cette sortie » depuis la page d'une sortie — en partie, le reste est ouvert
+- [x] [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées — en partie, le reste est ouvert
+- [x] [`WEB-374`](ledger/WEB/WEB-374.md) Petits défauts du site laissés par des entrées livrées — en partie, le reste est ouvert
 - [x] [`WEB-373`](ledger/WEB/WEB-373.md) Une liste préchargée peut montrer l'état d'avant une publication ou une annulation — 2026-12-21
 - [x] [`WEB-372`](ledger/WEB/WEB-372.md) « Déjà envoyé » reste périmé sur une sortie et l'accueil après un envoi GPS manuel — 2026-12-21
 - [x] [`WEB-371`](ledger/WEB/WEB-371.md) Météo au départ sur la page d'une sortie en brouillon — 2026-12-20
@@ -549,6 +555,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-84`](ledger/WEB/WEB-84.md) Les messages d'erreur de connexion et d'inscription ne passent plus par une clé construite de tout l'enum — 2026-10-14
 - [x] [`WEB-83`](ledger/WEB/WEB-83.md) Le libellé d'un groupe ne répète plus son préfixe — 2026-11-12
 - [x] [`WEB-82`](ledger/WEB/WEB-82.md) Assets du site compressés une fois au build, plus à chaque requête — 2026-10-14
+- [x] [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse) — 2026-12-21
 - [x] [`WEB-80`](ledger/WEB/WEB-80.md) Zoom du profil et de la carte plein écran synchronisés dans les deux sens
 - [x] [`WEB-79`](ledger/WEB/WEB-79.md) Sortie à un seul groupe : la page de la sortie est celle du groupe — 2026-10-13
 - [x] [`WEB-78`](ledger/WEB/WEB-78.md) Page d'un groupe de sortie (`WEB-77`) : recette navigateur des états restants — 2026-11-16
@@ -979,7 +986,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## ISSUE — « Signaler un problème » et remontée des erreurs vers GitHub
 
-- [x] [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session — en partie, le reste est ouvert
+- [x] [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session — 2026-12-21
 - [x] [`ISSUE-9`](ledger/ISSUE/ISSUE-9.md) Le worker n'écrase plus les compteurs qu'un `reportError` concurrent vient d'écrire — 2026-10-11
 - [x] [`ISSUE-8`](ledger/ISSUE/ISSUE-8.md) `FeedbackGithubWorker` réserve la ligne avant d'appeler GitHub — 2026-10-11
 - [x] [`ISSUE-7`](ledger/ISSUE/ISSUE-7.md) Un bug se signale sans description (API 6.1.0) — 2026-09-29

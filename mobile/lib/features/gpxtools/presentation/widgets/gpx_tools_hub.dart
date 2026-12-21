@@ -338,6 +338,9 @@ class _GpxToolsHubState extends ConsumerState<GpxToolsHub> {
               gap,
               PdlSectionHeader(
                 title: 'gpxTools.listFiles.title'.tr(),
+                // Le titre ouvre la liste comme « Voir tout » (ledger
+                // `MOB-289`).
+                onTap: () => context.push(Paths.gpxToolsList()),
                 action: PdlButton(
                   key: keys.gpxTools.listButton,
                   label: 'common.viewAll'.tr(),

@@ -110,6 +110,10 @@ final teamMembersClientProvider = Provider<TeamMembersClient>((ref) {
   return ref.watch(apiClientProvider).teamMembers;
 });
 
+final weatherClientProvider = Provider<WeatherClient>((ref) {
+  return ref.watch(apiClientProvider).weather;
+});
+
 final ridesClientProvider = Provider<RidesClient>((ref) {
   return ref.watch(apiClientProvider).rides;
 });

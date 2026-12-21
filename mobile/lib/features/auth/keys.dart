@@ -31,6 +31,23 @@ class LoginPageKeys {
   /// (docs/LEDGER_*.md ISSUE-11).
   final reportProblemButton = const _LoginPageKey('reportProblemButton');
 
+  /// « Signaler un problème » au pied des autres pages d'authentification
+  /// (docs/LEDGER_*.md ISSUE-11).
+  final forgotReportProblemButton = const _LoginPageKey(
+    'forgotReportProblemButton',
+  );
+  final resetReportProblemButton = const _LoginPageKey(
+    'resetReportProblemButton',
+  );
+  final verifyReportProblemButton = const _LoginPageKey(
+    'verifyReportProblemButton',
+  );
+
+  /// Le lien vers la politique de confidentialité en mode connexion, où le
+  /// réglage des rapports automatiques n'était accessible que par « Créer un
+  /// compte » (docs/LEDGER_*.md ISSUE-11).
+  final loginPrivacyLink = const _LoginPageKey('loginPrivacyLink');
+
   // Inscription.
   final registerEmailField = const _LoginPageKey('registerEmailField');
   final registerDisplayNameField = const _LoginPageKey(

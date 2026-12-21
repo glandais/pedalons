@@ -1190,6 +1190,18 @@ void main() {
       expect(find.byKey(k.fullNotice), findsOneWidget);
     });
 
+    testWidgets('?invite=1 attend les invitations en attente : elles comptent '
+        'parmi les places (MOB-289)', (WidgetTester tester) async {
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN', memberCount: 24, memberLimit: 25),
+        invitations: _Invitations(<TeamInvitationDto>[_invitation]),
+        openInvite: true,
+      );
+
+      expect(find.byKey(k.inviteSheet), findsNothing);
+    });
+
     testWidgets('?invite=1 pour qui n\'administre pas : le refus, pas de '
         'feuille', (WidgetTester tester) async {
       await open(tester, teams: _Teams(role: 'ORGANIZER'), openInvite: true);

@@ -191,7 +191,8 @@ final GallerySection _feed = GallerySection(
       (GalleryData d) =>
           _card(d, d.feedRide(slug: 'boucle-pluie', rainAlert: true)),
     ),
-    // À J+10 : la prévision n'ouvre qu'à J+3 (règle R2).
+    // À J+10 : la prévision n'ouvre qu'à J+3 ; la carte n'a alors aucune ligne
+    // météo (règle R2, ledger `MOB-52`).
     GalleryCase(
       'fil-sortie-meteo-a-venir',
       (GalleryData d) => _card(

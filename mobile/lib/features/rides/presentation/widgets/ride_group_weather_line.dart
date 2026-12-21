@@ -29,12 +29,13 @@ class RideGroupWeatherLine extends StatelessWidget {
 
   /// La ligne a-t-elle quelque chose à montrer ?
   static bool shows(WeatherLegDto? leg) =>
-      RideWeatherSummaryLine.shows(leg?.summary);
+      RideWeatherSummaryLine.shows(leg?.summary, announcesOpening: true);
 
   @override
   Widget build(BuildContext context) => RideWeatherSummaryLine(
     summary: leg?.summary,
     timezone: timezone,
+    announcesOpening: true,
     units: units,
   );
 }

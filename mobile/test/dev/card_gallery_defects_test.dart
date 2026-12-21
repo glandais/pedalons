@@ -528,16 +528,14 @@ void main() {
   });
 
   testWidgets(
-    'R2 — « Météo dès le {date} » avant l’ouverture de la prévision',
+    'R2 — pas de ligne « Météo dès le {date} » avant l’ouverture (MOB-52)',
     (WidgetTester tester) async {
       await pumpSection(tester, 'fil');
       final Finder line = inCase(
         'fil-sortie-meteo-a-venir',
         find.byKey(keys.ride.weatherSummary),
       );
-      expect(line, findsOne);
-      // Le premier texte est le glyphe de l'icône.
-      expect(_plain(texts(line).last), startsWith('Météo dès le '));
+      expect(line, findsNothing);
     },
   );
 
