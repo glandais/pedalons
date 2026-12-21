@@ -7,6 +7,7 @@ group: "Serveur MCP (plan du 2026-12-20)"
 kind: code
 priority: P3
 verified: 2026-12-20
+e2e: none
 ---
 
 ## Livré

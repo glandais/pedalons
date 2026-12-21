@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **151 entrées ouvertes** et des 87 entrées écartées. Chaque entrée a son fichier
+Index des **139 entrées ouvertes** et des 97 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-92 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+71 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (63) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (16) et par surface de [recette](#recettes-à-faire) (63) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -26,12 +26,11 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin (S) · *recette*
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
-- [ ] **P3** [`MOB-291`](ledger/MOB/MOB-291.md) À décider dans l'app : fuseau d'une équipe, carte d'une position, partage d'un GPX, version de l'API (S) · *decision*
+- [ ] **P3** [`MOB-291`](ledger/MOB/MOB-291.md) App : fuseau de l'appareil pour une nouvelle équipe, carte dans « Position sur la carte » (S)
 - [ ] **P3** [`MOB-289`](ledger/MOB/MOB-289.md) Petits défauts de l'app laissés par des entrées livrées (M)
 - [ ] **P3** [`MOB-286`](ledger/MOB/MOB-286.md) Météo au départ sur la page d'une sortie en brouillon, comme sur le site (S)
 - [ ] **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé (S) · *recette*
-- [ ] **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application (M) · *decision*
-- [ ] **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda (S) · *decision*
+- [ ] **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda (S)
 - [ ] **P3** [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS (S) · *recette*
 
 ### Authentification : défauts relevés par l'audit du 2026-12-12
@@ -68,22 +67,22 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Refonte de l'affichage : recette sur Pixel du 16 novembre 2026
 
-- [ ] **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression (XS) · *decision*
-- [ ] **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil (S) · *decision*
+- [ ] **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression (XS)
+- [ ] **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil (S)
 
 ## WEB — Site web
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
-- [ ] **P3** [`WEB-376`](ledger/WEB/WEB-376.md) À décider : « Refaire cette sortie » depuis sa page, et le plancher de navigateurs du site (XS) · *decision*
+- [ ] **P3** [`WEB-376`](ledger/WEB/WEB-376.md) « Refaire cette sortie » depuis la page d'une sortie (XS)
 - [ ] **P3** [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées (S) · *tests*
 - [ ] **P3** [`WEB-374`](ledger/WEB/WEB-374.md) Petits défauts du site laissés par des entrées livrées (M)
 - [ ] **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px (XS) · *recette*
-- [ ] **P3** [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X » (S) · *decision*
+- [ ] **P3** [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X » (S)
 - [ ] **P3** [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code (M)
 - [ ] **P3** [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon (S) · *externe*
-- [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S) · *decision*
+- [ ] **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline (S) · *recette*
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
@@ -100,9 +99,9 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Parcours : planificateur, retouche et traces
 
 - [ ] **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul) (L) · *recette*
-- [ ] **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons (L) · *decision*
+- [ ] **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons (L)
 - [ ] **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement (S)
-- [ ] **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse) · *decision*
+- [ ] **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)
 
 ### Refontes d'interface : ce que la recette du 16 novembre 2026 n'a pas vu
 
@@ -119,7 +118,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P3** [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage (XS) · *recette*
 - [ ] **P3** [`API-309`](ledger/API/API-309.md) Tuiles de parcours : le plan générique de PostgreSQL ralentit la tuile ordinaire (S)
 - [ ] **P3** [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ (S) · *recette*
-- [ ] **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas (S) · *decision*
+- [ ] **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas (S)
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
@@ -127,11 +126,11 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code (L) · *recette*
 - [ ] **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation (M) · *recette*
 - [ ] **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes (L) · *recette*
-- [ ] **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5 (S) · *decision*
+- [ ] **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5 (S) · *externe*
 - [ ] **P3** [`API-276`](ledger/API/API-276.md) OAuth : une session d'application sans scope ne vaut plus rien (S)
 - [ ] **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time) (S)
 - [ ] **P3** [`API-274`](ledger/API/API-274.md) Fermer un flux de changements (SSE) à la révocation de sa session (S)
-- [ ] **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes (L)
+- [ ] **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes (L) · *decision*
 
 ### Cache, fraîcheur et images — quatre briques indépendantes
 
@@ -143,7 +142,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Cartes des parcours : chaleur et fréquentation
 
 - [ ] **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées (M)
-- [ ] **P3** [`API-209`](ledger/API/API-209.md) Carte des parcours en fréquentation : nombre de parcours par arête OSM, coloré selon le compte (L) · *decision*
 
 ### Envoi automatique des parcours vers les services GPS : ce qui reste après `API-120`
 
@@ -173,7 +171,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### OAuth des applications externes : ce qui suit `API-199`
 
-- [ ] **P3** [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord) · *decision*
 - [ ] **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile (M) · *recette*
 
 ### Offre gratuite : audit du 28 novembre 2026
@@ -184,8 +181,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-231`](ledger/API/API-231.md) Retouche par l'itinéraire du moteur : raccourcir sans la borne de 1,05 et déplacer l'arrivée au cap imposé (lot 7) (M)
 - [ ] **P2** [`API-207`](ledger/API/API-207.md) Générateur de parcours au-delà du réseau de l'équipe : le catalogue (lot 7) et `SEC-52` (L)
-- [ ] **P3** [`API-298`](ledger/API/API-298.md) Générateur : une part de chemins « Comme d'habitude » propre à chaque équipe (R4 du lot 5) (M) · *decision*
-- [ ] **P3** [`API-297`](ledger/API/API-297.md) Générateur : les lieux de l'équipe comme attracteurs (M) · *decision*
 - [ ] **P3** [`API-296`](ledger/API/API-296.md) Itinéraire du moteur : temps au P90, VTT, comparaison avec Stadia et goût d'équipe à mesurer (M)
 - [ ] **P3** [`API-294`](ledger/API/API-294.md) Données de routage dans le graphe du moteur : barrières, feux, restrictions de virage, vitesses, bacs (lot 6) (L)
 - [ ] **P3** [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours (S) · *externe*
@@ -194,12 +189,10 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Petites évolutions d'API qui suppriment chacune une dégradation nommée
 
-- [ ] **P3** [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours · *decision*
 - [ ] **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
 
 ### Serveur MCP (plan du 2026-12-20)
 
-- [ ] **P3** [`API-310`](ledger/API/API-310.md) Modifier en JSON la trace d'un parcours existant (le MCP ne sait que créer) (M) · *decision*
 - [ ] **P3** [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour (L) · *recette*
 
 ## OPS — Exploitation
@@ -207,7 +200,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 - [ ] **P2** [`OPS-95`](ledger/OPS/OPS-95.md) Répéter la rotation des secrets sur staging (S) · *externe*
-- [ ] **P2** [`OPS-94`](ledger/OPS/OPS-94.md) Une version précédente ne redémarre pas sur un schéma migré par la suivante (validation Flyway) (S) · *decision*
 - [ ] **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine (M) · *externe*
 - [ ] **P2** [`OPS-80`](ledger/OPS/OPS-80.md) Borner journald à 14 jours sur l'hôte de production (XS) · *externe*
 - [ ] **P3** [`OPS-97`](ledger/OPS/OPS-97.md) À vérifier sur l'hôte : masquage du journal de Caddy, suppressions jamais confirmées (S) · *externe*
@@ -232,10 +224,6 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 - [ ] **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55` · *externe*
 - [ ] **P3** [`OPS-46`](ledger/OPS/OPS-46.md) (Optionnel) Alerte sur la taille du cache de tuiles du backend · *externe*
 
-### Recette du backend en conditions réelles
-
-- [ ] **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste (S) · *decision*
-
 ### Référencement et mesure d'audience
 
 - [ ] **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois (S) · *recette*
@@ -247,10 +235,8 @@ Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 
 - [ ] **P2** [`NOTIF-22`](ledger/NOTIF/NOTIF-22.md) L'annonce d'une sortie dans le canal d'équipe ne nomme pas ses groupes, celle d'un voyage pas sa fin (M) · *recette*
 - [ ] **P2** [`NOTIF-21`](ledger/NOTIF/NOTIF-21.md) Le webhook d'équipe parle au canal avec les phrases de l'e-mail d'une personne inscrite (S) · *recette*
-- [ ] **P3** [`NOTIF-25`](ledger/NOTIF/NOTIF-25.md) Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe (S) · *decision*
 - [ ] **P3** [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam (M) · *recette*
 - [ ] **P3** [`NOTIF-11`](ledger/NOTIF/NOTIF-11.md) Rejouer `CoalesceRace` sur le correctif exact de `NOTIF-10`
-- [ ] **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail · *decision*
 - [ ] **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe · *recette*
 
 ## MOD — Modération et signalement de contenu
@@ -263,7 +249,7 @@ Contexte du domaine : [`ledger/ISSUE/README.md`](ledger/ISSUE/README.md).
 
 - [ ] **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés · *recette*
 - [ ] **P2** [`ISSUE-3`](ledger/ISSUE/ISSUE-3.md) Plantages natifs
-- [ ] **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session (S) · *decision*
+- [ ] **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session (S)
 - [ ] **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - [ ] **P3** [`ISSUE-2`](ledger/ISSUE/ISSUE-2.md) Côté mobile
 - [ ] **P3** [`ISSUE-1`](ledger/ISSUE/ISSUE-1.md) Piles web illisibles
@@ -271,8 +257,6 @@ Contexte du domaine : [`ledger/ISSUE/README.md`](ledger/ISSUE/README.md).
 ## MIG — Migration biketeam → Pédalons
 
 Contexte du domaine : [`ledger/MIG/README.md`](ledger/MIG/README.md).
-
-- [ ] **P3** [`MIG-19`](ledger/MIG/MIG-19.md) Équipes à la corbeille : purge automatique ou non (M) · *decision*
 
 ### Mise en production
 
@@ -362,6 +346,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P3** [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px
+- **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
@@ -396,6 +381,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play
 - **P3** [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon
+- **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5
 - **P3** [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié
 - **P3** [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours
 - **P3** [`API-27`](ledger/API/API-27.md) Coût du lot de géométries — ce qui reste après 2.0.0
@@ -418,31 +404,8 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### Attend une décision (`decision`)
 
-- **P3** [`MOB-291`](ledger/MOB/MOB-291.md) À décider dans l'app : fuseau d'une équipe, carte d'une position, partage d'un GPX, version de l'API
-- **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application
-- **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda
-- **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
-- **P3** [`MOB-52`](ledger/MOB/MOB-52.md) Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil
-- **P3** [`WEB-376`](ledger/WEB/WEB-376.md) À décider : « Refaire cette sortie » depuis sa page, et le plancher de navigateurs du site
-- **P3** [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X »
-- **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons
-- **P3** [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline
-- **P3** [`WEB-81`](ledger/WEB/WEB-81.md) GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)
-- **P3** [`API-310`](ledger/API/API-310.md) Modifier en JSON la trace d'un parcours existant (le MCP ne sait que créer)
-- **P3** [`API-298`](ledger/API/API-298.md) Générateur : une part de chemins « Comme d'habitude » propre à chaque équipe (R4 du lot 5)
-- **P3** [`API-297`](ledger/API/API-297.md) Générateur : les lieux de l'équipe comme attracteurs
-- **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5
-- **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas
-- **P3** [`API-209`](ledger/API/API-209.md) Carte des parcours en fréquentation : nombre de parcours par arête OSM, coloré selon le compte
-- **P3** [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
-- **P3** [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours
-- **P2** [`OPS-94`](ledger/OPS/OPS-94.md) Une version précédente ne redémarre pas sur un schéma migré par la suivante (validation Flyway)
-- **P2** [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste
+- **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
-- **P3** [`NOTIF-25`](ledger/NOTIF/NOTIF-25.md) Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe
-- **P3** [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
-- **P3** [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session
-- **P3** [`MIG-19`](ledger/MIG/MIG-19.md) Équipes à la corbeille : purge automatique ou non
 - **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory)
 
 ## Tests e2e à écrire ou à faire passer
@@ -452,7 +415,11 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
+- **P3** [`WEB-376`](ledger/WEB/WEB-376.md) « Refaire cette sortie » depuis la page d'une sortie
 - **P3** [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées
+- **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons
+- **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time)
+- **P3** [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas
 - **P3** [`API-26`](ledger/API/API-26.md) Carte multi-entités `GET /api/map/features`
 - **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
@@ -462,6 +429,9 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
+- **P3** [`MOB-291`](ledger/MOB/MOB-291.md) App : fuseau de l'appareil pour une nouvelle équipe, carte dans « Position sur la carte »
+- **P3** [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda
+- **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 - **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
 
@@ -583,6 +553,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 sont des invariants que le code garde. Rouvert, il redevient une entrée ouverte sous le même
 identifiant.
 
+- [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application
 - [`MOB-171`](ledger/MOB/MOB-171.md) Paramètres plateforme d'une équipe dans l'app
 - [`MOB-136`](ledger/MOB/MOB-136.md) Adresse sous le nom des lieux de départ et d'arrivée
 - [`MOB-131`](ledger/MOB/MOB-131.md) « Me localiser » sur les cartes de l'app
@@ -617,9 +588,14 @@ identifiant.
 - [`WEB-10`](ledger/WEB/WEB-10.md) Minimum de 44 px sur les boutons web
 - [`WEB-9`](ledger/WEB/WEB-9.md) Gabarits tactiles portés au web
 - [`WEB-8`](ledger/WEB/WEB-8.md) Scroll infini côté web
+- [`API-310`](ledger/API/API-310.md) Modifier en JSON la trace d'un parcours existant (le MCP ne sait que créer)
+- [`API-298`](ledger/API/API-298.md) Générateur : une part de chemins « Comme d'habitude » propre à chaque équipe (R4 du lot 5)
+- [`API-297`](ledger/API/API-297.md) Générateur : les lieux de l'équipe comme attracteurs
 - [`API-295`](ledger/API/API-295.md) Typologie de la page d'un parcours tirée du graphe du moteur au lieu des tuiles VersaTiles (lot 8)
 - [`API-248`](ledger/API/API-248.md) Le numéro d'un modèle est consommé dès le brouillon, et la création d'une sortie n'est pas idempotente
+- [`API-209`](ledger/API/API-209.md) Carte des parcours en fréquentation : nombre de parcours par arête OSM, coloré selon le compte
 - [`API-205`](ledger/API/API-205.md) Finir le générateur Java d'équipe
+- [`API-202`](ledger/API/API-202.md) Une application externe dans un navigateur ne peut pas appeler l'API (S, décision d'abord)
 - [`API-192`](ledger/API/API-192.md) Les étapes de voyage dans l'app Garmin
 - [`API-183`](ledger/API/API-183.md) Renvoyer tout le parc aux services GPS après `API-182`
 - [`API-175`](ledger/API/API-175.md) Retirer la colonne `elevation_refresh.backfill` et la priorité qui la lit
@@ -646,6 +622,7 @@ identifiant.
 - [`API-24`](ledger/API/API-24.md) URLs d'images signées
 - [`API-21`](ledger/API/API-21.md) Pagination par curseur
 - [`API-19`](ledger/API/API-19.md) `GET /api/search?q&types=&limit` unifié
+- [`API-17`](ledger/API/API-17.md) `?format=polyline` sur la géométrie de parcours
 - [`OPS-92`](ledger/OPS/OPS-92.md) osm-route-details : emprise des stations de ski, pour nommer une montée qui y finit
 - [`OPS-63`](ledger/OPS/OPS-63.md) Erreurs côté client web et mobile (GlitchTip)
 - [`OPS-62`](ledger/OPS/OPS-62.md) Métriques du frontend SSR
@@ -654,13 +631,16 @@ identifiant.
 - [`OPS-38`](ledger/OPS/OPS-38.md) Matomo pour la mesure d'audience
 - [`OPS-37`](ledger/OPS/OPS-37.md) Plausible CE pour la mesure d'audience
 - [`OPS-18`](ledger/OPS/OPS-18.md) Rotation des secrets exposés par les sauvegardes en clair
+- [`NOTIF-25`](ledger/NOTIF/NOTIF-25.md) Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe
 - [`NOTIF-19`](ledger/NOTIF/NOTIF-19.md) Activation du push proposée seulement dans la boîte de notifications
 - [`NOTIF-8`](ledger/NOTIF/NOTIF-8.md) Tests Vitest de la cloche et de la page Notifications
 - [`NOTIF-7`](ledger/NOTIF/NOTIF-7.md) Temps réel des notifications (SSE)
 - [`NOTIF-6`](ledger/NOTIF/NOTIF-6.md) Isolat de fond du push (`onBackgroundMessage`)
 - [`NOTIF-5`](ledger/NOTIF/NOTIF-5.md) Badge iOS du push
+- [`NOTIF-2`](ledger/NOTIF/NOTIF-2.md) Décision produit sur l'e-mail
 - [`MOD-5`](ledger/MOD/MOD-5.md) Contenu masqué d'un compte effacé
 - [`ISSUE-10`](ledger/ISSUE/ISSUE-10.md) Staging et la production servent publiquement leurs sourcemaps
+- [`MIG-19`](ledger/MIG/MIG-19.md) Équipes à la corbeille : purge automatique ou non
 - [`BRAND-3`](ledger/BRAND/BRAND-3.md) Test de concordance des tables de couleurs web et mobile
 - [`SEC-14`](ledger/SEC/SEC-14.md) Images externes dans le markdown ; le parseur XML et le paramètre non encodé sont livrés sous `SEC-21`
 - [`AUD-33`](ledger/AUD/AUD-33.md) Pagination des routes côté Karoo

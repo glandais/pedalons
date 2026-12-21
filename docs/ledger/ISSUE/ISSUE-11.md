@@ -3,11 +3,11 @@ id: ISSUE-11
 title: "App mobile : signaler un problème et remonter les erreurs sans session"
 status: open
 size: "S"
-kind: decision
 priority: P3
 e2e: mobile:green
 recette: android:done ios:done
-verified: 2026-12-20
+kind: code
+verified: 2026-12-21
 ---
 
 ## Livré
@@ -43,9 +43,12 @@ se fait à l'envoi, pas à la capture. Le backend `19.0.1` sort avant tout build
 
 ## Reste à faire
 
-- Relire le complément de la politique de confidentialité pour l'app (fr, en), écrit sans validation.
-- À décider à la recette : un bouton sur les autres pages d'auth (mot de passe oublié, vérification d'e-mail), un lien
-  vers la confidentialité en mode connexion.
+**Décidé le 2026-12-21** (propriétaire) : voir les deux ajouts ci-dessous ; le complément de la politique de confidentialité pour l'app est validé tel quel.
+
+- **« Signaler un problème » sur les autres pages d'authentification** (mot de passe oublié, réinitialisation, vérification
+  d'e-mail), le bouton de l'écran de connexion.
+- **Un lien vers la politique de confidentialité en mode connexion**, où le réglage des rapports automatiques n'est
+  aujourd'hui accessible que par « Créer un compte ».
 
 Le 2026-12-12 : suite backend complète verte sur optiplex (5647 tests) ; Patrol `report_problem_test.dart` vert sur le simulateur iOS et sur le Pixel 6a. Recette Android
 (Pixel 6a, sombre, français) sur la pile e2e puis sur **staging** (19.0.1), et iOS (simulateur, clair, anglais) sur la
@@ -58,4 +61,4 @@ dépôt de retours avec les labels `bug`, `feedback`, `android`, `staging.pedalo
 modèle ni équipe (« Membre : Sans session »). Vu en passant : en mode « Créer un compte », le titre de la page reste
 « Connexion ».
 
-Relu le 2026-12-20 : le code livré est toujours en place (`FeedbackService`, `VisitorRedactor`, `mobile/lib/core/logging/visitor_context.dart` ; contrat servi en production 21.25.0, au-delà de 19.0.1). Les deux points de « Reste à faire » relèvent d'une relecture ou d'une décision, rien à constater dans le code ; inchangé.
+Relu le 2026-12-20 : le code livré est toujours en place (`FeedbackService`, `VisitorRedactor`, `mobile/lib/core/logging/visitor_context.dart` ; contrat servi en production 21.25.0, au-delà de 19.0.1). Les deux points de « Reste à faire » attendaient alors une relecture et une décision, prises le lendemain.

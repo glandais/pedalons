@@ -145,6 +145,9 @@ fastest way to see what already exists before writing a new widget.
 2. Run `dart run openapi_retrofit_generator` → generates `lib/api/generated/`
 3. Run `dart run build_runner build` for freezed/json_serializable
 
+**Deploy the backend before publishing a build that relies on its new contract**: the app does not check the API
+version, on purpose (ledger `MOB-291`).
+
 Generated code uses:
 - **Retrofit** for HTTP clients (annotations → `.g.dart`)
 - **Freezed** for immutable models (→ `.freezed.dart`, `.g.dart`)

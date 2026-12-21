@@ -6,6 +6,8 @@ size: "S"
 kind: externe
 priority: P3
 verified: 2026-12-20
+e2e: none
+recette: none
 ---
 
 ## Reste à faire

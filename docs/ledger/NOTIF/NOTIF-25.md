@@ -1,14 +1,13 @@
 ---
 id: NOTIF-25
 title: "Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe"
-status: open
+status: out
 size: "S"
-kind: decision
-priority: P3
-verified: 2026-12-20
 ---
 
-## Reste à faire
+## Écarté
+
+**Écarté le 2026-12-21** (décision du propriétaire) : l'aide et la politique de confidentialité suffisent ; pas de mention sous le champ.
 
 `NOTIF-25` **Prévenir, au moment d'écrire, qu'un commentaire peut partir dans le salon de l'équipe** —
 depuis `NOTIF-23`, le texte d'un commentaire de sortie ou de voyage peut être relayé, sans le nom

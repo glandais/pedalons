@@ -1,17 +1,15 @@
 ---
 id: OPS-29
 title: "Météo des sorties en production : ce qui reste"
-status: open
+status: done
 size: "S"
 group: "Recette du backend en conditions réelles"
-kind: decision
-priority: P2
 e2e: web:green mobile:green
 recette: browser:done android:done ios:done
-verified: 2026-12-08
+done: 2026-12-21
 ---
 
-## Reste à faire
+## Livré
 
 `OPS-29` **Météo des sorties en production : ce qui reste (S)** — la recette technique est
 faite (V61 passée le 6 octobre 2026 sur `de205e4d`) et tient le 16 octobre : 63 cellules en
@@ -38,4 +36,5 @@ planificateur : « Météo au départ » (09:00, 5 °C, pluie 68 %, vent 17 km/h
 de groupe. Restent l'app (Android, iOS).
 
 **Vu dans l'app le 8 décembre 2026** (Pixel 6a et simulateur iPhone 17 Pro Max, pile e2e, vraies prévisions) : la météo d'une sortie à J+2.
-**Ne reste que la décision** sur l'offre d'Open-Meteo.
+**Décidé le 2026-12-21** (propriétaire) : l'offre gratuite d'Open-Meteo tant que Pédalons n'encaisse rien ; le plan payant se prend avant le
+premier euro, comme le fixe le plan de monétisation (F12, `BILL-1`).

@@ -4,14 +4,16 @@ title: "GPX à plusieurs traces : profil empilé et synchro faussée (S, priorit
 status: open
 size: "S"
 group: "Parcours : planificateur, retouche et traces"
-kind: decision
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-20
+kind: code
+verified: 2026-12-21
 ---
 
 ## Reste à faire
+
+**Décidé le 2026-12-21** (propriétaire) : enchaîner les traces au site, comme `PolylineIndex` dans l'app : décaler la distance de chaque trace dans le profil, le survol et le zoom. Ni contrat ni fusion à l'import.
 
 `WEB-81` **GPX à plusieurs traces : profil empilé et synchro faussée (S, priorité basse)** —
 la distance cumulée de chaque point (`p[3]`) repart à 0 à chaque trace

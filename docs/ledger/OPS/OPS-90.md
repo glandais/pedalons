@@ -7,6 +7,7 @@ kind: recette
 priority: P3
 recette: garmin:todo
 verified: 2026-12-20
+e2e: none
 ---
 
 ## Reste à faire

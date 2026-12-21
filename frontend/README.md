@@ -97,6 +97,11 @@ It produces React Query hooks, TypeScript DTOs and Zod schemas in `src/api/`, wh
 | i18n | i18next (French default) |
 | Icons | @tabler/icons-react |
 
+## Supported browsers
+
+Vite's default build target (`baseline-widely-available`), on purpose (ledger `WEB-376`): with Vite 8, Chrome and Edge 111,
+Firefox 114, Safari and iOS 16.4, or later. Nothing older is targeted or tested; the floor moves with Vite's major versions.
+
 ## Architecture and conventions
 
 The source layout, the routing, the stores and the rules the code follows (paths, confirmations,

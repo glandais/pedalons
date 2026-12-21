@@ -4,14 +4,16 @@ title: "Météo : garder ou non la ligne « Météo dès le … » sur les carte
 status: open
 size: "S"
 group: "Refonte de l'affichage : recette sur Pixel du 16 novembre 2026"
-kind: decision
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-20
+kind: code
+verified: 2026-12-21
 ---
 
 ## Reste à faire
+
+**Décidé le 2026-12-21** (propriétaire) : retirer la ligne « Météo dès le … » des cartes du fil ; la page de la sortie continue de le dire.
 
 `MOB-52` **Météo : garder ou non la ligne « Météo dès le … » sur les cartes du fil (S)** — la météo des
 sorties de `MOB-51` a été refondue par `MOB-67` et `MOB-69`, puis par `MOB-134` : une seule

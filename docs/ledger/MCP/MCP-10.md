@@ -4,12 +4,14 @@ title: "Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connecto
 status: open
 size: "S"
 group: "Serveur MCP (plan du 2026-12-20)"
-kind: decision
 priority: P3
-verified: 2026-12-20
+kind: decision
+verified: 2026-12-21
 ---
 
 ## Reste à faire
+
+**Décidé le 2026-12-21** (propriétaire) : pas maintenant. L'entrée reste ouverte, à reposer plus tard.
 
 `MCP-10` Le serveur MCP de production ne s'ajoute à Claude qu'en collant son adresse : personne ne le trouve dans l'annuaire, et Claude ne lui enverra aucun fichier (`MCP-9`), ce qu'il réserve aux connecteurs de l'annuaire.
 

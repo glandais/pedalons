@@ -9,5 +9,5 @@ ledger. Les entrées elles-mêmes sont à côté, une par fichier ; leur liste e
 Les phases 1 à 5 de [`plans/archive/2026-09-18-notifications.md`](../../plans/archive/2026-09-18-notifications.md)
 sont en production, le Web Push aussi depuis le 29 septembre 2026 ; ce qui en est livré, et les
 pièges à ne pas rejouer, sont sous `NOTIF-9` (le ledger du chantier y a été rapatrié le
-29 septembre 2026). Restent deux points qui ne sont pas du code (`NOTIF-1`, `NOTIF-2`), et quatre
-qui le sont (`NOTIF-3`, `NOTIF-4`, `NOTIF-11`, `NOTIF-12`) :
+29 septembre 2026). Restent une recette (`NOTIF-1`) et du code (`NOTIF-11`) ; l'e-mail en
+production est écarté (`NOTIF-2`), `NOTIF-3`, `NOTIF-4` et `NOTIF-12` sont livrées :

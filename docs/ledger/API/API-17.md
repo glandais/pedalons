@@ -1,16 +1,13 @@
 ---
 id: API-17
 title: "`?format=polyline` sur la géométrie de parcours"
-status: open
+status: out
 group: "Petites évolutions d'API qui suppriment chacune une dégradation nommée"
-kind: decision
-priority: P3
-e2e: none
-recette: none
-verified: 2026-12-20
 ---
 
-## Reste à faire
+## Écarté
+
+**Écarté le 2026-12-21** (décision du propriétaire) : aucune mesure ne montre un besoin. À rouvrir sur une mesure réelle d'une gêne.
 
 *Relu le 20 décembre 2026 : aucun `format=polyline` sur la géométrie des parcours (seuls les DTO du générateur et de la retouche portent une polyline6), aucune mesure faite ; texte inchangé.*
 

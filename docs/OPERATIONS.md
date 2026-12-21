@@ -116,6 +116,18 @@ docker service rollback "${ENV_NAME}_backend"     # back to the previous spec, i
 scripts/deploy.sh --rev HEAD~1                    # or any earlier commit still built
 ```
 
+**Only as far back as the last migration.** A backend refuses to start on a database holding a migration it does not
+know (`FlywayValidateException`, « Detected applied migration not resolved locally »), and Flyway only goes forward: once a
+release has applied one, neither command brings back a build from before it. Fix forward instead. The refusal is kept on
+purpose (ledger `OPS-94`), and it wins over any rollback described in this file. Check before going back:
+
+```bash
+git diff --name-only <target commit> <deployed commit> -- backend/src/main/resources/db/migration   # must be empty
+```
+
+A container already running is not affected, so the overlap of a rolling deploy holds and a new release that never turns
+healthy still leaves the old one serving; but the old one would not come back if it restarted after the migration.
+
 A rollback below the contract that moved the session cookie to `__Host-refresh_token` (ledger `SEC-61`) signs out
 everyone already moved: the previous release reads only `refresh_token`, which the new one deleted as it issued
 the `__Host-` cookie. Those people sign in again. Worse, the old `__Host-` cookie and its session stay alive: a
@@ -203,7 +215,7 @@ it becomes `iss`, and the discovery documents say it.
 | step 3 (`API-273`) to step 2 | Yes, with `PEDALONS_AUTH_JWT_OIDC_FORM=true` kept in `.env` |
 | **step 3 to step 1** | **No**: the release of `API-268` with the setting off issues the previous form, which `API-273` refuses; there is no going back from step 3 to step 1 in one move |
 | step 2 to step 1 | Yes, before step 3 only: `PEDALONS_AUTH_JWT_OIDC_FORM=false`, `scripts/deploy.sh` |
-| step 1 to the previous release | Yes (`docker service rollback`, `scripts/deploy.sh --rev`): it accepts the previous form. `V121` and `V122` stay, without effect |
+| step 1 to the previous release | **No**: it does not know `V121` and `V122`, and does not start (`OPS-94`) |
 | **step 2 to the previous release** | **No, as it is**: it refuses the new tokens (401) and unpairs the Garmin and Karoo units. Switch the setting off and deploy, wait 15 minutes, then go back |
 | any release older than `API-268`, during a key rotation | **No**: it does not read `accepted/` |
 
@@ -274,7 +286,7 @@ deletes any code whose `client_id` is in no `oauth_clients` row **of the person'
 
 | From to | Allowed? |
 |---|---|
-| lot 2 to the release before it (`API-268` step 1 or 2) | Yes (`scripts/deploy.sh --rev`, `docker service rollback`). The table stays, ignored; accesses `oauth:pdl_…` keep working; undeclared clients obtain codes again (the cut is suspended) |
+| lot 2 to the release before it (`API-268` step 1 or 2) | **No**: it does not know `V123`, and does not start (`OPS-94`) |
 | back to lot 2 afterwards | Yes, no migration (`V123` already ran). **Revoke first**: during the rollback the previous code accepts any `redirect_uri`, and an application that took a declared client's public `client_id` (shown on every consent screen) holds an `oauth:pdl_…` session that is not an orphan. Replace `<start of the rollback>` and run: `update auth_sessions set revoked = true, revoked_at = now() where revoked = false and starts_with(device_client, 'oauth:') and (created_at >= '<start of the rollback>' or not exists (select 1 from oauth_clients c where c.client_id = substr(device_client, 7)));` — the people concerned authorize again |
 | to before `API-268` | Only by the rules of « Token form »: never with the setting on |
 | an app with `MOB-248` in front of a backend without lot 2 | The consent screen reads « The request could not be checked »: hence the order above |
@@ -384,8 +396,8 @@ club.example {
    the Caddy block. If a hijack is suspected, what the sessions did before the cut remains (invitations, roles, webhooks,
    calendar tokens, notification devices, content): reread those of the alias's teams and warn its members.
 
-**Rolling back** (`scripts/deploy.sh --rev`): from lot 3 to lot 2 is allowed, with no migration (`V124` stays, its
-columns ignored). **If an alias exists**, it gets its local sign-in screen and host passkeys back, and its central
+**Rolling back** (`scripts/deploy.sh --rev`): from lot 3 to lot 2 is **no longer possible** (`OPS-94`): lot 2 does not
+know `V124`, and does not start. What follows held for the data alone. **If an alias exists**, it gets its local sign-in screen and host passkeys back, and its central
 sessions become renewable anywhere in the domain: open no alias, and create no passkey on one, while rolled back (such a
 passkey would stop working on returning to lot 3). From lot 2 to lot 3 again is allowed. Lot 3 is deployed after lot 2 is
 in production and checked; no alias of production exists, so the deployment changes nothing observable on the main site.

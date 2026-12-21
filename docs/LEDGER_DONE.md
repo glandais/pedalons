@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1060 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **1062 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -275,6 +275,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-376`](ledger/WEB/WEB-376.md) « Refaire cette sortie » depuis la page d'une sortie — en partie, le reste est ouvert
 - [x] [`WEB-373`](ledger/WEB/WEB-373.md) Une liste préchargée peut montrer l'état d'avant une publication ou une annulation — 2026-12-21
 - [x] [`WEB-372`](ledger/WEB/WEB-372.md) « Déjà envoyé » reste périmé sur une sortie et l'accueil après un envoi GPS manuel — 2026-12-21
 - [x] [`WEB-371`](ledger/WEB/WEB-371.md) Météo au départ sur la page d'une sortie en brouillon — 2026-12-20
@@ -877,6 +878,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-94`](ledger/OPS/OPS-94.md) Une version précédente ne redémarre pas sur un schéma migré par la suivante (validation Flyway) — 2026-12-21
 - [x] [`OPS-93`](ledger/OPS/OPS-93.md) Déployer le serveur MCP : DNS mcp.pedalons.fr, service dans la pile, réglage du backend — 2026-12-20
 - [x] [`OPS-88`](ledger/OPS/OPS-88.md) Un déploiement ne redémarre plus traefik à l'improviste — 2026-12-18
 - [x] [`OPS-87`](ledger/OPS/OPS-87.md) e2e.sh sans clé Stadia échoue à l'interpolation au lieu de simuler le routeur — 2026-12-18
@@ -923,6 +925,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`OPS-35`](ledger/OPS/OPS-35.md) Publier l'app Garmin sur le Connect IQ Store — 2026-12-18
 - [x] [`OPS-32`](ledger/OPS/OPS-32.md) Manifest d'extension Karoo, URL stable et lien d'installation — 2026-10-15
 - [x] [`OPS-31`](ledger/OPS/OPS-31.md) Le cache de tuiles et le débit vers l'IGN et Mapterhorn tiennent — 2026-10-16
+- [x] [`OPS-29`](ledger/OPS/OPS-29.md) Météo des sorties en production : ce qui reste — 2026-12-21
 - [x] [`OPS-28`](ledger/OPS/OPS-28.md) Rafraîchissement quotidien des données des relecteurs des stores installé — 2026-10-06
 - [x] [`OPS-27`](ledger/OPS/OPS-27.md) Check Healthchecks de la promotion des sauvegardes — 2026-10-11
 - [x] [`OPS-26`](ledger/OPS/OPS-26.md) Recette de la promotion des sauvegardes — 2026-10-11

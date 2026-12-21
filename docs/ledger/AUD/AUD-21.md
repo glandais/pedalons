@@ -5,6 +5,7 @@ status: open
 kind: code
 priority: P3
 verified: 2026-12-20
+e2e: none
 ---
 
 ## Reste à faire

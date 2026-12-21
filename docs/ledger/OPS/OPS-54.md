@@ -3,14 +3,16 @@ id: OPS-54
 title: "Images Docker publiées sur un registry public, construites par la CI (étude)"
 status: open
 group: "Hôte et chaîne de déploiement"
-kind: decision
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-20
+kind: decision
+verified: 2026-12-21
 ---
 
 ## Reste à faire
+
+**Décidé le 2026-12-21** (propriétaire) : pas maintenant. L'entrée reste ouverte, à reposer plus tard.
 
 `OPS-54` **Images Docker publiées sur un registry public, construites par la CI (étude)**
 — chaque hôte construit aujourd'hui ses propres images (`./build.sh` dans `~/prod`,

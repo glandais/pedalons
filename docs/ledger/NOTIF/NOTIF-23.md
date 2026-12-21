@@ -63,7 +63,7 @@ Décidé le 16 décembre 2026 :
 Capture `webhook-comments-form` de l'aide prise. Réglages vus le 16 décembre 2026 dans l'application (Pixel 6a) et sur le site (bureau et
 téléphone émulé) : section à part, adresses en http, locale ou privée refusées. Reste : faire relire
 les textes légaux avant la mise en production, et la recette dans un vrai salon Mattermost (délai de 2 min, emojis, lien collé, `@channel`).
-Suite ouverte : `NOTIF-25` (`NOTIF-24` livrée).
+Suites : `NOTIF-24` livrée, `NOTIF-25` écartée.
 
 Relu le 2026-12-20 : le code est celui décrit ci-dessus (`TeamWebhookService`, `NotificationDispatchService`, tableau
 de bord admin du site). En production (lecture seule), la version servie est la 21.25.0 (`dbe55dc`), les
