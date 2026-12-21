@@ -53,7 +53,15 @@ export const getGetDepartureWeatherQueryKey = (
   teamSlug: string,
   params?: GetDepartureWeatherParams
 ) => {
-  return [`/api/teams/${teamSlug}/weather/departure`, ...(params ? [params] : [])] as const
+  const queryKey = [
+    `/api/teams/${teamSlug}/weather/departure`,
+    ...(params ? [params] : []),
+  ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getDepartureWeather>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetDepartureWeatherQueryOptions = <
@@ -80,7 +88,7 @@ export const getGetDepartureWeatherQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getDepartureWeather>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDepartureWeather>>, TError>
   }
 }
 
@@ -114,7 +122,9 @@ export function useGetDepartureWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDepartureWeather>>, TError>
+}
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
@@ -140,7 +150,9 @@ export function useGetDepartureWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDepartureWeather>>, TError>
+}
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
@@ -156,7 +168,9 @@ export function useGetDepartureWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDepartureWeather>>, TError>
+}
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
@@ -172,11 +186,13 @@ export function useGetDepartureWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDepartureWeather>>, TError>
+} {
   const queryOptions = getGetDepartureWeatherQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDepartureWeather>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

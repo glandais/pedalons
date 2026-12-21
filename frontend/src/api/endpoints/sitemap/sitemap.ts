@@ -45,7 +45,12 @@ export const getSitemap = (
 }
 
 export const getGetSitemapQueryKey = () => {
-  return [`/api/sitemap`] as const
+  const queryKey = [`/api/sitemap`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getSitemap>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getGetSitemapQueryOptions = <
@@ -66,7 +71,7 @@ export const getGetSitemapQueryOptions = <
     Awaited<ReturnType<typeof getSitemap>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSitemap>>, TError> }
 }
 
 export type GetSitemapQueryResult = NonNullable<Awaited<ReturnType<typeof getSitemap>>>
@@ -93,7 +98,9 @@ export function useGetSitemap<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSitemap>>, TError>
+}
 /**
  * Public teams and their public content, as an anonymous visitor sees it, for the site the request arrived on (a pinned host lists its one team). Classified ads and routes are never listed. Anonymous by construction: the caller's session does not widen it.
  * @summary Get the indexable pages of this site
@@ -115,7 +122,9 @@ export function useGetSitemap<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSitemap>>, TError>
+}
 /**
  * Public teams and their public content, as an anonymous visitor sees it, for the site the request arrived on (a pinned host lists its one team). Classified ads and routes are never listed. Anonymous by construction: the caller's session does not widen it.
  * @summary Get the indexable pages of this site
@@ -129,7 +138,9 @@ export function useGetSitemap<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSitemap>>, TError>
+}
 /**
  * Public teams and their public content, as an anonymous visitor sees it, for the site the request arrived on (a pinned host lists its one team). Classified ads and routes are never listed. Anonymous by construction: the caller's session does not widen it.
  * @summary Get the indexable pages of this site
@@ -143,11 +154,13 @@ export function useGetSitemap<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSitemap>>, TError>
+} {
   const queryOptions = getGetSitemapQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSitemap>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

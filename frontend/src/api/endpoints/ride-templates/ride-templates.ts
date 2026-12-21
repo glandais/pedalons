@@ -61,7 +61,12 @@ export const listTemplates = (
 }
 
 export const getListTemplatesQueryKey = (teamSlug: string, params?: ListTemplatesParams) => {
-  return [`/api/teams/${teamSlug}/ride-templates`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/ride-templates`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listTemplates>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListTemplatesQueryOptions = <
@@ -88,7 +93,7 @@ export const getListTemplatesQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listTemplates>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplates>>, TError>
   }
 }
 
@@ -118,7 +123,9 @@ export function useListTemplates<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplates>>, TError>
+}
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
@@ -142,7 +149,9 @@ export function useListTemplates<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplates>>, TError>
+}
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
@@ -158,7 +167,9 @@ export function useListTemplates<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplates>>, TError>
+}
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
@@ -174,11 +185,13 @@ export function useListTemplates<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplates>>, TError>
+} {
   const queryOptions = getListTemplatesQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplates>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -408,7 +421,12 @@ export const getTemplate = (
 }
 
 export const getGetTemplateQueryKey = (teamSlug: string, templateSlug: string) => {
-  return [`/api/teams/${teamSlug}/ride-templates/${templateSlug}`] as const
+  const queryKey = [`/api/teams/${teamSlug}/ride-templates/${templateSlug}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTemplate>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetTemplateQueryOptions = <
@@ -439,7 +457,7 @@ export const getGetTemplateQueryOptions = <
       templateSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTemplate>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplate>>, TError>
   }
 }
 
@@ -469,7 +487,9 @@ export function useGetTemplate<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplate>>, TError>
+}
 /**
  * Get detailed ride template information
  * @summary Get ride template
@@ -493,7 +513,9 @@ export function useGetTemplate<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplate>>, TError>
+}
 /**
  * Get detailed ride template information
  * @summary Get ride template
@@ -509,7 +531,9 @@ export function useGetTemplate<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplate>>, TError>
+}
 /**
  * Get detailed ride template information
  * @summary Get ride template
@@ -525,11 +549,13 @@ export function useGetTemplate<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplate>>, TError>
+} {
   const queryOptions = getGetTemplateQueryOptions(teamSlug, templateSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplate>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

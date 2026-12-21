@@ -77,7 +77,12 @@ export const listAllRoutes = (
 }
 
 export const getListAllRoutesQueryKey = (params?: ListAllRoutesParams) => {
-  return [`/api/routes`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/routes`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAllRoutes>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getListAllRoutesQueryOptions = <
@@ -101,7 +106,7 @@ export const getListAllRoutesQueryOptions = <
     Awaited<ReturnType<typeof listAllRoutes>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRoutes>>, TError> }
 }
 
 export type ListAllRoutesQueryResult = NonNullable<Awaited<ReturnType<typeof listAllRoutes>>>
@@ -129,7 +134,9 @@ export function useListAllRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRoutes>>, TError>
+}
 /**
  * Get paginated list of routes from all accessible teams (user's teams + public teams)
  * @summary List all routes
@@ -152,7 +159,9 @@ export function useListAllRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRoutes>>, TError>
+}
 /**
  * Get paginated list of routes from all accessible teams (user's teams + public teams)
  * @summary List all routes
@@ -167,7 +176,9 @@ export function useListAllRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRoutes>>, TError>
+}
 /**
  * Get paginated list of routes from all accessible teams (user's teams + public teams)
  * @summary List all routes
@@ -182,11 +193,13 @@ export function useListAllRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRoutes>>, TError>
+} {
   const queryOptions = getListAllRoutesQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRoutes>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -230,7 +243,12 @@ export const getAllRoutesBounds = (
 }
 
 export const getGetAllRoutesBoundsQueryKey = (params?: GetAllRoutesBoundsParams) => {
-  return [`/api/routes/bounds`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/routes/bounds`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAllRoutesBounds>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getGetAllRoutesBoundsQueryOptions = <
@@ -254,7 +272,7 @@ export const getGetAllRoutesBoundsQueryOptions = <
     Awaited<ReturnType<typeof getAllRoutesBounds>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllRoutesBounds>>, TError> }
 }
 
 export type GetAllRoutesBoundsQueryResult = NonNullable<
@@ -284,7 +302,9 @@ export function useGetAllRoutesBounds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllRoutesBounds>>, TError>
+}
 /**
  * Extent enclosing the routes of all accessible teams, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary All routes bounding box
@@ -309,7 +329,9 @@ export function useGetAllRoutesBounds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllRoutesBounds>>, TError>
+}
 /**
  * Extent enclosing the routes of all accessible teams, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary All routes bounding box
@@ -324,7 +346,9 @@ export function useGetAllRoutesBounds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllRoutesBounds>>, TError>
+}
 /**
  * Extent enclosing the routes of all accessible teams, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary All routes bounding box
@@ -339,11 +363,13 @@ export function useGetAllRoutesBounds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllRoutesBounds>>, TError>
+} {
   const queryOptions = getGetAllRoutesBoundsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllRoutesBounds>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -387,7 +413,12 @@ export const countAllRoutes = (
 }
 
 export const getCountAllRoutesQueryKey = (params?: CountAllRoutesParams) => {
-  return [`/api/routes/count`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/routes/count`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof countAllRoutes>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getCountAllRoutesQueryOptions = <
@@ -411,7 +442,7 @@ export const getCountAllRoutesQueryOptions = <
     Awaited<ReturnType<typeof countAllRoutes>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllRoutes>>, TError> }
 }
 
 export type CountAllRoutesQueryResult = NonNullable<Awaited<ReturnType<typeof countAllRoutes>>>
@@ -439,7 +470,9 @@ export function useCountAllRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllRoutes>>, TError>
+}
 /**
  * How many routes of all accessible teams match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count all routes
@@ -462,7 +495,9 @@ export function useCountAllRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllRoutes>>, TError>
+}
 /**
  * How many routes of all accessible teams match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count all routes
@@ -477,7 +512,9 @@ export function useCountAllRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllRoutes>>, TError>
+}
 /**
  * How many routes of all accessible teams match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count all routes
@@ -492,11 +529,13 @@ export function useCountAllRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllRoutes>>, TError>
+} {
   const queryOptions = getCountAllRoutesQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllRoutes>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -548,7 +587,12 @@ export const getAllRoutesTileQueryKey = (
   y: number,
   params?: AllRoutesTileParams
 ) => {
-  return [`/api/routes/tiles/${z}/${x}/${y}.mvt`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/routes/tiles/${z}/${x}/${y}.mvt`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof allRoutesTile>>,
+    ErrorType<void>
+  >
 }
 
 export const getAllRoutesTileQueryOptions = <
@@ -583,7 +627,7 @@ export const getAllRoutesTileQueryOptions = <
       y !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof allRoutesTile>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allRoutesTile>>, TError>
   }
 }
 
@@ -615,7 +659,9 @@ export function useAllRoutesTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allRoutesTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
@@ -641,7 +687,9 @@ export function useAllRoutesTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allRoutesTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
@@ -659,7 +707,9 @@ export function useAllRoutesTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allRoutesTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
@@ -677,11 +727,13 @@ export function useAllRoutesTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allRoutesTile>>, TError>
+} {
   const queryOptions = getAllRoutesTileQueryOptions(z, x, y, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allRoutesTile>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -729,7 +781,12 @@ export const listRoutes = (
 }
 
 export const getListRoutesQueryKey = (teamSlug: string, params?: ListRoutesParams) => {
-  return [`/api/teams/${teamSlug}/routes`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/routes`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listRoutes>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListRoutesQueryOptions = <
@@ -756,7 +813,7 @@ export const getListRoutesQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listRoutes>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoutes>>, TError>
   }
 }
 
@@ -786,7 +843,9 @@ export function useListRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoutes>>, TError>
+}
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
@@ -810,7 +869,9 @@ export function useListRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoutes>>, TError>
+}
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
@@ -826,7 +887,9 @@ export function useListRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoutes>>, TError>
+}
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
@@ -842,11 +905,13 @@ export function useListRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoutes>>, TError>
+} {
   const queryOptions = getListRoutesQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoutes>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -991,7 +1056,12 @@ export const getRoutesBounds = (
 }
 
 export const getGetRoutesBoundsQueryKey = (teamSlug: string, params?: GetRoutesBoundsParams) => {
-  return [`/api/teams/${teamSlug}/routes/bounds`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/routes/bounds`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRoutesBounds>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetRoutesBoundsQueryOptions = <
@@ -1018,7 +1088,7 @@ export const getGetRoutesBoundsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getRoutesBounds>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBounds>>, TError>
   }
 }
 
@@ -1048,7 +1118,9 @@ export function useGetRoutesBounds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBounds>>, TError>
+}
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
@@ -1072,7 +1144,9 @@ export function useGetRoutesBounds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBounds>>, TError>
+}
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
@@ -1088,7 +1162,9 @@ export function useGetRoutesBounds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBounds>>, TError>
+}
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
@@ -1104,11 +1180,13 @@ export function useGetRoutesBounds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBounds>>, TError>
+} {
   const queryOptions = getGetRoutesBoundsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBounds>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1154,7 +1232,12 @@ export const getRoutesBulk = (
 }
 
 export const getGetRoutesBulkQueryKey = (teamSlug: string, params?: GetRoutesBulkParams) => {
-  return [`/api/teams/${teamSlug}/routes/bulk`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/routes/bulk`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRoutesBulk>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetRoutesBulkQueryOptions = <
@@ -1181,7 +1264,7 @@ export const getGetRoutesBulkQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getRoutesBulk>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBulk>>, TError>
   }
 }
 
@@ -1211,7 +1294,9 @@ export function useGetRoutesBulk<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBulk>>, TError>
+}
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
@@ -1235,7 +1320,9 @@ export function useGetRoutesBulk<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBulk>>, TError>
+}
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
@@ -1251,7 +1338,9 @@ export function useGetRoutesBulk<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBulk>>, TError>
+}
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
@@ -1267,11 +1356,13 @@ export function useGetRoutesBulk<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBulk>>, TError>
+} {
   const queryOptions = getGetRoutesBulkQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutesBulk>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1317,7 +1408,12 @@ export const countRoutes = (
 }
 
 export const getCountRoutesQueryKey = (teamSlug: string, params?: CountRoutesParams) => {
-  return [`/api/teams/${teamSlug}/routes/count`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/routes/count`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof countRoutes>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getCountRoutesQueryOptions = <
@@ -1344,7 +1440,7 @@ export const getCountRoutesQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof countRoutes>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countRoutes>>, TError>
   }
 }
 
@@ -1374,7 +1470,9 @@ export function useCountRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countRoutes>>, TError>
+}
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
@@ -1398,7 +1496,9 @@ export function useCountRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countRoutes>>, TError>
+}
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
@@ -1414,7 +1514,9 @@ export function useCountRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countRoutes>>, TError>
+}
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
@@ -1430,11 +1532,13 @@ export function useCountRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countRoutes>>, TError>
+} {
   const queryOptions = getCountRoutesQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countRoutes>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1494,10 +1598,15 @@ export const getRoutesHeatTileQueryKey = (
   y: number,
   params?: RoutesHeatTileParams
 ) => {
-  return [
+  const queryKey = [
     `/api/teams/${teamSlug}/routes/tiles/heat/${z}/${x}/${y}.mvt`,
     ...(params ? [params] : []),
   ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof routesHeatTile>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getRoutesHeatTileQueryOptions = <
@@ -1535,7 +1644,7 @@ export const getRoutesHeatTileQueryOptions = <
       y !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof routesHeatTile>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesHeatTile>>, TError>
   }
 }
 
@@ -1568,7 +1677,9 @@ export function useRoutesHeatTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesHeatTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
@@ -1595,7 +1706,9 @@ export function useRoutesHeatTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesHeatTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
@@ -1614,7 +1727,9 @@ export function useRoutesHeatTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesHeatTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
@@ -1633,11 +1748,13 @@ export function useRoutesHeatTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesHeatTile>>, TError>
+} {
   const queryOptions = getRoutesHeatTileQueryOptions(teamSlug, z, x, y, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesHeatTile>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1700,10 +1817,15 @@ export const getRoutesTileQueryKey = (
   y: number,
   params?: RoutesTileParams
 ) => {
-  return [
+  const queryKey = [
     `/api/teams/${teamSlug}/routes/tiles/${z}/${x}/${y}.mvt`,
     ...(params ? [params] : []),
   ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof routesTile>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getRoutesTileQueryOptions = <
@@ -1741,7 +1863,7 @@ export const getRoutesTileQueryOptions = <
       y !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof routesTile>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesTile>>, TError>
   }
 }
 
@@ -1774,7 +1896,9 @@ export function useRoutesTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
@@ -1801,7 +1925,9 @@ export function useRoutesTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
@@ -1820,7 +1946,9 @@ export function useRoutesTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesTile>>, TError>
+}
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
@@ -1839,11 +1967,13 @@ export function useRoutesTile<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesTile>>, TError>
+} {
   const queryOptions = getRoutesTileQueryOptions(teamSlug, z, x, y, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof routesTile>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1996,7 +2126,12 @@ export const getRoute = (
 }
 
 export const getGetRouteQueryKey = (teamSlug: string, routeSlug: string) => {
-  return [`/api/teams/${teamSlug}/routes/${routeSlug}`] as const
+  const queryKey = [`/api/teams/${teamSlug}/routes/${routeSlug}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRoute>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetRouteQueryOptions = <
@@ -2024,7 +2159,7 @@ export const getGetRouteQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && routeSlug !== null && routeSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getRoute>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoute>>, TError>
   }
 }
 
@@ -2054,7 +2189,9 @@ export function useGetRoute<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoute>>, TError>
+}
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
@@ -2078,7 +2215,9 @@ export function useGetRoute<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoute>>, TError>
+}
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
@@ -2094,7 +2233,9 @@ export function useGetRoute<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoute>>, TError>
+}
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
@@ -2110,11 +2251,13 @@ export function useGetRoute<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoute>>, TError>
+} {
   const queryOptions = getGetRouteQueryOptions(teamSlug, routeSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoute>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2417,7 +2560,12 @@ export const getRoutePlannerState = (
 }
 
 export const getGetRoutePlannerStateQueryKey = (teamSlug: string, routeSlug: string) => {
-  return [`/api/teams/${teamSlug}/routes/${routeSlug}/planner-state`] as const
+  const queryKey = [`/api/teams/${teamSlug}/routes/${routeSlug}/planner-state`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRoutePlannerState>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetRoutePlannerStateQueryOptions = <
@@ -2447,7 +2595,7 @@ export const getGetRoutePlannerStateQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && routeSlug !== null && routeSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getRoutePlannerState>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutePlannerState>>, TError>
   }
 }
 
@@ -2481,7 +2629,9 @@ export function useGetRoutePlannerState<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutePlannerState>>, TError>
+}
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
@@ -2507,7 +2657,9 @@ export function useGetRoutePlannerState<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutePlannerState>>, TError>
+}
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
@@ -2525,7 +2677,9 @@ export function useGetRoutePlannerState<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutePlannerState>>, TError>
+}
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
@@ -2543,11 +2697,13 @@ export function useGetRoutePlannerState<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutePlannerState>>, TError>
+} {
   const queryOptions = getGetRoutePlannerStateQueryOptions(teamSlug, routeSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRoutePlannerState>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2857,7 +3013,12 @@ export const getRouteUsages = (
 }
 
 export const getGetRouteUsagesQueryKey = (teamSlug: string, routeSlug: string) => {
-  return [`/api/teams/${teamSlug}/routes/${routeSlug}/usages`] as const
+  const queryKey = [`/api/teams/${teamSlug}/routes/${routeSlug}/usages`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRouteUsages>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetRouteUsagesQueryOptions = <
@@ -2885,7 +3046,7 @@ export const getGetRouteUsagesQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && routeSlug !== null && routeSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getRouteUsages>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRouteUsages>>, TError>
   }
 }
 
@@ -2915,7 +3076,9 @@ export function useGetRouteUsages<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRouteUsages>>, TError>
+}
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
@@ -2939,7 +3102,9 @@ export function useGetRouteUsages<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRouteUsages>>, TError>
+}
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
@@ -2955,7 +3120,9 @@ export function useGetRouteUsages<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRouteUsages>>, TError>
+}
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
@@ -2971,11 +3138,13 @@ export function useGetRouteUsages<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRouteUsages>>, TError>
+} {
   const queryOptions = getGetRouteUsagesQueryOptions(teamSlug, routeSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRouteUsages>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

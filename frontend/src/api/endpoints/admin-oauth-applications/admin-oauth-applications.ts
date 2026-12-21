@@ -59,7 +59,12 @@ export const listAdminOAuthClients = (
 }
 
 export const getListAdminOAuthClientsQueryKey = (params?: ListAdminOAuthClientsParams) => {
-  return [`/api/admin/oauth-clients`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/oauth-clients`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAdminOAuthClients>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListAdminOAuthClientsQueryOptions = <
@@ -85,7 +90,7 @@ export const getListAdminOAuthClientsQueryOptions = <
     Awaited<ReturnType<typeof listAdminOAuthClients>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminOAuthClients>>, TError> }
 }
 
 export type ListAdminOAuthClientsQueryResult = NonNullable<
@@ -117,7 +122,9 @@ export function useListAdminOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminOAuthClients>>, TError>
+}
 /**
  * Every domain or one, newest first, with their owner.
  * @summary List the declared OAuth applications
@@ -142,7 +149,9 @@ export function useListAdminOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminOAuthClients>>, TError>
+}
 /**
  * Every domain or one, newest first, with their owner.
  * @summary List the declared OAuth applications
@@ -159,7 +168,9 @@ export function useListAdminOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminOAuthClients>>, TError>
+}
 /**
  * Every domain or one, newest first, with their owner.
  * @summary List the declared OAuth applications
@@ -176,11 +187,13 @@ export function useListAdminOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminOAuthClients>>, TError>
+} {
   const queryOptions = getListAdminOAuthClientsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminOAuthClients>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -228,7 +241,12 @@ export const listAdminUnregisteredOAuthClients = (
 export const getListAdminUnregisteredOAuthClientsQueryKey = (
   params?: ListAdminUnregisteredOAuthClientsParams
 ) => {
-  return [`/api/admin/oauth-clients/unregistered`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/oauth-clients/unregistered`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAdminUnregisteredOAuthClients>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListAdminUnregisteredOAuthClientsQueryOptions = <
@@ -255,7 +273,13 @@ export const getListAdminUnregisteredOAuthClientsQueryOptions = <
     Awaited<ReturnType<typeof listAdminUnregisteredOAuthClients>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof listAdminUnregisteredOAuthClients>>,
+      TError
+    >
+  }
 }
 
 export type ListAdminUnregisteredOAuthClientsQueryResult = NonNullable<
@@ -287,7 +311,9 @@ export function useListAdminUnregisteredOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminUnregisteredOAuthClients>>, TError>
+}
 /**
  * The platform's own clients and those described by a document, with a live access, per domain. They have no owner: their accesses can only be cut.
  * @summary List the OAuth applications in no table
@@ -312,7 +338,9 @@ export function useListAdminUnregisteredOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminUnregisteredOAuthClients>>, TError>
+}
 /**
  * The platform's own clients and those described by a document, with a live access, per domain. They have no owner: their accesses can only be cut.
  * @summary List the OAuth applications in no table
@@ -329,7 +357,9 @@ export function useListAdminUnregisteredOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminUnregisteredOAuthClients>>, TError>
+}
 /**
  * The platform's own clients and those described by a document, with a live access, per domain. They have no owner: their accesses can only be cut.
  * @summary List the OAuth applications in no table
@@ -346,11 +376,17 @@ export function useListAdminUnregisteredOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminUnregisteredOAuthClients>>, TError>
+} {
   const queryOptions = getListAdminUnregisteredOAuthClientsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof listAdminUnregisteredOAuthClients>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)

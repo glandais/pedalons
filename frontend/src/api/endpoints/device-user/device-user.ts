@@ -48,7 +48,12 @@ export const deviceGetMe = (
 }
 
 export const getDeviceGetMeQueryKey = () => {
-  return [`/api/device/me`] as const
+  const queryKey = [`/api/device/me`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof deviceGetMe>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getDeviceGetMeQueryOptions = <
@@ -69,7 +74,7 @@ export const getDeviceGetMeQueryOptions = <
     Awaited<ReturnType<typeof deviceGetMe>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceGetMe>>, TError> }
 }
 
 export type DeviceGetMeQueryResult = NonNullable<Awaited<ReturnType<typeof deviceGetMe>>>
@@ -96,7 +101,9 @@ export function useDeviceGetMe<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceGetMe>>, TError>
+}
 /**
  * Get authenticated user's status including connected GPS services
  * @summary Get current user status
@@ -118,7 +125,9 @@ export function useDeviceGetMe<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceGetMe>>, TError>
+}
 /**
  * Get authenticated user's status including connected GPS services
  * @summary Get current user status
@@ -132,7 +141,9 @@ export function useDeviceGetMe<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceGetMe>>, TError>
+}
 /**
  * Get authenticated user's status including connected GPS services
  * @summary Get current user status
@@ -146,11 +157,13 @@ export function useDeviceGetMe<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceGetMe>>, TError>
+} {
   const queryOptions = getDeviceGetMeQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceGetMe>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

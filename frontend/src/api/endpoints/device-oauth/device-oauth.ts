@@ -410,7 +410,12 @@ export const verify = (
 }
 
 export const getVerifyQueryKey = (params?: VerifyParams) => {
-  return [`/api/device/oauth/verify`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/device/oauth/verify`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof verify>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getVerifyQueryOptions = <
@@ -434,7 +439,7 @@ export const getVerifyQueryOptions = <
     Awaited<ReturnType<typeof verify>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verify>>, TError> }
 }
 
 export type VerifyQueryResult = NonNullable<Awaited<ReturnType<typeof verify>>>
@@ -462,7 +467,9 @@ export function useVerify<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verify>>, TError>
+}
 /**
  * Frontend uses this to verify user code before showing auth flow
  * @summary Check user code validity
@@ -485,7 +492,9 @@ export function useVerify<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verify>>, TError>
+}
 /**
  * Frontend uses this to verify user code before showing auth flow
  * @summary Check user code validity
@@ -500,7 +509,9 @@ export function useVerify<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verify>>, TError>
+}
 /**
  * Frontend uses this to verify user code before showing auth flow
  * @summary Check user code validity
@@ -515,11 +526,13 @@ export function useVerify<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verify>>, TError>
+} {
   const queryOptions = getVerifyQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verify>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

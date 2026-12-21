@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createElement, type ReactNode } from 'react'
 import { renderHook } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { RideDto } from '@/api/dto'
+import type { PublicationListResponse, RideDto, RideTemplateListResponse } from '@/api/dto'
 import {
   BASE_TEMPLATES_PARAMS,
   prefetchCreateRideForm,
@@ -37,7 +37,10 @@ vi.mock('@/api/endpoints/ride-templates/ride-templates', async (importOriginal) 
     // Seeds what the real prefetch would, under the key it builds from the same params.
     prefetchListTemplatesQuery: async (qc: QueryClient, team: string, params: never) => {
       calls.names.push(['templates', team, params])
-      qc.setQueryData(original.getListTemplatesQueryKey(team, params), SEED.templates)
+      qc.setQueryData(
+        original.getListTemplatesQueryKey(team, params),
+        SEED.templates as unknown as RideTemplateListResponse
+      )
     },
     prefetchGetTemplateQuery: async (_qc: unknown, team: string, slug: string) => {
       calls.names.push(['template', team, slug])
@@ -51,7 +54,10 @@ vi.mock('@/api/endpoints/publications/publications', async (importOriginal) => {
     ...original,
     prefetchListPublicationsQuery: async (qc: QueryClient, team: string, params: never) => {
       calls.names.push(['publications', team, params])
-      qc.setQueryData(original.getListPublicationsQueryKey(team, params), SEED.publications)
+      qc.setQueryData(
+        original.getListPublicationsQueryKey(team, params),
+        SEED.publications as unknown as PublicationListResponse
+      )
     },
   }
 })
@@ -61,7 +67,7 @@ vi.mock('@/api/endpoints/rides/rides', async (importOriginal) => {
     ...original,
     prefetchGetRideQuery: async (qc: QueryClient, team: string, slug: string) => {
       calls.names.push(['ride', team, slug])
-      qc.setQueryData(original.getGetRideQueryKey(team, slug), calls.ride)
+      qc.setQueryData(original.getGetRideQueryKey(team, slug), calls.ride as RideDto)
     },
   }
 })

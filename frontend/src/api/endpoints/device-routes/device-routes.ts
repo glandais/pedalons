@@ -58,7 +58,12 @@ export const deviceListRoutes = (
 }
 
 export const getDeviceListRoutesQueryKey = (params?: DeviceListRoutesParams) => {
-  return [`/api/device/routes`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/device/routes`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof deviceListRoutes>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getDeviceListRoutesQueryOptions = <
@@ -82,7 +87,7 @@ export const getDeviceListRoutesQueryOptions = <
     Awaited<ReturnType<typeof deviceListRoutes>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceListRoutes>>, TError> }
 }
 
 export type DeviceListRoutesQueryResult = NonNullable<Awaited<ReturnType<typeof deviceListRoutes>>>
@@ -110,7 +115,9 @@ export function useDeviceListRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceListRoutes>>, TError>
+}
 /**
  * Get routes for authenticated user. Prioritizes routes from upcoming rides, then latest routes from user's teams.
  * @summary List routes for user
@@ -133,7 +140,9 @@ export function useDeviceListRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceListRoutes>>, TError>
+}
 /**
  * Get routes for authenticated user. Prioritizes routes from upcoming rides, then latest routes from user's teams.
  * @summary List routes for user
@@ -148,7 +157,9 @@ export function useDeviceListRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceListRoutes>>, TError>
+}
 /**
  * Get routes for authenticated user. Prioritizes routes from upcoming rides, then latest routes from user's teams.
  * @summary List routes for user
@@ -163,11 +174,13 @@ export function useDeviceListRoutes<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceListRoutes>>, TError>
+} {
   const queryOptions = getDeviceListRoutesQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceListRoutes>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -212,7 +225,12 @@ export const deviceDownloadFit = (
 }
 
 export const getDeviceDownloadFitQueryKey = (teamSlug: string, routeSlug: string) => {
-  return [`/api/device/routes/${teamSlug}/${routeSlug}/fit`] as const
+  const queryKey = [`/api/device/routes/${teamSlug}/${routeSlug}/fit`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof deviceDownloadFit>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getDeviceDownloadFitQueryOptions = <
@@ -240,7 +258,7 @@ export const getDeviceDownloadFitQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && routeSlug !== null && routeSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof deviceDownloadFit>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadFit>>, TError>
   }
 }
 
@@ -272,7 +290,9 @@ export function useDeviceDownloadFit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadFit>>, TError>
+}
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
@@ -296,7 +316,9 @@ export function useDeviceDownloadFit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadFit>>, TError>
+}
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
@@ -312,7 +334,9 @@ export function useDeviceDownloadFit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadFit>>, TError>
+}
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
@@ -328,11 +352,13 @@ export function useDeviceDownloadFit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadFit>>, TError>
+} {
   const queryOptions = getDeviceDownloadFitQueryOptions(teamSlug, routeSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadFit>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -378,7 +404,12 @@ export const deviceDownloadGpx = (
 }
 
 export const getDeviceDownloadGpxQueryKey = (teamSlug: string, routeSlug: string) => {
-  return [`/api/device/routes/${teamSlug}/${routeSlug}/gpx`] as const
+  const queryKey = [`/api/device/routes/${teamSlug}/${routeSlug}/gpx`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof deviceDownloadGpx>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getDeviceDownloadGpxQueryOptions = <
@@ -406,7 +437,7 @@ export const getDeviceDownloadGpxQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && routeSlug !== null && routeSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof deviceDownloadGpx>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadGpx>>, TError>
   }
 }
 
@@ -438,7 +469,9 @@ export function useDeviceDownloadGpx<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadGpx>>, TError>
+}
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
@@ -462,7 +495,9 @@ export function useDeviceDownloadGpx<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadGpx>>, TError>
+}
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
@@ -478,7 +513,9 @@ export function useDeviceDownloadGpx<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadGpx>>, TError>
+}
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
@@ -494,11 +531,13 @@ export function useDeviceDownloadGpx<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadGpx>>, TError>
+} {
   const queryOptions = getDeviceDownloadGpxQueryOptions(teamSlug, routeSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDownloadGpx>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

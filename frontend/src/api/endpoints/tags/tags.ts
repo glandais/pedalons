@@ -60,7 +60,12 @@ export const listTeamTags = (
 }
 
 export const getListTeamTagsQueryKey = (teamSlug: string, params?: ListTeamTagsParams) => {
-  return [`/api/teams/${teamSlug}/tags`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/tags`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listTeamTags>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListTeamTagsQueryOptions = <
@@ -87,7 +92,7 @@ export const getListTeamTagsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listTeamTags>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamTags>>, TError>
   }
 }
 
@@ -117,7 +122,9 @@ export function useListTeamTags<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamTags>>, TError>
+}
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
@@ -141,7 +148,9 @@ export function useListTeamTags<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamTags>>, TError>
+}
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
@@ -157,7 +166,9 @@ export function useListTeamTags<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamTags>>, TError>
+}
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
@@ -173,11 +184,13 @@ export function useListTeamTags<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamTags>>, TError>
+} {
   const queryOptions = getListTeamTagsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamTags>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

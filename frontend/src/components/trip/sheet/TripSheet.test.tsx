@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { TeamDetailDto, TripDto, TripRequest } from '@/api/dto'
+import type { TeamDetailDto, TeamPlaceDto, TripDto, TripRequest } from '@/api/dto'
 import type { SheetPersistence } from '@/components/common/draft/sheetPersistence'
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -137,9 +137,11 @@ const trip = (dateTime: string, stageDates: string[]): TripRequest =>
 type Persistence = SheetPersistence<TripRequest, TripDto>
 type Saves = Awaited<ReturnType<typeof renderEditor>>
 
-const place = (id: string, name: string, lon: number) => ({
+const place = (id: string, name: string, lon: number): TeamPlaceDto => ({
   id,
   name,
+  startPlace: true,
+  endPlace: true,
   geometry: { type: 'Point', coordinates: [lon, 48] },
 })
 

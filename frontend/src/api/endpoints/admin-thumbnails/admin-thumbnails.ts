@@ -59,7 +59,12 @@ export const adminGetThumbnailCatchUp = (
 }
 
 export const getAdminGetThumbnailCatchUpQueryKey = (params?: AdminGetThumbnailCatchUpParams) => {
-  return [`/api/admin/thumbnails/catch-up`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/thumbnails/catch-up`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof adminGetThumbnailCatchUp>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getAdminGetThumbnailCatchUpQueryOptions = <
@@ -86,7 +91,7 @@ export const getAdminGetThumbnailCatchUpQueryOptions = <
     Awaited<ReturnType<typeof adminGetThumbnailCatchUp>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetThumbnailCatchUp>>, TError> }
 }
 
 export type AdminGetThumbnailCatchUpQueryResult = NonNullable<
@@ -118,7 +123,9 @@ export function useAdminGetThumbnailCatchUp<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetThumbnailCatchUp>>, TError>
+}
 /**
  * How many routes, rides and trips of the domain have thumbnails drawn before the current basemap, how many of those wait for a new attempt, and how many the catch-up gave up on.
  * @summary State of the automatic thumbnail catch-up
@@ -143,7 +150,9 @@ export function useAdminGetThumbnailCatchUp<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetThumbnailCatchUp>>, TError>
+}
 /**
  * How many routes, rides and trips of the domain have thumbnails drawn before the current basemap, how many of those wait for a new attempt, and how many the catch-up gave up on.
  * @summary State of the automatic thumbnail catch-up
@@ -160,7 +169,9 @@ export function useAdminGetThumbnailCatchUp<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetThumbnailCatchUp>>, TError>
+}
 /**
  * How many routes, rides and trips of the domain have thumbnails drawn before the current basemap, how many of those wait for a new attempt, and how many the catch-up gave up on.
  * @summary State of the automatic thumbnail catch-up
@@ -177,11 +188,13 @@ export function useAdminGetThumbnailCatchUp<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetThumbnailCatchUp>>, TError>
+} {
   const queryOptions = getAdminGetThumbnailCatchUpQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetThumbnailCatchUp>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -68,7 +68,12 @@ export const listMyPreviews = (
 }
 
 export const getListMyPreviewsQueryKey = (params?: ListMyPreviewsParams) => {
-  return [`/api/gpx-previews`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/gpx-previews`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listMyPreviews>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getListMyPreviewsQueryOptions = <
@@ -92,7 +97,7 @@ export const getListMyPreviewsQueryOptions = <
     Awaited<ReturnType<typeof listMyPreviews>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyPreviews>>, TError> }
 }
 
 export type ListMyPreviewsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyPreviews>>>
@@ -120,7 +125,9 @@ export function useListMyPreviews<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyPreviews>>, TError>
+}
 /**
  * Returns the current user's previews still within the 30-day retention window, most recent first
  * @summary List the current user's analysed GPX files
@@ -143,7 +150,9 @@ export function useListMyPreviews<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyPreviews>>, TError>
+}
 /**
  * Returns the current user's previews still within the 30-day retention window, most recent first
  * @summary List the current user's analysed GPX files
@@ -158,7 +167,9 @@ export function useListMyPreviews<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyPreviews>>, TError>
+}
 /**
  * Returns the current user's previews still within the 30-day retention window, most recent first
  * @summary List the current user's analysed GPX files
@@ -173,11 +184,13 @@ export function useListMyPreviews<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyPreviews>>, TError>
+} {
   const queryOptions = getListMyPreviewsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyPreviews>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -610,7 +623,12 @@ export const getPreview = (
 }
 
 export const getGetPreviewQueryKey = (previewId: string) => {
-  return [`/api/gpx-previews/${previewId}`] as const
+  const queryKey = [`/api/gpx-previews/${previewId}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getPreview>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetPreviewQueryOptions = <
@@ -636,7 +654,7 @@ export const getGetPreviewQueryOptions = <
     enabled: previewId !== null && previewId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getPreview>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreview>>, TError>
   }
 }
 
@@ -665,7 +683,9 @@ export function useGetPreview<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreview>>, TError>
+}
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
@@ -688,7 +708,9 @@ export function useGetPreview<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreview>>, TError>
+}
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
@@ -703,7 +725,9 @@ export function useGetPreview<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreview>>, TError>
+}
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
@@ -718,11 +742,13 @@ export function useGetPreview<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreview>>, TError>
+} {
   const queryOptions = getGetPreviewQueryOptions(previewId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreview>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -938,7 +964,12 @@ export const downloadGpxPreviewFit = (
 }
 
 export const getDownloadGpxPreviewFitQueryKey = (previewId: string) => {
-  return [`/api/gpx-previews/${previewId}/fit`] as const
+  const queryKey = [`/api/gpx-previews/${previewId}/fit`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadGpxPreviewFit>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getDownloadGpxPreviewFitQueryOptions = <
@@ -966,7 +997,7 @@ export const getDownloadGpxPreviewFitQueryOptions = <
     enabled: previewId !== null && previewId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadGpxPreviewFit>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewFit>>, TError>
   }
 }
 
@@ -999,7 +1030,9 @@ export function useDownloadGpxPreviewFit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewFit>>, TError>
+}
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
@@ -1024,7 +1057,9 @@ export function useDownloadGpxPreviewFit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewFit>>, TError>
+}
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
@@ -1041,7 +1076,9 @@ export function useDownloadGpxPreviewFit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewFit>>, TError>
+}
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
@@ -1058,11 +1095,13 @@ export function useDownloadGpxPreviewFit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewFit>>, TError>
+} {
   const queryOptions = getDownloadGpxPreviewFitQueryOptions(previewId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewFit>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1192,7 +1231,12 @@ export const downloadGpxPreviewGpx = (
 }
 
 export const getDownloadGpxPreviewGpxQueryKey = (previewId: string) => {
-  return [`/api/gpx-previews/${previewId}/gpx`] as const
+  const queryKey = [`/api/gpx-previews/${previewId}/gpx`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadGpxPreviewGpx>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getDownloadGpxPreviewGpxQueryOptions = <
@@ -1220,7 +1264,7 @@ export const getDownloadGpxPreviewGpxQueryOptions = <
     enabled: previewId !== null && previewId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadGpxPreviewGpx>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewGpx>>, TError>
   }
 }
 
@@ -1253,7 +1297,9 @@ export function useDownloadGpxPreviewGpx<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewGpx>>, TError>
+}
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
@@ -1278,7 +1324,9 @@ export function useDownloadGpxPreviewGpx<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewGpx>>, TError>
+}
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
@@ -1295,7 +1343,9 @@ export function useDownloadGpxPreviewGpx<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewGpx>>, TError>
+}
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
@@ -1312,11 +1362,13 @@ export function useDownloadGpxPreviewGpx<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewGpx>>, TError>
+} {
   const queryOptions = getDownloadGpxPreviewGpxQueryOptions(previewId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadGpxPreviewGpx>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1362,7 +1414,12 @@ export const getPreviewPlannerState = (
 }
 
 export const getGetPreviewPlannerStateQueryKey = (previewId: string) => {
-  return [`/api/gpx-previews/${previewId}/planner-state`] as const
+  const queryKey = [`/api/gpx-previews/${previewId}/planner-state`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getPreviewPlannerState>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetPreviewPlannerStateQueryOptions = <
@@ -1390,7 +1447,7 @@ export const getGetPreviewPlannerStateQueryOptions = <
     enabled: previewId !== null && previewId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getPreviewPlannerState>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewPlannerState>>, TError>
   }
 }
 
@@ -1423,7 +1480,9 @@ export function useGetPreviewPlannerState<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewPlannerState>>, TError>
+}
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
@@ -1448,7 +1507,9 @@ export function useGetPreviewPlannerState<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewPlannerState>>, TError>
+}
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
@@ -1465,7 +1526,9 @@ export function useGetPreviewPlannerState<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewPlannerState>>, TError>
+}
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
@@ -1482,11 +1545,13 @@ export function useGetPreviewPlannerState<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewPlannerState>>, TError>
+} {
   const queryOptions = getGetPreviewPlannerStateQueryOptions(previewId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewPlannerState>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1633,7 +1698,12 @@ export const getGpxPreviewThumbnail = (
 }
 
 export const getGetGpxPreviewThumbnailQueryKey = (previewId: string, size: number) => {
-  return [`/api/gpx-previews/${previewId}/thumbnail/${size}`] as const
+  const queryKey = [`/api/gpx-previews/${previewId}/thumbnail/${size}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getGpxPreviewThumbnail>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetGpxPreviewThumbnailQueryOptions = <
@@ -1662,7 +1732,7 @@ export const getGetGpxPreviewThumbnailQueryOptions = <
     enabled: previewId !== null && previewId !== undefined && size !== null && size !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError>
   }
 }
 
@@ -1696,7 +1766,9 @@ export function useGetGpxPreviewThumbnail<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError>
+}
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
@@ -1722,7 +1794,9 @@ export function useGetGpxPreviewThumbnail<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError>
+}
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
@@ -1740,7 +1814,9 @@ export function useGetGpxPreviewThumbnail<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError>
+}
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
@@ -1758,11 +1834,13 @@ export function useGetGpxPreviewThumbnail<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError>
+} {
   const queryOptions = getGetGpxPreviewThumbnailQueryOptions(previewId, size, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1809,7 +1887,12 @@ export const getPreviewWeather = (
 }
 
 export const getGetPreviewWeatherQueryKey = (previewId: string) => {
-  return [`/api/gpx-previews/${previewId}/weather`] as const
+  const queryKey = [`/api/gpx-previews/${previewId}/weather`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getPreviewWeather>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetPreviewWeatherQueryOptions = <
@@ -1835,7 +1918,7 @@ export const getGetPreviewWeatherQueryOptions = <
     enabled: previewId !== null && previewId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getPreviewWeather>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewWeather>>, TError>
   }
 }
 
@@ -1866,7 +1949,9 @@ export function useGetPreviewWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewWeather>>, TError>
+}
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
@@ -1889,7 +1974,9 @@ export function useGetPreviewWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewWeather>>, TError>
+}
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
@@ -1904,7 +1991,9 @@ export function useGetPreviewWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewWeather>>, TError>
+}
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
@@ -1919,11 +2008,13 @@ export function useGetPreviewWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewWeather>>, TError>
+} {
   const queryOptions = getGetPreviewWeatherQueryOptions(previewId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreviewWeather>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -59,7 +59,12 @@ export const listInvitations = (
 }
 
 export const getListInvitationsQueryKey = (teamSlug: string, params?: ListInvitationsParams) => {
-  return [`/api/teams/${teamSlug}/invitations`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/invitations`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listInvitations>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListInvitationsQueryOptions = <
@@ -86,7 +91,7 @@ export const getListInvitationsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listInvitations>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvitations>>, TError>
   }
 }
 
@@ -116,7 +121,9 @@ export function useListInvitations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvitations>>, TError>
+}
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
@@ -140,7 +147,9 @@ export function useListInvitations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvitations>>, TError>
+}
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
@@ -156,7 +165,9 @@ export function useListInvitations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvitations>>, TError>
+}
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
@@ -172,11 +183,13 @@ export function useListInvitations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvitations>>, TError>
+} {
   const queryOptions = getListInvitationsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvitations>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

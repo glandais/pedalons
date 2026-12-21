@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { RideTemplateDto, TeamDetailDto } from '@/api/dto'
 import { getGetTeamQueryKey } from '../../api/endpoints/teams/teams'
 import {
   getGetTemplateQueryKey,
@@ -44,15 +45,18 @@ describe('PlaceList', () => {
     const queryClient = new QueryClient()
     const teamKey = getGetTeamQueryKey('velo-club')
     const placesKey = getListPlacesQueryKey('velo-club')
-    queryClient.setQueryData(teamKey, { slug: 'velo-club', defaultStartPlace: place })
-    queryClient.setQueryData(placesKey, { places: [place], total: 1 })
+    queryClient.setQueryData(teamKey, {
+      slug: 'velo-club',
+      defaultStartPlace: place,
+    } as unknown as TeamDetailDto)
+    queryClient.setQueryData(placesKey, { places: [place], total: 1, page: 0, size: 20 })
     const templates = [
       getListTemplatesQueryKey('velo-club', { page: 0 }),
       getGetTemplateQueryKey('velo-club', 'dimanche'),
     ]
     const otherTeam = getGetTemplateQueryKey('velo-club-2', 'dimanche')
     for (const key of [...templates, otherTeam])
-      queryClient.setQueryData(key, { startPlace: place })
+      queryClient.setQueryData(key, { startPlace: place } as unknown as RideTemplateDto)
     render(
       <MantineProvider>
         <QueryClientProvider client={queryClient}>

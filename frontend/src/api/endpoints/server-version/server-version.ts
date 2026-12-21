@@ -45,7 +45,12 @@ export const getVersion = (
 }
 
 export const getGetVersionQueryKey = () => {
-  return [`/api/version`] as const
+  const queryKey = [`/api/version`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getVersion>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getGetVersionQueryOptions = <
@@ -66,7 +71,7 @@ export const getGetVersionQueryOptions = <
     Awaited<ReturnType<typeof getVersion>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError> }
 }
 
 export type GetVersionQueryResult = NonNullable<Awaited<ReturnType<typeof getVersion>>>
@@ -93,7 +98,9 @@ export function useGetVersion<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError>
+}
 /**
  * Get the API contract version the server implements, plus the git commit and build time it was built from
  * @summary Get server version
@@ -115,7 +122,9 @@ export function useGetVersion<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError>
+}
 /**
  * Get the API contract version the server implements, plus the git commit and build time it was built from
  * @summary Get server version
@@ -129,7 +138,9 @@ export function useGetVersion<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError>
+}
 /**
  * Get the API contract version the server implements, plus the git commit and build time it was built from
  * @summary Get server version
@@ -143,11 +154,13 @@ export function useGetVersion<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError>
+} {
   const queryOptions = getGetVersionQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

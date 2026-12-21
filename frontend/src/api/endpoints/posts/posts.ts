@@ -240,7 +240,12 @@ export const getPost = (
 }
 
 export const getGetPostQueryKey = (teamSlug: string, postSlug: string) => {
-  return [`/api/teams/${teamSlug}/posts/${postSlug}`] as const
+  const queryKey = [`/api/teams/${teamSlug}/posts/${postSlug}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getPost>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetPostQueryOptions = <
@@ -268,7 +273,7 @@ export const getGetPostQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && postSlug !== null && postSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getPost>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPost>>, TError>
   }
 }
 
@@ -298,7 +303,9 @@ export function useGetPost<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPost>>, TError>
+}
 /**
  * Get detailed post information including groups
  * @summary Get post details
@@ -322,7 +329,9 @@ export function useGetPost<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPost>>, TError>
+}
 /**
  * Get detailed post information including groups
  * @summary Get post details
@@ -338,7 +347,9 @@ export function useGetPost<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPost>>, TError>
+}
 /**
  * Get detailed post information including groups
  * @summary Get post details
@@ -354,11 +365,13 @@ export function useGetPost<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPost>>, TError>
+} {
   const queryOptions = getGetPostQueryOptions(teamSlug, postSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPost>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -64,10 +64,15 @@ export const getListRideCommentsQueryKey = (
   entitySlug: string,
   params?: ListRideCommentsParams
 ) => {
-  return [
+  const queryKey = [
     `/api/teams/${teamSlug}/rides/${entitySlug}/comments`,
     ...(params ? [params] : []),
   ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listRideComments>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListRideCommentsQueryOptions = <
@@ -100,7 +105,7 @@ export const getListRideCommentsQueryOptions = <
       entitySlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listRideComments>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRideComments>>, TError>
   }
 }
 
@@ -131,7 +136,9 @@ export function useListRideComments<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRideComments>>, TError>
+}
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List ride comments
@@ -156,7 +163,9 @@ export function useListRideComments<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRideComments>>, TError>
+}
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List ride comments
@@ -173,7 +182,9 @@ export function useListRideComments<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRideComments>>, TError>
+}
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List ride comments
@@ -190,11 +201,13 @@ export function useListRideComments<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRideComments>>, TError>
+} {
   const queryOptions = getListRideCommentsQueryOptions(teamSlug, entitySlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRideComments>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

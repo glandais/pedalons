@@ -231,7 +231,12 @@ export const listMyInvitations = (
 }
 
 export const getListMyInvitationsQueryKey = () => {
-  return [`/api/users/me/invitations`] as const
+  const queryKey = [`/api/users/me/invitations`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listMyInvitations>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getListMyInvitationsQueryOptions = <
@@ -252,7 +257,7 @@ export const getListMyInvitationsQueryOptions = <
     Awaited<ReturnType<typeof listMyInvitations>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyInvitations>>, TError> }
 }
 
 export type ListMyInvitationsQueryResult = NonNullable<
@@ -281,7 +286,9 @@ export function useListMyInvitations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyInvitations>>, TError>
+}
 /**
  * Live invitations addressed to the current user, newest first. Teams they already belong to are left out.
  * @summary My pending invitations
@@ -303,7 +310,9 @@ export function useListMyInvitations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyInvitations>>, TError>
+}
 /**
  * Live invitations addressed to the current user, newest first. Teams they already belong to are left out.
  * @summary My pending invitations
@@ -317,7 +326,9 @@ export function useListMyInvitations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyInvitations>>, TError>
+}
 /**
  * Live invitations addressed to the current user, newest first. Teams they already belong to are left out.
  * @summary My pending invitations
@@ -331,11 +342,13 @@ export function useListMyInvitations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyInvitations>>, TError>
+} {
   const queryOptions = getListMyInvitationsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyInvitations>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

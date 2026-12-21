@@ -58,7 +58,12 @@ export const listUsers = (
 }
 
 export const getListUsersQueryKey = (params?: ListUsersParams) => {
-  return [`/api/admin/users`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/users`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listUsers>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListUsersQueryOptions = <
@@ -82,7 +87,7 @@ export const getListUsersQueryOptions = <
     Awaited<ReturnType<typeof listUsers>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError> }
 }
 
 export type ListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listUsers>>>
@@ -110,7 +115,9 @@ export function useListUsers<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>
+}
 /**
  * Get a paginated list of all users
  * @summary List all users
@@ -133,7 +140,9 @@ export function useListUsers<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>
+}
 /**
  * Get a paginated list of all users
  * @summary List all users
@@ -148,7 +157,9 @@ export function useListUsers<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>
+}
 /**
  * Get a paginated list of all users
  * @summary List all users
@@ -163,11 +174,13 @@ export function useListUsers<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>
+} {
   const queryOptions = getListUsersQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -211,7 +224,12 @@ export const getAdminUser = (
 }
 
 export const getGetAdminUserQueryKey = (userId: string) => {
-  return [`/api/admin/users/${userId}`] as const
+  const queryKey = [`/api/admin/users/${userId}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAdminUser>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetAdminUserQueryOptions = <
@@ -237,7 +255,7 @@ export const getGetAdminUserQueryOptions = <
     enabled: userId !== null && userId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getAdminUser>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminUser>>, TError>
   }
 }
 
@@ -266,7 +284,9 @@ export function useGetAdminUser<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminUser>>, TError>
+}
 /**
  * Get detailed user information
  * @summary Get user details
@@ -289,7 +309,9 @@ export function useGetAdminUser<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminUser>>, TError>
+}
 /**
  * Get detailed user information
  * @summary Get user details
@@ -304,7 +326,9 @@ export function useGetAdminUser<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminUser>>, TError>
+}
 /**
  * Get detailed user information
  * @summary Get user details
@@ -319,11 +343,13 @@ export function useGetAdminUser<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminUser>>, TError>
+} {
   const queryOptions = getGetAdminUserQueryOptions(userId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminUser>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

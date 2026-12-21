@@ -169,7 +169,7 @@ describe('GpsConnectionsManager — automatic route sending', () => {
     queryClient.setQueryData(getGetMeQueryKey(), {
       id: 'u1',
       connectedServices: [connection(), other],
-    })
+    } as UserDto)
     renderManager(queryClient)
 
     const saved = connection({ autoSync: true, autoSyncState: 'PENDING' })

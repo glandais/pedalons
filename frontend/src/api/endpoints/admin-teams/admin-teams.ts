@@ -58,7 +58,12 @@ export const adminListTeams = (
 }
 
 export const getAdminListTeamsQueryKey = (params?: AdminListTeamsParams) => {
-  return [`/api/admin/teams`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/teams`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof adminListTeams>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getAdminListTeamsQueryOptions = <
@@ -82,7 +87,7 @@ export const getAdminListTeamsQueryOptions = <
     Awaited<ReturnType<typeof adminListTeams>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListTeams>>, TError> }
 }
 
 export type AdminListTeamsQueryResult = NonNullable<Awaited<ReturnType<typeof adminListTeams>>>
@@ -110,7 +115,9 @@ export function useAdminListTeams<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListTeams>>, TError>
+}
 /**
  * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
@@ -133,7 +140,9 @@ export function useAdminListTeams<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListTeams>>, TError>
+}
 /**
  * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
@@ -148,7 +157,9 @@ export function useAdminListTeams<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListTeams>>, TError>
+}
 /**
  * Get a paginated list of all teams, on every site of the platform unless domainId names one: a platform admin runs the whole platform, not the site they signed in on
  * @summary List all teams
@@ -163,11 +174,13 @@ export function useAdminListTeams<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListTeams>>, TError>
+} {
   const queryOptions = getAdminListTeamsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListTeams>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -211,7 +224,12 @@ export const adminGetTeam = (
 }
 
 export const getAdminGetTeamQueryKey = (teamId: string) => {
-  return [`/api/admin/teams/${teamId}`] as const
+  const queryKey = [`/api/admin/teams/${teamId}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof adminGetTeam>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getAdminGetTeamQueryOptions = <
@@ -237,7 +255,7 @@ export const getAdminGetTeamQueryOptions = <
     enabled: teamId !== null && teamId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof adminGetTeam>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetTeam>>, TError>
   }
 }
 
@@ -266,7 +284,9 @@ export function useAdminGetTeam<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetTeam>>, TError>
+}
 /**
  * Get detailed team information
  * @summary Get team details
@@ -289,7 +309,9 @@ export function useAdminGetTeam<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetTeam>>, TError>
+}
 /**
  * Get detailed team information
  * @summary Get team details
@@ -304,7 +326,9 @@ export function useAdminGetTeam<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetTeam>>, TError>
+}
 /**
  * Get detailed team information
  * @summary Get team details
@@ -319,11 +343,13 @@ export function useAdminGetTeam<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetTeam>>, TError>
+} {
   const queryOptions = getAdminGetTeamQueryOptions(teamId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetTeam>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

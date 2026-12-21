@@ -109,7 +109,12 @@ export const getMyAndroidBeta = (
 }
 
 export const getGetMyAndroidBetaQueryKey = () => {
-  return [`/api/users/me/android-beta`] as const
+  const queryKey = [`/api/users/me/android-beta`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMyAndroidBeta>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetMyAndroidBetaQueryOptions = <
@@ -130,7 +135,7 @@ export const getGetMyAndroidBetaQueryOptions = <
     Awaited<ReturnType<typeof getMyAndroidBeta>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyAndroidBeta>>, TError> }
 }
 
 export type GetMyAndroidBetaQueryResult = NonNullable<Awaited<ReturnType<typeof getMyAndroidBeta>>>
@@ -154,7 +159,9 @@ export function useGetMyAndroidBeta<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyAndroidBeta>>, TError>
+}
 /** @summary Whether I asked to join the Android app's closed test */
 export function useGetMyAndroidBeta<
   TData = Awaited<ReturnType<typeof getMyAndroidBeta>>,
@@ -173,7 +180,9 @@ export function useGetMyAndroidBeta<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyAndroidBeta>>, TError>
+}
 /** @summary Whether I asked to join the Android app's closed test */
 export function useGetMyAndroidBeta<
   TData = Awaited<ReturnType<typeof getMyAndroidBeta>>,
@@ -184,7 +193,9 @@ export function useGetMyAndroidBeta<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyAndroidBeta>>, TError>
+}
 /** @summary Whether I asked to join the Android app's closed test */
 export function useGetMyAndroidBeta<
   TData = Awaited<ReturnType<typeof getMyAndroidBeta>>,
@@ -195,11 +206,13 @@ export function useGetMyAndroidBeta<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyAndroidBeta>>, TError>
+} {
   const queryOptions = getGetMyAndroidBetaQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyAndroidBeta>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

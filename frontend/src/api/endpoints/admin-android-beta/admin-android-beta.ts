@@ -58,7 +58,12 @@ export const listAndroidBetaSignups = (
 }
 
 export const getListAndroidBetaSignupsQueryKey = (params?: ListAndroidBetaSignupsParams) => {
-  return [`/api/admin/android-beta-signups`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/android-beta-signups`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAndroidBetaSignups>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListAndroidBetaSignupsQueryOptions = <
@@ -84,7 +89,7 @@ export const getListAndroidBetaSignupsQueryOptions = <
     Awaited<ReturnType<typeof listAndroidBetaSignups>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAndroidBetaSignups>>, TError> }
 }
 
 export type ListAndroidBetaSignupsQueryResult = NonNullable<
@@ -116,7 +121,9 @@ export function useListAndroidBetaSignups<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAndroidBetaSignups>>, TError>
+}
 /**
  * Every domain, newest first, with their member.
  * @summary List the Android beta sign-ups
@@ -141,7 +148,9 @@ export function useListAndroidBetaSignups<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAndroidBetaSignups>>, TError>
+}
 /**
  * Every domain, newest first, with their member.
  * @summary List the Android beta sign-ups
@@ -158,7 +167,9 @@ export function useListAndroidBetaSignups<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAndroidBetaSignups>>, TError>
+}
 /**
  * Every domain, newest first, with their member.
  * @summary List the Android beta sign-ups
@@ -175,11 +186,13 @@ export function useListAndroidBetaSignups<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAndroidBetaSignups>>, TError>
+} {
   const queryOptions = getListAndroidBetaSignupsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAndroidBetaSignups>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

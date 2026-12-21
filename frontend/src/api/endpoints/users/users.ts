@@ -65,7 +65,12 @@ export const downloadDataExport = (
 }
 
 export const getDownloadDataExportQueryKey = (params?: DownloadDataExportParams) => {
-  return [`/api/export/download`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/export/download`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadDataExport>>,
+    ErrorType<void | Blob>
+  >
 }
 
 export const getDownloadDataExportQueryOptions = <
@@ -89,7 +94,7 @@ export const getDownloadDataExportQueryOptions = <
     Awaited<ReturnType<typeof downloadDataExport>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadDataExport>>, TError> }
 }
 
 export type DownloadDataExportQueryResult = NonNullable<
@@ -119,7 +124,9 @@ export function useDownloadDataExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadDataExport>>, TError>
+}
 /**
  * Download a prepared data export archive using the token from the notification email. Only its owner, signed in, may download it. The token is a query parameter, which the access log masks; a path segment would be logged in clear.
  * @summary Download a personal data export
@@ -144,7 +151,9 @@ export function useDownloadDataExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadDataExport>>, TError>
+}
 /**
  * Download a prepared data export archive using the token from the notification email. Only its owner, signed in, may download it. The token is a query parameter, which the access log masks; a path segment would be logged in clear.
  * @summary Download a personal data export
@@ -159,7 +168,9 @@ export function useDownloadDataExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadDataExport>>, TError>
+}
 /**
  * Download a prepared data export archive using the token from the notification email. Only its owner, signed in, may download it. The token is a query parameter, which the access log masks; a path segment would be logged in clear.
  * @summary Download a personal data export
@@ -174,11 +185,13 @@ export function useDownloadDataExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadDataExport>>, TError>
+} {
   const queryOptions = getDownloadDataExportQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadDataExport>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -302,7 +315,12 @@ export const getMe = (options?: SecondParameter<typeof axiosMutator>, signal?: A
 }
 
 export const getGetMeQueryKey = () => {
-  return [`/api/users/me`] as const
+  const queryKey = [`/api/users/me`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMe>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getGetMeQueryOptions = <
@@ -323,7 +341,7 @@ export const getGetMeQueryOptions = <
     Awaited<ReturnType<typeof getMe>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
 }
 
 export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>
@@ -350,7 +368,9 @@ export function useGetMe<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError>
+}
 /**
  * Get the current authenticated user's profile.
  * @summary Get current user
@@ -372,7 +392,9 @@ export function useGetMe<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError>
+}
 /**
  * Get the current authenticated user's profile.
  * @summary Get current user
@@ -386,7 +408,9 @@ export function useGetMe<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError>
+}
 /**
  * Get the current authenticated user's profile.
  * @summary Get current user
@@ -400,11 +424,13 @@ export function useGetMe<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError>
+} {
   const queryOptions = getGetMeQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -652,7 +678,12 @@ export const getMyDeletionImpact = (
 }
 
 export const getGetMyDeletionImpactQueryKey = () => {
-  return [`/api/users/me/deletion-impact`] as const
+  const queryKey = [`/api/users/me/deletion-impact`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMyDeletionImpact>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetMyDeletionImpactQueryOptions = <
@@ -673,7 +704,7 @@ export const getGetMyDeletionImpactQueryOptions = <
     Awaited<ReturnType<typeof getMyDeletionImpact>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyDeletionImpact>>, TError> }
 }
 
 export type GetMyDeletionImpactQueryResult = NonNullable<
@@ -704,7 +735,9 @@ export function useGetMyDeletionImpact<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyDeletionImpact>>, TError>
+}
 /**
  * What deleting the current user's account would do to their teams: the teams deleted with it (they administer them alone), and the teams that refuse the deletion (SOLE_TEAM_ADMIN, or SOLE_MIGRATED_TEAM_ADMIN for a team migrated from biketeam). Read-only.
  * @summary Preview the deletion of the current user
@@ -728,7 +761,9 @@ export function useGetMyDeletionImpact<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyDeletionImpact>>, TError>
+}
 /**
  * What deleting the current user's account would do to their teams: the teams deleted with it (they administer them alone), and the teams that refuse the deletion (SOLE_TEAM_ADMIN, or SOLE_MIGRATED_TEAM_ADMIN for a team migrated from biketeam). Read-only.
  * @summary Preview the deletion of the current user
@@ -742,7 +777,9 @@ export function useGetMyDeletionImpact<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyDeletionImpact>>, TError>
+}
 /**
  * What deleting the current user's account would do to their teams: the teams deleted with it (they administer them alone), and the teams that refuse the deletion (SOLE_TEAM_ADMIN, or SOLE_MIGRATED_TEAM_ADMIN for a team migrated from biketeam). Read-only.
  * @summary Preview the deletion of the current user
@@ -756,11 +793,13 @@ export function useGetMyDeletionImpact<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyDeletionImpact>>, TError>
+} {
   const queryOptions = getGetMyDeletionImpactQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyDeletionImpact>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -802,7 +841,12 @@ export const listPairedDevices = (
 }
 
 export const getListPairedDevicesQueryKey = () => {
-  return [`/api/users/me/devices`] as const
+  const queryKey = [`/api/users/me/devices`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listPairedDevices>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListPairedDevicesQueryOptions = <
@@ -823,7 +867,7 @@ export const getListPairedDevicesQueryOptions = <
     Awaited<ReturnType<typeof listPairedDevices>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPairedDevices>>, TError> }
 }
 
 export type ListPairedDevicesQueryResult = NonNullable<
@@ -852,7 +896,9 @@ export function useListPairedDevices<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPairedDevices>>, TError>
+}
 /**
  * The devices (Karoo, Garmin) paired with the current account by code and still able to renew their access, newest first. The GPS services the account is connected to are on the profile (connectedServices), not here.
  * @summary List paired devices
@@ -874,7 +920,9 @@ export function useListPairedDevices<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPairedDevices>>, TError>
+}
 /**
  * The devices (Karoo, Garmin) paired with the current account by code and still able to renew their access, newest first. The GPS services the account is connected to are on the profile (connectedServices), not here.
  * @summary List paired devices
@@ -888,7 +936,9 @@ export function useListPairedDevices<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPairedDevices>>, TError>
+}
 /**
  * The devices (Karoo, Garmin) paired with the current account by code and still able to renew their access, newest first. The GPS services the account is connected to are on the profile (connectedServices), not here.
  * @summary List paired devices
@@ -902,11 +952,13 @@ export function useListPairedDevices<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPairedDevices>>, TError>
+} {
   const queryOptions = getListPairedDevicesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPairedDevices>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1083,7 +1135,12 @@ export const getLatestExport = (
 }
 
 export const getGetLatestExportQueryKey = () => {
-  return [`/api/users/me/export`] as const
+  const queryKey = [`/api/users/me/export`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getLatestExport>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetLatestExportQueryOptions = <
@@ -1104,7 +1161,7 @@ export const getGetLatestExportQueryOptions = <
     Awaited<ReturnType<typeof getLatestExport>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestExport>>, TError> }
 }
 
 export type GetLatestExportQueryResult = NonNullable<Awaited<ReturnType<typeof getLatestExport>>>
@@ -1131,7 +1188,9 @@ export function useGetLatestExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestExport>>, TError>
+}
 /**
  * Status of the current user's most recent export request, if any.
  * @summary Get the latest data export
@@ -1153,7 +1212,9 @@ export function useGetLatestExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestExport>>, TError>
+}
 /**
  * Status of the current user's most recent export request, if any.
  * @summary Get the latest data export
@@ -1167,7 +1228,9 @@ export function useGetLatestExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestExport>>, TError>
+}
 /**
  * Status of the current user's most recent export request, if any.
  * @summary Get the latest data export
@@ -1181,11 +1244,13 @@ export function useGetLatestExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestExport>>, TError>
+} {
   const queryOptions = getGetLatestExportQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestExport>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1228,7 +1293,12 @@ export const getExport = (
 }
 
 export const getGetExportQueryKey = (exportId: string) => {
-  return [`/api/users/me/export/${exportId}`] as const
+  const queryKey = [`/api/users/me/export/${exportId}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getExport>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetExportQueryOptions = <
@@ -1254,7 +1324,7 @@ export const getGetExportQueryOptions = <
     enabled: exportId !== null && exportId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getExport>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExport>>, TError>
   }
 }
 
@@ -1283,7 +1353,9 @@ export function useGetExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExport>>, TError>
+}
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
@@ -1306,7 +1378,9 @@ export function useGetExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExport>>, TError>
+}
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
@@ -1321,7 +1395,9 @@ export function useGetExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExport>>, TError>
+}
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
@@ -1336,11 +1412,13 @@ export function useGetExport<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExport>>, TError>
+} {
   const queryOptions = getGetExportQueryOptions(exportId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExport>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1384,7 +1462,12 @@ export const listMyParticipations = (
 }
 
 export const getListMyParticipationsQueryKey = (params?: ListMyParticipationsParams) => {
-  return [`/api/users/me/participations`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/users/me/participations`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listMyParticipations>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getListMyParticipationsQueryOptions = <
@@ -1410,7 +1493,7 @@ export const getListMyParticipationsQueryOptions = <
     Awaited<ReturnType<typeof listMyParticipations>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyParticipations>>, TError> }
 }
 
 export type ListMyParticipationsQueryResult = NonNullable<
@@ -1442,7 +1525,9 @@ export function useListMyParticipations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyParticipations>>, TError>
+}
 /**
  * The rides and trips the current user is registered to, soonest first. Only publications the user may still see are returned: leaving a team removes its outings from this list.
  * @summary List my participations
@@ -1467,7 +1552,9 @@ export function useListMyParticipations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyParticipations>>, TError>
+}
 /**
  * The rides and trips the current user is registered to, soonest first. Only publications the user may still see are returned: leaving a team removes its outings from this list.
  * @summary List my participations
@@ -1484,7 +1571,9 @@ export function useListMyParticipations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyParticipations>>, TError>
+}
 /**
  * The rides and trips the current user is registered to, soonest first. Only publications the user may still see are returned: leaving a team removes its outings from this list.
  * @summary List my participations
@@ -1501,11 +1590,13 @@ export function useListMyParticipations<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyParticipations>>, TError>
+} {
   const queryOptions = getListMyParticipationsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyParticipations>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1642,7 +1733,12 @@ export const getMyProfileSummary = (
 }
 
 export const getGetMyProfileSummaryQueryKey = () => {
-  return [`/api/users/me/profile-summary`] as const
+  const queryKey = [`/api/users/me/profile-summary`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMyProfileSummary>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getGetMyProfileSummaryQueryOptions = <
@@ -1663,7 +1759,7 @@ export const getGetMyProfileSummaryQueryOptions = <
     Awaited<ReturnType<typeof getMyProfileSummary>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyProfileSummary>>, TError> }
 }
 
 export type GetMyProfileSummaryQueryResult = NonNullable<
@@ -1694,7 +1790,9 @@ export function useGetMyProfileSummary<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyProfileSummary>>, TError>
+}
 /**
  * What the profile overview shows next to each shortcut, in one request: the teams with the user's role, the passkey count, the paired devices, the number of blocked users and where notifications go. The display preferences, contactableByMembers and the connected GPS services are on GET /api/users/me and are not repeated, the user's outings on GET /api/users/me/participations. A fixed number of queries, whatever the amount of data.
  * @summary Summarise the current user's profile
@@ -1718,7 +1816,9 @@ export function useGetMyProfileSummary<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyProfileSummary>>, TError>
+}
 /**
  * What the profile overview shows next to each shortcut, in one request: the teams with the user's role, the passkey count, the paired devices, the number of blocked users and where notifications go. The display preferences, contactableByMembers and the connected GPS services are on GET /api/users/me and are not repeated, the user's outings on GET /api/users/me/participations. A fixed number of queries, whatever the amount of data.
  * @summary Summarise the current user's profile
@@ -1732,7 +1832,9 @@ export function useGetMyProfileSummary<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyProfileSummary>>, TError>
+}
 /**
  * What the profile overview shows next to each shortcut, in one request: the teams with the user's role, the passkey count, the paired devices, the number of blocked users and where notifications go. The display preferences, contactableByMembers and the connected GPS services are on GET /api/users/me and are not repeated, the user's outings on GET /api/users/me/participations. A fixed number of queries, whatever the amount of data.
  * @summary Summarise the current user's profile
@@ -1746,11 +1848,13 @@ export function useGetMyProfileSummary<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyProfileSummary>>, TError>
+} {
   const queryOptions = getGetMyProfileSummaryQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyProfileSummary>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

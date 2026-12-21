@@ -61,7 +61,12 @@ export const getAvailableServices = (
 }
 
 export const getGetAvailableServicesQueryKey = () => {
-  return [`/api/gps/available`] as const
+  const queryKey = [`/api/gps/available`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAvailableServices>>,
+    ErrorType<void>
+  >
 }
 
 export const getGetAvailableServicesQueryOptions = <
@@ -82,7 +87,7 @@ export const getGetAvailableServicesQueryOptions = <
     Awaited<ReturnType<typeof getAvailableServices>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableServices>>, TError> }
 }
 
 export type GetAvailableServicesQueryResult = NonNullable<
@@ -113,7 +118,9 @@ export function useGetAvailableServices<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableServices>>, TError>
+}
 /**
  * Get list of GPS service types configured for this domain
  * @summary Get available GPS services
@@ -137,7 +144,9 @@ export function useGetAvailableServices<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableServices>>, TError>
+}
 /**
  * Get list of GPS service types configured for this domain
  * @summary Get available GPS services
@@ -153,7 +162,9 @@ export function useGetAvailableServices<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableServices>>, TError>
+}
 /**
  * Get list of GPS service types configured for this domain
  * @summary Get available GPS services
@@ -169,11 +180,13 @@ export function useGetAvailableServices<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableServices>>, TError>
+} {
   const queryOptions = getGetAvailableServicesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableServices>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -222,7 +235,12 @@ export const getHandleCallbackQueryKey = (
   serviceType: GpsServiceType,
   params?: HandleCallbackParams
 ) => {
-  return [`/api/gps/callback/${serviceType}`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/gps/callback/${serviceType}`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof handleCallback>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getHandleCallbackQueryOptions = <
@@ -249,7 +267,7 @@ export const getHandleCallbackQueryOptions = <
     enabled: serviceType !== null && serviceType !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof handleCallback>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof handleCallback>>, TError>
   }
 }
 
@@ -279,7 +297,9 @@ export function useHandleCallback<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof handleCallback>>, TError>
+}
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
@@ -303,7 +323,9 @@ export function useHandleCallback<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof handleCallback>>, TError>
+}
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
@@ -319,7 +341,9 @@ export function useHandleCallback<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof handleCallback>>, TError>
+}
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
@@ -335,11 +359,13 @@ export function useHandleCallback<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof handleCallback>>, TError>
+} {
   const queryOptions = getHandleCallbackQueryOptions(serviceType, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof handleCallback>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -484,7 +510,12 @@ export const getGetConnectUrlQueryKey = (
   serviceType: GpsServiceType,
   params?: GetConnectUrlParams
 ) => {
-  return [`/api/gps/connect/${serviceType}`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/gps/connect/${serviceType}`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getConnectUrl>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getGetConnectUrlQueryOptions = <
@@ -511,7 +542,7 @@ export const getGetConnectUrlQueryOptions = <
     enabled: serviceType !== null && serviceType !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getConnectUrl>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnectUrl>>, TError>
   }
 }
 
@@ -541,7 +572,9 @@ export function useGetConnectUrl<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnectUrl>>, TError>
+}
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
@@ -565,7 +598,9 @@ export function useGetConnectUrl<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnectUrl>>, TError>
+}
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
@@ -581,7 +616,9 @@ export function useGetConnectUrl<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnectUrl>>, TError>
+}
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
@@ -597,11 +634,13 @@ export function useGetConnectUrl<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnectUrl>>, TError>
+} {
   const queryOptions = getGetConnectUrlQueryOptions(serviceType, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConnectUrl>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -35,8 +35,8 @@ describe('invalidateRouteQueries', () => {
     const queryClient = new QueryClient()
     const offer = getGetRouteRetouchOfferQueryKey('velo', 'col')
     const another = getGetRouteRetouchOfferQueryKey('velo', 'autre-col')
-    queryClient.setQueryData(offer, {})
-    queryClient.setQueryData(another, {})
+    queryClient.setQueryData(offer, { available: false, operations: [] })
+    queryClient.setQueryData(another, { available: false, operations: [] })
 
     invalidateRouteQueries(queryClient, 'velo', 'col')
 
@@ -47,7 +47,7 @@ describe('invalidateRouteQueries', () => {
   it('leaves another team alone', () => {
     const queryClient = new QueryClient()
     const other = getListRoutesQueryKey('autre')
-    queryClient.setQueryData(other, {})
+    queryClient.setQueryData(other, { routes: [], total: 0, page: 0, size: 20 })
 
     invalidateRouteQueries(queryClient, 'velo')
 

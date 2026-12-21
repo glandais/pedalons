@@ -147,7 +147,12 @@ export const listTeamReports = (
 }
 
 export const getListTeamReportsQueryKey = (teamSlug: string, params?: ListTeamReportsParams) => {
-  return [`/api/teams/${teamSlug}/reports`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/reports`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listTeamReports>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListTeamReportsQueryOptions = <
@@ -174,7 +179,7 @@ export const getListTeamReportsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listTeamReports>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReports>>, TError>
   }
 }
 
@@ -204,7 +209,9 @@ export function useListTeamReports<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReports>>, TError>
+}
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
@@ -228,7 +235,9 @@ export function useListTeamReports<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReports>>, TError>
+}
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
@@ -244,7 +253,9 @@ export function useListTeamReports<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReports>>, TError>
+}
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
@@ -260,11 +271,13 @@ export function useListTeamReports<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReports>>, TError>
+} {
   const queryOptions = getListTeamReportsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReports>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -401,7 +414,12 @@ export const listMyBlockedUsers = (
 }
 
 export const getListMyBlockedUsersQueryKey = () => {
-  return [`/api/users/me/blocks`] as const
+  const queryKey = [`/api/users/me/blocks`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listMyBlockedUsers>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getListMyBlockedUsersQueryOptions = <
@@ -422,7 +440,7 @@ export const getListMyBlockedUsersQueryOptions = <
     Awaited<ReturnType<typeof listMyBlockedUsers>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyBlockedUsers>>, TError> }
 }
 
 export type ListMyBlockedUsersQueryResult = NonNullable<
@@ -451,7 +469,9 @@ export function useListMyBlockedUsers<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyBlockedUsers>>, TError>
+}
 /**
  * Most recent first.
  * @summary List the members I blocked
@@ -475,7 +495,9 @@ export function useListMyBlockedUsers<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyBlockedUsers>>, TError>
+}
 /**
  * Most recent first.
  * @summary List the members I blocked
@@ -489,7 +511,9 @@ export function useListMyBlockedUsers<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyBlockedUsers>>, TError>
+}
 /**
  * Most recent first.
  * @summary List the members I blocked
@@ -503,11 +527,13 @@ export function useListMyBlockedUsers<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyBlockedUsers>>, TError>
+} {
   const queryOptions = getListMyBlockedUsersQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyBlockedUsers>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

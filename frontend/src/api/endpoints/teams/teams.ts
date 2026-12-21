@@ -64,7 +64,12 @@ export const listTeams = (
 }
 
 export const getListTeamsQueryKey = (params?: ListTeamsParams) => {
-  return [`/api/teams`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listTeams>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getListTeamsQueryOptions = <
@@ -88,7 +93,7 @@ export const getListTeamsQueryOptions = <
     Awaited<ReturnType<typeof listTeams>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError> }
 }
 
 export type ListTeamsQueryResult = NonNullable<Awaited<ReturnType<typeof listTeams>>>
@@ -116,7 +121,9 @@ export function useListTeams<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError>
+}
 /**
  * Get a paginated list of public teams with optional search
  * @summary List public teams
@@ -139,7 +146,9 @@ export function useListTeams<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError>
+}
 /**
  * Get a paginated list of public teams with optional search
  * @summary List public teams
@@ -154,7 +163,9 @@ export function useListTeams<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError>
+}
 /**
  * Get a paginated list of public teams with optional search
  * @summary List public teams
@@ -169,11 +180,13 @@ export function useListTeams<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError>
+} {
   const queryOptions = getListTeamsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -392,7 +405,12 @@ export const getTeam = (
 }
 
 export const getGetTeamQueryKey = (teamSlug: string) => {
-  return [`/api/teams/${teamSlug}`] as const
+  const queryKey = [`/api/teams/${teamSlug}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTeam>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetTeamQueryOptions = <
@@ -418,7 +436,7 @@ export const getGetTeamQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError>
   }
 }
 
@@ -447,7 +465,9 @@ export function useGetTeam<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError>
+}
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
@@ -470,7 +490,9 @@ export function useGetTeam<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError>
+}
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
@@ -485,7 +507,9 @@ export function useGetTeam<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError>
+}
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
@@ -500,11 +524,13 @@ export function useGetTeam<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError>
+} {
   const queryOptions = getGetTeamQueryOptions(teamSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -626,7 +652,12 @@ export const getTeamDashboard = (
 }
 
 export const getGetTeamDashboardQueryKey = (teamSlug: string) => {
-  return [`/api/teams/${teamSlug}/dashboard`] as const
+  const queryKey = [`/api/teams/${teamSlug}/dashboard`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTeamDashboard>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetTeamDashboardQueryOptions = <
@@ -652,7 +683,7 @@ export const getGetTeamDashboardQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTeamDashboard>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamDashboard>>, TError>
   }
 }
 
@@ -681,7 +712,9 @@ export function useGetTeamDashboard<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamDashboard>>, TError>
+}
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
@@ -704,7 +737,9 @@ export function useGetTeamDashboard<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamDashboard>>, TError>
+}
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
@@ -719,7 +754,9 @@ export function useGetTeamDashboard<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamDashboard>>, TError>
+}
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
@@ -734,11 +771,13 @@ export function useGetTeamDashboard<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamDashboard>>, TError>
+} {
   const queryOptions = getGetTeamDashboardQueryOptions(teamSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamDashboard>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -874,7 +913,12 @@ export const getTeamTimezone = (
 }
 
 export const getGetTeamTimezoneQueryKey = (teamSlug: string, params?: GetTeamTimezoneParams) => {
-  return [`/api/teams/${teamSlug}/timezone`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/timezone`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTeamTimezone>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetTeamTimezoneQueryOptions = <
@@ -901,7 +945,7 @@ export const getGetTeamTimezoneQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTeamTimezone>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamTimezone>>, TError>
   }
 }
 
@@ -931,7 +975,9 @@ export function useGetTeamTimezone<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamTimezone>>, TError>
+}
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
@@ -955,7 +1001,9 @@ export function useGetTeamTimezone<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamTimezone>>, TError>
+}
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
@@ -971,7 +1019,9 @@ export function useGetTeamTimezone<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamTimezone>>, TError>
+}
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
@@ -987,11 +1037,13 @@ export function useGetTeamTimezone<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamTimezone>>, TError>
+} {
   const queryOptions = getGetTeamTimezoneQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamTimezone>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1040,7 +1092,15 @@ export const getPreviewTeamTimezoneChangeQueryKey = (
   teamSlug: string,
   params?: PreviewTeamTimezoneChangeParams
 ) => {
-  return [`/api/teams/${teamSlug}/timezone/change-preview`, ...(params ? [params] : [])] as const
+  const queryKey = [
+    `/api/teams/${teamSlug}/timezone/change-preview`,
+    ...(params ? [params] : []),
+  ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof previewTeamTimezoneChange>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getPreviewTeamTimezoneChangeQueryOptions = <
@@ -1070,7 +1130,7 @@ export const getPreviewTeamTimezoneChangeQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof previewTeamTimezoneChange>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewTeamTimezoneChange>>, TError>
   }
 }
 
@@ -1104,7 +1164,9 @@ export function usePreviewTeamTimezoneChange<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewTeamTimezoneChange>>, TError>
+}
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
@@ -1130,7 +1192,9 @@ export function usePreviewTeamTimezoneChange<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewTeamTimezoneChange>>, TError>
+}
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
@@ -1148,7 +1212,9 @@ export function usePreviewTeamTimezoneChange<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewTeamTimezoneChange>>, TError>
+}
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
@@ -1166,11 +1232,13 @@ export function usePreviewTeamTimezoneChange<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewTeamTimezoneChange>>, TError>
+} {
   const queryOptions = getPreviewTeamTimezoneChangeQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewTeamTimezoneChange>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

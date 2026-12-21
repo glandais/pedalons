@@ -57,7 +57,12 @@ export const listAllPublications = (
 }
 
 export const getListAllPublicationsQueryKey = (params?: ListAllPublicationsParams) => {
-  return [`/api/publications`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/publications`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAllPublications>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getListAllPublicationsQueryOptions = <
@@ -81,7 +86,7 @@ export const getListAllPublicationsQueryOptions = <
     Awaited<ReturnType<typeof listAllPublications>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPublications>>, TError> }
 }
 
 export type ListAllPublicationsQueryResult = NonNullable<
@@ -113,7 +118,9 @@ export function useListAllPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPublications>>, TError>
+}
 /**
  * Get publications from all accessible teams (user's teams + public teams)
  * @summary List all publications
@@ -138,7 +145,9 @@ export function useListAllPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPublications>>, TError>
+}
 /**
  * Get publications from all accessible teams (user's teams + public teams)
  * @summary List all publications
@@ -153,7 +162,9 @@ export function useListAllPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPublications>>, TError>
+}
 /**
  * Get publications from all accessible teams (user's teams + public teams)
  * @summary List all publications
@@ -168,11 +179,13 @@ export function useListAllPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPublications>>, TError>
+} {
   const queryOptions = getListAllPublicationsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPublications>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -216,7 +229,12 @@ export const countAllPublications = (
 }
 
 export const getCountAllPublicationsQueryKey = (params?: CountAllPublicationsParams) => {
-  return [`/api/publications/count`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/publications/count`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof countAllPublications>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getCountAllPublicationsQueryOptions = <
@@ -242,7 +260,7 @@ export const getCountAllPublicationsQueryOptions = <
     Awaited<ReturnType<typeof countAllPublications>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllPublications>>, TError> }
 }
 
 export type CountAllPublicationsQueryResult = NonNullable<
@@ -274,7 +292,9 @@ export function useCountAllPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllPublications>>, TError>
+}
 /**
  * How many publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count all publications
@@ -299,7 +319,9 @@ export function useCountAllPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllPublications>>, TError>
+}
 /**
  * How many publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count all publications
@@ -316,7 +338,9 @@ export function useCountAllPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllPublications>>, TError>
+}
 /**
  * How many publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count all publications
@@ -333,11 +357,13 @@ export function useCountAllPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllPublications>>, TError>
+} {
   const queryOptions = getCountAllPublicationsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAllPublications>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -384,7 +410,12 @@ export const listPublications = (
 }
 
 export const getListPublicationsQueryKey = (teamSlug: string, params?: ListPublicationsParams) => {
-  return [`/api/teams/${teamSlug}/publications`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/publications`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listPublications>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListPublicationsQueryOptions = <
@@ -411,7 +442,7 @@ export const getListPublicationsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listPublications>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPublications>>, TError>
   }
 }
 
@@ -441,7 +472,9 @@ export function useListPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPublications>>, TError>
+}
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
@@ -465,7 +498,9 @@ export function useListPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPublications>>, TError>
+}
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
@@ -481,7 +516,9 @@ export function useListPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPublications>>, TError>
+}
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
@@ -497,11 +534,13 @@ export function useListPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPublications>>, TError>
+} {
   const queryOptions = getListPublicationsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPublications>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -550,7 +589,15 @@ export const getCountPublicationsQueryKey = (
   teamSlug: string,
   params?: CountPublicationsParams
 ) => {
-  return [`/api/teams/${teamSlug}/publications/count`, ...(params ? [params] : [])] as const
+  const queryKey = [
+    `/api/teams/${teamSlug}/publications/count`,
+    ...(params ? [params] : []),
+  ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof countPublications>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getCountPublicationsQueryOptions = <
@@ -577,7 +624,7 @@ export const getCountPublicationsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof countPublications>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countPublications>>, TError>
   }
 }
 
@@ -609,7 +656,9 @@ export function useCountPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countPublications>>, TError>
+}
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
@@ -633,7 +682,9 @@ export function useCountPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countPublications>>, TError>
+}
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
@@ -649,7 +700,9 @@ export function useCountPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countPublications>>, TError>
+}
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
@@ -665,11 +718,13 @@ export function useCountPublications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countPublications>>, TError>
+} {
   const queryOptions = getCountPublicationsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countPublications>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

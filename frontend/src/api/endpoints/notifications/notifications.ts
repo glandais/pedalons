@@ -61,7 +61,12 @@ export const listMyNotifications = (
 }
 
 export const getListMyNotificationsQueryKey = (params?: ListMyNotificationsParams) => {
-  return [`/api/notifications`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/notifications`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listMyNotifications>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getListMyNotificationsQueryOptions = <
@@ -85,7 +90,7 @@ export const getListMyNotificationsQueryOptions = <
     Awaited<ReturnType<typeof listMyNotifications>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyNotifications>>, TError> }
 }
 
 export type ListMyNotificationsQueryResult = NonNullable<
@@ -117,7 +122,9 @@ export function useListMyNotifications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyNotifications>>, TError>
+}
 /**
  * The current user's notifications, newest first. Each carries a type and structured fields, not rendered text: the client words it in its own language.
  * @summary List my notifications
@@ -142,7 +149,9 @@ export function useListMyNotifications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyNotifications>>, TError>
+}
 /**
  * The current user's notifications, newest first. Each carries a type and structured fields, not rendered text: the client words it in its own language.
  * @summary List my notifications
@@ -157,7 +166,9 @@ export function useListMyNotifications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyNotifications>>, TError>
+}
 /**
  * The current user's notifications, newest first. Each carries a type and structured fields, not rendered text: the client words it in its own language.
  * @summary List my notifications
@@ -172,11 +183,13 @@ export function useListMyNotifications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyNotifications>>, TError>
+} {
   const queryOptions = getListMyNotificationsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyNotifications>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -314,7 +327,12 @@ export const getMyNotificationPreferences = (
 }
 
 export const getGetMyNotificationPreferencesQueryKey = () => {
-  return [`/api/notifications/preferences`] as const
+  const queryKey = [`/api/notifications/preferences`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMyNotificationPreferences>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getGetMyNotificationPreferencesQueryOptions = <
@@ -338,7 +356,9 @@ export const getGetMyNotificationPreferencesQueryOptions = <
     Awaited<ReturnType<typeof getMyNotificationPreferences>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyNotificationPreferences>>, TError>
+  }
 }
 
 export type GetMyNotificationPreferencesQueryResult = NonNullable<
@@ -369,7 +389,9 @@ export function useGetMyNotificationPreferences<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyNotificationPreferences>>, TError>
+}
 /**
  * Every notification type on every channel this server can deliver on. The inbox is not listed: it always receives everything.
  * @summary Get my notification preferences
@@ -393,7 +415,9 @@ export function useGetMyNotificationPreferences<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyNotificationPreferences>>, TError>
+}
 /**
  * Every notification type on every channel this server can deliver on. The inbox is not listed: it always receives everything.
  * @summary Get my notification preferences
@@ -409,7 +433,9 @@ export function useGetMyNotificationPreferences<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyNotificationPreferences>>, TError>
+}
 /**
  * Every notification type on every channel this server can deliver on. The inbox is not listed: it always receives everything.
  * @summary Get my notification preferences
@@ -425,11 +451,13 @@ export function useGetMyNotificationPreferences<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyNotificationPreferences>>, TError>
+} {
   const queryOptions = getGetMyNotificationPreferencesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyNotificationPreferences>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -548,7 +576,12 @@ export const countMyUnreadNotifications = (
 }
 
 export const getCountMyUnreadNotificationsQueryKey = () => {
-  return [`/api/notifications/unread-count`] as const
+  const queryKey = [`/api/notifications/unread-count`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof countMyUnreadNotifications>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getCountMyUnreadNotificationsQueryOptions = <
@@ -572,7 +605,9 @@ export const getCountMyUnreadNotificationsQueryOptions = <
     Awaited<ReturnType<typeof countMyUnreadNotifications>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countMyUnreadNotifications>>, TError>
+  }
 }
 
 export type CountMyUnreadNotificationsQueryResult = NonNullable<
@@ -603,7 +638,9 @@ export function useCountMyUnreadNotifications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countMyUnreadNotifications>>, TError>
+}
 /**
  * The badge on the bell. Cheap by design: clients poll it (on focus, at most once a minute) rather than reloading the list.
  * @summary Count my unread notifications
@@ -627,7 +664,9 @@ export function useCountMyUnreadNotifications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countMyUnreadNotifications>>, TError>
+}
 /**
  * The badge on the bell. Cheap by design: clients poll it (on focus, at most once a minute) rather than reloading the list.
  * @summary Count my unread notifications
@@ -643,7 +682,9 @@ export function useCountMyUnreadNotifications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countMyUnreadNotifications>>, TError>
+}
 /**
  * The badge on the bell. Cheap by design: clients poll it (on focus, at most once a minute) rather than reloading the list.
  * @summary Count my unread notifications
@@ -659,11 +700,13 @@ export function useCountMyUnreadNotifications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countMyUnreadNotifications>>, TError>
+} {
   const queryOptions = getCountMyUnreadNotificationsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countMyUnreadNotifications>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

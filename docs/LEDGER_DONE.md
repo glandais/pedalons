@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1076 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1077 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -281,6 +281,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-377`](ledger/WEB/WEB-377.md) Régénérer le client web avec orval 8.54 casse le typage — 2026-12-21
 - [x] [`WEB-376`](ledger/WEB/WEB-376.md) « Refaire cette sortie » depuis la page d'une sortie — 2026-12-21
 - [x] [`WEB-375`](ledger/WEB/WEB-375.md) Tests manquants du site laissés par des entrées livrées — 2026-12-21
 - [x] [`WEB-374`](ledger/WEB/WEB-374.md) Petits défauts du site laissés par des entrées livrées — 2026-12-21

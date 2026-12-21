@@ -150,7 +150,12 @@ export const listMyAuthorizedApplications = (
 }
 
 export const getListMyAuthorizedApplicationsQueryKey = () => {
-  return [`/api/users/me/authorized-applications`] as const
+  const queryKey = [`/api/users/me/authorized-applications`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListMyAuthorizedApplicationsQueryOptions = <
@@ -174,7 +179,9 @@ export const getListMyAuthorizedApplicationsQueryOptions = <
     Awaited<ReturnType<typeof listMyAuthorizedApplications>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError>
+  }
 }
 
 export type ListMyAuthorizedApplicationsQueryResult = NonNullable<
@@ -205,7 +212,9 @@ export function useListMyAuthorizedApplications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError>
+}
 /**
  * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
  * @summary List the applications I authorized
@@ -229,7 +238,9 @@ export function useListMyAuthorizedApplications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError>
+}
 /**
  * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
  * @summary List the applications I authorized
@@ -245,7 +256,9 @@ export function useListMyAuthorizedApplications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError>
+}
 /**
  * One line per application the user gave a consent or holds a live access to, most recently used first, with what they accepted. Never who owns the application.
  * @summary List the applications I authorized
@@ -261,11 +274,13 @@ export function useListMyAuthorizedApplications<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError>
+} {
   const queryOptions = getListMyAuthorizedApplicationsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyAuthorizedApplications>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -396,7 +411,12 @@ export const listMyOAuthClients = (
 }
 
 export const getListMyOAuthClientsQueryKey = () => {
-  return [`/api/users/me/oauth-clients`] as const
+  const queryKey = [`/api/users/me/oauth-clients`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listMyOAuthClients>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListMyOAuthClientsQueryOptions = <
@@ -417,7 +437,7 @@ export const getListMyOAuthClientsQueryOptions = <
     Awaited<ReturnType<typeof listMyOAuthClients>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyOAuthClients>>, TError> }
 }
 
 export type ListMyOAuthClientsQueryResult = NonNullable<
@@ -446,7 +466,9 @@ export function useListMyOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyOAuthClients>>, TError>
+}
 /**
  * Newest first, with the limits that apply and the OpenID Connect discovery address of this site.
  * @summary List the applications I declared
@@ -470,7 +492,9 @@ export function useListMyOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyOAuthClients>>, TError>
+}
 /**
  * Newest first, with the limits that apply and the OpenID Connect discovery address of this site.
  * @summary List the applications I declared
@@ -484,7 +508,9 @@ export function useListMyOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyOAuthClients>>, TError>
+}
 /**
  * Newest first, with the limits that apply and the OpenID Connect discovery address of this site.
  * @summary List the applications I declared
@@ -498,11 +524,13 @@ export function useListMyOAuthClients<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyOAuthClients>>, TError>
+} {
   const queryOptions = getListMyOAuthClientsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyOAuthClients>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

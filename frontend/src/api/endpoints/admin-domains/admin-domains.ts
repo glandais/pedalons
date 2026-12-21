@@ -70,7 +70,12 @@ export const listDomains = (
 }
 
 export const getListDomainsQueryKey = (params?: ListDomainsParams) => {
-  return [`/api/admin/domains`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/domains`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listDomains>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListDomainsQueryOptions = <
@@ -94,7 +99,7 @@ export const getListDomainsQueryOptions = <
     Awaited<ReturnType<typeof listDomains>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomains>>, TError> }
 }
 
 export type ListDomainsQueryResult = NonNullable<Awaited<ReturnType<typeof listDomains>>>
@@ -122,7 +127,9 @@ export function useListDomains<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomains>>, TError>
+}
 /**
  * Get a paginated list of all domains
  * @summary List all domains
@@ -145,7 +152,9 @@ export function useListDomains<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomains>>, TError>
+}
 /**
  * Get a paginated list of all domains
  * @summary List all domains
@@ -160,7 +169,9 @@ export function useListDomains<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomains>>, TError>
+}
 /**
  * Get a paginated list of all domains
  * @summary List all domains
@@ -175,11 +186,13 @@ export function useListDomains<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomains>>, TError>
+} {
   const queryOptions = getListDomainsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomains>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -310,7 +323,12 @@ export const getActivation = (
 }
 
 export const getGetActivationQueryKey = (params?: GetActivationParams) => {
-  return [`/api/admin/domains/activation`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/domains/activation`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getActivation>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetActivationQueryOptions = <
@@ -334,7 +352,7 @@ export const getGetActivationQueryOptions = <
     Awaited<ReturnType<typeof getActivation>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActivation>>, TError> }
 }
 
 export type GetActivationQueryResult = NonNullable<Awaited<ReturnType<typeof getActivation>>>
@@ -362,7 +380,9 @@ export function useGetActivation<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActivation>>, TError>
+}
 /**
  * Per sign-up week (ISO week, UTC) and domain: accounts created, verified, that joined a team and that signed up to a ride within 7 days. Counts only, computed on the data already stored — no person is named (ledger API-213).
  * @summary Activation of new accounts
@@ -385,7 +405,9 @@ export function useGetActivation<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActivation>>, TError>
+}
 /**
  * Per sign-up week (ISO week, UTC) and domain: accounts created, verified, that joined a team and that signed up to a ride within 7 days. Counts only, computed on the data already stored — no person is named (ledger API-213).
  * @summary Activation of new accounts
@@ -400,7 +422,9 @@ export function useGetActivation<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActivation>>, TError>
+}
 /**
  * Per sign-up week (ISO week, UTC) and domain: accounts created, verified, that joined a team and that signed up to a ride within 7 days. Counts only, computed on the data already stored — no person is named (ledger API-213).
  * @summary Activation of new accounts
@@ -415,11 +439,13 @@ export function useGetActivation<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActivation>>, TError>
+} {
   const queryOptions = getGetActivationQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActivation>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -463,7 +489,12 @@ export const getPlatformStats = (
 }
 
 export const getGetPlatformStatsQueryKey = (params?: GetPlatformStatsParams) => {
-  return [`/api/admin/domains/platform-stats`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/domains/platform-stats`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getPlatformStats>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetPlatformStatsQueryOptions = <
@@ -487,7 +518,7 @@ export const getGetPlatformStatsQueryOptions = <
     Awaited<ReturnType<typeof getPlatformStats>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformStats>>, TError> }
 }
 
 export type GetPlatformStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformStats>>>
@@ -515,7 +546,9 @@ export function useGetPlatformStats<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformStats>>, TError>
+}
 /**
  * Counts of accounts, sign-in methods, passkeys, sign-ups per month, teams, GPS services, push devices, clients and calendar feeds, for all domains or one. Counts only — no person is named.
  * @summary Usage statistics of the platform
@@ -538,7 +571,9 @@ export function useGetPlatformStats<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformStats>>, TError>
+}
 /**
  * Counts of accounts, sign-in methods, passkeys, sign-ups per month, teams, GPS services, push devices, clients and calendar feeds, for all domains or one. Counts only — no person is named.
  * @summary Usage statistics of the platform
@@ -553,7 +588,9 @@ export function useGetPlatformStats<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformStats>>, TError>
+}
 /**
  * Counts of accounts, sign-in methods, passkeys, sign-ups per month, teams, GPS services, push devices, clients and calendar feeds, for all domains or one. Counts only — no person is named.
  * @summary Usage statistics of the platform
@@ -568,11 +605,13 @@ export function useGetPlatformStats<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformStats>>, TError>
+} {
   const queryOptions = getGetPlatformStatsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformStats>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -612,7 +651,12 @@ export const getStats = (options?: SecondParameter<typeof axiosMutator>, signal?
 }
 
 export const getGetStatsQueryKey = () => {
-  return [`/api/admin/domains/stats`] as const
+  const queryKey = [`/api/admin/domains/stats`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getStats>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetStatsQueryOptions = <
@@ -633,7 +677,7 @@ export const getGetStatsQueryOptions = <
     Awaited<ReturnType<typeof getStats>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStats>>, TError> }
 }
 
 export type GetStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getStats>>>
@@ -660,7 +704,9 @@ export function useGetStats<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStats>>, TError>
+}
 /**
  * Get overall platform statistics
  * @summary Get platform statistics
@@ -682,7 +728,9 @@ export function useGetStats<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStats>>, TError>
+}
 /**
  * Get overall platform statistics
  * @summary Get platform statistics
@@ -696,7 +744,9 @@ export function useGetStats<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStats>>, TError>
+}
 /**
  * Get overall platform statistics
  * @summary Get platform statistics
@@ -710,11 +760,13 @@ export function useGetStats<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStats>>, TError>
+} {
   const queryOptions = getGetStatsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStats>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -848,7 +900,12 @@ export const getDomain = (
 }
 
 export const getGetDomainQueryKey = (domainId: string) => {
-  return [`/api/admin/domains/${domainId}`] as const
+  const queryKey = [`/api/admin/domains/${domainId}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getDomain>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetDomainQueryOptions = <
@@ -874,7 +931,7 @@ export const getGetDomainQueryOptions = <
     enabled: domainId !== null && domainId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getDomain>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDomain>>, TError>
   }
 }
 
@@ -903,7 +960,9 @@ export function useGetDomain<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDomain>>, TError>
+}
 /**
  * Get detailed domain information
  * @summary Get domain details
@@ -926,7 +985,9 @@ export function useGetDomain<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDomain>>, TError>
+}
 /**
  * Get detailed domain information
  * @summary Get domain details
@@ -941,7 +1002,9 @@ export function useGetDomain<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDomain>>, TError>
+}
 /**
  * Get detailed domain information
  * @summary Get domain details
@@ -956,11 +1019,13 @@ export function useGetDomain<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDomain>>, TError>
+} {
   const queryOptions = getGetDomainQueryOptions(domainId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDomain>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1004,7 +1069,12 @@ export const listDomainAliases = (
 }
 
 export const getListDomainAliasesQueryKey = (domainId: string) => {
-  return [`/api/admin/domains/${domainId}/aliases`] as const
+  const queryKey = [`/api/admin/domains/${domainId}/aliases`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listDomainAliases>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListDomainAliasesQueryOptions = <
@@ -1030,7 +1100,7 @@ export const getListDomainAliasesQueryOptions = <
     enabled: domainId !== null && domainId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listDomainAliases>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainAliases>>, TError>
   }
 }
 
@@ -1061,7 +1131,9 @@ export function useListDomainAliases<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainAliases>>, TError>
+}
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
@@ -1084,7 +1156,9 @@ export function useListDomainAliases<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainAliases>>, TError>
+}
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
@@ -1099,7 +1173,9 @@ export function useListDomainAliases<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainAliases>>, TError>
+}
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
@@ -1114,11 +1190,13 @@ export function useListDomainAliases<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainAliases>>, TError>
+} {
   const queryOptions = getListDomainAliasesQueryOptions(domainId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainAliases>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1525,7 +1603,12 @@ export const listDomainGpsCredentials = (
 }
 
 export const getListDomainGpsCredentialsQueryKey = (domainId: string) => {
-  return [`/api/admin/domains/${domainId}/gps-credentials`] as const
+  const queryKey = [`/api/admin/domains/${domainId}/gps-credentials`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listDomainGpsCredentials>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListDomainGpsCredentialsQueryOptions = <
@@ -1554,7 +1637,7 @@ export const getListDomainGpsCredentialsQueryOptions = <
     enabled: domainId !== null && domainId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listDomainGpsCredentials>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainGpsCredentials>>, TError>
   }
 }
 
@@ -1587,7 +1670,9 @@ export function useListDomainGpsCredentials<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainGpsCredentials>>, TError>
+}
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
@@ -1612,7 +1697,9 @@ export function useListDomainGpsCredentials<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainGpsCredentials>>, TError>
+}
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
@@ -1629,7 +1716,9 @@ export function useListDomainGpsCredentials<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainGpsCredentials>>, TError>
+}
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
@@ -1646,11 +1735,13 @@ export function useListDomainGpsCredentials<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainGpsCredentials>>, TError>
+} {
   const queryOptions = getListDomainGpsCredentialsQueryOptions(domainId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDomainGpsCredentials>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

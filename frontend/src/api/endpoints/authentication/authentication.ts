@@ -74,7 +74,12 @@ export const centralSignInRequest = (
 }
 
 export const getCentralSignInRequestQueryKey = (params?: CentralSignInRequestParams) => {
-  return [`/api/auth/central/authorize`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/auth/central/authorize`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof centralSignInRequest>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getCentralSignInRequestQueryOptions = <
@@ -100,7 +105,7 @@ export const getCentralSignInRequestQueryOptions = <
     Awaited<ReturnType<typeof centralSignInRequest>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof centralSignInRequest>>, TError> }
 }
 
 export type CentralSignInRequestQueryResult = NonNullable<
@@ -132,7 +137,9 @@ export function useCentralSignInRequest<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof centralSignInRequest>>, TError>
+}
 /**
  * Called by the main site's sign-in screen with the parameters /api/auth/central/start put on it: which team site asks, and where « Annuler » goes. Anonymous: the screen shows it before anyone signs in. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
  * @summary Read a team site's sign-in request
@@ -157,7 +164,9 @@ export function useCentralSignInRequest<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof centralSignInRequest>>, TError>
+}
 /**
  * Called by the main site's sign-in screen with the parameters /api/auth/central/start put on it: which team site asks, and where « Annuler » goes. Anonymous: the screen shows it before anyone signs in. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
  * @summary Read a team site's sign-in request
@@ -174,7 +183,9 @@ export function useCentralSignInRequest<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof centralSignInRequest>>, TError>
+}
 /**
  * Called by the main site's sign-in screen with the parameters /api/auth/central/start put on it: which team site asks, and where « Annuler » goes. Anonymous: the screen shows it before anyone signs in. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
  * @summary Read a team site's sign-in request
@@ -191,11 +202,13 @@ export function useCentralSignInRequest<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof centralSignInRequest>>, TError>
+} {
   const queryOptions = getCentralSignInRequestQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof centralSignInRequest>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -332,7 +345,12 @@ export const completeCentralSignIn = (
 }
 
 export const getCompleteCentralSignInQueryKey = (params?: CompleteCentralSignInParams) => {
-  return [`/api/auth/central/callback`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/auth/central/callback`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof completeCentralSignIn>>,
+    ErrorType<void>
+  >
 }
 
 export const getCompleteCentralSignInQueryOptions = <
@@ -358,7 +376,7 @@ export const getCompleteCentralSignInQueryOptions = <
     Awaited<ReturnType<typeof completeCentralSignIn>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeCentralSignIn>>, TError> }
 }
 
 export type CompleteCentralSignInQueryResult = NonNullable<
@@ -390,7 +408,9 @@ export function useCompleteCentralSignIn<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeCentralSignIn>>, TError>
+}
 /**
  * Where the main site sends the browser back with a code. Exchanges it here, inside the server, against the cookie /api/auth/central/start set in this browser, then opens a session of this site and sends the browser back to the page it came from. A navigation, never an API call. Any failure sends the browser to the sign-in page with signin_error.
  * @summary Finish signing in on a team's own domain
@@ -415,7 +435,9 @@ export function useCompleteCentralSignIn<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeCentralSignIn>>, TError>
+}
 /**
  * Where the main site sends the browser back with a code. Exchanges it here, inside the server, against the cookie /api/auth/central/start set in this browser, then opens a session of this site and sends the browser back to the page it came from. A navigation, never an API call. Any failure sends the browser to the sign-in page with signin_error.
  * @summary Finish signing in on a team's own domain
@@ -432,7 +454,9 @@ export function useCompleteCentralSignIn<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeCentralSignIn>>, TError>
+}
 /**
  * Where the main site sends the browser back with a code. Exchanges it here, inside the server, against the cookie /api/auth/central/start set in this browser, then opens a session of this site and sends the browser back to the page it came from. A navigation, never an API call. Any failure sends the browser to the sign-in page with signin_error.
  * @summary Finish signing in on a team's own domain
@@ -449,11 +473,13 @@ export function useCompleteCentralSignIn<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeCentralSignIn>>, TError>
+} {
   const queryOptions = getCompleteCentralSignInQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeCentralSignIn>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -499,7 +525,12 @@ export const restartOnTeamSite = (
 }
 
 export const getRestartOnTeamSiteQueryKey = (params?: RestartOnTeamSiteParams) => {
-  return [`/api/auth/central/restart`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/auth/central/restart`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof restartOnTeamSite>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getRestartOnTeamSiteQueryOptions = <
@@ -523,7 +554,7 @@ export const getRestartOnTeamSiteQueryOptions = <
     Awaited<ReturnType<typeof restartOnTeamSite>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof restartOnTeamSite>>, TError> }
 }
 
 export type RestartOnTeamSiteQueryResult = NonNullable<
@@ -553,7 +584,9 @@ export function useRestartOnTeamSite<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof restartOnTeamSite>>, TError>
+}
 /**
  * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
  * @summary Where to start again on the team site a dead e-mailed link came from
@@ -576,7 +609,9 @@ export function useRestartOnTeamSite<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof restartOnTeamSite>>, TError>
+}
 /**
  * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
  * @summary Where to start again on the team site a dead e-mailed link came from
@@ -591,7 +626,9 @@ export function useRestartOnTeamSite<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof restartOnTeamSite>>, TError>
+}
 /**
  * Called by the page of an e-mailed link (activation, password reset) that no longer works — expired, already used or invalid — with the link's site parameter: the team site's name and the URL of its /api/auth/central/start, at the site's root, in the given mode (register or forgot). 404 when the link named no site or the site is no longer usable. Anonymous. Refused on a team's own domain (SIGN_IN_ON_MAIN_SITE).
  * @summary Where to start again on the team site a dead e-mailed link came from
@@ -606,11 +643,13 @@ export function useRestartOnTeamSite<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof restartOnTeamSite>>, TError>
+} {
   const queryOptions = getRestartOnTeamSiteQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof restartOnTeamSite>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -654,7 +693,12 @@ export const startCentralSignIn = (
 }
 
 export const getStartCentralSignInQueryKey = (params?: StartCentralSignInParams) => {
-  return [`/api/auth/central/start`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/auth/central/start`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof startCentralSignIn>>,
+    ErrorType<void>
+  >
 }
 
 export const getStartCentralSignInQueryOptions = <
@@ -678,7 +722,7 @@ export const getStartCentralSignInQueryOptions = <
     Awaited<ReturnType<typeof startCentralSignIn>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof startCentralSignIn>>, TError> }
 }
 
 export type StartCentralSignInQueryResult = NonNullable<
@@ -708,7 +752,9 @@ export function useStartCentralSignIn<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof startCentralSignIn>>, TError>
+}
 /**
  * On a team's own domain (an alias): sets a short cookie binding this browser to the sign-in, and sends it to the main site's sign-in screen, which hands a code back to /api/auth/central/callback. A navigation, never an API call. On the main site: sends the browser to its sign-in page.
  * @summary Start signing in on a team's own domain
@@ -733,7 +779,9 @@ export function useStartCentralSignIn<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof startCentralSignIn>>, TError>
+}
 /**
  * On a team's own domain (an alias): sets a short cookie binding this browser to the sign-in, and sends it to the main site's sign-in screen, which hands a code back to /api/auth/central/callback. A navigation, never an API call. On the main site: sends the browser to its sign-in page.
  * @summary Start signing in on a team's own domain
@@ -748,7 +796,9 @@ export function useStartCentralSignIn<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof startCentralSignIn>>, TError>
+}
 /**
  * On a team's own domain (an alias): sets a short cookie binding this browser to the sign-in, and sends it to the main site's sign-in screen, which hands a code back to /api/auth/central/callback. A navigation, never an API call. On the main site: sends the browser to its sign-in page.
  * @summary Start signing in on a team's own domain
@@ -763,11 +813,13 @@ export function useStartCentralSignIn<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof startCentralSignIn>>, TError>
+} {
   const queryOptions = getStartCentralSignInQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof startCentralSignIn>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

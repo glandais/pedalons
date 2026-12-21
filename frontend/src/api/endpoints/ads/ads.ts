@@ -65,7 +65,12 @@ export const listAds = (
 }
 
 export const getListAdsQueryKey = (teamSlug: string, params?: ListAdsParams) => {
-  return [`/api/teams/${teamSlug}/classifieds`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/classifieds`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAds>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListAdsQueryOptions = <
@@ -92,7 +97,7 @@ export const getListAdsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listAds>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAds>>, TError>
   }
 }
 
@@ -122,7 +127,9 @@ export function useListAds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAds>>, TError>
+}
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
@@ -146,7 +153,9 @@ export function useListAds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAds>>, TError>
+}
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
@@ -162,7 +171,9 @@ export function useListAds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAds>>, TError>
+}
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
@@ -178,11 +189,13 @@ export function useListAds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAds>>, TError>
+} {
   const queryOptions = getListAdsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAds>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -316,7 +329,15 @@ export const countAds = (
 }
 
 export const getCountAdsQueryKey = (teamSlug: string, params?: CountAdsParams) => {
-  return [`/api/teams/${teamSlug}/classifieds/count`, ...(params ? [params] : [])] as const
+  const queryKey = [
+    `/api/teams/${teamSlug}/classifieds/count`,
+    ...(params ? [params] : []),
+  ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof countAds>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getCountAdsQueryOptions = <
@@ -343,7 +364,7 @@ export const getCountAdsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof countAds>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAds>>, TError>
   }
 }
 
@@ -373,7 +394,9 @@ export function useCountAds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAds>>, TError>
+}
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
@@ -397,7 +420,9 @@ export function useCountAds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAds>>, TError>
+}
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
@@ -413,7 +438,9 @@ export function useCountAds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAds>>, TError>
+}
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
@@ -429,11 +456,13 @@ export function useCountAds<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAds>>, TError>
+} {
   const queryOptions = getCountAdsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof countAds>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -572,7 +601,12 @@ export const getAd = (
 }
 
 export const getGetAdQueryKey = (teamSlug: string, slug: string) => {
-  return [`/api/teams/${teamSlug}/classifieds/${slug}`] as const
+  const queryKey = [`/api/teams/${teamSlug}/classifieds/${slug}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAd>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetAdQueryOptions = <
@@ -599,7 +633,7 @@ export const getGetAdQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined && slug !== null && slug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getAd>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAd>>, TError>
   }
 }
 
@@ -629,7 +663,9 @@ export function useGetAd<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAd>>, TError>
+}
 /**
  * Get detailed ad information
  * @summary Get ad details
@@ -653,7 +689,9 @@ export function useGetAd<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAd>>, TError>
+}
 /**
  * Get detailed ad information
  * @summary Get ad details
@@ -669,7 +707,9 @@ export function useGetAd<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAd>>, TError>
+}
 /**
  * Get detailed ad information
  * @summary Get ad details
@@ -685,11 +725,13 @@ export function useGetAd<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAd>>, TError>
+} {
   const queryOptions = getGetAdQueryOptions(teamSlug, slug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAd>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -910,7 +952,12 @@ export const getAdEdit = (
 }
 
 export const getGetAdEditQueryKey = (teamSlug: string, slug: string) => {
-  return [`/api/teams/${teamSlug}/classifieds/${slug}/edit`] as const
+  const queryKey = [`/api/teams/${teamSlug}/classifieds/${slug}/edit`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAdEdit>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetAdEditQueryOptions = <
@@ -937,7 +984,7 @@ export const getGetAdEditQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined && slug !== null && slug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getAdEdit>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdEdit>>, TError>
   }
 }
 
@@ -967,7 +1014,9 @@ export function useGetAdEdit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdEdit>>, TError>
+}
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
@@ -991,7 +1040,9 @@ export function useGetAdEdit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdEdit>>, TError>
+}
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
@@ -1007,7 +1058,9 @@ export function useGetAdEdit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdEdit>>, TError>
+}
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
@@ -1023,11 +1076,13 @@ export function useGetAdEdit<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdEdit>>, TError>
+} {
   const queryOptions = getGetAdEditQueryOptions(teamSlug, slug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdEdit>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

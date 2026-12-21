@@ -244,7 +244,12 @@ export const getTrip = (
 }
 
 export const getGetTripQueryKey = (teamSlug: string, tripSlug: string) => {
-  return [`/api/teams/${teamSlug}/trips/${tripSlug}`] as const
+  const queryKey = [`/api/teams/${teamSlug}/trips/${tripSlug}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTrip>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetTripQueryOptions = <
@@ -272,7 +277,7 @@ export const getGetTripQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && tripSlug !== null && tripSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTrip>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrip>>, TError>
   }
 }
 
@@ -302,7 +307,9 @@ export function useGetTrip<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrip>>, TError>
+}
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
@@ -326,7 +333,9 @@ export function useGetTrip<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrip>>, TError>
+}
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
@@ -342,7 +351,9 @@ export function useGetTrip<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrip>>, TError>
+}
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
@@ -358,11 +369,13 @@ export function useGetTrip<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrip>>, TError>
+} {
   const queryOptions = getGetTripQueryOptions(teamSlug, tripSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrip>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -490,7 +503,12 @@ export const downloadTripIcs = (
 }
 
 export const getDownloadTripIcsQueryKey = (teamSlug: string, tripSlug: string) => {
-  return [`/api/teams/${teamSlug}/trips/${tripSlug}/ics`] as const
+  const queryKey = [`/api/teams/${teamSlug}/trips/${tripSlug}/ics`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadTripIcs>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getDownloadTripIcsQueryOptions = <
@@ -518,7 +536,7 @@ export const getDownloadTripIcsQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && tripSlug !== null && tripSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadTripIcs>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTripIcs>>, TError>
   }
 }
 
@@ -548,7 +566,9 @@ export function useDownloadTripIcs<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTripIcs>>, TError>
+}
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
@@ -572,7 +592,9 @@ export function useDownloadTripIcs<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTripIcs>>, TError>
+}
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
@@ -588,7 +610,9 @@ export function useDownloadTripIcs<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTripIcs>>, TError>
+}
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
@@ -604,11 +628,13 @@ export function useDownloadTripIcs<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTripIcs>>, TError>
+} {
   const queryOptions = getDownloadTripIcsQueryOptions(teamSlug, tripSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTripIcs>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -823,10 +849,15 @@ export const getGetTripParticipantsQueryKey = (
   tripSlug: string,
   params?: GetTripParticipantsParams
 ) => {
-  return [
+  const queryKey = [
     `/api/teams/${teamSlug}/trips/${tripSlug}/participants`,
     ...(params ? [params] : []),
   ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTripParticipants>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetTripParticipantsQueryOptions = <
@@ -856,7 +887,7 @@ export const getGetTripParticipantsQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && tripSlug !== null && tripSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTripParticipants>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripParticipants>>, TError>
   }
 }
 
@@ -891,7 +922,9 @@ export function useGetTripParticipants<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripParticipants>>, TError>
+}
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
@@ -918,7 +951,9 @@ export function useGetTripParticipants<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripParticipants>>, TError>
+}
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
@@ -935,7 +970,9 @@ export function useGetTripParticipants<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripParticipants>>, TError>
+}
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
@@ -952,11 +989,13 @@ export function useGetTripParticipants<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripParticipants>>, TError>
+} {
   const queryOptions = getGetTripParticipantsQueryOptions(teamSlug, tripSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripParticipants>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1355,7 +1394,12 @@ export const getTripWeather = (
 }
 
 export const getGetTripWeatherQueryKey = (teamSlug: string, tripSlug: string) => {
-  return [`/api/teams/${teamSlug}/trips/${tripSlug}/weather`] as const
+  const queryKey = [`/api/teams/${teamSlug}/trips/${tripSlug}/weather`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTripWeather>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetTripWeatherQueryOptions = <
@@ -1383,7 +1427,7 @@ export const getGetTripWeatherQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && tripSlug !== null && tripSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTripWeather>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripWeather>>, TError>
   }
 }
 
@@ -1413,7 +1457,9 @@ export function useGetTripWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripWeather>>, TError>
+}
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
@@ -1437,7 +1483,9 @@ export function useGetTripWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripWeather>>, TError>
+}
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
@@ -1453,7 +1501,9 @@ export function useGetTripWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripWeather>>, TError>
+}
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
@@ -1469,11 +1519,13 @@ export function useGetTripWeather<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripWeather>>, TError>
+} {
   const queryOptions = getGetTripWeatherQueryOptions(teamSlug, tripSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTripWeather>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

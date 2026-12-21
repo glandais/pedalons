@@ -57,7 +57,12 @@ export const listAdminReports = (
 }
 
 export const getListAdminReportsQueryKey = (params?: ListAdminReportsParams) => {
-  return [`/api/admin/reports`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/admin/reports`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAdminReports>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListAdminReportsQueryOptions = <
@@ -81,7 +86,7 @@ export const getListAdminReportsQueryOptions = <
     Awaited<ReturnType<typeof listAdminReports>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminReports>>, TError> }
 }
 
 export type ListAdminReportsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminReports>>>
@@ -109,7 +114,9 @@ export function useListAdminReports<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminReports>>, TError>
+}
 /**
  * Reports of every team of the domain, grouped by target, with the reporters. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided.
  * @summary List the platform moderation queue
@@ -132,7 +139,9 @@ export function useListAdminReports<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminReports>>, TError>
+}
 /**
  * Reports of every team of the domain, grouped by target, with the reporters. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided.
  * @summary List the platform moderation queue
@@ -147,7 +156,9 @@ export function useListAdminReports<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminReports>>, TError>
+}
 /**
  * Reports of every team of the domain, grouped by target, with the reporters. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided.
  * @summary List the platform moderation queue
@@ -162,11 +173,13 @@ export function useListAdminReports<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminReports>>, TError>
+} {
   const queryOptions = getListAdminReportsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAdminReports>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

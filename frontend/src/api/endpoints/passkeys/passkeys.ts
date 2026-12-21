@@ -56,7 +56,12 @@ export const listPasskeys = (
 }
 
 export const getListPasskeysQueryKey = () => {
-  return [`/api/auth/passkeys`] as const
+  const queryKey = [`/api/auth/passkeys`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listPasskeys>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListPasskeysQueryOptions = <
@@ -77,7 +82,7 @@ export const getListPasskeysQueryOptions = <
     Awaited<ReturnType<typeof listPasskeys>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPasskeys>>, TError> }
 }
 
 export type ListPasskeysQueryResult = NonNullable<Awaited<ReturnType<typeof listPasskeys>>>
@@ -104,7 +109,9 @@ export function useListPasskeys<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPasskeys>>, TError>
+}
 /**
  * List all passkeys registered for the current user
  * @summary List passkeys
@@ -126,7 +133,9 @@ export function useListPasskeys<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPasskeys>>, TError>
+}
 /**
  * List all passkeys registered for the current user
  * @summary List passkeys
@@ -140,7 +149,9 @@ export function useListPasskeys<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPasskeys>>, TError>
+}
 /**
  * List all passkeys registered for the current user
  * @summary List passkeys
@@ -154,11 +165,13 @@ export function useListPasskeys<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPasskeys>>, TError>
+} {
   const queryOptions = getListPasskeysQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPasskeys>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -473,7 +486,12 @@ export const getRegistrationOptions = (
 }
 
 export const getGetRegistrationOptionsQueryKey = () => {
-  return [`/api/auth/passkeys/registration-options`] as const
+  const queryKey = [`/api/auth/passkeys/registration-options`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRegistrationOptions>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetRegistrationOptionsQueryOptions = <
@@ -496,7 +514,7 @@ export const getGetRegistrationOptionsQueryOptions = <
     Awaited<ReturnType<typeof getRegistrationOptions>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRegistrationOptions>>, TError> }
 }
 
 export type GetRegistrationOptionsQueryResult = NonNullable<
@@ -527,7 +545,9 @@ export function useGetRegistrationOptions<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRegistrationOptions>>, TError>
+}
 /**
  * Get WebAuthn options for registering a new passkey
  * @summary Get registration options
@@ -551,7 +571,9 @@ export function useGetRegistrationOptions<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRegistrationOptions>>, TError>
+}
 /**
  * Get WebAuthn options for registering a new passkey
  * @summary Get registration options
@@ -567,7 +589,9 @@ export function useGetRegistrationOptions<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRegistrationOptions>>, TError>
+}
 /**
  * Get WebAuthn options for registering a new passkey
  * @summary Get registration options
@@ -583,11 +607,13 @@ export function useGetRegistrationOptions<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRegistrationOptions>>, TError>
+} {
   const queryOptions = getGetRegistrationOptionsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRegistrationOptions>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

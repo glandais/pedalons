@@ -4,7 +4,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
-import type { RideDto, TeamDetailDto, TripDto, Visibility } from '@/api/dto'
+import type { RideDto, RideGroupDto, TeamDetailDto, TripDto, Visibility } from '@/api/dto'
 import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
 import { getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import { getGetTripQueryKey } from '@/api/endpoints/trips/trips'
@@ -226,7 +226,10 @@ describe('the date stays in a preview that has a text (WEB-139)', () => {
     ctx.queryClient.setQueryData(getGetRideQueryKey('np', 'sortie'), {
       ...ride,
       dateTime: '2026-10-11T06:00:00Z',
-      media: { markdown: 'On roule **tranquille** vers la côte.' },
+      media: {
+        markdown: 'On roule **tranquille** vers la côte.',
+        assets: { images: [], attachments: [] },
+      },
     })
     expect(rideMeta(ctx)?.description).toBe('11 octobre 2026 · On roule tranquille vers la côte.')
   })
@@ -280,7 +283,7 @@ describe('ride group link preview (WEB-77)', () => {
           averageSpeed: 28,
           distance: 82_400,
           countParticipants: 3,
-        },
+        } as RideGroupDto,
       ],
     })
     return { ...ctx, params: { ...ctx.params, groupId } }
@@ -312,7 +315,7 @@ describe('solo ride link preview (WEB-79)', () => {
   it("describes a ride with one group by its group's pace and distance", () => {
     const ctx = context('PUBLIC', 'PUBLIC')
     const ride = ctx.queryClient.getQueryData<RideDto>(getGetRideQueryKey('np', 'sortie'))!
-    const solo = { id: 'g1', name: 'Rapide', averageSpeed: 28, distance: 82_400 }
+    const solo = { id: 'g1', name: 'Rapide', averageSpeed: 28, distance: 82_400 } as RideGroupDto
     ctx.queryClient.setQueryData(getGetRideQueryKey('np', 'sortie'), {
       ...ride,
       dateTime: '2026-10-11T06:00:00Z',

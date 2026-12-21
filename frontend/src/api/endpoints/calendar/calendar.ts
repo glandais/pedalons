@@ -60,7 +60,12 @@ export const getEvents = (
 }
 
 export const getGetEventsQueryKey = (params?: GetEventsParams) => {
-  return [`/api/calendar/events`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/calendar/events`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getEvents>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getGetEventsQueryOptions = <
@@ -84,7 +89,7 @@ export const getGetEventsQueryOptions = <
     Awaited<ReturnType<typeof getEvents>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 }
 
 export type GetEventsQueryResult = NonNullable<Awaited<ReturnType<typeof getEvents>>>
@@ -112,7 +117,9 @@ export function useGetEvents<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError>
+}
 /**
  * Get calendar events for all teams the user belongs to
  * @summary Get calendar events
@@ -135,7 +142,9 @@ export function useGetEvents<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError>
+}
 /**
  * Get calendar events for all teams the user belongs to
  * @summary Get calendar events
@@ -150,7 +159,9 @@ export function useGetEvents<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError>
+}
 /**
  * Get calendar events for all teams the user belongs to
  * @summary Get calendar events
@@ -165,11 +176,13 @@ export function useGetEvents<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError>
+} {
   const queryOptions = getGetEventsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -210,7 +223,12 @@ export const getGlobalIcsFeed = (
 }
 
 export const getGetGlobalIcsFeedQueryKey = (params?: GetGlobalIcsFeedParams) => {
-  return [`/api/calendar/ics`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/calendar/ics`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getGlobalIcsFeed>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetGlobalIcsFeedQueryOptions = <
@@ -234,7 +252,7 @@ export const getGetGlobalIcsFeedQueryOptions = <
     Awaited<ReturnType<typeof getGlobalIcsFeed>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGlobalIcsFeed>>, TError> }
 }
 
 export type GetGlobalIcsFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getGlobalIcsFeed>>>
@@ -262,7 +280,9 @@ export function useGetGlobalIcsFeed<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGlobalIcsFeed>>, TError>
+}
 /**
  * Get ICS calendar feed for all user's teams (requires token)
  * @summary Get global ICS feed
@@ -285,7 +305,9 @@ export function useGetGlobalIcsFeed<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGlobalIcsFeed>>, TError>
+}
 /**
  * Get ICS calendar feed for all user's teams (requires token)
  * @summary Get global ICS feed
@@ -300,7 +322,9 @@ export function useGetGlobalIcsFeed<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGlobalIcsFeed>>, TError>
+}
 /**
  * Get ICS calendar feed for all user's teams (requires token)
  * @summary Get global ICS feed
@@ -315,11 +339,13 @@ export function useGetGlobalIcsFeed<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGlobalIcsFeed>>, TError>
+} {
   const queryOptions = getGetGlobalIcsFeedQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGlobalIcsFeed>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -359,7 +385,12 @@ export const getToken = (options?: SecondParameter<typeof axiosMutator>, signal?
 }
 
 export const getGetTokenQueryKey = () => {
-  return [`/api/calendar/token`] as const
+  const queryKey = [`/api/calendar/token`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getToken>>,
+    ErrorType<ErrorResponse | void>
+  >
 }
 
 export const getGetTokenQueryOptions = <
@@ -380,7 +411,7 @@ export const getGetTokenQueryOptions = <
     Awaited<ReturnType<typeof getToken>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getToken>>, TError> }
 }
 
 export type GetTokenQueryResult = NonNullable<Awaited<ReturnType<typeof getToken>>>
@@ -407,7 +438,9 @@ export function useGetToken<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getToken>>, TError>
+}
 /**
  * Get or create the user's calendar token for ICS feed access
  * @summary Get calendar token
@@ -429,7 +462,9 @@ export function useGetToken<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getToken>>, TError>
+}
 /**
  * Get or create the user's calendar token for ICS feed access
  * @summary Get calendar token
@@ -443,7 +478,9 @@ export function useGetToken<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getToken>>, TError>
+}
 /**
  * Get or create the user's calendar token for ICS feed access
  * @summary Get calendar token
@@ -457,11 +494,13 @@ export function useGetToken<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getToken>>, TError>
+} {
   const queryOptions = getGetTokenQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getToken>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -564,7 +603,12 @@ export const getTeamEvents = (
 }
 
 export const getGetTeamEventsQueryKey = (teamSlug: string, params?: GetTeamEventsParams) => {
-  return [`/api/teams/${teamSlug}/calendar/events`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/calendar/events`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTeamEvents>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetTeamEventsQueryOptions = <
@@ -591,7 +635,7 @@ export const getGetTeamEventsQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTeamEvents>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamEvents>>, TError>
   }
 }
 
@@ -621,7 +665,9 @@ export function useGetTeamEvents<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamEvents>>, TError>
+}
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
@@ -645,7 +691,9 @@ export function useGetTeamEvents<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamEvents>>, TError>
+}
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
@@ -661,7 +709,9 @@ export function useGetTeamEvents<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamEvents>>, TError>
+}
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
@@ -677,11 +727,13 @@ export function useGetTeamEvents<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamEvents>>, TError>
+} {
   const queryOptions = getGetTeamEventsQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamEvents>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -727,7 +779,12 @@ export const getTeamIcsFeed = (
 }
 
 export const getGetTeamIcsFeedQueryKey = (teamSlug: string, params?: GetTeamIcsFeedParams) => {
-  return [`/api/teams/${teamSlug}/calendar/ics`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/calendar/ics`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTeamIcsFeed>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetTeamIcsFeedQueryOptions = <
@@ -754,7 +811,7 @@ export const getGetTeamIcsFeedQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTeamIcsFeed>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamIcsFeed>>, TError>
   }
 }
 
@@ -784,7 +841,9 @@ export function useGetTeamIcsFeed<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamIcsFeed>>, TError>
+}
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
@@ -808,7 +867,9 @@ export function useGetTeamIcsFeed<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamIcsFeed>>, TError>
+}
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
@@ -824,7 +885,9 @@ export function useGetTeamIcsFeed<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamIcsFeed>>, TError>
+}
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
@@ -840,11 +903,13 @@ export function useGetTeamIcsFeed<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamIcsFeed>>, TError>
+} {
   const queryOptions = getGetTeamIcsFeedQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamIcsFeed>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

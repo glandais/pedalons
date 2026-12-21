@@ -42,7 +42,12 @@ export const getConfig = (options?: SecondParameter<typeof axiosMutator>, signal
 }
 
 export const getGetConfigQueryKey = () => {
-  return [`/api/config`] as const
+  const queryKey = [`/api/config`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getConfig>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getGetConfigQueryOptions = <
@@ -63,7 +68,7 @@ export const getGetConfigQueryOptions = <
     Awaited<ReturnType<typeof getConfig>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfig>>, TError> }
 }
 
 export type GetConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getConfig>>>
@@ -90,7 +95,9 @@ export function useGetConfig<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfig>>, TError>
+}
 /**
  * Get frontend configuration including auth and app settings
  * @summary Get application configuration
@@ -112,7 +119,9 @@ export function useGetConfig<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfig>>, TError>
+}
 /**
  * Get frontend configuration including auth and app settings
  * @summary Get application configuration
@@ -126,7 +135,9 @@ export function useGetConfig<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfig>>, TError>
+}
 /**
  * Get frontend configuration including auth and app settings
  * @summary Get application configuration
@@ -140,11 +151,13 @@ export function useGetConfig<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfig>>, TError>
+} {
   const queryOptions = getGetConfigQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfig>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -187,7 +200,8 @@ export const getStyle = (
 }
 
 export const getGetStyleQueryKey = (id: string) => {
-  return [`/api/map/styles/${id}.json`] as const
+  const queryKey = [`/api/map/styles/${id}.json`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getStyle>>, ErrorType<void>>
 }
 
 export const getGetStyleQueryOptions = <
@@ -213,7 +227,7 @@ export const getGetStyleQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getStyle>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStyle>>, TError>
   }
 }
 
@@ -239,7 +253,9 @@ export function useGetStyle<TData = Awaited<ReturnType<typeof getStyle>>, TError
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStyle>>, TError>
+}
 /**
  * Returns the MapLibre style document for a raster basemap whose provider serves tiles only. The URL is the one already carried by MapStyleDto.url — clients hand it to the map engine rather than building it themselves.
  * @summary Get a generated map style
@@ -259,7 +275,9 @@ export function useGetStyle<TData = Awaited<ReturnType<typeof getStyle>>, TError
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStyle>>, TError>
+}
 /**
  * Returns the MapLibre style document for a raster basemap whose provider serves tiles only. The URL is the one already carried by MapStyleDto.url — clients hand it to the map engine rather than building it themselves.
  * @summary Get a generated map style
@@ -271,7 +289,9 @@ export function useGetStyle<TData = Awaited<ReturnType<typeof getStyle>>, TError
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStyle>>, TError>
+}
 /**
  * Returns the MapLibre style document for a raster basemap whose provider serves tiles only. The URL is the one already carried by MapStyleDto.url — clients hand it to the map engine rather than building it themselves.
  * @summary Get a generated map style
@@ -283,11 +303,13 @@ export function useGetStyle<TData = Awaited<ReturnType<typeof getStyle>>, TError
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStyle>>, TError>
+} {
   const queryOptions = getGetStyleQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStyle>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { createServerI18n } from '@/i18n'
 import { formatPageTitle } from '@/lib/pageTitle'
+import type { RideDto } from '@/api/dto'
 import { getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import { pageTitleParts } from './pageTitleParts'
 import { entityNames, entityNamesFromCache, type BreadcrumbEntities } from './breadcrumbNames'
@@ -102,7 +103,7 @@ describe('pageTitleParts', () => {
 describe('entityNamesFromCache', () => {
   it("takes the team's name from the ride when GET team is not cached", () => {
     const queryClient = new QueryClient()
-    queryClient.setQueryData(getGetRideQueryKey('np', 'r'), ride)
+    queryClient.setQueryData(getGetRideQueryKey('np', 'r'), ride as RideDto)
     const names = entityNamesFromCache(queryClient, { teamSlug: 'np', rideSlug: 'r' }, t)
     expect(names.team).toBe('N Peloton')
     expect(names.ride).toBe('Sortie du samedi')

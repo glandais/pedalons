@@ -58,7 +58,12 @@ export const getDownloadPublicAssetQueryKey = (
   assetId: string,
   fileName: string
 ) => {
-  return [`/api/download/public/assets/${teamSlug}/${assetId}/${fileName}`] as const
+  const queryKey = [`/api/download/public/assets/${teamSlug}/${assetId}/${fileName}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadPublicAsset>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getDownloadPublicAssetQueryOptions = <
@@ -93,7 +98,7 @@ export const getDownloadPublicAssetQueryOptions = <
       fileName !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadPublicAsset>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicAsset>>, TError>
   }
 }
 
@@ -128,7 +133,9 @@ export function useDownloadPublicAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -155,7 +162,9 @@ export function useDownloadPublicAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -172,7 +181,9 @@ export function useDownloadPublicAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -189,11 +200,13 @@ export function useDownloadPublicAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicAsset>>, TError>
+} {
   const queryOptions = getDownloadPublicAssetQueryOptions(teamSlug, assetId, fileName, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicAsset>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -245,7 +258,12 @@ export const downloadAvatar = (
 }
 
 export const getDownloadAvatarQueryKey = (fileId: string, size: number) => {
-  return [`/api/download/public/avatars/${fileId}/${size}`] as const
+  const queryKey = [`/api/download/public/avatars/${fileId}/${size}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadAvatar>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getDownloadAvatarQueryOptions = <
@@ -272,7 +290,7 @@ export const getDownloadAvatarQueryOptions = <
     enabled: fileId !== null && fileId !== undefined && size !== null && size !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadAvatar>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAvatar>>, TError>
   }
 }
 
@@ -302,7 +320,9 @@ export function useDownloadAvatar<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAvatar>>, TError>
+}
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
@@ -326,7 +346,9 @@ export function useDownloadAvatar<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAvatar>>, TError>
+}
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
@@ -342,7 +364,9 @@ export function useDownloadAvatar<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAvatar>>, TError>
+}
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
@@ -358,11 +382,13 @@ export function useDownloadAvatar<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAvatar>>, TError>
+} {
   const queryOptions = getDownloadAvatarQueryOptions(fileId, size, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAvatar>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -414,7 +440,12 @@ export const downloadPublicImage = (
 }
 
 export const getDownloadPublicImageQueryKey = (teamSlug: string, assetId: string, size: number) => {
-  return [`/api/download/public/images/${teamSlug}/${assetId}/${size}`] as const
+  const queryKey = [`/api/download/public/images/${teamSlug}/${assetId}/${size}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadPublicImage>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getDownloadPublicImageQueryOptions = <
@@ -448,7 +479,7 @@ export const getDownloadPublicImageQueryOptions = <
       size !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadPublicImage>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicImage>>, TError>
   }
 }
 
@@ -483,7 +514,9 @@ export function useDownloadPublicImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -510,7 +543,9 @@ export function useDownloadPublicImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -527,7 +562,9 @@ export function useDownloadPublicImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -544,11 +581,13 @@ export function useDownloadPublicImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicImage>>, TError>
+} {
   const queryOptions = getDownloadPublicImageQueryOptions(teamSlug, assetId, size, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicImage>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -605,7 +644,14 @@ export const getDownloadUnlistedAssetQueryKey = (
   assetId: string,
   fileName: string
 ) => {
-  return [`/api/download/public_unlisted/assets/${teamSlug}/${assetId}/${fileName}`] as const
+  const queryKey = [
+    `/api/download/public_unlisted/assets/${teamSlug}/${assetId}/${fileName}`,
+  ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadUnlistedAsset>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getDownloadUnlistedAssetQueryOptions = <
@@ -642,7 +688,7 @@ export const getDownloadUnlistedAssetQueryOptions = <
       fileName !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadUnlistedAsset>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedAsset>>, TError>
   }
 }
 
@@ -677,7 +723,9 @@ export function useDownloadUnlistedAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -704,7 +752,9 @@ export function useDownloadUnlistedAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -723,7 +773,9 @@ export function useDownloadUnlistedAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -742,11 +794,13 @@ export function useDownloadUnlistedAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedAsset>>, TError>
+} {
   const queryOptions = getDownloadUnlistedAssetQueryOptions(teamSlug, assetId, fileName, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedAsset>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -805,7 +859,12 @@ export const getDownloadUnlistedImageQueryKey = (
   assetId: string,
   size: number
 ) => {
-  return [`/api/download/public_unlisted/images/${teamSlug}/${assetId}/${size}`] as const
+  const queryKey = [`/api/download/public_unlisted/images/${teamSlug}/${assetId}/${size}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadUnlistedImage>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getDownloadUnlistedImageQueryOptions = <
@@ -842,7 +901,7 @@ export const getDownloadUnlistedImageQueryOptions = <
       size !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadUnlistedImage>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedImage>>, TError>
   }
 }
 
@@ -877,7 +936,9 @@ export function useDownloadUnlistedImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -904,7 +965,9 @@ export function useDownloadUnlistedImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -923,7 +986,9 @@ export function useDownloadUnlistedImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -942,11 +1007,13 @@ export function useDownloadUnlistedImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedImage>>, TError>
+} {
   const queryOptions = getDownloadUnlistedImageQueryOptions(teamSlug, assetId, size, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedImage>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1005,7 +1072,12 @@ export const getDownloadTeamAssetQueryKey = (
   assetId: string,
   fileName: string
 ) => {
-  return [`/api/download/team/assets/${teamSlug}/${assetId}/${fileName}`] as const
+  const queryKey = [`/api/download/team/assets/${teamSlug}/${assetId}/${fileName}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadTeamAsset>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getDownloadTeamAssetQueryOptions = <
@@ -1040,7 +1112,7 @@ export const getDownloadTeamAssetQueryOptions = <
       fileName !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadTeamAsset>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamAsset>>, TError>
   }
 }
 
@@ -1073,7 +1145,9 @@ export function useDownloadTeamAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -1098,7 +1172,9 @@ export function useDownloadTeamAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -1115,7 +1191,9 @@ export function useDownloadTeamAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamAsset>>, TError>
+}
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
@@ -1132,11 +1210,13 @@ export function useDownloadTeamAsset<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamAsset>>, TError>
+} {
   const queryOptions = getDownloadTeamAssetQueryOptions(teamSlug, assetId, fileName, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamAsset>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1189,7 +1269,12 @@ export const downloadTeamImage = (
 }
 
 export const getDownloadTeamImageQueryKey = (teamSlug: string, assetId: string, size: number) => {
-  return [`/api/download/team/images/${teamSlug}/${assetId}/${size}`] as const
+  const queryKey = [`/api/download/team/images/${teamSlug}/${assetId}/${size}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadTeamImage>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getDownloadTeamImageQueryOptions = <
@@ -1223,7 +1308,7 @@ export const getDownloadTeamImageQueryOptions = <
       size !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof downloadTeamImage>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamImage>>, TError>
   }
 }
 
@@ -1256,7 +1341,9 @@ export function useDownloadTeamImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -1281,7 +1368,9 @@ export function useDownloadTeamImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -1298,7 +1387,9 @@ export function useDownloadTeamImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamImage>>, TError>
+}
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
@@ -1315,11 +1406,13 @@ export function useDownloadTeamImage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamImage>>, TError>
+} {
   const queryOptions = getDownloadTeamImageQueryOptions(teamSlug, assetId, size, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamImage>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

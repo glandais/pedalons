@@ -59,7 +59,12 @@ export const listPages = (
 }
 
 export const getListPagesQueryKey = (teamSlug: string) => {
-  return [`/api/teams/${teamSlug}/pages`] as const
+  const queryKey = [`/api/teams/${teamSlug}/pages`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listPages>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getListPagesQueryOptions = <
@@ -85,7 +90,7 @@ export const getListPagesQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listPages>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPages>>, TError>
   }
 }
 
@@ -114,7 +119,9 @@ export function useListPages<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPages>>, TError>
+}
 /**
  * Get list of additional pages for a team
  * @summary List team pages
@@ -137,7 +144,9 @@ export function useListPages<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPages>>, TError>
+}
 /**
  * Get list of additional pages for a team
  * @summary List team pages
@@ -152,7 +161,9 @@ export function useListPages<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPages>>, TError>
+}
 /**
  * Get list of additional pages for a team
  * @summary List team pages
@@ -167,11 +178,13 @@ export function useListPages<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPages>>, TError>
+} {
   const queryOptions = getListPagesQueryOptions(teamSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPages>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -488,7 +501,12 @@ export const getPage = (
 }
 
 export const getGetPageQueryKey = (teamSlug: string, pageSlug: string) => {
-  return [`/api/teams/${teamSlug}/pages/${pageSlug}`] as const
+  const queryKey = [`/api/teams/${teamSlug}/pages/${pageSlug}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getPage>>,
+    ErrorType<ErrorResponse>
+  >
 }
 
 export const getGetPageQueryOptions = <
@@ -516,7 +534,7 @@ export const getGetPageQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && pageSlug !== null && pageSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getPage>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPage>>, TError>
   }
 }
 
@@ -546,7 +564,9 @@ export function useGetPage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPage>>, TError>
+}
 /**
  * Get detailed page information
  * @summary Get page details
@@ -570,7 +590,9 @@ export function useGetPage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPage>>, TError>
+}
 /**
  * Get detailed page information
  * @summary Get page details
@@ -586,7 +608,9 @@ export function useGetPage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPage>>, TError>
+}
 /**
  * Get detailed page information
  * @summary Get page details
@@ -602,11 +626,13 @@ export function useGetPage<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPage>>, TError>
+} {
   const queryOptions = getGetPageQueryOptions(teamSlug, pageSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPage>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

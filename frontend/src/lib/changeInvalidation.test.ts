@@ -88,7 +88,8 @@ const NAMES = Object.keys(K) as Name[]
 /** A real client holding one query per key; `stale` names those marked invalid. */
 function setup() {
   const client = new QueryClient()
-  NAMES.forEach((n) => client.setQueryData(K[n], { n }))
+  // Untagged keys: only the invalidation is read here, never the data.
+  NAMES.forEach((n) => client.setQueryData(K[n] as QueryKey, { n }))
   const stale = () => NAMES.filter((n) => client.getQueryState(K[n])?.isInvalidated)
   return { client, stale }
 }

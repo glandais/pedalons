@@ -148,7 +148,12 @@ export const getTeamWebhook = (
 }
 
 export const getGetTeamWebhookQueryKey = (teamSlug: string) => {
-  return [`/api/teams/${teamSlug}/webhook`] as const
+  const queryKey = [`/api/teams/${teamSlug}/webhook`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTeamWebhook>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetTeamWebhookQueryOptions = <
@@ -174,7 +179,7 @@ export const getGetTeamWebhookQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTeamWebhook>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamWebhook>>, TError>
   }
 }
 
@@ -203,7 +208,9 @@ export function useGetTeamWebhook<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamWebhook>>, TError>
+}
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
@@ -226,7 +233,9 @@ export function useGetTeamWebhook<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamWebhook>>, TError>
+}
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
@@ -241,7 +250,9 @@ export function useGetTeamWebhook<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamWebhook>>, TError>
+}
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
@@ -256,11 +267,13 @@ export function useGetTeamWebhook<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamWebhook>>, TError>
+} {
   const queryOptions = getGetTeamWebhookQueryOptions(teamSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamWebhook>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -479,7 +492,12 @@ export const getTeamCommentWebhook = (
 }
 
 export const getGetTeamCommentWebhookQueryKey = (teamSlug: string) => {
-  return [`/api/teams/${teamSlug}/webhook/comments`] as const
+  const queryKey = [`/api/teams/${teamSlug}/webhook/comments`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTeamCommentWebhook>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetTeamCommentWebhookQueryOptions = <
@@ -507,7 +525,7 @@ export const getGetTeamCommentWebhookQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError>
   }
 }
 
@@ -540,7 +558,9 @@ export function useGetTeamCommentWebhook<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError>
+}
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
@@ -565,7 +585,9 @@ export function useGetTeamCommentWebhook<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError>
+}
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
@@ -582,7 +604,9 @@ export function useGetTeamCommentWebhook<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError>
+}
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
@@ -599,11 +623,13 @@ export function useGetTeamCommentWebhook<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError>
+} {
   const queryOptions = getGetTeamCommentWebhookQueryOptions(teamSlug, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeamCommentWebhook>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

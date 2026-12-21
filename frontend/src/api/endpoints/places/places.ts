@@ -59,7 +59,12 @@ export const listPlaces = (
 }
 
 export const getListPlacesQueryKey = (teamSlug: string, params?: ListPlacesParams) => {
-  return [`/api/teams/${teamSlug}/places`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/teams/${teamSlug}/places`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listPlaces>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getListPlacesQueryOptions = <
@@ -86,7 +91,7 @@ export const getListPlacesQueryOptions = <
     enabled: teamSlug !== null && teamSlug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listPlaces>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlaces>>, TError>
   }
 }
 
@@ -116,7 +121,9 @@ export function useListPlaces<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlaces>>, TError>
+}
 /**
  * Get all places for a team
  * @summary List places
@@ -140,7 +147,9 @@ export function useListPlaces<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlaces>>, TError>
+}
 /**
  * Get all places for a team
  * @summary List places
@@ -156,7 +165,9 @@ export function useListPlaces<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlaces>>, TError>
+}
 /**
  * Get all places for a team
  * @summary List places
@@ -172,11 +183,13 @@ export function useListPlaces<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlaces>>, TError>
+} {
   const queryOptions = getListPlacesQueryOptions(teamSlug, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlaces>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -403,7 +416,12 @@ export const getPlace = (
 }
 
 export const getGetPlaceQueryKey = (teamSlug: string, placeId: string) => {
-  return [`/api/teams/${teamSlug}/places/${placeId}`] as const
+  const queryKey = [`/api/teams/${teamSlug}/places/${placeId}`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getPlace>>,
+    ErrorType<void | ErrorResponse>
+  >
 }
 
 export const getGetPlaceQueryOptions = <
@@ -431,7 +449,7 @@ export const getGetPlaceQueryOptions = <
       teamSlug !== null && teamSlug !== undefined && placeId !== null && placeId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getPlace>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlace>>, TError>
   }
 }
 
@@ -461,7 +479,9 @@ export function useGetPlace<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlace>>, TError>
+}
 /**
  * Get a specific place by ID
  * @summary Get place details
@@ -485,7 +505,9 @@ export function useGetPlace<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlace>>, TError>
+}
 /**
  * Get a specific place by ID
  * @summary Get place details
@@ -501,7 +523,9 @@ export function useGetPlace<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlace>>, TError>
+}
 /**
  * Get a specific place by ID
  * @summary Get place details
@@ -517,11 +541,13 @@ export function useGetPlace<
     request?: SecondParameter<typeof axiosMutator>
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlace>>, TError>
+} {
   const queryOptions = getGetPlaceQueryOptions(teamSlug, placeId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlace>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

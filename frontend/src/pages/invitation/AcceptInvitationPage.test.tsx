@@ -62,7 +62,12 @@ describe('AcceptInvitationPage', () => {
     accept.mockResolvedValue({})
     const client = new QueryClient()
     // The « my teams » listing the home and the team switcher share, cached before joining.
-    client.setQueryData(getListTeamsQueryKey(MY_TEAMS_PARAMS), { teams: [] })
+    client.setQueryData(getListTeamsQueryKey(MY_TEAMS_PARAMS), {
+      teams: [],
+      total: 0,
+      page: 0,
+      size: 20,
+    })
 
     renderPage(client)
 
