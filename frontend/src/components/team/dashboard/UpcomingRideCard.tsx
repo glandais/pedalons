@@ -62,7 +62,7 @@ export function UpcomingRideCard({ ride }: UpcomingRideCardProps) {
           <StateBadge
             state={cardState({
               status: ride.status,
-              start: ride.dateTime,
+              start,
               end: ride.endDateTime,
             })}
           />

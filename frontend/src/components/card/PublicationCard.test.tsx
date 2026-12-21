@@ -16,6 +16,8 @@ vi.mock('react-i18next', async (importOriginal) => {
   }
 })
 
+import { AgendaRow } from '@/components/agenda/AgendaRow'
+import { UpcomingRideCard } from '@/components/team/dashboard/UpcomingRideCard'
 import { PublicationCard } from './PublicationCard'
 
 const TEAM_REF = { id: 't1', name: 'VC Craponne', slug: 'vc-craponne', visibility: 'PUBLIC' }
@@ -251,6 +253,40 @@ describe('PublicationCard: state badges (R1)', () => {
   it('orders deleted, type, state, then « J’y vais »', () => {
     renderCard(ride({ visibility: 'PUBLIC', deleted: true, status: 'CANCELLED', registered: true }))
     expect(badges()).toEqual(['Supprimé', 'Sortie', 'Annulé', "J'y vais"])
+  })
+
+  // docs/LEDGER_*.md WEB-374: on the three cards that list rides, beside NextRideCard.
+  it.each([
+    ['the feed card', (r: RideDto) => <PublicationCard publication={r} showTeam={false} />],
+    ['the agenda row', (r: RideDto) => <AgendaRow publication={r} />],
+    ['the dashboard card', (r: RideDto) => <UpcomingRideCard ride={r} />],
+  ])('%s is « En cours » from the departure of the reader’s group', (_, card) => {
+    const left = ride({
+      dateTime: '2026-04-10T08:00:00Z',
+      endDateTime: '2026-04-10T13:00:00Z',
+      finished: true,
+      permissions: { canEdit: false } as RideDto['permissions'],
+    })
+    const wrap = (r: RideDto) =>
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MantineProvider>
+            <MemoryRouter>{card(r)}</MemoryRouter>
+          </MantineProvider>
+        </QueryClientProvider>
+      )
+    wrap(left)
+    expect(screen.queryByText('En cours')).toBeTruthy()
+    cleanup()
+    const now = Date.now()
+    const startAt = new Date(now + 30 * 60_000).toISOString()
+    wrap({
+      ...left,
+      registered: true,
+      registeredGroup: { id: 'b', name: 'B', startAt } as RideDto['registeredGroup'],
+    })
+    expect(screen.queryByText('En cours')).toBeNull()
+    expect(screen.queryByText('Terminée')).toBeNull()
   })
 
   it('says « Brouillon », « En cours » and « Terminée » in the state’s place', () => {

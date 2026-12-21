@@ -72,7 +72,7 @@ export function AgendaRow({ publication, actions }: AgendaRowProps) {
             <StateBadge
               state={cardState({
                 status: publication.status,
-                start: publication.dateTime,
+                start: spanStart(publication),
                 end: publication.endDateTime,
               })}
               subject={isTrip ? 'trip' : 'ride'}

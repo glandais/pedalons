@@ -225,7 +225,7 @@ export function PublicationCard({
   // One state, after the type (R1): cancelled, draft, under way, over — never « Publié ».
   const state = cardState({
     status: publication.status,
-    start: isDated(publication) ? publication.dateTime : undefined,
+    start: isDated(publication) ? spanStart(publication) : undefined,
     end: isDated(publication) ? publication.endDateTime : undefined,
   })
   const stats = renderStats()

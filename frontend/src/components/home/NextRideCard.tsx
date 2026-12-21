@@ -177,7 +177,7 @@ export function NextRideCard({ ride, headingId }: NextRideCardProps) {
             <StateBadge
               state={cardState({
                 status: ride.status,
-                start: ride.dateTime,
+                start,
                 end: ride.endDateTime,
               })}
             />

@@ -10,7 +10,10 @@ export type CardState = 'CANCELLED' | 'DRAFT' | 'UNDER_WAY' | 'FINISHED'
 
 interface StateInput {
   status: Status
-  /** When it leaves (a ride, a trip, a stage); absent for what is not dated (a post, an ad). */
+  /**
+   * When it leaves (a ride, a trip, a stage): for a ride, the departure of the reader's own group
+   * (`spanStart`, docs/LEDGER_*.md WEB-374); absent for what is not dated (a post, an ad).
+   */
   start?: string
   /** When it is over: `endDateTime`, the end the server stores (API-85). */
   end?: string

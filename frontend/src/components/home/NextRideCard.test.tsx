@@ -147,6 +147,15 @@ describe('NextRideCard', () => {
     vi.setSystemTime(new Date('2026-04-11T08:00:00Z'))
     renderCard(ride({ visibility: 'PUBLIC' }))
     expect(badges()).toEqual(['Sortie', 'En cours'])
+    cleanup()
+    // Their group has not left yet (docs/LEDGER_*.md WEB-374)
+    renderCard(
+      ride({
+        visibility: 'PUBLIC',
+        registeredGroup: { ...ride().registeredGroup!, startAt: '2026-04-11T08:30:00Z' },
+      })
+    )
+    expect(badges()).toEqual(['Sortie'])
   })
 
   it('offers no leaving on a cancelled ride', () => {
