@@ -5,7 +5,7 @@ import type { RouteMatchFlagKind } from '@/api/dto'
 import { useMapPalette } from '@/lib/mapPalette'
 import type { MatchOutcome } from '@/lib/plannerMatch'
 import { TraceSwatch } from '../map/TraceSwatch'
-import { MATCH_FLAG_KINDS, MATCH_FLAG_LABEL_KEYS, matchFlagStyle } from './matchFlagStyle'
+import { MATCH_FLAG_KINDS, matchFlagStyle } from './matchFlagStyle'
 
 interface PlannerMatchSummaryProps {
   outcome: MatchOutcome
@@ -21,6 +21,19 @@ interface PlannerMatchSummaryProps {
 export function PlannerMatchSummary({ outcome, onDismiss }: PlannerMatchSummaryProps) {
   const { t } = useTranslation()
   const palette = useMapPalette()
+  // One literal key per kind: the plural forms are found by the extractor, not by a table of keys
+  const label = (kind: RouteMatchFlagKind, count: number) => {
+    switch (kind) {
+      case 'ON_FOOT':
+        return t('planner.match.flag.ON_FOOT', { count })
+      case 'WRONG_WAY':
+        return t('planner.match.flag.WRONG_WAY', { count })
+      case 'OFF_NETWORK':
+        return t('planner.match.flag.OFF_NETWORK', { count })
+      case 'DETOUR':
+        return t('planner.match.flag.DETOUR', { count })
+    }
+  }
   const counts = new Map<RouteMatchFlagKind, number>()
   for (const flag of outcome.flags) counts.set(flag.kind, (counts.get(flag.kind) ?? 0) + 1)
   return (
@@ -49,7 +62,7 @@ export function PlannerMatchSummary({ outcome, onDismiss }: PlannerMatchSummaryP
             return (
               <Group key={kind} gap="xs" wrap="nowrap" align="center" data-flag-kind={kind}>
                 <TraceSwatch color={color} dashed={dashed} variant="bar" size={20} thickness={5} />
-                <Text size="sm">{t(MATCH_FLAG_LABEL_KEYS[kind], { count: counts.get(kind) })}</Text>
+                <Text size="sm">{label(kind, counts.get(kind) ?? 0)}</Text>
               </Group>
             )
           })}

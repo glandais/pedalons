@@ -1,6 +1,5 @@
 import { RouteMatchFlagKind } from '@/api/dto'
 import type { MapTonePalette } from '@/lib/mapColors.generated'
-import { tRegister, type TranslationKey } from '@/lib/i18nUtils'
 
 /** The kinds of stretch the engine flags, in the order the summary tells them (the gravest first). */
 export const MATCH_FLAG_KINDS: readonly RouteMatchFlagKind[] = [
@@ -31,12 +30,4 @@ export function matchFlagStyle(
     case RouteMatchFlagKind.DETOUR:
       return { color: palette.roles.trackChanged, dashed: true }
   }
-}
-
-/** What each kind says in the summary: a plural key, `{{count}}` the number of stretches. */
-export const MATCH_FLAG_LABEL_KEYS: Record<RouteMatchFlagKind, TranslationKey> = {
-  ON_FOOT: tRegister('planner.match.flag.ON_FOOT'),
-  WRONG_WAY: tRegister('planner.match.flag.WRONG_WAY'),
-  OFF_NETWORK: tRegister('planner.match.flag.OFF_NETWORK'),
-  DETOUR: tRegister('planner.match.flag.DETOUR'),
 }
