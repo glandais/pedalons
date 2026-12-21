@@ -7389,32 +7389,6 @@ components:
           type: integer
           format: int32
           description: Sort order
-    RideListResponse:
-      description: Paginated ride list response
-      type: object
-      required:
-      - rides
-      - total
-      - page
-      - size
-      properties:
-        rides:
-          type: array
-          items:
-            $ref: "#/components/schemas/RideDto"
-          description: List of rides
-        total:
-          type: integer
-          format: int64
-          description: Total number of rides
-        page:
-          type: integer
-          format: int32
-          description: Current page number
-        size:
-          type: integer
-          format: int32
-          description: Page size
     RideParticipationDto:
       description: Ride participation information
       type: object
@@ -11164,32 +11138,6 @@ components:
             \ comment, see who goes. allowedVisibilities is only on the detail."
           type: object
           $ref: "#/components/schemas/ContentPermissionsDto"
-    TripListResponse:
-      description: Paginated trip list response
-      type: object
-      required:
-      - trips
-      - total
-      - page
-      - size
-      properties:
-        trips:
-          type: array
-          items:
-            $ref: "#/components/schemas/TripDto"
-          description: List of trips
-        total:
-          type: integer
-          format: int64
-          description: Total number of trips
-        page:
-          type: integer
-          format: int32
-          description: Current page number
-        size:
-          type: integer
-          format: int32
-          description: Page size
     TripParticipationDto:
       description: Trip participation information
       type: object
@@ -28605,7 +28553,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 21.26.0
+  version: 22.0.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /
