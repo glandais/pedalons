@@ -3,7 +3,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 ## Partir d'une base (site)
 
 1. Dans l'**Agenda** de l'équipe, touchez **Créer une sortie**.
-2. Sous **Sur quelle base**, choisissez un modèle de l'équipe, une sortie récente à refaire, ou **Sortie vierge**. Un modèle apporte les groupes, les horaires, les lieux et le texte de l'annonce ; une sortie refaite est copiée avec ses groupes, parcours, capitaines, lieux, texte, tags et visibilité, mais sans logo, images ni pièces jointes. Les sorties récentes sont les sorties passées, cinq par page.
+2. Sous **Sur quelle base**, choisissez un modèle de l'équipe, une sortie récente à refaire, ou **Sortie vierge**. Un modèle apporte les groupes, les horaires, les lieux et le texte de l'annonce ; une sortie refaite est copiée avec ses groupes, parcours, capitaines, lieux, texte, tags et visibilité, mais sans logo, images ni pièces jointes. Les sorties récentes sont les sorties passées, cinq par page. Depuis la page d'une sortie, la flèche à côté de **Modifier** propose aussi **Refaire cette sortie**.
 3. Sous **Quel jour**, prenez le jour proposé, la semaine suivante ou celle d'après, ou touchez **Autre date**. Le jour proposé tombe le même jour de la semaine et à la même heure que la dernière sortie faite avec ce modèle, ou que la sortie refaite ; sinon le prochain dimanche à 8 h.
 4. Touchez **Continuer**.
 

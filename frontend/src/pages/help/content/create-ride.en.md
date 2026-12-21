@@ -3,7 +3,7 @@ You need the Organizer or Administrator role in the team, and the team must have
 ## Start from a base (website)
 
 1. In the team's **Agenda**, tap **Create a ride**.
-2. Under **What to start from**, pick a team template, a recent ride to redo, or **Blank ride**. A template brings the groups, times, places and announcement text; a ride you redo is copied with its groups, routes, captains, places, text, tags and visibility, but without logo, images or attachments. Recent rides are past rides, five per page.
+2. Under **What to start from**, pick a team template, a recent ride to redo, or **Blank ride**. A template brings the groups, times, places and announcement text; a ride you redo is copied with its groups, routes, captains, places, text, tags and visibility, but without logo, images or attachments. Recent rides are past rides, five per page. From a ride's page, the arrow next to **Edit** also offers **Redo this ride**.
 3. Under **Which day**, take the proposed day, the week after or the one after that, or tap **Another date**. The proposed day falls on the same weekday and at the same time as the latest ride made from the template, or as the ride you redo; otherwise next Sunday at 8 am.
 4. Tap **Continue**.
 
