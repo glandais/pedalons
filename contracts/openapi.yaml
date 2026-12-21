@@ -14459,8 +14459,10 @@ paths:
   /api/auth/email/change-request:
     post:
       summary: Request email change
-      description: Change the signed-in user's email address. Sends a verification
-        link to the new address; the change applies once that link is followed.
+      description: "Change the signed-in user's email address. Sends a verification\
+        \ link to the new address; the change applies once that link is followed.\
+        \ An address another account uses gets the same answer, and an email telling\
+        \ its holder so."
       operationId: requestEmailChange
       tags:
       - Authentication
@@ -14484,12 +14486,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
-        "409":
-          description: Email already used by another account
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
           content:
@@ -14949,7 +14945,9 @@ paths:
   /api/auth/register:
     post:
       summary: Register new user
-      description: Register a new user. A verification email will be sent.
+      description: "Register a new user. A verification email will be sent; an address\
+        \ that already has an account gets the same answer, and an email telling its\
+        \ holder so."
       operationId: register
       tags:
       - Authentication
@@ -14968,13 +14966,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "200":
-          description: "Registration initiated, verification email sent"
+          description: "Registration initiated, email sent"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
         "400":
-          description: Invalid request or email already registered
+          description: Invalid request
           content:
             application/json:
               schema:
@@ -28754,7 +28752,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.3.1
+  version: 22.4.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

@@ -1,24 +1,12 @@
 ---
 id: SEC-64
-title: "Énumération des comptes (L3) : reste à trancher la réponse de l'inscription et du changement d'adresse"
-status: open
+title: "Une adresse e-mail ne révèle plus si elle a un compte : L3"
+status: done
 size: "M"
-kind: decision
-priority: P3
+done: 2026-12-21
 e2e: none
 recette: none
-verified: 2026-12-21
 ---
-
-## Reste à faire
-
-`SEC-64` **Énumération des comptes : l'inscription et le changement d'adresse** (audit L3, sévérité faible, scindé de
-`SEC-12`) — les deux répondent encore `EMAIL_ALREADY_EXISTS`. À trancher :
-
-- **répondre comme pour une adresse libre**, et écrire au titulaire « vous avez déjà un compte », sous la même limite
-  d'envoi que `SEC-59` : la personne qui a oublié son compte l'apprend par e-mail, plus à l'écran ; demande un modèle
-  d'e-mail, les textes des deux clients et leurs tests ;
-- **ou garder le message à l'écran**, et passer l'entrée en « Écarté » avec ce motif.
 
 ## Livré
 
@@ -39,3 +27,20 @@ envoient dans l'appel (`InlineAuthMailSender`). **À ne pas défaire** : l'inscr
 qu'elle doit dire que l'e-mail n'est pas parti (`EMAIL_NOT_SENT`) ; ce qui vient de la requête (site, langue) se lit
 avant de confier l'envoi à `AuthMailSender`. Reste un écart de quelques écritures en base entre une adresse connue et
 une inconnue, accepté.
+
+**L'inscription et le changement d'adresse non plus** (21 décembre 2026) — **contrat `22.4.0`** : ni
+`400 EMAIL_ALREADY_EXISTS` à l'inscription, ni `409` à la demande de changement d'adresse. Une adresse prise suit le
+chemin d'une adresse libre : même réponse, mêmes limites (`SEC-59`, `SEC-54`), même envoi pendant la requête, échec
+compris. Son titulaire reçoit « Vous avez déjà un compte » (modèle `account-exists`), avec les liens de connexion et de
+mot de passe oublié. La ligne `auth_tokens` écrite pour le comptage naît consommée (`AuthService.persistSpentToken`) :
+ni migration, ni nouveau type de jeton. Le site et l'app disent « Un e-mail vient de partir à … Il vous dit comment
+continuer. »
+
+Tests : `AuthResourceTest` (inscription avec une adresse prise, `requestEmailChange_toATakenAddress_onlyTellsItsHolder`),
+`AuthServiceTest.register_withATakenAddress_mailsItsHolderWithinTheSameLimit`,
+`RegisterRateLimitRaceTest.concurrentSignUpsWithATakenAddress_stayWithinTheLimit`,
+`RegisterMailFailureTest.aTakenAddressFailsAlike`, e2e `flow-account.e2e.ts`. **À ne pas défaire** : le contrôle
+« adresse prise » vient **après** les limites, qui restent les mêmes dans les deux cas (une limite plus stricte se
+verrait) ; le nom saisi au formulaire n'entre pas dans ce mail, sinon n'importe qui ferait écrire son texte à un
+membre ; `EMAIL_ALREADY_EXISTS` reste levé par le lien d'un changement d'adresse, dont la boîte est alors prouvée.
+Accepté : depuis le site d'une équipe, ce mail ramène au site principal, sans retour vers l'équipe.

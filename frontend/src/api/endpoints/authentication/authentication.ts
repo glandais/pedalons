@@ -937,7 +937,7 @@ export const useConfirmEmailChange = <TError = ErrorType<ErrorResponse>, TContex
   return useMutation(getConfirmEmailChangeMutationOptions(options), queryClient)
 }
 /**
- * Change the signed-in user's email address. Sends a verification link to the new address; the change applies once that link is followed.
+ * Change the signed-in user's email address. Sends a verification link to the new address; the change applies once that link is followed. An address another account uses gets the same answer, and an email telling its holder so.
  * @summary Request email change
  */
 export const requestEmailChange = (
@@ -1003,7 +1003,7 @@ export type RequestEmailChangeMutationError = ErrorType<void | ErrorResponse>
 export type RequestEmailChangeMutationVariables = { data: BodyType<EmailChangeRequest> }
 
 /**
- * Change the signed-in user's email address. Sends a verification link to the new address; the change applies once that link is followed.
+ * Change the signed-in user's email address. Sends a verification link to the new address; the change applies once that link is followed. An address another account uses gets the same answer, and an email telling its holder so.
  * @summary Request email change
  */
 export const useRequestEmailChange = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
@@ -1520,7 +1520,7 @@ export const useRefresh = <TError = ErrorType<ErrorResponse>, TContext = unknown
   return useMutation(getRefreshMutationOptions(options), queryClient)
 }
 /**
- * Register a new user. A verification email will be sent.
+ * Register a new user. A verification email will be sent; an address that already has an account gets the same answer, and an email telling its holder so.
  * @summary Register new user
  */
 export const register = (
@@ -1584,7 +1584,7 @@ export type RegisterMutationError = ErrorType<ErrorResponse>
 export type RegisterMutationVariables = { data: BodyType<RegisterRequest> }
 
 /**
- * Register a new user. A verification email will be sent.
+ * Register a new user. A verification email will be sent; an address that already has an account gets the same answer, and an email telling its holder so.
  * @summary Register new user
  */
 export const useRegister = <TError = ErrorType<ErrorResponse>, TContext = unknown>(

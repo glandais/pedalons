@@ -53,7 +53,9 @@ public class AuthResource {
   @PermitAll
   @Operation(
       summary = "Register new user",
-      description = "Register a new user. A verification email will be sent.")
+      description =
+          "Register a new user. A verification email will be sent; an address that already has an"
+              + " account gets the same answer, and an email telling its holder so.")
   @APIResponses({
     @APIResponse(
         responseCode = "403",
@@ -62,11 +64,11 @@ public class AuthResource {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "200",
-        description = "Registration initiated, verification email sent",
+        description = "Registration initiated, email sent",
         content = @Content(schema = @Schema(implementation = MessageResponse.class))),
     @APIResponse(
         responseCode = "400",
-        description = "Invalid request or email already registered",
+        description = "Invalid request",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "500",
@@ -401,8 +403,9 @@ public class AuthResource {
   @Operation(
       summary = "Request email change",
       description =
-          "Change the signed-in user's email address. Sends a verification link to the new"
-              + " address; the change applies once that link is followed.")
+          "Change the signed-in user's email address. Sends a verification link to the new address;"
+              + " the change applies once that link is followed. An address another account uses"
+              + " gets the same answer, and an email telling its holder so.")
   @APIResponses({
     @APIResponse(
         responseCode = "403",
@@ -413,10 +416,6 @@ public class AuthResource {
         responseCode = "200",
         description = "Verification email sent to the new address",
         content = @Content(schema = @Schema(implementation = MessageResponse.class))),
-    @APIResponse(
-        responseCode = "409",
-        description = "Email already used by another account",
-        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
         description = "Unauthorized",

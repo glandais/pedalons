@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1083 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1084 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1039,7 +1039,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## SEC — Sécurité applicative
 
-- [x] [`SEC-64`](ledger/SEC/SEC-64.md) Énumération des comptes (L3) : reste à trancher la réponse de l'inscription et du changement d'adresse — en partie, le reste est ouvert
+- [x] [`SEC-64`](ledger/SEC/SEC-64.md) Une adresse e-mail ne révèle plus si elle a un compte : L3 — 2026-12-21
 - [x] [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente — 2026-12-14
 - [x] [`SEC-61`](ledger/SEC/SEC-61.md) Le cookie refresh_token peut être posé par un sous-domaine voisin : connexion forcée dans le compte d'un autre — 2026-12-19
 - [x] [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur — en partie, le reste est ouvert

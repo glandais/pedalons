@@ -115,16 +115,19 @@ public class AuthService {
    * open until the reaper aborted it, and the visitor got a 500 for a failure that was not theirs.
    * A delivery failure still reaches the caller here — a sign-up whose mail never left must say so,
    * and trying again invalidates the orphaned token.
+   *
+   * <p>An address that already has an account is answered alike, limits and failures included: only
+   * its mailbox learns it (docs/LEDGER_*.md SEC-64).
    */
   @Public
   public void register(RegisterRequest request) {
-    IssuedLink link =
+    Verification verification =
         QuarkusTransaction.joiningExisting().call(() -> createPendingRegistration(request));
-    if (link == null) {
+    if (verification == null) {
       // Over the limit: answered like an accepted sign-up, nothing sent (docs/LEDGER_*.md SEC-59).
       return;
     }
-    sendVerification(request.email(), request.displayName(), link.token(), link.returnSite());
+    sendVerification(request.email(), verification);
   }
 
   /**
@@ -134,27 +137,35 @@ public class AuthService {
   private record IssuedLink(String token, @Nullable String returnSite) {}
 
   /**
+   * What a sign-up or an address change mails.
+   *
+   * @param token null when the address already has an account: its holder is told so instead
+   */
+  private record Verification(
+      String displayName, @Nullable String token, @Nullable String returnSite) {}
+
+  /**
    * The verification mail of a sign-up or an address change, whose failure the visitor must hear
    * about — named, not as a bare 500: nothing was created (the account only exists once the address
    * is verified), and trying again works, the new token replacing the orphaned one.
    */
-  private void sendVerification(
-      String email, String displayName, String token, @Nullable String returnSite) {
+  private void sendVerification(String email, Verification verification) {
     try {
-      authEmailService.sendVerificationEmail(email, displayName, token, returnSite);
+      String token = verification.token();
+      if (token == null) {
+        authEmailService.sendAccountExistsEmail(email);
+      } else {
+        authEmailService.sendVerificationEmail(
+            email, verification.displayName(), token, verification.returnSite());
+      }
     } catch (RuntimeException e) {
       throw new InternalException(ErrorCode.EMAIL_NOT_SENT, e);
     }
   }
 
   /** Null when no link is issued: three in the window already, as for a code or a reset. */
-  private @Nullable IssuedLink createPendingRegistration(RegisterRequest request) {
+  private @Nullable Verification createPendingRegistration(RegisterRequest request) {
     Domain domain = domainResolver.getDomain();
-
-    // Check if email already exists in this domain
-    if (userRepository.findByEmailAndDomain(domain.getId(), request.email()).isPresent()) {
-      throw new BadRequestException(ErrorCode.EMAIL_ALREADY_EXISTS);
-    }
 
     // No account to lock here (the code and the reset lock the account row, SEC-35): serialise on
     // the address and the site instead, until the commit. The count, the invalidation and the
@@ -180,6 +191,18 @@ public class AuthService {
     // Invalidate any existing verification tokens for this email
     authTokenRepository.invalidateByEmailAndType(
         request.email(), AuthTokenType.EMAIL_VERIFICATION, domain.getId());
+
+    // After the limit, not before: skipped for a taken address, it would tell the two apart.
+    if (userRepository.findByEmailAndDomain(domain.getId(), request.email()).isPresent()) {
+      persistSpentToken(
+          new AuthToken(
+              request.email(),
+              hashToken(generateSecureToken()),
+              AuthTokenType.EMAIL_VERIFICATION,
+              Instant.now().plus(Duration.ofHours(emailVerificationExpiryHours)),
+              domain.getId()));
+      return new Verification(request.displayName(), null, null);
+    }
 
     // Generate verification token
     String token = generateSecureToken();
@@ -207,7 +230,17 @@ public class AuthService {
       authToken.setReturnPath(back.path());
     }
     authTokenRepository.persist(authToken);
-    return new IssuedLink(token, back == null ? null : back.site());
+    return new Verification(request.displayName(), token, back == null ? null : back.site());
+  }
+
+  /**
+   * The row of a mail that carries no link, its address having an account already: it only counts
+   * towards the limits, and opens nothing — spent from the start, of a secret nobody was given
+   * (docs/LEDGER_*.md SEC-64).
+   */
+  private void persistSpentToken(AuthToken authToken) {
+    authToken.markUsed();
+    authTokenRepository.persist(authToken);
   }
 
   /**
@@ -341,8 +374,8 @@ public class AuthService {
 
   /**
    * Starts changing the signed-in user's email address. Sends a verification link to the new
-   * address; the change is only applied once that link is followed. Rejects an address already
-   * used by another account in the domain.
+   * address; the change is only applied once that link is followed. An address used by another
+   * account in the domain is answered alike, and its holder told by mail (docs/LEDGER_*.md SEC-64).
    *
    * <p>The mail leaves after the commit, and its failure reaches the caller — see {@link
    * #register}.
@@ -350,17 +383,15 @@ public class AuthService {
   @Logged
   public void requestEmailChange(String newEmail) {
     String normalized = newEmail.toLowerCase(java.util.Locale.ROOT).trim();
-    EmailChange change =
+    Verification change =
         QuarkusTransaction.joiningExisting().call(() -> createEmailChangeToken(normalized));
     if (change != null) {
-      sendVerification(normalized, change.displayName(), change.token(), null);
+      sendVerification(normalized, change);
     }
   }
 
-  private record EmailChange(String displayName, String token) {}
-
   /** Null when the rate limit withholds the mail. */
-  private @Nullable EmailChange createEmailChangeToken(String normalized) {
+  private @Nullable Verification createEmailChangeToken(String normalized) {
     User caller = queryContext.getUser();
     Long domainId = caller.getDomain().getId();
     // The account row stays locked until the commit: the count, the invalidation and the insert
@@ -369,16 +400,6 @@ public class AuthService {
         userRepository
             .findActiveByIdAndDomainForUpdate(domainId, caller.getId())
             .orElseThrow(ForbiddenException::new);
-
-    // Collision: reject if the address belongs to a different account (decision: no auto-merge).
-    userRepository
-        .findByEmailAndDomain(domainId, normalized)
-        .ifPresent(existing -> {
-          if (!existing.getId().equals(user.getId())) {
-            throw new fr.pedalons.common.exception.ConflictException(
-                ErrorCode.EMAIL_ALREADY_EXISTS);
-          }
-        });
 
     // Rate limit (mirrors OTP/password-reset). Silent to avoid probing which emails are taken.
     long recentCount =
@@ -416,8 +437,19 @@ public class AuthService {
             AuthTokenType.EMAIL_CHANGE,
             Instant.now().plus(Duration.ofHours(emailVerificationExpiryHours)),
             domainId);
+    // Another account's address: no auto-merge, and no word of it to the caller. After the limits,
+    // as at sign-up.
+    boolean taken =
+        userRepository
+            .findByEmailAndDomain(domainId, normalized)
+            .filter(existing -> !existing.getId().equals(user.getId()))
+            .isPresent();
+    if (taken) {
+      persistSpentToken(authToken);
+      return new Verification(user.getDisplayName(), null, null);
+    }
     authTokenRepository.persist(authToken);
-    return new EmailChange(user.getDisplayName(), token);
+    return new Verification(user.getDisplayName(), token, null);
   }
 
   /**

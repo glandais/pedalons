@@ -133,7 +133,7 @@ export const ConfirmEmailChangeBody = zod
 export const ConfirmEmailChangeResponse = zod.void()
 
 /**
- * Change the signed-in user's email address. Sends a verification link to the new address; the change applies once that link is followed.
+ * Change the signed-in user's email address. Sends a verification link to the new address; the change applies once that link is followed. An address another account uses gets the same answer, and an email telling its holder so.
  * @summary Request email change
  */
 export const requestEmailChangeBodyEmailMax = 250
@@ -680,7 +680,7 @@ export const RefreshResponse = zod
   .describe('Authentication response')
 
 /**
- * Register a new user. A verification email will be sent.
+ * Register a new user. A verification email will be sent; an address that already has an account gets the same answer, and an email telling its holder so.
  * @summary Register new user
  */
 export const registerBodyEmailMax = 250

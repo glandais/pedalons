@@ -39,6 +39,9 @@ class RegisterMailFailureTest extends AbstractBaseTest {
     doThrow(new RuntimeException("mail timeout"))
         .when(authEmailService)
         .sendVerificationEmail(anyString(), anyString(), anyString(), any());
+    doThrow(new RuntimeException("mail timeout"))
+        .when(authEmailService)
+        .sendAccountExistsEmail(anyString());
   }
 
   @Test
@@ -56,5 +59,20 @@ class RegisterMailFailureTest extends AbstractBaseTest {
     PedalonsException again =
         assertThrows(PedalonsException.class, () -> authService.register(request));
     assertEquals("EMAIL_NOT_SENT", again.getMessage());
+  }
+
+  /** The failure does not tell a taken address from a free one (docs/LEDGER_*.md SEC-64). */
+  @Test
+  void aTakenAddressFailsAlike() {
+    dataService.createVerifiedUser("taken-slow@example.com", "Taken");
+
+    PedalonsException refused =
+        assertThrows(
+            PedalonsException.class,
+            () ->
+                authService.register(
+                    new RegisterRequest("taken-slow@example.com", "Slow Mail", true, null)));
+
+    assertEquals("EMAIL_NOT_SENT", refused.getMessage());
   }
 }

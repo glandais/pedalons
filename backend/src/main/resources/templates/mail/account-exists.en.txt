@@ -1,0 +1,15 @@
+{#fragment id=subject rendered=false}You already have an account - {params.appName}{/fragment}
+Hello,
+
+A sign-up or an address change was just requested on {params.appName} with your address, which already has an account. To sign in:
+
+{params.loginUrl}
+
+Forgot your password? Choose a new one:
+
+{params.forgotUrl}
+
+If the request did not come from you, you can ignore this email: nothing has changed.
+
+Best regards,
+The {params.appName} team

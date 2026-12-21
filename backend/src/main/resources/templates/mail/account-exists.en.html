@@ -1,0 +1,10 @@
+{#include "mail/base.en.html"}
+{#content}
+<p>Hello,</p>
+<p>A sign-up or an address change was just requested on {params.appName} with your address, which already has an account. To sign in:</p>
+<p><a href="{params.loginUrl}">{params.loginUrl}</a></p>
+<p>Forgot your password? Choose a new one:</p>
+<p><a href="{params.forgotUrl}">{params.forgotUrl}</a></p>
+<p>If the request did not come from you, you can ignore this email: nothing has changed.</p>
+{/content}
+{/include}

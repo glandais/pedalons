@@ -117,12 +117,24 @@ class AuthServiceTest extends AbstractBaseTest {
             .isPresent());
   }
 
+  /** Same limit as a free address, and rows that open nothing (docs/LEDGER_*.md SEC-64). */
   @Test
-  void register_shouldThrowIfEmailExists() {
+  void register_withATakenAddress_mailsItsHolderWithinTheSameLimit() {
     dataService.createVerifiedUser("existing@example.com", "Existing User");
     RegisterRequest request = new RegisterRequest("existing@example.com", "New User", true, null);
 
-    assertThrows(BadRequestException.class, () -> authService.register(request));
+    for (int i = 0; i < 4; i++) {
+      assertDoesNotThrow(() -> authService.register(request));
+    }
+
+    assertEquals(3, mailbox.getMailsSentTo("existing@example.com").size());
+    var tokens = authTokenRepository.listAll();
+    assertEquals(3, tokens.size());
+    for (var token : tokens) {
+      assertEquals(AuthTokenType.EMAIL_VERIFICATION, token.getTokenType());
+      assertFalse(token.isValid());
+      assertNull(token.getPendingDisplayName());
+    }
   }
 
   @Test

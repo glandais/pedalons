@@ -22,6 +22,7 @@ class EmailServiceTest extends AbstractBaseTest {
   private static final List<String> TEMPLATE_NAMES =
       List.of(
           EmailService.EMAIL_VERIFICATION,
+          EmailService.ACCOUNT_EXISTS,
           EmailService.OTP,
           EmailService.PASSWORD_RESET,
           EmailService.DATA_EXPORT,
@@ -38,6 +39,8 @@ class EmailServiceTest extends AbstractBaseTest {
           Map.entry("displayName", "Test User"),
           Map.entry("verifyUrl", "https://example.test/verify-email?token=tok"),
           Map.entry("resetUrl", "https://example.test/reset-password?token=tok"),
+          Map.entry("loginUrl", "https://example.test/login"),
+          Map.entry("forgotUrl", "https://example.test/forgot-password"),
           Map.entry("code", "123456"),
           Map.entry("downloadUrl", "https://example.test/api/export/download/tok"),
           Map.entry("expiresAt", "01/01/2027 12:00"),

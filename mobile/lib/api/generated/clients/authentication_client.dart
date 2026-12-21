@@ -94,7 +94,7 @@ abstract class AuthenticationClient {
 
   /// Request email change.
   ///
-  /// Change the signed-in user's email address. Sends a verification link to the new address; the change applies once that link is followed.
+  /// Change the signed-in user's email address. Sends a verification link to the new address; the change applies once that link is followed. An address another account uses gets the same answer, and an email telling its holder so.
   ///
   /// [body] - Name not received - field will be skipped.
   @POST('/api/auth/email/change-request')
@@ -172,7 +172,7 @@ abstract class AuthenticationClient {
 
   /// Register new user.
   ///
-  /// Register a new user. A verification email will be sent.
+  /// Register a new user. A verification email will be sent; an address that already has an account gets the same answer, and an email telling its holder so.
   ///
   /// [body] - Name not received - field will be skipped.
   @POST('/api/auth/register')

@@ -37,7 +37,6 @@ import { centralStartUrl, aliasNextPath } from '@/lib/centralSignIn'
 /** The codes the sign-in and sign-up forms word their own way; any other gets its `errors.api.*` message. */
 const AUTH_ERROR_KEYS: Partial<Record<ErrorCode, TranslationKey>> = {
   CONTENT_REJECTED: 'auth.errors.CONTENT_REJECTED',
-  EMAIL_ALREADY_EXISTS: 'auth.errors.EMAIL_ALREADY_EXISTS',
   EMAIL_NOT_VERIFIED: 'auth.errors.EMAIL_NOT_VERIFIED',
   INVALID_CREDENTIALS: 'auth.errors.INVALID_CREDENTIALS',
   LOGIN_RATE_LIMITED: 'auth.errors.LOGIN_RATE_LIMITED',
@@ -265,7 +264,7 @@ export function LoginForm({
         { skipErrorToast: true }
       )
       notifications.show({
-        message: t('auth.register.success.checkEmail'),
+        message: t('auth.register.success.checkEmail', { email: values.email }),
         color: 'green',
       })
       setMode('login')

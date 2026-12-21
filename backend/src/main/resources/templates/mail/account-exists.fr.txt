@@ -1,0 +1,15 @@
+{#fragment id=subject rendered=false}Vous avez déjà un compte - {params.appName}{/fragment}
+Bonjour,
+
+Une inscription ou un changement d'adresse vient d'être demandé sur {params.appName} avec votre adresse, qui a déjà un compte. Pour vous connecter :
+
+{params.loginUrl}
+
+Mot de passe oublié ? Choisissez-en un nouveau :
+
+{params.forgotUrl}
+
+Si la demande ne vient pas de vous, vous pouvez ignorer cet email : rien n'a changé.
+
+Cordialement,
+L'équipe {params.appName}

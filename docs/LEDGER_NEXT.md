@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **123 entrées ouvertes** et des 100 entrées écartées. Chaque entrée a son fichier
+Index des **122 entrées ouvertes** et des 100 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-77 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (8) et par surface de [recette](#recettes-à-faire) (66) : ce qui reste à faire.
 
@@ -263,7 +263,6 @@ Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 
 - [ ] **P2** [`SEC-63`](ledger/SEC/SEC-63.md) Ne plus lire l'ancien cookie refresh_token, trente jours après la mise en production de SEC-61 (XS)
 - [ ] **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
-- [ ] **P3** [`SEC-64`](ledger/SEC/SEC-64.md) Énumération des comptes (L3) : reste à trancher la réponse de l'inscription et du changement d'adresse (M) · *decision*
 - [ ] **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur… · *externe*
 - [ ] **P3** [`SEC-12`](ledger/SEC/SEC-12.md) Jetons du Karoo hors des sauvegardes (L10) : à constater sur l'appareil (XS) · *recette*
 
@@ -395,7 +394,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 - **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
-- **P3** [`SEC-64`](ledger/SEC/SEC-64.md) Énumération des comptes (L3) : reste à trancher la réponse de l'inscription et du changement d'adresse
 - **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory)
 
 ## Tests e2e à écrire ou à faire passer

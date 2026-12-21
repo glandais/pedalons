@@ -403,9 +403,7 @@ test.describe('invitee side', () => {
     const seen = await mailbox(email)
     await page.getByRole('button', { name: 'Créer un compte' }).click()
     await expect(
-      page.getByText(
-        "Cliquez sur le lien dans l'e-mail pour choisir votre mot de passe et activer votre compte."
-      )
+      page.getByText(`Un e-mail vient de partir à ${email}. Il vous dit comment continuer.`)
     ).toBeVisible()
     return linkTokenIn(await waitForNewMail(email, seen))
   }

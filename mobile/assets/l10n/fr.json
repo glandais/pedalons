@@ -44,7 +44,7 @@
       "tokenMissing": "Token de vérification manquant",
       "backToLogin": "Retour à la connexion",
       "registerError": "Erreur lors de l'enregistrement de la clé d'accès : {error}",
-      "verificationSent": "Un e-mail de vérification a été envoyé à {email}. Ouvrez son lien pour choisir votre mot de passe.",
+      "verificationSent": "Un e-mail vient de partir à {email}. Il vous dit comment continuer.",
       "activateTitle": "Activer votre compte",
       "activateMessage": "Choisissez le mot de passe du compte {email}.",
       "signedInAs": "Votre session est ouverte en tant que {current}. Activer ce compte vous connectera à {email} à sa place.",

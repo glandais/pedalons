@@ -29,6 +29,10 @@ import org.jspecify.annotations.Nullable;
 public class EmailService {
 
   public static final String EMAIL_VERIFICATION = "email-verification";
+
+  /** Instead of the verification, when the address already has an account (SEC-64). */
+  public static final String ACCOUNT_EXISTS = "account-exists";
+
   public static final String OTP = "otp";
   public static final String PASSWORD_RESET = "password-reset";
   public static final String DATA_EXPORT = "data-export";

@@ -54,7 +54,7 @@ An address receives at most 3 codes, or 3 reset links, in 5 minutes. Wait before
 
 It works only once and expires after 24 hours (activation) or 1 hour (password). Ask for a new one: the latest cancels the previous ones. If you asked for it from a team's own site, the page offers to start again there, for instance **Request a new link on…**.
 
-### An account already exists with this address
+### The email says you already have an account
 
 Sign in, or tap **Forgot password?** (**Forgot password** in the app).
 

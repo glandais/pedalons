@@ -65,6 +65,24 @@ class RegisterRateLimitRaceTest extends AbstractBaseTest {
 
   @Test
   void concurrentSignUps_stayWithinTheLimit() throws Exception {
+    signUpAllAtOnce();
+
+    assertEquals(3, mailbox.getMailsSentTo(EMAIL).size(), "no more mails than the limit");
+    assertEquals(1, liveLinks(), "the last link is the only live one");
+  }
+
+  /** The holder of a taken address is written to within the same limit (SEC-64). */
+  @Test
+  void concurrentSignUpsWithATakenAddress_stayWithinTheLimit() throws Exception {
+    dataService.createVerifiedUser(EMAIL, "Already There");
+
+    signUpAllAtOnce();
+
+    assertEquals(3, mailbox.getMailsSentTo(EMAIL).size(), "no more mails than the limit");
+    assertEquals(0, liveLinks(), "no link was sent, none may live");
+  }
+
+  private void signUpAllAtOnce() throws Exception {
     CountDownLatch go = new CountDownLatch(1);
     List<Future<?>> requests = new ArrayList<>();
     for (int i = 0; i < REQUESTS; i++) {
@@ -86,16 +104,15 @@ class RegisterRateLimitRaceTest extends AbstractBaseTest {
     for (Future<?> request : requests) {
       request.get(60, TimeUnit.SECONDS);
     }
+  }
 
-    assertEquals(3, mailbox.getMailsSentTo(EMAIL).size(), "no more mails than the limit");
-    long live =
-        QuarkusTransaction.requiringNew()
-            .call(() ->
-                authTokenRepository.count(
-                    "email = ?1 and tokenType = ?2 and domainId = ?3 and usedAt is null",
-                    EMAIL,
-                    AuthTokenType.EMAIL_VERIFICATION,
-                    domain.getId()));
-    assertEquals(1, live, "the last link is the only live one");
+  private long liveLinks() {
+    return QuarkusTransaction.requiringNew()
+        .call(() ->
+            authTokenRepository.count(
+                "email = ?1 and tokenType = ?2 and domainId = ?3 and usedAt is null",
+                EMAIL,
+                AuthTokenType.EMAIL_VERIFICATION,
+                domain.getId()));
   }
 }

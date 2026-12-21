@@ -47,6 +47,28 @@ public class AuthEmailService {
   }
 
   /**
+   * Tells the holder of an address that it already has an account, where a free address gets {@link
+   * #sendVerificationEmail}. Sent within the request like it, so that the two take the same time,
+   * and without the name typed on the form: anyone could have a member mailed a text of theirs
+   * (docs/LEDGER_*.md SEC-64).
+   */
+  public void sendAccountExistsEmail(String email) {
+    ResolvedSite site = domainResolver.getResolvedSite();
+    String mainSite = Issuers.of(site.domain());
+    emailService.sendEmail(
+        email,
+        EmailService.ACCOUNT_EXISTS,
+        languageResolver.getLanguage(),
+        Map.of(
+            "appName",
+            site.effectiveName(),
+            "loginUrl",
+            mainSite + "/login",
+            "forgotUrl",
+            mainSite + "/forgot-password"));
+  }
+
+  /**
    * Returns before the mail leaves, like {@link #sendPasswordResetEmail}: see {@link
    * AuthMailSender}. The site and the language belong to the request, hence read here.
    */

@@ -44,7 +44,7 @@
       "tokenMissing": "Verification token missing",
       "backToLogin": "Back to login",
       "registerError": "Error registering passkey: {error}",
-      "verificationSent": "A verification email has been sent to {email}. Open its link to choose your password.",
+      "verificationSent": "An email is on its way to {email}. It tells you how to continue.",
       "activateTitle": "Activate your account",
       "activateMessage": "Choose the password of the account {email}.",
       "signedInAs": "You are signed in as {current}. Activating this account will sign you in as {email} instead.",

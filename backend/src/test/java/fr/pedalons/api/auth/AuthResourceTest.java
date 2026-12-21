@@ -97,15 +97,22 @@ class AuthResourceTest extends AbstractResourceTest {
             """
             {
               "email": "existing@example.com",
-              "displayName": "Test",
+              "displayName": "Nom tapé",
               "acceptTerms": true
             }
             """)
         .when()
         .post("/api/auth/register")
         .then()
-        .statusCode(400)
-        .body("code", equalTo("EMAIL_ALREADY_EXISTS"));
+        .statusCode(200)
+        .body("message", equalTo("Verification email sent"));
+
+    // Only the mailbox learns it, without the name typed on the form (docs/LEDGER_*.md SEC-64).
+    var mail = mailbox.getMailsSentTo("existing@example.com").getFirst();
+    assertThat(mail.getSubject(), containsString("déjà un compte"));
+    assertThat(mail.getText(), not(containsString("token=")));
+    assertThat(mail.getText(), not(containsString("Nom tapé")));
+    assertThat(mail.getHtml(), not(containsString("Nom tapé")));
   }
 
   @Test
@@ -1043,6 +1050,26 @@ class AuthResourceTest extends AbstractResourceTest {
     requestEmailChange(second, "same-target@example.com");
 
     assertThat(mailbox.getMailsSentTo("same-target@example.com"), hasSize(3));
+  }
+
+  /**
+   * Another account's address is answered alike and counted alike; its holder is told by mail, and
+   * nothing can be confirmed (docs/LEDGER_*.md SEC-64).
+   */
+  @Test
+  void requestEmailChange_toATakenAddress_onlyTellsItsHolder() {
+    User user = dataService.createVerifiedUser("wants@example.com", "Wants");
+    dataService.createVerifiedUser("taken@example.com", "Taken");
+
+    for (int i = 0; i < 4; i++) {
+      requestEmailChange(user, "taken@example.com");
+    }
+
+    var mails = mailbox.getMailsSentTo("taken@example.com");
+    assertThat(mails, hasSize(3));
+    assertThat(mails.getFirst().getText(), not(containsString("token=")));
+    assertThat(
+        authTokenRepository.count("email = ?1 and usedAt is null", "taken@example.com"), is(0L));
   }
 
   private void requestEmailChange(User user, String newEmail) {

@@ -117,9 +117,7 @@ test('sign up with the form, verify through the mail, sign out from the header, 
 
   // Back on the login form, the address kept, told to open the mail.
   await expect(
-    page.getByText(
-      "Cliquez sur le lien dans l'e-mail pour choisir votre mot de passe et activer votre compte."
-    )
+    page.getByText(`Un e-mail vient de partir à ${email}. Il vous dit comment continuer.`)
   ).toBeVisible()
   await expect(main.getByRole('heading', { name: WELCOME })).toBeVisible()
   await expect(main.getByRole('textbox', { name: 'Adresse e-mail' })).toHaveValue(email)
@@ -1163,35 +1161,31 @@ test.describe('replayed links, unknown addresses, sign-up checks', () => {
     expect((refused as ApiError).status).toBe(400)
   })
 
-  // Regression (c153bb6f): the auth pages read the code from the ApiClientError and pass
-  // skipErrorToast — before, the mutator's toast and the page's own contradicted each other.
-  test('a refused sign-up says why in one message', async ({ page }) => {
-    const user = await newUser(unique('Déjà là'))
-    const main = await fillSignUp(page, user.user.email)
-    await main.getByRole('checkbox').check()
-    const shown = await watchToasts(page)
-    await main.getByRole('button', { name: 'Créer un compte' }).click()
-    await expect(page.getByText('Un compte existe déjà avec cette adresse e-mail')).toBeVisible()
-    expect(await shown()).toEqual(['Un compte existe déjà avec cette adresse e-mail'])
-  })
-
-  test('signing up with an address that has an account says so and sends no mail', async ({
+  // The screen never says that an address has an account; its mailbox does (docs/LEDGER_*.md SEC-64).
+  test('signing up with an address that has an account answers the same, and mails its holder', async ({
     page,
   }) => {
     const user = await newUser(unique('Déjà inscrite'))
-    const main = await fillSignUp(page, user.user.email)
+    const email = user.user.email
+    const main = await fillSignUp(page, email)
+    const typedName = await main.getByRole('textbox', { name: 'Nom affiché' }).inputValue()
     await main.getByRole('checkbox').check()
-    const before = (await mailsTo(user.user.email)).length
+    const seen = await mailbox(email)
     const registered = page.waitForResponse((r) => r.url().endsWith('/api/auth/register'))
     await main.getByRole('button', { name: 'Créer un compte' }).click()
-    expect((await registered).status()).toBe(400)
-    await expect(page.getByText('Un compte existe déjà avec cette adresse e-mail')).toBeVisible()
-    // Still on the sign-up form, nothing lost.
-    await expect(main.getByRole('heading', { name: 'Créer un compte' })).toBeVisible()
-    await expect(main.getByRole('textbox', { name: 'Adresse e-mail' })).toHaveValue(user.user.email)
-    expect((await mailsTo(user.user.email)).length).toBe(before)
+    expect((await registered).status()).toBe(200)
+    await expect(
+      page.getByText(`Un e-mail vient de partir à ${email}. Il vous dit comment continuer.`)
+    ).toBeVisible()
+    await expect(main.getByRole('heading', { name: WELCOME })).toBeVisible()
+
+    const mail = await waitForNewMail(email, seen)
+    expect(mail).toContain('qui a déjà un compte')
+    expect(mail).toContain('/forgot-password')
+    expect(mail).not.toContain('token=')
+    expect(mail).not.toContain(typedName)
     // The account is untouched.
-    expect((await loginWithPassword(user.user.email, user.password)).user.id).toBe(user.user.id)
+    expect((await loginWithPassword(email, user.password)).user.id).toBe(user.user.id)
   })
 
   /**
@@ -1237,9 +1231,7 @@ test.describe('replayed links, unknown addresses, sign-up checks', () => {
     await create.click()
     expect((await registered).ok()).toBe(true)
     await expect(
-      page.getByText(
-        "Cliquez sur le lien dans l'e-mail pour choisir votre mot de passe et activer votre compte."
-      )
+      page.getByText(`Un e-mail vient de partir à ${email}. Il vous dit comment continuer.`)
     ).toBeVisible()
     await expect(main.getByRole('heading', { name: WELCOME })).toBeVisible()
     await expect(main.getByRole('textbox', { name: 'Adresse e-mail' })).toHaveValue(email)
