@@ -228,6 +228,8 @@ class TripEditorKeys {
   ValueKey<String> stageRoute(int index) => _TripEditorKey('stageRoute_$index');
   ValueKey<String> stageMarkdown(int index) =>
       _TripEditorKey('stageMarkdown_$index');
+  ValueKey<String> stageZoneMention(int index) =>
+      _TripEditorKey('stageZoneMention_$index');
   ValueKey<String> stageUp(int index) => _TripEditorKey('stageUp_$index');
   ValueKey<String> stageDown(int index) => _TripEditorKey('stageDown_$index');
   ValueKey<String> stageRemove(int index) =>

@@ -11,6 +11,7 @@ import '../../../core/theme/pdl_typography.dart';
 import '../../../core/utils/api_error_handler.dart';
 import '../../rides/presentation/widgets/editor/search_picker_sheet.dart';
 import '../data/place_search_repository.dart';
+import 'place_position_page.dart';
 
 /// Pourquoi la position d'une adresse choisie n'a pas pu être lue.
 enum GeocodeFailure {
@@ -64,6 +65,25 @@ final class GeocodedPlaceFailure extends GeocodedPick {
   final GeocodeFailure reason;
 }
 
+/// Les mots de l'étape « voir et déplacer le point sur une carte » que
+/// [pickGeocodedPlace] ajoute après le choix de l'adresse (ledger `MOB-291`).
+@immutable
+class PositionOnMap {
+  const PositionOnMap({
+    required this.title,
+    required this.hint,
+    required this.confirmLabel,
+    this.confirmKey,
+    this.pinKey,
+  });
+
+  final String title;
+  final String hint;
+  final String confirmLabel;
+  final Key? confirmKey;
+  final Key? pinKey;
+}
+
 /// Ouvre la recherche d'adresse, puis lit la position de l'adresse choisie —
 /// une seule fois, pour celle-là (ledger `API-129`). Le sélecteur commun des
 /// formulaires d'annonce, d'équipe et de lieu (docs/LEDGER_*.md MOB-165).
@@ -80,11 +100,17 @@ final class GeocodedPlaceFailure extends GeocodedPick {
 /// [title] est le titre de la feuille ; les autres libellés sont les clés
 /// neutres `geocoder.*`. Le pied porte le crédit que les conditions du
 /// fournisseur veulent visible.
+///
+/// [onMap] ajoute, une fois la position lue, une carte où la personne voit le
+/// point et le déplace avant de le confirmer ; revenir sans confirmer rend
+/// `null`, comme fermer la recherche. Réservé aux formulaires où la personne
+/// place **son propre** lieu : le repère y est précis.
 Future<GeocodedPick?> pickGeocodedPlace(
   BuildContext context,
   WidgetRef ref, {
   String? title,
   ValueChanged<bool>? onResolvingChange,
+  PositionOnMap? onMap,
 }) async {
   // Lu avant tout `await` : l'écran peut être quitté pendant la recherche.
   final PlaceSearchRepository places = ref.read(placeSearchRepositoryProvider);
@@ -117,7 +143,31 @@ Future<GeocodedPick?> pickGeocodedPlace(
   if (lat == null || lon == null) {
     return const GeocodedPlaceFailure(GeocodeFailure.failed);
   }
-  return GeocodedPlace(name: picked.displayName, lat: lat, lon: lon);
+  if (onMap == null || !context.mounted) {
+    return GeocodedPlace(name: picked.displayName, lat: lat, lon: lon);
+  }
+  final PlacePositionResult? moved = await Navigator.of(context)
+      .push<PlacePositionResult>(
+        MaterialPageRoute<PlacePositionResult>(
+          fullscreenDialog: true,
+          builder: (BuildContext _) => PlacePositionPage(
+            title: onMap.title,
+            placeName: picked.displayName,
+            lat: lat!,
+            lon: lon!,
+            hint: onMap.hint,
+            confirmLabel: onMap.confirmLabel,
+            confirmKey: onMap.confirmKey,
+            pinKey: onMap.pinKey,
+          ),
+        ),
+      );
+  if (moved == null) return null;
+  return GeocodedPlace(
+    name: picked.displayName,
+    lat: moved.lat,
+    lon: moved.lon,
+  );
 }
 
 Future<GeocodeResultDto?> _showPlaceSearch(

@@ -319,6 +319,16 @@ class _AdEditorFormState extends ConsumerState<_AdEditorForm>
       context,
       ref,
       title: 'ads.editor.placePickerTitle'.tr(),
+      // L'annonce est la personne qui place son propre lieu : un repère
+      // précis ici, et le secteur flou partout ailleurs (`MOB-159`).
+      onMap: PositionOnMap(
+        title: 'ads.editor.placePickerTitle'.tr(),
+        hint:
+            '${'ads.editor.positionMove'.tr()} ${'ads.editor.positionHint'.tr()}',
+        confirmLabel: 'ads.editor.positionUse'.tr(),
+        confirmKey: keys.adEditor.positionConfirm,
+        pinKey: keys.adEditor.positionPin,
+      ),
       onResolvingChange: (bool resolving) {
         if (!mounted) return;
         setState(() {

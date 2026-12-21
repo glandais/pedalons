@@ -110,6 +110,7 @@ dependencies:
   # The post editor's rich text: the site's Tiptap editor, embedded (assets/editor/, built by
   # `pnpm build:mobile-editor` in frontend/) so the app writes exactly the site's markdown.
   webview_flutter: ^4.14.1
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:

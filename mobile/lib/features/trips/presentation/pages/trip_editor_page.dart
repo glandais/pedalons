@@ -1313,6 +1313,7 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
       isLast: i == _form.stages.length - 1,
       enabled: !busy,
       showErrors: _showErrors,
+      zone: _zones[i],
       startPlaceName: _pickedNames[stage.startPlaceId],
       endPlaceName: _pickedNames[stage.endPlaceId],
       routeName: route?.name ?? _pickedNames[stage.routeSlug],
@@ -1320,6 +1321,7 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
           ? null
           : _routeStats(route.distance, route.elevationGain, units),
       onChanged: (TripStageForm s) => _setStage(i, s),
+      onUploading: setMediaUploading,
       onPickDate: () => _editStageDate(i),
       onPickTime: () => _editStageTime(i),
       onPickStartPlace: () => _editStagePlace(i, start: true),

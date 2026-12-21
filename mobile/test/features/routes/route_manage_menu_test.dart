@@ -26,6 +26,14 @@ class _StubRoutes implements RouteRepository {
   final List<String> purged = <String>[];
   Object? purgeFailure;
   final List<String> duplicated = <String>[];
+  int hidden = 0;
+  Object? hiddenFailure;
+
+  @override
+  Future<int> hiddenUsageCount(String teamSlug, String routeSlug) async {
+    if (hiddenFailure != null) throw hiddenFailure!;
+    return hidden;
+  }
 
   @override
   Future<RouteDto> duplicateRoute(
@@ -588,6 +596,60 @@ void main() {
       expect(routes.deleted, <String>['n-peloton/col-de-la-croix']);
       // Rien dessous : retour à la liste des parcours de l'équipe.
       expect(find.text('liste des parcours'), findsOneWidget);
+    });
+
+    testWidgets('la confirmation dit combien de sorties ou voyages invisibles '
+        'utilisent le parcours, sans les nommer ; la suppression reste possible '
+        '(API-250)', (WidgetTester tester) async {
+      routes.hidden = 3;
+      await pump(tester, route: managedRoute());
+
+      await tester.tap(find.byKey(keys.routeManage.delete));
+      await settle(tester);
+
+      expect(
+        find.textContaining('3 sorties ou voyages que vous ne voyez pas'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(routes.deleted, <String>['n-peloton/col-de-la-croix']);
+    });
+
+    testWidgets('un seul usage invisible : le singulier (API-250)', (
+      WidgetTester tester,
+    ) async {
+      routes.hidden = 1;
+      await pump(tester, route: managedRoute());
+      await tester.tap(find.byKey(keys.routeManage.delete));
+      await settle(tester);
+      expect(
+        find.textContaining('1 sortie ou voyage que vous ne voyez pas utilise'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('usages illisibles : la suppression reste possible (API-250)', (
+      WidgetTester tester,
+    ) async {
+      routes.hiddenFailure = StateError('réseau');
+      await pump(tester, route: managedRoute());
+      await tester.tap(find.byKey(keys.routeManage.delete));
+      await settle(tester);
+      expect(find.textContaining('que vous ne voyez pas'), findsNothing);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(routes.deleted, <String>['n-peloton/col-de-la-croix']);
+    });
+
+    testWidgets('aucun usage invisible : rien de plus (API-250)', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, route: managedRoute());
+      await tester.tap(find.byKey(keys.routeManage.delete));
+      await settle(tester);
+      expect(find.textContaining('que vous ne voyez pas'), findsNothing);
     });
 
     testWidgets('annuler la confirmation ne supprime rien', (

@@ -49,6 +49,8 @@ class AdEditorKeys {
   final markdownField = const _AdEditorKey('markdownField');
   final placeField = const _AdEditorKey('placeField');
   final positionRow = const _AdEditorKey('positionRow');
+  final positionConfirm = const _AdEditorKey('positionConfirm');
+  final positionPin = const _AdEditorKey('positionPin');
   final tagsRow = const _AdEditorKey('tagsRow');
   final status = const _AdEditorKey('status');
 

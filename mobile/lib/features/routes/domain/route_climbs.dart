@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../api/generated/export.dart';
@@ -80,4 +81,29 @@ List<RouteClimbRef> _computeRefs(List<TrackDto> tracks) {
     }
   }
   return refs;
+}
+
+/// Le nom d'une montée à écrire, dans la langue de [languageCode] (ledger
+/// `WEB-367`), comme le site : le français garde `ClimbDto.name` tel quel
+/// (« Côte de X », « Montée de X », nom d'un col) ; l'anglais écrit
+/// « Climb to X » quand l'API rend le lieu et le type (`namePlace` et
+/// `nameKind`), sinon le nom tel quel, sinon « Climb N ».
+String climbDisplayName(
+  ClimbDto climb, {
+  required int number,
+  String? languageCode,
+}) {
+  // La langue de l'app, posée sur `Intl` par `app.dart` : un écran n'a pas à
+  // la passer (et un test sans `EasyLocalization` n'a pas de `context.locale`).
+  final String language = languageCode ?? Intl.getCurrentLocale();
+  final String? name = climb.name;
+  final String? place = climb.namePlace;
+  if (name != null &&
+      place != null &&
+      climb.nameKind != null &&
+      !language.toLowerCase().startsWith('fr')) {
+    return 'routes.climbTo'.tr(namedArgs: <String, String>{'place': place});
+  }
+  return name ??
+      'routes.climbNumber'.tr(namedArgs: <String, String>{'index': '$number'});
 }

@@ -70,11 +70,7 @@ class RouteClimbsSection extends ConsumerWidget {
             categoryLabel: climbCategoryLabel(r.climb.category),
             categoryTone: ClimbCategory.fromJson(r.climb.category ?? '')
                 .tone(c),
-            name:
-                r.climb.name ??
-                'routes.climbNumber'.tr(
-                  namedArgs: <String, String>{'index': '${r.number}'},
-                ),
+            name: climbDisplayName(r.climb, number: r.number),
             range: 'routes.climbRange'.tr(
               namedArgs: <String, String>{
                 'from': AppFormatters.formatDistance(r.routeStart, units),

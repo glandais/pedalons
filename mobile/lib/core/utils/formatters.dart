@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../api/generated/export.dart';
@@ -343,6 +343,9 @@ class AppFormatters {
     return names;
   }
 
+  /// La base **entière** : `latest.dart` ne connaît pas les alias, dont
+  /// `Indian/Reunion`, `Europe/Luxembourg` ou `Asia/Calcutta`, que les
+  /// appareils, les navigateurs et le serveur emploient (ledger `MOB-291`).
   static void _ensureZonesLoaded() {
     if (_zonesLoaded) return;
     tz_data.initializeTimeZones();

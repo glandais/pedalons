@@ -9,6 +9,7 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
+import '../../../../core/lists/list_states.dart' show listCountLabel;
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/widgets/duplicate_name_sheet.dart';
 import '../../../../api/pedalons_api_client.dart';
@@ -252,12 +253,17 @@ Future<void> runRouteManageAction(
   }
 
   if (action == RouteManageAction.delete) {
+    final int hidden = await _hiddenUsageCount(ref, team, route.slug);
+    if (!context.mounted) return;
+    final String message = 'routes.manage.deleteMessage'.tr(
+      namedArgs: <String, String>{'name': route.name},
+    );
     final bool ok = await confirmDestructive(
       context,
       title: 'routes.manage.deleteTitle'.tr(),
-      message: 'routes.manage.deleteMessage'.tr(
-        namedArgs: <String, String>{'name': route.name},
-      ),
+      message: hidden > 0
+          ? '$message\n\n${listCountLabel('routes.manage.deleteHidden', hidden)}'
+          : message,
       confirmLabel: 'routes.manage.delete'.tr(),
     );
     if (!ok || !context.mounted) return;
@@ -323,6 +329,16 @@ Future<void> runRouteManageAction(
     } else {
       router.go(Paths.routes(team));
     }
+  }
+}
+
+/// Le nombre d'usages que la personne ne voit pas (API-250). Un échec ne
+/// bloque pas la suppression : l'avertissement manque, c'est tout.
+Future<int> _hiddenUsageCount(WidgetRef ref, String team, String slug) async {
+  try {
+    return await ref.read(routeRepositoryProvider).hiddenUsageCount(team, slug);
+  } catch (_) {
+    return 0;
   }
 }
 

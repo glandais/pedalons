@@ -1398,6 +1398,8 @@
       "positionNone": "No position on the map",
       "positionSaved": "Position saved",
       "positionHint": "Members only see an area about 1 km across, never the exact point.",
+      "positionMove": "Drag the map or tap the spot you want to place the pin.",
+      "positionUse": "Use this position",
       "placePickerTitle": "Position on the map",
       "tagsPickerTitle": "Ad tags",
       "statusHint": "A draft is only visible to you."
@@ -1699,6 +1701,7 @@
       "other": "Climbs ({})"
     },
     "climbNumber": "Climb {index}",
+    "climbTo": "Climb to {place}",
     "climbRange": "from {from} to {to}",
     "climbCategory": {
       "hc": "HC",
@@ -1840,6 +1843,10 @@
       "restored": "Route restored",
       "deleteTitle": "Delete the route?",
       "deleteMessage": "“{name}” will disappear from lists. A team administrator can restore it.",
+      "deleteHidden": {
+        "one": "{} ride or trip you can't see also uses this route.",
+        "other": "{} rides or trips you can't see also use this route."
+      },
       "deletedBanner": "This route is deleted. Only team administrators can see it.",
       "retouch": "Adjust",
       "duplicate": "Duplicate",

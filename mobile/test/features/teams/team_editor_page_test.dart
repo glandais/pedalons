@@ -19,6 +19,7 @@ import 'package:pedalons/features/rides/presentation/widgets/editor/rich_markdow
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/teams/presentation/pages/team_editor_page.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
+import 'package:pedalons/features/teams/providers/device_timezone_provider.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -162,6 +163,7 @@ void main() {
   Future<ProviderContainer> open(
     WidgetTester tester, {
     String? timezone,
+    Future<String?> Function()? deviceZone,
   }) async {
     // Un écran haut : le formulaire est long, et seul ce qui est construit
     // se trouve.
@@ -197,6 +199,10 @@ void main() {
         teamRepositoryProvider.overrideWithValue(teams),
         placeSearchRepositoryProvider.overrideWithValue(places),
         authProvider.overrideWith((Ref ref) => _Me(ref, timezone)),
+        // Sans canal natif en test : un appareil qui ne dit rien par défaut.
+        deviceTimezoneReaderProvider.overrideWithValue(
+          deviceZone ?? () async => null,
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -306,6 +312,49 @@ void main() {
     await save(tester);
 
     expect(teams.created.single.timezone, 'Pacific/Auckland');
+  });
+
+  testWidgets('sans préférence : le fuseau de l\'appareil (MOB-291)', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, deviceZone: () async => 'Pacific/Auckland');
+
+    expect(find.text('Pacific/Auckland'), findsOneWidget);
+    await tester.enterText(find.byKey(keys.teamEditor.nameField), 'Club');
+    await save(tester);
+    expect(teams.created.single.timezone, 'Pacific/Auckland');
+  });
+
+  testWidgets(
+    'un alias que rend un appareil (La Réunion) est gardé (MOB-291)',
+    (WidgetTester tester) async {
+      await open(tester, deviceZone: () async => 'Indian/Reunion');
+      expect(find.text('Indian/Reunion'), findsOneWidget);
+    },
+  );
+
+  testWidgets('un appareil qui échoue : Europe/Paris (MOB-291)', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, deviceZone: () async => throw StateError('natif'));
+    expect(find.text('Europe/Paris'), findsOneWidget);
+  });
+
+  testWidgets('la préférence du profil passe avant l\'appareil (MOB-291)', (
+    WidgetTester tester,
+  ) async {
+    await open(
+      tester,
+      timezone: 'Asia/Tokyo',
+      deviceZone: () async => 'Pacific/Auckland',
+    );
+    expect(find.text('Asia/Tokyo'), findsOneWidget);
+  });
+
+  testWidgets('un fuseau d\'appareil inconnu : Europe/Paris '
+      '(MOB-291)', (WidgetTester tester) async {
+    await open(tester, deviceZone: () async => 'Mars/Olympus_Mons');
+    expect(find.text('Europe/Paris'), findsOneWidget);
   });
 
   testWidgets('sans préférence : Europe/Paris, visible, et le sélecteur en '

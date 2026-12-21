@@ -1398,6 +1398,8 @@
       "positionNone": "Aucune position sur la carte",
       "positionSaved": "Position enregistrée",
       "positionHint": "Les membres ne voient qu'un secteur d'environ 1 km, jamais le point exact.",
+      "positionMove": "Déplacez la carte ou touchez l'endroit voulu pour placer le repère.",
+      "positionUse": "Utiliser cette position",
       "placePickerTitle": "Position sur la carte",
       "tagsPickerTitle": "Tags de l'annonce",
       "statusHint": "Un brouillon n'est visible que de vous."
@@ -1699,6 +1701,7 @@
       "other": "Cols et montées ({})"
     },
     "climbNumber": "Montée {index}",
+    "climbTo": "Montée vers {place}",
     "climbRange": "du {from} au {to}",
     "climbCategory": {
       "hc": "HC",
@@ -1840,6 +1843,10 @@
       "restored": "Parcours restauré",
       "deleteTitle": "Supprimer le parcours ?",
       "deleteMessage": "« {name} » disparaîtra des listes. Le rôle Administrateur de l'équipe pourra le restaurer.",
+      "deleteHidden": {
+        "one": "{} sortie ou voyage que vous ne voyez pas utilise aussi ce parcours.",
+        "other": "{} sorties ou voyages que vous ne voyez pas utilisent aussi ce parcours."
+      },
       "deletedBanner": "Ce parcours est supprimé. Seul le rôle Administrateur de l'équipe le voit.",
       "retouch": "Retoucher",
       "duplicate": "Dupliquer",

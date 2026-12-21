@@ -203,11 +203,7 @@ PdlMapMarker _climbMarker(
   final PdlColors c = context.pdl;
   final ClimbCategory category = ClimbCategory.fromJson(r.climb.category ?? '');
   final bool ranked = r.climb.category != null;
-  final String name =
-      r.climb.name ??
-      'routes.climbNumber'.tr(
-        namedArgs: <String, String>{'index': '${r.number}'},
-      );
+  final String name = climbDisplayName(r.climb, number: r.number);
   return PdlMapMarker(
     id: '${RouteClimbOverlay.markerPrefix}${r.number}',
     lon: summit[0],

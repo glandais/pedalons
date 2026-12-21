@@ -349,6 +349,17 @@ class RouteRepository {
     );
   }
 
+  /// Combien de sorties ou de voyages que la personne ne voit pas utilisent
+  /// aussi ce parcours (docs/LEDGER_*.md API-250) : un nombre, jamais un nom.
+  /// Absent de la réponse (autre que qui peut supprimer) : zéro.
+  Future<int> hiddenUsageCount(String teamSlug, String routeSlug) async {
+    final RouteUsagesResponse response = await _routesClient.getRouteUsages(
+      teamSlug: teamSlug,
+      routeSlug: routeSlug,
+    );
+    return response.hiddenCount ?? 0;
+  }
+
   /// Suppression douce : un organisateur peut le restaurer.
   Future<void> deleteRoute(String teamSlug, String routeSlug) {
     return _routesClient.deleteRoute(teamSlug: teamSlug, routeSlug: routeSlug);

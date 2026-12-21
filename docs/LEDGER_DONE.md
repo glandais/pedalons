@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1067 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
+Index des **1071 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-291`](ledger/MOB/MOB-291.md) App : fuseau de l'appareil pour une nouvelle équipe, carte dans « Position sur la carte » — en partie, le reste est ouvert
 - [x] [`MOB-289`](ledger/MOB/MOB-289.md) Petits défauts de l'app laissés par des entrées livrées — en partie, le reste est ouvert
 - [x] [`MOB-288`](ledger/MOB/MOB-288.md) Éditeur de voyage de l'app : un enregistrement périmé écrase celui d'une autre personne — 2026-12-21
 - [x] [`MOB-287`](ledger/MOB/MOB-287.md) Carte d'un voyage dans l'app : toutes les étapes, sans plafond — 2026-12-21
@@ -65,6 +66,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-234`](ledger/MOB/MOB-234.md) Retouche : la légende cache une partie du tracé — 2026-12-09
 - [x] [`MOB-233`](ledger/MOB/MOB-233.md) Planificateur ouvert en profil Route sur un parcours généré en gravel ou VTT — 2026-12-09
 - [x] [`MOB-232`](ledger/MOB/MOB-232.md) L'alerte météo dit « Pluie probable » quand il neige — 2026-12-11
+- [x] [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda — 2026-12-21
 - [x] [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte — 2026-12-11
 - [x] [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation — 2026-12-11
 - [x] [`MOB-227`](ledger/MOB/MOB-227.md) Carte encastrée : la toucher ouvre le plein écran, « Agrandir » en toutes lettres — 2026-12-08
@@ -288,6 +290,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-370`](ledger/WEB/WEB-370.md) Centre d'aide : un moteur de recherche dans le navigateur, sans backend — 2026-12-20
 - [x] [`WEB-369`](ledger/WEB/WEB-369.md) Planificateur : l'appui qui ferme un menu ajoute un point au tracé — 2026-12-19
 - [x] [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px — en partie, le reste est ouvert
+- [x] [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X » — 2026-12-21
 - [x] [`WEB-366`](ledger/WEB/WEB-366.md) Nouveau point de parcours au doigt : le clavier s'ouvre aussitôt et cache le champ Nom — 2026-12-19
 - [x] [`WEB-365`](ledger/WEB/WEB-365.md) Panneau d'administration : sorties et voyages annoncés actifs sans les parcours — 2026-12-19
 - [x] [`WEB-364`](ledger/WEB/WEB-364.md) Défauts relevés sur les captures du centre d'aide, image par image — 2026-12-20
@@ -680,6 +683,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-253`](ledger/API/API-253.md) Retirer Garmin OAuth 1.0a et la conversion des jetons — 2026-12-07
 - [x] [`API-252`](ledger/API/API-252.md) Garmin : taille des parcours, webhooks, 401 et type d'activité — 2026-12-07
 - [x] [`API-251`](ledger/API/API-251.md) Supprimer définitivement une entité de la corbeille (contrat `16.26.0`) — 2026-12-06
+- [x] [`API-250`](ledger/API/API-250.md) Supprimer un parcours ne regarde pas les sorties qui l'utilisent et que la personne ne voit pas — 2026-12-21
 - [x] [`API-249`](ledger/API/API-249.md) Migration V102 : un groupe dont le parcours propre était supprimé a perdu le repli sur celui de la sortie — 2026-12-03
 - [x] [`API-247`](ledger/API/API-247.md) Notifications : activer l'arrivée d'un parcours (ROUTE) dans la version qui suit la lecture tolérante — 2026-12-07
 - [x] [`API-246`](ledger/API/API-246.md) Feuille de sortie : filiation, « créé pour cette sortie », usages et vent des parcours côté API — 2026-12-11
@@ -1096,7 +1100,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`AUD-31`](ledger/AUD/AUD-31.md) Le Makefile Garmin ne nomme plus de version du SDK — 2026-09-30
 - [x] [`AUD-29`](ledger/AUD/AUD-29.md) Le polling du device flow s'arrête à la **première erreur réseau** : toute erreur qui n'est ni « en attente »… — 2026-12-01
 - [x] [`AUD-28`](ledger/AUD/AUD-28.md) Code mort retiré de l'app Garmin — 2026-09-30
-- [x] [`AUD-27`](ledger/AUD/AUD-27.md) Garmin : `SLOW_DOWN` arrête l'appairage au lieu d'allonger l'intervalle ; décalages fixes dans les layouts — en partie, le reste est ouvert
+- [x] [`AUD-27`](ledger/AUD/AUD-27.md) Garmin : décalages fixes dans les layouts — en partie, le reste est ouvert
+- [x] [`AUD-24`](ledger/AUD/AUD-24.md) Karoo : `SLOW_DOWN` (RFC 8628) allonge l'intervalle de connexion — 2026-12-21
 - [x] [`AUD-23`](ledger/AUD/AUD-23.md) Un filet de tests et un `ViewModel` — 2026-11-13
 - [x] [`AUD-22`](ledger/AUD/AUD-22.md) `MainActivity.kt` découpé — 2026-11-13
 - [x] [`AUD-19`](ledger/AUD/AUD-19.md) Lien d'évitement — 2026-09-30

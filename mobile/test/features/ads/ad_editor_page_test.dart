@@ -209,7 +209,7 @@ void main() {
   }
 
   /// Ouvre la recherche d'adresse, cherche, et choisit la seule suggestion.
-  Future<void> pickPlace(WidgetTester tester) async {
+  Future<void> pickPlace(WidgetTester tester, {bool confirm = true}) async {
     await tester.tap(find.byKey(keys.adEditor.positionRow));
     await settle(tester);
     await tester.enterText(
@@ -218,6 +218,10 @@ void main() {
     );
     await settle(tester);
     await tester.tap(find.byKey(keys.rideEditor.pickerOption('place:1')));
+    await settle(tester);
+    // L'étape de la carte (MOB-291) : on confirme le point tel quel.
+    if (!confirm) return;
+    await tester.tap(find.byKey(keys.adEditor.positionConfirm));
     await settle(tester);
   }
 
@@ -397,7 +401,7 @@ void main() {
       await open(tester, ads: ads);
 
       await tester.enterText(find.byKey(keys.adEditor.nameField), 'Roues');
-      await pickPlace(tester);
+      await pickPlace(tester, confirm: false);
 
       expect(find.byKey(keys.adEditor.errorBanner), findsOneWidget);
       expect(
@@ -406,6 +410,22 @@ void main() {
       );
       expect(find.text('Aucune position sur la carte'), findsOneWidget);
 
+      await save(tester);
+      expect(ads.created.single.request.locationGeometry, isNull);
+    });
+
+    testWidgets('revenir de la carte sans confirmer ne pose aucune position '
+        '(MOB-291)', (WidgetTester tester) async {
+      final _StubAds ads = _StubAds();
+      await open(tester, ads: ads);
+
+      await tester.enterText(find.byKey(keys.adEditor.nameField), 'Roues');
+      await pickPlace(tester, confirm: false);
+      expect(find.byKey(keys.adEditor.positionConfirm), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Retour'));
+      await settle(tester);
+
+      expect(find.text('Aucune position sur la carte'), findsOneWidget);
       await save(tester);
       expect(ads.created.single.request.locationGeometry, isNull);
     });

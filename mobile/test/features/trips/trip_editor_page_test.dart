@@ -14,6 +14,10 @@ import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/trips/data/trip_repository.dart';
 import 'package:pedalons/features/trips/presentation/pages/trip_editor_page.dart';
 import 'package:pedalons/features/trips/providers/trip_detail_provider.dart';
+import 'package:pedalons/features/rides/presentation/widgets/editor/editor_media_actions.dart';
+import 'package:pedalons/features/rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
+import 'package:pedalons/features/trips/presentation/widgets/editor/trip_stage_editor.dart';
+import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -263,6 +267,68 @@ void main() {
     expect(request.stages.single.id, isNull);
     expect(request.stages.single.dateTime, request.dateTime);
     expect(find.text('voyage nouveau-voyage'), findsOneWidget);
+  });
+
+  testWidgets(
+    'la description d\'une étape offre l\'éditeur riche et ses images '
+    '(MOB-231)',
+    (WidgetTester tester) async {
+      await open(tester, trips: _StubTrips(fixtureTrip()));
+
+      final RichMarkdownEditorField stage = tester.widget(
+        find.ancestor(
+          of: find.byKey(keys.tripEditor.stageMarkdown(0)),
+          matching: find.byType(RichMarkdownEditorField),
+        ),
+      );
+      expect(stage.onInsertImage, isNotNull);
+    },
+  );
+
+  testWidgets('une image d\'étape part avec l\'étape, et rien ne s\'enregistre '
+      'pendant son envoi (MOB-231)', (WidgetTester tester) async {
+    final _StubTrips trips = _StubTrips(fixtureTrip());
+    await open(tester, trips: trips);
+    await tester.enterText(find.byKey(keys.tripEditor.nameField), 'GTMC');
+    await tester.pump();
+
+    final EditorMediaActions<TripStageEditor> stage = tester.state(
+      find.byType(TripStageEditor),
+    );
+    stage.setMediaUploading(true);
+    await tester.pump();
+    await tester.tap(
+      find.byKey(keys.tripEditor.saveButton),
+      warnIfMissed: false,
+    );
+    await settle(tester, 4);
+    expect(trips.created, isEmpty);
+
+    // L'image, puis sa directive, sans image d'écran entre les deux.
+    stage.setMediaUploading(false);
+    stage.applyMedia(
+      stage.editedMedia.copyWith(
+        assets: const AssetsDto(
+          images: <AssetDto>[
+            AssetDto(
+              id: 'a1',
+              fileName: 'col.jpg',
+              contentType: 'image/jpeg',
+              url: 'https://x.test/a1',
+            ),
+          ],
+          attachments: <AssetDto>[],
+        ),
+      ),
+    );
+    stage.markdownController.text = '::asset{#a1}';
+    await tester.pump();
+    await tester.tap(find.byKey(keys.tripEditor.saveButton));
+    await settle(tester, 4);
+
+    final MediaDto media = trips.created.single.stages.single.media;
+    expect(media.assets.images.single.id, 'a1');
+    expect(media.markdown, '::asset{#a1}');
   });
 
   testWidgets('« Ajouter une étape » la pose le lendemain, à la même heure', (
@@ -626,6 +692,46 @@ void main() {
 
       expect(find.byKey(keys.tripEditor.departureDiffers), findsNothing);
       expect(find.text('Le même jour que l\'étape 1'), findsOneWidget);
+    });
+
+    testWidgets('chaque étape dit « heure de … » quand son fuseau diffère de '
+        'celui du lecteur (MOB-231)', (WidgetTester tester) async {
+      AppFormatters.setDisplayTimezone('Europe/Paris');
+      addTearDown(() => AppFormatters.setDisplayTimezone(null));
+      final TripDto trip = fixtureTrip(
+        dateTime: '2026-08-11T23:00:00Z',
+        stages: <TripStageDto>[
+          fixtureStage(
+            index: 1,
+            stageCount: 2,
+            dateTime: '2026-08-11T23:00:00Z',
+            timezone: 'Asia/Tokyo',
+            startPlaceName: 'Tokyo',
+          ),
+          fixtureStage(
+            index: 2,
+            stageCount: 2,
+            dateTime: '2026-08-12T05:00:00Z',
+            startPlaceName: 'Paris',
+          ),
+        ],
+      ).copyWith(timezone: 'Asia/Tokyo');
+      await open(tester, trips: _StubTrips(trip), tripSlug: trip.slug);
+
+      expect(
+        find.descendant(
+          of: find.byKey(keys.tripEditor.stageZoneMention(0)),
+          matching: find.textContaining('heure de Tokyo'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(keys.tripEditor.stageZoneMention(1)),
+          matching: find.textContaining('heure'),
+        ),
+        findsNothing,
+      );
     });
   });
 }

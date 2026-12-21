@@ -10,10 +10,12 @@ import '../../../../../core/theme/pdl_colors.dart';
 import '../../../../../core/theme/pdl_icons.dart';
 import '../../../../../core/theme/pdl_tokens.dart';
 import '../../../../../core/theme/pdl_typography.dart';
+import '../../../../../core/widgets/zone_mention_line.dart';
 import '../../../../../core/units/unit_system.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../keys.dart';
 import '../../../../rides/domain/ride_form.dart';
+import '../../../../rides/presentation/widgets/editor/editor_media_actions.dart';
 import '../../../../rides/presentation/widgets/editor/place_picker.dart';
 import '../../../../rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
 import '../../../../rides/presentation/widgets/editor/ride_group_editor.dart';
@@ -26,9 +28,9 @@ import '../../../keys.dart';
 /// d'un onglet d'étape de `TripEditor` au site, posé dans la page : un
 /// formulaire à onglets ne tient pas sur un téléphone.
 ///
-/// La description est du texte seul : les images d'une étape déjà posées au
-/// site sont gardées telles quelles ([TripStageForm.media]), l'app n'en
-/// ajoute pas ici.
+/// La description s'écrit dans l'éditeur riche, comme celle du voyage, images
+/// comprises (`StageRequest.media` les porte, comme au site ; ledger `MOB-231`) :
+/// elles s'envoient à l'équipe et rejoignent [TripStageForm.media].
 class TripStageEditor extends ConsumerStatefulWidget {
   const TripStageEditor({
     super.key,
@@ -39,11 +41,13 @@ class TripStageEditor extends ConsumerStatefulWidget {
     required this.isLast,
     required this.enabled,
     required this.showErrors,
+    this.zone,
     this.startPlaceName,
     this.endPlaceName,
     this.routeName,
     this.routeStats,
     required this.onChanged,
+    required this.onUploading,
     required this.onPickDate,
     required this.onPickTime,
     required this.onPickStartPlace,
@@ -62,6 +66,11 @@ class TripStageEditor extends ConsumerStatefulWidget {
   final bool enabled;
   final bool showErrors;
 
+  /// Le fuseau de l'étape, que l'écran résout : sa date et son heure se
+  /// lisent dedans. Quand il diffère de celui du lecteur, « heure de … » le
+  /// dit sous l'heure, comme pour le départ du voyage (ledger `MOB-231`).
+  final String? zone;
+
   /// Les noms résolus par l'écran ; nuls tant qu'ils chargent.
   final String? startPlaceName;
   final String? endPlaceName;
@@ -69,6 +78,10 @@ class TripStageEditor extends ConsumerStatefulWidget {
   final String? routeStats;
 
   final ValueChanged<TripStageForm> onChanged;
+
+  /// Un envoi d'image commence ou finit : l'écran bloque l'enregistrement,
+  /// qui partirait sans l'image.
+  final ValueChanged<bool> onUploading;
   final VoidCallback onPickDate;
   final VoidCallback onPickTime;
   final VoidCallback onPickStartPlace;
@@ -82,7 +95,10 @@ class TripStageEditor extends ConsumerStatefulWidget {
   ConsumerState<TripStageEditor> createState() => _TripStageEditorState();
 }
 
-class _TripStageEditorState extends ConsumerState<TripStageEditor> {
+class _TripStageEditorState extends ConsumerState<TripStageEditor>
+    with
+        AutomaticKeepAliveClientMixin<TripStageEditor>,
+        EditorMediaActions<TripStageEditor> {
   late final TextEditingController _name = TextEditingController(
     text: widget.stage.name,
   );
@@ -91,13 +107,56 @@ class _TripStageEditorState extends ConsumerState<TripStageEditor> {
     text: widget.stage.media.markdown,
   )..addListener(_markdownChanged);
   bool _speedSeeded = false;
+  bool _uploading = false;
+  String? _mediaError;
+
+  /// Les derniers médias émis. Une image envoyée puis sa directive insérée se
+  /// suivent sans attendre un build : lus dans [widget], les médias seraient
+  /// encore ceux d'avant l'image, et le texte l'effacerait.
+  late MediaDto _media = widget.stage.media;
+
+  /// Une étape défilée hors de l'écran pendant un envoi n'est pas libérée :
+  /// l'image serait perdue et l'écran resterait bloqué.
+  @override
+  bool get wantKeepAlive => _uploading;
+
+  @override
+  String get mediaTeamSlug => widget.teamSlug;
+
+  @override
+  MediaDto get editedMedia => _media;
+
+  @override
+  void applyMedia(MediaDto media) {
+    _media = media;
+    widget.onChanged(widget.stage.copyWith(media: media));
+  }
+
+  @override
+  TextEditingController get markdownController => _markdown;
+
+  @override
+  void setMediaUploading(bool uploading) {
+    setState(() {
+      _uploading = uploading;
+      if (uploading) _mediaError = null;
+    });
+    updateKeepAlive();
+    widget.onUploading(uploading);
+  }
+
+  @override
+  void showMediaError(String message) => setState(() => _mediaError = message);
 
   void _markdownChanged() {
-    final TripStageForm s = widget.stage;
-    if (_markdown.text == s.media.markdown) return;
-    widget.onChanged(
-      s.copyWith(media: s.media.copyWith(markdown: _markdown.text)),
-    );
+    if (_markdown.text == _media.markdown) return;
+    applyMedia(_media.copyWith(markdown: _markdown.text));
+  }
+
+  @override
+  void didUpdateWidget(TripStageEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _media = widget.stage.media;
   }
 
   @override
@@ -125,6 +184,7 @@ class _TripStageEditorState extends ConsumerState<TripStageEditor> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final UnitSystem units = ref.watch(unitSystemProvider);
@@ -214,6 +274,12 @@ class _TripStageEditorState extends ConsumerState<TripStageEditor> {
             subtitle: wall == null ? '…' : AppFormatters.formatTime(wall),
             onTap: on ? widget.onPickTime : null,
           ),
+          if (wall != null && widget.zone != null)
+            ZoneMentionLine(
+              key: k.stageZoneMention(i),
+              instant: AppFormatters.zoneWallClockToUtc(wall, widget.zone!),
+              zone: widget.zone,
+            ),
           EditorPlaceRow(
             key: k.stageStartPlace(i),
             teamSlug: widget.teamSlug,
@@ -284,8 +350,10 @@ class _TripStageEditorState extends ConsumerState<TripStageEditor> {
             hintText: 'trips.editor.stageMarkdownPlaceholder'.tr(),
             images: s.media.assets.images,
             enabled: on,
+            imageBusy: _uploading,
+            onInsertImage: addImage,
             errorText: s.media.markdown.length <= kTripMarkdownMaxLength
-                ? null
+                ? _mediaError
                 : 'rides.editor.markdownTooLong'.tr(),
           ),
         ],

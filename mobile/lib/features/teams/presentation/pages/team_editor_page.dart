@@ -34,6 +34,7 @@ import '../../providers/team_access_probe.dart';
 import '../../providers/team_change.dart';
 import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
+import '../../providers/device_timezone_provider.dart';
 import '../widgets/team_timezone_change_sheet.dart';
 import '../widgets/team_visibility_sheet.dart';
 import '../../data/team_webhook_repository.dart';
@@ -114,12 +115,28 @@ class _TeamEditorPageState extends ConsumerState<TeamEditorPage> {
     final String? slug = widget.teamSlug;
     if (slug != null) return _settings(context, slug);
 
-    // Le fuseau de la personne : sa préférence de profil. L'app ne connaît pas
-    // le nom IANA du fuseau de l'appareil ; sans préférence, le formulaire
-    // propose le défaut du serveur, visible et modifiable.
-    final String timezone =
-        ref.watch(authProvider.select((AuthState s) => s.user?.timezone)) ??
-        kTeamDefaultTimezone;
+    // Le fuseau de la personne : sa préférence de profil, sinon celui de
+    // l'appareil (`Europe/Paris` s'il n'est pas lisible ou pas connu de l'app).
+    // Le formulaire ne se monte qu'une fois le fuseau connu : il le garde
+    // comme valeur de départ.
+    final String? preferred = ref.watch(
+      authProvider.select((AuthState s) => s.user?.timezone),
+    );
+    final AsyncValue<String> device = preferred == null
+        ? ref.watch(deviceTimezoneProvider)
+        : const AsyncData<String>(kTeamDefaultTimezone);
+    final String? timezone = preferred ?? device.value;
+    if (timezone == null) {
+      return PdlScreenScaffold(
+        appBar: PdlAppBar(
+          title: 'teams.editor.createTitle'.tr(),
+          onBack: () =>
+              context.canPop() ? context.pop() : context.go(Paths.teams()),
+          backSemanticLabel: 'common.back'.tr(),
+        ),
+        body: const Center(child: CircularProgressIndicator.adaptive()),
+      );
+    }
 
     return _TeamEditorForm(
       // Une préférence rechargée sous l'écran ne réécrit pas un formulaire en

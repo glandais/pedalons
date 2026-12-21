@@ -322,6 +322,16 @@ void main() {
     expect(sent.data, <String, dynamic>{'slug': 'nouveau'});
   });
 
+  test('les usages invisibles : le nombre du serveur, zéro s\'il est absent '
+      '(API-250)', () async {
+    adapter.body = <String, Object?>{'usages': <Object?>[], 'hiddenCount': 2};
+    expect(await repo.hiddenUsageCount('x', 'col'), 2);
+    expect(adapter.requests.single.path, '/api/teams/x/routes/col/usages');
+
+    adapter.body = <String, Object?>{'usages': <Object?>[]};
+    expect(await repo.hiddenUsageCount('x', 'col'), 0);
+  });
+
   test('supprimer : DELETE du parcours', () async {
     await repo.deleteRoute('x', 'col');
 

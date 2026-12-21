@@ -129,11 +129,7 @@ class _ClimbDetailState extends ConsumerState<ClimbDetail> {
     final double e = climb.endDistance.toDouble();
     final List<TrackDto> tracks = widget.route.tracks;
 
-    final String name =
-        climb.name ??
-        'routes.climbNumber'.tr(
-          namedArgs: <String, String>{'index': '${widget.number}'},
-        );
+    final String name = climbDisplayName(climb, number: widget.number);
     final double? footAlt = _points.isEmpty ? null : _points.first.z;
     final double? topAlt = _points.isEmpty ? null : _points.last.z;
 
