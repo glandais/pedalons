@@ -1,28 +1,32 @@
 ---
 id: ISSUE-1
 title: "Piles web illisibles"
-status: open
-kind: code
-priority: P3
-e2e: none
-recette: none
-verified: 2026-12-22
+status: done
+done: 2026-12-22
 ---
 
-## Reste à faire
+## Livré
 
-`ISSUE-1` **Piles web illisibles** : le bundle est minifié, et l'issue GitHub d'un crash web montre
-des trames comme `nn (/assets/mantine-vendor-DGwQ-7oJ.js:1:39828)`. L'empreinte n'en garde que le nom
-du chunk. Rien dans `backend/` ne symbolise une pile (`FeedbackIssueRenderer` la recopie telle quelle).
+`ISSUE-1` **Piles web illisibles** : l'issue GitHub d'un crash web montre des trames minifiées
+(`at O9.updateData (…/map-vendor-gR1rw7Zf.js:890:35390)`), et les `.map` d'un build quittent la
+production au déploiement suivant. `node scripts/symbolicate.mjs <n° d'issue>` rend chaque trame avec
+son fichier, sa ligne et le code source ; `--commit <sha> < pile` fait de même pour une pile collée.
 
-Staging et la production servent bien leurs `.map` (`FRONTEND_SOURCEMAP=true`, assumé :
-`ISSUE-10`, écartée), mais **seulement ceux du build en ligne**. Au déploiement suivant, l'image est
-remplacée et les anciens chunks répondent 404 avec leur `.map` : relevé le 2026-12-22 en production
-sur les chunks cités par les issues 11, 16, 27 et 28 de `pedalons-feedback`. Une pile n'est donc
-lisible par cette voie que jusqu'au déploiement suivant ; après, il faut reconstruire le frontend au
-commit que l'issue donne dans « Version ».
+Le script reconstruit le bundle client au commit de la ligne « Version » (une vingtaine de secondes,
+puis en cache dans le répertoire temporaire). Essayé le 22 décembre 2026 sur les issues 27 (tout dans
+MapLibre) et 16 (notre code, `RoutesMapView.tsx`) de `pedalons-feedback` : la reconstruction redonne
+les mêmes noms de chunks que la production. Tests : `frontend/scripts/symbolicate.test.mjs`.
+Le skill `frontend-issues` s'en sert pour trier les issues du site.
 
-Reste : symboliser côté serveur la pile au moment où elle arrive, ou au plus tard à la création de
-l'issue, tant que les `.map` de son build existent. Un onglet resté ouvert sur un build précédent
-envoie une pile dont les `.map` ont déjà disparu : garder la pile brute dans ce cas. L'empreinte
-continue de se calculer sur la pile brute, sinon les signatures déjà connues rouvriraient des issues.
+À ne pas défaire :
+
+- un chunk n'est utilisé que si son nom, hash de contenu compris, est celui de la pile ; sinon la
+  trame reste telle quelle, jamais devinée ;
+- la source map que livre une dépendance déjà minifiée est suivie après celle du chunk, sans quoi
+  une trame MapLibre s'arrête à `maplibre-gl.mjs` ;
+- la version vient d'un client : seul un commit de l'historique d'`origin/develop` est construit.
+
+La symbolisation dans le backend, à la réception, n'est pas faite : une dizaine de crashs web en trois
+mois ne la justifie pas. Si le volume augmentait, il faudrait archiver les `.map` à chaque
+déploiement et garder l'empreinte calculée sur la pile brute, sinon les signatures déjà connues
+rouvriraient des issues.

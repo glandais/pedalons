@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1084 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1085 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1005,6 +1005,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`ISSUE-7`](ledger/ISSUE/ISSUE-7.md) Un bug se signale sans description (API 6.1.0) — 2026-09-29
 - [x] [`ISSUE-6`](ledger/ISSUE/ISSUE-6.md) Signaler un problème → issues GitHub (API 4.6.0) — 2026-09-29
 - [x] [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés — en partie, le reste est ouvert
+- [x] [`ISSUE-1`](ledger/ISSUE/ISSUE-1.md) Piles web illisibles — 2026-12-22
 
 ## MIG — Migration biketeam → Pédalons
 

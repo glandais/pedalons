@@ -57,6 +57,8 @@ jobs:
               - 'scripts/generate-map-colors.mjs'
               # frontend/scripts/helpCaptures.test.mjs runs it.
               - 'scripts/help-captures.mjs'
+              # Its pure half, in scripts/lib, is tested by frontend/scripts/symbolicate.test.mjs.
+              - 'scripts/symbolicate.mjs'
               - 'scripts/lib/**'
             mobile:
               - *ci
