@@ -1,6 +1,6 @@
 # Inverser une trace avec le moteur Pédalons : mesure
 
-Mesure du 21 décembre 2026 pour `WEB-350`. Question : le moteur vélo Pédalons (osm-route-details, `API-217`) sait-il
+Mesure du 21 décembre 2026 pour `WEB-350`, corrigée le même jour après examen des tracés dessinés. Question : le moteur vélo Pédalons (osm-route-details, `API-217`) sait-il
 recaler une trace inversée (sens uniques, ronds-points), ou faut-il `map_match/v1` de Stadia
 ([essais d'octobre](2026-10-17-stadia-map-matching.md)) ?
 
@@ -16,15 +16,19 @@ recaler une trace inversée (sens uniques, ronds-points), ou faut-il `map_match/
 ## Données et méthode
 
 Export du réseau de prod (14 novembre 2026), graphe France du 15 novembre 2026. Une trace distincte sur quatre, tirée par
-hachage : 847 traces entières, 52 237 km (médiane 53 km). Tout est local et hors ligne ; seuls des agrégats sont écrits
+hachage : 847 traces entières, 52 237 km (médiane 53 km), pour le réglage. **Un second quart, disjoint, pour la
+validation** : 807 traces, 49 909 km. Tout est local et hors ligne ; seuls des agrégats sont écrits
 ici. Une sonde jetable a servi, rien n'est ajouté au moteur.
 
 La chaîne essayée, de bout en bout, ne reçoit que la ligne, simplifiée à 5 m :
 
 1. Appariement de type Viterbi, un point tous les 20 m, arêtes à 15 m au plus, sens ignorés.
 2. Morceaux disjoints reliés par le plus court chemin légal, s'il ne dépasse pas 1,5 × le vol d'oiseau + 300 m.
-3. Chaque suite d'arêtes à contresens remplacée par le plus court chemin légal, où une arête hors de la trace coûte
-   trois fois sa longueur. Quatre passes, de 30 à 600 m de marge : un détour long n'est accepté qu'à la dernière.
+3. Chaque suite d'arêtes à contresens remplacée par le chemin légal le moins coûteux. Une arête de la trace coûte sa
+   longueur ; une autre, 1,2 fois si elle reste à moins de 40 m de la trace, 5 fois sinon. Quatre passes, de 30 à 600 m de
+   marge : un détour long n'est accepté qu'à la dernière.
+4. Une voie absente de la vue vélo du moteur (trottoir, place) reste possible à trois fois son coût, jamais si
+   l'accès y est interdit ou privé.
 
 **Témoin** : la même chaîne sur les mêmes traces dans leur sens d'origine. Ce qui y apparaît ne vient pas de l'inversion.
 
@@ -53,38 +57,53 @@ Espacer les points réduit les détours mais fait perdre la trace.
 
 ## La chaîne sur le graphe
 
-| 847 traces, 52 237 km | Témoin (sens d'origine) | **Inversées** | Inversées, bruit GPS de 5 m |
-|---|---|---|---|
-| Longueur, total | +0,36 % | **+0,51 %** | +0,88 % |
-| Longueur par trace, médiane / p90 / p99 | +0,1 / +1,4 / +4,6 % | **+0,3 / +2,1 / +4,8 %** | +0,7 / +2,6 / +5,8 % |
-| Longueur encore à contresens | 0,014 % | **0,129 %** | 0,122 % |
-| Trace à plus de 50 m du résultat | 0,19 % | **1,13 %** | 0,98 % |
-| Trace à plus de 500 m du résultat | 0,001 % | **0,10 %** | 0,05 % |
-| Traces avec au moins un raccord en ligne droite | 35,3 % | **35,5 %** | 36,6 % |
-| Demi-tours, total | 1 221 | **1 007** | 1 979 |
-| Calcul par trace, médiane / p99 | 89 / 189 ms | **100 / 240 ms** | 128 / 345 ms |
+Sur l'échantillon de validation :
+
+| 807 traces, 49 909 km | Témoin (sens d'origine) | **Inversées** |
+|---|---|---|
+| Longueur, total | +0,36 % | **+0,42 %** |
+| Longueur par trace, médiane / p90 / p99 | +0,1 / +1,5 / +3,5 % | **+0,3 / +1,4 / +3,8 %** |
+| Longueur encore à contresens | 0,006 % | **0,043 %** |
+| Trace à plus de 50 m du résultat | 0,17 % | **0,53 %** |
+| Traces avec un écart de plus de 200 m | 13,0 % | **20,9 %** |
+| Traces avec un écart de plus de 500 m | 1,5 % | **1,5 %** |
+| Traces avec au moins un raccord en ligne droite | 24,2 % | **24,0 %** |
+| Demi-tours, total | 1 267 | **1 091** |
+| Calcul par trace, médiane / p99 | 84 / 235 ms | **94 / 253 ms** |
 
 - L'appariement seul, vérifié sur des suites d'arêtes connues (60 traces, 1 250 km) : 99,6 % de la longueur retrouvée
   depuis une ligne simplifiée à 5 m, 97,8 % avec un bruit de 5 m.
-- Inverser n'ajoute ni demi-tour ni raccord : le témoin en a autant.
+- Inverser n'ajoute ni demi-tour, ni raccord, ni écart de plus de 500 m : le témoin en a autant.
 - À titre de comparaison, Stadia donnait +0,1 à +2,6 % sur 4 traces, avec 1 ou 2 requêtes par geste.
+
+## Ce que les dessins ont corrigé
+
+La première version donnait le même coût (× 3) à toute rue hors de la trace et refusait les voies hors de la vue vélo. Ses
+moyennes étaient bonnes, mais 24 détours dessinés sur le graphe ont montré deux défauts :
+
+- **Longues voies à chaussées séparées** : le résultat partait sur une autre route, à 1 km, plus courte, au lieu de prendre
+  la chaussée d'en face. D'où le coût selon la distance. Traces à plus de 500 m : de 10,8 à 1,5 % sur la validation.
+- **Raccords en ligne droite** : dans 431 cas sur 560, le bout d'un morceau touchait une voie hors de la vue, d'où la sonde
+  ne pouvait pas repartir. Traces concernées : de 32,8 à 24,0 %. Ouvrir aussi les voies d'accès interdit ferait 10,9 % ;
+  c'est refusé.
 
 ## Ce qui reste imparfait
 
-- **Un tiers des traces garde un raccord en ligne droite** (560 au total, 0,25 % de la longueur, 230 m en moyenne), dans
-  les deux sens. La cause n'a pas été classée ; l'hypothèse est une voie absente du graphe vélo. À garder tel
-  quel et à montrer, pas à inventer.
-- **40 % des traces inversées passent quelque part à plus de 200 m de l'original**, 10 % à plus de 500 m (témoin : 16 % et
-  2 %). Ces détours sont légaux d'après OSM, mais doivent être signalés, comme prévu en octobre.
-- **0,13 % reste à contresens** : aucun chemin légal trouvé, souvent au bout de la trace. À compter dans l'avertissement.
+- **Un quart des traces garde un raccord en ligne droite**, dans les deux sens. Sur l'échantillon de réglage, dans 165 cas sur
+  287, la ligne d'origine était déjà un segment droit à cet endroit, sans voie OSM à 15 m : le raccord lui est fidèle. Les
+  autres tiennent surtout à des voies d'accès interdit.
+- **Petits contresens, longs détours** : 17 traces sur 847 font plus de 300 m en plus pour éviter moins de 200 m interdits,
+  jusqu'à 1,1 km pour 36 m (aller au rond-point suivant et revenir). C'est légal, mais on y mettrait pied à terre. À décider :
+  garder le détour, ou garder le passage et le signaler « à pied ».
+- **0,04 % reste à contresens**, à compter dans l'avertissement.
 - Le graphe ignore les restrictions de virage et les barrières (`API-294`) : « légal » veut dire « sens de circulation ».
 
 ## Limites de la mesure
 
 - France seulement ; VTT à peine représenté.
 - Les lignes de l'export sont déjà posées sur le réseau. Le bruit ajouté imite un GPX importé, il ne le remplace pas.
-- Aucun résultat n'a été regardé sur une carte, et Stadia n'a pas été rejoué sur ces traces.
-- Les seuils (15 m, facteur 3, 30 à 600 m) sont réglés sur l'échantillon même qui les mesure.
+- 24 détours de la version finale ont été regardés, dont les 12 pires, dessinés sur le graphe et non sur le terrain.
+- Stadia n'a pas été rejoué sur ces traces. Les essais avec bruit GPS datent de la première version.
 
 ## Proposition (rien n'est validé)
 
