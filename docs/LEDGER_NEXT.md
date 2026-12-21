@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **123 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **125 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -223,8 +223,10 @@ Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 
 - [ ] **P2** [`NOTIF-22`](ledger/NOTIF/NOTIF-22.md) L'annonce d'une sortie dans le canal d'équipe ne nomme pas ses groupes, celle d'un voyage pas sa fin (M) · *recette*
 - [ ] **P2** [`NOTIF-21`](ledger/NOTIF/NOTIF-21.md) Le webhook d'équipe parle au canal avec les phrases de l'e-mail d'une personne inscrite (S) · *recette*
+- [ ] **P3** [`NOTIF-29`](ledger/NOTIF/NOTIF-29.md) Un signalement fusionné dans un signalement déjà classé ne prévient personne (S)
+- [ ] **P3** [`NOTIF-28`](ledger/NOTIF/NOTIF-28.md) Rejoindre une sortie entre deux modifications fusionnées peut laisser une mauvaise heure sans annonce (S)
+- [ ] **P3** [`NOTIF-27`](ledger/NOTIF/NOTIF-27.md) Une personne inscrite qui modifie la sortie n'est pas prévenue de la modification suivante d'une autre (S)
 - [ ] **P3** [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam (M) · *recette*
-- [ ] **P3** [`NOTIF-11`](ledger/NOTIF/NOTIF-11.md) Rejouer `CoalesceRace` sur le correctif exact de `NOTIF-10`
 - [ ] **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe · *recette*
 
 ## MOD — Modération et signalement de contenu

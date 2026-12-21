@@ -43,10 +43,9 @@ public sealed interface NotificationEvent
    * moved twice in a month is two notifications — but whose edits in quick succession should make
    * one: a second edit while the first still waits finds the key taken and is folded into it.
    *
-   * <p>"Waits" ends at the claim, not at the end of the fan-out: the dispatcher gives the key back as
-   * it claims the row, so an edit made while the fan-out reads the subject queues an event of its
-   * own instead of folding into one that has already read the old state (docs/LEDGER_*.md
-   * NOTIF-10). Decided by {@link NotificationType#coalescesWhilePending()}.
+   * <p>"Waits" ends when the fan-out locks the row, just before it reads the subject. An edit made
+   * from then on waits for the fan-out to commit and give the key back, then queues an event of
+   * its own (docs/LEDGER_*.md NOTIF-10, NOTIF-11). Decided by {@link NotificationType#coalescesWhilePending()}.
    */
   default boolean coalescesWhilePending() {
     return type().coalescesWhilePending();

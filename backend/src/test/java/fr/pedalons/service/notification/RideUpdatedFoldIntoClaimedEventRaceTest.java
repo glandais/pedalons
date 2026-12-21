@@ -1,6 +1,7 @@
 package fr.pedalons.service.notification;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.api.AbstractResourceTest;
@@ -30,6 +31,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +41,8 @@ import org.junit.jupiter.api.Test;
  * dispatcher's claim / fan-out): an edit whose {@code RideUpdated} folds into an event that the
  * dispatcher has already claimed is lost.
  *
- * <p>{@code claimNextPending} commits the event PROCESSING but keeps its dedup key; {@code fanOut}
+ * <p>At the time, {@code claimNextPending} committed the event PROCESSING and kept its dedup key, as
+ * it does again, but nothing made an edit and the fan-out wait for each other: {@code fanOut}
  * reads the ride, snapshots its date, and only releases the key ({@code dedupKey#id}) when it
  * commits. An organiser's edit B landing in between has its {@code insertIfAbsent} ({@code ON
  * CONFLICT (dedup_key) DO NOTHING}) see the committed key and do nothing, while {@code fanOut}
@@ -158,6 +161,125 @@ class RideUpdatedFoldIntoClaimedEventRaceTest extends AbstractResourceTest {
             + rideUpdates.stream()
                 .map(e -> e.getStatus() + " " + e.getDedupKey() + " " + e.getSubjectDateTime())
                 .toList());
+  }
+
+  /**
+   * NOTIF-11: B lands between the claim and the fan-out's read, so the first announcement already
+   * gives B's date; C then brings the ride back to its date before B. An event of B's own, carrying
+   * that date as "before", would find nothing changed and leave the riders at B's date.
+   */
+  @Test
+  void editBroughtBackAfterTheFanOutReadIt_isStillAnnounced() throws Exception {
+    Instant t0 = Instant.now().plus(7, ChronoUnit.DAYS).truncatedTo(ChronoUnit.HOURS);
+    Instant t1 = t0.plus(1, ChronoUnit.HOURS);
+    Instant t2 = t1.plus(30, ChronoUnit.MINUTES);
+
+    assertEquals(List.of(t2, t1), announcedWhenBLandsBeforeTheRead(t0, t1, t2));
+  }
+
+  /** NOTIF-11: A undone before the fan-out reads it notifies nobody; made again, it must. */
+  @Test
+  void editUndoneBeforeTheReadThenRedone_isStillAnnounced() throws Exception {
+    Instant t0 = Instant.now().plus(7, ChronoUnit.DAYS).truncatedTo(ChronoUnit.HOURS);
+    Instant t1 = t0.plus(1, ChronoUnit.HOURS);
+
+    assertEquals(List.of(t1), announcedWhenBLandsBeforeTheRead(t0, t1, t0));
+  }
+
+  /** NOTIF-11: an edit made while the fan-out holds its event waits, then queues its own. */
+  @Test
+  void editDuringTheFanOut_waitsForItThenQueuesItsOwn() throws Exception {
+    Instant t0 = Instant.now().plus(7, ChronoUnit.DAYS).truncatedTo(ChronoUnit.HOURS);
+    Instant t1 = t0.plus(1, ChronoUnit.HOURS);
+    Instant t2 = t1.plus(30, ChronoUnit.MINUTES);
+    long rideId = rideWithARider(t0);
+    editRide(rideId, t0, t1);
+    notifications.makeEventsDue();
+    long eventId = dispatchService.claimNextPending().orElseThrow();
+
+    Future<?> editB =
+        QuarkusTransaction.requiringNew()
+            .call(() -> {
+              dispatchService.fanOut(eventId);
+              Future<?> edit = executor.submit(() -> inRequest(() -> editRide(rideId, t1, t2)));
+              assertThrows(
+                  TimeoutException.class,
+                  () -> edit.get(1, TimeUnit.SECONDS),
+                  "the edit waits for the fan-out in progress");
+              return edit;
+            });
+    editB.get(60, TimeUnit.SECONDS);
+    drain();
+
+    assertEquals(List.of(t1, t2), announcedDates());
+  }
+
+  /** NOTIF-11: an edit does not inherit the failed attempts of the event it folds into. */
+  @Test
+  void editFoldedIntoAnEventOnItsLastAttempt_startsTheAttemptsOver() {
+    Instant t0 = Instant.now().plus(7, ChronoUnit.DAYS).truncatedTo(ChronoUnit.HOURS);
+    Instant t1 = t0.plus(1, ChronoUnit.HOURS);
+    Instant t2 = t1.plus(30, ChronoUnit.MINUTES);
+    long rideId = rideWithARider(t0);
+    editRide(rideId, t0, t1);
+    for (int i = 1; i < dispatchService.maxAttempts(); i++) {
+      failOnce();
+    }
+    editRide(rideId, t1, t2);
+    failOnce();
+    drain();
+
+    assertEquals(List.of(t2), announcedDates());
+  }
+
+  private void failOnce() {
+    notifications.makeEventsDue();
+    dispatchService.markFailed(
+        dispatchService.claimNextPending().orElseThrow(), new IllegalStateException("test"));
+  }
+
+  /**
+   * A moves the ride from t0 to t1 and is claimed; B moves it to t2 before the fan-out; C brings it
+   * back to t1 after. Returns the dates the rider was told, in order.
+   */
+  private List<Instant> announcedWhenBLandsBeforeTheRead(Instant t0, Instant t1, Instant t2)
+      throws Exception {
+    long rideId = rideWithARider(t0);
+    editRide(rideId, t0, t1);
+    notifications.makeEventsDue();
+    long eventId = dispatchService.claimNextPending().orElseThrow();
+    editRide(rideId, t1, t2);
+    QuarkusTransaction.requiringNew()
+        .call(() -> {
+          dispatchService.fanOut(eventId);
+          return null;
+        });
+    editRide(rideId, t2, t1);
+    drain();
+    return announcedDates();
+  }
+
+  /** The ride's date in each RIDE_UPDATED that went out, in order. */
+  private List<Instant> announcedDates() {
+    return notifications.eventEntries().stream()
+        .filter(e -> e.getType() == NotificationType.RIDE_UPDATED)
+        .filter(e -> e.getStatus() == NotificationEventStatus.DONE)
+        .sorted(Comparator.comparing(NotificationEventEntry::getProcessedAt))
+        .map(NotificationEventEntry::getSubjectDateTime)
+        .toList();
+  }
+
+  private long rideWithARider(Instant dateTime) {
+    Ride created = dataService.createRide(team1, user1, "Sortie", "sortie", dateTime);
+    dataService.createParticipation(dataService.createRideGroup(user1, created, "G1"), user3);
+    return created.getId();
+  }
+
+  private void drain() {
+    notifications.makeEventsDue();
+    while (dispatchService.dispatchOne()) {
+      // drain
+    }
   }
 
   /** One committed edit, as {@code RideService.updateRide}. */

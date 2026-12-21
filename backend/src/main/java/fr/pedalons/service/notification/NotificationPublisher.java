@@ -38,8 +38,8 @@ public class NotificationPublisher {
   private static final Logger LOG = Logger.getLogger(NotificationPublisher.class);
 
   /**
-   * Insert, lock the waiting row, insert again: a claim in between gives the key back, so the
-   * second insert normally wins.
+   * Insert, lock the unfinished row, insert again: a fan-out that ended in between gave the key
+   * back, so the second insert normally wins.
    */
   private static final int MAX_FOLD_ATTEMPTS = 3;
 
@@ -110,16 +110,15 @@ public class NotificationPublisher {
         LOG.debugf("Notification %s already queued once, not again", event.dedupKey());
         return;
       }
-      // Folded into a waiting event only if it still waits, and held until this change commits:
-      // otherwise the dispatcher could read the subject before it and announce the old state.
-      // docs/LEDGER_*.md NOTIF-10.
-      if (eventRepository.lockPending(event.dedupKey())) {
-        LOG.debugf("Notification %s folded into the pending one", event.dedupKey());
+      // Folded only into an event whose fan-out has not read the subject yet, and held until this
+      // change commits: otherwise the dispatcher could announce the old state. Waits for a fan-out
+      // in progress. docs/LEDGER_*.md NOTIF-10, NOTIF-11.
+      if (eventRepository.foldIntoUnfinished(event.dedupKey())) {
+        LOG.debugf("Notification %s folded into the unfinished one", event.dedupKey());
         return;
       }
       if (attempt == MAX_FOLD_ATTEMPTS) {
-        // A key held by a row in progress, as the previous release claims them — for the minute a
-        // rolling deploy lasts.
+        // Each insert lost to another event, itself fanned out before it could be locked.
         LOG.warnf("Notification %s neither queued nor folded", event.dedupKey());
         return;
       }

@@ -21,6 +21,9 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers auto <Module>.tla -c
 lean <Fichier>.lean
 ```
 
+`CoalesceRace` demande en plus l'option `-deadlock` : ses modifications sont en nombre borné, et sans
+elle TLC prend la fin normale du modèle pour un blocage et s'arrête avant d'atteindre la violation.
+
 Un `.cfg` décrit une configuration : constantes, invariant vérifié, et le plus souvent un drapeau
 qui choisit entre le code tel quel et une variante corrigée (`…Fix`, `…_TRUE`, `Fixed`, `Sorted`).
 Une variante d'un même module sous un autre nom de fichier (`jobs/AC_A.tla`, `UE_B.tla`…) est une
@@ -42,7 +45,7 @@ copie aux constantes figées, TLC exigeant que le module porte le nom du fichier
 | `jobs` | `AssetCleanup.tla` | un asset rattaché a son fichier ; un orphelin survivant aussi | violés ; `AC_AF` (suppression après commit) tient | `API-97` |
 | `jobs` | `FeedbackWorker.tla` | une issue par signature ; aucune occurrence perdue | violés ; `FW_F` tient | `ISSUE-8`, `ISSUE-9` |
 | `jobs` | `AutoPublish.tla` | une notification par publication, publiée seulement à échéance ou à la main | tient | — |
-| `notif` | `CoalesceRace.tla` | les inscrits apprennent l'état courant de la sortie | violé, même avec un seul dispatcher ; voir la note | `NOTIF-10` |
+| `notif` | `CoalesceRace.tla` | les inscrits apprennent l'état courant de la sortie | violé, même avec un seul dispatcher ; `_5` (code actuel) tient ; voir la note | `NOTIF-10`, `NOTIF-11` |
 | `notif` | `DeliveryQueue.tla` | au plus une livraison sans crash ; rien de perdu ni de bloqué | tient (au-moins-une-fois documenté en cas de crash) | — |
 | `notif` | `RetentionBound.lean` | la rétention ne touche jamais un travail vivant ; backoff borné | prouvé | — |
 | `weather` | `WeatherCells.tla` (+ `planner.sql`, `store.sql`) | pas de deadlock planificateur/stockage ; pas de fetch concurrent ; le ménage ne supprime rien d'utile | deadlock (reproduit sur PostgreSQL 17 avec les deux scripts) ; le reste tient | `API-100` |
@@ -55,8 +58,9 @@ survit à un crash » ; le reset de la migration a été supprimé le 11 novembr
 que seules les configurations sans reset (`NoReset`) décrivent encore le code — le modèle n'a pas été
 modifié.
 
-**Note sur `CoalesceRace`** : dans le modèle, rendre la clé à la réservation (`FIX=1`) puis y ajouter
-le verrou de la ligne en attente (`FIX=2`) laisse encore l'invariant violé ; seule `FIX=3` tient. Le
-correctif livré sous `NOTIF-10` ressemble à `FIX=2`, mais il réinsère quand la clé a été rendue, et la
-relecture n'a trouvé aucun entrelacement perdant sous la sémantique de PostgreSQL. Le modèle n'a pas
-été rejoué sur ce correctif exact : c'est le ledger `NOTIF-11`.
+**Note sur `CoalesceRace`** : rendre la clé à la réservation (`FIX=1`), y ajouter le verrou de la
+ligne en attente (`FIX=2`), puis la réinsertion quand la clé a été rendue (`FIX=4`, le correctif
+exact de `NOTIF-10`) laisse l'invariant violé : l'événement suivant se compare à un état que les
+inscrits n'ont jamais reçu. `FIX=3` (ligne marquée et remise en file) et `FIX=5` tiennent ; `FIX=5`,
+la clé tenue jusqu'au commit d'un fan-out qui verrouille sa ligne avant de lire la sortie, est le
+code depuis `NOTIF-11` (22 décembre 2026).

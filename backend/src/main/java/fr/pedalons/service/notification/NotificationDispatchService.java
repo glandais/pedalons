@@ -157,18 +157,21 @@ public class NotificationDispatchService {
           if (!eventRepository.claim(id, Instant.now())) {
             return Optional.<Long>empty();
           }
-          NotificationEventEntry entry = eventRepository.findById(id);
-          if (entry.getType().coalescesWhilePending()) {
-            // Done waiting as of now, not as of the fan-out's commit: the fan-out is about to
-            // read the subject, so an edit made from here on must queue an event of its own
-            // rather than fold into this one and go unannounced (docs/LEDGER_*.md NOTIF-10).
-            releaseDedupKey(entry);
-          }
+          // The dedup key stays held until the fan-out commits, even for a type that coalesces:
+          // giving it back here let an edit made before the fan-out's read queue an event whose
+          // "state before" the riders were never told (docs/LEDGER_*.md NOTIF-11).
           return Optional.of(id);
         });
   }
 
   void fanOut(long eventId) throws Exception {
+    // Before any read of the subject. An edit that folded into this event has committed once the
+    // lock is ours; a later one waits, then queues an event of its own, whose "state before" is
+    // the one read here (docs/LEDGER_*.md NOTIF-11).
+    if (!eventRepository.lockClaimed(eventId)) {
+      LOG.debugf("Notification event %s already finished", TsidUtils.toString(eventId));
+      return;
+    }
     NotificationEventEntry entry = eventRepository.findById(eventId);
     NotificationEvent event =
         objectMapper.treeToValue(
@@ -262,7 +265,7 @@ public class NotificationDispatchService {
     entry.setProcessedAt(now);
     entry.setErrorMessage(null);
     if (event.coalescesWhilePending()) {
-      // Already given back at the claim; kept for a row claimed by the previous release.
+      // Now and not at the claim: this commit is what ends the wait of an edit that wants to fold.
       releaseDedupKey(entry);
     }
     LOG.infof(
@@ -403,10 +406,11 @@ public class NotificationDispatchService {
   void markFailed(long eventId, Exception cause) {
     QuarkusTransaction.requiringNew()
         .run(() -> {
-          NotificationEventEntry entry = eventRepository.findById(eventId);
-          if (entry == null) {
+          // Locked before it is read: an edit folding in meanwhile starts the attempts over.
+          if (!eventRepository.lockClaimed(eventId)) {
             return;
           }
+          NotificationEventEntry entry = eventRepository.findById(eventId);
           entry.setErrorMessage(truncate(cause.toString()));
           // Below the ceiling it goes back on the queue, after a backoff: retried within the
           // same tick, a transient fault would burn every attempt in milliseconds.
@@ -420,10 +424,16 @@ public class NotificationDispatchService {
     Instant now = Instant.now();
     List<NotificationEventEntry> stuck =
         eventRepository.findStuck(now.minus(stuckAfterMinutes, ChronoUnit.MINUTES));
+    int requeued = 0;
     for (NotificationEventEntry entry : stuck) {
-      requeueOrFail(entry, now);
+      if (eventRepository.lockClaimed(entry.getId())) {
+        // Read again under the lock: an edit folding in meanwhile starts the attempts over.
+        eventRepository.getEntityManager().refresh(entry);
+        requeueOrFail(entry, now);
+        requeued++;
+      }
     }
-    return stuck.size();
+    return requeued;
   }
 
   private void requeueOrFail(NotificationEventEntry entry, Instant nextAttemptAt) {

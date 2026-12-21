@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1086 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1087 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -985,6 +985,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`NOTIF-14`](ledger/NOTIF/NOTIF-14.md) La date en tête des titres, des objets et des aperçus — 2026-11-07
 - [x] [`NOTIF-13`](ledger/NOTIF/NOTIF-13.md) Les messages donnent à chaque personne l'heure de son groupe — 2026-11-07
 - [x] [`NOTIF-12`](ledger/NOTIF/NOTIF-12.md) Le mobile enregistre ses push par une API dépréciée — 2026-12-08
+- [x] [`NOTIF-11`](ledger/NOTIF/NOTIF-11.md) Une modification de sortie ramenée à son état d'avant pendant l'envoi du `RIDE_UPDATED` est annoncée — 2026-12-22
 - [x] [`NOTIF-10`](ledger/NOTIF/NOTIF-10.md) Une modification de sortie faite pendant l'envoi du `RIDE_UPDATED` précédent est de nouveau annoncée — 2026-10-11
 - [x] [`NOTIF-9`](ledger/NOTIF/NOTIF-9.md) Notifications — livrées, en production depuis le 21 septembre 2026 — 2026-09-21
 - [x] [`NOTIF-4`](ledger/NOTIF/NOTIF-4.md) Le canal e-mail des notifications n'a pas de test e2e — 2026-11-29

@@ -69,24 +69,48 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
   }
 
   /**
-   * Locks, for the caller's transaction, the PENDING event holding {@code dedupKey}. Returns
-   * whether there was one.
+   * Locks, for the caller's transaction, the event holding {@code dedupKey} that is not finished
+   * yet: waiting, or claimed but not fanned out. Returns whether there was one.
    *
-   * <p>For an event that coalesces while pending: an edit that folds into a waiting row holds it
-   * until it commits, so the dispatcher ({@code skip locked}) cannot claim it and read the subject
-   * before the edit is visible. No PENDING row means the key was given back by a claim in between
-   * — the caller inserts again. See docs/LEDGER_*.md NOTIF-10.
+   * <p>For an event that coalesces: an edit that folds into such a row holds it until it commits,
+   * so the dispatcher can neither claim it ({@code skip locked}) nor read the subject ({@link
+   * #lockClaimed}) before the edit is visible. While the fan-out runs, this waits for it; the key
+   * has then been given back, no row matches any more, and the caller inserts again. See
+   * docs/LEDGER_*.md NOTIF-10 and NOTIF-11.
+   *
+   * <p>The lock is that of an update: the event starts its attempts over, so an edit does not
+   * inherit the failures of the one it folds into and go unannounced with it.
    */
-  public boolean lockPending(String dedupKey) {
+  public boolean foldIntoUnfinished(String dedupKey) {
+    return getEntityManager()
+            .createNativeStatement(
+                """
+                update notification_events set attempts = 0
+                where dedup_key = :dedupKey and status in ('PENDING', 'PROCESSING')
+                """)
+            .setParameter("dedupKey", dedupKey)
+            .execute()
+        > 0;
+  }
+
+  /**
+   * Locks a claimed event for its fan-out or its requeue, waiting for any edit that folded into it to commit.
+   * Returns false when it is no longer PROCESSING: another dispatcher finished it.
+   *
+   * <p>To be called before anything about the subject is read: from here to the fan-out's commit no
+   * edit can fold, so what is read is the last state this event stands for (docs/LEDGER_*.md
+   * NOTIF-11).
+   */
+  public boolean lockClaimed(Long id) {
     return !getEntityManager()
         .createNativeQuery(
             """
             select id from notification_events
-            where dedup_key = :dedupKey and status = 'PENDING'
+            where id = :id and status = 'PROCESSING'
             for update
             """,
             Long.class)
-        .setParameter("dedupKey", dedupKey)
+        .setParameter("id", id)
         .getResultList()
         .isEmpty();
   }
