@@ -19,7 +19,14 @@ A file is at most 10 MB.
 
 ![A track being drawn on the map, with its distance and elevation gain](add-route-draw)
 
-**Reverse direction** runs the route the other way and **Out and back** comes back to the start along the same roads, from the same place. With the Pédalons routing engine (bicycle profiles) the reversed route is fitted to the road network: a way round is added where a one-way street requires it. Drawn on the map, with a summary, until your next edit, are the ways round that were added and the stretches left on foot, the wrong way or off the known roads: the engine could not make the latter legal, so review them. Your straight lines are kept, and one calculation counts towards the daily limit. Without that engine, or if the calculation fails, the route follows the same roads and one-way streets are not checked: a message says so, so review the route.
+To ride the other way, **Reverse direction** turns the route around. **Out and back** keeps the way out and adds the way back along the same roads. With a bicycle profile, the part turned around avoids one-way streets while staying as close as possible to your route; your straight lines are kept. A summary points out what is worth a second look, also drawn on the map until your next edit:
+
+- a detour, added to respect a one-way street;
+- a stretch on foot: a short one-way street kept, because avoiding it would be too long a way round;
+- a wrong-way stretch, longer, that no road can avoid;
+- a stretch off the known roads, kept as you drew it.
+
+If the message says that one-way streets are not checked, the route has only been turned around: review it before riding.
 
 ## Replace a track
 

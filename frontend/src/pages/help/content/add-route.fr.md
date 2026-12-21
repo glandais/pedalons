@@ -19,7 +19,14 @@ Un fichier pèse 10 Mo au plus.
 
 ![Un tracé en cours sur la carte, avec sa distance et son dénivelé](add-route-draw)
 
-**Inverser le sens** fait rouler le tracé dans l'autre sens et **Aller-retour** revient au départ par les mêmes routes, au même endroit. Avec le moteur de routes Pédalons (profils vélo), le tracé inversé est recalé sur le réseau : un contournement est ajouté là où un sens unique l'impose. Sont dessinés sur la carte, avec un résumé, jusqu'à votre prochaine modification, les contournements ajoutés et les passages restés à pied, à contresens ou hors des routes connues : le moteur n'a pas pu rendre ces derniers légaux, relisez-les. Vos lignes droites sont gardées, et un seul calcul compte pour la limite du jour. Sans ce moteur, ou si le calcul échoue, le tracé reprend les mêmes routes et les sens uniques ne sont pas vérifiés : un message vous le dit, relisez le tracé.
+Pour repartir dans l'autre sens, **Inverser le sens** retourne le tracé. **Aller-retour** garde l'aller et ajoute le retour par les mêmes routes. Avec un profil vélo, la partie retournée évite les sens interdits en restant au plus près de votre tracé ; vos lignes droites sont gardées. Un résumé signale ce qui mérite d'être relu, dessiné aussi sur la carte jusqu'à votre prochaine modification :
+
+- un détour, ajouté pour respecter un sens unique ;
+- un passage à pied : un court sens interdit gardé, parce que l'éviter ferait un trop grand tour ;
+- un passage à contresens, plus long, qu'aucune route ne permet d'éviter ;
+- un passage hors des routes connues, gardé tel que vous l'aviez tracé.
+
+Si le message indique que les sens uniques ne sont pas vérifiés, le tracé a seulement été retourné : relisez-le avant de rouler.
 
 ## Remplacer un tracé
 
