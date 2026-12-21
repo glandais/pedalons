@@ -69,6 +69,13 @@ describe('multiTrackStroke', () => {
     expect(multiTrackStroke(light, n + 2)).toEqual({ color: light.multiTrack[2], dashed: true })
     expect(multiTrackStroke(dark, n + 1).dashed).toBe(true)
   })
+
+  it('alternates plain and dashed loops', () => {
+    expect(multiTrackStroke(light, 2 * n - 1).dashed).toBe(true)
+    expect(multiTrackStroke(light, 2 * n)).toEqual({ color: light.multiTrack[0], dashed: false })
+    expect(multiTrackStroke(light, 3 * n - 1).dashed).toBe(false)
+    expect(multiTrackStroke(light, 3 * n)).toEqual({ color: light.multiTrack[0], dashed: true })
+  })
 })
 
 describe('generated palette', () => {

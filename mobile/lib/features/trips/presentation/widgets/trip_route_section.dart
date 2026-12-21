@@ -47,9 +47,7 @@ import 'trip_map.dart';
 /// * **une étape sans parcours** : la carte, toutes les étapes en bleu
 ///   neutre, et rien d'autre — ni interrupteur, ni profil (§7, point 4).
 ///
-/// Rien n'est rendu pour un voyage sans étape tracée ([TripMap.shows]). La
-/// section n'appelle jamais `TripTracksController.ensure` : c'est la page qui
-/// demande le parcours d'une étape au-delà du plafond.
+/// Rien n'est rendu pour un voyage sans étape tracée ([TripMap.shows]).
 class TripRouteSection extends ConsumerStatefulWidget {
   const TripRouteSection({
     super.key,

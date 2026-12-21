@@ -44,11 +44,7 @@ import 'trip_fixtures.dart';
 /// Des géométries données d'avance, à la place du chargement par lots.
 class _FixedTracks extends TripTracksController {
   _FixedTracks(super.ref, super.key, Map<String, RouteDetailDto> geometries) {
-    state = TripTracksState(
-      geometries: geometries,
-      requested: geometries.length,
-      total: geometries.length,
-    );
+    state = TripTracksState(geometries: geometries, total: geometries.length);
   }
 }
 

@@ -6,7 +6,7 @@ import '../../routes/domain/route_climbs.dart';
 ///
 /// Le dénivelé est la somme des `elevationGain` **des montées**, pas le D+ des
 /// étapes. Les étapes sans parcours, ou dont la géométrie n'est pas chargée
-/// (au-delà de `kTripTrackStageCap`, signalé ailleurs), sont exclues ; deux
+/// (en cours ou en échec, signalé ailleurs), sont exclues ; deux
 /// étapes sur un même parcours comptent chacune ses montées : chaque étape se
 /// roule.
 ({int climbs, int named, double gain}) tripClimbSummary(

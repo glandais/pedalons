@@ -114,10 +114,11 @@ extension MapPaletteLookup on MapPalette {
       grade == null ? slopeNeutral : difficultyColor(grade);
 
   /// Le trait du n-ième tracé d'une carte qui en porte plusieurs : les
-  /// couleurs de la palette dans l'ordre, puis les mêmes en tireté.
+  /// couleurs de la palette dans l'ordre, puis les mêmes en tireté, puis de
+  /// nouveau en plein : un tour sur deux est tireté.
   ({Color color, bool dashed}) multiTrackStroke(int index) {
     final int i = math.max(index, 0);
     final int n = multiTrack.length;
-    return (color: multiTrack[i % n], dashed: i >= n);
+    return (color: multiTrack[i % n], dashed: (i ~/ n).isOdd);
   }
 }

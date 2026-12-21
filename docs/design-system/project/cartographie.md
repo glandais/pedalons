@@ -35,7 +35,7 @@ translucide.
   sans vent connu prend `slope-neutral`, jamais du gris. Toujours une légende en mots
   (« Dos 32 km · Travers 18 km · Face 40 km »).
 - **Plusieurs parcours** : `route-palette-1` à `route-palette-7`, dans l'ordre ; **au-delà de 7, on
-  reboucle en tiretés**. La pastille d'une fiche (barre de couleur) reprend le tracé de la carte, liseré
+  reboucle, un tour sur deux en tiretés**. La pastille d'une fiche (barre de couleur) reprend le tracé de la carte, liseré
   et tireté compris.
 - **Qui prend quel ton** : la carte et ses échantillons (pastille, panneau « Légende ») suivent le
   **fond** ; le profil altimétrique, l'échelle qui le surmonte et la répartition du revêtement suivent

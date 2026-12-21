@@ -104,7 +104,8 @@ tones:
       climbSelected: '#e64980' # la montée ouverte
     sets:
       # Une couleur par parcours (étapes, groupes, propositions), dans cet ordre : les premiers sont
-      # les plus éloignés entre eux. Au-delà de 7, on reboucle en tireté (`stroke.trackMuted.dash`).
+      # les plus éloignés entre eux. Au-delà de 7, on reboucle : un tour sur deux en
+      # tireté (`stroke.trackMuted.dash`) — 8 à 14 tiretés, 15 à 21 pleins.
       # Choisies par recherche exhaustive dans les nuances Mantine 6–9 : écart minimal 21 (ΔE00) entre
       # deux couleurs, 8 pour un daltonien.
       multiTrack: ['#3b5bdb', '#f76707', '#087f5b', '#e64980', '#212529', '#1098ad', '#c92a2a']

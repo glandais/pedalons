@@ -407,8 +407,8 @@ revêtement (`WEB-285`) ; `trackGhost` est réservé à la ligne fantôme d'un g
 **Plusieurs parcours** (`multiTrack`, dans cet ordre) : 7 couleurs choisies par recherche exhaustive dans
 les nuances Mantine (écart minimal 21 en ΔE00 en clair, 23 en sombre ; 8 et 9 pour un daltonien).
 Clair : `#3b5bdb`, `#f76707`, `#087f5b`, `#e64980`, `#212529`, `#1098ad`, `#c92a2a`. Sombre : `#ffd43b`,
-`#5c7cfa`, `#ff6b6b`, `#8ce99a`, `#ffffff`, `#e599f7`, `#ff922b`. **Au-delà de 7, on reboucle en
-tiretés** (le trait de `trackMuted`, à la largeur du rôle), sur la carte comme sur la barre ou la pastille
+`#5c7cfa`, `#ff6b6b`, `#8ce99a`, `#ffffff`, `#e599f7`, `#ff922b`. **Au-delà de 7, on reboucle, un
+tour sur deux en tiretés** (8 à 14 tiretés, 15 à 21 pleins ; le trait de `trackMuted`, à la largeur du rôle), sur la carte comme sur la barre ou la pastille
 de la fiche. Le 8e parcours d'une carte en mode « Météo » ou « Difficulté » reste plein : la couleur y dit le mode.
 
 **Carte de chaleur d'une équipe** (`heat`, web seulement, `API-216`) : la couleur **et la largeur** disent

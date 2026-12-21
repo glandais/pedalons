@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1052 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
+Index des **1054 entrées livrées**, et des 44 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-287`](ledger/MOB/MOB-287.md) Carte d'un voyage dans l'app : toutes les étapes, sans plafond — 2026-12-21
 - [x] [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé — en partie, le reste est ouvert
 - [x] [`MOB-284`](ledger/MOB/MOB-284.md) Le rôle « mono » de l'app ne s'affiche jamais en chasse fixe sous un texte en Inter — 2026-12-20
 - [x] [`MOB-283`](ledger/MOB/MOB-283.md) Markdown de l'app : code sans chasse fixe, corps de tableau en gras — 2026-12-19
@@ -995,6 +996,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## BRAND — Charte
 
+- [x] [`BRAND-14`](ledger/BRAND/BRAND-14.md) Plusieurs tracés : un tour de palette sur deux en tiretés — 2026-12-21
 - [x] [`BRAND-13`](ledger/BRAND/BRAND-13.md) Calendrier : une étape de la couleur du voyage — 2026-12-18
 - [x] [`BRAND-12`](ledger/BRAND/BRAND-12.md) Palette des tracés par ton de fond de carte, liseré et ombrage sous les routes — 2026-12-11
 - [x] [`BRAND-11`](ledger/BRAND/BRAND-11.md) Un design system Pédalons pour /design — en partie, le reste est ouvert

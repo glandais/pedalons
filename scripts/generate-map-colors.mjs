@@ -408,7 +408,7 @@ function generateDart({ tones, stroke, mass, dartIds }) {
   out.push('  final Color arrowRim;')
   for (const r of ROLES) out.push(`  final Color ${r};`)
   out.push('')
-  out.push('  /// Une couleur par parcours ; au-delà, on reboucle en tireté.')
+  out.push('  /// Une couleur par parcours ; au-delà, on reboucle, un tour sur deux en tireté.')
   out.push('  final List<Color> multiTrack;')
   out.push('  final Color slopeNeutral;')
   out.push('')

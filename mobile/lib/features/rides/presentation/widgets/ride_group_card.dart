@@ -99,8 +99,8 @@ class RideGroupCard extends StatelessWidget {
   /// `null` sans parcours : pas de trait (ledger `MOB-268`).
   final Color? trackColor;
 
-  /// La couleur reboucle au-delà de la septième : la barre passe en tireté,
-  /// comme le tracé sur la carte.
+  /// Un tour de palette sur deux : la barre passe en tireté, comme le tracé
+  /// sur la carte.
   final bool trackDashed;
 
   /// Le groupe attend son parcours : « Parcours à venir » prend la place de

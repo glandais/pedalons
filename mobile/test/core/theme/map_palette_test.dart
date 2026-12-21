@@ -85,6 +85,20 @@ void main() {
       expect(light.multiTrackStroke(n + 2).color, light.multiTrack[2]);
       expect(dark.multiTrack.length, n);
     });
+
+    test('alterne un tour plein et un tour tireté', () {
+      final int n = light.multiTrack.length;
+      expect(light.multiTrackStroke(2 * n - 1).dashed, isTrue);
+      expect(light.multiTrackStroke(2 * n), (
+        color: light.multiTrack[0],
+        dashed: false,
+      ));
+      expect(light.multiTrackStroke(3 * n - 1).dashed, isFalse);
+      expect(light.multiTrackStroke(3 * n), (
+        color: light.multiTrack[0],
+        dashed: true,
+      ));
+    });
   });
 
   group('palette générée', () {

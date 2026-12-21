@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/features/changes/change_signals.dart';
@@ -16,14 +17,21 @@ import 'trip_fixtures.dart';
 /// Un seul appel `getRoutesBulk` couvre toutes les étapes voulues, au lieu
 /// d'un `getRoute` par étape : ce qui se vérifie ici, c'est que **un seul**
 /// appel part (pas un par étape), que le nombre d'étapes chargées reste
-/// **plafonné à douze** avec le dépassement visible dans l'état, que deux
+/// **sans plafond** (toutes les étapes, par tranches de 15 au plus), que deux
 /// étapes qui partagent un parcours ne demandent **qu'un** slug, et qu'un
 /// parcours absent de la réponse (silencieusement omis par le lot, comme le
 /// ferait un slug inconnu ou illisible) est retenu dans `failed`, pas perdu.
 class _CountingRouteRepository implements RouteRepository {
-  _CountingRouteRepository({this.failFor = const <String>{}});
+  _CountingRouteRepository({
+    this.failFor = const <String>{},
+    this.throwFor = const <String>{},
+  });
 
   final Set<String> failFor;
+
+  /// Un appel dont les slugs en contiennent un est **en erreur** (réseau),
+  /// contrairement à [failFor], qui n'omet que ce slug de la réponse.
+  final Set<String> throwFor;
 
   /// Un élément par appel `getRoutesBulk`, avec les slugs demandés dans
   /// l'ordre envoyé.
@@ -41,6 +49,7 @@ class _CountingRouteRepository implements RouteRepository {
   }) async {
     bulkCalls.add(slugs);
     if (gate != null) await gate!.future;
+    if (slugs.any(throwFor.contains)) throw StateError('réseau');
     // Un slug de `failFor` est **absent** de la réponse — c'est ainsi que le
     // lot traite un slug inconnu ou illisible côté serveur : jamais une
     // erreur pour tout le lot.
@@ -73,7 +82,12 @@ class _CountingRouteRepository implements RouteRepository {
               waypoints: const <WaypointDto>[],
             ),
       ],
-      extent: null,
+      extent: BoundsDto(
+        minLon: 5,
+        minLat: 44,
+        maxLon: 5 + slugs.length.toDouble(),
+        maxLat: 45,
+      ),
     );
   }
 
@@ -99,10 +113,12 @@ void main() {
   Future<(ProviderContainer, _CountingRouteRepository)> boot(
     TripDto trip, {
     Set<String> failFor = const <String>{},
+    Set<String> throwFor = const <String>{},
     bool hold = false,
   }) async {
     final _CountingRouteRepository repo = _CountingRouteRepository(
       failFor: failFor,
+      throwFor: throwFor,
     );
     // La porte se pose **avant** que le contrôleur ne démarre : le chargement
     // part dès que le détail arrive, donc au milieu de ce `boot`.
@@ -144,33 +160,115 @@ void main() {
     expect(repo.bulkCalls.length, 1, reason: 'toujours un seul appel');
   });
 
-  test('au-delà de douze étapes, le plafond est chargé et signalé', () async {
+  test('18 étapes : toutes chargées, en deux tranches d\'au plus 15', () async {
     final (ProviderContainer container, _CountingRouteRepository repo) =
         await boot(_tripWithStages(18));
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
     final TripTracksState state = container.read(tripTracksProvider(key));
     expect(state.total, 18);
-    expect(state.requested, kTripTrackStageCap);
-    expect(state.truncated, isTrue, reason: 'jamais silencieux');
-    expect(repo.bulkCalls.single.length, kTripTrackStageCap);
+    expect(state.geometries, hasLength(18));
+    expect(state.failed, isEmpty);
+    expect(state.isLoading, isFalse);
+    expect(repo.bulkCalls.map((List<String> c) => c.length), <int>[15, 3]);
+    expect(
+      <String>[for (final List<String> c in repo.bulkCalls) ...c],
+      <String>[for (int i = 1; i <= 18; i++) 'etape-$i'],
+    );
   });
 
-  test('le plafond se dit en étapes, pas en parcours (MOB-275)', () {
-    // Treize parcours, le premier roulé deux fois, et une étape sans parcours.
-    final TripDto trip = fixtureTrip(
-      stages: <TripStageDto>[
-        for (int i = 1; i <= 14; i++)
-          fixtureStage(
-            index: i,
-            route: fixtureStageRoute(slug: 'etape-${i == 2 ? 1 : i}'),
-          ),
-        fixtureStage(index: 15),
-      ],
-    );
-    expect(tracedStageCount(trip, kTripTrackStageCap), 13);
-    expect(tracedStageCount(trip), 14);
+  test('15 étapes ou moins : exactement un appel, dans l\'ordre', () async {
+    final (ProviderContainer container, _CountingRouteRepository repo) =
+        await boot(_tripWithStages(15));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(repo.bulkCalls, hasLength(1));
+    expect(repo.bulkCalls.single, <String>[
+      for (int i = 1; i <= 15; i++) 'etape-$i',
+    ]);
+    expect(container.read(tripTracksProvider(key)).geometries, hasLength(15));
   });
+
+  test('l\'état n\'est écrit qu\'une fois, toutes tranches réglées, avec '
+      'l\'union des emprises', () async {
+    final (ProviderContainer container, _CountingRouteRepository repo) =
+        await boot(_tripWithStages(40), hold: true);
+    final List<TripTracksState> states = <TripTracksState>[];
+    container.listen(
+      tripTracksProvider(key),
+      (_, TripTracksState next) => states.add(next),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(repo.bulkCalls.map((List<String> c) => c.length), <int>[15, 15, 10]);
+
+    repo.gate!.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(states, hasLength(1), reason: 'un seul cadrage de la carte');
+    final TripTracksState state = states.single;
+    expect(state.geometries, hasLength(40));
+    expect(state.extent?.maxLon, 20, reason: 'union : la plus large (15)');
+    expect(state.extent?.minLon, 5);
+  });
+
+  test('une tranche en échec ne perd que ses slugs, le retry ne les '
+      'redemande qu\'eux', () async {
+    final (ProviderContainer container, _CountingRouteRepository repo) =
+        await boot(_tripWithStages(40), throwFor: <String>{'etape-20'});
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    // La deuxième tranche (étapes 16 à 30) échoue ; les deux autres restent.
+    final TripTracksState state = container.read(tripTracksProvider(key));
+    expect(state.failed, <String>{for (int i = 16; i <= 30; i++) 'etape-$i'});
+    expect(state.geometries, hasLength(25));
+    expect(state.geometries.containsKey('etape-1'), isTrue);
+    expect(state.geometries.containsKey('etape-40'), isTrue);
+    expect(state.isLoading, isFalse);
+    expect(state.extent, isNotNull);
+
+    repo.bulkCalls.clear();
+    container.read(tripTracksProvider(key).notifier).retryFailed();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(repo.bulkCalls, hasLength(1));
+    expect(repo.bulkCalls.single.toSet(), state.failed);
+    expect(
+      container.read(tripTracksProvider(key)).failed,
+      state.failed,
+      reason: 'le dépôt échoue encore : ses slugs restent signalés',
+    );
+  });
+
+  test(
+    'une étape ajoutée au voyage se charge, sans recharger les autres',
+    () async {
+      final StateProvider<TripDto> current = StateProvider<TripDto>(
+        (Ref ref) => _tripWithStages(3),
+      );
+      final _CountingRouteRepository repo = _CountingRouteRepository();
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          routeRepositoryProvider.overrideWithValue(repo),
+          tripDetailProvider(key)
+              .overrideWith((Ref ref) async => ref.watch(current)),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(tripTracksProvider(key), (_, _) {});
+      await container.read(tripDetailProvider(key).future);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(repo.bulkCalls, hasLength(1));
+
+      container.read(current.notifier).state = _tripWithStages(20);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(
+        <String>[for (final List<String> c in repo.bulkCalls.skip(1)) ...c],
+        <String>[for (int i = 4; i <= 20; i++) 'etape-$i'],
+      );
+      expect(container.read(tripTracksProvider(key)).geometries, hasLength(20));
+    },
+  );
 
   test('deux étapes sur le même parcours ne demandent qu\'un slug', () async {
     final RouteDto shared = fixtureStageRoute(slug: 'aller-retour');

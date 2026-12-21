@@ -41,7 +41,7 @@ const round5 = (n: number) => Math.round(n * ROUND) / ROUND
 
 /**
  * The map of the generator: the start and the end (placed by a click), and up to three candidate
- * lines in the multi-route palette (`multiTrack`, dashed past the seventh). The selected one is thicker and carries direction chevrons,
+ * lines in the multi-route palette (`multiTrack`, dashed one loop out of two). The selected one is thicker and carries direction chevrons,
  * because which way a loop runs matters. Ledger `WEB-179`.
  */
 export function RouteGeneratorMap({

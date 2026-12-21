@@ -1475,7 +1475,6 @@
     "joining": "Joining…",
     "leaving": "Leaving...",
     "participationFailedTitle": "Could not update your participation",
-    "partialTrack": "Partial track: {shown} of {total} stages are shown.",
     "missingTracks": {
       "one": "{} track could not be loaded.",
       "other": "{} tracks could not be loaded."

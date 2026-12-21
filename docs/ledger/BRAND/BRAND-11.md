@@ -19,6 +19,6 @@ verified: 2026-12-20
 Le marquer « Set as default » dans claude.ai (page Artifacts, menu Claude Design, « View design systems ») ; puis lancer un `/design` simple (une carte de sortie) et voir s'il prend la charte.
 
 Republier l'artefact depuis `docs/design-system/` : `tokens.json` y porte la pile de police servie depuis `WEB-170`
-(`Inter, system-ui, sans-serif`), l'artefact garde l'ancienne.
+(`Inter, system-ui, sans-serif`), l'artefact garde l'ancienne ; et la règle des tiretés de `route-palette-*` y a changé (`BRAND-14`).
 
 Relu le 2026-12-20 : `docs/design-system/` a bougé depuis (dernier commit `3086ef8ac`, couche « Cols et montées », WEB-339) sans republication constatée ; `frontend/src/lib/theme.ts` porte toujours la pile `Inter, system-ui, sans-serif` (WEB-170). L'artefact en ligne n'a pas été relu, et le réglage « Set as default » ne se constate pas depuis le dépôt. Reste à faire inchangé.

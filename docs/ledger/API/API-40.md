@@ -29,6 +29,6 @@ voulaient que les métadonnées.
 
 Côté mobile, la carte de masse ne paie plus ce coût : depuis le passage aux tuiles `.mvt` (API
 2.3.0, `API-1`), elle ne charge plus aucune fiche de géométrie. Seuls les écrans de détail (parcours,
-voyage plafonné à 12 étapes par `kTripTrackStageCap`) lisent la géométrie complète.
+voyage) lisent la géométrie complète.
 
 Ce qui reste ouvert (`MAX_BULK_SLUGS` comme seul garde-fou) est `API-27`.

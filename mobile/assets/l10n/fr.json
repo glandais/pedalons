@@ -1475,7 +1475,6 @@
     "joining": "Inscription…",
     "leaving": "Désinscription...",
     "participationFailedTitle": "Participation impossible",
-    "partialTrack": "Tracé partiel : {shown} étapes sur {total} sont affichées.",
     "missingTracks": {
       "one": "{} tracé n'a pas pu être chargé.",
       "other": "{} tracés n'ont pas pu être chargés."

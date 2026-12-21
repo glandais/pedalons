@@ -577,10 +577,8 @@ void main() {
       expect(map(tester).fitBox, _extentBox);
     });
 
-    testWidgets('la 13e étape : rien avant la demande de la page, puis son '
-        'parcours en un appel, sa carte cadrée sur lui et son profil', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('la 13e étape : son parcours est déjà chargé avec les autres, '
+        'sa carte cadrée sur lui et son profil', (WidgetTester tester) async {
       final Map<String, RouteDetailDto> served = <String, RouteDetailDto>{
         for (int i = 1; i <= 14; i++)
           'etape-$i': fixtureRouteDetail(
@@ -606,27 +604,19 @@ void main() {
         focus: ValueNotifier<TripStageDto?>(_stage(trip, 13)),
       );
 
-      // Hors du lot, et la section ne demande rien d'elle-même.
+      // Un seul appel pour les quatorze étapes, la 13e comprise.
       expect(repo.calls, hasLength(1));
-      expect(repo.calls.single, isNot(contains('etape-13')));
-      expect(ids(tester), isEmpty);
-      expect(map(tester).fitBox, _extentBox);
-      expect(find.byKey(keys.routeDetail.elevationProfile), findsNothing);
-
-      container.read(tripTracksProvider(_key).notifier).ensure('etape-13');
-      await settle(tester);
-
-      expect(repo.calls.last, <String>['etape-13']);
+      expect(repo.calls.single, hasLength(14));
+      expect(repo.calls.single, contains('etape-13'));
       expect(ids(tester), <String>['s13']);
       expect(
         map(tester).fitBox,
         PdlMapBox.ofTracks(<PdlMapTrack>[track(tester, 's13')]),
       );
       expect(find.byKey(keys.routeDetail.elevationProfile), findsOneWidget);
-      // « Tous » garde son plafond.
       final TripTracksState state = container.read(tripTracksProvider(_key));
-      expect(state.geometries.containsKey('etape-13'), isFalse);
-      expect(state.truncated, isTrue);
+      expect(state.geometries, hasLength(14));
+      expect(state.total, 14);
     });
   });
 

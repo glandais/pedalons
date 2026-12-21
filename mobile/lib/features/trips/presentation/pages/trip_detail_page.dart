@@ -59,7 +59,6 @@ import '../widgets/trip_thread_links.dart';
 import '../../domain/trip_layer_stage.dart';
 import '../../domain/trip_stage_route.dart';
 import '../../providers/trip_route_geometry_provider.dart';
-import '../../providers/trip_tracks_provider.dart';
 import '../../../rides/domain/ride_weather_map.dart';
 import '../../../rides/presentation/widgets/weather_map_layer.dart';
 import '../../../routes/domain/route_climbs.dart';
@@ -299,16 +298,13 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
         _unknownStage = true;
       }
     }
-    // Après le cadre : Riverpod lève quand on écrit pendant un build. La vue
-    // d'arrivée est un des endroits où une vue s'installe — un lien vers la
-    // 13e étape n'a pas d'autre occasion de charger son parcours.
+    // Après le cadre : Riverpod lève quand on écrit pendant un build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final String? view = _view;
       if (view != null) {
         ref.read(selectedStageProvider(tripKey).notifier).state = view;
       }
-      _ensureShownStage();
     });
   }
 
@@ -317,12 +313,6 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     super.didUpdateWidget(old);
     // Un autre `?montee=N` sur la même page (un lien rouvert) ouvre sa feuille.
     if (old.initialClimb != widget.initialClimb) _initialClimbOpened = false;
-    // Le voyage relu : le parcours de l'étape montrée a pu changer.
-    if (!identical(old.trip, widget.trip)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _ensureShownStage();
-      });
-    }
   }
 
   @override
@@ -349,22 +339,6 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
       tripSlug: tripKey.tripSlug,
       routeSlug: slug,
     );
-  }
-
-  /// Demande le parcours de l'étape montrée au contrôleur des tracés — sur
-  /// « Tous », celui de l'étape qu'ouvrent Pente et Revêtement
-  /// ([tripLayerStage]), dont la carte doit savoir s'il a un revêtement : sans
-  /// effet pour une étape sans parcours, ou pour un parcours du lot, déjà
-  /// demandé ou déjà chargé (`TripTracksController.ensure`). « Tous » ne lit
-  /// pas ce qui est chargé à la demande : son plafond tient. La géométrie ne
-  /// s'écrit nulle part ailleurs : chaque endroit où une vue s'installe passe
-  /// par ici.
-  void _ensureShownStage() {
-    final TripStageDto? stage =
-        _shownStage ?? (_hasBar ? tripLayerStage(trip, now: now) : null);
-    final String? slug = stage?.route?.slug;
-    if (slug == null) return;
-    ref.read(tripTracksProvider(tripKey).notifier).ensure(slug);
   }
 
   RouteCursorController _cursorFor(RouteDetailDto route) {
@@ -424,7 +398,6 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     if (id != null) {
       ref.read(selectedStageProvider(tripKey).notifier).state = id;
     }
-    _ensureShownStage();
   }
 
   /// Un calque d'un parcours (Pente, Revêtement) choisi sous la carte de
@@ -559,7 +532,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
 
   /// La cible du « GPS » de la barre : sur la vue d'une étape, son parcours,
   /// pour toute personne qui lit (docs/LEDGER_*.md MOB-184, `WEB-203` au
-  /// site), lu dans le lot du voyage — ou chargé à la demande — sans appel de
+  /// site), lu dans les tracés du voyage, sans appel de
   /// plus ; sur « Tous », le parcours propre d'un voyage sans étapes.
   GpsExportTarget? _gpsTarget(RouteDetailDto? stageRoute) {
     if (_shownStage != null) {

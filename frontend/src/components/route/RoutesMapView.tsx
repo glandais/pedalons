@@ -79,7 +79,7 @@ interface RouteData {
   itemId: string
   itemName: string
   color: string
-  /** A colour of `multiTrack` looped past the seventh: the trace and its samples are dashed. */
+  /** A loop of `multiTrack` out of two (the 8th to the 14th…): the trace and its samples are dashed. */
   dashed: boolean
   route: RouteDetailDto
   trackPoints: number[][]

@@ -37,11 +37,10 @@ class _Slot {
 }
 
 /// La géométrie du parcours d'une étape, **lue dans `tripTracksProvider`**,
-/// sans appel à elle (ledger `MOB-261`) : celle du lot, ou celle qu'une page a
-/// demandée par `TripTracksController.ensure` au-delà du plafond.
+/// sans appel à elle (ledger `MOB-261`). Toutes les étapes du voyage y sont.
 ///
-/// **N'écrit rien** : un parcours ni dans le lot ni demandé reste en
-/// chargement jusqu'à ce que la page appelle `ensure`. C'est la source de
+/// **N'écrit rien** : un parcours pas encore arrivé reste en chargement.
+/// C'est la source de
 /// `shownRouteProvider(TripRouteKey)`, donc du profil, des barres et des
 /// montées d'une étape.
 final tripRouteGeometryProvider = Provider.autoDispose
@@ -54,10 +53,8 @@ final tripRouteGeometryProvider = Provider.autoDispose
           TripKey(teamSlug: key.teamSlug, tripSlug: key.tripSlug),
         ).select(
           (TripTracksState s) => _Slot(
-            s.geometryOf(key.routeSlug),
-            failed:
-                s.failed.contains(key.routeSlug) ||
-                s.onDemandFailed.contains(key.routeSlug),
+            s.geometries[key.routeSlug],
+            failed: s.failed.contains(key.routeSlug),
           ),
         ),
       );

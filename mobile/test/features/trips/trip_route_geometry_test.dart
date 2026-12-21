@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,15 +20,12 @@ import '../routes/route_fixtures.dart';
 import 'trip_fixtures.dart';
 
 /// `MOB-261`, lot 1 — la géométrie d'une étape se lit par [TripRouteKey], dans
-/// le lot de son voyage, et une étape au-delà du plafond se charge **à la
-/// demande** sans que « Tous » ne la voie.
+/// les tracés de son voyage : **toutes** les étapes y sont, sans plafond.
 ///
-/// Ce qui se vérifie : un slug du lot ne coûte aucun appel de plus ; la 13e
-/// étape coûte un appel d'un seul slug ; le plafond de « Tous » (`requested`,
-/// `total`, `extent`, `truncated`, `isLoading`, le profil, les montées) ne
-/// bouge pas ; le canal de changements relit une géométrie à la demande ; un
-/// échec se reprend par « Réessayer » ; et `shownRouteProvider` ne fait jamais
-/// de `getRouteDetail`.
+/// Ce qui se vérifie : un slug du voyage ne coûte aucun appel de plus, même la
+/// 13e étape ; le canal de changements relit une géométrie ; un échec se
+/// reprend par « Réessayer » ; et `shownRouteProvider` ne fait jamais de
+/// `getRouteDetail`.
 class _Repository implements RouteRepository {
   /// Les slugs **absents** de la réponse, comme le lot le fait pour un slug
   /// inconnu ou illisible. Modifiable, pour qu'un « Réessayer » réussisse.
@@ -56,8 +51,8 @@ class _Repository implements RouteRepository {
         for (final String slug in slugs)
           if (!failFor.contains(slug)) _route(slug),
       ],
-      // Une emprise par lot, qui s'étend avec l'indice des étapes : celle de la
-      // 13e étape, si elle entrait dans l'union, élargirait le cadrage.
+      // Une emprise par appel, qui s'étend avec l'indice des étapes : celle de la
+      // dernière étape élargit le cadrage.
       extent: indexes.isEmpty
           ? null
           : BoundsDto(
@@ -133,7 +128,7 @@ void main() {
   late _Repository repo;
 
   /// Un conteneur dont le voyage a [count] étapes, avec [tripTracksProvider]
-  /// et [tripElevationProvider] tenus en vie ; le lot a fini de charger.
+  /// et [tripElevationProvider] tenus en vie ; les tracés ont fini de charger.
   Future<ProviderContainer> boot(int count) async {
     repo = _Repository();
     final ProviderContainer container = ProviderContainer(
@@ -161,7 +156,7 @@ void main() {
     return sub.read();
   }
 
-  test('un slug du lot se lit sans appel de plus', () async {
+  test('un slug du voyage se lit sans appel de plus', () async {
     final ProviderContainer container = await boot(3);
     expect(repo.bulkCalls, hasLength(1));
 
@@ -176,129 +171,40 @@ void main() {
         container.read(tripTracksProvider(_key)).geometries['etape-2'],
       ),
       isTrue,
-      reason: 'le DTO du lot, pas une copie',
-    );
-
-    container.read(tripTracksProvider(_key).notifier).ensure('etape-2');
-    await _settle();
-    expect(
-      repo.bulkCalls,
-      hasLength(1),
-      reason: 'ensure sans effet sur le lot',
-    );
-    expect(container.read(tripTracksProvider(_key)).onDemand, isEmpty);
-  });
-
-  test('la 13e étape coûte un appel d\'un slug, et « Tous » garde son '
-      'plafond', () async {
-    final ProviderContainer container = await boot(14);
-    expect(repo.bulkCalls.single, hasLength(kTripTrackStageCap));
-
-    final TripTracksState before = container.read(tripTracksProvider(_key));
-    final TripElevation? elevationBefore = container
-        .read(tripElevationProvider(_key))
-        .value;
-    final TripDto trip = _trip(14);
-    final ({int climbs, int named, double gain}) climbsBefore =
-        tripClimbSummary(trip.orderedStages, before.geometries);
-    expect(before.truncated, isTrue);
-    expect(elevationBefore, isNotNull);
-    expect(climbsBefore.climbs, kTripTrackStageCap);
-
-    // Rien n'est écrit tant que la page n'appelle pas `ensure`.
-    expect(
-      watch(container, tripRouteGeometryProvider(_stage(13))).isLoading,
-      isTrue,
+      reason: 'le DTO du voyage, pas une copie',
     );
     await _settle();
     expect(repo.bulkCalls, hasLength(1));
+  });
 
-    final TripTracksController controller = container.read(
-      tripTracksProvider(_key).notifier,
-    );
-    controller.ensure('etape-13');
-    controller.ensure('etape-13');
-    await _settle();
-    controller.ensure('etape-13');
-    await _settle();
+  test('la 13e étape se lit comme les autres, sans appel de plus', () async {
+    final ProviderContainer container = await boot(14);
+    expect(repo.bulkCalls.single, hasLength(14));
 
-    expect(repo.bulkCalls, hasLength(2), reason: 'un seul appel en tout');
-    expect(repo.bulkCalls.last, <String>['etape-13']);
-
-    final TripTracksState after = container.read(tripTracksProvider(_key));
-    expect(after.onDemand.keys, <String>['etape-13']);
-    expect(after.geometryOf('etape-13')?.slug, 'etape-13');
-    expect(after.geometryOf('etape-1')?.slug, 'etape-1');
-    expect(after.geometries.containsKey('etape-13'), isFalse);
-    expect(after.requested, before.requested);
-    expect(after.total, before.total);
+    final TripTracksState state = container.read(tripTracksProvider(_key));
+    expect(state.total, 14);
+    expect(state.isLoading, isFalse);
+    expect(state.geometries, hasLength(14));
     expect(
-      after.extent,
-      before.extent,
-      reason: 'le cadrage reste celui du lot',
-    );
-    expect(after.truncated, before.truncated);
-    expect(after.isLoading, before.isLoading);
-    expect(
-      tripClimbSummary(trip.orderedStages, after.geometries),
-      climbsBefore,
-    );
-
-    final TripElevation? elevationAfter = container
-        .read(tripElevationProvider(_key))
-        .value;
-    expect(
-      elevationAfter!.stages.map((TripElevationStage s) => s.stageId),
-      elevationBefore!.stages.map((TripElevationStage s) => s.stageId),
-    );
-    expect(elevationAfter.gaps, elevationBefore.gaps);
-    expect(
-      elevationAfter.samples.totalDistance,
-      elevationBefore.samples.totalDistance,
-    );
-
-    expect(
-      container.read(tripRouteGeometryProvider(_stage(13))).value?.slug,
+      watch(container, tripRouteGeometryProvider(_stage(13))).value?.slug,
       'etape-13',
     );
+    expect(
+      tripClimbSummary(_trip(14).orderedStages, state.geometries).climbs,
+      14,
+    );
+    expect(
+      container.read(tripElevationProvider(_key)).value!.stages,
+      hasLength(14),
+    );
+    expect(repo.bulkCalls, hasLength(1));
   });
 
-  test('un ensure reçu avant le voyage attend de savoir si le slug est du '
-      'lot', () async {
-    repo = _Repository();
-    final Completer<TripDto> trip = Completer<TripDto>();
-    final ProviderContainer container = ProviderContainer(
-      overrides: [
-        routeRepositoryProvider.overrideWithValue(repo),
-        tripDetailProvider(_key).overrideWith((Ref ref) => trip.future),
-      ],
-    );
-    addTearDown(container.dispose);
-    container.listen(tripTracksProvider(_key), (_, _) {});
-
-    final TripTracksController controller = container.read(
-      tripTracksProvider(_key).notifier,
-    );
-    controller.ensure('etape-2');
-    controller.ensure('etape-13');
-    await _settle();
-    expect(repo.bulkCalls, isEmpty);
-
-    trip.complete(_trip(14));
-    await _settle();
-    expect(repo.bulkCalls, hasLength(2));
-    expect(repo.bulkCalls.first, hasLength(kTripTrackStageCap));
-    expect(repo.bulkCalls.last, <String>['etape-13']);
-  });
-
-  test('le canal de changements relit une géométrie à la demande, qui reste '
-      'hors du lot', () async {
+  test('le canal de changements relit une géométrie, sur place', () async {
     final ProviderContainer container = await boot(14);
-    container.read(tripTracksProvider(_key).notifier).ensure('etape-13');
-    await _settle();
     final RouteDetailDto first = container
         .read(tripTracksProvider(_key))
-        .onDemand['etape-13']!;
+        .geometries['etape-13']!;
 
     container.read(routeRevisionProvider.notifier).state = (
       n: 1,
@@ -306,32 +212,29 @@ void main() {
     );
     await _settle();
 
-    expect(repo.bulkCalls, hasLength(3));
+    expect(repo.bulkCalls, hasLength(2));
     expect(repo.bulkCalls.last, <String>['etape-13']);
     final TripTracksState state = container.read(tripTracksProvider(_key));
-    expect(identical(state.onDemand['etape-13'], first), isFalse);
-    expect(state.geometries.containsKey('etape-13'), isFalse);
-    expect(state.geometries, hasLength(kTripTrackStageCap));
+    expect(identical(state.geometries['etape-13'], first), isFalse);
+    expect(state.geometries, hasLength(14));
 
-    // Tout relire relit le lot et la demande à part, en deux appels : une
-    // réponse mêlée donnerait à « Tous » l'emprise du parcours à la demande.
     container.read(routeRevisionProvider.notifier).state = (n: 2, slug: null);
     await _settle();
-    expect(repo.bulkCalls, hasLength(5));
-    expect(repo.bulkCalls[3], hasLength(kTripTrackStageCap));
-    expect(repo.bulkCalls[4], <String>['etape-13']);
-    expect(container.read(tripTracksProvider(_key)).onDemand.keys, <String>[
-      'etape-13',
-    ]);
+    expect(repo.bulkCalls, hasLength(3));
+    expect(repo.bulkCalls.last, hasLength(14));
   });
 
-  test('un échec à la demande se dit, puis « Réessayer » le reprend', () async {
-    final ProviderContainer container = await boot(14);
-    repo.failFor.add('etape-13');
-    final TripTracksController controller = container.read(
-      tripTracksProvider(_key).notifier,
+  test('un échec se dit, puis « Réessayer » le reprend', () async {
+    repo = _Repository()..failFor.add('etape-13');
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        routeRepositoryProvider.overrideWithValue(repo),
+        tripDetailProvider(_key).overrideWith((Ref ref) async => _trip(14)),
+      ],
     );
-    controller.ensure('etape-13');
+    addTearDown(container.dispose);
+    container.listen(tripTracksProvider(_key), (_, _) {});
+    await container.read(tripDetailProvider(_key).future);
     await _settle();
 
     final AsyncValue<RouteDetailDto> failed = watch(
@@ -340,31 +243,25 @@ void main() {
     );
     expect(failed.hasError, isTrue);
     expect(failed.error, isA<TripRouteGeometryUnavailable>());
-    expect(container.read(tripTracksProvider(_key)).onDemandFailed, <String>{
+    expect(container.read(tripTracksProvider(_key)).failed, <String>{
       'etape-13',
     });
-    expect(container.read(tripTracksProvider(_key)).failed, isEmpty);
     expect(container.read(shownRouteProvider(_stage(13))).hasError, isTrue);
 
-    // Un second `ensure` ne relance rien : c'est le rôle de « Réessayer ».
-    controller.ensure('etape-13');
-    await _settle();
-    expect(repo.bulkCalls, hasLength(2));
-
     repo.failFor.clear();
-    controller.retryFailed();
+    container.read(tripTracksProvider(_key).notifier).retryFailed();
     await _settle();
     expect(repo.bulkCalls.last, <String>['etape-13']);
     final TripTracksState state = container.read(tripTracksProvider(_key));
-    expect(state.onDemandFailed, isEmpty);
-    expect(state.onDemand.keys, <String>['etape-13']);
+    expect(state.failed, isEmpty);
+    expect(state.geometries, hasLength(14));
     expect(
       container.read(tripRouteGeometryProvider(_stage(13))).value?.slug,
       'etape-13',
     );
   });
 
-  testWidgets('« Réessayer » d\'un profil d\'étape passe par le lot', (
+  testWidgets('« Réessayer » d\'un profil d\'étape passe par le voyage', (
     WidgetTester tester,
   ) async {
     repo = _Repository()..failFor.add('etape-2');
@@ -409,8 +306,6 @@ void main() {
   test('shownRouteProvider(TripRouteKey) ne fait aucun getRouteDetail, '
       'profil et barres compris', () async {
     final ProviderContainer container = await boot(14);
-    container.read(tripTracksProvider(_key).notifier).ensure('etape-13');
-    await _settle();
 
     for (final int n in <int>[2, 13]) {
       final AsyncValue<ShownRoute> shown = watch(
@@ -423,7 +318,7 @@ void main() {
           shown.value,
           container
               .read(tripTracksProvider(_key))
-              .geometryOf('etape-$n')!
+              .geometries['etape-$n']!
               .shown,
         ),
         isTrue,
@@ -443,6 +338,6 @@ void main() {
       );
     }
     expect(repo.detailCalls, 0);
-    expect(repo.bulkCalls, hasLength(2));
+    expect(repo.bulkCalls, hasLength(1));
   });
 }

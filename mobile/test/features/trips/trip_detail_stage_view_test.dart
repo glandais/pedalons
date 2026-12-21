@@ -251,7 +251,7 @@ TripDto _trip({bool registered = false}) => fixtureTrip(
   ],
 );
 
-/// Quatorze étapes tracées : la 13e et la 14e au-delà du plafond du lot.
+/// Quatorze étapes tracées.
 TripDto _fourteen() => fixtureTrip(
   stages: <TripStageDto>[
     for (int i = 1; i <= 14; i++)
@@ -600,14 +600,13 @@ void main() {
     });
 
     testWidgets('le lien vers la 13e étape d\'un voyage de quatorze : son '
-        'parcours en un appel ; tracé, profil, montées et « GPS »', (
+        'parcours déjà chargé ; tracé, profil, montées et « GPS »', (
       WidgetTester tester,
     ) async {
       await open(tester, trip: _fourteen(), stageSlug: 'etape-13');
 
-      // Le lot, plafonné, puis l'étape seule.
-      expect(routes.calls.first, isNot(contains('etape-13')));
-      expect(routes.calls.last, <String>['etape-13']);
+      // Un seul appel pour toutes les étapes.
+      expect(routes.calls, hasLength(1));
       expect(callsFor('etape-13'), 1);
       expect(trackIds(tester), <String>['s13']);
       expect(find.byKey(keys.routeDetail.elevationProfile), findsOneWidget);
@@ -679,14 +678,16 @@ void main() {
     });
 
     testWidgets('une pastille change la vue sur place, « Tous » y revient ; '
-        'la 13e étape choisie : un seul appel', (WidgetTester tester) async {
+        'la 13e étape choisie : aucun appel de plus', (
+      WidgetTester tester,
+    ) async {
       await open(tester, trip: _fourteen());
-      expect(callsFor('etape-13'), 0);
+      expect(callsFor('etape-13'), 1);
 
       await tapChip(tester, keys.trip.stageChip('etape-13'));
       expect(find.byType(TripDetailPage), findsOneWidget);
       expect(selected(tester, keys.trip.stageChip('etape-13')), isTrue);
-      expect(routes.calls.last, <String>['etape-13']);
+      expect(routes.calls, hasLength(1));
       expect(trackIds(tester), <String>['s13']);
 
       await tapChip(tester, keys.trip.allChip);
@@ -1412,15 +1413,13 @@ void main() {
       expect(selected(tester, keys.trip.stageChip('etape-2')), isTrue);
     });
 
-    testWidgets('l\'étape du jour au-delà du plafond : son parcours en un seul '
-        'appel, et Pente l\'ouvre', (WidgetTester tester) async {
+    testWidgets('l\'étape du jour d\'un voyage de quatorze : son parcours dans '
+        'le seul appel, et Pente l\'ouvre', (WidgetTester tester) async {
       await open(tester, trip: _daily(14), now: _dayOf(13));
-      // Le lot, plafonné, puis l'étape du calque seule, dès l'arrivée : la
-      // carte doit savoir si elle a un revêtement.
-      expect(routes.calls.first, isNot(contains('etape-13')));
+      expect(routes.calls, hasLength(1));
       expect(callsFor('etape-13'), 1);
-      // « Tous » garde son plafond.
-      expect(trackIds(tester), isNot(contains('s13')));
+      // « Tous » montre toutes les étapes.
+      expect(trackIds(tester), contains('s13'));
 
       await tapVisible(tester, layerSegment(TripMapColorBy.grade.name));
       expect(selected(tester, keys.trip.stageChip('etape-13')), isTrue);

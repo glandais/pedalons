@@ -1,6 +1,6 @@
 import type { multiTrackStroke } from './mapPalette'
 
-/** The stroke of a trace on a map with several (`multiTrackStroke`): a colour, dashed past the seventh. */
+/** The stroke of a trace on a map with several (`multiTrackStroke`): a colour, dashed one loop out of two. */
 export type TrackStroke = ReturnType<typeof multiTrackStroke>
 
 /**

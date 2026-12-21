@@ -22,7 +22,7 @@ class PdlLegendEntry {
   /// Le liseré de l'échantillon (`MapPalette.casing`), `null` sans liseré.
   final Color? casing;
 
-  /// L'échantillon en tireté : le tracé qui reboucle au-delà de sept.
+  /// L'échantillon en tireté : un tour de palette sur deux.
   final bool dashed;
 
   final String label;

@@ -66,12 +66,11 @@ class TripElevation {
 /// Le profil altimétrique global, concaténé.
 ///
 /// **Aucune requête à lui.** Il lit les géométries que [tripTracksProvider] a
-/// déjà chargées en un seul appel groupé pour la carte, et en tire le profil :
-/// les coordonnées du contrat portent l'altitude et le cumul, donc tout est
-/// déjà là. Avant, cet écran faisait un appel de profil **par étape** — jusqu'à
-/// douze, avec un pool de quatre et un budget d'échantillons réparti au
-/// prorata de la distance — pour reconstruire une donnée qu'il tenait en
-/// mémoire à une résolution moindre.
+/// déjà chargées pour la carte, et en tire le profil : les coordonnées du
+/// contrat portent l'altitude et le cumul, donc tout est déjà là. Avant, cet
+/// écran faisait un appel de profil **par étape**, avec un pool de quatre et
+/// un budget d'échantillons réparti au prorata de la distance — pour
+/// reconstruire une donnée qu'il tenait en mémoire à une résolution moindre.
 ///
 /// Chaque étape est **décalée de la distance cumulée** de celles qui la
 /// précèdent, si bien que l'axe court de 0 à la distance totale du voyage.
@@ -96,11 +95,8 @@ final tripElevationProvider =
 
       final TripTracksState tracks = ref.watch(tripTracksProvider(key));
 
-      // Le même plafond que la carte : au-delà, le profil couvre ce que la
-      // carte couvre, et pas davantage.
       final List<TripStageDto> stages = trip.orderedStages
           .where((TripStageDto s) => s.route != null)
-          .take(kTripTrackStageCap)
           .toList();
       if (stages.isEmpty) return const AsyncValue<TripElevation?>.data(null);
 

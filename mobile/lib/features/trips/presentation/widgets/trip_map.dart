@@ -56,8 +56,8 @@ import 'trip_profile.dart';
 /// le nom de la couche porte l'identité d'un tracé (§1.0.3-7). Sélectionner ne
 /// reconstruit donc pas la carte — `PdlMap` repeint deux couches.
 ///
-/// La carte se **remplit progressivement** : le hero porte la vignette statique
-/// pendant ce temps, et les étapes apparaissent dans l'ordre du voyage.
+/// Le hero porte la vignette statique tant que tous les tracés ne sont pas
+/// arrivés ; ils apparaissent alors ensemble.
 ///
 /// **Le mode « Météo »** (ledger `MOB-94`) colore chaque étape par **son
 /// propre vent**, à son jour, et pose en plein écran les pastilles de toutes
@@ -94,7 +94,7 @@ import 'trip_profile.dart';
 /// profil. Les autres étapes sont absentes, sauf cochées dans la légende
 /// ([shownTripStagesProvider]), alors en bleu neutre. Pas de pilule : la barre
 /// de la page nomme l'étape. La carte se cadre sur le tracé de l'étape (sa
-/// géométrie, `TripTracksState.geometryOf`, y compris au-delà du plafond) ;
+/// géométrie, `TripTracksState.geometries`) ;
 /// sous elle, `RouteColorModeSwitch` (`keys.trip.stageMapColorBy`). Une
 /// étape **sans parcours** laisse toutes les étapes visibles en bleu neutre,
 /// cadrées sur l'emprise du voyage, sans interrupteur ni profil.
@@ -183,14 +183,13 @@ class TripMap extends ConsumerWidget {
     );
   }
 
-  /// La géométrie de l'étape montrée, du lot ou chargée à la demande ; `null`
-  /// sur « Tous », pour une étape sans parcours ou tant qu'elle n'est pas là.
+  /// La géométrie de l'étape montrée ; `null` sur « Tous », pour une étape sans parcours ou tant qu'elle n'est pas là.
   RouteDetailDto? _focusRoute(WidgetRef ref) {
     final String? slug = focusStage?.route?.slug;
     if (slug == null) return null;
     return ref.watch(
       tripTracksProvider(tripKey)
-          .select((TripTracksState s) => s.geometryOf(slug)),
+          .select((TripTracksState s) => s.geometries[slug]),
     );
   }
 
@@ -276,14 +275,13 @@ class TripMap extends ConsumerWidget {
       tripElevationProvider(tripKey),
     );
     // L'étape qu'ouvrent Pente et Revêtement, sous la carte encastrée
-    // seulement ; Revêtement quand sa géométrie — du lot, ou chargée à la
-    // demande par la page — a un revêtement connu.
+    // seulement ; Revêtement quand sa géométrie a un revêtement connu.
     final TripStageDto? layer = fullscreen || onOpenLayer == null
         ? null
         : tripLayerStage(trip, now: now);
     final RouteDetailDto? layerRoute = layer == null
         ? null
-        : tracks.geometryOf(layer.route!.slug);
+        : tracks.geometries[layer.route!.slug];
     final bool layerSurface =
         layerRoute != null && hasTrackSurfaces(layerRoute.tracks);
 
@@ -395,8 +393,8 @@ class TripMap extends ConsumerWidget {
                   end: _point(visible.lastOrNull?.endPlace),
                   initialCenter: _defaultCenter(ref),
                   // L'emprise servie, jamais une boîte recalculée sur les sommets
-                  // déjà chargés : elle arrive avec le premier lot et couvre les
-                  // étapes encore en vol, là où la seconde recadrait la carte à
+                  // déjà chargés : elle n'arrive qu'une fois, quand toutes les
+                  // tranches ont répondu, là où la seconde recadrait la carte à
                   // chaque étape qui atterrissait.
                   fitBox:
                       _fitBox(tracks.extent) ?? PdlMapBox.ofTracks(mapTracks),
@@ -410,7 +408,7 @@ class TripMap extends ConsumerWidget {
           );
 
     // La page plein écran n'est que la carte : ni avertissement de
-    // troncature, ni interrupteur sous la carte — la page qui l'a poussée les
+    // tracés manquants, ni interrupteur sous la carte — la page qui l'a poussée les
     // porte déjà.
     if (fullscreen) return hero ?? const SizedBox.shrink();
 
@@ -460,7 +458,7 @@ class TripMap extends ConsumerWidget {
               ],
             ),
           ),
-        if (tracks.truncated || tracks.failed.isNotEmpty)
+        if (tracks.failed.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Row(
@@ -469,27 +467,18 @@ class TripMap extends ConsumerWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    tracks.truncated
-                        ? 'trips.partialTrack'.tr(
-                            namedArgs: <String, String>{
-                              'shown':
-                                  '${tracedStageCount(trip, tracks.requested)}',
-                              'total': '${tracedStageCount(trip)}',
-                            },
-                          )
-                        : 'trips.missingTracks'.plural(tracks.failed.length),
+                    'trips.missingTracks'.plural(tracks.failed.length),
                     style: t.xs,
                   ),
                 ),
-                if (tracks.failed.isNotEmpty)
-                  PdlButton(
-                    label: 'common.retry'.tr(),
-                    variant: PdlButtonVariant.text,
-                    size: PdlButtonSize.sm,
-                    onPressed: ref
-                        .read(tripTracksProvider(tripKey).notifier)
-                        .retryFailed,
-                  ),
+                PdlButton(
+                  label: 'common.retry'.tr(),
+                  variant: PdlButtonVariant.text,
+                  size: PdlButtonSize.sm,
+                  onPressed: ref
+                      .read(tripTracksProvider(tripKey).notifier)
+                      .retryFailed,
+                ),
               ],
             ),
           ),
@@ -826,7 +815,7 @@ class TripMap extends ConsumerWidget {
     final UnitSystem units = ref.watch(unitSystemProvider);
 
     final String? slug = focus.route?.slug;
-    final RouteDetailDto? route = slug == null ? null : tracks.geometryOf(slug);
+    final RouteDetailDto? route = slug == null ? null : tracks.geometries[slug];
     final TripRouteKey? trackKey = slug == null
         ? null
         : TripRouteKey(
@@ -927,9 +916,7 @@ class TripMap extends ConsumerWidget {
         ? _ownBox(route!, own)
         : _fitBox(tracks.extent) ?? PdlMapBox.ofTracks(mapTracks);
 
-    final bool failed =
-        slug != null &&
-        (tracks.failed.contains(slug) || tracks.onDemandFailed.contains(slug));
+    final bool failed = slug != null && tracks.failed.contains(slug);
 
     final Widget? hero = resolved == null
         ? null
@@ -1269,8 +1256,8 @@ class TripMap extends ConsumerWidget {
     return PdlMapPoint(lon: c[0], lat: c[1], label: place!.name);
   }
 
-  /// L'emprise servie, convertie pour la carte. `null` tant que le premier lot
-  /// n'est pas revenu — le repli sur les tracés tient alors le cadrage.
+  /// L'emprise servie, convertie pour la carte. `null` tant que les tranches
+  /// ne sont pas toutes revenues — le repli sur les tracés tient alors le cadrage.
   PdlMapBox? _fitBox(BoundsDto? extent) => extent == null
       ? null
       : PdlMapBox(

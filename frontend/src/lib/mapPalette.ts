@@ -25,7 +25,7 @@ export function slopeColor(palette: MapTonePalette, grade: number | undefined): 
 
 /**
  * The stroke of the n-th trace of a map with several: the palette's colours in order, then the same
- * colours again, dashed.
+ * colours dashed, then plain again, and so on, one loop out of two.
  */
 export function multiTrackStroke(
   palette: MapTonePalette,
@@ -33,7 +33,7 @@ export function multiTrackStroke(
 ): { color: string; dashed: boolean } {
   const n = palette.multiTrack.length
   const i = Math.max(0, Math.floor(index))
-  return { color: palette.multiTrack[i % n], dashed: i >= n }
+  return { color: palette.multiTrack[i % n], dashed: Math.floor(i / n) % 2 === 1 }
 }
 
 /** The tone a subtree of a map screen draws its traces with, when it is not the map's own. */

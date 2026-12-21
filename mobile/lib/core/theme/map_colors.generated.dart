@@ -149,7 +149,7 @@ class MapPalette {
   final Color climb;
   final Color climbSelected;
 
-  /// Une couleur par parcours ; au-delà, on reboucle en tireté.
+  /// Une couleur par parcours ; au-delà, on reboucle, un tour sur deux en tireté.
   final List<Color> multiTrack;
   final Color slopeNeutral;
 

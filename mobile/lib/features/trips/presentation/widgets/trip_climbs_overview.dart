@@ -83,8 +83,7 @@ class TripClimbsOverview extends ConsumerWidget {
             key: keys.trip.climbsSummary,
             style: context.pdlText.sub.copyWith(color: c.textDimmed),
           ),
-          // Une étape dont la géométrie n'est pas chargée (en cours, échec, ou
-          // au-delà de `kTripTrackStageCap`) n'a pas de carte : « Aucune
+          // Une étape dont la géométrie n'est pas chargée (en cours ou en échec) n'a pas de carte : « Aucune
           // montée » serait faux.
           for (final TripStageDto stage in stages)
             if (stage.route == null ||
