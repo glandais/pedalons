@@ -4,6 +4,10 @@ Mesure du 21 décembre 2026 pour `WEB-350`, corrigée le même jour après exame
 recaler une trace inversée (sens uniques, ronds-points), ou faut-il `map_match/v1` de Stadia
 ([essais d'octobre](2026-10-17-stadia-map-matching.md)) ?
 
+> **Livré** le 21 décembre 2026 (`API-317`, osm-route-details 1.20.0). Le code définitif fait un peu mieux que la sonde décrite
+> ici : 0,5 % des traces inversées à plus de 500 m de l'original au lieu de 1,5 %. Ses chiffres sont dans `ord-match-lot1.md` §7 de ce
+> dépôt ; la proposition en fin de page est réalisée, « à pied » compris.
+
 ## Réponse
 
 - **Avec l'endpoint actuel, non.** `POST /v1/router/route`, appelé entre des points de passage pris sur la trace

@@ -100,7 +100,7 @@ services:
   # `named_features_unavailable` and `capabilities.named_features.enabled` is false; everything else
   # is unchanged. No graph to rebuild: the .ordn is added beside the files being served.
   osm-route-details:
-    image: ghcr.io/glandais/osm-route-details:1.19.0
+    image: ghcr.io/glandais/osm-route-details:1.20.0
     networks:
       - shared
     environment:
