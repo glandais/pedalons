@@ -49,6 +49,7 @@ import fr.pedalons.service.common.ContentPermissions;
 import fr.pedalons.service.common.MemberNamesVisibility;
 import fr.pedalons.service.common.ParticipantPreviewLookup;
 import fr.pedalons.service.common.ParticipationLookup;
+import fr.pedalons.service.common.PublishAtRule;
 import fr.pedalons.service.common.RouteVisibilityCompatibility;
 import fr.pedalons.service.common.SavedVersion;
 import fr.pedalons.service.common.TeamEntityService;
@@ -270,6 +271,7 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     trip.setTimezone(zone.getId());
     trip.setRoute(route);
     trip.setStatus(request.status());
+    PublishAtRule.check(request.status(), request.publishAt(), zone, null, null);
     if (request.status() == Status.DRAFT) {
       trip.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
     } else {
@@ -506,6 +508,8 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     Trip trip = findBySlug(team, tripSlug);
     User user = pedalonsContext.getUser();
     Status previousStatus = trip.getStatus();
+    Instant previousPublishAt = trip.getPublishAt();
+    ZoneId previousZone = trip.zone();
     List<List<Long>> previousThumbnailInput = ThumbnailService.tripInput(trip);
     Long versionBeforeSave = trip.getVersion();
 
@@ -531,6 +535,8 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
     ZoneId zone = tripZone(team, parts, route);
     trip.setTimezone(zone.getId());
     trip.setDateTime(departure(request, parts, zone));
+    PublishAtRule.check(
+        request.status(), request.publishAt(), zone, previousPublishAt, previousZone);
     if (request.status() == Status.DRAFT) {
       trip.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
     } else {

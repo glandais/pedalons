@@ -714,10 +714,7 @@ void main() {
           action: ModerationAction.dismiss,
         ),
       ]);
-      expect(
-        find.text('Signalement rejeté : le contenu reste visible.'),
-        findsOneWidget,
-      );
+      expect(find.text('Signalement rejeté.'), findsOneWidget);
       // La file est relue, la carte la quitte, les autres restent.
       expect(moderation.listCalls.length, lists + 1);
       expect(moderation.listCalls.last.status, openTab);
@@ -817,10 +814,7 @@ void main() {
 
       expect(find.byKey(k.errorBanner), findsOneWidget);
       expect(find.byKey(k.card('COMMENT_t2')), findsOneWidget);
-      expect(
-        find.text('Signalement rejeté : le contenu reste visible.'),
-        findsNothing,
-      );
+      expect(find.text('Signalement rejeté.'), findsNothing);
       expect(moderation.listCalls.length, lists);
     });
 

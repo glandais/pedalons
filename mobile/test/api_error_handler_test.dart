@@ -198,6 +198,29 @@ void main() {
       }
     });
 
+    test(
+      'a past publication date is refused with the text of the site (WEB-349)',
+      () {
+        const Map<String, String> expected = <String, String>{
+          'fr': 'La date de publication programmée est déjà passée : choisissez une date à venir.',
+          'en': 'The scheduled publication date has already passed: choose a later one.',
+        };
+        for (final MapEntry<String, String> e in expected.entries) {
+          _loadLocale(e.key);
+          final resolved = resolveApiError(
+            _dio(
+              DioExceptionType.badResponse,
+              response: _errorResponse(<String, dynamic>{
+                'code': 'PUBLISH_AT_IN_PAST',
+              }),
+            ),
+          );
+          expect(resolved.kind, ApiErrorKind.api, reason: e.key);
+          expect(resolved.message, e.value);
+        }
+      },
+    );
+
     test('an unknown business code falls back but keeps the code', () {
       _loadLocale('fr');
       final resolved = resolveApiError(

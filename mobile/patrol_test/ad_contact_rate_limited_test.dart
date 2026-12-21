@@ -39,10 +39,10 @@ void main() {
       await modules.adContact.waitUntilErrorIsShown();
 
       // Retry-After is what is left of the hour since the first message of the quota: a little
-      // under sixty minutes, the time it took to sign in and open the sheet (WEB-349).
+      // under an hour (the time to sign in and open the sheet), rounded up to the minute (WEB-349).
       expect(
         <String>[
-          for (int minutes = 55; minutes <= 59; minutes++)
+          for (int minutes = 55; minutes <= 60; minutes++)
             'Vous avez envoyé trop de messages. Réessayez dans $minutes minutes.',
         ].any(modules.adContact.errorSays),
         isTrue,

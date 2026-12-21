@@ -24,7 +24,7 @@ export interface DraftFooterProps {
   dirty: boolean
   /** The form accepts what it holds. */
   valid: boolean
-  /** What the form lacks, in words (« le lieu de départ »); none when only the generic can be said. */
+  /** What the form lacks, in words (« la date et l'heure »); none when only the generic can be said. */
   lacking?: string[]
   /** It exists on the server: only then can a draft be deleted. */
   exists: boolean

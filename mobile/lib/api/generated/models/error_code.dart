@@ -8,6 +8,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 enum ErrorCode {
   @JsonValue('BAD_REQUEST')
   badRequest('BAD_REQUEST'),
+  @JsonValue('PUBLISH_AT_IN_PAST')
+  publishAtInPast('PUBLISH_AT_IN_PAST'),
   @JsonValue('NOT_FOUND')
   notFound('NOT_FOUND'),
   @JsonValue('UNAUTHORIZED')

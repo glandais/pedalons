@@ -12,6 +12,7 @@ import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.repository.post.PostRepository;
 import fr.pedalons.service.comment.CommentCountLookup;
+import fr.pedalons.service.common.PublishAtRule;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.notification.NotificationPublisher;
 import fr.pedalons.service.security.annotation.CheckAccess;
@@ -21,6 +22,7 @@ import fr.pedalons.service.timezone.EventTimezoneResolver;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -87,6 +89,7 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
             request.visibility());
     post.setTimezone(zone.getId());
     post.setStatus(request.status());
+    PublishAtRule.check(request.status(), request.publishAt(), zone, null, null);
     if (request.status() == Status.DRAFT) {
       post.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
     } else {
@@ -118,11 +121,15 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
     post.setVisibility(request.visibility());
 
     post.setName(request.name());
+    Instant previousPublishAt = post.getPublishAt();
+    ZoneId previousZone = post.zone();
     // The zone is the one of this save, frozen with it (docs/LEDGER_*.md API-60).
     ZoneId zone = EventTimezoneResolver.teamZone(team);
     post.setTimezone(zone.getId());
     post.setDateTime(request.dateTime().toInstant(zone));
     post.setStatus(request.status());
+    PublishAtRule.check(
+        request.status(), request.publishAt(), zone, previousPublishAt, previousZone);
     if (request.status() == Status.DRAFT) {
       post.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
     } else {

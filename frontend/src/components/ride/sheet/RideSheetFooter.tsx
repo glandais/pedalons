@@ -15,7 +15,6 @@ export function RideSheetFooter({ missing, groupsWithoutRoute, ...props }: RideS
   const fieldNames: Record<Exclude<InvalidField, 'other'>, string> = {
     name: t('rides.sheet.footer.field.name'),
     dateTime: t('rides.sheet.footer.field.dateTime'),
-    startPlaceId: t('rides.sheet.footer.field.startPlaceId'),
     groups: t('rides.sheet.footer.field.groups'),
   }
   return (
@@ -35,7 +34,11 @@ export function RideSheetFooter({ missing, groupsWithoutRoute, ...props }: RideS
           : []
       }
       words={{
-        notCreated: t('rides.sheet.footer.notCreated'),
+        // The draft is made when the title is left after a change: a name from a template changes
+        // nothing to that (docs/LEDGER_*.md WEB-349)
+        notCreated: (missing ?? []).includes('name')
+          ? t('rides.sheet.footer.notCreated')
+          : t('rides.sheet.footer.notCreatedNamed'),
         conflict: t('rides.sheet.footer.conflict'),
       }}
     />

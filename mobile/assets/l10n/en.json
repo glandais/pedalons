@@ -1729,7 +1729,7 @@
     "noTrackTitle": "No track data",
     "noTrackMessage": "This route has no recorded geometry. Only its information is available.",
     "notFoundTitle": "Route not found",
-    "notFoundMessage": "This route does not exist or has been deleted.",
+    "notFoundMessage": "This route does not exist, was deleted, or is for the members of its team only.",
     "backToRoutes": "Back to routes",
     "loadErrorTitle": "Could not load",
     "downloading": "Downloading...",
@@ -2729,6 +2729,7 @@
       "OAUTH_CONSENT_REQUIRED": "Your agreement must be given again",
       "INSUFFICIENT_SCOPE": "This application is not allowed to do this",
       "ALREADY_REGISTERED": "You are already taking part.",
+      "PUBLISH_AT_IN_PAST": "The scheduled publication date has already passed: choose a later one.",
       "PASSKEY_ALREADY_REGISTERED": "This passkey is already registered on your account.",
       "ALREADY_MEMBER": "You are already a member of this team.",
       "AUTHORIZATION_PENDING": "Authorization pending, please wait",
@@ -3175,7 +3176,7 @@
         "message": "The content will be removed for everyone, and all its reports will be closed."
       },
       "removed": "Content removed.",
-      "dismissed": "Report dismissed: the content stays visible."
+      "dismissed": "Report dismissed."
     }
   },
   "feedback": {

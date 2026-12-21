@@ -14,6 +14,7 @@ import '../../../core/theme/pdl_icons.dart';
 import '../../../core/theme/pdl_tokens.dart';
 import '../../../core/theme/pdl_typography.dart';
 import '../../../core/utils/api_error_handler.dart';
+import '../../../core/utils/retry_delay.dart';
 import '../../../keys.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../data/feedback_repository.dart';
@@ -164,7 +165,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
       final Duration? wait = _retryAfter(error);
       if (wait == null) return 'feedback.rateLimited'.tr();
       return 'feedback.rateLimitedIn'.tr(
-        namedArgs: <String, String>{'delay': _humanDelay(wait)},
+        namedArgs: <String, String>{'delay': humanRetryDelay(wait, 'feedback')},
       );
     }
     return resolved.message;
@@ -176,14 +177,6 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
     final int? seconds = header == null ? null : int.tryParse(header.trim());
     if (seconds == null || seconds <= 0) return null;
     return Duration(seconds: seconds);
-  }
-
-  String _humanDelay(Duration wait) {
-    if (wait.inMinutes < 1) return 'feedback.delayUnderMinute'.tr();
-    if (wait.inMinutes < 60) {
-      return 'feedback.delayMinutes'.plural(wait.inMinutes);
-    }
-    return 'feedback.delayHours'.plural((wait.inMinutes / 60).ceil());
   }
 
   @override

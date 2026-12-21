@@ -57,6 +57,7 @@ import fr.pedalons.service.common.ContentPermissions;
 import fr.pedalons.service.common.MemberNamesVisibility;
 import fr.pedalons.service.common.ParticipantPreviewLookup;
 import fr.pedalons.service.common.ParticipationLookup;
+import fr.pedalons.service.common.PublishAtRule;
 import fr.pedalons.service.common.RouteVisibilityCompatibility;
 import fr.pedalons.service.common.SavedVersion;
 import fr.pedalons.service.common.TeamEntityService;
@@ -383,6 +384,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
           .findByTeamAndId(team.getId(), TsidUtils.toLong(request.templateId()))
           .ifPresent(ride::setTemplate);
     }
+    PublishAtRule.check(request.status(), request.publishAt(), zone, null, null);
     if (request.status() == Status.DRAFT) {
       ride.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
     } else {
@@ -605,6 +607,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     Status previousStatus = ride.getStatus();
     Instant previousDateTime = ride.getDateTime();
     ZoneId previousZone = ride.zone();
+    Instant previousPublishAt = ride.getPublishAt();
     Long previousStartPlaceId = ride.getStart() != null ? ride.getStart().getId() : null;
     Long versionBeforeSave = ride.getVersion();
     // Each group's start before the save: a rider is told of the time of their own group
@@ -640,6 +643,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     ZoneId zone = eventTimezoneResolver.ride(team, startPlace, firstGroupRoute(routes, request));
     ride.setTimezone(zone.getId());
     ride.setDateTime(request.dateTime().toInstant(zone));
+    PublishAtRule.check(
+        request.status(), request.publishAt(), zone, previousPublishAt, previousZone);
     if (request.status() == Status.DRAFT) {
       ride.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
     } else {

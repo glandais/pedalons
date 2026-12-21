@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1080 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1081 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -305,7 +305,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-356`](ledger/WEB/WEB-356.md) Gestion d'équipe : « Membres » remonte juste après « Paramètres » (site et app) — 2026-12-19
 - [x] [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app — 2026-12-19
 - [x] [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons — en partie, le reste est ouvert
-- [x] [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code — en partie, le reste est ouvert
+- [x] [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code — 2026-12-21
 - [x] [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon — en partie, le reste est ouvert
 - [x] [`WEB-347`](ledger/WEB/WEB-347.md) Accueil « Les 7 prochains jours » : voyages et étapes à la couleur des sorties — 2026-12-18
 - [x] [`WEB-346`](ledger/WEB/WEB-346.md) Page d'un voyage : alignée sur celle d'une sortie — 2026-12-18

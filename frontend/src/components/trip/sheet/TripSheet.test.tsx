@@ -337,6 +337,13 @@ describe('TripSheet, the page (WEB-360)', () => {
     )
   })
 
+  it('says the title must be changed when it is already there and another field is refused', async () => {
+    await renderEditor({ ...draft, stages: [draft.stages[0]!, { ...draft.stages[1]!, name: '' }] })
+    expect(screen.getByTestId('sheet-footer-state')).toHaveTextContent(
+      'Pas encore enregistré : le brouillon se crée dès que vous avez modifié le titre.'
+    )
+  })
+
   it('names the stage whose field is refused, its panel closed', async () => {
     await renderEditor({ ...draft, stages: [draft.stages[0]!, { ...draft.stages[1]!, name: '' }] })
     expect(button('Publier')).toBeDisabled()

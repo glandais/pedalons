@@ -54,11 +54,21 @@ describe('RideSheetFooter', () => {
     })
 
     it('cannot be deleted before it exists', () => {
-      renderFooter({ exists: false })
+      renderFooter({ exists: false, valid: false, missing: ['name'] })
       expect(screen.queryByTestId('sheet-delete-draft')).toBeNull()
       expect(screen.getByTestId('sheet-footer-state').textContent).toMatch(
         /dès que la sortie a un nom/
       )
+    })
+
+    it('says the title must be changed when a name is already there, even if another field is refused', () => {
+      const said =
+        'Pas encore enregistré : le brouillon se crée dès que vous avez modifié le titre.'
+      renderFooter({ exists: false })
+      expect(screen.getByTestId('sheet-footer-state').textContent).toBe(said)
+      cleanup()
+      renderFooter({ exists: false, valid: false, missing: ['dateTime'] })
+      expect(screen.getByTestId('sheet-footer-state').textContent).toBe(said)
     })
 
     it('says how the saving goes', () => {
@@ -117,10 +127,10 @@ describe('RideSheetFooter', () => {
       renderFooter({
         state: { kind: 'invalid' },
         valid: false,
-        missing: ['startPlaceId', 'dateTime'],
+        missing: ['groups', 'dateTime'],
       })
       expect(screen.getByTestId('sheet-footer-state').textContent).toBe(
-        "Non enregistré : il manque le lieu de départ et la date et l'heure"
+        "Non enregistré : il manque les groupes et la date et l'heure"
       )
     })
 
@@ -180,10 +190,10 @@ describe('RideSheetFooter', () => {
         status: Status.PUBLISHED,
         dirty: true,
         valid: false,
-        missing: ['startPlaceId'],
+        missing: ['dateTime'],
       })
       expect(screen.getByTestId('sheet-footer-state').textContent).toBe(
-        'Il manque le lieu de départ pour enregistrer'
+        "Il manque la date et l'heure pour enregistrer"
       )
     })
   })

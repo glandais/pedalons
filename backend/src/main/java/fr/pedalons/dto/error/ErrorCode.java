@@ -2,6 +2,11 @@ package fr.pedalons.dto.error;
 
 public enum ErrorCode {
   BAD_REQUEST,
+  /**
+   * A draft's scheduled publication date more than 5 minutes in the past, and not the one already
+   * stored — HTTP 400 (docs/LEDGER_*.md WEB-349).
+   */
+  PUBLISH_AT_IN_PAST,
   NOT_FOUND,
   UNAUTHORIZED,
   FORBIDDEN,

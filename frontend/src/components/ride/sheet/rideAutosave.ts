@@ -22,13 +22,13 @@ export function autosaveSignature(values: RideRequest): string {
 export { carryIds as carryGroupIds } from '@/lib/carryIds'
 
 /** What the foot names when the form refuses the ride: the fields the sheet knows by name. */
-export type InvalidField = 'name' | 'dateTime' | 'startPlaceId' | 'groups' | 'other'
+export type InvalidField = 'name' | 'dateTime' | 'groups' | 'other'
 
-const KNOWN_FIELDS: readonly InvalidField[] = ['name', 'dateTime', 'startPlaceId', 'groups']
+const KNOWN_FIELDS: readonly InvalidField[] = ['name', 'dateTime', 'groups']
 
 /**
  * The fields of `values` the form refuses, in the order of the sheet (docs/LEDGER_*.md WEB-268):
- * the foot says « il manque le lieu de départ » where the form would only grey a button. Empty when
+ * the foot says « il manque la date et l'heure » where the form would only grey a button. Empty when
  * the values are accepted.
  */
 export function invalidFields(values: RideRequest): InvalidField[] {

@@ -3262,6 +3262,7 @@ components:
       type: string
       enum:
       - BAD_REQUEST
+      - PUBLISH_AT_IN_PAST
       - NOT_FOUND
       - UNAUTHORIZED
       - FORBIDDEN
@@ -28752,7 +28753,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.2.0
+  version: 22.3.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

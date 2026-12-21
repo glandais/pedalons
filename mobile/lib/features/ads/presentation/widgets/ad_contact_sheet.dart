@@ -10,6 +10,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
+import '../../../../core/utils/retry_delay.dart';
 import '../../../../keys.dart';
 import '../../data/ad_repository.dart';
 
@@ -134,7 +135,9 @@ class _AdContactSheetState extends ConsumerState<_AdContactSheet> {
       final Duration? wait = _retryAfter(error);
       if (wait == null) return 'ads.contact.rateLimited'.tr();
       return 'ads.contact.rateLimitedIn'.tr(
-        namedArgs: <String, String>{'delay': _humanDelay(wait)},
+        namedArgs: <String, String>{
+          'delay': humanRetryDelay(wait, 'ads.contact'),
+        },
       );
     }
     if (resolved.code == 'AD_CONTACT_DELIVERY_FAILED') {
@@ -149,14 +152,6 @@ class _AdContactSheetState extends ConsumerState<_AdContactSheet> {
     final int? seconds = header == null ? null : int.tryParse(header.trim());
     if (seconds == null || seconds <= 0) return null;
     return Duration(seconds: seconds);
-  }
-
-  String _humanDelay(Duration wait) {
-    if (wait.inMinutes < 1) return 'ads.contact.delayUnderMinute'.tr();
-    if (wait.inMinutes < 60) {
-      return 'ads.contact.delayMinutes'.plural(wait.inMinutes);
-    }
-    return 'ads.contact.delayHours'.plural((wait.inMinutes / 60).ceil());
   }
 
   @override

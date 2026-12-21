@@ -15,8 +15,8 @@ import { expect } from './fixtures'
  * flow-trips.e2e.ts; flow-rides.e2e.ts has its own copy of the picker driver for rides.
  *
  * The stack's clock cannot be moved, so a test schedules a date in the editor, then saves the
- * publication again through the API with a `publishAt` already past: the backend keeps it as it is,
- * and `PublicationPublishScheduler` (every minute) publishes it on its next run — exactly what
+ * publication again through the API with a `publishAt` a minute past: the backend takes a date up to
+ * five minutes late (PUBLISH_AT_IN_PAST beyond, docs/LEDGER_*.md WEB-349), and `PublicationPublishScheduler` (every minute) publishes it on its next run — exactly what
  * happens when the date is reached.
  */
 
@@ -50,7 +50,8 @@ export async function pickIntoEmptyPicker(page: Page, field: Locator, when: Wall
 /**
  * The instant a minute ago, to the second: a `publishAt` the scheduler's next run takes. In the hour
  * the clocks go back, its Paris wall time names two instants and the API takes the earlier one
- * (`ZonedDateTime`'s rule) — still past, so that is the one returned.
+ * (`ZonedDateTime`'s rule), the one returned — an hour late, so refused (PUBLISH_AT_IN_PAST): the
+ * tests that use it fail during that one hour of the year.
  */
 export const pastPublishInstant = () => {
   const due = Math.floor((Date.now() - 60_000) / 1000) * 1000

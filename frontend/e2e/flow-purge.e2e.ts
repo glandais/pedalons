@@ -81,7 +81,9 @@ test.describe('permanent deletion', () => {
     await expect(trash.getByRole('menuitem', { name: 'Supprimer', exact: true })).toHaveCount(0)
     await trash.getByRole('menuitem', { name: PURGE }).click()
     await confirmPurge(page)
-    await expect(toasts(page).filter({ hasText: 'Article supprimé définitivement' })).toBeVisible()
+    await expect(
+      toasts(page).filter({ hasText: 'Publication supprimée définitivement' })
+    ).toBeVisible()
     await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/articles$`))
 
     expect(await apiGetOrNull(admin, `/api/teams/${team.slug}/posts/${post.slug}`)).toBeNull()

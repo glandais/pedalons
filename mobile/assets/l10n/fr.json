@@ -1729,7 +1729,7 @@
     "noTrackTitle": "Aucune donnée de tracé",
     "noTrackMessage": "Ce parcours n'a pas de géométrie enregistrée. Seules ses informations sont disponibles.",
     "notFoundTitle": "Parcours introuvable",
-    "notFoundMessage": "Ce parcours n'existe pas ou a été supprimé.",
+    "notFoundMessage": "Ce parcours n'existe pas, a été supprimé ou est réservé aux membres de son équipe.",
     "backToRoutes": "Retour aux parcours",
     "loadErrorTitle": "Chargement impossible",
     "downloading": "Téléchargement...",
@@ -2729,6 +2729,7 @@
       "OAUTH_CONSENT_REQUIRED": "Votre accord est à redonner",
       "INSUFFICIENT_SCOPE": "Cette application n'a pas l'autorisation d'effectuer cette action",
       "ALREADY_REGISTERED": "Vous participez déjà.",
+      "PUBLISH_AT_IN_PAST": "La date de publication programmée est déjà passée : choisissez une date à venir.",
       "PASSKEY_ALREADY_REGISTERED": "Cette clé d'accès est déjà enregistrée sur votre compte.",
       "ALREADY_MEMBER": "Vous faites déjà partie de cette équipe.",
       "AUTHORIZATION_PENDING": "Autorisation en attente, veuillez patienter",
@@ -3175,7 +3176,7 @@
         "message": "Le contenu sera supprimé pour tout le monde, et tous ses signalements seront clos."
       },
       "removed": "Contenu supprimé.",
-      "dismissed": "Signalement rejeté : le contenu reste visible."
+      "dismissed": "Signalement rejeté."
     }
   },
   "feedback": {

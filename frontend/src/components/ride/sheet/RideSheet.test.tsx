@@ -1117,7 +1117,7 @@ describe('RideSheet, saving (WEB-253)', () => {
     const { p, saved } = persistence()
     renderSheet(draft(), vi.fn(), { persistence: p })
     expect(screen.getByTestId('sheet-footer-state').textContent).toBe(
-      'Le brouillon est enregistré dès que la sortie a un nom.'
+      'Pas encore enregistré : le brouillon se crée dès que vous avez modifié le titre.'
     )
     rename('Sortie du lundi')
     // The pause alone creates nothing: the name may be half typed

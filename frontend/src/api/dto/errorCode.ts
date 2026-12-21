@@ -2,6 +2,7 @@ export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode]
 
 export const ErrorCode = {
   BAD_REQUEST: 'BAD_REQUEST',
+  PUBLISH_AT_IN_PAST: 'PUBLISH_AT_IN_PAST',
   NOT_FOUND: 'NOT_FOUND',
   UNAUTHORIZED: 'UNAUTHORIZED',
   FORBIDDEN: 'FORBIDDEN',

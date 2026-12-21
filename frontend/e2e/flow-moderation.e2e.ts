@@ -168,7 +168,7 @@ test.describe('team moderation', () => {
           new URL(r.url()).pathname === `/api/teams/${team.slug}/reports`
       )
       await dismiss.click()
-      await expect(page.getByText('Signalement rejeté : le contenu reste visible.')).toBeVisible()
+      await expect(page.getByText('Signalement rejeté.')).toBeVisible()
       // The XHR the queue refetches names no reporter either.
       const queue = (await (await refetched).json()) as ModerationQueueResponse
       expect(queue.items.every((i) => i.reporters == null)).toBe(true)

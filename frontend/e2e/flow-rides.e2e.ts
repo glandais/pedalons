@@ -421,7 +421,7 @@ test.describe('publication states', () => {
       await expect(feedCard(memberPage, rideName)).toHaveCount(0)
 
       // --- The date comes. The stack's clock cannot be moved, but the backend takes a scheduled
-      // date already past as it is, and its scheduler then publishes the ride on its next run —
+      // date up to five minutes late (WEB-349), and its scheduler then publishes the ride on its next run —
       // exactly what happens when the date is reached.
       await apiPut(
         organizer,

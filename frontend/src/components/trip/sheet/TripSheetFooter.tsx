@@ -42,7 +42,10 @@ export function TripSheetFooter({
       lacking={nameMissing ? [t('trips.sheet.footer.title')] : undefined}
       notes={notes}
       words={{
-        notCreated: t('trips.sheet.footer.notCreated'),
+        // Said as the ride sheet does: a title already there still waits for a change (WEB-349)
+        notCreated: nameMissing
+          ? t('trips.sheet.footer.notCreated')
+          : t('trips.sheet.footer.notCreatedNamed'),
         conflict: t('trips.sheet.footer.conflict'),
       }}
       closeOnPhone={false}
