@@ -813,7 +813,7 @@ export function computeRoute(input: RoutePoint[], changed?: Bounds): Route {
  * `input` found by identity; two consecutive spans may share a bound). Everything outside the spans
  * keeps its points and its zoom levels.
  */
-function simplifySpans(input: RoutePoint[], spans: Required<Bounds>[]): Route {
+export function simplifySpans(input: RoutePoint[], spans: Required<Bounds>[]): Route {
   const points: RoutePoint[] = []
   let cursor = 0
   for (const span of spans) {
@@ -839,7 +839,7 @@ function simplifySpans(input: RoutePoint[], spans: Required<Bounds>[]): Route {
 }
 
 /** Indexes the points and measures the route: the end of every computation of a route. */
-function finishRoute(points: RoutePoint[]): Route {
+export function finishRoute(points: RoutePoint[]): Route {
   points.forEach((p, idx) => {
     p.idx = idx
   })
@@ -993,10 +993,11 @@ export interface ReversedRoute {
  * trace showed over the raw climb of the same points the original way (the same smoothing both
  * ways, docs/plans/2026-10-17-editeur-parcours-web.md Q11 of B2b), bounded like `ascendScale`.
  */
-function reversedTrace(
+export function reversedTrace(
   points: RoutePoint[],
   sourceId: number,
-  freshIds: boolean
+  freshIds: boolean,
+  sources: readonly PlannerSource[] = []
 ): { points: RoutePoint[]; source: PlannerSource } {
   const n = points.length
   const coordsOf = (list: RoutePoint[]) =>
@@ -1034,7 +1035,31 @@ function reversedTrace(
       importAscend: cumul[k] * scale,
     }
   })
-  return { points: out, source: { coords, cumul, ascendScale: scale } }
+  let generated = false
+  for (let i = 1; i < n && !generated; i++) generated = isPlannedEdge(points, i, sources)
+  return {
+    points: out,
+    source: { coords, cumul, ascendScale: scale, ...(generated && { generated: true as const }) },
+  }
+}
+
+/**
+ * The edge `points[i-1] -> points[i]` was calculated by the planner (WEB-350, RG-20 of
+ * docs/OFFRES.md): a routed leg, or a stretch of a source that is itself a proposal of the route
+ * generator or a re-fitted trace (`generated`). A straight line is a drawing of its own, and a
+ * stretch of a plain imported file is not calculated by anyone: a trace made only of those does not
+ * count in the planner quota, reversed or not.
+ */
+export function isPlannedEdge(
+  points: RoutePoint[],
+  i: number,
+  sources: readonly PlannerSource[]
+): boolean {
+  const mode = edgeMode(points, i)
+  if (mode === 'ROUTED') return true
+  if (mode === 'DIRECT') return false
+  const id = points[i].sourceId
+  return id !== undefined && sources[id]?.generated === true
 }
 
 /**
@@ -1042,9 +1067,13 @@ function reversedTrace(
  * new source `sourceId` (D1), its straight lines kept. No request; the caller adds the source to its
  * own once the gesture went through. Throws on a route under two points.
  */
-export function reverseRoute(route: Route, sourceId: number): ReversedRoute {
+export function reverseRoute(
+  route: Route,
+  sourceId: number,
+  sources: readonly PlannerSource[] = []
+): ReversedRoute {
   if (!canReverse(route)) throw new Error('planner: nothing to reverse')
-  const { points, source } = reversedTrace(route.points, sourceId, false)
+  const { points, source } = reversedTrace(route.points, sourceId, false, sources)
   return { route: finishRoute(points), source }
 }
 
@@ -1057,14 +1086,40 @@ export function reverseRoute(route: Route, sourceId: number): ReversedRoute {
  * is the net one (the invariant of {@link edgeMode}). No request. Throws when {@link canOutAndBack}
  * is false.
  */
-export function outAndBack(route: Route, sourceId: number): ReversedRoute {
+export function outAndBack(
+  route: Route,
+  sourceId: number,
+  sources: readonly PlannerSource[] = []
+): ReversedRoute {
   if (!canOutAndBack(route)) throw new Error('planner: nothing to go back along')
-  const { points: back, source } = reversedTrace(route.points, sourceId, true)
+  const { points: back, source } = reversedTrace(route.points, sourceId, true, sources)
+  return { route: joinWayBack(route, back), source }
+}
+
+/**
+ * The way out of `route`, then `back` (the points of the trace reversed, `back[0]` standing at the
+ * turning point) as one route: the turning point is the end of the way out, shared by both. When it
+ * has no provenance it takes the one of `back[0]` (it becomes the first point of the way back's
+ * source); when it comes from a source it keeps it, and the first edge of the way back, joining two
+ * sources, is a routed leg of one edge whose climb is the net one. The way out is never touched;
+ * `back` is consumed.
+ */
+export function joinWayBack(route: Route, back: RoutePoint[]): Route {
   const end = route.points[route.points.length - 1]
+  const first = back[0]
   const adopted = !(end.imported && end.sourceId !== undefined && end.sourceIdx !== undefined)
   // A copy: the history never shares a point with the current trace
   const turn: RoutePoint = adopted
-    ? { ...end, manual: true, imported: true, sourceId, sourceIdx: 0, importAscend: 0 }
+    ? {
+        ...end,
+        manual: true,
+        imported: first.imported,
+        ...(first.sourceId !== undefined && {
+          sourceId: first.sourceId,
+          sourceIdx: first.sourceIdx,
+          importAscend: first.importAscend,
+        }),
+      }
     : { ...end, manual: true }
   const next = back[1]
   if (!adopted && !next.direct) {
@@ -1072,8 +1127,7 @@ export function outAndBack(route: Route, sourceId: number): ReversedRoute {
     const b = next.ele
     next.legAscend = a !== undefined && b !== undefined ? Math.max(0, b - a) : 0
   }
-  const points = [...route.points.slice(0, -1), turn, ...back.slice(1)]
-  return { route: finishRoute(points), source }
+  return finishRoute([...route.points.slice(0, -1), turn, ...back.slice(1)])
 }
 
 // keep route up to startPoint, compute points between startPoint and p, compute points between p and endPoint, keep route after endPoint
