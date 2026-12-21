@@ -27,10 +27,12 @@ import fr.pedalons.enums.Visibility;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
 import fr.pedalons.repository.place.PlaceRepository;
 import fr.pedalons.repository.ride.RideRepository;
+import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.repository.trip.TripStageRepository;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.timezone.EventTimezoneResolver;
+import fr.pedalons.util.NetworkEdgesSeeder;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -64,6 +66,8 @@ class WeatherPlannerTest extends AbstractResourceTest {
   @Inject DomainResolver domainResolver;
   @Inject TripStageRepository tripStageRepository;
   @Inject GpxPreviewRepository previewRepository;
+  @Inject TripRepository tripRepository;
+  @Inject NetworkEdgesSeeder seeder;
 
   /** A second tenant: its own domain, user and team. */
   private Domain otherDomain;
@@ -267,6 +271,60 @@ class WeatherPlannerTest extends AbstractResourceTest {
     assertFalse(plannedAround(45.0), "a stage already gone");
     assertFalse(plannedAround(46.0), "a stage beyond the horizon");
     assertFalse(plannedAround(47.0), "a stage of a draft trip");
+  }
+
+  /** API-313: no forecast prepared for a ride or a stage that answers 404 (modules off). */
+  @Test
+  void findForWeather_skipsTheTeamsWhoseModulesAreOff() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    Instant until = now.plus(Duration.ofDays(2));
+    Ride ride = ride(team1, user1, "modules", now.plus(Duration.ofDays(1)), Status.PUBLISHED);
+    Trip trip =
+        dataService.createTrip(
+            team1, user1, "Modules trip", now, Visibility.PUBLIC, Status.PUBLISHED, null);
+    TripStage stage = routedStage(trip, "Modules stage", 44.0, now.plus(Duration.ofDays(1)));
+    Trip stageless =
+        dataService.createTrip(team1, user1, "Stageless trip", now.plus(Duration.ofDays(1)));
+
+    assertTrue(
+        rideRepository.findForWeather(now, until).stream()
+            .anyMatch(r -> r.getId().equals(ride.getId())));
+    assertTrue(rideRepository.findForWeather(ride.getId(), now, until).isPresent());
+    assertEquals(
+        1,
+        tripStageRepository.findForWeather(now, until).stream()
+            .filter(s -> s.getId().equals(stage.getId()))
+            .count());
+    assertEquals(1, tripStageRepository.findForWeather(trip.getId(), now, until).size());
+    assertTrue(
+        tripRepository.findStagelessForWeather(now, until).stream()
+            .anyMatch(t -> t.getId().equals(stageless.getId())));
+    assertEquals(1, tripRepository.findStagelessForWeather(stageless.getId(), now, until).size());
+
+    for (String flag : List.of("enable_rides", "enable_routes")) {
+      seeder.sql("update teams set " + flag + " = false where id = ?1", team1.getId());
+      assertTrue(
+          rideRepository.findForWeather(now, until).stream()
+              .noneMatch(r -> r.getId().equals(ride.getId())),
+          flag);
+      assertTrue(rideRepository.findForWeather(ride.getId(), now, until).isEmpty(), flag);
+      seeder.sql("update teams set " + flag + " = true where id = ?1", team1.getId());
+    }
+    for (String flag : List.of("enable_trips", "enable_routes")) {
+      seeder.sql("update teams set " + flag + " = false where id = ?1", team1.getId());
+      assertTrue(
+          tripStageRepository.findForWeather(now, until).stream()
+              .noneMatch(s -> s.getId().equals(stage.getId())),
+          flag);
+      assertTrue(tripStageRepository.findForWeather(trip.getId(), now, until).isEmpty(), flag);
+      assertTrue(
+          tripRepository.findStagelessForWeather(now, until).stream()
+              .noneMatch(t -> t.getId().equals(stageless.getId())),
+          flag);
+      assertTrue(
+          tripRepository.findStagelessForWeather(stageless.getId(), now, until).isEmpty(), flag);
+      seeder.sql("update teams set " + flag + " = true where id = ?1", team1.getId());
+    }
   }
 
   @Test

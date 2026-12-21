@@ -224,7 +224,7 @@ public class DeviceRoutesResource {
    * parameter is what the caller sent, and a quote would end the header's filename early
    * (docs/LEDGER_*.md SEC-22, audit L13).
    */
-  private static String safeFileName(String slug) {
+  static String safeFileName(String slug) {
     return slug.replaceAll("[^a-zA-Z0-9._-]", "_");
   }
 }

@@ -54,7 +54,7 @@ public class AssetAccessChecker implements AccessChecker {
         }
         // The asset must belong to the team the URL names, which was resolved on this site (slug
         // redirects included): the id alone reached any site's asset, and the role checked below
-        // is the caller's role in the URL's team (docs/LEDGER_*.md SEC-12, audit L5).
+        // is the caller's role in the URL's team (docs/LEDGER_*.md SEC-20, audit L5).
         if (team == null || !asset.getTeam().getId().equals(team.getId())) {
           yield false;
         }

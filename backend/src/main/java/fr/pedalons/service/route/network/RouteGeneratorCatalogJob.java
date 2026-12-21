@@ -26,6 +26,7 @@ import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -48,7 +49,8 @@ import org.jspecify.annotations.Nullable;
  * first » holds.
  *
  * <p>Engine calls in series, within {@code pass-budget}: past it the pass stops and the cells not
- * done keep the previous night's. No connection is held during a call; each team's cells are
+ * done keep the previous night's; the teams with the oldest cells go first, so none is left out
+ * night after night (docs/LEDGER_*.md API-312). No connection is held during a call; each team's cells are
  * written in one transaction. One pass at a time across the backends (advisory lock); the same
  * pass run again writes the same rows. Off by default ({@code enabled}): the load on the shared
  * engine is not measured yet.
@@ -344,10 +346,17 @@ public class RouteGeneratorCatalogJob {
     Pass pass = new Pass(held);
     List<TeamRow> all = QuarkusTransaction.requiringNew().call(() -> sourceRepository.listTeams());
     Map<Long, TeamStart> starts = QuarkusTransaction.requiringNew().call(() -> repository.starts());
+    Map<Long, Instant> oldest =
+        QuarkusTransaction.requiringNew().call(() -> repository.oldestPreparedAt());
+    // The oldest cells first, a team without any before all: the teams a pass cut by its budget
+    // leaves out are the first ones of a next pass (docs/LEDGER_*.md API-312). Ties by id.
     List<TeamRow> teams =
         all.stream()
             .filter(TeamRow::served)
             .filter(t -> options.teamId() == null || t.id() == options.teamId())
+            .sorted(
+                Comparator.comparing((TeamRow t) -> oldest.getOrDefault(t.id(), Instant.MIN))
+                    .thenComparingLong(TeamRow::id))
             .toList();
     List<Item> items = new ArrayList<>();
     int written = 0;

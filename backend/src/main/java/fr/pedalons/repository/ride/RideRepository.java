@@ -110,8 +110,10 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
 
   /**
    * The rides the weather planner prepares a forecast for: published, not deleted, leaving within
-   * {@code [from, to]}, or left but not over by {@code from}. Across every domain on purpose — the
-   * weather cache is global (see {@code fr.pedalons.domain.weather}) and this feeds no response.
+   * {@code [from, to]}, or left but not over by {@code from}, of a team whose rides and routes are
+   * on — the ride answers 404 otherwise, as in {@link #findToRemind} (docs/LEDGER_*.md API-313).
+   * Across every domain on purpose — the weather cache is global (see {@code
+   * fr.pedalons.domain.weather}) and this feeds no response.
    *
    * <p>Not over by {@code from} rather than leaving after it: a ride under way keeps its forecast to
    * its end (docs/LEDGER_*.md API-170), so its cells — a later group's included — stay fresh. The
@@ -120,6 +122,7 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
   public List<Ride> findForWeather(Instant from, Instant to) {
     return list(
         "from Ride r where r.status = ?1 and r.deleted = false and r.team.deleted = false"
+            + " and r.team.enableRides = true and r.team.enableRoutes = true"
             + " and coalesce(r.endDateTime, r.dateTime) >= ?2 and r.dateTime <= ?3",
         Status.PUBLISHED,
         from,
@@ -134,6 +137,7 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
     return find(
             "from Ride r where r.id = ?1 and r.status = ?2 and r.deleted = false"
                 + " and r.team.deleted = false"
+                + " and r.team.enableRides = true and r.team.enableRoutes = true"
                 + " and coalesce(r.endDateTime, r.dateTime) >= ?3 and r.dateTime <= ?4",
             rideId,
             Status.PUBLISHED,

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **135 entrées ouvertes** et des 97 entrées écartées. Chaque entrée a son fichier
+Index des **134 entrées ouvertes** et des 97 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -108,7 +108,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
-- [ ] **P2** [`API-312`](ledger/API/API-312.md) Catalogue nocturne : servir toutes les équipes, même quand la passe dépasse son budget (S)
 - [ ] **P2** [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise (M) · *recette*
 - [ ] **P3** [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures (XS) · *recette*
 - [ ] **P3** [`API-313`](ledger/API/API-313.md) Petits défauts du backend laissés par des entrées livrées (M)

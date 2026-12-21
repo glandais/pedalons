@@ -124,7 +124,7 @@ public class TeamMembershipService {
       throw new ForbiddenException();
     }
     // An account of another site is a stranger here, and answered as one: the same 404 as an id
-    // that exists nowhere (docs/LEDGER_*.md SEC-12, audit L6).
+    // that exists nowhere (docs/LEDGER_*.md SEC-20, audit L6).
     User targetUser =
         userRepository
             .findActiveByIdAndDomain(pedalonsContext.getDomainId(), targetUserId)

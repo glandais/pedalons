@@ -465,7 +465,7 @@ public class AssetService {
   /**
    * The file name as one path segment. The download endpoint ignores it — it only names the file
    * for whoever saves it — but raw, a {@code ?}, a {@code #} or a {@code /} in an uploaded name cut
-   * the URL short or sent it elsewhere (docs/LEDGER_*.md SEC-12, audit L9).
+   * the URL short or sent it elsewhere (docs/LEDGER_*.md SEC-20, audit L9).
    */
   static String encodePathSegment(String segment) {
     return URLEncoder.encode(segment, StandardCharsets.UTF_8).replace("+", "%20");

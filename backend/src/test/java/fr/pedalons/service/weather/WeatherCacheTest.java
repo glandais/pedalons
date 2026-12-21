@@ -400,6 +400,55 @@ class WeatherCacheTest extends AbstractResourceTest {
     assertTrue(defaulted.legs().getFirst().speedIsDefault());
   }
 
+  /**
+   * docs/LEDGER_*.md API-313: a preview leaving at 23:30, back after midnight, keeps its weather to
+   * the end of the day of its arrival, as a ride does (API-183). The zone is the offset in which
+   * the departure, an hour from now, reads 23:30.
+   */
+  @Test
+  void forPreview_keepsItsWeatherPastItsDeparture_toTheEndOfTheDayOfItsArrival() {
+    Instant departure = Instant.now().plus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
+    int utc = departure.atZone(ZoneOffset.UTC).toLocalTime().toSecondOfDay();
+    int offset = 23 * 3600 + 1800 - utc;
+    if (offset > 12 * 3600) {
+      offset -= 24 * 3600;
+    }
+    var preview = preview(departure, null);
+    planner.plan(Instant.now());
+    worker.fetchDue();
+    var row =
+        new fr.pedalons.repository.gpx.PreviewWeatherRow(
+            preview.getId(), 1L, departure, ZoneOffset.ofTotalSeconds(offset).getId(), null);
+    Instant midnight = departure.plus(Duration.ofMinutes(30));
+
+    // 30 km at 25 km/h: under way, then back since the morning. The planner no longer refreshes a
+    // preview that has left: what was read before the departure stays shown, only dated (STALE).
+    assertEquals(WeatherStatus.OK, previewStatus(row, midnight));
+    assertEquals(WeatherStatus.STALE, previewStatus(row, midnight.plus(Duration.ofHours(8))));
+    assertEquals(WeatherStatus.STALE, previewStatus(row, midnight.plus(Duration.ofHours(23))));
+    assertEquals(
+        WeatherStatus.OUT_OF_RANGE, previewStatus(row, midnight.plus(Duration.ofHours(24))));
+  }
+
+  /** Nothing is on its way for a preview gone by that was never forecast (API-313). */
+  @Test
+  void forPreview_withAnEmptyCache_isUnavailableUntilItLeaves_thenOutOfRange() {
+    Instant departure = Instant.now().plus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
+    var preview = preview(departure, null);
+    var row =
+        new fr.pedalons.repository.gpx.PreviewWeatherRow(
+            preview.getId(), 1L, departure, "Europe/Paris", null);
+
+    assertEquals(WeatherStatus.UNAVAILABLE, previewStatus(row, departure.minusSeconds(1)));
+    assertEquals(WeatherStatus.OUT_OF_RANGE, previewStatus(row, departure.plusSeconds(1)));
+  }
+
+  private WeatherStatus previewStatus(
+      fr.pedalons.repository.gpx.PreviewWeatherRow row, Instant now) {
+    return QuarkusTransaction.requiringNew()
+        .call(() -> rideWeatherService.forPreview(row, now).status());
+  }
+
   @Test
   void forPreview_aHotRead_costsThreeStatements_andNeverLoadsTheTracks() {
     var preview = preview(Instant.now().plus(1, ChronoUnit.DAYS), null);

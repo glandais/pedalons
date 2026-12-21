@@ -68,6 +68,25 @@ public class RouteGeneratorCatalogRepository {
     return out;
   }
 
+  /**
+   * The oldest row of each team that has any, by team id: a team absent from the map has
+   * none. One statement, whatever the number of teams.
+   */
+  public Map<Long, Instant> oldestPreparedAt() {
+    List<Object[]> rows =
+        entityManager
+            .createQuery(
+                "select c.team.id, min(c.preparedAt) from RouteGeneratorCatalogEntry c"
+                    + " group by c.team.id",
+                Object[].class)
+            .getResultList();
+    Map<Long, Instant> out = new HashMap<>(rows.size() * 2);
+    for (Object[] r : rows) {
+      out.put(((Number) r[0]).longValue(), (Instant) r[1]);
+    }
+    return out;
+  }
+
   /** The cells of a team for a ride type and a distance band, bound to the domain. One query. */
   public List<RouteGeneratorCatalogEntry> cells(
       long teamId, long domainId, RouteGeneratorType type, int distanceKm) {

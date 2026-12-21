@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1066 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
+Index des **1067 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -630,6 +630,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-313`](ledger/API/API-313.md) Petits défauts du backend laissés par des entrées livrées — en partie, le reste est ouvert
+- [x] [`API-312`](ledger/API/API-312.md) Catalogue nocturne : servir toutes les équipes, même quand la passe dépasse son budget — 2026-12-21
 - [x] [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage — en partie, le reste est ouvert
 - [x] [`API-308`](ledger/API/API-308.md) Enregistrer en JSON une proposition du générateur ou d'une retouche comme parcours — 2026-12-20
 - [x] [`API-307`](ledger/API/API-307.md) OAuth : un client intégré « Pédalons MCP » pour le paquet local, hors table et hors plafond — 2026-12-20

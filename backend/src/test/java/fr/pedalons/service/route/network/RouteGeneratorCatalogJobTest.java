@@ -391,6 +391,41 @@ class RouteGeneratorCatalogJobTest extends AbstractResourceTest {
     assertEquals(ROAD_CELLS, rows(team1).size());
   }
 
+  @Test
+  void aPassCutByItsBudgetLeavesTheNextOneToServeTheTeamsLeftOut() {
+    // docs/LEDGER_*.md API-312: team2 comes after team1 by id, so a first pass cut in team1 never
+    // reaches it
+    assertTrue(team1.getId() < team2.getId());
+    setTeamLocation(team2, LAT + 1, LON + 1);
+    FakeRouteGeneratorGateway.markReady(TsidUtils.toString(team2.getId()), "digest");
+    // a fake clock: one second per engine call, a budget of 30 calls (ten cells of three seeds)
+    job.setNanoTimeForTest(() -> generations() * 1_000_000_000L);
+    job.setPassBudgetForTest(Duration.ofSeconds(30));
+    Instant night = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+    try {
+      Report first = pass(night);
+      assertEquals(Outcome.CUT, itemOf(first, team1.getId()).outcome());
+      assertEquals(10, rows(team1).size());
+      assertEquals(0, rows(team2).size());
+
+      // the team never served before the one already served
+      Report second = pass(night.plus(1, ChronoUnit.HOURS));
+      assertEquals(10, itemOf(second, team2.getId()).written());
+      assertEquals(0, itemOf(second, team1.getId()).written());
+      assertEquals(10, rows(team2).size());
+
+      // both served: the one with the oldest cells first, whatever the ids
+      Report third = pass(night.plus(2, ChronoUnit.HOURS));
+      assertEquals(10, itemOf(third, team1.getId()).written());
+      assertEquals(0, itemOf(third, team2.getId()).written());
+      Report fourth = pass(night.plus(3, ChronoUnit.HOURS));
+      assertEquals(10, itemOf(fourth, team2.getId()).written());
+      assertEquals(0, itemOf(fourth, team1.getId()).written());
+    } finally {
+      job.setNanoTimeForTest(null);
+    }
+  }
+
   // ---------------------------------------------------------------- not started, dry run
 
   @Test

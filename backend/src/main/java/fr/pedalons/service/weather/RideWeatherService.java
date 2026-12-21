@@ -1,6 +1,7 @@
 package fr.pedalons.service.weather;
 
 import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.team.Team;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.WeatherStatus;
 import fr.pedalons.repository.gpx.PreviewWeatherRow;
@@ -11,6 +12,7 @@ import fr.pedalons.service.weather.RideWeatherPlans.RidePlan;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -50,8 +52,13 @@ public class RideWeatherService {
   }
 
   /**
-   * The weather of a dated GPX preview (docs/LEDGER_*.md API-153): finished or undated is {@code
-   * OUT_OF_RANGE}, otherwise as a ride without group.
+   * The weather of a dated GPX preview (docs/LEDGER_*.md API-153), as a ride without group: {@code
+   * OUT_OF_RANGE} when undated, or once the local day of its estimated arrival is over ({@link
+   * RideWeatherCalculator#shownUntil}, docs/LEDGER_*.md API-183, API-313).
+   *
+   * <p>Once it has left, {@code OUT_OF_RANGE} too when the cache holds nothing for it: the planner
+   * asks for no cell of a preview gone by, and both clients read {@code UNAVAILABLE} on a preview
+   * as « the forecast is on its way ».
    */
   public RideWeather forPreview(PreviewWeatherRow preview) {
     return forPreview(preview, Instant.now());
@@ -59,10 +66,19 @@ public class RideWeatherService {
 
   RideWeather forPreview(PreviewWeatherRow preview, Instant now) {
     Instant departure = preview.departureAt();
-    if (departure == null || departure.isBefore(now)) {
+    if (departure == null) {
       return RideWeather.of(WeatherStatus.OUT_OF_RANGE);
     }
-    return forPlan(plans.plan(preview), now);
+    RidePlan plan = plans.plan(preview);
+    String zone = preview.departureZone();
+    ZoneId local = ZoneId.of(zone == null ? Team.DEFAULT_TIMEZONE : zone);
+    if (!now.isBefore(RideWeatherCalculator.shownUntil(plan.lastArrival(), local))) {
+      return RideWeather.of(WeatherStatus.OUT_OF_RANGE);
+    }
+    RideWeather weather = forPlan(plan, now);
+    return departure.isBefore(now) && weather.status() == WeatherStatus.UNAVAILABLE
+        ? RideWeather.of(WeatherStatus.OUT_OF_RANGE)
+        : weather;
   }
 
   /** What follows the range check: no location, horizon, cells, calculation. */

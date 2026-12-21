@@ -94,8 +94,8 @@ public class GpxPreviewRepository implements PanacheRepository<GpxPreview> {
   public record PreviewTracks(long revision, List<PreviewTrack> tracks) {}
 
   private static final String WEATHER_ROW =
-      "select new fr.pedalons.repository.gpx.PreviewWeatherRow("
-          + "p.id, p.filesRevision, p.departureAt, p.averageSpeed) from GpxPreview p where ";
+      "select new fr.pedalons.repository.gpx.PreviewWeatherRow(p.id, p.filesRevision,"
+          + " p.departureAt, p.departureZone, p.averageSpeed) from GpxPreview p where ";
 
   /**
    * The dated previews leaving within {@code [from, to]}, for the weather planner. Across every

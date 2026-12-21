@@ -656,7 +656,7 @@ public class AuthService {
     user.recordLogin();
     // A reset is what someone does when the password leaked: every session opened with it —
     // browsers, the app, paired GPS devices — ends here, and only the one below survives
-    // (docs/LEDGER_*.md SEC-12, audit L1). Before it, not after: this bulk update would revoke it.
+    // (docs/LEDGER_*.md SEC-20, audit L1). Before it, not after: this bulk update would revoke it.
     authSessionRepository.revokeAllByUserId(user.getId());
     // The applications they authorized ask again (docs/LEDGER_*.md API-270).
     oauthConsentRepository.deleteByUser(user.getId());

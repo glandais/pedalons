@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 /**
  * Where the GPS OAuth callback sends the browser back to. An enumeration and never a URL: the
  * callback is public, and a free return address would be an open redirect (docs/LEDGER_*.md
- * SEC-12). The path is the same in every locale.
+ * API-63). The path is the same in every locale.
  */
 @Getter
 @RequiredArgsConstructor
