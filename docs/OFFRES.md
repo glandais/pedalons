@@ -111,7 +111,9 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
 - **RG-20 — Une unité : l'enregistrement d'un tracé dessiné.** Créer un parcours dont le tracé est dessiné compte
   1 ; chaque modification de ce tracé au planificateur compte 1 de plus. Un tracé est « dessiné » quand il n'y a
   pas de fichier GPX et qu'il y a des points ou un `PlannerState` dont `drawn()` est vrai : au moins un morceau
-  routé ou dessiné, ou un morceau issu d'une proposition du générateur (`generated`).
+  routé ou dessiné, ou un morceau issu d'une proposition du générateur (`generated`). Un tracé dessiné puis
+  **inversé** (recalé par `POST /api/router/match`, `API-317`) continue de compter : le client pose `generated` sur
+  la source recalée quand elle vient de tronçons routés. Aucune règle de plus côté serveur, le drapeau suffit.
 - **RG-21 — Ce qui ne compte pas.** L'import ou le remplacement par un fichier GPX ; un renommage ; les points de
   parcours seuls ; le départ et l'allure ; un `PlannerState` fait seulement de morceaux importés ; une copie
   (dupliquer un parcours, `API-179` ; faire un aperçu depuis un parcours, `API-180` ; copier un aperçu, `API-197`) ;
@@ -143,13 +145,17 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
 
 ### 4.3 Le calcul d'itinéraire
 
-- **RG-30 — Refusé à quota plein.** `POST /api/router` (Stadia comme moteur Pédalons, `API-217`) est refusé en
+- **RG-30 — Refusé à quota plein.** `POST /api/router` (Stadia comme moteur Pédalons, `API-217`) et
+  `POST /api/router/match` (recalage d'une trace, `API-317`) sont refusés en
   `403 PLANNER_QUOTA_REACHED` dès que le quota est **atteint** : celui de l'équipe avec `teamSlug`, le quota
   personnel sans. Tant qu'il ne l'est pas, calculer sans enregistrer ne compte pas.
 - **RG-31 — Plafond journalier, toutes offres.** 300 calculs par personne et par jour UTC, comptés en base
   (`router_daily_calls`, partagé entre répliques) ; au-delà, `429 ROUTING_DAILY_LIMIT_REACHED` avec `Retry-After`.
-  Un calcul refusé par le quota n'entame pas ce plafond. `import-gpx`, `elevation` et `engines` ne sont pas
-  plafonnés (aucun fournisseur facturé).
+  Un calcul refusé par le quota n'entame pas ce plafond. `POST /api/router/match` prend **un seul point par
+  requête**, quel que soit le nombre de lignes (1 à 8), et le prend même si la requête échoue ensuite (ligne
+  illisible, moteur absent) : les droits et le plafond passent avant tout le reste, comme pour `/api/router`. Il ne
+  se rabat jamais sur Stadia. `import-gpx`, `elevation` et `engines` ne sont pas plafonnés (aucun fournisseur
+  facturé).
 - **RG-32 — Générateur et retouche.** `POST /api/teams/{t}/route-generator` et `…/routes/{slug}/retouch` ne
   calculent pas par un fournisseur facturé : hors plafond journalier, bornés par `RouteGeneratorGuard` (30 demandes
   par 15 minutes et par personne, en mémoire). Refusés en `403 PLANNER_QUOTA_REACHED` quand le quota de l'équipe

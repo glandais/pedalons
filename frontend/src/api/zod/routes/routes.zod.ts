@@ -2054,7 +2054,7 @@ export const CreateRouteBody = zod.object({
                   .boolean()
                   .optional()
                   .describe(
-                    'The source is a proposal of the team route generator, not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). Absent: false'
+                    'The source is a proposal of the team route generator, or a line the engine fitted on the road graph (POST /api/router/match, which reverses a drawn route), not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). A client sets it on a fitted source that comes from routed legs, so that a drawn route that is reversed keeps counting when saved. Absent: false'
                   ),
               })
             )
@@ -4353,7 +4353,7 @@ export const UpdateRouteBody = zod.object({
                   .boolean()
                   .optional()
                   .describe(
-                    'The source is a proposal of the team route generator, not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). Absent: false'
+                    'The source is a proposal of the team route generator, or a line the engine fitted on the road graph (POST /api/router/match, which reverses a drawn route), not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). A client sets it on a fitted source that comes from routed legs, so that a drawn route that is reversed keeps counting when saved. Absent: false'
                   ),
               })
             )
@@ -6541,7 +6541,7 @@ export const GetRoutePlannerStateResponse = zod
                 .boolean()
                 .optional()
                 .describe(
-                  'The source is a proposal of the team route generator, not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). Absent: false'
+                  'The source is a proposal of the team route generator, or a line the engine fitted on the road graph (POST /api/router/match, which reverses a drawn route), not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). A client sets it on a fitted source that comes from routed legs, so that a drawn route that is reversed keeps counting when saved. Absent: false'
                 ),
             })
           )

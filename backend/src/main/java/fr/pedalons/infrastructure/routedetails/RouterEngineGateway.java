@@ -137,6 +137,66 @@ public class RouterEngineGateway {
                 "POST", "/v1/router/route", generator.routerHeaders(team), body, null, timeout)));
   }
 
+  /**
+   * Whether the engine can fit a line on its graph: {@link #offered()} and its cached capabilities
+   * announce {@code router.match} enabled (api 1.19). An older engine refuses the route, so nothing
+   * is sent without it. Never calls the service afresh, never throws.
+   */
+  public boolean matchOffered() {
+    return offered()
+        && routeDetails
+            .capabilities()
+            .filter(RouteDetailsCapabilities::routerMatchEnabled)
+            .isPresent();
+  }
+
+  /** The bounds {@code router.match} announces, empty when the engine does not say. */
+  public Optional<RouteDetailsCapabilities.MatchSection> matchSection() {
+    return routeDetails
+        .capabilities()
+        .map(RouteDetailsCapabilities::router)
+        .map(RouteDetailsCapabilities.RouterSection::match);
+  }
+
+  /**
+   * {@code POST /v1/router/match} (api 1.19): the line, already in the wanted direction, fitted on
+   * the graph. No team: the fit does not depend on a taste, so neither header is sent. Never logs
+   * the line.
+   *
+   * @param polyline the line, precision 6, latitude then longitude
+   * @param rideType {@code road}, {@code gravel} or {@code mtb}
+   * @param callTimeout how long this call may wait for the answer
+   * @throws RouteGeneratorException the service's refusal, no answer, or an unreadable answer
+   */
+  public RouterEngineV1.MatchResponse match(
+      String polyline, String rideType, Duration callTimeout) {
+    byte[] body;
+    try {
+      body = mapper.writeValueAsBytes(new RouterEngineV1.MatchRequest(polyline, rideType));
+    } catch (JacksonException e) {
+      throw RouteGeneratorException.of(Kind.UNEXPECTED, e);
+    }
+    Exchange answer =
+        send(
+            new Call(
+                "POST",
+                "/v1/router/match",
+                generator.routerHeaders(null),
+                body,
+                null,
+                callTimeout));
+    try {
+      RouterEngineV1.MatchResponse value =
+          mapper.readValue(answer.body(), RouterEngineV1.MatchResponse.class);
+      if (value == null) {
+        throw RouteGeneratorException.of(Kind.UNEXPECTED, null);
+      }
+      return value;
+    } catch (JacksonException e) {
+      throw RouteGeneratorException.of(Kind.UNEXPECTED, e);
+    }
+  }
+
   /** The seam the test fake overrides: one call, an error answer thrown as a classified exception. */
   Exchange send(Call call) {
     return generator.call(call);

@@ -21,7 +21,7 @@ mixin _$PlannerSource {
  double get ascendScale;/// One-dimension polyline (tenths of a metre), one value per point of line; absent: no elevation
  String? get ele;/// One-dimension polyline (tenths of a metre), one value per point of line: the ascent accumulated up to each point, as the server measured it (dead-band, non-decreasing, within [0, 100 000 m]). Absent: the client derives it from ele. Requires ele
  String? get climb;/// Polyline (precision 6, latitude then longitude) of the raw track of the file, as GpxImportTrack.shape gave it, never edited. An imported piece is cut out of it by projecting its junctions (from and to still index line); absent or inconsistent with line: line
- String? get shape;/// The source is a proposal of the team route generator, not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). Absent: false
+ String? get shape;/// The source is a proposal of the team route generator, or a line the engine fitted on the road graph (POST /api/router/match, which reverses a drawn route), not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). A client sets it on a fitted source that comes from routed legs, so that a drawn route that is reversed keeps counting when saved. Absent: false
  bool? get generated;
 /// Create a copy of PlannerSource
 /// with the given fields replaced by the non-null parameter values.
@@ -239,7 +239,7 @@ class _PlannerSource implements PlannerSource {
 @override final  String? climb;
 /// Polyline (precision 6, latitude then longitude) of the raw track of the file, as GpxImportTrack.shape gave it, never edited. An imported piece is cut out of it by projecting its junctions (from and to still index line); absent or inconsistent with line: line
 @override final  String? shape;
-/// The source is a proposal of the team route generator, not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). Absent: false
+/// The source is a proposal of the team route generator, or a line the engine fitted on the road graph (POST /api/router/match, which reverses a drawn route), not a file: its imported pieces count as a drawing (PlannerState.drawn, the planner quota). A client sets it on a fitted source that comes from routed legs, so that a drawn route that is reversed keeps counting when saved. Absent: false
 @override final  bool? generated;
 
 /// Create a copy of PlannerSource

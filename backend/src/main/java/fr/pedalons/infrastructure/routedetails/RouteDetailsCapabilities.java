@@ -74,7 +74,19 @@ public record RouteDetailsCapabilities(
       @Nullable @JsonProperty("crow_m_max") Double crowMMax,
       @Nullable @JsonProperty("snap_m") Double snapM,
       @JsonProperty("use_roads") boolean useRoads,
-      @JsonProperty("avoid_main_roads") boolean avoidMainRoads) {
+      @JsonProperty("avoid_main_roads") boolean avoidMainRoads,
+      @Nullable MatchSection match) {
+
+    /** Without {@code match}: the shape this record had before api 1.19. */
+    public RouterSection(
+        boolean enabled,
+        @Nullable List<String> rideTypes,
+        @Nullable Double crowMMax,
+        @Nullable Double snapM,
+        boolean useRoads,
+        boolean avoidMainRoads) {
+      this(enabled, rideTypes, crowMMax, snapM, useRoads, avoidMainRoads, null);
+    }
 
     /** Without {@code use_roads}: the shape this record had before api 1.16. */
     public RouterSection(
@@ -95,6 +107,16 @@ public record RouteDetailsCapabilities(
       this(enabled, rideTypes, crowMMax, snapM, useRoads, false);
     }
   }
+
+  /**
+   * {@code router.match} (api 1.19): the fit of a line on the graph ({@code POST /v1/router/match}),
+   * and the bounds of a line. A bound the service does not say is null.
+   */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record MatchSection(
+      boolean enabled,
+      @Nullable @JsonProperty("points_max") Long pointsMax,
+      @Nullable @JsonProperty("length_m_max") Double lengthMMax) {}
 
   /** The service's bounds as of api 1.6, used while it has not answered. */
   public static final Limits FALLBACK_LIMITS = new Limits(16_000, 200_000);
@@ -271,6 +293,11 @@ public record RouteDetailsCapabilities(
   /** The planner's engine is served: api 1.15 or later, and its section says it is enabled. */
   public boolean routerEnabled() {
     return apiAtLeast(1, 15) && router != null && router.enabled();
+  }
+
+  /** The fit of a line on the graph is served: the engine is, and its section announces the match. */
+  public boolean routerMatchEnabled() {
+    return routerEnabled() && router.match() != null && router.match().enabled();
   }
 
   /** Whether {@code apiVersion} is at least {@code major.minor}; false when it is unreadable. */

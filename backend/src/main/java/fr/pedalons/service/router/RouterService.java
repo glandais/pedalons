@@ -81,7 +81,7 @@ public class RouterService {
   @Inject MeterRegistry registry;
 
   /** The bicycle profiles the engine of osm-route-details calculates, with its ride type. */
-  private static final Map<RouterProfile, String> ENGINE_RIDE_TYPES =
+  static final Map<RouterProfile, String> ENGINE_RIDE_TYPES =
       Map.of(
           RouterProfile.BIKE, "road",
           RouterProfile.FASTBIKE, "road",
@@ -392,6 +392,9 @@ public class RouterService {
     }
     if (routerEngine.acceptsAvoidMainRoads()) {
       options.add(RouterEngineOption.AVOID_MAIN_ROADS);
+    }
+    if (routerEngine.matchOffered()) {
+      options.add(RouterEngineOption.MATCH);
     }
     return options;
   }

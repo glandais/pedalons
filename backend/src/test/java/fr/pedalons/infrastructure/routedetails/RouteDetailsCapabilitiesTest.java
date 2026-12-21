@@ -88,6 +88,34 @@ class RouteDetailsCapabilitiesTest {
   }
 
   @Test
+  void theRoutersMatch_isReadWithItsBounds_andAbsentOnAnOlderEngine() throws IOException {
+    ObjectMapper mapper = new ObjectMapper();
+    RouteDetailsCapabilities on =
+        mapper.readValue(
+            "{\"api_version\":\"1.19\",\"router\":{\"enabled\":true,\"match\":"
+                + "{\"enabled\":true,\"points_max\":10000,\"length_m_max\":400000}}}",
+            RouteDetailsCapabilities.class);
+    assertTrue(on.routerMatchEnabled());
+    assertEquals(10_000L, on.router().match().pointsMax());
+    assertEquals(400_000.0, on.router().match().lengthMMax());
+
+    assertFalse(
+        mapper
+            .readValue(
+                "{\"api_version\":\"1.19\",\"router\":{\"enabled\":true,\"match\":"
+                    + "{\"enabled\":false}}}",
+                RouteDetailsCapabilities.class)
+            .routerMatchEnabled());
+    RouteDetailsCapabilities old =
+        mapper.readValue(
+            "{\"api_version\":\"1.18\",\"router\":{\"enabled\":true}}",
+            RouteDetailsCapabilities.class);
+    assertFalse(old.routerMatchEnabled());
+    assertTrue(old.routerEnabled());
+    assertFalse(new RouteDetailsCapabilities.RouterSection(true, null, null, null).match() != null);
+  }
+
+  @Test
   void theRoutersUseRoads_isReadPresentAbsentOrFalse() throws IOException {
     ObjectMapper mapper = new ObjectMapper();
     assertTrue(

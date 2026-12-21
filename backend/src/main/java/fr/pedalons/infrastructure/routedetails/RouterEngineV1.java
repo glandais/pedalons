@@ -37,4 +37,35 @@ public final class RouterEngineV1 {
       @Nullable String polyline,
       @JsonProperty("distance_m") double distanceM,
       @Nullable List<List<Integer>> unpaved) {}
+
+  /**
+   * The request of {@code POST /v1/router/match} (api 1.19): the line, already in the wanted
+   * direction, and the ride type. Nothing else: the service refuses an unknown field.
+   */
+  public record MatchRequest(String polyline, @JsonProperty("ride_type") String rideType) {}
+
+  /**
+   * One stretch of the answer's line the engine wants to point at. {@code kind} is an open list,
+   * kept as text: {@code on_foot}, {@code wrong_way}, {@code off_network}, {@code detour}, and
+   * whatever a newer engine adds. {@code from} and {@code to} are inclusive indices of the decoded
+   * polyline.
+   */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record MatchFlag(
+      @Nullable String kind,
+      @Nullable Integer from,
+      @Nullable Integer to,
+      @Nullable @JsonProperty("length_m") Double lengthM,
+      @Nullable @JsonProperty("added_m") Double addedM) {}
+
+  /**
+   * The answer of {@code POST /v1/router/match}: the line fitted on the graph (precision 6), its
+   * distance, the unpaved ranges and the flags.
+   */
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record MatchResponse(
+      @Nullable String polyline,
+      @JsonProperty("distance_m") double distanceM,
+      @Nullable List<List<Integer>> unpaved,
+      @Nullable List<MatchFlag> flags) {}
 }

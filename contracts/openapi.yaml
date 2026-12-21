@@ -6180,9 +6180,12 @@ components:
           maxLength: 2000000
         generated:
           type: boolean
-          description: "The source is a proposal of the team route generator, not\
-            \ a file: its imported pieces count as a drawing (PlannerState.drawn,\
-            \ the planner quota). Absent: false"
+          description: "The source is a proposal of the team route generator, or a\
+            \ line the engine fitted on the road graph (POST /api/router/match, which\
+            \ reverses a drawn route), not a file: its imported pieces count as a\
+            \ drawing (PlannerState.drawn, the planner quota). A client sets it on\
+            \ a fitted source that comes from routed legs, so that a drawn route that\
+            \ is reversed keeps counting when saved. Absent: false"
     PlannerState:
       description: Editing state of the route planner
       type: object
@@ -8692,6 +8695,106 @@ components:
           type: integer
           format: int32
           description: Page size
+    RouteMatchFlag:
+      description: "A stretch of a fitted line the engine points at. It carries its\
+        \ own geometry (line) because the track beside it is resampled and simplified\
+        \ afterwards: indices into the engine's polyline would no longer match its\
+        \ points."
+      type: object
+      required:
+      - kind
+      - line
+      - lengthM
+      properties:
+        kind:
+          $ref: "#/components/schemas/RouteMatchFlagKind"
+        line:
+          type: string
+          description: "Polyline (precision 6, latitude then longitude) of the flagged\
+            \ stretch, cut from the engine's polyline"
+        lengthM:
+          type: number
+          format: double
+          description: "Length of the stretch in the fitted line, in metres"
+        addedM:
+          type: number
+          format: double
+          description: "Metres added by the way round (DETOUR); for ON_FOOT, the detour\
+            \ that was avoided. Absent otherwise"
+    RouteMatchFlagKind:
+      type: string
+      enum:
+      - ON_FOOT
+      - WRONG_WAY
+      - OFF_NETWORK
+      - DETOUR
+    RouteMatchRequest:
+      type: object
+      required:
+      - profile
+      - lines
+      properties:
+        profile:
+          description: "Bicycle profile whose ride type the engine fits for: BIKE\
+            \ and FASTBIKE (road), GRAVEL, MTB. Any other profile is refused (VALIDATION)."
+          type: string
+          $ref: "#/components/schemas/RouterProfile"
+        teamSlug:
+          type: string
+          description: "Slug of the team the route is being drawn for. When present,\
+            \ the team must have the route planner enabled and the caller must be\
+            \ allowed to create routes in it. When absent, the domain's GPX planner\
+            \ must be enabled."
+          maxLength: 250
+        lines:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60000
+          description: "The lines to fit, 1 to 8, each an encoded polyline (precision\
+            \ 6, latitude then longitude) ALREADY in the wanted direction: the server\
+            \ never reverses anything. Several lines because straight lines drawn\
+            \ on purpose stay as they are: the client only sends the pieces between\
+            \ them. Each is bounded in points and in length by the engine's announced\
+            \ limits; too large is ROUTING_SEGMENT_TOO_LONG, unreadable or under two\
+            \ distinct points is VALIDATION."
+          maxItems: 8
+          minItems: 1
+    RouteMatchResponse:
+      description: Lines fitted on the road graph
+      type: object
+      required:
+      - tracks
+      - elevationFallback
+      properties:
+        tracks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteMatchTrack"
+          description: "One entry per requested line, in the same order"
+        elevationFallback:
+          type: boolean
+          description: True when the elevations of a track could not all be read from
+            the elevation source
+    RouteMatchTrack:
+      type: object
+      description: One fitted line
+      required:
+      - track
+      - flags
+      properties:
+        track:
+          description: "The fitted line processed with the FAST elevations, as an\
+            \ imported track: shape is the engine's raw geometry, so the editor loads\
+            \ it exactly like a GPX"
+          type: object
+          $ref: "#/components/schemas/GpxImportTrack"
+        flags:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteMatchFlag"
+          description: "The stretches the engine flags, in the order of the line"
     RouteRequest:
       description: Route update request
       type: object
@@ -9085,6 +9188,7 @@ components:
       enum:
       - USE_ROADS
       - AVOID_MAIN_ROADS
+      - MATCH
     RouterEnginesResponse:
       type: object
       required:
@@ -18414,6 +18518,87 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Team not found in this domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: content
+  /api/router/match:
+    post:
+      summary: Fit lines on the road graph
+      description: "Fits each line, already in the direction it will be ridden (reversing\
+        \ a route, a round trip), on the road graph of the engine of osm-route-details\
+        \ so that it can be ridden that way, and flags what the engine could not make\
+        \ legal. 1 to 8 lines: straight lines drawn on purpose stay as they are, the\
+        \ client only sends the pieces between them. Bicycle profiles only (BIKE,\
+        \ FASTBIKE, GRAVEL, MTB). Never falls back on Stadia Maps: the engine not\
+        \ offered (GET /api/router/engines lists the option MATCH), too old, overloaded\
+        \ or too slow is ROUTING_UNAVAILABLE (503); a line the engine cannot fit is\
+        \ ROUTING_NO_ROUTE (400). All or nothing. Same checks as the route calculation,\
+        \ once per request whatever the number of lines: with teamSlug, the caller\
+        \ must be allowed to create routes in that team and the team must have the\
+        \ route planner enabled; without it, the domain's GPX planner must be enabled\
+        \ (ROUTE_PLANNER_DISABLED); once the planner quota is spent, PLANNER_QUOTA_REACHED\
+        \ (403); the request takes ONE point of the caller's daily calculations (ROUTING_DAILY_LIMIT_REACHED,\
+        \ 429). Nothing is stored. A route saved from fitted lines keeps counting\
+        \ in the planner quota: the client marks the source generated (PlannerSource.generated)."
+      operationId: routerMatch
+      tags:
+      - Router
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteMatchRequest"
+        required: true
+      responses:
+        "200":
+          description: "The lines fitted, in the order of the request"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RouteMatchResponse"
+        "400":
+          description: "Invalid request (no line, more than 8, a profile that is not\
+            \ a bicycle, an unreadable line or one with under two distinct points:\
+            \ VALIDATION), planner disabled (ROUTE_PLANNER_DISABLED), a line too large\
+            \ (ROUTING_SEGMENT_TOO_LONG), or one the engine cannot fit (ROUTING_NO_ROUTE)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "User may not create routes in the team (FORBIDDEN), or the\
+            \ planner quota is spent (PLANNER_QUOTA_REACHED, with PlannerQuotaDetails)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team not found in this domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many route calculations today (ROUTING_DAILY_LIMIT_REACHED);
+            Retry-After gives the seconds to the next UTC day
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "The engine cannot fit lines now: not offered, too old, overloaded,\
+            \ too slow or unreadable (ROUTING_UNAVAILABLE)"
           content:
             application/json:
               schema:
@@ -28567,7 +28752,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.1.0
+  version: 22.2.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

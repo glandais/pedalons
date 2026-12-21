@@ -5,14 +5,17 @@ import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.router.request.LineElevationRequest;
+import fr.pedalons.dto.router.request.RouteMatchRequest;
 import fr.pedalons.dto.router.request.RouterRequest;
 import fr.pedalons.dto.router.response.GpxImportResponse;
 import fr.pedalons.dto.router.response.LineElevationResponse;
+import fr.pedalons.dto.router.response.RouteMatchResponse;
 import fr.pedalons.dto.router.response.RouterEnginesResponse;
 import fr.pedalons.dto.router.response.RouterResponse;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.router.GpxImportService;
 import fr.pedalons.service.router.LineElevationService;
+import fr.pedalons.service.router.RouteMatchService;
 import fr.pedalons.service.router.RouterService;
 import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.RolesAllowed;
@@ -44,6 +47,8 @@ public class RouterResource {
   @Inject GpxImportService gpxImportService;
 
   @Inject LineElevationService lineElevationService;
+
+  @Inject RouteMatchService routeMatchService;
 
   @POST
   @RequiresScope(OAuthScope.CONTENT)
@@ -239,5 +244,73 @@ public class RouterResource {
   })
   public Response lineElevation(@Valid @NotNull LineElevationRequest request) {
     return Response.ok(lineElevationService.lineElevation(request)).build();
+  }
+
+  @POST
+  @RequiresScope(OAuthScope.CONTENT)
+  @Path("/match")
+  @Consumes(MediaType.APPLICATION_JSON)
+  @Operation(
+      operationId = "routerMatch",
+      summary = "Fit lines on the road graph",
+      description =
+          "Fits each line, already in the direction it will be ridden (reversing a route, a"
+              + " round trip), on the road graph of the engine of osm-route-details so that it can"
+              + " be ridden that way, and flags what the engine could not make legal. 1 to 8 lines:"
+              + " straight lines drawn on purpose stay as they are, the client only sends the"
+              + " pieces between them. Bicycle profiles only (BIKE, FASTBIKE, GRAVEL, MTB). Never"
+              + " falls back on Stadia Maps: the engine not offered (GET /api/router/engines lists"
+              + " the option MATCH), too old, overloaded or too slow is ROUTING_UNAVAILABLE (503);"
+              + " a line the engine cannot fit is ROUTING_NO_ROUTE (400). All or nothing. Same"
+              + " checks as the route calculation, once per request whatever the number of lines:"
+              + " with teamSlug, the caller must be allowed to create routes in that team and the"
+              + " team must have the route planner enabled; without it, the domain's GPX planner"
+              + " must be enabled (ROUTE_PLANNER_DISABLED); once the planner quota is spent,"
+              + " PLANNER_QUOTA_REACHED (403); the request takes ONE point of the caller's daily"
+              + " calculations (ROUTING_DAILY_LIMIT_REACHED, 429). Nothing is stored. A route"
+              + " saved from fitted lines keeps counting in the planner quota: the client marks"
+              + " the source generated (PlannerSource.generated).")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The lines fitted, in the order of the request",
+        content = @Content(schema = @Schema(implementation = RouteMatchResponse.class))),
+    @APIResponse(
+        responseCode = "400",
+        description =
+            "Invalid request (no line, more than 8, a profile that is not a bicycle, an unreadable"
+                + " line or one with under two distinct points: VALIDATION), planner disabled"
+                + " (ROUTE_PLANNER_DISABLED), a line too large (ROUTING_SEGMENT_TOO_LONG), or one"
+                + " the engine cannot fit (ROUTING_NO_ROUTE)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "User may not create routes in the team (FORBIDDEN), or the planner quota is spent"
+                + " (PLANNER_QUOTA_REACHED, with PlannerQuotaDetails)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team not found in this domain",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description =
+            "Too many route calculations today (ROUTING_DAILY_LIMIT_REACHED); Retry-After gives"
+                + " the seconds to the next UTC day",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "503",
+        description =
+            "The engine cannot fit lines now: not offered, too old, overloaded, too slow or"
+                + " unreadable (ROUTING_UNAVAILABLE)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response match(@Valid @NotNull RouteMatchRequest request) {
+    return Response.ok(routeMatchService.match(request)).build();
   }
 }

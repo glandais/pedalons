@@ -20,6 +20,8 @@ import type {
   ImportGpxBody,
   LineElevationRequest,
   LineElevationResponse,
+  RouteMatchRequest,
+  RouteMatchResponse,
   RouterEnginesParams,
   RouterEnginesResponse,
   RouterRequest,
@@ -479,4 +481,91 @@ export const useImportGpx = <TError = ErrorType<ErrorResponse>, TContext = unkno
   TContext
 > => {
   return useMutation(getImportGpxMutationOptions(options), queryClient)
+}
+/**
+ * Fits each line, already in the direction it will be ridden (reversing a route, a round trip), on the road graph of the engine of osm-route-details so that it can be ridden that way, and flags what the engine could not make legal. 1 to 8 lines: straight lines drawn on purpose stay as they are, the client only sends the pieces between them. Bicycle profiles only (BIKE, FASTBIKE, GRAVEL, MTB). Never falls back on Stadia Maps: the engine not offered (GET /api/router/engines lists the option MATCH), too old, overloaded or too slow is ROUTING_UNAVAILABLE (503); a line the engine cannot fit is ROUTING_NO_ROUTE (400). All or nothing. Same checks as the route calculation, once per request whatever the number of lines: with teamSlug, the caller must be allowed to create routes in that team and the team must have the route planner enabled; without it, the domain's GPX planner must be enabled (ROUTE_PLANNER_DISABLED); once the planner quota is spent, PLANNER_QUOTA_REACHED (403); the request takes ONE point of the caller's daily calculations (ROUTING_DAILY_LIMIT_REACHED, 429). Nothing is stored. A route saved from fitted lines keeps counting in the planner quota: the client marks the source generated (PlannerSource.generated).
+ * @summary Fit lines on the road graph
+ */
+export const routerMatch = (
+  routeMatchRequest: BodyType<RouteMatchRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RouteMatchResponse>(
+    {
+      url: `/api/router/match`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: routeMatchRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getRouterMatchMutationKey = () => ['routerMatch'] as const
+
+export const getRouterMatchMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof routerMatch>>,
+    TError,
+    RouterMatchMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof routerMatch>>,
+  TError,
+  RouterMatchMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRouterMatchMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof routerMatch>>,
+    RouterMatchMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return routerMatch(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type RouterMatchMutationResult = NonNullable<Awaited<ReturnType<typeof routerMatch>>>
+export type RouterMatchMutationBody = BodyType<RouteMatchRequest>
+export type RouterMatchMutationError = ErrorType<ErrorResponse>
+export type RouterMatchMutationVariables = { data: BodyType<RouteMatchRequest> }
+
+/**
+ * Fits each line, already in the direction it will be ridden (reversing a route, a round trip), on the road graph of the engine of osm-route-details so that it can be ridden that way, and flags what the engine could not make legal. 1 to 8 lines: straight lines drawn on purpose stay as they are, the client only sends the pieces between them. Bicycle profiles only (BIKE, FASTBIKE, GRAVEL, MTB). Never falls back on Stadia Maps: the engine not offered (GET /api/router/engines lists the option MATCH), too old, overloaded or too slow is ROUTING_UNAVAILABLE (503); a line the engine cannot fit is ROUTING_NO_ROUTE (400). All or nothing. Same checks as the route calculation, once per request whatever the number of lines: with teamSlug, the caller must be allowed to create routes in that team and the team must have the route planner enabled; without it, the domain's GPX planner must be enabled (ROUTE_PLANNER_DISABLED); once the planner quota is spent, PLANNER_QUOTA_REACHED (403); the request takes ONE point of the caller's daily calculations (ROUTING_DAILY_LIMIT_REACHED, 429). Nothing is stored. A route saved from fitted lines keeps counting in the planner quota: the client marks the source generated (PlannerSource.generated).
+ * @summary Fit lines on the road graph
+ */
+export const useRouterMatch = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof routerMatch>>,
+      TError,
+      RouterMatchMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof routerMatch>>,
+  TError,
+  RouterMatchMutationVariables,
+  TContext
+> => {
+  return useMutation(getRouterMatchMutationOptions(options), queryClient)
 }

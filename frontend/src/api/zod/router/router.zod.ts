@@ -230,7 +230,7 @@ export const RouterEnginesResponse = zod.object({
           zod.enum(['BIKE', 'FASTBIKE', 'GRAVEL', 'MTB', 'RUN_HIKE', 'MOTORCYCLE'])
         ),
         options: zod
-          .array(zod.enum(['USE_ROADS', 'AVOID_MAIN_ROADS']))
+          .array(zod.enum(['USE_ROADS', 'AVOID_MAIN_ROADS', 'MATCH']))
           .describe(
             'What the engine really accepts beyond the profiles, from its capabilities: the screen shows a control only when its option is listed. Empty for STADIA.'
           ),
@@ -354,3 +354,111 @@ export const ImportGpxResponse = zod
       ),
   })
   .describe('A GPX file processed for the route editor')
+
+/**
+ * Fits each line, already in the direction it will be ridden (reversing a route, a round trip), on the road graph of the engine of osm-route-details so that it can be ridden that way, and flags what the engine could not make legal. 1 to 8 lines: straight lines drawn on purpose stay as they are, the client only sends the pieces between them. Bicycle profiles only (BIKE, FASTBIKE, GRAVEL, MTB). Never falls back on Stadia Maps: the engine not offered (GET /api/router/engines lists the option MATCH), too old, overloaded or too slow is ROUTING_UNAVAILABLE (503); a line the engine cannot fit is ROUTING_NO_ROUTE (400). All or nothing. Same checks as the route calculation, once per request whatever the number of lines: with teamSlug, the caller must be allowed to create routes in that team and the team must have the route planner enabled; without it, the domain's GPX planner must be enabled (ROUTE_PLANNER_DISABLED); once the planner quota is spent, PLANNER_QUOTA_REACHED (403); the request takes ONE point of the caller's daily calculations (ROUTING_DAILY_LIMIT_REACHED, 429). Nothing is stored. A route saved from fitted lines keeps counting in the planner quota: the client marks the source generated (PlannerSource.generated).
+ * @summary Fit lines on the road graph
+ */
+export const routerMatchBodyTeamSlugMax = 250
+
+export const routerMatchBodyLinesItemMin = 1
+export const routerMatchBodyLinesItemMax = 60000
+
+export const routerMatchBodyLinesMin = 1
+export const routerMatchBodyLinesMax = 8
+
+export const RouterMatchBody = zod.object({
+  profile: zod
+    .enum(['BIKE', 'FASTBIKE', 'GRAVEL', 'MTB', 'RUN_HIKE', 'MOTORCYCLE'])
+    .describe(
+      'Bicycle profile whose ride type the engine fits for: BIKE and FASTBIKE (road), GRAVEL, MTB. Any other profile is refused (VALIDATION).'
+    ),
+  teamSlug: zod
+    .string()
+    .max(routerMatchBodyTeamSlugMax)
+    .optional()
+    .describe(
+      "Slug of the team the route is being drawn for. When present, the team must have the route planner enabled and the caller must be allowed to create routes in it. When absent, the domain's GPX planner must be enabled."
+    ),
+  lines: zod
+    .array(zod.string().min(routerMatchBodyLinesItemMin).max(routerMatchBodyLinesItemMax))
+    .min(routerMatchBodyLinesMin)
+    .max(routerMatchBodyLinesMax)
+    .describe(
+      "The lines to fit, 1 to 8, each an encoded polyline (precision 6, latitude then longitude) ALREADY in the wanted direction: the server never reverses anything. Several lines because straight lines drawn on purpose stay as they are: the client only sends the pieces between them. Each is bounded in points and in length by the engine's announced limits; too large is ROUTING_SEGMENT_TOO_LONG, unreadable or under two distinct points is VALIDATION."
+    ),
+})
+
+export const RouterMatchResponse = zod
+  .object({
+    tracks: zod
+      .array(
+        zod
+          .object({
+            track: zod
+              .object({
+                line: zod
+                  .string()
+                  .describe(
+                    'Polyline (precision 6, latitude then longitude) of the processed track, as PlannerSource.line'
+                  ),
+                ele: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'One-dimension polyline (tenths of a metre), one value per point of line; absent when an elevation is not finite'
+                  ),
+                climb: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    'One-dimension polyline (tenths of a metre): the ascent accumulated up to each point of line (dead-band, non-decreasing, first 0, last = ascend); absent when ele is'
+                  ),
+                dist: zod.number().describe('Length in metres'),
+                ascend: zod.number().describe('Reported ascent in metres'),
+                shape: zod
+                  .string()
+                  .optional()
+                  .describe(
+                    "Polyline (precision 6, latitude then longitude) of the raw track of the file, 2D, as sanitized, neither resampled nor simplified. Opaque to the client, which carries it into PlannerSource.shape. Only in the GPX import answer: always absent from the line-elevation answer, and absent from the import answer when the file's raw tracks together exceed the planner's point budget"
+                  ),
+              })
+              .describe(
+                "The fitted line processed with the FAST elevations, as an imported track: shape is the engine's raw geometry, so the editor loads it exactly like a GPX"
+              ),
+            flags: zod
+              .array(
+                zod
+                  .object({
+                    kind: zod.enum(['ON_FOOT', 'WRONG_WAY', 'OFF_NETWORK', 'DETOUR']),
+                    line: zod
+                      .string()
+                      .describe(
+                        "Polyline (precision 6, latitude then longitude) of the flagged stretch, cut from the engine's polyline"
+                      ),
+                    lengthM: zod
+                      .number()
+                      .describe('Length of the stretch in the fitted line, in metres'),
+                    addedM: zod
+                      .number()
+                      .optional()
+                      .describe(
+                        'Metres added by the way round (DETOUR); for ON_FOOT, the detour that was avoided. Absent otherwise'
+                      ),
+                  })
+                  .describe(
+                    "A stretch of a fitted line the engine points at. It carries its own geometry (line) because the track beside it is resampled and simplified afterwards: indices into the engine's polyline would no longer match its points."
+                  )
+              )
+              .describe('The stretches the engine flags, in the order of the line'),
+          })
+          .describe('One fitted line')
+      )
+      .describe('One entry per requested line, in the same order'),
+    elevationFallback: zod
+      .boolean()
+      .describe(
+        'True when the elevations of a track could not all be read from the elevation source'
+      ),
+  })
+  .describe('Lines fitted on the road graph')

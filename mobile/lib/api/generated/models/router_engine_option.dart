@@ -10,6 +10,8 @@ enum RouterEngineOption {
   useRoads('USE_ROADS'),
   @JsonValue('AVOID_MAIN_ROADS')
   avoidMainRoads('AVOID_MAIN_ROADS'),
+  @JsonValue('MATCH')
+  match('MATCH'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
