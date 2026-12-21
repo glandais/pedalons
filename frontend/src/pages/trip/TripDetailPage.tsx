@@ -9,7 +9,6 @@ import { useAuth } from '../../hooks/useAuth'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
 import { TripStageCard } from '../../components/trip/TripStageCard'
-import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
 import { TeamContextBanner } from '../../components/team/TeamContextBanner'
 
 import { GpsMenuButton } from '../../components/route/GpsMenuButton'
@@ -20,9 +19,10 @@ import { TripStagePanel } from '@/components/trip/TripStagePanel'
 import { TripStageBar } from '@/components/trip/TripStageBar'
 import { TRIP_COMMENTS_ANCHOR, TripThreadLinks } from '@/components/trip/TripThreadLinks'
 import { useClimbView } from '@/hooks/useClimbView'
-import { ClimbDetail } from '@/components/route/climbs/ClimbDetail'
 import { ClimbList } from '@/components/route/climbs/ClimbList'
-import { ClimbPanel, PUBLICATION_COLUMN_WIDE } from '@/components/route/climbs/ClimbPanel'
+import { PUBLICATION_COLUMN_WIDE } from '@/components/route/climbs/ClimbPanel'
+import { goToLayerOf, useTrackStrokeOf } from '@/components/publication/childViewShared'
+import { ClimbColumnPanel } from '@/components/publication/ClimbColumnPanel'
 import { CHILD_VIEW_SCROLL_MARGIN, useChildView } from '@/components/publication/useChildView'
 import { hasForecast } from '@/components/weather/weatherDisplay'
 import { CommentSection } from '../../components/comment'
@@ -37,8 +37,6 @@ import { tripLayerStage } from './tripLayerStage'
 import { useTraceHighlight } from '@/components/publication/useTraceHighlight'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { TripOverviewMap } from '@/components/trip/TripOverviewMap'
-import { withKeptScroll } from '@/lib/reveal'
-import type { ColorByOption } from '@/components/route/ColorByControl'
 import type { RouteMapColorBy } from '@/components/route/RouteMapPanel'
 import { RouteMapPanel } from '@/components/route/RouteMapPanel'
 import {
@@ -126,11 +124,7 @@ export function TripDetailPage() {
   } = useMemo(() => tripMapStages(trip), [trip])
   // The stroke of each stage's trace on the map: the map's own rule (R10), in the palette of the
   // basemap on screen.
-  const palette = useMapPalette()
-  const trackStrokeOf = (stageId: string) => {
-    const index = trackIndexes.get(stageId)
-    return index === undefined ? undefined : multiTrackStroke(palette, index)
-  }
+  const trackStrokeOf = useTrackStrokeOf(trackIndexes)
 
   // One leg in all: the trip's only stage, or the trip's own route without stages.
   const stageCount = trip?.stages?.length ?? 0
@@ -274,12 +268,11 @@ export function TripDetailPage() {
         }
       : undefined
   // « Tous »: a layer asked for opens that stage in this mode. A PUSH — « Tous » is the trip's address.
-  const goToLayer = (color: ColorByOption) => {
-    if (!layerStageDto) return
-    void navigate(withMapColor(paths.stage(team.slug, trip.slug, layerStageDto.slug), color), {
-      state: withKeptScroll(),
-    })
-  }
+  const goToLayer = goToLayerOf(navigate, (color) =>
+    layerStageDto
+      ? withMapColor(paths.stage(team.slug, trip.slug, layerStageDto.slug), color)
+      : undefined
+  )
   const overview = view.multiple && mapItems.length > 0
   const hasMap = !!lone || overview
 
@@ -419,23 +412,7 @@ export function TripDetailPage() {
             gap="lg"
             style={{ scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN }}
           >
-            {/* An open climb's detail takes the whole column, on a computer (a sheet on a phone) */}
-            <ClimbPanel
-              placement="column"
-              wideQuery={PUBLICATION_COLUMN_WIDE}
-              opened={!!climbs.openRef}
-              label={climbs.label}
-              focusOnOpen={climbs.fromList}
-              onClose={climbs.close}
-            >
-              {climbs.openRef && climbRoute && (
-                <ClimbDetail
-                  climb={climbs.openRef}
-                  tracks={climbRoute.tracks}
-                  onBack={climbs.close}
-                />
-              )}
-            </ClimbPanel>
+            <ClimbColumnPanel climbs={climbs} tracks={climbRoute?.tracks} />
             {!(climbs.wide && climbs.openRef) && (
               <>
                 {shownStage ? (

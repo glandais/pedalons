@@ -151,6 +151,18 @@ export const CreatePreviewResponse = zod
                       .describe(
                         "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
                       ),
+                    namePlace: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        'The bare place name behind name, as OpenStreetMap gives it (article included: "Le Moucherotte"), so that a client words the climb in its own language ("Climb to Le Moucherotte"). Set only when the backend built the French prefix of name ("Côte de X", "Montée du X"); null for a waypoint, a pass or any name used as is, and when name is. name stays as is for older clients.'
+                      ),
+                    nameKind: zod
+                      .enum(['COTE', 'MONTEE'])
+                      .optional()
+                      .describe(
+                        'The kind of climb of name: COTE ("Côte de X", under 300 m of gain) or MONTEE ("Montée de X"). Set exactly when namePlace is.'
+                      ),
                   })
                   .describe('Climb segment information')
               )
@@ -649,6 +661,18 @@ export const CreatePreviewFromPointsResponse = zod
                       .describe(
                         "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
                       ),
+                    namePlace: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        'The bare place name behind name, as OpenStreetMap gives it (article included: "Le Moucherotte"), so that a client words the climb in its own language ("Climb to Le Moucherotte"). Set only when the backend built the French prefix of name ("Côte de X", "Montée du X"); null for a waypoint, a pass or any name used as is, and when name is. name stays as is for older clients.'
+                      ),
+                    nameKind: zod
+                      .enum(['COTE', 'MONTEE'])
+                      .optional()
+                      .describe(
+                        'The kind of climb of name: COTE ("Côte de X", under 300 m of gain) or MONTEE ("Montée de X"). Set exactly when namePlace is.'
+                      ),
                   })
                   .describe('Climb segment information')
               )
@@ -862,6 +886,18 @@ export const MergePreviewsResponse = zod
                       .optional()
                       .describe(
                         "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
+                      ),
+                    namePlace: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        'The bare place name behind name, as OpenStreetMap gives it (article included: "Le Moucherotte"), so that a client words the climb in its own language ("Climb to Le Moucherotte"). Set only when the backend built the French prefix of name ("Côte de X", "Montée du X"); null for a waypoint, a pass or any name used as is, and when name is. name stays as is for older clients.'
+                      ),
+                    nameKind: zod
+                      .enum(['COTE', 'MONTEE'])
+                      .optional()
+                      .describe(
+                        'The kind of climb of name: COTE ("Côte de X", under 300 m of gain) or MONTEE ("Montée de X"). Set exactly when namePlace is.'
                       ),
                   })
                   .describe('Climb segment information')
@@ -1375,6 +1411,18 @@ export const UpdatePreviewResponse = zod
                       .describe(
                         "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
                       ),
+                    namePlace: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        'The bare place name behind name, as OpenStreetMap gives it (article included: "Le Moucherotte"), so that a client words the climb in its own language ("Climb to Le Moucherotte"). Set only when the backend built the French prefix of name ("Côte de X", "Montée du X"); null for a waypoint, a pass or any name used as is, and when name is. name stays as is for older clients.'
+                      ),
+                    nameKind: zod
+                      .enum(['COTE', 'MONTEE'])
+                      .optional()
+                      .describe(
+                        'The kind of climb of name: COTE ("Côte de X", under 300 m of gain) or MONTEE ("Montée de X"). Set exactly when namePlace is.'
+                      ),
                   })
                   .describe('Climb segment information')
               )
@@ -1586,6 +1634,18 @@ export const GetPreviewResponse = zod
                       .optional()
                       .describe(
                         "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
+                      ),
+                    namePlace: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        'The bare place name behind name, as OpenStreetMap gives it (article included: "Le Moucherotte"), so that a client words the climb in its own language ("Climb to Le Moucherotte"). Set only when the backend built the French prefix of name ("Côte de X", "Montée du X"); null for a waypoint, a pass or any name used as is, and when name is. name stays as is for older clients.'
+                      ),
+                    nameKind: zod
+                      .enum(['COTE', 'MONTEE'])
+                      .optional()
+                      .describe(
+                        'The kind of climb of name: COTE ("Côte de X", under 300 m of gain) or MONTEE ("Montée de X"). Set exactly when namePlace is.'
                       ),
                   })
                   .describe('Climb segment information')
@@ -1824,6 +1884,18 @@ export const CopyGpxPreviewResponse = zod
                       .optional()
                       .describe(
                         "Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is."
+                      ),
+                    namePlace: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        'The bare place name behind name, as OpenStreetMap gives it (article included: "Le Moucherotte"), so that a client words the climb in its own language ("Climb to Le Moucherotte"). Set only when the backend built the French prefix of name ("Côte de X", "Montée du X"); null for a waypoint, a pass or any name used as is, and when name is. name stays as is for older clients.'
+                      ),
+                    nameKind: zod
+                      .enum(['COTE', 'MONTEE'])
+                      .optional()
+                      .describe(
+                        'The kind of climb of name: COTE ("Côte de X", under 300 m of gain) or MONTEE ("Montée de X"). Set exactly when namePlace is.'
                       ),
                   })
                   .describe('Climb segment information')

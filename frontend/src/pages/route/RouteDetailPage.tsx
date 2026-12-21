@@ -21,6 +21,7 @@ import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import { useRouteDetailData } from './routeDetailData'
 import { RouteDetailView } from '../../components/route/RouteDetailView'
 import { GpsMenuButton } from '@/components/route/GpsMenuButton'
+import { RouteDeleteMessage } from '../../components/route/RouteDeleteMessage'
 import { RouteUsages } from '../../components/route/RouteUsages'
 import { DuplicateRouteModal } from '../../components/route/DuplicateRouteModal'
 import { RouteRetouchButton } from '../../components/routeRetouch/RouteRetouchButton'
@@ -367,7 +368,13 @@ export function RouteDetailPage() {
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDelete}
         title={t('routes.detail.deleteConfirm.title')}
-        message={t('routes.detail.deleteConfirm.message')}
+        message={
+          <RouteDeleteMessage
+            teamSlug={teamSlug ?? ''}
+            routeSlug={routeSlug ?? ''}
+            message={t('routes.detail.deleteConfirm.message')}
+          />
+        }
         confirmText={t('actions.delete')}
         variant="danger"
         isLoading={deleteRouteMutation.isPending}

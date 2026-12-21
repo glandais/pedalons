@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'climb_category.dart';
+import 'climb_kind.dart';
 import 'climb_name_source.dart';
 import 'climb_part_dto.dart';
 
@@ -41,6 +42,12 @@ abstract class ClimbDto with _$ClimbDto {
 
     /// Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is.
     String? nameSource,
+
+    /// The bare place name behind name, as OpenStreetMap gives it (article included: "Le Moucherotte"), so that a client words the climb in its own language ("Climb to Le Moucherotte"). Set only when the backend built the French prefix of name ("Côte de X", "Montée du X"); null for a waypoint, a pass or any name used as is, and when name is. name stays as is for older clients.
+    String? namePlace,
+
+    /// The kind of climb of name: COTE ("Côte de X", under 300 m of gain) or MONTEE ("Montée de X"). Set exactly when namePlace is.
+    String? nameKind,
   }) = _ClimbDto;
 
   factory ClimbDto.fromJson(Map<String, Object?> json) =>

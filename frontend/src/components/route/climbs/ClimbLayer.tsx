@@ -8,6 +8,7 @@ import { BADGE_VARIANTS, CLIMB_CATEGORY_COLORS } from '@/lib/badgeColors.generat
 import { climbPoints, pointAt, type ClimbRef } from '@/lib/climbSections'
 import { useMapPalette } from '@/lib/mapPalette'
 import { ROUTE_CASING_LAYER } from './climbLayers'
+import { useClimbLabel } from '@/hooks/useClimbLabel'
 
 interface ClimbLayerProps {
   tracks: readonly TrackDto[]
@@ -34,6 +35,7 @@ export function ClimbLayer({
   beforeId = ROUTE_CASING_LAYER,
 }: ClimbLayerProps) {
   const { t } = useTranslation()
+  const climbLabel = useClimbLabel()
   const palette = useMapPalette()
 
   // The geometry of every climb, once per route: opening or closing one only filters it
@@ -90,7 +92,7 @@ export function ClimbLayer({
       </Source>
       {drawn.map(({ ref, summit }) => {
         if (!summit) return null
-        const name = ref.climb.name ?? t('routes.detail.climbs.unnamed', { number: ref.number })
+        const name = climbLabel(ref.climb, ref.number)
         const category = ref.climb.category
         return (
           <Marker

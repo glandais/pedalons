@@ -6,6 +6,7 @@ import { getGetRouteUsagesQueryOptions, useDeleteRoute } from '@/api/endpoints/r
 import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import { ConfirmDialog } from '../../common/ConfirmDialog'
+import { RouteHiddenUsagesNote } from '../../route/RouteDeleteMessage'
 import type { RouteHost } from '../../route/choice/routeHost'
 import { otherUsages, releasedSlugs } from './sheetRoutes'
 import type { SheetRouteCreation } from './useSheetRouteCreation'
@@ -51,6 +52,8 @@ export function useSheetRouteRelease({
   const deleteRoute = useDeleteRoute()
   // « Le supprimer » under way: the usages read again, then the deletion
   const [deleting, setDeleting] = useState(false)
+  // Rides and trips the reader cannot see that use a route, as the last read said (API-250)
+  const [hidden, setHidden] = useState<Record<string, number>>({})
   const previous = useRef(groupSlugs)
   // What the asynchronous check reads when it lands: the ride as it is then, not as it was
   const latest = useRef({ groupSlugs, creation })
@@ -81,6 +84,7 @@ export function useSheetRouteRelease({
         request: { skipErrorToast: true },
       })
     )
+    setHidden((all) => ({ ...all, [slug]: answer.hiddenCount ?? 0 }))
     return otherUsages(answer.usages, currentRideSlug, host).length > 0
   }
 
@@ -217,9 +221,14 @@ export function useSheetRouteRelease({
         isOpen={current !== undefined}
         variant="danger"
         title={t('rides.sheet.release.title')}
-        message={t(host === 'stage' ? 'trips.sheet.route.release' : 'rides.sheet.release.message', {
-          name,
-        })}
+        message={
+          <>
+            {t(host === 'stage' ? 'trips.sheet.route.release' : 'rides.sheet.release.message', {
+              name,
+            })}
+            <RouteHiddenUsagesNote count={current ? hidden[current] : undefined} />
+          </>
+        }
         confirmText={t('rides.sheet.release.delete')}
         cancelText={t('rides.sheet.release.keep')}
         isLoading={deleting}

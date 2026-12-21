@@ -1,4 +1,5 @@
 import type { ClimbCategory } from './climbCategory.ts'
+import type { ClimbKind } from './climbKind.ts'
 import type { ClimbNameSource } from './climbNameSource.ts'
 import type { ClimbPartDto } from './climbPartDto.ts'
 
@@ -24,4 +25,8 @@ export interface ClimbDto {
   name?: string
   /** Where name comes from: WAYPOINT, a point the route's author put near the top; OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null when name is. */
   nameSource?: ClimbNameSource
+  /** The bare place name behind name, as OpenStreetMap gives it (article included: "Le Moucherotte"), so that a client words the climb in its own language ("Climb to Le Moucherotte"). Set only when the backend built the French prefix of name ("Côte de X", "Montée du X"); null for a waypoint, a pass or any name used as is, and when name is. name stays as is for older clients. */
+  namePlace?: string
+  /** The kind of climb of name: COTE ("Côte de X", under 300 m of gain) or MONTEE ("Montée de X"). Set exactly when namePlace is. */
+  nameKind?: ClimbKind
 }

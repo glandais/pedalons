@@ -16,6 +16,7 @@ import { pointGrades } from '@/lib/routeDifficulty'
 import { surfaceShares } from '@/lib/trackSurface'
 import { ClimbCategoryBadge } from './ClimbCategoryBadge'
 import { ClimbProfile } from './ClimbProfile'
+import { useClimbLabel } from '@/hooks/useClimbLabel'
 
 interface ClimbDetailProps {
   climb: ClimbRef
@@ -44,6 +45,7 @@ function Figure({ label, value }: { label: string; value: string }) {
  */
 export function ClimbDetail({ climb: ref, tracks, onBack }: ClimbDetailProps) {
   const { t } = useTranslation()
+  const climbLabel = useClimbLabel()
   const { distance, elevation, grade, shortDistance, wholeGrade, formatDistance, config } =
     useUnits()
   const { climb, trackIndex, number, offset } = ref
@@ -87,7 +89,7 @@ export function ClimbDetail({ climb: ref, tracks, onBack }: ClimbDetailProps) {
         <Group gap="xs" wrap="wrap">
           {climb.category && <ClimbCategoryBadge category={climb.category} />}
           <Title order={2} size="h4">
-            {climb.name ?? t('routes.detail.climbs.unnamed', { number })}
+            {climbLabel(climb, number)}
           </Title>
         </Group>
         <Text size="sm" c="dimmed">

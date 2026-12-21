@@ -49,6 +49,7 @@ import fr.pedalons.enums.ElevationQuality;
 import fr.pedalons.enums.ElevationState;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.ListViewMode;
+import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.RouteSortBy;
 import fr.pedalons.enums.TagTarget;
@@ -411,7 +412,25 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         .findByRouteId(base, routeId)
         .forEach(trip -> usages.add(RouteUsageDto.fromTrip(trip, routeId)));
     usages.sort(Comparator.comparing(RouteUsageDto::dateTime).reversed());
-    return new RouteUsagesResponse(usages);
+    return new RouteUsagesResponse(usages, hiddenUsages(team, routeId, usages.size()));
+  }
+
+  /**
+   * The number of usages left out of the caller's list (a ride they reported, a module switched
+   * off, another team's), only for a caller who may delete the route (the rule of {@code
+   * RouteAccessChecker.DELETE} and of the permissions block), else null: a draft or a private ride
+   * must not show its existence to anyone who cannot act on it. Two more queries for such a
+   * caller, none for the others (docs/LEDGER_*.md API-250).
+   */
+  private @Nullable Integer hiddenUsages(Team team, Long routeId, int visible) {
+    CallerRoles caller = memberNamesVisibility.callerRoles(team.getId());
+    boolean mayDelete =
+        (caller.platformAdmin() || RouteAccessChecker.canWrite(team, caller.roleIn(team.getId())))
+            && caller.allows(OAuthScope.CONTENT);
+    if (!mayDelete) {
+      return null;
+    }
+    return Math.max(0, routeUsageLookup.countLive(routeId) - visible);
   }
 
   /**

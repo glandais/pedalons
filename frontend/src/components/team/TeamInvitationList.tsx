@@ -149,6 +149,7 @@ export function TeamInvitationList({ teamSlug }: TeamInvitationListProps) {
         title={t('teams.invitations.revoke')}
         message={t('teams.invitations.revokeConfirm', { email: toRevoke?.email ?? '' })}
         confirmText={t('teams.invitations.revoke')}
+        cancelText={t('teams.invitations.revokeKeep')}
         isLoading={revokeMutation.isPending}
         variant="danger"
       />

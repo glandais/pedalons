@@ -25,6 +25,7 @@ import {
   getGetAdQueryKey,
   getListAdsQueryKey,
 } from '@/api/endpoints/ads/ads'
+import { RouteDeleteMessage } from '@/components/route/RouteDeleteMessage'
 import { deleteRoute } from '@/api/endpoints/routes/routes'
 import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 import type { AdDto, PublicationDto, RideDto, RouteDto, TripDto } from '@/api/dto'
@@ -184,7 +185,13 @@ export function RouteCardActions({ route }: RouteCardActionsProps) {
               })
           : undefined
       }
-      deleteMessage={t('routes.detail.deleteConfirm.message')}
+      deleteMessage={
+        <RouteDeleteMessage
+          teamSlug={teamSlug}
+          routeSlug={route.slug}
+          message={t('routes.detail.deleteConfirm.message')}
+        />
+      }
     />
   )
 }

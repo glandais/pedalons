@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/re
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
-import type { AdDto, PublicationDto, RideDto } from '@/api/dto'
+import type { AdDto, PublicationDto, RideDto, RouteDto } from '@/api/dto'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -20,13 +20,19 @@ vi.mock('@/api/endpoints/rides/rides', async (importOriginal) => ({
   updateRide: (...a: unknown[]) => updateRide(...a),
 }))
 
+const usages = vi.hoisted(() => vi.fn())
+vi.mock('@/api/endpoints/routes/routes', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useGetRouteUsages: (...a: unknown[]) => usages(...a),
+}))
+
 let currentUserId: string | undefined
 vi.mock('@/store/authStore', () => ({
   useAuthStore: (select: (s: unknown) => unknown) => select({}),
   selectUser: () => (currentUserId ? { id: currentUserId } : null),
 }))
 
-import { AdCardActions, PublicationCardActions } from './CardActions'
+import { AdCardActions, PublicationCardActions, RouteCardActions } from './CardActions'
 import { getGetRideWeatherQueryKey } from '@/api/endpoints/rides/rides'
 
 /** What the backend answers an organiser, and a plain member (docs/LEDGER_*.md WEB-166). */
@@ -130,6 +136,27 @@ describe('PublicationCardActions', () => {
     await openMenu()
     fireEvent.click(screen.getByRole('menuitem', { name: 'actions.delete', hidden: true }))
     expect(await screen.findByText('rides.detail.confirmations.delete')).toBeInTheDocument()
+  })
+})
+
+describe('RouteCardActions', () => {
+  afterEach(cleanup)
+
+  it('reads the hidden usages once the deletion is asked, never per card (API-250)', async () => {
+    usages.mockReturnValue({ data: { usages: [], hiddenCount: 2 } })
+    const route = {
+      name: 'Col',
+      slug: 'col',
+      team: { slug: 'np' },
+      deleted: false,
+      permissions: MANAGE,
+    } as unknown as RouteDto
+    renderInApp(<RouteCardActions route={route} />)
+    await openMenu()
+    expect(usages).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'actions.delete', hidden: true }))
+    expect(await screen.findByTestId('route-hidden-usages')).toBeInTheDocument()
+    expect(usages.mock.calls[0].slice(0, 2)).toEqual(['np', 'col'])
   })
 })
 

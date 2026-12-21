@@ -7,6 +7,7 @@ import type { ClimbRef } from '@/lib/climbSections'
 import { withKeptScroll } from '@/lib/reveal'
 import { ClimbCategoryBadge } from './ClimbCategoryBadge'
 import classes from './ClimbLinkList.module.css'
+import { useClimbLabel } from '@/hooks/useClimbLabel'
 
 interface ClimbLinkListProps {
   /** `climbRefs(route.tracks)`: the numbering the child's page and its URL use. */
@@ -24,6 +25,7 @@ interface ClimbLinkListProps {
  */
 export function ClimbLinkList({ refs, to, childId }: ClimbLinkListProps) {
   const { t } = useTranslation()
+  const climbLabel = useClimbLabel()
   const { distance, elevation, grade } = useUnits()
   return (
     <Box component="ol" className={classes.list}>
@@ -42,7 +44,7 @@ export function ClimbLinkList({ refs, to, childId }: ClimbLinkListProps) {
               <Group gap="xs" wrap="nowrap">
                 {climb.category && <ClimbCategoryBadge category={climb.category} short />}
                 <Text size="sm" fw={600}>
-                  {climb.name ?? t('routes.detail.climbs.unnamed', { number })}
+                  {climbLabel(climb, number)}
                 </Text>
               </Group>
               <Text size="sm" c="dimmed">

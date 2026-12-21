@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$RouteUsagesResponse {
 
 /// Usages of the route, most recent first
- List<RouteUsageDto> get usages;
+ List<RouteUsageDto> get usages;/// How many other rides and trips (each counted once, deleted ones excluded) use the route without being listed in usages because the caller cannot see them. Only a number, never a name, a date or a type. Present only for a caller who may delete the route, so that it can warn before deleting; absent for anybody else, so that the existence of a draft or a private ride never leaks (docs/LEDGER_*.md API-250).
+ int? get hiddenCount;
 /// Create a copy of RouteUsagesResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $RouteUsagesResponseCopyWith<RouteUsagesResponse> get copyWith => _$RouteUsagesR
 @override
 bool operator ==(Object other) {
   final _this = this as RouteUsagesResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RouteUsagesResponse&&const DeepCollectionEquality().equals(other.usages, _this.usages));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RouteUsagesResponse&&const DeepCollectionEquality().equals(other.usages, _this.usages)&&(identical(other.hiddenCount, _this.hiddenCount) || other.hiddenCount == _this.hiddenCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RouteUsagesResponse;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.usages));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.usages),_this.hiddenCount);
 }
 
 @override
 String toString() {
   final _this = this as RouteUsagesResponse;
-  return 'RouteUsagesResponse(usages: ${_this.usages})';
+  return 'RouteUsagesResponse(usages: ${_this.usages}, hiddenCount: ${_this.hiddenCount})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $RouteUsagesResponseCopyWith<$Res>  {
   factory $RouteUsagesResponseCopyWith(RouteUsagesResponse value, $Res Function(RouteUsagesResponse) _then) = _$RouteUsagesResponseCopyWithImpl;
 @useResult
 $Res call({
- List<RouteUsageDto> usages
+ List<RouteUsageDto> usages, int? hiddenCount
 });
 
 
@@ -72,10 +73,11 @@ class _$RouteUsagesResponseCopyWithImpl<$Res>
 
 /// Create a copy of RouteUsagesResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? usages = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? usages = null,Object? hiddenCount = freezed,}) {
   return _then(RouteUsagesResponse(
 usages: null == usages ? _self.usages : usages // ignore: cast_nullable_to_non_nullable
-as List<RouteUsageDto>,
+as List<RouteUsageDto>,hiddenCount: freezed == hiddenCount ? _self.hiddenCount : hiddenCount // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -160,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<RouteUsageDto> usages)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<RouteUsageDto> usages,  int? hiddenCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RouteUsagesResponse() when $default != null:
-return $default(_that.usages);case _:
+return $default(_that.usages,_that.hiddenCount);case _:
   return orElse();
 
 }
@@ -181,10 +183,10 @@ return $default(_that.usages);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<RouteUsageDto> usages)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<RouteUsageDto> usages,  int? hiddenCount)  $default,) {final _that = this;
 switch (_that) {
 case _RouteUsagesResponse():
-return $default(_that.usages);case _:
+return $default(_that.usages,_that.hiddenCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +203,10 @@ return $default(_that.usages);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<RouteUsageDto> usages)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<RouteUsageDto> usages,  int? hiddenCount)?  $default,) {final _that = this;
 switch (_that) {
 case _RouteUsagesResponse() when $default != null:
-return $default(_that.usages);case _:
+return $default(_that.usages,_that.hiddenCount);case _:
   return null;
 
 }
@@ -216,7 +218,7 @@ return $default(_that.usages);case _:
 @JsonSerializable()
 
 class _RouteUsagesResponse implements RouteUsagesResponse {
-  const _RouteUsagesResponse({required  List<RouteUsageDto> usages}): _usages = usages;
+  const _RouteUsagesResponse({required  List<RouteUsageDto> usages, this.hiddenCount}): _usages = usages;
   factory _RouteUsagesResponse.fromJson(Map<String, dynamic> json) => _$RouteUsagesResponseFromJson(json);
 
 /// Usages of the route, most recent first
@@ -228,6 +230,8 @@ class _RouteUsagesResponse implements RouteUsagesResponse {
   return EqualUnmodifiableListView(_usages);
 }
 
+/// How many other rides and trips (each counted once, deleted ones excluded) use the route without being listed in usages because the caller cannot see them. Only a number, never a name, a date or a type. Present only for a caller who may delete the route, so that it can warn before deleting; absent for anybody else, so that the existence of a draft or a private ride never leaks (docs/LEDGER_*.md API-250).
+@override final  int? hiddenCount;
 
 /// Create a copy of RouteUsagesResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -242,18 +246,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RouteUsagesResponse&&const DeepCollectionEquality().equals(other.usages, _usages));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RouteUsagesResponse&&const DeepCollectionEquality().equals(other.usages, _usages)&&(identical(other.hiddenCount, hiddenCount) || other.hiddenCount == hiddenCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_usages));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_usages),hiddenCount);
 }
 
 @override
 String toString() {
-    return 'RouteUsagesResponse(usages: $usages)';
+    return 'RouteUsagesResponse(usages: $usages, hiddenCount: $hiddenCount)';
 }
 
 
@@ -264,7 +268,7 @@ abstract mixin class _$RouteUsagesResponseCopyWith<$Res> implements $RouteUsages
   factory _$RouteUsagesResponseCopyWith(_RouteUsagesResponse value, $Res Function(_RouteUsagesResponse) _then) = __$RouteUsagesResponseCopyWithImpl;
 @override @useResult
 $Res call({
- List<RouteUsageDto> usages
+ List<RouteUsageDto> usages, int? hiddenCount
 });
 
 
@@ -281,10 +285,11 @@ class __$RouteUsagesResponseCopyWithImpl<$Res>
 
 /// Create a copy of RouteUsagesResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? usages = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? usages = null,Object? hiddenCount = freezed,}) {
   return _then(_RouteUsagesResponse(
 usages: null == usages ? _self._usages : usages // ignore: cast_nullable_to_non_nullable
-as List<RouteUsageDto>,
+as List<RouteUsageDto>,hiddenCount: freezed == hiddenCount ? _self.hiddenCount : hiddenCount // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

@@ -130,6 +130,7 @@ export 'models/client_log_level.dart';
 export 'models/client_platform.dart';
 export 'models/climb_category.dart';
 export 'models/climb_dto.dart';
+export 'models/climb_kind.dart';
 export 'models/climb_name_source.dart';
 export 'models/climb_part_dto.dart';
 export 'models/comment_dto.dart';

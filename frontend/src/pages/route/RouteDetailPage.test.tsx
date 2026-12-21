@@ -28,6 +28,7 @@ vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ isAuthenticated: state.isAuthenticated }),
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
+  useGetRouteUsages: () => ({ data: { usages: [], hiddenCount: 2 } }),
   useDeleteRoute: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUndeleteRoute: () => ({ mutateAsync: vi.fn(), isPending: false }),
   usePurgeRoute: () => ({ mutate: state.purge, isPending: false }),
@@ -109,6 +110,17 @@ describe('RouteDetailPage header (WEB-206)', () => {
     expect(await screen.findByRole('menuitem', { name: 'Dupliquer', hidden: true })).toBeTruthy()
     expect(screen.getByRole('menuitem', { name: 'Supprimer', hidden: true })).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Restaurer', hidden: true })).toBeNull()
+  })
+
+  it('says before deleting how many hidden rides or trips use the route (API-250)', async () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Options de gestion' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Supprimer', hidden: true }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByTestId('route-hidden-usages')).toHaveTextContent(
+      '2 sorties ou voyages que vous ne voyez pas'
+    )
+    expect(within(dialog).getByRole('button', { name: 'Supprimer' })).toBeEnabled()
   })
 
   it('offers a deleted route only « Restaurer » and « Supprimer définitivement »', async () => {

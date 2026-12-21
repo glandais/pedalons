@@ -32,6 +32,30 @@ public class RouteUsageLookup {
   @Inject EntityManager em;
   @Inject MemberNamesVisibility memberNamesVisibility;
 
+  /**
+   * How many distinct live rides and trips use the route (a ride through a group, a trip directly
+   * or through a live stage), whoever may see them; none of a deleted team. Two queries
+   * (docs/LEDGER_*.md API-250).
+   */
+  public int countLive(Long routeId) {
+    Long rides =
+        em.createQuery(
+                "select count(distinct r.id) from RideGroup g join g.ride r"
+                    + " where g.route.id = :id and r.deleted = false and r.team.deleted = false",
+                Long.class)
+            .setParameter("id", routeId)
+            .getSingleResult();
+    Long trips =
+        em.createQuery(
+                "select count(t) from Trip t where t.deleted = false and t.team.deleted = false"
+                    + " and (t.route.id = :id or exists (select 1 from TripStage s where s.trip = t"
+                    + " and s.deleted = false and s.route.id = :id))",
+                Long.class)
+            .setParameter("id", routeId)
+            .getSingleResult();
+    return Math.toIntExact(rides + trips);
+  }
+
   /** Throws {@code ROUTE_IN_USE} (409) when anything still points at the route. */
   public void requireUnused(Team team, Route route) {
     Long routeId = route.getId();

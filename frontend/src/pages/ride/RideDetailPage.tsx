@@ -8,7 +8,6 @@ import {
   useSearchParams,
 } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { multiTrackStroke, useMapPalette } from '@/lib/mapPalette'
 import { IconCopy, IconTemplate, IconUsersGroup } from '@tabler/icons-react'
 import { Alert, Container, Stack, Title, Box, Divider, Menu } from '@mantine/core'
 import {
@@ -67,17 +66,16 @@ import { RideGroupBar } from '@/components/ride/group/RideGroupBar'
 import { readUrlFilters } from '@/hooks/useUrlFilters'
 import { GpsMenuButton } from '@/components/route/GpsMenuButton'
 import { groupTitle } from '@/utils/groupTitle'
-import { withKeptScroll } from '@/lib/reveal'
 import { useUnits } from '@/hooks/useUnits'
 import { RideOverviewMap } from '@/components/ride/RideOverviewMap'
 import { GroupParticipantsSection } from '@/components/ride/group/GroupParticipantsSection'
 import { RouteMapPanel, type RouteMapColorBy } from '@/components/route/RouteMapPanel'
-import type { ColorByOption } from '@/components/route/ColorByControl'
 import { useClimbView } from '@/hooks/useClimbView'
 import { withClimb } from '@/hooks/filters/climbFilters'
-import { ClimbDetail } from '@/components/route/climbs/ClimbDetail'
 import { ClimbList } from '@/components/route/climbs/ClimbList'
-import { ClimbPanel, PUBLICATION_COLUMN_WIDE } from '@/components/route/climbs/ClimbPanel'
+import { PUBLICATION_COLUMN_WIDE } from '@/components/route/climbs/ClimbPanel'
+import { goToLayerOf, useTrackStrokeOf } from '@/components/publication/childViewShared'
+import { ClimbColumnPanel } from '@/components/publication/ClimbColumnPanel'
 import { GroupStats } from '@/components/ride/group/GroupStats'
 import { useScrollToAnchor } from '@/hooks/useScrollToAnchor'
 import {
@@ -173,11 +171,7 @@ export function RideDetailPage() {
     itemIdByChildId: itemIdByGroupId,
     indexByChildId: trackIndexes,
   } = useMemo(() => rideMapRoutes(ride), [ride])
-  const palette = useMapPalette()
-  const trackStrokeOf = (groupId: string) => {
-    const index = trackIndexes.get(groupId)
-    return index === undefined ? undefined : multiTrackStroke(palette, index)
-  }
+  const trackStrokeOf = useTrackStrokeOf(trackIndexes)
   // The reader's group's wind, said by the profile's tooltip on « Tous » (WEB-178, WEB-310)
   const mapWinds = useMemo(
     () => rideMapWinds(ride, weather.data, itemIdByGroupId),
@@ -354,12 +348,11 @@ export function RideDetailPage() {
       : undefined
   // « Tous »: a layer asked for goes to that group's address in this mode. A PUSH — « Tous » is the
   // ride's address —, the page where it was.
-  const goToLayer = (color: ColorByOption) => {
-    if (!layerGroupDto) return
-    void navigate(withMapColor(paths.rideGroup(team.slug, ride.slug, layerGroupDto.id), color), {
-      state: withKeptScroll(),
-    })
-  }
+  const goToLayer = goToLayerOf(navigate, (color) =>
+    layerGroupDto
+      ? withMapColor(paths.rideGroup(team.slug, ride.slug, layerGroupDto.id), color)
+      : undefined
+  )
 
   // « Rejoindre » or « Changer pour… » of the group chosen: stuck at the foot of a phone's screen, and
   // only there (WEB-310). « Complet » and the groups with no action stick nothing.
@@ -495,23 +488,7 @@ export function RideDetailPage() {
             gap="lg"
             style={{ scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN }}
           >
-            {/* An open climb's detail takes the whole column, on a computer (a sheet on a phone) */}
-            <ClimbPanel
-              placement="column"
-              wideQuery={PUBLICATION_COLUMN_WIDE}
-              opened={!!climbs.openRef}
-              label={climbs.label}
-              focusOnOpen={climbs.fromList}
-              onClose={climbs.close}
-            >
-              {climbs.openRef && climbRoute && (
-                <ClimbDetail
-                  climb={climbs.openRef}
-                  tracks={climbRoute.tracks}
-                  onBack={climbs.close}
-                />
-              )}
-            </ClimbPanel>
+            <ClimbColumnPanel climbs={climbs} tracks={climbRoute?.tracks} />
             {!(climbs.wide && climbs.openRef) && (
               <>
                 {/* The organiser's instructions, only when there are some — under a chosen group's own block,

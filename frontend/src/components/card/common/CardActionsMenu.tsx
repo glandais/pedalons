@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionIcon, Menu } from '@mantine/core'
 import { IconCalendarPlus, IconDots, IconPencil, IconSend, IconTrash } from '@tabler/icons-react'
@@ -17,7 +17,8 @@ interface CardActionsMenuProps {
   onPublish?: () => Promise<unknown>
   /** « Supprimer » — always behind a confirmation. */
   onDelete?: () => Promise<unknown>
-  deleteMessage?: string
+  /** Text, or rich content (a route's also reads its hidden usages while the dialog is open). */
+  deleteMessage?: ReactNode
   /** « Ajouter au calendrier » — a plain link to the `.ics` endpoint, downloaded by the browser. */
   icsUrl?: string
 }

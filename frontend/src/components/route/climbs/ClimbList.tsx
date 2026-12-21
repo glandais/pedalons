@@ -6,6 +6,7 @@ import { HEADER_OFFSET } from '@/hooks/useScrollToListTop'
 import { useUnits } from '@/hooks/useUnits'
 import type { ClimbRef } from '@/lib/climbSections'
 import { ClimbCategoryBadge } from './ClimbCategoryBadge'
+import { useClimbLabel } from '@/hooks/useClimbLabel'
 
 interface ClimbListProps {
   refs: readonly ClimbRef[]
@@ -30,6 +31,7 @@ export function ClimbList({
   scrollMarginTop = HEADER_OFFSET,
 }: ClimbListProps) {
   const { t } = useTranslation()
+  const climbLabel = useClimbLabel()
   const { elevation, formatDistance, config, grade } = useUnits()
   if (refs.length === 0) return null
 
@@ -63,7 +65,7 @@ export function ClimbList({
                   {climb.category && <ClimbCategoryBadge category={climb.category} />}
                   <Text size="sm" fw={500}>
                     {/* docs/LEDGER_*.md API-10: the waypoint at the top, else « Montée N ». */}
-                    {climb.name ?? t('routes.detail.climbs.unnamed', { number })}
+                    {climbLabel(climb, number)}
                   </Text>
                   <Text size="sm" c="dimmed">
                     {t('routes.detail.climbs.distance', {

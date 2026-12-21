@@ -8,6 +8,7 @@ import { multiTrackStroke, useThemePalette } from '@/lib/mapPalette'
 import { withKeptScroll } from '@/lib/reveal'
 import classes from './StageClimbsProfile.module.css'
 import type { StageClimbProfile } from '@/lib/stageClimbProfile'
+import { useClimbLabel } from '@/hooks/useClimbLabel'
 
 const HEIGHT = 140
 const SIDE = 4
@@ -45,6 +46,7 @@ export function StageClimbsProfile({
   climbTo,
 }: StageClimbsProfileProps) {
   const { t } = useTranslation()
+  const climbLabel = useClimbLabel()
   const { distance } = useUnits()
   const palette = useThemePalette()
   const { ref, width } = useElementSize()
@@ -193,8 +195,7 @@ export function StageClimbsProfile({
           {climbs.map((c) => {
             const w = Math.max(24, x(c.to) - x(c.from))
             const centre = (x(c.from) + x(c.to)) / 2
-            const name =
-              c.ref.climb.name ?? t('routes.detail.climbs.unnamed', { number: c.ref.number })
+            const name = climbLabel(c.ref.climb, c.ref.number)
             return (
               <PrefetchLink
                 key={`${c.stageId}-${c.ref.number}`}

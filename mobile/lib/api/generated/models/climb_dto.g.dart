@@ -18,6 +18,8 @@ _ClimbDto _$ClimbDtoFromJson(Map<String, dynamic> json) => _ClimbDto(
   category: json['category'] as String?,
   name: json['name'] as String?,
   nameSource: json['nameSource'] as String?,
+  namePlace: json['namePlace'] as String?,
+  nameKind: json['nameKind'] as String?,
 );
 
 Map<String, dynamic> _$ClimbDtoToJson(_ClimbDto instance) => <String, dynamic>{
@@ -30,4 +32,6 @@ Map<String, dynamic> _$ClimbDtoToJson(_ClimbDto instance) => <String, dynamic>{
   'category': instance.category,
   'name': instance.name,
   'nameSource': instance.nameSource,
+  'namePlace': instance.namePlace,
+  'nameKind': instance.nameKind,
 };

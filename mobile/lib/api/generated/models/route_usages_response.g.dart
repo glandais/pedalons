@@ -11,10 +11,12 @@ _RouteUsagesResponse _$RouteUsagesResponseFromJson(Map<String, dynamic> json) =>
       usages: (json['usages'] as List<dynamic>)
           .map((e) => RouteUsageDto.fromJson(e as Map<String, dynamic>))
           .toList(),
+      hiddenCount: (json['hiddenCount'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$RouteUsagesResponseToJson(
   _RouteUsagesResponse instance,
 ) => <String, dynamic>{
   'usages': instance.usages.map((e) => e.toJson()).toList(),
+  'hiddenCount': instance.hiddenCount,
 };

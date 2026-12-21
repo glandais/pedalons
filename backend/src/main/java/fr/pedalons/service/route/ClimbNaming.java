@@ -4,6 +4,7 @@ import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack.TrackPoint;
 import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.domain.route.NamedFeaturesDocument.Feature;
+import fr.pedalons.enums.ClimbKind;
 import fr.pedalons.enums.ClimbNameSource;
 import java.util.List;
 import java.util.Locale;
@@ -125,8 +126,23 @@ public final class ClimbNaming {
     }
   }
 
-  /** A climb's name and where it comes from. */
-  public record ClimbName(String name, ClimbNameSource source) {}
+  /**
+   * A climb's name and where it comes from. {@code place} and {@code kind} are set only when this
+   * class built the French prefix itself (« Côte de X », « Montée du X »): the bare place name as
+   * OSM gives it, article included (« Le Moucherotte », « Les Estables », so that « Climb to Le
+   * Moucherotte » reads well), and the kind of climb; both null for a waypoint, a pass, a saddle
+   * or a peak named as is (docs/LEDGER_*.md WEB-367).
+   */
+  public record ClimbName(
+      String name, ClimbNameSource source, @Nullable String place, @Nullable ClimbKind kind) {
+
+    public ClimbName(String name, ClimbNameSource source) {
+      this(name, source, null, null);
+    }
+  }
+
+  /** A name built from a place: the French text, the bare place and the kind of climb. */
+  record Built(String name, @Nullable String place, @Nullable ClimbKind kind) {}
 
   private ClimbNaming() {}
 
@@ -174,8 +190,10 @@ public final class ClimbNaming {
     if (osm == null) {
       return null;
     }
-    String name = climbName(osm, climb);
-    return name == null ? null : new ClimbName(name, ClimbNameSource.OSM);
+    Built built = built(osm, climb);
+    return built == null
+        ? null
+        : new ClimbName(built.name(), ClimbNameSource.OSM, built.place(), built.kind());
   }
 
   private static @Nullable String closest(
@@ -365,12 +383,22 @@ public final class ClimbNaming {
    * #placeClimbName}); a place names nothing without its climb.
    */
   static @Nullable String climbName(Feature f, @Nullable ClimbData climb) {
+    Built built = built(f, climb);
+    return built == null ? null : built.name();
+  }
+
+  /** {@link #climbName(Feature, ClimbData)} with the bare place and the kind when it built one. */
+  static @Nullable Built built(Feature f, @Nullable ClimbData climb) {
     String name = displayName(f);
     if (name != null && isPlace(f)) {
-      return climb == null ? null : placeClimbName(name, climb);
+      if (climb == null) {
+        return null;
+      }
+      String text = placeClimbName(name, climb);
+      return text == null ? null : new Built(text, name, kindOf(climb));
     }
     if (name == null || !"peak".equals(f.type()) || RELIEF_START.matcher(name).find()) {
-      return name;
+      return name == null ? null : new Built(name, null, null);
     }
     Matcher article = ARTICLE_START.matcher(name);
     if (!article.matches()) {
@@ -378,12 +406,21 @@ public final class ClimbNaming {
     }
     String rest = article.group(2);
     String head = article.group(1).toLowerCase(Locale.ROOT);
-    return switch (head) {
-      case "le" -> "Montée du " + rest;
-      case "la" -> "Montée de la " + rest;
-      case "les" -> "Montée des " + rest;
-      default -> "Montée de l'" + rest;
-    };
+    String text =
+        switch (head) {
+          case "le" -> "Montée du " + rest;
+          case "la" -> "Montée de la " + rest;
+          case "les" -> "Montée des " + rest;
+          default -> "Montée de l'" + rest;
+        };
+    // The place keeps its article, as OSM writes it: « Climb to Le Moucherotte »
+    return new Built(text, name, ClimbKind.MONTEE);
+  }
+
+  private static ClimbKind kindOf(ClimbData climb) {
+    return climb.positiveElevation() < COTE_MAX_ELEVATION_GAIN_M
+        ? ClimbKind.COTE
+        : ClimbKind.MONTEE;
   }
 
   private static boolean isPlace(Feature f) {
@@ -420,7 +457,7 @@ public final class ClimbNaming {
         || place.codePoints().anyMatch(c -> Character.isLetter(c) && c > 0x24F)) {
       return null;
     }
-    String head = climb.positiveElevation() < COTE_MAX_ELEVATION_GAIN_M ? "Côte" : "Montée";
+    String head = kindOf(climb) == ClimbKind.COTE ? "Côte" : "Montée";
     Matcher article = CONTRACTED_ARTICLE_START.matcher(place);
     if (article.matches()) {
       boolean plural = article.group(1).equalsIgnoreCase("les");

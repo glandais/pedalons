@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { useTranslation } from 'react-i18next'
 import type { TrackDto } from '@/api/dto'
 import type { RouteClimbLayer } from '@/components/route/RouteMapView'
 import {
@@ -8,6 +7,7 @@ import {
   type ClimbFocus,
   type ClimbRef,
 } from '@/lib/climbSections'
+import { useClimbLabel } from './useClimbLabel'
 import { useClimbSelection } from './useClimbSelection'
 import { useMediaMatch } from './useResponsive'
 
@@ -48,7 +48,7 @@ export function useClimbView({
   sideRef,
   openAt,
 }: UseClimbViewOptions) {
-  const { t } = useTranslation()
+  const climbLabel = useClimbLabel()
   const refs = useMemo<ClimbRef[]>(() => toClimbRefs(tracks), [tracks])
   // Stays checked from one child to the next, for the page's time
   const [visible, setVisible] = useState(false)
@@ -117,9 +117,7 @@ export function useClimbView({
     () => (wide && openRef && distance !== undefined ? climbFocusRange(openRef, distance) : null),
     [wide, openRef, distance]
   )
-  const label = openRef
-    ? (openRef.climb.name ?? t('routes.detail.climbs.unnamed', { number: openRef.number }))
-    : ''
+  const label = openRef ? climbLabel(openRef.climb, openRef.number) : ''
 
   return { refs, open, openRef, wide, fromList, label, listRef, openFromList, close, layer, focus }
 }

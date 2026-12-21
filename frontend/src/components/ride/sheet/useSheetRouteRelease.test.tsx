@@ -111,6 +111,31 @@ describe('useSheetRouteRelease (WEB-250)', () => {
     await waitFor(() => expect(creation.answered).toHaveBeenCalledWith('mine'))
   })
 
+  it('says how many rides or trips the reader cannot see also use the route, and still deletes (API-250)', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [], hiddenCount: 2 })
+    const creation = makeCreation()
+    const { change } = renderWith(['mine'], creation)
+    act(() => change([undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalled())
+    saved(undefined)
+    await screen.findByText('Garder ce parcours ?')
+    expect(screen.getByTestId('route-hidden-usages').textContent).toContain(
+      '2 sorties ou voyages que vous ne voyez pas utilisent aussi ce parcours'
+    )
+    act(() => screen.getByRole('button', { name: 'Le supprimer' }).click())
+    await waitFor(() => expect(deleteMutate).toHaveBeenCalled())
+  })
+
+  it('says nothing when no hidden usage is counted', async () => {
+    getRouteUsages.mockResolvedValue({ usages: [], hiddenCount: 0 })
+    const { change } = renderWith(['mine'], makeCreation())
+    act(() => change([undefined]))
+    await waitFor(() => expect(getRouteUsages).toHaveBeenCalled())
+    saved(undefined)
+    await screen.findByText('Garder ce parcours ?')
+    expect(screen.queryByTestId('route-hidden-usages')).toBeNull()
+  })
+
   it('keeps the route in the library without deleting or asking again', async () => {
     getRouteUsages.mockResolvedValue({ usages: [] })
     const creation = makeCreation()

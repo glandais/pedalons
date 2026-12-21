@@ -23,7 +23,7 @@ Tap a route to open its page: map, elevation profile, distance, elevation gain (
 
 - **Profile**: hover over it (or put a finger on it) to read the distance, the altitude and the grade of the point; a marker follows it on the map, and the other way round. A profile marked "provisional" is still being refined.
 - **Grade** and **Surface**: under the map, this switch chooses what colours the line and the profile. **Surface** only appears when the surface is known; the breakdown by class (asphalt, gravel, dirt…) is shown below it, with the OpenStreetMap credit. While it is being computed, the page says so.
-- **Climbs**: each climb gives its name (the one of the point placed at its top in the route, else the pass or peak OpenStreetMap places there, else the town or village it ends in, as in "Côte de Domme", or "Climb 1" when there is none), its category when it has one, its distance marks, its elevation gain, its average gradient and its maximum gradient. Tapping a row opens the climb's detail (see below).
+- **Climbs**: each climb gives its name (the one of the point placed at its top in the route, else the pass or peak OpenStreetMap places there, else the town or village it ends in, as in "Climb to Domme", or "Climb 1" when there is none), its category when it has one, its distance marks, its elevation gain, its average gradient and its maximum gradient. Tapping a row opens the climb's detail (see below).
 
 ## Read the legend
 

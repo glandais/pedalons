@@ -18,6 +18,8 @@ import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.common.request.SlugChangeRequest;
 import fr.pedalons.dto.routes.request.RouteRequest;
+import fr.pedalons.enums.ReportReason;
+import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.Visibility;
@@ -1391,6 +1393,147 @@ class RouteResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("usages", hasSize(1));
+  }
+
+  /**
+   * API-250: only a caller who may delete the route is told how many usages they cannot see; the
+   * visible ones and the deleted ones are not counted.
+   */
+  @Test
+  void getRouteUsages_hiddenCount_onlyForWhoMayDelete_neverCountsVisibleOrDeleted() {
+    Route route = dataService.createRoute(team1, user1, "Hidden Route", Visibility.PUBLIC);
+    // Visible to the organizer: not counted
+    Ride visible = dataService.createRide(team1, user1, "Visible", "visible-ride", USAGE_TIME);
+    routeRide(visible, route);
+    // Another team's, never listed here: counted once, two groups or not
+    Ride foreign = dataService.createRide(team2, user1, "Foreign", "foreign-ride", USAGE_TIME);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, foreign, "A", 0), route);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, foreign, "B", 1), route);
+    Trip foreignTrip = dataService.createTrip(team2, user1, "Foreign trip", USAGE_TIME);
+    dataService.setTripRoute(foreignTrip, route);
+    // Deleted: not counted
+    Ride gone = dataService.createRide(team2, user1, "Gone", "gone-ride", USAGE_TIME);
+    dataService.setRideGroupRoute(dataService.createRideGroup(user1, gone, "G"), route);
+    dataService.deleteRide(gone);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .when()
+        .get(usagesUrl(route))
+        .then()
+        .statusCode(200)
+        .body("usages", hasSize(1))
+        .body("hiddenCount", equalTo(2));
+
+    // A member may not delete: no count, whatever is hidden from them
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get(usagesUrl(route))
+        .then()
+        .statusCode(200)
+        .body("$", not(hasKey("hiddenCount")));
+
+    // Anonymous: no count either
+    given()
+        .when()
+        .get(usagesUrl(route))
+        .then()
+        .statusCode(200)
+        .body("$", not(hasKey("hiddenCount")));
+  }
+
+  /**
+   * API-250: the everyday case. A ride the organizer reported leaves their lists, not the route's
+   * uses. A member who sees neither it nor the draft is told of nothing.
+   */
+  @Test
+  void getRouteUsages_hiddenCount_countsWhatTheOrganizerReported() {
+    Route route = dataService.createRoute(team1, user1, "Reported Route", Visibility.PUBLIC);
+    Ride reported = dataService.createRide(team1, user1, "Reported", "reported-ride", USAGE_TIME);
+    routeRide(reported, route);
+    dataService.createReport(
+        team1, user2, ReportTargetType.RIDE, reported.getId(), user1, ReportReason.SPAM);
+    dataService.createReport(
+        team1, user3, ReportTargetType.RIDE, reported.getId(), user1, ReportReason.SPAM);
+    Ride draft =
+        dataService.createRide(team1, user1, "Draft", "draft-hidden", USAGE_TIME, Status.DRAFT);
+    routeRide(draft, route);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .when()
+        .get(usagesUrl(route))
+        .then()
+        .statusCode(200)
+        .body("usages.name", contains("Draft"))
+        .body("hiddenCount", equalTo(1));
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .when()
+        .get(usagesUrl(route))
+        .then()
+        .statusCode(200)
+        .body("usages", hasSize(0))
+        .body("$", not(hasKey("hiddenCount")));
+  }
+
+  /** API-250: a trip counts through a live stage, not a deleted one; a deleted team's never. */
+  @Test
+  void getRouteUsages_hiddenCount_leavesOutDeletedStagesAndTeams() {
+    Route route = dataService.createRoute(team1, user1, "Staged Route", Visibility.PUBLIC);
+    Trip live = dataService.createTrip(team2, user1, "Live stage", USAGE_TIME);
+    dataService.setTripStageRoute(dataService.createTripStage(user1, live, "Day 1"), route);
+    Trip dropped = dataService.createTrip(team2, user1, "Dropped stage", USAGE_TIME);
+    TripStage stage = dataService.createTripStage(user1, dropped, "Day 2");
+    dataService.setTripStageRoute(stage, route);
+    dataService.deleteTripStage(stage);
+    Ride ride = dataService.createRide(team2, user1, "Ride", "team2-ride", USAGE_TIME);
+    routeRide(ride, route);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .when()
+        .get(usagesUrl(route))
+        .then()
+        .statusCode(200)
+        .body("hiddenCount", equalTo(2));
+
+    dataService.deleteTeam(team2);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .when()
+        .get(usagesUrl(route))
+        .then()
+        .statusCode(200)
+        .body("hiddenCount", equalTo(0));
+  }
+
+  @Test
+  void getRouteUsages_hiddenCount_isZeroWhenNothingIsHidden() {
+    Route route = dataService.createRoute(team1, user1, "Seen Route", Visibility.PUBLIC);
+    Ride draft =
+        dataService.createRide(team1, user1, "Draft", "draft-seen", USAGE_TIME, Status.DRAFT);
+    routeRide(draft, route);
+
+    // An organizer sees the team's drafts: nothing hidden from them
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER2))
+        .when()
+        .get(usagesUrl(route))
+        .then()
+        .statusCode(200)
+        .body("usages", hasSize(1))
+        .body("hiddenCount", equalTo(0));
   }
 
   @Test

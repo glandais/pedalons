@@ -4,6 +4,7 @@ import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.ClimbPartData;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.ClimbCategory;
+import fr.pedalons.enums.ClimbKind;
 import fr.pedalons.enums.ClimbNameSource;
 import fr.pedalons.service.route.ClimbNaming;
 import fr.pedalons.service.route.SmoothedGrades;
@@ -53,7 +54,23 @@ public record ClimbDto(
                 "Where name comes from: WAYPOINT, a point the route's author put near the top;"
                     + " OSM, the OpenStreetMap pass, saddle, peak, town or village at the top. Null"
                     + " when name is.")
-        ClimbNameSource nameSource) {
+        ClimbNameSource nameSource,
+    @Nullable
+        @Schema(
+            description =
+                "The bare place name behind name, as OpenStreetMap gives it (article included:"
+                    + " \"Le Moucherotte\"), so that a client words the climb in its own language"
+                    + " (\"Climb to Le Moucherotte\"). Set only when the backend built the French"
+                    + " prefix of name (\"Côte de X\", \"Montée du X\"); null for a waypoint, a"
+                    + " pass or any name used as is, and when name is. name stays as is for older"
+                    + " clients.")
+        String namePlace,
+    @Nullable
+        @Schema(
+            description =
+                "The kind of climb of name: COTE (\"Côte de X\", under 300 m of gain) or MONTEE"
+                    + " (\"Montée de X\"). Set exactly when namePlace is.")
+        ClimbKind nameKind) {
   private static final SmoothedGrades NO_GRADES = SmoothedGrades.of(new double[0], new double[0]);
 
   /** A climb with no name, read without its track: its maximum gradient is that of its parts. */
@@ -80,7 +97,9 @@ public record ClimbDto(
         categorizeClimb(climb),
         climb.parts().stream().map(part -> ClimbPartDto.from(part, climb.startDist())).toList(),
         name == null ? null : name.name(),
-        name == null ? null : name.source());
+        name == null ? null : name.source(),
+        name == null ? null : name.place(),
+        name == null ? null : name.kind());
   }
 
   /**

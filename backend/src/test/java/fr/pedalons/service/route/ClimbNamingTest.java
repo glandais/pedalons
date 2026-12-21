@@ -9,6 +9,7 @@ import fr.pedalons.domain.route.GpxTrack.TrackPoint;
 import fr.pedalons.domain.route.NamedFeaturesDocument.Feature;
 import fr.pedalons.dto.routes.response.ClimbDto;
 import fr.pedalons.dto.routes.response.TrackDto;
+import fr.pedalons.enums.ClimbKind;
 import fr.pedalons.enums.ClimbNameSource;
 import fr.pedalons.service.route.ClimbNaming.ClimbName;
 import fr.pedalons.service.route.ClimbNaming.NamedPoint;
@@ -448,7 +449,7 @@ class ClimbNamingTest {
 
     for (String type : List.of("village", "town")) {
       assertEquals(
-          new ClimbName("Côte de Domme", ClimbNameSource.OSM),
+          new ClimbName("Côte de Domme", ClimbNameSource.OSM, "Domme", ClimbKind.COTE),
           osm(track, List.of(), feature(type, "Domme", track.get(30), 140, TOP_ELE - 6)),
           type);
     }
@@ -561,6 +562,35 @@ class ClimbNamingTest {
     assertEquals(new ClimbName("Mont Ventoux", ClimbNameSource.OSM), name);
   }
 
+  /** WEB-367: the bare place and the kind are given only where the prefix is the backend's. */
+  @Test
+  void structuredName_isSetOnlyWhereTheBackendBuiltThePrefix() {
+    List<TrackPoint> track = track(50);
+
+    ClimbName peak =
+        osm(track, List.of(), feature("peak", "Le Moucherotte", track.get(30), 0, TOP_ELE));
+    assertEquals("Montée du Moucherotte", peak.name());
+    assertEquals("Le Moucherotte", peak.place());
+    assertEquals(ClimbKind.MONTEE, peak.kind());
+
+    ClimbName village =
+        osm(track, List.of(), feature("village", "Les Estables", track.get(30), 0, TOP_ELE));
+    assertEquals("Côte des Estables", village.name());
+    assertEquals("Les Estables", village.place());
+    assertEquals(ClimbKind.COTE, village.kind());
+
+    ClimbName pass =
+        osm(track, List.of(), feature("pass", "Col du Test", track.get(30), 0, TOP_ELE));
+    assertEquals("Col du Test", pass.name());
+    assertNull(pass.place());
+    assertNull(pass.kind());
+
+    ClimbName relief =
+        osm(track, List.of(), feature("peak", "Mont Ventoux", track.get(30), 0, TOP_ELE));
+    assertNull(relief.place());
+    assertNull(relief.kind());
+  }
+
   @Test
   void peakWithoutReliefTerm_takesItsArticle_orIsNotUsed() {
     List<TrackPoint> track = track(50);
@@ -649,5 +679,28 @@ class ClimbNamingTest {
     assertNull(climbs.get(2).name());
     assertNull(climbs.get(2).nameSource());
     assertNotNull(climbs.get(0));
+    // WEB-367: a pass, a waypoint and no name carry no structured name
+    for (ClimbDto climb : climbs) {
+      assertNull(climb.namePlace());
+      assertNull(climb.nameKind());
+    }
+  }
+
+  @Test
+  void trackDto_carriesTheBarePlaceAndKindOfAPlaceClimb() {
+    List<TrackPoint> track = track(50);
+    List<Feature> stored = List.of(feature("village", "Les Estables", track.get(30), 0, TOP_ELE));
+    TrackDto dto =
+        TrackDto.of(
+            track,
+            List.of(climb(1000, 3000)),
+            List.of(),
+            stored,
+            fr.pedalons.service.surface.TrackSurfaceReadout.NONE);
+
+    ClimbDto climb = dto.climbs().getFirst();
+    assertEquals("Côte des Estables", climb.name());
+    assertEquals("Les Estables", climb.namePlace());
+    assertEquals(ClimbKind.COTE, climb.nameKind());
   }
 }
