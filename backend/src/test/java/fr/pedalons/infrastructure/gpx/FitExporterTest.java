@@ -11,6 +11,7 @@ import io.github.glandais.engine.gpx.GpxToPathJvm;
 import io.github.glandais.engine.gpx.GpxTrack;
 import io.github.glandais.engine.gpx.GpxTrackPoint;
 import io.github.glandais.engine.path.Path;
+import io.github.glandais.fit.FitUnits;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -30,10 +31,10 @@ class FitExporterTest {
     List<Long> seconds = timestamps(FitExporter.toFitBytes(List.of(route(48.0, 50)), "x"));
 
     assertEquals(50, seconds.size());
-    assertEquals(FitExporter.COURSE_START_MS / 1000, seconds.getFirst());
+    assertEquals(FitUnits.MIN_DATE_TIME_MS / 1000, seconds.getFirst());
     assertStrictlyIncreasing(seconds);
     // 49 steps of ~111 m at 25 km/h
-    double expected = 49 * 111.2 / FitExporter.COURSE_SPEED_MS;
+    double expected = 49 * 111.2 / (25 / 3.6);
     assertEquals(expected, seconds.getLast() - seconds.getFirst(), 5.0);
   }
 
