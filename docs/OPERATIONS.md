@@ -2266,10 +2266,10 @@ unlocked at boot. As root on the backup host, once — `<backup-root>` must be e
 touch <backup-root>.luks && chattr +C <backup-root>.luks    # btrfs: no copy-on-write, before any data
 fallocate -l 55G <backup-root>.luks
 cryptsetup luksFormat --type luks2 <backup-root>.luks        # passphrase -> <offline-key-location>
-cryptsetup open --allow-discards <backup-root>.luks pedalons-backup
-mkfs.ext4 /dev/mapper/pedalons-backup
+cryptsetup open --allow-discards <backup-root>.luks backup-pedalons
+mkfs.ext4 /dev/mapper/backup-pedalons
 chattr +i <backup-root>                                      # the bare mount point: unwritable
-mount /dev/mapper/pedalons-backup <backup-root>
+mount /dev/mapper/backup-pedalons <backup-root>
 chown root:<backup-user> <backup-root> && chmod 750 <backup-root>
 mkdir <backup-root>/incoming && chown <backup-user>:<backup-user> <backup-root>/incoming && chmod 700 <backup-root>/incoming
 cryptsetup luksHeaderBackup <backup-root>.luks --header-backup-file /root/pedalons-backup.luks-header
@@ -2286,20 +2286,21 @@ There is deliberately **no `crypttab` or `fstab` entry**: the passphrase is neve
 host. After every reboot, unlock it by hand over SSH:
 
 ```bash
-cryptsetup open --allow-discards <backup-root>.luks pedalons-backup && mount /dev/mapper/pedalons-backup <backup-root>
+cryptsetup open --allow-discards <backup-root>.luks backup-pedalons && mount /dev/mapper/backup-pedalons <backup-root>
 ```
 
 Until then each night's backup fails, and Healthchecks says so; `backup-prune.sh` finds an empty
 directory and removes nothing, and `backup-promote.sh` finds no `incoming/`.
 
 **Enlarging it** works while it is mounted (40 → 55 GB on 2026-12-08, before the thumbnails of ledger
-`API-255`). Here from 40 GB, by 15; the offset is the current size of the file:
+`API-255`; 55 → 100 GB on 2026-12-21, at 96 % full). Here from 55 GB, by 45; the offset is the
+current size of the file (`stat -c %s`):
 
 ```bash
-fallocate -o 40G -l 15G <backup-root>.luks                   # appends, never touches what is there
+fallocate -o 55G -l 45G <backup-root>.luks                   # appends, never touches what is there
 losetup -c "$(losetup -nO NAME -j <backup-root>.luks)"
-cryptsetup resize pedalons-backup                            # may ask for the passphrase
-resize2fs /dev/mapper/pedalons-backup
+cryptsetup resize backup-pedalons                            # asks for the passphrase: run it in `ssh -t`
+resize2fs /dev/mapper/backup-pedalons
 df -h <backup-root>
 ```
 
