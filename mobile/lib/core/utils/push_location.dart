@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/router.dart';
+import 'unsaved_forms.dart';
 
 /// Ouvre [location] par-dessus la page courante, comme `context.push` — sauf
 /// dans le seul cas où `push` casse (docs/LEDGER_*.md MOB-44, MOB-46).
@@ -20,12 +24,17 @@ import '../../config/router.dart';
 /// l'équipe, puis la section. Le détail quitté ne reste pas dessous ; il reste
 /// joignable depuis l'onglet d'où il avait été ouvert.
 ///
+/// La pile est alors remplacée : une saisie restée dessous fait demander
+/// « Abandonner les modifications ? » avant (docs/LEDGER_*.md MOB-301).
+/// L'appelant n'a donc jamais à poser la question lui-même.
+///
 /// Partout ailleurs — depuis une page du shell, ou vers une page plein écran
 /// — c'est un `push` ordinaire, qui garde le retour vers la page quittée.
 ///
 /// [onLeaving], dans le seul cas du détail quitté, reçoit l'adresse de la page
 /// plein écran avant l'ouverture : l'appelant qui veut y ramener la personne
-/// (ledger `MOB-203`) la retient.
+/// (ledger `MOB-203`) la retient. Il n'est appelé que si l'ouverture a lieu,
+/// et peut l'être après la réponse à la question.
 void pushLocation(
   BuildContext context,
   String location, {
@@ -35,8 +44,19 @@ void pushLocation(
   final GoRouter router = GoRouter.of(context);
   if (_endsInShell(router.configuration.findMatch(Uri.parse(location))) &&
       !_endsInShell(_shownStack(router))) {
-    onLeaving?.call(_shownStack(router).uri.toString());
-    openWithHierarchy(router, location);
+    // Lue maintenant : la question peut faire attendre l'ouverture.
+    final String left = _shownStack(router).uri.toString();
+    unawaited(
+      openWithTeamAwareHierarchy(
+        router,
+        location,
+        unsavedForms: ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(unsavedFormsProvider),
+        onOpening: onLeaving == null ? null : () => onLeaving(left),
+      ),
+    );
     return;
   }
   router.push(location, extra: extra);

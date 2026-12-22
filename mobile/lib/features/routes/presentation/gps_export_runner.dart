@@ -176,8 +176,12 @@ mixin GpsExportRunner<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         pushLocation(
           context,
           Paths.profileDevices(),
-          onLeaving: (String left) =>
-              ref.read(gpsConnectOriginProvider.notifier).opening(left),
+          // Différé quand une saisie fait d'abord poser la question.
+          onLeaving: (String left) {
+            if (mounted) {
+              ref.read(gpsConnectOriginProvider.notifier).opening(left);
+            }
+          },
         );
       case GpsDeliverFile(
         :final AssetDto asset,

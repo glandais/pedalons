@@ -153,10 +153,20 @@ abstract class PagedListNotifier<T> extends StateNotifier<PagedListState<T>> {
   ///
   /// A failure leaves the list as it was, without a footer error: nobody
   /// asked for this read, and a footer error would stop the next page.
-  Future<void> reloadInPlace() async {
+  ///
+  /// `true` when the list was read again, `false` when the read failed or was
+  /// superseded by a newer one.
+  Future<bool> reloadInPlace() async {
     final int target = state.loadedPages;
     // Nothing loaded yet (first load in flight, or failed): start over.
-    if (target == 0) return loadFirstPage();
+    if (target == 0) {
+      final Future<void> load = loadFirstPage();
+      // Read before the await: a newer read bumps it, and this one then
+      // wrote nothing.
+      final int started = _generation;
+      await load;
+      return mounted && started == _generation && state.initialError == null;
+    }
     final generation = ++_generation;
     _requestInFlight = true;
     state = state.copyWith(isRefreshing: true, nextError: null);
@@ -168,7 +178,7 @@ abstract class PagedListNotifier<T> extends StateNotifier<PagedListState<T>> {
       late PageResult<T> last;
       while (true) {
         final (result, consumed) = await _fetchFrom(pages, generation);
-        if (!mounted || generation != _generation) return;
+        if (!mounted || generation != _generation) return false;
         final List<int> kept = _keptIndexes(items, result.items);
         items.addAll(<T>[for (final int i in kept) result.items[i]]);
         pages += consumed;
@@ -185,9 +195,13 @@ abstract class PagedListNotifier<T> extends StateNotifier<PagedListState<T>> {
         hasMore: _hasMoreAfter(pages, last),
         isLoadingInitial: false,
       );
+      return true;
     } catch (_) {
-      if (!mounted || generation != _generation) return;
-      state = state.copyWith(isRefreshing: false);
+      if (!mounted || generation != _generation) return false;
+      // A next page in flight was abandoned by this read: without this its
+      // spinner would never stop.
+      state = state.copyWith(isRefreshing: false, isLoadingNext: false);
+      return false;
     } finally {
       if (generation == _generation) _requestInFlight = false;
     }

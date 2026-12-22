@@ -10,6 +10,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Visibility;
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/config/locale_context.dart';
+import 'package:pedalons/config/paths.dart';
+import 'package:pedalons/core/utils/push_location.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
@@ -259,6 +261,37 @@ class _FakePicker implements GpxFilePicker, GpxFilesPicker {
   }
 }
 
+/// Le refus « parcours utilisé » du serveur : une sortie et un voyage.
+DioException _inUseRefusal() => DioException(
+  requestOptions: RequestOptions(path: '/routes'),
+  type: DioExceptionType.badResponse,
+  response: Response<dynamic>(
+    requestOptions: RequestOptions(path: '/routes'),
+    statusCode: 400,
+    data: <String, dynamic>{
+      'code': 'INCOMPATIBLE_VISIBILITY',
+      'errorDetails': <String, dynamic>{
+        'type': 'INCOMPATIBLE_VISIBILITY',
+        'routes': <Map<String, dynamic>>[],
+        'usages': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'type': 'RIDE',
+            'slug': 'sortie',
+            'name': 'Sortie du samedi',
+            'visibility': 'PUBLIC',
+          },
+          <String, dynamic>{
+            'type': 'TRIP',
+            'slug': 'voyage',
+            'name': 'Grand tour',
+            'visibility': 'PUBLIC_UNLISTED',
+          },
+        ],
+      },
+    },
+  ),
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadTestTranslations);
@@ -306,6 +339,7 @@ void main() {
     PlannerQuotaDto? quota,
     _FakePlannerWeb? web,
     GeneratedHandoff? generated,
+    List<RouteBase> extraRoutes = const <RouteBase>[],
   }) async {
     teams = _StubTeams(
       fixtureRouteTeam(
@@ -354,6 +388,7 @@ void main() {
           builder: (BuildContext _, GoRouterState state) =>
               Text('fiche ${state.pathParameters['routeSlug']}'),
         ),
+        ...extraRoutes,
       ],
     );
     await tester.pumpWidget(
@@ -1194,36 +1229,7 @@ void main() {
     testWidgets('le refus liste les usages, sans le message générique', (
       WidgetTester tester,
     ) async {
-      final _StubRoutes routes = _StubRoutes()
-        ..failWith = DioException(
-          requestOptions: RequestOptions(path: '/routes'),
-          type: DioExceptionType.badResponse,
-          response: Response<dynamic>(
-            requestOptions: RequestOptions(path: '/routes'),
-            statusCode: 400,
-            data: <String, dynamic>{
-              'code': 'INCOMPATIBLE_VISIBILITY',
-              'errorDetails': <String, dynamic>{
-                'type': 'INCOMPATIBLE_VISIBILITY',
-                'routes': <Map<String, dynamic>>[],
-                'usages': <Map<String, dynamic>>[
-                  <String, dynamic>{
-                    'type': 'RIDE',
-                    'slug': 'sortie',
-                    'name': 'Sortie du samedi',
-                    'visibility': 'PUBLIC',
-                  },
-                  <String, dynamic>{
-                    'type': 'TRIP',
-                    'slug': 'voyage',
-                    'name': 'Grand tour',
-                    'visibility': 'PUBLIC_UNLISTED',
-                  },
-                ],
-              },
-            },
-          ),
-        );
+      final _StubRoutes routes = _StubRoutes()..failWith = _inUseRefusal();
       await open(
         tester,
         routes: routes,
@@ -1247,6 +1253,80 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(keys.routeEditor.errorBanner), findsNothing);
+    });
+
+    // La liste du refus mène à une sortie, puis à son équipe : la pile est
+    // remplacée, donc l'éditeur resté dessous demande (MOB-301).
+    testWidgets('parcours utilisé, sortie, équipe : la saisie est gardée', (
+      WidgetTester tester,
+    ) async {
+      Widget page(String text) => Scaffold(body: Text(text));
+      await open(
+        tester,
+        routes: _StubRoutes()..failWith = _inUseRefusal(),
+        picker: _FakePicker(<GpxFile?>[]),
+        routeSlug: 'col-de-la-croix',
+        extraRoutes: <RouteBase>[
+          GoRoute(
+            path: Paths.ride(':teamSlug', ':rideSlug'),
+            builder: (BuildContext context, GoRouterState _) => Scaffold(
+              body: TextButton(
+                onPressed: () => pushLocation(context, Paths.team('n-peloton')),
+                child: const Text('vers équipe'),
+              ),
+            ),
+          ),
+          // Sans shell, `pushLocation` ne ferait qu'empiler.
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, StatefulNavigationShell shell) =>
+                Scaffold(body: shell),
+            branches: <StatefulShellBranch>[
+              StatefulShellBranch(
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: Paths.teams(),
+                    builder: (_, _) => page('les équipes'),
+                  ),
+                  GoRoute(
+                    path: Paths.team(':teamSlug'),
+                    builder: (_, _) => page('page équipe'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+      Future<void> pumps() async {
+        for (int i = 0; i < 24; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      final Finder question = find.byKey(
+        keys.profile.confirmDestructiveMessage,
+      );
+      final Finder editor = find.byType(RouteEditorPage, skipOffstage: false);
+      await tester.tap(find.byKey(keys.visibility.option('TEAM')));
+      await tester.tap(find.byKey(keys.routeEditor.saveButton));
+      await pumps();
+      await tester.tap(find.byKey(keys.visibility.usage('RIDE', 'sortie')));
+      await pumps();
+
+      await tester.tap(find.text('vers équipe'));
+      await pumps();
+      expect(question, findsOneWidget);
+      await tester.tap(find.text('Annuler'));
+      await pumps();
+      expect(find.text('vers équipe'), findsOneWidget);
+      expect(editor, findsOneWidget);
+
+      await tester.tap(find.text('vers équipe'));
+      await pumps();
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await pumps();
+      expect(find.text('page équipe'), findsOneWidget);
+      expect(editor, findsNothing);
     });
   });
 

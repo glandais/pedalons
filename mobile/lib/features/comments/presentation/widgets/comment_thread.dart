@@ -64,6 +64,10 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
   bool _posting = false;
   Object? _error;
 
+  /// Le dernier envoi, et l'ancre qui y fait défiler.
+  String? _lastSentId;
+  final GlobalKey _lastSentKey = GlobalKey();
+
   @override
   void dispose() {
     _composer.dispose();
@@ -101,6 +105,17 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
       teamName: team?.name,
     );
 
+    final List<CommentDto> awaiting = _notifier.awaitingPage;
+    final Widget loadMoreButton = Center(
+      child: PdlButton(
+        key: keys.comments.loadMoreButton,
+        label: 'comments.loadMore'.tr(),
+        variant: PdlButtonVariant.text,
+        size: PdlButtonSize.sm,
+        onPressed: _notifier.loadNextPage,
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -132,7 +147,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
             error: state.initialError!,
             onRetry: _notifier.loadFirstPage,
           )
-        else if (state.items.isEmpty)
+        else if (state.items.isEmpty && awaiting.isEmpty)
           PdlEmptyState(
             variant: PdlEmptyVariant.empty,
             title: 'comments.emptyTitle'.tr(),
@@ -141,6 +156,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
         else
           for (final CommentDto comment in state.items)
             Padding(
+              key: _anchorOf(comment),
               padding: const EdgeInsets.only(bottom: 14),
               child: _thread(comment, viewer),
             ),
@@ -153,34 +169,39 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
             !state.isLoadingNext &&
             state.nextError == null &&
             state.items.isNotEmpty)
-          _NearViewportTrigger(
-            // Un déclencheur neuf par page : la page suivante arrive souvent
-            // avant la frame qui aurait démonté celui-ci, et l'élément réutilisé
-            // garderait son « déjà déclenché ».
-            key: ValueKey<int>(state.items.length),
-            onNear: _notifier.loadNextPage,
-            child: Center(
-              child: PdlButton(
-                key: keys.comments.loadMoreButton,
-                label: 'comments.loadMore'.tr(),
-                variant: PdlButtonVariant.text,
-                size: PdlButtonSize.sm,
-                onPressed: _notifier.loadNextPage,
-              ),
-            ),
-          )
+          // Pas de chargement automatique tant qu'un envoi attend sa page : le
+          // défilement jusqu'à lui ferait venir des commentaires au-dessus et
+          // le pousserait hors de vue. Reste le bouton, comme sur le site.
+          awaiting.isNotEmpty
+              ? loadMoreButton
+              : _NearViewportTrigger(
+                  // Un déclencheur neuf par page : la page suivante arrive
+                  // souvent avant la frame qui aurait démonté celui-ci, et
+                  // l'élément réutilisé garderait son « déjà déclenché ».
+                  key: ValueKey<int>(state.items.length),
+                  onNear: _notifier.loadNextPage,
+                  child: loadMoreButton,
+                )
         else if (state.hasMore || state.nextError != null)
           PagedListFooter(
             state: state,
             onRetry: _notifier.loadNextPage,
             itemNounKey: 'lists.noun.comment',
           ),
+        // Les envois dont la page n'est pas là : en fin de fil, où ils seront.
+        // Sans « Répondre » tant qu'ils attendent.
+        for (final CommentDto comment in awaiting)
+          Padding(
+            key: _anchorOf(comment),
+            padding: const EdgeInsets.only(bottom: 14),
+            child: _thread(comment, viewer, canReply: false),
+          ),
       ],
     );
   }
 
   // ── Un fil : le commentaire racine et ses réponses ──────────────────────
-  Widget _thread(CommentDto comment, _Viewer viewer) {
+  Widget _thread(CommentDto comment, _Viewer viewer, {bool canReply = true}) {
     final PdlColors c = context.pdl;
     final List<CommentDto> replies = _notifier.repliesOf(comment);
 
@@ -188,9 +209,10 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
       key: keys.comments.thread(comment.id),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _comment(comment, viewer),
+        _comment(comment, viewer, canReply: canReply),
         for (final CommentDto reply in replies)
           Padding(
+            key: _anchorOf(reply),
             padding: const EdgeInsets.only(top: 14, left: 14),
             child: Container(
               padding: const EdgeInsets.only(left: 14),
@@ -218,7 +240,16 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     );
   }
 
-  Widget _comment(CommentDto comment, _Viewer viewer, {bool isReply = false}) {
+  /// Un commentaire n'est rendu qu'une fois : la clé reste unique.
+  Key? _anchorOf(CommentDto comment) =>
+      comment.id == _lastSentId ? _lastSentKey : null;
+
+  Widget _comment(
+    CommentDto comment,
+    _Viewer viewer, {
+    bool isReply = false,
+    bool canReply = true,
+  }) {
     final String? currentUserId = viewer.userId;
     final PdlTypography t = context.pdlText;
     // Le commentaire d'un compte supprimé, gardé seulement pour porter les
@@ -291,7 +322,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
                 textKey: keys.comments.content(comment.id),
                 style: t.body,
               ),
-              if (widget.canComment && !isReply)
+              if (widget.canComment && !isReply && canReply)
                 Align(
                   alignment: Alignment.centerLeft,
                   child: PdlButton(
@@ -389,19 +420,47 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
       _error = null;
     });
     try {
-      await _notifier.post(content: content, parentId: _replyTo?.id);
+      final CommentDto sent = await _notifier.post(
+        content: content,
+        parentId: _replyTo?.id,
+      );
       if (!mounted) return;
       _composer.clear();
       // Le clavier se ferme avec l'envoi : sans cela le composeur garde le
       // focus, et le clavier revient avec la moindre feuille qui se ferme
       // (MOB-141).
       _focus.unfocus();
-      setState(() => _replyTo = null);
+      setState(() {
+        _replyTo = null;
+        _lastSentId = sent.id;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealSent());
     } catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
       if (mounted) setState(() => _posting = false);
     }
+  }
+
+  /// Fait défiler la page jusqu'au commentaire envoyé, s'il n'est pas déjà
+  /// visible (docs/LEDGER_*.md MOB-302).
+  void _revealSent() {
+    if (!mounted) return;
+    final RenderObject? box = _lastSentKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    box.showOnScreen(
+      // Au-dessus de l'indicateur d'accueil.
+      rect: Rect.fromLTWH(
+        0,
+        0,
+        box.size.width,
+        box.size.height + MediaQuery.paddingOf(context).bottom + 14,
+      ),
+      duration: PdlMotion.reducedOf(context)
+          ? Duration.zero
+          : PdlMotion.stateChange,
+      curve: PdlMotion.stateChangeCurve,
+    );
   }
 
   Future<void> _openMenu(

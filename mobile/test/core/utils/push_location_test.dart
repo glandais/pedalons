@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/config/locale_context.dart';
 import 'package:pedalons/config/paths.dart';
 import 'package:pedalons/core/utils/push_location.dart';
+import 'package:pedalons/core/utils/unsaved_forms.dart';
 
 /// docs/LEDGER_*.md MOB-44, MOB-46 — depuis une page plein écran, ouvrir une
 /// page d'onglet (l'équipe, une de ses sections) laissait un écran vide.
@@ -23,6 +27,11 @@ void main() {
       navigatorKey: rootKey,
       initialLocation: Paths.home(),
       routes: <RouteBase>[
+        GoRoute(
+          path: '/editor',
+          parentNavigatorKey: rootKey,
+          builder: (c, s) => const _Editor(),
+        ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, shell) => Scaffold(body: shell),
           branches: <StatefulShellBranch>[
@@ -93,13 +102,19 @@ void main() {
 
   Future<GoRouter> pump(WidgetTester tester) async {
     final GoRouter router = buildRouter();
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: router)),
+    );
     await tester.pumpAndSettle();
     return router;
   }
 
-  Future<void> open(WidgetTester tester, String location) async {
-    pushLocation(rootKey.currentContext!, location);
+  Future<void> open(
+    WidgetTester tester,
+    String location, {
+    void Function(String left)? onLeaving,
+  }) async {
+    pushLocation(rootKey.currentContext!, location, onLeaving: onLeaving);
     await tester.pumpAndSettle();
   }
 
@@ -201,4 +216,126 @@ void main() {
     await back(tester, router);
     expect(shown('profil'), findsOneWidget);
   });
+
+  // MOB-301 : la pile remplacée démonte un éditeur resté dessous.
+  group('saisie en cours sous la page quittée', () {
+    Future<_EditorState> openEditor(
+      WidgetTester tester,
+      GoRouter router, {
+      required bool dirty,
+    }) async {
+      unawaited(router.push('/editor'));
+      await tester.pumpAndSettle();
+      return tester.state<_EditorState>(find.byType(_Editor))..dirty = dirty;
+    }
+
+    Future<void> answer(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('écran posé par-dessus, fiche, équipe : la question', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter router = await pump(tester);
+      final _EditorState form = await openEditor(tester, router, dirty: true);
+      unawaited(
+        rootKey.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('fichier reçu')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await open(tester, Paths.ride('vc', 'rando'));
+      final List<String> left = <String>[];
+
+      await open(tester, Paths.team('vc'), onLeaving: left.add);
+      expect(find.text('Abandonner ?'), findsOneWidget);
+      await answer(tester, 'non');
+      expect(shown('sortie rando'), findsOneWidget);
+      expect(form.mounted, isTrue);
+      expect(left, isEmpty);
+
+      await open(tester, Paths.team('vc'), onLeaving: left.add);
+      await answer(tester, 'oui');
+      expect(shown('équipe vc'), findsOneWidget);
+      expect(form.mounted, isFalse);
+      expect(form.asked, 2);
+      expect(left, <String>[Paths.ride('vc', 'rando')]);
+    });
+
+    testWidgets('une page seulement empilée ne demande rien', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter router = await pump(tester);
+      final _EditorState form = await openEditor(tester, router, dirty: true);
+
+      await open(tester, Paths.ride('vc', 'rando'));
+      expect(shown('sortie rando'), findsOneWidget);
+      expect(form.asked, 0);
+
+      await back(tester, router);
+      expect(shown('éditeur'), findsOneWidget);
+      expect(form.dirty, isTrue);
+    });
+
+    testWidgets('un éditeur intact ne demande rien', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter router = await pump(tester);
+      final _EditorState form = await openEditor(tester, router, dirty: false);
+      await open(tester, Paths.ride('vc', 'rando'));
+
+      await open(tester, Paths.team('vc'));
+      expect(shown('équipe vc'), findsOneWidget);
+      expect(form.asked, 0);
+    });
+  });
+}
+
+class _Editor extends ConsumerStatefulWidget {
+  const _Editor();
+
+  @override
+  ConsumerState<_Editor> createState() => _EditorState();
+}
+
+/// Un éditeur réduit à ce que le registre en voit.
+class _EditorState extends ConsumerState<_Editor>
+    with UnsavedFormGuard<_Editor> {
+  bool dirty = false;
+  int asked = 0;
+
+  @override
+  bool get hasUnsavedChanges => dirty;
+
+  @override
+  bool get isFormBusy => false;
+
+  @override
+  Future<bool> askDiscard() async {
+    asked++;
+    return await showModalBottomSheet<bool>(
+          context: context,
+          useRootNavigator: true,
+          builder: (BuildContext sheet) => Column(
+            children: <Widget>[
+              const Text('Abandonner ?'),
+              TextButton(
+                onPressed: () => Navigator.of(sheet).pop(false),
+                child: const Text('non'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(sheet).pop(true),
+                child: const Text('oui'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Text('éditeur'));
 }

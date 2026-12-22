@@ -713,11 +713,15 @@ void openWithHierarchy(
 /// `popUntil` fermerait déjà le planificateur ou l'éditeur riche. Refuser
 /// laisse tout en place et ignore le lien. Sans formulaire modifié ni
 /// enregistrement en cours, rien n'est attendu.
+///
+/// [onOpening] est appelé juste avant l'ouverture, donc jamais si la personne
+/// garde sa saisie ni si l'ouverture est abandonnée.
 Future<void> openWithTeamAwareHierarchy(
   GoRouter router,
   String path, {
   TeamAccessProbe? teamAccess,
   UnsavedForms? unsavedForms,
+  void Function()? onOpening,
 }) async {
   final int generation = ++_teamAwareOpenGeneration;
 
@@ -727,6 +731,7 @@ Future<void> openWithTeamAwareHierarchy(
       // Un lien plus récent a partagé la même réponse : c'est lui qui s'ouvre.
       if (!mayLeave || generation != _teamAwareOpenGeneration) return;
     }
+    onOpening?.call();
     openWithHierarchy(router, path, teamAccessible: teamAccessible);
   }
 

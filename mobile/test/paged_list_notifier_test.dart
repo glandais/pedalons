@@ -212,6 +212,62 @@ void main() {
     });
 
     group('reloadInPlace (MOB-236)', () {
+      test('says whether the list was read again (MOB-302)', () async {
+        var fail = false;
+        final notifier = _FakeNotifier((page) async {
+          if (fail) throw StateError('offline');
+          return _page(['a', 'b', 'c'], 3);
+        });
+        await pumpEventQueue();
+
+        expect(await notifier.reloadInPlace(), isTrue);
+        fail = true;
+        expect(await notifier.reloadInPlace(), isFalse);
+      });
+
+      test('before the first page, a read superseded by a newer one says '
+          'false, whichever lands first (MOB-302)', () async {
+        for (final bool newerFirst in <bool>[false, true]) {
+          final completers = <Completer<PageResult<String>>>[];
+          final notifier = _FakeNotifier((page) {
+            completers.add(Completer<PageResult<String>>());
+            return completers.last.future;
+          });
+
+          final older = notifier.reloadInPlace();
+          final newer = notifier.reloadInPlace();
+          // [0] is the load started by the constructor.
+          for (final int i in newerFirst ? <int>[2, 1] : <int>[1, 2]) {
+            completers[i].complete(_page([], 0));
+            await pumpEventQueue();
+          }
+
+          expect(await older, isFalse, reason: 'newerFirst: $newerFirst');
+          expect(await newer, isTrue, reason: 'newerFirst: $newerFirst');
+        }
+      });
+
+      test('a failure drops the spinner of the page it abandoned', () async {
+        final Completer<PageResult<String>> next =
+            Completer<PageResult<String>>();
+        var fail = false;
+        final notifier = _FakeNotifier((page) async {
+          if (page == 1) return next.future;
+          if (fail) throw StateError('offline');
+          return _page(['a', 'b', 'c'], 8);
+        });
+        await pumpEventQueue();
+        final Future<void> loading = notifier.loadNextPage();
+        expect(notifier.state.isLoadingNext, isTrue);
+
+        fail = true;
+        await notifier.reloadInPlace();
+        next.complete(_page(['d', 'e', 'f'], 8));
+        await loading;
+
+        expect(notifier.state.isLoadingNext, isFalse);
+      });
+
       test(
         'reads again every loaded page, keeping the reader where they are',
         () async {
