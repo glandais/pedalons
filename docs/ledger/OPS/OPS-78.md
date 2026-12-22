@@ -3,11 +3,11 @@ id: OPS-78
 title: "Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette"
 status: open
 size: "M"
-kind: code
+kind: tests
 priority: P3
 e2e: web:todo
 recette: prod:todo
-verified: 2026-12-20
+verified: 2026-12-22
 ---
 
 ## Reste à faire
@@ -16,30 +16,59 @@ verified: 2026-12-20
 conteneur static-map 1.0.0 des tests y prenait un cœur entier et 4 à 18 s par image, et `RouteWaypointsResourceTest` et
 `GpxPreviewResourceTest` tombaient en `SocketTimeoutException`. Ce volet est clos (voir « Livré », 2026-12-19).
 
-Ce qui reste porte sur le produit :
+Le dessin après la réponse est livré pour les sorties, les voyages et les parcours d'équipe. Ce qui reste est à lancer :
 
-- **Les parcours dessinent encore pendant l'enregistrement.** Enregistrer ou importer un parcours, et créer un aperçu GPX,
-  attend toujours le dessin de ses vignettes (`GpxProcessingService`, ses propres transactions ; aperçus sans équipe, hors
-  des lignes `assets`). La réponse porte l'emprise de la trace et `hasThumbnail`, que le planificateur et la feuille de
-  sortie lisent aussitôt : ce n'est pas le même report sans risque que pour les sorties, il faut un lot à part.
-- **e2e web dont les délais sont à reprendre.** `frontend/e2e/ride-sheet-edge.e2e.ts:254` (« The save answers once the
-  ride's two thumbnails are drawn », attente de 30 s) n'a plus lieu d'être depuis le lot du 2026-12-19. Ceux des
-  parcours (`planner-quota.e2e.ts:47`, `free-tier-limits.e2e.ts:58` et ses parcours de remplissage de 4 km,
-  `flow-routes.e2e.ts:816` et `:975`, `gpx-planner.e2e.ts:2829`) restent nécessaires tant que le point précédent n'est
-  pas fait.
-- **Mesure en production** : l'enregistrement d'une sortie dont le parcours change ne doit plus attendre les deux
-  rendus (6 à 7 s sur la pile e2e d'optiplex avant le lot, 57 ms sans parcours), et la vignette doit arriver par le signal
-  `THUMBNAIL` sur une sortie ouverte, sans recharger.
-
-Relu le 2026-12-20 : les trois points restent exacts. `GpxProcessingService` appelle toujours
-`mapThumbnailRenderer.render` pendant l'enregistrement d'un parcours ; les cinq e2e de parcours cités sont aux mêmes
-endroits et `frontend/e2e/ride-sheet-edge.e2e.ts:254` porte encore l'attente de 30 s et son commentaire « The save
-answers once the ride's two thumbnails are drawn ». En production (lecture seule), la 21.25.0 est servie, les
-migrations vont jusqu'à `V138` (`V135` appliquée) et aucune demande de vignette n'est en attente
-(`thumbnail_requested_at` nul sur les 6 196 lignes de `team_entities`) : le dessin différé tourne sans file bloquée.
-La mesure du temps d'enregistrement et du signal `THUMBNAIL` reste à faire à la main.
+- **Suite backend du lot des parcours (2026-12-22), jamais lancée.** Le lot a été écrit sur le Mac mini, où `mvn test` est
+  interdit : tout compile, rien n'a tourné. À lancer avant de fusionner : `RouteThumbnailRequestTest`,
+  `SquareFrameTest`, `ThumbnailRequestTest`, `ThumbnailRefreshTest`, `ThumbnailBackfillTest`, `RouteTrackReplacementTest`,
+  `MapThumbnailRendererTest`, `ElevationRefreshTest`, `RouteWaypointsResourceTest`, `GpxProcessingServiceTest`,
+  `AssetServiceTest`, `ArchitectureTest`, puis la suite complète.
+- **e2e web dont les délais sont à reprendre**, relevés sans les modifier, faute de pouvoir les lancer :
+  - `ride-sheet-edge.e2e.ts:254` : 30 s et son commentaire « The save answers once the ride's two thumbnails are drawn »,
+    sans objet depuis le 2026-12-19 ;
+  - `planner-quota.e2e.ts:47` et `free-tier-limits.e2e.ts:61` : parcours de remplissage réduits à 4 km à cause du dessin ;
+  - `flow-routes.e2e.ts:816` (20 s) et `:975` (45 s), `gpx-planner.e2e.ts:3011` (20 s) : attente de l'enregistrement ;
+  - `help/find-route.help.ts:16` cherche les lignes par le texte de la vignette : la capture d'aide doit maintenant
+    attendre le dessin.
+- **Mesure en production** : l'enregistrement d'une sortie ou d'un parcours dont le tracé change ne doit plus attendre
+  les deux rendus (6 à 7 s sur la pile e2e d'optiplex avant le lot des sorties), la vignette doit arriver par le signal
+  `THUMBNAIL` sans recharger, et aucune demande ancienne ne doit rester (`thumbnail_requested_at` non nul).
 
 ## Livré
+
+**Parcours d'équipe dessinés après la réponse (2026-12-22), contrat 22.6.0.** Dessin et import GPX, nouveau tracé,
+duplication, proposition et retouche du générateur, aperçu transformé en parcours, migration biketeam : tous passent par
+le même tronc, `GpxProcessingService`.
+
+- `processGpxData` ne rend plus d'image ; `persistGpxData` inscrit la demande en dernier
+  (`ThumbnailService.requestRouteThumbnails`), dans la transaction de l'enregistrement. Même colonne, même
+  `ThumbnailRequestWorker`, même signal que les sorties ; aucune migration.
+- La réponse porte l'emprise de la trace : sans vignette, `RouteDto.thumbnailExtent` est calculée (`SquareFrame`, la même
+  géométrie que `squareFrame` de static-map 1.1.1) ; avec une vignette, même de l'ancien tracé, c'est celle de cette
+  image. Elle n'est pas enregistrée, et une simple lecture avant le dessin répond sans emprise. Aucun client ne s'en
+  sert encore sans image.
+- Web : `MapThumbnailPlaceholder` tient la place de la carte, même boîte que l'image, dans `RouteThumbnail`,
+  `RoutePickerBanner` et `RoutePreviewCard` (feuilles de sortie et de voyage), qui prennent l'autre teinte s'il n'y en a
+  qu'une. `changeInvalidation.ts` relisait déjà ce qu'il faut sur `THUMBNAIL`.
+- `hasThumbnail` : cette fiche disait que le planificateur et la feuille de sortie le lisaient. C'est faux : il n'existe
+  que sur l'entité `GpxPreview`, ni dans `RouteDto` ni dans le web.
+- Tests : `RouteThumbnailRequestTest`, `SquareFrameTest`, comparaison au vrai conteneur dans `MapThumbnailRendererTest`,
+  `RouteThumbnail.test.tsx` ; `RouteTrackReplacementTest`, `ElevationRefreshTest` et `RouteWaypointsResourceTest`
+  dessinent par `processDue`.
+- À ne pas défaire :
+  - `lockAssets` ne verrouille que les vignettes : le rattrapage HD et l'enregistrement des points tiennent la ligne du
+    parcours puis réécrivent GPX filtré et FIT, l'ordre inverse du dessin, donc un interblocage possible ;
+  - `AssetService.updateAssets` ne renumérote plus les assets système, et les vignettes d'un parcours portent le nom que
+    `RouteService.updateMedia` leur donne (`<slug>.webp`) : sinon changer le titre pendant un dessin réécrit leur ligne,
+    attend le rendu ou finit en conflit ;
+  - l'ancienne vignette reste jusqu'au nouveau dessin (`API-128`) : elle montre l'ancien tracé quelques secondes.
+- Écarté : les **aperçus GPX sans équipe restent dessinés pendant la requête**. Ils n'ont pas de ligne `team_entities` où
+  inscrire la demande (il faudrait une migration, une réservation et un abandon à part) ; leur image a une clé S3 fixe,
+  qu'un dessin en retard pourrait écraser ; c'est l'image Open Graph d'un lien fait pour être partagé aussitôt.
+- Limites acceptées : un lien de parcours partagé dans la seconde montre l'image par défaut ; dans l'app, rouvrir
+  l'éditeur d'un parcours tout neuf peut montrer l'icône jusqu'à la prochaine lecture (`MOB-237`) ; changer l'adresse
+  d'un parcours pendant son dessin peut attendre ou finir en conflit ; un gros import se dessine un parcours à la fois,
+  le plus récent d'abord.
 
 **Sorties et voyages dessinés après la réponse (2026-12-19), contrat inchangé (21.17.0), aucun client modifié.**
 
