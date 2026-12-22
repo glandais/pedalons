@@ -673,4 +673,25 @@ void main() {
       typed: 'Autre nom',
     );
   });
+
+  testWidgets('un lien reçu pendant l\'enregistrement attend sa réponse ; '
+      'refusé, la question se pose (MOB-294)', (WidgetTester tester) async {
+    teams.gate = Completer<void>();
+    teams.failWith = _apiError(409, 'SLUG_TAKEN');
+    await open(tester);
+    final Finder name = find.byKey(keys.teamEditor.nameField);
+    await tester.enterText(name, 'Autre nom');
+    final ReceivedLink link = ReceivedLink.over(tester, name);
+    await save(tester);
+    expect(teams.createCalls, 1);
+
+    await link.open();
+    expect(ReceivedLink.question, findsNothing);
+    expect(link.opened, isFalse);
+
+    teams.gate!.complete();
+    await link.settle();
+    expect(ReceivedLink.question, findsOneWidget);
+    expect(link.opened, isFalse);
+  });
 }

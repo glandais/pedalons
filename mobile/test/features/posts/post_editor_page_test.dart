@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Visibility;
-import 'package:pedalons/core/utils/unsaved_forms.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/config/locale_context.dart';
@@ -532,18 +531,19 @@ void main() {
       '(MOB-294)', (WidgetTester tester) async {
     final _StubPosts posts = _StubPosts();
     await open(tester, posts: posts, postSlug: 'retour-de-sortie');
-    final UnsavedForms forms = ProviderScope.containerOf(
-      tester.element(find.byKey(keys.postEditor.nameField)),
-      listen: false,
-    ).read(unsavedFormsProvider);
+    final ReceivedLink link = ReceivedLink.over(
+      tester,
+      find.byKey(keys.postEditor.nameField),
+    );
 
     await tester.enterText(find.byKey(keys.postEditor.nameField), 'Autre nom');
     await tester.pump();
-    expect(forms.isClear, isFalse);
     await tester.tap(find.byKey(keys.postEditor.saveButton));
     await settle(tester);
 
     expect(posts.updated, hasLength(1));
-    expect(forms.isClear, isTrue);
+    await link.open();
+    expect(ReceivedLink.question, findsNothing);
+    expect(link.opened, isTrue);
   });
 }

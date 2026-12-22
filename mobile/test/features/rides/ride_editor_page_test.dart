@@ -374,6 +374,20 @@ void main() {
       }
       expect(find.text('rides.editor.conflictTitle'.tr()), findsOneWidget);
       expect(find.text('rides.editor.conflictReload'.tr()), findsOneWidget);
+
+      // Un lien attend que le conflit soit lu : pas de feuille par-dessus
+      // (docs/LEDGER_*.md MOB-294).
+      final ReceivedLink link = ReceivedLink.over(
+        tester,
+        find.byKey(keys.rideEditor.nameField),
+      );
+      await link.open();
+      expect(ReceivedLink.question, findsOneWidget);
+      expect(find.text('Abandonner les modifications ?'), findsNothing);
+      await tester.tap(find.text('Annuler'));
+      await link.settle();
+      expect(find.text('Abandonner les modifications ?'), findsOneWidget);
+      expect(link.opened, isFalse);
     },
   );
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -82,9 +83,13 @@ class _FakeUsersClient implements UsersClient {
   PlannerQuotaDto quota;
   int getMeCalls = 0;
 
+  /// Si posé, `getMe` attend qu'il soit complété.
+  Completer<void>? gate;
+
   @override
   Future<UserDto> getMe() async {
     getMeCalls++;
+    await gate?.future;
     return _user(quota);
   }
 
@@ -569,5 +574,48 @@ void main() {
       field: find.byKey(keys.gpxTools.editorName),
       typed: 'Autre nom',
     );
+  });
+
+  // Enregistré, l'écran relit encore le quota avant de se quitter : ouvert à ce
+  // moment-là, le lien verrait sa page remplacée par la fiche.
+  testWidgets('un lien reçu pendant l\'enregistrement d\'un tracé attend que '
+      'l\'éditeur se quitte (MOB-294)', (WidgetTester tester) async {
+    const PlannerQuotaDto remaining = PlannerQuotaDto(
+      used: 1,
+      limit: 10,
+      resetsOn: '2026-12-01',
+    );
+    final _FakePlannerWeb web = _FakePlannerWeb();
+    final _FakeUsersClient users = _FakeUsersClient(remaining);
+    final _FakeRepository repo = await open(
+      tester,
+      previewId: null,
+      planner: true,
+      quota: remaining,
+      users: users,
+      web: web,
+    );
+    await tester.tap(find.byKey(keys.routeEditor.drawButton));
+    await settle(tester);
+    web.emit(<String, dynamic>{'type': 'ready'});
+    await settle(tester);
+    web.emit(_done());
+    await settle(tester);
+    final Finder name = find.byKey(keys.gpxTools.editorName);
+    await tester.enterText(name, 'Ma boucle');
+    final ReceivedLink link = ReceivedLink.over(tester, name);
+
+    users.gate = Completer<void>();
+    await tester.tap(find.byKey(keys.gpxTools.editorSave));
+    await settle(tester);
+    expect(repo.fromPoints, hasLength(1));
+    await link.open();
+    expect(link.opened, isFalse);
+    expect(ReceivedLink.question, findsNothing);
+
+    users.gate!.complete();
+    await link.settle();
+    expect(ReceivedLink.question, findsNothing);
+    expect(link.opened, isTrue);
   });
 }

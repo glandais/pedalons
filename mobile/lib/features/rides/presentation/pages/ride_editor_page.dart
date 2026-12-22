@@ -778,15 +778,21 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   /// Quelqu'un a modifié la sortie pendant la saisie : rien n'est écrasé. On
   /// propose de recharger la sortie (les saisies d'ici sont alors perdues) ou
   /// de rester sur le formulaire.
+  ///
+  /// `_saving` reste vrai le temps de la feuille : un lien en attente poserait
+  /// sinon sa question par-dessus (docs/LEDGER_*.md MOB-294).
   Future<void> _offerReloadAfterConflict() async {
-    setState(() => _saving = false);
     final bool reload = await confirmDestructive(
       context,
       title: 'rides.editor.conflictTitle'.tr(),
       message: 'rides.editor.conflictMessage'.tr(),
       confirmLabel: 'rides.editor.conflictReload'.tr(),
     );
-    if (!reload || !mounted) return;
+    if (!mounted) return;
+    if (!reload) {
+      setState(() => _saving = false);
+      return;
+    }
     final RideDto ride = _ride!;
     notifyRideChanged(
       ref,

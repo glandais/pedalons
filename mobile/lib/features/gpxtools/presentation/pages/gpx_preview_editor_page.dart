@@ -457,10 +457,12 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage>
         );
       }
       if (!mounted) return;
-      _saved = true;
       notifyGpxPreviewChanged(ref, previewId: saved.id);
       if (drawnSave) await refreshCurrentUser(ref).catchError((_) {});
       if (!mounted) return;
+      // Pas avant l'attente : un lien reçu entre-temps s'ouvrirait, et la
+      // navigation d'ici fermerait son écran (docs/LEDGER_*.md MOB-294).
+      _saved = true;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           content: Text(
@@ -486,8 +488,10 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage>
       if (!mounted) return;
       final PlannerQuotaRefusal? quota = plannerQuotaRefusalOf(error);
       if (quota != null) {
-        setState(() => _saving = false);
+        // Toujours occupé le temps de la feuille : un lien en attente
+        // poserait sa question par-dessus (docs/LEDGER_*.md MOB-294).
         await _onQuotaRefused(quota);
+        if (mounted) setState(() => _saving = false);
         return;
       }
       final GpxRefusal? refusal = gpxRefusalOfApiCode(

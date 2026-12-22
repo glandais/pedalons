@@ -806,15 +806,21 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
   /// Quelqu'un a modifié le voyage pendant la saisie : rien n'est écrasé. On
   /// propose de recharger le voyage (les saisies d'ici sont alors perdues) ou
   /// de rester sur le formulaire.
+  ///
+  /// `_saving` reste vrai le temps de la feuille : un lien en attente poserait
+  /// sinon sa question par-dessus (docs/LEDGER_*.md MOB-294).
   Future<void> _offerReloadAfterConflict() async {
-    setState(() => _saving = false);
     final bool reload = await confirmDestructive(
       context,
       title: 'trips.editor.conflictTitle'.tr(),
       message: 'trips.editor.conflictMessage'.tr(),
       confirmLabel: 'trips.editor.conflictReload'.tr(),
     );
-    if (!reload || !mounted) return;
+    if (!mounted) return;
+    if (!reload) {
+      setState(() => _saving = false);
+      return;
+    }
     final TripDto trip = _trip!;
     notifyTripChanged(
       ref,

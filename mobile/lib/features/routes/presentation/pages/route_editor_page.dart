@@ -876,12 +876,14 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
         error,
       );
       if (incompatible != null && incompatible.usages.isNotEmpty) {
-        setState(() => _saving = false);
+        // Toujours occupé le temps de la feuille : un lien en attente
+        // poserait sa question par-dessus (docs/LEDGER_*.md MOB-294).
         await showRouteInUseRefusal(
           context,
           teamSlug: _teamSlug,
           usages: incompatible.usages,
         );
+        if (mounted) setState(() => _saving = false);
         return;
       }
       // Le quota s'est épuisé entre-temps (docs/LEDGER_*.md BILL-10) : rien
@@ -889,8 +891,8 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
       // un import de GPX, ou pour le mois prochain.
       final PlannerQuotaRefusal? quota = plannerQuotaRefusalOf(error);
       if (quota != null) {
-        setState(() => _saving = false);
         await _onQuotaRefused(quota);
+        if (mounted) setState(() => _saving = false);
         return;
       }
       final GpxRefusal? refusal = _refusalOf(error, stackTrace);
