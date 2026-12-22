@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1115 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1118 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -284,6 +284,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » — 2026-12-22
 - [x] [`WEB-390`](ledger/WEB/WEB-390.md) Un fil de commentaires qui n'a pas pu se charger s'affiche « Aucun commentaire » — 2026-12-22
 - [x] [`WEB-389`](ledger/WEB/WEB-389.md) Dans un fil de plus de 20 commentaires, celui qu'on vient d'envoyer n'apparaît pas — 2026-12-22
+- [x] [`WEB-388`](ledger/WEB/WEB-388.md) Publier, dépublier, annuler ou supprimer une publication depuis sa page laisse l'accueil et le tableau de bord périmés — 2026-12-22
+- [x] [`WEB-387`](ledger/WEB/WEB-387.md) La cloche annonce une nouvelle notification que sa liste ne montre pas — 2026-12-22
+- [x] [`WEB-386`](ledger/WEB/WEB-386.md) Après un programme de sorties, « Modifier » le modèle ou « Créer une sortie » reprend l'ancien numéro — 2026-12-22
 - [x] [`WEB-385`](ledger/WEB/WEB-385.md) Planificateur : un point de parcours posé à l'aller saute sur le retour quand on prolonge le tracé par la même route — en partie, le reste est ouvert
 - [x] [`WEB-384`](ledger/WEB/WEB-384.md) Un commentaire refusé ou perdu par le réseau efface le texte tapé — 2026-12-22
 - [x] [`WEB-383`](ledger/WEB/WEB-383.md) Une panne passagère pendant le rafraîchissement du jeton déconnecte la personne et recharge la page — 2026-12-22

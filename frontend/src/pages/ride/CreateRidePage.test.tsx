@@ -90,7 +90,8 @@ vi.mock('../../api/endpoints/rides/rides', () => ({
   useGetRide: () => ({ data: undefined, isLoading: false }),
   getGetRideQueryKey: (team: string, slug: string) => ['ride', team, slug],
 }))
-vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
+vi.mock('../../api/endpoints/ride-templates/ride-templates', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/endpoints/ride-templates/ride-templates')>()),
   getGetTemplateQueryKey: (team: string, slug: string) => ['template', team, slug],
   useGetTemplate: (_team: string, slug: string, options: { query: { enabled: boolean } }) => {
     state.templateSlugs.push({ slug, enabled: options.query.enabled })
