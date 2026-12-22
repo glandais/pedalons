@@ -39,6 +39,22 @@ final pendingPushRouteProvider = StateProvider<String?>((Ref ref) => null);
 /// un appel authentifié.
 final registeredPushTokenProvider = StateProvider<String?>((Ref ref) => null);
 
+/// L'inscription en route vers le serveur, ou `null`. `done` se termine
+/// toujours sans erreur, que l'inscription ait réussi ou non.
+///
+/// La déconnexion l'attend : partie avant elle, une inscription qui
+/// arriverait après la désinscription laisserait l'appareil inscrit.
+final pendingPushRegistrationProvider =
+    StateProvider<({String token, Future<void> done})?>((Ref ref) => null);
+
+/// Le nombre de déconnexions en cours. Tant qu'il en reste une, aucun jeton ne
+/// part au serveur : la session est encore ouverte et le jeton déjà oublié, un
+/// retour au premier plan réinscrirait l'appareil pour le compte qui s'en va
+/// (docs/LEDGER_*.md MOB-296).
+///
+/// À part, comme [registeredPushTokenProvider] et pour la même raison.
+final pushSignOutsProvider = StateProvider<int>((Ref ref) => 0);
+
 /// L'état du push sur cet appareil : ce que l'écran a besoin de savoir pour
 /// décider s'il propose quelque chose.
 final pushAuthorizationProvider =
@@ -49,6 +65,9 @@ final pushAuthorizationProvider =
         (bool? previous, bool next) => controller.onAuthChanged(next),
         fireImmediately: true,
       );
+      ref.listen<int>(pushSignOutsProvider, (int? previous, int next) {
+        if (next == 0) unawaited(controller.onSignOutEnded());
+      });
       return controller;
     });
 
@@ -81,9 +100,6 @@ class PushController extends StateNotifier<PushAuthorization> {
   int _requests = 0;
   bool _requesting = false;
 
-  /// Le jeton en route vers le serveur.
-  String? _registeringToken;
-
   PushGateway get _gateway => _ref.read(pushGatewayProvider);
 
   String? get _registeredToken => _ref.read(registeredPushTokenProvider);
@@ -91,11 +107,17 @@ class PushController extends StateNotifier<PushAuthorization> {
   set _registeredToken(String? token) =>
       _ref.read(registeredPushTokenProvider.notifier).state = token;
 
+  bool get _signingOut => _ref.read(pushSignOutsProvider) > 0;
+
+  /// La déconnexion est finie. Session fermée, il n'y a rien à faire ; restée
+  /// ouverte (`logoutAll` refusé), l'appareil déjà désinscrit se réinscrit.
+  Future<void> onSignOutEnded() => _refreshAuthorization();
+
   Future<void> onAuthChanged(bool isAuthenticated) async {
     _authenticated = isAuthenticated;
     if (!isAuthenticated) {
       _session++;
-      _registeringToken = null;
+      _ref.read(pendingPushRegistrationProvider.notifier).state = null;
       // Le jeton n'est pas supprimé de l'appareil : il identifie
       // l'installation, pas la personne, et le prochain compte connecté ici le
       // réutilisera. C'est le serveur qui l'a déplacé ou oublié.
@@ -133,7 +155,7 @@ class PushController extends StateNotifier<PushAuthorization> {
   Future<void> _refreshAuthorization() async {
     // Fermer la boîte de dialogue ramène aussi l'app au premier plan : la
     // demande en cours écrit l'état elle-même.
-    if (!_authenticated || _requesting) return;
+    if (!_authenticated || _requesting || _signingOut) return;
     final int session = _session;
     final int requests = _requests;
     try {
@@ -184,10 +206,18 @@ class PushController extends StateNotifier<PushAuthorization> {
     final int session = _session;
     final String? token = await _gateway.token();
     if (!mounted || !_authenticated || session != _session) return;
+    // Relu après l'attente : la déconnexion a pu commencer entre-temps. D'ici
+    // à l'envoi, plus aucune attente.
+    if (_signingOut) return;
     if (token == null || token == _registeredToken) return;
     // Le même jeton ne part pas deux fois en parallèle ; un autre, si.
-    if (token == _registeringToken) return;
-    _registeringToken = token;
+    if (token == _ref.read(pendingPushRegistrationProvider)?.token) return;
+    final Completer<void> done = Completer<void>();
+    final ({String token, Future<void> done}) pending = (
+      token: token,
+      done: done.future,
+    );
+    _ref.read(pendingPushRegistrationProvider.notifier).state = pending;
     try {
       await _ref.read(pushDeviceRepositoryProvider).register(token);
       if (mounted && session == _session) _registeredToken = token;
@@ -197,9 +227,10 @@ class PushController extends StateNotifier<PushAuthorization> {
       // parlerait d'un jeton dont personne n'a connaissance.
       log('Push device registration failed: $error', name: 'push');
     } finally {
-      if (session == _session && _registeringToken == token) {
-        _registeringToken = null;
+      if (mounted && _ref.read(pendingPushRegistrationProvider) == pending) {
+        _ref.read(pendingPushRegistrationProvider.notifier).state = null;
       }
+      done.complete();
     }
   }
 
@@ -207,6 +238,9 @@ class PushController extends StateNotifier<PushAuthorization> {
   /// autorisé les notifications : sans autorisation, rien ne part au serveur.
   void _onTokenRefreshed(String token) {
     if (state != PushAuthorization.granted) return;
+    // La déconnexion a besoin du jeton inscrit ; si la session survit, sa fin
+    // lira le nouveau.
+    if (_signingOut) return;
     if (token == _registeredToken) return;
     _registeredToken = null;
     unawaited(_registerToken());
