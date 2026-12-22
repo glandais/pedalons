@@ -13,6 +13,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../keys.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
@@ -203,7 +204,7 @@ class _AdEditorForm extends ConsumerStatefulWidget {
 }
 
 class _AdEditorFormState extends ConsumerState<_AdEditorForm>
-    with EditorMediaActions<_AdEditorForm> {
+    with EditorMediaActions<_AdEditorForm>, UnsavedFormGuard<_AdEditorForm> {
   late AdForm _form;
   late final String _initialJson;
 
@@ -266,6 +267,12 @@ class _AdEditorFormState extends ConsumerState<_AdEditorForm>
   static String _json(AdForm form) => jsonEncode(form.toRequest().toJson());
 
   bool get _dirty => !_saved && _json(_form) != _initialJson;
+
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && _saving;
 
   void _update(AdForm next) {
     if (identical(next, _form)) return;
@@ -388,7 +395,7 @@ class _AdEditorFormState extends ConsumerState<_AdEditorForm>
 
   Future<void> _editSlug() async {
     final AdEditDto ad = _ad!;
-    if (_dirty && !await _confirmDiscard()) return;
+    if (_dirty && !await confirmDiscard()) return;
     if (!mounted) return;
     final String? slug = await showSlugEditSheet(
       context,
@@ -421,7 +428,8 @@ class _AdEditorFormState extends ConsumerState<_AdEditorForm>
 
   // ── Enregistrer ────────────────────────────────────────────────────────
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'rides.editor.discardTitle'.tr(),
     message: 'rides.editor.discardMessage'.tr(),
@@ -519,7 +527,7 @@ class _AdEditorFormState extends ConsumerState<_AdEditorForm>
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }

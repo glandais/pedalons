@@ -23,6 +23,7 @@ import 'package:pedalons/features/teams/providers/device_timezone_provider.dart'
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'team_fixtures.dart';
 
@@ -658,5 +659,18 @@ void main() {
     await save(tester);
 
     expect(teams.created.single.meetingPlace, isNull);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester);
+    await tester.enterText(find.byKey(keys.teamEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.teamEditor.nameField),
+      typed: 'Autre nom',
+    );
   });
 }

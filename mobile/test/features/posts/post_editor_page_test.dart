@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Visibility;
+import 'package:pedalons/core/utils/unsaved_forms.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/rich_markdown_editor_field.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/config/locale_context.dart';
@@ -21,6 +22,7 @@ import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/content_permissions.dart';
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import '../routes/route_fixtures.dart';
 import 'post_fixtures.dart';
@@ -511,5 +513,37 @@ void main() {
     expect(find.byKey(keys.postEditor.nameField), findsOneWidget);
     expect(find.text('Nouveau nom'), findsOneWidget);
     expect(find.text('Ancien nom'), findsNothing);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester, posts: _StubPosts(), postSlug: 'retour-de-sortie');
+    await tester.enterText(find.byKey(keys.postEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.postEditor.nameField),
+      typed: 'Autre nom',
+    );
+  });
+
+  testWidgets('un lien reçu après un enregistrement réussi ne demande rien '
+      '(MOB-294)', (WidgetTester tester) async {
+    final _StubPosts posts = _StubPosts();
+    await open(tester, posts: posts, postSlug: 'retour-de-sortie');
+    final UnsavedForms forms = ProviderScope.containerOf(
+      tester.element(find.byKey(keys.postEditor.nameField)),
+      listen: false,
+    ).read(unsavedFormsProvider);
+
+    await tester.enterText(find.byKey(keys.postEditor.nameField), 'Autre nom');
+    await tester.pump();
+    expect(forms.isClear, isFalse);
+    await tester.tap(find.byKey(keys.postEditor.saveButton));
+    await settle(tester);
+
+    expect(posts.updated, hasLength(1));
+    expect(forms.isClear, isTrue);
   });
 }

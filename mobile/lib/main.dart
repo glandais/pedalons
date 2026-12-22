@@ -20,6 +20,7 @@ import 'core/pdl/pdl.dart';
 import 'core/preferences/user_preferences_provider.dart';
 import 'core/utils/link_launcher.dart';
 import 'core/utils/provider_retry.dart';
+import 'core/utils/unsaved_forms.dart';
 import 'dev/dev_routes.dart';
 import 'features/auth/data/fresh_install_purge.dart';
 import 'features/auth/data/secure_storage.dart';
@@ -446,6 +447,8 @@ class _DeepLinkHandlerState extends ConsumerState<_DeepLinkHandler> {
         signedIn: ref.read(authProvider).isAuthenticated,
         pending: ref.read(pendingSignInLinkProvider),
         teamAccess: ref.read(teamAccessProbeProvider),
+        // Une saisie en cours n'est pas jetée sans demander (MOB-294).
+        unsavedForms: ref.read(unsavedFormsProvider),
       ),
     );
   }

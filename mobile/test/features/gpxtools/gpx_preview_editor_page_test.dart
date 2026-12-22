@@ -24,6 +24,7 @@ import 'package:pedalons/features/routes/domain/gpx_check.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import '../routes/route_fixtures.dart';
 
@@ -555,5 +556,18 @@ void main() {
       expect(find.text('fiche new1'), findsNothing);
       expect(find.byKey(keys.gpxTools.editorSave), findsOneWidget);
     });
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester);
+    await tester.enterText(find.byKey(keys.gpxTools.editorName), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.gpxTools.editorName),
+      typed: 'Autre nom',
+    );
   });
 }

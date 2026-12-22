@@ -22,6 +22,7 @@ import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/units/unit_system.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../keys.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
@@ -72,7 +73,8 @@ class GpxPreviewEditorPage extends ConsumerStatefulWidget {
       _GpxPreviewEditorPageState();
 }
 
-class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
+class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage>
+    with UnsavedFormGuard<GpxPreviewEditorPage> {
   /// L'aperçu relu à l'ouverture (modification) ; `null` à la création.
   late final Future<GpxPreviewDto?> _opening = widget.previewId == null
       ? Future<GpxPreviewDto?>.value()
@@ -191,6 +193,12 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
           (_planner?.dirty.value ?? false) ||
           _name.text != (_preview?.name ?? '') ||
           _departure != _initialDeparture);
+
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && _saving;
 
   // ── Planificateur ──────────────────────────────────────────────────────
 
@@ -361,7 +369,8 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
 
   // ── Enregistrer ────────────────────────────────────────────────────────
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'gpxTools.edit.discardTitle'.tr(),
     message: 'gpxTools.edit.discardMessage'.tr(),
@@ -567,7 +576,7 @@ class _GpxPreviewEditorPageState extends ConsumerState<GpxPreviewEditorPage> {
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }

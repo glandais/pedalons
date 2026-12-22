@@ -21,6 +21,7 @@ import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/content_permissions.dart';
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'ride_fixtures.dart';
 
@@ -699,5 +700,18 @@ void main() {
     }
 
     expect(rides.updated.single.groups.single.practice, isNull);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester, rides: _StubRides(fixtureRide()), rideSlug: 'np-665');
+    await tester.enterText(find.byKey(keys.rideEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.rideEditor.nameField),
+      typed: 'Autre nom',
+    );
   });
 }

@@ -16,6 +16,7 @@ import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'ride_template_fixtures.dart';
 
@@ -346,5 +347,25 @@ void main() {
     final RideTemplateRequest request = templates.updated.single;
     expect(request.nextNumber, isNull);
     expect(request.toJson().containsKey('nextNumber'), isTrue);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(
+      tester,
+      templates: _StubTemplates(fixtureTemplate()),
+      templateSlug: 'dimanche',
+    );
+    await tester.enterText(
+      find.byKey(keys.rideTemplateEditor.nameField),
+      'Autre nom',
+    );
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.rideTemplateEditor.nameField),
+      typed: 'Autre nom',
+    );
   });
 }

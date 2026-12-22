@@ -17,6 +17,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
@@ -205,7 +206,9 @@ class _TripEditorForm extends ConsumerStatefulWidget {
 }
 
 class _TripEditorFormState extends ConsumerState<_TripEditorForm>
-    with EditorMediaActions<_TripEditorForm> {
+    with
+        EditorMediaActions<_TripEditorForm>,
+        UnsavedFormGuard<_TripEditorForm> {
   late TripForm _form;
   late final TripForm _initial;
   late String _initialJson;
@@ -329,6 +332,12 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
       .tr(namedArgs: <String, String>{'number': '$number'});
 
   bool get _dirty => !_saved && _json(_form) != _initialJson;
+
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && _saving;
 
   void _update(TripForm next) {
     if (identical(next, _form)) return;
@@ -758,7 +767,7 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
 
   Future<void> _editSlug() async {
     final TripDto trip = _trip!;
-    if (_dirty && !await _confirmDiscard()) return;
+    if (_dirty && !await confirmDiscard()) return;
     if (!mounted) return;
     final String? slug = await showSlugEditSheet(context, trip.slug);
     if (slug == null || slug == trip.slug || !mounted) return;
@@ -786,7 +795,8 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
 
   // ── Enregistrer ────────────────────────────────────────────────────────
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'rides.editor.discardTitle'.tr(),
     message: 'rides.editor.discardMessage'.tr(),
@@ -974,7 +984,7 @@ class _TripEditorFormState extends ConsumerState<_TripEditorForm>
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }
