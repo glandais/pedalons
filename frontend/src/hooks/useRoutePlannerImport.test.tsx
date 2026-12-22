@@ -444,4 +444,56 @@ describe('useRoutePlanner importGpx and the route points (C3e)', () => {
     expect(result.current.waypoints.map((w) => w.name)).toEqual(['Eau', 'Neuf'])
     expect(result.current.placedWaypoints[0].distance! / 1000).toBeCloseTo(8, 1)
   })
+
+  describe('append of a file that comes back by the same road (WEB-402)', () => {
+    // Ten legs of 1 km, in a zigzag so that the simplification keeps every vertex
+    const wayOut = Array.from({ length: 11 }, (_, i) => [
+      5 + i * 0.01254,
+      45 + (i % 2) * 0.0015,
+      100,
+    ])
+    const back = [...wayOut].reverse()
+    const at = (name: string, coordinates: number[]): WaypointDto => ({
+      ...wpt(name),
+      geometry: { type: 'Point', coordinates: coordinates.slice(0, 2) },
+    })
+    beforeEach(() => {
+      importMock.mockResolvedValue({
+        ...response([
+          {
+            line: encode2(back.map((c) => c.slice(0, 2))),
+            ele: encode1(back.map(() => 100)),
+            climb: encode1(back.map(() => 0)),
+            dist: 10_000,
+            ascend: 0,
+          },
+        ]),
+        waypointCount: 2,
+        // Km 8 of the way out, met at km 2 of the file; the other one is off every track
+        waypoints: [at('Retour', wayOut[8]), at('Loin', [5, 46])],
+      })
+      routeMock.mockResolvedValue({ route: { coordinates: [back[0]] }, ascend: 0 })
+    })
+
+    it('places the file’s points after the trace that was there, undone with it', async () => {
+      const { result } = renderHook(() => useRoutePlanner({ initialTrack: wayOut }))
+      const before = result.current.waypoints
+      await act(async () => {
+        await result.current.importGpx(fileOf(), 'append')
+      })
+      expect(result.current.placedWaypoints[0].distance! / 1000).toBeCloseTo(12, 1)
+      expect(result.current.waypoints[1].hint).toBeUndefined()
+      expect(result.current.snapshot().waypoints![0].distance! / 1000).toBeCloseTo(12, 1)
+      act(() => result.current.undo())
+      expect(result.current.waypoints).toBe(before)
+    })
+
+    it('adds no offset on an empty route', async () => {
+      const { result } = renderHook(() => useRoutePlanner())
+      await act(async () => {
+        await result.current.importGpx(fileOf(), 'append')
+      })
+      expect(result.current.placedWaypoints[0].distance! / 1000).toBeCloseTo(2, 1)
+    })
+  })
 })

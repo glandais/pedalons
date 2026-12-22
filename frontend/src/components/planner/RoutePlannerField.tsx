@@ -26,7 +26,12 @@ import {
  * A generated route (WEB-179): a replacing import that keeps no file, so the save sends the planner
  * state, and whose source is marked as the generator's, so that state counts in the planner quota.
  */
-const GENERATED_IMPORT: ImportGpxOptions = { keepFile: false, generated: true }
+const GENERATED_IMPORT: ImportGpxOptions = {
+  keepFile: false,
+  generated: true,
+  // The last proposal chosen replaces the one still being imported (docs/LEDGER_*.md WEB-400)
+  supersede: true,
+}
 import { PlannerQuotaModal } from './PlannerQuotaModal'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
 import { useUnits } from '@/hooks/useUnits'

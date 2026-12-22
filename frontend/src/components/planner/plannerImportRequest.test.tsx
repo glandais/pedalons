@@ -14,12 +14,14 @@ import { encode1, encode2 } from '@/lib/polyline'
 
 interface PendingImport {
   signal: AbortSignal
-  succeed: () => Promise<void>
+  succeed: (response?: GpxImportResponse) => Promise<void>
   fail: () => Promise<void>
 }
 /** The import calls sent, in order, each settled by hand; an abort rejects it, as axios does. */
 const sent = vi.hoisted(() => [] as PendingImport[])
 const importGpx = vi.hoisted(() => vi.fn())
+/** True: a call ignores its abort, so its answer still arrives afterwards. */
+const deaf = vi.hoisted(() => ({ on: false }))
 
 vi.mock('@/api/endpoints/router/router', () => ({
   importGpx,
@@ -170,13 +172,14 @@ beforeEach(() => {
   onBusyChange.mockReset()
   onImportHandled.mockReset()
   importGpx.mockReset()
+  deaf.on = false
   importGpx.mockImplementation(
     (_body: unknown, _options: unknown, signal: AbortSignal) =>
       new Promise<GpxImportResponse>((resolve, reject) => {
-        signal.addEventListener('abort', () => reject(new Error('canceled')))
+        if (!deaf.on) signal.addEventListener('abort', () => reject(new Error('canceled')))
         sent.push({
           signal,
-          succeed: () => act(async () => resolve(RESPONSE)),
+          succeed: (response = RESPONSE) => act(async () => resolve(response)),
           fail: () => act(async () => reject(new Error('refused'))),
         })
       })
@@ -289,6 +292,74 @@ describe('a proposal over a route that has points', () => {
     await sent[0].succeed()
     expect(lastPoints()).toHaveLength(3)
     expect(onImportHandled.mock.calls).toEqual([[1]])
+  })
+})
+
+describe('a second proposal before the first one is loaded (WEB-400)', () => {
+  const OTHER_LINE = [...LINE, [5.03, 45.01]]
+  const OTHER: GpxImportResponse = {
+    ...RESPONSE,
+    tracks: [
+      {
+        line: encode2(OTHER_LINE),
+        ele: encode1([100, 110, 120, 130]),
+        climb: encode1([0, 10, 20, 30]),
+        dist: 3600,
+        ascend: 30,
+      },
+    ],
+  }
+  const SECOND = { seq: 2, polyline: encode2(OTHER_LINE), name: 'Autre proposition' }
+
+  async function chooseBoth() {
+    const view = renderField()
+    await waitFor(() => expect(sent).toHaveLength(1))
+    view.update({ importRequest: SECOND })
+    await waitFor(() => expect(sent).toHaveLength(2))
+    return view
+  }
+
+  it('abandons the first and loads the second', async () => {
+    await chooseBoth()
+    expect(sent[0].signal.aborted).toBe(true)
+    expect(onImportHandled).not.toHaveBeenCalled()
+    expect(onBusyChange).toHaveBeenLastCalledWith(true)
+    await sent[1].succeed(OTHER)
+    expect(lastPoints()).toHaveLength(4)
+    expect(onImportHandled.mock.calls).toEqual([[2]])
+    expect(onBusyChange).toHaveBeenLastCalledWith(false)
+  })
+
+  it.each(['after', 'before'])(
+    'ignores the answer of the first, arrived %s the second',
+    async (order) => {
+      deaf.on = true
+      await chooseBoth()
+      if (order === 'before') await sent[0].succeed()
+      expect(onPointsChange.mock.calls.every(([points]) => points.length === 0)).toBe(true)
+      await sent[1].succeed(OTHER)
+      if (order === 'after') await sent[0].succeed()
+      expect(lastPoints()).toHaveLength(4)
+      expect(onImportHandled.mock.calls).toEqual([[2]])
+    }
+  )
+
+  it('over a route that has points, confirming the second replaces the calculation in flight', async () => {
+    const view = renderField({ initialTrack: SAVED_TRACK })
+    const confirm = () =>
+      fireEvent.click(screen.getByRole('button', { name: 'planner.import.replace' }))
+    await screen.findByRole('dialog')
+    confirm()
+    await waitFor(() => expect(sent).toHaveLength(1))
+    view.update({ importRequest: SECOND })
+    await screen.findByRole('dialog')
+    expect(sent[0].signal.aborted).toBe(false)
+    confirm()
+    await waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent[0].signal.aborted).toBe(true)
+    await sent[1].succeed(OTHER)
+    expect(lastPoints()).toHaveLength(4)
+    expect(onImportHandled.mock.calls).toEqual([[2]])
   })
 })
 

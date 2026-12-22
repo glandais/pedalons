@@ -64,7 +64,9 @@ import {
   toWaypointRequests,
   waypointFromDto,
   waypointFromImport,
+  waypointsAfterChange,
   waypointsAfterReverse,
+  waypointsBeforeAppend,
   waypointsBeforeExtension,
   type PlacedWaypoint,
   type PlannerWaypoint,
@@ -160,6 +162,8 @@ export interface ImportGpxOptions {
   keepFile?: boolean
   /** The file is a proposal of the route generator (WEB-179): its sources are marked so. */
   generated?: boolean
+  /** Abandons the calculation in flight instead of giving up: this trace replaces everything. */
+  supersede?: boolean
 }
 
 /** What the planner tells about a file it imported, for the view to report. */
@@ -653,9 +657,14 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
         lastEntryRef.current = entry
         setHistory((prev) => [...prev, entry])
         setFuture([])
-        if (detailed && outcome.waypoints && outcome.waypoints !== before) {
-          waypointsRef.current = outcome.waypoints
-          setWaypoints(outcome.waypoints)
+        // A gesture that placed the hints itself hands its list back; for any other, they follow
+        // the change of the trace (WEB-401)
+        const moved =
+          (detailed ? outcome.waypoints : undefined) ??
+          waypointsAfterChange(snapshot, newRoute, before)
+        if (moved !== before) {
+          waypointsRef.current = moved
+          setWaypoints(moved)
         }
         // Any edit of the track clears what the last gesture flagged; a reversal sets its own
         setMatch(detailed ? (outcome.match ?? null) : null)
@@ -755,7 +764,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
       executeRouteOperation(async (route, signal) => {
         const kept = waypointsBeforeExtension(route, waypointsRef.current)
         const next = await add(route, p, routerSettings, straight, signal, teamSlug)
-        return { route: next, waypoints: kept }
+        return { route: next, waypoints: kept(next) }
       })
     },
     [executeRouteOperation, routerSettings, teamSlug]
@@ -767,7 +776,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     executeRouteOperation(async (route, signal) => {
       const kept = waypointsBeforeExtension(route, waypointsRef.current)
       const next = await routeReturnToStart(route, routerSettings, straight, signal, teamSlug)
-      return { route: next, waypoints: kept }
+      return { route: next, waypoints: kept(next) }
     })
   }, [executeRouteOperation, routerSettings, teamSlug])
 
@@ -809,7 +818,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
           signal
         )
         signal.throwIfAborted()
-        const moved = waypointsAfterReverse(route, waypointsRef.current, gesture)
+        const moved = waypointsAfterReverse(route, waypointsRef.current, gesture, done.route)
         sourcesRef.current.push(...done.sources)
         return { route: done.route, waypoints: moved, match: done.outcome }
       })
@@ -942,6 +951,8 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
       options?: ImportGpxOptions
     ): Promise<GpxImportInfo | null> => {
       const keepFile = options?.keepFile ?? true
+      // WEB-400: the last proposal chosen wins over the one still being imported
+      if (options?.supersede) cancelInFlight()
       const outcome: {
         info: GpxImportInfo | null
         produced: { file: File; routes: Set<Route> } | null
@@ -952,6 +963,8 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
         let response = importCacheRef.current?.key === key ? importCacheRef.current.response : null
         if (!response) {
           response = await plannerTransport().importGpx({ gpxFile: file, teamSlug }, signal)
+          // An abandoned answer stays out of the cache
+          signal.throwIfAborted()
           importCacheRef.current = { key, response }
         }
         signal.throwIfAborted()
@@ -965,11 +978,13 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
           .map((source) => (options?.generated ? { ...source, generated: true as const } : source))
         const firstId = sourcesRef.current.length
         const imported = routeFromSources(sources, firstId)
-        // Measured before the join, which mutates the trace
-        const current =
+        // Measured before the join, which mutates both traces
+        const added = (response.waypoints ?? []).map(waypointFromImport)
+        const keep =
           mode === 'append'
             ? waypointsBeforeExtension(route, waypointsRef.current)
-            : waypointsRef.current
+            : (replaced: Route) => waypointsAfterChange(route, replaced, waypointsRef.current)
+        const place = mode === 'append' ? waypointsBeforeAppend(imported, added) : () => added
         const next =
           mode === 'append'
             ? await appendImport(
@@ -984,11 +999,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
         signal.throwIfAborted()
         // The file's route points join the list under the server's rule (a new file replaces the
         // imported ones and keeps the author's), within the 500 a route carries
-        const merged = mergeImported(
-          current,
-          (response.waypoints ?? []).map(waypointFromImport),
-          mode
-        )
+        const merged = mergeImported(keep(next), place(next), mode)
         // Only an operation that went through leaves its sources behind
         sourcesRef.current.push(...sources)
         if (keepFile && (mode === 'replace' || route.points.length === 0))
@@ -1007,7 +1018,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
       importedRef.current = outcome.produced
       return outcome.info
     },
-    [executeRouteOperation, routerSettings, teamSlug]
+    [executeRouteOperation, cancelInFlight, routerSettings, teamSlug]
   )
 
   const undo = useCallback(() => {

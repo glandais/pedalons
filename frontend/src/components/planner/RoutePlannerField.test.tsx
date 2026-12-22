@@ -706,7 +706,7 @@ describe('RoutePlannerField', () => {
       await waitFor(() => expect(importGpxMock).toHaveBeenCalledTimes(1))
       const [file, mode, options] = importGpxMock.mock.calls[0]
       expect(mode).toBe('replace')
-      expect(options).toEqual({ keepFile: false, generated: true })
+      expect(options).toEqual({ keepFile: false, generated: true, supersede: true })
       expect((file as File).name).toBe('parcours-genere.gpx')
       const text = await (file as File).text()
       expect(text).toContain('<name>Parcours généré de 82 km</name>')
@@ -734,7 +734,11 @@ describe('RoutePlannerField', () => {
       expect(importGpxMock).not.toHaveBeenCalled()
       fireEvent.click(screen.getByRole('button', { name: 'planner.import.replace' }))
       await waitFor(() => expect(importGpxMock).toHaveBeenCalledTimes(1))
-      expect(importGpxMock.mock.calls[0][2]).toEqual({ keepFile: false, generated: true })
+      expect(importGpxMock.mock.calls[0][2]).toEqual({
+        keepFile: false,
+        generated: true,
+        supersede: true,
+      })
     })
 
     it('replaces the route without asking when the request says so (a retouch in its editor)', async () => {

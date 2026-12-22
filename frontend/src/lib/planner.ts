@@ -800,6 +800,9 @@ function createPoints(coords: number[][], imported = false): RoutePoint[] {
   return coords.map((coord) => createPoint(coord[0], coord[1], coord[2], imported))
 }
 
+/** How far a point dropped by the simplification of a trace may stand from the line kept. */
+export const SIMPLIFY_TOLERANCE_M = 5
+
 /**
  * Simplifies `input` into a route. With `changed`, only the span between the two bounds is
  * simplified again (they are objects of `input`, found by identity): everything outside keeps its
@@ -811,7 +814,7 @@ export function computeRoute(input: RoutePoint[], changed?: Bounds): Route {
       { start: changed.start ?? input[0], end: changed.end ?? input[input.length - 1] },
     ])
   }
-  const points = ramerDouglasPeucker(input, 5)
+  const points = ramerDouglasPeucker(input, SIMPLIFY_TOLERANCE_M)
   points.forEach((p) => {
     p.zoom = p.manual ? MIN_ANCHOR_ZOOM : getZoomLevelForDistance(p.lat, p.rdpDistance)
   })
@@ -835,7 +838,7 @@ export function simplifySpans(input: RoutePoint[], spans: Required<Bounds>[]): R
     // The recursion is called directly: ramerDouglasPeucker would make the bounds manual, and an
     // imported anchor used as a bound would become a marker.
     const middle: RoutePoint[] = []
-    ramerDouglasPeuckerRecursive(input, middle, 5, s, e)
+    ramerDouglasPeuckerRecursive(input, middle, SIMPLIFY_TOLERANCE_M, s, e)
     points.push(...input.slice(cursor, s + 1), ...middle)
     cursor = e
     for (const p of middle) p.zoom = getZoomLevelForDistance(p.lat, p.rdpDistance)
@@ -883,7 +886,7 @@ export function computeRouteFromPieces(input: RoutePoint[], junctions: number[])
     const b = junctions[k + 1]
     if (b === undefined) break
     const middle: RoutePoint[] = []
-    ramerDouglasPeuckerRecursive(input, middle, 5, a, b)
+    ramerDouglasPeuckerRecursive(input, middle, SIMPLIFY_TOLERANCE_M, a, b)
     for (const p of middle) p.zoom = getZoomLevelForDistance(p.lat, p.rdpDistance)
     points.push(...middle)
   }

@@ -1,7 +1,13 @@
 import type { WaypointDto, WaypointRequest, WaypointType } from '@/api/dto'
 import { WaypointOrigin } from '@/api/dto'
 import { distance as haversine } from '@/components/map/mapUtils'
-import { cumulativeDistances, nearestSegment, type Point, type Route } from '@/lib/planner'
+import {
+  cumulativeDistances,
+  nearestSegment,
+  SIMPLIFY_TOLERANCE_M,
+  type Point,
+  type Route,
+} from '@/lib/planner'
 import { waypointTypeOf } from '@/lib/waypoints'
 
 /**
@@ -187,42 +193,200 @@ export function placeWaypoints(
 }
 
 /**
- * The list before a gesture that only extends the end of the trace (docs/LEDGER_*.md WEB-385),
- * `route` being the trace before: measure it before the gesture, which mutates it. Each point keeps
- * its absolute distance (no `total`: rescaled onto the longer trace, a point of the way out would
- * jump onto a way back by the same road). A point off the track keeps its hint; with none on the
- * track the list is returned as it is (by identity: not « touched »).
+ * For a gesture that only extends the end of the trace (docs/LEDGER_*.md WEB-385): call it with the
+ * trace before, **before** the gesture, which mutates it, then give the returned function the
+ * extended trace. Each point keeps its distance, dated with the new length (WEB-401): the target is
+ * that very distance on the new trace (a point of the way out does not jump onto a way back by the
+ * same road), and a later change of length can still rescale it. A point off the track keeps its
+ * hint; with none on the track the list is returned as it is (by identity: not « touched »).
  */
 export function waypointsBeforeExtension(
   route: Route,
   waypoints: PlannerWaypoint[]
-): PlannerWaypoint[] {
-  if (waypoints.length === 0) return waypoints
+): (extended: Route) => PlannerWaypoint[] {
   const cum = cumulativeDistances(route.points)
-  let placed = false
-  const kept = waypoints.map((w) => {
-    const distance = locateOnRoute(route, cum, w, w.hint)
-    if (distance === null) return w
-    placed = true
-    return { ...w, hint: { distance } }
-  })
-  return placed ? kept : waypoints
+  const distances = waypoints.map((w) => locateOnRoute(route, cum, w, w.hint))
+  if (distances.every((d) => d === null)) return () => waypoints
+  return (extended) =>
+    waypoints.map((w, i) => {
+      const distance = distances[i]
+      return distance === null ? w : { ...w, hint: { distance, total: extended.dist } }
+    })
 }
 
 /**
- * The list once the trace was reversed or doubled by an out-and-back (docs/LEDGER_*.md WEB-350)
- * `route` being the trace before. A point never moves (C3e); only its hint follows, so that
- * it stays on the same passage: reversed, a point at `d` of a trace of length `L` is at `L − d`,
- * counted from the other end; after an out-and-back it stays on the way out, at the same absolute
- * distance ({@link waypointsBeforeExtension}). A point off the track keeps its hint. An empty list
- * is returned as it is (by identity: not « touched »).
+ * How far apart two traces still run on the same road: each one is within the simplification
+ * tolerance of it, whatever vertices it kept, plus some rounding.
+ */
+const SAME_ROAD_M = 2 * SIMPLIFY_TOLERANCE_M + 2
+
+/** `p` projected on [a, b]: how far it is, and the fraction of the segment reached. */
+function onSegment(p: Point, a: Point, b: Point): { point: Point; t: number; perp: number } {
+  const cos = Math.cos((p.lat * Math.PI) / 180)
+  const ax = (a.lng - p.lng) * cos * M_PER_DEGREE
+  const ay = (a.lat - p.lat) * M_PER_DEGREE
+  const dx = (b.lng - a.lng) * cos * M_PER_DEGREE
+  const dy = (b.lat - a.lat) * M_PER_DEGREE
+  const lengthSq = dx * dx + dy * dy
+  let t = 0
+  if (lengthSq >= MIN_SEGMENT_SQ) t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lengthSq))
+  return {
+    point: { lng: a.lng + t * (b.lng - a.lng), lat: a.lat + t * (b.lat - a.lat) },
+    t,
+    perp: Math.hypot(ax + t * dx, ay + t * dy),
+  }
+}
+
+/** The same place as a distance on one trace and on the other. */
+type Match = [before: number, after: number]
+
+/**
+ * Walks both traces from their first point for as long as they run on the same road, whatever their
+ * vertices: the next vertex of one is looked for on what is left of the current segment of the
+ * other, so neither cursor goes back (a U-turn on one side only ends the walk). Empty when they do
+ * not start together. O(n + m).
+ */
+function sharedStart(
+  a: readonly Point[],
+  cumA: readonly number[],
+  b: readonly Point[],
+  cumB: readonly number[]
+): Match[] {
+  if (!a.length || !b.length || onSegment(a[0], b[0], b[0]).perp > SAME_ROAD_M) return []
+  const matches: Match[] = [[0, 0]]
+  let i = 0
+  let j = 0
+  // Where the walk stands, on each trace
+  let pa = a[0]
+  let pb = b[0]
+  let [da, db] = matches[0]
+  while (i + 1 < a.length && j + 1 < b.length) {
+    const na = a[i + 1]
+    const nb = b[j + 1]
+    if (onSegment(na, nb, nb).perp <= SAME_ROAD_M) {
+      pa = na
+      pb = nb
+      da = cumA[++i]
+      db = cumB[++j]
+    } else {
+      const onB = onSegment(na, pb, nb)
+      if (onB.perp <= SAME_ROAD_M) {
+        pa = na
+        pb = onB.point
+        da = cumA[++i]
+        db += onB.t * (cumB[j + 1] - db)
+      } else {
+        const onA = onSegment(nb, pa, na)
+        if (onA.perp > SAME_ROAD_M) break
+        pb = nb
+        pa = onA.point
+        db = cumB[++j]
+        da += onA.t * (cumA[i + 1] - da)
+      }
+    }
+    matches.push([da, db])
+  }
+  return matches
+}
+
+/** Where the distance `d` of a shared part stands on the other trace. */
+function carried(matches: readonly Match[], d: number): number {
+  const k = matches.findIndex(([x]) => x >= d)
+  if (k <= 0) return matches[0][1]
+  const [x0, y0] = matches[k - 1]
+  const [x1, y1] = matches[k]
+  return y0 + ((d - x0) / (x1 - x0)) * (y1 - y0)
+}
+
+/** The trace seen from its end: points reversed, distances counted from the last one. */
+function fromEnd(points: readonly Point[], cum: readonly number[]) {
+  const total = cum[cum.length - 1] ?? 0
+  return [[...points].reverse(), cum.map((d) => total - d).reverse()] as const
+}
+
+/**
+ * The points after a gesture changed the trace anywhere (docs/LEDGER_*.md WEB-401), `before` being
+ * a copy of the trace taken before it. The traces are compared as lines, not vertex by vertex (each
+ * recalculated leg is simplified again). A point standing in the start they share keeps its place
+ * from the start; in the end they share, from the end; in the changed part only, the distance is
+ * scaled with the length. A hint is only rewritten, dated with the new length, when the one the
+ * point has would now show it on another passage; a point off either trace keeps it, and with
+ * nothing to rewrite the list is returned as it is (by identity: not « touched »).
+ */
+export function waypointsAfterChange(
+  before: Route,
+  after: Route,
+  waypoints: PlannerWaypoint[]
+): PlannerWaypoint[] {
+  if (waypoints.length === 0) return waypoints
+  const cumBefore = cumulativeDistances(before.points)
+  const cumAfter = cumulativeDistances(after.points)
+  const oldTotal = cumBefore[cumBefore.length - 1] ?? 0
+  const total = cumAfter[cumAfter.length - 1] ?? 0
+  const head = sharedStart(before.points, cumBefore, after.points, cumAfter)
+  const tail = sharedStart(...fromEnd(before.points, cumBefore), ...fromEnd(after.points, cumAfter))
+  const [headBefore, headAfter] = head.at(-1) ?? [-1, 0]
+  const [tailBefore] = tail.at(-1) ?? [-1, 0]
+  let changed = false
+  const next = waypoints.map((w) => {
+    const d = locateOnRoute(before, cumBefore, w, w.hint)
+    if (d === null) return w
+    const shown = locateOnRoute(after, cumAfter, w, w.hint)
+    if (shown === null) return w
+    let distance = oldTotal > 0 ? (d * total) / oldTotal : 0
+    if (d <= headBefore) distance = carried(head, d)
+    else if (oldTotal - d <= tailBefore) {
+      const carriedEnd = total - carried(tail, oldTotal - d)
+      // The shared end never overlaps the shared start
+      if (carriedEnd >= headAfter) distance = carriedEnd
+    }
+    const hint = { distance, total }
+    if (locateOnRoute(after, cumAfter, w, hint) === shown) return w
+    changed = true
+    return { ...w, hint }
+  })
+  return changed ? next : waypoints
+}
+
+/**
+ * The points of a file added after the trace (docs/LEDGER_*.md WEB-402), `imported` being the trace
+ * of the file alone: call it **before** the join, which mutates it, then give the returned function
+ * the joined trace. A point goes where it stands in the file, after what was there (the joining leg
+ * included): without this hint it would take the first passage, on the way out of a file that comes
+ * back by the same road. A point off the file's trace is left as it is.
+ */
+export function waypointsBeforeAppend(
+  imported: Route,
+  waypoints: PlannerWaypoint[]
+): (extended: Route) => PlannerWaypoint[] {
+  const importedDist = imported.dist
+  const distances = placeWaypoints(imported, waypoints).map((p) => p.distance)
+  return (extended) =>
+    waypoints.map((w, i) => {
+      const distance = distances[i]
+      if (distance === null) return w
+      return {
+        ...w,
+        hint: { distance: extended.dist - importedDist + distance, total: extended.dist },
+      }
+    })
+}
+
+/**
+ * The list once the trace was reversed or doubled by an out-and-back (docs/LEDGER_*.md WEB-350),
+ * `route` being the trace before and `after` the one the gesture produced. A point never moves
+ * (C3e); only its hint follows, so that it stays on the same passage: reversed, a point at `d` of a
+ * trace of length `L` is at `L − d`, counted from the other end; after an out-and-back it stays on
+ * the way out, at the same distance ({@link waypointsBeforeExtension}). A point off the track keeps
+ * its hint. An empty list is returned as it is (by identity: not « touched »).
  */
 export function waypointsAfterReverse(
   route: Route,
   waypoints: PlannerWaypoint[],
-  mode: 'reverse' | 'outAndBack'
+  mode: 'reverse' | 'outAndBack',
+  after: Route
 ): PlannerWaypoint[] {
-  if (mode === 'outAndBack') return waypointsBeforeExtension(route, waypoints)
+  if (mode === 'outAndBack') return waypointsBeforeExtension(route, waypoints)(after)
   if (waypoints.length === 0) return waypoints
   const cum = cumulativeDistances(route.points)
   const total = cum.length > 0 ? cum[cum.length - 1] : 0

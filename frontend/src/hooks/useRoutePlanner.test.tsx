@@ -1986,7 +1986,7 @@ describe('useRoutePlanner route points when the end is extended (WEB-385)', () =
     act(() => result.current.returnToStart())
     await waitFor(() => expect(result.current.controlPoints).toHaveLength(3))
     const after = result.current.waypoints
-    expect(after[0].hint!.total).toBeUndefined()
+    expect(after[0].hint!.total).toBeCloseTo(result.current.route.dist, 6)
     expect(routeMock).toHaveBeenCalledTimes(1)
 
     act(() => result.current.undo())
@@ -1999,6 +1999,118 @@ describe('useRoutePlanner route points when the end is extended (WEB-385)', () =
     expect(result.current.waypoints).toBe(after)
     expect(km(result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
     expect(routeMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the point on the way out when a detour is then taken out both ways (WEB-401)', async () => {
+    // A spur of about 5 km between the start and km 2, drawn on the way out and on the way back
+    const SPUR = { lng: WAY_OUT[1][0], lat: 45.033 }
+    const at = (p: typeof START) => WAY_OUT.findIndex(([lng]) => lng === p.lng)
+    const KM2 = { lng: WAY_OUT[2][0], lat: WAY_OUT[2][1] }
+    routeMock.mockImplementation(async ({ from, to }: { from: typeof START; to: typeof START }) => {
+      const [i, j] = [at(from), at(to)]
+      const coordinates =
+        from.lat === SPUR.lat || to.lat === SPUR.lat
+          ? [
+              [from.lng, from.lat, 100],
+              [to.lng, to.lat, 100],
+            ]
+          : i < j
+            ? WAY_OUT.slice(i, j + 1)
+            : WAY_OUT.slice(j, i + 1).reverse()
+      return { route: { coordinates }, ascend: 0 }
+    })
+    const { result } = renderHook(() =>
+      useRoutePlanner({ initialWaypoints: [stored], initialWaypointsTotal: 10_000 })
+    )
+    const gesture = async (run: () => void, points: number) => {
+      act(run)
+      await waitFor(() => expect(result.current.controlPoints).toHaveLength(points))
+      await waitFor(() => expect(result.current.isLoading).toBe(false))
+    }
+    const draw = [START, SPUR, KM2, END, KM2, SPUR, START]
+    for (const [i, p] of draw.entries()) {
+      await gesture(() => result.current.addControlPoint(p, i === 0), i + 1)
+    }
+    const remove = (i: number) =>
+      result.current.removeControlPoint(result.current.controlPoints[i].idx!)
+    await gesture(() => remove(1), 6)
+    await gesture(() => remove(4), 5)
+    expect(km(result.current.route.dist)).toBeCloseTo(20, 1)
+    expect(km(result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
+  })
+
+  // WEB-401: a detour changes the length, not where a point before or after it stands
+  const SPUR3 = { lng: WAY_OUT[3][0], lat: 45.033 }
+  const [KM2, KM4] = [WAY_OUT[2], WAY_OUT[4]].map(([lng, lat]) => ({ lng, lat }))
+
+  /** Draws `draw`, the first point as a straight line, on the only road there is plus spurs. */
+  async function drawnAlong(draw: (typeof START)[]) {
+    const at = (p: typeof START) => WAY_OUT.findIndex(([lng]) => lng === p.lng)
+    routeMock.mockImplementation(async ({ from, to }: { from: typeof START; to: typeof START }) => {
+      const [i, j] = [at(from), at(to)]
+      const coordinates =
+        from.lat === SPUR3.lat || to.lat === SPUR3.lat
+          ? [
+              [from.lng, from.lat, 100],
+              [to.lng, to.lat, 100],
+            ]
+          : i < j
+            ? WAY_OUT.slice(i, j + 1)
+            : WAY_OUT.slice(j, i + 1).reverse()
+      return { route: { coordinates }, ascend: 0 }
+    })
+    const hook = renderHook(() => useRoutePlanner())
+    for (const [i, p] of draw.entries()) {
+      act(() => hook.result.current.addControlPoint(p, i === 0))
+      await waitFor(() => expect(hook.result.current.controlPoints).toHaveLength(i + 1))
+      await waitFor(() => expect(hook.result.current.isLoading).toBe(false))
+    }
+    return hook
+  }
+
+  /** « Eau » at km 8 of the way out, or at km 12: the same place, on the way back. */
+  function addWater(hook: Awaited<ReturnType<typeof drawnAlong>>, distance: number) {
+    act(() => {
+      hook.result.current.addWaypoint(
+        { lng: WAY_OUT[8][0], lat: WAY_OUT[8][1], distance },
+        { type: 'WATER', name: 'Eau', description: '' }
+      )
+    })
+    expect(km(hook.result.current.placedWaypoints[0].distance!)).toBeCloseTo(km(distance), 1)
+  }
+
+  /** A spur of about 5 km inserted between the control points `i` and `i + 1`. */
+  async function insertSpur(hook: Awaited<ReturnType<typeof drawnAlong>>, i: number) {
+    const points = hook.result.current.controlPoints
+    act(() => hook.result.current.insertControlPoint(points[i], SPUR3, points[i + 1]))
+    await waitFor(() => expect(hook.result.current.controlPoints).toHaveLength(points.length + 1))
+    expect(km(hook.result.current.route.dist)).toBeGreaterThan(25)
+    expect(km(hook.result.current.route.dist)).toBeLessThan(26)
+  }
+
+  it('keeps a point before a detour added on the way back (WEB-401)', async () => {
+    const hook = await drawnAlong([START, END, KM4, KM2, START])
+    addWater(hook, 8000)
+    await insertSpur(hook, 2)
+    expect(km(hook.result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
+  })
+
+  it('keeps a point of the way back when a detour is added before it, and undo gives the list back (WEB-401)', async () => {
+    const hook = await drawnAlong([START, KM2, KM4, END, START])
+    addWater(hook, 12_000)
+    const before = hook.result.current.waypoints
+    await insertSpur(hook, 1)
+    const added = hook.result.current.route.dist - 20_000
+    const placed = () => hook.result.current.placedWaypoints[0].distance!
+    expect(km(placed())).toBeCloseTo(km(12_000 + added), 1)
+    const after = hook.result.current.waypoints
+
+    act(() => hook.result.current.undo())
+    expect(hook.result.current.waypoints).toBe(before)
+    expect(km(placed())).toBeCloseTo(12, 1)
+
+    act(() => hook.result.current.redo())
+    expect(hook.result.current.waypoints).toBe(after)
   })
 
   /** The saved 10 km route opened again, « Eau » at km 8 with its stored distance and length. */
@@ -2055,5 +2167,69 @@ describe('useRoutePlanner route points when the end is extended (WEB-385)', () =
     expect(result.current.waypoints).toBe(before)
     expect(km(result.current.route.dist)).toBeCloseTo(10, 1)
     expect(km(result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
+  })
+})
+
+describe('useRoutePlanner route points when a detour is added then removed (WEB-401)', () => {
+  // A straight road: a recalculated leg is simplified to other vertices than the ones it replaces
+  const KM = 1 / 78.63
+  const at = (km: number) => ({ lng: 5 + km * KM, lat: 45 })
+  const road = (from: number, to: number) => {
+    const n = Math.ceil(Math.abs(to - from) * 10)
+    return Array.from({ length: n + 1 }, (_, i) => [5 + from + ((to - from) * i) / n, 45, 100])
+  }
+
+  beforeEach(() => {
+    routeMock.mockReset()
+    localStorage.clear()
+  })
+
+  it.each([
+    { way: 'way out', point: { km: 7.1, at: 7.1 }, spur: { km: 6.2, detour: 8.8, leg: 0 } },
+    { way: 'way back', point: { km: 8.7, at: 11.3 }, spur: { km: 0.9, detour: 3.9, leg: 1 } },
+  ])('keeps a point of the $way at its place', async ({ point, spur }) => {
+    const spurTop = { lng: at(spur.km).lng, lat: 45 + spur.detour / 2 / 111.19 }
+    const junction = at(spur.km).lng - 5
+    routeMock.mockImplementation(async ({ from, to }: { from: typeof START; to: typeof START }) => {
+      const [i, j] = [from.lng - 5, to.lng - 5]
+      const coordinates =
+        to.lat === spurTop.lat
+          ? [...road(i, junction), [to.lng, to.lat, 100]]
+          : from.lat === spurTop.lat
+            ? [[from.lng, from.lat, 100], ...road(junction, j)]
+            : road(i, j)
+      return { route: { coordinates }, ascend: 0 }
+    })
+    const START = at(0)
+    const { result } = renderHook(() => useRoutePlanner())
+    const gesture = async (run: () => void, points: number) => {
+      act(run)
+      await waitFor(() => expect(result.current.controlPoints).toHaveLength(points))
+      await waitFor(() => expect(result.current.isLoading).toBe(false))
+    }
+    await gesture(() => result.current.addControlPoint(START, true), 1)
+    await gesture(() => result.current.addControlPoint(at(10)), 2)
+    await gesture(() => result.current.addControlPoint(START), 3)
+    act(() => {
+      result.current.addWaypoint(
+        { ...at(point.km), distance: point.at * 1000 },
+        { type: 'WATER', name: 'Eau', description: '' }
+      )
+    })
+    const shown = () => result.current.placedWaypoints[0].distance! / 1000
+    expect(shown()).toBeCloseTo(point.at, 1)
+
+    const ends = result.current.controlPoints
+    await gesture(
+      () => result.current.insertControlPoint(ends[spur.leg], spurTop, ends[spur.leg + 1]),
+      4
+    )
+    expect(result.current.route.dist / 1000).toBeCloseTo(20 + spur.detour, 0)
+    await gesture(
+      () => result.current.removeControlPoint(result.current.controlPoints[spur.leg + 1].idx!),
+      3
+    )
+    expect(result.current.route.dist / 1000).toBeCloseTo(20, 1)
+    expect(shown()).toBeCloseTo(point.at, 1)
   })
 })
