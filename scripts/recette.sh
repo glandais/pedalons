@@ -108,7 +108,7 @@ sync_remote() {
     tar -C "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/lfs/objects" --no-xattrs -T - -cf - |
     ssh "$HOST" "mkdir -p ~/$REMOTE_DIR/.git/lfs/objects && tar -C ~/$REMOTE_DIR/.git/lfs/objects -xf -"
   # `lfs checkout`: git leaves alone the pictures it takes for up to date, pointers included.
-  ssh "$HOST" "cd ~/$REMOTE_DIR && git config lfs.fetchexclude 'mobile/screenshots' &&
+  ssh "$HOST" "cd ~/$REMOTE_DIR && git config lfs.fetchexclude 'mobile/screenshots,mobile/android/fastlane' &&
     git checkout -q -f --detach $sha && git clean -fdq && git lfs checkout '$captures/*' '$tiles/*' >/dev/null"
   git -C "$ROOT" diff HEAD --binary -- . ":!$captures" |
     ssh "$HOST" "cd ~/$REMOTE_DIR && git apply --allow-empty"
