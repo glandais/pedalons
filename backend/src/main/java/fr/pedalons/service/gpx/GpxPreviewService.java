@@ -39,6 +39,7 @@ import fr.pedalons.enums.ElevationQuality;
 import fr.pedalons.enums.ElevationState;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.enums.ImageFrame;
 import fr.pedalons.enums.WeatherStatus;
 import fr.pedalons.infrastructure.gps.RouteMeta;
 import fr.pedalons.infrastructure.gpx.CoursePoint;
@@ -1353,15 +1354,19 @@ public class GpxPreviewService {
    * domain-filtered. A preview without a stored thumbnail 404s rather than reaching imgproxy.
    */
   @Public
-  public Response getThumbnail(String publicId, int size, String accept) {
+  public Response getThumbnail(
+      String publicId, int size, String accept, @Nullable ImageFrame frame) {
     GpxPreview preview = getByPublicId(publicId);
     if (!preview.isHasThumbnail()) {
       throw new NotFoundException(ErrorCode.GPX_NOT_FOUND);
     }
-    return Response.fromResponse(
-            imgProxyService.getPhoto(
-                accept, key(preview.getPublicId(), THUMBNAIL_LIGHT), size, size))
-        .build();
+    String thumbnail = key(preview.getPublicId(), THUMBNAIL_LIGHT);
+    TrackExtent extent = preview.getTrackExtent();
+    Response image =
+        frame == ImageFrame.CARD && extent != null
+            ? imgProxyService.getCard(accept, thumbnail, extent.width(), extent.height(), size)
+            : imgProxyService.getPhoto(accept, thumbnail, size, size);
+    return Response.fromResponse(image).build();
   }
 
   /**

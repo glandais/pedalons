@@ -759,7 +759,7 @@ class AssetServiceTest extends AbstractBaseTest {
       // Request resized image
       queryContext.setUserForTest(organizer);
       jakarta.ws.rs.core.Response response =
-          assetService.getImage(team.getSlug(), assetId, 200, "image/jpeg");
+          assetService.getImage(team.getSlug(), assetId, 200, "image/jpeg", null);
 
       assertNotNull(response);
       assertEquals(200, response.getStatus());
@@ -770,7 +770,7 @@ class AssetServiceTest extends AbstractBaseTest {
       queryContext.setUserForTest(null);
       assertThrows(
           PedalonsException.class,
-          () -> assetService.getImage(team.getSlug(), 999999999L, 200, "image/jpeg"));
+          () -> assetService.getImage(team.getSlug(), 999999999L, 200, "image/jpeg", null));
     }
 
     @Test
@@ -787,7 +787,7 @@ class AssetServiceTest extends AbstractBaseTest {
       queryContext.setUserForTest(nonMember);
       assertThrows(
           PedalonsException.class,
-          () -> assetService.getImage(privateTeam.getSlug(), assetId, 200, "image/jpeg"));
+          () -> assetService.getImage(privateTeam.getSlug(), assetId, 200, "image/jpeg", null));
     }
   }
 

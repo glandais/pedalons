@@ -1,6 +1,7 @@
 package fr.pedalons.api.assets;
 
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.enums.ImageFrame;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
@@ -8,6 +9,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
@@ -17,6 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.jspecify.annotations.Nullable;
 
 /** Files and images whose URL was built for content visible to a team's members only. */
 @Path("/api/download/team")
@@ -89,7 +92,8 @@ public class DownloadTeamAssetResource extends AbstractDownloadAssetResource {
       @HeaderParam("Accept") String accept,
       @Parameter(description = "Team slug") @PathParam("teamSlug") String teamSlug,
       @Parameter(description = "Asset ID") @PathParam("assetId") String assetId,
-      @Parameter(description = "Requested square size in pixels") @PathParam("size") int size) {
-    return image(accept, teamSlug, assetId, size);
+      @Parameter(description = "Requested square size in pixels") @PathParam("size") int size,
+      @Parameter(description = FRAME_DESCRIPTION) @QueryParam("frame") @Nullable ImageFrame frame) {
+    return image(accept, teamSlug, assetId, size, frame);
   }
 }

@@ -14,6 +14,7 @@ import '../models/gpx_preview_dto.dart';
 import '../models/gpx_preview_from_points_request.dart';
 import '../models/gpx_preview_list_response.dart';
 import '../models/gpx_preview_update_request.dart';
+import '../models/image_frame.dart';
 import '../models/planner_state_response.dart';
 import '../models/ride_weather_dto.dart';
 import '../models/route_dto.dart';
@@ -201,11 +202,14 @@ abstract class GpxPreviewsClient {
   /// [previewId] - Public preview identifier.
   ///
   /// [size] - Requested square size in pixels.
+  ///
+  /// [frame] - card: a picture size wide and size × 630/1200 high framed on the tracks, for link previews (size is then capped at 1200); the square when the preview does not know where its tracks are.
   @GET('/api/gpx-previews/{previewId}/thumbnail/{size}')
   @DioResponseType(ResponseType.bytes)
   Future<HttpResponse<List<int>>> getGpxPreviewThumbnail({
     @Path('previewId') required String previewId,
     @Path('size') required int size,
+    @Query('frame') ImageFrame? frame,
   });
 
   /// Get the weather of an analysed GPX file.

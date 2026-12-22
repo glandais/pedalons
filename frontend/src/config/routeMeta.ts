@@ -339,7 +339,7 @@ export const rideMeta: RouteMetaFn = (ctx) => {
     title,
     description,
     image:
-      imgFromTemplate(ctx.origin, ride.thumbnailLightUrl, alt) ??
+      imgFromTemplate(ctx.origin, ride.thumbnailLightUrl, alt, ride.thumbnailExtent) ??
       imgFromAssets(ctx.origin, ride.media?.assets, alt) ??
       imgFromAsset(ctx.origin, team?.about?.assets?.logo, alt) ??
       imgFromTemplate(ctx.origin, ride.team?.logoUrl, alt) ??
@@ -391,7 +391,7 @@ export const rideGroupMeta: RouteMetaFn = (ctx) => {
     title: truncate(joinTitle(title, ride.name), 65),
     description,
     image:
-      imgFromTemplate(ctx.origin, ride.thumbnailLightUrl, alt) ??
+      imgFromTemplate(ctx.origin, ride.thumbnailLightUrl, alt, ride.thumbnailExtent) ??
       imgFromAssets(ctx.origin, ride.media?.assets, alt) ??
       imgFromAsset(ctx.origin, team?.about?.assets?.logo, alt) ??
       imgFromTemplate(ctx.origin, ride.team?.logoUrl, alt) ??
@@ -431,7 +431,7 @@ export const tripMeta: RouteMetaFn = (ctx) => {
         : truncate(formatPageTitle(trip.name, teamName, ''), 70),
     description,
     image:
-      imgFromTemplate(ctx.origin, trip.thumbnailLightUrl, alt) ??
+      imgFromTemplate(ctx.origin, trip.thumbnailLightUrl, alt, trip.thumbnailExtent) ??
       imgFromAssets(ctx.origin, trip.media?.assets, alt) ??
       imgFromAsset(ctx.origin, team?.about?.assets?.logo, alt) ??
       imgFromTemplate(ctx.origin, trip.team?.logoUrl, alt) ??
@@ -461,7 +461,7 @@ export const stageMeta: RouteMetaFn = (ctx) => {
       title: truncate(trip.name, 65),
       description: truncate(stripMarkdown(trip.media?.markdown ?? ''), 180) || trip.name,
       image:
-        imgFromTemplate(ctx.origin, trip.thumbnailLightUrl, trip.name) ??
+        imgFromTemplate(ctx.origin, trip.thumbnailLightUrl, trip.name, trip.thumbnailExtent) ??
         imgFromAssets(ctx.origin, trip.media?.assets, trip.name) ??
         defaultImage(ctx.origin, appNameOf(ctx)),
       noindex: entityNoindex(trip),
@@ -491,7 +491,7 @@ export const stageMeta: RouteMetaFn = (ctx) => {
     image:
       imgFromAsset(ctx.origin, stage.route?.media?.assets?.thumbnailLight, alt) ??
       imgFromAsset(ctx.origin, stage.media?.assets?.logo, alt) ??
-      imgFromTemplate(ctx.origin, trip.thumbnailLightUrl, alt) ??
+      imgFromTemplate(ctx.origin, trip.thumbnailLightUrl, alt, trip.thumbnailExtent) ??
       imgFromAssets(ctx.origin, trip.media?.assets, alt) ??
       imgFromAsset(ctx.origin, team?.about?.assets?.logo, alt) ??
       imgFromTemplate(ctx.origin, trip.team?.logoUrl, alt) ??
@@ -569,7 +569,7 @@ export const gpxPreviewMeta: RouteMetaFn = (ctx) => {
       gain: Math.round(preview.elevationGain),
       loss: Math.round(preview.elevationLoss),
     })} · ${Math.round(preview.hilliness)} m/km — ${ctx.t('seo.gpx.sharedVia', { appName })}`,
-    image: imgFromTemplate(ctx.origin, preview.thumbnailUrl, alt) ?? {
+    image: imgFromTemplate(ctx.origin, preview.thumbnailUrl, alt, preview.thumbnailExtent) ?? {
       ...defaultImage(ctx.origin, appName),
       alt,
     },

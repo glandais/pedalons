@@ -98,9 +98,11 @@ class _DownloadsClient implements DownloadsClient {
     required String assetId,
     required int size,
     required String teamSlug,
+    ImageFrame? frame,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'frame': frame?.toJson()};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<HttpResponse<List<int>>>(
@@ -172,9 +174,11 @@ class _DownloadsClient implements DownloadsClient {
     required String assetId,
     required int size,
     required String teamSlug,
+    ImageFrame? frame,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'frame': frame?.toJson()};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<HttpResponse<List<int>>>(
@@ -246,9 +250,11 @@ class _DownloadsClient implements DownloadsClient {
     required String assetId,
     required int size,
     required String teamSlug,
+    ImageFrame? frame,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'frame': frame?.toJson()};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<HttpResponse<List<int>>>(

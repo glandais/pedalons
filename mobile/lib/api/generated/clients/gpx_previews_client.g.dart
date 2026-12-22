@@ -458,9 +458,11 @@ class _GpxPreviewsClient implements GpxPreviewsClient {
   Future<HttpResponse<List<int>>> getGpxPreviewThumbnail({
     required String previewId,
     required int size,
+    ImageFrame? frame,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'frame': frame?.toJson()};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<HttpResponse<List<int>>>(

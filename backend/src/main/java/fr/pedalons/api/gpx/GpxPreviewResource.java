@@ -18,6 +18,7 @@ import fr.pedalons.dto.routes.response.RouteDto;
 import fr.pedalons.dto.weather.response.RideWeatherAnswer;
 import fr.pedalons.dto.weather.response.RideWeatherDto;
 import fr.pedalons.enums.GpsServiceType;
+import fr.pedalons.enums.ImageFrame;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.route.GpxLimits;
@@ -391,8 +392,15 @@ public class GpxPreviewResource {
       @HeaderParam("Accept") String accept,
       @Parameter(description = "Public preview identifier") @PathParam("previewId")
           String previewId,
-      @Parameter(description = "Requested square size in pixels") @PathParam("size") int size) {
-    return gpxPreviewService.getThumbnail(previewId, size, accept);
+      @Parameter(description = "Requested square size in pixels") @PathParam("size") int size,
+      @Parameter(
+              description =
+                  "card: a picture size wide and size × 630/1200 high framed on the tracks, for"
+                      + " link previews (size is then capped at 1200); the square when the preview"
+                      + " does not know where its tracks are.")
+          @QueryParam("frame")
+          @Nullable ImageFrame frame) {
+    return gpxPreviewService.getThumbnail(previewId, size, accept, frame);
   }
 
   @GET

@@ -25,6 +25,9 @@ class ImgProxySignerTest {
   void signsTheSaltThenThePath() {
     assertEquals(SOURCE, ImgProxySigner.encodeSource("s3://pedalons/teams/1/2"));
     assertEquals("Ma8r9rjLWMUYrMx5YCcHlQFXC7SgXuCmskpUMajNzgo", signer.signFit(200, 100, SOURCE));
+    assertEquals(
+        signer.sign("/crop:0.5450:0.2860:ce/rs:fill:1200:630:1/" + SOURCE),
+        signer.signCrop("0.5450", "0.2860", 1200, 630, SOURCE));
     assertEquals("H6VZFV7Yw3Vz7EOugH1azT5v3Es_zmVmW-sZ-8Q45XE", signer.signReencode(SOURCE, "jpg"));
   }
 

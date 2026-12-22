@@ -35,6 +35,15 @@ export const DownloadPublicImageParams = zod.object({
   teamSlug: zod.string().describe('Team slug'),
 })
 
+export const DownloadPublicImageQueryParams = zod.object({
+  frame: zod
+    .enum(['CARD'])
+    .optional()
+    .describe(
+      'card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent), a picture size wide and size × 630/1200 high framed on them, for link previews (size is then capped at 1200). Any other image is served as without the parameter.'
+    ),
+})
+
 export const DownloadPublicImageResponse = zod.unknown()
 
 /**
@@ -61,6 +70,15 @@ export const DownloadUnlistedImageParams = zod.object({
   teamSlug: zod.string().describe('Team slug'),
 })
 
+export const DownloadUnlistedImageQueryParams = zod.object({
+  frame: zod
+    .enum(['CARD'])
+    .optional()
+    .describe(
+      'card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent), a picture size wide and size × 630/1200 high framed on them, for link previews (size is then capped at 1200). Any other image is served as without the parameter.'
+    ),
+})
+
 export const DownloadUnlistedImageResponse = zod.unknown()
 
 /**
@@ -85,6 +103,15 @@ export const DownloadTeamImageParams = zod.object({
   assetId: zod.string().describe('Asset ID'),
   size: zod.int().describe('Requested square size in pixels'),
   teamSlug: zod.string().describe('Team slug'),
+})
+
+export const DownloadTeamImageQueryParams = zod.object({
+  frame: zod
+    .enum(['CARD'])
+    .optional()
+    .describe(
+      'card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent), a picture size wide and size × 630/1200 high framed on them, for link previews (size is then capped at 1200). Any other image is served as without the parameter.'
+    ),
 })
 
 export const DownloadTeamImageResponse = zod.unknown()

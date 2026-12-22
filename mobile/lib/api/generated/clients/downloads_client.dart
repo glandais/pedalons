@@ -6,6 +6,8 @@ import 'package:dio/dio.dart' hide Headers;
 import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
+import '../models/image_frame.dart';
+
 part 'downloads_client.g.dart';
 
 @RestApi()
@@ -52,12 +54,15 @@ abstract class DownloadsClient {
   /// [size] - Requested square size in pixels.
   ///
   /// [teamSlug] - Team slug.
+  ///
+  /// [frame] - card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent), a picture size wide and size × 630/1200 high framed on them, for link previews (size is then capped at 1200). Any other image is served as without the parameter.
   @GET('/api/download/public/images/{teamSlug}/{assetId}/{size}')
   @DioResponseType(ResponseType.bytes)
   Future<HttpResponse<List<int>>> downloadPublicImage({
     @Path('assetId') required String assetId,
     @Path('size') required int size,
     @Path('teamSlug') required String teamSlug,
+    @Query('frame') ImageFrame? frame,
   });
 
   /// Download a file.
@@ -86,12 +91,15 @@ abstract class DownloadsClient {
   /// [size] - Requested square size in pixels.
   ///
   /// [teamSlug] - Team slug.
+  ///
+  /// [frame] - card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent), a picture size wide and size × 630/1200 high framed on them, for link previews (size is then capped at 1200). Any other image is served as without the parameter.
   @GET('/api/download/public_unlisted/images/{teamSlug}/{assetId}/{size}')
   @DioResponseType(ResponseType.bytes)
   Future<HttpResponse<List<int>>> downloadUnlistedImage({
     @Path('assetId') required String assetId,
     @Path('size') required int size,
     @Path('teamSlug') required String teamSlug,
+    @Query('frame') ImageFrame? frame,
   });
 
   /// Download a file.
@@ -120,11 +128,14 @@ abstract class DownloadsClient {
   /// [size] - Requested square size in pixels.
   ///
   /// [teamSlug] - Team slug.
+  ///
+  /// [frame] - card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent), a picture size wide and size × 630/1200 high framed on them, for link previews (size is then capped at 1200). Any other image is served as without the parameter.
   @GET('/api/download/team/images/{teamSlug}/{assetId}/{size}')
   @DioResponseType(ResponseType.bytes)
   Future<HttpResponse<List<int>>> downloadTeamImage({
     @Path('assetId') required String assetId,
     @Path('size') required int size,
     @Path('teamSlug') required String teamSlug,
+    @Query('frame') ImageFrame? frame,
   });
 }

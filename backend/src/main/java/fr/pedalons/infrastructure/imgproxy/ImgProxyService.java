@@ -22,6 +22,26 @@ public class ImgProxyService {
     return imgProxyClient.getImage(accept, signature, width, height, source);
   }
 
+  /**
+   * The link-preview card of a square map thumbnail, {@code size} wide, framed on the tracks that
+   * take {@code extentWidth} × {@code extentHeight} of its side ({@link CardCrop}).
+   */
+  public Response getCard(
+      String accept, String key, double extentWidth, double extentHeight, int size) {
+    String source = ImgProxySigner.encodeSource(storageService.getS3Path(key));
+    CardCrop card = CardCrop.of(extentWidth, extentHeight, size);
+    String signature =
+        signer.signCrop(card.cropWidth(), card.cropHeight(), card.width(), card.height(), source);
+    return imgProxyClient.getCroppedImage(
+        accept,
+        signature,
+        card.cropWidth(),
+        card.cropHeight(),
+        card.width(),
+        card.height(),
+        source);
+  }
+
   public InputStream getPhotoContent(String accept, String key, Integer width, Integer height) {
     String source = ImgProxySigner.encodeSource(storageService.getS3Path(key));
     String signature = signer.signFit(width, height, source);

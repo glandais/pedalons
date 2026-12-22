@@ -57,6 +57,22 @@ public class ImgProxySigner {
     return sign("/rs:fit:" + width + ":" + height + "/" + source);
   }
 
+  /** The signature of {@link ImgProxyClient#getCroppedImage}, same path as its template. */
+  public String signCrop(
+      String cropWidth, String cropHeight, int width, int height, String source) {
+    return sign(
+        "/crop:"
+            + cropWidth
+            + ":"
+            + cropHeight
+            + ":ce/rs:fill:"
+            + width
+            + ":"
+            + height
+            + ":1/"
+            + source);
+  }
+
   /** The signature of {@link ImgProxyClient#reencode}, same path as its template. */
   public String signReencode(String source, String extension) {
     return sign("/sm:1/kcr:0/ar:1/q:90/" + source + "." + extension);

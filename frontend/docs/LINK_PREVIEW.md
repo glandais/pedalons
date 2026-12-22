@@ -74,6 +74,11 @@ admin, edit, and transient utility routes carry no `meta` and unfurl with site-w
 | any page answered with a status other than 200 (unknown, or content the anonymous visitor may not read) | none | none: `<title>` and `noindex` only (`RouteMeta.noPreview`). Mattermost reads `og:` tags on a 404 too and keeps them with the message |
 | gpx tools preview | `website` | rendered map thumbnail → default (dynamic stats in title/description) |
 
+**A map thumbnail is asked for as a card** (ledger `WEB-382`): the stored picture is a square widened
+around its tracks, which a preview would show whole with the tracks tiny. When the API says where they
+are (`thumbnailExtent`, `AssetDto.trackExtent`), `seo.ts` appends `frame=card` to the image URL and
+declares 1200×630, which the backend answers exactly. Without an extent, the square as before.
+
 **Ads carry no preview**, deliberately: the ad API is `@RolesAllowed("user")` and `ads`/`ad-detail`
 are `auth: 'authenticated'`, so an anonymous crawler's prefetch answers 401 and there would be
 nothing in the cache for a builder to read. An `adMeta` builder existed until it was removed for
@@ -118,7 +123,7 @@ exactly that reason — don't reinstate one without opening the endpoint first.
 - **Absolute, per-domain URLs.** `og:url`/`og:image` are built from the request `origin`
   (reconstructed from `X-Forwarded-Proto`/`-Host`) so each tenant domain gets correct links.
 - **Declare `og:image:width/height` only when accurate.** `seo.ts` scales the source asset's
-  real pixel dimensions through imgproxy's `rs:fit` box; template-only image URLs (no source
+  real pixel dimensions through imgproxy's `rs:fit` box, a map's card (above) is 1200×630; template-only image URLs (no source
   dims) omit width/height rather than guess. (The reference project shipped 1200×600 tags for
   a 768×512 image — do not repeat that.)
 - **One robots tag per page, and it comes from `seo.ts`.** `index.html` carries none;

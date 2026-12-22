@@ -4,13 +4,25 @@
 import { describe, it, expect, vi } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
-import type { RideDto, RideGroupDto, TeamDetailDto, TripDto, Visibility } from '@/api/dto'
+import type {
+  GpxPreviewDto,
+  RideDto,
+  RideGroupDto,
+  RouteDetailDto,
+  TeamDetailDto,
+  TripDto,
+  Visibility,
+} from '@/api/dto'
 import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
 import { getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import { getGetTripQueryKey } from '@/api/endpoints/trips/trips'
+import { getGetRouteQueryKey } from '@/api/endpoints/routes/routes'
+import { getGetPreviewQueryKey } from '@/api/endpoints/gpx-previews/gpx-previews'
 import { buildMetaTags, buildCanonicalUrl, type RouteMetaContext } from '@/lib/seo'
 import {
   appsMeta,
+  gpxPreviewMeta,
+  routeMeta,
   privacyMeta,
   rideGroupMeta,
   rideMeta,
@@ -511,5 +523,73 @@ describe("the tab's title (WEB-205)", () => {
       t: ((k: string) => (k === 'apps.title' ? 'Applications' : k)) as unknown as TFunction,
     }
     expect(appsMeta(ctx)?.title).toBe('Applications — Pédalons')
+  })
+})
+
+/**
+ * A stored map is a square widened around its tracks: its link preview asks for the card cut around
+ * them, whenever the backend says where they are (docs/LEDGER_*.md WEB-382).
+ */
+describe('og:image of a map (WEB-382)', () => {
+  const extent = { width: 0.347, height: 0.286 }
+  const url = '/api/download/public/images/np/1/{size}?v=2'
+  const card = {
+    url: 'https://pedalons.fr/api/download/public/images/np/1/1200?v=2&frame=card',
+    width: 1200,
+    height: 630,
+  }
+  const square = 'https://pedalons.fr/api/download/public/images/np/1/1200?v=2'
+
+  function rideContext(patch: Partial<RideDto>): RouteMetaContext {
+    const ctx = context('PUBLIC', 'PUBLIC')
+    const key = getGetRideQueryKey('np', 'sortie')
+    const ride = ctx.queryClient.getQueryData<RideDto>(key)!
+    ctx.queryClient.setQueryData(key, { ...ride, ...patch })
+    return ctx
+  }
+
+  it('asks for the card of a ride map that has an extent', () => {
+    const ctx = rideContext({ thumbnailLightUrl: url, thumbnailExtent: extent })
+    expect(rideMeta(ctx)?.image).toMatchObject(card)
+    const head = buildMetaTags(rideMeta(ctx), ctx)
+    expect(head).toContain('?v=2&amp;frame=card')
+    expect(head).toContain('<meta property="og:image:width" content="1200" />')
+    expect(head).toContain('<meta property="og:image:height" content="630" />')
+  })
+
+  it('keeps the square, without dimensions, when the map has no extent', () => {
+    const image = rideMeta(rideContext({ thumbnailLightUrl: url }))?.image
+    expect(image?.url).toBe(square)
+    expect(image?.width).toBeUndefined()
+  })
+
+  it('asks for the card of a route map, from the asset’s extent', () => {
+    const ctx = context('PUBLIC')
+    ctx.params.routeSlug = 'boucle'
+    ctx.queryClient.setQueryData(getGetRouteQueryKey('np', 'boucle'), {
+      name: 'Boucle',
+      surfaceType: 'ROAD',
+      distance: 1000,
+      elevationGain: 10,
+      media: { assets: { thumbnailLight: { imageUrl: url, trackExtent: extent } } },
+      permissions: { indexable: true },
+    } as unknown as RouteDetailDto)
+    expect(routeMeta(ctx)?.image).toMatchObject(card)
+  })
+
+  it('asks for the card of a GPX preview, with a query of its own', () => {
+    const ctx = context('PUBLIC')
+    ctx.params.previewId = 'abc'
+    ctx.queryClient.setQueryData(getGetPreviewQueryKey('abc'), {
+      distance: 1000,
+      elevationGain: 10,
+      elevationLoss: 10,
+      hilliness: 1,
+      thumbnailUrl: '/api/gpx-previews/abc/thumbnail/{size}',
+      thumbnailExtent: extent,
+    } as unknown as GpxPreviewDto)
+    expect(gpxPreviewMeta(ctx)?.image?.url).toBe(
+      'https://pedalons.fr/api/gpx-previews/abc/thumbnail/1200?frame=card'
+    )
   })
 })

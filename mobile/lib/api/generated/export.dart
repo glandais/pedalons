@@ -204,6 +204,7 @@ export 'models/gpx_preview_update_request.dart';
 export 'models/group_request.dart';
 export 'models/hilliness.dart';
 export 'models/hillshade_mode.dart';
+export 'models/image_frame.dart';
 export 'models/incompatible_route_dto.dart';
 export 'models/incompatible_route_usage_dto.dart';
 export 'models/incompatible_visibility_details.dart';

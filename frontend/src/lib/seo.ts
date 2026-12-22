@@ -13,7 +13,7 @@
 import type { TFunction } from 'i18next'
 import type { QueryClient } from '@tanstack/react-query'
 import { generatePath } from 'react-router-dom'
-import type { AssetDto, AssetsDto, ConfigDto } from '@/api/dto'
+import type { AssetDto, AssetsDto, ConfigDto, TrackExtentDto } from '@/api/dto'
 import type { Locale } from '@/config/paths'
 import type { RouteParams } from '@/config/routes.types'
 import { formatPageTitle, type PageTitleParts } from '@/lib/pageTitle'
@@ -23,7 +23,7 @@ export interface RouteMetaImage {
   /** Absolute HTTPS URL (already origin-prefixed and {size}-resolved). */
   url: string
   alt?: string
-  /** Emitted only when accurately computed from the source asset dimensions. */
+  /** Emitted only when known: the map card's size, or computed from the source asset's. */
   width?: number
   height?: number
 }
@@ -216,6 +216,18 @@ function resolveTemplateUrl(origin: string, template: string): string {
   return sized.startsWith('http') ? sized : `${origin}${sized}`
 }
 
+/** The size of a map's card (`frame=card`): the backend answers exactly that. */
+const OG_CARD = { width: 1200, height: 630 }
+
+/**
+ * A map thumbnail is a square widened around its tracks, for the pages to crop (`MapThumbnail`); a
+ * link preview shows the picture whole, so it is asked for as a card cut around them
+ * (docs/LEDGER_*.md WEB-382). Without an extent the backend has nothing to frame on.
+ */
+function mapCard(url: string, alt: string | undefined): RouteMetaImage {
+  return { url: `${url}${url.includes('?') ? '&' : '?'}frame=card`, alt, ...OG_CARD }
+}
+
 /**
  * Accurate 1200-fit output dimensions for a source asset. imgproxy uses rs:fit within a 1200x1200
  * box and does not enlarge, so we scale the ORIGINAL pixel size down to fit — matching the bytes
@@ -239,6 +251,7 @@ export function imgFromAsset(
   alt?: string
 ): RouteMetaImage | undefined {
   if (!asset?.imageUrl) return undefined
+  if (asset.trackExtent) return mapCard(resolveTemplateUrl(origin, asset.imageUrl), alt)
   const dims = fitDimensions(asset.imageDimensions)
   return {
     url: resolveTemplateUrl(origin, asset.imageUrl),
@@ -250,15 +263,18 @@ export function imgFromAsset(
 
 /**
  * Build a preview image from a bare `{size}` template string (e.g. RideDto.thumbnailLightUrl).
- * No source dimensions travel with these, so width/height are intentionally omitted.
+ * No source dimensions travel with these, so width/height are intentionally omitted, except for a
+ * map that says where its tracks are (`thumbnailExtent`): it is asked for as a card.
  */
 export function imgFromTemplate(
   origin: string,
   template: string | undefined,
-  alt?: string
+  alt?: string,
+  extent?: TrackExtentDto
 ): RouteMetaImage | undefined {
   if (!template) return undefined
-  return { url: resolveTemplateUrl(origin, template), alt }
+  const url = resolveTemplateUrl(origin, template)
+  return extent ? mapCard(url, alt) : { url, alt }
 }
 
 /** First uploaded image, then logo, of a media asset bundle — accurate-dims path. */

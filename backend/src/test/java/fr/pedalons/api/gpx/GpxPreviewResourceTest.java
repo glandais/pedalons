@@ -2,6 +2,7 @@ package fr.pedalons.api.gpx;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
@@ -17,8 +18,12 @@ import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.MediaType;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -975,5 +980,26 @@ class GpxPreviewResourceTest extends AbstractResourceTest {
         .body("waypoints[0].name", equalTo("Café du départ"))
         .body("waypoints[0].type", equalTo("CAFE"))
         .body("waypoints[0].origin", equalTo("AUTHOR"));
+  }
+
+  // ==================== Thumbnail ====================
+
+  /** docs/LEDGER_*.md WEB-382: the link preview's card, cut out of a real render. */
+  @Test
+  void thumbnail_framedAsACard_hasTheCardSize() throws IOException {
+    String previewId = createPreview(USER1);
+    byte[] body =
+        given()
+            // What a crawler sends
+            .header("Accept", "*/*")
+            .when()
+            .get("/api/gpx-previews/" + previewId + "/thumbnail/1200?frame=card")
+            .then()
+            .statusCode(200)
+            .extract()
+            .asByteArray();
+    BufferedImage card = ImageIO.read(new ByteArrayInputStream(body));
+    assertEquals(1200, card.getWidth());
+    assertEquals(630, card.getHeight());
   }
 }

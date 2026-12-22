@@ -4279,6 +4279,10 @@ components:
       - FULL
       - SHADOW
       - NONE
+    ImageFrame:
+      type: string
+      enum:
+      - CARD
     IncompatibleRouteDto:
       type: object
       description: A route whose visibility does not fit the ride or trip being saved
@@ -15770,6 +15774,14 @@ paths:
         required: true
         schema:
           type: string
+      - description: "card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent),\
+          \ a picture size wide and size × 630/1200 high framed on them, for link\
+          \ previews (size is then capped at 1200). Any other image is served as without\
+          \ the parameter."
+        name: frame
+        in: query
+        schema:
+          $ref: "#/components/schemas/ImageFrame"
       responses:
         "200":
           description: The image
@@ -15860,6 +15872,14 @@ paths:
         required: true
         schema:
           type: string
+      - description: "card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent),\
+          \ a picture size wide and size × 630/1200 high framed on them, for link\
+          \ previews (size is then capped at 1200). Any other image is served as without\
+          \ the parameter."
+        name: frame
+        in: query
+        schema:
+          $ref: "#/components/schemas/ImageFrame"
       responses:
         "200":
           description: The image
@@ -15950,6 +15970,14 @@ paths:
         required: true
         schema:
           type: string
+      - description: "card: for a map thumbnail that knows where its tracks are (AssetDto.trackExtent),\
+          \ a picture size wide and size × 630/1200 high framed on them, for link\
+          \ previews (size is then capped at 1200). Any other image is served as without\
+          \ the parameter."
+        name: frame
+        in: query
+        schema:
+          $ref: "#/components/schemas/ImageFrame"
       responses:
         "200":
           description: The image
@@ -17198,6 +17226,13 @@ paths:
         schema:
           type: integer
           format: int32
+      - description: "card: a picture size wide and size × 630/1200 high framed on\
+          \ the tracks, for link previews (size is then capped at 1200); the square\
+          \ when the preview does not know where its tracks are."
+        name: frame
+        in: query
+        schema:
+          $ref: "#/components/schemas/ImageFrame"
       responses:
         "200":
           description: Thumbnail image
@@ -28752,7 +28787,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.4.0
+  version: 22.5.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

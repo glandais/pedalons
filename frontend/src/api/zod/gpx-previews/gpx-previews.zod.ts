@@ -3484,6 +3484,15 @@ export const GetGpxPreviewThumbnailParams = zod.object({
   size: zod.int().describe('Requested square size in pixels'),
 })
 
+export const GetGpxPreviewThumbnailQueryParams = zod.object({
+  frame: zod
+    .enum(['CARD'])
+    .optional()
+    .describe(
+      'card: a picture size wide and size × 630/1200 high framed on the tracks, for link previews (size is then capped at 1200); the square when the preview does not know where its tracks are.'
+    ),
+})
+
 export const GetGpxPreviewThumbnailResponse = zod.unknown()
 
 /**

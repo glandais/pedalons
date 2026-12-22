@@ -380,9 +380,17 @@ public class AssetService {
   }
 
   @CheckAccess(entityType = EntityType.ASSET, action = ActionType.READ)
-  public Response getImage(String teamSlug, Long assetId, int size, String accept) {
+  public Response getImage(
+      String teamSlug, Long assetId, int size, String accept, @Nullable ImageFrame frame) {
     Asset asset = getAsset(assetId);
     String key = getAssetKey(asset.getTeam(), asset.getFileId());
+    TrackExtent extent = asset.getTrackExtent();
+    // Only a map says where its tracks are: any other picture has nothing to be framed on
+    if (frame == ImageFrame.CARD && extent != null) {
+      return Response.fromResponse(
+              imgProxyService.getCard(accept, key, extent.width(), extent.height(), size))
+          .build();
+    }
     return Response.fromResponse(imgProxyService.getPhoto(accept, key, size, size)).build();
   }
 

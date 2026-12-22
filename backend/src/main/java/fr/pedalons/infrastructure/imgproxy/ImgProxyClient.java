@@ -33,6 +33,21 @@ public interface ImgProxyClient {
       @PathParam("source") String source);
 
   /**
+   * The centre of the image at {@code source} ({@code crop}, applied before the resize), then filled
+   * to exactly {@code width} × {@code height}, enlarging if need be.
+   */
+  @GET
+  @Path("/{signature}/crop:{cropWidth}:{cropHeight}:ce/rs:fill:{width}:{height}:1/{source}")
+  Response getCroppedImage(
+      @HeaderParam("Accept") String accept,
+      @PathParam("signature") String signature,
+      @PathParam("cropWidth") String cropWidth,
+      @PathParam("cropHeight") String cropHeight,
+      @PathParam("width") int width,
+      @PathParam("height") int height,
+      @PathParam("source") String source);
+
+  /**
    * The image at {@code source}, decoded and written again as {@code extension} at its full size:
    * without any metadata ({@code sm:1}, {@code kcr:0} — imgproxy keeps the copyright by default),
    * rotated upright ({@code ar:1}). The format is forced by the extension, so no {@code Accept}

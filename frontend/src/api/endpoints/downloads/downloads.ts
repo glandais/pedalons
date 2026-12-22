@@ -11,6 +11,12 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query'
 
+import type {
+  DownloadPublicImageParams,
+  DownloadTeamImageParams,
+  DownloadUnlistedImageParams,
+} from '../../dto'
+
 import { axiosMutator } from '../../../lib/axiosInstance.ts'
 import type { ErrorType } from '../../../lib/axiosInstance.ts'
 
@@ -425,6 +431,7 @@ export const downloadPublicImage = (
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadPublicImageParams,
   options?: SecondParameter<typeof axiosMutator>,
   signal?: AbortSignal
 ) => {
@@ -432,6 +439,7 @@ export const downloadPublicImage = (
     {
       url: `/api/download/public/images/${teamSlug}/${assetId}/${size}`,
       method: 'GET',
+      params,
       responseType: 'blob',
       signal,
     },
@@ -439,8 +447,16 @@ export const downloadPublicImage = (
   )
 }
 
-export const getDownloadPublicImageQueryKey = (teamSlug: string, assetId: string, size: number) => {
-  const queryKey = [`/api/download/public/images/${teamSlug}/${assetId}/${size}`] as const
+export const getDownloadPublicImageQueryKey = (
+  teamSlug: string,
+  assetId: string,
+  size: number,
+  params?: DownloadPublicImageParams
+) => {
+  const queryKey = [
+    `/api/download/public/images/${teamSlug}/${assetId}/${size}`,
+    ...(params ? [params] : []),
+  ] as const
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof downloadPublicImage>>,
@@ -455,6 +471,7 @@ export const getDownloadPublicImageQueryOptions = <
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadPublicImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicImage>>, TError, TData>>
     request?: SecondParameter<typeof axiosMutator>
@@ -462,10 +479,11 @@ export const getDownloadPublicImageQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getDownloadPublicImageQueryKey(teamSlug, assetId, size)
+  const queryKey =
+    queryOptions?.queryKey ?? getDownloadPublicImageQueryKey(teamSlug, assetId, size, params)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadPublicImage>>> = ({ signal }) =>
-    downloadPublicImage(teamSlug, assetId, size, requestOptions, signal)
+    downloadPublicImage(teamSlug, assetId, size, params, requestOptions, signal)
 
   return {
     queryKey,
@@ -499,6 +517,7 @@ export function useDownloadPublicImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params: undefined | DownloadPublicImageParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadPublicImage>>, TError, TData>
@@ -528,6 +547,7 @@ export function useDownloadPublicImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadPublicImageParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadPublicImage>>, TError, TData>
@@ -557,6 +577,7 @@ export function useDownloadPublicImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadPublicImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicImage>>, TError, TData>>
     request?: SecondParameter<typeof axiosMutator>
@@ -576,6 +597,7 @@ export function useDownloadPublicImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadPublicImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicImage>>, TError, TData>>
     request?: SecondParameter<typeof axiosMutator>
@@ -584,7 +606,7 @@ export function useDownloadPublicImage<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicImage>>, TError>
 } {
-  const queryOptions = getDownloadPublicImageQueryOptions(teamSlug, assetId, size, options)
+  const queryOptions = getDownloadPublicImageQueryOptions(teamSlug, assetId, size, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadPublicImage>>, TError>
@@ -605,12 +627,13 @@ export const prefetchDownloadPublicImageQuery = async <
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadPublicImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPublicImage>>, TError, TData>>
     request?: SecondParameter<typeof axiosMutator>
   }
 ): Promise<QueryClient> => {
-  const queryOptions = getDownloadPublicImageQueryOptions(teamSlug, assetId, size, options)
+  const queryOptions = getDownloadPublicImageQueryOptions(teamSlug, assetId, size, params, options)
 
   await queryClient.query(queryOptions).catch(() => {})
 
@@ -840,6 +863,7 @@ export const downloadUnlistedImage = (
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadUnlistedImageParams,
   options?: SecondParameter<typeof axiosMutator>,
   signal?: AbortSignal
 ) => {
@@ -847,6 +871,7 @@ export const downloadUnlistedImage = (
     {
       url: `/api/download/public_unlisted/images/${teamSlug}/${assetId}/${size}`,
       method: 'GET',
+      params,
       responseType: 'blob',
       signal,
     },
@@ -857,9 +882,13 @@ export const downloadUnlistedImage = (
 export const getDownloadUnlistedImageQueryKey = (
   teamSlug: string,
   assetId: string,
-  size: number
+  size: number,
+  params?: DownloadUnlistedImageParams
 ) => {
-  const queryKey = [`/api/download/public_unlisted/images/${teamSlug}/${assetId}/${size}`] as const
+  const queryKey = [
+    `/api/download/public_unlisted/images/${teamSlug}/${assetId}/${size}`,
+    ...(params ? [params] : []),
+  ] as const
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof downloadUnlistedImage>>,
@@ -874,6 +903,7 @@ export const getDownloadUnlistedImageQueryOptions = <
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadUnlistedImageParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadUnlistedImage>>, TError, TData>
@@ -884,10 +914,10 @@ export const getDownloadUnlistedImageQueryOptions = <
   const { query: queryOptions, request: requestOptions } = options ?? {}
 
   const queryKey =
-    queryOptions?.queryKey ?? getDownloadUnlistedImageQueryKey(teamSlug, assetId, size)
+    queryOptions?.queryKey ?? getDownloadUnlistedImageQueryKey(teamSlug, assetId, size, params)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadUnlistedImage>>> = ({ signal }) =>
-    downloadUnlistedImage(teamSlug, assetId, size, requestOptions, signal)
+    downloadUnlistedImage(teamSlug, assetId, size, params, requestOptions, signal)
 
   return {
     queryKey,
@@ -921,6 +951,7 @@ export function useDownloadUnlistedImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params: undefined | DownloadUnlistedImageParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadUnlistedImage>>, TError, TData>
@@ -950,6 +981,7 @@ export function useDownloadUnlistedImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadUnlistedImageParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadUnlistedImage>>, TError, TData>
@@ -979,6 +1011,7 @@ export function useDownloadUnlistedImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadUnlistedImageParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadUnlistedImage>>, TError, TData>
@@ -1000,6 +1033,7 @@ export function useDownloadUnlistedImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadUnlistedImageParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadUnlistedImage>>, TError, TData>
@@ -1010,7 +1044,13 @@ export function useDownloadUnlistedImage<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedImage>>, TError>
 } {
-  const queryOptions = getDownloadUnlistedImageQueryOptions(teamSlug, assetId, size, options)
+  const queryOptions = getDownloadUnlistedImageQueryOptions(
+    teamSlug,
+    assetId,
+    size,
+    params,
+    options
+  )
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadUnlistedImage>>, TError>
@@ -1031,6 +1071,7 @@ export const prefetchDownloadUnlistedImageQuery = async <
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadUnlistedImageParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadUnlistedImage>>, TError, TData>
@@ -1038,7 +1079,13 @@ export const prefetchDownloadUnlistedImageQuery = async <
     request?: SecondParameter<typeof axiosMutator>
   }
 ): Promise<QueryClient> => {
-  const queryOptions = getDownloadUnlistedImageQueryOptions(teamSlug, assetId, size, options)
+  const queryOptions = getDownloadUnlistedImageQueryOptions(
+    teamSlug,
+    assetId,
+    size,
+    params,
+    options
+  )
 
   await queryClient.query(queryOptions).catch(() => {})
 
@@ -1254,6 +1301,7 @@ export const downloadTeamImage = (
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadTeamImageParams,
   options?: SecondParameter<typeof axiosMutator>,
   signal?: AbortSignal
 ) => {
@@ -1261,6 +1309,7 @@ export const downloadTeamImage = (
     {
       url: `/api/download/team/images/${teamSlug}/${assetId}/${size}`,
       method: 'GET',
+      params,
       responseType: 'blob',
       signal,
     },
@@ -1268,8 +1317,16 @@ export const downloadTeamImage = (
   )
 }
 
-export const getDownloadTeamImageQueryKey = (teamSlug: string, assetId: string, size: number) => {
-  const queryKey = [`/api/download/team/images/${teamSlug}/${assetId}/${size}`] as const
+export const getDownloadTeamImageQueryKey = (
+  teamSlug: string,
+  assetId: string,
+  size: number,
+  params?: DownloadTeamImageParams
+) => {
+  const queryKey = [
+    `/api/download/team/images/${teamSlug}/${assetId}/${size}`,
+    ...(params ? [params] : []),
+  ] as const
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof downloadTeamImage>>,
@@ -1284,6 +1341,7 @@ export const getDownloadTeamImageQueryOptions = <
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadTeamImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadTeamImage>>, TError, TData>>
     request?: SecondParameter<typeof axiosMutator>
@@ -1291,10 +1349,11 @@ export const getDownloadTeamImageQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getDownloadTeamImageQueryKey(teamSlug, assetId, size)
+  const queryKey =
+    queryOptions?.queryKey ?? getDownloadTeamImageQueryKey(teamSlug, assetId, size, params)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadTeamImage>>> = ({ signal }) =>
-    downloadTeamImage(teamSlug, assetId, size, requestOptions, signal)
+    downloadTeamImage(teamSlug, assetId, size, params, requestOptions, signal)
 
   return {
     queryKey,
@@ -1328,6 +1387,7 @@ export function useDownloadTeamImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params: undefined | DownloadTeamImageParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadTeamImage>>, TError, TData>> &
       Pick<
@@ -1355,6 +1415,7 @@ export function useDownloadTeamImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadTeamImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadTeamImage>>, TError, TData>> &
       Pick<
@@ -1382,6 +1443,7 @@ export function useDownloadTeamImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadTeamImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadTeamImage>>, TError, TData>>
     request?: SecondParameter<typeof axiosMutator>
@@ -1401,6 +1463,7 @@ export function useDownloadTeamImage<
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadTeamImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadTeamImage>>, TError, TData>>
     request?: SecondParameter<typeof axiosMutator>
@@ -1409,7 +1472,7 @@ export function useDownloadTeamImage<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamImage>>, TError>
 } {
-  const queryOptions = getDownloadTeamImageQueryOptions(teamSlug, assetId, size, options)
+  const queryOptions = getDownloadTeamImageQueryOptions(teamSlug, assetId, size, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadTeamImage>>, TError>
@@ -1430,12 +1493,13 @@ export const prefetchDownloadTeamImageQuery = async <
   teamSlug: string,
   assetId: string,
   size: number,
+  params?: DownloadTeamImageParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadTeamImage>>, TError, TData>>
     request?: SecondParameter<typeof axiosMutator>
   }
 ): Promise<QueryClient> => {
-  const queryOptions = getDownloadTeamImageQueryOptions(teamSlug, assetId, size, options)
+  const queryOptions = getDownloadTeamImageQueryOptions(teamSlug, assetId, size, params, options)
 
   await queryClient.query(queryOptions).catch(() => {})
 

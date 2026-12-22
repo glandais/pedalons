@@ -17,6 +17,7 @@ import type {
 import type {
   CreatePreviewBody,
   ErrorResponse,
+  GetGpxPreviewThumbnailParams,
   GpsServiceType,
   GpxPreviewCopyRequest,
   GpxPreviewDto,
@@ -1683,6 +1684,7 @@ export const useCreateRouteFromPreview = <TError = ErrorType<ErrorResponse>, TCo
 export const getGpxPreviewThumbnail = (
   previewId: string,
   size: number,
+  params?: GetGpxPreviewThumbnailParams,
   options?: SecondParameter<typeof axiosMutator>,
   signal?: AbortSignal
 ) => {
@@ -1690,6 +1692,7 @@ export const getGpxPreviewThumbnail = (
     {
       url: `/api/gpx-previews/${previewId}/thumbnail/${size}`,
       method: 'GET',
+      params,
       responseType: 'blob',
       signal,
     },
@@ -1697,8 +1700,15 @@ export const getGpxPreviewThumbnail = (
   )
 }
 
-export const getGetGpxPreviewThumbnailQueryKey = (previewId: string, size: number) => {
-  const queryKey = [`/api/gpx-previews/${previewId}/thumbnail/${size}`] as const
+export const getGetGpxPreviewThumbnailQueryKey = (
+  previewId: string,
+  size: number,
+  params?: GetGpxPreviewThumbnailParams
+) => {
+  const queryKey = [
+    `/api/gpx-previews/${previewId}/thumbnail/${size}`,
+    ...(params ? [params] : []),
+  ] as const
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getGpxPreviewThumbnail>>,
@@ -1712,6 +1722,7 @@ export const getGetGpxPreviewThumbnailQueryOptions = <
 >(
   previewId: string,
   size: number,
+  params?: GetGpxPreviewThumbnailParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError, TData>
@@ -1721,10 +1732,11 @@ export const getGetGpxPreviewThumbnailQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getGetGpxPreviewThumbnailQueryKey(previewId, size)
+  const queryKey =
+    queryOptions?.queryKey ?? getGetGpxPreviewThumbnailQueryKey(previewId, size, params)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getGpxPreviewThumbnail>>> = ({ signal }) =>
-    getGpxPreviewThumbnail(previewId, size, requestOptions, signal)
+    getGpxPreviewThumbnail(previewId, size, params, requestOptions, signal)
 
   return {
     queryKey,
@@ -1751,6 +1763,7 @@ export function useGetGpxPreviewThumbnail<
 >(
   previewId: string,
   size: number,
+  params: undefined | GetGpxPreviewThumbnailParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError, TData>
@@ -1779,6 +1792,7 @@ export function useGetGpxPreviewThumbnail<
 >(
   previewId: string,
   size: number,
+  params?: GetGpxPreviewThumbnailParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError, TData>
@@ -1807,6 +1821,7 @@ export function useGetGpxPreviewThumbnail<
 >(
   previewId: string,
   size: number,
+  params?: GetGpxPreviewThumbnailParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError, TData>
@@ -1827,6 +1842,7 @@ export function useGetGpxPreviewThumbnail<
 >(
   previewId: string,
   size: number,
+  params?: GetGpxPreviewThumbnailParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError, TData>
@@ -1837,7 +1853,7 @@ export function useGetGpxPreviewThumbnail<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError>
 } {
-  const queryOptions = getGetGpxPreviewThumbnailQueryOptions(previewId, size, options)
+  const queryOptions = getGetGpxPreviewThumbnailQueryOptions(previewId, size, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError>
@@ -1857,6 +1873,7 @@ export const prefetchGetGpxPreviewThumbnailQuery = async <
   queryClient: QueryClient,
   previewId: string,
   size: number,
+  params?: GetGpxPreviewThumbnailParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getGpxPreviewThumbnail>>, TError, TData>
@@ -1864,7 +1881,7 @@ export const prefetchGetGpxPreviewThumbnailQuery = async <
     request?: SecondParameter<typeof axiosMutator>
   }
 ): Promise<QueryClient> => {
-  const queryOptions = getGetGpxPreviewThumbnailQueryOptions(previewId, size, options)
+  const queryOptions = getGetGpxPreviewThumbnailQueryOptions(previewId, size, params, options)
 
   await queryClient.query(queryOptions).catch(() => {})
 
