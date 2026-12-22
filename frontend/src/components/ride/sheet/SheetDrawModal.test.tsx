@@ -16,6 +16,11 @@ const seen = vi.hoisted(() => ({
   props: undefined as Record<string, unknown> | undefined,
   appendPoint: vi.fn(),
 }))
+/** What the two reads of a seed route answer beside their data; reset after each test. */
+const reads = vi.hoisted(() => ({
+  route: {} as Record<string, unknown>,
+  state: {} as Record<string, unknown>,
+}))
 const seed = vi.hoisted(() => ({
   route: {
     permissions: { canEdit: true },
@@ -48,8 +53,13 @@ vi.mock('../../planner/RoutePlannerField', () => ({
   },
 }))
 vi.mock('@/api/endpoints/routes/routes', () => ({
-  useGetRoute: () => ({ data: seed.route, isLoading: false }),
-  useGetRoutePlannerState: () => ({ data: { state: { saved: true } }, isLoading: false }),
+  useGetRoute: () => ({ data: seed.route, isLoading: false, refetch: vi.fn(), ...reads.route }),
+  useGetRoutePlannerState: () => ({
+    data: { state: { saved: true } },
+    isLoading: false,
+    refetch: vi.fn(),
+    ...reads.state,
+  }),
 }))
 
 import { SheetDrawModal } from './SheetDrawModal'
@@ -65,7 +75,13 @@ function renderModal(onClose = vi.fn()) {
   return onClose
 }
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  reads.route = {}
+  reads.state = {}
+  seen.props = undefined
+})
 
 describe('SheetDrawModal (WEB-250)', () => {
   it('opens the planner on the track of a seed route to finish it by hand (WEB-251)', () => {
@@ -87,6 +103,29 @@ describe('SheetDrawModal (WEB-250)', () => {
       initialState: { saved: true },
     })
   })
+
+  it.each(['route', 'state'] as const)(
+    'does not open the planner over a %s held back offline (WEB-397)',
+    (read) => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+      reads[read] = { data: undefined, isPending: true, isPaused: true }
+      render(
+        <MantineProvider>
+          <SheetDrawModal
+            opened
+            onClose={vi.fn()}
+            team={team}
+            title="Finir"
+            seedRouteSlug="r1"
+            onDone={vi.fn()}
+          />
+        </MantineProvider>
+      )
+      expect(screen.getByText('Pas de connexion')).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Réessayer' })).toBeTruthy()
+      expect(seen.props).toBeUndefined()
+    }
+  )
 
   it('opens an empty planner without a seed route', () => {
     renderModal()

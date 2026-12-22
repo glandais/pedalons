@@ -19,6 +19,7 @@ import { RouteFirstCreateButton } from '@/components/route/RouteFirstCreateButto
 import { TagFilter } from '../../components/tag'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { readState } from '@/lib/listQuery'
 
 export function RouteListPage() {
   const { teamSlug } = useParams<{ teamSlug: string }>()
@@ -41,7 +42,7 @@ export function RouteListPage() {
   } = useRouteListData(teamSlug)
 
   const { data: team, isLoading: isLoadingTeam } = teamQuery
-  const { data: routesData, isLoading: isLoadingRoutes } = routes
+  const { data: routesData } = routes
   const density = resolveRouteDensity(filters.density, routesData?.total)
 
   useCanonicalPath(team ? paths.routes(team.slug) : undefined)
@@ -51,13 +52,7 @@ export function RouteListPage() {
   }
 
   if (!team) {
-    return (
-      <TeamUnavailable
-        error={teamQuery.error}
-        isError={teamQuery.isError}
-        onRetry={() => void teamQuery.refetch()}
-      />
-    )
+    return <TeamUnavailable query={teamQuery} />
   }
 
   const leavesTo = teamRoutesLeavesTo(team)
@@ -109,10 +104,8 @@ export function RouteListPage() {
             />
           }
           routes={routesData?.routes}
-          isLoading={isLoadingRoutes}
+          {...readState(routes)}
           isRefreshing={routes.isPlaceholderData}
-          isError={routes.isError}
-          error={routes.error}
           onRetry={() => void routes.refetch()}
           showTeam={false}
           hasFiltersOrSearch={hasFiltersOrSearch}

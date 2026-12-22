@@ -18,6 +18,7 @@ import { invalidateNotifications } from '@/lib/notificationInvalidation'
 import { invalidateModeratedContent } from '@/lib/moderationCacheInvalidation'
 import { useTeamReportsData } from './teamReportsData'
 import { teamAccess } from '@/lib/teamAccess'
+import { readState } from '@/lib/listQuery'
 
 /**
  * The team's moderation queue — its organizers and admins, and the platform admins, who reach it
@@ -56,8 +57,7 @@ export function TeamReportsPage() {
           status={filters.status}
           onStatusChange={(status) => setFilters({ status })}
           data={reports.data}
-          isLoading={reports.isLoading}
-          error={reports.error}
+          {...readState(reports)}
           onRetry={() => void reports.refetch()}
           resolve={(decision) =>
             resolveMutation.mutateAsync(

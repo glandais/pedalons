@@ -44,6 +44,7 @@ import { paths } from '@/config/paths'
 import { AdType } from '../../api/dto'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { readState } from '@/lib/listQuery'
 
 export function AdListPage() {
   const { t, i18n } = useTranslation()
@@ -52,7 +53,7 @@ export function AdListPage() {
 
   const { filters, setFilters, team, ads, totalPages } = useAdListData(teamSlug)
   const { data: teamData, isLoading: isLoadingTeam } = team
-  const { data: adsResponse, isLoading: isLoadingAds } = ads
+  const { data: adsResponse } = ads
   const tagLabels = useTagLabels(teamSlug ?? '', 'AD', filters.tags)
 
   const commitSearch = useCallback(
@@ -69,13 +70,7 @@ export function AdListPage() {
   }
 
   if (!teamData) {
-    return (
-      <TeamUnavailable
-        error={team.error}
-        isError={team.isError}
-        onRetry={() => void team.refetch()}
-      />
-    )
+    return <TeamUnavailable query={team} />
   }
 
   const leavesTo = teamData && adListLeavesTo(teamData)
@@ -241,9 +236,7 @@ export function AdListPage() {
 
       {/* Content */}
       <QueryStateBoundary
-        isLoading={isLoadingAds}
-        isError={ads.isError}
-        error={ads.error}
+        {...readState(ads)}
         onRetry={() => void ads.refetch()}
         isRefreshing={ads.isPlaceholderData}
         skeleton={

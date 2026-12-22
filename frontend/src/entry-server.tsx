@@ -36,6 +36,7 @@ import {
 } from './lib/seo'
 import { withIndexing } from './config/routeMeta'
 import { readEntity, teamPageStatus } from './config/ssrTeamStatus'
+import { gpxPreviewMissing } from './config/ssrPreviewStatus'
 import { getRouteById } from './config/routeUtils'
 import { entityNamesFromCache } from './config/breadcrumbNames'
 import { pageTitleParts } from './config/pageTitleParts'
@@ -269,6 +270,11 @@ export async function render(
           // Reached through a former slug: the API resolved it, the address moves for good.
           return { redirect: replaceTeamSlug(url, teamSlug, teamStatus.slug), statusCode: 301 }
         }
+      }
+
+      // A GPX preview that is not there, or no longer: 404, on a pinned host too (WEB-398).
+      if (gpxPreviewMissing(queryClient, (leafMatch?.params ?? {}) as RouteParams, !!session)) {
+        statusCode = 404
       }
 
       // Build the server-rendered link-preview <head> block. meta() reads the per-request cache the

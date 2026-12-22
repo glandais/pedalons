@@ -17,7 +17,7 @@ import type { DepartureChange } from '@/components/gpxtool/departure'
 import { optionalWallTime } from '@/utils/wallTime'
 import { paths } from '@/config/paths'
 import { isGpxPlannerEnabled } from '@/config/appConfig'
-import { readState } from '@/lib/listQuery'
+import { isUnreadOffline, readState } from '@/lib/listQuery'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
 import {
   gpxPreviewFormLeavesTo,
@@ -25,6 +25,7 @@ import {
   useGpxPreviewPlannerState,
 } from './gpxPreviewFormData'
 import { GpxPreviewUnavailable } from './GpxPreviewUnavailable'
+import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 
 export function EditGpxPreviewPage() {
   const { previewId } = useParams<{ previewId: string }>()
@@ -43,8 +44,14 @@ export function EditGpxPreviewPage() {
     isGpxPlannerEnabled() && !!preview?.owned && preview.tracks.length === 1
   )
 
+  // The preview the editor opened on. Once open, nothing takes it away: a state read again is
+  // pending once more, and the loading screen would drop the drawing (docs/LEDGER_*.md WEB-397).
+  // Whether the saved state was read is kept from then: a later read does not reach the open editor.
+  const opened = useRef<{ id: string; stateUnread: boolean } | null>(null)
+  const isOpen = !!preview && opened.current?.id === preview.id
+
   // The planner takes its initial state once, on mounting: the editor waits for the saved state
-  if (readState(previewQuery).isLoading || plannerStateQuery.isLoading) {
+  if (readState(previewQuery).isLoading || (!isOpen && plannerStateQuery.isLoading)) {
     return <LoadingPage message={t('gpxTools.edit.title')} />
   }
 
@@ -56,6 +63,23 @@ export function EditGpxPreviewPage() {
   if (leavesTo) {
     return <Navigate to={leavesTo} replace />
   }
+
+  // For want of a network, the editor does not open without the saved state: a redrawn track saved
+  // then would replace it for good. A server failure opens on the track, and says so below.
+  if (!isOpen && isUnreadOffline(plannerStateQuery)) {
+    return (
+      <QueryStateBoundary
+        isLoading={false}
+        isError
+        error={plannerStateQuery.error}
+        onRetry={() => void plannerStateQuery.refetch()}
+        replacesPage
+      >
+        {null}
+      </QueryStateBoundary>
+    )
+  }
+  if (!isOpen) opened.current = { id: preview.id, stateUnread: plannerStateQuery.isError }
 
   const initialTrack = preview.tracks.length === 1 ? preview.tracks[0].line.coordinates : undefined
 
@@ -102,7 +126,7 @@ export function EditGpxPreviewPage() {
         <Text c="dimmed">{t('gpxTools.edit.subtitle')}</Text>
       </Stack>
 
-      {plannerStateQuery.isError && (
+      {opened.current?.stateUnread && (
         <Alert color="yellow" variant="light">
           {t('planner.state.readFailed')}
         </Alert>

@@ -54,6 +54,7 @@ import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
 import { TeamFullNotice, TeamMemberCounter } from '../../components/team/TeamMemberLimit'
 import { isInvitationBlocked } from '../../components/team/memberLimitRules'
+import { readState } from '@/lib/listQuery'
 
 export function TeamMembersPage() {
   const { t } = useTranslation()
@@ -75,7 +76,7 @@ export function TeamMembersPage() {
   const [inviteEmail, setInviteEmail] = useState('')
 
   const { filters, setFilters, members, totalPages } = useTeamMembersData(teamSlug)
-  const { data: membersData, isLoading: isLoadingMembers } = members
+  const { data: membersData } = members
   const commitSearch = useCallback(
     (value: string) => setFilters({ search: value || undefined }),
     [setFilters]
@@ -111,13 +112,7 @@ export function TeamMembersPage() {
   }
 
   if (!team) {
-    return (
-      <TeamUnavailable
-        error={teamQuery.error}
-        isError={teamQuery.isError}
-        onRetry={() => void teamQuery.refetch()}
-      />
-    )
+    return <TeamUnavailable query={teamQuery} />
   }
 
   // Only admins can see member list
@@ -256,9 +251,7 @@ export function TeamMembersPage() {
         </Box>
 
         <QueryStateBoundary
-          isLoading={isLoadingMembers}
-          isError={members.isError}
-          error={members.error}
+          {...readState(members)}
           onRetry={() => void members.refetch()}
           isRefreshing={members.isPlaceholderData}
           skeleton={<TeamMemberListSkeleton count={5} />}

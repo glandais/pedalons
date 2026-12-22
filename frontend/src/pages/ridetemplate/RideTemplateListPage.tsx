@@ -33,6 +33,7 @@ import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { RideTemplateCard } from '@/components/ridetemplate/RideTemplateCard'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { readState } from '@/lib/listQuery'
 
 export function RideTemplateListPage() {
   const { t } = useTranslation()
@@ -53,7 +54,7 @@ export function RideTemplateListPage() {
     teamSlug,
     !!team && canManage
   )
-  const { data: templatesData, isLoading: isLoadingTemplates } = templates
+  const { data: templatesData } = templates
   const commitSearch = useCallback(
     (value: string) => setFilters({ search: value || undefined }),
     [setFilters]
@@ -70,13 +71,7 @@ export function RideTemplateListPage() {
   }
 
   if (!team) {
-    return (
-      <TeamUnavailable
-        error={teamQuery.error}
-        isError={teamQuery.isError}
-        onRetry={() => void teamQuery.refetch()}
-      />
-    )
+    return <TeamUnavailable query={teamQuery} />
   }
 
   const clearSearch = () => {
@@ -136,9 +131,7 @@ export function RideTemplateListPage() {
 
         {/* Templates List */}
         <QueryStateBoundary
-          isLoading={isLoadingTemplates}
-          isError={templates.isError}
-          error={templates.error}
+          {...readState(templates)}
           onRetry={() => void templates.refetch()}
           isRefreshing={templates.isPlaceholderData}
           skeleton={

@@ -15,12 +15,20 @@ vi.mock('react-i18next', async (importOriginal) => {
 const state = vi.hoisted(() => ({
   route: undefined as unknown,
   isAuthenticated: true,
+  held: false,
   purge: vi.fn(),
 }))
 
 vi.mock('./routeDetailData', () => ({
   useRouteDetailData: () => ({
-    route: { data: state.route, isLoading: false, error: null, refetch: () => {} },
+    route: {
+      data: state.route,
+      isLoading: false,
+      isPending: state.held,
+      isPaused: state.held,
+      error: null,
+      refetch: () => {},
+    },
     team: { data: undefined },
   }),
 }))
@@ -145,6 +153,22 @@ describe('RouteDetailPage header (WEB-206)', () => {
     expect(screen.queryByRole('link', { name: 'Modifier' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Options de gestion' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Retoucher' })).toBeTruthy()
+  })
+})
+
+describe('RouteDetailPage offline (WEB-395)', () => {
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+    state.held = false
+  })
+
+  it('says « Pas de connexion », not « introuvable », of a read held back', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    state.held = true
+    state.route = undefined
+    renderPage()
+    expect(screen.getByRole('heading', { name: 'Pas de connexion' })).toBeTruthy()
   })
 })
 

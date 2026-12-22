@@ -242,6 +242,7 @@ const query = (over: Record<string, unknown> = {}) => ({
   data: undefined,
   isLoading: false,
   isPending: false,
+  isPaused: false,
   isFetching: false,
   isError: false,
   error: null,
@@ -249,6 +250,8 @@ const query = (over: Record<string, unknown> = {}) => ({
   ...over,
 })
 const failed = () => query({ isError: true, error: new Error('Network Error') })
+/** A read React Query holds back because the browser is offline: neither loading nor in error. */
+const heldBack = () => query({ isPending: true, isPaused: true })
 
 function renderAt(element: ReactNode) {
   return render(
@@ -301,6 +304,45 @@ describe('a failed list says so and offers « Réessayer » (DL11, DL13)', () =>
       // The calendar grid stands in for its empty state: it is gone too.
       expect(screen.queryByRole('list', { name: 'grille' })).toBeNull()
     })
+})
+
+describe('a read held back offline is not an empty list (WEB-395)', () => {
+  beforeEach(() => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const cases: [string, ReactNode, string | RegExp][] = [
+    ['team posts', <TeamPostsPage />, 'Aucune publication pour le moment'],
+    ['agenda', <TeamAgendaPage />, "Rien à l'agenda pour le moment"],
+    ['team routes', <RouteListPage />, 'Aucun parcours'],
+    ['ads', <AdListPage />, 'Aucune annonce'],
+    ['ride templates', <RideTemplateListPage />, 'Aucun modèle'],
+    ['members admin', <TeamMembersPage />, 'Aucun membre trouvé.'],
+    ['directory', <TeamDirectoryPage />, 'Aucun membre trouvé.'],
+    ['team calendar', <TeamCalendarPage />, 'grille'],
+    ['personal calendar', <CalendarPage />, 'grille'],
+    ['teams', <TeamListPage />, 'Aucune équipe'],
+    ['notifications', <NotificationListPage />, 'Aucune notification'],
+    ['blocked people', <BlockedUsers />, "Vous n'avez bloqué personne."],
+  ]
+  for (const [name, element, empty] of cases)
+    it(name, () => {
+      state.list = heldBack()
+      renderAt(element)
+      expect(screen.getByText('Pas de connexion')).toBeTruthy()
+      expect(screen.queryByText(empty)).toBeNull()
+      expect(screen.queryByRole('list', { name: 'grille' })).toBeNull()
+    })
+
+  it('a team held back is not sent to the team list', () => {
+    state.team = heldBack()
+    renderAt(<RouteListPage />)
+    expect(screen.getByText('Pas de connexion')).toBeTruthy()
+    expect(screen.queryByText('liste des équipes')).toBeNull()
+  })
 })
 
 describe('a team that fails on a 5xx is not sent to the team list (DL14)', () => {

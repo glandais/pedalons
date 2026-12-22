@@ -20,6 +20,8 @@ import { useRouteEditorHandoff } from '@/hooks/useRouteEditorHandoff'
 import { useRef } from 'react'
 import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import type { RouteDetailDto, PlannerStateResponse } from '@/api/dto'
+import { isUnreadOffline } from '@/lib/listQuery'
+import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 
 export function EditRoutePage() {
   const { teamSlug, routeSlug } = useParams<{ teamSlug: string; routeSlug: string }>()
@@ -52,10 +54,24 @@ export function EditRoutePage() {
   // The route the editor opened on. A slug change reloads the route under its new key: the editor
   // stays on what it has — its fields, its drawing, a handed-over retouch or file — rather than
   // giving way to the skeleton and starting over (docs/LEDGER_*.md WEB-213).
-  const opened = useRef<{ route: RouteDetailDto; plannerState?: PlannerStateResponse } | null>(null)
+  // What the saved state gave then stays said: a later read does not reach the open editor.
+  const opened = useRef<{
+    route: RouteDetailDto
+    plannerState?: PlannerStateResponse
+    stateUnread: boolean
+  } | null>(null)
   const loading = isLoading || plannerStateQuery.isLoading
-  if (!loading && route && opened.current?.route.id !== route.id) {
-    opened.current = { route, plannerState: plannerStateQuery.data }
+  // For want of a network, nothing opens over a missing read: not the list of routes in its place,
+  // nor an editor without the saved state, which a redrawn track would replace
+  // (docs/LEDGER_*.md WEB-397).
+  const unread = isUnreadOffline(routeQuery) || isUnreadOffline(plannerStateQuery)
+  const ready = !loading && !unread
+  if (ready && route && opened.current?.route.id !== route.id) {
+    opened.current = {
+      route,
+      plannerState: plannerStateQuery.data,
+      stateUnread: plannerStateQuery.isError,
+    }
   }
 
   if (isLoadingTeam) {
@@ -90,8 +106,25 @@ export function EditRoutePage() {
     )
   }
 
-  const shownRoute = loading ? opened.current?.route : route
-  const shownPlannerState = loading ? opened.current?.plannerState : plannerStateQuery.data
+  if (unread && !opened.current) {
+    const missing = isUnreadOffline(routeQuery) ? routeQuery : plannerStateQuery
+    return (
+      <Box maw={768} mx="auto" px="md" py="xl">
+        <QueryStateBoundary
+          isLoading={false}
+          isError
+          error={missing.error}
+          onRetry={() => void missing.refetch()}
+          replacesPage
+        >
+          {null}
+        </QueryStateBoundary>
+      </Box>
+    )
+  }
+
+  const shownRoute = ready ? route : opened.current?.route
+  const shownPlannerState = ready ? plannerStateQuery.data : opened.current?.plannerState
 
   if (!shownRoute) {
     return <Navigate to={paths.routes(teamSlug!)} replace />
@@ -172,7 +205,7 @@ export function EditRoutePage() {
         <Text c="dimmed">{t('routes.edit.subtitle')}</Text>
       </Stack>
 
-      {plannerStateQuery.isError && (
+      {opened.current?.stateUnread && (
         <Alert color="yellow" variant="light">
           {t('planner.state.readFailed')}
         </Alert>

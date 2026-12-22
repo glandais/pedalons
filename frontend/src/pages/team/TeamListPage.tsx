@@ -23,6 +23,7 @@ import { SearchInput } from '../../components/common/SearchInput'
 import { PendingInvitationsBanner } from '../../components/team/PendingInvitationsBanner'
 import { Box, Chip, Group, Title, Text, Stack, Button, SimpleGrid } from '@mantine/core'
 import { useTeamListData } from './teamListData'
+import { readState } from '@/lib/listQuery'
 
 export function TeamListPage() {
   const { t } = useTranslation()
@@ -43,7 +44,7 @@ export function TeamListPage() {
   const [search, setSearch] = useDebouncedSearch(filters.search ?? '', commitSearch)
   const { listTopRef, scrollToListTop } = useScrollToListTop()
 
-  const { data: teamsData, isLoading, isError, error, refetch, isPlaceholderData } = teamsQuery
+  const { data: teamsData, refetch, isPlaceholderData } = teamsQuery
 
   const teams = teamsData?.teams
   const hasTeams = (teamsData?.total ?? 0) > 0
@@ -126,9 +127,7 @@ export function TeamListPage() {
           page's h1 (docs/LEDGER_*.md WEB-210). */}
       <CardHeadingOrder order={2}>
         <QueryStateBoundary
-          isLoading={isLoading}
-          isError={isError}
-          error={error}
+          {...readState(teamsQuery)}
           onRetry={() => void refetch()}
           isRefreshing={isPlaceholderData}
           skeleton={

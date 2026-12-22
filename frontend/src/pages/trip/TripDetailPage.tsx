@@ -58,6 +58,7 @@ import { FactsStrip } from '@/components/publication/FactsStrip'
 import { PublicationHeader } from '@/components/publication/PublicationHeader'
 import { tripFacts } from '@/components/publication/publicationFacts'
 import { usePublicationStatusActions } from '@/components/publication/usePublicationStatusActions'
+import { readState } from '@/lib/listQuery'
 
 export function TripDetailPage() {
   const { t, i18n } = useTranslation()
@@ -78,7 +79,8 @@ export function TripDetailPage() {
     routesBySlug,
     stageRoute,
   } = useTripDetailData(teamSlug, tripSlug, stageSlug)
-  const { data: trip, isLoading: isLoadingTrip, error, refetch } = tripQuery
+  const { data: trip, error, refetch } = tripQuery
+  const tripRead = readState(tripQuery)
   // The page draws as soon as the trip is read, from its embedded team summary (docs/LEDGER_*.md
   // WEB-166, WEB-326). The team itself is read only when the trip read fails: a team that switched
   // trips or routes off refuses the trip, and the member goes back to the team (WEB-230).
@@ -181,13 +183,13 @@ export function TripDetailPage() {
     return <Navigate to={paths.team(teamSlug!)} replace />
   }
 
-  if (isLoadingTrip || (!!error && isLoadingTeam) || error || !trip || !team) {
+  if (tripRead.isLoading || (!!error && isLoadingTeam) || tripRead.isError || !trip || !team) {
     return (
       <Container size="xl" py="xl">
         <QueryStateBoundary
           replacesPage
-          isLoading={isLoadingTrip || (!!error && isLoadingTeam)}
-          isError={!!error}
+          isLoading={tripRead.isLoading || (!!error && isLoadingTeam)}
+          isError={tripRead.isError}
           error={error}
           isNotFound={!trip}
           onRetry={() => void refetch()}

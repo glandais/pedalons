@@ -25,6 +25,7 @@ import { useScrollToListTop } from '@/hooks/useScrollToListTop'
 import { teamPostsLeavesTo, useTeamPostsData } from './teamPostsData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { readState } from '@/lib/listQuery'
 
 /**
  * « Publications » (`teamPosts`, ledger `WEB-68`): the team's posts alone, read like a blog —
@@ -45,7 +46,7 @@ export function TeamPostsPage() {
   const { listTopRef, scrollToListTop } = useScrollToListTop()
 
   const { data: teamData, isLoading: isLoadingTeam } = team
-  const { data: publicationsData, isLoading: isLoadingPublications } = publications
+  const { data: publicationsData } = publications
   const tagLabels = useTagLabels(teamSlug ?? '', PublicationType.POST, filters.tags)
 
   useCanonicalPath(teamData ? paths.teamPosts(teamData.slug) : undefined)
@@ -55,13 +56,7 @@ export function TeamPostsPage() {
   }
 
   if (!teamData) {
-    return (
-      <TeamUnavailable
-        error={team.error}
-        isError={team.isError}
-        onRetry={() => void team.refetch()}
-      />
-    )
+    return <TeamUnavailable query={team} />
   }
 
   const leavesTo = teamPostsLeavesTo(teamData)
@@ -118,9 +113,7 @@ export function TeamPostsPage() {
         <ResultCount total={publicationsData?.total} resource="publications" />
 
         <QueryStateBoundary
-          isLoading={isLoadingPublications}
-          isError={publications.isError}
-          error={publications.error}
+          {...readState(publications)}
           onRetry={() => void publications.refetch()}
           isRefreshing={publications.isPlaceholderData}
           skeleton={

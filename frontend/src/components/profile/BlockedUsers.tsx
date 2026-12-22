@@ -12,7 +12,7 @@ import type { PublicUserDto } from '@/api/dto'
 import { UserAvatar } from '../common/UserAvatar'
 import { QueryStateBoundary } from '../common/QueryStateBoundary'
 import { invalidateModeratedContent } from '@/lib/moderationCacheInvalidation'
-import { LIST_REQUEST } from '@/lib/listQuery'
+import { LIST_REQUEST, readState } from '@/lib/listQuery'
 
 /**
  * « Personnes bloquées », its own page under « Confidentialité » — the one place a block can be undone. Unblocking needs no
@@ -22,7 +22,7 @@ export function BlockedUsers() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const blocked = useListMyBlockedUsers({ request: LIST_REQUEST })
-  const { data, isLoading } = blocked
+  const { data } = blocked
   const unblockMutation = useUnblockUser()
   const [pendingId, setPendingId] = useState<string | null>(null)
 
@@ -54,9 +54,7 @@ export function BlockedUsers() {
       </Text>
 
       <QueryStateBoundary
-        isLoading={isLoading}
-        isError={blocked.isError}
-        error={blocked.error}
+        {...readState(blocked)}
         onRetry={() => void blocked.refetch()}
         skeleton={<Skeleton height={40} />}
       >

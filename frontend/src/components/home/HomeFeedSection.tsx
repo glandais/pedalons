@@ -25,6 +25,7 @@ import {
 import { PublicationScopeControl } from './PublicationScopeControl'
 import type { useHomeFeedData } from '@/pages/home/homeFeedData'
 import type { PublicationDto } from '@/api/dto'
+import { readState } from '@/lib/listQuery'
 
 const ALL_KINDS: readonly PublicationFilterValue[] = ['all', 'ride', 'post', 'trip']
 
@@ -75,14 +76,7 @@ export function HomeFeedSection({ feed, title, subtitle }: HomeFeedSectionProps)
     })
   }, [setSearch, setFilters, membershipDefault])
 
-  const {
-    data: publicationsData,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isPlaceholderData,
-  } = publications
+  const { data: publicationsData, refetch, isPlaceholderData } = publications
 
   // What the filtered empty state names, in the bar's order (RL10).
   const activeFilters = [
@@ -164,9 +158,7 @@ export function HomeFeedSection({ feed, title, subtitle }: HomeFeedSectionProps)
       )}
 
       <QueryStateBoundary
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
+        {...readState(publications)}
         onRetry={() => void refetch()}
         isRefreshing={isPlaceholderData}
         skeleton={

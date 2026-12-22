@@ -10,6 +10,7 @@ import {
 import { useCanonicalPath } from '@/hooks/useCanonicalPath'
 import { paths } from '@/config/paths'
 import { useFirstSteps, useLatestPastRides, useTeamDashboardData } from './teamHomeData'
+import { readState } from '@/lib/listQuery'
 
 /**
  * « Tableau de bord »: the team page, for everyone (see `TeamHomePage`). The header and the tabs
@@ -35,9 +36,7 @@ export function TeamDashboardPage({ team }: { team: TeamDetailDto }) {
       actions={<DashboardHeaderActions team={team} role={role} />}
     >
       <QueryStateBoundary
-        isLoading={dashboard.isLoading}
-        isError={dashboard.isError}
-        error={dashboard.error}
+        {...readState(dashboard)}
         onRetry={() => void dashboard.refetch()}
         skeleton={<DashboardSkeleton />}
       >

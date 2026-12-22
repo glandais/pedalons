@@ -10,6 +10,7 @@ import { ModerationQueue } from '@/components/moderation/ModerationQueue'
 import { invalidateNotifications } from '@/lib/notificationInvalidation'
 import { invalidateModeratedContent } from '@/lib/moderationCacheInvalidation'
 import { useAdminReportsData } from './adminReportsData'
+import { readState } from '@/lib/listQuery'
 
 /** The platform moderation queue: every team of the domain, with who reported. */
 export function AdminReportsPage() {
@@ -25,8 +26,7 @@ export function AdminReportsPage() {
           status={filters.status}
           onStatusChange={(status) => setFilters({ status })}
           data={reports.data}
-          isLoading={reports.isLoading}
-          error={reports.error}
+          {...readState(reports)}
           onRetry={() => void reports.refetch()}
           resolve={(decision) =>
             resolveMutation.mutateAsync(

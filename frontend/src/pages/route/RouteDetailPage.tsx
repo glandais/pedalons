@@ -43,6 +43,7 @@ import { ReportTargetType } from '@/api/dto'
 import { useAuthStore, selectUser } from '@/store/authStore'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useAuth } from '@/hooks/useAuth'
+import { readState } from '@/lib/listQuery'
 
 // Lazy: its map pulls in map-vendor, which would load with this page — and with every page that
 // preloads this one's chunk (docs/LEDGER_*.md WEB-96).
@@ -61,7 +62,8 @@ export function RouteDetailPage() {
   const { isAuthenticated } = useAuth()
 
   const { route: routeQuery, team: teamQuery } = useRouteDetailData(teamSlug, routeSlug)
-  const { data: route, isLoading: routeLoading, error, refetch } = routeQuery
+  const { data: route, error, refetch } = routeQuery
+  const routeRead = readState(routeQuery)
   // The route's embedded team: the page never waits for `GET team`, which a reader of a private
   // team's public route by link does not get (docs/LEDGER_*.md WEB-166). The team counts only when the
   // route is refused: one that switched routes off refuses them all, and the reader goes back to the
@@ -200,13 +202,13 @@ export function RouteDetailPage() {
     return <Navigate to={paths.team(teamSlug!)} replace />
   }
 
-  if (routeLoading || error || !route || !team) {
+  if (routeRead.isLoading || routeRead.isError || !route || !team) {
     return (
       <Box maw={1280} mx="auto" px="md" py="xl">
         <QueryStateBoundary
           replacesPage
-          isLoading={routeLoading || (!!error && teamQuery.isLoading)}
-          isError={!!error}
+          isLoading={routeRead.isLoading || (!!error && teamQuery.isLoading)}
+          isError={routeRead.isError}
           error={error}
           isNotFound={!route || !team}
           onRetry={() => void refetch()}

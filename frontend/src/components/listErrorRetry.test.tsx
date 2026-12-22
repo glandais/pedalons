@@ -68,6 +68,7 @@ const query = (over: Record<string, unknown> = {}) => ({
   data: undefined,
   isLoading: false,
   isPending: false,
+  isPaused: false,
   isFetching: false,
   isError: false,
   error: null,
@@ -139,6 +140,46 @@ describe('an error a list can retry (DL12)', () => {
     )
     expect(screen.queryByText(/n'a pas pu être chargée/)).toBeNull()
     expectRetry()
+  })
+})
+
+describe('a read held back offline is not an empty list (WEB-395)', () => {
+  beforeEach(() => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    state.list = query({ isPending: true, isPaused: true })
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const feed = () =>
+    ({
+      membershipDefault: 'all',
+      filters: { page: 0, filter: 'all', scope: 'all', membership: 'all' },
+      setFilters: () => {},
+      publications: state.list,
+      totalPages: 0,
+    }) as never
+
+  it.each([
+    ['every route', () => <AllRoutesPage />],
+    ['the home feed', () => <HomeFeedSection feed={feed()} title="Fil" />],
+    [
+      'the people taking part',
+      () => (
+        <ParticipantList
+          {...participantProps}
+          search={undefined}
+          searchInput=""
+          onSearchInputChange={() => {}}
+        />
+      ),
+    ],
+  ])('%s', (_, element) => {
+    renderIt(element())
+    expect(screen.getByText('Pas de connexion')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect((state.list as { refetch: () => void }).refetch).toHaveBeenCalled()
   })
 })
 

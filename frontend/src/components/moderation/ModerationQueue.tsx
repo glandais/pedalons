@@ -39,6 +39,7 @@ interface ModerationQueueProps {
   onStatusChange: (status: ReportQueueStatus) => void
   data: ModerationQueueResponse | undefined
   isLoading: boolean
+  isError: boolean
   error: unknown
   onRetry: () => void
   /** Applies a decision to every open report of one target. Rejects when the API refuses it. */
@@ -257,6 +258,7 @@ export function ModerationQueue({
   onStatusChange,
   data,
   isLoading,
+  isError,
   error,
   onRetry,
   resolve,
@@ -312,7 +314,7 @@ export function ModerationQueue({
 
       <QueryStateBoundary
         isLoading={isLoading}
-        isError={!!error}
+        isError={isError}
         error={error}
         onRetry={onRetry}
         isEmpty={items.length === 0}

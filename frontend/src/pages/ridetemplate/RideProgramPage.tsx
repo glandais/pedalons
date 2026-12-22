@@ -39,6 +39,7 @@ import { teamAccess } from '@/lib/teamAccess'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { programmeChooseId, programmeRouteLinkSelector } from './rideProgram'
 import { useRideProgramData } from './rideProgramData'
+import { readState } from '@/lib/listQuery'
 
 /**
  * « Programme de sorties » (docs/LEDGER_*.md WEB-254, plan docs/plans/2026-12-15-programme-de-sorties.md):
@@ -87,13 +88,7 @@ export function RideProgramPage() {
     return <LoadingPage message={t('loading')} />
   }
   if (!team) {
-    return (
-      <TeamUnavailable
-        error={teamQuery.error}
-        isError={teamQuery.isError}
-        onRetry={() => void teamQuery.refetch()}
-      />
-    )
+    return <TeamUnavailable query={teamQuery} />
   }
 
   const templateList = templates.data?.templates ?? []
@@ -106,9 +101,7 @@ export function RideProgramPage() {
         <Text c="dimmed">{t('rideProgram.intro')}</Text>
 
         <QueryStateBoundary
-          isLoading={templates.isLoading}
-          isError={templates.isError}
-          error={templates.error}
+          {...readState(templates)}
           onRetry={() => void templates.refetch()}
           skeleton={
             <Center py="xl">
@@ -149,9 +142,7 @@ export function RideProgramPage() {
               </Group>
 
               <QueryStateBoundary
-                isLoading={rides.isLoading}
-                isError={rides.isError}
-                error={rides.error}
+                {...readState(rides)}
                 onRetry={() => void rides.refetch()}
                 isRefreshing={rides.isPlaceholderData}
                 skeleton={

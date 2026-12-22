@@ -198,7 +198,9 @@ just pays one harmless extra render with the same value. `useComputedColorScheme
 - **Express 5 catch-all**: `app.use('*', …)` throws (`path-to-regexp` v8). Use a named
   wildcard (`'*splat'` / `'/{*splat}'`).
 - **404s**: the `'*'` catch-all *matches*, so the static handler reports 200 for unknown
-  URLs. `entry-server` maps a leaf match of `path: '*'` to `statusCode: 404`.
+  URLs. `entry-server` maps a leaf match of `path: '*'` to `statusCode: 404`. A GPX preview the
+  API answers 404 for is a 404 too (`config/ssrPreviewStatus.ts`), never a refusal, a failure or
+  an unknown session.
 - **Server `QueryClient` `gcTime` must not be 0** (TanStack-documented dehydration
   footgun) — we use 2000 ms (`lib/queryClient.ts`).
 - **Prefetch params must byte-match the page hook's query key**, or the dehydrated entry is dead

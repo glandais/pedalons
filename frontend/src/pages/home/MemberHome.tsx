@@ -19,6 +19,7 @@ import { paths } from '../../config/paths'
 import { useAuth } from '../../hooks/useAuth'
 import { useEffectiveTimezone } from '../../utils/dateFormat'
 import { useHomeFeedData, useMemberHomeData } from './homeFeedData'
+import { readState } from '@/lib/listQuery'
 
 const NEXT_RIDE_HEADING_ID = 'home-next-ride-title'
 
@@ -43,6 +44,10 @@ export function MemberHome() {
 
   // Registered rides only: the participations window also holds trips and watched rides.
   const participations = feed.participations
+  // A read held back offline is a failure, not « nothing booked » (docs/LEDGER_*.md WEB-395).
+  const nextRideRead = readState(participations)
+  const weekRead = readState(week)
+  const teamsRead = readState(teams)
   const nextRide = participations.data?.publications?.find(
     (p): p is RideDto => p.type === 'RIDE' && (p as RideDto).registered
   )
@@ -94,7 +99,7 @@ export function MemberHome() {
               <Box component="section" aria-labelledby={NEXT_RIDE_HEADING_ID}>
                 {nextRide ? (
                   <NextRideCard ride={nextRide} headingId={NEXT_RIDE_HEADING_ID} />
-                ) : participations.isLoading ? (
+                ) : nextRideRead.isLoading ? (
                   <Paper withBorder radius="md" p="md">
                     <Stack>
                       {nextRideHeading}
@@ -103,7 +108,7 @@ export function MemberHome() {
                       <Skeleton h={36} w="60%" />
                     </Stack>
                   </Paper>
-                ) : participations.isError ? (
+                ) : nextRideRead.isError ? (
                   <Paper withBorder radius="md" p="md">
                     <Stack gap="xs">
                       {nextRideHeading}
@@ -139,8 +144,8 @@ export function MemberHome() {
                 <WeekAgenda
                   nowIso={feed.nowIso}
                   events={week.data?.events}
-                  isLoading={week.isLoading}
-                  isError={week.isError}
+                  isLoading={weekRead.isLoading}
+                  isError={weekRead.isError}
                   nextRide={
                     nextRide ? { teamSlug: nextRide.team.slug, slug: nextRide.slug } : undefined
                   }
@@ -149,8 +154,8 @@ export function MemberHome() {
                   <MyTeamsCard
                     teams={teams.data?.teams}
                     total={teams.data?.total}
-                    isLoading={teams.isLoading}
-                    isError={teams.isError}
+                    isLoading={teamsRead.isLoading}
+                    isError={teamsRead.isError}
                   />
                 )}
               </Stack>

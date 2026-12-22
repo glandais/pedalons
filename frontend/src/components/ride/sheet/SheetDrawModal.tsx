@@ -9,6 +9,8 @@ import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
 import { plannerPayload, type PlannerTrackPayload } from '@/lib/plannerSubmit'
 import { ConfirmDialog } from '../../common/ConfirmDialog'
 import { RoutePlannerField, type RoutePlannerHandle } from '../../planner/RoutePlannerField'
+import { isUnreadOffline, LIST_REQUEST, readState } from '@/lib/listQuery'
+import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 
 interface SheetDrawModalProps {
   opened: boolean
@@ -185,7 +187,7 @@ function SeededPlanner({
   routeSlug: string
   children: (seed: Partial<ComponentProps<typeof RoutePlannerField>>) => ReactNode
 }) {
-  const route = useGetRoute(teamSlug, routeSlug)
+  const route = useGetRoute(teamSlug, routeSlug, { request: LIST_REQUEST })
   const plannerState = useGetRoutePlannerState(teamSlug, routeSlug, {
     query: {
       enabled: !!route.data?.permissions.canEdit && route.data.tracks.length === 1,
@@ -197,12 +199,39 @@ function SeededPlanner({
     },
     request: { skipErrorToast: true },
   })
-  if (route.isLoading || plannerState.isLoading) {
-    return (
-      <Center py="xl">
-        <Loader />
-      </Center>
-    )
+  // Once open, the planner stays: a later read must not take the drawing away
+  const key = `${teamSlug}/${routeSlug}`
+  const opened = useRef<string | null>(null)
+  if (opened.current !== key) {
+    const routeRead = readState(route)
+    if (routeRead.isLoading || plannerState.isLoading) {
+      return (
+        <Center py="xl">
+          <Loader />
+        </Center>
+      )
+    }
+    // Without the route, or for want of a network without its saved state, the planner would open
+    // empty or without that state, and say nothing (docs/LEDGER_*.md WEB-397).
+    const missing =
+      routeRead.isError && !route.data
+        ? route
+        : isUnreadOffline(plannerState)
+          ? plannerState
+          : undefined
+    if (missing) {
+      return (
+        <QueryStateBoundary
+          isLoading={false}
+          isError
+          error={missing.error}
+          onRetry={() => void missing.refetch()}
+        >
+          {null}
+        </QueryStateBoundary>
+      )
+    }
+    opened.current = key
   }
   const data = route.data
   return children({

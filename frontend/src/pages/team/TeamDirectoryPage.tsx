@@ -26,6 +26,7 @@ import { TeamUnavailable } from '../../components/team/TeamUnavailable'
 import { TeamMemberList, TeamMemberListSkeleton } from '../../components/team/TeamMemberList'
 import { useTeamMembersData } from './teamMembersData'
 import { teamAccess } from '@/lib/teamAccess'
+import { readState } from '@/lib/listQuery'
 
 /**
  * The member directory as the members read it (docs/LEDGER_*.md WEB-1) — the admin screen
@@ -61,13 +62,7 @@ export function TeamDirectoryPage() {
   }
 
   if (!team) {
-    return (
-      <TeamUnavailable
-        error={teamQuery.error}
-        isError={teamQuery.isError}
-        onRetry={() => void teamQuery.refetch()}
-      />
-    )
+    return <TeamUnavailable query={teamQuery} />
   }
 
   // Roles come back only to an admin, or to everyone once the directory is open: filtering on a
@@ -150,9 +145,7 @@ export function TeamDirectoryPage() {
               <ResultCount total={members.data?.total} resource="members" />
 
               <QueryStateBoundary
-                isLoading={members.isLoading}
-                isError={members.isError}
-                error={members.error}
+                {...readState(members)}
                 onRetry={() => members.refetch()}
                 isRefreshing={members.isPlaceholderData}
                 isEmpty={list.length === 0}

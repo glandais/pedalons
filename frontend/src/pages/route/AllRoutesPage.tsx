@@ -10,6 +10,7 @@ import { RouteListContent } from '../../components/route/RouteListContent'
 import { ResultCount } from '@/components/common/ResultCount'
 import { RouteDeadEnd } from '@/components/route/RouteDeadEnd'
 import { RouteViewSwitch } from '@/components/route/RouteViewSwitch'
+import { readState } from '@/lib/listQuery'
 
 export function AllRoutesPage() {
   const { t } = useTranslation()
@@ -29,7 +30,7 @@ export function AllRoutesPage() {
     totalPages,
   } = useAllRouteListData()
 
-  const { data: routesData, isLoading, isError, error, refetch, isPlaceholderData } = routes
+  const { data: routesData, refetch, isPlaceholderData } = routes
 
   return (
     <Stack my="lg">
@@ -77,10 +78,8 @@ export function AllRoutesPage() {
             />
           }
           routes={routesData?.routes}
-          isLoading={isLoading}
+          {...readState(routes)}
           isRefreshing={isPlaceholderData}
-          isError={isError}
-          error={error}
           onRetry={() => void refetch()}
           showTeam={!isSingleTeam()}
           hasFiltersOrSearch={hasFiltersOrSearch}

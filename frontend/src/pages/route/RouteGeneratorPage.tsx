@@ -43,13 +43,7 @@ export function RouteGeneratorPage() {
   if (isLoading) return <LoadingPage message={t('routeGenerator.title')} />
 
   if (!team) {
-    return (
-      <TeamUnavailable
-        error={teamQuery.error}
-        isError={teamQuery.isError}
-        onRetry={() => void teamQuery.refetch()}
-      />
-    )
+    return <TeamUnavailable query={teamQuery} />
   }
   if (!team.enableRoutes) return <Navigate to={paths.team(team.slug)} replace />
   if (!teamAccess(team, isPlatformAdmin).isOrganizer) {

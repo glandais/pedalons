@@ -61,6 +61,8 @@ import { AD_TYPE_COLORS, STATUS_COLORS } from '@/lib/badgeColors.generated'
 import { TagList } from '@/components/tag'
 import { DeletedBadge } from '@/components/card/common'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
+import { readState } from '@/lib/listQuery'
+import { TeamUnavailable } from '@/components/team/TeamUnavailable'
 
 export function AdDetailPage() {
   const { t, i18n } = useTranslation()
@@ -82,7 +84,8 @@ export function AdDetailPage() {
 
   const { team: teamQuery, ad: adQuery } = useAdDetailData(teamSlug, adSlug)
   const { data: team, isLoading: isLoadingTeam } = teamQuery
-  const { data: ad, isLoading: isLoadingAd, error, refetch } = adQuery
+  const { data: ad, error, refetch } = adQuery
+  const adRead = readState(adQuery)
 
   useCanonicalPath(team && ad ? paths.ad(team.slug, ad.slug) : undefined)
 
@@ -95,7 +98,7 @@ export function AdDetailPage() {
   const purgeMutation = usePurgeAd()
 
   if (!isLoadingTeam && !team) {
-    return <Navigate to={paths.teams()} replace />
+    return <TeamUnavailable query={teamQuery} />
   }
 
   const leavesTo = team && adDetailLeavesTo(team, isPlatformAdmin)
@@ -103,13 +106,13 @@ export function AdDetailPage() {
     return <Navigate to={leavesTo} replace />
   }
 
-  if (isLoadingTeam || isLoadingAd || error || !ad) {
+  if (isLoadingTeam || adRead.isLoading || adRead.isError || !ad) {
     return (
       <Container size="xl" py="xl">
         <QueryStateBoundary
           replacesPage
-          isLoading={isLoadingTeam || isLoadingAd}
-          isError={!!error}
+          isLoading={isLoadingTeam || adRead.isLoading}
+          isError={adRead.isError}
           error={error}
           isNotFound={!ad}
           onRetry={() => void refetch()}

@@ -33,6 +33,7 @@ import type { TeamDetailDto } from '@/api/dto'
 import { teamAgendaLeavesTo, useTeamAgendaData } from './teamAgendaData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
+import { readState } from '@/lib/listQuery'
 
 /**
  * « Agenda » (`teamAgenda`, ledger `WEB-68`): the team's rides and trips, one list in two sections
@@ -58,7 +59,7 @@ export function TeamAgendaPage() {
   const { listTopRef, scrollToListTop } = useScrollToListTop()
 
   const { data: teamData, isLoading: isLoadingTeam } = team
-  const { data: publicationsData, isLoading: isLoadingPublications } = publications
+  const { data: publicationsData } = publications
   const tagTarget = agendaTypeToPublicationType[filters.filter]
   const tagLabels = useTagLabels(teamSlug ?? '', tagTarget, tagTarget ? filters.tags : undefined)
 
@@ -69,13 +70,7 @@ export function TeamAgendaPage() {
   }
 
   if (!teamData) {
-    return (
-      <TeamUnavailable
-        error={team.error}
-        isError={team.isError}
-        onRetry={() => void team.refetch()}
-      />
-    )
+    return <TeamUnavailable query={team} />
   }
 
   const leavesTo = teamAgendaLeavesTo(teamData)
@@ -245,9 +240,7 @@ export function TeamAgendaPage() {
         </Stack>
 
         <QueryStateBoundary
-          isLoading={isLoadingPublications}
-          isError={publications.isError}
-          error={publications.error}
+          {...readState(publications)}
           onRetry={() => void publications.refetch()}
           isRefreshing={publications.isPlaceholderData}
           skeleton={

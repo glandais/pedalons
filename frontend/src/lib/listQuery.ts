@@ -1,6 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { AxiosRequestConfig } from 'axios'
+import { isNetworkError } from './apiError'
 
 /**
  * How every list page of the site reads its list (docs/LEDGER_*.md WEB-175, RL11) — in its hook,
@@ -35,4 +36,18 @@ export function readState(
     isError: query.isError || (query.isPending && query.isPaused),
     error: query.error,
   }
+}
+
+/**
+ * Nothing was read, for want of a network: held back by React Query, or failed without an answer
+ * from the server. For what must not open over a missing read, as an editor over its saved state
+ * (docs/LEDGER_*.md WEB-397). A server failure is not one; a disabled query is not either.
+ */
+export function isUnreadOffline(
+  query: Pick<UseQueryResult, 'data' | 'isPending' | 'isPaused' | 'isError' | 'error'>
+): boolean {
+  return (
+    query.data === undefined &&
+    ((query.isPending && query.isPaused) || (query.isError && isNetworkError(query.error)))
+  )
 }

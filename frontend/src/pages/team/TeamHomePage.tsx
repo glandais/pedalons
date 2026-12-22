@@ -20,13 +20,7 @@ export function TeamHomePage() {
   }
 
   if (!team.data) {
-    return (
-      <TeamUnavailable
-        error={team.error}
-        isError={team.isError}
-        onRetry={() => void team.refetch()}
-      />
-    )
+    return <TeamUnavailable query={team} />
   }
 
   return <TeamDashboardPage team={team.data} />

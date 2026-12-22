@@ -3,13 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import { Alert, Center, Loader, Modal } from '@mantine/core'
-import type { RouteRequest, TeamDetailDto } from '@/api/dto'
+import type { PlannerStateResponse, RouteDetailDto, RouteRequest, TeamDetailDto } from '@/api/dto'
 import { SurfaceType } from '@/api/dto'
 import { useUpdateRoute } from '@/api/endpoints/routes/routes'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
 import { suggestSurfaceType } from '@/lib/trackSurface'
 import { useEditRouteFormData } from '@/pages/route/routeFormData'
+import { isUnreadOffline } from '@/lib/listQuery'
+import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 import type { GeneratedHandoff } from '@/lib/routeGenerator'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 import { useRouteUsagesRefusal } from '@/components/visibility/useVisibilityAlignment'
@@ -109,16 +111,49 @@ function EditRouteForm({
   const updateRoute = useUpdateRoute()
   // A route used by a ride or a trip seen outside the team cannot go « Équipe » (decision D6)
   const usagesRefusal = useRouteUsagesRefusal(team.slug)
-  const route = routeQuery.data
+  // The route the editor opened on: a later read does not take it away, nor the drawing with it.
+  const opened = useRef<{
+    route: RouteDetailDto
+    plannerState?: PlannerStateResponse
+    stateUnread: boolean
+  } | null>(null)
+  const loading = routeQuery.isLoading || plannerState.isLoading
+  // For want of a network, nothing opens over a missing read: not « introuvable », nor an editor
+  // without the saved state, which a redrawn track would replace (docs/LEDGER_*.md WEB-397).
+  const unread = isUnreadOffline(routeQuery) || isUnreadOffline(plannerState)
+  const ready = !loading && !unread
+  if (ready && routeQuery.data && opened.current?.route.id !== routeQuery.data.id) {
+    opened.current = {
+      route: routeQuery.data,
+      plannerState: plannerState.data,
+      stateUnread: plannerState.isError,
+    }
+  }
 
   // The planner takes its initial state once, on mounting: the editor waits for the saved state
-  if (routeQuery.isLoading || plannerState.isLoading) {
+  if (loading && !opened.current) {
     return (
       <Center py="xl">
         <Loader />
       </Center>
     )
   }
+  if (unread && !opened.current) {
+    const missing = isUnreadOffline(routeQuery) ? routeQuery : plannerState
+    return (
+      <QueryStateBoundary
+        isLoading={false}
+        isError
+        error={missing.error}
+        onRetry={() => void missing.refetch()}
+      >
+        {null}
+      </QueryStateBoundary>
+    )
+  }
+
+  const route = ready ? routeQuery.data : opened.current?.route
+  const shownPlannerState = ready ? plannerState.data : opened.current?.plannerState
   if (!route || !route.permissions.canEdit) {
     return (
       <Alert color="red" variant="light">
@@ -150,7 +185,7 @@ function EditRouteForm({
 
   return (
     <>
-      {plannerState.isError && (
+      {opened.current?.stateUnread && (
         <Alert color="yellow" variant="light" mb="md">
           {t('planner.state.readFailed')}
         </Alert>
@@ -169,7 +204,7 @@ function EditRouteForm({
         }}
         initialTrack={initialTrack}
         initialAscend={route.elevationGain}
-        initialPlannerState={plannerState.data?.state}
+        initialPlannerState={shownPlannerState?.state}
         initialWaypoints={route.waypoints}
         initialDistance={route.distance}
         initialGenerated={initialGenerated}

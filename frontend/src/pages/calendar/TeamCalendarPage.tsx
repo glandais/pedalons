@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Group, Stack, Title } from '@mantine/core'
 import { LoadingPage } from '@/components/common/LoadingSpinner'
 import { getGetTeamEventsQueryKey, getTeamEvents } from '@/api/endpoints/calendar/calendar'
-import { LIST_REQUEST } from '@/lib/listQuery'
+import { LIST_REQUEST, readState } from '@/lib/listQuery'
 import { ListViewSwitch, type ListView } from '@/components/common/ListViewSwitch'
 import { CalendarView } from '@/components/calendar/CalendarView'
 import { IcsFeedSettings } from '@/components/calendar/IcsFeedSettings'
@@ -48,13 +48,7 @@ export function TeamCalendarPage(): React.ReactElement {
   }
 
   if (!teamData) {
-    return (
-      <TeamUnavailable
-        error={team.error}
-        isError={team.isError}
-        onRetry={() => void team.refetch()}
-      />
-    )
+    return <TeamUnavailable query={team} />
   }
 
   const leavesTo = teamCalendarLeavesTo(teamData, isPlatformAdmin)
@@ -95,14 +89,13 @@ export function TeamCalendarPage(): React.ReactElement {
         </Group>
 
         <QueryStateBoundary
+          {...readState(events)}
           isLoading={false}
-          isError={events.isError}
-          error={events.error}
           onRetry={() => void events.refetch()}
         >
           <CalendarView
             events={shown}
-            isLoading={events.isLoading}
+            isLoading={readState(events).isLoading}
             isRefreshing={events.isPlaceholderData}
             onDateRangeChange={handleDateRangeChange}
             monthEmpty={{

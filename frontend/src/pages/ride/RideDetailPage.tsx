@@ -92,6 +92,7 @@ import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateMod
 import { PublicationHeader } from '@/components/publication/PublicationHeader'
 import { rideFacts } from '@/components/publication/publicationFacts'
 import { usePublicationStatusActions } from '@/components/publication/usePublicationStatusActions'
+import { readState } from '@/lib/listQuery'
 
 /** The map fills the visible height beside the column on md+ (`.detail-map--fill`, WEB-134); its
  *  skeleton takes the same height so nothing shifts when the map bundle arrives. */
@@ -116,12 +117,14 @@ export function RideDetailPage() {
   // the reader goes back to the team (WEB-332).
   const {
     team: teamQuery,
-    ride: { data: ride, isLoading: isLoadingRide, error, refetch },
+    ride: rideQuery,
     weather,
     routesBySlug: groupRoutesBySlug,
     soloGroup: solo,
     soloLeg,
   } = useRideDetailData(teamSlug, rideSlug)
+  const { data: ride, error, refetch } = rideQuery
+  const rideRead = readState(rideQuery)
 
   const statusActions = usePublicationStatusActions(
     teamSlug!,
@@ -231,13 +234,13 @@ export function RideDetailPage() {
     return <Navigate to={paths.team(teamSlug!)} replace />
   }
 
-  if (isLoadingRide || error || !ride || !team) {
+  if (rideRead.isLoading || rideRead.isError || !ride || !team) {
     return (
       <Container size="xl" py="xl">
         <QueryStateBoundary
           replacesPage
-          isLoading={isLoadingRide || (!!error && teamQuery.isLoading)}
-          isError={!!error}
+          isLoading={rideRead.isLoading || (!!error && teamQuery.isLoading)}
+          isError={rideRead.isError}
           error={error}
           isNotFound={!ride || !team}
           onRetry={() => void refetch()}

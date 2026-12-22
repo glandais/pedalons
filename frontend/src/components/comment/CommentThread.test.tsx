@@ -162,6 +162,25 @@ describe('a thread that could not be read (WEB-390)', () => {
   })
 })
 
+describe('« Afficher plus » offline (WEB-396)', () => {
+  it('says « Pas de connexion » beside the button, and the page comes with the network', async () => {
+    server = Array.from({ length: 21 }, (_, i) => comment(i + 1))
+    renderThread()
+    await screen.findByText('Message 20')
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    act(() => onlineManager.setOnline(false))
+    click('Afficher plus de commentaires')
+    expect(await screen.findByText('Pas de connexion')).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe('Pas de connexion')
+    expect(screen.getByText('Message 1')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Afficher plus de commentaires' })).toBeTruthy()
+    vi.restoreAllMocks()
+    act(() => onlineManager.setOnline(true))
+    expect(await screen.findByText('Message 21')).toBeTruthy()
+    expect(screen.queryByText('Pas de connexion')).toBeNull()
+  })
+})
+
 /** The thread's comments, in the order of the screen. */
 const shown = () => screen.queryAllByText(/^(Message \d+|Nouveau.*)$/).map((n) => n.textContent)
 

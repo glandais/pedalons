@@ -15,6 +15,7 @@ import { useNotificationActions } from '@/hooks/useNotifications'
 import { useScrollToListTop } from '@/hooks/useScrollToListTop'
 import { isNotificationFiltered } from '@/hooks/filters/notificationFilters'
 import { useNotificationListData } from './notificationListData'
+import { readState } from '@/lib/listQuery'
 
 /** The inbox in full: every notification, paginated, with an "unread only" filter. */
 export function NotificationListPage() {
@@ -23,7 +24,7 @@ export function NotificationListPage() {
   const { markRead, markAllRead, isMarkingAllRead } = useNotificationActions()
   const { listTopRef, scrollToListTop } = useScrollToListTop()
 
-  const { data, isLoading, isError, error, refetch, isPlaceholderData } = notifications
+  const { data, refetch, isPlaceholderData } = notifications
   const items = data?.items ?? []
   const unreadCount = data?.unreadCount ?? 0
 
@@ -75,9 +76,7 @@ export function NotificationListPage() {
       <div ref={listTopRef} />
 
       <QueryStateBoundary
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
+        {...readState(notifications)}
         onRetry={() => void refetch()}
         isRefreshing={isPlaceholderData}
         isEmpty={items.length === 0}

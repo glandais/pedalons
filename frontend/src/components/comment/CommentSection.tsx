@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, Paper, Title, Stack, Center, Loader } from '@mantine/core'
+import { Box, Button, Paper, Title, Stack, Center, Loader, Text } from '@mantine/core'
 import { useReducedMotion } from '@mantine/hooks'
 import { IconMessageCircle } from '@tabler/icons-react'
 import { EmptyState } from '../common/EmptyState'
@@ -176,6 +176,18 @@ function CommentThread({
                 >
                   {t('comments.loadMore')}
                 </Button>
+              )}
+              {/* Offline, the next page is held back and the button seems dead: say why
+                  (docs/LEDGER_*.md WEB-396). The status region stays mounted, or it is not read
+                  out. */}
+              {hasNextPage && (
+                <div role="status">
+                  {thread.isPaused && (
+                    <Text size="sm" c="dimmed">
+                      {t('query.offline.title')}
+                    </Text>
+                  )}
+                </div>
               )}
             </QueryStateBoundary>
           </>

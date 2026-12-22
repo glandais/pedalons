@@ -34,6 +34,7 @@ import { paths } from '@/config/paths'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { STATUS_COLORS } from '@/lib/badgeColors.generated'
 import { TagList } from '@/components/tag'
+import { readState } from '@/lib/listQuery'
 
 export function PostDetailPage() {
   const { t } = useTranslation()
@@ -47,7 +48,8 @@ export function PostDetailPage() {
   const [showPurgeConfirm, setShowPurgeConfirm] = useState(false)
 
   const { post: postQuery } = usePostDetailData(teamSlug, postSlug)
-  const { data: post, isLoading: isLoadingPost, error, refetch } = postQuery
+  const { data: post, error, refetch } = postQuery
+  const postRead = readState(postQuery)
   // The post's embedded team: no `GET team`, closed to a reader by link (docs/LEDGER_*.md WEB-166).
   const team = post?.team
 
@@ -58,13 +60,13 @@ export function PostDetailPage() {
 
   useCanonicalPath(team && post ? paths.post(team.slug, post.slug) : undefined)
 
-  if (isLoadingPost || error || !post || !team) {
+  if (postRead.isLoading || postRead.isError || !post || !team) {
     return (
       <Container size="lg" py="xl">
         <QueryStateBoundary
           replacesPage
-          isLoading={isLoadingPost}
-          isError={!!error}
+          isLoading={postRead.isLoading}
+          isError={postRead.isError}
           error={error}
           isNotFound={!post || !team}
           onRetry={() => void refetch()}

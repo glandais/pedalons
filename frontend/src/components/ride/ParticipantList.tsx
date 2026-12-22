@@ -16,7 +16,7 @@ import { SearchInput } from '../common/SearchInput'
 import { QueryStateBoundary } from '../common/QueryStateBoundary'
 import { FilteredEmptyState } from '../common/FilteredEmptyState'
 import { searchFilter } from '../common/filteredEmpty'
-import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { LIST_QUERY, LIST_REQUEST, readState } from '@/lib/listQuery'
 
 /** Whose participants: a ride (optionally one of its groups) or a trip. */
 export type ParticipantSource = (
@@ -81,8 +81,8 @@ export function ParticipantList({
     params,
     { query: { ...LIST_QUERY, enabled: enabled && source.kind === 'trip' }, request: LIST_REQUEST }
   )
-  const { data, isPending, isError, error, refetch, isPlaceholderData } =
-    source.kind === 'ride' ? ride : trip
+  const query = source.kind === 'ride' ? ride : trip
+  const { data, refetch, isPlaceholderData } = query
 
   const participants = data?.participants ?? []
   const total = data?.total ?? count
@@ -100,9 +100,7 @@ export function ParticipantList({
         />
       )}
       <QueryStateBoundary
-        isLoading={isPending}
-        isError={isError}
-        error={error}
+        {...readState(query)}
         onRetry={() => void refetch()}
         isRefreshing={isPlaceholderData}
         skeleton={

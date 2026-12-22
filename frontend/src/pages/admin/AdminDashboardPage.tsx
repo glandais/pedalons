@@ -8,6 +8,7 @@ import { paths } from '@/config/paths'
 import { useGetActivation, useGetStats } from '@/api/endpoints/admin-domains/admin-domains'
 import { ActivationTable } from '@/components/admin/ActivationTable'
 import { ACTIVATION_PARAMS } from './adminDashboardData'
+import { readState } from '@/lib/listQuery'
 
 interface StatCardProps {
   title: string
@@ -88,8 +89,8 @@ export function AdminDashboardPage() {
 
         <ActivationTable
           weeks={activation.data?.weeks}
-          isLoading={activation.isLoading}
-          isError={activation.isError}
+          isLoading={readState(activation).isLoading}
+          isError={readState(activation).isError}
         />
       </Stack>
     </AdminLayout>

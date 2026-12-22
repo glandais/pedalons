@@ -51,7 +51,7 @@ import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { useMediaMatch } from '@/hooks/useResponsive'
 import { apiErrorCode } from '@/lib/apiError'
 import type { TranslationKey } from '@/lib/i18nUtils'
-import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { LIST_QUERY, LIST_REQUEST, readState } from '@/lib/listQuery'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
 import { geoPointOf } from '@/lib/rideRouteGap'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
@@ -269,9 +269,8 @@ export function ProgrammeRoutePanel({ team, target, onClose, onChosen }: Program
         data-testid="programme-route-panel"
       >
         <QueryStateBoundary
-          isLoading={ride.isLoading}
-          isError={ride.isError && !ride.data}
-          error={ride.error}
+          {...readState(ride)}
+          isError={readState(ride).isError && !ride.data}
           onRetry={() => void ride.refetch()}
           skeleton={
             <Center py="xl">
@@ -502,9 +501,7 @@ function RouteChoice({
             {start ? t('rides.sheet.panel.nearStart') : t('rides.sheet.panel.noStart')}
           </Text>
           <QueryStateBoundary
-            isLoading={list.isLoading}
-            isError={list.isError}
-            error={list.error}
+            {...readState(list)}
             onRetry={() => void list.refetch()}
             isRefreshing={list.isPlaceholderData}
             skeleton={<Loader size="sm" />}
