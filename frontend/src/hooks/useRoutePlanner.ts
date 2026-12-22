@@ -548,13 +548,9 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
     setIsLoading(false)
   }, [])
 
-  useEffect(
-    () => () => {
-      inFlightRef.current?.abort()
-      inFlightRef.current = null
-    },
-    []
-  )
+  // `isLoading` goes down with it: under StrictMode (dev) the state outlives the simulated unmount,
+  // and nothing else would reset it (docs/LEDGER_*.md WEB-233).
+  useEffect(() => cancelInFlight, [cancelInFlight])
 
   const setRouterProfile = useCallback(
     (profile: RouterProfile) => {
