@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **134 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **133 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+72 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (61) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (60) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -99,7 +99,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P2** [`WEB-385`](ledger/WEB/WEB-385.md) Planificateur : un point de parcours posé à l'aller saute sur le retour quand on prolonge le tracé par la même route (S) · *recette*
 - [ ] **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul) (L) · *recette*
 - [ ] **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons (L) · *recette*
-- [ ] **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement (S) · *recette*
 
 ### Refontes d'interface : ce que la recette du 16 novembre 2026 n'a pas vu
 
@@ -346,7 +345,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
 - **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
-- **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
 - **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion »
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
@@ -436,7 +434,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
-- **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…

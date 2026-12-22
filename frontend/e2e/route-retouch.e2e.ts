@@ -319,6 +319,9 @@ test("« Ouvrir dans l'éditeur » loads the proposal in a new route named « (r
   const main = page.getByRole('main')
   await expect(main.getByLabel(/^Nom/)).toHaveValue(/\(retouché\)$/)
   await expect(main.locator('canvas.maplibregl-canvas').first()).toBeVisible()
+  // The track is in the editor, not still loading (docs/LEDGER_*.md WEB-233)
+  await expect(main.getByText(/^Tracé de \d+ points$/)).toBeVisible()
+  await expect(main.getByText("Calcul de l'itinéraire...")).toBeHidden()
   expect(routerRequests).toHaveLength(0)
 })
 

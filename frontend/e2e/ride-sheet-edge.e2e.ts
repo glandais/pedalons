@@ -251,10 +251,7 @@ test.describe('the sheet is not remounted when the draft gets its address (WEB-2
     await expect(page.getByTestId('sheet-block-0')).toContainText(route.name)
     await expect(page.getByTestId('sheet-add-group')).toHaveAttribute('data-mounted', 'once')
     await expect
-      // The save answers once the ride's two thumbnails are drawn: 7 s on a slow stack.
-      .poll(async () => (await readRide(organizer, team.slug, slug)).groups[0].routeSlug, {
-        timeout: 30_000,
-      })
+      .poll(async () => (await readRide(organizer, team.slug, slug)).groups[0].routeSlug)
       .toBe(route.slug)
   })
 })

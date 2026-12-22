@@ -3008,8 +3008,7 @@ test.describe('planner state saved and read back (C4a)', () => {
     )
     await page.getByRole('main').getByRole('button', { name: 'Enregistrer' }).click()
     expect(await saved).toBeTruthy()
-    // Each route saved waits for its thumbnails (docs/LEDGER_*.md OPS-78)
-    await expect(page).toHaveURL(routePath(team.slug, route.slug), { timeout: 20_000 })
+    await expect(page).toHaveURL(routePath(team.slug, route.slug))
 
     routerRequests.length = 0
     await page.goto(`${routePath(team.slug, route.slug)}/modifier`)

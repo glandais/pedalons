@@ -44,3 +44,4 @@ MCP Inspector 2.13.0, 2026-12-20 : sans réglage, il s'arrête sur « Incompatib
 
 Production, 2026-12-22 (lecture seule) : trois sessions de clients réels (Claude Code et Claude), toutes avec leurs scopes ; le connecteur de
 Claude lit `get_my_profile` et `list_my_notifications`. La montée de scope reste à voir.
+Même jour, sans jeton : les métadonnées de ressource nomment les cinq scopes, et `POST /mcp` répond 401 avec le `WWW-Authenticate` attendu.

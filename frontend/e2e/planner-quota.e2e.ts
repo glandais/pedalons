@@ -42,16 +42,6 @@ const DRAWN: GeoPoint[] = [
   { lng: 6.1354, lat: 45.9012 },
 ]
 
-/**
- * The saves that only fill a quota: some four kilometres, because every save waits for its two
- * thumbnails and a short track, drawn at a close zoom, takes the renderer several seconds
- * (docs/LEDGER_*.md OPS-78).
- */
-const FILLER: GeoPoint[] = [
-  { lng: 6.1294, lat: 45.8992 },
-  { lng: 6.1794, lat: 45.9152 },
-]
-
 const routeNewPath = (teamSlug: string) => `/equipes/${teamSlug}/parcours/nouveau`
 
 /** One save of a drawn team route (POST /api/teams/{slug}/routes with points, no file). */
@@ -85,7 +75,7 @@ const saveDrawnRoute = (
 
 /** `count` saves, one after the other: each is counted under the team's lock. */
 async function fillTeamQuota(by: AuthResponse, teamSlug: string, count: number) {
-  for (let i = 1; i <= count; i++) await saveDrawnRoute(by, teamSlug, `Tracé ${i}`, FILLER)
+  for (let i = 1; i <= count; i++) await saveDrawnRoute(by, teamSlug, `Tracé ${i}`, DRAWN)
 }
 
 test.describe('team quota', () => {

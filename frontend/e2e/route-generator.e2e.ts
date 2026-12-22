@@ -320,6 +320,9 @@ test("from the editor's opening panel, a candidate chosen in the dialog goes to 
   await expect(dialog).toHaveCount(0)
   await expect(main.locator('canvas.maplibregl-canvas').first()).toBeVisible()
   await expect(main.getByLabel(/^Nom/)).toHaveValue(/Parcours généré de/)
+  // The track is in the editor, not still loading (docs/LEDGER_*.md WEB-233)
+  await expect(main.getByText(/^Tracé de \d+ points$/)).toBeVisible()
+  await expect(main.getByText("Calcul de l'itinéraire...")).toBeHidden()
 })
 
 test('the exclusion box is saved and reread, and gone on a team without the planner', async ({

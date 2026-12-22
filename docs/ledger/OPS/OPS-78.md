@@ -18,18 +18,20 @@ conteneur static-map 1.0.0 des tests y prenait un cœur entier et 4 à 18 s par 
 
 Le dessin après la réponse est livré pour les sorties, les voyages et les parcours d'équipe. Ce qui reste est à lancer :
 
-- **e2e web dont les délais sont à reprendre**, relevés sans les modifier, faute de pouvoir les lancer :
-  - `ride-sheet-edge.e2e.ts:254` : 30 s et son commentaire « The save answers once the ride's two thumbnails are drawn »,
-    sans objet depuis le 2026-12-19 ;
-  - `planner-quota.e2e.ts:47` et `free-tier-limits.e2e.ts:61` : parcours de remplissage réduits à 4 km à cause du dessin ;
-  - `flow-routes.e2e.ts:816` (20 s) et `:975` (45 s), `gpx-planner.e2e.ts:3011` (20 s) : attente de l'enregistrement ;
-  - `help/find-route.help.ts:16` cherche les lignes par le texte de la vignette : la capture d'aide doit maintenant
-    attendre le dessin.
+- **Capture d'aide** : `help/find-route.help.ts` cherche les lignes par le texte de la vignette ; elle doit maintenant attendre le
+  dessin. À rejouer avec `scripts/help-captures.mjs`.
 - **Mesure en production** : l'enregistrement d'une sortie ou d'un parcours dont le tracé change ne doit plus attendre
   les deux rendus (6 à 7 s sur la pile e2e d'optiplex avant le lot des sorties), la vignette doit arriver par le signal
   `THUMBNAIL` sans recharger, et aucune demande ancienne ne doit rester (`thumbnail_requested_at` non nul).
 
+**Vu le 2026-12-22** : sur staging, l'enregistrement d'un parcours dessiné répond en 1,1 s, sans attendre la vignette. En production
+(lecture seule), aucune demande en attente. La durée d'un enregistrement en production reste à mesurer.
+
 ## Livré
+
+**Délais e2e repris (2026-12-23).** Les attentes de 20 à 45 s posées pour le dessin (`ride-sheet-edge`, `flow-routes`, `gpx-planner`) sont
+revenues au délai par défaut, et `planner-quota` et `free-tier-limits` remplissent de nouveau leur quota avec le tracé court. Les fichiers
+touchés passent entiers sur la pile d'optiplex, bureau et téléphone, à 3 workers.
 
 **Parcours d'équipe dessinés après la réponse (2026-12-22), contrat 22.6.0.** Dessin et import GPX, nouveau tracé,
 duplication, proposition et retouche du générateur, aperçu transformé en parcours, migration biketeam : tous passent par
