@@ -49,9 +49,13 @@ Future<void> loadGalleryFonts() async {
 
   final File menlo = File('/System/Library/Fonts/Menlo.ttc');
   if (menlo.existsSync()) {
-    await (FontLoader(
-      'Menlo',
-    )..addFont(Future<ByteData>.value(_bytes(menlo)))).load();
+    // La pile mono commence par `SFMono-Regular`, que les tests rendraient
+    // dans leur police carrée : Menlo est chargé sous les deux noms.
+    for (final String family in <String>['SFMono-Regular', 'Menlo']) {
+      await (FontLoader(
+        family,
+      )..addFont(Future<ByteData>.value(_bytes(menlo)))).load();
+    }
   }
 }
 

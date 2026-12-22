@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +22,7 @@ import '../../support/localization.dart';
 /// aux largeurs et tailles de texte courantes : l'invite de recherche à côté de
 /// « Créer » (ledger `MOB-200`), les confirmations et la visibilité des
 /// éditeurs (ledger `MOB-212`), les états du profil d'altitude (ledger
-/// `MOB-292`).
+/// `MOB-292`) et les graduations de son axe (ledger `MOB-300`).
 void main() {
   setUpAll(() async {
     await loadTestTranslations();
@@ -188,6 +190,66 @@ void main() {
     );
     expectWhole(tester, find.text('Rechercher un parcours…'));
     expect(find.text('Rechercher'), findsNothing);
+  });
+
+  group('les graduations du profil d\'altitude (MOB-300)', () {
+    // Menlo n'existe que sur un Mac ; ailleurs la police carrée des tests,
+    // plus large, retire des graduations plus tôt : seul le non-recouvrement
+    // s'y vérifie.
+    final bool realFont = File('/System/Library/Fonts/Menlo.ttc').existsSync();
+
+    for (final (double km, double width, double scale, int count)
+        in <(double, double, double, int)>[
+          for (final double km in <double>[46.3, 125])
+            for (final double width in <double>[288, 274]) ...[
+              (km, width, 1, 5),
+              (km, width, 1.3, 3),
+              (km, width, 2, 3),
+            ],
+          (125, 274, 3.1, 2),
+        ]) {
+      testWidgets('$km km, à $width px, texte × $scale', (
+        WidgetTester tester,
+      ) async {
+        await pump(
+          tester,
+          Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: width,
+              child: PdlElevationProfile(
+                samples: ElevationSamples.fromPoints(<ElevationPoint>[
+                  const ElevationPoint(distance: 0, elevation: 100, grade: 0),
+                  ElevationPoint(distance: km * 1000, elevation: 200, grade: 1),
+                ]),
+                axisLabel: (double meters, {required bool isLast}) =>
+                    '${(meters / 1000).toStringAsFixed(1).replaceAll('.', ',')}'
+                    '${isLast ? ' km' : ''}',
+                tipLabel: (ElevationReading r) => '',
+              ),
+            ),
+          ),
+          width: 320,
+          scale: scale,
+        );
+        final Finder ticks = find.descendant(
+          of: find.byType(PdlElevationProfile),
+          matching: find.byType(Text),
+        );
+        final List<Rect> rects = <Rect>[
+          for (int i = 0; i < ticks.evaluate().length; i++)
+            tester.getRect(ticks.at(i)),
+        ]..sort((Rect a, Rect b) => a.left.compareTo(b.left));
+        if (realFont) expect(rects, hasLength(count));
+        // Les extrémités restent toujours, la dernière avec l'unité.
+        expect(find.text('0,0'), findsOneWidget);
+        expect(find.textContaining(' km'), findsOneWidget);
+        if (rects.length == 2) return;
+        for (int i = 1; i < rects.length; i++) {
+          expect(rects[i].left - rects[i - 1].right, greaterThanOrEqualTo(3.9));
+        }
+      });
+    }
   });
 
   for (final String language in <String>['fr', 'en']) {

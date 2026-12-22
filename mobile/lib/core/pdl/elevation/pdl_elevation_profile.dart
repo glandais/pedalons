@@ -8,6 +8,7 @@ import '../../theme/pdl_tokens.dart';
 import '../../theme/pdl_typography.dart';
 import '../pdl_button.dart';
 import '../pdl_skeleton.dart';
+import '../pdl_text_width.dart';
 import 'elevation_area_painter.dart';
 import 'elevation_band_painter.dart';
 import 'elevation_cursor_painter.dart';
@@ -427,11 +428,19 @@ class _PdlElevationProfileState extends State<PdlElevationProfile> {
               width: double.infinity,
               child: LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints box) {
+                  final List<String> labels = <String>[
+                    for (int i = 0; i < _axisTicks; i++)
+                      widget.axisLabel!(
+                        samples.totalDistance * i / (_axisTicks - 1),
+                        isLast: i == _axisTicks - 1,
+                      ),
+                  ];
+                  final int step = _axisStep(<double>[
+                    for (final String label in labels)
+                      pdlTextWidth(context, label, t.monoAxis),
+                  ], box.maxWidth);
                   Widget label(int i) => Text(
-                    widget.axisLabel!(
-                      samples.totalDistance * i / (_axisTicks - 1),
-                      isLast: i == _axisTicks - 1,
-                    ),
+                    labels[i],
                     style: t.monoAxis,
                     maxLines: 1,
                     softWrap: false,
@@ -444,7 +453,7 @@ class _PdlElevationProfileState extends State<PdlElevationProfile> {
                         alignment: AlignmentDirectional.centerStart,
                         child: label(0),
                       ),
-                      for (int i = 1; i < _axisTicks - 1; i++)
+                      for (int i = step; i < _axisTicks - 1; i += step)
                         Positioned(
                           left: box.maxWidth * i / (_axisTicks - 1),
                           top: 0,
@@ -480,4 +489,34 @@ class _PdlElevationProfileState extends State<PdlElevationProfile> {
 
   /// Cinq graduations, aux quarts de la distance.
   static const int _axisTicks = 5;
+
+  /// L'écart minimal entre deux graduations voisines.
+  static const double _axisGap = 4;
+
+  /// Le pas entre les graduations affichées : toutes (1), une sur deux (2), ou
+  /// les deux extrémités seules (4) — le premier où aucune ne touche sa
+  /// voisine. L'axe reste ainsi à intervalles réguliers en grand texte
+  /// (docs/LEDGER_*.md MOB-300).
+  static int _axisStep(List<double> widths, double axisWidth) {
+    const int last = _axisTicks - 1;
+    double left(int i) => switch (i) {
+      0 => 0,
+      last => axisWidth - widths[i],
+      _ => axisWidth * i / last - widths[i] / 2,
+    };
+    bool fits(int step) {
+      for (int i = step; i <= last; i += step) {
+        final int previous = i - step;
+        if (left(i) - left(previous) - widths[previous] < _axisGap) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    for (int step = 1; step < last; step *= 2) {
+      if (fits(step)) return step;
+    }
+    return last;
+  }
 }
