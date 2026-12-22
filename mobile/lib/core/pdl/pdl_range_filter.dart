@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/pdl_colors.dart';
 import '../theme/pdl_typography.dart';
+import 'pdl_slider_theme.dart';
 
 /// B17 — Filtre de plage à deux poignées.
 ///
@@ -41,7 +41,6 @@ class PdlRangeFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
 
     return Column(
@@ -49,19 +48,7 @@ class PdlRangeFilter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 4,
-            activeTrackColor: c.primary,
-            inactiveTrackColor: c.neutralSoft,
-            thumbColor: c.primary,
-            overlayColor: c.primary.withValues(alpha: 0.12),
-            rangeThumbShape: const RoundRangeSliderThumbShape(
-              enabledThumbRadius: 10,
-            ),
-            rangeTrackShape: const RoundedRectRangeSliderTrackShape(),
-            showValueIndicator: ShowValueIndicator.onDrag,
-            valueIndicatorColor: c.neutralOnSoft,
-          ),
+          data: pdlSliderTheme(context),
           child: RangeSlider(
             values: values,
             min: min,

@@ -1101,23 +1101,13 @@ class _GeneratorSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 4,
-            activeTrackColor: c.primary,
-            inactiveTrackColor: c.neutralSoft,
-            thumbColor: c.primary,
-            overlayColor: c.primary.withValues(alpha: 0.12),
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-            showValueIndicator: ShowValueIndicator.onDrag,
-            valueIndicatorColor: c.neutralOnSoft,
-          ),
+          data: pdlSliderTheme(context),
           child: Slider(
             value: value.clamp(min, max),
             min: min,
