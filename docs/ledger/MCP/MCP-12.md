@@ -23,4 +23,4 @@ Tests : `invoke.test.ts`, `http.test.ts` (dont l'arrêt sur une vraie prise), `a
 
 **À ne pas défaire** : les outils qui n'écrivent rien malgré leur `POST` sont nommés (`generate_routes`, `retouch_route`), jamais déduits de `idempotentHint`, que porte aussi `switch_ride_group` ; `media` reste tolérant, parce que les lectures montrent `media.assets` et qu'un assistant qui le renvoie ne doit pas être refusé ; seules les erreurs de jose qui jugent le jeton donnent un 401.
 
-Pas encore déployé ni publié sur npm (paquet toujours en `0.1.3`) à la date de livraison.
+Paquet npm `0.1.4` publié par le tag `mcp.0.1.4` (2026-12-22). Le service n'était pas encore déployé à cette date.
