@@ -114,9 +114,7 @@ class HomeMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (id.equals("logout")) {
             var app = Application.getApp();
             app.getAuthManager().clearTokens();
-
-            var viewPair = app.showLoginView();
-            WatchUi.switchToView(viewPair[0], viewPair[1], WatchUi.SLIDE_IMMEDIATE);
+            app.openLogin();
         }
     }
 
