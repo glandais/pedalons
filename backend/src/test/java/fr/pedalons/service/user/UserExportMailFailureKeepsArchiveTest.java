@@ -24,6 +24,7 @@ import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -107,6 +108,8 @@ class UserExportMailFailureKeepsArchiveTest extends AbstractBaseTest {
     userExportService.processOnePendingExport();
 
     reset(exportEmailService); // SMTP back: sendExportReady now succeeds
+    // The retry waits a minute after a first failure (docs/LEDGER_*.md API-330).
+    dataService.ageReadyUserExport(queued.getId(), Duration.ofMinutes(2));
     userExportService.retryPendingEmails();
 
     verify(exportEmailService, times(1))

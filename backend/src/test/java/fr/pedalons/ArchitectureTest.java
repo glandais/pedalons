@@ -30,7 +30,6 @@ import fr.pedalons.service.bootstrap.BootstrapService;
 import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.limits.TeamMemberLimit;
 import fr.pedalons.service.migration.live.BiketeamLiveMigrationWorker;
-import fr.pedalons.service.route.GpxProcessingService;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Admin;
 import fr.pedalons.service.security.annotation.CheckAccess;
@@ -246,14 +245,10 @@ class ArchitectureTest {
           .should()
           .callMethodWhere(
               com.tngtech.archunit.base.DescribedPredicate.describe(
-                  "is AssetService.uploadRenderedMapTempFileToS3, outside"
-                      + " GpxProcessingService.generateThumbnailAsset",
+                  "is AssetService.uploadRenderedMapTempFileToS3",
                   call ->
                       call.getTarget().getOwner().isEquivalentTo(AssetService.class)
-                          && call.getTarget().getName().equals("uploadRenderedMapTempFileToS3")
-                          // That class also stores files people sent: its thumbnail step only
-                          && !(call.getOriginOwner().isEquivalentTo(GpxProcessingService.class)
-                              && call.getOrigin().getName().equals("generateThumbnailAsset"))))
+                          && call.getTarget().getName().equals("uploadRenderedMapTempFileToS3")))
           .because(
               "it stores a file as drawn, without removing metadata (docs/LEDGER_*.md API-265)");
 

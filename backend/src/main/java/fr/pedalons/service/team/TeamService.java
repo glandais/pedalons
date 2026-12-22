@@ -157,6 +157,7 @@ public class TeamService {
     String slug =
         slugService.generateSlug(
             request.name(),
+            SlugService.TEAM_FALLBACK,
             s ->
                 teamRepository.existsBySlugAndDomain(domainId, s)
                     || slugService.isReservedTeamSlug(s));

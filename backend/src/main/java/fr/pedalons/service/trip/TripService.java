@@ -671,6 +671,9 @@ public class TripService extends TeamEntityService<Trip, TripRepository, TripDto
   public TripParticipationDto joinTrip(String teamSlug, String tripSlug) {
     Team team = teamService.getTeam(teamSlug);
     Trip trip = findBySlug(team, tripSlug);
+    // Before the status and the registration are read: concurrent joins of this trip queue here,
+    // and each check below sees what was committed before it (docs/LEDGER_*.md API-329).
+    tripRepository.lockForJoin(trip);
     // For everyone, the platform admin included — whose bypass skips the access check's own status
     // test — as RideService.joinGroup does for a ride: a draft or a cancelled trip takes no one
     // (docs/LEDGER_*.md API-176).

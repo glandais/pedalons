@@ -38,7 +38,7 @@ import tools.jackson.databind.JsonNode;
       @Index(name = "idx_feedback_reports_github_status", columnList = "github_status, created_at")
     })
 @NoArgsConstructor
-public class FeedbackReport {
+public class FeedbackReport implements GithubRetryable {
 
   @Id @Tsid private Long id;
 
@@ -90,8 +90,17 @@ public class FeedbackReport {
   @Column(name = "github_status", nullable = false, length = 20)
   private GithubSyncStatus githubStatus = GithubSyncStatus.PENDING;
 
+  /** Times GitHub refused the content (422): the only failures that lead to {@code FAILED}. */
   @Column(name = "github_attempts", nullable = false)
   private int githubAttempts;
+
+  /** Failed calls in a row, whatever the cause: they set the wait, never the giving up. */
+  @Column(name = "github_failures", nullable = false)
+  private int githubFailures;
+
+  /** No GitHub call for this row before then (docs/LEDGER_*.md ISSUE-13). Null: at once. */
+  @Column(name = "github_retry_at")
+  private @Nullable Instant githubRetryAt;
 
   @Column(name = "github_issue_number")
   private @Nullable Integer githubIssueNumber;

@@ -84,7 +84,11 @@ public class GitHubIssueClient {
                     repo(),
                     auth(),
                     Map.of("title", title, "body", body, "labels", labels)));
-    return issue.get("number").asInt();
+    JsonNode number = issue.path("number");
+    if (!number.isInt()) {
+      throw new GitHubException("GitHub create issue answered without an issue number");
+    }
+    return number.asInt();
   }
 
   public void comment(int number, String body) {
@@ -118,14 +122,17 @@ public class GitHubIssueClient {
       // is handed back; unconverted, the worker would neither count the attempt nor go on with the
       // next row (docs/LEDGER_*.md ISSUE-5). Off in application.properties, kept for a client built
       // by hand.
-      throw new GitHubException("GitHub " + what + " answered " + e.getResponse().getStatus(), e);
+      int status = e.getResponse().getStatus();
+      throw new GitHubException("GitHub " + what + " answered " + status, status, e);
     }
     try (response) {
       // Read as text: GitHub answers application/vnd.github+json, which not every reader claims.
       String body = response.hasEntity() ? response.readEntity(String.class) : "";
       if (response.getStatus() / 100 != 2) {
         throw new GitHubException(
-            "GitHub " + what + " answered " + response.getStatus() + ": " + abbreviate(body));
+            "GitHub " + what + " answered " + response.getStatus() + ": " + abbreviate(body),
+            response.getStatus(),
+            null);
       }
       return objectMapper.readTree(body.isEmpty() ? "{}" : body);
     } catch (JacksonException e) {
