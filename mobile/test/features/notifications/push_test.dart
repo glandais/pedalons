@@ -43,16 +43,31 @@ class _FakeGateway implements PushGateway {
   final List<PushMessage> shown = <PushMessage>[];
   int initializations = 0;
   int authorizationRequests = 0;
+  int authorizationReads = 0;
+
+  /// Posés, la lecture ou la demande attendent : ce qui se passe entre-temps
+  /// est l'affaire du test.
+  Completer<void>? holdRead;
+  Completer<void>? holdRequest;
+  bool failRead = false;
 
   @override
   Future<void> ensureInitialized() async => initializations++;
 
   @override
-  Future<PushAuthorization> authorization() async => initial;
+  Future<PushAuthorization> authorization() async {
+    authorizationReads++;
+    if (failRead) throw StateError('platform');
+    // La réponse est celle de l'instant de la lecture, même rendue tard.
+    final PushAuthorization read = initial;
+    await holdRead?.future;
+    return read;
+  }
 
   @override
   Future<PushAuthorization> requestAuthorization() async {
     authorizationRequests++;
+    await holdRequest?.future;
     return initial = granted;
   }
 
@@ -79,9 +94,13 @@ class _FakeDeviceRepository implements PushDeviceRepository {
   final List<String> registered = <String>[];
   final List<String> unregistered = <String>[];
   bool failNext = false;
+  int attempts = 0;
+  Completer<void>? hold;
 
   @override
   Future<void> register(String token) async {
+    attempts++;
+    await hold?.future;
     if (failNext) {
       failNext = false;
       throw StateError('network');
@@ -154,7 +173,24 @@ final _controllerProvider =
       (Ref ref) => PushController(ref),
     );
 
+/// L'app passe à l'arrière-plan puis revient, par les états que le système
+/// traverse vraiment.
+Future<void> _leaveAndResume() async {
+  for (final AppLifecycleState state in <AppLifecycleState>[
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(state);
+  }
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late _FakeGateway gateway;
   late _FakeDeviceRepository devices;
   late _FakeNotificationsRepository notifications;
@@ -400,6 +436,123 @@ void main() {
     },
   );
 
+  group('au retour au premier plan (MOB-296)', () {
+    Future<PushController> refused() async {
+      gateway.initial = PushAuthorization.denied;
+      final PushController controller = start();
+      await controller.onAuthChanged(true);
+      expect(container.read(_controllerProvider), PushAuthorization.denied);
+      return controller;
+    }
+
+    Future<void> resume() async {
+      await _leaveAndResume();
+      await pumpEventQueue();
+    }
+
+    test('réactivées dans les réglages : le jeton part, une fois, sans rien '
+        'demander au système', () async {
+      await refused();
+
+      gateway.initial = PushAuthorization.granted;
+      await resume();
+      expect(container.read(_controllerProvider), PushAuthorization.granted);
+      expect(devices.registered, <String>['tok-1']);
+
+      await resume();
+      expect(devices.attempts, 1);
+      expect(gateway.authorizationRequests, 0);
+    });
+
+    test('retirées dans les réglages : l\'état suit', () async {
+      gateway.initial = PushAuthorization.granted;
+      await start().onAuthChanged(true);
+
+      gateway.initial = PushAuthorization.denied;
+      await resume();
+      expect(container.read(_controllerProvider), PushAuthorization.denied);
+    });
+
+    test('session fermée : rien n\'est lu, rien ne part', () async {
+      final PushController controller = await refused();
+      await controller.onAuthChanged(false);
+      final int reads = gateway.authorizationReads;
+
+      gateway.initial = PushAuthorization.granted;
+      await resume();
+      expect(gateway.authorizationReads, reads);
+      expect(devices.attempts, 0);
+    });
+
+    test('déconnexion pendant la lecture : rien ne part', () async {
+      final PushController controller = await refused();
+      gateway
+        ..initial = PushAuthorization.granted
+        ..holdRead = Completer<void>();
+      await resume();
+      await controller.onAuthChanged(false);
+      gateway.holdRead!.complete();
+      await pumpEventQueue();
+
+      expect(devices.attempts, 0);
+      expect(container.read(registeredPushTokenProvider), isNull);
+    });
+
+    test('un enregistrement raté est réessayé', () async {
+      gateway.initial = PushAuthorization.granted;
+      devices.failNext = true;
+      await start().onAuthChanged(true);
+      expect(devices.registered, isEmpty);
+
+      await resume();
+      expect(devices.registered, <String>['tok-1']);
+    });
+
+    test('la boîte de dialogue du système ramène l\'app : un seul envoi, et '
+        'aucune relecture', () async {
+      final PushController controller = start();
+      await controller.onAuthChanged(true);
+      final int reads = gateway.authorizationReads;
+
+      gateway.holdRequest = Completer<void>();
+      devices.hold = Completer<void>();
+      final Future<void> asked = controller.requestAuthorization();
+      await resume();
+      expect(gateway.authorizationReads, reads);
+
+      // Répondu, le jeton est en route ; un second retour ne le renvoie pas.
+      gateway.holdRequest!.complete();
+      await pumpEventQueue();
+      await resume();
+      devices.hold!.complete();
+      await asked;
+      await pumpEventQueue();
+      expect(devices.attempts, 1);
+      expect(container.read(registeredPushTokenProvider), 'tok-1');
+    });
+
+    test('une lecture lente n\'écrase pas la réponse donnée depuis', () async {
+      final PushController controller = start();
+      await controller.onAuthChanged(true);
+
+      final Completer<void> slow = gateway.holdRead = Completer<void>();
+      await resume();
+      await controller.requestAuthorization();
+      slow.complete();
+      await pumpEventQueue();
+      expect(container.read(_controllerProvider), PushAuthorization.granted);
+    });
+
+    test('une lecture en échec garde l\'état connu', () async {
+      gateway.initial = PushAuthorization.granted;
+      await start().onAuthChanged(true);
+
+      gateway.failRead = true;
+      await resume();
+      expect(container.read(_controllerProvider), PushAuthorization.granted);
+    });
+  });
+
   group('le bandeau d\'activation', () {
     setUpAll(loadTestTranslations);
 
@@ -481,6 +634,26 @@ void main() {
         find.textContaining('réglages de votre téléphone'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('« bloquées » disparaît au retour des réglages du téléphone', (
+      WidgetTester tester,
+    ) async {
+      await pumpBanner(
+        tester,
+        channels: const <NotificationChannel>[NotificationChannel.push],
+        authorization: PushAuthorization.denied,
+      );
+      expect(
+        find.textContaining('réglages de votre téléphone'),
+        findsOneWidget,
+      );
+
+      gateway.initial = PushAuthorization.granted;
+      await _leaveAndResume();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('réglages de votre téléphone'), findsNothing);
+      expect(devices.registered, <String>['tok-1']);
     });
 
     testWidgets('disparaît une fois l\'autorisation accordée', (
