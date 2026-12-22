@@ -20,14 +20,16 @@ public class FeedbackReportRepository implements PanacheRepository<FeedbackRepor
     return count("user.id is null and domain.id = ?1 and createdAt >= ?2", domainId, since);
   }
 
-  /** The ids of the reports still to publish, oldest first. */
-  public List<Long> findPendingIds(int limit) {
+  /** The ids of the reports to publish whose retry is due at {@code now}, oldest first. */
+  public List<Long> findPendingIds(Instant now, int limit) {
     return getEntityManager()
         .createQuery(
             "select f.id from FeedbackReport f where f.githubStatus = :pending"
+                + " and (f.githubRetryAt is null or f.githubRetryAt <= :now)"
                 + " order by f.createdAt asc, f.id asc",
             Long.class)
         .setParameter("pending", GithubSyncStatus.PENDING)
+        .setParameter("now", now)
         .setMaxResults(limit)
         .getResultList();
   }

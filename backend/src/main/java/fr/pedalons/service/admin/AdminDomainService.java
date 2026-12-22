@@ -28,6 +28,8 @@ public class AdminDomainService {
 
   @Inject DomainRepository domainRepository;
 
+  @Inject Hostnames hostnames;
+
   @Inject TeamRepository teamRepository;
 
   @Inject UserRepository userRepository;
@@ -110,6 +112,10 @@ public class AdminDomainService {
     return AdminDomainDto.from(domain, teamCount, userCount);
   }
 
+  /**
+   * Creates a site under a hostname the resolver will find (docs/LEDGER_*.md API-328): it cannot be
+   * corrected afterwards, {@link #updateDomain} does not take it.
+   */
   @Admin
   @Transactional
   public AdminDomainDto createDomain(
@@ -119,7 +125,10 @@ public class AdminDomainService {
       boolean singleTeam,
       boolean enableGpxPlanner,
       String androidFingerprints) {
-    Domain domain = new Domain(domainName, name, baseUrl);
+    String hostname = hostnames.normalize(domainName);
+    hostnames.assertValid(hostname);
+    hostnames.assertAvailable(hostname);
+    Domain domain = new Domain(hostname, name, baseUrl);
     domain.setSingleTeam(singleTeam);
     domain.setEnableGpxPlanner(enableGpxPlanner);
     domain.setAndroidFingerprints(androidFingerprints);

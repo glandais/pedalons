@@ -400,4 +400,48 @@ describe('useRoutePlanner importGpx and the route points (C3e)', () => {
     expect(result.current.snapshot().file).toBe(file)
     expect(result.current.snapshot().waypoints).toBeUndefined()
   })
+
+  it('append keeps a point of the way out in place when the file comes back by the same road (WEB-385)', async () => {
+    // Ten legs of 1 km, in a zigzag so that the simplification keeps every vertex
+    const wayOut = Array.from({ length: 11 }, (_, i) => [
+      5 + i * 0.01254,
+      45 + (i % 2) * 0.0015,
+      100,
+    ])
+    const water = {
+      ...wpt('Eau'),
+      id: '0a3',
+      origin: 'AUTHOR',
+      geometry: { type: 'Point', coordinates: wayOut[8].slice(0, 2) },
+      distance: 8000,
+    } as WaypointDto
+    const back = [...wayOut].reverse()
+    importMock.mockResolvedValue({
+      ...response([
+        {
+          line: encode2(back.map((c) => c.slice(0, 2))),
+          ele: encode1(back.map(() => 100)),
+          climb: encode1(back.map(() => 0)),
+          dist: 10_000,
+          ascend: 0,
+        },
+      ]),
+      waypointCount: 1,
+      waypoints: [wpt('Neuf')],
+    })
+    routeMock.mockResolvedValue({ route: { coordinates: [back[0]] }, ascend: 0 })
+    const { result } = renderHook(() =>
+      useRoutePlanner({
+        initialTrack: wayOut,
+        initialWaypoints: [water],
+        initialWaypointsTotal: 10_000,
+      })
+    )
+    await act(async () => {
+      await result.current.importGpx(fileOf(), 'append')
+    })
+    expect(result.current.route.dist / 1000).toBeCloseTo(20, 1)
+    expect(result.current.waypoints.map((w) => w.name)).toEqual(['Eau', 'Neuf'])
+    expect(result.current.placedWaypoints[0].distance! / 1000).toBeCloseTo(8, 1)
+  })
 })

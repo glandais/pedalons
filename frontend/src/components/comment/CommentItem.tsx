@@ -30,7 +30,7 @@ interface CommentItemProps {
   onDeleteComment: (commentId: string) => void
   onReply?: () => void
   replyingTo: string | null
-  onReplySubmit?: (content: string) => void
+  onReplySubmit?: (content: string) => Promise<unknown>
   onCancelReply?: () => void
   isDeleting: boolean
   isReplying: boolean
@@ -121,6 +121,7 @@ export function CommentItem({
                   color="gray"
                   leftSection={<IconMessage size={14} />}
                   onClick={onReply}
+                  disabled={isReplying}
                 >
                   {t('comments.actions.reply')}
                 </Button>

@@ -1012,17 +1012,6 @@ describe('useRoutePlanner route points (C3e)', () => {
       act(() => result.current.undo())
       expect(result.current.snapshot().waypoints).toBeUndefined()
     })
-
-    it('a track gesture alone does not send the list', async () => {
-      const { result } = renderHook(() =>
-        useRoutePlanner({ initialTrack, initialWaypoints: [stored] })
-      )
-      act(() => result.current.addControlPoint(C, true))
-      await waitFor(() => expect(result.current.controlPoints.length).toBeGreaterThan(2))
-      const snapshot = result.current.snapshot()
-      expect(snapshot.dirty).toBe(true)
-      expect(snapshot.waypoints).toBeUndefined()
-    })
   })
 
   it('follows a recalculated track: same positions, the distance and the state off the track move', async () => {
@@ -1927,5 +1916,144 @@ describe('useRoutePlanner reverse fitted on the network (WEB-350)', () => {
     expect(routerMatchMock).toHaveBeenCalledTimes(1)
     const state = result.current.snapshot().plannerState!
     expect(state.sources.some((source) => source.generated)).toBe(false)
+  })
+})
+
+describe('useRoutePlanner route points when the end is extended (WEB-385)', () => {
+  // Ten legs of 1 km, in a zigzag so that the simplification keeps every vertex
+  const WAY_OUT = Array.from({ length: 11 }, (_, i) => [
+    5 + i * 0.01254,
+    45 + (i % 2) * 0.0015,
+    100,
+  ])
+  const START = { lng: WAY_OUT[0][0], lat: WAY_OUT[0][1] }
+  const END = { lng: WAY_OUT[10][0], lat: WAY_OUT[10][1] }
+  const stored = {
+    id: '0abc',
+    geometry: { type: 'Point', coordinates: [WAY_OUT[8][0], WAY_OUT[8][1]] },
+    name: 'Eau',
+    type: 'WATER',
+    origin: 'AUTHOR',
+    distance: 8000,
+  } as never
+
+  beforeEach(() => {
+    routeMock.mockReset()
+    localStorage.clear()
+    // The only road there is: the way back is the way out
+    routeMock.mockImplementation(async ({ to }: { to: typeof START }) => ({
+      route: { coordinates: to.lng === START.lng ? [...WAY_OUT].reverse() : WAY_OUT },
+      ascend: 0,
+    }))
+  })
+
+  const km = (metres: number) => metres / 1000
+
+  /** 10 km drawn, « Eau » at km 8. */
+  async function drawnWithWater() {
+    const hook = renderHook(() =>
+      useRoutePlanner({ initialWaypoints: [stored], initialWaypointsTotal: 10_000 })
+    )
+    act(() => hook.result.current.addControlPoint(START, true))
+    await waitFor(() => expect(hook.result.current.controlPoints).toHaveLength(1))
+    act(() => hook.result.current.addControlPoint(END))
+    await waitFor(() => expect(hook.result.current.controlPoints).toHaveLength(2))
+    expect(km(hook.result.current.route.dist)).toBeCloseTo(10, 1)
+    expect(km(hook.result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
+    routeMock.mockClear()
+    return hook
+  }
+
+  it('keeps a point of the way out at its distance when coming back to the start', async () => {
+    const { result } = await drawnWithWater()
+    act(() => result.current.returnToStart())
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(3))
+    expect(km(result.current.route.dist)).toBeCloseTo(20, 1)
+    expect(km(result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
+  })
+
+  it('keeps it too when the way back is drawn with a new last point', async () => {
+    const { result } = await drawnWithWater()
+    act(() => result.current.addControlPoint(START))
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(3))
+    expect(km(result.current.route.dist)).toBeCloseTo(20, 1)
+    expect(km(result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
+  })
+
+  it('undo and redo carry the trace and the hint together, without a request', async () => {
+    const { result } = await drawnWithWater()
+    const before = result.current.waypoints
+    act(() => result.current.returnToStart())
+    await waitFor(() => expect(result.current.controlPoints).toHaveLength(3))
+    const after = result.current.waypoints
+    expect(after[0].hint!.total).toBeUndefined()
+    expect(routeMock).toHaveBeenCalledTimes(1)
+
+    act(() => result.current.undo())
+    expect(km(result.current.route.dist)).toBeCloseTo(10, 1)
+    expect(result.current.waypoints).toBe(before)
+    expect(km(result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
+
+    act(() => result.current.redo())
+    expect(km(result.current.route.dist)).toBeCloseTo(20, 1)
+    expect(result.current.waypoints).toBe(after)
+    expect(km(result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
+    expect(routeMock).toHaveBeenCalledTimes(1)
+  })
+
+  /** The saved 10 km route opened again, « Eau » at km 8 with its stored distance and length. */
+  function openedWithWater() {
+    return renderHook(() =>
+      useRoutePlanner({
+        initialTrack: WAY_OUT,
+        initialWaypoints: [stored],
+        initialWaypointsTotal: 10_000,
+      })
+    )
+  }
+
+  it('saves the list with the distance on the way out, and no longer once undone', async () => {
+    const { result } = openedWithWater()
+    expect(result.current.snapshot().waypoints).toBeUndefined()
+    act(() => result.current.returnToStart())
+    await waitFor(() => expect(km(result.current.route.dist)).toBeCloseTo(20, 1))
+    const sent = result.current.snapshot().waypoints!
+    expect(sent).toHaveLength(1)
+    expect(sent[0].id).toBe('0abc')
+    expect(km(sent[0].distance!)).toBeCloseTo(8, 1)
+
+    act(() => result.current.undo())
+    expect(result.current.waypoints[0].hint).toEqual({ distance: 8000, total: 10_000 })
+    expect(result.current.snapshot().waypoints).toBeUndefined()
+  })
+
+  it('leaves the list alone, and out of the save, when the last point is moved', async () => {
+    const { result } = openedWithWater()
+    const before = result.current.waypoints
+    const [first, last] = result.current.controlPoints
+    act(() =>
+      result.current.updateControlPoint(
+        first,
+        { lng: END.lng, lat: END.lat + 0.01 },
+        undefined,
+        true,
+        last.id
+      )
+    )
+    await waitFor(() => expect(result.current.route.points.at(-1)!.lat).toBeCloseTo(45.01, 6))
+    expect(result.current.waypoints).toBe(before)
+    expect(result.current.snapshot().dirty).toBe(true)
+    expect(result.current.snapshot().waypoints).toBeUndefined()
+  })
+
+  it('leaves the list alone when the router fails', async () => {
+    const { result } = await drawnWithWater()
+    const before = result.current.waypoints
+    routeMock.mockRejectedValue(new Error('down'))
+    act(() => result.current.returnToStart())
+    await waitFor(() => expect(result.current.error).not.toBeNull())
+    expect(result.current.waypoints).toBe(before)
+    expect(km(result.current.route.dist)).toBeCloseTo(10, 1)
+    expect(km(result.current.placedWaypoints[0].distance!)).toBeCloseTo(8, 1)
   })
 })

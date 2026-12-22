@@ -4,6 +4,7 @@ import fr.pedalons.common.Crons;
 import fr.pedalons.domain.feedback.ErrorOccurrence;
 import fr.pedalons.domain.feedback.ErrorSignature;
 import fr.pedalons.domain.feedback.FeedbackReport;
+import fr.pedalons.domain.feedback.GithubRetryable;
 import fr.pedalons.enums.GithubSyncStatus;
 import fr.pedalons.infrastructure.github.GitHubException;
 import fr.pedalons.infrastructure.github.GitHubIssueClient;
@@ -44,8 +45,13 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  *
  * <p>No {@code @Transactional} here, as in {@code BiketeamLiveMigrationWorker}: every GitHub call
- * happens between two short transactions, never inside one. A failed call leaves the row {@code
- * PENDING} for the next tick, up to {@value #MAX_ATTEMPTS} attempts.
+ * happens between two short transactions, never inside one.
+ *
+ * <p>A failed call leaves the row {@code PENDING} and doubles its wait, from one minute to one hour
+ * ({@link #backoff}). An outage, an expired token or a rate limit never costs a row its issue, however
+ * long it lasts: only content GitHub refuses (422) {@value #MAX_REFUSALS} times is given up, and
+ * logged as an error. Reopening a regression waits the same way and is never given up
+ * (docs/LEDGER_*.md ISSUE-13).
  *
  * <p>{@code ConcurrentExecution.SKIP} only guards one JVM, and for about a minute of a rolling
  * deploy two backends run these jobs. So each row is leased ({@code github_claimed_until}, a
@@ -59,7 +65,12 @@ public class FeedbackGithubWorker {
 
   private static final Logger LOG = Logger.getLogger(FeedbackGithubWorker.class);
 
-  static final int MAX_ATTEMPTS = 5;
+  static final int MAX_REFUSALS = 5;
+
+  static final Duration BACKOFF_BASE = Duration.ofMinutes(1);
+
+  /** Also the longest a row waits once the token is repaired or GitHub is back. */
+  static final Duration BACKOFF_MAX = Duration.ofHours(1);
 
   /** Far longer than the GitHub calls of one row; a worker that dies leaves it to expire. */
   static final Duration LEASE = Duration.ofMinutes(5);
@@ -120,13 +131,15 @@ public class FeedbackGithubWorker {
     }
     // Signatures first: a report opened from an error then links to its freshly opened issue.
     // Those a member saw before all the others, so that made-up errors cannot silence real ones.
-    if (publishSignatures(tx(() -> errorSignatureRepository.findPendingIds(BATCH)), false)) {
-      publishSignatures(tx(() -> errorSignatureRepository.findPendingVisitorIds(BATCH)), true);
+    if (publishSignatures(
+        tx(() -> errorSignatureRepository.findPendingIds(Instant.now(), BATCH)), false)) {
+      publishSignatures(
+          tx(() -> errorSignatureRepository.findPendingVisitorIds(Instant.now(), BATCH)), true);
     }
-    for (Long id : tx(() -> feedbackReportRepository.findPendingIds(BATCH))) {
+    for (Long id : tx(() -> feedbackReportRepository.findPendingIds(Instant.now(), BATCH))) {
       underReportLease(id, () -> publishFeedback(id));
     }
-    for (Long id : tx(() -> errorSignatureRepository.findRegressionIds())) {
+    for (Long id : tx(() -> errorSignatureRepository.findRegressionIds(Instant.now()))) {
       underSignatureLease(
           id,
           null,
@@ -202,13 +215,15 @@ public class FeedbackGithubWorker {
     Optional<Issue> issue =
         tx(() -> {
           ErrorSignature signature = errorSignatureRepository.lock(id);
-          if (signature == null || signature.getGithubStatus() != GithubSyncStatus.PENDING) {
+          // Due again here: the other backend may have failed since the ids were read.
+          if (signature == null
+              || signature.getGithubStatus() != GithubSyncStatus.PENDING
+              || !signature.isGithubRetryDue(Instant.now())) {
             return Optional.empty();
           }
           Optional<ErrorOccurrence> latest = errorOccurrenceRepository.findLatest(id);
           if (latest.isEmpty()) {
-            // Every occurrence purged before GitHub was ever configured: nothing to show.
-            signature.setGithubStatus(GithubSyncStatus.FAILED);
+            // Every occurrence purged since the ids were read: nothing to show until the next one.
             return Optional.empty();
           }
           return Optional.of(renderer.signature(signature, latest.get()));
@@ -226,19 +241,13 @@ public class FeedbackGithubWorker {
         signature.setGithubIssueNumber(number);
         signature.setGithubCreatedAt(now);
         signature.setSummarizedUntil(now);
+        clearFailures(signature);
         return null;
       });
       LOG.infof("Crash issue #%d opened for signature %d", number, id);
     } catch (GitHubException e) {
-      LOG.warnf("Crash issue for signature %d not opened: %s", id, e.getMessage());
-      tx(() -> {
-        ErrorSignature signature = errorSignatureRepository.lock(id);
-        signature.setGithubAttempts(signature.getGithubAttempts() + 1);
-        if (signature.getGithubAttempts() >= MAX_ATTEMPTS) {
-          signature.setGithubStatus(GithubSyncStatus.FAILED);
-        }
-        return null;
-      });
+      publicationFailed(
+          "Crash issue for signature " + id, () -> errorSignatureRepository.lock(id), e);
     }
     return true;
   }
@@ -249,7 +258,9 @@ public class FeedbackGithubWorker {
     Optional<PreparedFeedback> prepared =
         tx(() -> {
           FeedbackReport report = feedbackReportRepository.findById(id);
-          if (report == null || report.getGithubStatus() != GithubSyncStatus.PENDING) {
+          if (report == null
+              || report.getGithubStatus() != GithubSyncStatus.PENDING
+              || !report.isGithubRetryDue(Instant.now())) {
             return Optional.empty();
           }
           ErrorSignature signature = report.getSignature();
@@ -271,21 +282,15 @@ public class FeedbackGithubWorker {
     try {
       number = github.createIssue(issue.title(), issue.body(), issue.labels());
     } catch (GitHubException e) {
-      LOG.warnf("Feedback issue for report %d not opened: %s", id, e.getMessage());
-      tx(() -> {
-        FeedbackReport report = feedbackReportRepository.findById(id);
-        report.setGithubAttempts(report.getGithubAttempts() + 1);
-        if (report.getGithubAttempts() >= MAX_ATTEMPTS) {
-          report.setGithubStatus(GithubSyncStatus.FAILED);
-        }
-        return null;
-      });
+      publicationFailed(
+          "Feedback issue for report " + id, () -> feedbackReportRepository.findById(id), e);
       return;
     }
     tx(() -> {
       FeedbackReport report = feedbackReportRepository.findById(id);
       report.setGithubStatus(GithubSyncStatus.CREATED);
       report.setGithubIssueNumber(number);
+      clearFailures(report);
       return null;
     });
     LOG.infof("Feedback issue #%d opened for report %d", number, id);
@@ -308,7 +313,8 @@ public class FeedbackGithubWorker {
           ErrorSignature signature = errorSignatureRepository.findById(id);
           if (signature == null
               || signature.getGithubIssueNumber() == null
-              || signature.getRegressionVersion() == null) {
+              || signature.getRegressionVersion() == null
+              || !signature.isGithubRetryDue(Instant.now())) {
             return Optional.empty();
           }
           return Optional.of(
@@ -321,7 +327,10 @@ public class FeedbackGithubWorker {
       github.reopen(regression.get().number());
       github.comment(regression.get().number(), regression.get().comment());
     } catch (GitHubException e) {
-      LOG.warnf("Issue #%d not reopened: %s", regression.get().number(), e.getMessage());
+      Instant retryAt = tx(() -> postpone(errorSignatureRepository.lock(id)));
+      LOG.warnf(
+          "Issue #%d not reopened, next try at %s: %s",
+          regression.get().number(), retryAt, e.getMessage());
       return;
     }
     tx(() -> {
@@ -330,9 +339,72 @@ public class FeedbackGithubWorker {
       signature.setVersionsAtClose(new ArrayList<>());
       signature.setRegressionVersion(null);
       signature.setSummarizedUntil(Instant.now());
+      clearFailures(signature);
       return null;
     });
     LOG.infof("Issue #%d reopened: regression", regression.get().number());
+  }
+
+  /**
+   * Records that an issue could not be opened. Only a refusal of the content counts against the row;
+   * one that is not GitHub's last word (a 422 also answers a burst of calls) gets several tries.
+   *
+   * @param row reads the row inside the transaction, null if it was deleted meanwhile
+   */
+  private void publicationFailed(
+      String what, Supplier<? extends @Nullable GithubRetryable> row, GitHubException e) {
+    record Failure(boolean givenUp, int inARow, @Nullable Instant retryAt) {}
+    Optional<Failure> failure =
+        tx(() -> {
+          GithubRetryable r = row.get();
+          if (r == null) {
+            return Optional.empty();
+          }
+          Instant retryAt = postpone(r);
+          if (e.isContentRefused()) {
+            r.setGithubAttempts(r.getGithubAttempts() + 1);
+          }
+          boolean givenUp = e.isContentRefused() && r.getGithubAttempts() >= MAX_REFUSALS;
+          if (givenUp) {
+            r.setGithubStatus(GithubSyncStatus.FAILED);
+          }
+          return Optional.of(new Failure(givenUp, r.getGithubFailures(), retryAt));
+        });
+    if (failure.isEmpty()) {
+      return;
+    }
+    if (failure.get().givenUp()) {
+      LOG.errorf("%s given up, GitHub refused it %d times: %s", what, MAX_REFUSALS, e.getMessage());
+    } else {
+      LOG.warnf(
+          "%s not opened (%d failures in a row), next try at %s: %s",
+          what, failure.get().inARow(), failure.get().retryAt(), e.getMessage());
+    }
+  }
+
+  /**
+   * One more failure in a row: doubles the wait of the row.
+   *
+   * @return when it may be tried again
+   */
+  private static Instant postpone(GithubRetryable row) {
+    row.setGithubFailures(row.getGithubFailures() + 1);
+    Instant retryAt = Instant.now().plus(backoff(row.getGithubFailures()));
+    row.setGithubRetryAt(retryAt);
+    return retryAt;
+  }
+
+  /** GitHub answered: the next failure, of a reopening say, starts from the shortest wait again. */
+  private static void clearFailures(GithubRetryable row) {
+    row.setGithubFailures(0);
+    row.setGithubRetryAt(null);
+  }
+
+  /** 1, 2, 4, 8, 16, 32 minutes, then an hour. */
+  static Duration backoff(int failures) {
+    int exponent = Math.clamp(failures - 1, 0, 20);
+    Duration delay = BACKOFF_BASE.multipliedBy(1L << exponent);
+    return delay.compareTo(BACKOFF_MAX) > 0 ? BACKOFF_MAX : delay;
   }
 
   /** The daily pass. Public for the tests. */

@@ -5,6 +5,7 @@ import fr.pedalons.domain.common.TeamEntity;
 import fr.pedalons.domain.migration.BiketeamMigrationJob;
 import fr.pedalons.domain.migration.BiketeamMigrationMap;
 import fr.pedalons.domain.platform.Domain;
+import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.ridetemplate.RideTemplate;
@@ -420,6 +421,17 @@ public class BiketeamTestData {
             .getResultList();
     live.forEach(e -> e.setDeleted(true));
     return live.stream().map(TeamEntity::getId).toList();
+  }
+
+  /** Turns a migrated post back into a draft, as a run made before its publication left it. */
+  @Transactional
+  public void draftPost(long postId) {
+    em.find(Post.class, postId).setStatus(Status.DRAFT);
+  }
+
+  @Transactional
+  public Instant postDate(long postId) {
+    return em.find(Post.class, postId).getDateTime();
   }
 
   /** Ids of the live entities of a kind in a team. */

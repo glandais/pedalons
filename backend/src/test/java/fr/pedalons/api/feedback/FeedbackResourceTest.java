@@ -264,10 +264,11 @@ class FeedbackResourceTest extends AbstractResourceTest {
     verify(github, times(1)).createIssue(anyString(), anyString(), anyList());
   }
 
+  /** Only a refusal of the content is given up; FeedbackGithubWorkerRetryTest has the rest. */
   @Test
   void feedback_isRetried_thenGivenUp() {
     when(github.createIssue(anyString(), anyString(), anyList()))
-        .thenThrow(new GitHubException("GitHub answered 502"));
+        .thenThrow(new GitHubException("GitHub answered 422", 422, null));
     sendFeedback(USER1, feedback(null), 204);
 
     worker.publishPending();
@@ -276,6 +277,8 @@ class FeedbackResourceTest extends AbstractResourceTest {
     assertEquals(1, report.getGithubAttempts());
 
     for (int i = 1; i < 5; i++) {
+      QuarkusTransaction.requiringNew()
+          .run(() -> feedbackReportRepository.update("githubRetryAt = ?1", Instant.now()));
       worker.publishPending();
     }
     assertEquals(GithubSyncStatus.FAILED, reports().getFirst().getGithubStatus());
