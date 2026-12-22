@@ -131,7 +131,7 @@ public abstract class TeamEntity extends BaseEntity {
   private Instant thumbnailRetryAt;
 
   /**
-   * Since when this ride or trip's thumbnails are asked to be drawn after its save answered
+   * Since when this route, ride or trip's thumbnails are asked to be drawn after its save answered
    * (docs/LEDGER_*.md OPS-78); null when nothing is waiting. Native updates only, as above.
    */
   @Nullable

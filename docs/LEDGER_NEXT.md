@@ -225,7 +225,7 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 - [ ] **P3** [`OPS-96`](ledger/OPS/OPS-96.md) Petits restes d'exploitation : relais des alertes, style des vignettes, profil iOS (S) · *externe*
 - [ ] **P3** [`OPS-91`](ledger/OPS/OPS-91.md) Points de parcours sur un compteur Wahoo (S) · *externe*
 - [ ] **P3** [`OPS-90`](ledger/OPS/OPS-90.md) Points de parcours sur un Garmin Edge par la Courses API, puis le drapeau en production (S) · *recette*
-- [ ] **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette (M)
+- [ ] **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette (M) · *tests*
 
 ### Catalogues des compteurs : Garmin et Karoo
 

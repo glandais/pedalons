@@ -6743,7 +6743,7 @@ export const GetTeamDashboardResponse = zod
                                   })
                                   .optional()
                                   .describe(
-                                    'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
+                                    'Where the tracks are in the thumbnail, the same for its light and dark variants. Null for a thumbnail not redrawn yet: show it as any picture. Without a thumbnail, null too, except in the answer of a save, which says where the tracks will be in the one about to be drawn.'
                                   ),
                                 distance: zod.number().describe('Distance in meters'),
                                 elevationGain: zod
@@ -10348,7 +10348,7 @@ export const GetTeamDashboardResponse = zod
                                   })
                                   .optional()
                                   .describe(
-                                    'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
+                                    'Where the tracks are in the thumbnail, the same for its light and dark variants. Null for a thumbnail not redrawn yet: show it as any picture. Without a thumbnail, null too, except in the answer of a save, which says where the tracks will be in the one about to be drawn.'
                                   ),
                                 distance: zod.number().describe('Distance in meters'),
                                 elevationGain: zod
@@ -13953,7 +13953,7 @@ export const GetTeamDashboardResponse = zod
                                   })
                                   .optional()
                                   .describe(
-                                    'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
+                                    'Where the tracks are in the thumbnail, the same for its light and dark variants. Null for a thumbnail not redrawn yet: show it as any picture. Without a thumbnail, null too, except in the answer of a save, which says where the tracks will be in the one about to be drawn.'
                                   ),
                                 distance: zod.number().describe('Distance in meters'),
                                 elevationGain: zod
@@ -15352,7 +15352,7 @@ export const GetTeamDashboardResponse = zod
                   })
                   .optional()
                   .describe(
-                    'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
+                    'Where the tracks are in the thumbnail, the same for its light and dark variants. Null for a thumbnail not redrawn yet: show it as any picture. Without a thumbnail, null too, except in the answer of a save, which says where the tracks will be in the one about to be drawn.'
                   ),
                 distance: zod.number().describe('Distance in meters'),
                 elevationGain: zod.number().describe('Total elevation gain in meters'),
@@ -18757,7 +18757,7 @@ export const GetTeamDashboardResponse = zod
                                       })
                                       .optional()
                                       .describe(
-                                        'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
+                                        'Where the tracks are in the thumbnail, the same for its light and dark variants. Null for a thumbnail not redrawn yet: show it as any picture. Without a thumbnail, null too, except in the answer of a save, which says where the tracks will be in the one about to be drawn.'
                                       ),
                                     distance: zod.number().describe('Distance in meters'),
                                     elevationGain: zod
@@ -22435,7 +22435,7 @@ export const GetTeamDashboardResponse = zod
                                       })
                                       .optional()
                                       .describe(
-                                        'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
+                                        'Where the tracks are in the thumbnail, the same for its light and dark variants. Null for a thumbnail not redrawn yet: show it as any picture. Without a thumbnail, null too, except in the answer of a save, which says where the tracks will be in the one about to be drawn.'
                                       ),
                                     distance: zod.number().describe('Distance in meters'),
                                     elevationGain: zod
@@ -26114,7 +26114,7 @@ export const GetTeamDashboardResponse = zod
                                       })
                                       .optional()
                                       .describe(
-                                        'Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture.'
+                                        'Where the tracks are in the thumbnail, the same for its light and dark variants. Null for a thumbnail not redrawn yet: show it as any picture. Without a thumbnail, null too, except in the answer of a save, which says where the tracks will be in the one about to be drawn.'
                                       ),
                                     distance: zod.number().describe('Distance in meters'),
                                     elevationGain: zod

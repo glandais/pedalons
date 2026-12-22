@@ -2,6 +2,7 @@ package fr.pedalons.service.thumbnail;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,6 +39,10 @@ import tools.jackson.databind.ObjectMapper;
 class MapThumbnailRendererTest extends AbstractBaseTest {
 
   @Inject MapThumbnailRenderer renderer;
+
+  /** Not {@code renderer.size}: a field read through the client proxy is never the bean's. */
+  @ConfigProperty(name = "static-map.size")
+  int size;
 
   @TempDir Path tmp;
 
@@ -71,6 +77,17 @@ class MapThumbnailRendererTest extends AbstractBaseTest {
     assertEquals(ImageFormat.WEBP, ImageFormat.sniff(output.toPath()));
     assertEquals(1 / MapThumbnailRenderer.MAX_RATIO, extent.height(), 1e-3);
     assertTrue(extent.width() > 0.19 && extent.width() < extent.height(), extent.toString());
+    // What a save answers before the drawing is what the service then measures (OPS-78)
+    TrackExtent computed =
+        SquareFrame.extent(
+            MapThumbnailRenderer.toTracks(paths()),
+            size,
+            MapThumbnailRenderer.MARGIN,
+            MapThumbnailRenderer.MAX_RATIO,
+            MapThumbnailRenderer.WIDEN);
+    assertNotNull(computed);
+    assertEquals(extent.width(), computed.width(), 1e-3);
+    assertEquals(extent.height(), computed.height(), 1e-3);
   }
 
   @Test

@@ -34,6 +34,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.hibernate.Hibernate;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
@@ -54,6 +55,10 @@ public class ThumbnailService {
   @Inject ThumbnailRequestWake requestWake;
 
   @Inject ContentChanges contentChanges;
+
+  /** As {@link MapThumbnailRenderer}'s: {@link #extentToCome} frames what it will draw. */
+  @ConfigProperty(name = "static-map.size", defaultValue = "512")
+  int size;
 
   /**
    * What a ride's thumbnails are drawn from: its routes in drawing order, each with its tracks. A
@@ -120,6 +125,41 @@ public class ThumbnailService {
               throw new IllegalArgumentException(
                   "No thumbnail request on " + created.getClass().getSimpleName());
         });
+  }
+
+  /**
+   * Asks for the thumbnails of a route whose track is new to be drawn after the save. Nothing to
+   * compare, unlike a ride: only a save that replaces the track comes here. The previous thumbnails
+   * stay until the drawing, so do their URLs (docs/LEDGER_*.md API-128). Runs in the save's
+   * transaction, once everything else is in place (the native update flushes).
+   */
+  public void requestRouteThumbnails(Route route) {
+    backfillRepository.request(route.getId());
+    requestWake.afterCommit();
+  }
+
+  /**
+   * Where the tracks will be in the thumbnails of a route that has none yet, for the answer of its
+   * save. Null when it has one: the extent sent with a picture is that picture's own, even when it
+   * still shows the previous track.
+   */
+  public @Nullable TrackExtent extentToCome(Route route) {
+    if (route.getAssets().stream().anyMatch(a -> THUMBNAIL_TYPES.contains(a.getType()))) {
+      return null;
+    }
+    List<List<double[]>> tracks =
+        route.getTracks().stream()
+            .map(track ->
+                track.getTrackPoints().stream()
+                    .map(point -> new double[] {point.lng(), point.lat()})
+                    .toList())
+            .toList();
+    return SquareFrame.extent(
+        tracks,
+        size,
+        MapThumbnailRenderer.MARGIN,
+        MapThumbnailRenderer.MAX_RATIO,
+        MapThumbnailRenderer.WIDEN);
   }
 
   private void requestOrStamp(TeamEntity entity, List<List<Long>> input) {
@@ -202,8 +242,8 @@ public class ThumbnailService {
   }
 
   /**
-   * Redraws a route's thumbnails from the track geometry already in the database — the GPX import
-   * draws them from the parsed file ({@code GpxProcessingService}), this is for fixing them later.
+   * Redraws a route's thumbnails at once from the track geometry in the database, for fixing them:
+   * a save asks for its drawing instead ({@link #requestRouteThumbnails}).
    */
   public void generateRouteThumbnails(Route route) {
     draw(route, false, null);
@@ -357,7 +397,7 @@ public class ThumbnailService {
               MapThumbnailRenderer.Tone.LIGHT,
               palette,
               lightType,
-              "thumbnail-light.webp",
+              fileName(entity, "thumbnail-light.webp"),
               creator);
       boolean dark =
           generateThumbnail(
@@ -366,7 +406,7 @@ public class ThumbnailService {
               MapThumbnailRenderer.Tone.DARK,
               palette,
               darkType,
-              "thumbnail-dark.webp",
+              fileName(entity, "thumbnail-dark.webp"),
               creator);
       drawn = light && dark;
     }
@@ -374,6 +414,15 @@ public class ThumbnailService {
       stamp(entity);
     }
     return drawn;
+  }
+
+  /**
+   * A route's files are named after its slug, like its GPX and FIT. Named here only: a save never
+   * writes a thumbnail's row, which a drawing in progress may hold (docs/LEDGER_*.md OPS-78).
+   */
+  private static String fileName(TeamEntity entity, String fallback) {
+    String slug = entity.getSlug();
+    return entity instanceof Route && slug != null && !slug.isBlank() ? slug + ".webp" : fallback;
   }
 
   /**
@@ -411,11 +460,9 @@ public class ThumbnailService {
   }
 
   /**
-   * Rebuilds renderable geometry from stored track points. {@code public} so {@code
-   * GpxProcessingService} draws its route thumbnails from exactly the same geometry the rest of the
-   * app renders, instead of maintaining a second conversion.
+   * Rebuilds renderable geometry from stored track points.
    */
-  public static List<Path> buildPaths(List<ThumbnailTrack> tracks) {
+  static List<Path> buildPaths(List<ThumbnailTrack> tracks) {
     List<Path> paths = new ArrayList<>();
     for (ThumbnailTrack track : tracks) {
       List<CoordinatesElevation> coordinates = new ArrayList<>(track.points().size());
@@ -509,8 +556,10 @@ public class ThumbnailService {
       dark = File.createTempFile("thumbnail-", ".webp");
       TrackExtent darkExtent =
           renderer.render(dark, paths, MapThumbnailRenderer.Tone.DARK, palette);
-      uploaded.add(upload(entity, light, lightExtent, lightType, "thumbnail-light.webp"));
-      uploaded.add(upload(entity, dark, darkExtent, darkType, "thumbnail-dark.webp"));
+      uploaded.add(
+          upload(entity, light, lightExtent, lightType, fileName(entity, "thumbnail-light.webp")));
+      uploaded.add(
+          upload(entity, dark, darkExtent, darkType, fileName(entity, "thumbnail-dark.webp")));
     } catch (Exception e) {
       LOG.warnv("Thumbnail redraw failed for {0}, kept as they were: {1}", owner, e.getMessage());
       for (Uploaded u : uploaded) {
