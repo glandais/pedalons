@@ -22,14 +22,20 @@ abstract interface class PlannerWebView {
   /// un `WebViewController` ne sert qu'un `WebViewWidget` en même temps.
   Widget build(BuildContext context);
 
+  /// Recharge la page depuis le début, après son arrêt : elle postera un
+  /// nouveau `ready`.
+  Future<void> reload();
+
   /// La page est abandonnée : plus rien ne lui sera envoyé.
   void dispose();
 }
 
 /// Fabrique la page ; [onMessage] reçoit chaque message qu'elle poste sur
-/// `PedalonsBridge`, en JSON.
+/// `PedalonsBridge`, en JSON, et [onStopped] apprend que le système a arrêté
+/// la page : elle ne montre plus rien et ne répond plus.
 typedef PlannerWebViewFactory = PlannerWebView Function({
   required void Function(String raw) onMessage,
+  required VoidCallback onStopped,
 });
 
 final plannerWebViewFactoryProvider = Provider<PlannerWebViewFactory>(
@@ -46,7 +52,10 @@ final plannerWebViewFactoryProvider = Provider<PlannerWebViewFactory>(
 /// son état, et un nouvel écran s'y rattache ([build]). C'est ce qui permet
 /// de n'envoyer `load` qu'une fois par formulaire (docs/LEDGER_*.md MOB-170).
 class SystemPlannerWebView implements PlannerWebView {
-  SystemPlannerWebView({required void Function(String raw) onMessage}) {
+  SystemPlannerWebView({
+    required void Function(String raw) onMessage,
+    required VoidCallback onStopped,
+  }) {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..enableZoom(false)
@@ -62,10 +71,22 @@ class SystemPlannerWebView implements PlannerWebView {
               r.url.startsWith('file:') || r.url.startsWith('about:')
               ? NavigationDecision.navigate
               : NavigationDecision.prevent,
+          // iOS arrête le processus de la page quand la mémoire manque
+          // (docs/LEDGER_*.md MOB-295). Lui seul : une tuile ou une police en
+          // échec ne doit pas couvrir une carte qui marche.
+          onWebResourceError: (WebResourceError error) {
+            if (_disposed) return;
+            if (error.errorType ==
+                WebResourceErrorType.webContentProcessTerminated) {
+              onStopped();
+            }
+          },
         ),
       )
-      ..loadFlutterAsset('assets/planner/index.html');
+      ..loadFlutterAsset(_asset);
   }
+
+  static const String _asset = 'assets/planner/index.html';
 
   late final WebViewController _controller;
   bool _disposed = false;
@@ -91,6 +112,11 @@ class SystemPlannerWebView implements PlannerWebView {
       Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
     },
   );
+
+  @override
+  Future<void> reload() async {
+    if (!_disposed) await _controller.loadFlutterAsset(_asset);
+  }
 
   @override
   void dispose() {

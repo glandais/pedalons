@@ -174,7 +174,10 @@ class _FakePlannerWeb implements PlannerWebView {
   late void Function(String raw) _onMessage;
   final List<String> calls = <String>[];
 
-  PlannerWebView create({required void Function(String raw) onMessage}) {
+  PlannerWebView create({
+    required void Function(String raw) onMessage,
+    required VoidCallback onStopped,
+  }) {
     _onMessage = onMessage;
     return this;
   }
@@ -192,6 +195,9 @@ class _FakePlannerWeb implements PlannerWebView {
 
   @override
   Widget build(BuildContext context) => const SizedBox.expand();
+
+  @override
+  Future<void> reload() async {}
 
   @override
   void dispose() {}

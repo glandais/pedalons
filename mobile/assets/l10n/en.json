@@ -1925,6 +1925,10 @@
     },
     "planner": {
       "loadError": "The planner could not open.",
+      "stopped": {
+        "title": "The planner stopped.",
+        "message": "A track not yet confirmed with “Done” is lost. The rest of the form is intact."
+      },
       "stateReadFailed": "The saved control points could not be read: the track opens as an import.",
       "stateTooLarge": "Track saved without its control points: there are too many to read it back as it is.",
       "quota": {
