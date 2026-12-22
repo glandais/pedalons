@@ -4,8 +4,10 @@ import static fr.pedalons.util.WallTimes.wall;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.domain.team.Team;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.rides.request.GroupRequest;
 import fr.pedalons.dto.rides.request.RideRequest;
@@ -13,14 +15,21 @@ import fr.pedalons.dto.routes.request.RouteRequest;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.enums.WindDirection;
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.specification.RequestSpecification;
 import jakarta.ws.rs.core.MediaType;
 import java.io.File;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -96,6 +105,82 @@ class DeviceRoutesResourceTest extends AbstractResourceTest {
   @Test
   void getRoutes_withoutAuth_shouldReturn401() {
     given().when().get("/api/device/routes").then().statusCode(401);
+  }
+
+  /**
+   * Without a position no team is left out of the capped list: the teams take turns
+   * (docs/LEDGER_*.md API-324). The third team's routes are the oldest here, so sorting by date
+   * alone would drop it.
+   */
+  @Test
+  void getRoutes_withoutPosition_listsEveryTeam() {
+    Team team3 = dataService.createTeam(user1, "Team 3", "team-3", Visibility.TEAM);
+    createTenRoutes(team3, 47.2, -1.55);
+    createTenRoutes(team2, 47.2, -1.55);
+    createTenRoutes(team1, 47.2, -1.55);
+
+    List<Map<String, Object>> routes = getRoutes(null, null);
+
+    assertEquals(20, routes.size());
+    Map<Object, Long> countByTeam =
+        routes.stream()
+            .collect(Collectors.groupingBy(r -> r.get("teamSlug"), Collectors.counting()));
+    assertEquals(Set.of(team1Slug, team2Slug, team3.getSlug()), countByTeam.keySet());
+    assertTrue(
+        countByTeam.values().stream().allMatch(count -> count == 6 || count == 7),
+        () -> "Uneven share: " + countByTeam);
+    // The latest route of each team first, the most recent of them leading.
+    assertEquals(
+        List.of(team1.getName() + " 10", team2.getName() + " 10", team3.getName() + " 10"),
+        routes.stream().limit(3).map(r -> r.get("routeName")).toList());
+  }
+
+  /** With a position, proximity still comes first, whatever the teams and the dates. */
+  @Test
+  void getRoutes_withPosition_listsTheNearestFirst() {
+    createTenRoutes(team2, 48.85, 2.35);
+    createTenRoutes(team1, 47.2, -1.55);
+
+    List<Map<String, Object>> routes = getRoutes(48.8566, 2.3522);
+
+    assertEquals(20, routes.size());
+    assertEquals(
+        Collections.nCopies(10, team2Slug),
+        routes.stream().limit(10).map(r -> r.get("teamSlug")).toList());
+  }
+
+  /** Ten routes from that start named « team n », the tenth being the latest. */
+  private void createTenRoutes(Team team, double startLat, double startLon) {
+    for (int i = 1; i <= 10; i++) {
+      dataService.createRouteWithProperties(
+          team,
+          user1,
+          team.getName() + " " + i,
+          Visibility.PUBLIC,
+          10000,
+          100,
+          SurfaceType.ROAD,
+          WindDirection.NORTH,
+          startLat,
+          startLon,
+          startLat + 0.1,
+          startLon + 0.1);
+    }
+  }
+
+  private List<Map<String, Object>> getRoutes(@Nullable Double lat, @Nullable Double lon) {
+    RequestSpecification request = given().auth().oauth2(getAccessToken(USER1));
+    if (lat != null && lon != null) {
+      request.queryParam("lat", lat).queryParam("lon", lon);
+    }
+    return request
+        .when()
+        .get("/api/device/routes")
+        .then()
+        .statusCode(200)
+        .extract()
+        .jsonPath()
+        .getList("routes");
   }
 
   /**

@@ -101,11 +101,15 @@ interface RoutePlannerFieldProps {
   openRequest?: number
   /**
    * A route generated from the team's own roads, to load in place of the track (route generator,
-   * ledger WEB-179). Handled once per `seq`; the points are loaded as an import that keeps no file,
+   * ledger WEB-179). Launched once per `seq` and per mount; the points are loaded as an import that keeps no file,
    * so the save sends the planner state and draws the planner quota.
    */
   importRequest?: PlannerImportRequest
-  /** Told once the request is taken, so the host drops it: the field unmounts when the source switches. */
+  /**
+   * Told once the request is settled (track loaded, refused, or given up by a gesture), so the host
+   * drops it. Not told when the field unmounts during the import: the host still holds the request,
+   * and the next mount launches it again (docs/LEDGER_*.md WEB-233).
+   */
   onImportHandled?: (seq: number) => void
   /**
    * Items the form adds to « More actions » of the fullscreen editor on a finger, after « Return to
@@ -126,6 +130,11 @@ export interface PlannerImportRequest {
    * the saved one (« Modifier » of a retouch, ledger `WEB-203`).
    */
   replace?: boolean
+}
+
+/** One launch of an import request: compared by identity, a second mount launches the same `seq`. */
+interface ImportLaunch {
+  seq: number
 }
 
 /**
@@ -308,20 +317,47 @@ export function RoutePlannerField({
   const fileInputRef = useRef<HTMLInputElement>(null)
   // A generated route: loaded as a replacing import that keeps no file (WEB-179). Over an existing
   // route the person is asked first.
-  const [pendingGenerated, setPendingGenerated] = useState<File | null>(null)
-  const handledImportSeq = useRef(0)
+  const [pendingGenerated, setPendingGenerated] = useState<{
+    file: File
+    launch: ImportLaunch
+  } | null>(null)
+  // The request this mount launched last. Launched is not settled: the host is told at the end of
+  // the import only, and only by the launch still held here.
+  const launchRef = useRef<ImportLaunch | null>(null)
+  // Forgotten on unmount alone, never in the cleanup of the import effect: that one runs again when
+  // a setting or the track changes, and would send the import twice (docs/LEDGER_*.md WEB-233).
+  useEffect(
+    () => () => {
+      launchRef.current = null
+    },
+    []
+  )
+  const onImportHandledRef = useRef(onImportHandled)
   useEffect(() => {
-    if (!importRequest || importRequest.seq <= handledImportSeq.current) return
-    handledImportSeq.current = importRequest.seq
-    onImportHandled?.(importRequest.seq)
+    onImportHandledRef.current = onImportHandled
+  })
+  const settleLaunch = useCallback((launch: ImportLaunch) => {
+    if (launchRef.current === launch) onImportHandledRef.current?.(launch.seq)
+  }, [])
+  const importGenerated = useCallback(
+    async (file: File, launch: ImportLaunch) => {
+      await runImport(file, 'replace', GENERATED_IMPORT)
+      settleLaunch(launch)
+    },
+    [runImport, settleLaunch]
+  )
+  useEffect(() => {
+    if (!importRequest || importRequest.seq <= (launchRef.current?.seq ?? 0)) return
+    const launch: ImportLaunch = { seq: importRequest.seq }
+    launchRef.current = launch
     const file = new File(
       [gpxFromLine(importRequest.name, decode2(importRequest.polyline))],
       'parcours-genere.gpx',
       { type: 'application/gpx+xml' }
     )
-    if (route.points.length >= 2 && !importRequest.replace) setPendingGenerated(file)
-    else void runImport(file, 'replace', GENERATED_IMPORT)
-  }, [importRequest, onImportHandled, route.points.length, runImport])
+    if (route.points.length >= 2 && !importRequest.replace) setPendingGenerated({ file, launch })
+    else void importGenerated(file, launch)
+  }, [importRequest, route.points.length, importGenerated])
   const openFilePicker = useCallback(() => fileInputRef.current?.click(), [])
   const handleFileChosen = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -422,11 +458,13 @@ export function RoutePlannerField({
       />
       <ConfirmDialog
         isOpen={pendingGenerated !== null}
-        onClose={() => setPendingGenerated(null)}
-        onConfirm={() => {
-          const file = pendingGenerated
+        onClose={() => {
           setPendingGenerated(null)
-          if (file) void runImport(file, 'replace', GENERATED_IMPORT)
+          if (pendingGenerated) settleLaunch(pendingGenerated.launch)
+        }}
+        onConfirm={() => {
+          setPendingGenerated(null)
+          if (pendingGenerated) void importGenerated(pendingGenerated.file, pendingGenerated.launch)
         }}
         title={t('routeGenerator.replaceTrack.title')}
         message={t('routeGenerator.replaceTrack.text')}

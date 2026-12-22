@@ -18,8 +18,6 @@ import {
   useUndeleteTrip,
   useUpdateTrip,
 } from '@/api/endpoints/trips/trips'
-import { getListPublicationsQueryKey } from '@/api/endpoints/publications/publications'
-import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { paths } from '@/config/paths'
 import { apiErrorCode } from '@/lib/apiError'
@@ -33,6 +31,7 @@ import {
   useVisibilityAlignment,
 } from '@/components/visibility/useVisibilityAlignment'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
+import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import type { IncompatibleRouteDto } from '@/api/dto'
 
 /** The publication whose status the organiser manages, with its kind. */
@@ -64,8 +63,10 @@ export interface PublicationStatusActions {
  * called.
  *
  * Invalidated after a change: the publication, its weather (its own query key, not a prefix of the
- * publication's) and the team's feed. After a delete, the feed and the dashboard, then back to the
- * agenda: the reader was managing publications.
+ * publication's) and every screen that lists it, the home page, the calendars and the dashboard
+ * included (`invalidateTeamPublications`, docs/LEDGER_*.md WEB-388). After a delete, the same
+ * screens but not the publication, whose refetch would be a 404, then back to the agenda: the
+ * reader was managing publications.
  */
 export function usePublicationStatusActions(
   teamSlug: string,
@@ -107,7 +108,7 @@ export function usePublicationStatusActions(
       void queryClient.invalidateQueries({ queryKey: getGetTripQueryKey(teamSlug, slug) })
       void invalidateTripWeather(queryClient, teamSlug, slug)
     }
-    void queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug) })
+    invalidateTeamPublications(queryClient, teamSlug)
   }
 
   const done = (message: string) => () => {
@@ -155,8 +156,7 @@ export function usePublicationStatusActions(
 
   const deletePublication = () => {
     const onSuccess = () => {
-      void queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug) })
-      void queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug) })
+      invalidateTeamPublications(queryClient, teamSlug)
       notifications.show({ message: t(labels.deleted), color: 'green' })
       navigate(paths.teamAgenda(teamSlug))
     }
@@ -172,8 +172,7 @@ export function usePublicationStatusActions(
       queryClient.removeQueries({
         queryKey: isRide ? getGetRideQueryKey(teamSlug, slug) : getGetTripQueryKey(teamSlug, slug),
       })
-      void queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug) })
-      void queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug) })
+      invalidateTeamPublications(queryClient, teamSlug)
       notifications.show({ message: t(labels.purged), color: 'green' })
       navigate(paths.teamAgenda(teamSlug))
     }

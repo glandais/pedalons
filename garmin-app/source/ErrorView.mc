@@ -48,7 +48,7 @@ class ErrorDelegate extends WatchUi.BehaviorDelegate {
 
     function onSelect() {
         // Retry - go back to login or route list
-        if (_app.getAuthManager().hasValidToken()) {
+        if (_app.getAuthManager().hasSession()) {
             var viewPair = _app.showRouteList();
             WatchUi.switchToView(viewPair[0], viewPair[1], WatchUi.SLIDE_IMMEDIATE);
         } else {

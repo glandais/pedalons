@@ -55,25 +55,34 @@ public final class PublishAtRule {
     if (!instant.isBefore(now.minus(TOLERANCE))) {
       return;
     }
-    if (previousPublishAt != null) {
-      boolean sameInstant =
-          instant
-              .truncatedTo(ChronoUnit.MINUTES)
-              .equals(previousPublishAt.truncatedTo(ChronoUnit.MINUTES));
-      boolean sameWallTime =
-          previousZone != null
-              && requested
-                  .wallTime()
-                  .truncatedTo(ChronoUnit.MINUTES)
-                  .equals(
-                      previousPublishAt
-                          .atZone(previousZone)
-                          .toLocalDateTime()
-                          .truncatedTo(ChronoUnit.MINUTES));
-      if (sameInstant || sameWallTime) {
-        return;
-      }
+    if (previousPublishAt != null
+        && leftAsItWas(requested, zone, previousPublishAt, previousZone)) {
+      return;
     }
     throw new BadRequestException(ErrorCode.PUBLISH_AT_IN_PAST);
+  }
+
+  /**
+   * Whether a save sends back the stored date: the same instant to the minute, or the same wall time
+   * to the minute read in the zone the entity had before this save.
+   */
+  public static boolean leftAsItWas(
+      EventDateTime requested, ZoneId zone, Instant previous, @Nullable ZoneId previousZone) {
+    boolean sameInstant =
+        requested
+            .toInstant(zone)
+            .truncatedTo(ChronoUnit.MINUTES)
+            .equals(previous.truncatedTo(ChronoUnit.MINUTES));
+    boolean sameWallTime =
+        previousZone != null
+            && requested
+                .wallTime()
+                .truncatedTo(ChronoUnit.MINUTES)
+                .equals(
+                    previous
+                        .atZone(previousZone)
+                        .toLocalDateTime()
+                        .truncatedTo(ChronoUnit.MINUTES));
+    return sameInstant || sameWallTime;
   }
 }
