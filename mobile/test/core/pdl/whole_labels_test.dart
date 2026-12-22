@@ -1,8 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Visibility;
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/lists/list_toolbar.dart';
+import 'package:pedalons/core/pdl/elevation/elevation_samples.dart';
+import 'package:pedalons/core/pdl/elevation/pdl_elevation_profile.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/profile/presentation/widgets/confirm_sheet.dart';
 import 'package:pedalons/features/routes/domain/route_filters.dart';
@@ -16,7 +19,8 @@ import '../../support/localization.dart';
 /// Les libellés que la recette a vus coupés, dans les vraies polices (Inter),
 /// aux largeurs et tailles de texte courantes : l'invite de recherche à côté de
 /// « Créer » (ledger `MOB-200`), les confirmations et la visibilité des
-/// éditeurs (ledger `MOB-212`).
+/// éditeurs (ledger `MOB-212`), les états du profil d'altitude (ledger
+/// `MOB-292`).
 void main() {
   setUpAll(() async {
     await loadTestTranslations();
@@ -185,4 +189,110 @@ void main() {
     expectWhole(tester, find.text('Rechercher un parcours…'));
     expect(find.text('Rechercher'), findsNothing);
   });
+
+  for (final String language in <String>['fr', 'en']) {
+    group('le profil d\'altitude ($language)', () {
+      setUpAll(() => loadTestTranslations(languageCode: language));
+      // Les traductions sont globales : le reste du fichier attend le français.
+      tearDownAll(loadTestTranslations);
+
+      Future<void> pumpProfile(
+        WidgetTester tester,
+        Widget profile, {
+        required double width,
+        required double scale,
+      }) => pump(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(width: width, child: profile),
+        ),
+        width: 320,
+        scale: scale,
+      );
+
+      // Un écran de 320 points : la fiche, puis le tiroir du plein écran.
+      for (final double width in <double>[288, 274]) {
+        PdlElevationProfile failed() => PdlElevationProfile.failed(
+          label: 'routes.profileUnavailable'.tr(),
+          actionLabel: 'common.retry'.tr(),
+          onRetry: () {},
+        );
+
+        testWidgets('échec, à $width px, texte × 2', (
+          WidgetTester tester,
+        ) async {
+          await pumpProfile(tester, failed(), width: width, scale: 2);
+          expect(tester.takeException(), isNull);
+          expectWhole(
+            tester,
+            find.text('routes.profileUnavailable'.tr()),
+            oneLine: false,
+          );
+          expectWhole(tester, find.text('common.retry'.tr()));
+        });
+
+        testWidgets('échec, à $width px, texte × 1 : une seule ligne', (
+          WidgetTester tester,
+        ) async {
+          await pumpProfile(tester, failed(), width: width, scale: 1);
+          final Finder label = find.text('routes.profileUnavailable'.tr());
+          final Finder retry = find.text('common.retry'.tr());
+          expectWhole(tester, label);
+          expectWhole(tester, retry);
+          expect(
+            tester.getCenter(retry).dy,
+            closeTo(tester.getCenter(label).dy, 1),
+          );
+          expect(
+            tester.getTopLeft(retry).dx,
+            greaterThan(tester.getTopRight(label).dx),
+          );
+        });
+
+        testWidgets('chargement, à $width px, texte × 2', (
+          WidgetTester tester,
+        ) async {
+          await pumpProfile(
+            tester,
+            PdlElevationProfile.loading(label: 'routes.profileLoading'.tr()),
+            width: width,
+            scale: 2,
+          );
+          expect(tester.takeException(), isNull);
+          expectWhole(
+            tester,
+            find.text('routes.profileLoading'.tr()),
+            oneLine: false,
+          );
+        });
+
+        testWidgets('crédit des altitudes, à $width px, texte × 2', (
+          WidgetTester tester,
+        ) async {
+          await pumpProfile(
+            tester,
+            PdlElevationProfile(
+              samples: ElevationSamples.fromPoints(const <ElevationPoint>[
+                ElevationPoint(distance: 0, elevation: 100, grade: 0),
+                ElevationPoint(distance: 46300, elevation: 200, grade: 1),
+              ]),
+              axisLabel: (double meters, {required bool isLast}) =>
+                  (meters / 1000).toStringAsFixed(1),
+              tipLabel: (ElevationReading r) => '',
+              credit: 'routes.elevationCredit'.tr(),
+            ),
+            width: width,
+            scale: 2,
+          );
+          expect(tester.takeException(), isNull);
+          expectWhole(
+            tester,
+            find.text('routes.elevationCredit'.tr()),
+            oneLine: false,
+          );
+        });
+      }
+    });
+  }
 }

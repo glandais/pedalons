@@ -650,5 +650,29 @@ void main() {
         expect(retried, isTrue);
       },
     );
+
+    testWidgets('l\'échec ne déborde pas à 288 px, texte × 2 (MOB-292)', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      bool retried = false;
+      await tester.pumpWidget(
+        host(
+          PdlElevationProfile.failed(
+            label: 'Profil indisponible',
+            actionLabel: 'Réessayer',
+            onRetry: () => retried = true,
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Réessayer'));
+      expect(retried, isTrue);
+    });
   });
 }

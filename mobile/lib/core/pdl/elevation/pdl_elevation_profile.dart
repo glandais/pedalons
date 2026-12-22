@@ -269,20 +269,32 @@ class _PdlElevationProfileState extends State<PdlElevationProfile> {
 
   Widget _buildFailed(BuildContext context) {
     final PdlColors c = context.pdl;
-    return Row(
-      children: <Widget>[
-        Icon(PdlIcons.warning, size: 16, color: c.textDimmed),
-        const SizedBox(width: 6),
-        Flexible(child: Text(widget.label!, style: context.pdlText.xs)),
-        const SizedBox(width: 4),
-        PdlButton(
-          label: widget.actionLabel!,
-          variant: PdlButtonVariant.text,
-          size: PdlButtonSize.sm,
-          icon: PdlIcons.refresh,
-          onPressed: widget.onRetry,
-        ),
-      ],
+    // En grand texte, « Réessayer » passe sous le libellé au lieu de l'écraser
+    // (docs/LEDGER_*.md MOB-292). Pleine largeur : un `Wrap` nu se réduirait à
+    // son contenu, et un parent pourrait le recentrer.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        spacing: PdlSpacing.badgeGap,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(PdlIcons.warning, size: 16, color: c.textDimmed),
+              const SizedBox(width: 6),
+              Flexible(child: Text(widget.label!, style: context.pdlText.xs)),
+            ],
+          ),
+          PdlButton(
+            label: widget.actionLabel!,
+            variant: PdlButtonVariant.text,
+            size: PdlButtonSize.sm,
+            icon: PdlIcons.refresh,
+            onPressed: widget.onRetry,
+          ),
+        ],
+      ),
     );
   }
 
