@@ -8,6 +8,7 @@ import fr.pedalons.repository.common.TeamEntityQueryBasic;
 import fr.pedalons.repository.common.TeamEntityRepository;
 import fr.pedalons.repository.query.PedalonsQuery;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,19 @@ public class TripRepository implements TeamEntityRepository<Trip, TeamEntityQuer
   @Override
   public EntityType getAllEntityType() {
     return EntityType.TRIP;
+  }
+
+  /**
+   * Locks the trip row ({@code SELECT … FOR UPDATE}) until the end of the transaction, and reloads
+   * it. Taken by {@code TripService.joinTrip} before its checks: of two joins by the same person at
+   * the same instant, the second sees the first's participation and answers {@code
+   * ALREADY_REGISTERED} instead of failing on {@code unique (trip_id, user_id)}, and a join sees a
+   * cancellation committed since the trip was read (docs/LEDGER_*.md API-329). A refresh rather than
+   * {@code lock()}, as {@code RideRepository.lockForJoin}: an organiser's edit committed meanwhile
+   * would fail a plain lock's version check.
+   */
+  public void lockForJoin(Trip trip) {
+    getEntityManager().refresh(trip, LockModeType.PESSIMISTIC_WRITE);
   }
 
   @Override
