@@ -1,3 +1,4 @@
+using Toybox.Application;
 using Toybox.WatchUi;
 using Toybox.Graphics;
 
@@ -31,10 +32,15 @@ class PedalonsView extends WatchUi.View {
         _apiClient.fetchRoutes(method(:onRoutesLoaded));
     }
 
-    function onRoutesLoaded(result) {
+    function onRoutesLoaded(outcome, result) {
         _isLoading = false;
 
-        if (result != null && result instanceof Toybox.Lang.Dictionary) {
+        if (outcome == SessionOutcome.OVER) {
+            Application.getApp().openLogin();
+            return;
+        }
+
+        if (outcome == SessionOutcome.OK) {
             var rides = result.get("rides");
             var routes = result.get("routes");
             var groups = result.get("registeredGroups");

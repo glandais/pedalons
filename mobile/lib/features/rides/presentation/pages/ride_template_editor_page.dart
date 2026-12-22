@@ -14,6 +14,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../keys.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
 import '../../../tags/presentation/tag_filter.dart';
@@ -96,7 +97,8 @@ class _RideTemplateEditorForm extends ConsumerStatefulWidget {
 }
 
 class _RideTemplateEditorFormState
-    extends ConsumerState<_RideTemplateEditorForm> {
+    extends ConsumerState<_RideTemplateEditorForm>
+    with UnsavedFormGuard<_RideTemplateEditorForm> {
   late RideTemplateForm _form;
   late final String _initialJson;
 
@@ -163,6 +165,12 @@ class _RideTemplateEditorFormState
       .tr(namedArgs: <String, String>{'number': '$number'});
 
   bool get _dirty => !_saved && _json(_form) != _initialJson;
+
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && _saving;
 
   void _update(RideTemplateForm next) {
     if (identical(next, _form)) return;
@@ -266,7 +274,8 @@ class _RideTemplateEditorFormState
 
   // ── Enregistrer ────────────────────────────────────────────────────────
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'rides.editor.discardTitle'.tr(),
     message: 'rides.editor.discardMessage'.tr(),
@@ -391,7 +400,7 @@ class _RideTemplateEditorFormState
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }

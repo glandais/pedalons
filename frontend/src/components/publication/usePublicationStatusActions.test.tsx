@@ -17,6 +17,10 @@ vi.mock('react-i18next', async (importOriginal) => {
 const m = vi.hoisted(() => ({
   purgeRide: vi.fn(),
   purgeTrip: vi.fn(),
+  updateRide: vi.fn(),
+  updateTrip: vi.fn(),
+  deleteRide: vi.fn(),
+  deleteTrip: vi.fn(),
   navigate: vi.fn(),
 }))
 
@@ -26,23 +30,17 @@ vi.mock('react-router-dom', async (importOriginal) => ({
 }))
 vi.mock('@/api/endpoints/rides/rides', () => ({
   getGetRideQueryKey: (t: string, s: string) => ['ride', t, s],
-  useUpdateRide: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteRide: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateRide: () => ({ mutate: m.updateRide, isPending: false }),
+  useDeleteRide: () => ({ mutate: m.deleteRide, isPending: false }),
   useUndeleteRide: () => ({ mutate: vi.fn(), isPending: false }),
   usePurgeRide: () => ({ mutate: m.purgeRide, isPending: false }),
 }))
 vi.mock('@/api/endpoints/trips/trips', () => ({
   getGetTripQueryKey: (t: string, s: string) => ['trip', t, s],
-  useUpdateTrip: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteTrip: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateTrip: () => ({ mutate: m.updateTrip, isPending: false }),
+  useDeleteTrip: () => ({ mutate: m.deleteTrip, isPending: false }),
   useUndeleteTrip: () => ({ mutate: vi.fn(), isPending: false }),
   usePurgeTrip: () => ({ mutate: m.purgeTrip, isPending: false }),
-}))
-vi.mock('@/api/endpoints/publications/publications', () => ({
-  getListPublicationsQueryKey: (t: string) => ['publications', t],
-}))
-vi.mock('@/api/endpoints/teams/teams', () => ({
-  getGetTeamDashboardQueryKey: (t: string) => ['dashboard', t],
 }))
 vi.mock('@/pages/ride/rideDetailData', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/pages/ride/rideDetailData')>()),
@@ -53,7 +51,12 @@ vi.mock('@/pages/trip/tripDetailData', async (importOriginal) => ({
   invalidateTripWeather: vi.fn(),
 }))
 
-import { usePublicationStatusActions } from './usePublicationStatusActions'
+import {
+  getListAllPublicationsQueryKey,
+  getListPublicationsQueryKey,
+} from '@/api/endpoints/publications/publications'
+import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
+import { usePublicationStatusActions, type ManagedPublication } from './usePublicationStatusActions'
 
 const client = new QueryClient()
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -155,6 +158,72 @@ describe('usePublicationStatusActions cancel dialog (MOB-206)', () => {
       expect(within(dialog).getByRole('button', { name: action })).toBeTruthy()
       expect(within(dialog).getByRole('button', { name: keep })).toBeTruthy()
       expect(within(dialog).queryByRole('button', { name: 'Annuler' })).toBeNull()
+    }
+  )
+})
+
+describe('usePublicationStatusActions refreshes what shows the publication elsewhere (WEB-388)', () => {
+  const elsewhere = [
+    getListAllPublicationsQueryKey({ page: 0 }),
+    getGetTeamDashboardQueryKey('copains'),
+    getListPublicationsQueryKey('copains', { page: 0 }),
+  ]
+  const accept = (_variables: unknown, options: { onSuccess: () => void }) => options.onSuccess()
+  const invalidated = (key: readonly unknown[]) => client.getQueryState(key)?.isInvalidated
+  /** A publication complete enough for the full update a change of status sends. */
+  const draft = (kind: 'ride' | 'trip') =>
+    ({
+      kind,
+      dto: {
+        slug: 'brouillon',
+        name: 'Brouillon',
+        status: 'DRAFT',
+        deleted: false,
+        dateTime: '2027-01-10T08:00:00Z',
+        timezone: 'Europe/Paris',
+        permissions: { canDelete: true },
+        media: { assets: {}, attachments: [], gallery: [] },
+        tags: [],
+        groups: [],
+        stages: [],
+      },
+    }) as unknown as ManagedPublication
+
+  beforeEach(() => {
+    client.clear()
+    for (const key of [
+      ...elsewhere,
+      ['ride', 'copains', 'brouillon'],
+      ['trip', 'copains', 'brouillon'],
+    ])
+      client.setQueryData(key, {})
+    for (const mutate of [m.updateRide, m.updateTrip, m.deleteRide, m.deleteTrip])
+      mutate.mockReset().mockImplementation(accept)
+  })
+  afterEach(cleanup)
+
+  it.each(['ride', 'trip'] as const)('after publishing a %s', (kind) => {
+    const { result } = renderHook(() => usePublicationStatusActions('copains', kind, draft(kind)), {
+      wrapper,
+    })
+    act(() => result.current.publish())
+    expect(elsewhere.map(invalidated)).toEqual([true, true, true])
+    expect(invalidated([kind, 'copains', 'brouillon'])).toBe(true)
+  })
+
+  it.each(['ride', 'trip'] as const)(
+    'after deleting a %s, without reading it again',
+    async (kind) => {
+      const { result } = renderHook(
+        () => usePublicationStatusActions('copains', kind, draft(kind)),
+        { wrapper }
+      )
+      act(() => result.current.confirm('delete'))
+      render(<>{result.current.dialogs}</>, { wrapper })
+      const dialog = await screen.findByRole('dialog')
+      act(() => within(dialog).getByRole('button', { name: 'Supprimer' }).click())
+      expect(elsewhere.map(invalidated)).toEqual([true, true, true])
+      expect(invalidated([kind, 'copains', 'brouillon'])).toBe(false)
     }
   )
 })

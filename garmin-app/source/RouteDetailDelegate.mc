@@ -1,3 +1,4 @@
+using Toybox.Application;
 using Toybox.WatchUi;
 using Toybox.System;
 
@@ -42,9 +43,13 @@ class RouteDetailDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    function onDownloadComplete(success) {
+    function onDownloadComplete(outcome) {
         _isDownloading = false;
-        _view.setDownloadComplete(success);
+        if (outcome == SessionOutcome.OVER) {
+            Application.getApp().openLogin();
+            return;
+        }
+        _view.setDownloadComplete(outcome == SessionOutcome.OK);
     }
 
     function onBack() {

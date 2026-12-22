@@ -33,10 +33,20 @@ class _FakeTripRepository implements TripRepository {
   /// pendant que la requête est en vol.
   Completer<void>? gate;
 
+  /// Les lectures du détail : comptées, retenues, ou en échec.
+  int reads = 0;
+  Completer<void>? readGate;
+  Object? readError;
+
   void serve(TripDto trip) => _trip = trip;
 
   @override
-  Future<TripDto> getTrip(String teamSlug, String tripSlug) async => _trip;
+  Future<TripDto> getTrip(String teamSlug, String tripSlug) async {
+    reads++;
+    if (readGate != null) await readGate!.future;
+    if (readError != null) throw readError!;
+    return _trip;
+  }
 
   @override
   Future<TripWeatherDto> getTripWeather(String t, String s) =>
@@ -71,12 +81,35 @@ DioException _apiError(String code, {int status = 400}) => DioException(
   ),
 );
 
+/// Un geste de participation : l'état d'avant, celui d'après, l'appel.
+typedef _Gesture = ({
+  bool from,
+  bool to,
+  Future<void> Function(TripParticipationController controller) run,
+});
+
+/// Aucune réponse : le réseau est coupé.
+DioException _offline() => DioException(
+  requestOptions: RequestOptions(path: '/'),
+  type: DioExceptionType.connectionError,
+);
+
+/// Un nouvel essai, tout de suite : la relecture repasse par un chargement qui
+/// porte la valeur **et** l'erreur, comme avec le `providerRetry` de l'app.
+Duration? _retryOnce(int count, Object _) => count == 0 ? Duration.zero : null;
+
+Duration? _noRetry(int _, Object _) => null;
+
 void main() {
   const TripKey key = TripKey(teamSlug: 'n-peloton', tripSlug: 'gtmc-bromance');
 
-  Future<(ProviderContainer, _FakeTripRepository)> boot(TripDto trip) async {
+  Future<(ProviderContainer, _FakeTripRepository)> boot(
+    TripDto trip, {
+    Duration? Function(int, Object)? retry,
+  }) async {
     final _FakeTripRepository repo = _FakeTripRepository(trip);
     final ProviderContainer container = ProviderContainer(
+      retry: retry,
       overrides: [tripRepositoryProvider.overrideWithValue(repo)],
     );
     addTearDown(container.dispose);
@@ -240,5 +273,199 @@ void main() {
       ],
     );
     expect(trip.stagePaletteIndexes, <String, int>{'s1': 0, 's2': 1});
+  });
+
+  group('la fiche pendant la relecture (MOB-293)', () {
+    /// Tous les états émis à partir de maintenant : l'état final seul
+    /// passerait aussi avec un aller-retour entre-temps.
+    List<TripParticipationState> record(ProviderContainer container) {
+      final List<TripParticipationState> states = <TripParticipationState>[];
+      container.listen(
+        tripParticipationProvider(key),
+        (TripParticipationState? _, TripParticipationState next) =>
+            states.add(next),
+      );
+      return states;
+    }
+
+    /// Laisse la relecture, et son nouvel essai, aller à leur terme.
+    Future<void> settle(ProviderContainer container) async {
+      for (int i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+        await container.pump();
+      }
+    }
+
+    final Map<String, _Gesture> gestures = <String, _Gesture>{
+      'participer': (
+        from: false,
+        to: true,
+        run: (TripParticipationController c) => c.join(),
+      ),
+      'quitter': (
+        from: true,
+        to: false,
+        run: (TripParticipationController c) => c.leave(),
+      ),
+    };
+
+    gestures.forEach((String name, _Gesture gesture) {
+      test('$name : rien ne revient en arrière avant la relecture, qui est '
+          'ensuite adoptée', () async {
+        final (ProviderContainer container, _FakeTripRepository repo) =
+            await boot(fixtureTrip(registered: gesture.from));
+        final Completer<void> reading = repo.readGate = Completer<void>();
+        repo.serve(fixtureTrip(registered: gesture.to).copyWith(name: 'Relu'));
+        final List<TripParticipationState> states = record(container);
+
+        await gesture.run(
+          container.read(tripParticipationProvider(key).notifier),
+        );
+        await settle(container);
+
+        expect(repo.reads, 2, reason: 'la relecture est en vol');
+        expect(states, isNotEmpty);
+        for (final TripParticipationState state in states) {
+          expect(state.trip.value!.registered, gesture.to);
+          expect(state.trip.isLoading, isFalse);
+        }
+
+        reading.complete();
+        await settle(container);
+        final TripDto read = container
+            .read(tripParticipationProvider(key))
+            .trip
+            .value!;
+        expect(read.name, 'Relu');
+        expect(read.registered, gesture.to);
+      });
+    });
+
+    for (final (String label, Object error) in <(String, Object)>[
+      ('hors ligne', _offline()),
+      ('500', _apiError('INTERNAL', status: 500)),
+    ]) {
+      for (final (String retries, Duration? Function(int, Object) retry)
+          in <(String, Duration? Function(int, Object))>[
+            ('sans nouvel essai', _noRetry),
+            ('après un nouvel essai', _retryOnce),
+          ]) {
+        test(
+          'relecture en échec ($label, $retries) : la fiche reste',
+          () async {
+            final (ProviderContainer container, _FakeTripRepository repo) =
+                await boot(fixtureTrip(registered: false), retry: retry);
+            repo.readError = error;
+            final List<TripParticipationState> states = record(container);
+
+            await container
+                .read(tripParticipationProvider(key).notifier)
+                .join();
+            await settle(container);
+
+            expect(repo.reads, retry(0, error) == null ? 2 : 3);
+            expect(container.read(tripDetailProvider(key)).hasError, isTrue);
+            for (final TripParticipationState state in states) {
+              expect(state.trip.value!.registered, true);
+              expect(state.trip.isLoading, isFalse);
+              expect(state.trip.hasError, isFalse);
+            }
+          },
+        );
+      }
+    }
+
+    for (final int status in <int>[403, 404]) {
+      test('relecture refusée en $status : c\'est une réponse, elle '
+          's\'affiche', () async {
+        final (ProviderContainer container, _FakeTripRepository repo) =
+            await boot(fixtureTrip(registered: false), retry: _noRetry);
+        repo.readError = _apiError('REFUSED', status: status);
+
+        container.invalidate(tripDetailProvider(key));
+        await settle(container);
+
+        expect(
+          container.read(tripParticipationProvider(key)).trip.error,
+          same(repo.readError),
+        );
+      });
+    }
+
+    test('geste et relecture hors ligne : la fiche d\'avant et le bandeau '
+        'restent', () async {
+      final (ProviderContainer container, _FakeTripRepository repo) =
+          await boot(fixtureTrip(registered: false), retry: _retryOnce);
+      repo
+        ..error = _offline()
+        ..readError = _offline();
+
+      await container.read(tripParticipationProvider(key).notifier).join();
+      await settle(container);
+
+      final TripParticipationState after = container.read(
+        tripParticipationProvider(key),
+      );
+      expect(repo.reads, 3);
+      expect(after.failure, isNotNull);
+      expect(after.trip.hasError, isFalse);
+      expect(after.trip.isLoading, isFalse);
+      expect(after.trip.value!.registered, false);
+    });
+
+    test('showReadFailure montre l\'erreur gardée de côté, puis une relecture '
+        'réussie ramène la fiche', () async {
+      final (ProviderContainer container, _FakeTripRepository repo) =
+          await boot(fixtureTrip(), retry: _noRetry);
+      final TripParticipationController controller = container.read(
+        tripParticipationProvider(key).notifier,
+      );
+      repo.readError = _offline();
+      container.invalidate(tripDetailProvider(key));
+      await settle(container);
+      expect(
+        container.read(tripParticipationProvider(key)).trip.hasError,
+        isFalse,
+      );
+
+      controller.showReadFailure();
+      expect(
+        container.read(tripParticipationProvider(key)).trip.hasError,
+        isTrue,
+      );
+
+      repo.readError = null;
+      container.invalidate(tripDetailProvider(key));
+      await settle(container);
+      final AsyncValue<TripDto> read = container
+          .read(tripParticipationProvider(key))
+          .trip;
+      expect(read.hasError, isFalse);
+      expect(read.hasValue, isTrue);
+    });
+
+    test('showReadFailure ne touche pas à un appel en vol', () async {
+      final (ProviderContainer container, _FakeTripRepository repo) =
+          await boot(fixtureTrip(), retry: _noRetry);
+      final TripParticipationController controller = container.read(
+        tripParticipationProvider(key).notifier,
+      );
+      repo.readError = _offline();
+      container.invalidate(tripDetailProvider(key));
+      await settle(container);
+      repo.gate = Completer<void>();
+      final Future<void> pending = controller.join();
+
+      controller.showReadFailure();
+
+      final TripParticipationState state = container.read(
+        tripParticipationProvider(key),
+      );
+      expect(state.pending, isTrue);
+      expect(state.trip.hasError, isFalse);
+      expect(state.trip.value!.registered, isTrue);
+      repo.gate!.complete();
+      await pending;
+    });
   });
 }

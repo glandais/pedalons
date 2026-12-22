@@ -21,7 +21,7 @@ import {
   Box,
   Space,
 } from '@mantine/core'
-import { useAdListData } from './adListData'
+import { adListLeavesTo, useAdListData } from './adListData'
 import { useDebouncedSearch } from '../../hooks/useDebouncedSearch'
 import { useScrollToListTop } from '../../hooks/useScrollToListTop'
 import { isAdFiltered } from '../../hooks/filters/adFilters'
@@ -78,9 +78,9 @@ export function AdListPage() {
     )
   }
 
-  // The module is off for this team: the API refuses every ad, so there is nothing to show here.
-  if (teamData && !teamData.enableAds) {
-    return <Navigate to={paths.team(teamData.slug)} replace />
+  const leavesTo = teamData && adListLeavesTo(teamData)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const isMember = !!teamData.role

@@ -594,15 +594,21 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     return PdlScreenScaffold(
       scrollController: _scroll,
       // Le détail est relu ; le contrôleur de participation l'adopte, et la
-      // page reste affichée pendant l'appel (`skipLoadingOnRefresh`). Un échec
-      // n'a pas à remonter jusqu'à l'indicateur : le détail passe en erreur et
-      // l'écran d'erreur, avec son « Réessayer », prend la place.
+      // page reste affichée pendant l'appel. Un échec n'a pas à remonter
+      // jusqu'à l'indicateur : `adopt` garderait la fiche, mais ce geste-ci
+      // montre l'écran d'erreur, avec son « Réessayer » (docs/LEDGER_*.md
+      // MOB-293).
       onRefresh: () async {
         ref.invalidate(tripWeatherProvider(tripKey));
         try {
           ref.invalidate(tripDetailProvider(tripKey));
           await ref.read(tripDetailProvider(tripKey).future);
-        } catch (_) {}
+        } catch (_) {
+          if (!context.mounted) return;
+          ref
+              .read(tripParticipationProvider(tripKey).notifier)
+              .showReadFailure();
+        }
       },
       appBar: PdlAppBar(
         // Pas de titre : le corps le porte déjà en 22/700, juste dessous,

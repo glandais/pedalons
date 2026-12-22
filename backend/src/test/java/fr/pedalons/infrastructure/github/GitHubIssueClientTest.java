@@ -2,6 +2,7 @@ package fr.pedalons.infrastructure.github;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -101,6 +102,8 @@ class GitHubIssueClientTest extends AbstractBaseTest {
               GitHubException.class, () -> client.createIssue("Titre", "Corps", List.of()));
       assertTrue(e.getMessage().contains(String.valueOf(status)), e.getMessage());
       assertFalse(e.getMessage().contains(FakeGitHub.TOKEN), e.getMessage());
+      assertEquals(status, e.getStatus());
+      assertEquals(status == 422, e.isContentRefused());
     }
     assertThrows(GitHubException.class, () -> client.status(99));
   }
@@ -108,7 +111,19 @@ class GitHubIssueClientTest extends AbstractBaseTest {
   @Test
   void anUnreachableGitHub_isAGitHubException() {
     fake.close();
-    assertThrows(GitHubException.class, () -> client.createIssue("Titre", "Corps", List.of()));
+    GitHubException e =
+        assertThrows(GitHubException.class, () -> client.createIssue("Titre", "Corps", List.of()));
+    assertNull(e.getStatus());
+    assertFalse(e.isContentRefused());
+  }
+
+  /** Unconverted, it would be a NullPointerException, which stops the worker's whole pass. */
+  @Test
+  void aSuccessWithoutAnIssueNumber_isAGitHubException() {
+    fake.failNext(200, 1);
+    GitHubException e =
+        assertThrows(GitHubException.class, () -> client.createIssue("Titre", "Corps", List.of()));
+    assertFalse(e.isContentRefused());
   }
 
   @Test

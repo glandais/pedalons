@@ -16,6 +16,7 @@ import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import '../routes/route_fixtures.dart';
 import 'ad_fixtures.dart';
@@ -545,5 +546,18 @@ void main() {
 
       expect(find.byKey(keys.adEditor.slugRow), findsOneWidget);
     });
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester, ads: _StubAds(), adSlug: 'velo-a-vendre');
+    await tester.enterText(find.byKey(keys.adEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.adEditor.nameField),
+      typed: 'Autre nom',
+    );
   });
 }

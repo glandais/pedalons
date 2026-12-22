@@ -588,7 +588,8 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
         try {
           await ref.read(rideDetailProvider(rideKey).future);
         } catch (_) {
-          // L'échec se rend par l'état d'erreur de l'écran.
+          // La fiche déjà lue reste ; seul un refus (403, 404) la remplace
+          // (docs/LEDGER_*.md MOB-293).
         }
       },
       appBar: PdlAppBar(

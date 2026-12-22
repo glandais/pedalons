@@ -84,9 +84,14 @@ class _StubRideRepository implements RideRepository {
 
   int rideCalls = 0;
 
+  /// L'erreur que rend la lecture du détail ; un test la pose après la
+  /// première, comme un réseau qui se coupe.
+  Object? rideError;
+
   @override
   Future<RideDto> getRide(String teamSlug, String rideSlug) {
     rideCalls++;
+    if (rideError != null) return Future<RideDto>.error(rideError!);
     if (neverCompletes) return Completer<RideDto>().future;
     return Future<RideDto>.value(
       permissions == null ? ride : ride.copyWith(permissions: permissions!),
@@ -2145,6 +2150,34 @@ void main() {
         lessThan(tester.getTopLeft(find.byKey(keys.ride.departureBlock)).dy),
       );
     });
+
+    testWidgets(
+      '« Rejoindre » hors ligne : le bandeau et la fiche restent, pas '
+      'd\'écran d\'erreur (MOB-293)',
+      (WidgetTester tester) async {
+        final RideDto ride = fixtureRide();
+        final _StubRideRepository repository = _StubRideRepository(ride);
+        await open(tester, ride, repository: repository);
+        final DioException offline = DioException(
+          requestOptions: RequestOptions(path: '/'),
+          type: DioExceptionType.connectionError,
+        );
+        repository
+          ..joinError = offline
+          ..rideError = offline;
+
+        await tester.tap(find.byKey(keys.rideGroup.joinButton));
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        expect(repository.rideCalls, 2, reason: 'la relecture a eu lieu');
+        expect(find.byKey(keys.ride.registrationFailure), findsOneWidget);
+        expect(find.byKey(keys.ride.departureBlock), findsOneWidget);
+        expect(find.byKey(keys.rideGroup.joinButton), findsOneWidget);
+        expect(find.byType(PdlEmptyState), findsNothing);
+      },
+    );
 
     testWidgets('inscrit : « J\'y vais » dans le bloc, « Quitter le groupe » '
         'au pied de « Personnes inscrites »', (WidgetTester tester) async {

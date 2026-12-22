@@ -14,6 +14,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../keys.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
 import '../../../rides/presentation/widgets/editor/editor_media_actions.dart';
@@ -262,7 +263,9 @@ class _TeamPageEditorForm extends ConsumerStatefulWidget {
 }
 
 class _TeamPageEditorFormState extends ConsumerState<_TeamPageEditorForm>
-    with EditorMediaActions<_TeamPageEditorForm> {
+    with
+        EditorMediaActions<_TeamPageEditorForm>,
+        UnsavedFormGuard<_TeamPageEditorForm> {
   late TeamPageForm _form;
   late final String _initialJson;
 
@@ -323,6 +326,12 @@ class _TeamPageEditorFormState extends ConsumerState<_TeamPageEditorForm>
 
   bool get _dirty => !_saved && _json(_form) != _initialJson;
 
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && (_saving || _renaming);
+
   void _update(TeamPageForm next) {
     if (identical(next, _form)) return;
     setState(() => _form = next);
@@ -362,7 +371,7 @@ class _TeamPageEditorFormState extends ConsumerState<_TeamPageEditorForm>
     _slugSheetOpen = true;
     final String? slug;
     try {
-      if (_dirty && !await _confirmDiscard()) return;
+      if (_dirty && !await confirmDiscard()) return;
       if (!mounted) return;
       slug = await showSlugEditSheet(
         context,
@@ -413,7 +422,8 @@ class _TeamPageEditorFormState extends ConsumerState<_TeamPageEditorForm>
 
   // ── Enregistrer ────────────────────────────────────────────────────────
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'rides.editor.discardTitle'.tr(),
     message: 'rides.editor.discardMessage'.tr(),
@@ -507,7 +517,7 @@ class _TeamPageEditorFormState extends ConsumerState<_TeamPageEditorForm>
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }

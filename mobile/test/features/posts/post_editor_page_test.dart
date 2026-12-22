@@ -21,6 +21,7 @@ import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/content_permissions.dart';
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import '../routes/route_fixtures.dart';
 import 'post_fixtures.dart';
@@ -511,5 +512,38 @@ void main() {
     expect(find.byKey(keys.postEditor.nameField), findsOneWidget);
     expect(find.text('Nouveau nom'), findsOneWidget);
     expect(find.text('Ancien nom'), findsNothing);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester, posts: _StubPosts(), postSlug: 'retour-de-sortie');
+    await tester.enterText(find.byKey(keys.postEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.postEditor.nameField),
+      typed: 'Autre nom',
+    );
+  });
+
+  testWidgets('un lien reçu après un enregistrement réussi ne demande rien '
+      '(MOB-294)', (WidgetTester tester) async {
+    final _StubPosts posts = _StubPosts();
+    await open(tester, posts: posts, postSlug: 'retour-de-sortie');
+    final ReceivedLink link = ReceivedLink.over(
+      tester,
+      find.byKey(keys.postEditor.nameField),
+    );
+
+    await tester.enterText(find.byKey(keys.postEditor.nameField), 'Autre nom');
+    await tester.pump();
+    await tester.tap(find.byKey(keys.postEditor.saveButton));
+    await settle(tester);
+
+    expect(posts.updated, hasLength(1));
+    await link.open();
+    expect(ReceivedLink.question, findsNothing);
+    expect(link.opened, isTrue);
   });
 }

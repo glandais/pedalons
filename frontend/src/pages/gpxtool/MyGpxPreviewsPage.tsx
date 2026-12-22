@@ -14,8 +14,10 @@ import {
 import { DepartureLine } from '@/components/common/DepartureLine'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { Pagination } from '@/components/common/Pagination'
+import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 import { paths } from '@/config/paths'
 import { useUnits } from '@/hooks/useUnits'
+import { readState } from '@/lib/listQuery'
 import { useFormattedDate } from '@/utils/dateFormat'
 import { useGpxPreviewListData } from './gpxPreviewListData'
 
@@ -27,9 +29,7 @@ export function MyGpxPreviewsPage() {
   const { t } = useTranslation()
 
   const { filters, setFilters, previews: previewsQuery, totalPages } = useGpxPreviewListData()
-  const { data, isLoading } = previewsQuery
-
-  const previews = data?.previews ?? []
+  const previews = previewsQuery.data?.previews ?? []
 
   return (
     <Stack>
@@ -38,32 +38,39 @@ export function MyGpxPreviewsPage() {
         <Text c="dimmed">{t('gpxTools.retentionNotice')}</Text>
       </Stack>
 
-      {isLoading ? (
-        <Stack>
-          {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} height={72} radius="md" />
-          ))}
-        </Stack>
-      ) : previews.length === 0 ? (
-        filters.page > 0 ? (
-          <OutOfRangeState onFirstPage={() => setFilters({ page: 0 })} />
+      <QueryStateBoundary
+        {...readState(previewsQuery)}
+        onRetry={() => void previewsQuery.refetch()}
+        isRefreshing={previewsQuery.isPlaceholderData}
+        skeleton={
+          <Stack>
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} height={72} radius="md" />
+            ))}
+          </Stack>
+        }
+      >
+        {previews.length === 0 ? (
+          filters.page > 0 ? (
+            <OutOfRangeState onFirstPage={() => setFilters({ page: 0 })} />
+          ) : (
+            <Card withBorder padding="lg">
+              <Stack align="center" gap="sm">
+                <Text c="dimmed">{t('gpxTools.listFiles.empty')}</Text>
+                <Button component={PrefetchLink} to={paths.gpxTools()} variant="default">
+                  {t('gpxTools.viewFile.submit')}
+                </Button>
+              </Stack>
+            </Card>
+          )
         ) : (
-          <Card withBorder padding="lg">
-            <Stack align="center" gap="sm">
-              <Text c="dimmed">{t('gpxTools.listFiles.empty')}</Text>
-              <Button component={PrefetchLink} to={paths.gpxTools()} variant="default">
-                {t('gpxTools.viewFile.submit')}
-              </Button>
-            </Stack>
-          </Card>
-        )
-      ) : (
-        <Stack>
-          {previews.map((preview) => (
-            <PreviewRow key={preview.id} preview={preview} />
-          ))}
-        </Stack>
-      )}
+          <Stack>
+            {previews.map((preview) => (
+              <PreviewRow key={preview.id} preview={preview} />
+            ))}
+          </Stack>
+        )}
+      </QueryStateBoundary>
 
       <Pagination
         currentPage={filters.page}

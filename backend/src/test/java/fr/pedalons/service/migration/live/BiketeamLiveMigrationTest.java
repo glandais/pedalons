@@ -598,6 +598,20 @@ class BiketeamLiveMigrationTest extends AbstractResourceTest {
     assertEquals("club-x-lyon", replay.targetTeam().slug());
   }
 
+  /** Publishing a draft on Pédalons dates it now (API-323); a replay keeps biketeam's own date. */
+  @Test
+  void aDraftPublishedOnBiketeamSinceTheLastRun_keepsItsBiketeamDate() throws IOException {
+    migrate(USER4);
+    long teamId = biketeamData.team(domain, TEAM).id();
+    long postId = biketeamData.liveIds(Post.class, teamId).get(0);
+    biketeamData.draftPost(postId);
+
+    BiketeamJobStatusDto replay = migrate(USER4);
+
+    assertEquals("SUCCEEDED", replay.status(), () -> "error: " + replay.error());
+    assertEquals(Instant.parse("2025-01-10T18:00:00Z"), biketeamData.postDate(postId));
+  }
+
   // ─── content trashed on Pédalons ──────────────────────────────────────────
 
   @Test

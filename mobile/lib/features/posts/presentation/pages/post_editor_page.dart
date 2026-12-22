@@ -14,6 +14,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
@@ -182,7 +183,9 @@ class _PostEditorForm extends ConsumerStatefulWidget {
 }
 
 class _PostEditorFormState extends ConsumerState<_PostEditorForm>
-    with EditorMediaActions<_PostEditorForm> {
+    with
+        EditorMediaActions<_PostEditorForm>,
+        UnsavedFormGuard<_PostEditorForm> {
   late PostForm _form;
   late final String _initialJson;
 
@@ -231,6 +234,12 @@ class _PostEditorFormState extends ConsumerState<_PostEditorForm>
   static String _json(PostForm form) => jsonEncode(form.toRequest().toJson());
 
   bool get _dirty => !_saved && _json(_form) != _initialJson;
+
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && _saving;
 
   void _update(PostForm next) {
     if (identical(next, _form)) return;
@@ -355,7 +364,7 @@ class _PostEditorFormState extends ConsumerState<_PostEditorForm>
 
   Future<void> _editSlug() async {
     final PostDto post = _post!;
-    if (_dirty && !await _confirmDiscard()) return;
+    if (_dirty && !await confirmDiscard()) return;
     if (!mounted) return;
     final String? slug = await showSlugEditSheet(
       context,
@@ -388,7 +397,8 @@ class _PostEditorFormState extends ConsumerState<_PostEditorForm>
 
   // ── Enregistrer ────────────────────────────────────────────────────────
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'rides.editor.discardTitle'.tr(),
     message: 'rides.editor.discardMessage'.tr(),
@@ -484,7 +494,7 @@ class _PostEditorFormState extends ConsumerState<_PostEditorForm>
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }

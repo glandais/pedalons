@@ -23,6 +23,7 @@ import 'package:pedalons/features/teams/providers/device_timezone_provider.dart'
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'team_fixtures.dart';
 
@@ -658,5 +659,39 @@ void main() {
     await save(tester);
 
     expect(teams.created.single.meetingPlace, isNull);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester);
+    await tester.enterText(find.byKey(keys.teamEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.teamEditor.nameField),
+      typed: 'Autre nom',
+    );
+  });
+
+  testWidgets('un lien reçu pendant l\'enregistrement attend sa réponse ; '
+      'refusé, la question se pose (MOB-294)', (WidgetTester tester) async {
+    teams.gate = Completer<void>();
+    teams.failWith = _apiError(409, 'SLUG_TAKEN');
+    await open(tester);
+    final Finder name = find.byKey(keys.teamEditor.nameField);
+    await tester.enterText(name, 'Autre nom');
+    final ReceivedLink link = ReceivedLink.over(tester, name);
+    await save(tester);
+    expect(teams.createCalls, 1);
+
+    await link.open();
+    expect(ReceivedLink.question, findsNothing);
+    expect(link.opened, isFalse);
+
+    teams.gate!.complete();
+    await link.settle();
+    expect(ReceivedLink.question, findsOneWidget);
+    expect(link.opened, isFalse);
   });
 }

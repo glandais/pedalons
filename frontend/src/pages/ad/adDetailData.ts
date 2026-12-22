@@ -1,6 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { useGetTeam, prefetchGetTeamQuery } from '@/api/endpoints/teams/teams'
 import { useGetAd, prefetchGetAdQuery } from '@/api/endpoints/ads/ads'
+import { readGuardTeam } from '@/config/guardTeam'
+import { paths } from '@/config/paths'
+import type { RouteParams } from '@/config/routes.types'
+import type { TeamDetailDto } from '@/api/dto'
+import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 
 /**
  * The one description of what `AdDetailPage` reads, consumed two ways: the page calls
@@ -42,4 +47,28 @@ export async function prefetchAdDetail(
     prefetchGetTeamQuery(queryClient, teamSlug),
     prefetchGetAdQuery(queryClient, teamSlug, adSlug),
   ])
+}
+
+/**
+ * Where an ad leaves to. The team, when it switched the module off. The ad list, for anyone but the
+ * team's members and a platform admin, who moderates the ads: the API refuses them the ad, and that
+ * refusal is not a load failure to retry — same destination as `CreateAdPage` and `EditAdPage`.
+ * Never depends on the ad, so it does not tell whether it exists. One rule for the route's loader
+ * and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function adDetailLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  if (!team.enableAds) return paths.team(team.slug)
+  return team.role || isPlatformAdmin ? undefined : paths.ads(team.slug)
+}
+
+/** The `ad-detail` route's `dataRedirect`: {@link adDetailLeavesTo}, from the team its `prefetch` cached. */
+export function adDetailDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  const team = readGuardTeam(queryClient, params, 'authenticated')
+  return team && adDetailLeavesTo(team, selectIsPlatformAdmin(useAuthStore.getState()))
 }

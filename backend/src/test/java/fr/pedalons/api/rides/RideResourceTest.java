@@ -118,6 +118,45 @@ class RideResourceTest extends AbstractResourceTest {
         .body("groups[0]", not(hasKey("routeSlug")));
   }
 
+  /** docs/LEDGER_*.md API-321: the answer carried an empty slug, which no route could read back. */
+  @Test
+  void createRide_withANameWithoutLatinLetter_isReachableByItsSlug() {
+    List<String> names = List.of("🚴🚴🚴", "Тур");
+    List<String> slugs = List.of("sortie", "sortie-1");
+    for (int i = 0; i < names.size(); i++) {
+      given()
+          .auth()
+          .oauth2(getAccessToken(USER1))
+          .contentType("application/json")
+          .body(
+              new RideRequest(
+                  names.get(i),
+                  MediaDto.builder().build(),
+                  wall(LocalDate.parse("2025-01-20").atTime(0, 0).toInstant(ZoneOffset.UTC)),
+                  Status.DRAFT,
+                  Visibility.PUBLIC,
+                  null,
+                  null,
+                  null,
+                  List.of(new GroupRequest(null, "G1", null, null, null, null)),
+                  null))
+          .when()
+          .post("/api/teams/" + team1Slug + "/rides")
+          .then()
+          .statusCode(201)
+          .body("slug", equalTo(slugs.get(i)));
+
+      given()
+          .auth()
+          .oauth2(getAccessToken(USER1))
+          .when()
+          .get("/api/teams/" + team1Slug + "/rides/" + slugs.get(i))
+          .then()
+          .statusCode(200)
+          .body("name", equalTo(names.get(i)));
+    }
+  }
+
   @Test
   void createRide_asMember_shouldBeDenied() {
     given()

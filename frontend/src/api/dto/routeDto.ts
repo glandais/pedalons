@@ -31,7 +31,7 @@ export interface RouteDto {
   excerpt?: string
   /** URL template of the route's thumbnail, light variant if there is one, else dark. Saves a compact row from carrying media.assets just to find the map preview. Opaque URL: may carry a query string; substitute {size} only. */
   thumbnailUrl?: string
-  /** Where the tracks are in the thumbnail, the same for its light and dark variants. Null without a thumbnail, or for one not redrawn yet: show it as any picture. */
+  /** Where the tracks are in the thumbnail, the same for its light and dark variants. Null for a thumbnail not redrawn yet: show it as any picture. Without a thumbnail, null too, except in the answer of a save, which says where the tracks will be in the one about to be drawn. */
   thumbnailExtent?: TrackExtentDto
   /** Distance in meters */
   distance: number
