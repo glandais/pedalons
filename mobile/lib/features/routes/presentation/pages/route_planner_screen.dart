@@ -127,12 +127,17 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               builder: (BuildContext context, Widget? _) {
                 final Object? error = _bridge.loadError.value;
                 if (error != null) {
+                  final bool stopped = error is PlannerStoppedException;
                   return ColoredBox(
                     color: c.surface,
                     child: PdlEmptyState(
                       variant: PdlEmptyVariant.error,
-                      title: 'routes.planner.loadError'.tr(),
-                      message: getErrorMessage(error),
+                      title: stopped
+                          ? 'routes.planner.stopped.title'.tr()
+                          : 'routes.planner.loadError'.tr(),
+                      message: stopped
+                          ? 'routes.planner.stopped.message'.tr()
+                          : getErrorMessage(error),
                       actions: <Widget>[
                         PdlButton(
                           label: 'common.retry'.tr(),

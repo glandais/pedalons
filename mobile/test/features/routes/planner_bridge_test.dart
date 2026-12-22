@@ -26,6 +26,14 @@ class _Web implements PlannerWebView {
       <({String method, Object? argument})>[];
   bool disposed = false;
 
+  /// Le système arrête la page.
+  late VoidCallback stop;
+  int reloads = 0;
+  bool failReload = false;
+
+  /// Posé, `load` attend avant d'être rendu.
+  Completer<void>? holdCall;
+
   List<Object?> of(String method) => <Object?>[
     for (final ({String method, Object? argument}) c in calls)
       if (c.method == method) c.argument,
@@ -34,6 +42,7 @@ class _Web implements PlannerWebView {
   @override
   Future<void> call(String method, Object? argument) async {
     calls.add((method: method, argument: jsonDecode(jsonEncode(argument))));
+    await holdCall?.future;
   }
 
   @override
@@ -41,6 +50,12 @@ class _Web implements PlannerWebView {
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+
+  @override
+  Future<void> reload() async {
+    reloads++;
+    if (failReload) throw StateError('asset');
+  }
 
   @override
   void dispose() => disposed = true;
@@ -142,7 +157,10 @@ void main() {
         ..httpClientAdapter = adapter,
       picker: () => picker,
       location: _Location(position),
-      webViewFactory: ({required void Function(String raw) onMessage}) => web,
+      webViewFactory: ({
+        required void Function(String raw) onMessage,
+        required VoidCallback onStopped,
+      }) => web..stop = onStopped,
       load:
           load ??
           () async {
@@ -690,6 +708,151 @@ void main() {
       await send(b, <String, dynamic>{'type': 'done', 'payload': 'faux'});
 
       expect(web.calls, isEmpty);
+    });
+  });
+
+  group('page arrêtée par le système (MOB-295)', () {
+    const Map<String, dynamic> ready = <String, dynamic>{'type': 'ready'};
+    Map<String, dynamic> done(Map<String, dynamic> payload) =>
+        <String, dynamic>{
+          'type': 'done',
+          'payload': payload,
+          'stats': <String, dynamic>{},
+        };
+    const Map<String, dynamic> drawn = <String, dynamic>{
+      'plannerState': fixturePlannerStateJson,
+    };
+    Map<String, dynamic> request(String id) => <String, dynamic>{
+      'type': 'request',
+      'id': id,
+      'method': 'POST',
+      'path': '/api/router',
+      'body': <String, dynamic>{},
+    };
+
+    test('plus rien de ce qu\'elle annonçait ne tient', () async {
+      final PlannerBridge b = bridge();
+      await send(b, ready);
+      await send(b, <String, dynamic>{'type': 'dirty', 'dirty': true});
+      b.screenLeft();
+      await send(b, <String, dynamic>{'type': 'busy', 'busy': true});
+      adapter.hold = Completer<void>();
+      final Future<void> inFlight = send(b, request('1'));
+      await pumpEventQueue();
+      expect(b.unvalidated.value, isTrue);
+
+      web.stop();
+      await inFlight;
+
+      expect(b.loaded.value, isFalse);
+      expect(b.loadError.value, isA<PlannerStoppedException>());
+      expect(b.busy.value, isFalse);
+      expect(b.dirty.value, isFalse);
+      expect(b.pending.value, isFalse);
+      expect(b.unvalidated.value, isFalse);
+      expect(adapter.cancelled, isTrue);
+      expect(web.of('response'), isEmpty);
+      adapter.hold!.complete();
+    });
+
+    test('« Réessayer » la recharge, `load` attend son `ready`', () async {
+      final PlannerBridge b = bridge();
+      await send(b, ready);
+      web.stop();
+      expect(web.reloads, 0);
+
+      await b.retryLoad();
+      expect(web.reloads, 1);
+      expect(b.loadError.value, isNull);
+      expect(b.loaded.value, isFalse);
+      expect(web.of('load'), hasLength(1));
+
+      await send(b, ready);
+      expect(web.of('load'), hasLength(2));
+      expect(b.loaded.value, isTrue);
+    });
+
+    test('un rechargement impossible se réessaie encore', () async {
+      final PlannerBridge b = bridge();
+      await send(b, ready);
+      web
+        ..stop()
+        ..failReload = true;
+      await b.retryLoad();
+      expect(b.loadError.value, isA<PlannerStoppedException>());
+
+      web.failReload = false;
+      await b.retryLoad();
+      expect(web.reloads, 2);
+      expect(b.loadError.value, isNull);
+    });
+
+    test('arrêtée pendant la préparation : `load` ne part pas', () async {
+      final Completer<PlannerLoad> prepared = Completer<PlannerLoad>();
+      final PlannerBridge b = bridge(load: () => prepared.future);
+      final Future<void> loading = send(b, ready);
+      web.stop();
+      prepared.complete(const PlannerLoad(<String, dynamic>{}));
+      await loading;
+
+      expect(web.of('load'), isEmpty);
+      expect(b.loaded.value, isFalse);
+      expect(b.loadError.value, isA<PlannerStoppedException>());
+    });
+
+    test('arrêtée pendant que `load` part : pas affichée', () async {
+      web.holdCall = Completer<void>();
+      final PlannerBridge b = bridge();
+      final Future<void> loading = send(b, ready);
+      await pumpEventQueue();
+      expect(web.of('load'), hasLength(1));
+      web.stop();
+      web.holdCall!.complete();
+      await loading;
+
+      expect(b.loaded.value, isFalse);
+    });
+
+    test('la page rechargée reprend les mêmes identifiants', () async {
+      final PlannerBridge b = bridge();
+      await send(b, ready);
+      adapter.hold = Completer<void>();
+      final Future<void> before = send(b, request('1'));
+      await pumpEventQueue();
+      web.stop();
+      await b.retryLoad();
+      final Future<void> after = send(b, request('1'));
+      await before;
+      await pumpEventQueue();
+
+      // La requête de la nouvelle page s'annule toujours.
+      await send(b, <String, dynamic>{'type': 'cancel', 'id': '1'});
+      await after;
+      expect(web.of('response'), isEmpty);
+      adapter.hold!.complete();
+    });
+
+    test('un « Terminer » vide garde le résultat déjà repris', () async {
+      final List<PlannerResult> results = <PlannerResult>[];
+      final PlannerBridge b = bridge(onDone: results.add);
+      int left = 0;
+      b.onLeave = () => left++;
+      await send(b, ready);
+      await send(b, done(drawn));
+      web.stop();
+      await b.retryLoad();
+      await send(b, ready);
+
+      await send(b, done(const <String, dynamic>{}));
+      expect(left, 2);
+      expect(results, hasLength(1));
+
+      // Un tracé neuf remplace l'ancien ; la page et le formulaire disent de
+      // nouveau la même chose, et le vide compte.
+      await send(b, done(drawn));
+      await send(b, done(const <String, dynamic>{}));
+      expect(results, hasLength(3));
+      expect(results.last.isEmpty, isTrue);
     });
   });
 

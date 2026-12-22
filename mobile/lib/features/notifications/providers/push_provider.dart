@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -38,6 +39,22 @@ final pendingPushRouteProvider = StateProvider<String?>((Ref ref) => null);
 /// un appel authentifié.
 final registeredPushTokenProvider = StateProvider<String?>((Ref ref) => null);
 
+/// L'inscription en route vers le serveur, ou `null`. `done` se termine
+/// toujours sans erreur, que l'inscription ait réussi ou non.
+///
+/// La déconnexion l'attend : partie avant elle, une inscription qui
+/// arriverait après la désinscription laisserait l'appareil inscrit.
+final pendingPushRegistrationProvider =
+    StateProvider<({String token, Future<void> done})?>((Ref ref) => null);
+
+/// Le nombre de déconnexions en cours. Tant qu'il en reste une, aucun jeton ne
+/// part au serveur : la session est encore ouverte et le jeton déjà oublié, un
+/// retour au premier plan réinscrirait l'appareil pour le compte qui s'en va
+/// (docs/LEDGER_*.md MOB-296).
+///
+/// À part, comme [registeredPushTokenProvider] et pour la même raison.
+final pushSignOutsProvider = StateProvider<int>((Ref ref) => 0);
+
 /// L'état du push sur cet appareil : ce que l'écran a besoin de savoir pour
 /// décider s'il propose quelque chose.
 final pushAuthorizationProvider =
@@ -48,6 +65,9 @@ final pushAuthorizationProvider =
         (bool? previous, bool next) => controller.onAuthChanged(next),
         fireImmediately: true,
       );
+      ref.listen<int>(pushSignOutsProvider, (int? previous, int next) {
+        if (next == 0) unawaited(controller.onSignOutEnded());
+      });
       return controller;
     });
 
@@ -65,6 +85,21 @@ class PushController extends StateNotifier<PushAuthorization> {
       <StreamSubscription<Object>>[];
   bool _wired = false;
 
+  /// Le retour au premier plan : le seul moment où l'app peut apprendre que
+  /// l'autorisation a changé dans les réglages du téléphone (docs/LEDGER_*.md
+  /// MOB-296).
+  AppLifecycleListener? _resumeListener;
+
+  bool _authenticated = false;
+
+  /// Change à chaque déconnexion : ce qui a commencé dans une session ne
+  /// compte pas pour la suivante.
+  int _session = 0;
+
+  /// Demandes faites au système, et celle qui attend sa réponse.
+  int _requests = 0;
+  bool _requesting = false;
+
   PushGateway get _gateway => _ref.read(pushGatewayProvider);
 
   String? get _registeredToken => _ref.read(registeredPushTokenProvider);
@@ -72,8 +107,17 @@ class PushController extends StateNotifier<PushAuthorization> {
   set _registeredToken(String? token) =>
       _ref.read(registeredPushTokenProvider.notifier).state = token;
 
+  bool get _signingOut => _ref.read(pushSignOutsProvider) > 0;
+
+  /// La déconnexion est finie. Session fermée, il n'y a rien à faire ; restée
+  /// ouverte (`logoutAll` refusé), l'appareil déjà désinscrit se réinscrit.
+  Future<void> onSignOutEnded() => _refreshAuthorization();
+
   Future<void> onAuthChanged(bool isAuthenticated) async {
+    _authenticated = isAuthenticated;
     if (!isAuthenticated) {
+      _session++;
+      _ref.read(pendingPushRegistrationProvider.notifier).state = null;
       // Le jeton n'est pas supprimé de l'appareil : il identifie
       // l'installation, pas la personne, et le prochain compte connecté ici le
       // réutilisera. C'est le serveur qui l'a déplacé ou oublié.
@@ -85,6 +129,11 @@ class PushController extends StateNotifier<PushAuthorization> {
 
   Future<void> _start() async {
     await _gateway.ensureInitialized();
+    if (!mounted) return;
+    // Pas avant : lire l'autorisation sans Firebase initialisé lève.
+    _resumeListener ??= AppLifecycleListener(
+      onResume: () => unawaited(_refreshAuthorization()),
+    );
     final PushAuthorization authorization = await _gateway.authorization();
     if (!mounted) return;
     state = authorization;
@@ -99,14 +148,43 @@ class PushController extends StateNotifier<PushAuthorization> {
     if (initial != null) _handleTap(initial);
   }
 
+  /// Relit l'autorisation **sans rien demander au système**, au retour au
+  /// premier plan : réactivées dans les réglages du téléphone, les
+  /// notifications arrivent sans relancer l'app (docs/LEDGER_*.md MOB-296).
+  /// Accordée, elle réessaie aussi un enregistrement du jeton qui aurait raté.
+  Future<void> _refreshAuthorization() async {
+    // Fermer la boîte de dialogue ramène aussi l'app au premier plan : la
+    // demande en cours écrit l'état elle-même.
+    if (!_authenticated || _requesting || _signingOut) return;
+    final int session = _session;
+    final int requests = _requests;
+    try {
+      final PushAuthorization authorization = await _gateway.authorization();
+      if (!mounted || session != _session || requests != _requests) return;
+      state = authorization;
+      if (authorization != PushAuthorization.granted) return;
+      _wire();
+      await _registerToken();
+    } catch (error) {
+      // Personne n'a rien demandé à cet instant : l'état connu reste.
+      log('Could not re-read push authorization: $error', name: 'push');
+    }
+  }
+
   /// Demande l'autorisation au système, et enregistre le jeton si elle est
   /// accordée. Appelée depuis l'écran des notifications, jamais au lancement :
   /// la boîte de dialogue ne s'affiche qu'une fois dans la vie de
   /// l'installation, et un membre qui n'a pas encore vu ce que l'app notifie
   /// n'a aucune raison de dire oui.
   Future<PushAuthorization> requestAuthorization() async {
-    final PushAuthorization authorization = await _gateway
-        .requestAuthorization();
+    _requests++;
+    _requesting = true;
+    final PushAuthorization authorization;
+    try {
+      authorization = await _gateway.requestAuthorization();
+    } finally {
+      _requesting = false;
+    }
     if (!mounted) return authorization;
     state = authorization;
     if (authorization == PushAuthorization.granted) {
@@ -125,16 +203,34 @@ class PushController extends StateNotifier<PushAuthorization> {
   }
 
   Future<void> _registerToken() async {
+    final int session = _session;
     final String? token = await _gateway.token();
+    if (!mounted || !_authenticated || session != _session) return;
+    // Relu après l'attente : la déconnexion a pu commencer entre-temps. D'ici
+    // à l'envoi, plus aucune attente.
+    if (_signingOut) return;
     if (token == null || token == _registeredToken) return;
+    // Le même jeton ne part pas deux fois en parallèle ; un autre, si.
+    if (token == _ref.read(pendingPushRegistrationProvider)?.token) return;
+    final Completer<void> done = Completer<void>();
+    final ({String token, Future<void> done}) pending = (
+      token: token,
+      done: done.future,
+    );
+    _ref.read(pendingPushRegistrationProvider.notifier).state = pending;
     try {
       await _ref.read(pushDeviceRepositoryProvider).register(token);
-      _registeredToken = token;
+      if (mounted && session == _session) _registeredToken = token;
     } catch (error) {
-      // Sans effet visible : le membre n'a rien demandé à cet instant, et la
-      // prochaine ouverture de session réessaiera. Une erreur affichée ici
+      // Sans effet visible : le membre n'a rien demandé à cet instant, et le
+      // prochain retour au premier plan réessaiera. Une erreur affichée ici
       // parlerait d'un jeton dont personne n'a connaissance.
       log('Push device registration failed: $error', name: 'push');
+    } finally {
+      if (mounted && _ref.read(pendingPushRegistrationProvider) == pending) {
+        _ref.read(pendingPushRegistrationProvider.notifier).state = null;
+      }
+      done.complete();
     }
   }
 
@@ -142,6 +238,9 @@ class PushController extends StateNotifier<PushAuthorization> {
   /// autorisé les notifications : sans autorisation, rien ne part au serveur.
   void _onTokenRefreshed(String token) {
     if (state != PushAuthorization.granted) return;
+    // La déconnexion a besoin du jeton inscrit ; si la session survit, sa fin
+    // lira le nouveau.
+    if (_signingOut) return;
     if (token == _registeredToken) return;
     _registeredToken = null;
     unawaited(_registerToken());
@@ -185,6 +284,7 @@ class PushController extends StateNotifier<PushAuthorization> {
 
   @override
   void dispose() {
+    _resumeListener?.dispose();
     for (final StreamSubscription<Object> subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }

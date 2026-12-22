@@ -294,7 +294,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(hasPasskeys: value);
   }
 
-  /// Logout
   /// Dit au serveur de ne plus pousser sur cet appareil.
   ///
   /// Avant tout le reste : l'endpoint est authentifié, et une déconnexion qui
@@ -302,7 +301,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// donc les notifications de l'ancien compte continueraient d'arriver sur un
   /// téléphone qui ne lui appartient plus.
   Future<void> _unregisterPushDevice() async {
-    final String? token = _ref.read(registeredPushTokenProvider);
+    // Une inscription déjà partie doit être arrivée : la désinscription la
+    // doublerait, et l'appareil resterait inscrit. Ratée côté app, elle a pu
+    // aboutir côté serveur : son jeton est désinscrit quand même.
+    final pending = _ref.read(pendingPushRegistrationProvider);
+    await pending?.done;
+    final String? token =
+        _ref.read(registeredPushTokenProvider) ?? pending?.token;
     if (token == null) return;
     try {
       await _ref.read(pushDeviceRepositoryProvider).unregister(token);
@@ -314,8 +319,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> logout() async {
-    await _unregisterPushDevice();
+  /// Déroule une déconnexion sans qu'aucun jeton push ne parte entre la
+  /// désinscription de l'appareil et la fermeture de la session : revenir dans
+  /// l'app pendant l'attente du réseau le réinscrivait (docs/LEDGER_*.md
+  /// MOB-296). Levé dans tous les cas, échec compris : la session restée
+  /// ouverte réinscrit alors l'appareil.
+  Future<void> _signOut(Future<void> Function() closeSession) async {
+    final signOuts = _ref.read(pushSignOutsProvider.notifier);
+    signOuts.state++;
+    try {
+      await _unregisterPushDevice();
+      await closeSession();
+    } finally {
+      signOuts.state--;
+    }
+  }
+
+  /// Logout
+  Future<void> logout() => _signOut(() async {
     try {
       final refreshToken = await _storage.getRefreshToken();
       await _repository.logout(refreshToken);
@@ -324,7 +345,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } finally {
       await _clearLocalSession();
     }
-  }
+  });
 
   /// Déconnecte toutes les sessions du membre, celle-ci comprise.
   ///
@@ -337,11 +358,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// **Lève si le serveur refuse**, et la session locale reste alors ouverte :
   /// annoncer « tous les appareils sont déconnectés » quand les autres ne le
   /// sont pas serait pire qu'une erreur.
-  Future<void> logoutAll() async {
-    await _unregisterPushDevice();
+  Future<void> logoutAll() => _signOut(() async {
     await _ref.read(apiClientProvider).authentication.logoutAll();
     await _clearLocalSession();
-  }
+  });
 
   /// Oublie la session sur ce téléphone, quoi qu'en dise le serveur.
   Future<void> _clearLocalSession() async {

@@ -1925,6 +1925,10 @@
     },
     "planner": {
       "loadError": "Le planificateur n'a pas pu s'ouvrir.",
+      "stopped": {
+        "title": "Le planificateur s'est arrêté.",
+        "message": "Un tracé que « Terminer » n'avait pas repris est perdu. Le reste du formulaire est intact."
+      },
       "stateReadFailed": "Les points de contrôle enregistrés n'ont pas pu être relus : le tracé s'ouvre comme un import.",
       "stateTooLarge": "Tracé enregistré sans ses points de contrôle : il en a trop pour être relu tel quel.",
       "quota": {

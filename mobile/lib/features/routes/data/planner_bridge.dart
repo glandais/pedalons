@@ -53,6 +53,15 @@ class PlannerLoad {
   final bool stateReadFailed;
 }
 
+/// Le système a arrêté la page du planificateur (iOS, faute de mémoire) : ce
+/// qu'elle montrait est perdu, « Réessayer » la recharge.
+class PlannerStoppedException implements Exception {
+  const PlannerStoppedException();
+
+  @override
+  String toString() => 'PlannerStoppedException';
+}
+
 /// Le pont entre le planificateur embarqué et l'app (docs/LEDGER_*.md
 /// MOB-170 ; protocole : `frontend/src/embed/mobile-planner/README.md`).
 ///
@@ -67,6 +76,10 @@ class PlannerLoad {
 /// laisserait une réouverture sans retouche effacer le premier résultat.
 /// `load` ne part donc qu'une fois (à chaque `ready` de la page, qui n'en
 /// poste qu'un par chargement).
+///
+/// **Une exception : le système a arrêté la page** (docs/LEDGER_*.md MOB-295).
+/// Rechargée par [retryLoad], elle repart du tracé d'origine ; un « Terminer »
+/// sans retouche n'efface alors pas le résultat déjà repris ([_done]).
 class PlannerBridge {
   PlannerBridge({
     required this._dio,
@@ -77,7 +90,7 @@ class PlannerBridge {
     this.onDone,
     this.onQuotaRefused,
   }) {
-    webView = webViewFactory(onMessage: handleMessage);
+    webView = webViewFactory(onMessage: handleMessage, onStopped: _stopped);
     if (debugTestCommands) debugCurrent = this;
     // Préparé pendant que la page charge : `ready` n'attend que le reste.
     _prepared = _prepare();
@@ -130,7 +143,8 @@ class PlannerBridge {
   /// `load` est parti : la page s'affiche.
   final ValueNotifier<bool> loaded = ValueNotifier<bool>(false);
 
-  /// La préparation de `load` a échoué : l'écran propose de réessayer.
+  /// La préparation de `load` a échoué, ou la page s'est arrêtée
+  /// ([PlannerStoppedException]) : l'écran propose de réessayer.
   final ValueNotifier<Object?> loadError = ValueNotifier<Object?>(null);
 
   /// L'état enregistré n'a pas pu être relu ([PlannerLoad.stateReadFailed]).
@@ -142,6 +156,17 @@ class PlannerBridge {
   String? _lastFileId;
   bool _ready = false;
   bool _leavingAfterDone = false;
+
+  /// Change à chaque arrêt de la page : ce qui a commencé pour une page ne
+  /// s'adresse pas à la suivante.
+  int _page = 0;
+
+  /// La page est arrêtée, et pas encore rechargée.
+  bool _dead = false;
+
+  /// La page a été rechargée, et n'a rien rendu depuis : le formulaire tient
+  /// peut-être un résultat d'avant, qu'elle ignore.
+  bool _reloaded = false;
   bool _disposed = false;
 
   /// Le fichier que le pont a gardé pour un résultat `file` : celui que la
@@ -163,20 +188,56 @@ class PlannerBridge {
   }
 
   /// Après un échec de la préparation : la refaire, et charger la page si
-  /// elle attend déjà.
+  /// elle attend déjà. Après un arrêt de la page, la recharger d'abord : c'est
+  /// son nouveau `ready` qui fera partir `load`.
   Future<void> retryLoad() async {
     _prepared = _prepare();
-    if (_ready) await _sendLoad();
+    if (!_dead) {
+      if (_ready) await _sendLoad();
+      return;
+    }
+    _dead = false;
+    _reloaded = true;
+    final int page = _page;
+    try {
+      await webView.reload();
+    } on Object catch (error) {
+      if (_disposed || page != _page) return;
+      AppLog.instance.warn('planner', 'reload: $error');
+      _stopped();
+    }
+  }
+
+  /// Le système a arrêté la page, écran ouvert ou non : ce qu'elle annonçait
+  /// n'est plus vrai. [busy] resté vrai interdirait d'enregistrer le
+  /// formulaire ; [dirty] et [unvalidated] annonceraient des retouches perdues.
+  void _stopped() {
+    if (_disposed) return;
+    AppLog.instance.warn('planner', 'page arrêtée par le système');
+    _page++;
+    _dead = true;
+    _ready = false;
+    for (final CancelToken token in _pending.values.toList()) {
+      token.cancel();
+    }
+    _pending.clear();
+    loaded.value = false;
+    loadError.value = const PlannerStoppedException();
+    busy.value = false;
+    dirty.value = false;
+    pending.value = false;
+    unvalidated.value = false;
   }
 
   Future<void> _sendLoad() async {
+    final int page = _page;
     final PlannerLoad? load = await _prepared;
-    if (load == null || _disposed) return;
+    if (load == null || _disposed || page != _page) return;
     await _call('load', <String, dynamic>{
       ...load.input,
       if (debugTestCommands) 'testCommands': true,
     });
-    if (!_disposed) loaded.value = true;
+    if (!_disposed && page == _page) loaded.value = true;
   }
 
   /// Test Patrol : pose [points] en ligne droite (aucun appel au routeur),
@@ -261,7 +322,12 @@ class PlannerBridge {
     pending.value = false;
     unvalidated.value = false;
     _leavingAfterDone = true;
-    onDone?.call(result);
+    // Une page rechargée repart du tracé d'origine : « rien à envoyer » n'y dit
+    // pas d'oublier ce que le formulaire avait repris avant l'arrêt.
+    if (!(_reloaded && result.isEmpty)) {
+      _reloaded = false;
+      onDone?.call(result);
+    }
     onLeave?.call();
   }
 
@@ -307,7 +373,9 @@ class PlannerBridge {
       AppLog.instance.warn('planner', 'request $path: $error');
       await _respond(id, 0);
     } finally {
-      _pending.remove(id);
+      // Une page rechargée recompte ses requêtes depuis le début : le même
+      // identifiant peut déjà être à elle.
+      if (identical(_pending[id], token)) _pending.remove(id);
     }
   }
 
@@ -363,6 +431,7 @@ class PlannerBridge {
   /// l'éditeur (`inspectGpxFile`), **le garde** et rend ses octets. Un fichier
   /// refusé ou un sélecteur quitté répondent `null`.
   Future<void> _pickGpx() async {
+    final int page = _page;
     GpxFile? accepted;
     try {
       final GpxFile? picked = await _picker().pick();
@@ -374,6 +443,7 @@ class PlannerBridge {
             onGpxRefused?.call(refused);
         }
       }
+      if (page != _page) return;
       if (accepted == null) {
         await _call('gpx', null);
         return;
@@ -382,6 +452,7 @@ class PlannerBridge {
       final String id = '${++_fileSeq}';
       _files[id] = accepted;
       _lastFileId = id;
+      if (page != _page) return;
       await _call('gpx', <String, dynamic>{
         'name': accepted.name,
         'base64': base64Encode(bytes),
@@ -395,14 +466,16 @@ class PlannerBridge {
       if (accepted != null) {
         onGpxRefused?.call(GpxRefused(accepted.name, GpxRefusal.notGpx));
       }
-      await _call('gpx', null);
+      if (page == _page) await _call('gpx', null);
     }
   }
 
   /// La position approximative, une fois, sans nouvelle permission
   /// (docs/LEDGER_*.md MOB-131) ; `null` quand il n'y en a pas.
   Future<void> _locate() async {
+    final int page = _page;
     final LngLat? position = await _location.coarsePosition();
+    if (page != _page) return;
     await _call(
       'position',
       position == null

@@ -166,6 +166,8 @@ class _StubTeams implements TeamRepository {
 /// ([emit]) — le pendant de `RouteMap.debugSkipNativeMap`.
 class _FakePlannerWeb implements PlannerWebView {
   late void Function(String raw) _onMessage;
+  late VoidCallback stop;
+  int reloads = 0;
 
   /// Combien de pages ont été créées : une seule par formulaire.
   int created = 0;
@@ -173,7 +175,11 @@ class _FakePlannerWeb implements PlannerWebView {
   final List<({String method, Object? argument})> calls =
       <({String method, Object? argument})>[];
 
-  PlannerWebView create({required void Function(String raw) onMessage}) {
+  PlannerWebView create({
+    required void Function(String raw) onMessage,
+    required VoidCallback onStopped,
+  }) {
+    stop = onStopped;
     created++;
     _onMessage = onMessage;
     return this;
@@ -197,6 +203,9 @@ class _FakePlannerWeb implements PlannerWebView {
 
   @override
   Widget build(BuildContext context) => const SizedBox.expand();
+
+  @override
+  Future<void> reload() async => reloads++;
 
   @override
   void dispose() => disposed = true;
@@ -1287,6 +1296,50 @@ void main() {
       web.emit(<String, dynamic>{'type': 'ready'});
       await pumps(tester);
     }
+
+    testWidgets(
+      'page arrêtée par iOS : l\'écran le dit, « Réessayer » la ramène, et le '
+      'tracé déjà repris reste (MOB-295)',
+      (WidgetTester tester) async {
+        final _FakePlannerWeb web = _FakePlannerWeb();
+        await open(
+          tester,
+          routes: _StubRoutes(),
+          picker: _FakePicker(<GpxFile?>[]),
+          planner: true,
+          web: web,
+        );
+        await draw(tester, web);
+        web.emit(done());
+        await pumps(tester);
+        expect(find.text('Tracé de 2 points'), findsOneWidget);
+
+        // Arrêtée formulaire ouvert : rouvrir montre l'arrêt, pas du vide.
+        web.stop();
+        await pumps(tester);
+        await tester.tap(find.byKey(keys.routeEditor.trackEditButton));
+        await pumps(tester);
+        expect(find.text('Le planificateur s\'est arrêté.'), findsOneWidget);
+        expect(web.reloads, 0);
+
+        await tester.tap(find.text('Réessayer'));
+        await tester.pump();
+        expect(web.reloads, 1);
+        expect(find.text('Le planificateur s\'est arrêté.'), findsNothing);
+        expect(web.argumentsOf('load'), hasLength(1));
+        web.emit(<String, dynamic>{'type': 'ready'});
+        await pumps(tester);
+        expect(web.argumentsOf('load'), hasLength(2));
+        expect(web.created, 1);
+
+        web.emit(
+          done(payload: const <String, dynamic>{}, pointCount: 0, dirty: false),
+        );
+        await pumps(tester);
+        expect(find.byKey(keys.routeEditor.plannerScreen), findsNothing);
+        expect(find.text('Tracé de 2 points'), findsOneWidget);
+      },
+    );
 
     testWidgets('création : les deux entrées, puis tracer, aperçu, envoi', (
       WidgetTester tester,
