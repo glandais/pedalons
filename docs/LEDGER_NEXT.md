@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **140 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **144 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -27,6 +27,8 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P1** [`MOB-293`](ledger/MOB/MOB-293.md) App : après « Rejoindre » ou « Quitter », la fiche revient à l'état d'avant, et un échec réseau remplace la page par une erreur (S)
+- [ ] **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe (S)
+- [ ] **P2** [`MOB-297`](ledger/MOB/MOB-297.md) App : une session expirée (400 SESSION_EXPIRED) laisse des écrans en erreur au lieu de mener à la connexion (XS)
 - [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS)
 - [ ] **P2** [`MOB-295`](ledger/MOB/MOB-295.md) iPhone : si iOS arrête la page du planificateur, l'écran reste vide, sans « Réessayer » (S)
 - [ ] **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander (M)
@@ -75,6 +77,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P2** [`WEB-392`](ledger/WEB/WEB-392.md) Une panne au chargement de la page fait paraître la personne déconnectée jusqu'au rechargement (S)
 - [ ] **P2** [`WEB-388`](ledger/WEB/WEB-388.md) Publier, dépublier, annuler ou supprimer une publication depuis sa page laisse l'accueil et le tableau de bord périmés (XS)
 - [ ] **P2** [`WEB-387`](ledger/WEB/WEB-387.md) La cloche annonce une nouvelle notification que sa liste ne montre pas (XS)
 - [ ] **P2** [`WEB-386`](ledger/WEB/WEB-386.md) Après un programme de sorties, « Modifier » le modèle ou « Créer une sortie » reprend l'ancien numéro (XS)
@@ -119,6 +122,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S)
 - [ ] **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé (XS)
 - [ ] **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois (S)
+- [ ] **P3** [`API-331`](ledger/API/API-331.md) Contrat : le 400 SESSION_EXPIRED de POST /api/auth/refresh n'est pas déclaré (XS)
 - [ ] **P3** [`API-330`](ledger/API/API-330.md) Le mail « export prêt » refusé par le relais est renvoyé toutes les 30 s sans fin, et l'archive n'expire pas (S)
 - [ ] **P3** [`API-329`](ledger/API/API-329.md) Deux inscriptions simultanées au même voyage : la seconde répond 500 au lieu de 409 (XS)
 - [ ] **P3** [`API-328`](ledger/API/API-328.md) Créer un domaine ne normalise ni ne vérifie son nom d'hôte (XS)
