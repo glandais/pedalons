@@ -10,7 +10,7 @@
 
 # Store screenshots, final sets only (raw captures and Koubou renders are git-ignored)
 mobile/screenshots/appstore/** filter=lfs diff=lfs merge=lfs -text
-mobile/screenshots/playstore/** filter=lfs diff=lfs merge=lfs -text
+mobile/android/fastlane/metadata/android/*/images/** filter=lfs diff=lfs merge=lfs -text
 
 # The help centre's captures (scripts/help-captures.mjs). The site is built from them: build.sh stops
 # on a checkout that only holds their pointers.

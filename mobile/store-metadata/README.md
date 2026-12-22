@@ -93,7 +93,8 @@ after 1.0.0 went on sale with build 74.
 
 `mobile/android/fastlane/metadata/android/<locale>/` holds the Play copy (`title.txt`,
 `short_description.txt` — 80 characters —, `full_description.txt`, the App Store description) and
-images. The phone screenshots and the feature graphic are generated, never edited by hand:
+images (in Git LFS: run `git lfs pull` before `fastlane listing` on a fresh checkout). The phone
+screenshots and the feature graphic are generated, never edited by hand:
 
 ```bash
 cd mobile
