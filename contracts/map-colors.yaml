@@ -38,7 +38,7 @@ stroke:
   trackMuted: { width: 4, casing: 1.5, opacity: 1, dash: [2, 1.5] }
   trackMass: { width: [[6, 1], [10, 2.5], [14, 4]], casing: 1, opacity: 1 }
   # Carte de chaleur d'une équipe (API-216) : la largeur suit aussi le nombre de sorties, la couleur ne
-  # dit jamais seule. `[zoom, largeur au premier palier de heat.stops, largeur au dernier]`. Web seulement.
+  # dit jamais seule. `[zoom, largeur au premier palier de heat.stops, largeur au dernier]`.
   trackHeat: { width: [[6, 1, 2.5], [10, 2, 4.5], [14, 3.5, 7]], casing: 1, opacity: 1 }
   trackGhost: { width: 3, casing: 1, opacity: 1, dash: [2, 2] }
   trackChanged: { width: 8, casing: 2.5, opacity: 1 }
@@ -144,7 +144,7 @@ tones:
         - { grade: 18, color: '#5f3dc4' }
     # Carte de chaleur : couleur selon le nombre de sorties et voyages ayant roulé le parcours. Paliers
     # fixes, interpolés entre eux, le dernier vaut pour tout ce qui le dépasse. Plus c'est roulé, plus
-    # ça tranche avec le fond : foncé ici, clair sur le ton sombre. Web seulement (API-216).
+    # ça tranche avec le fond : foncé ici, clair sur le ton sombre (API-216).
     heat:
       stops:
         - { rides: 1, color: '#f76707' }
