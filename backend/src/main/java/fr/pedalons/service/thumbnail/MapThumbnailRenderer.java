@@ -83,10 +83,10 @@ public class MapThumbnailRenderer {
    */
   public static final double MAX_RATIO = 3.5;
 
-  private static final double MARGIN = 0.1;
+  static final double MARGIN = 0.1;
 
   /** Half of the width is free beside the tracks: a card keeps them clear of its day box. */
-  private static final double WIDEN = 2;
+  static final double WIDEN = 2;
 
   private static final int CONNECT_TIMEOUT_MS = 3_000;
   private static final int READ_TIMEOUT_MS = 30_000;

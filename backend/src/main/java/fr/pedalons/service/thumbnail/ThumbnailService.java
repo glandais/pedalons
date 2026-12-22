@@ -33,6 +33,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.hibernate.Hibernate;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
@@ -53,6 +54,10 @@ public class ThumbnailService {
   @Inject ThumbnailRequestWake requestWake;
 
   @Inject ContentChanges contentChanges;
+
+  /** As {@link MapThumbnailRenderer}'s: {@link #extentToCome} frames what it will draw. */
+  @ConfigProperty(name = "static-map.size", defaultValue = "512")
+  int size;
 
   /**
    * What a ride's thumbnails are drawn from: its routes in drawing order, each with its tracks. A
@@ -129,6 +134,30 @@ public class ThumbnailService {
   public void requestRouteThumbnails(Route route) {
     backfillRepository.request(route.getId());
     requestWake.afterCommit();
+  }
+
+  /**
+   * Where the tracks will be in the thumbnails of a route that has none yet, for the answer of its
+   * save. Null when it has one: the extent sent with a picture is that picture's own, even when it
+   * still shows the previous track.
+   */
+  public @Nullable TrackExtent extentToCome(Route route) {
+    if (route.getAssets().stream().anyMatch(a -> THUMBNAIL_TYPES.contains(a.getType()))) {
+      return null;
+    }
+    List<List<double[]>> tracks =
+        route.getTracks().stream()
+            .map(track ->
+                track.getTrackPoints().stream()
+                    .map(point -> new double[] {point.lng(), point.lat()})
+                    .toList())
+            .toList();
+    return SquareFrame.extent(
+        tracks,
+        size,
+        MapThumbnailRenderer.MARGIN,
+        MapThumbnailRenderer.MAX_RATIO,
+        MapThumbnailRenderer.WIDEN);
   }
 
   private void requestOrStamp(TeamEntity entity, List<List<Long>> input) {

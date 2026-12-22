@@ -2,6 +2,7 @@ package fr.pedalons.dto.routes.response;
 
 import fr.pedalons.common.MarkdownExcerpt;
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.dto.comments.response.CommentCounts;
 import fr.pedalons.dto.common.ContentPermissionsDto;
@@ -60,8 +61,9 @@ public record RouteDto(
         @Schema(
             description =
                 "Where the tracks are in the thumbnail, the same for its light and dark variants."
-                    + " Null without a thumbnail, or for one not redrawn yet: show it as any"
-                    + " picture.")
+                    + " Null for a thumbnail not redrawn yet: show it as any picture. Without a"
+                    + " thumbnail, null too, except in the answer of a save, which says where the"
+                    + " tracks will be in the one about to be drawn.")
         TrackExtentDto thumbnailExtent,
     @Schema(description = "Distance in meters", required = true) Float distance,
     @Schema(description = "Total elevation gain in meters", required = true) Float elevationGain,
@@ -236,6 +238,36 @@ public record RouteDto(
       RouteLastUses lastUses,
       RouteLineages lineages,
       boolean seesMembers) {
+    return from(
+        route,
+        assetService,
+        commentCounts,
+        tags,
+        gpsSync,
+        permissions,
+        view,
+        lastUses,
+        lineages,
+        seesMembers,
+        null);
+  }
+
+  /**
+   * @param extentToCome for the answer of a save, where the tracks will be in the thumbnail about
+   *     to be drawn; sent only without a thumbnail (docs/LEDGER_*.md OPS-78)
+   */
+  public static RouteDto from(
+      Route route,
+      AssetService assetService,
+      CommentCounts commentCounts,
+      ContentTags tags,
+      RouteGpsSyncStatuses gpsSync,
+      ContentPermissions permissions,
+      @Nullable ListViewMode view,
+      RouteLastUses lastUses,
+      RouteLineages lineages,
+      boolean seesMembers,
+      @Nullable TrackExtent extentToCome) {
     ThemedThumbnail thumbnail =
         ThemedThumbnail.of(
             route, AssetType.ROUTE_THUMBNAIL_LIGHT, AssetType.ROUTE_THUMBNAIL_DARK, assetService);
@@ -247,7 +279,7 @@ public record RouteDto(
         MediaDto.from(route, assetService, view),
         MarkdownExcerpt.of(route.getMarkdown()),
         thumbnail != null ? thumbnail.collapsed() : null,
-        thumbnail != null ? thumbnail.extent() : null,
+        thumbnail != null ? thumbnail.extent() : TrackExtentDto.fromNullable(extentToCome),
         route.getDistance(),
         route.getElevationGain(),
         route.getElevationLoss(),

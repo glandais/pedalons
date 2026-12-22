@@ -91,6 +91,7 @@ import fr.pedalons.service.surface.RouteSurfaces;
 import fr.pedalons.service.surface.SurfaceRefreshService;
 import fr.pedalons.service.tag.TagLookup;
 import fr.pedalons.service.tag.TagService;
+import fr.pedalons.service.thumbnail.ThumbnailService;
 import io.github.glandais.engine.gpx.GpxDocument;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -156,6 +157,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
   @Inject CommentCountLookup commentCountLookup;
 
   @Inject GpxProcessingService gpxProcessingService;
+
+  @Inject ThumbnailService thumbnailService;
 
   @Inject ElevationRefreshService elevationRefreshService;
 
@@ -596,7 +599,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
           lineageParent == null
               ? RouteLineages.NONE
               : new RouteLineages(Map.of(route.getId(), RouteLineageDto.of(lineageParent, route))),
-          true);
+          true,
+          thumbnailService.extentToCome(route));
     } catch (Exception e) {
       gpxProcessingService.deleteRouteFiles(route);
       throw e;
@@ -897,7 +901,8 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
         ListViewMode.FULL,
         RouteLastUses.NONE,
         routeLineageLookup.forPage(List.of(route), lineageVisibility()),
-        callerRoles.seesMembers(route.getTeam().getId()));
+        callerRoles.seesMembers(route.getTeam().getId()),
+        thumbnailService.extentToCome(route));
   }
 
   /**

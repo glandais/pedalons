@@ -1,6 +1,10 @@
 package fr.pedalons.service.thumbnail;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -271,6 +275,35 @@ class RouteThumbnailRequestTest extends AbstractResourceTest {
         MapThumbnailRenderer.VERSION,
         ((Number) row(route, "thumbnail_version, thumbnail_attempts")[0]).intValue());
     verify(contentChanges, times(1)).emit(ChangeType.ROUTE, route.id(), ChangeNature.THUMBNAIL);
+  }
+
+  @Test
+  void theAnswerOfASave_saysWhereTheTracksWillBe_thenThePicturesOwnExtent() {
+    var created =
+        save(request("Boucle", null), EXAMPLE)
+            .when()
+            .post("/api/teams/" + team1Slug + "/routes")
+            .then()
+            .statusCode(201)
+            .body("$", not(hasKey("thumbnailUrl")))
+            .extract()
+            .jsonPath();
+    double width = created.getDouble("thumbnailExtent.width");
+    double height = created.getDouble("thumbnailExtent.height");
+    // One side at its bound: half the width, or the full height of the widest box
+    assertTrue(
+        Math.abs(width - 0.5) < 0.01
+            || Math.abs(height - 1 / MapThumbnailRenderer.MAX_RATIO) < 0.01,
+        width + " x " + height);
+    Saved route = new Saved(created.getString("slug"), TsidUtils.toLong(created.getString("id")));
+    assertEquals(1, worker.processDue(Instant.now()));
+
+    // The previous picture is still the one shown: its extent, not the new track's
+    update(route, request("Boucle", null), TWO_TRACKS)
+        .statusCode(200)
+        .body("thumbnailUrl", notNullValue())
+        .body("thumbnailExtent.width", equalTo(0.5f))
+        .body("thumbnailExtent.height", equalTo(0.25f));
   }
 
   @Test
