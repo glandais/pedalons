@@ -56,7 +56,7 @@ import { paths } from '@/config/paths'
 import { ReportTargetType, Status } from '../../api/dto'
 import { formatAdPrice } from '@/utils/priceFormat'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
-import { useAdDetailData } from './adDetailData'
+import { adDetailLeavesTo, useAdDetailData } from './adDetailData'
 import { AD_TYPE_COLORS, STATUS_COLORS } from '@/lib/badgeColors.generated'
 import { TagList } from '@/components/tag'
 import { DeletedBadge } from '@/components/card/common'
@@ -98,16 +98,9 @@ export function AdDetailPage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  // The module is off for this team: the API refuses every ad, so there is nothing to show here.
-  if (team && !team.enableAds) {
-    return <Navigate to={paths.team(team.slug)} replace />
-  }
-
-  // Ads are for the team's members (and a platform admin, who moderates them): the API refuses the
-  // ad to anyone else, and that refusal is not a load failure to retry. Same destination as
-  // CreateAdPage and EditAdPage.
-  if (team && !team.role && !isPlatformAdmin) {
-    return <Navigate to={paths.ads(team.slug)} replace />
+  const leavesTo = team && adDetailLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   if (isLoadingTeam || isLoadingAd || error || !ad) {

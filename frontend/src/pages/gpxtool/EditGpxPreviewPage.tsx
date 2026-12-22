@@ -19,7 +19,11 @@ import { paths } from '@/config/paths'
 import { isGpxPlannerEnabled } from '@/config/appConfig'
 import { readState } from '@/lib/listQuery'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
-import { useGpxPreviewFormData, useGpxPreviewPlannerState } from './gpxPreviewFormData'
+import {
+  gpxPreviewFormLeavesTo,
+  useGpxPreviewFormData,
+  useGpxPreviewPlannerState,
+} from './gpxPreviewFormData'
 import { GpxPreviewUnavailable } from './GpxPreviewUnavailable'
 
 export function EditGpxPreviewPage() {
@@ -48,9 +52,9 @@ export function EditGpxPreviewPage() {
     return <GpxPreviewUnavailable query={previewQuery} />
   }
 
-  // Editing is owner-only; anyone else (or an anonymous visitor) is sent back to the read view.
-  if (!preview.owned) {
-    return <Navigate to={paths.gpxToolsView(preview.id)} replace />
+  const leavesTo = gpxPreviewFormLeavesTo(preview)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const initialTrack = preview.tracks.length === 1 ? preview.tracks[0].line.coordinates : undefined

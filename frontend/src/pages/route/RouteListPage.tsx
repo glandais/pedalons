@@ -5,7 +5,7 @@ import { Group, Stack } from '@mantine/core'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { TeamLayout } from '../../components/team/TeamLayout'
 import { TeamUnavailable } from '@/components/team/TeamUnavailable'
-import { useRouteListData } from './routeListData'
+import { teamRoutesLeavesTo, useRouteListData } from './routeListData'
 import { resolveRouteDensity } from '../../hooks/filters/routeFilters'
 import { RouteFilterPanel } from '../../components/route/RouteFilterPanel'
 import { RouteListContent } from '../../components/route/RouteListContent'
@@ -60,10 +60,9 @@ export function RouteListPage() {
     )
   }
 
-  // The module is off for this team: the API lists no route, so there is nothing to show here
-  // (docs/LEDGER_*.md WEB-332).
-  if (!team.enableRoutes) {
-    return <Navigate to={paths.team(team.slug)} replace />
+  const leavesTo = teamRoutesLeavesTo(team)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const canCreateRoute = teamAccess(team, isPlatformAdmin).isOrganizer

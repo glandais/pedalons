@@ -4,8 +4,12 @@ import {
   useGetPreview,
   useGetPreviewPlannerState,
   prefetchGetPreviewQuery,
+  getGetPreviewQueryKey,
 } from '@/api/endpoints/gpx-previews/gpx-previews'
 import { useAuthStore } from '@/store/authStore'
+import type { GpxPreviewDto } from '@/api/dto'
+import { paths } from '@/config/paths'
+import type { RouteParams } from '@/config/routes.types'
 
 /**
  * The one description of what `EditGpxPreviewPage` reads, consumed two ways: the page calls
@@ -16,7 +20,7 @@ import { useAuthStore } from '@/store/authStore'
  * to touch this route's wiring, and rather than an export of the page, since `routes.config.ts`
  * imports companions eagerly and must not pull the page out of its lazy chunk.
  *
- * Editing is owner-only, gated in the page itself (`!preview.owned` redirects to the read view) —
+ * Editing is owner-only ({@link gpxPreviewFormLeavesTo} redirects to the read view) —
  * the query is the same `getPreview` the public view/map routes prefetch, just reached through an
  * authenticated route. The prefetch gates on `useAuthStore.getState().isAuthenticated` (the server
  * has no hook — see `pages/auth/profileData.ts`) so an anonymous visitor hitting the URL directly
@@ -52,4 +56,27 @@ export async function prefetchGpxPreviewForm(
 ): Promise<void> {
   if (!useAuthStore.getState().isAuthenticated) return
   await prefetchGetPreviewQuery(queryClient, previewId)
+}
+
+/**
+ * Where the edit page leaves to: the read view, for anyone but the preview's owner. One rule for the
+ * route's loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function gpxPreviewFormLeavesTo(preview: GpxPreviewDto): string | undefined {
+  return preview.owned ? undefined : paths.gpxToolsView(preview.id)
+}
+
+/**
+ * The `gpx-tools-edit` route's `dataRedirect`: {@link gpxPreviewFormLeavesTo}, from the preview its
+ * `prefetch` cached. Nothing without a session, known and signed in: the login comes first, and a
+ * preview read anonymously says « not owned » to its owner too.
+ */
+export function gpxPreviewFormDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  const { isInitialized, isAuthenticated } = useAuthStore.getState()
+  if (!params.previewId || !isInitialized || !isAuthenticated) return undefined
+  const preview = queryClient.getQueryData<GpxPreviewDto>(getGetPreviewQueryKey(params.previewId))
+  return preview && gpxPreviewFormLeavesTo(preview)
 }
