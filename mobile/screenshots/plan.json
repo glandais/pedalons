@@ -58,7 +58,8 @@
         },
         {
           "id": "07-calendar",
-          "path": "/calendrier"
+          "path": "/calendrier",
+          "push": "calendarNextMonth"
         }
       ]
     },
@@ -119,7 +120,8 @@
         },
         {
           "id": "07-calendar",
-          "path": "/calendar"
+          "path": "/calendar",
+          "push": "calendarNextMonth"
         }
       ]
     }
