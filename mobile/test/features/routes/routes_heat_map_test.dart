@@ -24,6 +24,7 @@ import 'package:pedalons/features/teams/providers/team_permission_providers.dart
 import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../dev/support/gallery_fonts.dart';
 import '../../support/localization.dart';
 
 class _FakePlatform extends MapLibrePlatform {
@@ -70,6 +71,7 @@ ResolvedMapStyle _basemap(String id) => ResolvedMapStyle(
 /// La carte de chaleur d'une équipe (docs/LEDGER_*.md API-216).
 void main() {
   setUpAll(loadTestTranslations);
+  setUpAll(loadGalleryFonts);
 
   final MapLibrePlatform platform = MapLibrePlatform.instance;
   late SharedPreferences prefs;
@@ -384,6 +386,23 @@ void main() {
           expect(tester.takeException(), isNull);
         });
       }
+    });
+  }
+
+  for (final double scale in <double>[1, 1.3]) {
+    testWidgets('à l’horizontale, texte × $scale : la légende à côté de la '
+        'bascule, la carte garde sa hauteur', (WidgetTester tester) async {
+      await open(tester, size: const Size(800, 360), textScale: scale);
+      final double before = tester.getSize(find.byType(PdlMap)).height;
+      await tester.tap(heat);
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(legend).dx,
+        greaterThan(tester.getTopRight(heat).dx),
+      );
+      final double after = tester.getSize(find.byType(PdlMap)).height;
+      expect(before - after, lessThan(40));
     });
   }
 

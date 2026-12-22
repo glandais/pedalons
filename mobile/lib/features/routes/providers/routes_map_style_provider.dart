@@ -14,6 +14,9 @@ PdlMassStyle routesMapStyleFromQuery(Map<String, String> query) =>
 /// Hors de `RouteFilters`, qui est la clé de la liste, et hors des
 /// préférences : comme au site, une nouvelle visite s'ouvre sur les tracés.
 /// Un provider parce que le plein écran est une seconde `RoutesMapView`.
+///
+/// `RoutesPage` l'écoute dans toutes ses vues : le choix survit à un passage
+/// par la liste.
 final routesMapStyleChoiceProvider = StateProvider.autoDispose
     .family<PdlMassStyle, String>(
       (Ref ref, String teamSlug) => PdlMassStyle.traces,
@@ -22,9 +25,6 @@ final routesMapStyleChoiceProvider = StateProvider.autoDispose
 /// Ce que la carte de l'équipe montre : le choix, pour qui la tuile de chaleur
 /// répond ; `null` sinon — ni bascule ni requête, elle serait refusée (403) —
 /// et tant que la fiche de l'équipe n'est pas lue.
-///
-/// `RoutesPage` l'écoute dans toutes ses vues : le choix survit à un passage
-/// par la liste.
 final routesMapStyleProvider = Provider.autoDispose
     .family<PdlMassStyle?, String>((Ref ref, String teamSlug) {
       // Lu même sans le droit : un lien `?color=heat` attend ainsi la fiche.

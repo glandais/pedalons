@@ -420,7 +420,9 @@ function generateDart({ tones, stroke, mass, heatStroke, dartIds }) {
   out.push('  /// Les paliers de pente, du plus bas au plus haut (en %).')
   out.push('  final List<(double grade, Color color)> slopeStops;')
   out.push('')
-  out.push('  /// La chaleur : la couleur d’un parcours roulé tant de fois, le dernier palier au-delà.')
+  out.push(
+    '  /// La chaleur : la couleur d’un parcours roulé tant de fois, le dernier palier au-delà.'
+  )
   out.push('  final List<(int rides, Color color)> heatStops;')
   out.push('  final Map<TrackSurface, Color> _surfaces;')
   out.push('  final Map<RelativeWind, Color> _winds;')

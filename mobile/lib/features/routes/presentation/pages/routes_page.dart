@@ -163,7 +163,7 @@ class _RoutesPageState extends ConsumerState<RoutesPage> {
     final RouteViewMode view = ref.watch(routeViewModeProvider(_kind));
     // Écouté en vue liste aussi : « Chaleur » y survit (voir le provider).
     if (widget.teamSlug case final String slug) {
-      ref.watch(routesMapStyleProvider(slug));
+      ref.watch(routesMapStyleChoiceProvider(slug));
     }
 
     final Widget toolbar = RoutesToolbar(
@@ -546,6 +546,9 @@ class _MapBody extends ConsumerWidget {
   final ValueChanged<RouteFilters> onChanged;
   final PdlMapCamera? initialView;
 
+  static const double _wideWidth = 560;
+  static const double _legendWidth = 320;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final PdlColors c = context.pdl;
@@ -557,6 +560,11 @@ class _MapBody extends ConsumerWidget {
     final MapTone? tone = style == PdlMassStyle.heat
         ? ref.watch(mapStyleProvider(Theme.of(context).brightness)).value?.tone
         : null;
+    final Widget? legend = tone == null ? null : RoutesHeatLegend(tone: tone);
+    // Large — un téléphone à l'horizontale, une tablette —, la légende tient à
+    // côté de la bascule, comme au site : dessous, elle prenait à une carte
+    // déjà basse presque toute sa hauteur.
+    final bool wide = MediaQuery.sizeOf(context).width >= _wideWidth;
     return Column(
       children: <Widget>[
         Material(
@@ -573,10 +581,30 @@ class _MapBody extends ConsumerWidget {
                 ListCountRow(
                   leading: teamSlug == null || style == null
                       ? null
+                      : wide && legend != null
+                      ? Row(
+                          children: <Widget>[
+                            SizedBox(
+                              width: 200,
+                              child: RoutesMapStyleSwitch(teamSlug: teamSlug),
+                            ),
+                            const SizedBox(width: PdlSpacing.section),
+                            Flexible(
+                              child: ConstrainedBox(
+                                // Plus large que dessous : la note tient sur
+                                // une ligne en texte agrandi.
+                                constraints: const BoxConstraints(
+                                  maxWidth: 420,
+                                ),
+                                child: legend,
+                              ),
+                            ),
+                          ],
+                        )
                       : RoutesMapStyleSwitch(teamSlug: teamSlug),
                   viewSwitch: viewSwitch,
                 ),
-                if (tone != null)
+                if (!wide && legend != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       PdlSpacing.section,
@@ -587,8 +615,10 @@ class _MapBody extends ConsumerWidget {
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 320),
-                        child: RoutesHeatLegend(tone: tone),
+                        constraints: const BoxConstraints(
+                          maxWidth: _legendWidth,
+                        ),
+                        child: legend,
                       ),
                     ),
                   ),
