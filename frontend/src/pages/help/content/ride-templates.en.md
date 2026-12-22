@@ -26,6 +26,8 @@ The ride opens filled in: the numbered name, the groups with no route, the templ
 
 ![The team's templates on the screen for picking a base, with the number of the next ride](ride-templates-base)
 
+To create several weeks of rides at once, see [Prepare a ride programme](/help/prepare-a-ride-programme).
+
 ## Numbering
 
 - With a number, the ride is titled “Name #42”; with no number (empty field), it carries the template's name.

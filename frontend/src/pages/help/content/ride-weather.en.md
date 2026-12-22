@@ -4,6 +4,8 @@ Anyone who can read the ride sees its weather, registered or not. The forecast c
 
 The weather appears seven days before the start. Before that, the page says "The forecast will be available from …" ("Forecast available from …" in the app), and the ride's card, in the lists, shows **Weather from…**. It disappears at the end of the day the ride ends, or if the ride is cancelled.
 
+On a draft's page, anyone who can edit the ride already sees the weather at the start, at the ride's time; each route's weather shows once the ride is published.
+
 A forecast that could not be refreshed keeps its display, with the **Old forecast** badge.
 
 ## Read the weather on the website

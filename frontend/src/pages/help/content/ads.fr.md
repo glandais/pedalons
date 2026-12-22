@@ -13,7 +13,7 @@ Les annonces sont réservées aux membres de l'équipe : tout rôle suffit pour 
 
 ### La position reste approximative
 
-L'adresse que vous choisissez n'est jamais montrée telle quelle : les membres voient un secteur d'environ 1 km, dessiné comme un disque sur la carte, jamais un point. Vous-même voyez le même secteur sur votre annonce. Le point exact reste à communiquer par vous, dans vos échanges.
+L'adresse que vous choisissez n'est jamais montrée telle quelle : les membres voient un secteur d'environ 1 km, dessiné comme un disque sur la carte, jamais un point. Dans l'application, l'adresse choisie s'ouvre sur une carte : déplacez-la ou touchez l'endroit voulu pour ajuster le repère, que vous êtes la seule personne à voir, puis touchez **Utiliser cette position**. Une fois l'annonce enregistrée, vous voyez le même secteur que les autres. Le point exact reste à communiquer par vous, dans vos échanges.
 
 ![la page d'une annonce, avec la carte du secteur approximatif](ads-sector)
 

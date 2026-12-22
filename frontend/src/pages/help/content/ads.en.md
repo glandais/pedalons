@@ -13,7 +13,7 @@ Ads are for members of the team: any role can post one or reply to one. The team
 
 ### The position stays approximate
 
-The address you pick is never shown as it is: members see a sector of about 1 km, drawn as a disc on the map, never a point. You see the same sector on your own ad. The exact spot is for you to give, in your own exchanges.
+The address you pick is never shown as it is: members see a sector of about 1 km, drawn as a disc on the map, never a point. In the app, the address you pick opens on a map: move it or tap the right spot to adjust the marker, which only you see, then tap **Use this position**. Once the ad is saved, you see the same sector as everyone else. The exact spot is for you to give, in your own exchanges.
 
 ![an ad's page, with the map of the approximate sector](ads-sector)
 

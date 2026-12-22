@@ -4,6 +4,8 @@ Toute personne qui peut lire la sortie en voit la météo, inscrite ou non. La p
 
 La météo apparaît sept jours avant le départ. Avant, la page dit « La météo sera disponible à partir du … » (« Prévision disponible à partir du … » dans l'application), et la carte de la sortie, dans les listes, affiche **Météo dès le…**. Elle disparaît à la fin du jour où la sortie se termine, ou si la sortie est annulée.
 
+Sur la page d'un brouillon, qui peut modifier la sortie voit déjà la météo au départ, à l'heure de la sortie ; celle de chaque parcours s'affiche une fois la sortie publiée.
+
 Une prévision qui n'a pas pu être rafraîchie garde son affichage, avec le badge **Prévision ancienne**.
 
 ## Lire la météo sur le site

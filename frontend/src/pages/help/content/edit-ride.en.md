@@ -40,7 +40,7 @@ Only the people signed up to the ride, and still members of the team, are told o
 | Publish an upcoming ride for the first time (or let it publish at the scheduled time)                                                                       | The whole team, not only people signed up                               |
 | Unpublish, delete, change the name, text, tags, end place, a route already chosen, the speed, the capacity or the captain, edit a draft or a cancelled ride | Nobody                                                                  |
 
-A change of time, place or route is only sent after 5 minutes: several edits in a row make one notification, and a change undone in the meantime makes none. Once the ride has left, nobody is told any more, even of a change saved just before the start. If the team announces in a chat app ([Announce in a chat app](/help/announce-in-a-chat-app)), the publication, the cancellation and a change of the ride's own time or start place are relayed there too; the time of one group only or the arrival of a route is not.
+A change of time, place or route is only sent after 5 minutes: several edits in a row make one notification, and a change undone in the meantime makes none, except for someone who joined between the two. The person who made the last change receives nothing. Once the ride has left, nobody is told any more, even of a change saved just before the start. If the team announces in a chat app ([Announce in a chat app](/help/announce-in-a-chat-app)), the publication, the cancellation and a change of the ride's own time or start place are relayed there too; the time of one group only or the arrival of a route is not.
 
 ## If the change is refused
 

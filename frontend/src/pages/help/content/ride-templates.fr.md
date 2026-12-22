@@ -26,6 +26,8 @@ La sortie s'ouvre remplie : le nom numéroté, les groupes sans parcours, le tex
 
 ![Les modèles de l'équipe sur l'écran du choix de la base, avec le numéro de la prochaine sortie](ride-templates-base)
 
+Pour créer d'un coup les sorties de plusieurs semaines, voyez [Préparer un programme de sorties](/aide/preparer-un-programme-de-sorties).
+
 ## La numérotation
 
 - Avec un numéro, la sortie est titrée « Nom #42 » ; sans numéro (champ vide), elle porte le nom du modèle.

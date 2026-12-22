@@ -1,0 +1,49 @@
+Il faut le rôle Organisateur ou Administrateur dans l'équipe, un modèle de sortie, et que l'équipe ait activé les sorties et les parcours. Un programme crée d'un coup une sortie par date, toutes en brouillon, puis vous aide à choisir leurs parcours. Il se prépare sur le site ; l'application n'a pas cet écran.
+
+## Programmer des dates
+
+1. Sur la page de l'équipe, touchez **Gérer** (la roue dentée sur téléphone), puis **Programme**.
+2. Sous **Depuis quel modèle ?**, touchez **Programmer des dates** sur le modèle voulu. Le même bouton se trouve sur la carte de chaque modèle, et l'écran « Sur quelle base » de **Créer une sortie** propose **Plusieurs dates ? Préparer un programme**.
+3. Réglez **Première date et heure**, le **Rythme** (**Chaque semaine** ou **Toutes les deux semaines**) et le **Nombre de dates**, 26 au plus.
+4. Décochez les dates sans sortie. Pour une date isolée, remplissez **Ajouter une autre date**, puis touchez **Ajouter cette date**.
+5. Touchez le bouton de création, qui rappelle le nombre de brouillons.
+
+![Les dates proposées, une case par date, et le bouton qui crée les brouillons](ride-program-dates)
+
+Une date où le modèle a déjà une sortie porte le badge **Déjà au programme** et arrive décochée : vous pouvez la cocher si vous voulez deux sorties ce jour-là.
+
+Chaque sortie reprend du modèle les groupes, le texte, les lieux, les tags et la visibilité, mais n'a ni parcours ni capitaine. Si le modèle compte ses sorties, elles sont numérotées à la suite, dans l'ordre des dates. Personne n'est prévenu à ce stade, quel que soit le statut du modèle. Voir [Utiliser les modèles de sortie](/aide/utiliser-les-modeles-de-sortie).
+
+## Choisir les parcours
+
+Sous **Sorties à venir de ce modèle**, un tableau donne une ligne par date et une colonne par groupe du modèle. Deux groupes voisins sur le même parcours partagent une case. Un groupe ajouté depuis à une sortie se lit sous **Autres groupes**.
+
+1. Dans une case **Parcours à venir**, touchez **Choisir un parcours**.
+2. Le panneau liste les parcours de l'équipe qui partent près du départ de la sortie, les moins roulés récemment d'abord ; ceux qui n'ont jamais été roulés viennent en dernier. Affinez par distance, pratique ou recherche.
+3. Touchez **Utiliser** : le parcours est enregistré pour ce groupe, et le panneau se ferme.
+
+![Le tableau du programme : une ligne par date, une colonne par groupe, et le bouton Choisir un parcours](ride-program-table)
+
+Pour changer un parcours déjà choisi, en tracer un ou en importer un, touchez **Ouvrir la feuille** sur la ligne de la sortie. Voir [Créer une sortie](/aide/creer-une-sortie).
+
+## Publier les sorties
+
+Le programme ne publie rien. Ouvrez la feuille de chaque sortie, puis touchez **Publier**, ou remplissez **Publication programmée** pour qu'elle paraisse seule à la date choisie. L'équipe est prévenue à la publication de chacune.
+
+## Si quelque chose manque
+
+### Aucun modèle de sortie
+
+Un programme part toujours d'un modèle. Touchez **Créer un modèle**, ou enregistrez une sortie déjà publiée comme modèle depuis sa page.
+
+### Choisir un parcours n'apparaît pas
+
+Le bouton n'existe que pour un brouillon : sur une sortie publiée, un parcours qui arrive prévient les personnes inscrites. Passez par **Ouvrir la feuille**.
+
+### Aucun parcours n'est proposé
+
+Aucun parcours de l'équipe ne part de ce lieu, ou vos filtres les écartent tous. Vous pouvez en créer un dans la feuille de la sortie.
+
+### La sortie a été modifiée entre-temps
+
+Une autre personne l'a enregistrée pendant votre choix. Rien n'a été écrasé : choisissez de nouveau le parcours.

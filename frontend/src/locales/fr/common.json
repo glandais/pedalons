@@ -1325,6 +1325,8 @@
   "help.pages.report-block.title": "Signaler un contenu ou bloquer un membre",
   "help.pages.retouch-route.summary": "Viser une autre distance ou une autre arrivée.",
   "help.pages.retouch-route.title": "Retoucher un parcours",
+  "help.pages.ride-program.summary": "Plusieurs dates d'un coup depuis un modèle, le tableau des parcours, la publication.",
+  "help.pages.ride-program.title": "Préparer un programme de sorties",
   "help.pages.ride-templates.summary": "Créer un modèle, partir d'un modèle, la numérotation.",
   "help.pages.ride-templates.title": "Utiliser les modèles de sortie",
   "help.pages.ride-weather.summary": "Prévision le long du parcours, vent, heure d'arrivée estimée.",

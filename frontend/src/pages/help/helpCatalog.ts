@@ -72,6 +72,12 @@ export const HELP_PAGES = [
     slugs: { fr: 'utiliser-les-modeles-de-sortie', en: 'use-ride-templates' },
   },
   {
+    // Several dates from one template (docs/LEDGER_*.md WEB-254).
+    id: 'ride-program',
+    section: 'organize',
+    slugs: { fr: 'preparer-un-programme-de-sorties', en: 'prepare-a-ride-programme' },
+  },
+  {
     id: 'organize-trip',
     section: 'organize',
     slugs: { fr: 'organiser-un-voyage', en: 'organize-a-trip' },
