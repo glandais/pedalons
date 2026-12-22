@@ -18,11 +18,6 @@ conteneur static-map 1.0.0 des tests y prenait un cœur entier et 4 à 18 s par 
 
 Le dessin après la réponse est livré pour les sorties, les voyages et les parcours d'équipe. Ce qui reste est à lancer :
 
-- **Suite backend du lot des parcours (2026-12-22), jamais lancée.** Le lot a été écrit sur le Mac mini, où `mvn test` est
-  interdit : tout compile, rien n'a tourné. À lancer avant de fusionner : `RouteThumbnailRequestTest`,
-  `SquareFrameTest`, `ThumbnailRequestTest`, `ThumbnailRefreshTest`, `ThumbnailBackfillTest`, `RouteTrackReplacementTest`,
-  `MapThumbnailRendererTest`, `ElevationRefreshTest`, `RouteWaypointsResourceTest`, `GpxProcessingServiceTest`,
-  `AssetServiceTest`, `ArchitectureTest`, puis la suite complète.
 - **e2e web dont les délais sont à reprendre**, relevés sans les modifier, faute de pouvoir les lancer :
   - `ride-sheet-edge.e2e.ts:254` : 30 s et son commentaire « The save answers once the ride's two thumbnails are drawn »,
     sans objet depuis le 2026-12-19 ;
@@ -55,6 +50,7 @@ le même tronc, `GpxProcessingService`.
 - Tests : `RouteThumbnailRequestTest`, `SquareFrameTest`, comparaison au vrai conteneur dans `MapThumbnailRendererTest`,
   `RouteThumbnail.test.tsx` ; `RouteTrackReplacementTest`, `ElevationRefreshTest` et `RouteWaypointsResourceTest`
   dessinent par `processDue`.
+- Suite backend complète lancée sur optiplex le 2026-12-22 : 6771 tests, 0 échec.
 - À ne pas défaire :
   - `lockAssets` ne verrouille que les vignettes : le rattrapage HD et l'enregistrement des points tiennent la ligne du
     parcours puis réécrivent GPX filtré et FIT, l'ordre inverse du dessin, donc un interblocage possible ;
