@@ -95,8 +95,8 @@ recette qu'un test peut prouver, GitHub toujours bouchonné (`@InjectMock GitHub
   « Réessayer » à la place d'« Envoyer » ; sans `Retry-After`, « Réessayez plus tard » ; tout autre échec garde le
   texte ; le toast global reste muet (`skipErrorToast`).
 - **Corrigé** : sous une minute, le refus disait « Réessayez dans 1 minutes ». `feedback.error.rateLimitedIn` est
-  devenu un pluriel (`_one`/`_many`/`_other`, paramètre `count`), testé. Le même défaut reste dans
-  `ads.contact.error.rateLimitedIn`, hors de cette fiche.
+  devenu un pluriel (`_one`/`_many`/`_other`, paramètre `count`), testé. Le même défaut dans
+  `ads.contact.error.rateLimitedIn` est corrigé par `WEB-349`.
 
 ## Reste à faire
 

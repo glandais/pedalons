@@ -7,7 +7,7 @@ kind: code
 priority: P3
 e2e: none
 recette: none
-verified: 2026-12-20
+verified: 2026-12-22
 ---
 
 ## Reste à faire

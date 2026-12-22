@@ -6,7 +6,7 @@ kind: code
 priority: P2
 e2e: web:todo
 recette: browser:todo phone-web:todo prod:todo
-verified: 2026-12-17
+verified: 2026-12-22
 ---
 
 ## Reste à faire

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **109 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **140 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -18,12 +18,18 @@ Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, puis par taille
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
+- **P1** [`MOB-293`](ledger/MOB/MOB-293.md) App : après « Rejoindre » ou « Quitter », la fiche revient à l'état d'avant, et un échec réseau remplace la page par une erreur (S)
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
+- **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S)
 
 ## MOB — Application mobile
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
+- [ ] **P1** [`MOB-293`](ledger/MOB/MOB-293.md) App : après « Rejoindre » ou « Quitter », la fiche revient à l'état d'avant, et un échec réseau remplace la page par une erreur (S)
+- [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS)
+- [ ] **P2** [`MOB-295`](ledger/MOB/MOB-295.md) iPhone : si iOS arrête la page du planificateur, l'écran reste vide, sans « Réessayer » (S)
+- [ ] **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander (M)
 - [ ] **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin (S) · *recette*
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
 - [ ] **P3** [`MOB-292`](ledger/MOB/MOB-292.md) Texte très agrandi : une ligne du profil d'altitude déborde (XS)
@@ -69,7 +75,15 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P2** [`WEB-388`](ledger/WEB/WEB-388.md) Publier, dépublier, annuler ou supprimer une publication depuis sa page laisse l'accueil et le tableau de bord périmés (XS)
+- [ ] **P2** [`WEB-387`](ledger/WEB/WEB-387.md) La cloche annonce une nouvelle notification que sa liste ne montre pas (XS)
+- [ ] **P2** [`WEB-386`](ledger/WEB/WEB-386.md) Après un programme de sorties, « Modifier » le modèle ou « Créer une sortie » reprend l'ancien numéro (XS)
+- [ ] **P2** [`WEB-384`](ledger/WEB/WEB-384.md) Un commentaire refusé ou perdu par le réseau efface le texte tapé (S)
+- [ ] **P2** [`WEB-383`](ledger/WEB/WEB-383.md) Une panne passagère pendant le rafraîchissement du jeton déconnecte la personne et recharge la page (S)
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
+- [ ] **P3** [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » (S)
+- [ ] **P3** [`WEB-390`](ledger/WEB/WEB-390.md) Un fil de commentaires qui n'a pas pu se charger s'affiche « Aucun commentaire » (XS)
+- [ ] **P3** [`WEB-389`](ledger/WEB/WEB-389.md) Dans un fil de plus de 20 commentaires, celui qu'on vient d'envoyer n'apparaît pas (S)
 - [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S)
 - [ ] **P3** [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon (S) · *externe*
 
@@ -87,6 +101,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Parcours : planificateur, retouche et traces
 
+- [ ] **P2** [`WEB-385`](ledger/WEB/WEB-385.md) Planificateur : un point de parcours posé à l'aller saute sur le retour quand on prolonge le tracé par la même route (S)
 - [ ] **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul) (L) · *recette*
 - [ ] **P3** [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons (L) · *recette*
 - [ ] **P3** [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement (S)
@@ -99,6 +114,17 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
+- [ ] **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S)
+- [ ] **P2** [`API-324`](ledger/API/API-324.md) Karoo : « Parcours » ne montre que deux équipes quand on est membre de trois ou plus (S)
+- [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S)
+- [ ] **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé (XS)
+- [ ] **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois (S)
+- [ ] **P3** [`API-330`](ledger/API/API-330.md) Le mail « export prêt » refusé par le relais est renvoyé toutes les 30 s sans fin, et l'archive n'expire pas (S)
+- [ ] **P3** [`API-329`](ledger/API/API-329.md) Deux inscriptions simultanées au même voyage : la seconde répond 500 au lieu de 409 (XS)
+- [ ] **P3** [`API-328`](ledger/API/API-328.md) Créer un domaine ne normalise ni ne vérifie son nom d'hôte (XS)
+- [ ] **P3** [`API-327`](ledger/API/API-327.md) Un lien d'inscription dont l'adresse a été prise entre-temps répond 500 (XS)
+- [ ] **P3** [`API-326`](ledger/API/API-326.md) Un alias de domaine supprimé ne peut plus être recréé : erreur 500 (S)
+- [ ] **P3** [`API-325`](ledger/API/API-325.md) Une invitation dans une équipe supprimée reste proposée et s'accepte (S)
 - [ ] **P3** [`API-316`](ledger/API/API-316.md) Retirer la surcharge jackson3.version quand le BOM Quarkus la dépasse (XS) · *externe*
 - [ ] **P3** [`API-315`](ledger/API/API-315.md) Planificateur météo : la passe échoue quand des milliers de sorties sont à venir (S)
 - [ ] **P3** [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage (XS) · *recette*
@@ -176,8 +202,11 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
+- [ ] **P2** [`OPS-99`](ledger/OPS/OPS-99.md) restore.sh remet le site en ligne et annonce « restore complete » même quand pg_restore a échoué (S)
 - [ ] **P2** [`OPS-95`](ledger/OPS/OPS-95.md) Répéter la rotation des secrets sur staging (S) · *externe*
 - [ ] **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine (M) · *externe*
+- [ ] **P3** [`OPS-101`](ledger/OPS/OPS-101.md) restore.sh et postgres-upgrade.sh détruisent ou arrêtent avant d'avoir contrôlé tout ce que deploy.sh exigera (S)
+- [ ] **P3** [`OPS-100`](ledger/OPS/OPS-100.md) Chaque nouvelle image du serveur MCP coupe ses appels quelques secondes au déploiement (XS)
 - [ ] **P3** [`OPS-98`](ledger/OPS/OPS-98.md) Déployer osm-route-details avec le recalage de trace (API 1.19), staging puis production (S) · *externe*
 - [ ] **P3** [`OPS-96`](ledger/OPS/OPS-96.md) Petits restes d'exploitation : relais des alertes, style des vignettes, profil iOS (S) · *externe*
 - [ ] **P3** [`OPS-91`](ledger/OPS/OPS-91.md) Points de parcours sur un compteur Wahoo (S) · *externe*
@@ -208,16 +237,20 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 
+- [ ] **P3** [`NOTIF-30`](ledger/NOTIF/NOTIF-30.md) Le récapitulatif quotidien annonce encore une invitation déjà acceptée ou révoquée (XS)
 - [ ] **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe · *recette*
 
 ## MOD — Modération et signalement de contenu
 
-Aucune entrée ouverte. Contexte du domaine : [`ledger/MOD/README.md`](ledger/MOD/README.md).
+Contexte du domaine : [`ledger/MOD/README.md`](ledger/MOD/README.md).
+
+- [ ] **P2** [`MOD-7`](ledger/MOD/MOD-7.md) Un second signalement du même membre par la même personne est perdu sans le dire (S)
 
 ## ISSUE — « Signaler un problème » et remontée des erreurs vers GitHub
 
 Contexte du domaine : [`ledger/ISSUE/README.md`](ledger/ISSUE/README.md).
 
+- [ ] **P2** [`ISSUE-13`](ledger/ISSUE/ISSUE-13.md) Deux minutes de panne de GitHub, ou un jeton expiré, font abandonner pour de bon signalements et plantages (S)
 - [ ] **P2** [`ISSUE-12`](ledger/ISSUE/ISSUE-12.md) L'app n'envoie plus de signalement depuis les appareils de test de Google Play (S)
 - [ ] **P2** [`ISSUE-5`](ledger/ISSUE/ISSUE-5.md) Visiteurs non connectés · *recette*
 - [ ] **P2** [`ISSUE-3`](ledger/ISSUE/ISSUE-3.md) Plantages natifs
@@ -245,6 +278,7 @@ Contexte du domaine : [`ledger/BRAND/README.md`](ledger/BRAND/README.md).
 
 Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 
+- [ ] **P2** [`SEC-65`](ledger/SEC/SEC-65.md) Changement d'adresse e-mail : invalider tous les jetons du compte encore en attente (XS)
 - [ ] **P2** [`SEC-63`](ledger/SEC/SEC-63.md) Ne plus lire l'ancien cookie refresh_token, trente jours après la mise en production de SEC-61 (XS)
 - [ ] **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 - [ ] **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur… · *externe*

@@ -6,7 +6,7 @@ group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
 kind: tests
 priority: P2
 e2e: mobile:todo
-verified: 2026-12-08
+verified: 2026-12-22
 ---
 
 ## Reste à faire

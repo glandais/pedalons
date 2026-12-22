@@ -6,7 +6,7 @@ kind: code
 priority: P3
 e2e: none
 recette: garmin:todo
-verified: 2026-12-21
+verified: 2026-12-22
 ---
 
 ## Reste à faire

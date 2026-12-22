@@ -5,7 +5,7 @@ status: open
 size: "XS"
 kind: code
 priority: P2
-verified: 2026-12-19
+verified: 2026-12-22
 ---
 
 ## Reste à faire

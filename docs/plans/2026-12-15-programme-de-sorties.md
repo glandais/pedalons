@@ -4,8 +4,8 @@
 > `WEB-254` : la comparaison à la maquette, la recette du lot 2 au bureau et au téléphone, celle du lot 3 sur
 > une pile où le catalogue est allumé, la page du centre d'aide, et deux arbitrages de l'utilisateur encore
 > ouverts — la règle « jamais roulés en fin de liste » du lot 2 (§7, E4) et tous les choix du lot 3 (§8,
-> F1 à F15), faits sans lui. En production, la section « À étudier » reste invisible tant que
-> `ROUTE_GENERATOR_CATALOG_ENABLED` est faux (défaut, `API-207`).
+> F1 à F15), faits sans lui. Le catalogue est allumé en production depuis le
+> 2026-12-22 (`API-207`) : la section « À étudier » y apparaît après une première passe de nuit réussie.
 
 Écrit le 15 décembre 2026. Le plan à part qu'annonçaient l'entrée `WEB-254` et le plan
 [« Feuille de sortie »](archive/2026-12-01-feuille-de-sortie.md) (§5, §7 et §10). L'esquisse est l'écran 5 de
@@ -142,5 +142,5 @@ un titre et un texte à lui) ; le geste en deux appels dans `ProgrammeRoutePanel
 
 Vérification : `programmeRouteChoice.test.ts`, `ProgrammeRoutePanel.test.tsx` ; e2e « an organizer
 puts a proposal of the night into the programme » dans `ride-program.e2e.ts` (catalogue simulé par
-`page.route`), vert le 2026-12-18 sur la pile e2e d'optiplex, bureau et téléphone. Tant que `ROUTE_GENERATOR_CATALOG_ENABLED` est faux en production, la
-section n'y apparaît jamais.
+`page.route`), vert le 2026-12-18 sur la pile e2e d'optiplex, bureau et téléphone. La section n'apparaît que là où
+`ROUTE_GENERATOR_CATALOG_ENABLED` est vrai : en production depuis le 2026-12-22, pas sur staging.

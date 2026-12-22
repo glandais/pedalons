@@ -4,7 +4,7 @@ title: "Pas de hors-ligne — voir `API-23`"
 status: open
 kind: code
 priority: P3
-verified: 2026-12-21
+verified: 2026-12-22
 e2e: none
 ---
 

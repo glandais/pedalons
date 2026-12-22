@@ -8,7 +8,7 @@ kind: code
 priority: P3
 e2e: none
 recette: karoo:todo garmin:todo
-verified: 2026-12-20
+verified: 2026-12-22
 ---
 
 ## Reste à faire

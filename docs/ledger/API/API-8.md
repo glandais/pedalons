@@ -6,7 +6,7 @@ group: "Petites évolutions d'API qui suppriment chacune une dégradation nommé
 kind: code
 priority: P3
 e2e: mobile:todo
-verified: 2026-12-20
+verified: 2026-12-22
 ---
 
 ## Reste à faire

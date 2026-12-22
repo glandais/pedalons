@@ -6,7 +6,7 @@ group: "Recette sur une application qui tourne"
 kind: code
 priority: P2
 e2e: none
-verified: 2026-12-19
+verified: 2026-12-22
 size: "M"
 ---
 
