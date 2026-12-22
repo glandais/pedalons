@@ -159,6 +159,10 @@ Deux règles à ne pas casser :
   un seul shell dont l'état reste sur le premier, et le mauvais onglet resterait surligné. Les
   chaînes d'équipe partent donc de l'onglet Équipes, pas de l'accueil.
 
+**Une saisie en cours n'est pas jetée sans demander** (ledger `MOB-294`) : avant de remplacer la pile, `openDeepLink` interroge
+`UnsavedForms` (`core/utils/unsaved_forms.dart`). Un éditeur modifié pose « Abandonner les modifications ? » ; refuser ignore le lien.
+Pendant un enregistrement, le lien attend sa fin.
+
 Une nouvelle route deeplinkable hors shell doit déclarer sa hiérarchie dans `_deepLinkHierarchies`
 (couvert par `mobile/test/deep_link_hierarchy_test.dart`).
 

@@ -21,6 +21,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../keys.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
@@ -279,7 +280,9 @@ class _RouteEditorForm extends ConsumerStatefulWidget {
 }
 
 class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
-    with EditorMediaActions<_RouteEditorForm> {
+    with
+        EditorMediaActions<_RouteEditorForm>,
+        UnsavedFormGuard<_RouteEditorForm> {
   late RouteForm _form;
   late final String _initialJson;
 
@@ -408,6 +411,12 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
           _drawn != null ||
           (_planner?.dirty.value ?? false) ||
           _json(_form) != _initialJson);
+
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && (_saving || _importing != null);
 
   /// Ce que l'enregistrement prendra du planificateur : rien quand un fichier
   /// choisi dans le formulaire passe devant.
@@ -711,7 +720,7 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
 
   Future<void> _editSlug() async {
     final RouteDetailDto route = _route!;
-    if (_dirty && !await _confirmDiscard()) return;
+    if (_dirty && !await confirmDiscard()) return;
     if (!mounted) return;
     final String? slug = await showSlugEditSheet(
       context,
@@ -748,13 +757,14 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
   /// place de ce formulaire, après confirmation s'il y a quelque chose à
   /// perdre (ledger `MOB-187`).
   Future<void> _replaceByGenerator() async {
-    if (_dirty && !await _confirmDiscard()) return;
+    if (_dirty && !await confirmDiscard()) return;
     if (!mounted) return;
     _saved = true;
     context.pushReplacement(Paths.routeGenerate(_teamSlug));
   }
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'rides.editor.discardTitle'.tr(),
     message: 'rides.editor.discardMessage'.tr(),
@@ -866,12 +876,14 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
         error,
       );
       if (incompatible != null && incompatible.usages.isNotEmpty) {
-        setState(() => _saving = false);
+        // Toujours occupé le temps de la feuille : un lien en attente
+        // poserait sa question par-dessus (docs/LEDGER_*.md MOB-294).
         await showRouteInUseRefusal(
           context,
           teamSlug: _teamSlug,
           usages: incompatible.usages,
         );
+        if (mounted) setState(() => _saving = false);
         return;
       }
       // Le quota s'est épuisé entre-temps (docs/LEDGER_*.md BILL-10) : rien
@@ -879,8 +891,8 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
       // un import de GPX, ou pour le mois prochain.
       final PlannerQuotaRefusal? quota = plannerQuotaRefusalOf(error);
       if (quota != null) {
-        setState(() => _saving = false);
         await _onQuotaRefused(quota);
+        if (mounted) setState(() => _saving = false);
         return;
       }
       final GpxRefusal? refusal = _refusalOf(error, stackTrace);
@@ -986,7 +998,7 @@ class _RouteEditorFormState extends ConsumerState<_RouteEditorForm>
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop || _saving || _importing != null) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }

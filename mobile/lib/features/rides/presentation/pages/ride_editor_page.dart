@@ -17,6 +17,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
 import '../../../../keys.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
@@ -215,7 +216,9 @@ class _RideEditorForm extends ConsumerStatefulWidget {
 }
 
 class _RideEditorFormState extends ConsumerState<_RideEditorForm>
-    with EditorMediaActions<_RideEditorForm> {
+    with
+        EditorMediaActions<_RideEditorForm>,
+        UnsavedFormGuard<_RideEditorForm> {
   late RideForm _form;
   late final RideForm _initial;
   late String _initialJson;
@@ -308,6 +311,12 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
       .tr(namedArgs: <String, String>{'number': '$number'});
 
   bool get _dirty => !_saved && _json(_form) != _initialJson;
+
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && _saving;
 
   void _update(RideForm next) {
     if (identical(next, _form)) return;
@@ -731,7 +740,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
 
   Future<void> _editSlug() async {
     final RideDto ride = _ride!;
-    if (_dirty && !await _confirmDiscard()) return;
+    if (_dirty && !await confirmDiscard()) return;
     if (!mounted) return;
     final String? slug = await showSlugEditSheet(context, ride.slug);
     if (slug == null || slug == ride.slug || !mounted) return;
@@ -758,7 +767,8 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
 
   // ── Enregistrer ────────────────────────────────────────────────────────
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'rides.editor.discardTitle'.tr(),
     message: 'rides.editor.discardMessage'.tr(),
@@ -768,15 +778,21 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   /// Quelqu'un a modifié la sortie pendant la saisie : rien n'est écrasé. On
   /// propose de recharger la sortie (les saisies d'ici sont alors perdues) ou
   /// de rester sur le formulaire.
+  ///
+  /// `_saving` reste vrai le temps de la feuille : un lien en attente poserait
+  /// sinon sa question par-dessus (docs/LEDGER_*.md MOB-294).
   Future<void> _offerReloadAfterConflict() async {
-    setState(() => _saving = false);
     final bool reload = await confirmDestructive(
       context,
       title: 'rides.editor.conflictTitle'.tr(),
       message: 'rides.editor.conflictMessage'.tr(),
       confirmLabel: 'rides.editor.conflictReload'.tr(),
     );
-    if (!reload || !mounted) return;
+    if (!mounted) return;
+    if (!reload) {
+      setState(() => _saving = false);
+      return;
+    }
     final RideDto ride = _ride!;
     notifyRideChanged(
       ref,
@@ -951,7 +967,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }

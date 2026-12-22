@@ -21,6 +21,7 @@ import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/content_permissions.dart';
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'ride_fixtures.dart';
 
@@ -373,6 +374,20 @@ void main() {
       }
       expect(find.text('rides.editor.conflictTitle'.tr()), findsOneWidget);
       expect(find.text('rides.editor.conflictReload'.tr()), findsOneWidget);
+
+      // Un lien attend que le conflit soit lu : pas de feuille par-dessus
+      // (docs/LEDGER_*.md MOB-294).
+      final ReceivedLink link = ReceivedLink.over(
+        tester,
+        find.byKey(keys.rideEditor.nameField),
+      );
+      await link.open();
+      expect(ReceivedLink.question, findsOneWidget);
+      expect(find.text('Abandonner les modifications ?'), findsNothing);
+      await tester.tap(find.text('Annuler'));
+      await link.settle();
+      expect(find.text('Abandonner les modifications ?'), findsOneWidget);
+      expect(link.opened, isFalse);
     },
   );
 
@@ -699,5 +714,18 @@ void main() {
     }
 
     expect(rides.updated.single.groups.single.practice, isNull);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester, rides: _StubRides(fixtureRide()), rideSlug: 'np-665');
+    await tester.enterText(find.byKey(keys.rideEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.rideEditor.nameField),
+      typed: 'Autre nom',
+    );
   });
 }

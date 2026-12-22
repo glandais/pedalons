@@ -10,6 +10,7 @@ import '../api/generated/export.dart';
 import '../core/logging/client_context.dart';
 import '../core/pdl/pdl.dart';
 import '../core/utils/link_launcher.dart';
+import '../core/utils/unsaved_forms.dart';
 import '../dev/dev_routes.dart';
 import 'material_page_builder.dart';
 import '../features/ads/presentation/pages/ad_detail_page.dart';
@@ -705,18 +706,42 @@ void openWithHierarchy(
 /// que « Équipe indisponible » : le retour mène à l'onglet Équipes. Sans
 /// [teamAccess], ou pour un lien qui n'est pas celui d'une entité, la pile
 /// complète, sans attente.
+///
+/// [unsavedForms] protège une saisie en cours (docs/LEDGER_*.md MOB-294) : la
+/// question « Abandonner les modifications ? » se pose **après** la sonde, pour
+/// que l'ouverture suive la réponse, et **avant** [openWithHierarchy], dont le
+/// `popUntil` fermerait déjà le planificateur ou l'éditeur riche. Refuser
+/// laisse tout en place et ignore le lien. Sans formulaire modifié ni
+/// enregistrement en cours, rien n'est attendu.
 Future<void> openWithTeamAwareHierarchy(
   GoRouter router,
   String path, {
   TeamAccessProbe? teamAccess,
+  UnsavedForms? unsavedForms,
 }) async {
   final int generation = ++_teamAwareOpenGeneration;
+
+  Future<void> open({bool teamAccessible = true}) async {
+    if (unsavedForms != null && !unsavedForms.isClear) {
+      final bool mayLeave = await unsavedForms.mayLeave();
+      // Un lien plus récent a partagé la même réponse : c'est lui qui s'ouvre.
+      if (!mayLeave || generation != _teamAwareOpenGeneration) return;
+    }
+    openWithHierarchy(router, path, teamAccessible: teamAccessible);
+  }
+
   final String? teamSlug = teamAccess == null
       ? null
       : deepLinkEntityTeamSlug(path);
   if (teamAccess == null || teamSlug == null) {
-    openWithHierarchy(router, path);
+    await open();
     return;
+  }
+  if (unsavedForms != null && !unsavedForms.isClear) {
+    // Un enregistrement qui réussit quitte l'éditeur : fini pendant la sonde,
+    // il passerait pour une navigation de la personne et ferait perdre le lien.
+    await unsavedForms.whenIdle();
+    if (generation != _teamAwareOpenGeneration) return;
   }
   final Uri before = router.routerDelegate.currentConfiguration.uri;
   final bool teamAccessible = await teamAccess(teamSlug);
@@ -727,7 +752,7 @@ Future<void> openWithTeamAwareHierarchy(
       router.routerDelegate.currentConfiguration.uri != before) {
     return;
   }
-  openWithHierarchy(router, path, teamAccessible: teamAccessible);
+  await open(teamAccessible: teamAccessible);
 }
 
 /// Le rang du dernier lien confié à [openWithTeamAwareHierarchy] : un lien dont
@@ -745,13 +770,15 @@ int _teamAwareOpenGeneration = 0;
 /// (connexion, CGU, apps…) s'ouvre directement et n'est jamais mise en attente.
 ///
 /// [teamAccess] dit si l'équipe d'une entité liée se consulte, pour la pile
-/// ([openWithTeamAwareHierarchy]).
+/// ([openWithTeamAwareHierarchy]), et [unsavedForms] si une saisie en cours
+/// demande d'abord confirmation.
 Future<void> openDeepLink(
   GoRouter router,
   String rawPath, {
   required bool signedIn,
   required PendingSignInLink pending,
   TeamAccessProbe? teamAccess,
+  UnsavedForms? unsavedForms,
 }) async {
   // Une carte plein écran du site : l'app ouvre la fiche, qui montre la même.
   final path = appLocationFor(rawPath);
@@ -768,7 +795,12 @@ Future<void> openDeepLink(
     router.go(Paths.login());
     return;
   }
-  await openWithTeamAwareHierarchy(router, path, teamAccess: teamAccess);
+  await openWithTeamAwareHierarchy(
+    router,
+    path,
+    teamAccess: teamAccess,
+    unsavedForms: unsavedForms,
+  );
 }
 
 /// Où aller une fois connecté — mot de passe, passkey, vérification de
