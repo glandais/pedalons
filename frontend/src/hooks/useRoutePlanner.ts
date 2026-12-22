@@ -65,6 +65,7 @@ import {
   waypointFromDto,
   waypointFromImport,
   waypointsAfterReverse,
+  waypointsBeforeExtension,
   type PlacedWaypoint,
   type PlannerWaypoint,
   type WaypointPlacement,
@@ -751,9 +752,11 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
   const addControlPoint = useCallback(
     (p: Point, direct = false) => {
       const straight = direct || directModeRef.current
-      executeRouteOperation((route, signal) =>
-        add(route, p, routerSettings, straight, signal, teamSlug)
-      )
+      executeRouteOperation(async (route, signal) => {
+        const kept = waypointsBeforeExtension(route, waypointsRef.current)
+        const next = await add(route, p, routerSettings, straight, signal, teamSlug)
+        return { route: next, waypoints: kept }
+      })
     },
     [executeRouteOperation, routerSettings, teamSlug]
   )
@@ -761,9 +764,11 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
   const returnToStart = useCallback(() => {
     if (!routeCanReturnToStart(routeRef.current)) return
     const straight = directModeRef.current
-    executeRouteOperation((route, signal) =>
-      routeReturnToStart(route, routerSettings, straight, signal, teamSlug)
-    )
+    executeRouteOperation(async (route, signal) => {
+      const kept = waypointsBeforeExtension(route, waypointsRef.current)
+      const next = await routeReturnToStart(route, routerSettings, straight, signal, teamSlug)
+      return { route: next, waypoints: kept }
+    })
   }, [executeRouteOperation, routerSettings, teamSlug])
 
   // WEB-350: the reversed trace is fitted on the network when the engine offers it for the profile,
@@ -960,6 +965,11 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
           .map((source) => (options?.generated ? { ...source, generated: true as const } : source))
         const firstId = sourcesRef.current.length
         const imported = routeFromSources(sources, firstId)
+        // Measured before the join, which mutates the trace
+        const current =
+          mode === 'append'
+            ? waypointsBeforeExtension(route, waypointsRef.current)
+            : waypointsRef.current
         const next =
           mode === 'append'
             ? await appendImport(
@@ -975,7 +985,7 @@ export function useRoutePlanner(options?: UseRoutePlannerOptions): RoutePlannerS
         // The file's route points join the list under the server's rule (a new file replaces the
         // imported ones and keeps the author's), within the 500 a route carries
         const merged = mergeImported(
-          waypointsRef.current,
+          current,
           (response.waypoints ?? []).map(waypointFromImport),
           mode
         )

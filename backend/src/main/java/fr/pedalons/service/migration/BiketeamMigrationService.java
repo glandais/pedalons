@@ -1123,6 +1123,9 @@ public class BiketeamMigrationService {
     if (existing != null) {
       postService.updatePost(team.getSlug(), existing.getSlug(), req);
       post = existing;
+      // Biketeam's date is the real one: a draft published there since the last run keeps it, where
+      // a person publishing on Pédalons gets the date of the day (docs/LEDGER_*.md API-323)
+      post.setDateTime(publishedAt);
     } else {
       PostDto created = postService.createPost(team.getSlug(), req);
       post = postRepository.findByIdOptional(TsidUtils.toLong(created.getId())).orElseThrow();

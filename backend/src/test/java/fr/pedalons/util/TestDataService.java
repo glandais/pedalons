@@ -1861,6 +1861,21 @@ public class TestDataService {
         .execute();
   }
 
+  /** Moves a built export into the past: its build, its link's expiry and its next mail attempt. */
+  @Transactional
+  public void ageReadyUserExport(Long id, java.time.Duration age) {
+    userExportRepository
+        .getEntityManager()
+        .createNativeStatement(
+            "UPDATE user_exports SET completed_at = completed_at - CAST(:offset AS interval),"
+                + " expires_at = expires_at - CAST(:offset AS interval),"
+                + " email_next_attempt_at = email_next_attempt_at - CAST(:offset AS interval)"
+                + " WHERE id = :id")
+        .setParameter("offset", age.toSeconds() + " seconds")
+        .setParameter("id", id)
+        .execute();
+  }
+
   @Transactional
   public fr.pedalons.domain.user.UserExport reloadUserExport(Long id) {
     return userExportRepository.findById(id);

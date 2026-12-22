@@ -12,6 +12,7 @@ import {
   waypointFromDto,
   waypointFromImport,
   waypointsAfterReverse,
+  waypointsBeforeExtension,
   type PlannerWaypoint,
 } from './plannerWaypoints'
 
@@ -300,5 +301,60 @@ describe('waypointsAfterReverse (WEB-350)', () => {
     expect(waypointsAfterReverse(route, [far], 'reverse')[0]).toBe(far)
     const empty: PlannerWaypoint[] = []
     expect(waypointsAfterReverse(route, empty, 'reverse')).toBe(empty)
+  })
+})
+
+describe('waypointsBeforeExtension (WEB-385)', () => {
+  it('turns a relative hint into the absolute distance on the trace before', () => {
+    const route = straight()
+    const w = waypoint({ lng: 5.008, hint: { distance: 8, total: 10 } })
+    const d = placeWaypoints(route, [w])[0].distance!
+    const [kept] = waypointsBeforeExtension(route, [w])
+    expect(kept).toEqual({ ...w, hint: { distance: d } })
+    expect(kept.hint).not.toHaveProperty('total')
+    // The defect: rescaled onto the doubled length, the point lands on the way back
+    expect(placeWaypoints(outAndBack(), [w])[0].distance!).toBeGreaterThan(d + 100)
+    expect(placeWaypoints(outAndBack(), [kept])[0].distance!).toBeCloseTo(d, 3)
+  })
+
+  it('gives a point without a hint the passage it is shown at', () => {
+    const route = outAndBack()
+    const w = waypoint()
+    const d = placeWaypoints(route, [w])[0].distance!
+    expect(waypointsBeforeExtension(route, [w])[0].hint).toEqual({ distance: d })
+  })
+
+  it('keeps a point of the way back on the way back', () => {
+    const route = outAndBack()
+    const total = cumulativeDistances(route.points).at(-1)!
+    const w = waypoint({ lng: 5.002, hint: { distance: 0.8 * total, total } })
+    const d = placeWaypoints(route, [w])[0].distance!
+    expect(d).toBeGreaterThan(total / 2)
+    const [kept] = waypointsBeforeExtension(route, [w])
+    const longer = routeOf([
+      ...eastward(5, 5.01),
+      ...eastward(5, 5.009).reverse(),
+      ...eastward(5.001, 5.01),
+    ])
+    expect(placeWaypoints(longer, [kept])[0].distance!).toBeCloseTo(d, 3)
+  })
+
+  it('leaves a point off the track as it is, beside one that is on it', () => {
+    const far = waypoint({ lat: north(80), hint: { distance: 12, total: 20 } })
+    const list = waypointsBeforeExtension(straight(), [far, waypoint()])
+    expect(list[0]).toBe(far)
+    expect(list[1].hint!.total).toBeUndefined()
+  })
+
+  it('returns the same list when no point is on the track', () => {
+    const route = straight()
+    const far = [waypoint({ lat: north(80) })]
+    expect(waypointsBeforeExtension(route, far)).toBe(far)
+    const empty: PlannerWaypoint[] = []
+    expect(waypointsBeforeExtension(route, empty)).toBe(empty)
+    const single = straight()
+    single.points.length = 1
+    const list = [waypoint({ hint: { distance: 3, total: 10 } })]
+    expect(waypointsBeforeExtension(single, list)).toBe(list)
   })
 })

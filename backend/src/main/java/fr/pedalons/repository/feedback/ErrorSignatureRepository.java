@@ -21,6 +21,12 @@ public class ErrorSignatureRepository implements PanacheRepository<ErrorSignatur
           + " and not exists (select 1 from ErrorOccurrence m"
           + " where m.signature = s and m.user.id is not null))";
 
+  private static final String SEEN_BY_A_MEMBER =
+      "exists (select 1 from ErrorOccurrence m where m.signature = s and m.user.id is not null)";
+
+  /** In the queries and not only under the lease: rows that wait must not fill the batch. */
+  private static final String RETRY_DUE = "(s.githubRetryAt is null or s.githubRetryAt <= :now)";
+
   public Optional<ErrorSignature> findByFingerprint(String fingerprint) {
     return find("fingerprint", fingerprint).firstResultOptional();
   }
@@ -40,10 +46,11 @@ public class ErrorSignatureRepository implements PanacheRepository<ErrorSignatur
             """
             insert into error_signatures
               (id, fingerprint, platform, title, first_seen_at, last_seen_at, occurrence_count,
-               versions, github_status, github_attempts, issue_closed, versions_at_close)
+               versions, github_status, github_attempts, github_failures, issue_closed,
+               versions_at_close)
             values
               (:id, :fingerprint, :platform, :title, :now, :now, 0,
-               '[]'::jsonb, :pending, 0, false, '[]'::jsonb)
+               '[]'::jsonb, :pending, 0, 0, false, '[]'::jsonb)
             on conflict (fingerprint) do nothing
             """)
         .setParameter("id", TSID.Factory.getTsid().toLong())
@@ -87,41 +94,53 @@ public class ErrorSignatureRepository implements PanacheRepository<ErrorSignatur
     return update("githubClaimedUntil = null where id = ?1 and githubClaimedUntil = ?2", id, until);
   }
 
-  /** Signatures whose issue is still to open, oldest first, but those only visitors saw. */
-  public List<Long> findPendingIds(int limit) {
+  /**
+   * Signatures a member saw whose issue is to open and whose retry is due at {@code now}, oldest
+   * first. One whose occurrences were all purged has nothing to show: it is in neither list, and
+   * comes back with the next occurrence.
+   */
+  public List<Long> findPendingIds(Instant now, int limit) {
     return getEntityManager()
         .createQuery(
             "select s.id from ErrorSignature s where s.githubStatus = :pending"
-                + " and not "
-                + VISITORS_ONLY
+                + " and "
+                + SEEN_BY_A_MEMBER
+                + " and "
+                + RETRY_DUE
                 + " order by s.firstSeenAt asc, s.id asc",
             Long.class)
         .setParameter("pending", GithubSyncStatus.PENDING)
+        .setParameter("now", now)
         .setMaxResults(limit)
         .getResultList();
   }
 
-  /** The signatures only visitors saw, whose issue is still to open, most frequent first. */
-  public List<Long> findPendingVisitorIds(int limit) {
+  /** The signatures only visitors saw, to open and due at {@code now}, most frequent first. */
+  public List<Long> findPendingVisitorIds(Instant now, int limit) {
     return getEntityManager()
         .createQuery(
             "select s.id from ErrorSignature s where s.githubStatus = :pending and "
                 + VISITORS_ONLY
+                + " and "
+                + RETRY_DUE
                 + " order by s.occurrenceCount desc, s.firstSeenAt asc, s.id asc",
             Long.class)
         .setParameter("pending", GithubSyncStatus.PENDING)
+        .setParameter("now", now)
         .setMaxResults(limit)
         .getResultList();
   }
 
-  /** Signatures whose closed issue a newer version reproduced. */
-  public List<Long> findRegressionIds() {
+  /** Signatures whose closed issue a newer version reproduced, due at {@code now}. */
+  public List<Long> findRegressionIds(Instant now) {
     return getEntityManager()
         .createQuery(
             "select s.id from ErrorSignature s where s.githubStatus = :created"
-                + " and s.regressionVersion is not null",
+                + " and s.regressionVersion is not null and "
+                + RETRY_DUE,
             Long.class)
         .setParameter("created", GithubSyncStatus.CREATED)
+        .setParameter("now", now)
         .getResultList();
   }
 
