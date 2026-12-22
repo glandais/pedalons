@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **111 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **110 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-66 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+65 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
@@ -271,7 +271,6 @@ Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
 
 Contexte du domaine : [`ledger/LEGAL/README.md`](ledger/LEGAL/README.md).
 
-- [ ] **P3** [`LEGAL-34`](ledger/LEGAL/LEGAL-34.md) Relire les textes légaux du webhook des commentaires (XS) · *externe*
 - [ ] **P3** [`LEGAL-30`](ledger/LEGAL/LEGAL-30.md) La politique ne nomme pas les tags parmi le contenu créé (XS)
 - [ ] **P3** [`LEGAL-26`](ledger/LEGAL/LEGAL-26.md) Revêtement des parcours : ODbL et mention de VersaTiles côté serveur (S)
 
@@ -362,7 +361,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MIG-2`](ledger/MIG/MIG-2.md) Redirections 302 → 301
 - **P3** [`BRAND-11`](ledger/BRAND/BRAND-11.md) Un design system Pédalons pour /design
 - **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur…
-- **P3** [`LEGAL-34`](ledger/LEGAL/LEGAL-34.md) Relire les textes légaux du webhook des commentaires
 - **P3** [`MCP-9`](ledger/MCP/MCP-9.md) Importer un GPX et joindre une photo depuis le MCP, quand l'extension fichiers sera stable
 
 ### Attend une décision (`decision`)

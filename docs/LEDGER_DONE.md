@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1106 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
+Index des **1107 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1146,6 +1146,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## LEGAL — Politique de confidentialité
 
+- [x] [`LEGAL-34`](ledger/LEGAL/LEGAL-34.md) Relire les textes légaux du webhook des commentaires — 2026-12-22
 - [x] [`LEGAL-33`](ledger/LEGAL/LEGAL-33.md) Politique de confidentialité : une application externe peut se présenter sans être déclarée — 2026-12-21
 - [x] [`LEGAL-32`](ledger/LEGAL/LEGAL-32.md) Politique de confidentialité : les noms des personnes inscrites ne sont plus publics — 2026-12-21
 - [x] [`LEGAL-31`](ledger/LEGAL/LEGAL-31.md) Politique de confidentialité : applications déclarées, scopes, connexion par le domaine principal — 2026-12-14
