@@ -27,6 +27,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -75,7 +76,8 @@ public class ThumbnailService {
    * since {@code before} ({@link #rideInput}), or when they are missing — a render that failed
    * last time is retried. A migration replay rewrites every ride with the same routes: drawing them
    * again each time was its last cost (MIG-4). Runs in the save's transaction: a rollback takes the
-   * request away. A ride left with no route has nothing to draw: stamped at once.
+   * request away. A ride left with no route has nothing to draw: its thumbnails are removed and it
+   * is stamped at once, or by the worker when a request is waiting ({@link #requestOrStamp}).
    */
   public void requestRideThumbnails(Ride ride, List<List<Long>> before) {
     List<List<Long>> after = rideInput(ride);
@@ -121,8 +123,12 @@ public class ThumbnailService {
   }
 
   private void requestOrStamp(TeamEntity entity, List<List<Long>> input) {
-    if (input.isEmpty()) {
-      // Nothing to draw and no call to static-map: stamped, as the drawing would
+    // A request already waiting may be being drawn, from the former routes: renewed even with no
+    // route left, so that this drawing is stale and rolled back instead of storing the former track
+    // after the save (docs/LEDGER_*.md API-322). The worker then removes the thumbnails; removing
+    // them here too would deadlock with it, which locks their rows before the entity's.
+    if (input.isEmpty() && entity.getThumbnailRequestedAt() == null) {
+      // Nothing to draw and no call to static-map: removed and stamped, as the drawing would
       draw(entity, false, null);
       return;
     }
@@ -173,13 +179,13 @@ public class ThumbnailService {
     if (!before.equals(after)) {
       return false;
     }
-    // No route, nothing to draw — as generateThumbnails itself decides.
-    if (after.isEmpty()) {
-      return true;
-    }
     Set<AssetType> present = new HashSet<>();
     for (var asset : entity.getAssets()) {
       present.add(asset.getType());
+    }
+    // No route, nothing to draw — but a thumbnail still there is of a former track, to remove
+    if (after.isEmpty()) {
+      return Collections.disjoint(present, types);
     }
     return present.containsAll(types);
   }
@@ -313,7 +319,10 @@ public class ThumbnailService {
       boolean keepOnFailure,
       @Nullable User creator) {
     if (routes.isEmpty()) {
-      // Nothing to draw, nothing left to redraw
+      if (!keepOnFailure) {
+        // The former routes' map must not outlive them (docs/LEDGER_*.md API-322)
+        removeExistingThumbnails(entity, lightType, darkType);
+      }
       stamp(entity);
       return true;
     }

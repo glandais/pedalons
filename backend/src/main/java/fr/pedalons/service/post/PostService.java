@@ -126,7 +126,15 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
     // The zone is the one of this save, frozen with it (docs/LEDGER_*.md API-60).
     ZoneId zone = EventTimezoneResolver.teamZone(team);
     post.setTimezone(zone.getId());
-    post.setDateTime(request.dateTime().toInstant(zone));
+    post.setDateTime(
+        PostDateRule.onUpdate(
+            previousStatus,
+            request.status(),
+            request.dateTime(),
+            zone,
+            post.getDateTime(),
+            previousZone,
+            Instant.now()));
     post.setStatus(request.status());
     PublishAtRule.check(
         request.status(), request.publishAt(), zone, previousPublishAt, previousZone);
@@ -148,7 +156,10 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
     return written(post);
   }
 
-  /** Changes the status alone, with the side effects of a status change through the update. */
+  /**
+   * Changes the status alone, with the side effects of a status change through the update — a draft
+   * published takes the date of the day ({@link PostDateRule}).
+   */
   @Transactional
   @CheckAccess(entityType = EntityType.POST, action = ActionType.UPDATE)
   public PostDto updateStatus(String teamSlug, String postSlug, Status status) {
@@ -156,6 +167,8 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
     Post post = findBySlug(team, postSlug);
     Status previousStatus = post.getStatus();
     post.setStatus(status);
+    post.setDateTime(
+        PostDateRule.onStatusChange(previousStatus, status, post.getDateTime(), Instant.now()));
     if (status != Status.DRAFT) {
       post.setPublishAt(null);
     }
