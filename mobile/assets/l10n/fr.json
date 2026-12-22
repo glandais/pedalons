@@ -1764,6 +1764,16 @@
         "other": "{} points"
       }
     },
+    "heat": {
+      "atLeast": "{rides}+",
+      "legend": "Sorties et voyages par parcours",
+      "mode": {
+        "heat": "Chaleur",
+        "traces": "Tracés"
+      },
+      "modeLabel": "Affichage de la carte",
+      "riddenOnly": "Seuls les parcours déjà roulés apparaissent."
+    },
     "nearMe": {
       "title": "Autour de moi",
       "active": "Autour de moi · {radius}",

@@ -39,6 +39,21 @@ abstract final class RouteTileUrls {
     filters,
   );
 
+  /// La chaleur d'une équipe : les parcours roulés, chacun avec son nombre de
+  /// sorties et voyages. **403 hors de l'équipe** — voir
+  /// `routesMapStyleProvider` (docs/LEDGER_*.md API-216).
+  static String teamRoutesHeat({
+    required String apiBaseUrl,
+    required String teamSlug,
+    required String token,
+    RouteFilters? filters,
+  }) => _url(
+    apiBaseUrl,
+    '/api/teams/${Uri.encodeComponent(teamSlug)}/routes/tiles/heat/{z}/{x}/{y}.mvt',
+    token,
+    filters,
+  );
+
   static String _url(
     String apiBaseUrl,
     String path,

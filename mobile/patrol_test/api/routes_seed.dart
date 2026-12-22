@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 
@@ -159,6 +160,30 @@ extension RoutesSeed on BackendClient {
           },
       ],
     });
+  }
+
+  /// The heat tile of [teamSlug] over the start of [eastward] as [who] gets it — with a tile token,
+  /// as the app's map does —, read as latin1 (the slugs are ASCII); `null` when refused (ledger
+  /// `API-216`).
+  Future<String?> heatTile(TestUser who, String teamSlug) async {
+    final token = (await post(who, '/api/tiles/token'))['token'] as String;
+    final (lat, lon, _) = eastward().first;
+    const zoom = 12;
+    final n = math.pow(2, zoom);
+    final phi = lat * math.pi / 180;
+    final x = ((lon + 180) / 360 * n).floor();
+    final y =
+        ((1 - math.log(math.tan(phi) + 1 / math.cos(phi)) / math.pi) / 2 * n)
+            .floor();
+    final response = await http.get<List<int>>(
+      '/api/teams/$teamSlug/routes/tiles/heat/$zoom/$x/$y.mvt',
+      queryParameters: {'t': token},
+      options: Options(
+        responseType: ResponseType.bytes,
+        validateStatus: (status) => status == 200 || status == 403,
+      ),
+    );
+    return response.statusCode == 403 ? null : latin1.decode(response.data!);
   }
 
   /// `GET /api/routes?search=` — the routes of every team [who] may read, as the Parcours tab asks.

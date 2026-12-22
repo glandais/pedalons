@@ -1764,6 +1764,16 @@
         "other": "{} points"
       }
     },
+    "heat": {
+      "atLeast": "{rides}+",
+      "legend": "Rides and trips per route",
+      "mode": {
+        "heat": "Heat",
+        "traces": "Traces"
+      },
+      "modeLabel": "Map display",
+      "riddenOnly": "Only routes already ridden are shown."
+    },
     "nearMe": {
       "title": "Around me",
       "active": "Around me · {radius}",

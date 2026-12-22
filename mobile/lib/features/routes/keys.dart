@@ -52,6 +52,12 @@ class RoutesKeys {
   final rowsViewSegment = const _RoutesKey('rowsViewSegment');
   final mapViewSegment = const _RoutesKey('mapViewSegment');
   final mapView = const _RoutesKey('mapView');
+
+  /// La bascule « Tracés / Chaleur » de la carte d'une équipe, et sa légende
+  /// (docs/LEDGER_*.md API-216).
+  final mapModeTracesSegment = const _RoutesKey('mapModeTracesSegment');
+  final mapModeHeatSegment = const _RoutesKey('mapModeHeatSegment');
+  final heatLegend = const _RoutesKey('heatLegend');
   final searchField = const _RoutesKey('searchField');
 
   /// La puce « Portée » d'Explorer (règle RL2).

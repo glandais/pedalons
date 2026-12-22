@@ -33,7 +33,7 @@ class _Teams implements TeamRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-typedef _Rights = ({bool? organizer, bool? admin, _Teams teams});
+typedef _Rights = ({bool? organizer, bool? admin, bool? heat, _Teams teams});
 
 void main() {
   group('la règle', () {
@@ -51,6 +51,14 @@ void main() {
       expect(isTeamAdmin(teamRole: TeamRole.organizer), isFalse);
       expect(isTeamAdmin(teamRole: TeamRole.admin), isTrue);
       expect(isTeamAdmin(teamRole: null, platformAdmin: true), isTrue);
+    });
+
+    test('chaleur des parcours : tout membre, même d\'un rôle inconnu, ou '
+        'admin de plateforme', () {
+      expect(canSeeRoutesHeat(teamRole: null), isFalse);
+      expect(canSeeRoutesHeat(teamRole: TeamRole.member), isTrue);
+      expect(canSeeRoutesHeat(teamRole: TeamRole.$unknown), isTrue);
+      expect(canSeeRoutesHeat(teamRole: null, platformAdmin: true), isTrue);
     });
 
     test('un rôle inconnu de cette version n\'ouvre rien', () {
@@ -82,9 +90,11 @@ void main() {
       addTearDown(container.dispose);
       container.listen(isTeamOrganizerProvider('n-peloton'), (_, _) {});
       container.listen(isTeamAdminProvider('n-peloton'), (_, _) {});
+      container.listen(canSeeRoutesHeatProvider('n-peloton'), (_, _) {});
       // Tant que la fiche charge : ni oui, ni non.
       expect(container.read(isTeamOrganizerProvider('n-peloton')), isNull);
       expect(container.read(isTeamAdminProvider('n-peloton')), isNull);
+      expect(container.read(canSeeRoutesHeatProvider('n-peloton')), isNull);
       try {
         await container.read(teamDetailProvider('n-peloton').future);
       } on StateError {
@@ -93,6 +103,7 @@ void main() {
       return (
         organizer: container.read(isTeamOrganizerProvider('n-peloton')),
         admin: container.read(isTeamAdminProvider('n-peloton')),
+        heat: container.read(canSeeRoutesHeatProvider('n-peloton')),
         teams: teams,
       );
     }
@@ -101,6 +112,7 @@ void main() {
       final _Rights r = await read(role: 'MEMBER');
       expect(r.organizer, isFalse);
       expect(r.admin, isFalse);
+      expect(r.heat, isTrue);
     });
 
     test('organisateur : organisateur, pas administrateur', () async {
@@ -121,18 +133,21 @@ void main() {
       expect(r.organizer, isTrue);
       expect(r.admin, isTrue);
       expect(r.teams.myTeamsReads, 0);
+      expect(r.heat, isTrue);
     });
 
     test('hors de l\'équipe : rien', () async {
       final _Rights r = await read();
       expect(r.organizer, isFalse);
       expect(r.admin, isFalse);
+      expect(r.heat, isFalse);
     });
 
     test('fiche en échec : indéterminé', () async {
       final _Rights r = await read(role: 'ADMIN', fail: true);
       expect(r.organizer, isNull);
       expect(r.admin, isNull);
+      expect(r.heat, isNull);
     });
   });
 }

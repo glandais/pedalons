@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/utils/card_header_image.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
+import '../../../../core/config/config_provider.dart';
 import '../../../../core/lists/create_split_button.dart';
 import '../../../../core/lists/list_scope.dart';
 import '../../../../core/lists/list_states.dart';
@@ -13,6 +14,7 @@ import '../../../../core/lists/list_toolbar.dart';
 import '../../../../core/pagination/pagination.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
+import '../../../../core/theme/map_colors.generated.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -30,10 +32,12 @@ import '../../providers/route_count_provider.dart';
 import '../../providers/route_editor_providers.dart';
 import '../../providers/route_list_provider.dart';
 import '../../providers/route_tags_provider.dart';
+import '../../providers/routes_map_style_provider.dart';
 import '../route_create_actions.dart';
 import '../widgets/compact_route_row.dart';
 import '../widgets/route_card.dart';
 import '../widgets/route_filter_sheet.dart';
+import '../widgets/routes_heat_controls.dart';
 import '../widgets/routes_map_view.dart';
 import '../widgets/routes_toolbar.dart';
 
@@ -60,12 +64,17 @@ class RoutesPage extends ConsumerStatefulWidget {
   /// en vue Carte, là, plutôt que cadrée sur les parcours.
   final PdlMapCamera? initialMapView;
 
+  /// Ce qu'impose l'adresse (`?color=heat`) : la chaleur ouvre la vue Carte
+  /// et y choisit « Chaleur », pour qui peut la voir.
+  final PdlMassStyle initialMapStyle;
+
   const RoutesPage({
     super.key,
     required this.teamSlug,
     this.embedded = false,
     this.initialView,
     this.initialMapView,
+    this.initialMapStyle = PdlMassStyle.traces,
   });
 
   @override
@@ -88,13 +97,37 @@ class _RoutesPageState extends ConsumerState<RoutesPage> {
     final RouteViewMode? forced =
         widget.initialView ??
         (widget.initialMapView != null ? RouteViewMode.map : null);
-    if (forced != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          ref.read(routeViewModeProvider(_kind).notifier).select(forced);
-        }
-      });
+    if (forced != null) _selectAfterBuild(forced);
+    if (_opensOnHeat) _openHeat();
+  }
+
+  /// Un lien `?color=heat` suivi alors que la section est déjà ouverte : la
+  /// page est gardée, `initState` ne repasse pas.
+  @override
+  void didUpdateWidget(RoutesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialMapStyle != oldWidget.initialMapStyle && _opensOnHeat) {
+      _openHeat();
     }
+  }
+
+  bool get _opensOnHeat =>
+      widget.teamSlug != null && widget.initialMapStyle == PdlMassStyle.heat;
+
+  void _openHeat() {
+    final String slug = widget.teamSlug!;
+    _selectAfterBuild(RouteViewMode.map);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(routesMapStyleChoiceProvider(slug).notifier).state =
+          PdlMassStyle.heat;
+    });
+  }
+
+  void _selectAfterBuild(RouteViewMode view) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(routeViewModeProvider(_kind).notifier).select(view);
+    });
   }
 
   /// Scrolls back to the top through the route's primary controller.
@@ -128,6 +161,10 @@ class _RoutesPageState extends ConsumerState<RoutesPage> {
       routeFiltersProvider(widget.teamSlug),
     );
     final RouteViewMode view = ref.watch(routeViewModeProvider(_kind));
+    // Écouté en vue liste aussi : « Chaleur » y survit (voir le provider).
+    if (widget.teamSlug case final String slug) {
+      ref.watch(routesMapStyleProvider(slug));
+    }
 
     final Widget toolbar = RoutesToolbar(
       filters: filters,
@@ -494,7 +531,7 @@ class _RoutesPageState extends ConsumerState<RoutesPage> {
 /// Pas de `CustomScrollView` ici — une carte ne défile pas —, donc pas de
 /// `PdlPinnedToolbar` non plus : la barre est simplement posée au-dessus, ce
 /// qui revient au même puisque rien ne passe dessous.
-class _MapBody extends StatelessWidget {
+class _MapBody extends ConsumerWidget {
   const _MapBody({
     required this.toolbar,
     required this.viewSwitch,
@@ -510,8 +547,16 @@ class _MapBody extends StatelessWidget {
   final PdlMapCamera? initialView;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final PdlColors c = context.pdl;
+    final String? teamSlug = filters.teamSlug;
+    final PdlMassStyle? style = teamSlug == null
+        ? null
+        : ref.watch(routesMapStyleProvider(teamSlug));
+    // La légende est au ton du fond de carte, inconnu tant qu'il n'est pas là.
+    final MapTone? tone = style == PdlMassStyle.heat
+        ? ref.watch(mapStyleProvider(Theme.of(context).brightness)).value?.tone
+        : null;
     return Column(
       children: <Widget>[
         Material(
@@ -525,7 +570,28 @@ class _MapBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 toolbar,
-                ListCountRow(viewSwitch: viewSwitch),
+                ListCountRow(
+                  leading: teamSlug == null || style == null
+                      ? null
+                      : RoutesMapStyleSwitch(teamSlug: teamSlug),
+                  viewSwitch: viewSwitch,
+                ),
+                if (tone != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      PdlSpacing.section,
+                      4,
+                      PdlSpacing.section,
+                      0,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 320),
+                        child: RoutesHeatLegend(tone: tone),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

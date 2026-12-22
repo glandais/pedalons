@@ -52,6 +52,7 @@ class TeamHomePage extends ConsumerWidget {
     this.agendaScope = AgendaScope.all,
     this.agendaView = AgendaView.cards,
     this.routesMapView,
+    this.routesMapStyle = PdlMassStyle.traces,
   });
 
   final String teamSlug;
@@ -71,6 +72,10 @@ class TeamHomePage extends ConsumerWidget {
   /// La caméra qu'impose l'adresse (`?map=`) à la carte de la section
   /// Parcours, qui s'ouvre alors en vue Carte ; `null` : comme d'habitude.
   final PdlMapCamera? routesMapView;
+
+  /// Ce que l'adresse demande à cette carte (`?color=heat`) : la chaleur
+  /// l'ouvre aussi en vue Carte. Sans effet hors de la section Parcours.
+  final PdlMassStyle routesMapStyle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,6 +102,7 @@ class TeamHomePage extends ConsumerWidget {
         agendaScope: agendaScope,
         agendaView: agendaView,
         routesMapView: routesMapView,
+        routesMapStyle: routesMapStyle,
       );
     }
 
@@ -108,6 +114,7 @@ class TeamHomePage extends ConsumerWidget {
         agendaScope: agendaScope,
         agendaView: agendaView,
         routesMapView: routesMapView,
+        routesMapStyle: routesMapStyle,
       ),
       loading: () => const _TeamChrome.bare(
         // Défilable : trois gabarits dépassent la hauteur d'un écran, et un
@@ -201,6 +208,7 @@ class _TeamSectionScaffold extends ConsumerWidget {
     required this.agendaScope,
     required this.agendaView,
     required this.routesMapView,
+    required this.routesMapStyle,
   });
 
   final TeamDetailDto team;
@@ -211,6 +219,7 @@ class _TeamSectionScaffold extends ConsumerWidget {
   final AgendaScope agendaScope;
   final AgendaView agendaView;
   final PdlMapCamera? routesMapView;
+  final PdlMassStyle routesMapStyle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -329,6 +338,7 @@ class _TeamSectionScaffold extends ConsumerWidget {
             teamSlug: team.slug,
             embedded: true,
             initialMapView: routesMapView,
+            initialMapStyle: routesMapStyle,
           ),
         ),
       ),

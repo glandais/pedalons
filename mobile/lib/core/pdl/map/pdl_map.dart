@@ -14,6 +14,7 @@ import 'pdl_map_controller.dart';
 import 'pdl_map_marker.dart';
 import 'pdl_map_obstacles.dart';
 import 'pdl_map_scale.dart';
+import 'pdl_mass_layer.dart';
 import 'pdl_waypoint_mark.dart';
 
 /// La carte Pédalons.
@@ -65,6 +66,7 @@ class PdlMap extends StatefulWidget {
     this.movements,
     this.overlays = const <Widget>[],
     this.massTileUrl,
+    this.massStyle = PdlMassStyle.traces,
     required this.tone,
     this.onMassFeatureTapped,
   });
@@ -88,6 +90,9 @@ class PdlMap extends StatefulWidget {
   /// aucune. Une chaîne, jamais un DTO : voir
   /// `features/routes/data/route_tile_urls.dart`.
   final String? massTileUrl;
+
+  /// Ce que ces tuiles dessinent : les tracés, ou la chaleur d'une équipe.
+  final PdlMassStyle massStyle;
 
   /// Le ton du **fond rendu** (`ResolvedMapStyle.tone`), jamais celui du thème :
   /// il choisit la palette — liseré, masse, marqueurs, chevrons. **Requis** : un
@@ -439,7 +444,7 @@ class _PdlMapState extends State<PdlMap> {
     if (widget.cursor != oldWidget.cursor) {
       _controller.setCursor(widget.cursor);
     }
-    // `setMassTileUrl` ignore une URL inchangée : c'est ce qui rend cet appel
+    // `setMassTiles` ignore une URL et un style inchangés : c'est ce qui rend cet appel
     // sûr à chaque `didUpdateWidget`, alors qu'un remplacement de source
     // viderait le cache de tuiles à chaque image.
     _pushMassTiles();
@@ -477,7 +482,7 @@ class _PdlMapState extends State<PdlMap> {
   }
 
   void _pushMassTiles() {
-    _controller.setMassTileUrl(widget.massTileUrl);
+    _controller.setMassTiles(widget.massTileUrl, style: widget.massStyle);
   }
 
   void _pushContent() {

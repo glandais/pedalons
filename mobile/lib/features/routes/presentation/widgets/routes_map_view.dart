@@ -10,6 +10,7 @@ import '../../../../config/app_config.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/config/config_provider.dart';
 import '../../../../core/config/map_style_options.dart';
+import '../../../../core/lists/list_toolbar.dart';
 import '../../../../core/pdl/pdl.dart';
 import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/pdl_colors.dart';
@@ -22,6 +23,8 @@ import '../../data/route_tile_urls.dart';
 import '../../data/tile_token_repository.dart';
 import '../../domain/route_filters.dart';
 import '../../providers/route_list_provider.dart';
+import '../../providers/routes_map_style_provider.dart';
+import 'routes_heat_controls.dart';
 import 'routes_near_me_controls.dart';
 
 /// La vue Carte de la parcothèque.
@@ -140,10 +143,18 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
     }
   }
 
-  String? get _tileUrl {
+  String? _tileUrl(PdlMassStyle style) {
     final String? token = _token;
     if (token == null) return null;
     final String? teamSlug = widget.filters.teamSlug;
+    if (teamSlug != null && style == PdlMassStyle.heat) {
+      return RouteTileUrls.teamRoutesHeat(
+        apiBaseUrl: AppConfig.apiBaseUrl,
+        teamSlug: teamSlug,
+        token: token,
+        filters: widget.filters,
+      );
+    }
     return teamSlug == null
         ? RouteTileUrls.allRoutes(
             apiBaseUrl: AppConfig.apiBaseUrl,
@@ -168,6 +179,17 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
       routeBoundsProvider(_framingFilters),
     );
     final AsyncValue<MapCenterDto> center = ref.watch(defaultCenterProvider);
+
+    final String? teamSlug = widget.filters.teamSlug;
+    PdlMassStyle massStyle = PdlMassStyle.traces;
+    if (teamSlug != null) {
+      massStyle =
+          ref.watch(routesMapStyleProvider(teamSlug)) ?? PdlMassStyle.traces;
+      // Le parcours touché peut ne pas exister dans l'autre mode.
+      ref.listen(routesMapStyleProvider(teamSlug), (_, _) {
+        if (_selected != null) setState(() => _selected = null);
+      });
+    }
 
     final ResolvedMapStyle? resolved = style.value;
     if (resolved == null) {
@@ -206,6 +228,12 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
       selectedStyleId: resolved.selectedId,
       onStyleSelected: (String id) =>
           ref.read(mapStyleIdProvider.notifier).select(id),
+      legend: massStyle == PdlMassStyle.heat
+          ? PdlMapLegend(
+              label: 'map.legend.title'.tr(),
+              builder: (_) => RoutesHeatLegend(tone: resolved.tone),
+            )
+          : null,
       pill: _pill(),
       floatingCard: _floatingCard(),
       // « Autour de moi », sous la rangée du haut — « Fermer » (44 px, en haut
@@ -221,9 +249,20 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
             PdlMetrics.tapTarget +
             PdlSpacing.chipGap,
         right: PdlSpacing.sectionTightV,
-        child: RoutesNearMeControls(
-          filters: widget.filters,
-          onChanged: widget.onChanged,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            RoutesNearMeControls(
+              filters: widget.filters,
+              onChanged: widget.onChanged,
+            ),
+            // Encastrée, la bascule est au-dessus de la carte (`RoutesPage`).
+            if (widget.fullscreen && teamSlug != null) ...<Widget>[
+              const SizedBox(height: PdlSpacing.chipGap),
+              RoutesMapStyleSwitch(teamSlug: teamSlug, overMap: true),
+            ],
+          ],
         ),
       ),
       mapBuilder: (BuildContext context) => PdlMap(
@@ -233,7 +272,8 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
         credit: servedMapCredit(resolved),
         scale: servedMapScale(ref),
         controller: _controller,
-        massTileUrl: _tileUrl,
+        massTileUrl: _tileUrl(massStyle),
+        massStyle: massStyle,
         onMassFeatureTapped: _onFeatureTapped,
         onCameraIdle: (_) => _renewToken(),
         initialCenter: view != null
@@ -248,7 +288,10 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
   }
 
   void _onFeatureTapped(Map<String, Object?>? properties) {
-    final _MassRoute? route = _MassRoute.fromTile(properties);
+    final _MassRoute? route = _MassRoute.fromTile(
+      properties,
+      teamSlug: widget.filters.teamSlug,
+    );
     if (route == null && _selected == null) return;
     setState(() => _selected = route);
   }
@@ -304,7 +347,9 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
 ///
 /// Les clés viennent du type `route_mvt_row` du backend, et ce sont les mêmes
 /// que celles que lit la carte web (`RoutesTileMap.tsx`). Les nombres arrivent
-/// en `num` : une tuile ne distingue pas l'entier du flottant.
+/// en `num` : une tuile ne distingue pas l'entier du flottant. La tuile de
+/// chaleur ne nomme pas l'équipe et ne chiffre pas le parcours ; elle seule
+/// porte `rides` (docs/LEDGER_*.md API-216).
 @immutable
 class _MassRoute {
   const _MassRoute({
@@ -313,6 +358,7 @@ class _MassRoute {
     required this.name,
     this.distance,
     this.elevationGain,
+    this.rides,
   });
 
   final String slug;
@@ -321,18 +367,29 @@ class _MassRoute {
   final double? distance;
   final double? elevationGain;
 
-  static _MassRoute? fromTile(Map<String, Object?>? properties) {
+  /// Les sorties et voyages qui l'ont roulé.
+  final int? rides;
+
+  /// [teamSlug] : l'équipe de la carte, quand la tuile ne la nomme pas.
+  static _MassRoute? fromTile(
+    Map<String, Object?>? properties, {
+    String? teamSlug,
+  }) {
     if (properties == null) return null;
     final Object? slug = properties['slug'];
-    final Object? teamSlug = properties['team_slug'];
+    final Object? team = properties['team_slug'] ?? teamSlug;
     // Sans slug ni équipe, la carte flottante n'aurait nulle part où mener.
-    if (slug is! String || teamSlug is! String) return null;
+    if (slug is! String || team is! String) return null;
     return _MassRoute(
       slug: slug,
-      teamSlug: teamSlug,
+      teamSlug: team,
       name: properties['name'] is String ? properties['name']! as String : slug,
       distance: _toDouble(properties['distance']),
       elevationGain: _toDouble(properties['elevation_gain']),
+      rides: switch (properties[PdlMassTiles.ridesProperty]) {
+        final num rides => rides.toInt(),
+        _ => null,
+      },
     );
   }
 
@@ -374,7 +431,13 @@ class _SelectedRouteCard extends ConsumerWidget {
                   style: t.cardTitle.copyWith(color: c.text),
                 ),
                 const SizedBox(height: 4),
-                PdlStatRow(stats: _stats(units)),
+                if (route.rides case final int rides)
+                  Text(
+                    countWithNoun('lists.noun.agenda', rides),
+                    style: t.count,
+                  )
+                else
+                  PdlStatRow(stats: _stats(units)),
               ],
             ),
           ),

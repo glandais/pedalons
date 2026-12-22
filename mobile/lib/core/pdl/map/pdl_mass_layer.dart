@@ -19,7 +19,7 @@
 // JAX-RS, pas par convention — voir `TileTokenService`). Côté mobile, la chaîne
 // est : `features/routes/data/tile_token_repository.dart` (le jeton) →
 // `features/routes/data/route_tile_urls.dart` (l'URL) →
-// `PdlMapController.setMassTileUrl` (la pose).
+// `PdlMapController.setMassTiles` (la pose).
 //
 // **Ce fichier n'expose donc plus que les tuiles.** Le repli GeoJSON, son
 // plafond et sa pilule de troncature ont été supprimés : les garder aurait
@@ -32,7 +32,8 @@
 // les propriétés de l'entité — exactement ce que fait la carte web avec
 // `event.features[0].properties`. Les propriétés disponibles sont celles du
 // type `route_mvt_row` du backend : `slug`, `name`, `team_slug`, `distance`,
-// `elevation_gain`.
+// `elevation_gain`. La tuile de chaleur (`route_heat_mvt_row`) ne porte que
+// `slug`, `name` et `rides`.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:maplibre/maplibre.dart';
@@ -40,10 +41,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/map_colors.generated.dart';
 
+/// Ce que dessine la masse : chaque parcours au même trait, ou, sur la tuile de
+/// chaleur d'une équipe, à la couleur et à la largeur de ses sorties et voyages
+/// (docs/LEDGER_*.md API-216).
+enum PdlMassStyle { traces, heat }
+
 /// Les tuiles vectorielles de parcours servies par le backend.
 abstract final class PdlMassTiles {
   /// La couche que `ST_AsMVT` nomme côté backend.
   static const String sourceLayerId = 'routes';
+
+  /// La couche de la tuile de chaleur.
+  static const String heatSourceLayerId = 'heat';
+
+  /// Le nombre de sorties et voyages ayant roulé le parcours, dans la tuile de
+  /// chaleur.
+  static const String ridesProperty = 'rides';
 
   /// La source.
   ///
@@ -108,5 +121,72 @@ abstract final class PdlMassTiles {
     join: const .literal(LineJoin.round),
     color: .literal(color),
     width: _widths(extra: 2 * MapStroke.massCasing),
+  );
+
+  static Expression<num> _rides() => Expression.get(ridesProperty).cast<num>();
+
+  /// La largeur de la chaleur : à chaque zoom, un pas égal par palier de la
+  /// rampe, pour que largeur et couleur disent la même chose. Le zoom reste
+  /// l'interpolation **extérieure**, la seule place que MapLibre lui permet.
+  static Expression<num> _heatWidths({double extra = 0}) {
+    // Les mêmes nombres de sorties dans les deux tons : le générateur le vérifie.
+    final List<(int, Color)> stops = MapPalette.light.heatStops;
+    return Expression.interpolate<num>(
+      const Interpolation.linear(),
+      Expression.zoom(),
+      <num, Expression<num>>{
+        for (final (double zoom, double min, double max) in MapStroke.heatStops)
+          zoom: Expression.interpolate<num>(
+            const Interpolation.linear(),
+            _rides(),
+            <num, Expression<num>>{
+              for (int i = 0; i < stops.length; i++)
+                stops[i].$1: Expression.literal(
+                  min + (max - min) * i / (stops.length - 1) + extra,
+                ),
+            },
+          ),
+      },
+    );
+  }
+
+  /// La chaleur d'une équipe, opaque : la rampe de [palette], les plus roulés
+  /// au-dessus.
+  static LineStyleLayer heatLayer({
+    required String id,
+    required String sourceId,
+    required MapPalette palette,
+  }) => LineStyleLayer(
+    id: id,
+    sourceId: sourceId,
+    sourceLayerId: heatSourceLayerId,
+    cap: const .literal(LineCap.round),
+    join: const .literal(LineJoin.round),
+    sortKey: _rides(),
+    color: Expression.interpolate<Color>(
+      const Interpolation.linear(),
+      _rides(),
+      <num, Expression<Color>>{
+        for (final (int rides, Color color) in palette.heatStops)
+          rides: Expression.literal(color),
+      },
+    ),
+    width: _heatWidths(),
+  );
+
+  /// Le liseré de la chaleur, **sous** [heatLayer].
+  static LineStyleLayer heatCasingLayer({
+    required String id,
+    required String sourceId,
+    required MapPalette palette,
+  }) => LineStyleLayer(
+    id: id,
+    sourceId: sourceId,
+    sourceLayerId: heatSourceLayerId,
+    cap: const .literal(LineCap.round),
+    join: const .literal(LineJoin.round),
+    sortKey: _rides(),
+    color: .literal(palette.casing),
+    width: _heatWidths(extra: 2 * MapStroke.heatCasing),
   );
 }

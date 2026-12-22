@@ -270,7 +270,7 @@ Exportés par `pdl.dart` comme le reste, et soumis au même contrat (jetons,
 | `PdlMapAttribution` · `PdlMapCredit` | `map/pdl_map_attribution.dart` | Crédit des fournisseurs de tuiles, en bas à droite, au-dessus de `PdlMapBottomInset` |
 | `PdlMapScaleBar` · `PdlMapScale` · `PdlMapScaleStep` | `map/pdl_map_scale.dart` | Barre d'échelle en bas à gauche, au-dessus de `PdlMapBottomInset`, aux jetons de la carte ; les paliers et leurs libellés viennent de l'écran (`servedMapScale`, unités du lecteur) — `PdlMap.scale` est requis, même nul |
 | `PdlMapCamera` | `map/pdl_map_camera.dart` | Position de caméra et projection Web Mercator |
-| — | `map/pdl_mass_layer.dart` | La couche de masse : tuiles vectorielles de parcours du backend (`?t=` jeton de tuiles) ; l'en-tête du fichier explique pourquoi le repli GeoJSON a disparu |
+| — | `map/pdl_mass_layer.dart` | La couche de masse : tuiles vectorielles de parcours du backend (`?t=` jeton de tuiles), tracés ou chaleur d'une équipe (`PdlMassStyle`, `API-216`) ; l'en-tête du fichier explique pourquoi le repli GeoJSON a disparu |
 
 **`elevation/` — le profil altimétrique**, pur Dart côté données.
 

@@ -46,3 +46,11 @@ final isTeamOrganizerProvider = Provider.family<bool?, String>(
 final isTeamAdminProvider = Provider.family<bool?, String>(
   (Ref ref, String teamSlug) => _teamPermission(ref, teamSlug, isTeamAdmin),
 );
+
+/// La personne peut-elle voir la chaleur des parcours de [teamSlug]
+/// ([canSeeRoutesHeat]) ? Mêmes source et sens de `null` que
+/// [isTeamOrganizerProvider].
+final canSeeRoutesHeatProvider = Provider.family<bool?, String>(
+  (Ref ref, String teamSlug) =>
+      _teamPermission(ref, teamSlug, canSeeRoutesHeat),
+);
