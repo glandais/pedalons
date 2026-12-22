@@ -283,9 +283,12 @@ class FeedbackVisitorJourneyTest extends AbstractResourceTest {
     assertEquals(4, fake.issues().size());
   }
 
-  /** A GitHub outage costs an attempt, never the rest of the pass, and the next pass recovers. */
+  /**
+   * A GitHub outage costs a wait and no attempt, never the rest of the pass, and the report leaves
+   * once the wait is over (docs/LEDGER_*.md ISSUE-13).
+   */
   @Test
-  void aGitHubOutage_leavesTheReportPending_andTheNextPassOpensIt() {
+  void aGitHubOutage_leavesTheReportPending_untilItsRetryIsDue() {
     report(from(1), FeedbackKind.BUG, "Premier signalement", null).statusCode(204);
     report(from(2), FeedbackKind.BUG, "Second signalement", null).statusCode(204);
     fake.failNext(502, 1);
@@ -299,10 +302,15 @@ class FeedbackVisitorJourneyTest extends AbstractResourceTest {
         1,
         afterOutage.stream()
             .filter(r -> r.getGithubStatus() == GithubSyncStatus.PENDING)
-            .filter(r -> r.getGithubAttempts() == 1)
+            .filter(r -> r.getGithubAttempts() == 0 && r.getGithubFailures() == 1)
             .count(),
         afterOutage.toString());
 
+    worker.publishPending();
+    assertEquals(1, fake.issues().size());
+
+    QuarkusTransaction.requiringNew()
+        .run(() -> feedbackReportRepository.update("githubRetryAt = ?1", Instant.now()));
     worker.publishPending();
 
     assertEquals(2, fake.issues().size());

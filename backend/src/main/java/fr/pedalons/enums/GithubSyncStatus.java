@@ -6,9 +6,12 @@ package fr.pedalons.enums;
  * down, or not configured.
  */
 public enum GithubSyncStatus {
-  /** Not published yet — including when no GitHub token is configured. */
+  /** Not published yet — including when no GitHub token is configured, or while GitHub is down. */
   PENDING,
   CREATED,
-  /** Given up after {@code FeedbackGithubWorker#MAX_ATTEMPTS}. The row stays, for the operator. */
+  /**
+   * Given up: GitHub refused the content (422) {@code FeedbackGithubWorker#MAX_REFUSALS} times. No
+   * other failure leads here (docs/LEDGER_*.md ISSUE-13). The row stays, for the operator.
+   */
   FAILED
 }
