@@ -31,6 +31,7 @@ import {
   deleteTripStageComment,
   getListTripStageCommentsQueryKey,
 } from '../api/endpoints/trip-stage-comments/trip-stage-comments'
+import { LIST_REQUEST } from '@/lib/listQuery'
 import { SortDirection } from '@/api/dto'
 import type { CommentDto, CommentListResponse, CommentRequest } from '@/api/dto'
 
@@ -79,19 +80,20 @@ function listComments(
   teamSlug: string,
   entityType: EntityType,
   entitySlug: string,
-  params: CommentPageParams
+  params: CommentPageParams,
+  request?: typeof LIST_REQUEST
 ) {
   switch (entityType) {
     case 'rides':
-      return listRideComments(teamSlug, entitySlug, params)
+      return listRideComments(teamSlug, entitySlug, params, request)
     case 'posts':
-      return listPostComments(teamSlug, entitySlug, params)
+      return listPostComments(teamSlug, entitySlug, params, request)
     case 'trips':
-      return listTripComments(teamSlug, entitySlug, params)
+      return listTripComments(teamSlug, entitySlug, params, request)
     case 'routes':
-      return listRouteComments(teamSlug, entitySlug, params)
+      return listRouteComments(teamSlug, entitySlug, params, request)
     case 'stages':
-      return listTripStageComments(teamSlug, entitySlug, params)
+      return listTripStageComments(teamSlug, entitySlug, params, request)
   }
 }
 
@@ -129,7 +131,13 @@ export function useComments(
   return useInfiniteQuery({
     queryKey: [...getQueryKey(teamSlug!, entityType, entitySlug!), { size, sort }],
     queryFn: ({ pageParam }) =>
-      listComments(teamSlug!, entityType, entitySlug!, { page: pageParam, size, sort }),
+      listComments(
+        teamSlug!,
+        entityType,
+        entitySlug!,
+        { page: pageParam, size, sort },
+        LIST_REQUEST
+      ),
     initialPageParam: 0,
     getNextPageParam: getNextCommentPage,
     enabled: !!teamSlug && !!entitySlug,

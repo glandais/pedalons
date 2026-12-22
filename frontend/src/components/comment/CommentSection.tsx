@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Paper, Title, Stack, Center, Loader } from '@mantine/core'
 import { IconMessageCircle } from '@tabler/icons-react'
 import { EmptyState } from '../common/EmptyState'
+import { QueryStateBoundary } from '../common/QueryStateBoundary'
 import {
   useComments,
   useCreateComment,
@@ -14,6 +15,7 @@ import { CommentItem } from './CommentItem'
 import { CommentForm } from './CommentForm'
 import type { CommentDto } from '../../api/dto'
 import { useAuth } from '../../hooks/useAuth'
+import { readState } from '../../lib/listQuery'
 
 interface CommentSectionProps {
   teamSlug: string
@@ -35,15 +37,13 @@ export function CommentSection({
   const { user } = useAuth()
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useComments(
-    teamSlug,
-    entityType,
-    entitySlug,
-    COMMENT_LIST_OPTIONS
-  )
+  const thread = useComments(teamSlug, entityType, entitySlug, COMMENT_LIST_OPTIONS)
+  const { data, hasNextPage, isFetchingNextPage } = thread
+  const { isLoading, isError, error } = readState(thread)
 
-  // `total` counts replies too — that is the number the heading has always shown.
-  const total = data?.pages[0]?.total ?? 0
+  // `total` counts replies too — that is the number the heading has always shown. Unknown until a
+  // page is read: « Commentaires (0) » over a failure would be a lie (docs/LEDGER_*.md WEB-390).
+  const total = data?.pages[0]?.total
   const comments = data?.pages.flatMap((page) => page.items) ?? []
   const createMutation = useCreateComment(teamSlug, entityType, entitySlug)
   const deleteMutation = useDeleteComment(teamSlug, entityType, entitySlug)
@@ -63,66 +63,86 @@ export function CommentSection({
     return isAuthor || isOrganizer
   }
 
-  if (isLoading) {
-    return (
-      <Paper p="xl" shadow="xs" withBorder>
-        <Center>
-          <Loader />
-        </Center>
-      </Paper>
-    )
-  }
-
   return (
     <Paper p="xl" shadow="xs" withBorder>
       <Title order={2} size="h4" mb="md">
-        {t('comments.title')} ({total})
+        {t('comments.title')}
+        {total !== undefined && ` (${total})`}
       </Title>
 
-      {/* Comment form for new top-level comments */}
+      {/* Mounted whatever the thread's state: « Réessayer » goes back to loading, and must not drop
+          the text being written (docs/LEDGER_*.md WEB-390). */}
       <CommentForm
         onSubmit={(content) => handleSubmit(content)}
         isLoading={createMutation.isPending}
         placeholder={t('comments.form.placeholder')}
       />
 
-      {/* Comments list */}
       <Stack mt="xl">
-        {comments.map((comment) => (
-          <CommentItem
-            key={comment.id}
-            comment={comment}
-            teamSlug={teamSlug}
-            entityType={entityType}
-            entitySlug={entitySlug}
-            reportContext={{ teamSlug, teamName }}
-            canDeleteComment={canDeleteComment}
-            onDeleteComment={(commentId) => deleteMutation.mutate(commentId)}
-            onReply={() => setReplyingTo(comment.id)}
-            replyingTo={replyingTo}
-            onReplySubmit={(content) => handleSubmit(content, comment.id)}
-            onCancelReply={() => setReplyingTo(null)}
-            isDeleting={deleteMutation.isPending}
-            isReplying={createMutation.isPending}
-          />
-        ))}
-        {comments.length === 0 && (
-          <EmptyState
-            icon={<IconMessageCircle size={48} />}
-            title={t('comments.emptyTitle')}
-            description={t('comments.empty')}
-          />
-        )}
+        {data ? (
+          <>
+            {comments.map((comment) => (
+              <CommentItem
+                key={comment.id}
+                comment={comment}
+                teamSlug={teamSlug}
+                entityType={entityType}
+                entitySlug={entitySlug}
+                reportContext={{ teamSlug, teamName }}
+                canDeleteComment={canDeleteComment}
+                onDeleteComment={(commentId) => deleteMutation.mutate(commentId)}
+                onReply={() => setReplyingTo(comment.id)}
+                replyingTo={replyingTo}
+                onReplySubmit={(content) => handleSubmit(content, comment.id)}
+                onCancelReply={() => setReplyingTo(null)}
+                isDeleting={deleteMutation.isPending}
+                isReplying={createMutation.isPending}
+              />
+            ))}
+            {comments.length === 0 && (
+              <EmptyState
+                icon={<IconMessageCircle size={48} />}
+                title={t('comments.emptyTitle')}
+                description={t('comments.empty')}
+              />
+            )}
 
-        {hasNextPage && (
-          <Button
-            variant="subtle"
-            onClick={() => fetchNextPage()}
-            loading={isFetchingNextPage}
-            mt="sm"
+            {/* A later page or a re-read that fails is said under what is already read, never in its
+                place. The error outlives the click on « Réessayer »: the button takes over then. */}
+            <QueryStateBoundary
+              isLoading={false}
+              isError={isError && !thread.isFetching}
+              error={error}
+              onRetry={() =>
+                void (thread.isFetchNextPageError ? thread.fetchNextPage() : thread.refetch())
+              }
+            >
+              {hasNextPage && (
+                <Button
+                  variant="subtle"
+                  onClick={() => void thread.fetchNextPage()}
+                  loading={isFetchingNextPage}
+                  mt="sm"
+                >
+                  {t('comments.loadMore')}
+                </Button>
+              )}
+            </QueryStateBoundary>
+          </>
+        ) : (
+          <QueryStateBoundary
+            isLoading={isLoading}
+            isError={isError}
+            error={error}
+            onRetry={() => void thread.refetch()}
+            skeleton={
+              <Center>
+                <Loader />
+              </Center>
+            }
           >
-            {t('comments.loadMore')}
-          </Button>
+            {null}
+          </QueryStateBoundary>
         )}
       </Stack>
     </Paper>
