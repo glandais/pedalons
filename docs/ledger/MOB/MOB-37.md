@@ -28,7 +28,9 @@ Ouvert : à 320 points de large, l'écran de `user_timezone_test` déborde de 32
 iOS n'est pas couvert : il faudrait un runner macOS, et la pile Docker dessus.
 
 **Relevé le 2026-12-22** : la nuit du 20 est verte. Celle du 21 échoue sur un test, `ride_solo_group_test` (lot 3) : après « Quitter le
-groupe », le bouton pour rejoindre n'apparaît pas en dix secondes ; cause non cherchée. Les deux nuits, l'émulateur est allé au bout.
+groupe », le bouton pour rejoindre n'apparaît pas en dix secondes. Les deux nuits, l'émulateur est allé au bout. Celle du 22 est verte.
+Cause probable de l'échec du 21 : le défaut corrigé le 22 par `MOB-293` (`3479ffa66`), une relecture ancienne de la sortie prise pour la nouvelle
+après « Rejoindre » ou « Quitter » ; pas reproduit.
 
 ## Livré
 

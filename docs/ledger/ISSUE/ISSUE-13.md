@@ -12,13 +12,12 @@ verified: 2026-12-22
 
 ## Reste à faire
 
-`ISSUE-13` **Constater en production que les lignes abandonnées repartent.** Tant que ce n'est pas vu, un
-signalement de membre abandonné pendant une panne peut n'avoir toujours pas d'issue.
+`ISSUE-13` **Voir le nouveau worker ouvrir une issue en production.** Aucun signalement ni plantage n'est arrivé depuis sa mise en
+service : au prochain, la ligne doit passer en `CREATED` et le journal ne montrer d'`ERROR` du worker que pour un 422.
 
-- **Avant de déployer** : compter les lignes `FAILED` (requête dans [OPERATIONS.md](../../OPERATIONS.md#when-github-does-not-answer)).
-  Leur nombre en production n'a jamais été regardé, et chacune ouvrira une issue : au plus 10 plantages par jour, tous les
-  signalements dans les minutes qui suivent.
-- **Après** : ces lignes sont passées en `CREATED`, et le journal ne montre d'`ERROR` du worker que pour un 422.
+**Constaté le 2026-12-22** (production, lecture seule, une heure après `V142`) : les 26 signalements et les 19 plantages sont tous
+`CREATED`, aucun `FAILED` ni `PENDING`. Le nombre de lignes `FAILED` avant la migration n'avait pas été relevé ; les dernières lignes
+datent d'avant elle.
 
 ## Livré
 
