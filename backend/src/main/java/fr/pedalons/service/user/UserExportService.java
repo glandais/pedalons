@@ -9,6 +9,7 @@ import fr.pedalons.domain.user.UserExport;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.users.response.DownloadableExport;
 import fr.pedalons.dto.users.response.UserExportDto;
+import fr.pedalons.enums.UserExportEmailStatus;
 import fr.pedalons.enums.UserExportStatus;
 import fr.pedalons.infrastructure.i18n.LanguageResolver;
 import fr.pedalons.infrastructure.storage.StorageService;
@@ -150,16 +151,14 @@ public class UserExportService {
       LOG.debugf(e, "Concurrent export request for user %s", TsidUtils.toString(user.getId()));
       throw new TooManyRequestsException(ErrorCode.EXPORT_IN_PROGRESS, 60);
     }
-    return UserExportDto.from(export);
+    return toDto(export);
   }
 
   /** The current user's most recent export, if they have ever asked for one. */
   @Logged
   @Transactional
   public Optional<UserExportDto> getLatestExport() {
-    return userExportRepository
-        .findLatestByUser(pedalonsContext.getUserId())
-        .map(UserExportDto::from);
+    return userExportRepository.findLatestByUser(pedalonsContext.getUserId()).map(this::toDto);
   }
 
   /** One of the current user's exports. Someone else's job is a 404, never a 403. */
@@ -168,8 +167,39 @@ public class UserExportService {
   public UserExportDto getExport(String exportId) {
     return userExportRepository
         .findByIdAndUser(TsidUtils.toLong(exportId), pedalonsContext.getUserId())
-        .map(UserExportDto::from)
+        .map(this::toDto)
         .orElseThrow(NotFoundException::new);
+  }
+
+  private UserExportDto toDto(UserExport export) {
+    return UserExportDto.from(export, emailStatus(export));
+  }
+
+  /** Null unless the export is READY (docs/LEDGER_*.md WEB-399). */
+  private @Nullable UserExportEmailStatus emailStatus(UserExport export) {
+    if (export.getStatus() != UserExportStatus.READY) {
+      return null;
+    }
+    if (export.getEmailSentAt() != null) {
+      return UserExportEmailStatus.SENT;
+    }
+    Instant completedAt = export.getCompletedAt();
+    if (completedAt == null) {
+      return UserExportEmailStatus.PENDING;
+    }
+    // Over once the window is closed, or as soon as a failed send has no retry left inside it.
+    Instant nextAttempt = export.getEmailNextAttemptAt();
+    boolean abandoned =
+        pastEmailDeadline(Instant.now(), completedAt)
+            || (export.getErrorMessage() != null
+                && nextAttempt != null
+                && pastEmailDeadline(nextAttempt, completedAt));
+    return abandoned ? UserExportEmailStatus.ABANDONED : UserExportEmailStatus.PENDING;
+  }
+
+  /** Whether an attempt at {@code instant} is too late for an archive built at {@code completedAt}. */
+  private boolean pastEmailDeadline(Instant instant, Instant completedAt) {
+    return !instant.isBefore(completedAt.plus(emailGiveUpHours, ChronoUnit.HOURS));
   }
 
   /**
@@ -461,8 +491,7 @@ public class UserExportService {
                             EMAIL_BACKOFF_SECONDS, export.getEmailAttempts()));
             export.setEmailNextAttemptAt(nextAttempt);
             Instant completedAt = export.getCompletedAt();
-            if (completedAt != null
-                && !nextAttempt.isBefore(completedAt.plus(emailGiveUpHours, ChronoUnit.HOURS))) {
+            if (completedAt != null && pastEmailDeadline(nextAttempt, completedAt)) {
               LOG.warnf(
                   "Export %s: ready email given up after %d attempts",
                   TsidUtils.toString(exportId), export.getEmailAttempts());

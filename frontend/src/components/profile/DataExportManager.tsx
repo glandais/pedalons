@@ -3,7 +3,7 @@ import { Stack, Title, Text, Button, Group, Badge, Loader } from '@mantine/core'
 import { IconDatabaseExport } from '@tabler/icons-react'
 import { useDataExport } from '@/hooks/useDataExport'
 import { useFormattedDate } from '@/utils/dateFormat'
-import { UserExportStatus } from '@/api/dto'
+import { UserExportEmailStatus, UserExportStatus } from '@/api/dto'
 
 /**
  * "Download my data" — requests a GDPR export and reports its progress.
@@ -17,6 +17,8 @@ export function DataExportManager() {
   const { latestExport, isLoading, requestExport, isRequesting, isExporting } = useDataExport()
 
   const status = latestExport?.status
+  // Absent from an older server: the READY text below then stays as it was.
+  const emailStatus = latestExport?.emailStatus
 
   return (
     <Stack>
@@ -35,13 +37,24 @@ export function DataExportManager() {
         {t('profile.dataExport.description')}
       </Text>
 
-      {!isLoading && status === UserExportStatus.READY && latestExport?.expiresAt && (
-        <Text size="sm" suppressHydrationWarning={isGuessedTimezone}>
-          {t('profile.dataExport.ready', {
-            date: formatDateTime(latestExport.expiresAt),
-          })}
-        </Text>
-      )}
+      {/* No link, no date to announce while the mail has not left (docs/LEDGER_*.md WEB-399). */}
+      {!isLoading &&
+        status === UserExportStatus.READY &&
+        (emailStatus === UserExportEmailStatus.PENDING ? (
+          <Text size="sm">{t('profile.dataExport.emailPending')}</Text>
+        ) : emailStatus === UserExportEmailStatus.ABANDONED ? (
+          <Text size="sm" c="danger">
+            {t('profile.dataExport.emailAbandoned')}
+          </Text>
+        ) : (
+          latestExport?.expiresAt && (
+            <Text size="sm" suppressHydrationWarning={isGuessedTimezone}>
+              {t('profile.dataExport.ready', {
+                date: formatDateTime(latestExport.expiresAt),
+              })}
+            </Text>
+          )
+        ))}
 
       {!isLoading && status === UserExportStatus.EXPIRED && (
         <Text size="sm" c="dimmed">

@@ -6,7 +6,7 @@ import {
   useRequestExport,
   getGetLatestExportQueryKey,
 } from '@/api/endpoints/users/users'
-import { UserExportStatus, type UserExportDto } from '@/api/dto'
+import { UserExportEmailStatus, UserExportStatus, type UserExportDto } from '@/api/dto'
 import { useAuth } from './useAuth'
 
 const IN_FLIGHT: UserExportStatus[] = [UserExportStatus.PENDING, UserExportStatus.PROCESSING]
@@ -26,8 +26,11 @@ export function useDataExport() {
       enabled: isAuthenticated,
       // Poll only while something is actually running, then stop.
       refetchInterval: (query) => {
-        const status = (query.state.data as UserExportDto | undefined)?.status
-        return status && IN_FLIGHT.includes(status) ? 5000 : false
+        const data = query.state.data as UserExportDto | undefined
+        if (data && IN_FLIGHT.includes(data.status)) return 5000
+        // Ready, but the mail may still leave: slower, a retry can be hours away
+        // (docs/LEDGER_*.md WEB-399).
+        return data?.emailStatus === UserExportEmailStatus.PENDING ? 30_000 : false
       },
     },
   })

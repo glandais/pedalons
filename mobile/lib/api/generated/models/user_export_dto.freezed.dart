@@ -22,7 +22,8 @@ mixin _$UserExportDto {
  String get requestedAt;/// When the export finished building
  String? get completedAt;/// When the download link stops working
  String? get expiresAt;/// Size of the archive in bytes
- int? get fileSize;
+ int? get fileSize;/// Where the email carrying the download link stands; only when READY
+ String? get emailStatus;
 /// Create a copy of UserExportDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -36,20 +37,20 @@ $UserExportDtoCopyWith<UserExportDto> get copyWith => _$UserExportDtoCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as UserExportDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserExportDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.requestedAt, _this.requestedAt) || other.requestedAt == _this.requestedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.fileSize, _this.fileSize) || other.fileSize == _this.fileSize));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserExportDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.requestedAt, _this.requestedAt) || other.requestedAt == _this.requestedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.fileSize, _this.fileSize) || other.fileSize == _this.fileSize)&&(identical(other.emailStatus, _this.emailStatus) || other.emailStatus == _this.emailStatus));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UserExportDto;
-  return Object.hash(runtimeType,_this.id,_this.status,_this.requestedAt,_this.completedAt,_this.expiresAt,_this.fileSize);
+  return Object.hash(runtimeType,_this.id,_this.status,_this.requestedAt,_this.completedAt,_this.expiresAt,_this.fileSize,_this.emailStatus);
 }
 
 @override
 String toString() {
   final _this = this as UserExportDto;
-  return 'UserExportDto(id: ${_this.id}, status: ${_this.status}, requestedAt: ${_this.requestedAt}, completedAt: ${_this.completedAt}, expiresAt: ${_this.expiresAt}, fileSize: ${_this.fileSize})';
+  return 'UserExportDto(id: ${_this.id}, status: ${_this.status}, requestedAt: ${_this.requestedAt}, completedAt: ${_this.completedAt}, expiresAt: ${_this.expiresAt}, fileSize: ${_this.fileSize}, emailStatus: ${_this.emailStatus})';
 }
 
 
@@ -60,7 +61,7 @@ abstract mixin class $UserExportDtoCopyWith<$Res>  {
   factory $UserExportDtoCopyWith(UserExportDto value, $Res Function(UserExportDto) _then) = _$UserExportDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String status, String requestedAt, String? completedAt, String? expiresAt, int? fileSize
+ String id, String status, String requestedAt, String? completedAt, String? expiresAt, int? fileSize, String? emailStatus
 });
 
 
@@ -77,7 +78,7 @@ class _$UserExportDtoCopyWithImpl<$Res>
 
 /// Create a copy of UserExportDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? requestedAt = null,Object? completedAt = freezed,Object? expiresAt = freezed,Object? fileSize = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? requestedAt = null,Object? completedAt = freezed,Object? expiresAt = freezed,Object? fileSize = freezed,Object? emailStatus = freezed,}) {
   return _then(UserExportDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -85,7 +86,8 @@ as String,requestedAt: null == requestedAt ? _self.requestedAt : requestedAt // 
 as String,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as String?,fileSize: freezed == fileSize ? _self.fileSize : fileSize // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,emailStatus: freezed == emailStatus ? _self.emailStatus : emailStatus // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -170,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String status,  String requestedAt,  String? completedAt,  String? expiresAt,  int? fileSize)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String status,  String requestedAt,  String? completedAt,  String? expiresAt,  int? fileSize,  String? emailStatus)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserExportDto() when $default != null:
-return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.expiresAt,_that.fileSize);case _:
+return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.expiresAt,_that.fileSize,_that.emailStatus);case _:
   return orElse();
 
 }
@@ -191,10 +193,10 @@ return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String status,  String requestedAt,  String? completedAt,  String? expiresAt,  int? fileSize)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String status,  String requestedAt,  String? completedAt,  String? expiresAt,  int? fileSize,  String? emailStatus)  $default,) {final _that = this;
 switch (_that) {
 case _UserExportDto():
-return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.expiresAt,_that.fileSize);case _:
+return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.expiresAt,_that.fileSize,_that.emailStatus);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +213,10 @@ return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String status,  String requestedAt,  String? completedAt,  String? expiresAt,  int? fileSize)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String status,  String requestedAt,  String? completedAt,  String? expiresAt,  int? fileSize,  String? emailStatus)?  $default,) {final _that = this;
 switch (_that) {
 case _UserExportDto() when $default != null:
-return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.expiresAt,_that.fileSize);case _:
+return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.expiresAt,_that.fileSize,_that.emailStatus);case _:
   return null;
 
 }
@@ -226,7 +228,7 @@ return $default(_that.id,_that.status,_that.requestedAt,_that.completedAt,_that.
 @JsonSerializable()
 
 class _UserExportDto implements UserExportDto {
-  const _UserExportDto({required this.id, required this.status, required this.requestedAt, this.completedAt, this.expiresAt, this.fileSize});
+  const _UserExportDto({required this.id, required this.status, required this.requestedAt, this.completedAt, this.expiresAt, this.fileSize, this.emailStatus});
   factory _UserExportDto.fromJson(Map<String, dynamic> json) => _$UserExportDtoFromJson(json);
 
 /// Export job identifier
@@ -241,6 +243,8 @@ class _UserExportDto implements UserExportDto {
 @override final  String? expiresAt;
 /// Size of the archive in bytes
 @override final  int? fileSize;
+/// Where the email carrying the download link stands; only when READY
+@override final  String? emailStatus;
 
 /// Create a copy of UserExportDto
 /// with the given fields replaced by the non-null parameter values.
@@ -255,18 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserExportDto&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.requestedAt, requestedAt) || other.requestedAt == requestedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.fileSize, fileSize) || other.fileSize == fileSize));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserExportDto&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.requestedAt, requestedAt) || other.requestedAt == requestedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.fileSize, fileSize) || other.fileSize == fileSize)&&(identical(other.emailStatus, emailStatus) || other.emailStatus == emailStatus));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,status,requestedAt,completedAt,expiresAt,fileSize);
+    return Object.hash(runtimeType,id,status,requestedAt,completedAt,expiresAt,fileSize,emailStatus);
 }
 
 @override
 String toString() {
-    return 'UserExportDto(id: $id, status: $status, requestedAt: $requestedAt, completedAt: $completedAt, expiresAt: $expiresAt, fileSize: $fileSize)';
+    return 'UserExportDto(id: $id, status: $status, requestedAt: $requestedAt, completedAt: $completedAt, expiresAt: $expiresAt, fileSize: $fileSize, emailStatus: $emailStatus)';
 }
 
 
@@ -277,7 +281,7 @@ abstract mixin class _$UserExportDtoCopyWith<$Res> implements $UserExportDtoCopy
   factory _$UserExportDtoCopyWith(_UserExportDto value, $Res Function(_UserExportDto) _then) = __$UserExportDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String status, String requestedAt, String? completedAt, String? expiresAt, int? fileSize
+ String id, String status, String requestedAt, String? completedAt, String? expiresAt, int? fileSize, String? emailStatus
 });
 
 
@@ -294,7 +298,7 @@ class __$UserExportDtoCopyWithImpl<$Res>
 
 /// Create a copy of UserExportDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? requestedAt = null,Object? completedAt = freezed,Object? expiresAt = freezed,Object? fileSize = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? requestedAt = null,Object? completedAt = freezed,Object? expiresAt = freezed,Object? fileSize = freezed,Object? emailStatus = freezed,}) {
   return _then(_UserExportDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -302,7 +306,8 @@ as String,requestedAt: null == requestedAt ? _self.requestedAt : requestedAt // 
 as String,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as String?,fileSize: freezed == fileSize ? _self.fileSize : fileSize // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,emailStatus: freezed == emailStatus ? _self.emailStatus : emailStatus // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

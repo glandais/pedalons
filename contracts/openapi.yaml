@@ -11755,6 +11755,17 @@ components:
           type: integer
           format: int64
           description: Size of the archive in bytes
+        emailStatus:
+          description: Where the email carrying the download link stands; only when
+            READY
+          type: string
+          $ref: "#/components/schemas/UserExportEmailStatus"
+    UserExportEmailStatus:
+      type: string
+      enum:
+      - PENDING
+      - SENT
+      - ABANDONED
     UserExportStatus:
       type: string
       enum:
@@ -28788,7 +28799,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.6.0
+  version: 22.7.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

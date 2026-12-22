@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/profile/presentation/widgets/data_and_account_section.dart';
 
@@ -27,12 +28,55 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  UserExportDto exportWith(String status, {String? expiresAt}) => UserExportDto(
+  UserExportDto exportWith(
+    String status, {
+    String? expiresAt,
+    String? emailStatus,
+  }) => UserExportDto(
     id: 'e1',
     status: status,
     requestedAt: '2026-09-01T10:00:00Z',
     expiresAt: expiresAt,
+    emailStatus: emailStatus,
   );
+
+  // WEB-399 — ce que la carte dit de l'e-mail qui porte le lien.
+  UserExportDto readyWith(String emailStatus) => exportWith(
+    'READY',
+    expiresAt: '2026-10-08T10:00:00Z',
+    emailStatus: emailStatus,
+  );
+
+  testWidgets('READY et e-mail parti : la date de validité', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(tester, readyWith('SENT'));
+
+    expect(find.textContaining('Prêt · valable jusqu'), findsOneWidget);
+  });
+
+  testWidgets('READY et e-mail en attente : il n\'est pas encore parti', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(tester, readyWith('PENDING'));
+
+    expect(find.textContaining('pas encore parti'), findsOneWidget);
+    expect(find.textContaining('valable jusqu'), findsNothing);
+  });
+
+  testWidgets('READY et e-mail abandonné : le dire, et redemander', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(tester, readyWith('ABANDONED'));
+
+    expect(find.textContaining('n\'a pas pu être envoyé'), findsOneWidget);
+    expect(find.textContaining('valable jusqu'), findsNothing);
+    expect(find.textContaining('se trouve dans ce message'), findsNothing);
+    final PdlButton button = tester.widget<PdlButton>(find.byType(PdlButton));
+    expect(button.label, 'Nouvel export');
+    expect(button.onPressed, isNotNull);
+    expect(button.loading, isFalse);
+  });
 
   testWidgets('un export READY est prêt, avec sa date de fin', (
     WidgetTester tester,

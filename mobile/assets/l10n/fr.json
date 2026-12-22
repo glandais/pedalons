@@ -2331,6 +2331,8 @@
       "preparing": "En préparation…",
       "ready": "Prêt",
       "readyUntil": "Prêt · valable jusqu'au {date}",
+      "emailPending": "Prêt · l'e-mail avec le lien n'est pas encore parti",
+      "emailAbandoned": "L'e-mail avec le lien n'a pas pu être envoyé. Vérifiez votre adresse e-mail, puis refaites une demande.",
       "expired": "Expiré · vous pouvez en demander un nouveau",
       "failed": "La préparation a échoué",
       "byEmail": "L'archive vous est envoyée par e-mail : le lien de téléchargement se trouve dans ce message.",

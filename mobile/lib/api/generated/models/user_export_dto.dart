@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'instant.dart';
+import 'user_export_email_status.dart';
 import 'user_export_status.dart';
 
 part 'user_export_dto.freezed.dart';
@@ -31,6 +32,9 @@ abstract class UserExportDto with _$UserExportDto {
 
     /// Size of the archive in bytes
     int? fileSize,
+
+    /// Where the email carrying the download link stands; only when READY
+    String? emailStatus,
   }) = _UserExportDto;
 
   factory UserExportDto.fromJson(Map<String, Object?> json) =>

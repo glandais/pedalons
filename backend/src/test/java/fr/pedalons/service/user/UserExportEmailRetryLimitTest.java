@@ -10,9 +10,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import fr.pedalons.AbstractBaseTest;
+import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.domain.user.UserExport;
+import fr.pedalons.enums.UserExportEmailStatus;
 import fr.pedalons.enums.UserExportStatus;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.service.security.DomainResolver;
@@ -182,6 +184,52 @@ class UserExportEmailRetryLimitTest extends AbstractBaseTest {
     UserExport kept = dataService.reloadUserExport(id);
     assertEquals(UserExportStatus.READY, kept.getStatus());
     assertTrue(storageService.exists(kept.getStorageKey()));
+  }
+
+  /** What the profile is told about the mail (docs/LEDGER_*.md WEB-399). */
+  private UserExportEmailStatus emailStatus(long id) {
+    return userExportService.getExport(TsidUtils.toString(id)).emailStatus();
+  }
+
+  @Test
+  void aMailStillToBeRetried_isPending_thenSentOnceTheRelayAccepts() {
+    long id = exportWithARefusedMail();
+    assertEquals(UserExportEmailStatus.PENDING, emailStatus(id));
+
+    reset(exportEmailService); // the relay accepts again
+    ageThenRetry(id, Duration.ofMinutes(2));
+
+    assertEquals(UserExportEmailStatus.SENT, emailStatus(id));
+  }
+
+  @Test
+  void aMailNotSentADayAfterTheBuild_isAbandoned() {
+    long id = exportWithARefusedMail();
+    dataService.ageReadyUserExport(id, Duration.ofHours(25));
+
+    assertEquals(UserExportEmailStatus.ABANDONED, emailStatus(id));
+  }
+
+  @Test
+  void aMailWhoseNextAttemptFallsAfterTheDeadline_isAbandonedAtOnce() {
+    long id = exportWithARefusedMail();
+    // Twenty seconds short of the day: the retry, one minute after the refusal, is beyond it.
+    dataService.ageReadyUserExport(id, Duration.ofHours(24).minusSeconds(20));
+
+    assertEquals(UserExportEmailStatus.PENDING, emailStatus(id), "a retry is still due inside");
+
+    UserExport export = dataService.reloadUserExport(id);
+    export.setEmailNextAttemptAt(Instant.now().plus(Duration.ofMinutes(1)));
+    dataService.updateUserExport(export);
+
+    assertEquals(UserExportEmailStatus.ABANDONED, emailStatus(id));
+  }
+
+  @Test
+  void anExportNotReady_saysNothingOfItsMail() {
+    long id = dataService.createUserExport(domain, user).getId();
+
+    assertNull(emailStatus(id));
   }
 
   /** A worker killed mid-send records no failure: the grace period of API-96 still catches it. */

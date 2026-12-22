@@ -73,6 +73,14 @@ class _DataExportCardState extends ConsumerState<DataExportCard> {
     // export ; celui en cours ou échoué, une simple demande.
     final bool ready =
         status == UserExportStatus.ready || status == UserExportStatus.expired;
+    // Absent d'un serveur plus ancien : la carte se lit alors comme avant.
+    // Tant que l'e-mail n'est pas parti, ni date ni lien à annoncer
+    // (`docs/LEDGER_*.md WEB-399`).
+    final UserExportEmailStatus? email =
+        status != UserExportStatus.ready || export?.emailStatus == null
+        ? null
+        : UserExportEmailStatus.fromJson(export!.emailStatus!);
+    final bool emailAbandoned = email == UserExportEmailStatus.abandoned;
     final DateTime? expires = export?.expiresAt == null
         ? null
         : AppFormatters.tryParseDisplayTime(export!.expiresAt!);
@@ -98,6 +106,11 @@ class _DataExportCardState extends ConsumerState<DataExportCard> {
                           key: keys.profile.dataExportStatus,
                           switch (status) {
                             null => 'profile.data.never'.tr(),
+                            UserExportStatus.ready
+                                when email == UserExportEmailStatus.pending =>
+                              'profile.data.emailPending'.tr(),
+                            UserExportStatus.ready when emailAbandoned =>
+                              'profile.data.emailAbandoned'.tr(),
                             UserExportStatus.ready when expires != null =>
                               'profile.data.readyUntil'.tr(
                                 namedArgs: <String, String>{
@@ -114,7 +127,9 @@ class _DataExportCardState extends ConsumerState<DataExportCard> {
                             UserExportStatus.$unknown =>
                               'profile.data.preparing'.tr(),
                           },
-                          style: t.xs,
+                          style: emailAbandoned
+                              ? t.xs.copyWith(color: context.pdl.dangerOnSoft)
+                              : t.xs,
                         ),
                       ],
                     ),
@@ -127,8 +142,10 @@ class _DataExportCardState extends ConsumerState<DataExportCard> {
               // l'e-mail de notification », et `UserExportDto` ne porte ni ce
               // jeton ni d'URL : l'archive se récupère depuis le message, et
               // dessiner un bouton ici mènerait à un 404.
-              Text('profile.data.byEmail'.tr(), style: t.xs),
-              const SizedBox(height: PdlSpacing.cardTight),
+              if (!emailAbandoned) ...<Widget>[
+                Text('profile.data.byEmail'.tr(), style: t.xs),
+                const SizedBox(height: PdlSpacing.cardTight),
+              ],
               PdlButton(
                 key: keys.profile.dataExportButton,
                 label: ready

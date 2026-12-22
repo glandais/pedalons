@@ -2331,6 +2331,8 @@
       "preparing": "Being prepared…",
       "ready": "Ready",
       "readyUntil": "Ready · valid until {date}",
+      "emailPending": "Ready · the email with the link has not been sent yet",
+      "emailAbandoned": "The email with the link could not be sent. Check your email address, then request a new export.",
       "expired": "Expired · you can request a new one",
       "failed": "Preparation failed",
       "byEmail": "The archive is emailed to you: the download link is in that message.",

@@ -2272,6 +2272,8 @@
   "profile.contactable.description": "Les membres peuvent vous écrire au sujet de vos annonces, par un relais : votre adresse e-mail n'est jamais publiée. Décoché, vos annonces restent visibles mais ne sont plus joignables.",
   "profile.contactable.label": "Accepter les messages des membres",
   "profile.dataExport.description": "Demandez une copie de vos données personnelles. Nous préparons une archive ZIP et vous envoyons un lien de téléchargement par e-mail.",
+  "profile.dataExport.emailAbandoned": "L'e-mail avec le lien de téléchargement n'a pas pu être envoyé. Vérifiez votre adresse e-mail, puis faites une nouvelle demande.",
+  "profile.dataExport.emailPending": "Votre export est prêt. L'e-mail avec le lien de téléchargement n'est pas encore parti.",
   "profile.dataExport.expired": "Votre dernier export a expiré. Vous pouvez en demander un nouveau.",
   "profile.dataExport.failed": "La préparation de votre dernier export a échoué. Vous pouvez réessayer.",
   "profile.dataExport.inProgress": "Préparation en cours",

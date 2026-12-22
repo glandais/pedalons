@@ -14,6 +14,7 @@ _UserExportDto _$UserExportDtoFromJson(Map<String, dynamic> json) =>
       completedAt: json['completedAt'] as String?,
       expiresAt: json['expiresAt'] as String?,
       fileSize: (json['fileSize'] as num?)?.toInt(),
+      emailStatus: json['emailStatus'] as String?,
     );
 
 Map<String, dynamic> _$UserExportDtoToJson(_UserExportDto instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$UserExportDtoToJson(_UserExportDto instance) =>
       'completedAt': instance.completedAt,
       'expiresAt': instance.expiresAt,
       'fileSize': instance.fileSize,
+      'emailStatus': instance.emailStatus,
     };

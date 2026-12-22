@@ -2210,6 +2210,8 @@
   "profile.contactable.description": "Members can write to you about your ads through a relay: your email address is never published. Unchecked, your ads stay visible but can no longer be answered.",
   "profile.contactable.label": "Can be contacted by members",
   "profile.dataExport.description": "Request a copy of your personal data. We prepare a ZIP archive and email you a download link.",
+  "profile.dataExport.emailAbandoned": "The email with the download link could not be sent. Check your email address, then make a new request.",
+  "profile.dataExport.emailPending": "Your export is ready. The email with the download link has not been sent yet.",
   "profile.dataExport.expired": "Your last export has expired. You can request a new one.",
   "profile.dataExport.failed": "Preparing your last export failed. You can try again.",
   "profile.dataExport.inProgress": "Preparing",

@@ -1,4 +1,5 @@
 import type { Instant } from './instant.ts'
+import type { UserExportEmailStatus } from './userExportEmailStatus.ts'
 import type { UserExportStatus } from './userExportStatus.ts'
 
 /**
@@ -17,4 +18,6 @@ export interface UserExportDto {
   expiresAt?: Instant
   /** Size of the archive in bytes */
   fileSize?: number
+  /** Where the email carrying the download link stands; only when READY */
+  emailStatus?: UserExportEmailStatus
 }

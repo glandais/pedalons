@@ -459,6 +459,7 @@ export 'models/update_member_role_request.dart';
 export 'models/update_user_request.dart';
 export 'models/user_dto.dart';
 export 'models/user_export_dto.dart';
+export 'models/user_export_email_status.dart';
 export 'models/user_export_status.dart';
 export 'models/user_preferences_request.dart';
 export 'models/verify_otp_request.dart';

@@ -606,6 +606,10 @@ export const RequestExportResponse = zod
       .optional()
       .describe('When the download link stops working'),
     fileSize: zod.int().optional().describe('Size of the archive in bytes'),
+    emailStatus: zod
+      .enum(['PENDING', 'SENT', 'ABANDONED'])
+      .optional()
+      .describe('Where the email carrying the download link stands; only when READY'),
   })
   .describe('Status of a personal data export request')
 
@@ -629,6 +633,10 @@ export const GetLatestExportResponse = zod
       .optional()
       .describe('When the download link stops working'),
     fileSize: zod.int().optional().describe('Size of the archive in bytes'),
+    emailStatus: zod
+      .enum(['PENDING', 'SENT', 'ABANDONED'])
+      .optional()
+      .describe('Where the email carrying the download link stands; only when READY'),
   })
   .describe('Status of a personal data export request')
 
@@ -656,6 +664,10 @@ export const GetExportResponse = zod
       .optional()
       .describe('When the download link stops working'),
     fileSize: zod.int().optional().describe('Size of the archive in bytes'),
+    emailStatus: zod
+      .enum(['PENDING', 'SENT', 'ABANDONED'])
+      .optional()
+      .describe('Where the email carrying the download link stands; only when READY'),
   })
   .describe('Status of a personal data export request')
 
