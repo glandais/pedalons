@@ -19,8 +19,8 @@ import '../../../api/pedalons_api_client.dart';
 /// **Renouvellement paresseux, jamais sur minuterie.** Sur un téléphone en
 /// veille une minuterie ne tire pas, et sur un écran qu'on a quitté elle ne
 /// rachète rien : elle brûle une requête pour rien. Le jeton se renouvelle
-/// quand on le demande, et le cycle de vie de l'application le redemande au
-/// réveil.
+/// quand on le demande : l’écran le redemande au réveil de l’application et à la
+/// fin d’un mouvement de carte.
 class TileTokenRepository {
   TileTokenRepository(this._client);
 

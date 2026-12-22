@@ -106,10 +106,15 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
   /// déclencheur, l'utilisateur revient sur une carte vide.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed &&
-        ref.read(tileTokenRepositoryProvider).needsRenewal) {
-      _ensureToken();
-    }
+    if (state == AppLifecycleState.resumed) _renewToken();
+  }
+
+  /// L'autre cas : l'écran resté ouvert, sans passage en arrière-plan. Les
+  /// tuiles demandées par le mouvement qui suit l'échéance reviennent en 401
+  /// sans un mot ; le jeton neuf change l'URL, et MapLibre les redemande toutes
+  /// (ledger `docs/LEDGER_*.md MOB-5`).
+  void _renewToken() {
+    if (ref.read(tileTokenRepositoryProvider).needsRenewal) _ensureToken();
   }
 
   @override
@@ -230,6 +235,7 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
         controller: _controller,
         massTileUrl: _tileUrl,
         onMassFeatureTapped: _onFeatureTapped,
+        onCameraIdle: (_) => _renewToken(),
         initialCenter: view != null
             ? PdlMapPoint(lon: view.lon, lat: view.lat)
             : center.value == null
