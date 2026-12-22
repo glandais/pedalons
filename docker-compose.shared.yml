@@ -164,7 +164,7 @@ services:
   # VERSATILES_FILE in ~/shared/.env names the file under ./data/versatiles/; `deploy.sh --shared`
   # refuses to deploy without it. Getting and updating it: docs/OPERATIONS.md "The street tiles".
   versatiles:
-    image: versatiles/versatiles:v5.17.1-alpine
+    image: versatiles/versatiles:v5.18.1-alpine
     user: "65532:65532"
     read_only: true
     networks:
