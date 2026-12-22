@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -37,6 +38,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 /**
  * The team's optional comments webhook (NOTIF-23): its settings, what it relays and what it never
@@ -246,6 +248,23 @@ class TeamCommentWebhookTest extends AbstractResourceTest {
                 json.contains("\"text\":\"8h30 au parking\"") && json.contains("\"reply\":true")));
     // The announcements queue is untouched.
     assertTrue(notifications.webhookDeliveryStatuses().isEmpty());
+  }
+
+  /** One batch keeps the order of the conversation: a reply never lands above its comment. */
+  @Test
+  void commentsOfOneBatch_arePostedInTheOrderTheyWereWritten() throws Exception {
+    saveComments(OTHER_URL);
+    Ride ride = dataService.createRide(team1, user1, "Sortie", "sortie", nextWeek);
+    String root = comment(USER3, "rides", ride.getSlug(), "premier", null);
+    comment(USER2, "rides", ride.getSlug(), "deuxième", root);
+    comment(USER3, "rides", ride.getSlug(), "troisième", root);
+    drain();
+
+    assertEquals(3, sendAll());
+    InOrder posts = inOrder(webhookHttp);
+    for (String text : List.of("premier", "deuxième", "troisième")) {
+      posts.verify(webhookHttp).post(any(), argThat((String json) -> json.contains(text)));
+    }
   }
 
   @Test

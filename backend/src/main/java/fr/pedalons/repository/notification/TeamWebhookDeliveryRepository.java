@@ -46,7 +46,8 @@ public class TeamWebhookDeliveryRepository implements PanacheRepository<TeamWebh
                 + " join fetch d.webhook w"
                 + " join fetch w.team t"
                 + " join fetch t.domain"
-                + " where d.id in :ids",
+                + " where d.id in :ids"
+                + " order by d.nextAttemptAt, d.id",
             TeamWebhookDelivery.class)
         .setParameter("ids", ids)
         .getResultList();

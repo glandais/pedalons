@@ -1,36 +1,18 @@
 ---
 id: NOTIF-23
 title: "Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam"
-status: open
+status: done
 size: "M"
-kind: recette
-priority: P3
 e2e: web:green
-recette: browser:done android:done prod:todo
-verified: 2026-12-20
+done: 2026-12-22
+recette: browser:done android:done
 ---
 
-## Reste à faire
+## Livré
 
-`NOTIF-23` **Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam** —
-biketeam envoyait chaque message laissé sur une sortie ou un voyage vers un second canal Mattermost
-(`mattermostMessageChannelID` : « Nouveau message », le texte, « Pour répondre : » et le lien —
-`MattermostService.notify`). Le webhook d'équipe de Pédalons n'annonce que les publications, les
-annulations et les changements de date ou de lieu (`TeamWebhookMessages`), et la migration ne
-reprend pas les intégrations (plan de migration biketeam, §14).
-
-Décidé le 16 décembre 2026 :
-
-- **Un second webhook, facultatif**, propre aux commentaires, à côté de celui des annonces : une
-  équipe peut garder son canal d'annonces sans commentaires (celui de N-Peloton les interdit) et
-  envoyer la discussion ailleurs. Même règles que le premier (https public, adresse masquée sauf le
-  service et les quatre derniers caractères, format déduit de l'adresse, langue, bouton de test,
-  dernier envoi, nouvelles tentatives).
-- **L'auteur n'est jamais nommé** : le canal est hors de Pédalons et peut être lu par des personnes
-  qui ne sont pas membres de l'équipe — même règle que `MemberNamesVisibility` (`API-144`). Le
-  message porte le sujet (sortie ou voyage), le texte du commentaire et le lien pour répondre.
-
-## Codé le 16 décembre 2026 (branche `feat/webhook-commentaires`, contrat `21.8.0`)
+`NOTIF-23` : biketeam envoyait les messages laissés sur une sortie ou un voyage vers un second canal ; Pédalons n'annonçait que les
+publications, les annulations et les changements. Décidé le 16 décembre 2026 : **un second webhook, facultatif**, à côté de celui des
+annonces, et **l'auteur n'est jamais nommé**, le canal pouvant être lu hors de l'équipe (même règle qu'`API-144`).
 
 - **Données** : deux tables à part, `team_comment_webhooks` et `team_comment_webhook_deliveries`
   (`V131`), plutôt qu'une colonne « purpose » sur `team_webhooks` : la version précédente lit
@@ -61,12 +43,13 @@ Décidé le 16 décembre 2026 :
   `TeamDashboard.test.tsx`) et suite Flutter verts ; e2e `flow-team.e2e.ts` vert le 16 décembre 2026.
 
 Capture `webhook-comments-form` de l'aide prise. Réglages vus le 16 décembre 2026 dans l'application (Pixel 6a) et sur le site (bureau et
-téléphone émulé) : section à part, adresses en http, locale ou privée refusées. Reste : faire relire
-les textes légaux avant la mise en production, et la recette dans un vrai salon Mattermost (délai de 2 min, emojis, lien collé, `@channel`).
-Suites : `NOTIF-24` livrée, `NOTIF-25` écartée.
+téléphone émulé) : section à part, adresses en http, locale ou privée refusées. Suites : `NOTIF-24` livrée, `NOTIF-25` écartée.
 
-Relu le 2026-12-20 : le code est celui décrit ci-dessus (`TeamWebhookService`, `NotificationDispatchService`, tableau
-de bord admin du site). En production (lecture seule), la version servie est la 21.25.0 (`dbe55dc`), les
-migrations vont jusqu'à `V138` (donc `V131` appliquée), la table `team_comment_webhooks` existe et est vide : aucune
-équipe n'a encore configuré de webhook des commentaires, alors qu'une équipe a celui des annonces. La recette dans un
-vrai salon n'a donc pas pu être faite : `prod:todo` reste juste.
+**Vu le 2026-12-22 sur staging**, dans un vrai salon Mattermost : un commentaire et sa réponse arrivent deux minutes après, sans nom
+d'auteur, avec le lien pour répondre ; l'emoji passe, l'adresse collée reste un lien, `@channel` et `*gras*` restent du texte ; un
+commentaire supprimé avant l'envoi n'arrive pas. En production, aucune équipe n'a encore réglé ce webhook.
+
+**Corrigé le même jour** : la réponse arrivait au-dessus de son commentaire. Un lot était réclamé dans l'ordre, puis relu sans
+`order by` (`findWithContent`) ; les deux files, commentaires et annonces, le relisent maintenant par échéance puis par identifiant.
+Test : `TeamCommentWebhookTest.commentsOfOneBatch_arePostedInTheOrderTheyWereWritten`. **À ne pas défaire.** La relecture des textes
+légaux est `LEGAL-34`.

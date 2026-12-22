@@ -47,7 +47,8 @@ public class TeamCommentWebhookDeliveryRepository
                 + " join fetch d.webhook w"
                 + " join fetch w.team t"
                 + " join fetch t.domain"
-                + " where d.id in :ids",
+                + " where d.id in :ids"
+                + " order by d.nextAttemptAt, d.id",
             TeamCommentWebhookDelivery.class)
         .setParameter("ids", ids)
         .getResultList();
