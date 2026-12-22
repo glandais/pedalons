@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **146 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **145 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -83,7 +83,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P2** [`WEB-387`](ledger/WEB/WEB-387.md) La cloche annonce une nouvelle notification que sa liste ne montre pas (XS)
 - [ ] **P2** [`WEB-386`](ledger/WEB/WEB-386.md) Après un programme de sorties, « Modifier » le modèle ou « Créer une sortie » reprend l'ancien numéro (XS)
 - [ ] **P2** [`WEB-384`](ledger/WEB/WEB-384.md) Un commentaire refusé ou perdu par le réseau efface le texte tapé (S)
-- [ ] **P2** [`WEB-383`](ledger/WEB/WEB-383.md) Une panne passagère pendant le rafraîchissement du jeton déconnecte la personne et recharge la page (S)
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
 - [ ] **P3** [`WEB-394`](ledger/WEB/WEB-394.md) « Supprimer définitivement » une publication relit la fiche effacée et reçoit un 404 (XS)
 - [ ] **P3** [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » (S)
