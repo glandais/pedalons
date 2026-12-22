@@ -397,6 +397,81 @@ class PostServiceTest extends AbstractBaseTest {
     }
   }
 
+  /** docs/LEDGER_*.md API-323. */
+  @Nested
+  class PublishDraft {
+
+    private final Instant opened =
+        Instant.now().minus(21, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
+    private Post draft;
+
+    @BeforeEach
+    void setUp() {
+      draft =
+          dataService.createPost(
+              publicTeam, admin, "Brouillon", opened, Visibility.PUBLIC, Status.DRAFT, null);
+    }
+
+    private PostRequest publishedAt(Instant dateTime) {
+      return new PostRequest(
+          "Brouillon",
+          MediaDto.builder().build(),
+          wall(dateTime),
+          Status.PUBLISHED,
+          Visibility.PUBLIC,
+          null,
+          null,
+          null);
+    }
+
+    private Instant storedDate() {
+      userService.setUserForTest(organizer);
+      return postService.getDto(publicTeam.getSlug(), draft.getSlug()).getDateTime();
+    }
+
+    @Test
+    void throughTheUpdate_withTheDateSentBack_isDatedNow() {
+      Instant before = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+
+      userService.setUserForTest(organizer);
+      postService.updatePost(publicTeam.getSlug(), draft.getSlug(), publishedAt(opened));
+
+      assertFalse(storedDate().isBefore(before));
+    }
+
+    @Test
+    void throughTheStatusAlone_isDatedNow() {
+      Instant before = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+
+      userService.setUserForTest(organizer);
+      postService.updateStatus(publicTeam.getSlug(), draft.getSlug(), Status.PUBLISHED);
+
+      assertFalse(storedDate().isBefore(before));
+    }
+
+    @Test
+    void aDateChosenInTheSameRequest_isKept() {
+      Instant chosen = opened.plus(2, ChronoUnit.DAYS);
+
+      userService.setUserForTest(organizer);
+      postService.updatePost(publicTeam.getSlug(), draft.getSlug(), publishedAt(chosen));
+
+      assertEquals(chosen, storedDate());
+    }
+
+    @Test
+    void aPublishedPostSavedAgain_keepsItsDate() {
+      Post published =
+          dataService.createPost(publicTeam, admin, "En ligne", opened, Visibility.PUBLIC);
+
+      userService.setUserForTest(organizer);
+      PostDto result =
+          postService.updatePost(publicTeam.getSlug(), published.getSlug(), publishedAt(opened));
+
+      assertEquals(opened, result.getDateTime());
+    }
+  }
+
   @Nested
   class DeletePost {
 
