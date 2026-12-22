@@ -17,8 +17,10 @@ import type { DepartureChange } from '@/components/gpxtool/departure'
 import { optionalWallTime } from '@/utils/wallTime'
 import { paths } from '@/config/paths'
 import { isGpxPlannerEnabled } from '@/config/appConfig'
+import { readState } from '@/lib/listQuery'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
 import { useGpxPreviewFormData, useGpxPreviewPlannerState } from './gpxPreviewFormData'
+import { GpxPreviewUnavailable } from './GpxPreviewUnavailable'
 
 export function EditGpxPreviewPage() {
   const { previewId } = useParams<{ previewId: string }>()
@@ -29,7 +31,8 @@ export function EditGpxPreviewPage() {
   const leaveGuard = useLeaveGuard(() => dirtyRef.current?.() ?? false)
   const queryClient = useQueryClient()
 
-  const { data: preview, isLoading } = useGpxPreviewFormData(previewId)
+  const previewQuery = useGpxPreviewFormData(previewId)
+  const preview = previewQuery.data
   const updateMutation = useUpdatePreview()
   const plannerStateQuery = useGpxPreviewPlannerState(
     previewId,
@@ -37,12 +40,12 @@ export function EditGpxPreviewPage() {
   )
 
   // The planner takes its initial state once, on mounting: the editor waits for the saved state
-  if (isLoading || plannerStateQuery.isLoading) {
+  if (readState(previewQuery).isLoading || plannerStateQuery.isLoading) {
     return <LoadingPage message={t('gpxTools.edit.title')} />
   }
 
   if (!preview) {
-    return <Navigate to={paths.gpxTools()} replace />
+    return <GpxPreviewUnavailable query={previewQuery} />
   }
 
   // Editing is owner-only; anyone else (or an anonymous visitor) is sent back to the read view.

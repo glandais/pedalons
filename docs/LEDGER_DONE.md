@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1109 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
+Index des **1110 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -281,6 +281,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » — 2026-12-22
 - [x] [`WEB-390`](ledger/WEB/WEB-390.md) Un fil de commentaires qui n'a pas pu se charger s'affiche « Aucun commentaire » — 2026-12-22
 - [x] [`WEB-389`](ledger/WEB/WEB-389.md) Dans un fil de plus de 20 commentaires, celui qu'on vient d'envoyer n'apparaît pas — 2026-12-22
 - [x] [`WEB-382`](ledger/WEB/WEB-382.md) Aperçus de lien : la carte cadrée sur le parcours — 2026-12-22
