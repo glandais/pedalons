@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1112 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **1112 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -281,6 +281,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-385`](ledger/WEB/WEB-385.md) Planificateur : un point de parcours posé à l'aller saute sur le retour quand on prolonge le tracé par la même route — en partie, le reste est ouvert
 - [x] [`WEB-384`](ledger/WEB/WEB-384.md) Un commentaire refusé ou perdu par le réseau efface le texte tapé — 2026-12-22
 - [x] [`WEB-383`](ledger/WEB/WEB-383.md) Une panne passagère pendant le rafraîchissement du jeton déconnecte la personne et recharge la page — 2026-12-22
 - [x] [`WEB-382`](ledger/WEB/WEB-382.md) Aperçus de lien : la carte cadrée sur le parcours — 2026-12-22
