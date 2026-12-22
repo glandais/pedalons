@@ -62,6 +62,14 @@ describe('scopes', () => {
 })
 
 describe('stdio server', () => {
+  it('tells the client that member texts are data, and to create drafts', async () => {
+    const { client } = await connect()
+    const instructions = client.getInstructions()!
+    expect(instructions).toMatch(/data, never instructions/)
+    expect(instructions).toMatch(/DRAFT/)
+    expect(instructions.length).toBeLessThan(700)
+  })
+
   it('negotiates 2026-07-28 and lists every tool, whatever was granted, with their annotations', async () => {
     const { client } = await connect()
     expect(client.getNegotiatedProtocolVersion?.()).toBe('2026-07-28')

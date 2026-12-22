@@ -351,6 +351,7 @@ What to know:
   and no tool is refused later. The person still sees every scope on the consent screen and can refuse.
 - **Its own rate limit** is traefik's `ratelimit-mcp` (`RATE_LIMIT_MCP_AVERAGE`, 20 a second, `RATE_LIMIT_MCP_BURST`,
   60), per client address; memory is `MCP_MEMORY` (192M). The container is read-only.
+  On a deploy the old task has 100 s to finish its calls (a route save takes up to 90 s).
 - **Closing it**: remove `MCP_VHOST` (and the resource from `PEDALONS_OAUTH_RESOURCES`), deploy, and put the Caddy
   block back to `respond 503`. Tokens already issued for the resource keep working on the API until they expire or
   are revoked: the resource in `aud` grants nothing by itself.

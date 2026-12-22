@@ -46,7 +46,10 @@ export async function startServer(config: ServeConfig, log: Logger): Promise<Ser
     app,
     port,
     close: async () => {
-      await new Promise<void>((resolve) => server.close(() => resolve()))
+      const closed = new Promise<void>((resolve) => server.close(() => resolve()))
+      // A listen stream never ends by itself: it would hold the process until SIGKILL.
+      app.endStreams()
+      await closed
       await app.close()
     },
   }

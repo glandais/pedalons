@@ -11,11 +11,13 @@ import { TokenRefused, TokenVerifier, VerifierUnavailable } from './verifier.js'
 export interface App {
   fetch: (request: Request) => Promise<Response>
   close: () => Promise<void>
+  /** Ends the streams a client holds open (subscriptions/listen), never a call under way. */
+  endStreams: () => void
   verifier: TokenVerifier
 }
 
 const ALLOW_HEADERS =
-  'Authorization, Content-Type, Accept, Mcp-Protocol-Version, Mcp-Method, Mcp-Session-Id, Last-Event-ID'
+  'Authorization, Content-Type, Accept, Mcp-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID'
 
 /** What a request line of the journal carries besides method, path, status and duration. */
 interface RequestStats {
@@ -98,6 +100,9 @@ export function createApp(
     config.apiUrl === config.url
       ? {}
       : { Host: new URL(config.url).host, 'X-Forwarded-Host': new URL(config.url).host }
+
+  // The SDK only ends these streams in close(), which also cuts the calls under way.
+  const stopping = new AbortController()
 
   // The per-request stats are reached by the tool through this logger wrapper, never the arguments.
   const mcp: McpHttpHandler = createMcpHandler(
@@ -221,6 +226,7 @@ export function createApp(
       method: 'POST',
       headers: request.headers,
       body: body as BodyInit,
+      signal: stats.mcpMethod === 'subscriptions/listen' ? stopping.signal : undefined,
     })
     return mcp.fetch(forwarded, { authInfo })
   }
@@ -228,6 +234,7 @@ export function createApp(
   return {
     verifier,
     close: () => mcp.close(),
+    endStreams: () => stopping.abort(),
     async fetch(request) {
       const started = Date.now()
       const stats: RequestStats = {}

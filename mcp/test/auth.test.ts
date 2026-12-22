@@ -280,6 +280,37 @@ describe('token manager', () => {
     expect(await mine.getAccessToken()).toMatch(/^at-/)
   })
 
+  it('keeps the refresh token held when a renewal within the grace gives none', async () => {
+    const env = await makeEnv()
+    await (await manager(env)).login('read')
+    const before = await env.store.load(env.config.url)
+    env.fake.graceNextRefresh = true
+    const fresh = new TokenManager({ config: env.config, store: env.store, log: env.log })
+    const token = await fresh.getAccessToken()
+    expect(token).toMatch(/^at-/)
+    expect(await fresh.getAccessToken()).toBe(token)
+    expect(await env.store.load(env.config.url)).toEqual(before)
+  })
+
+  it('still requires a refresh_token at the code exchange', async () => {
+    const env = await makeEnv()
+    const stripped: typeof fetch = async (input, init) => {
+      const response = await env.fake.fetch(input, init)
+      if (!String(input).endsWith('/api/oauth/token')) return response
+      const { refresh_token: _, ...body } = await response.json()
+      return Response.json(body)
+    }
+    await expect(
+      runLogin({
+        config: { ...env.config, fetch: stripped },
+        metadata: await discover(env.config.url, env.fake.fetch),
+        scope: 'read',
+        announce: () => {},
+        open: browserStub(env.fake),
+      })
+    ).rejects.toThrow(/invalid_response/)
+  })
+
   it('says to sign in again when the refresh token is gone', async () => {
     const env = await makeEnv()
     await env.store.save(env.config.url, 'rt-unknown', 'openid profile read')

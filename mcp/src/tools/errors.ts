@@ -17,6 +17,11 @@ const HINTS: Record<string, string> = {
     'The visibility of this content does not fit the one of its route or team: align them.',
 }
 
+/** A write that may have reached the API: a retry could do it twice. */
+export const UNKNOWN_WRITE =
+  'The result is unknown: the change may have been made. ' +
+  'Do not repeat the call before checking with the read tools (get_, list_, search_) whether it was.'
+
 export interface ApiFailure {
   status: number
   code?: string
@@ -77,6 +82,9 @@ export function describeFailure(f: ApiFailure, mode: 'stdio' | 'http' = 'stdio')
         .split(/\s+/)
         .filter((s) => !['openid', 'profile'].includes(s))
         .pop() ?? f.neededScope
+    // Over HTTP the person has no command to run: the client holds the sign-in.
+    if (mode === 'http')
+      return `This call needs the "${needed}" scope. Reconnect Pedalons with that scope.`
     return `This call needs the "${needed}" scope. Run \`npx @glandais/pedalons-mcp login --scope ${needed}\`.`
   }
   if (f.status >= 500 || f.status === 0) {

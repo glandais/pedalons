@@ -40,6 +40,26 @@ updates:
           - "minor"
           - "patch"
 
+  # npm dependencies (MCP server)
+  - package-ecosystem: "npm"
+    directory: "/mcp"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:30"
+      timezone: "Europe/Paris"
+    open-pull-requests-limit: 10
+    assignees:
+      - "glandais"
+    commit-message:
+      prefix: "deps(npm)"
+      include: "scope"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
   # Gradle dependencies (Karoo Extension)
   - package-ecosystem: "gradle"
     directory: "/karoo"
@@ -122,10 +142,11 @@ updates:
           - "minor"
           - "patch"
 
-  # Docker dependencies (Frontend, Garmin build images)
+  # Docker dependencies (Frontend, MCP server, Garmin build images)
   - package-ecosystem: "docker"
     directories:
       - "/frontend"
+      - "/mcp"
       - "/garmin-app"
     schedule:
       interval: "weekly"

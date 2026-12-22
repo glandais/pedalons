@@ -8,6 +8,9 @@ export interface TokenSet {
   scope: string
 }
 
+/** A renewal within the grace of another one's rotation has no refresh token: keep the one held. */
+export type RefreshedTokens = Omit<TokenSet, 'refreshToken'> & { refreshToken?: string }
+
 export class OAuthError extends Error {
   constructor(
     readonly code: string,
@@ -18,11 +21,21 @@ export class OAuthError extends Error {
 }
 
 /** POST to the token endpoint, form-encoded; the error description is never kept (it may echo input). */
+export function postToken(
+  metadata: AuthServerMetadata,
+  form: Record<string, string> & { grant_type: 'refresh_token' },
+  fetchImpl: typeof fetch
+): Promise<RefreshedTokens>
+export function postToken(
+  metadata: AuthServerMetadata,
+  form: Record<string, string>,
+  fetchImpl: typeof fetch
+): Promise<TokenSet>
 export async function postToken(
   metadata: AuthServerMetadata,
   form: Record<string, string>,
   fetchImpl: typeof fetch
-): Promise<TokenSet> {
+): Promise<RefreshedTokens> {
   const response = await fetchImpl(metadata.token_endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
@@ -37,17 +50,18 @@ export async function postToken(
       response.status
     )
   }
+  const mayOmitRefresh = form.grant_type === 'refresh_token' && body?.refresh_token == null
   if (
     !body ||
     typeof body.access_token !== 'string' ||
-    typeof body.refresh_token !== 'string' ||
+    (!mayOmitRefresh && typeof body.refresh_token !== 'string') ||
     typeof body.expires_in !== 'number'
   ) {
     throw new OAuthError('invalid_response', response.status)
   }
   return {
     accessToken: body.access_token,
-    refreshToken: body.refresh_token,
+    refreshToken: typeof body.refresh_token === 'string' ? body.refresh_token : undefined,
     expiresIn: body.expires_in,
     scope: typeof body.scope === 'string' ? body.scope : '',
   }

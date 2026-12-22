@@ -50,3 +50,40 @@ function reshapeObject(object: z.ZodObject, node: ShapeNode): z.ZodObject {
 export function reshapeInput(schema: z.ZodObject, node: ShapeNode): z.ZodObject {
   return reshapeObject(schema, node)
 }
+
+function strictNode(schema: z.ZodType): z.ZodType {
+  const def = schema._zod.def as any
+  let next: any = null
+  if (schema instanceof z.ZodObject) {
+    const shape: Record<string, z.ZodType> = {}
+    // `media` stays tolerant: the reads show media.assets, and sending it back must not be refused.
+    for (const [key, field] of Object.entries(def.shape as Record<string, z.ZodType>))
+      shape[key] = key === 'media' ? field : strictNode(field)
+    next = { ...def, shape, catchall: z.never() }
+  } else if (schema instanceof z.ZodArray) {
+    next = { ...def, element: strictNode(def.element) }
+  } else if (
+    schema instanceof z.ZodOptional ||
+    schema instanceof z.ZodNullable ||
+    schema instanceof z.ZodDefault
+  ) {
+    next = { ...def, innerType: strictNode(def.innerType) }
+  }
+  if (!next) return schema
+  // A clone keeps the checks; the description lives in the registry, per instance.
+  const clone = z.clone(schema, next)
+  const meta = z.globalRegistry.get(schema)
+  return meta ? clone.meta(meta) : clone
+}
+
+const strict = new WeakMap<z.ZodObject, z.ZodObject>()
+
+/**
+ * Refuses unknown fields at every depth: stripped, a misspelt field made a write report success.
+ * Kept per schema: over HTTP a server is built for each request.
+ */
+export function strictInput(schema: z.ZodObject): z.ZodObject {
+  let out = strict.get(schema)
+  if (!out) strict.set(schema, (out = strictNode(schema) as z.ZodObject))
+  return out
+}

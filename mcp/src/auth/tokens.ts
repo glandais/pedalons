@@ -5,7 +5,7 @@ import { allows, closure, LADDER } from '../tools/scopes.js'
 import type { ToolScope } from '../tools/types.js'
 import { discover, type AuthServerMetadata } from './discovery.js'
 import { LoginError, runLogin } from './login.js'
-import { OAuthError, postToken, revoke, type TokenSet } from './oauth.js'
+import { OAuthError, postToken, revoke, type RefreshedTokens, type TokenSet } from './oauth.js'
 import type { CredentialStore } from './store.js'
 
 /** Renew when the access token has less than this left. */
@@ -104,11 +104,15 @@ export class TokenManager implements TokenProvider {
     })
   }
 
+  private hold(tokens: RefreshedTokens): void {
+    this.access = { token: tokens.accessToken, expiresAt: Date.now() + tokens.expiresIn * 1000 }
+    this.grantedScope = tokens.scope
+  }
+
   private async accept(tokens: TokenSet): Promise<'keyring' | 'file'> {
     // The new refresh token is saved before the access token is handed out.
     const storage = await this.options.store.save(this.issuer, tokens.refreshToken, tokens.scope)
-    this.access = { token: tokens.accessToken, expiresAt: Date.now() + tokens.expiresIn * 1000 }
-    this.grantedScope = tokens.scope
+    this.hold(tokens)
     return storage
   }
 
@@ -188,7 +192,7 @@ export class TokenManager implements TokenProvider {
         { grant_type: 'refresh_token', refresh_token: token, client_id: CLIENT_ID },
         this.options.config.fetch
       )
-    let tokens: TokenSet
+    let tokens: RefreshedTokens
     try {
       tokens = await exchange(refreshToken)
     } catch (error) {
@@ -214,7 +218,11 @@ export class TokenManager implements TokenProvider {
         throw new NotSignedIn('The Pedalons sign-in ended. Run `npx @glandais/pedalons-mcp login`.')
       }
     }
-    await this.accept({ ...tokens, scope: tokens.scope || scope })
+    const granted = tokens.scope || scope
+    // No new refresh token: the store is left alone, another process may have saved a newer one.
+    if (tokens.refreshToken)
+      await this.accept({ ...tokens, refreshToken: tokens.refreshToken, scope: granted })
+    else this.hold({ ...tokens, scope: granted })
     return tokens.accessToken
   }
 

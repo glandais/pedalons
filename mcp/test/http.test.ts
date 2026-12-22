@@ -142,6 +142,38 @@ describe('401', () => {
     expect((await post(LIST, await token())).status).toBe(503)
   })
 
+  it('answers 503 when the key set cannot be fetched or is not one', async () => {
+    for (const jwks of [
+      () => {
+        throw new TypeError('fetch failed')
+      },
+      () => Response.json({ nope: true }),
+    ]) {
+      const { post, token, env } = await setup()
+      env.fake.extraRoutes.set('GET /api/oauth/jwks', jwks)
+      expect((await post(LIST, await token())).status).toBe(503)
+    }
+  })
+
+  it('still answers 401 to a garbage token', async () => {
+    const { post, token } = await setup()
+    const [, payload, signature] = (await token()).split('.')
+    const withHeader = (header: object) =>
+      `${Buffer.from(JSON.stringify(header)).toString('base64url')}.${payload}.${signature}`
+    const base = { alg: 'RS256', kid: 'k1', typ: 'at+jwt' }
+    for (const bad of [
+      'not-a-jwt',
+      'a.b.c',
+      '!!!.???.***',
+      'a.b.c.d.e',
+      withHeader({ ...base, alg: 'none' }),
+      withHeader({ ...base, alg: 'XX999' }),
+      withHeader({ ...base, crit: ['x'], x: 1 }),
+      withHeader({ ...base, crit: 'x' }),
+    ])
+      expect((await post(LIST, bad)).status, bad).toBe(401)
+  })
+
   it('reads the keys again for an unknown kid once the cooldown is over', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
@@ -234,6 +266,7 @@ describe('transport', () => {
     )
     expect(response.status).toBe(204)
     expect(response.headers.get('access-control-allow-headers')).toContain('Mcp-Protocol-Version')
+    expect(response.headers.get('access-control-allow-headers')).toContain('Mcp-Name')
     expect(response.headers.get('access-control-max-age')).toBe('600')
   })
 
@@ -366,6 +399,62 @@ describe('real socket', () => {
   afterEach(async () => {
     for (const close of running.splice(0)) await close()
   })
+
+  it('closes while a listen stream is open, without cutting a call under way', async () => {
+    const { config, token, env } = await setup()
+    let called!: () => void
+    let release!: () => void
+    const reached = new Promise<void>((resolve) => (called = resolve))
+    const held = new Promise<void>((resolve) => (release = resolve))
+    env.fake.extraRoutes.set('GET /api/teams/t/rides/r', async () => {
+      called()
+      await held
+      return Response.json({ slug: 'r', name: 'slow ride' })
+    })
+    const serving = await startServer(config, silentLogger)
+    const bearer = await token()
+    const rpc = (method: string, params: Record<string, unknown>, name?: string) =>
+      fetch(`http://127.0.0.1:${serving.port}${new URL(RESOURCE).pathname}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+          Authorization: `Bearer ${bearer}`,
+          'Mcp-Protocol-Version': '2026-07-28',
+          'Mcp-Method': method,
+          ...(name && { 'Mcp-Name': name }),
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: method,
+          method,
+          params: {
+            ...params,
+            _meta: {
+              'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+              'io.modelcontextprotocol/clientInfo': { name: 't', version: '1' },
+              'io.modelcontextprotocol/clientCapabilities': {},
+            },
+          },
+        }),
+      })
+    const stream = await rpc('subscriptions/listen', {
+      notifications: { toolsListChanged: true },
+    })
+    expect(stream.headers.get('content-type')).toContain('text/event-stream')
+    const drained = stream.text()
+    const call = rpc(
+      'tools/call',
+      { name: 'get_ride', arguments: { teamSlug: 't', rideSlug: 'r' } },
+      'get_ride'
+    ).then((response) => response.text())
+    await reached
+    const closed = serving.close()
+    expect(await drained).toContain('subscriptions/acknowledged')
+    release()
+    expect(await call).toContain('slow ride')
+    await closed
+  }, 15_000)
 
   it('serves through node:http and answers 401 then a tool call', async () => {
     const { config, token, env } = await setup()

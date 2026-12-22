@@ -8,6 +8,8 @@ export class FakePedalons {
   private refreshTokens = new Map<string, string>() // refresh -> scope
   private accessTokens = new Set<string>()
   revoked: string[] = []
+  /** The next renewal answers as within the grace of another one: no refresh_token. */
+  graceNextRefresh = false
   /** Seconds of access-token life handed out. */
   expiresIn = 900
   /** When set, the next API call answers it once. */
@@ -103,22 +105,26 @@ export class FakePedalons {
     if (form.get('grant_type') === 'refresh_token') {
       const scope = this.refreshTokens.get(form.get('refresh_token') ?? '')
       if (!scope) return error('invalid_grant')
+      if (this.graceNextRefresh) {
+        this.graceNextRefresh = false
+        return this.issue(scope, false)
+      }
       this.refreshTokens.delete(form.get('refresh_token')!)
       return this.issue(scope)
     }
     return error('unsupported_grant_type')
   }
 
-  private issue(scope: string): Response {
+  private issue(scope: string, rotate = true): Response {
     const access = `at-${randomUUID()}`
     const refresh = `rt-${randomUUID()}`
     this.accessTokens.add(access)
-    this.refreshTokens.set(refresh, scope)
+    if (rotate) this.refreshTokens.set(refresh, scope)
     return Response.json({
       access_token: access,
       token_type: 'Bearer',
       expires_in: this.expiresIn,
-      refresh_token: refresh,
+      ...(rotate && { refresh_token: refresh }),
       scope,
     })
   }

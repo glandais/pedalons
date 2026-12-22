@@ -1,6 +1,6 @@
 import { VERSION } from '../version.js'
 import type { Logger } from '../log.js'
-import { describeFailure, readFailure } from './errors.js'
+import { describeFailure, readFailure, UNKNOWN_WRITE } from './errors.js'
 import { applyCarry } from './carry.js'
 import { addLinks } from './links.js'
 import { shape } from './prune.js'
@@ -112,7 +112,7 @@ function withAssets(body: Record<string, unknown>): void {
   }
 }
 
-const WALL_TIME_KEYS = new Set(['dateTime', 'endDateTime', 'publishAt', 'dateTimes'])
+const WALL_TIME_KEYS = new Set(['dateTime', 'endDateTime', 'publishAt', 'dateTimes', 'time'])
 const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i
 
 /**
@@ -131,8 +131,9 @@ function refuseInstants(value: unknown, key?: string): void {
     WALL_TIME_KEYS.has(key) &&
     HAS_OFFSET.test(value)
   ) {
+    const example = key === 'time' ? '09:00:00' : '2026-12-21T09:00:00'
     throw new InvalidArgument(
-      `${key} must be a wall time in the team's zone, without Z or offset (2026-12-21T09:00:00). ` +
+      `${key} must be a wall time in the team's zone, without Z or offset (${example}). ` +
         'The read tools return UTC instants with a timezone field: convert to that zone first.'
     )
   }
@@ -203,13 +204,36 @@ async function withRenewal(
 
 const fail = (text: string): ToolResult => ({ isError: true, text })
 
-async function refused(tool: ToolDefinition, response: Response, ctx: InvokeContext) {
+/** The tools that only propose: POSTs, but nothing is written, so a retry is harmless. */
+const PROPOSALS = new Set(['generate_routes', 'retouch_route'])
+
+export function writes(tool: ToolDefinition): boolean {
+  return tool.method !== 'GET' && !PROPOSALS.has(tool.name)
+}
+
+/** The connection was never opened: nothing reached the API. */
+const NOT_SENT = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'])
+
+function neverSent(error: unknown): boolean {
+  const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code
+  return typeof code === 'string' && NOT_SENT.has(code)
+}
+
+async function refused(
+  tool: ToolDefinition,
+  response: Response,
+  ctx: InvokeContext,
+  sentWrite = false
+) {
   const failure = await readFailure(response)
   ctx.log?.info('upstream-refused', {
     tool: tool.name,
     status: failure.status,
     errorCode: failure.code,
   })
+  // Without a code, a gateway or a crash answered: the write may have been made before it.
+  if (sentWrite && !failure.code && [500, 502, 504].includes(failure.status))
+    return fail(UNKNOWN_WRITE)
   return fail(describeFailure(failure, ctx.mode))
 }
 
@@ -245,6 +269,19 @@ function writtenButLarge(length: number, shaped: unknown, ctx: InvokeContext): T
         `The change was made: the answer (${length} characters, over the ${ctx.maxResultChars} limit) is not shown. ` +
         'Do not repeat the call. Read the result with the get_ tool if you need it.',
       webUrls,
+    }),
+  }
+}
+
+/** A 2xx says the write is done, whatever became of its body. */
+function writtenButUnreadable(): ToolResult {
+  return {
+    isError: false,
+    text: JSON.stringify({
+      ok: true,
+      note:
+        'The change was made: the answer could not be read. ' +
+        'Do not repeat the call. Read the result with the get_ tool if you need it.',
     }),
   }
 }
@@ -299,19 +336,24 @@ export async function invokeTool(
       tool: tool.name,
       name: error instanceof Error ? error.name : 'unknown',
     })
-    return fail('Pedalons is unreachable, retry later.')
+    return fail(
+      writes(tool) && !neverSent(error) ? UNKNOWN_WRITE : 'Pedalons is unreachable, retry later.'
+    )
   }
   ctx.log?.debug('upstream', { tool: tool.name, status: response.status })
-  if (!response.ok) return await refused(tool, response, ctx)
+  if (!response.ok) return await refused(tool, response, ctx, writes(tool))
   if (response.status === 204) return { isError: false, text: '{"ok":true}' }
   const json = await readJson(response)
-  if (json === undefined) return fail('Pedalons answered with something that is not JSON.')
+  if (json === undefined) {
+    if (writes(tool)) return writtenButUnreadable()
+    return fail('Pedalons answered with something that is not JSON.')
+  }
   addLinks(tool, json, args, ctx.publicUrl ?? ctx.baseUrl)
   const shaped = shape(json, tool.response)
   const text = JSON.stringify(shaped)
   if (text.length > ctx.maxResultChars) {
     // A write that went through must never read as a failure: a retry would do it twice.
-    if (tool.method !== 'GET') return writtenButLarge(text.length, shaped, ctx)
+    if (writes(tool)) return writtenButLarge(text.length, shaped, ctx)
     const webUrl = (json as { webUrl?: unknown } | null)?.webUrl
     return fail(
       `The answer is ${text.length} characters, over the ${ctx.maxResultChars} limit. ` +

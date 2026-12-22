@@ -1,7 +1,7 @@
 import * as z from 'zod'
 import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/generated/tools.js'
-import { reshapeInput } from '../src/tools/schema.js'
+import { reshapeInput, strictInput } from '../src/tools/schema.js'
 
 const tool = (name: string) => TOOLS.find((t) => t.name === name)!
 const json = (name: string) =>
@@ -43,6 +43,36 @@ describe('reshapeInput', () => {
       out.parse({ a: 'x', media: { markdown: '', assets: { images: [] } }, items: [{ c: null }] })
         .items
     ).toEqual([{ c: null }])
+  })
+})
+
+describe('strictInput', () => {
+  const schema = strictInput(
+    z.object({
+      list: z
+        .array(z.object({ a: z.string().optional().describe('A') }))
+        .max(2)
+        .nullable()
+        .optional(),
+      size: z.int().default(5),
+      deep: z.object({ b: z.string() }).default({ b: 'x' }).describe('Deep'),
+      media: z.object({ markdown: z.string() }).optional(),
+    })
+  )
+
+  it('refuses unknown fields at every depth, but under media', () => {
+    expect(schema.safeParse({ nope: 1 }).success).toBe(false)
+    expect(schema.safeParse({ list: [{ nope: 1 }] }).success).toBe(false)
+    expect(schema.safeParse({ deep: { b: 'y', nope: 1 } }).success).toBe(false)
+    expect(schema.parse({ media: { markdown: 'm', assets: {} } }).media).toEqual({ markdown: 'm' })
+  })
+
+  it('keeps the checks, defaults and descriptions', () => {
+    expect(schema.safeParse({ list: [{}, {}, {}] }).success).toBe(false)
+    expect(schema.parse({}).size).toBe(5)
+    const out = z.toJSONSchema(schema, { io: 'input' }) as Record<string, any>
+    expect(out.properties.deep.description).toBe('Deep')
+    expect(JSON.stringify(out.properties.list)).toContain('"description":"A"')
   })
 })
 

@@ -7,6 +7,7 @@ import {
   invokeTool,
   InvalidArgument,
   type InvokeContext,
+  writes,
 } from '../src/tools/invoke.js'
 import { browserStub, makeEnv } from './fake/helpers.js'
 import { runLogin } from '../src/auth/login.js'
@@ -179,6 +180,21 @@ describe('invokeTool', () => {
     expect(result.text).toContain('login --scope participate')
   })
 
+  it('tells to reconnect, not to run a command, for a missing scope over HTTP', async () => {
+    env.fake.nextApi = new Response('{}', {
+      status: 403,
+      headers: { 'WWW-Authenticate': 'Bearer error="insufficient_scope", scope="participate"' },
+    })
+    const result = await invokeTool(
+      tool('get_ride'),
+      { teamSlug: 't', rideSlug: 's' },
+      { ...ctx, mode: 'http' }
+    )
+    expect(result.text).toContain('Reconnect Pedalons')
+    expect(result.text).toContain('participate')
+    expect(result.text).not.toContain('npx')
+  })
+
   it('answers an error, not a truncated JSON, over the size cap', async () => {
     env.fake.nextApi = null
     const big = { ...tool('get_ride'), path: '/api/big', pathParams: [] }
@@ -218,6 +234,119 @@ describe('invokeTool', () => {
     expect(out.ok).toBe(true)
     expect(out.note).toMatch(/Do not repeat/)
     expect(out.webUrls).toHaveLength(30)
+  })
+
+  describe('a write that may have reached the API', () => {
+    const media = { markdown: 'x' }
+    const create = () => tool('create_post')
+    const post = {
+      teamSlug: 't',
+      name: 'n',
+      media,
+      status: 'DRAFT',
+      visibility: 'TEAM',
+      dateTime: '2026-12-21T09:00:00',
+    }
+    const answering = (make: () => Response) =>
+      env.fake.extraRoutes.set('POST /api/teams/t/posts', make)
+    const throwing = (error: Error): InvokeContext => ({
+      ...ctx,
+      fetch: async () => {
+        throw error
+      },
+    })
+    const unknown = /result is unknown.*Do not repeat/s
+
+    it('says the result is unknown after a timeout or a cut connection', async () => {
+      for (const error of [
+        new DOMException('timeout', 'TimeoutError'),
+        new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } }),
+      ]) {
+        const result = await invokeTool(create(), post, throwing(error))
+        expect(result.isError).toBe(true)
+        expect(result.text).toMatch(unknown)
+        expect(result.text).not.toMatch(/retry later/i)
+      }
+    })
+
+    it('counts every tool that is not a GET as a write, but the two that only propose', () => {
+      expect(TOOLS.filter((t) => t.method !== 'GET' && !writes(t)).map((t) => t.name)).toEqual([
+        'generate_routes',
+        'retouch_route',
+      ])
+    })
+
+    it('covers a write marked idempotent, switch_ride_group', async () => {
+      const args = { teamSlug: 't', rideSlug: 'r', entitySlug: 'r', groupId: 'g' }
+      const call = (make: () => Promise<Response>) =>
+        invokeTool(tool('switch_ride_group'), args, { ...ctx, fetch: make })
+      const cut = await call(async () => {
+        throw new DOMException('timeout', 'TimeoutError')
+      })
+      expect(cut.text).toMatch(unknown)
+      expect((await call(async () => new Response('', { status: 504 }))).text).toMatch(unknown)
+      const unreadable = await call(async () => new Response('{"id":'))
+      expect(unreadable.isError).toBe(false)
+      expect(unreadable.text).toMatch(/Do not repeat/)
+    })
+
+    it('says to retry when the connection was never opened', async () => {
+      for (const code of ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN']) {
+        const error = new TypeError('fetch failed', { cause: { code } })
+        const result = await invokeTool(create(), post, throwing(error))
+        expect(result.text).toBe('Pedalons is unreachable, retry later.')
+      }
+    })
+
+    it('says the result is unknown on a 500, 502 or 504 without a code', async () => {
+      for (const status of [500, 502, 504]) {
+        answering(() => new Response('boom', { status }))
+        const result = await invokeTool(create(), post, ctx)
+        expect(result.isError).toBe(true)
+        expect(result.text).toMatch(unknown)
+      }
+      answering(() => new Response('boom', { status: 503 }))
+      expect((await invokeTool(create(), post, ctx)).text).toBe(
+        'Pedalons is unreachable, retry later.'
+      )
+      answering(() => Response.json({ code: 'INTERNAL' }, { status: 500 }))
+      expect((await invokeTool(create(), post, ctx)).text).toContain('HTTP 500 INTERNAL')
+    })
+
+    it('does not report as an error a 2xx whose body cannot be read', async () => {
+      answering(() => new Response('<html>', { status: 201 }))
+      const result = await invokeTool(create(), post, ctx)
+      expect(result.isError).toBe(false)
+      expect(JSON.parse(result.text)).toMatchObject({ ok: true })
+      expect(result.text).toMatch(/Do not repeat/)
+    })
+
+    it('keeps the retry advice for a proposal tool, which writes nothing', async () => {
+      for (const name of ['generate_routes', 'retouch_route']) {
+        const args = { teamSlug: 't', routeSlug: 'r', distanceKm: 50 }
+        const result = await invokeTool(
+          tool(name),
+          args,
+          throwing(new DOMException('timeout', 'TimeoutError'))
+        )
+        expect(result.text).toBe('Pedalons is unreachable, retry later.')
+      }
+    })
+  })
+
+  it('refuses a group time with Z or an offset', async () => {
+    const calls = env.fake.calls.length
+    for (const time of ['09:00:00Z', '09:00:00+01:00']) {
+      const result = await invokeTool(
+        tool('create_ride'),
+        { teamSlug: 't', groups: [{ name: 'A', time }] },
+        ctx
+      )
+      expect(result.isError).toBe(true)
+      expect(result.text).toContain('time must be a wall time')
+      expect(result.text).toContain('(09:00:00)')
+    }
+    expect(env.fake.calls.length).toBe(calls)
   })
 
   describe('a write that reads first', () => {

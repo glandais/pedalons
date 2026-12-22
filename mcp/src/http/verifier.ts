@@ -8,6 +8,19 @@ export class TokenRefused extends Error {}
 /** The authorization server could not be asked: the token is not judged, the answer is 503. */
 export class VerifierUnavailable extends Error {}
 
+/** The jose errors that judge the token itself: only these answer 401. */
+const TOKEN_ERRORS = [
+  errors.JWTInvalid,
+  errors.JWTClaimValidationFailed,
+  errors.JWSInvalid,
+  errors.JWSSignatureVerificationFailed,
+  errors.JOSEAlgNotAllowed,
+  errors.JOSENotSupported,
+  errors.JWKSNoMatchingKey,
+  // No kid while the set holds several keys.
+  errors.JWKSMultipleMatchingKeys,
+]
+
 export interface VerifierOptions {
   issuer: string
   resource: string
@@ -74,12 +87,10 @@ export class TokenVerifier {
       }))
     } catch (error) {
       if (error instanceof errors.JWTExpired) throw new TokenRefused('The access token expired')
-      if (
-        error instanceof errors.JWKSTimeout ||
-        (error instanceof errors.JOSEError && error.code === 'ERR_JOSE_GENERIC')
-      )
-        throw new VerifierUnavailable('Cannot read the signing keys')
-      throw new TokenRefused('The access token is not valid for this server')
+      if (TOKEN_ERRORS.some((type) => error instanceof type))
+        throw new TokenRefused('The access token is not valid for this server')
+      // Anything else (network, unreadable key set) says nothing about the token.
+      throw new VerifierUnavailable('Cannot read the signing keys')
     }
     if (typeof payload.client_id !== 'string' || typeof payload.scope !== 'string')
       throw new TokenRefused('The access token is not valid for this server')

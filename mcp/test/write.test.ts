@@ -279,7 +279,8 @@ describe('the write tools', () => {
         ...base,
         ...extra,
         media: read.media,
-        expectedVersion: read.version,
+        // A post has no version to check.
+        ...(kind !== 'post' && { expectedVersion: read.version }),
       })
       expect(result.isError).toBeFalsy()
       // What the model could not see is what the API sent, to the byte.
@@ -437,6 +438,23 @@ describe('the write tools', () => {
       markdown: 'x',
       assets: { images: [], attachments: [] },
     })
+    await client.close()
+  })
+
+  it.each([
+    ['maxParticipant', { groups: [{ name: 'A', maxParticipant: 8 }] }],
+    ['startPlace', { startPlace: 'p1', groups: [{ name: 'A' }] }],
+  ])('refuses the unknown field %s and calls nothing', async (field, extra) => {
+    const { env, connect } = await setup()
+    const client = await connect('openid profile read participate content')
+    const before = env.fake.calls.length
+    const result = await client.callTool({
+      name: 'create_ride',
+      arguments: { teamSlug: 't', ...base, media: { markdown: 'x' }, ...extra },
+    })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain(field)
+    expect(env.fake.calls.slice(before).filter((c) => c.path.startsWith('/api/teams'))).toEqual([])
     await client.close()
   })
 
