@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **110 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **109 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-65 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+64 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
@@ -99,7 +99,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
-- [ ] **P3** [`API-319`](ledger/API/API-319.md) Retouche « au plus près de l'arrivée » : mesurer le seuil de part gardée, remède côté moteur (S) · *decision*
 - [ ] **P3** [`API-316`](ledger/API/API-316.md) Retirer la surcharge jackson3.version quand le BOM Quarkus la dépasse (XS) · *externe*
 - [ ] **P3** [`API-315`](ledger/API/API-315.md) Planificateur météo : la passe échoue quand des milliers de sorties sont à venir (S)
 - [ ] **P3** [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage (XS) · *recette*
@@ -365,7 +364,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### Attend une décision (`decision`)
 
-- **P3** [`API-319`](ledger/API/API-319.md) Retouche « au plus près de l'arrivée » : mesurer le seuil de part gardée, remède côté moteur
 - **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
 - **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory)
@@ -536,6 +534,7 @@ identifiant.
 - [`WEB-10`](ledger/WEB/WEB-10.md) Minimum de 44 px sur les boutons web
 - [`WEB-9`](ledger/WEB/WEB-9.md) Gabarits tactiles portés au web
 - [`WEB-8`](ledger/WEB/WEB-8.md) Scroll infini côté web
+- [`API-319`](ledger/API/API-319.md) Retouche « au plus près de l'arrivée » : mesurer le seuil de part gardée, remède côté moteur
 - [`API-310`](ledger/API/API-310.md) Modifier en JSON la trace d'un parcours existant (le MCP ne sait que créer)
 - [`API-298`](ledger/API/API-298.md) Générateur : une part de chemins « Comme d'habitude » propre à chaque équipe (R4 du lot 5)
 - [`API-297`](ledger/API/API-297.md) Générateur : les lieux de l'équipe comme attracteurs
