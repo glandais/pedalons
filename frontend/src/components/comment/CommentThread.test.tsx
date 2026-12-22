@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { onlineManager, QueryClientProvider } from '@tanstack/react-query'
-import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 
 const show = vi.hoisted(() => vi.fn())
 vi.mock('@mantine/notifications', () => ({ notifications: { show } }))
@@ -249,6 +249,25 @@ describe('a comment just sent in a thread of more than 20 (WEB-389)', () => {
     click('Réessayer')
     await waitFor(() => expect(screen.queryByText('Nouveau')).toBeNull())
     expect(shown()).toHaveLength(20)
+  })
+
+  it('stays when the first read, begun before it was sent, ends after', async () => {
+    server = []
+    const adapter = AXIOS_INSTANCE.defaults.adapter as AxiosAdapter
+    let endFirstRead!: () => void
+    AXIOS_INSTANCE.defaults.adapter = async (config) => {
+      const answer = await adapter(config)
+      if (config.method === 'get' && !endFirstRead) {
+        await new Promise<void>((resolve) => (endFirstRead = resolve))
+      }
+      return answer
+    }
+    renderThread()
+    await waitFor(() => expect(endFirstRead).toBeDefined())
+    await send('Nouveau')
+    await act(async () => endFirstRead())
+    expect(await screen.findByRole('heading', { name: 'Commentaires (1)' })).toBeTruthy()
+    expect(shown()).toEqual(['Nouveau'])
   })
 
   it('does not follow to another ride', async () => {

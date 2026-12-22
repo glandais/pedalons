@@ -166,14 +166,14 @@ export function useCommentReplies(
   })
 }
 
-/**
- * `onCreated` gets the saved comment before the thread is read again: that read only covers the
- * pages already loaded, and the new comment is on the last one (docs/LEDGER_*.md WEB-389).
- */
 export function useCreateComment(
   teamSlug: string | undefined,
   entityType: EntityType,
   entitySlug: string | undefined,
+  /**
+   * Gets the saved comment before the thread is read again: that read only covers the pages already
+   * loaded, and the new comment is on the last one (docs/LEDGER_*.md WEB-389).
+   */
   onCreated?: (comment: CommentDto, request: CommentRequest) => void
 ) {
   const queryClient = useQueryClient()
@@ -194,9 +194,13 @@ export function useCreateComment(
           return await createTripStageComment(teamSlug, entitySlug, data)
       }
     },
-    onSuccess: (comment, request) => {
+    onSuccess: async (comment, request) => {
       onCreated?.(comment, request)
-      queryClient.invalidateQueries({ queryKey: getQueryKey(teamSlug!, entityType, entitySlug!) })
+      const queryKey = getQueryKey(teamSlug!, entityType, entitySlug!)
+      // The form is open during the first read, which invalidating would join rather than restart: its
+      // answer may date from before this comment, and drop it (docs/LEDGER_*.md WEB-389).
+      await queryClient.cancelQueries({ queryKey })
+      void queryClient.invalidateQueries({ queryKey })
       notifications.show({ message: i18next.t('comments.notifications.created'), color: 'green' })
     },
   })
