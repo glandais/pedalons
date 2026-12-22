@@ -87,9 +87,10 @@ app/src/main/kotlin/fr/pedalons/karoo/
   `BrowseState` transition returning `BrowseStep(state, outcome)` -> the VM assigns the state on the
   main thread, then runs the outcome (`StartSync`, `Finish`). `MainViewModel` owns the startup,
   Retry and Refresh — one path, `runSession` (API-188): the Hammerhead check until it has been read,
-  then the load, which ends on Home — and the syncs. Whatever the step, a 401 or a refresh refused with
-  a 4xx clears the tokens; anything else is a `LoadError` (`NETWORK` when nothing came back, `SERVER`
-  for a 5xx or an unreadable body) shown by the error screen in words, never the raw answer. An
+  then the load, which ends on Home — and the syncs. Whatever the step, a 401 on a request or a refresh
+  answered 400 `TOKEN_INVALID` / `SESSION_EXPIRED` clears the tokens; anything else (a 429 or a 401 on
+  the refresh included, API-332) is a `LoadError` (`NETWORK` when nothing came back, `SERVER` for any
+  other answer or an unreadable body) shown by the error screen in words, never the raw answer. An
   account that could not be read is an error, not a linked account; `MainActivity` only forwards keys, activity results and collects `effects`.
 - `NavState` is a stack-based state machine driven by the Karoo keys (`KarooKey` -> `onKey`). Keys act
   on the screen `MainUiState.screen()` shows, as its touch buttons do (API-187): only the content
@@ -138,7 +139,7 @@ app/src/main/kotlin/fr/pedalons/karoo/
 
 **Token Storage:**
 - DataStore preferences for access/refresh tokens
-- `Session` refreshes an expired token behind a Mutex (single flight), using `AuthManager`'s `isUsable` rule (5-minute buffer); `freshToken()` tells a refusal (4xx, no refresh token: sign out) from a refresh that could not be had (no network, 5xx: the tokens stay)
+- `Session` refreshes an expired token behind a Mutex (single flight), using `AuthManager`'s `isUsable` rule (5-minute buffer); `freshToken()` tells a refusal (400 `TOKEN_INVALID` / `SESSION_EXPIRED`, no refresh token: sign out) from a refresh that could not be had (anything else, a 429 or no network included: the tokens stay)
 
 ## Critical Constraints
 

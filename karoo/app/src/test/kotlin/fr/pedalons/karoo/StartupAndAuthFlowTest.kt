@@ -390,7 +390,7 @@ class StartupAndAuthFlowTest : AppTestBase() {
 
     @Test
     fun refreshFailing_signsOut() {
-        backend.refresh = { Reply(400, """{"code":"INVALID_GRANT"}""") }
+        backend.refresh = { Reply(400, """{"code":"TOKEN_INVALID"}""") }
         signIn(expiresIn = -10)
         launch()
 
@@ -411,6 +411,17 @@ class StartupAndAuthFlowTest : AppTestBase() {
         launch()
         waitForText(NO_NETWORK)
         assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
+    }
+
+    @Test
+    fun refreshRateLimited_keepsTheTokens_andShowsTheServerError() {
+        // API-332: the reverse proxy's rate limit is not a refused session.
+        backend.refresh = { Reply(429, "Too Many Requests") }
+        signIn(expiresIn = -10)
+        launch()
+        waitForText(SERVER_DOWN)
+        assertEquals("stored-refresh", runBlocking { auth.getRefreshToken() })
+        assertTrue(backend.requests.none { it.path == "/api/device/routes" })
     }
 
     @Test

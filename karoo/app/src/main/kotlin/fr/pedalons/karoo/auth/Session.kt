@@ -20,10 +20,11 @@ internal class Session(private val tokens: TokenStore, private val api: Pedalons
     /**
      * A usable access token, refreshing the stored one when it is expired, or why there is none:
      * [FreshToken.Refused] when the session is over (no refresh token, an access token missing
-     * while its expiry is still in the future, or the server answering the refresh with a 4xx),
-     * [FreshToken.Failed] when the refresh could not be had (no network, a 5xx): the tokens may
-     * still be good, so a caller must not sign out on it (docs/LEDGER_*.md API-188). A cancellation
-     * is never swallowed.
+     * while its expiry is still in the future, or the server answering the refresh with a 400
+     * `TOKEN_INVALID` or `SESSION_EXPIRED`), [FreshToken.Failed] for anything else (no network, a
+     * 5xx, a 408, a 429, a 403, a 400 with another or no code): the tokens may still be good, so a
+     * caller must not sign out on it (docs/LEDGER_*.md API-188, API-332; the Garmin app's rule,
+     * API-320). A cancellation is never swallowed.
      */
     suspend fun freshToken(): FreshToken {
         tokens.validAccessToken()?.let {
@@ -45,12 +46,19 @@ internal class Session(private val tokens: TokenStore, private val api: Pedalons
                     onFailure = {
                         when {
                             it is CancellationException -> throw it
-                            it is ApiException && it.status in 400..499 -> FreshToken.Refused
+                            it is ApiException &&
+                                it.status == 400 &&
+                                it.code in SESSION_OVER_CODES -> FreshToken.Refused
                             else -> FreshToken.Failed(it)
                         }
                     },
                 )
         }
+    }
+
+    private companion object {
+        /** The only answers by which the server refuses a refresh token for good (400). */
+        val SESSION_OVER_CODES = setOf("TOKEN_INVALID", "SESSION_EXPIRED")
     }
 }
 

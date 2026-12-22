@@ -260,7 +260,7 @@ class GpsConnectActivityTest : AppTestBase() {
 
     @Test
     fun refreshFailing_justKeepsWaiting() {
-        backend.refresh = { Reply(400, """{"code":"INVALID_GRANT"}""") }
+        backend.refresh = { Reply(400, """{"code":"TOKEN_INVALID"}""") }
         signIn(expiresIn = -10)
         start()
         compose.waitUntil(10_000) { backend.requests.any { it.isRefresh } }

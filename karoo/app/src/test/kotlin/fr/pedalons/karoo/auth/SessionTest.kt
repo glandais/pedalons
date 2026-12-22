@@ -60,18 +60,39 @@ class SessionTest {
 
     @Test
     fun aRefusedRefresh_isRefused_andLeavesTheStoreAlone() = runBlocking {
-        val engine = engine(HttpStatusCode.BadRequest, """{"code":"INVALID_GRANT"}""")
-        val store = FakeTokenStore(expired = true)
-        assertEquals(FreshToken.Refused, session(store, engine).freshToken())
-        assertEquals(1, engine.requestHistory.size)
-        assertEquals(0, store.saves)
-        assertEquals("stored-refresh", store.refresh)
-        assertEquals("stored-access", store.access)
+        for (code in listOf("TOKEN_INVALID", "SESSION_EXPIRED")) {
+            val engine =
+                engine(HttpStatusCode.BadRequest, """{"code":"$code","errorDetails":null}""")
+            val store = FakeTokenStore(expired = true)
+            assertEquals(code, FreshToken.Refused, session(store, engine).freshToken())
+            assertEquals(1, engine.requestHistory.size)
+            assertEquals(0, store.saves)
+            assertEquals("stored-refresh", store.refresh)
+            assertEquals("stored-access", store.access)
+        }
+    }
+
+    @Test
+    fun anyOtherRefreshFailure_keepsTheSession() = runBlocking {
+        // API-332: the rate limit and the like must not cost a pairing.
+        val invalid = """{"code":"TOKEN_INVALID"}"""
+        val answers =
+            listOf(401, 403, 404, 408, 429, 500, 503).map { it to invalid } +
+                listOf("""{"code":"BAD_REQUEST"}""", "{}", "<html>", "").map { 400 to it }
+        for ((status, body) in answers) {
+            val store = FakeTokenStore(expired = true)
+            val engine = engine(HttpStatusCode.fromValue(status), body)
+            val fresh = session(store, engine).freshToken()
+            assertTrue("$status $body: $fresh", fresh is FreshToken.Failed)
+            assertEquals(0, store.saves)
+            assertEquals("stored-refresh", store.refresh)
+            assertEquals("stored-access", store.access)
+        }
     }
 
     @Test
     fun aRefreshThatCouldNotBeHad_isAFailure_notARefusal() = runBlocking {
-        // API-188: a 5xx or no network leaves the tokens good; only a 4xx ends the session.
+        // API-188: a 5xx or no network leaves the tokens good.
         val store = FakeTokenStore(expired = true)
         val server = session(store, engine(HttpStatusCode.BadGateway, "<html>")).freshToken()
         assertTrue("$server", server is FreshToken.Failed)

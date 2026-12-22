@@ -120,8 +120,21 @@ class PedalonsRepositoryTest {
 
     @Test
     fun loadRoutes_aRefusedRefresh_isUnauthorized() = runBlocking {
-        val rig = rig(FakeTokenStore(expired = true)) { answer("{}", HttpStatusCode.BadRequest) }
+        val rig =
+            rig(FakeTokenStore(expired = true)) {
+                answer("""{"code":"TOKEN_INVALID"}""", HttpStatusCode.BadRequest)
+            }
         assertEquals(RoutesResult.Unauthorized, rig.repo.loadRoutes())
+        assertEquals(1, rig.engine.requestHistory.size)
+    }
+
+    @Test
+    fun loadRoutes_aRateLimitedRefresh_isAFailure() = runBlocking {
+        val rig =
+            rig(FakeTokenStore(expired = true)) {
+                answer("Too Many Requests", HttpStatusCode.TooManyRequests)
+            }
+        assertEquals(RoutesResult.Failed(LoadError.SERVER), rig.repo.loadRoutes())
         assertEquals(1, rig.engine.requestHistory.size)
     }
 
@@ -213,7 +226,10 @@ class PedalonsRepositoryTest {
 
     @Test
     fun sync_aRefusedRefresh_isUnauthorized_withoutASync() = runBlocking {
-        val rig = rig(FakeTokenStore(expired = true)) { answer("{}", HttpStatusCode.BadRequest) }
+        val rig =
+            rig(FakeTokenStore(expired = true)) {
+                answer("""{"code":"TOKEN_INVALID"}""", HttpStatusCode.BadRequest)
+            }
         assertEquals(SyncResult.Unauthorized, rig.repo.syncRoute("t", "r"))
         assertEquals(1, rig.engine.requestHistory.size)
     }

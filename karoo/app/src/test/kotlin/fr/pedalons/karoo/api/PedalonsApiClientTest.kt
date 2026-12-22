@@ -237,7 +237,11 @@ class PedalonsApiClientTest {
             // No special mapping here, not even for 401 or TOKEN_EXPIRED.
             assertTrue("$status", error is ApiException)
             assertEquals("""{"code":"TOKEN_EXPIRED","message":"m"}""", error.message)
+            // The code is what Session reads to tell a refusal from a failure (API-332).
+            assertEquals("TOKEN_EXPIRED", (error as ApiException).code)
         }
+        val h = harness { json("<html>", HttpStatusCode.BadRequest) }
+        assertNull((h.client.refreshToken("r").failure() as ApiException).code)
     }
 
     // === getUserStatus ===

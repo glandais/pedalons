@@ -141,7 +141,8 @@ private constructor(
         if (response.status.isSuccess()) {
             response.body<TokenResponse>()
         } else {
-            throw ApiException(response.bodyAsText(), response.status.value)
+            val body = response.bodyAsText()
+            throw ApiException(body, response.status.value, errorCode(body))
         }
     }
 
