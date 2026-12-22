@@ -73,6 +73,14 @@ public class UserExport {
   @Column(name = "email_sent_at")
   private @Nullable Instant emailSentAt;
 
+  /** Sends of that email started so far, the first one included (docs/LEDGER_*.md API-330). */
+  @Column(name = "email_attempts", nullable = false)
+  private int emailAttempts;
+
+  /** When a failed send may be retried; null with a failure recorded means now. */
+  @Column(name = "email_next_attempt_at")
+  private @Nullable Instant emailNextAttemptAt;
+
   @Column(name = "storage_key", length = 300)
   private @Nullable String storageKey;
 

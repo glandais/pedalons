@@ -473,7 +473,7 @@ public class NotificationDispatchService {
   }
 
   /** Exponential from {@code baseSeconds}, doubling per attempt already made, capped. */
-  static Duration backoff(int baseSeconds, int attempts) {
+  public static Duration backoff(int baseSeconds, int attempts) {
     Duration delay =
         Duration.ofSeconds(baseSeconds).multipliedBy(1L << Math.clamp(attempts - 1, 0, 20));
     return delay.compareTo(MAX_BACKOFF) > 0 ? MAX_BACKOFF : delay;

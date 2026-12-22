@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1107 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
+Index des **1110 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -640,6 +640,12 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-330`](ledger/API/API-330.md) Le mail « export prêt » refusé par le relais est renvoyé toutes les 30 s sans fin, et l'archive n'expire pas — 2026-12-22
+- [x] [`API-329`](ledger/API/API-329.md) Deux inscriptions simultanées au même voyage : la seconde répond 500 au lieu de 409 — 2026-12-22
+- [x] [`API-328`](ledger/API/API-328.md) Créer un domaine ne normalise ni ne vérifie son nom d'hôte — 2026-12-22
+- [x] [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert — en partie, le reste est ouvert
+- [x] [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé — en partie, le reste est ouvert
+- [x] [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois — en partie, le reste est ouvert
 - [x] [`API-318`](ledger/API/API-318.md) Deux admins qui partent en même temps peuvent laisser une équipe sans admin — 2026-12-21
 - [x] [`API-317`](ledger/API/API-317.md) Recaler une trace sur le graphe du moteur : POST /v1/router/match et POST /api/router/match — 2026-12-21
 - [x] [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures — 2026-12-22
@@ -1011,6 +1017,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## ISSUE — « Signaler un problème » et remontée des erreurs vers GitHub
 
+- [x] [`ISSUE-13`](ledger/ISSUE/ISSUE-13.md) Une panne de GitHub ou un jeton expiré ne fait plus abandonner signalements et plantages — en partie, le reste est ouvert
 - [x] [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session — 2026-12-21
 - [x] [`ISSUE-9`](ledger/ISSUE/ISSUE-9.md) Le worker n'écrase plus les compteurs qu'un `reportError` concurrent vient d'écrire — 2026-10-11
 - [x] [`ISSUE-8`](ledger/ISSUE/ISSUE-8.md) `FeedbackGithubWorker` réserve la ligne avant d'appeler GitHub — 2026-10-11
