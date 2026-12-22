@@ -380,7 +380,7 @@ l'opacité de tous les tracés vaut 1 : un tracé translucide prend la couleur d
 | `trackSelected` | 8 | 2 | parmi plusieurs tracés seulement |
 | `trackMuted` | 4 | 1,5 | tiretés `[2 ; 1,5]` (multiples de la largeur) |
 | `trackMass` | 1 à 4 selon le zoom (6 → 1, 10 → 2,5, 14 → 4) | 1 | carte de tous les parcours |
-| `trackHeat` | du premier au dernier palier de la rampe : zoom 6, 1 → 2,5 ; zoom 10, 2 → 4,5 ; zoom 14, 3,5 → 7 | 1 | carte de chaleur d'une équipe, web seulement |
+| `trackHeat` | du premier au dernier palier de la rampe : zoom 6, 1 → 2,5 ; zoom 10, 2 → 4,5 ; zoom 14, 3,5 → 7 | 1 | carte de chaleur d'une équipe |
 | `trackGhost` | 3 | 1 | tiretés `[2 ; 2]` : ligne fantôme d'un glissement |
 | `trackChanged` | 8 | 2,5 | portion modifiée d'une retouche |
 | `trackMini` | 3 | 1 | mini-carte du planificateur |
@@ -411,11 +411,11 @@ Clair : `#3b5bdb`, `#f76707`, `#087f5b`, `#e64980`, `#212529`, `#1098ad`, `#c92a
 tour sur deux en tiretés** (8 à 14 tiretés, 15 à 21 pleins ; le trait de `trackMuted`, à la largeur du rôle), sur la carte comme sur la barre ou la pastille
 de la fiche. Le 8e parcours d'une carte en mode « Météo » ou « Difficulté » reste plein : la couleur y dit le mode.
 
-**Carte de chaleur d'une équipe** (`heat`, web seulement, `API-216`) : la couleur **et la largeur** disent
+**Carte de chaleur d'une équipe** (`heat`, `API-216`) : la couleur **et la largeur** disent
 combien de sorties et voyages ont roulé le parcours, à l'opacité 1, les plus roulés au-dessus. Paliers fixes, pour
 garder le même sens quels que soient l'équipe et les filtres : 1, 2, 5, 10, 20 et plus — en clair `#f76707`,
 `#e03131`, `#a61e4d`, `#862e9c`, `#3b0a57` ; en sombre `#9775fa`, `#f06595`, `#ff922b`, `#ffe066`, `#ffffff`. Plus c'est
-roulé, plus ça tranche avec le fond. Le survol y prend `cursor` : le rose de `trackHover` se confondrait avec
+roulé, plus ça tranche avec le fond. Au web, le survol y prend `cursor` : le rose de `trackHover` se confondrait avec
 la rampe.
 
 **Pente (tracé et profil)** : **tout le tracé** se colore, montées, plats et descentes, de sa pente

@@ -32,6 +32,7 @@ class MapPalette {
     required this.multiTrack,
     required this.slopeNeutral,
     required this.slopeStops,
+    required this.heatStops,
     required Map<TrackSurface, Color> surfaces,
     required Map<RelativeWind, Color> winds,
   }) : _surfaces = surfaces,
@@ -69,6 +70,13 @@ class MapPalette {
       (8.0, Color(0xFFC92A2A)),
       (12.0, Color(0xFFA61E4D)),
       (18.0, Color(0xFF5F3DC4)),
+    ],
+    heatStops: <(int, Color)>[
+      (1, Color(0xFFF76707)),
+      (2, Color(0xFFE03131)),
+      (5, Color(0xFFA61E4D)),
+      (10, Color(0xFF862E9C)),
+      (20, Color(0xFF3B0A57)),
     ],
     surfaces: <TrackSurface, Color>{
       TrackSurface.paved: Color(0xFF212529),
@@ -119,6 +127,13 @@ class MapPalette {
       (12.0, Color(0xFFFA5252)),
       (18.0, Color(0xFFCC5DE8)),
     ],
+    heatStops: <(int, Color)>[
+      (1, Color(0xFF9775FA)),
+      (2, Color(0xFFF06595)),
+      (5, Color(0xFFFF922B)),
+      (10, Color(0xFFFFE066)),
+      (20, Color(0xFFFFFFFF)),
+    ],
     surfaces: <TrackSurface, Color>{
       TrackSurface.paved: Color(0xFFE9ECEF),
       TrackSurface.pavedRough: Color(0xFF5C7CFA),
@@ -159,6 +174,9 @@ class MapPalette {
 
   /// Les paliers de pente, du plus bas au plus haut (en %).
   final List<(double grade, Color color)> slopeStops;
+
+  /// La chaleur : la couleur d’un parcours roulé tant de fois, le dernier palier au-delà.
+  final List<(int rides, Color color)> heatStops;
   final Map<TrackSurface, Color> _surfaces;
   final Map<RelativeWind, Color> _winds;
 
@@ -217,4 +235,13 @@ abstract final class MapStroke {
     (14.0, 4.0),
   ];
   static const double massCasing = 1.0;
+
+  /// Zoom → largeur au premier et au dernier palier de `heatStops`.
+  static const List<(double zoom, double min, double max)> heatStops =
+      <(double, double, double)>[
+        (6.0, 1.0, 2.5),
+        (10.0, 2.0, 4.5),
+        (14.0, 3.5, 7.0),
+      ];
+  static const double heatCasing = 1.0;
 }

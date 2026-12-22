@@ -19,6 +19,33 @@ void main() {
     expect(toneOfBrightness(Brightness.light), MapTone.light);
   });
 
+  group('chaleur (docs/LEDGER_*.md API-216)', () {
+    test('les paliers fixes du contrat, les mêmes dans les deux tons', () {
+      for (final MapPalette p in <MapPalette>[light, dark]) {
+        expect(
+          <int>[for (final (int rides, _) in p.heatStops) rides],
+          <int>[1, 2, 5, 10, 20],
+        );
+        expect(
+          <double>{for (final (_, Color color) in p.heatStops) color.a},
+          <double>{1},
+        );
+      }
+      expect(light.heatStops.first.$2, const Color(0xFFF76707));
+      expect(dark.heatStops.last.$2, const Color(0xFFFFFFFF));
+    });
+
+    test('le trait s’élargit avec le zoom et avec le nombre de sorties', () {
+      double zoom = -1;
+      for (final (double z, double min, double max) in MapStroke.heatStops) {
+        expect(z, greaterThan(zoom));
+        expect(max, greaterThan(min));
+        zoom = z;
+      }
+      expect(MapStroke.heatCasing, greaterThan(0));
+    });
+  });
+
   group('slopeColor', () {
     test('le neutre pour une pente inconnue seulement', () {
       expect(light.slopeColor(null), light.slopeNeutral);
