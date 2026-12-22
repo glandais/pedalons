@@ -2,12 +2,14 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1120 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
+Index des **1131 entrées livrées**, et des 52 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-302`](ledger/MOB/MOB-302.md) App : dans un fil de plus d'une page, le commentaire envoyé n'apparaît pas — 2026-12-22
+- [x] [`MOB-301`](ledger/MOB/MOB-301.md) App : une saisie en cours est encore perdue quand on va vers une équipe depuis une page posée sur l'éditeur — 2026-12-22
 - [x] [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive — en partie, le reste est ouvert
 - [x] [`MOB-295`](ledger/MOB/MOB-295.md) iPhone : si iOS arrête la page du planificateur, l'écran reste vide, sans « Réessayer » — 2026-12-22
 - [x] [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander — en partie, le reste est ouvert
@@ -286,6 +288,14 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-402`](ledger/WEB/WEB-402.md) Planificateur : les points d'un fichier « ajouté » se placent à l'aller si le fichier revient par la même route — 2026-12-22
+- [x] [`WEB-401`](ledger/WEB/WEB-401.md) Planificateur : après un prolongement, supprimer un détour peut faire passer un point sur le retour — 2026-12-22
+- [x] [`WEB-400`](ledger/WEB/WEB-400.md) Éditeur de parcours : une seconde proposition choisie pendant l'import de la première est ignorée — 2026-12-22
+- [x] [`WEB-399`](ledger/WEB/WEB-399.md) Profil : après l'abandon du mail d'export, le texte parle encore du « lien envoyé par e-mail » — 2026-12-22
+- [x] [`WEB-398`](ledger/WEB/WEB-398.md) Un aperçu GPX introuvable répond 200 au lieu de 404 — 2026-12-22
+- [x] [`WEB-397`](ledger/WEB/WEB-397.md) Éditeur GPX : si le réseau tombe au chargement, il s'ouvre sans l'état du planificateur et sans le dire — 2026-12-22
+- [x] [`WEB-396`](ledger/WEB/WEB-396.md) Hors ligne, « Afficher plus » sous un fil de commentaires ne montre rien jusqu'au retour du réseau — 2026-12-22
+- [x] [`WEB-395`](ledger/WEB/WEB-395.md) Hors ligne en cours de visite, des listes affichent leur état vide au lieu de dire la panne — 2026-12-22
 - [x] [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » — 2026-12-22
 - [x] [`WEB-390`](ledger/WEB/WEB-390.md) Un fil de commentaires qui n'a pas pu se charger s'affiche « Aucun commentaire » — 2026-12-22
 - [x] [`WEB-389`](ledger/WEB/WEB-389.md) Dans un fil de plus de 20 commentaires, celui qu'on vient d'envoyer n'apparaît pas — 2026-12-22
@@ -655,6 +665,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-332`](ledger/API/API-332.md) Karoo : un 429 ou un 408 pendant le rafraîchissement du jeton déconnecte l'appareil — 2026-12-22
 - [x] [`API-330`](ledger/API/API-330.md) Le mail « export prêt » refusé par le relais est renvoyé toutes les 30 s sans fin, et l'archive n'expire pas — 2026-12-22
 - [x] [`API-329`](ledger/API/API-329.md) Deux inscriptions simultanées au même voyage : la seconde répond 500 au lieu de 409 — 2026-12-22
 - [x] [`API-328`](ledger/API/API-328.md) Créer un domaine ne normalise ni ne vérifie son nom d'hôte — 2026-12-22
