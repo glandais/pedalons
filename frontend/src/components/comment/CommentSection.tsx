@@ -48,13 +48,11 @@ export function CommentSection({
   const createMutation = useCreateComment(teamSlug, entityType, entitySlug)
   const deleteMutation = useDeleteComment(teamSlug, entityType, entitySlug)
 
-  const handleSubmit = (content: string, parentId?: string) => {
-    createMutation.mutate(
-      { content, parentId: parentId || undefined },
-      {
-        onSuccess: () => setReplyingTo(null),
-      }
-    )
+  /** Rejects when the comment is not saved: the form that sent it keeps its text and says why. */
+  const handleSubmit = async (content: string, parentId?: string) => {
+    await createMutation.mutateAsync({ content, parentId })
+    // Only the reply just sent closes: another one may be half written (docs/LEDGER_*.md WEB-384).
+    if (parentId) setReplyingTo((current) => (current === parentId ? null : current))
   }
 
   const canDeleteComment = (comment: CommentDto) => {
