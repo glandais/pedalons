@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **146 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **145 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -120,7 +120,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
-- [ ] **P2** [`API-324`](ledger/API/API-324.md) Karoo : « Parcours » ne montre que deux équipes quand on est membre de trois ou plus (S)
 - [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S)
 - [ ] **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé (XS)
 - [ ] **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois (S)

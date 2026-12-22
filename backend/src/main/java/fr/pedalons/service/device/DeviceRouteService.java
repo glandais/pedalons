@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.geolatte.geom.G2D;
 import org.geolatte.geom.Point;
 import org.jspecify.annotations.Nullable;
@@ -91,8 +92,31 @@ public class DeviceRouteService {
   @Inject GpxProcessingService gpxProcessingService;
   @Inject GpsRouteSyncService gpsRouteSyncService;
 
-  /** Internal record for sorting routes by distance while keeping DTO separate. */
-  private record RouteWithDistance(DeviceRouteDto dto, @Nullable Double distanceFromUser) {}
+  /**
+   * Internal record for sorting routes while keeping DTO separate.
+   *
+   * @param teamRank the route's place among its team's, 0 for the latest
+   */
+  private record RankedRoute(
+      DeviceRouteDto dto,
+      @Nullable Double distanceFromUser,
+      int teamRank,
+      Instant dateTime,
+      Long routeId) {}
+
+  /**
+   * Nearest first. Without a position every distance is equal, and the teams take turns: the latest
+   * route of each, then the second of each… so that the cap on the merged list never leaves a team
+   * out (docs/LEDGER_*.md API-324). Sorting by date alone would, as soon as two teams are more
+   * active than the third. Date and id settle the rest, as in the query, so that the order does not
+   * depend on the memberships'.
+   */
+  private static final Comparator<RankedRoute> ROUTE_ORDER =
+      Comparator.<RankedRoute>comparingDouble(
+              r -> r.distanceFromUser() != null ? r.distanceFromUser() : Double.MAX_VALUE)
+          .thenComparingInt(RankedRoute::teamRank)
+          .thenComparing(RankedRoute::dateTime, Comparator.reverseOrder())
+          .thenComparing(RankedRoute::routeId, Comparator.reverseOrder());
 
   /**
    * Get rides and routes for the authenticated user. Rides contain route entries from upcoming rides
@@ -128,7 +152,7 @@ public class DeviceRouteService {
     Instant to = now.plus(7, ChronoUnit.DAYS);
 
     List<DeviceRideDto> allRides = new ArrayList<>();
-    List<RouteWithDistance> allRoutes = new ArrayList<>();
+    List<RankedRoute> allRoutes = new ArrayList<>();
 
     for (UserTeam membership : memberships) {
       Team team = membership.getTeam();
@@ -140,7 +164,7 @@ public class DeviceRouteService {
       allRides.addAll(teamRides);
 
       // Routes: latest per team (independent of rides)
-      List<RouteWithDistance> teamRoutes = getLatestRoutes(teamIds, userId, lat, lon);
+      List<RankedRoute> teamRoutes = getLatestRoutes(teamIds, userId, lat, lon);
       allRoutes.addAll(teamRoutes);
     }
 
@@ -151,13 +175,10 @@ public class DeviceRouteService {
                 ? Math.abs(r.startDateTime().toEpochMilli() - now.toEpochMilli())
                 : Long.MAX_VALUE));
 
-    // Sort routes by distance from user
-    allRoutes.sort(
-        Comparator.comparingDouble(
-            r -> r.distanceFromUser() != null ? r.distanceFromUser() : Double.MAX_VALUE));
+    allRoutes.sort(ROUTE_ORDER);
 
     List<DeviceRouteDto> routes =
-        allRoutes.stream().map(RouteWithDistance::dto).collect(Collectors.toList());
+        allRoutes.stream().map(RankedRoute::dto).collect(Collectors.toList());
 
     List<DeviceRideDto> boundedRides =
         allRides.size() > MAX_RIDES_IN_RESPONSE
@@ -398,7 +419,7 @@ public class DeviceRouteService {
         .build();
   }
 
-  private List<RouteWithDistance> getLatestRoutes(
+  private List<RankedRoute> getLatestRoutes(
       Set<Long> teamIds, Long userId, @Nullable Double lat, @Nullable Double lon) {
 
     RouteQuery query =
@@ -417,14 +438,15 @@ public class DeviceRouteService {
     // size(LATEST_ROUTES_PER_TEAM) and return every published route on the team.
     List<Route> routes = routeRepository.find(query).items();
 
-    return routes.stream()
-        .filter(r -> r.getStatus() == Status.PUBLISHED)
-        .map(route -> toRouteWithDistance(route, lat, lon))
+    List<Route> published = routes.stream().filter(r -> r.getStatus() == Status.PUBLISHED).toList();
+    // The query returns the latest first: the index is the route's rank in its team.
+    return IntStream.range(0, published.size())
+        .mapToObj(rank -> toRankedRoute(published.get(rank), rank, lat, lon))
         .toList();
   }
 
-  private RouteWithDistance toRouteWithDistance(
-      Route route, @Nullable Double userLat, @Nullable Double userLon) {
+  private RankedRoute toRankedRoute(
+      Route route, int teamRank, @Nullable Double userLat, @Nullable Double userLon) {
 
     Point<G2D> start = route.getStart();
     G2D position = start.getPosition();
@@ -447,7 +469,7 @@ public class DeviceRouteService {
             .startLon(startLon)
             .build();
 
-    return new RouteWithDistance(dto, distanceFromUser);
+    return new RankedRoute(dto, distanceFromUser, teamRank, route.getDateTime(), route.getId());
   }
 
   /** Get FIT content for a specific route. */
