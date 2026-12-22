@@ -4,7 +4,7 @@ import { IconArrowsMaximize, IconArrowUp } from '@tabler/icons-react'
 import { Box, Flex, Paper, Group, Text, Stack, Loader } from '@mantine/core'
 import { useGetRoute } from '@/api/endpoints/routes/routes'
 import type { RouteDetailDto } from '@/api/dto'
-import { MapThumbnail } from '@/components/common/MapThumbnail'
+import { MapThumbnail, MapThumbnailPlaceholder } from '@/components/common/MapThumbnail'
 import { useUnits } from '@/hooks/useUnits'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 
@@ -61,26 +61,31 @@ export function RoutePreviewCard({
       {t('routes.preview.notFound')}
     </Text>
   )
+  const { thumbnailLight, thumbnailDark } = route?.media.assets ?? {}
+  // The other tone rather than no map
   const picture =
-    colorScheme === 'dark' ? route?.media.assets.thumbnailDark : route?.media.assets.thumbnailLight
-  const thumbnail = (box: { width?: number; height?: number; sizes: string }) =>
+    colorScheme === 'dark' ? (thumbnailDark ?? thumbnailLight) : (thumbnailLight ?? thumbnailDark)
+  const thumbnail = ({ sizes, ...box }: { width?: number; height?: number; sizes: string }) =>
     route &&
-    picture?.imageUrl && (
+    (picture?.imageUrl ? (
       <MapThumbnail
         url={picture.imageUrl}
         extent={picture.trackExtent}
         alt={route.name}
         radius="sm"
+        sizes={sizes}
         {...box}
       />
-    )
+    ) : (
+      <MapThumbnailPlaceholder radius="sm" {...box} />
+    ))
 
   // Without actions, a loading or missing route is a line of text, as it always was
   if (!actions && (isLoading || !route)) return isLoading ? loading : notFound
 
   return (
     <Paper withBorder p="sm" bg="var(--mantine-color-body)">
-      {large && picture && !isLoading && (
+      {large && route && !isLoading && (
         <Box mb="sm">{thumbnail({ height: 200, sizes: '(min-width: 48em) 50vw, 100vw' })}</Box>
       )}
       {/* On a phone the actions go under the name: three 44 px targets would leave it no room */}

@@ -4,7 +4,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconBell, IconChecks } from '@tabler/icons-react'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { useListMyNotifications } from '@/api/endpoints/notifications/notifications'
-import { useNotificationActions, useUnreadNotificationCount } from '@/hooks/useNotifications'
+import { useBellUnreadCount, useNotificationActions } from '@/hooks/useNotifications'
 import { paths } from '@/config/paths'
 import { NotificationItem } from './NotificationItem'
 import { isUnread } from './notificationDisplay'
@@ -17,16 +17,19 @@ const PREVIEW_SIZE = 6
  *
  * The list is only fetched once the menu opens — a badge costs one cheap `unread-count` per
  * minute, a list would cost a page of notifications on every poll for a dropdown nobody opened.
+ * It is read again at every opening, the former one shown meanwhile: under the default three
+ * minutes of freshness, the badge announced a notification its list did not show
+ * (docs/LEDGER_*.md WEB-387).
  */
 export function NotificationBell() {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
-  const unreadCount = useUnreadNotificationCount()
+  const unreadCount = useBellUnreadCount()
   const { markRead, markAllRead, isMarkingAllRead } = useNotificationActions()
 
   const { data, isLoading } = useListMyNotifications(
     { page: 0, size: PREVIEW_SIZE },
-    { query: { enabled: opened } }
+    { query: { enabled: opened, staleTime: 0 } }
   )
   const items = data?.items ?? []
 

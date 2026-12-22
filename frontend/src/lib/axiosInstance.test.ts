@@ -10,10 +10,11 @@ vi.mock('../store/authStore', async (importOriginal) => ({
   isSigningOut: () => signingOut.value,
 }))
 
-import { AXIOS_INSTANCE, axiosMutator } from './axiosInstance'
+import { AXIOS_INSTANCE, axiosMutator, refreshAccessToken } from './axiosInstance'
 import { ApiClientError } from './apiError'
 import { useAuthStore } from '../store/authStore'
 import i18n, { i18nReady } from '../i18n'
+import type { UserDto } from '../api/dto'
 
 /** An adapter answering every request with this refusal, as the backend would. */
 function refusing(status: number, code: string): AxiosAdapter {
@@ -98,22 +99,46 @@ describe('the toast of PREVIEW_UPCOMING_DATED_LIMIT_REACHED', () => {
   })
 })
 
+/** The page the person is on when a request answers 401: a stub, so that a redirect can be read. */
+function stubPage() {
+  const location = {
+    pathname: '/profil/compte',
+    search: '',
+    href: 'http://localhost/profil/compte',
+  }
+  vi.stubGlobal('location', location)
+  return location
+}
+
+const USER = { id: 'me' } as unknown as UserDto
+
+/** Someone signed in, whose access token has expired. */
+function signInWithStaleToken() {
+  useAuthStore.setState({ isAuthenticated: true, accessToken: 'stale', user: USER })
+}
+
+/** The answer of the backend to a refresh it turns down, with its business code if it has one. */
+const refusal = (status: number, code?: string) =>
+  new Response(code ? JSON.stringify({ code, message: code }) : null, { status })
+
+const unauthorized = () =>
+  AXIOS_INSTANCE({ url: '/api/users/me', method: 'get', adapter: refusing(401, 'UNAUTHORIZED') })
+
 /**
- * A session that cannot be refreshed: the interceptor sends the browser to the login page — unless
+ * A session the server turns down: the interceptor sends the browser to the login page — unless
  * a sign-out (an account deletion, too) is already taking it elsewhere, the requests its page still
  * had in flight failing meanwhile (docs/LEDGER_*.md WEB-317).
  */
 describe('a 401 whose refresh is refused', () => {
-  let location: { pathname: string; search: string; href: string }
+  let location: ReturnType<typeof stubPage>
 
   beforeEach(() => {
-    location = { pathname: '/profil/compte', search: '', href: 'http://localhost/profil/compte' }
-    vi.stubGlobal('location', location)
+    location = stubPage()
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(null, { status: 403 }))
+      vi.fn(async () => refusal(403))
     )
-    useAuthStore.setState({ isAuthenticated: true, accessToken: 'stale' })
+    signInWithStaleToken()
   })
 
   afterEach(() => {
@@ -121,17 +146,101 @@ describe('a 401 whose refresh is refused', () => {
     vi.unstubAllGlobals()
   })
 
-  const unauthorized = () =>
-    AXIOS_INSTANCE({ url: '/api/users/me', method: 'get', adapter: refusing(401, 'UNAUTHORIZED') })
-
-  it('goes to the login page, to come back here', async () => {
+  // The 400 is what the backend answers to a session past its thirty days, until its nightly purge.
+  it.each([
+    [401, undefined],
+    [403, undefined],
+    [400, 'SESSION_EXPIRED'],
+  ])('signs out and goes to the login page, to come back here (%s %s)', async (status, code) => {
+    vi.mocked(fetch).mockImplementation(async () => refusal(status, code))
     await expect(unauthorized()).rejects.toBeInstanceOf(AxiosError)
     expect(location.href).toBe('/login?next=%2Fprofil%2Fcompte')
+    expect(useAuthStore.getState()).toMatchObject({
+      isAuthenticated: false,
+      accessToken: null,
+      user: null,
+    })
   })
 
   it('leaves the destination of a sign-out in progress alone', async () => {
     signingOut.value = true
     await expect(unauthorized()).rejects.toBeInstanceOf(AxiosError)
     expect(location.href).toBe('http://localhost/profil/compte')
+  })
+})
+
+/**
+ * A refresh that got no verdict on the session (docs/LEDGER_*.md WEB-383): the cookie is still
+ * good, so the page, what is typed in it and the session all stay.
+ */
+describe('a 401 whose refresh fails', () => {
+  let location: ReturnType<typeof stubPage>
+
+  beforeEach(() => {
+    location = stubPage()
+    vi.stubGlobal('fetch', vi.fn())
+    signInWithStaleToken()
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  function expectSessionKept() {
+    expect(location.href).toBe('http://localhost/profil/compte')
+    expect(useAuthStore.getState()).toMatchObject({
+      isAuthenticated: true,
+      accessToken: 'stale',
+      user: USER,
+    })
+  }
+
+  it.each<[string, () => Promise<Response>]>([
+    ['503', async () => refusal(503)],
+    ['429 of the rate limiter', async () => refusal(429)],
+    ['404', async () => refusal(404, 'DOMAIN_NOT_FOUND')],
+    ['400 that says nothing of the session', async () => refusal(400, 'INVALID_REQUEST')],
+    ['400 without a readable body', async () => new Response('<html>', { status: 400 })],
+    ['200 of a captive portal', async () => new Response('<html>', { status: 200 })],
+    ['network down', async () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('rejects the request and leaves the session and the page alone (%s)', async (_, answer) => {
+    vi.mocked(fetch).mockImplementation(answer)
+    await expect(unauthorized()).rejects.toMatchObject({ response: { status: 401 } })
+    expectSessionKept()
+  })
+
+  it('rejects the requests queued meanwhile too, on a single refresh', async () => {
+    let answer!: (response: Response) => void
+    vi.mocked(fetch).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const both = Promise.allSettled([unauthorized(), unauthorized()])
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+    // Lets the second 401 reach the queue before the refresh is answered.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    answer(refusal(503))
+    expect((await both).map(({ status }) => status)).toEqual(['rejected', 'rejected'])
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expectSessionKept()
+  })
+
+  it('refreshes again on the next request, which goes through once the outage is over', async () => {
+    vi.mocked(fetch)
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ accessToken: 'fresh', user: USER }), { status: 200 })
+      )
+    const adapter: AxiosAdapter = async (config) => {
+      if (config.headers.Authorization !== 'Bearer fresh') {
+        return refusing(401, 'UNAUTHORIZED')(config)
+      }
+      return { status: 200, statusText: '', headers: {}, config, data: 'done' }
+    }
+    const send = () => AXIOS_INSTANCE({ url: '/api/users/me', method: 'get', adapter })
+    await expect(send()).rejects.toBeInstanceOf(AxiosError)
+    await expect(send()).resolves.toMatchObject({ data: 'done' })
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(useAuthStore.getState().accessToken).toBe('fresh')
+  })
+
+  it('tells the change stream it failed, so that it tries again, on a 429', async () => {
+    vi.mocked(fetch).mockResolvedValue(refusal(429))
+    await expect(refreshAccessToken()).resolves.toEqual({ status: 'failed' })
   })
 })

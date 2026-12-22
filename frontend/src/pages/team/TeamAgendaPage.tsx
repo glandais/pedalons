@@ -30,10 +30,9 @@ import { useScrollToListTop } from '@/hooks/useScrollToListTop'
 import { agendaTypeToPublicationType, type AgendaFilters } from '@/hooks/filters/agendaFilters'
 import { isDated, type DatedPublication } from '@/utils/publicationTiming'
 import type { TeamDetailDto } from '@/api/dto'
-import { useTeamAgendaData } from './teamAgendaData'
+import { teamAgendaLeavesTo, useTeamAgendaData } from './teamAgendaData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
-import { hasAgenda } from '@/lib/teamModules'
 
 /**
  * « Agenda » (`teamAgenda`, ledger `WEB-68`): the team's rides and trips, one list in two sections
@@ -79,10 +78,9 @@ export function TeamAgendaPage() {
     )
   }
 
-  // Neither rides nor trips for this team: the API lists nothing, so there is nothing to show here
-  // (docs/LEDGER_*.md WEB-332).
-  if (!hasAgenda(teamData)) {
-    return <Navigate to={paths.team(teamData.slug)} replace />
+  const leavesTo = teamAgendaLeavesTo(teamData)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const canCreate = teamAccess(teamData, isPlatformAdmin).isOrganizer

@@ -13,6 +13,8 @@ import fr.pedalons.enums.UserExportStatus;
 import fr.pedalons.infrastructure.i18n.LanguageResolver;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.user.UserExportRepository;
+import fr.pedalons.repository.user.UserExportRepository.EmailRetryWindow;
+import fr.pedalons.service.notification.NotificationDispatchService;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.ResolvedSite;
@@ -59,6 +61,10 @@ public class UserExportService {
   private static final Logger LOG = Logger.getLogger(UserExportService.class);
 
   private static final String KEY_PREFIX = "exports/";
+
+  /** Wait after the first failed ready-mail; it doubles with each attempt, up to six hours. */
+  private static final int EMAIL_BACKOFF_SECONDS = 60;
+
   private static final DateTimeFormatter FILE_DATE =
       DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC);
 
@@ -94,6 +100,14 @@ public class UserExportService {
    */
   @ConfigProperty(name = "pedalons.export.email-retry-grace-minutes", defaultValue = "10")
   int emailRetryGraceMinutes;
+
+  /**
+   * How long after the archive was built its ready-mail is still retried (docs/LEDGER_*.md
+   * API-330). Keep it below {@link #expiryDays}: past that, the archive of a mail never sent is
+   * purged.
+   */
+  @ConfigProperty(name = "pedalons.export.email-give-up-hours", defaultValue = "24")
+  int emailGiveUpHours;
 
   // ------------------------------------------------------------------ requests
 
@@ -276,7 +290,7 @@ public class UserExportService {
   /**
    * Mails the link of a READY export and records the outcome. Never throws: on failure the row
    * stays READY with emailSentAt null and the failure in errorMessage, which is what lets {@link
-   * #retryPendingEmails} take it over on its next tick rather than after the grace period.
+   * #retryPendingEmails} take it over once its backoff is over.
    */
   private void sendReadyMail(ExportJobContext ctx, String token, Instant expiresAt, long size) {
     try {
@@ -310,16 +324,23 @@ public class UserExportService {
    * over, and each one through a compare-and-set: a mail still in flight on another instance — the
    * old and new backends share the database during a rolling deploy — keeps its link
    * (docs/LEDGER_*.md API-96).
+   *
+   * <p>A failed send waits twice as long each time, and none starts more than {@code
+   * email-give-up-hours} after the archive was built: a relay that keeps refusing an address would
+   * otherwise be asked every tick, forever (docs/LEDGER_*.md API-330). {@code expiresAt} is still
+   * renewed by each attempt, as the grace period needs; {@link #purgeExpired} does not wait for it.
    */
   public void retryPendingEmails() {
-    Instant expiresBefore =
-        Instant.now()
-            .minus(emailRetryGraceMinutes, ChronoUnit.MINUTES)
-            .plus(expiryDays, ChronoUnit.DAYS);
+    Instant now = Instant.now();
+    EmailRetryWindow window =
+        new EmailRetryWindow(
+            now,
+            now.minus(emailRetryGraceMinutes, ChronoUnit.MINUTES).plus(expiryDays, ChronoUnit.DAYS),
+            now.minus(emailGiveUpHours, ChronoUnit.HOURS));
     List<PendingEmail> pending =
         QuarkusTransaction.requiringNew()
             .call(() ->
-                userExportRepository.findEmailRetryDue(expiresBefore).stream()
+                userExportRepository.findEmailRetryDue(window).stream()
                     .map(e ->
                         new PendingEmail(
                             toContext(e), e.getFileSize() == null ? 0 : e.getFileSize()))
@@ -336,7 +357,7 @@ public class UserExportService {
             QuarkusTransaction.requiringNew()
                 .call(() ->
                     userExportRepository.claimEmailRetry(
-                        ctx.exportId(), TokenUtils.hashToken(token), expiresAt, expiresBefore));
+                        ctx.exportId(), TokenUtils.hashToken(token), expiresAt, window));
         if (!claimed) {
           continue;
         }
@@ -404,6 +425,9 @@ public class UserExportService {
           export.setExpiresAt(expiresAt);
           export.setCompletedAt(Instant.now());
           export.setErrorMessage(null);
+          // Counted when the send starts, not when it fails: a worker killed mid-send counts too.
+          export.setEmailAttempts(1);
+          export.setEmailNextAttemptAt(null);
         });
   }
 
@@ -417,7 +441,11 @@ public class UserExportService {
         });
   }
 
-  /** Records a failed ready-mail on a row still owed it, making it due for a retry right away. */
+  /**
+   * Records a failed ready-mail on a row still owed it, and when to retry it. The row stays READY
+   * even when no retry will follow: a relay may answer an error after accepting the mail, and the
+   * link it then delivers must work.
+   */
   void markEmailFailed(long exportId, Exception cause) {
     QuarkusTransaction.requiringNew()
         .run(() -> {
@@ -426,6 +454,19 @@ public class UserExportService {
               && export.getStatus() == UserExportStatus.READY
               && export.getEmailSentAt() == null) {
             export.setErrorMessage(truncate("Ready email failed: " + cause));
+            Instant nextAttempt =
+                Instant.now()
+                    .plus(
+                        NotificationDispatchService.backoff(
+                            EMAIL_BACKOFF_SECONDS, export.getEmailAttempts()));
+            export.setEmailNextAttemptAt(nextAttempt);
+            Instant completedAt = export.getCompletedAt();
+            if (completedAt != null
+                && !nextAttempt.isBefore(completedAt.plus(emailGiveUpHours, ChronoUnit.HOURS))) {
+              LOG.warnf(
+                  "Export %s: ready email given up after %d attempts",
+                  TsidUtils.toString(exportId), export.getEmailAttempts());
+            }
           }
         });
   }
@@ -452,14 +493,17 @@ public class UserExportService {
   // ------------------------------------------------------------------ cleanup
 
   /**
-   * Expires archives past their retention window.
+   * Expires archives past their retention window, and those older than it whose ready-mail never
+   * went out, whatever their {@code expiresAt} (docs/LEDGER_*.md API-330).
    *
    * <p>Storage first, then the row — a crash between the two leaves a harmless orphaned row that
    * tomorrow's sweep retries, rather than an orphaned object nothing will ever find.
    */
   @Transactional
   public int purgeExpired() {
-    List<UserExport> expired = userExportRepository.findExpired(Instant.now());
+    Instant now = Instant.now();
+    List<UserExport> expired =
+        userExportRepository.findExpired(now, now.minus(expiryDays, ChronoUnit.DAYS));
     for (UserExport export : expired) {
       safeDelete(export.getStorageKey());
       export.setStorageKey(null);

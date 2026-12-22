@@ -58,6 +58,8 @@ source/
 ├── ApiClient.mc                    # HTTP client, all API calls, token refresh
 ├── PollInterval.mc                 # Pace of the pairing: 5 s at least, 5 s more on each SLOW_DOWN
 ├── PollIntervalTest.mc             # (:test) PollInterval
+├── SessionOutcome.mc               # What an answer says of the session: OK, FAILED (kept) or OVER (pair again)
+├── SessionOutcomeTest.mc           # (:test) SessionOutcome
 ├── LoginView.mc                    # Device code display: QR code (firmware's, else QrCode.mc), site and user code
 ├── QrCode.mc                       # QR encoder (byte mode, level L, versions 3-4, mask 0): the fallback
 ├── QrCodeTest.mc                   # (:test) QrCode vs python-qrcode, from scripts/qr-vectors.py
@@ -111,6 +113,12 @@ Uses Device Code Flow (RFC 8628) since Edge devices have no keyboard:
 - **Callbacks**: Async operations use method references: `method(:onDeviceCodeReceived)`
 - **Polling timer**: `Timer.Timer` with 5s minimum interval per RFC 8628, 5s more on each `SLOW_DOWN` (`PollInterval`)
 - **Token refresh**: Automatic before API calls when token expires in <10 min
+- **Three outcomes, never a boolean** (`SessionOutcome`, API-320): a refresh, the list and a
+  download end `OK`, `FAILED` or `OVER`. `OVER` is a refresh refused with 400 `TOKEN_INVALID` /
+  `SESSION_EXPIRED`, or a 401 on a request; `ApiClient.conclude` then drops the tokens and the
+  screen calls `PedalonsApp.openLogin()`. Everything else is `FAILED` (negative code, 5xx, 429…)
+  and must never cost a pairing. A session exists as long as a refresh token is stored
+  (`AuthManager.hasSession()`): never decide on the access token, it lives 15 minutes.
 - **Position-based sorting**: Routes sorted by proximity if GPS available
 - **FIT download**: Uses `HTTP_RESPONSE_CONTENT_TYPE_FIT` for direct device import
 - **Route already in Garmin Connect** (API-121): of a registered group's `syncStatuses`,
@@ -137,5 +145,4 @@ Reference PDFs in `docs/`:
 - SDK requires Docker on Ubuntu 24.04+ (webkit2gtk-4.0 incompatibility)
 - Developer key must be DER format (see `make keygen`)
 - Minimum poll interval is 5 seconds per RFC 8628
-- Token expiry includes 5-min buffer for API calls
 - Base URL is configured in `ApiClient.mc` (`BASE_URL` constant)

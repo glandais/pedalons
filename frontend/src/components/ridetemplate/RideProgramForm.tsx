@@ -16,13 +16,11 @@ import {
 } from '@mantine/core'
 import { IconCalendarPlus, IconPlus } from '@tabler/icons-react'
 import type { RideDto, RideTemplateDto, TeamDetailDto } from '@/api/dto'
-import {
-  getListTemplatesQueryKey,
-  useCreateRidesFromTemplate,
-} from '@/api/endpoints/ride-templates/ride-templates'
+import { useCreateRidesFromTemplate } from '@/api/endpoints/ride-templates/ride-templates'
 import { getListPublicationsQueryKey } from '@/api/endpoints/publications/publications'
 import { Rendezvous } from '@/components/common/Rendezvous'
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
+import { refreshRideTemplates } from '@/lib/rideTemplateCache'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { defaultDayFor } from '@/pages/ride/rideBase'
 import {
@@ -96,7 +94,7 @@ export function RideProgramForm({ team, template, rides }: RideProgramFormProps)
         onSuccess: (response) => {
           void queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(team.slug) })
           // The template's next number moved on.
-          void queryClient.invalidateQueries({ queryKey: getListTemplatesQueryKey(team.slug) })
+          refreshRideTemplates(queryClient, team.slug)
           invalidateTeamDashboard(queryClient, team.slug)
           notifications.show({
             message: t('rideProgram.notifications.created', { count: response.rides.length }),

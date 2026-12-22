@@ -1,5 +1,4 @@
 import { useCallback } from 'react'
-import { keepPreviousData } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import {
   useListMyPreviews,
@@ -15,6 +14,7 @@ import {
   gpxPreviewFiltersAlias,
 } from '@/hooks/filters/gpxPreviewFilters'
 import { prefetchPageWindow } from '@/config/prefetchHelpers'
+import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
 import { useAuthStore } from '@/store/authStore'
 
 /**
@@ -47,14 +47,15 @@ export function useGpxPreviewListData() {
   const { filters, setFilters } = useUrlFilters(gpxPreviewListFilterOptions)
 
   const previews = useListMyPreviews(filters, {
-    query: { placeholderData: keepPreviousData },
+    query: LIST_QUERY,
+    request: LIST_REQUEST,
   })
 
   // The neighbouring pages, on the same key `prefetchPageWindow` primes server-side.
   const prefetchPage = useCallback(
     (page: number) => ({
       queryKey: getListMyPreviewsQueryKey({ ...filters, page }),
-      queryFn: () => listMyPreviews({ ...filters, page }),
+      queryFn: () => listMyPreviews({ ...filters, page }, LIST_REQUEST),
     }),
     [filters]
   )
@@ -76,5 +77,7 @@ export function useGpxPreviewListData() {
 export async function prefetchGpxPreviewList(queryClient: QueryClient, url: URL): Promise<void> {
   if (!useAuthStore.getState().isAuthenticated) return
   const filters = readUrlFilters(url.searchParams, gpxPreviewListFilterOptions)
-  await prefetchPageWindow(filters, (p) => prefetchListMyPreviewsQuery(queryClient, p))
+  await prefetchPageWindow(filters, (p) =>
+    prefetchListMyPreviewsQuery(queryClient, p, { request: LIST_REQUEST })
+  )
 }

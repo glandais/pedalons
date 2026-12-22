@@ -211,8 +211,9 @@ export function RouteEditor({
       : undefined
   )
   const importSeq = useRef(importRequest?.seq ?? 0)
-  // The planner field unmounts when the source switches and forgets what it handled: the request is
-  // dropped here once taken, or coming back to the planner would load the same route again.
+  // The planner field unmounts when the source switches and forgets what it launched: the request is
+  // dropped here once settled (loaded, refused or given up), or coming back to the planner would
+  // load the same route again. Left during the import, it stays and is launched again on return.
   const handleImportHandled = useCallback((seq: number) => {
     setImportRequest((current) => (current?.seq === seq ? undefined : current))
   }, [])

@@ -1,6 +1,5 @@
 import { WARNING_TEXT } from '@/lib/theme'
 import { useState } from 'react'
-import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -17,7 +16,7 @@ import {
 } from '../../api/endpoints/posts/posts'
 import { usePostDetailData } from './postDetailData'
 import { postStatusRequest } from './postFormData'
-import { getListPublicationsQueryKey } from '../../api/endpoints/publications/publications'
+import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { ReportTargetType, Status } from '../../api/dto'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
@@ -90,8 +89,9 @@ export function PostDetailPage() {
   // A post's date is entered, a rendezvous in its (the team's) zone (docs/LEDGER_*.md API-60).
   const formattedDate = <Rendezvous date={post.dateTime} zone={post.timezone} variant="detail" />
 
+  // Every screen that shows the post, the home page and the dashboard included (WEB-388)
   const invalidatePosts = () => {
-    queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug!) })
+    invalidateTeamPublications(queryClient, teamSlug!)
     queryClient.invalidateQueries({ queryKey: getGetPostQueryKey(teamSlug!, postSlug!) })
   }
 
@@ -152,8 +152,8 @@ export function PostDetailPage() {
       { teamSlug: teamSlug!, postSlug: postSlug! },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug!) })
-          queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug!) })
+          // Not the post's own detail: this page still shows it, a refetch would be a 404.
+          invalidateTeamPublications(queryClient, teamSlug!)
           notifications.show({ message: i18next.t('posts.notifications.deleted'), color: 'green' })
           setShowDeleteConfirm(false)
           // Back to the feed, not the dashboard: the reader was managing publications.
@@ -170,8 +170,7 @@ export function PostDetailPage() {
       {
         onSuccess: () => {
           queryClient.removeQueries({ queryKey: getGetPostQueryKey(teamSlug!, postSlug!) })
-          queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug!) })
-          queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug!) })
+          invalidateTeamPublications(queryClient, teamSlug!)
           notifications.show({ message: i18next.t('posts.notifications.purged'), color: 'green' })
           setShowPurgeConfirm(false)
           navigate(paths.teamPosts(teamSlug!))

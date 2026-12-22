@@ -22,7 +22,7 @@ import { paths } from '@/config/paths'
 import { useCanonicalPath } from '@/hooks/useCanonicalPath'
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { useScrollToListTop } from '@/hooks/useScrollToListTop'
-import { useTeamPostsData } from './teamPostsData'
+import { teamPostsLeavesTo, useTeamPostsData } from './teamPostsData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
 
@@ -64,10 +64,9 @@ export function TeamPostsPage() {
     )
   }
 
-  // The module is off for this team: the API lists no post, so there is nothing to show here
-  // (docs/LEDGER_*.md WEB-332).
-  if (!teamData.enablePosts) {
-    return <Navigate to={paths.team(teamData.slug)} replace />
+  const leavesTo = teamPostsLeavesTo(teamData)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const canCreate = teamAccess(teamData, isPlatformAdmin).isOrganizer

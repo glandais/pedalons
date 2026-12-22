@@ -2,13 +2,14 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1107 entrées livrées**, et des 42 entrées encore ouvertes dont une part l'est.
+Index des **1119 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
 - [x] [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander — en partie, le reste est ouvert
+- [x] [`MOB-293`](ledger/MOB/MOB-293.md) App : la fiche reste juste après « Rejoindre » ou « Quitter » ; recette sur appareil, et le rafraîchissement raté d'un voyage à trancher — en partie, le reste est ouvert
 - [x] [`MOB-291`](ledger/MOB/MOB-291.md) App : fuseau de l'appareil pour une nouvelle équipe, carte dans « Position sur la carte » — 2026-12-22
 - [x] [`MOB-289`](ledger/MOB/MOB-289.md) Petits défauts de l'app laissés par des entrées livrées — 2026-12-21
 - [x] [`MOB-288`](ledger/MOB/MOB-288.md) Éditeur de voyage de l'app : un enregistrement périmé écrase celui d'une autre personne — 2026-12-21
@@ -282,6 +283,15 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » — 2026-12-22
+- [x] [`WEB-390`](ledger/WEB/WEB-390.md) Un fil de commentaires qui n'a pas pu se charger s'affiche « Aucun commentaire » — 2026-12-22
+- [x] [`WEB-389`](ledger/WEB/WEB-389.md) Dans un fil de plus de 20 commentaires, celui qu'on vient d'envoyer n'apparaît pas — 2026-12-22
+- [x] [`WEB-388`](ledger/WEB/WEB-388.md) Publier, dépublier, annuler ou supprimer une publication depuis sa page laisse l'accueil et le tableau de bord périmés — 2026-12-22
+- [x] [`WEB-387`](ledger/WEB/WEB-387.md) La cloche annonce une nouvelle notification que sa liste ne montre pas — 2026-12-22
+- [x] [`WEB-386`](ledger/WEB/WEB-386.md) Après un programme de sorties, « Modifier » le modèle ou « Créer une sortie » reprend l'ancien numéro — 2026-12-22
+- [x] [`WEB-385`](ledger/WEB/WEB-385.md) Planificateur : un point de parcours posé à l'aller saute sur le retour quand on prolonge le tracé par la même route — en partie, le reste est ouvert
+- [x] [`WEB-384`](ledger/WEB/WEB-384.md) Un commentaire refusé ou perdu par le réseau efface le texte tapé — 2026-12-22
+- [x] [`WEB-383`](ledger/WEB/WEB-383.md) Une panne passagère pendant le rafraîchissement du jeton déconnecte la personne et recharge la page — 2026-12-22
 - [x] [`WEB-382`](ledger/WEB/WEB-382.md) Aperçus de lien : la carte cadrée sur le parcours — 2026-12-22
 - [x] [`WEB-381`](ledger/WEB/WEB-381.md) Page Fonctionnalités à jour au 22 décembre : applications, offre, programme, montées, assistants IA — 2026-12-22
 - [x] [`WEB-380`](ledger/WEB/WEB-380.md) Erreur MapLibre « Length of new data » en changeant vite de groupe sur la carte — 2026-12-22
@@ -425,6 +435,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-236`](ledger/WEB/WEB-236.md) Formulaire de parcours : « Importer un fichier GPX » ouvre le sélecteur de fichier — 2026-12-08
 - [x] [`WEB-235`](ledger/WEB/WEB-235.md) Sélecteur de lieu de l'équipe : une liste dès l'ouverture, cherchable, un seul composant web et mobile — 2026-12-11
 - [x] [`WEB-234`](ledger/WEB/WEB-234.md) Premier rendu en anglais en dev : « Group 1 », « Describe the ride… » dans le formulaire de sortie — 2026-12-12
+- [x] [`WEB-233`](ledger/WEB/WEB-233.md) Éditeur de parcours bloqué sur « Calcul de l'itinéraire… » avec une proposition, en dev seulement — en partie, le reste est ouvert
 - [x] [`WEB-232`](ledger/WEB/WEB-232.md) Formulaire de sortie : météo au départ, menu de choix du parcours, sélecteur filtré, écart départ/arrivée, pratique du groupe — 2026-12-09
 - [x] [`WEB-231`](ledger/WEB/WEB-231.md) La carte d'une retouche s'ouvre sans la trace ni le cadrage du parcours — 2026-12-07
 - [x] [`WEB-230`](ledger/WEB/WEB-230.md) Étape d'une équipe au module coupé : « Voyage introuvable » au lieu de la redirection vers l'équipe — 2026-11-29
@@ -641,6 +652,14 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-330`](ledger/API/API-330.md) Le mail « export prêt » refusé par le relais est renvoyé toutes les 30 s sans fin, et l'archive n'expire pas — 2026-12-22
+- [x] [`API-329`](ledger/API/API-329.md) Deux inscriptions simultanées au même voyage : la seconde répond 500 au lieu de 409 — 2026-12-22
+- [x] [`API-328`](ledger/API/API-328.md) Créer un domaine ne normalise ni ne vérifie son nom d'hôte — 2026-12-22
+- [x] [`API-324`](ledger/API/API-324.md) Karoo : « Parcours » ne montre que deux équipes quand on est membre de trois ou plus — 2026-12-22
+- [x] [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert — en partie, le reste est ouvert
+- [x] [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé — en partie, le reste est ouvert
+- [x] [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois — en partie, le reste est ouvert
+- [x] [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » — en partie, le reste est ouvert
 - [x] [`API-318`](ledger/API/API-318.md) Deux admins qui partent en même temps peuvent laisser une équipe sans admin — 2026-12-21
 - [x] [`API-317`](ledger/API/API-317.md) Recaler une trace sur le graphe du moteur : POST /v1/router/match et POST /api/router/match — 2026-12-21
 - [x] [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures — 2026-12-22
@@ -1012,6 +1031,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## ISSUE — « Signaler un problème » et remontée des erreurs vers GitHub
 
+- [x] [`ISSUE-13`](ledger/ISSUE/ISSUE-13.md) Une panne de GitHub ou un jeton expiré ne fait plus abandonner signalements et plantages — en partie, le reste est ouvert
 - [x] [`ISSUE-11`](ledger/ISSUE/ISSUE-11.md) App mobile : signaler un problème et remonter les erreurs sans session — 2026-12-21
 - [x] [`ISSUE-9`](ledger/ISSUE/ISSUE-9.md) Le worker n'écrase plus les compteurs qu'un `reportError` concurrent vient d'écrire — 2026-10-11
 - [x] [`ISSUE-8`](ledger/ISSUE/ISSUE-8.md) `FeedbackGithubWorker` réserve la ligne avant d'appeler GitHub — 2026-10-11

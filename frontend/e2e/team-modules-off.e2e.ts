@@ -4,6 +4,7 @@ import { expect, test, unique } from './support/fixtures'
 import { newRide, ridePath } from './support/rides'
 import { globalCalendarPath } from './support/calendar'
 import { newRoute, routePath, stubBasemap, windingTrack } from './support/routes'
+import { rawDocument, sessionCookie } from './support/ssr'
 
 /**
  * What the site still shows of a module a team switched off (docs/LEDGER_*.md WEB-331, WEB-332, WEB-333). The trips'
@@ -68,6 +69,81 @@ test.describe('the address of a section the team switched off', () => {
       await expect(page).toHaveURL(new RegExp(`${base}$`))
       await expect(main(page).getByRole('heading', { level: 1, name: team.name })).toBeVisible()
     }
+  })
+})
+
+/**
+ * The same addresses as the server answers them, before any JavaScript (docs/LEDGER_*.md WEB-378):
+ * a real 302, where the page's `<Navigate>` alone answered 200 with an empty page.
+ */
+test.describe('the server redirects from a section the team switched off', () => {
+  const PUBLIC_SECTIONS = ['agenda', 'articles', 'parcours', 'parcours/carte']
+  const MEMBER_SECTIONS = [...PUBLIC_SECTIONS, 'calendrier', 'annonces']
+
+  test('an anonymous visitor of a public team, and a member', async () => {
+    const owner = await newUser(unique('Direction 302'))
+    const team = await newTeam(owner, unique('Modules en 302'), { visibility: 'PUBLIC' })
+    const base = `/equipes/${team.slug}`
+
+    // Before: each section is its own page.
+    for (const section of PUBLIC_SECTIONS) {
+      const document = await rawDocument(`${base}/${section}`)
+      expect(document.status, `${section}, anonymous, module on`).toBe(200)
+    }
+    for (const section of MEMBER_SECTIONS) {
+      const document = await rawDocument(`${base}/${section}`, { cookie: sessionCookie(owner) })
+      expect(document.status, `${section}, member, module on`).toBe(200)
+    }
+
+    await updateTeam(owner, team, { enableRoutes: false, enablePosts: false, enableAds: false })
+
+    for (const section of PUBLIC_SECTIONS) {
+      const document = await rawDocument(`${base}/${section}`)
+      expect(document.status, `${section}, anonymous`).toBe(302)
+      expect(document.headers['location'], `${section}, anonymous`).toBe(base)
+      expect(document.headers['cache-control']).toContain('no-store')
+      expect(document.headers['vary']?.toLowerCase()).toContain('cookie')
+    }
+    for (const section of MEMBER_SECTIONS) {
+      const document = await rawDocument(`${base}/${section}`, { cookie: sessionCookie(owner) })
+      expect(document.status, `${section}, member`).toBe(302)
+      expect(document.headers['location'], `${section}, member`).toBe(base)
+    }
+    // The login comes before the module.
+    for (const section of ['calendrier', 'annonces']) {
+      const path = `${base}/${section}`
+      const document = await rawDocument(path)
+      expect(document.status, `${section}, anonymous`).toBe(302)
+      expect(document.headers['location']).toBe(`/connexion?next=${encodeURIComponent(path)}`)
+    }
+  })
+
+  test('a 404 stays a 404: a private team, a route whose module is off', async () => {
+    const owner = await newUser(unique('Direction 404'))
+    const team = await newTeam(owner, unique('Privée en 404'))
+    const route = await newRoute(owner, team.slug, unique('Parcours en 404'), windingTrack())
+    await updateTeam(owner, team, { enableRoutes: false, enablePosts: false })
+
+    // Switched off or not, a private team says nothing of itself.
+    for (const section of PUBLIC_SECTIONS) {
+      const document = await rawDocument(`/equipes/${team.slug}/${section}`)
+      expect(document.status, `${section}, anonymous`).toBe(404)
+    }
+    const detail = await rawDocument(routePath(team.slug, route.slug), {
+      cookie: sessionCookie(owner),
+    })
+    expect(detail.status).toBe(404)
+  })
+
+  test('the calendar sends an outsider to the agenda', async () => {
+    const owner = await newUser(unique('Direction calendrier 302'))
+    const outsider = await newUser(unique('Hors équipe'))
+    const team = await newTeam(owner, unique('Calendrier en 302'), { visibility: 'PUBLIC' })
+    const document = await rawDocument(`/equipes/${team.slug}/calendrier`, {
+      cookie: sessionCookie(outsider),
+    })
+    expect(document.status).toBe(302)
+    expect(document.headers['location']).toBe(`/equipes/${team.slug}/agenda`)
   })
 })
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 import '../../../api/generated/export.dart';
 import '../../../core/utils/api_error_handler.dart';
 import '../../rides/providers/participation_changes.dart';
+import '../../teams/providers/team_access_probe.dart';
 import '../data/trip_repository.dart';
 import 'trip_detail_provider.dart';
 
@@ -98,6 +99,25 @@ class TripParticipationController
   /// doit tenir jusqu'à la réponse.
   void adopt(AsyncValue<TripDto> detail) {
     if (state.pending) return;
+    // Le détail relu passe d'abord par l'**ancienne** valeur, marquée « en
+    // chargement » : l'adopter effacerait la bascule que le serveur vient
+    // d'accepter (docs/LEDGER_*.md MOB-293).
+    if (detail.isLoading && state.trip.hasValue) return;
+    // Une relecture en échec laisse la fiche et son bandeau à l'écran. Sauf un
+    // refus (403, 404) : c'est une réponse. La règle de
+    // `TeamMembershipController.adopt` (docs/LEDGER_*.md MOB-257).
+    final Object? error = detail.error;
+    final bool shown = state.trip.hasValue && !state.trip.hasError;
+    if (error != null && shown && !isTeamAccessRefusal(error)) return;
+    state = state.copyWith(trip: detail);
+  }
+
+  /// Montre l'échec de lecture que [adopt] a gardé de côté : le
+  /// tirer-pour-rafraîchir d'un voyage mène toujours à l'écran d'erreur. Sans
+  /// effet pendant un appel en vol, ni si le détail n'est pas en échec.
+  void showReadFailure() {
+    final AsyncValue<TripDto> detail = _ref.read(tripDetailProvider(_key));
+    if (state.pending || detail.isLoading || !detail.hasError) return;
     state = state.copyWith(trip: detail);
   }
 
