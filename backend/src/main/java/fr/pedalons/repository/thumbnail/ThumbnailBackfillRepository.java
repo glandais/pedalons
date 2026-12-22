@@ -150,11 +150,22 @@ public class ThumbnailBackfillRepository {
    * The thumbnail rows of an entity, locked until the end of the transaction, in the same order as
    * a save (owner, then assets): a save that took them first makes the claim wait instead of the
    * two deadlocking. The entity's own row is not touched.
+   *
+   * <p>The thumbnails only: a route also owns its GPX and FIT rows, which the HD catch-up and a
+   * save of the waypoints rewrite while they hold the route's row. A drawing holding those rows and
+   * then stamping the route would deadlock with them (docs/LEDGER_*.md OPS-78).
    */
   public void lockAssets(Long id) {
     entityManager
         .createNativeQuery(
-            "select a.id from assets a where a.team_entity_id = :id for update", Long.class)
+            inline(
+                """
+                select a.id from assets a
+                 where a.team_entity_id = :id and a.type in ({light}, {dark})
+                 order by a.id
+                   for update
+                """),
+            Long.class)
         .setParameter("id", id)
         .getResultList();
   }
