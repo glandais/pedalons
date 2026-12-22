@@ -122,18 +122,29 @@ class ListViewSwitch extends StatelessWidget {
 
 /// RL8 et RL9 — la ligne sous la barre : le compteur à gauche (« 47
 /// parcours »), le contrôle de vue à droite. Sans compteur — à zéro, en vue
-/// carte, ou quand des sections portent chacune le leur —, le contrôle reste
-/// seul à droite.
+/// carte, ou quand des sections portent chacune le leur —, [leading] prend sa
+/// place (la bascule « Tracés / Chaleur » d'une carte), ou rien.
 class ListCountRow extends StatelessWidget {
-  const ListCountRow({super.key, this.count, this.countKey, this.viewSwitch});
+  const ListCountRow({
+    super.key,
+    this.count,
+    this.countKey,
+    this.leading,
+    this.viewSwitch,
+  });
 
   final String? count;
   final Key? countKey;
+
+  /// À gauche quand [count] est nul.
+  final Widget? leading;
   final Widget? viewSwitch;
 
   @override
   Widget build(BuildContext context) {
-    if (count == null && viewSwitch == null) return const SizedBox.shrink();
+    if (count == null && leading == null && viewSwitch == null) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         PdlSpacing.section,
@@ -145,9 +156,11 @@ class ListCountRow extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: count == null
-                ? const SizedBox.shrink()
+                ? leading ?? const SizedBox.shrink()
                 : Text(count!, key: countKey, style: context.pdlText.count),
           ),
+          if (leading != null && viewSwitch != null)
+            const SizedBox(width: PdlSpacing.chipGap),
           ?viewSwitch,
         ],
       ),

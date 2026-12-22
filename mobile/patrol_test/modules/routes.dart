@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/core/adaptive/navigation_destination.dart';
-import 'package:pedalons/core/pdl/pdl.dart' show PdlMapLegend;
+import 'package:pedalons/core/pdl/pdl.dart'
+    show PdlMap, PdlMapLegend, PdlMassStyle;
 
 import 'module.dart';
 
@@ -86,6 +87,47 @@ final class Routes extends Module {
   }
 
   bool get showsMap => isShown(keys.routes.mapView);
+
+  // ── The heat map of a team (ledger `API-216`) ───────────────────────────
+
+  bool get offersHeat => isShown(keys.routes.mapModeHeatSegment);
+
+  bool get showsHeatLegend => isShown(keys.routes.heatLegend);
+
+  /// « Tracés / Chaleur » waits for the team's page to be read.
+  Future<void> waitUntilHeatIsOffered() async {
+    await $(keys.routes.mapModeHeatSegment)
+        .waitUntilVisible(timeout: const Duration(seconds: 20));
+  }
+
+  Future<void> showHeat() async {
+    await $(keys.routes.mapModeHeatSegment).tap();
+    await $(keys.routes.heatLegend).waitUntilExists();
+  }
+
+  Future<void> showTraces() async {
+    await $(keys.routes.mapModeTracesSegment).tap();
+    await waitUntilGone(keys.routes.heatLegend);
+  }
+
+  /// Waits until the map is given its tiles: a team's heat, or the traces. The tiles themselves are
+  /// drawn natively, out of Patrol's sight.
+  Future<void> waitUntilMapTilesAre({required bool heat}) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (true) {
+      final maps = $.tester.widgetList<PdlMap>(find.byType(PdlMap));
+      final url = maps.isEmpty ? null : maps.first.massTileUrl;
+      if (url != null &&
+          url.contains('/routes/tiles/heat/') == heat &&
+          (maps.first.massStyle == PdlMassStyle.heat) == heat) {
+        return;
+      }
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('the map never got its tiles (heat: $heat): $url');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+  }
 
   Future<void> openRoute(String routeSlug) async {
     await (await scrolledTo(keys.routes.card(routeSlug))).tap();

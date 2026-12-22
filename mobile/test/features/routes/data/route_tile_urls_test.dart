@@ -44,6 +44,35 @@ void main() {
       expect(url, contains('/api/teams/les%20copains/routes/tiles/'));
     });
 
+    test('la chaleur : le chemin du site, les mêmes filtres, le jeton', () {
+      const RouteFilters filters = RouteFilters(
+        teamSlug: 'les copains',
+        search: 'cols',
+        minDistance: 10000,
+      );
+      final String heat = RouteTileUrls.teamRoutesHeat(
+        apiBaseUrl: _base,
+        teamSlug: 'les copains',
+        token: 'abc',
+        filters: filters,
+      );
+      final String traces = RouteTileUrls.teamRoutes(
+        apiBaseUrl: _base,
+        teamSlug: 'les copains',
+        token: 'abc',
+        filters: filters,
+      );
+
+      expect(
+        heat,
+        startsWith(
+          '$_base/api/teams/les%20copains/routes/tiles/heat/{z}/{x}/{y}.mvt?',
+        ),
+      );
+      expect(heat.replaceFirst('/tiles/heat/', '/tiles/'), traces);
+      expect(heat, endsWith('&t=abc'));
+    });
+
     test('le jeton est encodé', () {
       final String url = RouteTileUrls.allRoutes(
         apiBaseUrl: _base,

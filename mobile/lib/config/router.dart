@@ -54,6 +54,7 @@ import '../features/routes/domain/route_generator.dart';
 import '../features/routes/presentation/pages/route_editor_page.dart';
 import '../features/routes/presentation/pages/route_generator_page.dart';
 import '../features/routes/presentation/route_editor_location.dart';
+import '../features/routes/providers/routes_map_style_provider.dart';
 import '../features/teams/presentation/pages/invitation_page.dart';
 import '../features/teams/presentation/pages/team_admin_members_page.dart';
 import '../features/teams/presentation/pages/team_admin_page.dart';
@@ -879,6 +880,7 @@ Widget _teamPage(GoRouterState state, TeamSectionTarget target) => TeamHomePage(
   routesMapView: target.kind == TeamSectionKind.routes
       ? mapViewFromQuery(state.uri.queryParameters)
       : null,
+  routesMapStyle: routesMapStyleFromQuery(state.uri.queryParameters),
 );
 
 /// Build the team subtree for a single locale, grafted under the Teams branch.

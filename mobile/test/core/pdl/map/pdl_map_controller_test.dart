@@ -8,6 +8,7 @@ import 'package:maplibre_platform_interface/maplibre_platform_interface.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_image.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_controller.dart';
+import 'package:pedalons/core/pdl/map/pdl_mass_layer.dart';
 import 'package:pedalons/core/pdl/map/pdl_route_arrow.dart';
 import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/pdl/map/pdl_waypoint_mark.dart';
@@ -446,15 +447,15 @@ void main() {
       addTearDown(controller.dispose);
       const String url = 'https://example.test/tiles/{z}/{x}/{y}.mvt?t=abc';
 
-      await controller.setMassTileUrl(url);
+      await controller.setMassTiles(url);
       expect(controller.massTileUrl, url);
 
       // Sans style attaché il n'y a rien à observer côté MapLibre ; ce qu'on
       // vérifie est que l'appel est idempotent et ne lève pas.
-      await controller.setMassTileUrl(url);
+      await controller.setMassTiles(url);
       expect(controller.massTileUrl, url);
 
-      await controller.setMassTileUrl(null);
+      await controller.setMassTiles(null);
       expect(controller.massTileUrl, isNull);
     });
   });
@@ -748,7 +749,7 @@ void main() {
       final PdlMapController controller = PdlMapController();
       addTearDown(controller.dispose);
       final _StrictStyle style = _StrictStyle();
-      await controller.setMassTileUrl('https://t.test/{z}/{x}/{y}.mvt');
+      await controller.setMassTiles('https://t.test/{z}/{x}/{y}.mvt');
       await controller.attachStyle(style);
 
       final List<String> ids = style.layerIds;
@@ -759,6 +760,68 @@ void main() {
       expect(
         line(style, 'pdl-track-mass').opacity,
         const Expression<num>.literal(1),
+      );
+    });
+  });
+
+  group('PdlMapController — chaleur (API-216)', () {
+    const String traces = 'https://t.test/{z}/{x}/{y}.mvt';
+    const String heat = 'https://t.test/heat/{z}/{x}/{y}.mvt';
+    LineStyleLayer mass(_StrictStyle style) =>
+        style.layers['pdl-track-mass']! as LineStyleLayer;
+
+    test('tuile et style changent ensemble, sous les tracés', () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setContent(tracks: <PdlMapTrack>[_track('a')]);
+      await controller.setMassTiles(traces);
+      await controller.attachStyle(style);
+      expect(mass(style).sourceLayerId, 'routes');
+
+      await controller.setMassTiles(heat, style: PdlMassStyle.heat);
+      expect(mass(style).sourceLayerId, 'heat');
+      expect(
+        (style.sources['pdl-track-mass-src']! as VectorSourceTiles).tiles,
+        <String>[heat],
+      );
+      final List<String> ids = style.layerIds;
+      expect(
+        ids.indexOf('pdl-track-mass-casing'),
+        ids.indexOf('pdl-track-mass') - 1,
+      );
+      expect(
+        ids.indexOf('pdl-track-mass'),
+        lessThan(ids.indexOf('pdl-track-a-casing')),
+      );
+
+      await controller.setMassTiles(traces);
+      expect(controller.massStyle, PdlMassStyle.traces);
+      expect(mass(style).sourceLayerId, 'routes');
+    });
+
+    test('la même tuile dans le même style ne repose rien', () async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle();
+      await controller.setMassTiles(heat, style: PdlMassStyle.heat);
+      await controller.attachStyle(style);
+      final StyleLayer before = mass(style);
+      await controller.setMassTiles(heat, style: PdlMassStyle.heat);
+      expect(mass(style), same(before));
+    });
+
+    test('de plusieurs parcours superposés, le plus roulé', () {
+      Map<String, Object?> route(String slug, [Object? rides]) =>
+          <String, Object?>{'slug': slug, 'rides': ?rides};
+      expect(
+        PdlMapController.mostRidden(<Map<String, Object?>>[
+          route('sans'),
+          route('un', 1),
+          route('douze', 12.0),
+          route('trois', 3),
+        ])['slug'],
+        'douze',
       );
     });
   });

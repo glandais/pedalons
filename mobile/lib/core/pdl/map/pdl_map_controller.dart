@@ -488,6 +488,7 @@ class PdlMapController extends ChangeNotifier {
   PdlHillshade? _hillshade;
   bool _styleReady = false;
   String? _massTileUrl;
+  PdlMassStyle _massStyle = PdlMassStyle.traces;
 
   /// La palette du ton du fond rendu (`MapPalette.light` jusqu'au premier
   /// [setTone]) : liseré, masse, couleurs des marqueurs et des chevrons.
@@ -615,7 +616,9 @@ class PdlMapController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// L'URL de la couche de masse, ou `null` pour l'effacer.
+  /// L'URL de la couche de masse, ou `null` pour l'effacer, et son [style] —
+  /// **d'un seul geste** : séparés, la couche de chaleur lirait un instant la
+  /// tuile des tracés, où elle ne trouve rien.
   ///
   /// Reçoit une **chaîne**, jamais un DTO : `core/pdl` ne connaît aucune API.
   /// C'est `features/routes/data/route_tile_urls.dart` qui la fabrique.
@@ -631,14 +634,19 @@ class PdlMapController extends ChangeNotifier {
   /// garantir que le tracé sélectionné, les marqueurs et le réticule restent
   /// **au-dessus** de la masse après un renouvellement de jeton — c'est-à-dire
   /// douze minutes après l'ouverture, ce qu'aucun test de démarrage ne verrait.
-  Future<void> setMassTileUrl(String? template) async {
-    if (template == _massTileUrl) return;
+  Future<void> setMassTiles(
+    String? template, {
+    PdlMassStyle style = PdlMassStyle.traces,
+  }) async {
+    if (template == _massTileUrl && style == _massStyle) return;
     _massTileUrl = template;
+    _massStyle = style;
     if (_style == null) return;
     await _applyAll();
   }
 
   String? get massTileUrl => _massTileUrl;
+  PdlMassStyle get massStyle => _massStyle;
 
   /// Les propriétés de l'entité de masse sous [screenPoint], ou `null`.
   ///
@@ -650,6 +658,9 @@ class PdlMapController extends ChangeNotifier {
   ///
   /// Rend la `Map` brute : `core/pdl` ne connaît aucun DTO, c'est l'appelant
   /// qui interprète `slug`, `name`, `team_slug`, `distance`, `elevation_gain`.
+  ///
+  /// En [PdlMassStyle.heat], de tous ceux qui se superposent, **le plus roulé** :
+  /// c'est celui que la carte dessine au-dessus.
   Future<Map<String, Object?>?> massFeatureAt(
     Offset screenPoint, {
     double tolerance = 12,
@@ -664,13 +675,30 @@ class PdlMapController extends ChangeNotifier {
           .point(probe),
           layerIds: <String>[massLayerId],
         );
-        if (hits.isNotEmpty) return hits.first.properties;
+        if (hits.isEmpty) continue;
+        if (_massStyle == PdlMassStyle.traces) return hits.first.properties;
+        return mostRidden(hits.map((RenderedFeature hit) => hit.properties));
       } catch (_) {
         return null;
       }
     }
     return null;
   }
+
+  /// Des parcours superposés d'une tuile de chaleur, le plus roulé.
+  @visibleForTesting
+  static Map<String, Object?> mostRidden(
+    Iterable<Map<String, Object?>> routes,
+  ) => routes.reduce(
+    (Map<String, Object?> a, Map<String, Object?> b) =>
+        _ridesOf(b) > _ridesOf(a) ? b : a,
+  );
+
+  static num _ridesOf(Map<String, Object?> properties) =>
+      switch (properties[PdlMassTiles.ridesProperty]) {
+        final num rides => rides,
+        _ => 0,
+      };
 
   static List<Offset> _probesAround(Offset point, double tolerance) => <Offset>[
     point,
@@ -1029,7 +1057,9 @@ class PdlMapController extends ChangeNotifier {
     await _safe(() => style.layers.remove('$massLayerId-casing'));
     await _safe(() => style.layers.remove(massLayerId));
     await _safe(() => style.sources.remove(_massSourceId));
+    // Lus ensemble : un changement pendant la pose en redemande une.
     final String? template = _massTileUrl;
+    final bool heat = _massStyle == PdlMassStyle.heat;
     if (template == null) return;
     // Un fond qui ne se pose pas ne doit pas emporter le reste de la pile :
     // tracés, marqueurs et réticule viennent après (feedback #8).
@@ -1038,18 +1068,30 @@ class PdlMapController extends ChangeNotifier {
         PdlMassTiles.source(id: _massSourceId, tileUrlTemplate: template),
       );
       await style.layers.add(
-        PdlMassTiles.casingLayer(
-          id: '$massLayerId-casing',
-          sourceId: _massSourceId,
-          color: _palette.casing,
-        ),
+        heat
+            ? PdlMassTiles.heatCasingLayer(
+                id: '$massLayerId-casing',
+                sourceId: _massSourceId,
+                palette: _palette,
+              )
+            : PdlMassTiles.casingLayer(
+                id: '$massLayerId-casing',
+                sourceId: _massSourceId,
+                color: _palette.casing,
+              ),
       );
       await style.layers.add(
-        PdlMassTiles.layer(
-          id: massLayerId,
-          sourceId: _massSourceId,
-          color: _palette.trackMass,
-        ),
+        heat
+            ? PdlMassTiles.heatLayer(
+                id: massLayerId,
+                sourceId: _massSourceId,
+                palette: _palette,
+              )
+            : PdlMassTiles.layer(
+                id: massLayerId,
+                sourceId: _massSourceId,
+                color: _palette.trackMass,
+              ),
       );
     } catch (error) {
       PdlMap.reportFailure('Mass layer not drawn: $error');
