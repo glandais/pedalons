@@ -12,12 +12,9 @@ verified: 2026-12-22
 
 ## Reste à faire
 
-`ISSUE-13` **Lancer les tests, puis constater en production que les lignes abandonnées repartent.** Tant que ce n'est pas vu, un
+`ISSUE-13` **Constater en production que les lignes abandonnées repartent.** Tant que ce n'est pas vu, un
 signalement de membre abandonné pendant une panne peut n'avoir toujours pas d'issue.
 
-- **Avant de fusionner** : les tests backend ci-dessous sont écrits et compilés, **pas lancés** (nuit du 2026-12-22, sur le Mac mini,
-  sans optiplex) :
-  `mvn test -Dtest='Feedback*Test,ErrorSignature*Test,GitHubIssueClientTest,EnumCheckConstraintsTest,ArchitectureTest'`.
 - **Avant de déployer** : compter les lignes `FAILED` (requête dans [OPERATIONS.md](../../OPERATIONS.md#when-github-does-not-answer)).
   Leur nombre en production n'a jamais été regardé, et chacune ouvrira une issue : au plus 10 plantages par jour, tous les
   signalements dans les minutes qui suivent.
@@ -46,6 +43,5 @@ déploiement ; garder l'échéance dans les requêtes, sinon vingt lignes en att
 
 Tests, contre `FakeGitHub` et jamais le vrai GitHub : `FeedbackGithubWorkerRetryTest`, `FeedbackGithubRetryMigrationTest`,
 `GitHubIssueClientTest`, `FeedbackResourceTest.feedback_isRetried_thenGivenUp`,
-`FeedbackVisitorJourneyTest.aGitHubOutage_leavesTheReportPending_untilItsRetryIsDue`. **Vérifié le 2026-12-22 sans les lancer** :
-compilation, Checkstyle, règles d'`ArchitectureTest`, requêtes HQL du worker validées contre le mapping, courbe du recul et tri des
-codes. **Pas vérifié** : le worker en marche, et la migration sur une base.
+`FeedbackVisitorJourneyTest.aGitHubOutage_leavesTheReportPending_untilItsRetryIsDue`. Lancés et verts le 2026-12-22, avec les tests de
+course d'`ISSUE-8` et d'`ISSUE-9`. **Pas vérifié** : le worker face au vrai GitHub, et la migration sur les données de production.

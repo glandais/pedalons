@@ -2,7 +2,9 @@ package fr.pedalons.schema;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.util.ContainerImages;
+import io.quarkus.test.junit.QuarkusTest;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -18,9 +20,11 @@ import org.testcontainers.utility.DockerImageName;
 /**
  * {@code V142} gives the rows given up over a GitHub outage another chance and leaves the published
  * ones alone (docs/LEDGER_*.md ISSUE-13). On a PostGIS of its own, like {@link
- * EnumCheckConstraintsTest}: the other tests never run Flyway.
+ * EnumCheckConstraintsTest}: the other tests never run Flyway. A {@code QuarkusTest} too:
+ * Flyway's PostgreSQL plugin is only on the classpath Quarkus builds.
  */
-class FeedbackGithubRetryMigrationTest {
+@QuarkusTest
+class FeedbackGithubRetryMigrationTest extends AbstractBaseTest {
 
   @Test
   void failedRowsWaitAgain_andTheOthersKeepTheirStatus() throws SQLException {

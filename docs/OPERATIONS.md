@@ -739,7 +739,8 @@ delete from error_occurrences where user_id is null and signature_id in
 An outage, a rate limit or an expired `PEDALONS_FEEDBACK_GITHUB_TOKEN` loses nothing (ledger `ISSUE-13`):
 the rows stay `PENDING` and each waits longer after every failure, from one minute to one hour. The log
 says so in `WARN`, with the status GitHub answered and the time of the next try. Once the token is
-replaced and deployed, everything leaves within the hour; to send it at the next pass instead:
+replaced and deployed, every row is tried again within the hour, crash issues within their daily cap; to
+try them at the next pass instead:
 
 ```sql
 update error_signatures set github_retry_at = null where github_retry_at is not null;
