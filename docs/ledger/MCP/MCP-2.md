@@ -5,9 +5,9 @@ status: open
 size: "M"
 group: "Serveur MCP (plan du 2026-12-20)"
 kind: recette
-recette: browser:done prod:todo
 priority: P2
 verified: 2026-12-22
+recette: browser:done prod:todo
 ---
 
 ## Livré
@@ -42,3 +42,5 @@ Troisième essai, même jour, commit `dcf83bf` : plugin ChatGPT recréé avec le
 
 MCP Inspector 2.13.0, 2026-12-20 : sans réglage, il s'arrête sur « Incompatible auth server: does not support dynamic client registration » (l'enregistrement dynamique est écarté, plan §3, et il n'a pas de document de métadonnées à lui). Il se connecte avec une application déclarée : Profil > « Mes applications », adresse de retour `http://127.0.0.1:6274/oauth/callback`, puis l'identifiant `pdl_…` dans Settings > OAuth Settings > Client ID. Essayé de bout en bout sur la pile `tribly-e2e` : consentement, échange, `tools/list`, `resources/list`, `skills/list`, en protocole `2025-11-25` (son réglage par défaut). L'ouvrir par `127.0.0.1` et non `localhost`, qu'une application déclarée n'accepte pas en retour (`OAuthRedirectUris.normalize`).
 
+Production, 2026-12-22 (lecture seule) : trois sessions de clients réels (Claude Code et Claude), toutes avec leurs scopes ; le connecteur de
+Claude lit `get_my_profile` et `list_my_notifications`. La montée de scope reste à voir.

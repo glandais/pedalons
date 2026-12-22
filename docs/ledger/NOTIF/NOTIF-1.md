@@ -5,8 +5,8 @@ status: open
 kind: recette
 priority: P3
 e2e: mobile:green
+verified: 2026-12-22
 recette: prod:todo
-verified: 2026-12-20
 ---
 
 ## Reste à faire
@@ -28,8 +28,9 @@ défauts, suivis à part : les phrases de l'e-mail d'une personne inscrite (`NOT
 et la fin d'un voyage absents (`NOTIF-22`) ; le relais des commentaires qu'offrait biketeam est
 `NOTIF-23`.
 
-Reste : une modification de sortie (date, puis point de départ), une sortie nommée avec `@channel`
-(personne ne doit être notifié) et une avec `*gras*` ou `_x_` (échappement), puis Slack et
-Discord. Avant de brancher une vraie équipe migrée : le lien se construit sur l'alias de domaine
+Mattermost est entièrement vu : en production le 2026-12-19 (date changée, annulation) et sur staging le 2026-12-22 (« le point de départ
+n'est plus le même », `@channel`, `*gras*` et `_x_` dans un nom de sortie restent du texte, personne n'est notifié).
+
+**Reste** : un vrai Slack et un vrai Discord, faute de compte. Avant de brancher une vraie équipe migrée : le lien se construit sur l'alias de domaine
 épinglé à l'équipe, sinon sur le domaine (`NotificationDispatchService`) — sans alias, une équipe
 comme N-Peloton annoncera des liens `www.pedalons.fr` là où biketeam donnait `www.n-peloton.fr`.

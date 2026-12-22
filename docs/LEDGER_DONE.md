@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1094 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1106 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
-- [x] [`MOB-291`](ledger/MOB/MOB-291.md) App : fuseau de l'appareil pour une nouvelle équipe, carte dans « Position sur la carte » — en partie, le reste est ouvert
+- [x] [`MOB-291`](ledger/MOB/MOB-291.md) App : fuseau de l'appareil pour une nouvelle équipe, carte dans « Position sur la carte » — 2026-12-22
 - [x] [`MOB-289`](ledger/MOB/MOB-289.md) Petits défauts de l'app laissés par des entrées livrées — 2026-12-21
 - [x] [`MOB-288`](ledger/MOB/MOB-288.md) Éditeur de voyage de l'app : un enregistrement périmé écrase celui d'une autre personne — 2026-12-21
 - [x] [`MOB-287`](ledger/MOB/MOB-287.md) Carte d'un voyage dans l'app : toutes les étapes, sans plafond — 2026-12-21
@@ -273,7 +273,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-8`](ledger/MOB/MOB-8.md) Fuseaux horaires (22, 24, 25) — 2026-08-17
 - [x] [`MOB-7`](ledger/MOB/MOB-7.md) Jeton ICS (22)
 - [x] [`MOB-6`](ledger/MOB/MOB-6.md) Calendrier (22)
-- [x] [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21) — en partie, le reste est ouvert
+- [x] [`MOB-5`](ledger/MOB/MOB-5.md) Exploration de parcours (21) — 2026-12-22
 - [x] [`MOB-4`](ledger/MOB/MOB-4.md) Parcours (13)
 - [x] [`MOB-3`](ledger/MOB/MOB-3.md) Pastille « Organisateur »
 - [x] [`MOB-2`](ledger/MOB/MOB-2.md) Sortie (12)
@@ -295,7 +295,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-371`](ledger/WEB/WEB-371.md) Météo au départ sur la page d'une sortie en brouillon — 2026-12-20
 - [x] [`WEB-370`](ledger/WEB/WEB-370.md) Centre d'aide : un moteur de recherche dans le navigateur, sans backend — 2026-12-20
 - [x] [`WEB-369`](ledger/WEB/WEB-369.md) Planificateur : l'appui qui ferme un menu ajoute un point au tracé — 2026-12-19
-- [x] [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px — en partie, le reste est ouvert
+- [x] [`WEB-368`](ledger/WEB/WEB-368.md) Éditeur de texte du site au doigt : boutons de barre de 26 px — 2026-12-22
 - [x] [`WEB-367`](ledger/WEB/WEB-367.md) Montées nommées en français pour un client anglais : « Côte de X », « Montée de X » — 2026-12-21
 - [x] [`WEB-366`](ledger/WEB/WEB-366.md) Nouveau point de parcours au doigt : le clavier s'ouvre aussitôt et cache le champ Nom — 2026-12-19
 - [x] [`WEB-365`](ledger/WEB/WEB-365.md) Panneau d'administration : sorties et voyages annoncés actifs sans les parcours — 2026-12-19
@@ -344,7 +344,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-318`](ledger/WEB/WEB-318.md) Une heure « 8:30 » perdait sa fin dans le Markdown affiché — 2026-12-19
 - [x] [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal — en partie, le reste est ouvert
 - [x] [`WEB-316`](ledger/WEB/WEB-316.md) OAuth : « Mes applications » dans le profil, un consentement qui nomme l'application et ses scopes — 2026-12-14
-- [x] [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline — en partie, le reste est ouvert
+- [x] [`WEB-315`](ledger/WEB/WEB-315.md) Tableau dans un texte : boutons de bloc actifs dans une cellule, image collée orpheline — 2026-12-22
 - [x] [`WEB-314`](ledger/WEB/WEB-314.md) En pnpm dev, le premier rendu ignore la langue enregistrée dans les préférences — 2026-12-16
 - [x] [`WEB-313`](ledger/WEB/WEB-313.md) Le texte indicatif de l'éditeur riche reste dans l'ancienne langue après un changement de langue — 2026-12-16
 - [x] [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur — en partie, le reste est ouvert
@@ -642,12 +642,13 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 - [x] [`API-318`](ledger/API/API-318.md) Deux admins qui partent en même temps peuvent laisser une équipe sans admin — 2026-12-21
 - [x] [`API-317`](ledger/API/API-317.md) Recaler une trace sur le graphe du moteur : POST /v1/router/match et POST /api/router/match — 2026-12-21
+- [x] [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures — 2026-12-22
 - [x] [`API-313`](ledger/API/API-313.md) Petits défauts du backend laissés par des entrées livrées — 2026-12-21
 - [x] [`API-312`](ledger/API/API-312.md) Catalogue nocturne : servir toutes les équipes, même quand la passe dépasse son budget — 2026-12-21
 - [x] [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage — en partie, le reste est ouvert
 - [x] [`API-308`](ledger/API/API-308.md) Enregistrer en JSON une proposition du générateur ou d'une retouche comme parcours — 2026-12-20
 - [x] [`API-307`](ledger/API/API-307.md) OAuth : un client intégré « Pédalons MCP » pour le paquet local, hors table et hors plafond — 2026-12-20
-- [x] [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour — en partie, le reste est ouvert
+- [x] [`API-306`](ledger/API/API-306.md) OAuth : un client désigné par son document de métadonnées (CIMD), http://localhost en retour — 2026-12-22
 - [x] [`API-305`](ledger/API/API-305.md) OAuth : le paramètre resource (RFC 8707) et un jeton dont aud nomme aussi le serveur MCP — 2026-12-20
 - [x] [`API-304`](ledger/API/API-304.md) Pente maximale d'une montée : plus faible que ses propres passages raides — 2026-12-19
 - [x] [`API-303`](ledger/API/API-303.md) Créer le lieu de rendez-vous de l'équipe dès sa création — 2026-12-19
@@ -685,9 +686,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-260`](ledger/API/API-260.md) Canal de changements : changement de slug, purge et suppression d'aperçu n'émettent rien — 2026-12-09
 - [x] [`API-259`](ledger/API/API-259.md) Canal de changements : l'abandon du calcul HD n'émet aucun signal — 2026-12-09
 - [x] [`API-258`](ledger/API/API-258.md) Revenir au fuseau de l'appareil après en avoir choisi un — 2026-12-19
-- [x] [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ — en partie, le reste est ouvert
+- [x] [`API-257`](ledger/API/API-257.md) Déplacer l'arrivée propose un parcours de 1 km quand l'arrivée est près du départ — 2026-12-22
 - [x] [`API-256`](ledger/API/API-256.md) « Signaler » proposé sur sa propre sortie et son propre voyage dans l'app — 2026-12-19
-- [x] [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise — en partie, le reste est ouvert
+- [x] [`API-255`](ledger/API/API-255.md) Vignettes carrées élargies autour du tracé, avec leur emprise — 2026-12-22
 - [x] [`API-254`](ledger/API/API-254.md) Annonces supprimées dans la liste de l'équipe pour le rôle Administrateur — 2026-12-18
 - [x] [`API-253`](ledger/API/API-253.md) Retirer Garmin OAuth 1.0a et la conversion des jetons — 2026-12-07
 - [x] [`API-252`](ledger/API/API-252.md) Garmin : taille des parcours, webhooks, 401 et type d'activité — 2026-12-07
@@ -915,7 +916,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`OPS-79`](ledger/OPS/OPS-79.md) Journal d'erreurs de Caddy masqué, staging hors des moteurs de recherche — 2026-12-08
 - [x] [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette — en partie, le reste est ouvert
 - [x] [`OPS-77`](ledger/OPS/OPS-77.md) static-map : l'image publiée ghcr.io/glandais/static-map à la place du module du dépôt — 2026-12-08
-- [x] [`OPS-76`](ledger/OPS/OPS-76.md) L'alerte SlowResponses compte la durée des flux SSE — en partie, le reste est ouvert
+- [x] [`OPS-76`](ledger/OPS/OPS-76.md) L'alerte SlowResponses compte la durée des flux SSE — 2026-12-22
 - [x] [`OPS-75`](ledger/OPS/OPS-75.md) Après le rebase de NOTIF-15 : une base qui a appliqué l'ancienne V102 refuse de démarrer ; le banc static-map est resté en 2.9.1 — 2026-12-03
 - [x] [`OPS-74`](ledger/OPS/OPS-74.md) Le flux de changements SSE tient derrière Traefik en production — 2026-12-01
 - [x] [`OPS-73`](ledger/OPS/OPS-73.md) Retirer tileserver-gl de la pile partagée après la bascule des vignettes — 2026-12-01
@@ -983,6 +984,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`NOTIF-27`](ledger/NOTIF/NOTIF-27.md) Une personne inscrite qui modifie la sortie est prévenue de la modification suivante d'une autre — 2026-12-22
 - [x] [`NOTIF-26`](ledger/NOTIF/NOTIF-26.md) Deux points à la fin d'une phrase qui se termine par une date abrégée (« 31 déc.. ») — 2026-12-19
 - [x] [`NOTIF-24`](ledger/NOTIF/NOTIF-24.md) Le JSON générique du webhook d'équipe ne nomme plus la personne qui annule ou modifie une sortie — 2026-12-16
+- [x] [`NOTIF-23`](ledger/NOTIF/NOTIF-23.md) Relayer les commentaires d'une sortie ou d'un voyage vers un canal d'équipe, comme biketeam — 2026-12-22
+- [x] [`NOTIF-22`](ledger/NOTIF/NOTIF-22.md) L'annonce d'une sortie dans le canal d'équipe ne nomme pas ses groupes, celle d'un voyage pas sa fin — 2026-12-22
+- [x] [`NOTIF-21`](ledger/NOTIF/NOTIF-21.md) Le webhook d'équipe parle au canal avec les phrases de l'e-mail d'une personne inscrite — 2026-12-22
 - [x] [`NOTIF-20`](ledger/NOTIF/NOTIF-20.md) La notification d'arrivée d'un parcours dit « votre groupe » à des personnes dont le groupe n'a rien reçu — 2026-12-03
 - [x] [`NOTIF-18`](ledger/NOTIF/NOTIF-18.md) Une invitation acceptée ou un signalement traité reste non lu — 2026-12-08
 - [x] [`NOTIF-17`](ledger/NOTIF/NOTIF-17.md) Les clients ne distinguent pas une notification expirée — 2026-12-07

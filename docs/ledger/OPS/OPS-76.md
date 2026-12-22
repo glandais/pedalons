@@ -1,30 +1,12 @@
 ---
 id: OPS-76
 title: "L'alerte SlowResponses compte la durée des flux SSE"
-status: open
+status: done
 size: "S"
-kind: recette
-priority: P3
 e2e: none
-recette: prod:todo
-verified: 2026-12-20
+done: 2026-12-22
+recette: prod:done
 ---
-
-## Reste à faire
-
-`OPS-76` **L'alerte SlowResponses compte la durée des flux SSE** — la règle et le panneau sont changés
-(« Livré »), reste la recette en production après déploiement de la supervision : constater dans
-Prometheus que `caddy_http_response_duration_seconds_bucket` existe avec l'étiquette `host` pour chaque
-site, que le panneau p95 de `pedalons-overview.json` ne monte plus à 10 s quand des flux
-`/api/me/changes` se ferment (au déploiement par exemple), et que `SlowResponses` ne passe plus `pending`
-dans ce cas.
-
-Constaté en production le 2026-12-20 (lecture seule, Prometheus de l'hôte) : la règle `SlowResponses` chargée lit bien
-`caddy_http_response_duration_seconds_*` ; la série existe avec l'étiquette `host` pour chaque site (une vingtaine
-d'hôtes) ; aucune alerte en cours hormis `Watchdog`. Sur www.pedalons.fr, le p95 maximal des trois dernières heures
-est de 0,29 s sur la durée totale et de 0,25 s sur le premier octet, déploiement de 22 h compris : les deux restent
-bas, donc le cas où des flux SSE faisaient monter le p95 à 10 s n'a pas pu être observé. Il reste à le voir à un
-déploiement ou à une fermeture groupée de flux `/api/me/changes`.
 
 ## Livré
 
@@ -43,3 +25,8 @@ règle). À ne pas défaire : relire la durée totale ferait de nouveau compter 
 acceptée : un corps lent à envoyer après son premier octet ne se voit plus. Les règles et panneaux de taux
 d'erreurs et de débit lisent toujours `caddy_http_request_duration_seconds_count`, ce qui est juste : ils
 comptent des requêtes, pas leur durée.
+
+**Vu en production le 2026-12-22** (lecture seule, trois jours de Prometheus) : la règle et le panneau lisent
+`caddy_http_response_duration_seconds_bucket`, avec l'étiquette `host` pour chaque site. Le cas d'origine s'est reproduit : le p95 de
+la durée totale est monté à 10 s sur www (le 19) et sur staging (les 20 et 21), pendant que celui du premier octet restait sous
+0,82 s et 2,37 s. `SlowResponses` n'est passée `pending` pour aucun des deux dans ces moments-là.

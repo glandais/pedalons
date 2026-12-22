@@ -6,8 +6,8 @@ group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
 kind: recette
 priority: P2
 e2e: none
+verified: 2026-12-22
 recette: prod:todo
-verified: 2026-12-19
 ---
 
 ## Reste à faire
@@ -26,6 +26,9 @@ Une semaine de nuits sans échec dû à l'émulateur ou au lancement ferme l'ent
 Ouvert : à 320 points de large, l'écran de `user_timezone_test` déborde de 32 pixels, un petit défaut de l'app.
 
 iOS n'est pas couvert : il faudrait un runner macOS, et la pile Docker dessus.
+
+**Relevé le 2026-12-22** : la nuit du 20 est verte. Celle du 21 échoue sur un test, `ride_solo_group_test` (lot 3) : après « Quitter le
+groupe », le bouton pour rejoindre n'apparaît pas en dix secondes ; cause non cherchée. Les deux nuits, l'émulateur est allé au bout.
 
 ## Livré
 
