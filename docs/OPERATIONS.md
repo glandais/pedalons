@@ -734,6 +734,32 @@ delete from error_occurrences where user_id is null and signature_id in
   (select id from error_signatures where github_status = 'PENDING');
 ```
 
+#### When GitHub does not answer
+
+An outage, a rate limit or an expired `PEDALONS_FEEDBACK_GITHUB_TOKEN` loses nothing (ledger `ISSUE-13`):
+the rows stay `PENDING` and each waits longer after every failure, from one minute to one hour. The log
+says so in `WARN`, with the status GitHub answered and the time of the next try. Once the token is
+replaced and deployed, everything leaves within the hour; to send it at the next pass instead:
+
+```sql
+update error_signatures set github_retry_at = null where github_retry_at is not null;
+update feedback_reports set github_retry_at = null where github_retry_at is not null;
+```
+
+Only content GitHub refuses five times (422) is given up: the row is `FAILED` and the log has one `ERROR`
+with GitHub's answer. To count those rows, then give them another chance once the cause is fixed:
+
+```sql
+select 'reports', count(*) from feedback_reports where github_status = 'FAILED'
+union all
+select 'crashes', count(*) from error_signatures where github_status = 'FAILED';
+
+update error_signatures set github_status = 'PENDING', github_attempts = 0, github_failures = 0,
+  github_retry_at = null where github_status = 'FAILED';
+update feedback_reports set github_status = 'PENDING', github_attempts = 0, github_failures = 0,
+  github_retry_at = null where github_status = 'FAILED';
+```
+
 ### Content Security Policy
 
 The site's CSP is set by the frontend's `server.js` (`frontend/server/csp.js`, ledger `SEC-31`), not
