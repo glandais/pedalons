@@ -410,7 +410,7 @@ services:
           memory: 1536M
 
   varnish:
-    image: varnish:9.1.0-2
+    image: varnish:9.1.1-1
     container_name: ${ENV_NAME}-varnish
     restart: unless-stopped
     networks:
