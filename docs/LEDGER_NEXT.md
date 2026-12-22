@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **145 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **144 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -87,7 +87,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
 - [ ] **P3** [`WEB-394`](ledger/WEB/WEB-394.md) « Supprimer définitivement » une publication relit la fiche effacée et reçoit un 404 (XS)
 - [ ] **P3** [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » (S)
-- [ ] **P3** [`WEB-389`](ledger/WEB/WEB-389.md) Dans un fil de plus de 20 commentaires, celui qu'on vient d'envoyer n'apparaît pas (S)
 - [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S)
 - [ ] **P3** [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon (S) · *externe*
 

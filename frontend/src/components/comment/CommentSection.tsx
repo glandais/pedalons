@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Paper, Title, Stack, Center, Loader } from '@mantine/core'
+import { Box, Button, Paper, Title, Stack, Center, Loader } from '@mantine/core'
+import { useReducedMotion } from '@mantine/hooks'
 import { IconMessageCircle } from '@tabler/icons-react'
 import { EmptyState } from '../common/EmptyState'
 import { QueryStateBoundary } from '../common/QueryStateBoundary'
@@ -15,6 +16,7 @@ import { CommentItem } from './CommentItem'
 import { CommentForm } from './CommentForm'
 import type { CommentDto } from '../../api/dto'
 import { useAuth } from '../../hooks/useAuth'
+import { HEADER_OFFSET } from '../../hooks/useScrollToListTop'
 import { readState } from '../../lib/listQuery'
 
 interface CommentSectionProps {
@@ -26,7 +28,23 @@ interface CommentSectionProps {
   isOrganizer: boolean
 }
 
-export function CommentSection({
+/** A comment just sent, as the API returned it, and when. */
+interface SentComment {
+  comment: CommentDto
+  sentAt: number
+}
+
+/**
+ * The thread of one content. Keyed on it: going from one ride to the next does not remount the page,
+ * and neither a comment just sent nor a draft may follow (docs/LEDGER_*.md WEB-389).
+ */
+export function CommentSection(props: CommentSectionProps) {
+  return (
+    <CommentThread key={`${props.teamSlug}/${props.entityType}/${props.entitySlug}`} {...props} />
+  )
+}
+
+function CommentThread({
   teamSlug,
   teamName,
   entityType,
@@ -36,6 +54,7 @@ export function CommentSection({
   const { t } = useTranslation()
   const { user } = useAuth()
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
+  const [sent, setSent] = useState<SentComment[]>([])
 
   const thread = useComments(teamSlug, entityType, entitySlug, COMMENT_LIST_OPTIONS)
   const { data, hasNextPage, isFetchingNextPage } = thread
@@ -45,8 +64,41 @@ export function CommentSection({
   // page is read: « Commentaires (0) » over a failure would be a lie (docs/LEDGER_*.md WEB-390).
   const total = data?.pages[0]?.total
   const comments = data?.pages.flatMap((page) => page.items) ?? []
-  const createMutation = useCreateComment(teamSlug, entityType, entitySlug)
-  const deleteMutation = useDeleteComment(teamSlug, entityType, entitySlug)
+  const createMutation = useCreateComment(
+    teamSlug,
+    entityType,
+    entitySlug,
+    // A reply needs nothing: its parent's page is loaded, hence read again.
+    (comment, { parentId }) => {
+      if (!parentId) setSent((current) => [...current, { comment, sentAt: Date.now() }])
+    }
+  )
+  const deleteMutation = useDeleteComment(teamSlug, entityType, entitySlug, (commentId) =>
+    setSent((current) => current.filter(({ comment }) => comment.id !== commentId))
+  )
+
+  // Oldest first, 20 at a time: a comment just sent is on the last page, which may not be loaded. It
+  // is shown from the API's answer until its page is (docs/LEDGER_*.md WEB-389). A thread read to the
+  // end since then without it means it was deleted elsewhere.
+  const loadedIds = new Set(comments.map((comment) => comment.id))
+  const awaitingPage = sent.filter(
+    ({ comment, sentAt }) =>
+      !loadedIds.has(comment.id) && (hasNextPage || thread.dataUpdatedAt <= sentAt)
+  )
+
+  // The form is above the thread and the new comment at its end: bring it into view.
+  const lastSentRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const lastSentId = sent.at(-1)?.comment.id
+  useEffect(() => {
+    if (!lastSentId) return
+    lastSentRef.current?.scrollIntoView?.({
+      block: 'nearest',
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    })
+    // Once per comment sent, not when the motion preference changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastSentId])
 
   const handleSubmit = (content: string, parentId?: string) => {
     createMutation.mutate(
@@ -99,7 +151,7 @@ export function CommentSection({
                 isReplying={createMutation.isPending}
               />
             ))}
-            {comments.length === 0 && (
+            {comments.length === 0 && awaitingPage.length === 0 && (
               <EmptyState
                 icon={<IconMessageCircle size={48} />}
                 title={t('comments.emptyTitle')}
@@ -144,6 +196,26 @@ export function CommentSection({
             {null}
           </QueryStateBoundary>
         )}
+
+        {/* After « Afficher plus »: the comments not loaded yet come in between. No « Répondre »: the
+            reply would go under a comment the thread has not read, and not show either. */}
+        {awaitingPage.map(({ comment }) => (
+          <Box
+            key={comment.id}
+            ref={comment.id === lastSentId ? lastSentRef : undefined}
+            style={{ scrollMarginBlock: HEADER_OFFSET }}
+          >
+            <CommentItem
+              comment={comment}
+              reportContext={{ teamSlug, teamName }}
+              canDeleteComment={canDeleteComment}
+              onDeleteComment={(commentId) => deleteMutation.mutate(commentId)}
+              replyingTo={null}
+              isDeleting={deleteMutation.isPending}
+              isReplying={false}
+            />
+          </Box>
+        ))}
       </Stack>
     </Paper>
   )

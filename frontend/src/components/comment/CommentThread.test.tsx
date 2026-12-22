@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { onlineManager, QueryClientProvider } from '@tanstack/react-query'
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
@@ -159,5 +159,104 @@ describe('a thread that could not be read (WEB-390)', () => {
     click('Réessayer')
     expect(await screen.findByText('Message 21')).toBeTruthy()
     expect(screen.queryByText('Chargement impossible')).toBeNull()
+  })
+})
+
+/** The thread's comments, in the order of the screen. */
+const shown = () => screen.queryAllByText(/^(Message \d+|Nouveau.*)$/).map((n) => n.textContent)
+
+async function send(content: string) {
+  await waitFor(() => expect(field().disabled).toBe(false))
+  type(content)
+  click('Envoyer le commentaire')
+  await screen.findByText(content)
+}
+
+describe('a comment just sent in a thread of more than 20 (WEB-389)', () => {
+  let scrolledTo: (string | null)[]
+
+  beforeEach(() => {
+    server = Array.from({ length: 20 }, (_, i) => comment(i + 1))
+    scrolledTo = []
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      scrolledTo.push(this.textContent)
+    })
+  })
+
+  it('shows at the end, in view, and stays once the thread is read again', async () => {
+    renderThread()
+    await screen.findByText('Message 20')
+    await send('Nouveau')
+    expect(await screen.findByRole('heading', { name: 'Commentaires (21)' })).toBeTruthy()
+    expect(shown()).toHaveLength(21)
+    expect(shown().at(-1)).toBe('Nouveau')
+    expect(scrolledTo).toHaveLength(1)
+    expect(scrolledTo[0]).toContain('Nouveau')
+  })
+
+  it('is there once after « Afficher plus de commentaires »', async () => {
+    renderThread()
+    await screen.findByText('Message 20')
+    await send('Nouveau')
+    fireEvent.click(await screen.findByRole('button', { name: 'Afficher plus de commentaires' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Afficher plus de commentaires' })).toBeNull()
+    )
+    expect(shown().filter((text) => text === 'Nouveau')).toHaveLength(1)
+    // Its page is loaded: it can now be replied to, like the others.
+    expect(screen.getAllByRole('button', { name: 'Répondre' })).toHaveLength(21)
+  })
+
+  it('two in a row are both there, in order', async () => {
+    renderThread()
+    await screen.findByText('Message 20')
+    await send('Nouveau un')
+    await send('Nouveau deux')
+    expect(shown().slice(-2)).toEqual(['Nouveau un', 'Nouveau deux'])
+  })
+
+  it('offers « Supprimer » but not « Répondre », and does not come back once deleted', async () => {
+    renderThread()
+    await screen.findByText('Message 20')
+    await send('Nouveau')
+    await screen.findByRole('heading', { name: 'Commentaires (21)' })
+    expect(screen.getAllByRole('button', { name: 'Répondre' })).toHaveLength(20)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Supprimer' }).at(-1)!)
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }))
+    expect(await screen.findByRole('heading', { name: 'Commentaires (20)' })).toBeTruthy()
+    expect(screen.queryByText('Nouveau')).toBeNull()
+  })
+
+  it('stays when the read that follows fails', async () => {
+    renderThread()
+    await screen.findByText('Message 20')
+    fails = () => true
+    await send('Nouveau')
+    expect(await screen.findByText('Chargement impossible')).toBeTruthy()
+    expect(shown()).toHaveLength(21)
+  })
+
+  it('goes when the thread, read to the end, no longer has it', async () => {
+    renderThread()
+    await screen.findByText('Message 20')
+    fails = () => true
+    await send('Nouveau')
+    await screen.findByText('Chargement impossible')
+    // Someone else deletes it meanwhile.
+    server = server.slice(0, 20)
+    fails = () => false
+    click('Réessayer')
+    await waitFor(() => expect(screen.queryByText('Nouveau')).toBeNull())
+    expect(shown()).toHaveLength(20)
+  })
+
+  it('does not follow to another ride', async () => {
+    const { openRide } = renderThread()
+    await screen.findByText('Message 20')
+    await send('Nouveau')
+    openRide('other')
+    expect(await screen.findByText('Aucun commentaire')).toBeTruthy()
+    expect(screen.queryByText('Nouveau')).toBeNull()
   })
 })

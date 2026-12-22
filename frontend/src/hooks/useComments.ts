@@ -166,10 +166,15 @@ export function useCommentReplies(
   })
 }
 
+/**
+ * `onCreated` gets the saved comment before the thread is read again: that read only covers the
+ * pages already loaded, and the new comment is on the last one (docs/LEDGER_*.md WEB-389).
+ */
 export function useCreateComment(
   teamSlug: string | undefined,
   entityType: EntityType,
-  entitySlug: string | undefined
+  entitySlug: string | undefined,
+  onCreated?: (comment: CommentDto, request: CommentRequest) => void
 ) {
   const queryClient = useQueryClient()
 
@@ -189,7 +194,8 @@ export function useCreateComment(
           return await createTripStageComment(teamSlug, entitySlug, data)
       }
     },
-    onSuccess: () => {
+    onSuccess: (comment, request) => {
+      onCreated?.(comment, request)
       queryClient.invalidateQueries({ queryKey: getQueryKey(teamSlug!, entityType, entitySlug!) })
       notifications.show({ message: i18next.t('comments.notifications.created'), color: 'green' })
     },
@@ -199,7 +205,8 @@ export function useCreateComment(
 export function useDeleteComment(
   teamSlug: string | undefined,
   entityType: EntityType,
-  entitySlug: string | undefined
+  entitySlug: string | undefined,
+  onDeleted?: (commentId: string) => void
 ) {
   const queryClient = useQueryClient()
 
@@ -219,7 +226,8 @@ export function useDeleteComment(
           return await deleteTripStageComment(teamSlug, entitySlug, commentId)
       }
     },
-    onSuccess: () => {
+    onSuccess: (_, commentId) => {
+      onDeleted?.(commentId)
       queryClient.invalidateQueries({ queryKey: getQueryKey(teamSlug!, entityType, entitySlug!) })
       notifications.show({ message: i18next.t('comments.notifications.deleted'), color: 'green' })
     },
