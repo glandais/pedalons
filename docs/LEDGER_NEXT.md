@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **144 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **155 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -27,6 +27,8 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P1** [`MOB-293`](ledger/MOB/MOB-293.md) App : après « Rejoindre » ou « Quitter », la fiche revient à l'état d'avant, et un échec réseau remplace la page par une erreur (S)
+- [ ] **P2** [`MOB-302`](ledger/MOB/MOB-302.md) App : dans un fil de plus d'une page, le commentaire envoyé n'apparaît pas (S)
+- [ ] **P2** [`MOB-301`](ledger/MOB/MOB-301.md) App : une saisie en cours est encore perdue quand on va vers une équipe depuis une page posée sur l'éditeur (S)
 - [ ] **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe (S)
 - [ ] **P2** [`MOB-297`](ledger/MOB/MOB-297.md) App : une session expirée (400 SESSION_EXPIRED) laisse des écrans en erreur au lieu de mener à la connexion (XS)
 - [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS)
@@ -77,12 +79,20 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P2** [`WEB-395`](ledger/WEB/WEB-395.md) Hors ligne en cours de visite, des listes affichent leur état vide au lieu de dire la panne (M)
 - [ ] **P2** [`WEB-393`](ledger/WEB/WEB-393.md) Le menu « ⋯ » d'une carte ne met à jour ni l'accueil ni les calendriers après « Publier » ou « Supprimer » (XS)
 - [ ] **P2** [`WEB-392`](ledger/WEB/WEB-392.md) Une panne au chargement de la page fait paraître la personne déconnectée jusqu'au rechargement (S)
 - [ ] **P2** [`WEB-388`](ledger/WEB/WEB-388.md) Publier, dépublier, annuler ou supprimer une publication depuis sa page laisse l'accueil et le tableau de bord périmés (XS)
 - [ ] **P2** [`WEB-387`](ledger/WEB/WEB-387.md) La cloche annonce une nouvelle notification que sa liste ne montre pas (XS)
 - [ ] **P2** [`WEB-386`](ledger/WEB/WEB-386.md) Après un programme de sorties, « Modifier » le modèle ou « Créer une sortie » reprend l'ancien numéro (XS)
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
+- [ ] **P3** [`WEB-402`](ledger/WEB/WEB-402.md) Planificateur : les points d'un fichier « ajouté » se placent à l'aller si le fichier revient par la même route (S)
+- [ ] **P3** [`WEB-401`](ledger/WEB/WEB-401.md) Planificateur : après un prolongement, supprimer un détour peut faire passer un point sur le retour (S)
+- [ ] **P3** [`WEB-400`](ledger/WEB/WEB-400.md) Éditeur de parcours : une seconde proposition choisie pendant l'import de la première est ignorée (S)
+- [ ] **P3** [`WEB-399`](ledger/WEB/WEB-399.md) Profil : après l'abandon du mail d'export, le texte parle encore du « lien envoyé par e-mail » (S)
+- [ ] **P3** [`WEB-398`](ledger/WEB/WEB-398.md) Un aperçu GPX introuvable répond 200 au lieu de 404 (XS)
+- [ ] **P3** [`WEB-397`](ledger/WEB/WEB-397.md) Éditeur GPX : si le réseau tombe au chargement, il s'ouvre sans l'état du planificateur et sans le dire (S)
+- [ ] **P3** [`WEB-396`](ledger/WEB/WEB-396.md) Hors ligne, « Afficher plus » sous un fil de commentaires ne montre rien jusqu'au retour du réseau (XS)
 - [ ] **P3** [`WEB-394`](ledger/WEB/WEB-394.md) « Supprimer définitivement » une publication relit la fiche effacée et reçoit un 404 (XS)
 - [ ] **P3** [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » (S)
 - [ ] **P3** [`WEB-390`](ledger/WEB/WEB-390.md) Un fil de commentaires qui n'a pas pu se charger s'affiche « Aucun commentaire » (XS)
@@ -118,6 +128,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S)
+- [ ] **P2** [`API-332`](ledger/API/API-332.md) Karoo : un 429 ou un 408 pendant le rafraîchissement du jeton déconnecte l'appareil (XS)
 - [ ] **P2** [`API-324`](ledger/API/API-324.md) Karoo : « Parcours » ne montre que deux équipes quand on est membre de trois ou plus (S)
 - [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S)
 - [ ] **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé (XS)
