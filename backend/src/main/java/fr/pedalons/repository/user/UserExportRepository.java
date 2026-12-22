@@ -3,6 +3,7 @@ package fr.pedalons.repository.user;
 import fr.pedalons.domain.user.UserExport;
 import fr.pedalons.enums.UserExportStatus;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import io.quarkus.panache.common.Parameters;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
 import java.util.List;
@@ -93,9 +94,17 @@ public class UserExportRepository implements PanacheRepository<UserExport> {
         .firstResultOptional();
   }
 
-  /** READY exports past their expiry, for the retention sweep. */
-  public List<UserExport> findExpired(Instant now) {
-    return list("status = ?1 and expiresAt < ?2", UserExportStatus.READY, now);
+  /**
+   * READY exports the retention sweep takes: past their expiry, or built before {@code builtBefore}
+   * without their email ever going out. The second half does not wait for {@code expiresAt}, which
+   * every retry of that email pushes back (docs/LEDGER_*.md API-330).
+   */
+  public List<UserExport> findExpired(Instant now, Instant builtBefore) {
+    return list(
+        "status = ?1 and (expiresAt < ?2 or (emailSentAt is null and completedAt < ?3))",
+        UserExportStatus.READY,
+        now,
+        builtBefore);
   }
 
   /**
@@ -112,42 +121,65 @@ public class UserExportRepository implements PanacheRepository<UserExport> {
   }
 
   /**
-   * READY exports owed their email that a retry may take over: either the last send failed and said
-   * so ({@code errorMessage} set), or the current link was minted before the grace cutoff — a worker
-   * that died mid-send. A link just minted with no recorded failure is a mail still in flight on
-   * some instance (another replica during a rolling deploy); minting a new one would kill the link
-   * that mail carries (docs/LEDGER_*.md API-96).
+   * The instants that decide whether an export's email may be retried.
    *
-   * <p>The mint time is not stored: it is {@code expiresAt - expiryDays}, since both {@code
-   * markReady} and a retry set {@code expiresAt = now + expiryDays}. The caller therefore passes
-   * {@code mintedBefore + expiryDays} as {@code expiresBefore}.
+   * @param now a recorded failure is due once its {@code emailNextAttemptAt} has come
+   * @param expiresBefore a link with no recorded failure is due once it expires before this. The
+   *     mint time is not stored: it is {@code expiresAt - expiryDays}, since both {@code markReady}
+   *     and a retry set {@code expiresAt = now + expiryDays}, so the caller passes the grace cutoff
+   *     {@code + expiryDays}
+   * @param builtAfter an archive built earlier is given up: nothing moves {@code completedAt}
    */
-  public List<UserExport> findEmailRetryDue(Instant expiresBefore) {
-    return list(
-        "status = ?1 and emailSentAt is null and (errorMessage is not null or expiresAt < ?2)",
-        UserExportStatus.READY,
-        expiresBefore);
+  public record EmailRetryWindow(Instant now, Instant expiresBefore, Instant builtAfter) {
+
+    private Parameters parameters() {
+      return Parameters.with("ready", UserExportStatus.READY)
+          .and("now", now)
+          .and("expiresBefore", expiresBefore)
+          .and("builtAfter", builtAfter);
+    }
   }
 
   /**
-   * Compare-and-set that hands an export's email to the caller: replaces the link and clears the
-   * recorded failure, only while the row still matches {@link #findEmailRetryDue}. Returns true if
-   * this caller won it.
+   * An email a retry may take over: the last send failed, said so ({@code errorMessage} set) and has
+   * waited its turn, or the current link was minted before the grace cutoff with no failure recorded
+   * — a worker that died mid-send. A link just minted with no recorded failure is a mail still in
+   * flight on some instance (another replica during a rolling deploy); minting a new one would kill
+   * the link that mail carries (docs/LEDGER_*.md API-96). The grace cutoff must not apply to a
+   * recorded failure: it would cap every wait at the grace period (docs/LEDGER_*.md API-330).
+   */
+  private static final String EMAIL_RETRY_DUE =
+      "status = :ready and emailSentAt is null and completedAt > :builtAfter"
+          + " and ((errorMessage is not null"
+          + " and (emailNextAttemptAt is null or emailNextAttemptAt <= :now))"
+          + " or (errorMessage is null and expiresAt < :expiresBefore))";
+
+  /** READY exports owed their email that a retry may take over. */
+  public List<UserExport> findEmailRetryDue(EmailRetryWindow window) {
+    return list(EMAIL_RETRY_DUE, window.parameters());
+  }
+
+  /**
+   * Compare-and-set that hands an export's email to the caller: replaces the link, counts the
+   * attempt and clears the recorded failure, only while the row still matches {@link
+   * #findEmailRetryDue}. Returns true if this caller won it.
    *
    * <p>Same reasoning as {@link #claim}: a concurrent retrier blocks on the row lock, re-evaluates
    * the predicate once the winner commits — {@code errorMessage} now null, {@code expiresAt} fresh —
    * and updates 0 rows, so it neither supersedes the winner's link nor sends a second mail.
    */
   public boolean claimEmailRetry(
-      Long id, String tokenHash, Instant expiresAt, Instant expiresBefore) {
+      Long id, String tokenHash, Instant expiresAt, EmailRetryWindow window) {
     return update(
-            "downloadTokenHash = ?1, expiresAt = ?2, errorMessage = null where id = ?3 and status ="
-                + " ?4 and emailSentAt is null and (errorMessage is not null or expiresAt < ?5)",
-            tokenHash,
-            expiresAt,
-            id,
-            UserExportStatus.READY,
-            expiresBefore)
+            "downloadTokenHash = :tokenHash, expiresAt = :expiresAt, errorMessage = null,"
+                + " emailNextAttemptAt = null, emailAttempts = emailAttempts + 1"
+                + " where id = :id and "
+                + EMAIL_RETRY_DUE,
+            window
+                .parameters()
+                .and("tokenHash", tokenHash)
+                .and("expiresAt", expiresAt)
+                .and("id", id))
         == 1;
   }
 

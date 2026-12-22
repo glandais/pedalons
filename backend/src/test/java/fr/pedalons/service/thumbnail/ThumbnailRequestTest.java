@@ -513,4 +513,123 @@ class ThumbnailRequestTest extends AbstractResourceTest {
         MapThumbnailRenderer.VERSION, ((Number) row(id, "thumbnail_version")[0]).intValue());
     verifyRenders(0);
   }
+
+  /** The version a client reads, which the sheet sends back with its next save. */
+  private long version(String path) {
+    return ((Number)
+            given()
+                .auth()
+                .oauth2(getAccessToken(USER1))
+                .get("/api/teams/" + team1Slug + path)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("version"))
+        .longValue();
+  }
+
+  /** docs/LEDGER_*.md API-322, as the next two. */
+  @Test
+  void aRideLeftWithNoRoute_losesTheMapOfTheFormerTrack_andTheVersionAnsweredHolds()
+      throws Exception {
+    Route route = dataService.createRoute(team1, user1, "Parcours");
+    String[] ride = createRide("Sortie", route);
+    long id = Long.parseLong(ride[1]);
+    worker.processDue(Instant.now());
+    assertEquals(2, thumbnails(id));
+    clearInvocations(renderer);
+
+    long answered =
+        ((Number)
+                put("/rides/" + ride[0], ride("Sortie", null, null))
+                    .statusCode(200)
+                    .extract()
+                    .path("version"))
+            .longValue();
+
+    assertEquals(0, thumbnails(id));
+    assertNull(requested(id), "nothing to draw, nothing asked");
+    assertEquals(
+        MapThumbnailRenderer.VERSION, ((Number) row(id, "thumbnail_version")[0]).intValue());
+    verifyRenders(0);
+    // Removing the thumbnails does not move the version: the next autosave is no conflict
+    assertEquals(answered, version("/rides/" + ride[0]));
+    put("/rides/" + ride[0], ride("Sortie bis", null, answered)).statusCode(200);
+  }
+
+  @Test
+  void aTripLeftWithNoRoute_losesTheMapOfTheFormerTrack() throws Exception {
+    Route route = dataService.createRoute(team1, user1, "Parcours");
+    String slug =
+        post("/trips", trip("Voyage", route.getSlug())).statusCode(201).extract().path("slug");
+    long id = idOf(slug);
+    worker.processDue(Instant.now());
+    assertEquals(2, thumbnails(id));
+
+    put("/trips/" + slug, trip("Voyage", null)).statusCode(200);
+
+    assertEquals(0, thumbnails(id));
+    assertNull(requested(id));
+  }
+
+  @Test
+  void routesRemovedDuringTheDrawing_theFormerTrackIsNotStoredAfterTheSave() throws Exception {
+    Route route = dataService.createRoute(team1, user1, "Parcours");
+    String[] ride = createRide("Sortie", route);
+    long id = Long.parseLong(ride[1]);
+    AtomicBoolean saved = new AtomicBoolean();
+    stubRender(() -> {
+      if (saved.compareAndSet(false, true)) {
+        put("/rides/" + ride[0], ride("Sortie", null, null)).statusCode(200);
+      }
+    });
+
+    worker.processDue(Instant.now());
+
+    verifyRenders(2);
+    assertEquals(0, thumbnails(id), "the drawing of the former track is rolled back");
+    assertNull(requested(id));
+  }
+
+  /** The thumbnails exist and are being replaced: their rows are locked while the save comes. */
+  @Test
+  void routesRemovedDuringARedraw_theSaveNeitherWaitsNorLeavesAThumbnail() throws Exception {
+    Route first = dataService.createRoute(team1, user1, "Premier");
+    Route second = dataService.createRoute(team1, user1, "Second");
+    String[] ride = createRide("Sortie", first);
+    long id = Long.parseLong(ride[1]);
+    worker.processDue(Instant.now());
+    put("/rides/" + ride[0], ride("Sortie", second.getSlug(), null)).statusCode(200);
+    AtomicBoolean saved = new AtomicBoolean();
+    stubRender(() -> {
+      if (saved.compareAndSet(false, true)) {
+        put("/rides/" + ride[0], ride("Sortie", null, null)).statusCode(200);
+      }
+    });
+
+    worker.processDue(Instant.now());
+
+    assertEquals(0, thumbnails(id));
+    assertNull(requested(id));
+  }
+
+  @Test
+  void aThumbnailLeftBehindByAFormerRelease_goesAtTheNextSave() throws Exception {
+    Route route = dataService.createRoute(team1, user1, "Parcours");
+    String[] ride = createRide("Sortie", route);
+    long id = Long.parseLong(ride[1]);
+    worker.processDue(Instant.now());
+    // What the former release left: no route any more, still the thumbnails
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            entityManager
+                .createNativeStatement("update ride_groups set route_id = null where ride_id = ?1")
+                .setParameter(1, id)
+                .execute());
+    assertEquals(2, thumbnails(id));
+
+    put("/rides/" + ride[0], ride("Sortie renommée", null, null)).statusCode(200);
+
+    assertEquals(0, thumbnails(id));
+  }
 }

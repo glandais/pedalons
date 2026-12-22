@@ -8,6 +8,7 @@ import { prefetchGetRoutesBulkQuery } from '@/api/endpoints/routes/routes'
 import { prefetchListTeamTagsQuery } from '@/api/endpoints/tags/tags'
 import { chunk, routesBulkChunkSize } from '@/hooks/useRoutesBulk'
 import { COMMENT_LIST_OPTIONS, getNextCommentPage } from '@/hooks/useComments'
+import { LIST_REQUEST } from '@/lib/listQuery'
 import type { MembershipFilterValue } from '@/hooks/filters/membership'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
@@ -60,7 +61,8 @@ export async function prefetchMemberComments(
   listComments: (
     teamSlug: string,
     entitySlug: string,
-    params: { page: number; size: number; sort: SortDirection }
+    params: { page: number; size: number; sort: SortDirection },
+    options: typeof LIST_REQUEST
   ) => Promise<CommentListResponse>,
   getQueryKey: (teamSlug: string, entitySlug: string) => readonly unknown[],
   canComment: boolean | undefined
@@ -70,7 +72,12 @@ export async function prefetchMemberComments(
   await queryClient.prefetchInfiniteQuery({
     queryKey: [...getQueryKey(teamSlug, entitySlug), COMMENT_LIST_OPTIONS],
     queryFn: ({ pageParam }: { pageParam: number }) =>
-      listComments(teamSlug, entitySlug, { page: pageParam, ...COMMENT_LIST_OPTIONS }),
+      listComments(
+        teamSlug,
+        entitySlug,
+        { page: pageParam, ...COMMENT_LIST_OPTIONS },
+        LIST_REQUEST
+      ),
     initialPageParam: 0,
     getNextPageParam: getNextCommentPage,
   })

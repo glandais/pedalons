@@ -101,7 +101,9 @@ public class RideTemplateService {
     Long teamId = team.getId();
     String slug =
         slugService.generateSlug(
-            request.name(), s -> templateRepository.existsByTeamAndSlug(teamId, s));
+            request.name(),
+            SlugService.RIDE_TEMPLATE_FALLBACK,
+            s -> templateRepository.existsByTeamAndSlug(teamId, s));
 
     RideTemplate template =
         new RideTemplate(

@@ -447,12 +447,20 @@ test.describe('public content, seen from outside the team', () => {
         await statusOf(apiGet(auth, `/api/teams/${teamSlug}/classifieds/${ad.slug}`))
       ).not.toBe('ok')
 
-      // The server documents: an anonymous visitor is sent to sign in, an outsider gets the
-      // team's tab — neither carries the ad.
+      // The server documents: an anonymous visitor is sent to sign in, an outsider to
+      // the team's tab — neither carries the ad.
       for (const path of [listPath, adPath]) {
         const document = await rawDocument(path, {
           cookie: auth ? sessionCookie(auth) : undefined,
         })
+        // A real redirect from the server, not an empty page (docs/LEDGER_*.md WEB-378).
+        const location = !auth
+          ? `/connexion?next=${encodeURIComponent(path)}`
+          : path === adPath
+            ? listPath
+            : undefined
+        expect.soft(document.status, `${path}: status`).toBe(location ? 302 : 200)
+        expect.soft(document.headers['location'], `${path}: location`).toBe(location)
         for (const [label, secret] of Object.entries(adSecrets))
           expect.soft(document.html.includes(secret), `${path}: the ${label}`).toBe(false)
         expect

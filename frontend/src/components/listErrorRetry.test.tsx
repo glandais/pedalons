@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 /**
  * The three lists whose error said « Erreur lors du chargement » or « Réessayez » with no button
  * (DL12) — the home feed, every route, the people taking part — now say « Chargement impossible »
- * with « Réessayer »; the people's search that finds nobody names it and offers to clear it (DL20, RL10).
+ * with « Réessayer », and so do « Mes fichiers GPX » (WEB-391); the people's search that finds nobody names it and offers to clear it (DL20, RL10).
  */
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -46,11 +46,20 @@ vi.mock('@/pages/route/allRouteListData', async () => {
     }),
   }
 })
+vi.mock('@/pages/gpxtool/gpxPreviewListData', () => ({
+  useGpxPreviewListData: () => ({
+    filters: { page: 0 },
+    setFilters: () => {},
+    previews: state.list,
+    totalPages: 0,
+  }),
+}))
 vi.mock('@/api/endpoints/rides/rides', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/endpoints/rides/rides')>()),
   useGetRideParticipants: () => state.list,
 }))
 
+import { MyGpxPreviewsPage } from '@/pages/gpxtool/MyGpxPreviewsPage'
 import { AllRoutesPage } from '@/pages/route/AllRoutesPage'
 import { HomeFeedSection } from './home/HomeFeedSection'
 import { ParticipantList } from './ride/ParticipantList'
@@ -110,6 +119,12 @@ describe('an error a list can retry (DL12)', () => {
       totalPages: 0,
     } as never
     renderIt(<HomeFeedSection feed={feed} title="Fil" />)
+    expectRetry()
+  })
+
+  it('my GPX files, never « aucun fichier » (WEB-391)', () => {
+    renderIt(<MyGpxPreviewsPage />)
+    expect(screen.queryByText(/^Vous n'avez aucun fichier/)).toBeNull()
     expectRetry()
   })
 

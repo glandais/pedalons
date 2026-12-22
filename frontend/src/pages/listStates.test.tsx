@@ -64,7 +64,8 @@ const state = vi.hoisted(() => ({
   templatesAsked: [] as boolean[],
 }))
 
-vi.mock('@/pages/team/teamPostsData', () => ({
+vi.mock('@/pages/team/teamPostsData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/team/teamPostsData')>()),
   useTeamPostsData: () => ({
     filters: { page: 0, ...state.filters },
     setFilters: state.setFilters,
@@ -73,9 +74,10 @@ vi.mock('@/pages/team/teamPostsData', () => ({
     totalPages: 1,
   }),
 }))
-vi.mock('@/pages/team/teamAgendaData', async () => {
+vi.mock('@/pages/team/teamAgendaData', async (importOriginal) => {
   const { agendaFiltersSchema } = await import('@/hooks/filters/agendaFilters')
   return {
+    ...(await importOriginal<typeof import('@/pages/team/teamAgendaData')>()),
     useTeamAgendaData: () => ({
       filters: { ...agendaFiltersSchema.parse({}), ...state.filters },
       setFilters: state.setFilters,
@@ -85,9 +87,10 @@ vi.mock('@/pages/team/teamAgendaData', async () => {
     }),
   }
 })
-vi.mock('@/pages/route/routeListData', async () => {
+vi.mock('@/pages/route/routeListData', async (importOriginal) => {
   const { teamRouteFiltersSchema } = await import('@/hooks/filters/routeFilters')
   return {
+    ...(await importOriginal<typeof import('@/pages/route/routeListData')>()),
     useRouteListData: () => ({
       filters: { ...teamRouteFiltersSchema.parse({}), ...state.filters },
       setFilters: state.setFilters,
@@ -120,9 +123,10 @@ vi.mock('@/pages/route/routesMapData', async () => {
     }),
   }
 })
-vi.mock('@/pages/ad/adListData', async () => {
+vi.mock('@/pages/ad/adListData', async (importOriginal) => {
   const { adFiltersSchema } = await import('@/hooks/filters/adFilters')
   return {
+    ...(await importOriginal<typeof import('@/pages/ad/adListData')>()),
     useAdListData: () => ({
       filters: { ...adFiltersSchema.parse({}), ...state.filters },
       setFilters: state.setFilters,
@@ -157,7 +161,8 @@ vi.mock('@/pages/team/teamMembersData', async () => {
     }),
   }
 })
-vi.mock('@/pages/calendar/teamCalendarData', () => ({
+vi.mock('@/pages/calendar/teamCalendarData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/calendar/teamCalendarData')>()),
   useTeamCalendarData: () => ({
     team: state.team,
     events: state.list,

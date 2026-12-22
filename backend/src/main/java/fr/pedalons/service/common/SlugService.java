@@ -69,15 +69,37 @@ public class SlugService {
     return Map.copyOf(reserved);
   }
 
+  /** Fallback word of a team, which has no {@link TeamEntityType} — see {@link #fallbackWord}. */
+  public static final String TEAM_FALLBACK = "equipe";
+
+  /** Fallback word of a ride template, which has no {@link TeamEntityType} either. */
+  public static final String RIDE_TEMPLATE_FALLBACK = "modele";
+
+  /**
+   * What the slug starts from when a name has no Latin letter nor digit (« 🚴🚴🚴 », « Тур »): such a
+   * name is valid, but an empty slug makes the content unreachable (docs/LEDGER_*.md API-321). In
+   * French for every team, like the rest of the generated words; none of them is reserved.
+   */
+  static String fallbackWord(TeamEntityType entityType) {
+    return switch (entityType) {
+      case RIDE -> "sortie";
+      case ROUTE -> "parcours";
+      case POST, PUBLICATION -> "publication";
+      case TEAM_PAGE -> "page";
+      case TRIP -> "voyage";
+      case TRIP_STAGE -> "etape";
+      case AD -> "annonce";
+      case ANY -> "contenu";
+    };
+  }
+
   @Inject TeamSlugRedirectRepository teamSlugRedirectRepository;
 
   @Inject TeamEntitySlugRedirectRepository teamEntitySlugRedirectRepository;
 
   public String generateSlug(String name, Long teamId, TeamEntityRepository<?, ?> repository) {
     TeamEntityType entityType = repository.getEntityType();
-    String slug =
-        generateSlug(
-            name, s -> repository.existsByTeamAndSlug(teamId, s) || isReservedSlug(entityType, s));
+    String slug = generateSlug(name, entityType, s -> repository.existsByTeamAndSlug(teamId, s));
     clearEntityRedirect(teamId, entityType, slug);
     return slug;
   }
@@ -95,9 +117,13 @@ public class SlugService {
    * caller generating a slug for a {@link TeamEntityType} that is or later becomes a key of {@link
    * #RESERVED_SLUGS} must use {@link #generateSlug(String, TeamEntityType, Function)} instead, or
    * this check is silently skipped.
+   *
+   * @param fallback the slug to start from when {@code name} has no Latin letter nor digit — never
+   *     empty, see {@link #fallbackWord}
    */
-  public String generateSlug(String name, Function<String, Boolean> checkExists) {
-    String baseSlug = slugify(name);
+  public String generateSlug(String name, String fallback, Function<String, Boolean> checkExists) {
+    String slugified = slugify(name);
+    String baseSlug = slugified.isEmpty() ? fallback : slugified;
     String slug = baseSlug;
     int i = 1;
     while (checkExists.apply(slug)) {
@@ -108,7 +134,7 @@ public class SlugService {
   }
 
   /**
-   * Same as {@link #generateSlug(String, Function)}, but also rejects a candidate reserved for
+   * Same as {@link #generateSlug(String, String, Function)}, but also rejects a candidate reserved for
    * {@code entityType} — see {@link #RESERVED_SLUGS}. For a {@link TeamEntityType}-scoped
    * uniqueness probe whose {@link TeamEntityRepository} is out of reach, so it is not stuck
    * choosing between {@link #generateSlug(String, Long, TeamEntityRepository)} and silently
@@ -116,7 +142,8 @@ public class SlugService {
    */
   public String generateSlug(
       String name, TeamEntityType entityType, Function<String, Boolean> checkExists) {
-    return generateSlug(name, s -> checkExists.apply(s) || isReservedSlug(entityType, s));
+    return generateSlug(
+        name, fallbackWord(entityType), s -> checkExists.apply(s) || isReservedSlug(entityType, s));
   }
 
   public static String slugify(String name) {

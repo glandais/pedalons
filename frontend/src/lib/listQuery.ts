@@ -1,4 +1,5 @@
 import { keepPreviousData } from '@tanstack/react-query'
+import type { UseQueryResult } from '@tanstack/react-query'
 import type { AxiosRequestConfig } from 'axios'
 
 /**
@@ -17,3 +18,21 @@ export const LIST_REQUEST = { skipErrorToast: true } as const satisfies AxiosReq
  * replaces it, the same on every list. Spread it into the hooks' `query` option.
  */
 export const LIST_QUERY = { placeholderData: keepPreviousData } as const
+
+/**
+ * What to show of a read, in the props of `QueryStateBoundary` (docs/LEDGER_*.md WEB-390). When the
+ * browser goes offline during the visit, React Query holds the read back: it is neither `isLoading`
+ * nor `isError`, and it has no data — a screen reading those two alone says « rien » where it should
+ * say « Pas de connexion ». A read held back with nothing to show is therefore a failure here.
+ *
+ * Only for an enabled query: a disabled one stays pending, hence loading for ever.
+ */
+export function readState(
+  query: Pick<UseQueryResult, 'isPending' | 'isPaused' | 'isError' | 'error'>
+) {
+  return {
+    isLoading: query.isPending && !query.isPaused,
+    isError: query.isError || (query.isPending && query.isPaused),
+    error: query.error,
+  }
+}

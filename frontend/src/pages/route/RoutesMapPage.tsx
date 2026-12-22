@@ -11,6 +11,7 @@ import { RoutesListHeader } from '@/components/route/RoutesListHeader'
 import { teamAccess } from '@/lib/teamAccess'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
+import { teamRoutesLeavesTo } from './routeListData'
 import { useRoutesMapData } from './routesMapData'
 import { TagFilter } from '../../components/tag'
 
@@ -45,10 +46,9 @@ export function RoutesMapPage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  // The module is off for this team: the API lists no route, so there is nothing to show here
-  // (docs/LEDGER_*.md WEB-332).
-  if (!team.enableRoutes) {
-    return <Navigate to={paths.team(team.slug)} replace />
+  const leavesTo = teamRoutesLeavesTo(team)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   // Whom the heat tile answers (403 otherwise): for anyone else `?color=heat` is just the traces.
