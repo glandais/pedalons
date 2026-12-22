@@ -8,6 +8,7 @@ import {
   IconSparkles,
   type TablerIcon,
 } from '@tabler/icons-react'
+import { HelpLinks } from './HelpLinks'
 import { GeneratorVisual } from './visuals/GeneratorVisual'
 
 /**
@@ -113,6 +114,8 @@ export function RoutesChapter() {
             </Box>
           </Group>
         </Paper>
+
+        <HelpLinks pages={['generate-route', 'retouch-route', 'find-route']} justify="center" />
       </Stack>
     </section>
   )

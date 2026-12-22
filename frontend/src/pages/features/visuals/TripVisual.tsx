@@ -5,8 +5,14 @@ import { TypeBadge } from '@/components/card/common'
 import { VisualFrame } from './VisualFrame'
 import { ElevationSketch } from './RouteSketch'
 import { FakeSegments } from './FakeControls'
+import { TripProfile } from './TripProfile'
+import { DEMO_TRIP_PROFILES } from './demoTripProfiles'
 
-/** A trip's page on « Tous » (TripDetailPage, docs/LEDGER_*.md WEB-329), drawn inert: the bar of its stages (« Tous » then one per stage, in the trip's order), then its dated stages, one route each. */
+const ALTITUDES = DEMO_TRIP_PROFILES.flat()
+// Sea level as the floor, a little air above the highest point.
+const SCALE = { min: 0, max: Math.max(...ALTITUDES) + 60 }
+
+/** A trip's page on « Tous » (TripDetailPage, docs/LEDGER_*.md WEB-329), drawn inert: the bar of its stages (« Tous » then one per stage, in the trip's order), then its dated stages, one route each, under the profile of the whole trip. */
 export function TripVisual() {
   const { t } = useTranslation()
   const stages = [
@@ -49,6 +55,9 @@ export function TripVisual() {
             ...stages.map((_, index) => String(index + 1)),
           ]}
         />
+        <Paper withBorder radius="md" px="sm" py={8}>
+          <TripProfile stages={DEMO_TRIP_PROFILES} {...SCALE} />
+        </Paper>
         <Timeline active={stages.length - 1} color={color} bulletSize={28} lineWidth={2}>
           {stages.map((stage, index) => (
             <Timeline.Item
@@ -65,15 +74,17 @@ export function TripVisual() {
                     <Text size="xs" c="dimmed">
                       {stage.label}
                     </Text>
-                    <Text fw={600} truncate>
-                      {stage.title}
-                    </Text>
+                    <Text fw={600}>{stage.title}</Text>
                     <Text size="sm" c="dimmed">
                       {stage.stats}
                     </Text>
                   </Stack>
                   <Box w={64} style={{ flex: 'none' }}>
-                    <ElevationSketch height={28} />
+                    <ElevationSketch
+                      elevations={DEMO_TRIP_PROFILES[index]}
+                      height={28}
+                      {...SCALE}
+                    />
                   </Box>
                 </Group>
               </Paper>

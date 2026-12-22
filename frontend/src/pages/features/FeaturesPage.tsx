@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -18,12 +18,13 @@ import {
   type MantineColor,
 } from '@mantine/core'
 import {
-  IconAdjustmentsHorizontal,
   IconBike,
   IconCalendar,
+  IconCalendarRepeat,
   IconCheck,
   IconCloudRain,
-  IconCopy,
+  IconDeviceMobile,
+  IconMessageChatbot,
   IconMountain,
   IconNavigation,
   IconLock,
@@ -32,20 +33,22 @@ import {
   IconNews,
   IconSparkles,
   IconTags,
-  IconUsers,
+  IconWind,
   type TablerIcon,
 } from '@tabler/icons-react'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { RoleBadge } from '@/components/card/common'
 import { useAuth } from '@/hooks/useAuth'
 import { useGeneratorTeam } from './featuresData'
-import { isSingleTeam } from '@/config/appConfig'
+import { getMcpUrl, isSingleTeam } from '@/config/appConfig'
 import { paths } from '@/config/paths'
 import { PUBLICATION_TYPE_COLORS } from '@/lib/badgeColors.generated'
 import type { TeamRole } from '@/api/dto'
 import { FeatureSection, type FeatureSectionProps } from './FeatureSection'
 import { RoutesChapter } from './RoutesChapter'
-import { RideGroupsVisual } from './visuals/RideGroupsVisual'
+import { PlanSection } from './PlanSection'
+import { HelpLinks } from './HelpLinks'
+import { AppsVisual } from './visuals/AppsVisual'
 import { TripVisual } from './visuals/TripVisual'
 import { DevicesVisual } from './visuals/DevicesVisual'
 import { WeatherVisual } from './visuals/WeatherVisual'
@@ -77,6 +80,7 @@ export function FeaturesPage() {
   const { isAuthenticated } = useAuth()
   const location = useLocation()
   const singleTeam = isSingleTeam()
+  const hasMcp = getMcpUrl() !== null
   const { team: generatorTeam, isPending: teamPending } = useGeneratorTeam()
   const heroHasButton = !isAuthenticated || teamPending || !!generatorTeam || !singleTeam
 
@@ -93,24 +97,10 @@ export function FeaturesPage() {
       t('features.rides.point2'),
       t('features.rides.point3'),
       t('features.rides.point4'),
-    ],
-    visual: <RideGroupsVisual />,
-  }
-  const groups: Section = {
-    id: 'groups',
-    color: PUBLICATION_TYPE_COLORS.RIDE,
-    icon: IconUsers,
-    chip: t('features.groups.eyebrow'),
-    eyebrow: t('features.groups.eyebrow'),
-    title: t('features.groups.title'),
-    lead: t('features.groups.lead'),
-    points: [
-      t('features.groups.point1'),
-      t('features.groups.point2'),
-      t('features.groups.point3'),
-      t('features.groups.point4'),
+      t('features.rides.point5'),
     ],
     visual: <GroupPageVisual />,
+    helpPages: ['join-ride', 'create-ride', 'ride-program'],
   }
   const weather: Section = {
     id: 'weather',
@@ -129,6 +119,7 @@ export function FeaturesPage() {
       t('features.weather.point5'),
     ],
     visual: <WeatherVisual />,
+    helpPages: ['ride-weather'],
   }
   const devices: Section = {
     id: 'devices',
@@ -145,6 +136,7 @@ export function FeaturesPage() {
       t('features.devices.point4'),
     ],
     visual: <DevicesVisual />,
+    helpPages: ['send-to-gps'],
   }
   const trips: Section = {
     id: 'trips',
@@ -156,48 +148,87 @@ export function FeaturesPage() {
     lead: t('features.trips.lead'),
     points: [t('features.trips.point1'), t('features.trips.point2'), t('features.trips.point3')],
     visual: <TripVisual />,
+    helpPages: ['join-trip', 'organize-trip'],
+  }
+  const apps: Section = {
+    id: 'apps',
+    color: 'primary',
+    icon: IconDeviceMobile,
+    chip: t('features.apps.eyebrow'),
+    eyebrow: t('features.apps.eyebrow'),
+    title: t('features.apps.title'),
+    lead: t('features.apps.lead'),
+    points: [
+      t('features.apps.point1'),
+      t('features.apps.point2'),
+      t('features.apps.point3'),
+      t('features.apps.point4'),
+    ],
+    visual: <AppsVisual />,
+    action: (
+      <Button variant="light" component={PrefetchLink} to={paths.apps()}>
+        {t('features.apps.link')}
+      </Button>
+    ),
+    helpPages: ['install-app', 'device-apps'],
   }
 
-  // The jump chips, in page order; « routes », « more » and « roles » are not FeatureSections.
+  // The jump chips, in page order; « routes », « more », « roles » and « plan » are not
+  // FeatureSections. A single-team site has no plan to choose: nobody creates a team there.
   const chips = [
     { id: 'rides', label: rides.chip },
-    { id: 'groups', label: groups.chip },
     { id: 'routes', label: t('features.routes.eyebrow') },
     { id: 'weather', label: weather.chip },
     { id: 'devices', label: devices.chip },
     { id: 'trips', label: trips.chip },
+    { id: 'apps', label: apps.chip },
     { id: 'more', label: t('features.more.eyebrow') },
     { id: 'roles', label: t('features.roles.chip') },
+    ...(singleTeam ? [] : [{ id: 'plan', label: t('features.plan.eyebrow') }]),
   ]
 
   const news: { id: string; icon: TablerIcon; title: string; text: string }[] = [
     {
-      id: 'routes',
-      icon: IconSparkles,
-      title: t('features.news.generate.title'),
-      text: t('features.news.generate.text'),
+      id: 'rides',
+      icon: IconCalendarRepeat,
+      title: t('features.news.program.title'),
+      text: t('features.news.program.text'),
     },
     {
       id: 'routes',
-      icon: IconAdjustmentsHorizontal,
-      title: t('features.news.retouch.title'),
-      text: t('features.news.retouch.text'),
+      icon: IconMountain,
+      title: t('features.news.climbs.title'),
+      text: t('features.news.climbs.text'),
     },
     {
       id: 'weather',
-      icon: IconMountain,
+      icon: IconWind,
       title: t('features.news.difficulty.title'),
       text: t('features.news.difficulty.text'),
     },
-    {
-      id: 'rides',
-      icon: IconCopy,
-      title: t('features.news.redo.title'),
-      text: t('features.news.redo.text'),
-    },
+    // The assistants only where an MCP server runs (docs/LEDGER_*.md WEB-381).
+    hasMcp
+      ? {
+          id: 'more',
+          icon: IconMessageChatbot,
+          title: t('features.news.ai.title'),
+          text: t('features.news.ai.text'),
+        }
+      : {
+          id: 'trips',
+          icon: IconMap2,
+          title: t('features.news.stages.title'),
+          text: t('features.news.stages.text'),
+        },
   ]
 
-  const more: { icon: TablerIcon; color?: MantineColor; title: string; text: string }[] = [
+  const more: {
+    icon: TablerIcon
+    color?: MantineColor
+    title: string
+    text: string
+    help?: ReactNode
+  }[] = [
     {
       icon: IconNews,
       color: PUBLICATION_TYPE_COLORS.POST,
@@ -221,6 +252,17 @@ export function FeaturesPage() {
       title: t('features.more.privacy.title'),
       text: t('features.more.privacy.text'),
     },
+    ...(hasMcp
+      ? [
+          {
+            icon: IconMessageChatbot,
+            color: 'primary',
+            title: t('features.more.ai.title'),
+            text: t('features.more.ai.text'),
+            help: <HelpLinks pages={['ai-assistants']} />,
+          },
+        ]
+      : []),
   ]
 
   const roles: { role: TeamRole; title: string; points: string[] }[] = [
@@ -322,23 +364,31 @@ export function FeaturesPage() {
                 </>
               ) : (
                 <>
-                  <Button size="md" component={PrefetchLink} to={paths.teams()}>
-                    {t('features.cta.browseTeams')}
+                  {/* Signing in is in the header and the phone bar. The route's guard sends a
+                      visitor to sign in, then back here (docs/LEDGER_*.md WEB-381). */}
+                  <Button size="md" component={PrefetchLink} to={paths.teamsNew()}>
+                    {t('features.cta.createTeam')}
                   </Button>
-                  <Button
-                    size="md"
-                    variant="default"
-                    leftSection={<IconLogin size={18} />}
-                    visibleFrom="sm"
-                    {...signInLink}
-                  >
-                    {t('features.cta.signIn')}
+                  <Button size="md" variant="default" component={PrefetchLink} to={paths.teams()}>
+                    {t('features.cta.browseTeams')}
                   </Button>
                 </>
               )}
             </Group>
           )}
-          <Stack gap="sm" align="stretch" ta="left" mt="md" w="100%">
+          <nav aria-label={t('features.jump.label')} className="features-chips">
+            {chips.map((chip) => (
+              <a
+                key={chip.id}
+                href={`#${chip.id}`}
+                className="features-chip"
+                onClick={(event) => jumpTo(event, chip.id)}
+              >
+                {chip.label}
+              </a>
+            ))}
+          </nav>
+          <Stack gap="sm" align="stretch" ta="left" mt="md" w="100%" miw={0}>
             <Group gap="sm" wrap="nowrap" justify="center">
               <Divider style={{ flex: '1 1 40px', maxWidth: 120 }} />
               <Title
@@ -354,7 +404,7 @@ export function FeaturesPage() {
               </Title>
               <Divider style={{ flex: '1 1 40px', maxWidth: 120 }} />
             </Group>
-            <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} spacing="md">
+            <div className="features-news-row">
               {news.map((item) => {
                 const Icon: TablerIcon = item.icon
                 return (
@@ -380,31 +430,19 @@ export function FeaturesPage() {
                   </Paper>
                 )
               })}
-            </SimpleGrid>
+            </div>
           </Stack>
-          <nav aria-label={t('features.jump.label')} className="features-chips">
-            {chips.map((chip) => (
-              <a
-                key={chip.id}
-                href={`#${chip.id}`}
-                className="features-chip"
-                onClick={(event) => jumpTo(event, chip.id)}
-              >
-                {chip.label}
-              </a>
-            ))}
-          </nav>
         </Stack>
       </section>
 
       {/* Features */}
       <Box px={{ base: 'xs', sm: 'md' }}>
         <FeatureSection {...rides} />
-        <FeatureSection {...groups} reverse />
         <RoutesChapter />
         <FeatureSection {...weather} reverse />
         <FeatureSection {...devices} />
         <FeatureSection {...trips} reverse />
+        <FeatureSection {...apps} />
 
         {/* And also */}
         <section id="more" aria-labelledby="more-title" className="features-section">
@@ -425,8 +463,8 @@ export function FeaturesPage() {
                 {t('features.more.subtitle')}
               </Text>
             </Stack>
-            <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
-              {more.map(({ icon: Icon, color, title, text }) => (
+            <div className="features-more" data-count={more.length}>
+              {more.map(({ icon: Icon, color, title, text, help }) => (
                 <Paper key={title} withBorder radius="md" p="lg">
                   <Stack gap="xs">
                     <ThemeIcon
@@ -443,10 +481,11 @@ export function FeaturesPage() {
                     <Text size="sm" c="dimmed">
                       {text}
                     </Text>
+                    {help}
                   </Stack>
                 </Paper>
               ))}
-            </SimpleGrid>
+            </div>
           </Stack>
         </section>
 
@@ -489,6 +528,8 @@ export function FeaturesPage() {
             </SimpleGrid>
           </Stack>
         </section>
+
+        {!singleTeam && <PlanSection />}
 
         <Text ta="center" pb="xl">
           {t('features.help.question')}{' '}

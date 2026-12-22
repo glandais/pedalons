@@ -178,6 +178,21 @@
   max-width: calc(100% - 56px);
 }
 
+/* The features page's demo maps (`DemoMapView`): no scale bar, so the credit takes the whole width
+   and stays on one line, always shown — two lines hid the start and finish of the trace at 390 px
+   (docs/LEDGER_*.md WEB-381). */
+.demo-map .maplibregl-ctrl-bottom-right {
+  left: 0;
+}
+
+.demo-map .maplibregl-ctrl-bottom-right > .maplibregl-ctrl-attrib {
+  margin: 0 4px 4px 0;
+  max-width: none;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
 /* The bottom line (scale bar bottom-left, attribution bottom-right — and on a finger the whole
    control column, which lives bottom-right) sits above whatever covers the bottom of the map,
    instead of under it. The page that lays an overlay over the map sets these two variables on the
@@ -814,6 +829,77 @@ body {
     calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--mantine-color-default-border);
   background-color: var(--mantine-color-body);
+}
+
+/* The « Nouveautés » of the hero: one sideways row on a phone, the next card peeking and bleeding to
+   the hero's edges like the chips; a grid from `xs` up. */
+.features-news-row {
+  display: flex;
+  gap: var(--mantine-spacing-md);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--mantine-spacing-md));
+  /* Room for the focus ring and the hover shadow, which the scroll container would clip. */
+  padding: 4px var(--mantine-spacing-md);
+  scroll-padding-inline: var(--mantine-spacing-md);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & > * {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 36em) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 62em) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* « And also »: four or five cards. An odd last one fills its row from `sm`; on a wide screen four in
+   a line, or three then two, centred. */
+.features-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--mantine-spacing-md);
+
+  & > * {
+    flex: 1 1 100%;
+  }
+
+  @media (min-width: 48em) {
+    & > * {
+      flex: 1 1 calc(50% - var(--mantine-spacing-md));
+    }
+  }
+
+  @media (min-width: 75em) {
+    & > * {
+      flex: 0 0 calc((100% - 3 * var(--mantine-spacing-md)) / 4);
+    }
+
+    &[data-count='5'] > * {
+      flex-basis: calc((100% - 2 * var(--mantine-spacing-md)) / 3);
+    }
+  }
+}
+
+/* The help pages under a feature: tall enough for a finger. */
+.features-help-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 
 /* The « Nouveautés » cards of the hero: whole-card links, lifted on hover. */

@@ -1,6 +1,17 @@
 import type { ReactNode } from 'react'
-import { Grid, Group, List, Stack, Text, ThemeIcon, Title, type MantineColor } from '@mantine/core'
+import {
+  Box,
+  Grid,
+  Group,
+  List,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+  type MantineColor,
+} from '@mantine/core'
 import { IconCheck, type TablerIcon } from '@tabler/icons-react'
+import { HelpLinks, type HelpPageId } from './HelpLinks'
 
 export interface FeatureSectionProps {
   /** Anchor of the section, the target of its jump chip. */
@@ -14,6 +25,10 @@ export interface FeatureSectionProps {
   visual: ReactNode
   /** Put the illustration on the left from `md` up, alternating down the page. */
   reverse?: boolean
+  /** A call to action under the points. */
+  action?: ReactNode
+  /** The help pages about this feature, linked under it. */
+  helpPages?: HelpPageId[]
 }
 
 /** One feature of the page: eyebrow, title, lead, bullet points, and its illustration beside it. */
@@ -27,6 +42,8 @@ export function FeatureSection({
   points,
   visual,
   reverse = false,
+  action,
+  helpPages,
 }: FeatureSectionProps) {
   const titleId = `${id}-title`
   return (
@@ -65,6 +82,8 @@ export function FeatureSection({
                 <List.Item key={point}>{point}</List.Item>
               ))}
             </List>
+            {action && <Box>{action}</Box>}
+            {helpPages && <HelpLinks pages={helpPages} />}
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 6 }} order={{ base: 2, md: reverse ? 1 : 2 }}>

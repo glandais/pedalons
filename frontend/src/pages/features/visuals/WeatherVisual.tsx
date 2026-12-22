@@ -76,7 +76,8 @@ export function WeatherVisual() {
           />
           <TraceLegend content={{ mode: 'wind', leg: DEMO_LEG }} />
 
-          <SimpleGrid cols={2} spacing="xs">
+          {/* Not on a phone: the drawing stays short there (docs/LEDGER_*.md WEB-381). */}
+          <SimpleGrid cols={2} spacing="xs" visibleFrom="sm">
             {verdicts.map(({ key, icon, label, answer, sentence, warn }) => (
               <Paper key={key} withBorder radius="md" p="xs">
                 <Stack gap={2}>

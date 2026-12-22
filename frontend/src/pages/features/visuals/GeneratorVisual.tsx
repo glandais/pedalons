@@ -140,27 +140,32 @@ function GeneratorPanel() {
             </DemoButton>
           </Group>
         </Setting>
-        <Setting label={t('routeGenerator.end.label')}>
-          <FakeSegments
-            items={[t('routeGenerator.end.loop'), t('routeGenerator.end.elsewhere')]}
-            active={0}
-          />
-        </Setting>
-        <Setting label={t('routeGenerator.bearing.label')}>
-          <SimpleGrid cols={3} spacing={4} maw={180}>
-            {COMPASS.map((point, i) =>
-              point ? (
-                <DemoButton key={point} variant="default" size="compact-sm">
-                  {t(`rides.weather.compass.${point}`)}
-                </DemoButton>
-              ) : (
-                <DemoButton key={i} variant="filled" size="compact-sm">
-                  <IconCircleDot size={14} />
-                </DemoButton>
-              )
-            )}
-          </SimpleGrid>
-        </Setting>
+        {/* Not on a phone: the drawing stays short there (docs/LEDGER_*.md WEB-381). */}
+        <Box visibleFrom="sm">
+          <Setting label={t('routeGenerator.end.label')}>
+            <FakeSegments
+              items={[t('routeGenerator.end.loop'), t('routeGenerator.end.elsewhere')]}
+              active={0}
+            />
+          </Setting>
+        </Box>
+        <Box visibleFrom="sm">
+          <Setting label={t('routeGenerator.bearing.label')}>
+            <SimpleGrid cols={3} spacing={4} maw={180}>
+              {COMPASS.map((point, i) =>
+                point ? (
+                  <DemoButton key={point} variant="default" size="compact-sm">
+                    {t(`rides.weather.compass.${point}`)}
+                  </DemoButton>
+                ) : (
+                  <DemoButton key={i} variant="filled" size="compact-sm">
+                    <IconCircleDot size={14} />
+                  </DemoButton>
+                )
+              )}
+            </SimpleGrid>
+          </Setting>
+        </Box>
         <Stack gap={4}>
           <Group justify="space-between" wrap="nowrap" gap="xs">
             <Text size="sm" fw={500}>
@@ -187,22 +192,26 @@ function GeneratorPanel() {
             </Text>
           </Group>
         </Setting>
-        <Setting label={t('routeGenerator.type.label')}>
-          <FakeSegments
-            items={[
-              t('routes.surfaceType.ROAD'),
-              t('routes.surfaceType.GRAVEL'),
-              t('routes.surfaceType.MTB'),
-            ]}
-            active={0}
-          />
-        </Setting>
+        <Box visibleFrom="sm">
+          <Setting label={t('routeGenerator.type.label')}>
+            <FakeSegments
+              items={[
+                t('routes.surfaceType.ROAD'),
+                t('routes.surfaceType.GRAVEL'),
+                t('routes.surfaceType.MTB'),
+              ]}
+              active={0}
+            />
+          </Setting>
+        </Box>
         <DemoButton size="md" fullWidth>
           {t('routeGenerator.generate')}
         </DemoButton>
         <Stack gap="sm" mt={4}>
           {DEMO_PROPOSALS.slice(0, 2).map((proposal, index) => (
-            <ProposalCard key={index} proposal={proposal} index={index} selected={index === 0} />
+            <Box key={index} visibleFrom={index > 0 ? 'sm' : undefined}>
+              <ProposalCard proposal={proposal} index={index} selected={index === 0} />
+            </Box>
           ))}
         </Stack>
       </Stack>

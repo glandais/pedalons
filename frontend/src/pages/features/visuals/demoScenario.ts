@@ -3,6 +3,9 @@ import { DEMO_PROPOSALS } from './demoMapData'
 
 export const DEMO_TIMEZONE = 'Europe/Paris'
 
+/** The demo ride's day: Saturday 28 November (features.demo.ride.weekday and .month). */
+export const DEMO_RIDE_DAY = 28
+
 /** The request behind DEMO_PROPOSALS (see demoMapData.ts header): a 70 km road loop. */
 export const DEMO_GENERATOR = { distanceKm: 70, type: RouteGeneratorType.ROAD } as const
 

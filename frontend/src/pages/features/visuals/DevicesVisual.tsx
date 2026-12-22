@@ -7,6 +7,7 @@ import thumbnailLight from '@/assets/features/gps-thumbnail-light.webp'
 import thumbnailDark from '@/assets/features/gps-thumbnail-dark.webp'
 import { useUnits } from '@/hooks/useUnits'
 import { DEMO_WEATHER } from './demoMapData'
+import { DEMO_RIDE_DAY } from './demoScenario'
 
 /** The automatic-send switch, drawn with boxes: nothing in an illustration takes focus. */
 function FakeSwitch() {
@@ -127,7 +128,7 @@ export function DevicesVisual() {
           <Group gap="sm" wrap="nowrap">
             <DemoDayBox
               weekday={t('features.demo.ride.weekday')}
-              day={22}
+              day={DEMO_RIDE_DAY}
               month={t('features.demo.ride.month')}
               small
             />

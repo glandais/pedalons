@@ -1,22 +1,23 @@
 import { slopeColor, useThemePalette } from '@/lib/mapPalette'
+import { TRIP_STEP_M } from './demoTripProfiles'
 
-/** Fictional elevation samples (metres), one every 2 km. */
-const ELEVATIONS = [
-  420, 455, 520, 610, 700, 790, 860, 905, 930, 900, 850, 880, 960, 1040, 1110, 1150, 1120, 1020,
-  900, 780, 690, 620, 560, 510, 470, 440,
-]
-const STEP_M = 2000
+interface ElevationSketchProps {
+  /** Metres, one every TRIP_STEP_M. */
+  elevations: readonly number[]
+  /** The vertical scale, shared by the profiles of one picture so that a flat stage looks flat. */
+  min: number
+  max: number
+  height?: number
+}
 
 /**
  * An elevation profile coloured by gradient, with the very ramp of the route pages
  * (`slopeColor`, BRANDING §3.7 « Profil altimétrique »). Static demo data.
  */
-export function ElevationSketch({ height = 72 }: { height?: number }) {
+export function ElevationSketch({ elevations, min, max, height = 72 }: ElevationSketchProps) {
   const palette = useThemePalette()
   const width = 300
-  const min = Math.min(...ELEVATIONS) - 60
-  const max = Math.max(...ELEVATIONS) + 20
-  const x = (i: number) => (i / (ELEVATIONS.length - 1)) * width
+  const x = (i: number) => (i / (elevations.length - 1)) * width
   const y = (e: number) => height - ((e - min) / (max - min)) * height
 
   return (
@@ -27,9 +28,9 @@ export function ElevationSketch({ height = 72 }: { height?: number }) {
       preserveAspectRatio="none"
       style={{ display: 'block' }}
     >
-      {ELEVATIONS.slice(1).map((e, i) => {
-        const prev = ELEVATIONS[i]
-        const gradient = ((e - prev) / STEP_M) * 100
+      {elevations.slice(1).map((e, i) => {
+        const prev = elevations[i]
+        const gradient = ((e - prev) / TRIP_STEP_M) * 100
         return (
           <polygon
             key={i}
