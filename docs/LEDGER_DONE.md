@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1107 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
+Index des **1108 entrées livrées**, et des 41 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -281,6 +281,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-388`](ledger/WEB/WEB-388.md) Publier, dépublier, annuler ou supprimer une publication depuis sa page laisse l'accueil et le tableau de bord périmés — 2026-12-22
 - [x] [`WEB-382`](ledger/WEB/WEB-382.md) Aperçus de lien : la carte cadrée sur le parcours — 2026-12-22
 - [x] [`WEB-381`](ledger/WEB/WEB-381.md) Page Fonctionnalités à jour au 22 décembre : applications, offre, programme, montées, assistants IA — 2026-12-22
 - [x] [`WEB-380`](ledger/WEB/WEB-380.md) Erreur MapLibre « Length of new data » en changeant vite de groupe sur la carte — 2026-12-22
