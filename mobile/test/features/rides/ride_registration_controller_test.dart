@@ -37,6 +37,11 @@ class _FakeRideRepository implements RideRepository {
   /// pendant que la requête est en vol.
   Completer<void>? gate;
 
+  /// Les lectures du détail : comptées, retenues, ou en échec.
+  int reads = 0;
+  Completer<void>? readGate;
+  Object? readError;
+
   void serve(RideDto ride) => _ride = ride;
 
   @override
@@ -46,7 +51,12 @@ class _FakeRideRepository implements RideRepository {
   ) async => fixtureWeather();
 
   @override
-  Future<RideDto> getRide(String teamSlug, String rideSlug) async => _ride;
+  Future<RideDto> getRide(String teamSlug, String rideSlug) async {
+    reads++;
+    if (readGate != null) await readGate!.future;
+    if (readError != null) throw readError!;
+    return _ride;
+  }
 
   @override
   Future<RideParticipationDto> joinGroup(
@@ -98,6 +108,25 @@ DioException _apiError(String code, {int status = 400}) => DioException(
   ),
 );
 
+/// Un geste d'inscription : le groupe d'avant, celui d'après, l'appel.
+typedef _Gesture = ({
+  String? from,
+  String? to,
+  Future<void> Function(RideRegistrationController controller) run,
+});
+
+/// Aucune réponse : le réseau est coupé.
+DioException _offline() => DioException(
+  requestOptions: RequestOptions(path: '/'),
+  type: DioExceptionType.connectionError,
+);
+
+/// Un nouvel essai, tout de suite : la relecture repasse par un chargement qui
+/// porte la valeur **et** l'erreur, comme avec le `providerRetry` de l'app.
+Duration? _retryOnce(int count, Object _) => count == 0 ? Duration.zero : null;
+
+Duration? _noRetry(int _, Object _) => null;
+
 void main() {
   const RideKey key = RideKey(teamSlug: 'n-peloton', rideSlug: 'np-665');
 
@@ -124,9 +153,13 @@ void main() {
     ],
   );
 
-  Future<(ProviderContainer, _FakeRideRepository)> boot(RideDto ride) async {
+  Future<(ProviderContainer, _FakeRideRepository)> boot(
+    RideDto ride, {
+    Duration? Function(int, Object)? retry,
+  }) async {
     final _FakeRideRepository repo = _FakeRideRepository(ride);
     final ProviderContainer container = ProviderContainer(
+      retry: retry,
       overrides: [rideRepositoryProvider.overrideWithValue(repo)],
     );
     addTearDown(container.dispose);
@@ -352,5 +385,149 @@ void main() {
 
     controller.dismissFailure();
     expect(container.read(rideRegistrationProvider(key)).failure, isNull);
+  });
+
+  group('la fiche pendant la relecture (MOB-293)', () {
+    /// Tous les états émis à partir de maintenant : l'état final seul
+    /// passerait aussi avec un aller-retour entre-temps.
+    List<RideRegistrationState> record(ProviderContainer container) {
+      final List<RideRegistrationState> states = <RideRegistrationState>[];
+      container.listen(
+        rideRegistrationProvider(key),
+        (RideRegistrationState? _, RideRegistrationState next) =>
+            states.add(next),
+      );
+      return states;
+    }
+
+    /// Laisse la relecture, et son nouvel essai, aller à leur terme.
+    Future<void> settle(ProviderContainer container) async {
+      for (int i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+        await container.pump();
+      }
+    }
+
+    final Map<String, _Gesture> gestures = <String, _Gesture>{
+      'rejoindre': (
+        from: null,
+        to: 'g1',
+        run: (RideRegistrationController c) => c.join('g1'),
+      ),
+      'quitter': (
+        from: 'g1',
+        to: null,
+        run: (RideRegistrationController c) => c.leave('g1'),
+      ),
+      'changer de groupe': (
+        from: 'g1',
+        to: 'g2',
+        run: (RideRegistrationController c) => c.switchGroup('g2'),
+      ),
+    };
+
+    gestures.forEach((String name, _Gesture gesture) {
+      test('$name : rien ne revient en arrière avant la relecture, qui est '
+          'ensuite adoptée', () async {
+        final (ProviderContainer container, _FakeRideRepository repo) =
+            await boot(twoGroups(registeredIn: gesture.from));
+        final Completer<void> reading = repo.readGate = Completer<void>();
+        repo.serve(twoGroups(registeredIn: gesture.to).copyWith(name: 'Relue'));
+        final List<RideRegistrationState> states = record(container);
+
+        await gesture.run(
+          container.read(rideRegistrationProvider(key).notifier),
+        );
+        await settle(container);
+
+        expect(repo.reads, 2, reason: 'la relecture est en vol');
+        expect(states, isNotEmpty);
+        for (final RideRegistrationState state in states) {
+          expect(state.ride.value!.registeredGroupId, gesture.to);
+          expect(state.ride.isLoading, isFalse);
+        }
+
+        reading.complete();
+        await settle(container);
+        final RideDto read = container
+            .read(rideRegistrationProvider(key))
+            .ride
+            .value!;
+        expect(read.name, 'Relue');
+        expect(read.registeredGroupId, gesture.to);
+      });
+    });
+
+    for (final (String label, Object error) in <(String, Object)>[
+      ('hors ligne', _offline()),
+      ('500', _apiError('INTERNAL', status: 500)),
+    ]) {
+      for (final (String retries, Duration? Function(int, Object) retry)
+          in <(String, Duration? Function(int, Object))>[
+            ('sans nouvel essai', _noRetry),
+            ('après un nouvel essai', _retryOnce),
+          ]) {
+        test(
+          'relecture en échec ($label, $retries) : la fiche reste',
+          () async {
+            final (ProviderContainer container, _FakeRideRepository repo) =
+                await boot(twoGroups(registeredIn: null), retry: retry);
+            repo.readError = error;
+            final List<RideRegistrationState> states = record(container);
+
+            await container
+                .read(rideRegistrationProvider(key).notifier)
+                .join('g1');
+            await settle(container);
+
+            expect(repo.reads, retry(0, error) == null ? 2 : 3);
+            expect(container.read(rideDetailProvider(key)).hasError, isTrue);
+            for (final RideRegistrationState state in states) {
+              expect(state.ride.value!.registeredGroupId, 'g1');
+              expect(state.ride.isLoading, isFalse);
+              expect(state.ride.hasError, isFalse);
+            }
+          },
+        );
+      }
+    }
+
+    for (final int status in <int>[403, 404]) {
+      test('relecture refusée en $status : c\'est une réponse, elle '
+          's\'affiche', () async {
+        final (ProviderContainer container, _FakeRideRepository repo) =
+            await boot(twoGroups(registeredIn: null), retry: _noRetry);
+        repo.readError = _apiError('REFUSED', status: status);
+
+        container.invalidate(rideDetailProvider(key));
+        await settle(container);
+
+        expect(
+          container.read(rideRegistrationProvider(key)).ride.error,
+          same(repo.readError),
+        );
+      });
+    }
+
+    test('geste et relecture hors ligne : la fiche d\'avant et le bandeau '
+        'restent', () async {
+      final (ProviderContainer container, _FakeRideRepository repo) =
+          await boot(twoGroups(registeredIn: null), retry: _retryOnce);
+      repo
+        ..joinError = _offline()
+        ..readError = _offline();
+
+      await container.read(rideRegistrationProvider(key).notifier).join('g1');
+      await settle(container);
+
+      final RideRegistrationState after = container.read(
+        rideRegistrationProvider(key),
+      );
+      expect(repo.reads, 3);
+      expect(after.failure, isNotNull);
+      expect(after.ride.hasError, isFalse);
+      expect(after.ride.isLoading, isFalse);
+      expect(after.ride.value!.registeredGroupId, null);
+    });
   });
 }
