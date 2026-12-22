@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **135 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **134 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (61) : ce qui reste à faire.
 
@@ -81,7 +81,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
 - [ ] **P3** [`WEB-394`](ledger/WEB/WEB-394.md) « Supprimer définitivement » une publication relit la fiche effacée et reçoit un 404 (XS)
 - [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S)
-- [ ] **P3** [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon (S) · *externe*
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
@@ -129,7 +128,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code (L) · *recette*
 - [ ] **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation (M) · *recette*
 - [ ] **P2** [`API-201`](ledger/API/API-201.md) OAuth : enregistrer les applications, vérifier `redirect_uri`, des scopes (L) · *recette*
-- [ ] **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5 (S) · *externe*
+- [ ] **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5 (S)
 - [ ] **P3** [`API-276`](ledger/API/API-276.md) OAuth : une session d'application sans scope ne vaut plus rien (S)
 - [ ] **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time) (S)
 - [ ] **P3** [`API-274`](ledger/API/API-274.md) Fermer un flux de changements (SSE) à la révocation de sa session (S)
@@ -377,11 +376,9 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play
-- **P3** [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon
 - **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé
 - **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois
 - **P3** [`API-316`](ledger/API/API-316.md) Retirer la surcharge jackson3.version quand le BOM Quarkus la dépasse
-- **P3** [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5
 - **P3** [`API-229`](ledger/API/API-229.md) Retirer les champs dépréciés des drapeaux d'équipe et leurs colonnes, une fois le mobile republié
 - **P3** [`API-214`](ledger/API/API-214.md) Part de non-revêtu : mesurer l'écart réel entre le graphe du générateur et la page d'un parcours
 - **P3** [`API-27`](ledger/API/API-27.md) Coût du lot de géométries — ce qui reste après 2.0.0

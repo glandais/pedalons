@@ -8,10 +8,12 @@ kind: externe
 priority: P1
 e2e: none
 recette: none
-verified: 2026-11-29
+verified: 2026-12-22
 ---
 
 ## Reste à faire
+
+**Au 22 décembre 2026** (lu par l'API Play) : la 1.4.0 est en test fermé (`alpha`), la piste de production est toujours vide.
 
 `MOB-64` **Publier Pédalons sur Google Play (S)** — la fiche est poussée sur Google Play
 (`fastlane listing`, 11 octobre 2026) : description FR/EN reprise de l'App Store, sept cartes
