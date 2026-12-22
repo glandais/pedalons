@@ -18,7 +18,11 @@ import { optionalWallTime } from '@/utils/wallTime'
 import { paths } from '@/config/paths'
 import { isGpxPlannerEnabled } from '@/config/appConfig'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
-import { useGpxPreviewFormData, useGpxPreviewPlannerState } from './gpxPreviewFormData'
+import {
+  gpxPreviewFormLeavesTo,
+  useGpxPreviewFormData,
+  useGpxPreviewPlannerState,
+} from './gpxPreviewFormData'
 
 export function EditGpxPreviewPage() {
   const { previewId } = useParams<{ previewId: string }>()
@@ -45,9 +49,9 @@ export function EditGpxPreviewPage() {
     return <Navigate to={paths.gpxTools()} replace />
   }
 
-  // Editing is owner-only; anyone else (or an anonymous visitor) is sent back to the read view.
-  if (!preview.owned) {
-    return <Navigate to={paths.gpxToolsView(preview.id)} replace />
+  const leavesTo = gpxPreviewFormLeavesTo(preview)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const initialTrack = preview.tracks.length === 1 ? preview.tracks[0].line.coordinates : undefined
