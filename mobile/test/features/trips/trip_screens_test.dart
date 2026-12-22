@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -90,6 +91,13 @@ class _StubTripRepository implements TripRepository {
   final TripWeatherDto? weather;
   int reads = 0;
 
+  /// L'erreur que rend la lecture du détail ; un test la pose après la
+  /// première, comme un réseau qui se coupe.
+  Object? readError;
+
+  /// L'erreur que rend « Rejoindre », à défaut un succès.
+  Object? joinError;
+
   /// Le bloc `permissions` que le serveur calcule pour l'appelant (docs/
   /// LEDGER_*.md MOB-137) ; nul, celui du jeu d'essai.
   ContentPermissionsDto? permissions;
@@ -97,6 +105,7 @@ class _StubTripRepository implements TripRepository {
   @override
   Future<TripDto> getTrip(String teamSlug, String tripSlug) {
     reads++;
+    if (readError != null) return Future<TripDto>.error(readError!);
     if (neverCompletes) return Completer<TripDto>().future;
     return Future<TripDto>.value(
       permissions == null ? trip : trip.copyWith(permissions: permissions!),
@@ -118,8 +127,10 @@ class _StubTripRepository implements TripRepository {
       );
 
   @override
-  Future<TripParticipationDto> joinTrip(String t, String s) async =>
-      const TripParticipationDto(id: 'p', userId: 'u');
+  Future<TripParticipationDto> joinTrip(String t, String s) async {
+    if (joinError != null) throw joinError!;
+    return const TripParticipationDto(id: 'p', userId: 'u');
+  }
 
   @override
   Future<void> leaveTrip(String t, String s) async {}
@@ -219,8 +230,10 @@ void main() {
     _StubTripRepository? repository,
     _StubCommentRepository? comments,
     List<Override> overrides = const <Override>[],
+    Duration? Function(int, Object)? retry,
   }) {
     return ProviderScope(
+      retry: retry,
       overrides: [
         ...overrides,
         commentRepositoryProvider.overrideWithValue(
@@ -623,6 +636,80 @@ void main() {
         expect(find.byKey(keys.trip.joinButton), findsNothing);
       },
     );
+
+    group('hors ligne (MOB-293)', () {
+      final DioException offline = DioException(
+        requestOptions: RequestOptions(path: '/'),
+        type: DioExceptionType.connectionError,
+      );
+
+      Future<_StubTripRepository> mount(WidgetTester tester) async {
+        final TripDto trip = fixtureTrip();
+        final _StubTripRepository repository = _StubTripRepository(trip);
+        await tester.pumpWidget(
+          app(
+            trip,
+            repository: repository,
+            retry: (int _, Object _) => null,
+            home: TripDetailPage(teamSlug: trip.team.slug, tripSlug: trip.slug),
+          ),
+        );
+        for (int i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+        }
+        return repository;
+      }
+
+      testWidgets('« Rejoindre » : le bandeau et la fiche restent, pas '
+          'd\'écran d\'erreur', (WidgetTester tester) async {
+        final _StubTripRepository repository = await mount(tester);
+        repository
+          ..joinError = offline
+          ..readError = offline;
+
+        await tester.tap(find.byKey(keys.trip.joinButton));
+        for (int i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        expect(repository.reads, 2, reason: 'la relecture a eu lieu');
+        expect(find.byType(PdlBanner), findsOneWidget);
+        expect(find.byKey(keys.trip.departureBlock), findsOneWidget);
+        expect(find.byKey(keys.trip.joinButton), findsOneWidget);
+        expect(find.byType(PdlEmptyState), findsNothing);
+      });
+
+      // Le geste d'avant MOB-293, gardé tel quel : la question de garder la
+      // fiche avec un bandeau est à trancher.
+      testWidgets('tirer pour rafraîchir en échec : l\'écran d\'erreur '
+          's\'affiche', (WidgetTester tester) async {
+        final _StubTripRepository repository = await mount(tester);
+        repository.readError = offline;
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (MethodCall call) async => null,
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+
+        await tester.fling(
+          find.text(repository.trip.name),
+          const Offset(0, 400),
+          1000,
+        );
+        for (int i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        expect(repository.reads, 2);
+        expect(find.byType(PdlEmptyState), findsOneWidget);
+        expect(find.byKey(keys.trip.departureBlock), findsNothing);
+      });
+    });
 
     testWidgets('refermé, le voyage n\'est pas gardé : rouvert, il est relu', (
       WidgetTester tester,
