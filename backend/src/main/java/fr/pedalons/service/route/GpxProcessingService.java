@@ -8,7 +8,6 @@ import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.common.planner.PlannerState;
 import fr.pedalons.domain.asset.Asset;
-import fr.pedalons.domain.asset.TrackExtent;
 import fr.pedalons.domain.route.ClimbData;
 import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.NamedFeaturesDocument;
@@ -29,7 +28,6 @@ import fr.pedalons.infrastructure.gpx.FitExporter;
 import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.route.GpxTrackRepository;
-import fr.pedalons.repository.thumbnail.ThumbnailBackfillRepository;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.route.edges.NetworkEdgesAnswer;
 import fr.pedalons.service.route.edges.NetworkEdgesDocuments;
@@ -47,7 +45,6 @@ import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.surface.RouteDetailsSurfaces;
 import fr.pedalons.service.surface.RouteSurfaceAnswer;
 import fr.pedalons.service.surface.SurfaceRefreshService;
-import fr.pedalons.service.thumbnail.MapThumbnailRenderer;
 import fr.pedalons.service.thumbnail.ThumbnailService;
 import io.github.glandais.engine.gpx.GpxDocument;
 import io.github.glandais.engine.gpx.GpxModelJvm;
@@ -72,7 +69,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicReference;
 import org.geolatte.geom.G2D;
 import org.geolatte.geom.LineString;
 import org.jboss.logging.Logger;
@@ -99,9 +95,7 @@ public class GpxProcessingService {
 
   @Inject GpxPipeline pipeline;
 
-  @Inject MapThumbnailRenderer mapThumbnailRenderer;
-
-  @Inject ThumbnailBackfillRepository thumbnailBackfillRepository;
+  @Inject ThumbnailService thumbnailService;
 
   @Inject AssetService assetService;
 
@@ -668,7 +662,7 @@ public class GpxProcessingService {
 
   /**
    * Phase 1: CPU and S3 work — runs with the caller's transaction SUSPENDED so the DB connection
-   * is released during the heavy processing (elevation, file generation, 5 S3 uploads).
+   * is released during the heavy processing (elevation, file generation, 3 S3 uploads).
    *
    * <p>All entities returned are transient (not yet attached to Hibernate session).
    */
@@ -740,29 +734,6 @@ public class GpxProcessingService {
           prepareAndUpload(
               team, AssetType.ROUTE_FIT, "route.fit", tmp -> moveInto(computed.fitFile(), tmp)));
       LOG.infov("Saved FIT file to S3");
-
-      // Generate thumbnails (failures are non-fatal)
-      List<Path> thumbnailPaths =
-          ThumbnailService.buildPaths(
-              computed.tracks().stream()
-                  .map(t -> new ThumbnailService.ThumbnailTrack(t.name(), t.trackPoints()))
-                  .toList());
-      generateThumbnailAsset(
-          team,
-          thumbnailPaths,
-          routeId,
-          MapThumbnailRenderer.Tone.LIGHT,
-          AssetType.ROUTE_THUMBNAIL_LIGHT,
-          "thumbnail-light.webp",
-          uploadedAssets);
-      generateThumbnailAsset(
-          team,
-          thumbnailPaths,
-          routeId,
-          MapThumbnailRenderer.Tone.DARK,
-          AssetType.ROUTE_THUMBNAIL_DARK,
-          "thumbnail-dark.webp",
-          uploadedAssets);
 
       LOG.infov("GPX processing complete for route {0}", routeId);
 
@@ -869,38 +840,21 @@ public class GpxProcessingService {
 
     // The asset rows stay (same id, so the published URLs keep working), only their file changes.
     // In memory only, never a clear-and-refill of the set. docs/LEDGER_*.md API-128.
-    for (AssetType type : ROUTE_ASSET_TYPES) {
-      PreparedAsset pa =
-          result.uploadedAssets().stream().filter(p -> p.type() == type).findFirst().orElse(null);
-      if (pa == null) {
-        // The render failed: a missing thumbnail beats the previous track's
-        assetService.removeAssetsOfTypes(route, List.of(type));
-        continue;
-      }
-      boolean newContent =
-          type == AssetType.ROUTE_ORIGINAL_GPX
-              || type == AssetType.ROUTE_FILTERED_GPX
-              || type == AssetType.ROUTE_FIT;
+    for (PreparedAsset pa : result.uploadedAssets()) {
       assetService.putStoredFile(
           route.getTeam(),
           route,
-          type,
+          pa.type(),
           pa.fileId(),
-          routeFileName(route, type, pa.fileName()),
+          routeFileName(route, pa.type(), pa.fileName()),
           pa.stored(),
-          newContent);
+          true);
     }
 
-    // Both thumbnails drawn in this save: stamped with the version that drew them (docs/LEDGER_*.md
-    // OPS-71). A native update, after everything above (it flushes), so the entity's version is not
-    // involved and no query runs between a clear and its refill.
-    boolean bothThumbnails =
-        result.uploadedAssets().stream().anyMatch(p -> p.type() == AssetType.ROUTE_THUMBNAIL_LIGHT)
-            && result.uploadedAssets().stream()
-                .anyMatch(p -> p.type() == AssetType.ROUTE_THUMBNAIL_DARK);
-    if (bothThumbnails && route.getId() != null) {
-      thumbnailBackfillRepository.stamp(route.getId());
-    }
+    // The thumbnails are drawn once the save has answered, the previous ones staying until then
+    // (docs/LEDGER_*.md OPS-78). A native update, after everything above (it flushes), so the
+    // entity's version is not involved and no query runs between a clear and its refill.
+    thumbnailService.requestRouteThumbnails(route);
 
     return result.metadata();
   }
@@ -919,7 +873,6 @@ public class GpxProcessingService {
     return switch (type) {
       case ROUTE_ORIGINAL_GPX, ROUTE_FILTERED_GPX -> slug + ".gpx";
       case ROUTE_FIT -> slug + ".fit";
-      case ROUTE_THUMBNAIL_LIGHT, ROUTE_THUMBNAIL_DARK -> slug + ".webp";
       default -> fallback;
     };
   }
@@ -1306,37 +1259,6 @@ public class GpxProcessingService {
   public TrackMetadata createTracks(Route route, GpxDocument gpx) {
     GpxProcessingResult result = processGpxData(route, gpx);
     return persistGpxData(route, result);
-  }
-
-  private void generateThumbnailAsset(
-      Team team,
-      List<Path> paths,
-      Long routeId,
-      MapThumbnailRenderer.Tone tone,
-      AssetType assetType,
-      String fileName,
-      List<PreparedAsset> uploadedAssets) {
-    if (paths.isEmpty()) {
-      return;
-    }
-    try {
-      AtomicReference<TrackExtent> extent = new AtomicReference<>();
-      long fileId =
-          writeTempFile(tmp ->
-              extent.set(
-                  mapThumbnailRenderer.render(
-                      tmp, paths, tone, MapThumbnailRenderer.Palette.TRACK)));
-      // As drawn, not re-encoded (docs/LEDGER_*.md API-265)
-      AssetService.UploadedFile stored =
-          assetService.uploadRenderedMapTempFileToS3(team, assetType, fileId, fileName);
-      uploadedAssets.add(
-          new PreparedAsset(assetType, fileName, fileId, stored.withTrackExtent(extent.get())));
-      LOG.infov("Generated and saved {0} thumbnail to S3", tone);
-    } catch (Exception e) {
-      LOG.warnv(
-          "Thumbnail generation ({0}) failed for route {1}, left without one: {2}",
-          tone, routeId, e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
-    }
   }
 
   /**

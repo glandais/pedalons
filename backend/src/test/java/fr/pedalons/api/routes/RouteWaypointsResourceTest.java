@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.api.AbstractResourceTest;
@@ -19,6 +20,7 @@ import fr.pedalons.enums.Visibility;
 import fr.pedalons.enums.WaypointOrigin;
 import fr.pedalons.enums.WaypointType;
 import fr.pedalons.repository.asset.AssetRepository;
+import fr.pedalons.service.thumbnail.ThumbnailRequestWorker;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.builder.MultiPartSpecBuilder;
@@ -30,6 +32,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.core.MediaType;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -56,6 +59,8 @@ class RouteWaypointsResourceTest extends AbstractResourceTest {
   public void setUp() {
     super.setUp();
   }
+
+  @Inject ThumbnailRequestWorker thumbnailWorker;
 
   // ------------------------------------------------------------------ helpers
 
@@ -227,7 +232,10 @@ class RouteWaypointsResourceTest extends AbstractResourceTest {
   @Test
   void updateRoute_pointsOnly_keepsTrackAndOriginal_rewritesFilteredAndFit() {
     String slug = createFromFile();
+    // Drawn after the save (docs/LEDGER_*.md OPS-78)
+    assertEquals(1, thumbnailWorker.processDue(Instant.now()));
     Map<AssetType, AssetState> before = assets(slug);
+    assertNotNull(before.get(AssetType.ROUTE_THUMBNAIL_LIGHT));
     String stateBefore = get(slug).then().extract().path("elevationState");
     List<WaypointRequest> list = new ArrayList<>(echo(waypoints(slug)));
     list.add(author("Toilettes", WaypointType.TOILETS, 47.2024271, -1.5456685));

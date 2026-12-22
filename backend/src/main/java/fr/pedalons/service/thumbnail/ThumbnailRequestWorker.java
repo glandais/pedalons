@@ -16,7 +16,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.jboss.logging.Logger;
 
 /**
- * Draws the thumbnails of the rides and trips whose save asked for it (docs/LEDGER_*.md OPS-78),
+ * Draws the thumbnails of the routes, rides and trips whose save asked for it (docs/LEDGER_*.md OPS-78),
  * after the save has answered: {@code team_entities.thumbnail_requested_at} is the request, written
  * by the save in its own transaction.
  *
@@ -27,8 +27,9 @@ import org.jboss.logging.Logger;
  *
  * <p>A request is taken in a short transaction ({@code for update skip locked}) that puts a lease
  * on it ({@code thumbnail_retry_at}), then drawn in another: only the thumbnail rows are locked
- * meanwhile, never the ride's, so the next save (the sheet saves every 2 s) does not wait for the
- * renders. The drawing changes neither the version nor the {@code updated_at} of the ride. A
+ * meanwhile, never the entity's nor a route's GPX and FIT, so neither the next save (the sheet
+ * saves every 2 s) nor the HD catch-up of a route waits for the renders. The drawing changes
+ * neither the version nor the {@code updated_at} of the entity. A
  * request replaced by a newer save during the drawing is not cleared: the drawing is rolled back
  * (its files deleted) and the newer one is drawn next.
  *
