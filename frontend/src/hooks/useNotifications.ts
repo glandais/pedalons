@@ -1,6 +1,7 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
+  getListMyNotificationsQueryKey,
   useCountMyUnreadNotifications,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -20,11 +21,8 @@ function useInvalidateNotifications() {
   return useCallback(() => invalidateNotifications(queryClient), [queryClient])
 }
 
-/**
- * The unread badge. Only queried for a signed-in visitor — the endpoint 401s otherwise, and the
- * bell isn't rendered anyway.
- */
-export function useUnreadNotificationCount() {
+/** The unread count as last read, undefined before the first answer. */
+function useUnreadCount(): number | undefined {
   const isAuthenticated = useAuthStore(selectIsAuthenticated)
 
   const { data } = useCountMyUnreadNotifications({
@@ -36,7 +34,35 @@ export function useUnreadNotificationCount() {
     },
   })
 
-  return data?.count ?? 0
+  return data?.count
+}
+
+/**
+ * The unread badge. Only queried for a signed-in visitor — the endpoint 401s otherwise, and the
+ * bell isn't rendered anyway.
+ */
+export function useUnreadNotificationCount() {
+  return useUnreadCount() ?? 0
+}
+
+/**
+ * The bell's own unread badge: when the count moves from one known value to another, every page of
+ * the list is out of date, the notifications page's included (docs/LEDGER_*.md WEB-387). The first
+ * value changes nothing: the list may just have been read. For the bell alone: `Layout` reads the
+ * count too, through {@link useUnreadNotificationCount}, and would invalidate a second time.
+ */
+export function useBellUnreadCount() {
+  const queryClient = useQueryClient()
+  const count = useUnreadCount()
+  const previous = useRef(count)
+  useEffect(() => {
+    const before = previous.current
+    previous.current = count
+    if (before === undefined || count === undefined || before === count) return
+    // The list only, not the count that has just been read
+    void queryClient.invalidateQueries({ queryKey: getListMyNotificationsQueryKey() })
+  }, [count, queryClient])
+  return count ?? 0
 }
 
 /**
