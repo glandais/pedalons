@@ -3,7 +3,7 @@
 # contracts/ is not needed). The Node version is the one in frontend/.nvmrc and frontend/Dockerfile:
 # change the three together.
 ####
-FROM node:26.15.0-alpine AS base
+FROM node:26.15.1-alpine AS base
 
 WORKDIR /app
 
@@ -43,7 +43,7 @@ RUN pnpm build
 # Runtime: nothing is written to disk, so the container can run read_only. The code is owned by root and
 # only readable by `node`, which runs it. LICENSE travels with it (PolyForm requires the text and the notice).
 ####
-FROM node:26.15.0-alpine
+FROM node:26.15.1-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production
