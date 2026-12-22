@@ -2,7 +2,7 @@ import Axios, { AxiosRequestConfig, AxiosError, InternalAxiosRequestConfig } fro
 import { useAuthStore, isSigningOut } from '../store/authStore'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
-import type { ErrorResponse } from '../api/dto'
+import { ErrorCode, type ErrorResponse } from '../api/dto'
 import { ApiClientError, CALLER_RENDERED_ERROR_CODES, parseRetryAfter } from './apiError'
 import { refreshesOn401 } from './authRefresh'
 import { getSSRAuth, getSSRHeaders } from './ssrContext'
@@ -130,15 +130,18 @@ AXIOS_INSTANCE.interceptors.response.use(
 
     try {
       const refreshed = await refreshAccessToken()
-      const token = refreshed.status === 'ok' ? refreshed.token : null
-      if (token) {
+      if (refreshed.status === 'ok') {
         // Retry original request with new token
-        originalRequest.headers.Authorization = `Bearer ${token}`
-        processQueue(null, token)
+        originalRequest.headers.Authorization = `Bearer ${refreshed.token}`
+        processQueue(null, refreshed.token)
         return AXIOS_INSTANCE(originalRequest)
       }
-      // Refresh failed, clear auth state and redirect to login
       processQueue(error)
+      // No verdict on the session (network down, 429, 5xx): the refresh cookie is still good. Only
+      // these requests fail; the page and what is typed in it stay, and the next 401 asks again
+      // (docs/LEDGER_*.md WEB-383).
+      if (refreshed.status === 'failed') return Promise.reject(error)
+      // The session is over: clear auth state and redirect to login
       useAuthStore.getState().setUser(null)
       useAuthStore.getState().setAccessToken(null)
       // A sign-out (or an account deletion) already sends the browser where it belongs: the
@@ -152,7 +155,7 @@ AXIOS_INSTANCE.interceptors.response.use(
   }
 )
 
-/** How a refresh ended: renewed, refused by the server (session over), or not answered (network). */
+/** How a refresh ended: renewed, refused by the server (session over), or without a verdict. */
 export type RefreshResult =
   { status: 'ok'; token: string } | { status: 'refused' } | { status: 'failed' }
 
@@ -163,8 +166,8 @@ let inflightRefresh: Promise<RefreshResult> | null = null
  * whoever asks while a refresh is under way gets the same answer, so a 401 on a request and a 401
  * on the change stream (ledger `WEB-248`) never spend the single-use refresh cookie twice. Resolves
  * to a {@link RefreshResult} — `refused` when the server turned the session down, `failed` when it
- * could not be asked (network down, a laptop waking up) — it neither throws nor signs the person
- * out or redirects: that is the interceptor's call, on its next request.
+ * said nothing of it (network down, a laptop waking up, rate limit, 5xx) — it neither throws nor
+ * signs the person out or redirects: that is the interceptor's call, on its next request.
  */
 export function refreshAccessToken(): Promise<RefreshResult> {
   inflightRefresh ??= requestNewToken().finally(() => {
@@ -176,9 +179,7 @@ export function refreshAccessToken(): Promise<RefreshResult> {
 async function requestNewToken(): Promise<RefreshResult> {
   try {
     const response = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
-    // A 5xx is the server unable to answer, not a session turned down.
-    if (response.status >= 500) return { status: 'failed' }
-    if (!response.ok) return { status: 'refused' }
+    if (!response.ok) return { status: (await isSessionOver(response)) ? 'refused' : 'failed' }
     const data = await response.json()
     useAuthStore.getState().setAccessToken(data.accessToken)
     useAuthStore.getState().setUser(data.user)
@@ -186,6 +187,18 @@ async function requestNewToken(): Promise<RefreshResult> {
   } catch {
     return { status: 'failed' }
   }
+}
+
+/**
+ * Whether a failed refresh says the session is over: a 401, a 403, or the 400 `SESSION_EXPIRED` the
+ * backend answers past the session's thirty days, until its nightly purge. Anything else — the
+ * 429 of the rate limiter, a 5xx, another 400 — says nothing of it (docs/LEDGER_*.md WEB-383).
+ */
+async function isSessionOver(response: Response): Promise<boolean> {
+  if (response.status === 401 || response.status === 403) return true
+  if (response.status !== 400) return false
+  const body = (await response.json()) as Partial<ErrorResponse> | null
+  return body?.code === ErrorCode.SESSION_EXPIRED
 }
 
 /** The sign-in page, bringing the visitor back to where the session ended once signed in again. */

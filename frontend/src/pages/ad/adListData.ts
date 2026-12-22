@@ -12,6 +12,10 @@ import { useUrlFilters, readUrlFilters } from '@/hooks/useUrlFilters'
 import { adFiltersSchema, adFiltersAlias, adApiParams } from '@/hooks/filters/adFilters'
 import { prefetchPageWindow, prefetchTeamTags } from '@/config/prefetchHelpers'
 import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { readGuardTeam } from '@/config/guardTeam'
+import { paths } from '@/config/paths'
+import type { RouteParams } from '@/config/routes.types'
+import type { TeamDetailDto } from '@/api/dto'
 
 /**
  * The one description of what the team ad list reads, consumed two ways: `AdListPage` calls
@@ -88,4 +92,22 @@ export async function prefetchAdList(
     ),
     prefetchTeamTags(queryClient, teamSlug, 'AD'),
   ])
+}
+
+/**
+ * Where the ad list leaves to: the team, when it switched the module off — the API refuses every
+ * ad, so there is nothing to show. An outsider stays: the page tells them ads are the members'.
+ * One rule for the route's loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function adListLeavesTo(team: TeamDetailDto): string | undefined {
+  return team.enableAds ? undefined : paths.team(team.slug)
+}
+
+/** The `ads` route's `dataRedirect`: {@link adListLeavesTo}, from the team its `prefetch` cached. */
+export function adListDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  const team = readGuardTeam(queryClient, params, 'authenticated')
+  return team && adListLeavesTo(team)
 }

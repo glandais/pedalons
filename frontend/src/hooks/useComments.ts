@@ -31,6 +31,7 @@ import {
   deleteTripStageComment,
   getListTripStageCommentsQueryKey,
 } from '../api/endpoints/trip-stage-comments/trip-stage-comments'
+import { LIST_REQUEST } from '@/lib/listQuery'
 import { SortDirection } from '@/api/dto'
 import type { CommentDto, CommentListResponse, CommentRequest } from '@/api/dto'
 
@@ -79,19 +80,20 @@ function listComments(
   teamSlug: string,
   entityType: EntityType,
   entitySlug: string,
-  params: CommentPageParams
+  params: CommentPageParams,
+  request?: typeof LIST_REQUEST
 ) {
   switch (entityType) {
     case 'rides':
-      return listRideComments(teamSlug, entitySlug, params)
+      return listRideComments(teamSlug, entitySlug, params, request)
     case 'posts':
-      return listPostComments(teamSlug, entitySlug, params)
+      return listPostComments(teamSlug, entitySlug, params, request)
     case 'trips':
-      return listTripComments(teamSlug, entitySlug, params)
+      return listTripComments(teamSlug, entitySlug, params, request)
     case 'routes':
-      return listRouteComments(teamSlug, entitySlug, params)
+      return listRouteComments(teamSlug, entitySlug, params, request)
     case 'stages':
-      return listTripStageComments(teamSlug, entitySlug, params)
+      return listTripStageComments(teamSlug, entitySlug, params, request)
   }
 }
 
@@ -129,7 +131,13 @@ export function useComments(
   return useInfiniteQuery({
     queryKey: [...getQueryKey(teamSlug!, entityType, entitySlug!), { size, sort }],
     queryFn: ({ pageParam }) =>
-      listComments(teamSlug!, entityType, entitySlug!, { page: pageParam, size, sort }),
+      listComments(
+        teamSlug!,
+        entityType,
+        entitySlug!,
+        { page: pageParam, size, sort },
+        LIST_REQUEST
+      ),
     initialPageParam: 0,
     getNextPageParam: getNextCommentPage,
     enabled: !!teamSlug && !!entitySlug,
@@ -158,31 +166,48 @@ export function useCommentReplies(
   })
 }
 
+/** `CommentForm` says the failure under its field: no toast on top of it. */
+const INLINE_ERROR = { skipErrorToast: true }
+
+/** For `CommentForm`, which shows the failure itself: any other caller must handle the rejection. */
 export function useCreateComment(
   teamSlug: string | undefined,
   entityType: EntityType,
-  entitySlug: string | undefined
+  entitySlug: string | undefined,
+  /**
+   * Gets the saved comment before the thread is read again: that read only covers the pages already
+   * loaded, and the new comment is on the last one (docs/LEDGER_*.md WEB-389).
+   */
+  onCreated?: (comment: CommentDto, request: CommentRequest) => void
 ) {
   const queryClient = useQueryClient()
 
   return useMutation({
+    // Offline, the default mode would hold the call until the network is back, without an answer: the
+    // form would stay locked, saying nothing (docs/LEDGER_*.md WEB-384).
+    networkMode: 'always',
     mutationFn: async (data: CommentRequest) => {
       if (!teamSlug || !entitySlug) throw new Error('Team and entity slugs are required')
       switch (entityType) {
         case 'rides':
-          return await createRideComment(teamSlug, entitySlug, data)
+          return await createRideComment(teamSlug, entitySlug, data, INLINE_ERROR)
         case 'posts':
-          return await createPostComment(teamSlug, entitySlug, data)
+          return await createPostComment(teamSlug, entitySlug, data, INLINE_ERROR)
         case 'trips':
-          return await createTripComment(teamSlug, entitySlug, data)
+          return await createTripComment(teamSlug, entitySlug, data, INLINE_ERROR)
         case 'routes':
-          return await createRouteComment(teamSlug, entitySlug, data)
+          return await createRouteComment(teamSlug, entitySlug, data, INLINE_ERROR)
         case 'stages':
-          return await createTripStageComment(teamSlug, entitySlug, data)
+          return await createTripStageComment(teamSlug, entitySlug, data, INLINE_ERROR)
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getQueryKey(teamSlug!, entityType, entitySlug!) })
+    onSuccess: async (comment, request) => {
+      onCreated?.(comment, request)
+      const queryKey = getQueryKey(teamSlug!, entityType, entitySlug!)
+      // The form is open during the first read, which invalidating would join rather than restart: its
+      // answer may date from before this comment, and drop it (docs/LEDGER_*.md WEB-389).
+      await queryClient.cancelQueries({ queryKey })
+      void queryClient.invalidateQueries({ queryKey })
       notifications.show({ message: i18next.t('comments.notifications.created'), color: 'green' })
     },
   })
@@ -191,7 +216,8 @@ export function useCreateComment(
 export function useDeleteComment(
   teamSlug: string | undefined,
   entityType: EntityType,
-  entitySlug: string | undefined
+  entitySlug: string | undefined,
+  onDeleted?: (commentId: string) => void
 ) {
   const queryClient = useQueryClient()
 
@@ -211,7 +237,8 @@ export function useDeleteComment(
           return await deleteTripStageComment(teamSlug, entitySlug, commentId)
       }
     },
-    onSuccess: () => {
+    onSuccess: (_, commentId) => {
+      onDeleted?.(commentId)
       queryClient.invalidateQueries({ queryKey: getQueryKey(teamSlug!, entityType, entitySlug!) })
       notifications.show({ message: i18next.t('comments.notifications.deleted'), color: 'green' })
     },

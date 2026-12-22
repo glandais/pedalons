@@ -17,6 +17,10 @@ import {
 } from '@/hooks/filters/routeFilters'
 import { prefetchPageWindow, prefetchTeamTags } from '@/config/prefetchHelpers'
 import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { readGuardTeam } from '@/config/guardTeam'
+import { paths } from '@/config/paths'
+import type { RouteParams } from '@/config/routes.types'
+import type { TeamDetailDto } from '@/api/dto'
 
 /**
  * The one description of what the team route list reads, consumed two ways: `RouteListPage` calls
@@ -93,4 +97,22 @@ export async function prefetchRouteList(
     ),
     prefetchTeamTags(queryClient, teamSlug, 'ROUTE'),
   ])
+}
+
+/**
+ * Where the team's routes, list and map alike, leave to: the team, when it switched the module off
+ * — the API lists no route, so there is nothing to show (docs/LEDGER_*.md WEB-332). One rule for the
+ * route's loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function teamRoutesLeavesTo(team: TeamDetailDto): string | undefined {
+  return team.enableRoutes ? undefined : paths.team(team.slug)
+}
+
+/** The `dataRedirect` of `routes` and `routes-map`: {@link teamRoutesLeavesTo}, from the team their `prefetch` cached. */
+export function teamRoutesDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  const team = readGuardTeam(queryClient, params, 'public')
+  return team && teamRoutesLeavesTo(team)
 }

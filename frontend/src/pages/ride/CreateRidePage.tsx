@@ -36,6 +36,7 @@ import {
   getGetTemplateQueryKey,
   useGetTemplate,
 } from '../../api/endpoints/ride-templates/ride-templates'
+import { refreshRideTemplates } from '@/lib/rideTemplateCache'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { getGetTeamDashboardQueryKey } from '../../api/endpoints/teams/teams'
 import type { RideRequest } from '@/api/dto'
@@ -335,12 +336,7 @@ function CreateRideEditor({
 
   /** The base's template, whose number the ride's creation raises, then read again. */
   const refreshTemplates = () => {
-    if (!templateId) return
-    const templatesKey = `/api/teams/${teamSlug}/ride-templates`
-    void queryClient.invalidateQueries({
-      predicate: ({ queryKey }) =>
-        typeof queryKey[0] === 'string' && queryKey[0].startsWith(templatesKey),
-    })
+    if (templateId) refreshRideTemplates(queryClient, teamSlug)
   }
 
   // The sheet (docs/LEDGER_*.md WEB-253): a draft created at the first name and saved as it goes,

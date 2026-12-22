@@ -28,7 +28,8 @@ vi.mock('@/lib/axiosInstance', async (importOriginal) => ({
     return Promise.resolve({})
   },
 }))
-vi.mock('./adDetailData', () => ({
+vi.mock('./adDetailData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./adDetailData')>()),
   useAdDetailData: () => ({
     team: {
       data: { slug: 'np', name: 'N Peloton', enableAds: true, role: 'MEMBER' } as TeamDetailDto,

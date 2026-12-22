@@ -8089,8 +8089,9 @@ components:
             \ {size} only."
         thumbnailExtent:
           description: "Where the tracks are in the thumbnail, the same for its light\
-            \ and dark variants. Null without a thumbnail, or for one not redrawn\
-            \ yet: show it as any picture."
+            \ and dark variants. Null for a thumbnail not redrawn yet: show it as\
+            \ any picture. Without a thumbnail, null too, except in the answer of\
+            \ a save, which says where the tracks will be in the one about to be drawn."
           type: object
           $ref: "#/components/schemas/TrackExtentDto"
         distance:
@@ -28787,7 +28788,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.5.0
+  version: 22.6.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

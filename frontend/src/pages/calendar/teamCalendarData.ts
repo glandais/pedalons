@@ -6,9 +6,14 @@ import {
   prefetchGetTokenQuery,
 } from '@/api/endpoints/calendar/calendar'
 import { useCalendarDateRange, getInitialCalendarRange } from '@/hooks/useCalendarDateRange'
-import { useAuthStore } from '@/store/authStore'
+import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { readsMemberContent } from '@/config/prefetchHelpers'
 import { LIST_REQUEST } from '@/lib/listQuery'
+import { readGuardTeam } from '@/config/guardTeam'
+import { paths } from '@/config/paths'
+import type { RouteParams } from '@/config/routes.types'
+import type { TeamDetailDto } from '@/api/dto'
+import { hasAgenda } from '@/lib/teamModules'
 
 /**
  * Server/client counterpart of `TeamCalendarPage`: the team, its first events window, and the ICS
@@ -64,4 +69,28 @@ export async function prefetchTeamCalendar(
       : Promise.resolve(queryClient),
     prefetchGetTokenQuery(queryClient),
   ])
+}
+
+/**
+ * Where the calendar leaves to. The team, when it has neither rides nor trips (docs/LEDGER_*.md
+ * WEB-332) — before the reader's own check: the agenda it leads to would only send them on to the
+ * team. The agenda's lists, for anyone but its members (`CalendarAccessChecker`) and a platform
+ * admin, who passes every access check. One rule for the route's loader and the page's own
+ * `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function teamCalendarLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  if (!hasAgenda(team)) return paths.team(team.slug)
+  return team.role || isPlatformAdmin ? undefined : paths.teamAgenda(team.slug)
+}
+
+/** The `team-calendar` route's `dataRedirect`: {@link teamCalendarLeavesTo}, from the team its `prefetch` cached. */
+export function teamCalendarDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  const team = readGuardTeam(queryClient, params, 'authenticated')
+  return team && teamCalendarLeavesTo(team, selectIsPlatformAdmin(useAuthStore.getState()))
 }

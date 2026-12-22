@@ -14,6 +14,7 @@ import {
 } from './support/dates'
 import { expect, test, unique } from './support/fixtures'
 import { getRoute, gpxOf, routePath, stubBasemap, type GpxPoint } from './support/routes'
+import { rawDocument, sessionCookie } from './support/ssr'
 import { actionsMenu, hydrated, openActionsMenu, pageAs, toasts } from './support/ui'
 import { newSpot, previewCells, seedForecast } from './support/weather'
 
@@ -404,6 +405,25 @@ test.describe('a shared preview link', () => {
       await otherContext.close()
     }
     expect((await getPreview(owner, preview.id))!.name).toBe(name)
+  })
+
+  test('the server sends anyone but the owner from the edit page to the read view', async () => {
+    const owner = await newUser(unique('Cycliste propriétaire 302'))
+    const other = await newUser(unique('Cycliste curieux 302'))
+    const preview = await uploadPreview(owner, unique('Trace en 302'), eastward(41))
+    const editPath = `${previewPath(preview.id)}/modifier`
+
+    // docs/LEDGER_*.md WEB-378: a real 302, not an empty page that leaves once hydrated.
+    const refused = await rawDocument(editPath, { cookie: sessionCookie(other) })
+    expect(refused.status).toBe(302)
+    expect(refused.headers['location']).toBe(previewPath(preview.id))
+
+    const edited = await rawDocument(editPath, { cookie: sessionCookie(owner) })
+    expect(edited.status).toBe(200)
+
+    const anonymous = await rawDocument(editPath)
+    expect(anonymous.status).toBe(302)
+    expect(anonymous.headers['location']).toBe(`/connexion?next=${encodeURIComponent(editPath)}`)
   })
 
   test('a signed-in visitor duplicates a preview: the copy is theirs, the original is untouched', async ({
