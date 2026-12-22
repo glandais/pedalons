@@ -45,8 +45,9 @@ sur le reste. Les boutons de la carte du voyage sont floutés aussi (σ 6) et d�
 
 ### Protocole de remesure
 
-1. Comparer `7ee592d97` (avant) et `6fbdb9f31` (après) — à retrouver par leur titre si la branche a été rebasée — le même soir, sur le
-   même Pixel : 60 Hz, thème sombre, luminosité fixe, batterie chargée, téléphone froid. Les valeurs du 2026-12-19 ne servent que de
+1. Comparer l'avant et l'après des corrections, le même soir, sur le même Pixel. Avant : le parent du commit « perf(mobile): ne plus
+   repeindre un voyage ni les barres à chaque image (MOB-20) » ; après : ce commit. Si la PR a été fusionnée en un seul commit, celui-ci
+   et son parent. Dans les deux cas : 60 Hz, thème sombre, luminosité fixe, batterie chargée, téléphone froid. Les valeurs du 2026-12-19 ne servent que de
    repère : leurs gestes exacts n'ont pas été notés.
 2. Vérifier que l'app du Play Store n'est pas installée (`adb shell pm list packages fr.pedalons.mobile`), ou accepter de la remplacer.
 3. Pile e2e (`scripts/e2e.sh up`) avec une équipe d'au moins 200 sorties à vignette et un voyage à cinq étapes, **avec** des commentaires
