@@ -166,6 +166,10 @@ export function useCommentReplies(
   })
 }
 
+/** `CommentForm` says the failure under its field: no toast on top of it. */
+const INLINE_ERROR = { skipErrorToast: true }
+
+/** For `CommentForm`, which shows the failure itself: any other caller must handle the rejection. */
 export function useCreateComment(
   teamSlug: string | undefined,
   entityType: EntityType,
@@ -179,19 +183,22 @@ export function useCreateComment(
   const queryClient = useQueryClient()
 
   return useMutation({
+    // Offline, the default mode would hold the call until the network is back, without an answer: the
+    // form would stay locked, saying nothing (docs/LEDGER_*.md WEB-384).
+    networkMode: 'always',
     mutationFn: async (data: CommentRequest) => {
       if (!teamSlug || !entitySlug) throw new Error('Team and entity slugs are required')
       switch (entityType) {
         case 'rides':
-          return await createRideComment(teamSlug, entitySlug, data)
+          return await createRideComment(teamSlug, entitySlug, data, INLINE_ERROR)
         case 'posts':
-          return await createPostComment(teamSlug, entitySlug, data)
+          return await createPostComment(teamSlug, entitySlug, data, INLINE_ERROR)
         case 'trips':
-          return await createTripComment(teamSlug, entitySlug, data)
+          return await createTripComment(teamSlug, entitySlug, data, INLINE_ERROR)
         case 'routes':
-          return await createRouteComment(teamSlug, entitySlug, data)
+          return await createRouteComment(teamSlug, entitySlug, data, INLINE_ERROR)
         case 'stages':
-          return await createTripStageComment(teamSlug, entitySlug, data)
+          return await createTripStageComment(teamSlug, entitySlug, data, INLINE_ERROR)
       }
     },
     onSuccess: async (comment, request) => {

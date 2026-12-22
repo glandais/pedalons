@@ -38,6 +38,7 @@ import fr.pedalons.service.publication.PublicationEndCalculator;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.thumbnail.MapThumbnailRenderer;
+import fr.pedalons.service.thumbnail.ThumbnailRequestWorker;
 import fr.pedalons.util.StoredObjects;
 import fr.pedalons.util.TestDataService;
 import io.github.glandais.engine.gpx.GpxDocument;
@@ -51,6 +52,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -70,7 +72,8 @@ import org.junit.jupiter.api.Test;
  * docs/LEDGER_*.md API-128: editing a route's track gives its asset rows new files instead of new
  * rows, so the URLs published for them keep working — and a failed edit leaves neither a changed
  * row nor a file behind. The renderer is replaced by one that writes a real 1×1 PNG (or fails on
- * demand), so every route has its five assets.
+ * demand). The thumbnails are drawn after the save (docs/LEDGER_*.md OPS-78): a route has its five
+ * assets once {@link #draw} has run.
  */
 @QuarkusTest
 class RouteTrackReplacementTest extends AbstractResourceTest {
@@ -85,6 +88,7 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
   @InjectSpy PublicationEndCalculator publicationEndCalculator;
 
   @Inject RouteService routeService;
+  @Inject ThumbnailRequestWorker thumbnailWorker;
   @Inject GpxProcessingService gpxProcessingService;
   @Inject AssetRepository assetRepository;
   @Inject PedalonsQueryContext queryContext;
@@ -148,6 +152,17 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
   private RouteDto createRoute(Path gpx) {
     queryContext.setUserForTest(user1);
     return routeService.createRoute(team1Slug, request("Boucle"), gpx);
+  }
+
+  /** The drawing the save asked for, which the application does after the answer. */
+  private void draw() {
+    assertEquals(1, thumbnailWorker.processDue(Instant.now()), "one route to draw");
+  }
+
+  private RouteDto createDrawnRoute(Path gpx) {
+    RouteDto created = createRoute(gpx);
+    draw();
+    return created;
   }
 
   private void updateOverHttp(String slug, Path gpx) {
@@ -214,7 +229,7 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
 
   @Test
   void editingTheTrack_keepsTheFiveAssetRows_andTheOldUrlServesTheNewContent() throws Exception {
-    RouteDto created = createRoute(EXAMPLE);
+    RouteDto created = createDrawnRoute(EXAMPLE);
     List<Snap> before = snaps(created.id());
     assertEquals(5, before.size(), before.toString());
     Set<String> bucketBefore = stored.assetKeys(team1);
@@ -222,6 +237,16 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
     byte[] oldContent = read(oldFiltered.key());
 
     updateOverHttp(created.slug(), TWO_TRACKS);
+
+    // Until the drawing, the thumbnails already published stay, files included
+    Map<AssetType, Snap> answered = byType(snaps(created.id()));
+    for (AssetType type :
+        List.of(AssetType.ROUTE_THUMBNAIL_LIGHT, AssetType.ROUTE_THUMBNAIL_DARK)) {
+      assertEquals(byType(before).get(type), answered.get(type), "kept: " + type);
+      assertTrue(stored.assetKeys(team1).contains(answered.get(type).key()), "file kept: " + type);
+    }
+
+    draw();
 
     List<Snap> after = snaps(created.id());
     assertEquals(5, after.size(), after.toString());
@@ -268,7 +293,7 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
   // docs/LEDGER_*.md API-265
   @Test
   void theThumbnails_areStoredAsDrawn() throws Exception {
-    Map<AssetType, Snap> assets = byType(snaps(createRoute(EXAMPLE).id()));
+    Map<AssetType, Snap> assets = byType(snaps(createDrawnRoute(EXAMPLE).id()));
     byte[] drawn = TestImages.load(TestImages.WEBP);
 
     for (AssetType type :
@@ -310,7 +335,7 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
 
   @Test
   void aFailureAfterPersistGpxData_rollsBack_andLeavesNoNewObject() {
-    RouteDto created = createRoute(EXAMPLE);
+    RouteDto created = createDrawnRoute(EXAMPLE);
     List<Snap> before = snaps(created.id());
     Set<String> bucketBefore = stored.assetKeys(team1);
     doThrow(new IllegalStateException("boom"))
@@ -331,12 +356,13 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
 
   @Test
   void aThumbnailThatCannotBeRendered_isRemoved_theOthersKeepTheirRows() {
-    RouteDto created = createRoute(EXAMPLE);
+    RouteDto created = createDrawnRoute(EXAMPLE);
     List<Snap> before = snaps(created.id());
     Set<String> bucketBefore = stored.assetKeys(team1);
     rendererFails();
 
     updateOverHttp(created.slug(), TWO_TRACKS);
+    assertEquals(0, thumbnailWorker.processDue(Instant.now()), "the drawing fails");
 
     List<Snap> after = snaps(created.id());
     Map<AssetType, Snap> beforeByType = byType(before);
@@ -367,6 +393,7 @@ class RouteTrackReplacementTest extends AbstractResourceTest {
 
     queryContext.setUserForTest(user1);
     routeService.updateRoute(team1Slug, route.getSlug(), request("Héritage"), EXAMPLE);
+    draw();
 
     List<Snap> after = snaps(routeId);
     List<Snap> lights =

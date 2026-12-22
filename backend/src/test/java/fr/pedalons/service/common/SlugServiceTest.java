@@ -19,6 +19,8 @@ import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,7 +103,7 @@ class SlugServiceTest extends AbstractBaseTest {
 
     @Test
     void shouldReturnBaseSlugWhenNotExists() {
-      String result = slugService.generateSlug("Test Name", slug -> false);
+      String result = slugService.generateSlug("Test Name", "sortie", slug -> false);
 
       assertEquals("test-name", result);
     }
@@ -111,7 +113,7 @@ class SlugServiceTest extends AbstractBaseTest {
       Set<String> existingSlugs = new HashSet<>();
       existingSlugs.add("test-name");
 
-      String result = slugService.generateSlug("Test Name", existingSlugs::contains);
+      String result = slugService.generateSlug("Test Name", "sortie", existingSlugs::contains);
 
       assertEquals("test-name-1", result);
     }
@@ -123,7 +125,7 @@ class SlugServiceTest extends AbstractBaseTest {
       existingSlugs.add("test-name-1");
       existingSlugs.add("test-name-2");
 
-      String result = slugService.generateSlug("Test Name", existingSlugs::contains);
+      String result = slugService.generateSlug("Test Name", "sortie", existingSlugs::contains);
 
       assertEquals("test-name-3", result);
     }
@@ -136,7 +138,7 @@ class SlugServiceTest extends AbstractBaseTest {
         existingSlugs.add("route-" + i);
       }
 
-      String result = slugService.generateSlug("Route", existingSlugs::contains);
+      String result = slugService.generateSlug("Route", "sortie", existingSlugs::contains);
 
       assertEquals("route-101", result);
     }
@@ -146,9 +148,56 @@ class SlugServiceTest extends AbstractBaseTest {
       Set<String> existingSlugs = new HashSet<>();
       existingSlugs.add("cafe-paris");
 
-      String result = slugService.generateSlug("Café Paris", existingSlugs::contains);
+      String result = slugService.generateSlug("Café Paris", "sortie", existingSlugs::contains);
 
       assertEquals("cafe-paris-1", result);
+    }
+
+    /** docs/LEDGER_*.md API-321: an empty slug made the content unreachable. */
+    @Test
+    void aNameWithoutLatinLetterNorDigitTakesTheFallback_twiceInARow() {
+      for (String name : List.of("🚴🚴🚴", "Тур", "京都ライド", "!!!")) {
+        Set<String> existingSlugs = new HashSet<>();
+
+        String first = slugService.generateSlug(name, "equipe", existingSlugs::contains);
+        existingSlugs.add(first);
+        String second = slugService.generateSlug(name, "equipe", existingSlugs::contains);
+
+        assertEquals("equipe", first, name);
+        assertEquals("equipe-1", second, name);
+      }
+    }
+
+    @Test
+    void aNameWithOneUsablePartKeepsIt() {
+      assertEquals("2026", slugService.generateSlug("Тур 2026", "sortie", slug -> false));
+    }
+
+    @Test
+    void everyEntityTypeHasItsWord() {
+      Map<TeamEntityType, String> words =
+          Map.of(
+              TeamEntityType.RIDE, "sortie",
+              TeamEntityType.TRIP, "voyage",
+              TeamEntityType.TRIP_STAGE, "etape",
+              TeamEntityType.POST, "publication",
+              TeamEntityType.AD, "annonce",
+              TeamEntityType.ROUTE, "parcours",
+              TeamEntityType.TEAM_PAGE, "page");
+      words.forEach(
+          (type, word) -> assertEquals(word, slugService.generateSlug("🚴", type, slug -> false)));
+    }
+
+    @Test
+    void everyFallbackIsAValidSlugThatNothingReserves() {
+      for (TeamEntityType type : TeamEntityType.values()) {
+        String word = SlugService.fallbackWord(type);
+        assertTrue(slugService.isValidSlug(word), word);
+        assertFalse(slugService.isReservedSlug(type, word), word);
+      }
+      assertTrue(slugService.isValidSlug(SlugService.TEAM_FALLBACK));
+      assertFalse(slugService.isReservedTeamSlug(SlugService.TEAM_FALLBACK));
+      assertTrue(slugService.isValidSlug(SlugService.RIDE_TEMPLATE_FALLBACK));
     }
   }
 

@@ -59,6 +59,7 @@ import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.surface.SurfaceRefreshService;
 import fr.pedalons.service.thumbnail.MapThumbnailRenderer;
+import fr.pedalons.service.thumbnail.ThumbnailRequestWorker;
 import fr.pedalons.util.StoredObjects;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -101,6 +102,7 @@ class ElevationRefreshTest extends AbstractResourceTest {
   @Inject RouteService routeService;
   @Inject ElevationRefreshService service;
   @Inject ElevationRefreshWorker worker;
+  @Inject ThumbnailRequestWorker thumbnailWorker;
   @Inject ElevationRefreshRepository refreshRepository;
   @Inject RouteRepository routeRepository;
   @Inject AssetRepository assetRepository;
@@ -389,6 +391,8 @@ class ElevationRefreshTest extends AbstractResourceTest {
   @Test
   void worker_replacesTheProfile_andKeepsEveryAssetRow() throws Exception {
     RouteDto created = createRoute(EXAMPLE);
+    // Drawn after the save (docs/LEDGER_*.md OPS-78)
+    assertEquals(1, thumbnailWorker.processDue(Instant.now()));
     List<Snap> before = snaps(created);
     Map<AssetType, Snap> beforeByType = byType(before);
     assertEquals(5, before.size());
