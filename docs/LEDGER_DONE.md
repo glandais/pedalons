@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1088 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1091 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -976,6 +976,9 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## NOTIF — Notifications
 
+- [x] [`NOTIF-29`](ledger/NOTIF/NOTIF-29.md) Un signalement fusionné dans un signalement déjà classé prévient la modération — 2026-12-22
+- [x] [`NOTIF-28`](ledger/NOTIF/NOTIF-28.md) Une personne inscrite entre deux modifications fusionnées est prévenue si la sortie qu'elle a rejointe a changé — 2026-12-22
+- [x] [`NOTIF-27`](ledger/NOTIF/NOTIF-27.md) Une personne inscrite qui modifie la sortie est prévenue de la modification suivante d'une autre — 2026-12-22
 - [x] [`NOTIF-26`](ledger/NOTIF/NOTIF-26.md) Deux points à la fin d'une phrase qui se termine par une date abrégée (« 31 déc.. ») — 2026-12-19
 - [x] [`NOTIF-24`](ledger/NOTIF/NOTIF-24.md) Le JSON générique du webhook d'équipe ne nomme plus la personne qui annule ou modifie une sortie — 2026-12-16
 - [x] [`NOTIF-20`](ledger/NOTIF/NOTIF-20.md) La notification d'arrivée d'un parcours dit « votre groupe » à des personnes dont le groupe n'a rien reçu — 2026-12-03

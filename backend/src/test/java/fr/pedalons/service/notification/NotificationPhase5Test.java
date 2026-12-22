@@ -41,6 +41,7 @@ import fr.pedalons.enums.NotificationEventStatus;
 import fr.pedalons.enums.NotificationSubjectType;
 import fr.pedalons.enums.NotificationType;
 import fr.pedalons.enums.Status;
+import fr.pedalons.enums.TeamRole;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.webhook.WebhookHttpClient;
 import fr.pedalons.service.notification.event.RideUpdated;
@@ -59,6 +60,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -130,9 +132,13 @@ class NotificationPhase5Test extends AbstractResourceTest {
   }
 
   private void updateRide(String slug, RideRequest request) {
+    updateRideAs(USER1, slug, request);
+  }
+
+  private void updateRideAs(String user, String slug, RideRequest request) {
     given()
         .auth()
-        .oauth2(getAccessToken(USER1))
+        .oauth2(getAccessToken(user))
         .contentType("application/json")
         .body(request)
         .when()
@@ -847,6 +853,164 @@ class NotificationPhase5Test extends AbstractResourceTest {
     }
 
     assertTrue(notifications.notificationTypesFor(user3).isEmpty());
+  }
+
+  // ------------------------------------------------------------------ folded edits, several actors
+
+  /** {@code registered} moved by {@code user}, {@code shift} after its original start. */
+  private void moveRide(String user, RegisteredRide registered, Duration shift) {
+    updateRideAs(
+        user,
+        registered.ride().getSlug(),
+        ride(Status.PUBLISHED, nextWeek.plus(shift), registered.groupId(), null));
+  }
+
+  private void dispatchNow() {
+    notifications.makeEventsDue();
+    drain();
+  }
+
+  private static final List<NotificationType> UPDATED_ONCE = List.of(NotificationType.RIDE_UPDATED);
+
+  /** docs/LEDGER_*.md NOTIF-27: a rider who edited still hears of what someone else changed next. */
+  @Test
+  void riderWhoEdited_isToldOfTheNextEditByAnother_whoIsNot() {
+    RegisteredRide registered = registeredRide(nextWeek);
+    dataService.createParticipation(registered.group(), user2);
+    dataService.createParticipation(registered.group(), user1);
+
+    moveRide(USER2, registered, Duration.ofHours(1));
+    moveRide(USER1, registered, Duration.ofHours(2));
+    dispatchNow();
+
+    assertEquals(UPDATED_ONCE, notifications.notificationTypesFor(user2));
+    assertTrue(notifications.notificationTypesFor(user1).isEmpty(), "made the last edit");
+    assertEquals(UPDATED_ONCE, notifications.notificationTypesFor(user3));
+    assertNull(notifications.eventEntries().getFirst().getActorName(), "two authors");
+  }
+
+  /**
+   * docs/LEDGER_*.md NOTIF-27: an edit undone by someone else is news to its author alone; the
+   * ride the team's webhook announced has not moved.
+   */
+  @Test
+  void editUndoneByAnother_tellsItsAuthorOnly_andIsNotRelayed() throws Exception {
+    when(webhookHttp.post(any(), anyString())).thenReturn(200);
+    saveWebhook(USER1, "https://example.org/hook", 200);
+    RegisteredRide registered = registeredRide(nextWeek);
+    dataService.createParticipation(registered.group(), user2);
+
+    moveRide(USER2, registered, Duration.ofHours(1));
+    moveRide(USER1, registered, Duration.ZERO);
+    dispatchNow();
+
+    assertEquals(UPDATED_ONCE, notifications.notificationTypesFor(user2));
+    assertEquals(List.of(List.of(NotificationChange.DATE_TIME)), notifications.changesFor(user2));
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty(), "nothing moved for them");
+    assertTrue(notifications.webhookDeliveryStatuses().isEmpty(), "the ride did not move");
+  }
+
+  /** docs/LEDGER_*.md NOTIF-27: whoever made the last edit has seen the ride as it is. */
+  @Test
+  void authorOfTheFirstAndLastEdits_isNotTold() {
+    RegisteredRide registered = registeredRide(nextWeek);
+    dataService.createParticipation(registered.group(), user2);
+    dataService.createParticipation(registered.group(), user1);
+
+    moveRide(USER2, registered, Duration.ofHours(1));
+    moveRide(USER1, registered, Duration.ofHours(2));
+    moveRide(USER2, registered, Duration.ofHours(3));
+    dispatchNow();
+
+    assertTrue(notifications.notificationTypesFor(user2).isEmpty(), "made the last edit");
+    assertEquals(UPDATED_ONCE, notifications.notificationTypesFor(user1));
+  }
+
+  /** docs/LEDGER_*.md NOTIF-28: joining between an edit and its undo, one saw the edited time. */
+  @Test
+  void joinedBetweenAnEditAndItsUndo_isTold() {
+    RegisteredRide registered = registeredRide(nextWeek);
+
+    moveRide(USER1, registered, Duration.ofHours(1));
+    dataService.createParticipation(registered.group(), user2);
+    moveRide(USER1, registered, Duration.ZERO);
+    dispatchNow();
+
+    assertEquals(UPDATED_ONCE, notifications.notificationTypesFor(user2));
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty(), "there from the start");
+  }
+
+  /** docs/LEDGER_*.md NOTIF-28: joining once the edit is undone, one never saw the edited time. */
+  @Test
+  void joinedAfterAnEditAndItsUndo_isNotTold() {
+    RegisteredRide registered = registeredRide(nextWeek);
+
+    moveRide(USER1, registered, Duration.ofHours(1));
+    moveRide(USER1, registered, Duration.ZERO);
+    dataService.createParticipation(registered.group(), user2);
+    dispatchNow();
+
+    assertTrue(notifications.notificationTypesFor(user2).isEmpty());
+  }
+
+  /** docs/LEDGER_*.md NOTIF-27: the event's list, which the team's webhook reads, is the net effect. */
+  @Test
+  void placeMoved_andATimeEditUndone_theEventSaysThePlaceOnly() {
+    RegisteredRide registered = registeredRide(nextWeek);
+    dataService.createParticipation(registered.group(), user2);
+    String slug = registered.ride().getSlug();
+    String place = TsidUtils.toString(dataService.createPlace(team1, user1, "Parking").getId());
+    Instant later = nextWeek.plus(1, ChronoUnit.HOURS);
+
+    updateRide(slug, ride(Status.PUBLISHED, nextWeek, registered.groupId(), place));
+    updateRideAs(USER2, slug, ride(Status.PUBLISHED, later, registered.groupId(), place));
+    updateRide(slug, ride(Status.PUBLISHED, nextWeek, registered.groupId(), place));
+    dispatchNow();
+
+    assertEquals(
+        List.of(NotificationChange.START_PLACE),
+        notifications.eventEntries().getFirst().changeList());
+    assertEquals(List.of(List.of(NotificationChange.DATE_TIME)), notifications.changesFor(user2));
+    assertEquals(List.of(List.of(NotificationChange.START_PLACE)), notifications.changesFor(user3));
+  }
+
+  /** docs/LEDGER_*.md NOTIF-28: a group the first state did not have, retimed once joined. */
+  @Test
+  void groupCreatedMeanwhile_thenRetimed_tellsItsRider() {
+    Instant rideStart = atEight();
+    Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
+    TwoGroups groups = twoGroups(rideStart, groupB);
+    Instant newGroupB = groupB.plus(1, ChronoUnit.HOURS);
+    updateRide(
+        groups.ride().getSlug(),
+        twoGroupsRequest(groups, Status.PUBLISHED, rideStart, timeOf(newGroupB)));
+    RideGroup c = dataService.createRideGroup(user1, groups.ride(), "C", 2);
+    dataService.setRideGroupStart(c, groupB);
+    dataService.createParticipation(c, user4);
+    dataService.addUserToTeam(user4, team1, TeamRole.MEMBER);
+
+    List<GroupRequest> requested =
+        new ArrayList<>(
+            twoGroupsRequest(groups, Status.PUBLISHED, rideStart, timeOf(newGroupB)).groups());
+    requested.add(
+        new GroupRequest(TsidUtils.toString(c.getId()), "C", timeOf(newGroupB), null, null, null));
+    updateRide(
+        groups.ride().getSlug(),
+        new RideRequest(
+            "Sortie",
+            MediaDto.builder().build(),
+            wall(rideStart),
+            Status.PUBLISHED,
+            Visibility.PUBLIC,
+            null,
+            null,
+            null,
+            requested,
+            null));
+    dispatchNow();
+
+    assertEquals(UPDATED_ONCE, notifications.notificationTypesFor(user4));
+    assertEquals(List.of(newGroupB), notifications.subjectDateTimesFor(user4));
   }
 
   // ------------------------------------------------------------------ COMMENT_ON_MY_PUBLICATION

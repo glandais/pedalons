@@ -212,7 +212,7 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
   }
 
   /** A registered rider of a ride, with the group they joined and when it leaves. */
-  public record RegisteredStart(User user, Long groupId, Instant startAt) {}
+  public record RegisteredStart(User user, Long groupId, Instant startAt, Instant registeredAt) {}
 
   /**
    * {@link #findRegisteredMemberUsers}, each with the group joined and its start — in a single
@@ -224,7 +224,7 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
     List<Object[]> rows =
         getEntityManager()
             .createQuery(
-                "select u, g.id, g.startAt from RideParticipation p join p.user u"
+                "select u, g.id, g.startAt, p.registeredAt from RideParticipation p join p.user u"
                     + " join p.rideGroup g"
                     + " where g.ride.id = :rideId and u.deleted = false"
                     + " and exists (select 1 from UserTeam ut"
@@ -236,7 +236,9 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
     Map<Long, RegisteredStart> byUser = new LinkedHashMap<>();
     for (Object[] row : rows) {
       User user = (User) row[0];
-      byUser.putIfAbsent(user.getId(), new RegisteredStart(user, (Long) row[1], (Instant) row[2]));
+      byUser.putIfAbsent(
+          user.getId(),
+          new RegisteredStart(user, (Long) row[1], (Instant) row[2], (Instant) row[3]));
     }
     return List.copyOf(byUser.values());
   }

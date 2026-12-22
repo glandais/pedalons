@@ -1,22 +1,14 @@
 ---
 id: NOTIF-28
-title: "Rejoindre une sortie entre deux modifications fusionnées peut laisser une mauvaise heure sans annonce"
-status: open
-size: "S"
-kind: code
-priority: P3
+title: "Une personne inscrite entre deux modifications fusionnées est prévenue si la sortie qu'elle a rejointe a changé"
+status: done
+done: 2026-12-22
 e2e: none
-verified: 2026-12-22
+recette: none
 ---
 
-## Reste à faire
+## Livré
 
-`NOTIF-28` **Rejoindre une sortie entre deux modifications fusionnées peut laisser une mauvaise heure sans annonce** — `RIDE_UPDATED`
-compare la sortie à l'état d'avant la première modification fusionnée, le même pour tout le monde
-(`NotificationRecipientResolver.resolveUpdate`). Une personne qui s'inscrit entre deux modifications a vu un état
-intermédiaire. Deux cas : la sortie passe de 9 h à 10 h, quelqu'un s'inscrit, la sortie revient à 9 h : l'événement ne
-voit aucun changement, est ignoré, et cette personne croit encore à 10 h. Ou bien un groupe créé pendant l'attente
-gagne une inscription, puis change d'heure : il est absent de `previousGroupStarts`, donc personne n'y est prévenu.
-Il faut comparer, pour qui s'est inscrit après la création de l'événement, avec l'état vu à l'inscription.
+`NOTIF-28` **Une personne inscrite entre deux modifications fusionnées est prévenue si la sortie qu'elle a rejointe a changé** (2026-12-22, contrat inchangé, même mécanisme et même migration que `NOTIF-27`). La sortie était comparée, pour tout le monde, à l'état d'avant la première modification : qui s'inscrivait entre un changement d'heure et son annulation gardait la mauvaise heure, et un groupe créé pendant l'attente puis déplacé ne prévenait personne.
 
-Constat de relecture du 22 décembre 2026 (`NOTIF-11`), lu dans le code, pas reproduit par un test.
+Désormais une personne inscrite pendant l'attente (`RideParticipation.registeredAt`) est comparée aussi à l'état dans lequel elle s'est inscrite, celui d'avant la modification suivante. La comparaison au premier état reste faite, parce que la page a pu être ouverte avant : une annonce superflue, mais juste, reste donc possible. Un état déjà passé à l'inscription ne compte pas. Changer de groupe crée une inscription et suit la même règle. Tests : `NotificationPhase5Test` (`joinedBetweenAnEditAndItsUndo_isTold`, `joinedAfterAnEditAndItsUndo_isNotTold`, `groupCreatedMeanwhile_thenRetimed_tellsItsRider`).

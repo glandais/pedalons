@@ -213,6 +213,31 @@ class ModerationNotificationTest extends AbstractResourceTest {
     assertTrue(reportsFor(platformAdmin).isEmpty());
   }
 
+  /** docs/LEDGER_*.md NOTIF-29: the second report folds into the dismissed one's event. */
+  @Test
+  void aReportFiledAfterTheFirstWasDismissed_beforeTheFanOut_isTold() {
+    Post post = dataService.createPost(team1, user2, "Billet", yesterday, Visibility.PUBLIC);
+    report(USER3, ReportTargetType.POST, post.getId());
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(
+            new ModerationDecisionRequest(
+                ReportTargetType.POST, TsidUtils.toString(post.getId()), ModerationAction.DISMISS))
+        .when()
+        .post("/api/teams/" + team1Slug + "/reports/resolve")
+        .then()
+        .statusCode(204);
+    report(USER4, ReportTargetType.POST, post.getId());
+
+    drain();
+
+    assertEquals(1, notifications.events().size());
+    assertEquals(ONE, reportsFor(user1));
+    assertEquals(ONE, reportsFor(platformAdmin));
+  }
+
   // ------------------------------------------------------------------ blocks
 
   @Test

@@ -16,7 +16,6 @@ import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationSubjectType;
-import fr.pedalons.enums.ReportStatus;
 import fr.pedalons.enums.Status;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
@@ -34,6 +33,7 @@ import fr.pedalons.service.comment.CommentThreads;
 import fr.pedalons.service.notification.event.CommentOnPublication;
 import fr.pedalons.service.notification.event.CommentReplied;
 import fr.pedalons.service.notification.event.ContentReported;
+import fr.pedalons.service.notification.event.FoldedEdit;
 import fr.pedalons.service.notification.event.NotificationEvent;
 import fr.pedalons.service.notification.event.PostPublished;
 import fr.pedalons.service.notification.event.RideCancelled;
@@ -52,8 +52,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -296,7 +296,12 @@ public class NotificationRecipientResolver {
     }
   }
 
-  public Optional<Resolution> resolve(NotificationEvent event) {
+  /**
+   * @param folded the edits folded into a ride update since it was queued; empty otherwise
+   * @param actorId who caused the event, and {@code createdAt} when it was queued
+   */
+  public Optional<Resolution> resolve(
+      NotificationEvent event, List<FoldedEdit> folded, @Nullable Long actorId, Instant createdAt) {
     Instant now = Instant.now();
     return switch (event) {
       case RidePublished e ->
@@ -332,7 +337,12 @@ public class NotificationRecipientResolver {
               .map(this::toRegistered);
       case RideUpdated e ->
           live(rideRepository.findById(e.rideId()), Status.PUBLISHED, now)
-              .flatMap(ride -> resolveUpdate(ride, e));
+              .flatMap(ride -> {
+                List<FoldedEdit> edits = new ArrayList<>();
+                edits.add(new FoldedEdit(actorId, createdAt, e));
+                edits.addAll(folded);
+                return resolveUpdate(ride, edits);
+              });
       case RideGroupRemoved e ->
           live(rideRepository.findById(e.rideId()), Status.PUBLISHED, now)
               .map(ride -> resolveGroupRemoved(ride, e));
@@ -341,7 +351,7 @@ public class NotificationRecipientResolver {
       case CommentOnPublication e ->
           resolveCommentOnPublication(commentRepository.findById(e.commentId()));
       case TeamInvited e -> resolveInvitation(invitationRepository.findById(e.invitationId()));
-      case ContentReported e -> resolveReport(contentReportRepository.findById(e.reportId()));
+      case ContentReported e -> resolveReport(e);
     };
   }
 
@@ -419,8 +429,13 @@ public class NotificationRecipientResolver {
   }
 
   /**
-   * The net effect of the edits since the event was queued. None — an edit undone, or a change of
-   * name only — notifies nobody.
+   * The effect of the edits since the event was queued: {@code edits} in order, each with its actor,
+   * its instant and the ride as it was before it. None — an edit undone, or a change of name only —
+   * notifies nobody.
+   *
+   * <p>Each rider is compared with the states they may have seen (docs/LEDGER_*.md NOTIF-27): the
+   * one before the first edit following their own last one, and, when they registered after that
+   * edit, the one they registered in. Whoever made the last edit is not told.
    *
    * <p>A new meeting point concerns every registered rider; a new time only those whose own group
    * leaves at another time than before — the ride's date moved, a group with its own time stays
@@ -431,85 +446,42 @@ public class NotificationRecipientResolver {
    * <p>A route that arrived for a group that had none (WEB-253) is told to the riders of that group
    * alone, in the same notification as a time or place change when both happened.
    *
-   * <p>The event's change list is the union; each recipient is told only what concerns them (the
-   * meeting point for everyone, the time for the riders of a group retimed, the route for the
-   * riders of a group that received one) — recipients with different sets get different
-   * notifications (NOTIF-20). The team's webhook hears of a change of the ride itself only — its
-   * date or its meeting point.
+   * <p>The event's change list is the union, or the net effect alone when the team's webhook, which
+   * reads it, is to hear of it; each recipient is told only what concerns them, and
+   * recipients with different sets get different notifications (NOTIF-20). The team's webhook hears
+   * of a change of the ride itself only — its date or its meeting point, against the state before
+   * the first edit.
    */
-  private Optional<Resolution> resolveUpdate(Ride ride, RideUpdated event) {
-    boolean rideMoved = !ride.getDateTime().equals(event.previousDateTime());
-    Long startPlaceId = ride.getStart() != null ? ride.getStart().getId() : null;
-    boolean placeMoved = !Objects.equals(startPlaceId, event.previousStartPlaceId());
+  private Optional<Resolution> resolveUpdate(Ride ride, List<FoldedEdit> edits) {
+    RideUpdated first = edits.getFirst().before();
+    boolean rideMoved = rideMoved(ride, first);
+    boolean placeMoved = placeMoved(ride, first);
     List<RegisteredStart> registered =
         rideParticipationRepository.findRegisteredMemberStarts(ride.getId());
-    Map<Long, Instant> previousGroupStarts = event.previousGroupStarts();
-    List<RegisteredStart> retimed =
-        previousGroupStarts == null
-            ? (rideMoved ? registered : List.of())
-            : registered.stream()
-                .filter(rider -> {
-                  // A group created since was joined at its current time: nothing moved.
-                  Instant previous = previousGroupStarts.get(rider.groupId());
-                  return previous != null && !previous.equals(rider.startAt());
-                })
-                .toList();
-    // A route arrived for a group that had none: told to the riders of that group alone. An event
-    // without the groups' previous routes (an older release) reads none.
-    Set<Long> previousRoutelessGroups = event.previousRoutelessGroups();
-    Set<Long> routedSince = new HashSet<>();
-    if (routeChangeNotifications && previousRoutelessGroups != null) {
-      for (RideGroup group : ride.getGroups()) {
-        if (group.getRoute() != null && previousRoutelessGroups.contains(group.getId())) {
-          routedSince.add(group.getId());
-        }
-      }
-    }
-    List<RegisteredStart> routed =
-        registered.stream().filter(rider -> routedSince.contains(rider.groupId())).toList();
-    List<NotificationChange> changes = new ArrayList<>();
-    if (rideMoved || !retimed.isEmpty()) {
+    Set<Long> routedGroups = routedGroups(ride);
+    // EnumSet keeps the declaration order: date, place, route.
+    Set<NotificationChange> changes = EnumSet.noneOf(NotificationChange.class);
+    if (rideMoved) {
       changes.add(NotificationChange.DATE_TIME);
     }
     if (placeMoved) {
       changes.add(NotificationChange.START_PLACE);
     }
-    if (!routed.isEmpty()) {
-      changes.add(NotificationChange.ROUTE);
+    List<RegisteredStart> told = new ArrayList<>();
+    Map<Long, List<NotificationChange>> recipientChanges = new HashMap<>();
+    for (RegisteredStart rider : registered) {
+      changes.addAll(changesSince(ride, rider, first, routedGroups));
+      Set<NotificationChange> own = changesFor(ride, rider, edits, routedGroups);
+      if (!own.isEmpty()) {
+        if (!rideMoved && !placeMoved) {
+          changes.addAll(own);
+        }
+        told.add(rider);
+        recipientChanges.put(rider.user().getId(), List.copyOf(own));
+      }
     }
     if (changes.isEmpty()) {
       return Optional.empty();
-    }
-    List<RegisteredStart> told;
-    if (placeMoved) {
-      told = registered;
-    } else {
-      // retimed and routed, each rider once, in the order of the registrations.
-      Set<Long> toldUsers = new HashSet<>();
-      retimed.forEach(rider -> toldUsers.add(rider.user().getId()));
-      routed.forEach(rider -> toldUsers.add(rider.user().getId()));
-      told = registered.stream().filter(rider -> toldUsers.contains(rider.user().getId())).toList();
-    }
-    // What each rider is told is what concerns them alone: the event's list is the union, kept
-    // for the team's webhook (NOTIF-20).
-    Set<Long> retimedUsers = new HashSet<>();
-    retimed.forEach(rider -> retimedUsers.add(rider.user().getId()));
-    Set<Long> routedUsers = new HashSet<>();
-    routed.forEach(rider -> routedUsers.add(rider.user().getId()));
-    Map<Long, List<NotificationChange>> recipientChanges = new HashMap<>();
-    for (RegisteredStart rider : told) {
-      Long userId = rider.user().getId();
-      List<NotificationChange> own = new ArrayList<>();
-      if (retimedUsers.contains(userId)) {
-        own.add(NotificationChange.DATE_TIME);
-      }
-      if (placeMoved) {
-        own.add(NotificationChange.START_PLACE);
-      }
-      if (routedUsers.contains(userId)) {
-        own.add(NotificationChange.ROUTE);
-      }
-      recipientChanges.put(userId, List.copyOf(own));
     }
     Resolution base = toRegistered(ride, told);
     return Optional.of(
@@ -530,6 +502,81 @@ public class NotificationRecipientResolver {
             List.of(),
             null,
             null));
+  }
+
+  /** What changed for one rider since the states they may have seen; empty: not told. */
+  private static Set<NotificationChange> changesFor(
+      Ride ride, RegisteredStart rider, List<FoldedEdit> edits, Set<Long> routedGroups) {
+    Set<NotificationChange> changes = EnumSet.noneOf(NotificationChange.class);
+    int since = 0;
+    for (int i = 0; i < edits.size(); i++) {
+      if (Objects.equals(edits.get(i).actorId(), rider.user().getId())) {
+        since = i + 1;
+      }
+    }
+    if (since == edits.size()) {
+      return changes;
+    }
+    changes.addAll(changesSince(ride, rider, edits.get(since).before(), routedGroups));
+    if (rider.registeredAt().isAfter(edits.get(since).at())) {
+      // Joined meanwhile: the ride they joined is the one before the next edit. States already over
+      // by then were never theirs; without a next edit, they joined the ride as it is.
+      edits.subList(since + 1, edits.size()).stream()
+          .filter(edit -> edit.at().isAfter(rider.registeredAt()))
+          .findFirst()
+          .ifPresent(
+              edit -> changes.addAll(changesSince(ride, rider, edit.before(), routedGroups)));
+    }
+    return changes;
+  }
+
+  /** What differs, for one rider, between an earlier state and the ride now. */
+  private static Set<NotificationChange> changesSince(
+      Ride ride, RegisteredStart rider, RideUpdated before, Set<Long> routedGroups) {
+    Set<NotificationChange> changes = EnumSet.noneOf(NotificationChange.class);
+    if (retimed(ride, rider, before)) {
+      changes.add(NotificationChange.DATE_TIME);
+    }
+    if (placeMoved(ride, before)) {
+      changes.add(NotificationChange.START_PLACE);
+    }
+    Set<Long> routeless = before.previousRoutelessGroups();
+    if (routeless != null
+        && routeless.contains(rider.groupId())
+        && routedGroups.contains(rider.groupId())) {
+      changes.add(NotificationChange.ROUTE);
+    }
+    return changes;
+  }
+
+  private static boolean rideMoved(Ride ride, RideUpdated before) {
+    return !ride.getDateTime().equals(before.previousDateTime());
+  }
+
+  private static boolean placeMoved(Ride ride, RideUpdated before) {
+    Long startPlaceId = ride.getStart() != null ? ride.getStart().getId() : null;
+    return !Objects.equals(startPlaceId, before.previousStartPlaceId());
+  }
+
+  private static boolean retimed(Ride ride, RegisteredStart rider, RideUpdated before) {
+    Map<Long, Instant> previousStarts = before.previousGroupStarts();
+    if (previousStarts == null) {
+      return rideMoved(ride, before);
+    }
+    // A group created since that state was joined at a later time: nothing to compare with.
+    Instant previous = previousStarts.get(rider.groupId());
+    return previous != null && !previous.equals(rider.startAt());
+  }
+
+  /** The groups with a route now, when a route's arrival is told at all. */
+  private Set<Long> routedGroups(Ride ride) {
+    if (!routeChangeNotifications) {
+      return Set.of();
+    }
+    return ride.getGroups().stream()
+        .filter(group -> group.getRoute() != null)
+        .map(RideGroup::getId)
+        .collect(Collectors.toSet());
   }
 
   /**
@@ -657,10 +704,16 @@ public class NotificationRecipientResolver {
    * team's other administrators hear of it; with none left, the platform admins alone do.
    *
    * <p>No excerpt: a push shows on the lock screen, and the subject is the team, whose queue the
-   * notification opens. A report already decided, or gone with its team, notifies nobody.
+   * notification opens. A target with no report left open, or gone with its team, notifies nobody.
    */
-  private Optional<Resolution> resolveReport(@Nullable ContentReport report) {
-    if (report == null || report.getStatus() != ReportStatus.OPEN) {
+  private Optional<Resolution> resolveReport(ContentReported event) {
+    // Any report still open: the first may have been decided while another folded into the event
+    // (docs/LEDGER_*.md NOTIF-29).
+    ContentReport report =
+        contentReportRepository
+            .findFirstOpen(event.teamId(), event.targetType(), event.targetId())
+            .orElse(null);
+    if (report == null) {
       return Optional.empty();
     }
     Team team = report.getTeam();
@@ -669,7 +722,7 @@ public class NotificationRecipientResolver {
     }
     Long targetUserId = report.getTargetUser().getId();
     // The event stands for a burst: every report filed on this target in this team while it was
-    // pending folded into it, and this is only the first. None of their authors is told of it.
+    // pending folded into it, and this is only one of them. None of their authors is told of it.
     Set<Long> reporterIds =
         contentReportRepository.findOpenReporterIds(
             team.getId(), report.getTargetType(), report.getTargetId());

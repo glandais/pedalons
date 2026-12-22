@@ -87,6 +87,15 @@ public class NotificationEventEntry {
   @Column(name = "payload", columnDefinition = "jsonb", nullable = false)
   private JsonNode payload;
 
+  /**
+   * The ride edits folded into this event since it was queued, as a JSON array of {@code
+   * FoldedEdit}; null when none (docs/LEDGER_*.md NOTIF-27). Written by the folding statement only.
+   */
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Mutability(JsonNodeMutabilityPlan.class)
+  @Column(name = "folded_edits", columnDefinition = "jsonb", updatable = false, insertable = false)
+  private @Nullable JsonNode foldedEdits;
+
   /** Who caused it — excluded from the recipients. Null when a scheduler did. */
   @Column(name = "actor_id")
   private @Nullable Long actorId;

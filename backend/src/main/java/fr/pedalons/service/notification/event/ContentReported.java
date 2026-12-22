@@ -11,7 +11,7 @@ import fr.pedalons.enums.ReportTargetType;
  * burst of reports on the same content makes one notification. The team is in the key because a
  * member can be reported in several teams, each with its own moderators: without it, a report in
  * team B would fold into a pending one from team A and B's moderators would never hear of it. The
- * team and the target travel in the record only to build that key — the resolver reads the report.
+ * team and the target build that key, and are what the resolver looks an open report up by.
  */
 public record ContentReported(
     long reportId, long teamId, ReportTargetType targetType, long targetId)

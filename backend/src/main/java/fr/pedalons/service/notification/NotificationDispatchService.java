@@ -31,6 +31,7 @@ import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.notification.NotificationRecipientResolver.Resolution;
 import fr.pedalons.service.notification.event.CommentOnPublication;
 import fr.pedalons.service.notification.event.CommentReplied;
+import fr.pedalons.service.notification.event.FoldedEdit;
 import fr.pedalons.service.notification.event.NotificationEvent;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -47,6 +48,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -176,6 +178,11 @@ public class NotificationDispatchService {
     NotificationEvent event =
         objectMapper.treeToValue(
             entry.getPayload(), NotificationEvent.recordClass(entry.getType()));
+    // Read under the lock: every committed fold is there (docs/LEDGER_*.md NOTIF-27).
+    List<FoldedEdit> folded =
+        entry.getFoldedEdits() == null
+            ? List.of()
+            : List.of(objectMapper.treeToValue(entry.getFoldedEdits(), FoldedEdit[].class));
     Instant now = Instant.now();
 
     // A deactivated domain notifies nobody, not even the inbox: its site and its links are down.
@@ -183,7 +190,7 @@ public class NotificationDispatchService {
     // (docs/LEDGER_*.md API-313).
     Optional<Resolution> resolution =
         domainRepository.findActiveById(entry.getDomainId()).isPresent()
-            ? resolver.resolve(event)
+            ? resolver.resolve(event, folded, entry.getActorId(), entry.getCreatedAt())
             : Optional.empty();
     if (resolution.isEmpty()) {
       LOG.debugf("Notification %s skipped: no longer relevant", entry.getDedupKey());
@@ -192,9 +199,9 @@ public class NotificationDispatchService {
       releaseDedupKey(entry);
       return;
     }
-    snapshot(entry, resolution.get());
+    snapshot(entry, resolution.get(), folded);
 
-    List<User> recipients = recipients(resolution.get().recipients(), entry);
+    List<User> recipients = recipients(resolution.get().recipients(), entry, folded);
     if (entry.getType().isBroadcast() && !recipients.isEmpty()) {
       Set<Long> muted =
           teamMuteRepository.findMutedUserIds(
@@ -338,12 +345,16 @@ public class NotificationDispatchService {
 
   /**
    * The resolver's audience minus the actor — nobody is notified of what they did themselves — and
-   * minus duplicates, in a stable order.
+   * minus duplicates, in a stable order. A ride update with folded edits has several actors: the
+   * resolver has already decided for each of them (docs/LEDGER_*.md NOTIF-27).
    */
-  private static List<User> recipients(List<User> candidates, NotificationEventEntry entry) {
+  private static List<User> recipients(
+      List<User> candidates, NotificationEventEntry entry, List<FoldedEdit> folded) {
+    boolean severalEdits = entry.getType() == NotificationType.RIDE_UPDATED && !folded.isEmpty();
+    Long excluded = severalEdits ? null : entry.getActorId();
     Map<Long, User> byId = new LinkedHashMap<>();
     for (User user : candidates) {
-      if (!user.isDeleted() && !user.getId().equals(entry.getActorId())) {
+      if (!user.isDeleted() && !user.getId().equals(excluded)) {
         byId.putIfAbsent(user.getId(), user);
       }
     }
@@ -369,7 +380,8 @@ public class NotificationDispatchService {
    * — its pinned alias if it has an active one, else the domain — not from whichever host the
    * organiser happened to publish from.
    */
-  private void snapshot(NotificationEventEntry entry, Resolution resolution) {
+  private void snapshot(
+      NotificationEventEntry entry, Resolution resolution, List<FoldedEdit> folded) {
     Team team = resolution.team();
     entry.setTeamSlug(team.getSlug());
     entry.setTeamName(team.getName());
@@ -385,7 +397,10 @@ public class NotificationDispatchService {
     entry.setSubjectEndDate(resolution.endDate());
     // A publication speaks for the team: the API never names its author, so neither does its
     // announcement. The actor id stays — it still keeps the publisher out of the audience.
-    if (entry.getActorId() != null && !PUBLISHED_TYPES.contains(entry.getType())) {
+    // Edits by someone else folded in: no single author to name (docs/LEDGER_*.md NOTIF-27).
+    if (entry.getActorId() != null
+        && !PUBLISHED_TYPES.contains(entry.getType())
+        && folded.stream().allMatch(edit -> Objects.equals(edit.actorId(), entry.getActorId()))) {
       User actor = userRepository.findById(entry.getActorId());
       entry.setActorName(actor != null ? actor.getDisplayName() : null);
     }

@@ -133,6 +133,22 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
   }
 
   /**
+   * The oldest report still open on this target in this team. No domain id: a team belongs to one
+   * domain, and the dispatcher has no request context (docs/LEDGER_*.md NOTIF-29).
+   */
+  public Optional<ContentReport> findFirstOpen(
+      Long teamId, ReportTargetType targetType, Long targetId) {
+    return find(
+            "team.id = ?1 and targetType = ?2 and targetId = ?3 and status = ?4"
+                + " order by createdAt, id",
+            teamId,
+            targetType,
+            targetId,
+            ReportStatus.OPEN)
+        .firstResultOptional();
+  }
+
+  /**
    * Who has an open report on this target in this team — the reporters a coalesced burst of
    * {@code ContentReported} stands for, none of whom is told of their own report (docs/LEDGER_*.md
    * MOD-4). One query, whatever the size of the burst.

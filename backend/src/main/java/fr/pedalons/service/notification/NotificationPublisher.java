@@ -8,10 +8,12 @@ import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.Status;
 import fr.pedalons.repository.notification.NotificationEventRepository;
+import fr.pedalons.service.notification.event.FoldedEdit;
 import fr.pedalons.service.notification.event.NotificationEvent;
 import fr.pedalons.service.notification.event.PostPublished;
 import fr.pedalons.service.notification.event.RideCancelled;
 import fr.pedalons.service.notification.event.RidePublished;
+import fr.pedalons.service.notification.event.RideUpdated;
 import fr.pedalons.service.notification.event.TripCancelled;
 import fr.pedalons.service.notification.event.TripPublished;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -19,6 +21,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.function.Supplier;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
@@ -84,14 +87,13 @@ public class NotificationPublisher {
     if (SILENCED.get()) {
       return;
     }
-    String payload;
-    try {
-      payload = objectMapper.writeValueAsString(event);
-    } catch (JacksonException e) {
-      // A record of longs cannot fail to serialize; if it ever does, that is a programming error.
-      throw new IllegalStateException("Cannot serialize " + event, e);
-    }
+    String payload = json(event);
     Instant now = Instant.now();
+    // A folded ride edit is kept with its actor and state before (docs/LEDGER_*.md NOTIF-27).
+    String foldedEdits =
+        event instanceof RideUpdated update
+            ? json(List.of(new FoldedEdit(actor != null ? actor.getId() : null, now, update)))
+            : null;
     for (int attempt = 1; ; attempt++) {
       boolean queued =
           eventRepository.insertIfAbsent(
@@ -113,7 +115,7 @@ public class NotificationPublisher {
       // Folded only into an event whose fan-out has not read the subject yet, and held until this
       // change commits: otherwise the dispatcher could announce the old state. Waits for a fan-out
       // in progress. docs/LEDGER_*.md NOTIF-10, NOTIF-11.
-      if (eventRepository.foldIntoUnfinished(event.dedupKey())) {
+      if (eventRepository.foldIntoUnfinished(event.dedupKey(), foldedEdits)) {
         LOG.debugf("Notification %s folded into the unfinished one", event.dedupKey());
         return;
       }
@@ -122,6 +124,15 @@ public class NotificationPublisher {
         LOG.warnf("Notification %s neither queued nor folded", event.dedupKey());
         return;
       }
+    }
+  }
+
+  private String json(Object value) {
+    try {
+      return objectMapper.writeValueAsString(value);
+    } catch (JacksonException e) {
+      // Records of ids and instants cannot fail to serialize; if one does, that is a bug.
+      throw new IllegalStateException("Cannot serialize " + value, e);
     }
   }
 

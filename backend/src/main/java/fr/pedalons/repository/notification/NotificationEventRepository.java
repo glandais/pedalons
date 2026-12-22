@@ -80,17 +80,28 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
    *
    * <p>The lock is that of an update: the event starts its attempts over, so an edit does not
    * inherit the failures of the one it folds into and go unannounced with it.
+   *
+   * @param editsJson a JSON array of one {@code FoldedEdit}, appended by that same update
+   *     (docs/LEDGER_*.md NOTIF-27); null to leave the column as is
    */
-  public boolean foldIntoUnfinished(String dedupKey) {
-    return getEntityManager()
+  public boolean foldIntoUnfinished(String dedupKey, @Nullable String editsJson) {
+    // Two texts rather than a typed null; one statement either way, since it is the lock.
+    String append =
+        editsJson == null
+            ? ""
+            : ", folded_edits = coalesce(folded_edits, cast('[]' as jsonb)) || cast(:edits as"
+                + " jsonb)";
+    var statement =
+        getEntityManager()
             .createNativeStatement(
-                """
-                update notification_events set attempts = 0
-                where dedup_key = :dedupKey and status in ('PENDING', 'PROCESSING')
-                """)
-            .setParameter("dedupKey", dedupKey)
-            .execute()
-        > 0;
+                "update notification_events set attempts = 0"
+                    + append
+                    + " where dedup_key = :dedupKey and status in ('PENDING', 'PROCESSING')")
+            .setParameter("dedupKey", dedupKey);
+    if (editsJson != null) {
+      statement.setParameter("edits", editsJson);
+    }
+    return statement.execute() > 0;
   }
 
   /**

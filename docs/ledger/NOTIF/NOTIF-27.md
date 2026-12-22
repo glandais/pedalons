@@ -1,22 +1,18 @@
 ---
 id: NOTIF-27
-title: "Une personne inscrite qui modifie la sortie n'est pas prévenue de la modification suivante d'une autre"
-status: open
-size: "S"
-kind: code
-priority: P3
+title: "Une personne inscrite qui modifie la sortie est prévenue de la modification suivante d'une autre"
+status: done
+done: 2026-12-22
 e2e: none
-verified: 2026-12-22
+recette: none
 ---
 
-## Reste à faire
+## Livré
 
-`NOTIF-27` **Une personne inscrite qui modifie la sortie n'est pas prévenue de la modification suivante d'une autre** — quand deux
-personnes modifient la même sortie dans les cinq minutes de délai (`pedalons.notifications.update-delay-seconds`), la
-seconde modification se fusionne dans l'événement de la première, qui garde son seul `actor_id`.
-`NotificationDispatchService.recipients` écarte cette première personne : si elle participe à la sortie, elle
-n'apprend jamais ce que l'autre a changé ensuite. Il faut que la fusion (`NotificationEventRepository.foldIntoUnfinished`)
-sache que l'événement a plusieurs auteurs : le plus simple est d'y vider `actor_id` quand la personne diffère, au
-prix d'annoncer aussi la modification à la dernière personne qui l'a faite, et de ne plus nommer d'auteur (`actorName`).
+`NOTIF-27` **Une personne inscrite qui modifie la sortie est prévenue de la modification suivante d'une autre** (2026-12-22, contrat inchangé, migration `V141__notification_event_folded_edits.sql`). Un `RIDE_UPDATED` ne gardait que l'état d'avant la première modification et l'auteur de celle-ci : si une seconde personne modifiait la sortie dans les cinq minutes, la première, écartée des destinataires, n'en savait rien ; et si la seconde annulait la première, l'événement était ignoré.
 
-Constat de relecture du 22 décembre 2026 (`NOTIF-11`), lu dans le code, pas reproduit par un test.
+Désormais chaque modification fusionnée s'ajoute à l'événement (`notification_events.folded_edits`, `FoldedEdit` : auteur, instant, état d'avant), dans l'instruction même qui verrouille la ligne (`foldIntoUnfinished`). `NotificationRecipientResolver.resolveUpdate` compare ensuite personne par personne, sans requête de plus : l'état qui suit sa propre dernière modification, sinon le premier. Qui a fait la dernière modification n'est pas prévenu. L'événement ne nomme plus d'auteur quand il y en a plusieurs. Tests : `NotificationPhase5Test` (section « folded edits, several actors »).
+
+**À ne pas défaire** : l'ajout et le verrou dans une seule instruction (`NOTIF-11`) ; la liste de changements de l'événement, que lit le webhook d'équipe, reste l'effet net dès que la date ou le lieu de la sortie ont bougé, même si une personne reçoit autre chose. Vider `actor_id` à la fusion a été écarté : une modification annulée restait ignorée, et la dernière personne était prévenue de son propre geste.
+
+Limite connue : pendant la minute d'un déploiement roulant, une fusion faite par l'ancienne version n'est pas ajoutée à la liste.

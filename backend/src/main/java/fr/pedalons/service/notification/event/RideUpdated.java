@@ -13,7 +13,9 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Keyed by the ride alone, and that key is only held while the event waits — see {@link
  * #coalescesWhilePending()}. The first edit's row wins the {@code ON CONFLICT DO NOTHING}, so the
- * state it carries is the one before the whole series.
+ * state it carries is the one before the whole series. Each later edit is appended to the row as a
+ * {@link FoldedEdit}, so that riders who saw a state in between are compared with it
+ * (docs/LEDGER_*.md NOTIF-27).
  *
  * <p>{@code previousGroupStarts} is each group's start before the change, group id → instant: a
  * rider is told of a new time only when <em>their</em> group's start moved — the ride's own, when
