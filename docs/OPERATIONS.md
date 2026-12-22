@@ -1447,7 +1447,7 @@ provider is called.
 | `overlay.cron` | `0 10 2 * * ?` | 02:10 UTC, before the 03:00 to 04:50 jobs |
 | `overlay.deposit-timeout` | `PT16M` | One deposit (the engine's hard budget is 900 s; the largest team measured 45 s) |
 | `overlay.refresh-before-expiry` | `P7D` | An overlay expires after 14 days at the engine; it is deposited again when it expires within this |
-| `catalog.enabled` (`ROUTE_GENERATOR_CATALOG_ENABLED`) | `false` | The nightly catalog (ledger `API-207`, lot 7), see below; off until its length is measured |
+| `catalog.enabled` (`ROUTE_GENERATOR_CATALOG_ENABLED`) | `false` | The nightly catalog (ledger `API-207`, lot 7), see below; on in production since 2026-12-22, off on staging |
 | `catalog.cron` | `0 10 5 * * ?` | 05:10 UTC, after the deposit and the 03:00 to 04:50 jobs |
 | `catalog.pass-budget` | `PT45M` | Past it the pass stops; the cells not done keep the previous night's |
 | `catalog.distances-km`, `catalog.seeds`, `catalog.discovery` | `50,80,110`, `3`, `0.25` | The bands, the generations per cell, the cursor |
@@ -1515,9 +1515,9 @@ neither is skipped), one loop per bearing (8), distance band (`pedalons.route-ge
 routes; never MTB): at most 48 cells, each the sane loop of smallest team share among three seeds,
 at the default cursor 0.25. So at most 144 generations per team, **in series**, within a pass
 budget of 45 minutes (`catalog.pass-budget`; past it the pass stops and the cells not done keep the
-previous night's). The length of a pass is **not measured**: estimated at 20 to 40 minutes for
-about fifteen teams on the shared engine, staging and prod at the same hour (`catalog.cron` is per
-environment). Rows in the table `route_generator_catalog`, one per cell (about 20 MB estimated),
+previous night's). Measured on staging on 2026-12-22 (graph of France): 194 s for
+six teams, three of them served, 33 s for a road-only team and 127 s for one with gravel. Staging and
+prod would run at the same hour on the shared engine (`catalog.cron` is per environment). Rows in the table `route_generator_catalog`, one per cell (about 20 MB estimated),
 replaced team by team; the rows of a team no longer served and any row older than three days
 (`catalog.max-age`) are deleted by each pass. Advisory lock `route-generator-catalog`, idempotent.
 Served by `GET /api/teams/{slug}/route-generator/catalog?type=ROAD&distanceKm=50` to whoever may
