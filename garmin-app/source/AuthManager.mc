@@ -18,22 +18,12 @@ class AuthManager {
     function initialize() {}
 
     /**
-     * Check if we have a valid (non-expired) access token.
+     * Whether a session is stored: a refresh token, good for 90 days, whatever is left of the
+     * 15 minutes of the access token — ApiClient refreshes that one (docs/LEDGER_*.md API-320).
      */
-    function hasValidToken() {
-        var accessToken = getAccessToken();
-        if (accessToken == null || accessToken.length() == 0) {
-            return false;
-        }
-
-        var expiry = getTokenExpiry();
-        if (expiry == null) {
-            return false;
-        }
-
-        // Check if token is expired (with 5 minute buffer)
-        var now = Time.now().value();
-        return expiry > now + 300;
+    function hasSession() {
+        var refreshToken = getRefreshToken();
+        return refreshToken != null && refreshToken.length() > 0;
     }
 
     /**
