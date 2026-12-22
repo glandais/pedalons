@@ -13,6 +13,8 @@ On **Explore**, when you are signed in, the scope limits the list to the teams w
 
 ![a team's route list, with the search, the Filters button and the view selector](find-route-list)
 
+On the **Map** view, if you are a member of the team, switch from **Traces** to **Heat** (in the app, from version 1.4.1): each route takes the colour of the number of the team's rides and trips that used it, the most ridden on top. Tap a line to read its name and that number. A route never ridden is not shown, and the search and the filters still apply.
+
 Beyond 200 results, the list switches to **Rows** on its own: you can go back to cards. **Clear filters** resets the criteria and keeps the order.
 
 ## Read a route

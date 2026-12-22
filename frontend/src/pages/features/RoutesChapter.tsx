@@ -45,6 +45,7 @@ export function RoutesChapter() {
     t('features.routes.library.point4'),
     t('features.routes.library.point5'),
     t('features.routes.library.point6'),
+    t('features.routes.library.point7'),
   ]
 
   return (

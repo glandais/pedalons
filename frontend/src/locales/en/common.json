@@ -1082,6 +1082,7 @@
   "features.routes.library.point4": "Duplicate a route to make a variant",
   "features.routes.library.point5": "Download as GPX and FIT",
   "features.routes.library.point6": "GPX tools: merge, view and share a file without publishing it",
+  "features.routes.library.point7": "Heat map: the routes the team rides most, at a glance",
   "features.routes.library.title": "A library the team builds up",
   "features.routes.retouch.text": "The route is 10 km too long, or the finish has to change? Aim for a distance or move the finish: only the stretch concerned changes, the rest of the track stays intact.",
   "features.routes.retouch.title": "Retouch",

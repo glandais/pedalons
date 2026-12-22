@@ -1099,6 +1099,7 @@
   "features.routes.library.point4": "Dupliquer un parcours pour en faire une variante",
   "features.routes.library.point5": "Téléchargement en GPX et en FIT",
   "features.routes.library.point6": "Outils GPX : fusionner, visualiser et partager un fichier sans le publier",
+  "features.routes.library.point7": "Carte de chaleur : les parcours que l'équipe roule le plus, d'un coup d'œil",
   "features.routes.library.title": "Une bibliothèque que l'équipe enrichit",
   "features.routes.retouch.text": "Le parcours fait 10 km de trop, ou l'arrivée doit changer ? Visez une distance ou déplacez l'arrivée : seul le tronçon concerné change, le reste du tracé reste intact.",
   "features.routes.retouch.title": "Retoucher",

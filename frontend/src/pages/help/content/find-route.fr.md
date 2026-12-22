@@ -13,6 +13,8 @@ Sur **Explorer**, quand vous avez ouvert une session, la portée limite la liste
 
 ![la liste des parcours d'une équipe, avec la recherche, le bouton Filtres et le sélecteur d'affichage](find-route-list)
 
+En vue **Carte**, si vous êtes membre de l'équipe, passez de **Tracés** à **Chaleur** (dans l'application, à partir de la version 1.4.1) : chaque parcours prend la couleur du nombre de sorties et de voyages de l'équipe qui l'ont emprunté, les plus roulés au-dessus. Touchez un tracé pour lire son nom et ce nombre. Un parcours jamais roulé n'y apparaît pas, et la recherche comme les filtres s'appliquent toujours.
+
 Au-delà de 200 résultats, la liste passe d'elle-même en **Lignes** : vous pouvez revenir aux vignettes. **Effacer les filtres** remet les critères à zéro, en gardant l'ordre.
 
 ## Lire un parcours
