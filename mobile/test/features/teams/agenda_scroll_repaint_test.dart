@@ -18,49 +18,59 @@ void main() {
   setUpAll(loadTestTranslations);
   tearDown(() => AppFormatters.setDisplayTimezone(null));
 
-  testWidgets('les cartes ne se repeignent pas, rien ne se reconstruit', (
-    WidgetTester tester,
-  ) async {
-    tester.view.devicePixelRatio = 3;
-    tester.view.physicalSize = const Size(402, 874) * 3;
-    addTearDown(tester.view.reset);
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final ListSection agenda = kListSections.firstWhere(
-      (ListSection s) => s.id == 'agenda',
-    );
-    await pumpListCase(
-      tester,
-      section: agenda,
-      item: agenda.cases.firstWhere((ListCase c) => c.id == 'agenda-repos'),
-      prefs: await SharedPreferences.getInstance(),
-    );
-    pagePosition(tester).jumpTo(600);
-    await settleList(tester);
+  testWidgets(
+    'ni les cartes ni les barres ne se repeignent, rien ne se reconstruit',
+    (WidgetTester tester) async {
+      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize = const Size(402, 874) * 3;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final ListSection agenda = kListSections.firstWhere(
+        (ListSection s) => s.id == 'agenda',
+      );
+      await pumpListCase(
+        tester,
+        section: agenda,
+        item: agenda.cases.firstWhere((ListCase c) => c.id == 'agenda-repos'),
+        prefs: await SharedPreferences.getInstance(),
+      );
+      pagePosition(tester).jumpTo(600);
+      await settleList(tester);
 
-    final FrameCount count = await countScroll(tester);
+      final FrameCount count = await countScroll(tester);
 
-    expect(count.visibleTexts, greaterThan(40));
-    // `SliverList` isole déjà chaque carte : une frontière de plus par carte
-    // ne servirait à rien.
-    expect(
-      count.textPaintsIn(find.byType(PublicationCard)),
-      0,
-      reason: count.describeTexts,
-    );
-    expect(count.rebuilt, isEmpty);
+      expect(count.visibleTexts, greaterThan(40));
+      // `SliverList` isole déjà chaque carte : une frontière de plus par carte
+      // ne servirait à rien.
+      expect(
+        count.textPaintsIn(find.byType(PublicationCard)),
+        0,
+        reason: count.describeTexts,
+      );
+      expect(count.rebuilt, isEmpty);
 
-    // Les barres épinglées : l'en-tête d'équipe rétracté, puis les sections,
-    // la recherche, la période et les types.
-    expect(find.byType(PdlPinnedToolbar), findsWidgets);
-    expect(
-      count.textPaintsIn(find.byType(TeamHeader)),
-      40,
-      reason: count.describeTexts,
-    );
-    expect(
-      count.textPaintsIn(find.byType(PdlBlurSurface)),
-      70,
-      reason: count.describeTexts,
-    );
-  });
+      // La carte rogne déjà son bandeau : il n'a pas de découpe à lui.
+      expect(
+        find.descendant(
+          of: find.byType(PdlCardMedia),
+          matching: find.byType(ClipRRect),
+        ),
+        findsNothing,
+      );
+
+      // Les barres épinglées : l'en-tête d'équipe rétracté, puis les sections,
+      // la recherche, la période et les types.
+      expect(find.byType(PdlPinnedToolbar), findsWidgets);
+      expect(
+        count.textPaintsIn(find.byType(TeamHeader)),
+        0,
+        reason: count.describeTexts,
+      );
+      expect(
+        count.textPaintsIn(find.byType(PdlBlurSurface)),
+        0,
+        reason: count.describeTexts,
+      );
+    },
+  );
 }

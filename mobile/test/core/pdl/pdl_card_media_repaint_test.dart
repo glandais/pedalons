@@ -44,40 +44,39 @@ void main() {
     return count;
   }
 
-  for (final (String name, Widget media, int texts, int paints)
-      in <(String, Widget, int, int)>[
-        (
-          'une photo en bandeau',
-          const PdlCardMedia(
-            tone: PdlMediaTone.ride,
-            imageUrl: 'https://images.example/photo.png',
-            overlay: Center(child: Text('Demain')),
-          ),
-          2,
-          20,
-        ),
-        (
-          'la carte d\'un tracé en bandeau',
-          const PdlCardMedia(
-            tone: PdlMediaTone.ride,
-            imageUrl: 'https://images.example/carte.png',
-            mapExtent: Size(0.5, 0.3),
-            overlay: Center(child: Text('Demain')),
-          ),
-          2,
-          20,
-        ),
-        (
-          'une vignette carrée',
-          const PdlThumb(imageUrl: 'https://images.example/vignette.png'),
-          1,
-          10,
-        ),
-      ]) {
-    testWidgets('$name en chargement', (WidgetTester tester) async {
+  for (final (String name, Widget media, int texts) in <(String, Widget, int)>[
+    (
+      'une photo en bandeau',
+      const PdlCardMedia(
+        tone: PdlMediaTone.ride,
+        imageUrl: 'https://images.example/photo.png',
+        overlay: Center(child: Text('Demain')),
+      ),
+      2,
+    ),
+    (
+      'la carte d\'un tracé en bandeau',
+      const PdlCardMedia(
+        tone: PdlMediaTone.ride,
+        imageUrl: 'https://images.example/carte.png',
+        mapExtent: Size(0.5, 0.3),
+        overlay: Center(child: Text('Demain')),
+      ),
+      2,
+    ),
+    (
+      'une vignette carrée',
+      const PdlThumb(imageUrl: 'https://images.example/vignette.png'),
+      1,
+    ),
+  ]) {
+    testWidgets('$name en chargement ne repeint pas la carte', (
+      WidgetTester tester,
+    ) async {
       final FrameCount count = await tenFrames(tester, media);
       expect(count.visibleTexts, texts);
-      expect(count.textPaints, paints, reason: count.describeTexts);
+      expect(count.rebuilt, isEmpty);
+      expect(count.textPaints, 0, reason: count.describeTexts);
     });
   }
 }

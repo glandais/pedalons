@@ -688,7 +688,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     final VoidCallback? viewTeam = teamLinkOf(context, trip.team);
     return <Widget>[
       if (trip.deleted)
-        SliverToBoxAdapter(
+        sectionSliver(
           child: PdlBanner(
             key: keys.tripManage.deletedBanner,
             tone: PdlBannerTone.warn,
@@ -698,7 +698,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
           ),
         ),
       if (trip.isCancelled)
-        SliverToBoxAdapter(
+        sectionSliver(
           child: PdlBanner(
             key: keys.trip.cancelledBanner,
             tone: PdlBannerTone.danger,
@@ -709,7 +709,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
           ),
         ),
       if (trip.permissions.canComment != true)
-        SliverToBoxAdapter(
+        sectionSliver(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: PdlBanner(
@@ -748,7 +748,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     if (banners.isEmpty) return null;
     return SliverPadding(
       padding: _block(top: 0),
-      sliver: SliverToBoxAdapter(
+      sliver: sectionSliver(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: banners,
@@ -794,7 +794,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
 
   /// « Personnes inscrites », dans toutes les vues : on rejoint le voyage.
   Widget _participantsSliver(TripParticipationState participation) =>
-      SliverToBoxAdapter(
+      sectionSliver(
         child: KeyedSubtree(
           key: keys.trip.participants,
           child: _participants(context, ref, participation),
@@ -821,7 +821,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
         trip.media.assets.attachments.isNotEmpty;
 
     return <Widget>[
-      SliverToBoxAdapter(child: _identity(context, phase)),
+      sectionSliver(child: _identity(context, phase)),
       ..._banners(context),
       ?_unknownBanner(),
       if (_hasBar) _bar(),
@@ -831,7 +831,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
         SliverPadding(
           padding: _block(top: _hasBar ? PdlSpacing.section : 0)
               .copyWith(bottom: PdlSpacing.section),
-          sliver: SliverToBoxAdapter(
+          sliver: sectionSliver(
             child: _failureBanner(context, ref, participation.failure!),
           ),
         ),
@@ -839,19 +839,19 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
           case final Widget departure)
         SliverPadding(
           padding: _block(top: _hasBar ? PdlSpacing.section : 0),
-          sliver: SliverToBoxAdapter(child: departure),
+          sliver: sectionSliver(child: departure),
         ),
       if (tiles.isNotEmpty)
         SliverPadding(
           padding: _block(top: PdlSpacing.chipGap),
-          sliver: SliverToBoxAdapter(
+          sliver: sectionSliver(
             child: DetailStatTiles(key: keys.trip.statTiles, tiles: tiles),
           ),
         ),
       // « Parcours » : la section de toutes les vues (ledger `MOB-261`).
       if (TripMap.shows(trip)) _routeSliver(key: keys.trip.routeSection),
       if (_ownRoute case final RouteKey route)
-        SliverToBoxAdapter(
+        sectionSliver(
           child: KeyedSubtree(
             key: keys.trip.routeSection,
             child: RouteSection(
@@ -862,13 +862,13 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
           ),
         ),
       if (hasDescription)
-        SliverToBoxAdapter(
+        sectionSliver(
           child: KeyedSubtree(
             key: keys.trip.descriptionSection,
             child: _description(),
           ),
         ),
-      SliverToBoxAdapter(
+      sectionSliver(
         child: KeyedSubtree(
           key: keys.trip.stagesSection,
           child: _stages(
@@ -883,7 +883,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
       ),
       // Les montées des étapes, sous les étapes (ledger `MOB-266`) ; une
       // ligne touchée ouvre la vue de son étape, puis sa feuille.
-      SliverToBoxAdapter(
+      sectionSliver(
         child: TripClimbsOverview(
           tripKey: tripKey,
           trip: trip,
@@ -892,7 +892,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
       ),
       // La météo des étapes côte à côte (§7, point 2) ; une ligne ouvre son
       // étape sur sa Météo.
-      SliverToBoxAdapter(
+      sectionSliver(
         child: TripStagesWeather(
           tripKey: tripKey,
           trip: trip,
@@ -911,7 +911,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     if (!_unknownStage) return null;
     return SliverPadding(
       padding: _block(top: 0).copyWith(bottom: PdlSpacing.section),
-      sliver: SliverToBoxAdapter(
+      sliver: sectionSliver(
         child: PdlBanner(
           key: keys.trip.stageNotFound,
           tone: PdlBannerTone.warn,
@@ -930,7 +930,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     if (trip.commentCount == null) return null;
     return SliverPadding(
       padding: _block(top: PdlSpacing.detailSectionGap),
-      sliver: SliverToBoxAdapter(
+      sliver: sectionSliver(
         child: KeyedSubtree(
           key: _tripThreadAnchor,
           child: Column(
@@ -971,7 +971,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     if (stage.commentCount == null) return null;
     return SliverPadding(
       padding: _block(top: PdlSpacing.detailSectionGap),
-      sliver: SliverToBoxAdapter(
+      sliver: sectionSliver(
         child: KeyedSubtree(
           key: _stageThreadAnchor,
           child: Column(
@@ -1024,7 +1024,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     );
 
     return <Widget>[
-      SliverToBoxAdapter(
+      sectionSliver(
         child: _identity(
           context,
           phase,
@@ -1066,7 +1066,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     final bool both = hasInstructions && _hasStageDescription(stage);
 
     return <Widget>[
-      SliverToBoxAdapter(
+      sectionSliver(
         child: _identity(
           context,
           phase,
@@ -1083,7 +1083,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
         descriptionTitle: both ? 'trips.descriptionStageTitle'.tr() : null,
       ),
       if (hasInstructions)
-        SliverToBoxAdapter(
+        sectionSliver(
           child: KeyedSubtree(
             key: keys.trip.descriptionSection,
             child: _description(
@@ -1119,7 +1119,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
     return <Widget>[
       SliverPadding(
         padding: _block(),
-        sliver: SliverToBoxAdapter(
+        sliver: sectionSliver(
           child: Text(
             stage.name,
             key: keys.trip.stageTitle,
@@ -1130,14 +1130,14 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
       if (StageDepartureBlock.shows(stage))
         SliverPadding(
           padding: _block(top: PdlSpacing.cardTight),
-          sliver: SliverToBoxAdapter(
+          sliver: sectionSliver(
             child: StageDepartureBlock(trip: trip, stage: stage, now: now),
           ),
         ),
       if (tiles.isNotEmpty)
         SliverPadding(
           padding: _block(top: PdlSpacing.chipGap),
-          sliver: SliverToBoxAdapter(
+          sliver: sectionSliver(
             child: DetailStatTiles(key: keys.trip.stageStatTiles, tiles: tiles),
           ),
         ),
@@ -1153,7 +1153,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
       if (stageRoutePending(trip, stage, now: now))
         SliverPadding(
           padding: _block(),
-          sliver: SliverToBoxAdapter(
+          sliver: sectionSliver(
             child: Text(
               'rides.routeUpcoming'.tr(),
               key: keys.trip.stageRoutePending,
@@ -1164,7 +1164,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
           ),
         ),
       if (hasDescription)
-        SliverToBoxAdapter(
+        sectionSliver(
           child: KeyedSubtree(
             key: keys.trip.stageDescriptionSection,
             child: _stageDescription(stage, title: descriptionTitle),
@@ -1194,7 +1194,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
         route != null &&
         route.hasGeometry &&
         showsWindOnMap(shownStageWeather(weatherState.value, stage.id)?.leg);
-    return SliverToBoxAdapter(
+    return sectionSliver(
       child: KeyedSubtree(
         key: _weatherAnchor,
         child: KeyedSubtree(

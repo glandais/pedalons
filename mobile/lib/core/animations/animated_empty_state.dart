@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/pdl_tokens.dart';
@@ -76,15 +77,77 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
       return widget.child;
     }
 
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return Transform.translate(
-          offset: Offset(0, -_animation.value),
-          child: child,
-        );
-      },
-      child: widget.child,
-    );
+    return _Floating(offset: _animation, child: widget.child);
   }
+}
+
+/// Remonte son enfant de [offset] points **à la peinture seulement**.
+///
+/// Pas un `AnimatedBuilder` : l'animation ne s'arrête jamais, et chaque
+/// reconstruction salissait le `LayoutBuilder` qui entoure le corps d'un
+/// `Scaffold` en `extendBody` — toute la page se remettait en place à chaque
+/// image, l'icône fût-elle hors de l'écran (ledger `MOB-20`).
+class _Floating extends SingleChildRenderObjectWidget {
+  const _Floating({required this.offset, required super.child});
+
+  final Animation<double> offset;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFloating(offset);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFloating renderObject) {
+    renderObject.offset = offset;
+  }
+}
+
+class _RenderFloating extends RenderProxyBox {
+  _RenderFloating(this._offset);
+
+  Animation<double> _offset;
+  set offset(Animation<double> value) {
+    if (value == _offset) return;
+    if (attached) {
+      _offset.removeListener(markNeedsPaint);
+      value.addListener(markNeedsPaint);
+    }
+    _offset = value;
+    markNeedsPaint();
+  }
+
+  /// Seule l'icône se repeint.
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _offset.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _offset.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  Offset get _shift => Offset(0, -_offset.value);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      super.paint(context, offset + _shift);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintOffset(
+        offset: _shift,
+        position: position,
+        hitTest: (BoxHitTestResult result, Offset transformed) =>
+            super.hitTestChildren(result, position: transformed),
+      );
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.translateByDouble(0, _shift.dy, 0, 1);
 }

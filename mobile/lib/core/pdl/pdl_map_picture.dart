@@ -93,9 +93,10 @@ class PdlMapPicture extends StatelessWidget {
                 width: rect.width,
                 height: rect.height,
                 fit: BoxFit.cover,
-                placeholder: PdlSkeleton(
-                  width: rect.width,
-                  height: rect.height,
+                // Isolé : son scintillement ne repeint pas la carte
+                // (`MOB-20`).
+                placeholder: RepaintBoundary(
+                  child: PdlSkeleton(width: rect.width, height: rect.height),
                 ),
                 errorWidget: errorWidget,
               ),

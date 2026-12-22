@@ -287,7 +287,6 @@ class _CardShell extends StatelessWidget {
             imageUrl: imageUrl,
             mapExtent: mapExtent,
             height: PdlMediaHeights.feed,
-            borderRadius: BorderRadius.zero,
             overlay: dayBox == null && relativeLabel == null
                 ? null
                 : ExcludeSemantics(
