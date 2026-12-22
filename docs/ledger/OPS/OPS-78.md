@@ -58,16 +58,18 @@ le même tronc, `GpxProcessingService`.
 - À ne pas défaire :
   - `lockAssets` ne verrouille que les vignettes : le rattrapage HD et l'enregistrement des points tiennent la ligne du
     parcours puis réécrivent GPX filtré et FIT, l'ordre inverse du dessin, donc un interblocage possible ;
-  - `AssetService.updateAssets` ne renumérote plus les assets système, et les vignettes d'un parcours portent le nom que
-    `RouteService.updateMedia` leur donne (`<slug>.webp`) : sinon changer le titre pendant un dessin réécrit leur ligne,
-    attend le rendu ou finit en conflit ;
+  - un enregistrement n'écrit jamais la ligne d'une vignette : `AssetService.updateAssets` ne renumérote plus les assets
+    système et `RouteService.updateMedia` ne renomme plus les vignettes, que leur dessin nomme `<slug>.webp`. Sinon
+    changer le titre pendant un dessin attend le rendu, finit en conflit ou s'interbloque ;
+  - la file relit l'heure à chaque demande : avec une heure figée, une longue file posait des baux déjà échus ;
   - l'ancienne vignette reste jusqu'au nouveau dessin (`API-128`) : elle montre l'ancien tracé quelques secondes.
 - Écarté : les **aperçus GPX sans équipe restent dessinés pendant la requête**. Ils n'ont pas de ligne `team_entities` où
   inscrire la demande (il faudrait une migration, une réservation et un abandon à part) ; leur image a une clé S3 fixe,
   qu'un dessin en retard pourrait écraser ; c'est l'image Open Graph d'un lien fait pour être partagé aussitôt.
 - Limites acceptées : un lien de parcours partagé dans la seconde montre l'image par défaut ; dans l'app, rouvrir
-  l'éditeur d'un parcours tout neuf peut montrer l'icône jusqu'à la prochaine lecture (`MOB-237`) ; changer l'adresse
-  d'un parcours pendant son dessin peut attendre ou finir en conflit ; un gros import se dessine un parcours à la fois,
+  l'éditeur d'un parcours tout neuf peut montrer l'icône jusqu'à la prochaine lecture (`MOB-237`) ; après un changement
+  d'adresse, la vignette garde l'ancien nom de téléchargement jusqu'au prochain dessin ; purger de la corbeille un
+  parcours pendant les secondes de son dessin peut s'interbloquer (PostgreSQL annule l'un des deux) ; un gros import se dessine un parcours à la fois,
   le plus récent d'abord.
 
 **Sorties et voyages dessinés après la réponse (2026-12-19), contrat inchangé (21.17.0), aucun client modifié.**

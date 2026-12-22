@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 import org.jboss.logging.Logger;
 
 /**
@@ -85,7 +86,7 @@ public class ThumbnailRequestWorker {
     while (pending.get() && lock.tryLock()) {
       try {
         pending.set(false);
-        int drawn = processDue(Instant.now());
+        int drawn = processDue(Instant::now);
         if (drawn > 0) {
           LOG.debugf("Thumbnail requests: %d drawn", drawn);
         }
@@ -110,9 +111,14 @@ public class ThumbnailRequestWorker {
    * @return how many were drawn
    */
   public int processDue(Instant now) {
+    return processDue(() -> now);
+  }
+
+  /** The clock is read at each request: a long queue must not hand out leases already over. */
+  private int processDue(Supplier<Instant> clock) {
     int drawn = 0;
     while (true) {
-      Step step = step(now);
+      Step step = step(clock.get());
       if (step == Step.NONE || step == Step.FAILED) {
         return drawn;
       }

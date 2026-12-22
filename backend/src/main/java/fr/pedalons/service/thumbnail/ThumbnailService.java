@@ -408,9 +408,8 @@ public class ThumbnailService {
   }
 
   /**
-   * A route's files are named after its slug, as {@code RouteService.updateMedia} names them at
-   * every save: under another name, the next save would rewrite the thumbnail's row, and so wait
-   * for a drawing in progress or conflict with it (docs/LEDGER_*.md OPS-78).
+   * A route's files are named after its slug, like its GPX and FIT. Named here only: a save never
+   * writes a thumbnail's row, which a drawing in progress may hold (docs/LEDGER_*.md OPS-78).
    */
   private static String fileName(TeamEntity entity, String fallback) {
     String slug = entity.getSlug();

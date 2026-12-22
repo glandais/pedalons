@@ -1359,10 +1359,9 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
       switch (asset.getType()) {
         case ROUTE_ORIGINAL_GPX, ROUTE_FILTERED_GPX -> asset.setFileName(route.getSlug() + ".gpx");
         case ROUTE_FIT -> asset.setFileName(route.getSlug() + ".fit");
-        case ROUTE_THUMBNAIL_LIGHT, ROUTE_THUMBNAIL_DARK ->
-            // A thumbnail drawn before version 4 is still a PNG
-            asset.setFileName(
-                route.getSlug() + ("image/png".equals(asset.getContentType()) ? ".png" : ".webp"));
+          // Not the thumbnails: their drawing names them. Writing their rows here, the route's
+          // being
+          // held, would deadlock with a drawing in progress (docs/LEDGER_*.md OPS-78)
       }
       assetRepository.persist(asset);
     }

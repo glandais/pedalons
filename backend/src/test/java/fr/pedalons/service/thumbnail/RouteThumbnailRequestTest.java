@@ -393,6 +393,30 @@ class RouteThumbnailRequestTest extends AbstractResourceTest {
     assertNull(requested(route));
   }
 
+  /** The thumbnail's name differs from the slug then: a save must not rewrite its row for it. */
+  @Test
+  void aRouteWhoseAddressChanged_isSavedDuringTheDrawing_withoutADeadlock() throws Exception {
+    Saved drawn = createDrawn();
+    Map<AssetType, StoredFile> before = files(drawn);
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            entityManager
+                .createNativeStatement(
+                    "update team_entities set slug = 'nouvelle-adresse' where id = ?1")
+                .setParameter(1, drawn.id())
+                .execute());
+    Saved route = new Saved("nouvelle-adresse", drawn.id());
+    askAgain(route);
+    duringTheDrawing(() -> update(route, request("Boucle", null), null).statusCode(200));
+
+    assertEquals(1, worker.processDue(Instant.now()));
+
+    Map<AssetType, StoredFile> after = files(route);
+    assertRedrawnInPlace(before, after);
+    assertEquals("nouvelle-adresse.webp", after.get(AssetType.ROUTE_THUMBNAIL_LIGHT).fileName());
+    assertNull(requested(route));
+  }
+
   /** The files the HD catch-up rewrites too, under the same locks (the route, then its assets). */
   @Test
   void theFilteredGpxAndTheFit_areRewrittenDuringTheDrawing_withoutADeadlock() throws Exception {
