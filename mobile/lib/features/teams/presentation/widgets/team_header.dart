@@ -595,12 +595,16 @@ class _TeamHeaderDelegate extends SliverPersistentHeaderDelegate {
     // (test/features/teams/team_header_sliver_test.dart).
     return SizedBox(
       height: math.max(minExtent, maxExtent - shrinkOffset),
-      child: TeamHeader(
-        team: team,
-        section: section,
-        t: (shrinkOffset / expandedBlock).clamp(0, 1),
-        topPadding: topPadding,
-        expandedBlock: expandedBlock,
+      // Rétracté, l'en-tête ne change plus : le défilement de la page ne le
+      // repeint pas (`MOB-20`).
+      child: RepaintBoundary(
+        child: TeamHeader(
+          team: team,
+          section: section,
+          t: (shrinkOffset / expandedBlock).clamp(0, 1),
+          topPadding: topPadding,
+          expandedBlock: expandedBlock,
+        ),
       ),
     );
   }

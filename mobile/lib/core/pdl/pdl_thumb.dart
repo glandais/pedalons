@@ -69,7 +69,10 @@ class PdlThumb extends StatelessWidget {
             width: size,
             height: size,
             fit: BoxFit.cover,
-            placeholder: PdlSkeleton(width: size, height: size),
+            // Isolé : son scintillement ne repeint pas la carte (`MOB-20`).
+            placeholder: RepaintBoundary(
+              child: PdlSkeleton(width: size, height: size),
+            ),
             errorWidget: fallback,
           );
 

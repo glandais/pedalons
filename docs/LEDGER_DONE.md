@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1119 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
+Index des **1119 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -261,6 +261,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-27`](ledger/MOB/MOB-27.md) Sorties passées et annulées — 2026-09-29
 - [x] [`MOB-25`](ledger/MOB/MOB-25.md) Annonces : carte de localisation et contact du vendeur — 2026-09-29
 - [x] [`MOB-21`](ledger/MOB/MOB-21.md) Sortie (12), corrigé pendant la passe partielle du 27 juillet 2026 — 2026-07-27
+- [x] [`MOB-20`](ledger/MOB/MOB-20.md) Performance — en partie, le reste est ouvert
 - [x] [`MOB-19`](ledger/MOB/MOB-19.md) Une image jointe se regarde dans l'app
 - [x] [`MOB-18`](ledger/MOB/MOB-18.md) Pièces jointes
 - [x] [`MOB-17`](ledger/MOB/MOB-17.md) Text scaling ×1,3 puis ×2,0

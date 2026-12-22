@@ -76,28 +76,66 @@ class _PdlSkeletonState extends State<PdlSkeleton>
       );
     }
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (BuildContext context, Widget? child) => Container(
+    // Peint, jamais reconstruit : un `AnimatedBuilder` salirait à chaque image
+    // le `LayoutBuilder` au-dessus — celui de la carte d'un tracé, celui du
+    // corps d'un `Scaffold` en `extendBody` —, donc toute la carte ou toute la
+    // page (ledger `MOB-20`).
+    return CustomPaint(
+      painter: _ShimmerPainter(
+        animation: _controller,
+        base: c.neutralSoft,
+        highlight: c.disabledBg,
+        borderRadius: widget.borderRadius,
+      ),
+      // Pas un `SizedBox` : sans taille ni gabarit, un `Container` s'étend.
+      // ignore: sized_box_for_whitespace
+      child: Container(
         width: widget.width,
         height: widget.height,
-        decoration: BoxDecoration(
-          borderRadius: widget.borderRadius,
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            stops: const <double>[0.25, 0.5, 0.75],
-            colors: <Color>[c.neutralSoft, c.disabledBg, c.neutralSoft],
-            transform: _SlidingGradient(_curve.transform(_controller.value)),
-          ),
-        ),
-        child: child,
+        child: widget.child,
       ),
-      child: widget.child,
+    );
+  }
+}
+
+/// Le dégradé de [PdlSkeleton] à l'instant de [animation].
+class _ShimmerPainter extends CustomPainter {
+  _ShimmerPainter({
+    required this.animation,
+    required this.base,
+    required this.highlight,
+    required this.borderRadius,
+  }) : super(repaint: animation);
+
+  final Animation<double> animation;
+  final Color base;
+  final Color highlight;
+  final BorderRadius borderRadius;
+
+  static final Curve _curve = PdlMotion.shimmerCurve;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect rect = Offset.zero & size;
+    final LinearGradient gradient = LinearGradient(
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+      stops: const <double>[0.25, 0.5, 0.75],
+      colors: <Color>[base, highlight, base],
+      transform: _SlidingGradient(_curve.transform(animation.value)),
+    );
+    canvas.drawRRect(
+      borderRadius.toRRect(rect),
+      Paint()..shader = gradient.createShader(rect),
     );
   }
 
-  static final Curve _curve = PdlMotion.shimmerCurve;
+  @override
+  bool shouldRepaint(_ShimmerPainter old) =>
+      old.animation != animation ||
+      old.base != base ||
+      old.highlight != highlight ||
+      old.borderRadius != borderRadius;
 }
 
 /// Translate le dégradé de +2 largeurs à −2 largeurs : la bande de 400 % de
