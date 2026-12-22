@@ -60,7 +60,8 @@ vi.mock('../../api/endpoints/rides/rides', () => ({
   updateRide: (...args: unknown[]) => state.updateRide(...args),
   getGetRideQueryKey: (team: string, slug: string) => ['ride', team, slug],
 }))
-vi.mock('../../api/endpoints/ride-templates/ride-templates', () => ({
+vi.mock('../../api/endpoints/ride-templates/ride-templates', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/endpoints/ride-templates/ride-templates')>()),
   getGetTemplateQueryKey: (team: string, slug: string) => ['template', team, slug],
   useGetTemplate: () => ({ data: undefined, isLoading: false }),
 }))

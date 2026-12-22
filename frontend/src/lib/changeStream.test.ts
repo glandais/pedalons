@@ -223,6 +223,23 @@ describe('createChangeStream', () => {
     stream.close()
   })
 
+  it('tries again after a delay on a 429 of the rate limiter', async () => {
+    const live = liveResponse()
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockResolvedValueOnce(live.response)
+    const { stream, onOpen, refresh } = setup(fetchImpl)
+    stream.open()
+    await vi.advanceTimersByTimeAsync(999)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(refresh).not.toHaveBeenCalled()
+    stream.close()
+  })
+
   it('reconnects when the stream ends, and again after a network error, with growing delays', async () => {
     const first = liveResponse()
     const second = liveResponse()

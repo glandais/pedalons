@@ -52,8 +52,7 @@ class PedalonsApp extends Application.AppBase {
     }
 
     function getInitialView() {
-        // Check if we have a valid token
-        if (_authManager.hasValidToken()) {
+        if (_authManager.hasSession()) {
             return showRouteList();
         } else {
             return showLoginView();
@@ -67,6 +66,18 @@ class PedalonsApp extends Application.AppBase {
         _loginView = new LoginView();
         var delegate = new LoginDelegate(self);
         return [_loginView, delegate];
+    }
+
+    /**
+     * Open the login screen over whatever is shown: the session is over, or the user logged out.
+     * Nothing to do when it is already open, a pairing code may be on it.
+     */
+    function openLogin() {
+        if (_loginView != null) {
+            return;
+        }
+        var viewPair = showLoginView();
+        WatchUi.switchToView(viewPair[0], viewPair[1], WatchUi.SLIDE_IMMEDIATE);
     }
 
     /**

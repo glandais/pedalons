@@ -104,15 +104,19 @@ class _PdlToolbarDelegate extends SliverPersistentHeaderDelegate {
       border: showBorder
           ? Border(bottom: BorderSide(color: c.borderSubtle))
           : null,
-      child: SizedBox.expand(
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.topCenter,
-            minHeight: 0,
-            maxHeight: double.infinity,
-            child: _MeasuredHeight(
-              onHeight: onHeight,
-              child: Padding(padding: padding, child: child),
+      // Sous le flou, qui dépend de ce qui défile derrière ; le contenu, lui,
+      // ne change pas et n'a pas à être repeint à chaque image (`MOB-20`).
+      child: RepaintBoundary(
+        child: SizedBox.expand(
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              minHeight: 0,
+              maxHeight: double.infinity,
+              child: _MeasuredHeight(
+                onHeight: onHeight,
+                child: Padding(padding: padding, child: child),
+              ),
             ),
           ),
         ),

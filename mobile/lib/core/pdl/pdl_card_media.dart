@@ -111,7 +111,12 @@ class PdlCardMedia extends StatelessWidget {
             width: double.infinity,
             height: height,
             fit: BoxFit.cover,
-            placeholder: PdlSkeleton(width: double.infinity, height: height),
+            // Le squelette scintille à chaque image : isolé, il ne repeint
+            // pas la carte autour (`MOB-20`). Lui seul : une image chargée ne
+            // bouge plus, et un calque de plus ne lui servirait à rien.
+            placeholder: RepaintBoundary(
+              child: PdlSkeleton(width: double.infinity, height: height),
+            ),
             errorWidget: fallback,
           );
 

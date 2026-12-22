@@ -13,6 +13,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/api_error_handler.dart';
+import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../keys.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
@@ -263,7 +264,9 @@ class _TeamEditorForm extends ConsumerStatefulWidget {
 }
 
 class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
-    with EditorMediaActions<_TeamEditorForm> {
+    with
+        EditorMediaActions<_TeamEditorForm>,
+        UnsavedFormGuard<_TeamEditorForm> {
   late TeamForm _form;
   late final String _initialJson;
 
@@ -344,6 +347,12 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
   static String _json(TeamForm form) => jsonEncode(form.toRequest().toJson());
 
   bool get _dirty => !_saved && _json(_form) != _initialJson;
+
+  @override
+  bool get hasUnsavedChanges => _dirty;
+
+  @override
+  bool get isFormBusy => !_saved && (_saving || _deleting || _renaming);
 
   void _update(TeamForm next) {
     if (identical(next, _form)) return;
@@ -512,7 +521,8 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
 
   // ── Enregistrer ────────────────────────────────────────────────────────
 
-  Future<bool> _confirmDiscard() => confirmDestructive(
+  @override
+  Future<bool> askDiscard() => confirmDestructive(
     context,
     title: 'rides.editor.discardTitle'.tr(),
     message: 'rides.editor.discardMessage'.tr(),
@@ -633,7 +643,7 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
     // Même raison que pour la suppression : la feuille rendrait le focus au
     // champ du formulaire en se refermant.
     FocusScope.of(context).unfocus();
-    if (_dirty && !await _confirmDiscard()) return;
+    if (_dirty && !await confirmDiscard()) return;
     if (!mounted) return;
     final String? slug = await showSlugEditSheet(
       context,
@@ -766,7 +776,7 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
       onPopInvokedWithResult: (bool didPop, Object? _) async {
         if (didPop) return;
         final NavigatorState navigator = Navigator.of(context);
-        if (await _confirmDiscard()) {
+        if (await confirmDiscard()) {
           _saved = true;
           navigator.pop();
         }

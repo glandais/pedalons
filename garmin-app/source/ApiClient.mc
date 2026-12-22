@@ -16,6 +16,8 @@ class ApiClient {
     private var _routesCallback;
     private var _downloadCallback;
     private var _tokenCallback;
+    // Apart from the polling's: an answer to one must never reach the other
+    private var _refreshCallback;
     private var _deviceCodeCallback;
     private var _pendingDownload;
 
@@ -24,6 +26,7 @@ class ApiClient {
         _routesCallback = null;
         _downloadCallback = null;
         _tokenCallback = null;
+        _refreshCallback = null;
         _deviceCodeCallback = null;
         _pendingDownload = null;
     }
@@ -205,23 +208,19 @@ class ApiClient {
     }
 
     /**
-     * Refresh the access token using refresh token.
+     * Refresh the access token using refresh token. Calls back with a SessionOutcome.
      */
-    function refreshToken(callback) as Void {
-        _tokenCallback = callback;
-
-        var refreshToken = _authManager.getRefreshToken();
-        if (refreshToken == null) {
-            if (callback != null) {
-                callback.invoke(false);
-            }
+    private function refreshToken(callback) as Void {
+        if (!_authManager.hasSession()) {
+            callback.invoke(conclude(SessionOutcome.OVER));
             return;
         }
+        _refreshCallback = callback;
 
         var url = API_BASE_URL + "/device/oauth/token";
         var params = {
             "grantType" => "refresh_token",
-            "refreshToken" => refreshToken,
+            "refreshToken" => _authManager.getRefreshToken(),
         };
 
         Communications.makeWebRequest(
@@ -234,41 +233,53 @@ class ApiClient {
                 },
                 :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON,
             },
-            method(:onTokenResponse)
+            method(:onRefreshResponse)
         );
     }
 
     /**
-     * Handle token API response (for refresh).
+     * Handle the refresh response.
      */
-    function onTokenResponse(
+    function onRefreshResponse(
         responseCode as Lang.Number,
         data as Lang.Dictionary or Lang.String or Null
     ) as Void {
-        var callback = _tokenCallback;
-        _tokenCallback = null;
+        var callback = _refreshCallback;
+        _refreshCallback = null;
 
-        if (responseCode == 200 && data != null && data instanceof Lang.Dictionary) {
-            var accessToken = (data as Lang.Dictionary).get("accessToken");
-            var refreshToken = (data as Lang.Dictionary).get("refreshToken");
-            var expiresIn = (data as Lang.Dictionary).get("expiresIn");
-
-            if (accessToken != null && expiresIn != null) {
-                _authManager.saveTokens(accessToken, refreshToken, expiresIn);
-                if (callback != null) {
-                    callback.invoke(true);
-                }
-                return;
+        // Logged out while the refresh was under way: its tokens must not log the app back in.
+        var outcome = SessionOutcome.FAILED;
+        if (_authManager.hasSession()) {
+            outcome = conclude(SessionOutcome.ofRefresh(responseCode, data));
+            if (outcome == SessionOutcome.OK) {
+                var dict = data as Lang.Dictionary;
+                _authManager.saveTokens(
+                    dict.get("accessToken"),
+                    dict.get("refreshToken"),
+                    dict.get("expiresIn")
+                );
             }
         }
 
         if (callback != null) {
-            callback.invoke(false);
+            callback.invoke(outcome);
         }
     }
 
     /**
-     * Fetch routes for the authenticated user.
+     * The one place where the server's answer costs the tokens: on OVER, never on a failure
+     * (docs/LEDGER_*.md API-320). Returns the outcome it was given.
+     */
+    private function conclude(outcome as Lang.Number) as Lang.Number {
+        if (outcome == SessionOutcome.OVER) {
+            _authManager.clearTokens();
+        }
+        return outcome;
+    }
+
+    /**
+     * Fetch routes for the authenticated user. Calls back with a SessionOutcome and the lists,
+     * null unless the outcome is OK.
      */
     function fetchRoutes(callback) as Void {
         _routesCallback = callback;
@@ -285,14 +296,14 @@ class ApiClient {
     /**
      * Callback after refreshing token for routes fetch.
      */
-    function onRefreshForRoutes(success) as Void {
-        if (success) {
+    function onRefreshForRoutes(outcome) as Void {
+        if (outcome == SessionOutcome.OK) {
             doFetchRoutes();
         } else {
             var callback = _routesCallback;
             _routesCallback = null;
             if (callback != null) {
-                callback.invoke(null);
+                callback.invoke(outcome, null);
             }
         }
     }
@@ -386,18 +397,18 @@ class ApiClient {
             }
 
             if (callback != null) {
-                callback.invoke(result);
+                callback.invoke(SessionOutcome.OK, result);
             }
             return;
         }
 
-        // If 401, clear tokens and force re-login
-        if (responseCode == 401) {
-            _authManager.clearTokens();
+        // A 200 that is not the expected JSON is a failure too
+        var outcome = conclude(SessionOutcome.ofRequest(responseCode));
+        if (outcome == SessionOutcome.OK) {
+            outcome = SessionOutcome.FAILED;
         }
-
         if (callback != null) {
-            callback.invoke(null);
+            callback.invoke(outcome, null);
         }
     }
 
@@ -493,7 +504,7 @@ class ApiClient {
     }
 
     /**
-     * Download FIT file for a route.
+     * Download FIT file for a route. Calls back with a SessionOutcome.
      *
      * Only one download at a time: the callback is a single field, so a second download would take
      * over the first one's callback and leave its caller waiting forever. A download started while
@@ -522,15 +533,15 @@ class ApiClient {
     /**
      * Callback after refreshing token for download.
      */
-    function onRefreshForDownload(success) as Void {
-        if (success && _pendingDownload != null) {
+    function onRefreshForDownload(outcome) as Void {
+        if (outcome == SessionOutcome.OK && _pendingDownload != null) {
             doDownloadRoute(_pendingDownload[0], _pendingDownload[1]);
         } else {
             var callback = _downloadCallback;
             _downloadCallback = null;
             _pendingDownload = null;
             if (callback != null) {
-                callback.invoke(false);
+                callback.invoke(outcome);
             }
         }
     }
@@ -566,20 +577,9 @@ class ApiClient {
         var callback = _downloadCallback;
         _downloadCallback = null;
 
-        if (responseCode == 200) {
-            if (callback != null) {
-                callback.invoke(true);
-            }
-            return;
-        }
-
-        // If 401, clear tokens
-        if (responseCode == 401) {
-            _authManager.clearTokens();
-        }
-
+        var outcome = conclude(SessionOutcome.ofRequest(responseCode));
         if (callback != null) {
-            callback.invoke(false);
+            callback.invoke(outcome);
         }
     }
 }

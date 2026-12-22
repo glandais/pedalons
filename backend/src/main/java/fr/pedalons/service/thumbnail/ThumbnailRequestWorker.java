@@ -13,10 +13,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 import org.jboss.logging.Logger;
 
 /**
- * Draws the thumbnails of the rides and trips whose save asked for it (docs/LEDGER_*.md OPS-78),
+ * Draws the thumbnails of the routes, rides and trips whose save asked for it (docs/LEDGER_*.md OPS-78),
  * after the save has answered: {@code team_entities.thumbnail_requested_at} is the request, written
  * by the save in its own transaction.
  *
@@ -27,8 +28,9 @@ import org.jboss.logging.Logger;
  *
  * <p>A request is taken in a short transaction ({@code for update skip locked}) that puts a lease
  * on it ({@code thumbnail_retry_at}), then drawn in another: only the thumbnail rows are locked
- * meanwhile, never the ride's, so the next save (the sheet saves every 2 s) does not wait for the
- * renders. The drawing changes neither the version nor the {@code updated_at} of the ride. A
+ * meanwhile, never the entity's nor a route's GPX and FIT, so neither the next save (the sheet
+ * saves every 2 s) nor the HD catch-up of a route waits for the renders. The drawing changes
+ * neither the version nor the {@code updated_at} of the entity. A
  * request replaced by a newer save during the drawing is not cleared: the drawing is rolled back
  * (its files deleted) and the newer one is drawn next.
  *
@@ -84,7 +86,7 @@ public class ThumbnailRequestWorker {
     while (pending.get() && lock.tryLock()) {
       try {
         pending.set(false);
-        int drawn = processDue(Instant.now());
+        int drawn = processDue(Instant::now);
         if (drawn > 0) {
           LOG.debugf("Thumbnail requests: %d drawn", drawn);
         }
@@ -109,9 +111,14 @@ public class ThumbnailRequestWorker {
    * @return how many were drawn
    */
   public int processDue(Instant now) {
+    return processDue(() -> now);
+  }
+
+  /** The clock is read at each request: a long queue must not hand out leases already over. */
+  private int processDue(Supplier<Instant> clock) {
     int drawn = 0;
     while (true) {
-      Step step = step(now);
+      Step step = step(clock.get());
       if (step == Step.NONE || step == Step.FAILED) {
         return drawn;
       }

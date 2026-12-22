@@ -17,6 +17,11 @@ import {
 } from '@/hooks/filters/agendaFilters'
 import { prefetchPageWindow, prefetchTeamTags } from '@/config/prefetchHelpers'
 import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { readGuardTeam } from '@/config/guardTeam'
+import { paths } from '@/config/paths'
+import type { RouteParams } from '@/config/routes.types'
+import type { TeamDetailDto } from '@/api/dto'
+import { hasAgenda } from '@/lib/teamModules'
 
 /**
  * The one description of what the team's « Agenda » (`teamAgenda`) reads, consumed two ways:
@@ -77,4 +82,22 @@ export async function prefetchTeamAgenda(
     ),
     tagTarget ? prefetchTeamTags(queryClient, teamSlug, tagTarget) : undefined,
   ])
+}
+
+/**
+ * Where the agenda leaves to: the team, when it has neither rides nor trips — the API lists nothing,
+ * so there is nothing to show (docs/LEDGER_*.md WEB-332). One rule for the route's
+ * loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function teamAgendaLeavesTo(team: TeamDetailDto): string | undefined {
+  return hasAgenda(team) ? undefined : paths.team(team.slug)
+}
+
+/** The `team-agenda` route's `dataRedirect`: {@link teamAgendaLeavesTo}, from the team its `prefetch` cached. */
+export function teamAgendaDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  const team = readGuardTeam(queryClient, params, 'public')
+  return team && teamAgendaLeavesTo(team)
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 import '../../../api/generated/export.dart';
 import '../../../core/utils/api_error_handler.dart';
+import '../../teams/providers/team_access_probe.dart';
 import '../data/ride_repository.dart';
 import 'participation_changes.dart';
 import 'ride_detail_provider.dart';
@@ -159,6 +160,16 @@ class RideRegistrationController extends StateNotifier<RideRegistrationState> {
   /// doit tenir jusqu'à la réponse.
   void adopt(AsyncValue<RideDto> detail) {
     if (state.pendingGroupId != null) return;
+    // Le détail relu passe d'abord par l'**ancienne** valeur, marquée « en
+    // chargement » : l'adopter effacerait la bascule que le serveur vient
+    // d'accepter (docs/LEDGER_*.md MOB-293).
+    if (detail.isLoading && state.ride.hasValue) return;
+    // Une relecture en échec laisse la fiche et son bandeau à l'écran. Sauf un
+    // refus (403, 404) : c'est une réponse. La règle de
+    // `TeamMembershipController.adopt` (docs/LEDGER_*.md MOB-257).
+    final Object? error = detail.error;
+    final bool shown = state.ride.hasValue && !state.ride.hasError;
+    if (error != null && shown && !isTeamAccessRefusal(error)) return;
     state = state.copyWith(ride: detail);
   }
 

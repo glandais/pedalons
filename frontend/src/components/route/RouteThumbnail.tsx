@@ -1,8 +1,7 @@
 import { Box } from '@mantine/core'
-import { IconRoute } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import type { RouteDto, TrackExtentDto } from '@/api/dto'
-import { MapThumbnail } from '@/components/common/MapThumbnail'
+import { MapThumbnail, MapThumbnailPlaceholder } from '@/components/common/MapThumbnail'
 import { useResolvedColorScheme } from '@/hooks/useResolvedColorScheme'
 
 interface RouteThumbnailProps {
@@ -32,12 +31,12 @@ export function RouteThumbnail({
   const { t } = useTranslation()
   const colorScheme = useResolvedColorScheme()
 
-  // Pick the right thumbnail based on color scheme, with fallback to legacy
-  const selectedUrl = (colorScheme === 'dark' ? thumbnailDarkUrl : thumbnailLightUrl) ?? fallbackUrl
-
-  if (!selectedUrl) {
-    return null
-  }
+  // The reader's scheme, else the other one: a map in the wrong tone beats no map
+  const selectedUrl =
+    (colorScheme === 'dark' ? thumbnailDarkUrl : thumbnailLightUrl) ??
+    fallbackUrl ??
+    thumbnailLightUrl ??
+    thumbnailDarkUrl
 
   const pixelSize = sizes[size]
 
@@ -52,23 +51,29 @@ export function RouteThumbnail({
         border: '1px solid var(--mantine-color-default-border)',
       }}
     >
-      <MapThumbnail
-        url={selectedUrl}
-        extent={extent}
-        alt={t('routes.thumbnail.alt')}
-        sizes={`${pixelSize}px`}
-      />
+      {selectedUrl ? (
+        <MapThumbnail
+          url={selectedUrl}
+          extent={extent}
+          alt={t('routes.thumbnail.alt')}
+          sizes={`${pixelSize}px`}
+        />
+      ) : (
+        <MapThumbnailPlaceholder />
+      )}
     </Box>
   )
 }
 
-/** A route's map across its card in the route pickers, in the reader's scheme; none, nothing. */
+/** A route's map across its card in the route pickers, in the reader's scheme; none yet, its place. */
 export function RoutePickerBanner({ route }: { route: RouteDto }) {
   const colorScheme = useResolvedColorScheme()
   const { thumbnailLight, thumbnailDark } = route.media.assets
   const url =
-    (colorScheme === 'dark' ? thumbnailDark : thumbnailLight)?.imageUrl ?? route.thumbnailUrl
-  if (!url) return null
+    (colorScheme === 'dark' ? thumbnailDark : thumbnailLight)?.imageUrl ??
+    route.thumbnailUrl ??
+    (thumbnailLight ?? thumbnailDark)?.imageUrl
+  if (!url) return <MapThumbnailPlaceholder height={128} radius="sm" />
   return (
     <MapThumbnail
       url={url}
@@ -79,27 +84,5 @@ export function RoutePickerBanner({ route }: { route: RouteDto }) {
       sizes="(min-width: 62em) 340px, 100vw"
       radius="sm"
     />
-  )
-}
-
-// Placeholder component for when route data is being loaded
-export function RouteThumbnailPlaceholder({ size = 'sm' }: { size?: 'xs' | 'sm' | 'md' | 'lg' }) {
-  const pixelSize = sizes[size]
-
-  return (
-    <Box
-      style={{
-        width: pixelSize,
-        height: pixelSize,
-        borderRadius: 'var(--mantine-radius-md)',
-        backgroundColor: 'var(--mantine-color-default-hover)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}
-    >
-      <IconRoute size={24} color="var(--mantine-color-dimmed)" />
-    </Box>
   )
 }

@@ -21,6 +21,7 @@ import 'package:pedalons/features/teams/providers/team_pages_provider.dart';
 import 'package:pedalons/keys.dart';
 
 import '../../support/content_permissions.dart';
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'team_fixtures.dart';
 
@@ -942,5 +943,18 @@ void main() {
       expect(find.text('Abandonner les modifications ?'), findsNothing);
       expect(find.text('liste'), findsOneWidget);
     });
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(tester, pageSlug: 'reglement');
+    await tester.enterText(find.byKey(k.titleField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(k.titleField),
+      typed: 'Autre nom',
+    );
   });
 }

@@ -27,6 +27,7 @@ import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/content_permissions.dart';
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'route_fixtures.dart';
 
@@ -2402,5 +2403,23 @@ void main() {
     expect(find.byKey(keys.routeEditor.nameField), findsOneWidget);
     expect(find.text('Nouveau nom'), findsOneWidget);
     expect(find.text('Ancien nom'), findsNothing);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(
+      tester,
+      routes: _StubRoutes(),
+      picker: _FakePicker(<GpxFile?>[]),
+      routeSlug: 'col-de-la-croix',
+    );
+    await tester.enterText(find.byKey(keys.routeEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.routeEditor.nameField),
+      typed: 'Autre nom',
+    );
   });
 }

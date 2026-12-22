@@ -24,6 +24,7 @@ import 'package:pedalons/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/content_permissions.dart';
+import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'trip_fixtures.dart';
 
@@ -822,5 +823,22 @@ void main() {
     expect(find.byKey(keys.tripEditor.nameField), findsOneWidget);
     expect(find.text('Nouveau nom'), findsOneWidget);
     expect(find.text('Ancien nom'), findsNothing);
+  });
+
+  testWidgets('un lien reçu pendant la saisie demande avant de la jeter '
+      '(MOB-294)', (WidgetTester tester) async {
+    await open(
+      tester,
+      trips: _StubTrips(fixtureTrip()),
+      tripSlug: 'gtmc-bromance',
+    );
+    await tester.enterText(find.byKey(keys.tripEditor.nameField), 'Autre nom');
+    await tester.pump();
+
+    await expectLinkAsksBeforeDiscarding(
+      tester,
+      field: find.byKey(keys.tripEditor.nameField),
+      typed: 'Autre nom',
+    );
   });
 }

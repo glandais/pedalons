@@ -16,7 +16,7 @@ import {
   rideGroupDataRedirect,
   rideGroupMapDataRedirect,
 } from '@/pages/ride/rideGroupData'
-import { prefetchRouteList } from '@/pages/route/routeListData'
+import { prefetchRouteList, teamRoutesDataRedirect } from '@/pages/route/routeListData'
 import {
   prefetchTripDetail,
   prefetchTripMap,
@@ -36,8 +36,11 @@ import {
 import { prefetchCalendar } from '@/pages/calendar/calendarData'
 import { prefetchGpxPreview, prefetchGpxPreviewView } from '@/pages/gpxtool/gpxPreviewData'
 import { prefetchGpxPreviewList } from '@/pages/gpxtool/gpxPreviewListData'
-import { prefetchGpxPreviewForm } from '@/pages/gpxtool/gpxPreviewFormData'
-import { prefetchTeamCalendar } from '@/pages/calendar/teamCalendarData'
+import {
+  prefetchGpxPreviewForm,
+  gpxPreviewFormDataRedirect,
+} from '@/pages/gpxtool/gpxPreviewFormData'
+import { prefetchTeamCalendar, teamCalendarDataRedirect } from '@/pages/calendar/teamCalendarData'
 import { prefetchRoutesMap } from '@/pages/route/routesMapData'
 import { prefetchStageMap } from '@/pages/trip/stageMapData'
 import { prefetchTeamForm } from '@/pages/team/teamFormData'
@@ -64,7 +67,7 @@ import { prefetchCreateTripForm, prefetchEditTripForm } from '@/pages/trip/tripF
 import { prefetchCreatePostForm, prefetchEditPostForm } from '@/pages/post/postFormData'
 import { prefetchRouteGenerator } from '@/pages/route/routeGeneratorData'
 import { prefetchCreateRouteForm, prefetchEditRouteForm } from '@/pages/route/routeFormData'
-import { prefetchAdDetail } from '@/pages/ad/adDetailData'
+import { prefetchAdDetail, adDetailDataRedirect } from '@/pages/ad/adDetailData'
 import { prefetchCreateAdForm, prefetchEditAdForm } from '@/pages/ad/adFormData'
 import { prefetchTeamSettings } from '@/pages/team/teamSettingsData'
 import { prefetchNotificationList } from '@/pages/notification/notificationListData'
@@ -78,8 +81,8 @@ import { prefetchCreateRideForm, prefetchEditRideForm } from '@/pages/ride/rideF
 import { prefetchHomeFeed } from '@/pages/home/homeFeedData'
 import { prefetchTeamList } from '@/pages/team/teamListData'
 import { prefetchTeamHome } from '@/pages/team/teamHomeData'
-import { prefetchTeamAgenda } from '@/pages/team/teamAgendaData'
-import { prefetchTeamPosts } from '@/pages/team/teamPostsData'
+import { prefetchTeamAgenda, teamAgendaDataRedirect } from '@/pages/team/teamAgendaData'
+import { prefetchTeamPosts, teamPostsDataRedirect } from '@/pages/team/teamPostsData'
 import {
   homeFeedRedirect,
   teamAgendaRedirect,
@@ -87,7 +90,7 @@ import {
   teamRidesRedirect,
   teamTripsRedirect,
 } from '@/pages/team/teamLegacyRedirects'
-import { prefetchAdList } from '@/pages/ad/adListData'
+import { prefetchAdList, adListDataRedirect } from '@/pages/ad/adListData'
 import { prefetchAllRouteList, prefetchAllRoutesMap } from '@/pages/route/allRouteListData'
 import {
   homeMeta,
@@ -276,12 +279,13 @@ export const routesConfig: RoutesConfig = [
     id: 'gpx-tools-edit',
     paths: pathVariants.gpxToolsEdit(':previewId'),
     component: pages.EditGpxPreviewPage,
-    // Editing is owner-only; the page itself redirects non-owners to the read view.
+    // Editing is owner-only: `dataRedirect` sends anyone else to the read view.
     auth: 'authenticated',
     parentId: 'gpx-tools-view',
     breadcrumb: { type: 'static', i18nKey: tRegister('gpxTools.edit.title') },
     pageTitle: { type: 'edit', entity: 'gpxPreview' },
     prefetch: (queryClient, params) => prefetchGpxPreviewForm(queryClient, params.previewId!),
+    dataRedirect: gpxPreviewFormDataRedirect,
   },
 
   // === Apps ===
@@ -653,6 +657,7 @@ export const routesConfig: RoutesConfig = [
     redirect: (params, url) => teamAgendaRedirect(params.teamSlug!, url.searchParams),
     prefetch: (queryClient, params, url) =>
       withTeamSwitcher(queryClient, prefetchTeamAgenda(queryClient, params.teamSlug!, url)),
+    dataRedirect: teamAgendaDataRedirect,
   },
   {
     id: 'team-posts',
@@ -663,6 +668,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.detail.tabs.posts') },
     prefetch: (queryClient, params, url) =>
       withTeamSwitcher(queryClient, prefetchTeamPosts(queryClient, params.teamSlug!, url)),
+    dataRedirect: teamPostsDataRedirect,
   },
   // The former « Sorties » and « Voyages » tabs (WEB-64), kept for the links already out there:
   // their loader redirects to the agenda, so the page never renders.
@@ -721,6 +727,7 @@ export const routesConfig: RoutesConfig = [
     pageTitle: { type: 'parent' },
     prefetch: (queryClient, params) =>
       withTeamSwitcher(queryClient, prefetchTeamCalendar(queryClient, params.teamSlug!)),
+    dataRedirect: teamCalendarDataRedirect,
   },
   {
     id: 'team-page',
@@ -1090,6 +1097,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('nav.routes') },
     prefetch: (queryClient, params, url) =>
       withTeamSwitcher(queryClient, prefetchRouteList(queryClient, params.teamSlug!, url)),
+    dataRedirect: teamRoutesDataRedirect,
   },
   {
     id: 'routes-map',
@@ -1101,6 +1109,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('routes.view.map') },
     prefetch: (queryClient, params, url) =>
       withTeamSwitcher(queryClient, prefetchRoutesMap(queryClient, params.teamSlug!, url)),
+    dataRedirect: teamRoutesDataRedirect,
   },
   {
     id: 'route-generate',
@@ -1180,6 +1189,7 @@ export const routesConfig: RoutesConfig = [
     // exactly (including `view`), same pattern as the publications and routes lists above.
     prefetch: (queryClient, params, url) =>
       withTeamSwitcher(queryClient, prefetchAdList(queryClient, params.teamSlug!, url)),
+    dataRedirect: adListDataRedirect,
   },
   {
     id: 'ad-new',
@@ -1202,6 +1212,7 @@ export const routesConfig: RoutesConfig = [
       prefetchAdDetail(queryClient, params.teamSlug!, params.adSlug!),
     // No `meta`: a member-only page has no link preview to build — every unfurl crawler is
     // anonymous, so the prefetch it would read from answers 401. See docs/LINK_PREVIEW.md.
+    dataRedirect: adDetailDataRedirect,
   },
   {
     id: 'ad-edit',
