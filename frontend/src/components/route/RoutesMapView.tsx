@@ -576,7 +576,6 @@ export function RoutesMapView({
       // The dashed layer exists for the chosen trace only
       ...(hasChosen ? [`line-${highlightedItemIdOnMap}-dashed`] : []),
       `arrows-${highlightedItemIdOnMap}`,
-      `wind-arrows-${highlightedItemIdOnMap}`,
       ...(hasChosen ? WAYPOINT_LAYERS : []),
     ]) {
       if (map.getLayer(layerId)) map.moveLayer(layerId)
@@ -861,18 +860,6 @@ export function RoutesMapView({
                 const isHighlighted = highlightedRoute?.itemId === route.itemId
                 const visibility = hiddenItemIds.has(route.itemId) ? 'none' : 'visible'
 
-                // Which way the route runs: chevrons along its whole tracks, in the order of its
-                // points. In the Météo mode they take a source of their own — on the wind's short
-                // stretches they would restart at each one —; otherwise they share the line's, so
-                // MapLibre's worker cuts each trace once. One layer id per source: a layer moving
-                // to the other source is a new one, never the old one found still in the style.
-                const arrows = (
-                  <Layer
-                    id={`${route.lines ? 'wind-arrows' : 'arrows'}-${route.itemId}`}
-                    type="symbol"
-                    layout={{ ...routeArrowLayout, visibility }}
-                  />
-                )
                 return (
                   <Fragment key={`source-${route.itemId}`}>
                     <Source
@@ -895,17 +882,20 @@ export function RoutesMapView({
                         visibility={visibility}
                         noTransition
                       />
-                      {!route.lines && arrows}
                     </Source>
-                    {route.lines && (
-                      <Source
-                        id={`route-arrows-${route.itemId}`}
-                        type="geojson"
-                        data={route.geojson}
-                      >
-                        {arrows}
-                      </Source>
-                    )}
+                    {/* Which way the route runs: chevrons along its whole tracks, in the order of
+                        its points — on stretches of one colour they would restart at each one. On a
+                        source of their own in every mode, though the worker then cuts a plain trace
+                        twice: a symbol layer removed from a source that stays, then added back,
+                        makes MapLibre throw « Length of new data is… » (docs/LEDGER_*.md WEB-380,
+                        maplibre-gl-js#9163). */}
+                    <Source id={`route-arrows-${route.itemId}`} type="geojson" data={route.geojson}>
+                      <Layer
+                        id={`arrows-${route.itemId}`}
+                        type="symbol"
+                        layout={{ ...routeArrowLayout, visibility }}
+                      />
+                    </Source>
                   </Fragment>
                 )
               })}

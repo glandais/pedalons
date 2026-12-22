@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
   // WEB-310: what the chosen group's map is handed and does
   map: {} as Record<string, unknown>,
   mounts: 0,
+  // The layers and sources taken off the map, by id (WEB-380)
+  removed: [] as unknown[],
   // The points the km markers are measured on, one list per trace (WEB-81)
   kmCoords: [] as number[][][],
   fitted: [] as unknown[][],
@@ -35,18 +37,30 @@ const state = vi.hoisted(() => ({
 vi.mock('@/hooks/useMapStyle', () => ({ useMapStyle: () => ({ darkBasemap: state.dark }) }))
 
 // The map and its layers as plain DOM: what matters is what each trace is handed.
-vi.mock('react-map-gl/maplibre', () => ({
-  useMap: () => ({ current: undefined }),
-  Source: (props: Record<string, unknown> & { children?: React.ReactNode }) => {
-    state.sources.push(props)
-    return <>{props.children}</>
-  },
-  Layer: (props: Record<string, unknown>) => {
-    state.layers.push(props)
-    return null
-  },
-  FullscreenControl: () => null,
-}))
+vi.mock('react-map-gl/maplibre', async () => {
+  const { useEffect } = await import('react')
+  const useRemoval = (id: unknown) =>
+    useEffect(
+      () => () => {
+        state.removed.push(id)
+      },
+      [id]
+    )
+  return {
+    useMap: () => ({ current: undefined }),
+    Source: (props: Record<string, unknown> & { children?: React.ReactNode }) => {
+      state.sources.push(props)
+      useRemoval(props.id)
+      return <>{props.children}</>
+    },
+    Layer: (props: Record<string, unknown>) => {
+      state.layers.push(props)
+      useRemoval(props.id)
+      return null
+    },
+    FullscreenControl: () => null,
+  }
+})
 vi.mock('./ElevationChart', async () => {
   const { useImperativeHandle } = await import('react')
   return {
@@ -92,7 +106,7 @@ vi.mock('../map/PedalonsMap', async () => {
       if (ref) {
         ref.current = {
           getMap: () => ({
-            getLayer: (id: string) => !id.startsWith('wind-arrows-'),
+            getLayer: () => true,
             moveLayer: (id: string) => state.moved.push(id),
           }),
           fitBounds: (...args: unknown[]) => state.fitted.push(args),
@@ -314,9 +328,9 @@ describe('RoutesMapView', () => {
     }
   })
 
-  it("draws each trace's chevrons on its line's own source, cut once", () => {
+  it("draws each trace's chevrons on a source of their own", () => {
     show()
-    expect(state.sources.some((s) => String(s.id).startsWith('route-arrows-'))).toBe(false)
+    expect(state.sources.some((s) => s.id === 'route-arrows-s1')).toBe(true)
     expect(state.layers.some((l) => l.id === 'arrows-s1')).toBe(true)
   })
 
@@ -393,7 +407,7 @@ describe('RoutesMapView', () => {
       expect(lineColors('s3')).toEqual([MAP_PALETTE.light.slope.neutral])
       // The chevrons keep the whole tracks, on a source of their own
       expect(state.sources.findLast((s) => s.id === 'route-arrows-s1')?.data).toBeDefined()
-      expect(state.layers.some((l) => l.id === 'wind-arrows-s1')).toBe(true)
+      expect(state.layers.some((l) => l.id === 'arrows-s1')).toBe(true)
     })
 
     it("puts the badges of every stage with a forecast, each in its stage's zone", () => {
@@ -609,8 +623,20 @@ describe('RoutesMapView', () => {
     it('draws the chevrons of the chosen trace on a source of their own, as in the Météo mode', () => {
       render(tree(chosenOn('s2')))
       expect(state.sources.some((s) => s.id === 'route-arrows-s2')).toBe(true)
-      expect(layerOf('wind-arrows-s2')).toBeDefined()
+      expect(layerOf('arrows-s2')).toBeDefined()
       expect(layerOf('arrows-s1')).toBeDefined()
+    })
+
+    // A symbol layer removed from a source that stays, then added back, makes MapLibre throw
+    it('never takes the chevrons off the map, from « Tous » to a group and back (WEB-380)', () => {
+      const { rerender } = render(tree())
+      state.removed = []
+      for (const chosen of [chosenOn('s2'), chosenOn('s1'), undefined]) {
+        rerender(chosen ? tree(chosen) : tree())
+      }
+      // The chosen trace's dashed layer does go: removals are seen here
+      expect(state.removed).toContain('line-s2-dashed')
+      expect(state.removed.filter((id) => String(id).includes('arrows'))).toEqual([])
     })
 
     it('dashes the stretches of an unknown surface on a layer that exists from the choice', () => {
@@ -830,7 +856,6 @@ describe('RoutesMapView', () => {
         'line-s2-casing',
         'line-s2',
         'line-s2-dashed',
-        // (the stand-in map has every layer but the wind's chevrons)
         'arrows-s2',
         'route-waypoints-hit',
         'route-waypoints',
