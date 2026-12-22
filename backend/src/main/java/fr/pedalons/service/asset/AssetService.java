@@ -298,8 +298,8 @@ public class AssetService {
 
   /**
    * Like {@link #uploadTempFileToS3}, for a map thumbnail our static-map service drew: stored as
-   * drawn, not re-encoded (docs/LEDGER_*.md API-265). Only {@code ThumbnailService} and the
-   * thumbnail step of {@code GpxProcessingService} call it (ArchitectureTest).
+   * drawn, not re-encoded (docs/LEDGER_*.md API-265). Only {@code ThumbnailService} calls it
+   * (ArchitectureTest).
    */
   public UploadedFile uploadRenderedMapTempFileToS3(
       Team team, AssetType type, long fileId, String fileName) throws IOException {
@@ -920,12 +920,12 @@ public class AssetService {
             .collect(Collectors.toSet());
     // orphanRemoval deletes removed assets from DB; AssetRemoveListener handles S3 cleanup
     teamEntity.getAssets().clear();
-    int order = 0;
-    for (Asset asset : unmodifiable) {
-      asset.setSortOrder(order++);
-      teamEntity.getAssets().add(asset);
-    }
+    // As they are: their order means nothing (EDITOR_ORDER sorts what a person arranged), and
+    // writing a thumbnail's row here would make a save of the title wait for the drawing in
+    // progress, or fail on its version (docs/LEDGER_*.md OPS-78)
+    teamEntity.getAssets().addAll(unmodifiable);
 
+    int order = 0;
     order = addAssetToEntity(order, teamEntity, AssetType.LOGO, assets.logo());
     order = addAssetsToEntity(order, teamEntity, AssetType.IMAGE, usedImages);
     addAssetsToEntity(order, teamEntity, AssetType.ATTACHMENT, assets.attachments());

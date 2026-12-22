@@ -2,7 +2,6 @@ package fr.pedalons.service.admin;
 
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.BadRequestException;
-import fr.pedalons.common.exception.ConflictException;
 import fr.pedalons.common.exception.NotFoundException;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.platform.DomainAlias;
@@ -34,6 +33,8 @@ public class AdminDomainAliasService {
 
   @Inject TeamRepository teamRepository;
 
+  @Inject Hostnames hostnames;
+
   @Inject AuthSessionRepository authSessionRepository;
 
   @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
@@ -50,9 +51,9 @@ public class AdminDomainAliasService {
   @Transactional
   public AdminDomainAliasDto createAlias(String domainId, CreateDomainAliasRequest request) {
     Domain domain = findDomain(domainId);
-    String hostname = normalizeHostname(request.hostname());
+    String hostname = hostnames.normalize(request.hostname());
     assertBaseUrlNamesHost(hostname, request.baseUrl());
-    assertHostnameAvailable(hostname);
+    hostnames.assertAvailable(hostname);
     Team team = findTeamInDomain(domain, request.teamSlug());
 
     DomainAlias alias = new DomainAlias(hostname, domain, team, request.name(), request.baseUrl());
@@ -124,13 +125,6 @@ public class AdminDomainAliasService {
     }
   }
 
-  private void assertHostnameAvailable(String hostname) {
-    if (domainRepository.existsByDomain(hostname)
-        || domainAliasRepository.existsByHostname(hostname)) {
-      throw new ConflictException(ErrorCode.DOMAIN_ALIAS_HOSTNAME_EXISTS);
-    }
-  }
-
   private Team findTeamInDomain(Domain domain, String teamSlug) {
     return teamRepository
         .findBySlugAndDomain(domain.getId(), teamSlug)
@@ -155,9 +149,5 @@ public class AdminDomainAliasService {
       throw new NotFoundException(ErrorCode.DOMAIN_ALIAS_NOT_FOUND);
     }
     return alias;
-  }
-
-  private String normalizeHostname(String hostname) {
-    return hostname.trim().toLowerCase();
   }
 }
