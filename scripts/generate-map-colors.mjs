@@ -38,6 +38,9 @@ const ROLES = [
   'climb',
   'climbSelected',
 ]
+// Roles the thumbnails never draw: left out of their copy (docs/LEDGER_*.md WEB-350).
+const NOT_ON_THUMBNAILS = ['matchOneWay']
+const THUMBNAIL_ROLES = ROLES.filter((role) => !NOT_ON_THUMBNAILS.includes(role))
 const STROKES = [
   'track',
   'trackSelected',
@@ -301,7 +304,7 @@ function generateStaticMapTs({ tones, stroke }) {
     '',
     'export interface MapTonePalette {',
     '  casing: string',
-    `  roles: Record<${ROLES.map(q).join(' | ')}, string>`,
+    `  roles: Record<${THUMBNAIL_ROLES.map(q).join(' | ')}, string>`,
     '  multiTrack: readonly string[]',
     '}',
     '',
@@ -312,7 +315,7 @@ function generateStaticMapTs({ tones, stroke }) {
     out.push(`  ${name}: {`)
     out.push(`    casing: ${q(t.casing)},`)
     out.push('    roles: {')
-    for (const role of ROLES) out.push(`      ${role}: ${q(t.roles[role])},`)
+    for (const role of THUMBNAIL_ROLES) out.push(`      ${role}: ${q(t.roles[role])},`)
     out.push('    },')
     out.push(`    multiTrack: [${t.multiTrack.map(q).join(', ')}],`)
     out.push('  },')

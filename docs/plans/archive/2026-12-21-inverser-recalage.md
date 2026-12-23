@@ -1,7 +1,7 @@
 # Inverser et aller-retour, recalés par le moteur Pédalons
 
 Plan du 21 décembre 2026, validé le même jour. Ledger `API-317` (moteur et backend), `OPS-98` (déploiement), `WEB-350`
-(planificateur). Mesure : [note](../research/2026-12-21-inverser-moteur-pedalons.md). Conception du moteur :
+(planificateur). Mesure : [note](../../research/2026-12-21-inverser-moteur-pedalons.md). Conception du moteur :
 `docs/design/technique/ord-match-lot1.md` d'osm-route-details.
 
 Acquis : appariement puis contournement, sans Stadia ; petit contresens à long détour gardé et signalé « à pied ».

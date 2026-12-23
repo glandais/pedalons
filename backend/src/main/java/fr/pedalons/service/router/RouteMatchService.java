@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Fits lines on the road graph of the engine of osm-route-details ({@code POST /v1/router/match},
- * api 1.19; ledger {@code API-317}, plan docs/plans/2026-12-21-inverser-recalage.md): reversing a
+ * api 1.19; ledger {@code API-317}, plan docs/plans/archive/2026-12-21-inverser-recalage.md): reversing a
  * route makes it ride against one-way streets, and the engine gives back a line that can be ridden
  * in the wanted direction, with flags on what it could not make legal.
  *

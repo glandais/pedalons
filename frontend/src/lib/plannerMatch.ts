@@ -1,5 +1,5 @@
 // « Inverser le sens » and « Aller-retour » re-fitted on the road network (docs/LEDGER_*.md WEB-350,
-// docs/plans/2026-12-21-inverser-recalage.md lot 3): the trace the other way is asked of
+// docs/plans/archive/2026-12-21-inverser-recalage.md lot 3): the trace the other way is asked of
 // `POST /api/router/match`, which fits it on the graph of the Pédalons engine so that it can be
 // ridden that way, and flags what it could not make legal. The geometry-only reversal of
 // `lib/planner.ts` stays the fallback, whatever goes wrong.

@@ -1087,7 +1087,7 @@
   "features.routes.retouch.text": "The route is 10 km too long, or the finish has to change? Aim for a distance or move the finish: only the stretch concerned changes, the rest of the track stays intact.",
   "features.routes.retouch.title": "Retouch",
   "features.routes.title": "Generate, draw, retouch: the right route, without spending the evening on it",
-  "features.routes.trace.text": "Place your points and the track follows the roads, with a mouse or a finger. Avoid hills or main roads: the track is coloured by slope and the elevation of each stretch shows as you draw.",
+  "features.routes.trace.text": "Place your points and the track follows the roads, with a mouse or a finger. Avoid hills or main roads: the track is coloured by slope and the elevation of each stretch shows as you draw. Reverse it or add the way back in one step: one-way streets are bypassed, or flagged.",
   "features.routes.trace.title": "Draw",
   "features.sectionHelp": "In the help centre:",
   "features.trips.eyebrow": "Trips",

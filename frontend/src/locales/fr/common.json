@@ -1104,7 +1104,7 @@
   "features.routes.retouch.text": "Le parcours fait 10 km de trop, ou l'arrivée doit changer ? Visez une distance ou déplacez l'arrivée : seul le tronçon concerné change, le reste du tracé reste intact.",
   "features.routes.retouch.title": "Retoucher",
   "features.routes.title": "Générer, tracer, retoucher : le bon parcours, sans y passer la soirée",
-  "features.routes.trace.text": "Placez vos points, le tracé suit les routes, à la souris comme au doigt. Évitez les côtes ou les grandes routes : le tracé se colore selon la pente et le dénivelé de chaque tronçon s'affiche pendant que vous dessinez.",
+  "features.routes.trace.text": "Placez vos points, le tracé suit les routes, à la souris comme au doigt. Évitez les côtes ou les grandes routes : le tracé se colore selon la pente et le dénivelé de chaque tronçon s'affiche pendant que vous dessinez. Inversez le sens ou ajoutez le retour d'un geste : les sens interdits sont contournés, ou signalés.",
   "features.routes.trace.title": "Tracer",
   "features.sectionHelp": "Dans l'aide :",
   "features.trips.eyebrow": "Voyages",

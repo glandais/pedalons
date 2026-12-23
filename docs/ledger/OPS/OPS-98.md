@@ -1,24 +1,20 @@
 ---
 id: OPS-98
 title: "Déployer osm-route-details avec le recalage de trace (API 1.19), staging puis production"
-status: open
+status: done
+done: 2026-12-23
 size: "S"
-kind: externe
-priority: P3
-verified: 2026-12-21
+recette: prod:done
 ---
 
-## Reste à faire
+## Livré
 
-`OPS-98` **Déployer osm-route-details avec le recalage de trace** ([plan](../../plans/2026-12-21-inverser-recalage.md)) — tant qu'un
-environnement n'a pas de moteur `1.20.0`, `POST /api/router/match` (`API-317`) répond `ROUTING_UNAVAILABLE` et l'inversion du planificateur
-(`WEB-350`) retombe sur la géométrie retournée. La version `1.20.0` est étiquetée
-et `docker-compose.shared.yml` la nomme ; la mesure sur le graphe planète est faite en local (0,3 s pour 54 km, 0,5 s à Tokyo, moins
-de 10 Mo de mémoire anonyme en plus).
+`OPS-98` **Déployer osm-route-details avec le recalage de trace** ([plan](../../plans/archive/2026-12-21-inverser-recalage.md)) — le moteur
+`1.20.0` est en service depuis le 2026-12-21 sur la pile partagée, donc pour staging et production (bascule d'environ 16 s) :
+`router.match` annoncé, recalage de 5 km en 0,2 s, itinéraire et génération inchangés, aucun avertissement au journal. Mesuré avant
+en local sur le graphe planète : 0,3 s pour 54 km, 0,5 s à Tokyo, moins de 10 Mo de mémoire anonyme en plus.
 
-**Fait le 2026-12-21** : le moteur `1.20.0` est en service sur la pile partagée, donc pour staging et production (bascule d'environ
-16 s) ; `router.match` annoncé, recalage de 5 km en 0,2 s, itinéraire et génération inchangés, aucun avertissement au journal.
-Staging sert le backend et le site en 22.2.0 (`22422d62c`).
+Le backend et le site qui s'en servent (`API-317`, `WEB-350`) sont en production, constaté le 2026-12-23 (contrat 22.7.0, `385e92f`) ;
+le propriétaire y a vu « Tracé recalé sur le réseau » après une inversion.
 
-**Reste** : la recette de `WEB-350` sur staging, puis le backend et le site en production, avec l'accord du propriétaire.
 Retour arrière du moteur : remettre `1.19.0`, l'option `MATCH` disparaît et le geste retombe sur la géométrie.

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1141 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1143 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -337,7 +337,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-357`](ledger/WEB/WEB-357.md) Administration de la plateforme : « Signalements » remonte, « Domaines » descend — 2026-12-19
 - [x] [`WEB-356`](ledger/WEB/WEB-356.md) Gestion d'équipe : « Membres » remonte juste après « Paramètres » (site et app) — 2026-12-19
 - [x] [`WEB-351`](ledger/WEB/WEB-351.md) Recette de l'éditeur de parcours web : souris, doigt, clavier et planificateur de l'app — 2026-12-19
-- [x] [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, à reconcevoir sur le moteur Pédalons — en partie, le reste est ouvert
+- [x] [`WEB-350`](ledger/WEB/WEB-350.md) Inverser et aller-retour dans l'éditeur de parcours, recalés par le moteur Pédalons — 2026-12-23
 - [x] [`WEB-349`](ledger/WEB/WEB-349.md) Défauts mineurs relevés en relisant l'aide contre le code — 2026-12-21
 - [x] [`WEB-348`](ledger/WEB/WEB-348.md) Un seul libellé entre le site et l'app, et « Rétablir » rend un brouillon — 2026-12-22
 - [x] [`WEB-347`](ledger/WEB/WEB-347.md) Accueil « Les 7 prochains jours » : voyages et étapes à la couleur des sorties — 2026-12-18
@@ -940,6 +940,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-98`](ledger/OPS/OPS-98.md) Déployer osm-route-details avec le recalage de trace (API 1.19), staging puis production — 2026-12-23
 - [x] [`OPS-97`](ledger/OPS/OPS-97.md) Journaux de l'hôte et reliquats vérifiés, secret du proxy Strava renouvelé — 2026-12-21
 - [x] [`OPS-94`](ledger/OPS/OPS-94.md) Une version précédente ne redémarre pas sur un schéma migré par la suivante (validation Flyway) — 2026-12-21
 - [x] [`OPS-93`](ledger/OPS/OPS-93.md) Déployer le serveur MCP : DNS mcp.pedalons.fr, service dans la pile, réglage du backend — 2026-12-20
