@@ -93,7 +93,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
-- [ ] **P2** [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic (M)
+- [ ] **P2** [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic (M) · *tests*
 - [ ] **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur (M) · *recette*
 
 ### Parcours : planificateur, retouche et traces
@@ -411,12 +411,15 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
-- **P2** [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic
 - **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur)
 - **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time)
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
+
+### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
+
+- **P2** [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 

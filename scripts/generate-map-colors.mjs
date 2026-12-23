@@ -56,6 +56,8 @@ const TOKEN = /^[a-z]+\.\d$/
 // API enums whose values each tone colours, with the unknown value's stand-in on the mobile.
 const ALIGNED = {
   surface: ['TrackSurface', 'UNKNOWN'],
+  // The grey of the asphalt, which is what a level this release does not know is
+  traffic: ['TrackTraffic', 'MODERATE'],
   wind: ['RelativeWind', 'CROSS'],
 }
 
@@ -133,6 +135,7 @@ function load() {
       roles,
       multiTrack,
       surface: aligned.surface,
+      traffic: aligned.traffic,
       wind: aligned.wind,
       slope: {
         neutral: color(t.slope?.neutral, `${name}.slope.neutral`),
@@ -217,7 +220,7 @@ function generateTs({ tones, stroke, mass, heatStroke }) {
     '// The trace palette of the maps, one per basemap tone (not per theme). Every colour is a resolved',
     '// hex: MapLibre and the canvas do not read a CSS variable.',
     '',
-    "import type { RelativeWind, TrackSurface } from '@/api/dto'",
+    "import type { RelativeWind, TrackSurface, TrackTraffic } from '@/api/dto'",
     '',
     "export type MapTone = 'light' | 'dark'",
     '',
@@ -227,6 +230,8 @@ function generateTs({ tones, stroke, mass, heatStroke }) {
     `  roles: Record<${ROLES.map(q).join(' | ')}, string>`,
     '  multiTrack: readonly string[]',
     '  surface: Record<TrackSurface, string>',
+    '  /** The asphalt by the traffic to expect, in place of `surface.PAVED` where it is known. */',
+    '  traffic: Record<TrackTraffic, string>',
     '  wind: Record<RelativeWind, string>',
     '  slope: { neutral: string; stops: readonly { grade: number; color: string }[] }',
     '  /** The heat map of a team: the colour of a route ridden that many times, the last stop for more. */',
@@ -244,7 +249,7 @@ function generateTs({ tones, stroke, mass, heatStroke }) {
     for (const role of ROLES) out.push(`      ${role}: ${q(t.roles[role])},`)
     out.push('    },')
     out.push(`    multiTrack: [${t.multiTrack.map(q).join(', ')}],`)
-    for (const set of ['surface', 'wind']) {
+    for (const set of ['surface', 'traffic', 'wind']) {
       out.push(`    ${set}: {`)
       for (const [k, v] of t[set]) out.push(`      ${k}: ${q(v)},`)
       out.push('    },')
@@ -355,6 +360,7 @@ function generateDart({ tones, stroke, mass, heatStroke, dartIds }) {
     '',
     "import '../../api/generated/models/relative_wind.dart';",
     "import '../../api/generated/models/track_surface.dart';",
+    "import '../../api/generated/models/track_traffic.dart';",
     '',
     '/// Le ton du fond de carte : un fond sombre ou un satellite est `dark`.',
     'enum MapTone { light, dark }',
@@ -371,8 +377,10 @@ function generateDart({ tones, stroke, mass, heatStroke, dartIds }) {
     '    required this.slopeStops,',
     '    required this.heatStops,',
     '    required Map<TrackSurface, Color> surfaces,',
+    '    required Map<TrackTraffic, Color> traffics,',
     '    required Map<RelativeWind, Color> winds,',
     '  }) : _surfaces = surfaces,',
+    '       _traffics = traffics,',
     '       _winds = winds;',
     '',
   ]
@@ -395,6 +403,7 @@ function generateDart({ tones, stroke, mass, heatStroke, dartIds }) {
     out.push('    ],')
     for (const [set, field, enumName] of [
       ['surface', 'surfaces', 'TrackSurface'],
+      ['traffic', 'traffics', 'TrackTraffic'],
       ['wind', 'winds', 'RelativeWind'],
     ]) {
       out.push(`    ${field}: <${enumName}, Color>{`)
@@ -428,6 +437,7 @@ function generateDart({ tones, stroke, mass, heatStroke, dartIds }) {
   )
   out.push('  final List<(int rides, Color color)> heatStops;')
   out.push('  final Map<TrackSurface, Color> _surfaces;')
+  out.push('  final Map<TrackTraffic, Color> _traffics;')
   out.push('  final Map<RelativeWind, Color> _winds;')
   out.push('')
   out.push('  /// Une valeur inconnue du contrat se lit comme `UNKNOWN`.')
@@ -445,6 +455,14 @@ function generateDart({ tones, stroke, mass, heatStroke, dartIds }) {
     '_surfaces',
     'TrackSurface',
     dartIds.TrackSurface.get(ALIGNED.surface[1])
+  )
+  out.push('')
+  out.push('  /// L’asphalte selon le trafic à attendre ; une valeur inconnue du contrat garde son gris.')
+  lookup(
+    ['traffic(TrackTraffic t)', 't'],
+    '_traffics',
+    'TrackTraffic',
+    dartIds.TrackTraffic.get(ALIGNED.traffic[1])
   )
   out.push('')
   out.push('  /// Une valeur inconnue du contrat se lit comme `CROSS`.')

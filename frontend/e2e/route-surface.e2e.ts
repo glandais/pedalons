@@ -40,10 +40,11 @@ async function clientNavigate(page: Page, path: string) {
   }, path)
 }
 
-/** Asphalte 40 %, gravier 20 %, sentier 30 %, hors réseau 10 % of a track of `length` metres. */
+/** Asphalte 40 % (calme 30, dense 10), gravier 20 %, sentier 30 %, hors réseau 10 % of a track of `length` metres. */
 function spansOf(length: number): SurfaceSpanDto[] {
   return [
-    { from: 0, to: 0.4 * length, surface: 'PAVED' },
+    { from: 0, to: 0.3 * length, surface: 'PAVED', traffic: 'CALM' },
+    { from: 0.3 * length, to: 0.4 * length, surface: 'PAVED', traffic: 'HEAVY' },
     { from: 0.4 * length, to: 0.6 * length, surface: 'GRAVEL' },
     { from: 0.6 * length, to: 0.9 * length, surface: 'PATH' },
     { from: 0.9 * length, to: length, surface: 'OFF_NETWORK' },
@@ -90,7 +91,8 @@ test('a route sheet shows its surface breakdown and colours the profile and the 
   await expect(summary).toBeVisible()
   await expect(main.getByTestId('route-surface-bar')).toBeVisible()
   const legend = main.getByTestId('route-surface-legend')
-  await expect(legend).toContainText('Asphalte 40 %')
+  await expect(legend).toContainText('Asphalte, trafic faible 30 %')
+  await expect(legend).toContainText('Asphalte, trafic dense 10 %')
   await expect(legend).toContainText('Compacté, gravier 20 %')
   await expect(legend).toContainText('Sentier 30 %')
   await expect(legend).toContainText('Hors réseau 10 %')
@@ -179,7 +181,9 @@ test('the GPX tools preview shows the surface breakdown', async ({ page, context
   await expect(main.getByRole('heading', { level: 1, name })).toBeVisible()
 
   await expect(main.getByTestId('route-surface-bar')).toBeVisible()
-  await expect(main.getByTestId('route-surface-legend')).toContainText('Asphalte 40 %')
+  await expect(main.getByTestId('route-surface-legend')).toContainText(
+    'Asphalte, trafic faible 30 %'
+  )
   await expect(main.getByTestId('route-surface-attribution')).toBeVisible()
 })
 

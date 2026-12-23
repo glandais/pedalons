@@ -30,7 +30,8 @@ translucide.
   le profil.
 - **Revêtement** : `map-surface-*`, la famille du badge (§4 du README), dont la nuance suit le ton :
   asphalte gris, dégradé indigo, gravier orange, terre rouge, sentier raisin, hors réseau teal,
-  inconnu gris en tiretés.
+  inconnu gris en tiretés. Quand le trafic à attendre est connu, l'asphalte prend sa couleur : faible
+  cyan, modéré le gris de l'asphalte, soutenu violet, dense rose (`traffic` de `contracts/map-colors.yaml`).
 - **Vent** : `map-wind-head` (orange), `map-wind-cross` (gris), `map-wind-tail` (teal) ; un tronçon
   sans vent connu prend `slope-neutral`, jamais du gris. Toujours une légende en mots
   (« Dos 32 km · Travers 18 km · Face 40 km »).

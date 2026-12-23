@@ -76,7 +76,8 @@ together:
   - name: marqueurs
     members: [start, end, cursor]
   - name: revêtement
-    members: [surface]
+    # Le trafic remplace `surface.PAVED` ; `traffic.MODERATE` est ce même gris, à dessein
+    members: [surface, traffic.CALM, traffic.BUSY, traffic.HEAVY]
     minDeltaE: 12 # l'inconnu, tireté, n'est qu'à 14 de l'asphalte
   - name: vent
     members: [wind, slope.neutral] # un tronçon sans vent connu prend le bleu neutre
@@ -128,6 +129,13 @@ tones:
         PATH: grape.9
         UNKNOWN: gray.7 # tireté : stroke.trackMuted.dash
         OFF_NETWORK: teal.9
+      # L'asphalte selon le trafic à attendre (ledger WEB-403), à la place de `surface.PAVED` quand il
+      # est connu. Jamais une pastille : hors de `aligned` et de brand-colors.yaml.
+      traffic:
+        CALM: cyan.7
+        MODERATE: gray.9 # surface.PAVED
+        BUSY: violet.7
+        HEAVY: pink.6
       # Les familles des badges : le bleu, plus lisible pour le dos, se confondrait avec le bleu neutre
       # d'un tronçon sans vent connu (slope.neutral, groupe « vent » ci-dessus).
       wind:
@@ -182,6 +190,11 @@ tones:
         PATH: grape.3
         UNKNOWN: gray.5
         OFF_NETWORK: teal.4
+      traffic:
+        CALM: cyan.6
+        MODERATE: gray.2 # surface.PAVED
+        BUSY: violet.6
+        HEAVY: pink.5
       wind:
         HEAD: orange.4
         CROSS: gray.4

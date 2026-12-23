@@ -1,6 +1,6 @@
 # Le trafic à attendre sur l'asphalte
 
-Plan du 23 décembre 2026. Quatre niveaux, `secondary` et `primary` séparées : demande de Gaby du même jour. Lots 1 et 2 codés. Ledger `OPS-103` (moteur), `API-337` (backend), `WEB-403` (site), `MOB-305` (app).
+Plan du 23 décembre 2026. Quatre niveaux, `secondary` et `primary` séparées : demande de Gaby du même jour. Lots 1, 2 et 3 codés. Ledger `OPS-103` (moteur), `API-337` (backend), `WEB-403` (site), `MOB-305` (app).
 
 ## Le manque
 
@@ -33,8 +33,27 @@ que le lot 1 corrige.
 
 - La classe brute est stockée, jamais le niveau : changer un seuil ne demande aucun nouvel appel au moteur.
 - Les textes disent « trafic à attendre », et l'aide explique que c'est déduit du type de route. Jamais un nombre de véhicules.
-- **À contrôler avant le lot 3** : comparer les niveaux aux comptages d'un ou deux départements. La correspondance
-  ci-dessus est un choix raisonné, pas encore une mesure.
+
+### Contrôle sur de vrais comptages
+
+Véhicules motorisés par jour, comptages manuels de 2015 à 2025 (hors 2020 et 2021) du
+[ministère britannique des transports](https://roadtraffic.dft.gov.uk), chaque point rattaché à la route OSM la plus proche (moins de
+20 m, classe lue dans [Overture Maps](https://overturemaps.org)), sur cinq zones surtout rurales : Devon, Yorkshire, pays de
+Galles, Lincolnshire, Norfolk et Suffolk.
+
+| Niveau | Points | 1er quart | Médiane | 3e quart |
+|---|---|---|---|---|
+| Faible (`residential`, `unclassified`, `living_street`) | 1 102 | 135 | 332 | 811 |
+| Modéré (`tertiary`) | 569 | 639 | 1 362 | 3 064 |
+| Soutenu (`secondary`) | 252 | 1 521 | 2 829 | 5 455 |
+| Dense, `primary` seule | 468 | 5 405 | 9 335 | 14 616 |
+| Dense, `trunk` seule | 619 | 7 874 | 13 780 | 26 655 |
+
+L'ordre des niveaux tient, et séparer `secondary` de `primary` se justifie : la médiane y triple. Les niveaux se
+recouvrent : une route « faible » sur dix dépasse 1 800 véhicules par jour. D'où « à attendre », jamais un chiffre.
+
+**Limite** : ce sont des routes britanniques. Les comptages français n'ont pas pu être lus (data.gouv.fr refuse la lecture
+automatique de ces fichiers) ; la correspondance reste à vérifier sur un département français.
 
 ## Lot 1 : moteur (osm-route-details 1.21.0, API 1.20) — codé
 
@@ -58,16 +77,17 @@ que le lot 1 corrige.
   revêtement, ni fichier, ni altitude ne changent, et rien ne part aux compteurs GPS. `roadClasses` dans le document dit
   qu'une trace a été demandée.
 
-## Lot 3 : site
+## Lot 3 : site — codé
 
 - Carte, profil, infobulle, panneau « Légende » et répartition : les niveaux présents, à la suite, à la place de « Asphalte ».
-- Couleurs essayées dans `contracts/map-colors.yaml` au vérificateur (`check-map-colors.mjs`), daltonisme compris : aucun
-  conflit entre les classes ; un avertissement de plus, le violet étant proche des pistes cyclables du fond IGN :
+- Couleurs dans `contracts/map-colors.yaml`, sans erreur au vérificateur (`check-map-colors.mjs`), avec trois avertissements de
+  plus : pour une personne daltonienne, le violet reste proche de l'indigo du revêtement dégradé (deux tons), et le gris
+  modéré, celui de l'asphalte, garde son voisin du SCAN 25. Les libellés doublent toujours la couleur.
 
   | | Faible | Modéré | Soutenu | Dense |
   |---|---|---|---|---|
-  | Fonds clairs | `cyan.7` | `gray.9` (l'asphalte actuel) | `violet.6` | `pink.6` |
-  | Fonds sombres | `cyan.6` | `gray.2` (l'asphalte actuel) | `violet.4` | `pink.5` |
+  | Fonds clairs | `cyan.7` | `gray.9` (l'asphalte actuel) | `violet.7` | `pink.6` |
+  | Fonds sombres | `cyan.6` | `gray.2` (l'asphalte actuel) | `violet.6` | `pink.5` |
 
   Réserve : ce rose est aussi celui de la montée ouverte (`climbSelected`), qui est un liseré plus large ; à voir à l'écran.
 - Détail d'une montée, sorties et voyages suivent, puisqu'ils partagent `trackSurface.ts`.

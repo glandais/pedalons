@@ -2,7 +2,7 @@
 // The trace palette of the maps, one per basemap tone (not per theme). Every colour is a resolved
 // hex: MapLibre and the canvas do not read a CSS variable.
 
-import type { RelativeWind, TrackSurface } from '@/api/dto'
+import type { RelativeWind, TrackSurface, TrackTraffic } from '@/api/dto'
 
 export type MapTone = 'light' | 'dark'
 
@@ -12,6 +12,8 @@ export interface MapTonePalette {
   roles: Record<'track' | 'trackMass' | 'trackHover' | 'trackMuted' | 'trackChanged' | 'trackGhost' | 'matchOneWay' | 'start' | 'end' | 'cursor' | 'climb' | 'climbSelected', string>
   multiTrack: readonly string[]
   surface: Record<TrackSurface, string>
+  /** The asphalt by the traffic to expect, in place of `surface.PAVED` where it is known. */
+  traffic: Record<TrackTraffic, string>
   wind: Record<RelativeWind, string>
   slope: { neutral: string; stops: readonly { grade: number; color: string }[] }
   /** The heat map of a team: the colour of a route ridden that many times, the last stop for more. */
@@ -45,6 +47,12 @@ export const MAP_PALETTE = {
       PATH: '#862e9c',
       UNKNOWN: '#495057',
       OFF_NETWORK: '#087f5b',
+    },
+    traffic: {
+      CALM: '#1098ad',
+      MODERATE: '#212529',
+      BUSY: '#7048e8',
+      HEAVY: '#e64980',
     },
     wind: {
       HEAD: '#f76707',
@@ -95,6 +103,12 @@ export const MAP_PALETTE = {
       PATH: '#e599f7',
       UNKNOWN: '#adb5bd',
       OFF_NETWORK: '#38d9a9',
+    },
+    traffic: {
+      CALM: '#15aabf',
+      MODERATE: '#e9ecef',
+      BUSY: '#7950f2',
+      HEAVY: '#f06595',
     },
     wind: {
       HEAD: '#ffa94d',

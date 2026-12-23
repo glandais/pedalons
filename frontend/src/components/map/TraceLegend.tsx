@@ -14,7 +14,12 @@ import {
   presentSurfaceClasses,
 } from '@/lib/plannerSurface'
 import type { TraceLegendContent, WindLegendSubject } from '@/lib/traceLegend'
-import { TRACK_SURFACE_LABEL_KEYS, surfaceShares } from '@/lib/trackSurface'
+import {
+  TRACK_CLASS_LABEL_KEYS,
+  isTraffic,
+  surfaceShares,
+  trackClassColors,
+} from '@/lib/trackSurface'
 import { MapPanel } from './MapPanel'
 import { useMapPanel } from './mapPanelState'
 import { OsmCredit } from './OsmCredit'
@@ -105,12 +110,18 @@ export function TraceLegend({ content }: { content: TraceLegendContent }) {
             : surfaceShares(content.tracks).map(({ surface }) => (
                 <LegendKey
                   key={surface}
-                  color={palette.surface[surface]}
+                  color={trackClassColors(palette)[surface]}
                   dashed={surface === TrackSurface.UNKNOWN}
                 >
-                  {t(TRACK_SURFACE_LABEL_KEYS[surface])}
+                  {t(TRACK_CLASS_LABEL_KEYS[surface])}
                 </LegendKey>
               ))}
+          {'tracks' in content &&
+            surfaceShares(content.tracks).some((s) => isTraffic(s.surface)) && (
+              <Text size="xs" c="dimmed">
+                {t('routes.surface.trafficHint')}
+              </Text>
+            )}
           <OsmCredit />
         </>
       ) : (

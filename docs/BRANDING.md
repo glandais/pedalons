@@ -324,6 +324,11 @@ Ce que la table ne dit pas d'elle-même :
   lisibles **sur les fonds de carte** : dégradé indigo, terre rouge, hors réseau teal (vérifié par
   `scripts/check-map-colors.mjs`, ledger `BRAND-12`). Le badge d'une fiche et le trait de sa carte
   gardent la même famille ; l'échantillon d'une fiche prend le ton du fond rendu.
+- **Le trafic à attendre sur l'asphalte** (`TrackTraffic`, `WEB-403`) remplace la couleur de `PAVED` quand il est connu :
+  `CALM` cyan, `MODERATE` le gris de l'asphalte, `BUSY` violet, `HEAVY` rose, nuance du ton du fond
+  (`traffic` dans `map-colors.yaml`). Jamais un badge, donc absent de `brand-colors.yaml` ; ni vert ni rouge, qui jugeraient.
+  Toujours en mots (« Asphalte, trafic faible / modéré / soutenu / dense »), avec la mention « Trafic à attendre d'après le
+  type de route, sans comptage. »
 - **Le verdict du vent d'un parcours** (`RouteWindVerdict`, panneau de choix de la feuille de sortie) :
   `suited` teal, `cross` gray, `unsuited` orange, en doux, les familles du vent relatif. Ce n'est pas
   une énumération de l'API (`local: true` dans `brand-colors.yaml` : le générateur écrit le type

@@ -7,6 +7,7 @@ import 'package:flutter/painting.dart';
 
 import '../../api/generated/models/relative_wind.dart';
 import '../../api/generated/models/track_surface.dart';
+import '../../api/generated/models/track_traffic.dart';
 
 /// Le ton du fond de carte : un fond sombre ou un satellite est `dark`.
 enum MapTone { light, dark }
@@ -34,8 +35,10 @@ class MapPalette {
     required this.slopeStops,
     required this.heatStops,
     required Map<TrackSurface, Color> surfaces,
+    required Map<TrackTraffic, Color> traffics,
     required Map<RelativeWind, Color> winds,
   }) : _surfaces = surfaces,
+       _traffics = traffics,
        _winds = winds;
 
   static const MapPalette light = MapPalette._(
@@ -86,6 +89,12 @@ class MapPalette {
       TrackSurface.path: Color(0xFF862E9C),
       TrackSurface.unknown: Color(0xFF495057),
       TrackSurface.offNetwork: Color(0xFF087F5B),
+    },
+    traffics: <TrackTraffic, Color>{
+      TrackTraffic.calm: Color(0xFF1098AD),
+      TrackTraffic.moderate: Color(0xFF212529),
+      TrackTraffic.busy: Color(0xFF7048E8),
+      TrackTraffic.heavy: Color(0xFFE64980),
     },
     winds: <RelativeWind, Color>{
       RelativeWind.head: Color(0xFFF76707),
@@ -143,6 +152,12 @@ class MapPalette {
       TrackSurface.unknown: Color(0xFFADB5BD),
       TrackSurface.offNetwork: Color(0xFF38D9A9),
     },
+    traffics: <TrackTraffic, Color>{
+      TrackTraffic.calm: Color(0xFF15AABF),
+      TrackTraffic.moderate: Color(0xFFE9ECEF),
+      TrackTraffic.busy: Color(0xFF7950F2),
+      TrackTraffic.heavy: Color(0xFFF06595),
+    },
     winds: <RelativeWind, Color>{
       RelativeWind.head: Color(0xFFFFA94D),
       RelativeWind.cross: Color(0xFFCED4DA),
@@ -178,11 +193,16 @@ class MapPalette {
   /// La chaleur : la couleur d’un parcours roulé tant de fois, le dernier palier au-delà.
   final List<(int rides, Color color)> heatStops;
   final Map<TrackSurface, Color> _surfaces;
+  final Map<TrackTraffic, Color> _traffics;
   final Map<RelativeWind, Color> _winds;
 
   /// Une valeur inconnue du contrat se lit comme `UNKNOWN`.
   Color surface(TrackSurface s) =>
       _surfaces[s] ?? _surfaces[TrackSurface.unknown]!;
+
+  /// L’asphalte selon le trafic à attendre ; une valeur inconnue du contrat garde son gris.
+  Color traffic(TrackTraffic t) =>
+      _traffics[t] ?? _traffics[TrackTraffic.moderate]!;
 
   /// Une valeur inconnue du contrat se lit comme `CROSS`.
   Color wind(RelativeWind w) => _winds[w] ?? _winds[RelativeWind.cross]!;
