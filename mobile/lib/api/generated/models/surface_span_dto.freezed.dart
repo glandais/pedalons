@@ -18,7 +18,8 @@ mixin _$SurfaceSpanDto {
 
 /// Start, metres along the track
  double get from;/// End, metres along the track
- double get to; TrackSurface get surface;
+ double get to; TrackSurface get surface;/// The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown
+ String? get traffic;
 /// Create a copy of SurfaceSpanDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +33,20 @@ $SurfaceSpanDtoCopyWith<SurfaceSpanDto> get copyWith => _$SurfaceSpanDtoCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SurfaceSpanDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SurfaceSpanDto&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.to, _this.to) || other.to == _this.to)&&(identical(other.surface, _this.surface) || other.surface == _this.surface));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SurfaceSpanDto&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.to, _this.to) || other.to == _this.to)&&(identical(other.surface, _this.surface) || other.surface == _this.surface)&&(identical(other.traffic, _this.traffic) || other.traffic == _this.traffic));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SurfaceSpanDto;
-  return Object.hash(runtimeType,_this.from,_this.to,_this.surface);
+  return Object.hash(runtimeType,_this.from,_this.to,_this.surface,_this.traffic);
 }
 
 @override
 String toString() {
   final _this = this as SurfaceSpanDto;
-  return 'SurfaceSpanDto(from: ${_this.from}, to: ${_this.to}, surface: ${_this.surface})';
+  return 'SurfaceSpanDto(from: ${_this.from}, to: ${_this.to}, surface: ${_this.surface}, traffic: ${_this.traffic})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $SurfaceSpanDtoCopyWith<$Res>  {
   factory $SurfaceSpanDtoCopyWith(SurfaceSpanDto value, $Res Function(SurfaceSpanDto) _then) = _$SurfaceSpanDtoCopyWithImpl;
 @useResult
 $Res call({
- double from, double to, TrackSurface surface
+ double from, double to, TrackSurface surface, String? traffic
 });
 
 
@@ -73,12 +74,13 @@ class _$SurfaceSpanDtoCopyWithImpl<$Res>
 
 /// Create a copy of SurfaceSpanDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? from = null,Object? to = null,Object? surface = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? from = null,Object? to = null,Object? surface = null,Object? traffic = freezed,}) {
   return _then(SurfaceSpanDto(
 from: null == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
 as double,to: null == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
 as double,surface: null == surface ? _self.surface : surface // ignore: cast_nullable_to_non_nullable
-as TrackSurface,
+as TrackSurface,traffic: freezed == traffic ? _self.traffic : traffic // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double from,  double to,  TrackSurface surface)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double from,  double to,  TrackSurface surface,  String? traffic)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SurfaceSpanDto() when $default != null:
-return $default(_that.from,_that.to,_that.surface);case _:
+return $default(_that.from,_that.to,_that.surface,_that.traffic);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.from,_that.to,_that.surface);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double from,  double to,  TrackSurface surface)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double from,  double to,  TrackSurface surface,  String? traffic)  $default,) {final _that = this;
 switch (_that) {
 case _SurfaceSpanDto():
-return $default(_that.from,_that.to,_that.surface);case _:
+return $default(_that.from,_that.to,_that.surface,_that.traffic);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.from,_that.to,_that.surface);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double from,  double to,  TrackSurface surface)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double from,  double to,  TrackSurface surface,  String? traffic)?  $default,) {final _that = this;
 switch (_that) {
 case _SurfaceSpanDto() when $default != null:
-return $default(_that.from,_that.to,_that.surface);case _:
+return $default(_that.from,_that.to,_that.surface,_that.traffic);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.from,_that.to,_that.surface);case _:
 @JsonSerializable()
 
 class _SurfaceSpanDto implements SurfaceSpanDto {
-  const _SurfaceSpanDto({required this.from, required this.to, required this.surface});
+  const _SurfaceSpanDto({required this.from, required this.to, required this.surface, this.traffic});
   factory _SurfaceSpanDto.fromJson(Map<String, dynamic> json) => _$SurfaceSpanDtoFromJson(json);
 
 /// Start, metres along the track
@@ -227,6 +229,8 @@ class _SurfaceSpanDto implements SurfaceSpanDto {
 /// End, metres along the track
 @override final  double to;
 @override final  TrackSurface surface;
+/// The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown
+@override final  String? traffic;
 
 /// Create a copy of SurfaceSpanDto
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SurfaceSpanDto&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.surface, surface) || other.surface == surface));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SurfaceSpanDto&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.surface, surface) || other.surface == surface)&&(identical(other.traffic, traffic) || other.traffic == traffic));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,from,to,surface);
+    return Object.hash(runtimeType,from,to,surface,traffic);
 }
 
 @override
 String toString() {
-    return 'SurfaceSpanDto(from: $from, to: $to, surface: $surface)';
+    return 'SurfaceSpanDto(from: $from, to: $to, surface: $surface, traffic: $traffic)';
 }
 
 
@@ -263,7 +267,7 @@ abstract mixin class _$SurfaceSpanDtoCopyWith<$Res> implements $SurfaceSpanDtoCo
   factory _$SurfaceSpanDtoCopyWith(_SurfaceSpanDto value, $Res Function(_SurfaceSpanDto) _then) = __$SurfaceSpanDtoCopyWithImpl;
 @override @useResult
 $Res call({
- double from, double to, TrackSurface surface
+ double from, double to, TrackSurface surface, String? traffic
 });
 
 
@@ -280,12 +284,13 @@ class __$SurfaceSpanDtoCopyWithImpl<$Res>
 
 /// Create a copy of SurfaceSpanDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? from = null,Object? to = null,Object? surface = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? from = null,Object? to = null,Object? surface = null,Object? traffic = freezed,}) {
   return _then(_SurfaceSpanDto(
 from: null == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
 as double,to: null == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
 as double,surface: null == surface ? _self.surface : surface // ignore: cast_nullable_to_non_nullable
-as TrackSurface,
+as TrackSurface,traffic: freezed == traffic ? _self.traffic : traffic // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

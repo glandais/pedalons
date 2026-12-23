@@ -1,6 +1,6 @@
 # Le trafic à attendre sur l'asphalte
 
-Plan du 23 décembre 2026, **à valider**. Ledger `OPS-103` (moteur), `API-337` (backend), `WEB-403` (site), `MOB-305` (app).
+Plan du 23 décembre 2026. Quatre niveaux, `secondary` et `primary` séparées : demande de Gaby du même jour. Lots 1 et 2 codés. Ledger `OPS-103` (moteur), `API-337` (backend), `WEB-403` (site), `MOB-305` (app).
 
 ## Le manque
 
@@ -27,7 +27,8 @@ que le lot 1 corrige.
 |---|---|---|
 | `CALM` | Asphalte, trafic faible | `unclassified`, `residential`, `living_street`, `service`, `road`, et toute voie asphaltée qui n'est pas une route (cyclable, voie verte, chemin) |
 | `MODERATE` | Asphalte, trafic modéré | `tertiary` |
-| `BUSY` | Asphalte, trafic soutenu | `secondary`, `primary`, `trunk`, `motorway`, `busway` |
+| `BUSY` | Asphalte, trafic soutenu | `secondary` |
+| `HEAVY` | Asphalte, trafic dense | `primary`, `trunk`, `motorway`, `busway` |
 | absent | Asphalte | classe inconnue : parcours pas encore rattrapé |
 
 - La classe brute est stockée, jamais le niveau : changer un seuil ne demande aucun nouvel appel au moteur.
@@ -42,7 +43,7 @@ que le lot 1 corrige.
   changent pas. Une portion de moins de 20 m prend la classe de sa voisine.
 - Déploiement sur la pile partagée, donc staging et production ensemble. **Point d'arrêt : accord avant.**
 
-## Lot 2 : backend
+## Lot 2 : backend (contrat 22.8.0) — codé
 
 - `WayRange` gagne un neuvième élément, `roadClass`. Le document reste en version 2 : une version antérieure du backend ignore
   ce qui suit les éléments qu'elle connaît, donc déploiement progressif et retour arrière restent sûrs.
@@ -51,19 +52,22 @@ que le lot 1 corrige.
   d'asphalte à la suite.
 - Un parcours déjà enregistré connaît `minor_road` : il montre tout de suite `CALM` ; une `major_road` reste sans niveau jusqu'au
   rattrapage.
-- Rattrapage : un appel `fast` par trace sur ses points stockés, à la manière de `NamedFeaturesBackfill` (éteint par défaut,
-  cadence horaire, verrou). Il ne réécrit ni fichier ni altitude et n'envoie rien aux compteurs GPS.
+- Une portion de moins de 20 m prend le niveau de sa voisine : traverser une départementale ne fait pas une portion.
+- Rattrapage (`RoadClassesBackfill`) : un appel `fast` par trace sur ses points stockés, à la manière de
+  `NamedFeaturesBackfill` (éteint par défaut, cadence horaire, verrou). Il n'ajoute que la classe aux voies déjà stockées : ni
+  revêtement, ni fichier, ni altitude ne changent, et rien ne part aux compteurs GPS. `roadClasses` dans le document dit
+  qu'une trace a été demandée.
 
 ## Lot 3 : site
 
 - Carte, profil, infobulle, panneau « Légende » et répartition : les niveaux présents, à la suite, à la place de « Asphalte ».
-- Couleurs essayées dans `contracts/map-colors.yaml`, sans erreur ni avertissement de plus au vérificateur
-  (`check-map-colors.mjs`), daltonisme compris :
+- Couleurs essayées dans `contracts/map-colors.yaml` au vérificateur (`check-map-colors.mjs`), daltonisme compris : aucun
+  conflit entre les classes ; un avertissement de plus, le violet étant proche des pistes cyclables du fond IGN :
 
-  | | Faible | Modéré | Soutenu |
-  |---|---|---|---|
-  | Fonds clairs | `cyan.7` | `gray.9` (l'asphalte actuel) | `pink.6` |
-  | Fonds sombres | `cyan.6` | `gray.2` (l'asphalte actuel) | `pink.5` |
+  | | Faible | Modéré | Soutenu | Dense |
+  |---|---|---|---|---|
+  | Fonds clairs | `cyan.7` | `gray.9` (l'asphalte actuel) | `violet.6` | `pink.6` |
+  | Fonds sombres | `cyan.6` | `gray.2` (l'asphalte actuel) | `violet.4` | `pink.5` |
 
   Réserve : ce rose est aussi celui de la montée ouverte (`climbSelected`), qui est un liseré plus large ; à voir à l'écran.
 - Détail d'une montée, sorties et voyages suivent, puisqu'ils partagent `trackSurface.ts`.

@@ -188,9 +188,15 @@ export const CreatePreviewResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()
@@ -698,9 +704,15 @@ export const CreatePreviewFromPointsResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()
@@ -924,9 +936,15 @@ export const MergePreviewsResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()
@@ -1448,9 +1466,15 @@ export const UpdatePreviewResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()
@@ -1672,9 +1696,15 @@ export const GetPreviewResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()
@@ -1922,9 +1952,15 @@ export const CopyGpxPreviewResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()

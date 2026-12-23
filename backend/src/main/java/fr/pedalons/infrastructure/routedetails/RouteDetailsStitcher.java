@@ -164,7 +164,8 @@ public final class RouteDetailsStitcher {
                   s.surface(),
                   s.wayKind(),
                   s.matched(),
-                  s.unmatchedReason());
+                  s.unmatchedReason(),
+                  s.roadClass());
           appendSegment(segments, moved);
         }
       }
@@ -382,7 +383,8 @@ public final class RouteDetailsStitcher {
                 s.surface(),
                 s.wayKind(),
                 s.matched(),
-                s.unmatchedReason()));
+                s.unmatchedReason(),
+                s.roadClass()));
       }
     }
     List<Edge> edges = null;
@@ -457,7 +459,8 @@ public final class RouteDetailsStitcher {
           && Objects.equals(prev.surface(), s.surface())
           && Objects.equals(prev.wayKind(), s.wayKind())
           && prev.matched() == s.matched()
-          && Objects.equals(prev.unmatchedReason(), s.unmatchedReason())) {
+          && Objects.equals(prev.unmatchedReason(), s.unmatchedReason())
+          && Objects.equals(prev.roadClass(), s.roadClass())) {
         out.set(
             out.size() - 1,
             new Segment(
@@ -470,7 +473,8 @@ public final class RouteDetailsStitcher {
                 prev.surface(),
                 prev.wayKind(),
                 prev.matched(),
-                prev.unmatchedReason()));
+                prev.unmatchedReason(),
+                prev.roadClass()));
         return;
       }
     }

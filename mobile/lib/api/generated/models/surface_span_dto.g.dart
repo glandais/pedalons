@@ -11,6 +11,7 @@ _SurfaceSpanDto _$SurfaceSpanDtoFromJson(Map<String, dynamic> json) =>
       from: (json['from'] as num).toDouble(),
       to: (json['to'] as num).toDouble(),
       surface: TrackSurface.fromJson(json['surface'] as String),
+      traffic: json['traffic'] as String?,
     );
 
 Map<String, dynamic> _$SurfaceSpanDtoToJson(_SurfaceSpanDto instance) =>
@@ -18,4 +19,5 @@ Map<String, dynamic> _$SurfaceSpanDtoToJson(_SurfaceSpanDto instance) =>
       'from': instance.from,
       'to': instance.to,
       'surface': instance.surface.toJson(),
+      'traffic': instance.traffic,
     };

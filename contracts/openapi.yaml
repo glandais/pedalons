@@ -9526,7 +9526,8 @@ components:
     SurfaceSpanDto:
       type: object
       description: "A stretch of a track with one surface class, in metres along the\
-        \ track (the M of its line)"
+        \ track (the M of its line). Two neighbours may share their class and differ\
+        \ by their traffic"
       required:
       - from
       - to
@@ -9542,6 +9543,12 @@ components:
           description: "End, metres along the track"
         surface:
           $ref: "#/components/schemas/TrackSurface"
+        traffic:
+          description: "The motor traffic to expect, on a PAVED stretch only: deduced\
+            \ from the OpenStreetMap class of the road, never a count. Absent when\
+            \ unknown"
+          type: string
+          $ref: "#/components/schemas/TrackTraffic"
     SurfaceType:
       type: string
       enum:
@@ -11046,6 +11053,13 @@ components:
       - PENDING
       - READY
       - UNAVAILABLE
+    TrackTraffic:
+      type: string
+      enum:
+      - CALM
+      - MODERATE
+      - BUSY
+      - HEAVY
     TripDto:
       description: Trip data
       type: object
@@ -28799,7 +28813,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.7.0
+  version: 22.8.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

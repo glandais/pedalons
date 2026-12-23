@@ -361,6 +361,39 @@ public class GpxPipeline {
     return NamedFeaturesDocuments.nearClimbs(document, climbs, points);
   }
 
+  /**
+   * The typology along {@code points}, for the backfill of the road classes (docs/LEDGER_*.md
+   * API-337): one {@code fast} call on the <b>stored</b> points, no file read or rewritten, no
+   * elevation kept. The anchors of the answer are the stored points, so its distances are read on
+   * the track as it is stored.
+   *
+   * @return null when the answer carries no segments
+   * @throws RouteDetailsException when the call failed: the backfill decides what to do of it
+   */
+  public @Nullable RouteSurfaceAnswer typologyOf(List<GpxTrack.TrackPoint> points) {
+    double[] lat = new double[points.size()];
+    double[] lon = new double[points.size()];
+    for (int i = 0; i < lat.length; i++) {
+      lat[i] = points.get(i).lat();
+      lon[i] = points.get(i).lng();
+    }
+    RouteDetailsResponse response =
+        routeDetails.details(lat, lon, RouteDetailsOptions.roadClassesOnly());
+    List<RouteDetailsResponse.OutputPoint> kept =
+        response.points().stream().filter(p -> !p.isInserted()).toList();
+    if (response.segments() == null || kept.isEmpty()) {
+      return null;
+    }
+    double start = points.getFirst().dist();
+    double[] answerM = new double[kept.size()];
+    double[] storedM = new double[kept.size()];
+    for (int k = 0; k < answerM.length; k++) {
+      answerM[k] = kept.get(k).dM();
+      storedM[k] = points.get(kept.get(k).index()).dist() - start;
+    }
+    return new RouteSurfaceAnswer(response.segments(), answerM, storedM, null, true);
+  }
+
   private static double length(List<GpxTrack.TrackPoint> points) {
     return points.getLast().dist() - points.getFirst().dist();
   }
@@ -619,6 +652,11 @@ public class GpxPipeline {
   /** Whether a call asks for named features and the service serves them (api 1.18, table loaded). */
   public boolean namedFeaturesAvailable() {
     return namedFeaturesEnabled && routeDetails.namedFeaturesEnabled();
+  }
+
+  /** Whether the service gives the classes of the roads (api 1.20). */
+  public boolean roadClassesAvailable() {
+    return routeDetails.supportsRoadClass();
   }
 
   /** Whether an {@code HD} call asks for edges and the service announces them (api 1.7). */

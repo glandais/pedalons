@@ -131,7 +131,9 @@ public record RouteDetailsResponse(
   /**
    * A homogeneous stretch; the segments cover the whole route. {@code matched} false: off the
    * bicycle network (or on a way closed to bicycles, api 1.1). {@code structureSource} only on a
-   * bridge or a tunnel.
+   * bridge or a tunnel. {@code roadClass} (api 1.20) is the OpenStreetMap class of a road ({@code
+   * primary}, {@code tertiary}…), only where {@code wayKind} is {@code major_road} or {@code
+   * minor_road}; an open list.
    */
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record Segment(
@@ -144,7 +146,34 @@ public record RouteDetailsResponse(
       @Nullable Surface surface,
       @Nullable @JsonProperty("way_kind") String wayKind,
       boolean matched,
-      @Nullable @JsonProperty("unmatched_reason") String unmatchedReason) {
+      @Nullable @JsonProperty("unmatched_reason") String unmatchedReason,
+      @Nullable @JsonProperty("road_class") String roadClass) {
+
+    /** Without a road class: the shape this record had before api 1.20. */
+    public Segment(
+        double fromM,
+        double toM,
+        int fromIndex,
+        int toIndex,
+        @Nullable String structure,
+        @Nullable String structureSource,
+        @Nullable Surface surface,
+        @Nullable String wayKind,
+        boolean matched,
+        @Nullable String unmatchedReason) {
+      this(
+          fromM,
+          toM,
+          fromIndex,
+          toIndex,
+          structure,
+          structureSource,
+          surface,
+          wayKind,
+          matched,
+          unmatchedReason,
+          null);
+    }
 
     /** Without a reason: the shape this record had before api 1.7. */
     public Segment(
@@ -167,6 +196,7 @@ public record RouteDetailsResponse(
           surface,
           wayKind,
           matched,
+          null,
           null);
     }
   }

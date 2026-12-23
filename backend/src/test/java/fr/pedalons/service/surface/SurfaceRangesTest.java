@@ -4,8 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.pedalons.domain.route.TrackSurfaceDocument;
 import fr.pedalons.domain.route.TrackSurfaceDocument.SurfaceRange;
+import fr.pedalons.domain.route.TrackSurfaceDocument.WayRange;
 import fr.pedalons.dto.routes.response.SurfaceSpanDto;
 import fr.pedalons.enums.TrackSurface;
+import fr.pedalons.enums.TrackTraffic;
+import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.service.surface.SurfaceRanges.Range;
 import java.time.Instant;
 import java.util.List;
@@ -137,6 +140,90 @@ class SurfaceRangesTest {
             new SurfaceSpanDto(500, 800, TrackSurface.GRAVEL),
             new SurfaceSpanDto(800, 1000, TrackSurface.OFF_NETWORK)),
         spans);
+  }
+
+  private static TrackSurfaceDocument document(List<SurfaceRange> surfaces, List<WayRange> ways) {
+    return new TrackSurfaceDocument(
+        2, "ok", null, null, Instant.EPOCH, "bicycle", 1000, surfaces, ways);
+  }
+
+  private static WayRange way(double from, double to, String kind, String roadClass) {
+    return new WayRange(from, to, kind, null, null, true, "paved", "asphalt", roadClass);
+  }
+
+  @Test
+  void asphaltIsCutByTheTrafficToExpect_primaryApartFromSecondary() {
+    TrackSurfaceDocument doc =
+        document(
+            List.of(new SurfaceRange(0, 900, "paved"), new SurfaceRange(900, 1000, "gravel")),
+            List.of(
+                way(0, 200, "minor_road", "residential"),
+                way(200, 300, "cycleway", null),
+                way(300, 500, "major_road", "tertiary"),
+                way(500, 700, "major_road", "secondary"),
+                way(700, 1000, "major_road", "primary")));
+
+    assertEquals(
+        List.of(
+            new SurfaceSpanDto(0, 300, TrackSurface.PAVED, TrackTraffic.CALM),
+            new SurfaceSpanDto(300, 500, TrackSurface.PAVED, TrackTraffic.MODERATE),
+            new SurfaceSpanDto(500, 700, TrackSurface.PAVED, TrackTraffic.BUSY),
+            new SurfaceSpanDto(700, 900, TrackSurface.PAVED, TrackTraffic.HEAVY),
+            new SurfaceSpanDto(900, 1000, TrackSurface.GRAVEL)),
+        SurfaceSpans.toDto(doc, 1000));
+    // The levels follow the length the track has now
+    assertEquals(600, SurfaceSpans.toDto(doc, 2000).getFirst().to());
+  }
+
+  @Test
+  void aMainRoadNotCaughtUp_hasNoTraffic_andACrossingIsNotAPieceOfItsOwn() {
+    TrackSurfaceDocument doc =
+        document(
+            List.of(new SurfaceRange(0, 1000, "paved")),
+            List.of(
+                way(0, 400, "minor_road", null),
+                way(400, 410, "major_road", "primary"),
+                way(410, 600, "minor_road", null),
+                way(600, 1000, "major_road", null)));
+
+    assertEquals(
+        List.of(
+            new SurfaceSpanDto(0, 600, TrackSurface.PAVED, TrackTraffic.CALM),
+            new SurfaceSpanDto(600, 1000, TrackSurface.PAVED)),
+        SurfaceSpans.toDto(doc, 1000));
+  }
+
+  @Test
+  void theBackfill_addsTheClasses_andLeavesTheRestAsItWas() {
+    WayRange cycleway = way(0, 300, "cycleway", null);
+    WayRange offNetwork = new WayRange(800, 1000, "off_network", null);
+    List<SurfaceRange> surfaces =
+        List.of(new SurfaceRange(0, 800, "paved"), new SurfaceRange(800, 1000, "off_network"));
+    TrackSurfaceDocument doc =
+        document(surfaces, List.of(cycleway, way(300, 800, "major_road", null), offNetwork));
+    // The service measures 1010 m where the track stores 1000: its distances are read on the
+    // anchors
+    RouteSurfaceAnswer answer =
+        new RouteSurfaceAnswer(
+            List.of(
+                FakeRouteDetailsClient.road(0, 505, "major_road", "tertiary"),
+                FakeRouteDetailsClient.road(505, 1010, "major_road", "primary")),
+            new double[] {0, 1010},
+            new double[] {0, 1000},
+            null,
+            true);
+
+    TrackSurfaceDocument filled = RoadClasses.fill(doc, answer);
+
+    assertEquals(surfaces, filled.surfaces());
+    assertEquals("ok", filled.roadClasses());
+    assertEquals(
+        List.of(
+            cycleway,
+            way(300, 500, "major_road", "tertiary"),
+            way(500, 800, "major_road", "primary"),
+            offNetwork),
+        filled.ways());
   }
 
   @Test

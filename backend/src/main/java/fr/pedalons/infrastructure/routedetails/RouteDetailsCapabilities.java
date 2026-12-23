@@ -132,7 +132,14 @@ public record RouteDetailsCapabilities(
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record Enums(
       @Nullable List<String> profiles,
-      @Nullable @JsonProperty("surface_detail") List<String> surfaceDetail) {}
+      @Nullable @JsonProperty("surface_detail") List<String> surfaceDetail,
+      @Nullable @JsonProperty("road_class") List<String> roadClass) {
+
+    /** Without {@code road_class}: the shape this record had before api 1.20. */
+    public Enums(@Nullable List<String> profiles, @Nullable List<String> surfaceDetail) {
+      this(profiles, surfaceDetail, null);
+    }
+  }
 
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record Data(
@@ -260,6 +267,14 @@ public record RouteDetailsCapabilities(
   /** {@code segments[].surface.detail} is served (api 1.6). */
   public boolean supportsSurfaceDetail() {
     return data != null && data.surfaceDetail();
+  }
+
+  /** {@code segments[].road_class} is served (api 1.20, announced by {@code enums.road_class}). */
+  public boolean supportsRoadClass() {
+    return apiAtLeast(1, 20)
+        && enums != null
+        && enums.roadClass() != null
+        && !enums.roadClass().isEmpty();
   }
 
   /** {@code options.edges} is understood (api 1.7, announced by {@code data.edges}). */

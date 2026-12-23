@@ -33,6 +33,32 @@ final class SurfaceRanges {
   }
 
   /**
+   * The cover of the stretch {@code [from, to]} alone, by the rules of {@link #normalize}: its two
+   * ends are kept as they are, and a short piece goes to a neighbour inside the stretch.
+   */
+  static <V> List<Range<V>> within(
+      List<Range<V>> ranges, double from, double to, @Nullable V unknown) {
+    List<Range<V>> moved = new ArrayList<>();
+    for (Range<V> r : ranges) {
+      if (r.to() > from && r.from() < to) {
+        moved.add(new Range<>(r.from() - from, r.to() - from, r.value()));
+      }
+    }
+    List<Range<V>> cover = normalize(moved, to - from, unknown);
+    if (cover.isEmpty()) {
+      return List.of(new Range<>(from, to, unknown));
+    }
+    List<Range<V>> out = new ArrayList<>(cover.size());
+    double start = from;
+    for (int i = 0; i < cover.size(); i++) {
+      double end = i == cover.size() - 1 ? to : decimetre(from + cover.get(i).to());
+      out.add(new Range<>(start, end, cover.get(i).value()));
+      start = end;
+    }
+    return out;
+  }
+
+  /**
    * The ranges with {@code value} on each of the {@code runs} ({@code [from, to]}): the ranges
    * that overflow a run are cut.
    */
