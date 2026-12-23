@@ -8,6 +8,7 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/lists/list_toolbar.dart';
 import 'package:pedalons/core/pdl/elevation/elevation_samples.dart';
 import 'package:pedalons/core/pdl/elevation/pdl_elevation_profile.dart';
+import 'package:pedalons/core/pdl/pdl_color_ramp.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/profile/presentation/widgets/confirm_sheet.dart';
 import 'package:pedalons/features/routes/domain/route_filters.dart';
@@ -22,7 +23,8 @@ import '../../support/localization.dart';
 /// aux largeurs et tailles de texte courantes : l'invite de recherche à côté de
 /// « Créer » (ledger `MOB-200`), les confirmations et la visibilité des
 /// éditeurs (ledger `MOB-212`), les états du profil d'altitude (ledger
-/// `MOB-292`) et les graduations de son axe (ledger `MOB-300`).
+/// `MOB-292`), les graduations de son axe (ledger `MOB-300`) et les repères de
+/// la rampe de chaleur (ledger `API-216`).
 void main() {
   setUpAll(() async {
     await loadTestTranslations();
@@ -190,6 +192,55 @@ void main() {
     );
     expectWhole(tester, find.text('Rechercher un parcours…'));
     expect(find.text('Rechercher'), findsNothing);
+  });
+
+  group('les repères de la rampe de chaleur (API-216)', () {
+    for (final (double width, double scale, List<String> shown)
+        in <(double, double, List<String>)>[
+          (300, 1, <String>['1', '2', '5', '10', '20+']),
+          (300, 1.6, <String>['1', '2', '5', '10', '20+']),
+          (300, 3.1, <String>['1', '5', '20+']),
+          (120, 3.1, <String>['1', '20+']),
+        ]) {
+      testWidgets('à $width px, texte × $scale', (WidgetTester tester) async {
+        const List<String> labels = <String>['1', '2', '5', '10', '20+'];
+        await pump(
+          tester,
+          Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: width,
+              child: PdlColorRamp(
+                colors: const <Color>[Colors.orange, Colors.purple],
+                casing: Colors.white,
+                thinTicks: true,
+                ticks: <PdlRampTick>[
+                  for (final (int i, String label) in labels.indexed)
+                    (at: i / 4, label: label),
+                ],
+              ),
+            ),
+          ),
+          width: 320,
+          scale: scale,
+        );
+        final Finder ticks = find.descendant(
+          of: find.byType(PdlColorRamp),
+          matching: find.byType(Text),
+        );
+        expect(<String?>[
+          for (final Element e in ticks.evaluate()) (e.widget as Text).data,
+        ], shown);
+        for (int i = 1; i < shown.length; i++) {
+          expect(
+            tester.getRect(ticks.at(i)).left -
+                tester.getRect(ticks.at(i - 1)).right,
+            greaterThanOrEqualTo(4),
+            reason: '${shown[i - 1]} et ${shown[i]}',
+          );
+        }
+      });
+    }
   });
 
   group('les graduations du profil d\'altitude (MOB-300)', () {

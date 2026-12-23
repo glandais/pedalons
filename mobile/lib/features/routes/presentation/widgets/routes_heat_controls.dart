@@ -88,6 +88,7 @@ class RoutesHeatLegend extends StatelessWidget {
           PdlColorRamp(
             colors: <Color>[for (final (_, Color color) in stops) color],
             casing: palette.casing,
+            thinTicks: true,
             ticks: <PdlRampTick>[
               for (final (int i, (int rides, _)) in stops.indexed)
                 (

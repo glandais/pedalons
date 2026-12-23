@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/pdl_colors.dart';
 import '../theme/pdl_tokens.dart';
 import '../theme/pdl_typography.dart';
+import 'pdl_text_width.dart';
 
 /// Un repère d'une [PdlColorRamp] : sa place, de 0 à 1, et son mot.
 typedef PdlRampTick = ({double at, String label});
@@ -20,6 +21,7 @@ class PdlColorRamp extends StatelessWidget {
     required this.ticks,
     required this.casing,
     this.position,
+    this.thinTicks = false,
   });
 
   /// De gauche à droite, deux au moins.
@@ -30,10 +32,15 @@ class PdlColorRamp extends StatelessWidget {
   final Color casing;
   final double? position;
 
+  /// Pour une échelle de nombres, que ses voisins laissent deviner : retire des
+  /// repères quand ils se toucheraient. Faux pour des mots, tous nécessaires.
+  final bool thinTicks;
+
   static const Key barKey = ValueKey<String>('pdlColorRampBar');
   static const Key cursorKey = ValueKey<String>('pdlColorRampCursor');
 
   static const double _bar = 10;
+  static const double _minGap = 4;
   static const double _cursorWidth = 4;
   static const double _cursorHeight = 16;
 
@@ -90,19 +97,60 @@ class PdlColorRamp extends StatelessWidget {
             ),
           ),
         ),
-        Stack(
-          children: <Widget>[
-            for (final PdlRampTick tick in ticks)
-              _at(
-                tick.at,
-                // Les bouts restent dans la largeur de la rampe.
-                centered: tick.at > 0 && tick.at < 1,
-                child: Text(tick.label, style: style, maxLines: 1),
-              ),
-          ],
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) => Stack(
+            children: <Widget>[
+              for (final PdlRampTick tick in _fitting(
+                context,
+                style,
+                box.maxWidth,
+              ))
+                _at(
+                  tick.at,
+                  // Les bouts restent dans la largeur de la rampe.
+                  centered: tick.at > 0 && tick.at < 1,
+                  child: Text(tick.label, style: style, maxLines: 1),
+                ),
+            ],
+          ),
         ),
       ],
     );
+  }
+
+  /// Le plus de repères possible, à intervalles réguliers et bouts compris,
+  /// sans que deux voisins se touchent : en texte agrandi, « 10 » passait sous
+  /// « 20+ » (docs/LEDGER_*.md API-216).
+  List<PdlRampTick> _fitting(
+    BuildContext context,
+    TextStyle style,
+    double width,
+  ) {
+    final int last = ticks.length - 1;
+    if (!thinTicks || last < 1) return ticks;
+    final List<(double, double)> spans = <(double, double)>[
+      for (final PdlRampTick tick in ticks)
+        _span(tick.at, pdlTextWidth(context, tick.label, style), width),
+    ];
+    for (int step = 1; step < last; step++) {
+      if (last % step != 0) continue;
+      bool whole = true;
+      for (int i = step; i <= last; i += step) {
+        whole = whole && spans[i].$1 - spans[i - step].$2 >= _minGap;
+      }
+      if (whole) {
+        return <PdlRampTick>[for (int i = 0; i <= last; i += step) ticks[i]];
+      }
+    }
+    return <PdlRampTick>[ticks.first, ticks.last];
+  }
+
+  /// Où [_at] pose un repère large de [label] : son début et sa fin.
+  static (double, double) _span(double at, double label, double width) {
+    final double start = at > 0 && at < 1
+        ? at * width - label / 2
+        : at * (width - label);
+    return (start, start + label);
   }
 
   /// [child] à la fraction [at] de la largeur : centré sur elle, ou calé dans
