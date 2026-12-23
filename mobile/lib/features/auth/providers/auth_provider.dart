@@ -14,6 +14,7 @@ import '../data/auth_repository.dart';
 import '../data/passkey_management_repository.dart';
 import '../data/secure_storage.dart';
 import '../domain/auth_state.dart';
+import '../domain/refresh_refusal.dart';
 import 'pending_sign_in_link.dart';
 
 /// Provider for auth state
@@ -80,13 +81,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         await _handleAuthSuccess(response);
       }
     } catch (e) {
-      // Only clear stored token if the server explicitly rejected it (401/403).
+      // Only clear stored token if the server explicitly rejected it.
       // On network errors, keep the token so we can retry next launch.
-      final isAuthError =
-          e is DioException &&
-          e.response != null &&
-          (e.response!.statusCode == 401 || e.response!.statusCode == 403);
-      if (isAuthError) {
+      if (isRefreshRefused(e)) {
         await _storage.deleteRefreshToken();
       }
       _syncTokenToHolder(null);

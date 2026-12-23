@@ -48,6 +48,13 @@ void main() {
     );
   });
 
+  /// Deux requêtes à la fois : la seconde attend en file le rafraîchissement
+  /// de la première. Rend l'erreur de chacune.
+  Future<List<Object?>> getBoth() => Future.wait(<Future<Object?>>[
+    dio.get<Object?>('/api/a').then<Object?>((_) => null, onError: (e) => e),
+    dio.get<Object?>('/api/b').then<Object?>((_) => null, onError: (e) => e),
+  ]).timeout(const Duration(seconds: 2));
+
   test('rafraîchissement réussi : l\'état porte le nouveau jeton', () async {
     api.replies = <int>[401, 200];
 
@@ -58,28 +65,68 @@ void main() {
     expect(storage.saved, 'nouveau-refresh');
   });
 
-  test('rafraîchissement refusé : session fermée, file en échec', () async {
-    api.replies = <int>[401, 401];
-    refresh.status = 401;
-    container.read(authProvider.notifier).state = const AuthState(
-      user: stubMember,
-      accessToken: 'ancien',
-      isInitialized: true,
-    );
-    expect(container.read(authProvider).isAuthenticated, isTrue);
+  // Chaque façon dont le serveur dit que la session est finie (ledger `MOB-297`) :
+  // la session se ferme, et les requêtes en file échouent au lieu d'attendre.
+  for (final (int status, String code) in <(int, String)>[
+    (400, 'SESSION_EXPIRED'),
+    (401, 'UNAUTHORIZED'),
+    (403, 'FORBIDDEN'),
+  ]) {
+    test('rafraîchissement refusé ($status $code) : session fermée, file '
+        'en échec', () async {
+      api.replies = <int>[401, 401];
+      refresh
+        ..status = status
+        ..errorCode = code
+        ..delay = const Duration(milliseconds: 50);
+      container.read(authProvider.notifier).state = const AuthState(
+        user: stubMember,
+        accessToken: 'ancien',
+        isInitialized: true,
+      );
 
-    final List<Object?> errors = await Future.wait(<Future<Object?>>[
-      dio.get<Object?>('/api/a').then<Object?>((_) => null, onError: (e) => e),
-      dio.get<Object?>('/api/b').then<Object?>((_) => null, onError: (e) => e),
-    ]);
+      final List<Object?> errors = await getBoth();
 
-    expect(errors, everyElement(isA<DioException>()));
-    expect(container.read(authProvider).isAuthenticated, isFalse);
-    expect(container.read(authProvider).accessToken, isNull);
-    expect(container.read(accessTokenHolderProvider), isNull);
-    expect(storage.deleted, isTrue);
-    expect(refresh.calls, 1);
-  });
+      expect(errors, everyElement(isA<DioException>()));
+      expect(container.read(authProvider).isAuthenticated, isFalse);
+      expect(container.read(authProvider).accessToken, isNull);
+      expect(container.read(accessTokenHolderProvider), isNull);
+      expect(storage.deleted, isTrue);
+      expect(refresh.calls, 1);
+    });
+  }
+
+  // Le reste ne dit rien de la session : elle reste, la file échoue, et le 401
+  // suivant relance un rafraîchissement (ledger `MOB-247`, `MOB-297`).
+  for (final (int status, String? code) in <(int, String?)>[
+    (400, 'VALIDATION_ERROR'),
+    (400, null),
+    (429, null),
+    (500, 'INTERNAL_ERROR'),
+    (503, null),
+  ]) {
+    test('rafraîchissement raté ($status ${code ?? 'sans code'}) : la session '
+        'reste, le suivant réussit', () async {
+      api.replies = <int>[401, 401, 401, 200];
+      refresh
+        ..status = status
+        ..errorCode = code
+        ..delay = const Duration(milliseconds: 50);
+
+      final List<Object?> errors = await getBoth();
+
+      expect(errors, everyElement(isA<DioException>()));
+      expect(refresh.calls, 1);
+      expect(container.read(authProvider).accessToken, 'ancien');
+      expect(container.read(accessTokenHolderProvider), 'ancien');
+      expect(storage.deleted, isFalse);
+
+      refresh.status = 200;
+      await dio.get<Object?>('/api/c');
+
+      expect(container.read(authProvider).accessToken, 'nouveau');
+    });
+  }
 
   test(
     'un 401 pendant la fermeture de session échoue, sans attendre',
@@ -203,6 +250,7 @@ class _Api implements HttpClientAdapter {
 
 class _Refresh implements HttpClientAdapter {
   int status = 200;
+  String? errorCode;
   bool failWithNetwork = false;
   Duration delay = Duration.zero;
   int calls = 0;
@@ -222,6 +270,9 @@ class _Refresh implements HttpClientAdapter {
         requestOptions: options,
         type: DioExceptionType.connectionError,
       );
+    }
+    if (status != 200) {
+      return _json(status, <String, Object?>{'code': ?errorCode});
     }
     return _json(status, <String, Object?>{
       'accessToken': 'nouveau',

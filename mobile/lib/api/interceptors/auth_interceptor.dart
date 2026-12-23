@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/locale_context.dart';
 import '../../features/auth/data/secure_storage.dart';
+import '../../features/auth/domain/refresh_refusal.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../credential_scope.dart';
 import '../generated/export.dart';
@@ -181,13 +182,12 @@ class AuthInterceptor extends Interceptor {
       // Process queued requests
       _processQueue(null, newAccessToken);
     } catch (e) {
-      // Seul un rafraîchissement **refusé** (401/403) ferme la session, comme
-      // `AuthNotifier.initialize` : une coupure réseau, un délai dépassé ou une
-      // erreur serveur laissent la session intacte, le prochain essai
-      // réussira (docs/LEDGER_*.md MOB-247).
+      // Seul un rafraîchissement **refusé** ([isRefreshRefused]) ferme la
+      // session, comme `AuthNotifier.initialize` : une coupure réseau, un délai
+      // dépassé ou une erreur serveur laissent la session intacte, le prochain
+      // essai réussira (docs/LEDGER_*.md MOB-247, MOB-297).
       _processQueue(err);
-      if (e is DioException &&
-          (e.response?.statusCode == 401 || e.response?.statusCode == 403)) {
+      if (isRefreshRefused(e)) {
         await _endSession();
         // Même fenêtre que ci-dessus : vider la file après l'attente.
         _processQueue(err);
