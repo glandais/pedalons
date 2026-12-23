@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1134 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
+Index des **1135 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -667,6 +667,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-333`](ledger/API/API-333.md) Images d'équipe refusées pendant le renouvellement de la session : vignettes vides après le survol d'un lien — 2026-12-23
 - [x] [`API-332`](ledger/API/API-332.md) Karoo : un 429 ou un 408 pendant le rafraîchissement du jeton déconnecte l'appareil — 2026-12-22
 - [x] [`API-330`](ledger/API/API-330.md) Le mail « export prêt » refusé par le relais est renvoyé toutes les 30 s sans fin, et l'archive n'expire pas — 2026-12-22
 - [x] [`API-329`](ledger/API/API-329.md) Deux inscriptions simultanées au même voyage : la seconde répond 500 au lieu de 409 — 2026-12-22

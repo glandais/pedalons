@@ -3,11 +3,11 @@ id: OPS-78
 title: "Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette"
 status: open
 size: "M"
-kind: tests
+kind: recette
 priority: P3
-e2e: web:todo
+e2e: web:green
 recette: prod:todo
-verified: 2026-12-22
+verified: 2026-12-23
 ---
 
 ## Reste à faire
@@ -16,16 +16,17 @@ verified: 2026-12-22
 conteneur static-map 1.0.0 des tests y prenait un cœur entier et 4 à 18 s par image, et `RouteWaypointsResourceTest` et
 `GpxPreviewResourceTest` tombaient en `SocketTimeoutException`. Ce volet est clos (voir « Livré », 2026-12-19).
 
-Le dessin après la réponse est livré pour les sorties, les voyages et les parcours d'équipe. Ce qui reste est à lancer :
+Le dessin après la réponse est livré pour les sorties, les voyages et les parcours d'équipe. Reste :
 
-- **Capture d'aide** : `help/find-route.help.ts` cherche les lignes par le texte de la vignette ; elle doit maintenant attendre le
-  dessin. À rejouer avec `scripts/help-captures.mjs`.
 - **Mesure en production** : l'enregistrement d'une sortie ou d'un parcours dont le tracé change ne doit plus attendre
   les deux rendus (6 à 7 s sur la pile e2e d'optiplex avant le lot des sorties), la vignette doit arriver par le signal
   `THUMBNAIL` sans recharger, et aucune demande ancienne ne doit rester (`thumbnail_requested_at` non nul).
 
 **Vu le 2026-12-22** : sur staging, l'enregistrement d'un parcours dessiné répond en 1,1 s, sans attendre la vignette. En production
 (lecture seule), aucune demande en attente. La durée d'un enregistrement en production reste à mesurer.
+
+**Vu le 2026-12-23** : la capture d'aide `find-route` attend le dessin et passe quatre fois sur quatre ; les cadres vides qu'elle
+montrait encore venaient d'`API-333`.
 
 ## Livré
 

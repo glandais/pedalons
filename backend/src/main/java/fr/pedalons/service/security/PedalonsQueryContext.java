@@ -1,7 +1,5 @@
 package fr.pedalons.service.security;
 
-import static fr.pedalons.common.TokenUtils.hashToken;
-
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.domain.auth.AuthSession;
@@ -9,12 +7,12 @@ import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.TeamRole;
-import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.platform.DomainRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.auth.RefreshTokenCookieFactory;
+import fr.pedalons.service.auth.RefreshTokenRotation;
 import fr.pedalons.service.auth.TokenClaims;
 import fr.pedalons.service.team.TeamService;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -37,7 +35,7 @@ public class PedalonsQueryContext {
 
   @Inject RoutingContext routingContext;
 
-  @Inject AuthSessionRepository authSessionRepository;
+  @Inject RefreshTokenRotation refreshTokenRotation;
 
   @Inject DomainResolver domainResolver;
 
@@ -333,10 +331,9 @@ public class PedalonsQueryContext {
       if (refreshToken == null || refreshToken.isBlank()) {
         return null;
       }
-      String tokenHash = hashToken(refreshToken);
       AuthSession session =
-          authSessionRepository
-              .findByRefreshTokenHash(tokenHash)
+          refreshTokenRotation
+              .findReadable(refreshToken)
               .filter(AuthSession::isValid)
               .filter(s -> s.getUser().getDomain().getId().equals(domainId))
               // A cookie is worth something on the site that opened its session only

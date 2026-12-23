@@ -65,6 +65,27 @@ public class RefreshTokenRotation {
       Outcome outcome, @Nullable AuthSession session, @Nullable String nextToken) {}
 
   /**
+   * The session {@code presented} reads as, without writing anything: its current token, or the
+   * previous one within the grace. A page's images carry the cookie alone, and leave with the old
+   * one while a refresh — the SSR render of a link preloaded on hover — rotates it: anonymous, they
+   * were refused and stayed blank (docs/LEDGER_*.md API-333).
+   */
+  public Optional<AuthSession> findReadable(String presented) {
+    String presentedHash = hashToken(presented);
+    return authSessionRepository
+        .findByRefreshTokenHash(presentedHash)
+        .or(() ->
+            authSessionRepository
+                .findByPreviousRefreshTokenHash(presentedHash)
+                .filter(this::isInGrace));
+  }
+
+  private boolean isInGrace(AuthSession session) {
+    Instant rotatedAt = session.getRotatedAt();
+    return rotatedAt != null && Instant.now().isBefore(rotatedAt.plusSeconds(graceSeconds));
+  }
+
+  /**
    * Resolves {@code presented} and rotates it when it is the session's current token.
    *
    * @param check run on the session before anything is written — it throws when the session may not
@@ -92,8 +113,7 @@ public class RefreshTokenRotation {
     }
     AuthSession session = previous.get();
     check.accept(session);
-    Instant rotatedAt = session.getRotatedAt();
-    if (rotatedAt != null && Instant.now().isBefore(rotatedAt.plusSeconds(graceSeconds))) {
+    if (isInGrace(session)) {
       authSessionRepository.markUsed(session.getId());
       return new Refresh(Outcome.IN_GRACE, session, null);
     }
