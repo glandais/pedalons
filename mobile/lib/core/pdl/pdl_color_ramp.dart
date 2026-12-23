@@ -118,9 +118,11 @@ class PdlColorRamp extends StatelessWidget {
     );
   }
 
-  /// Le plus de repères possible, à intervalles réguliers et bouts compris,
-  /// sans que deux voisins se touchent : en texte agrandi, « 10 » passait sous
-  /// « 20+ » (docs/LEDGER_*.md API-216).
+  /// Le plus de repères possible, bouts compris, sans que deux voisins se
+  /// touchent : en texte agrandi, « 10 » passait sous « 20+ » (docs/LEDGER_*.md
+  /// API-216). À intervalles réguliers si possible ; sinon, de gauche à droite,
+  /// chaque repère qui tient (la pente en a six, un nombre qui ne se saute pas
+  /// régulièrement).
   List<PdlRampTick> _fitting(
     BuildContext context,
     TextStyle style,
@@ -142,7 +144,15 @@ class PdlColorRamp extends StatelessWidget {
         return <PdlRampTick>[for (int i = 0; i <= last; i += step) ticks[i]];
       }
     }
-    return <PdlRampTick>[ticks.first, ticks.last];
+    final List<PdlRampTick> kept = <PdlRampTick>[ticks.first];
+    double end = spans.first.$2;
+    for (int i = 1; i < last; i++) {
+      if (spans[i].$1 - end < _minGap) continue;
+      if (spans[last].$1 - spans[i].$2 < _minGap) break;
+      kept.add(ticks[i]);
+      end = spans[i].$2;
+    }
+    return <PdlRampTick>[...kept, ticks.last];
   }
 
   /// Où [_at] pose un repère large de [label] : son début et sa fin.

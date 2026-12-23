@@ -12,6 +12,7 @@ import 'package:pedalons/core/pdl/pdl_color_ramp.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/profile/presentation/widgets/confirm_sheet.dart';
 import 'package:pedalons/features/routes/domain/route_filters.dart';
+import 'package:pedalons/features/routes/domain/trace_legend.dart';
 import 'package:pedalons/features/routes/presentation/widgets/routes_toolbar.dart';
 import 'package:pedalons/features/visibility/presentation/visibility_field.dart';
 import 'package:pedalons/keys.dart';
@@ -24,7 +25,8 @@ import '../../support/localization.dart';
 /// « Créer » (ledger `MOB-200`), les confirmations et la visibilité des
 /// éditeurs (ledger `MOB-212`), les états du profil d'altitude (ledger
 /// `MOB-292`), les graduations de son axe (ledger `MOB-300`) et les repères de
-/// la rampe de chaleur (ledger `API-216`).
+/// la rampe de chaleur (ledger `API-216`) et de celle de pente (ledger
+/// `MOB-292`).
 void main() {
   setUpAll(() async {
     await loadTestTranslations();
@@ -217,6 +219,56 @@ void main() {
                 ticks: <PdlRampTick>[
                   for (final (int i, String label) in labels.indexed)
                     (at: i / 4, label: label),
+                ],
+              ),
+            ),
+          ),
+          width: 320,
+          scale: scale,
+        );
+        final Finder ticks = find.descendant(
+          of: find.byType(PdlColorRamp),
+          matching: find.byType(Text),
+        );
+        expect(<String?>[
+          for (final Element e in ticks.evaluate()) (e.widget as Text).data,
+        ], shown);
+        for (int i = 1; i < shown.length; i++) {
+          expect(
+            tester.getRect(ticks.at(i)).left -
+                tester.getRect(ticks.at(i - 1)).right,
+            greaterThanOrEqualTo(4),
+            reason: '${shown[i - 1]} et ${shown[i]}',
+          );
+        }
+      });
+    }
+  });
+
+  // Six repères inégaux : « un sur deux » est impossible, chaque nombre qui
+  // tient reste.
+  group('les repères de la rampe de pente (MOB-292)', () {
+    for (final (double scale, List<String> shown) in <(double, List<String>)>[
+      (1, <String>['≤ −3', '0', '4', '8', '12', '≥ 18 %']),
+      (2, <String>['≤ −3', '4', '8', '≥ 18 %']),
+      (3.1, <String>['≤ −3', '≥ 18 %']),
+    ]) {
+      testWidgets('à 288 px, texte × $scale', (WidgetTester tester) async {
+        await pump(
+          tester,
+          Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: 288,
+              child: PdlColorRamp(
+                colors: const <Color>[Colors.green, Colors.purple],
+                casing: Colors.white,
+                thinTicks: true,
+                ticks: <PdlRampTick>[
+                  (at: 0, label: '≤ −3'),
+                  for (final int grade in kSlopeTicks)
+                    (at: slopeRampPosition(grade.toDouble()), label: '$grade'),
+                  (at: 1, label: '≥ 18 %'),
                 ],
               ),
             ),

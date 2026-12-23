@@ -472,6 +472,7 @@ class _TraceRamp extends StatelessWidget {
       colors: slopeRampColors(palette),
       casing: palette.casing,
       position: position,
+      thinTicks: true,
       ticks: <PdlRampTick>[
         (
           at: 0,
