@@ -3,13 +3,12 @@ import type { ChangeEventDto } from '@/api/dto'
 import { useAuthStore } from '@/store/authStore'
 import { refreshAccessToken, type RefreshResult } from '@/lib/axiosInstance'
 import { invalidateComputedQueries, invalidateForChanges } from '@/lib/changeInvalidation'
+import { reconnectDelayMs } from '@/lib/reconnectDelay'
 import { createSseParser } from '@/lib/sseParser'
 
 const CHANGES_URL = '/api/me/changes'
 /** The server pings every 25 s: a connection silent for this long is dead, whatever the socket says. */
 const IDLE_TIMEOUT_MS = 70_000
-const BACKOFF_FIRST_MS = 1_000
-const BACKOFF_MAX_MS = 30_000
 /** What `Retry-After` is taken for when a 503 carries none or an unreadable one. */
 const BUSY_RETRY_MS = 30_000
 /** How long the signals of a burst are gathered before they are applied together, as the app does. */
@@ -56,11 +55,6 @@ export interface ChangeStream {
 export function retryAfterMs(header: string | null): number {
   const seconds = header === null ? NaN : Number(header)
   return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : BUSY_RETRY_MS
-}
-
-/** Growing, random delay before the n-th (0-based) reconnection: 1 s at first, 30 s at most. */
-export function reconnectDelayMs(attempt: number, random: () => number): number {
-  return Math.min(BACKOFF_MAX_MS, BACKOFF_FIRST_MS * 2 ** attempt * (1 + random()))
 }
 
 /**
