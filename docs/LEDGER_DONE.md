@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1138 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1140 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -76,6 +76,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-232`](ledger/MOB/MOB-232.md) L'alerte météo dit « Pluie probable » quand il neige — 2026-12-11
 - [x] [`MOB-231`](ledger/MOB/MOB-231.md) Éditeur de voyage : description d'étape en texte seul, fuseau par étape, créer un voyage depuis l'Agenda — 2026-12-21
 - [x] [`MOB-230`](ledger/MOB/MOB-230.md) Plein écran d'une carte : cadrage sous le tiroir « Profil » et pastilles sous la légende ouverte — 2026-12-11
+- [x] [`MOB-229`](ledger/MOB/MOB-229.md) Tracés tiretés irréguliers sur iOS — 2026-12-23
 - [x] [`MOB-228`](ledger/MOB/MOB-228.md) Puces de choix : sur une ligne, et non empilées, dans la feuille d'invitation — 2026-12-11
 - [x] [`MOB-227`](ledger/MOB/MOB-227.md) Carte encastrée : la toucher ouvre le plein écran, « Agrandir » en toutes lettres — 2026-12-08
 - [x] [`MOB-226`](ledger/MOB/MOB-226.md) Vignettes de carte : tracé entier dans chaque boîte — 2026-12-08
@@ -132,7 +133,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-174`](ledger/MOB/MOB-174.md) `maplibre_ios` appelle `setState` sur une carte déjà démontée — 2026-11-29
 - [x] [`MOB-173`](ledger/MOB/MOB-173.md) Supprimer une équipe ou changer son adresse ferme d'abord le clavier — 2026-11-16
 - [x] [`MOB-172`](ledger/MOB/MOB-172.md) Les paramètres d'une équipe relisent l'équipe à leur ouverture — 2026-11-16
-- [x] [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil — en partie, le reste est ouvert
+- [x] [`MOB-170`](ledger/MOB/MOB-170.md) Tracer et modifier un parcours sur la carte dans l'app : recette sur appareil — 2026-12-23
 - [x] [`MOB-169`](ledger/MOB/MOB-169.md) Tags et pages personnalisées de l'équipe dans l'app — 2026-11-16
 - [x] [`MOB-168`](ledger/MOB/MOB-168.md) Lieux et signalements de l'équipe dans l'app — 2026-11-16
 - [x] [`MOB-167`](ledger/MOB/MOB-167.md) Membres et invitations de l'équipe dans l'app — 2026-11-16
