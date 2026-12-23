@@ -521,6 +521,7 @@ class _RichMarkdownEditorScreenState
       String labelKey,
       VoidCallback onTap, {
       String? state,
+      bool enabled = true,
       Key? key,
     }) {
       final bool on = state != null && (_active[state] ?? false);
@@ -534,32 +535,26 @@ class _RichMarkdownEditorScreenState
           minWidth: PdlMetrics.tapTarget,
           minHeight: PdlMetrics.tapTarget,
         ),
-        onPressed: _loaded ? onTap : null,
+        onPressed: _loaded && enabled ? onTap : null,
       );
     }
 
     // Dans un tableau, la barre ne garde que ce qu'une cellule accepte : un
     // titre, une liste ou une image n'y tiennent pas en markdown
-    // (docs/LEDGER_*.md MOB-161). Les actions sont écrites : aucune icône ne
-    // dit « colonne avant ».
-    Widget tableTool(String labelKey, String command, {String? allowed}) =>
-        TextButton(
-          key: keys.richEditor.tableTool(command),
-          style: TextButton.styleFrom(
-            foregroundColor: c.text,
-            disabledForegroundColor: c.textDimmed,
-            textStyle: context.pdlText.sub,
-            minimumSize: const Size.square(PdlMetrics.tapTarget),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            padding: const EdgeInsets.symmetric(
-              horizontal: PdlSpacing.cardTight,
-            ),
-          ),
-          onPressed: _loaded && (allowed == null || (_active[allowed] ?? false))
-              ? () => _cmd(command)
-              : null,
-          child: Text(labelKey.tr(), maxLines: 1),
-        );
+    // (docs/LEDGER_*.md MOB-161). Le nom de l'action reste dans l'infobulle,
+    // que le lecteur d'écran lit (MOB-304).
+    Widget tableTool(
+      IconData icon,
+      String labelKey,
+      String command, {
+      String? allowed,
+    }) => tool(
+      icon,
+      labelKey,
+      () => _cmd(command),
+      enabled: allowed == null || (_active[allowed] ?? false),
+      key: keys.richEditor.tableTool(command),
+    );
 
     final bool inTable = _active['table'] ?? false;
     final Widget bold = tool(
@@ -631,24 +626,43 @@ class _RichMarkdownEditorScreenState
       italic,
       link,
       tableTool(
+        PdlIcons.tableRowBefore,
         'rides.editor.toolbar.rowBefore',
         'rowBefore',
         allowed: 'canRowBefore',
       ),
-      tableTool('rides.editor.toolbar.rowAfter', 'rowAfter'),
-      tableTool('rides.editor.toolbar.columnBefore', 'columnBefore'),
-      tableTool('rides.editor.toolbar.columnAfter', 'columnAfter'),
       tableTool(
+        PdlIcons.tableRowAfter,
+        'rides.editor.toolbar.rowAfter',
+        'rowAfter',
+      ),
+      tableTool(
+        PdlIcons.tableColumnBefore,
+        'rides.editor.toolbar.columnBefore',
+        'columnBefore',
+      ),
+      tableTool(
+        PdlIcons.tableColumnAfter,
+        'rides.editor.toolbar.columnAfter',
+        'columnAfter',
+      ),
+      tableTool(
+        PdlIcons.tableRowDelete,
         'rides.editor.toolbar.deleteRow',
         'deleteRow',
         allowed: 'canDeleteRow',
       ),
       tableTool(
+        PdlIcons.tableColumnDelete,
         'rides.editor.toolbar.deleteColumn',
         'deleteColumn',
         allowed: 'canDeleteColumn',
       ),
-      tableTool('rides.editor.toolbar.deleteTable', 'deleteTable'),
+      tableTool(
+        PdlIcons.tableDelete,
+        'rides.editor.toolbar.deleteTable',
+        'deleteTable',
+      ),
     ];
 
     final Widget toolbar = Material(

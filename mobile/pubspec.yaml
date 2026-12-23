@@ -167,3 +167,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/inter/Inter-Bold.ttf
           weight: 700
+    # Sept glyphes de Tabler, que Material n'a pas : voir PdlIcons (MOB-304).
+    - family: TablerIcons
+      fonts:
+        - asset: assets/fonts/tabler/TablerIcons-subset.ttf

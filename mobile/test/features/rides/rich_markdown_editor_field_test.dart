@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/logging/app_log.dart';
+import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pdl_tokens.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/rides/presentation/widgets/editor/rich_editor_web_view.dart';
@@ -294,15 +295,16 @@ void main() {
       'canDeleteRow': true,
       'canDeleteColumn': true,
     };
-    const List<(String, String)> actions = <(String, String)>[
-      ('Ligne avant', 'rowBefore'),
-      ('Ligne après', 'rowAfter'),
-      ('Colonne avant', 'columnBefore'),
-      ('Colonne après', 'columnAfter'),
-      ('Supprimer la ligne', 'deleteRow'),
-      ('Supprimer la colonne', 'deleteColumn'),
-      ('Supprimer le tableau', 'deleteTable'),
-    ];
+    const List<(String, String, IconData)> actions =
+        <(String, String, IconData)>[
+          ('Ligne avant', 'rowBefore', PdlIcons.tableRowBefore),
+          ('Ligne après', 'rowAfter', PdlIcons.tableRowAfter),
+          ('Colonne avant', 'columnBefore', PdlIcons.tableColumnBefore),
+          ('Colonne après', 'columnAfter', PdlIcons.tableColumnAfter),
+          ('Supprimer la ligne', 'deleteRow', PdlIcons.tableRowDelete),
+          ('Supprimer la colonne', 'deleteColumn', PdlIcons.tableColumnDelete),
+          ('Supprimer le tableau', 'deleteTable', PdlIcons.tableDelete),
+        ];
 
     Future<void> state(
       WidgetTester tester,
@@ -398,7 +400,7 @@ void main() {
       await tester.ensureVisible(find.byTooltip('Insérer un tableau'));
       await tester.tap(find.byTooltip('Insérer un tableau'));
       await state(tester, page, inTable);
-      await tester.tap(find.text('Ligne après'));
+      await tester.tap(find.byTooltip('Ligne après'));
       await tester.pumpAndSettle();
       expect(page.scripts, isEmpty);
     });
@@ -407,11 +409,11 @@ void main() {
       WidgetTester tester,
     ) async {
       final _FakeEditorPage page = await open(tester);
-      expect(find.text('Ligne avant'), findsNothing);
+      expect(find.byTooltip('Ligne avant'), findsNothing);
 
       await state(tester, page, inTable);
-      for (final (String label, _) in actions) {
-        expect(find.text(label), findsOneWidget);
+      for (final (String label, _, _) in actions) {
+        expect(find.byTooltip(label), findsOneWidget);
       }
       for (final String kept in <String>['Gras', 'Italique', 'Lien']) {
         expect(find.byTooltip(kept), findsOneWidget);
@@ -429,7 +431,7 @@ void main() {
       }
 
       await state(tester, page, const <String, bool>{'table': false});
-      expect(find.text('Ligne avant'), findsNothing);
+      expect(find.byTooltip('Ligne avant'), findsNothing);
       expect(find.byTooltip('Titre'), findsOneWidget);
     });
 
@@ -438,9 +440,10 @@ void main() {
     ) async {
       final _FakeEditorPage page = await open(tester);
       await state(tester, page, inTable);
-      for (final (String label, String command) in actions) {
-        final Finder button = find.widgetWithText(TextButton, label);
+      for (final (String label, String command, IconData icon) in actions) {
+        final Finder button = find.widgetWithIcon(IconButton, icon);
         await tester.ensureVisible(button);
+        expect(tester.widget<IconButton>(button).tooltip, label);
         expect(
           tester.getSize(button).shortestSide,
           greaterThanOrEqualTo(PdlMetrics.tapTarget),
@@ -456,12 +459,12 @@ void main() {
     ) async {
       final _FakeEditorPage page = await open(tester);
       await state(tester, page, const <String, bool>{'table': true});
-      for (final (String label, _) in actions) {
-        final TextButton button = tester.widget<TextButton>(
-          find.widgetWithText(TextButton, label),
+      for (final (String label, _, IconData icon) in actions) {
+        final IconButton button = tester.widget<IconButton>(
+          find.widgetWithIcon(IconButton, icon),
         );
         expect(
-          button.enabled,
+          button.onPressed != null,
           !<String>[
             'Ligne avant',
             'Supprimer la ligne',

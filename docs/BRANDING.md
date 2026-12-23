@@ -635,7 +635,7 @@ les cartes d'une liste (barre, filtres, compteur, états) suit le §7.10.
 | Plateforme | Bibliothèque |
 |---|---|
 | Web | **Tabler Icons** (`@tabler/icons-react`) — trait, 24×24, `stroke-width: 2` |
-| Mobile | **Material Icons** (Flutter `Icons.*`), style *outlined* privilégié |
+| Mobile | **Material Icons** (Flutter `Icons.*`), style *outlined* privilégié ; ce que Material n'a pas vient de Tabler, par une police réduite aux glyphes employés (`mobile/assets/fonts/tabler/`, aujourd'hui les sept actions d'un tableau, ledger `MOB-304`). Dans les deux cas l'icône se prend dans `PdlIcons` |
 
 **Règle absolue du dépôt** : jamais de SVG dessiné à la main pour une icône, uniquement Tabler.
 Les maquettes doivent donc puiser dans le jeu Tabler.

@@ -205,6 +205,32 @@ abstract final class PdlIcons {
   static const IconData formatNumbers = Icons.format_list_numbered;
   static const IconData formatQuote = Icons.format_quote;
   static const IconData formatTable = Icons.table_chart_outlined;
+
+  // Material n'a rien pour « ligne avant » ou « colonne après » : ces sept
+  // glyphes viennent de Tabler 3.60.0 (row-insert-top, row-insert-bottom,
+  // column-insert-left, column-insert-right, row-remove, column-remove,
+  // table-x). La police embarquée ne contient qu'eux ; en ajouter un demande de
+  // la refaire depuis `@tabler/icons-webfont`
+  // (`python3 -m fontTools.subset tabler-icons-outline.ttf --unicodes=…`,
+  // docs/LEDGER_*.md MOB-304).
+  static const String _tabler = 'TablerIcons';
+  static const IconData tableRowBefore = IconData(0xeed1, fontFamily: _tabler);
+  static const IconData tableRowAfter = IconData(0xeed0, fontFamily: _tabler);
+  static const IconData tableColumnBefore = IconData(
+    0xee44,
+    fontFamily: _tabler,
+  );
+  static const IconData tableColumnAfter = IconData(
+    0xee45,
+    fontFamily: _tabler,
+  );
+  static const IconData tableRowDelete = IconData(0xfafe, fontFamily: _tabler);
+  static const IconData tableColumnDelete = IconData(
+    0xfaf4,
+    fontFamily: _tabler,
+  );
+  static const IconData tableDelete = IconData(0x1031c, fontFamily: _tabler);
+
   static const IconData imageAdd = Icons.add_photo_alternate_outlined;
   static const IconData fileAdd = Icons.upload_file_outlined;
 
