@@ -312,7 +312,7 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 ### Serveur MCP (plan du 2026-12-20)
 
 - [ ] **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) (M) · *recette*
-- [ ] **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope (M) · *recette*
+- [ ] **P3** [`MCP-13`](ledger/MCP/MCP-13.md) Voir la montée de scope de ChatGPT par mcp/www_authenticate (XS) · *recette*
 - [ ] **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory) (S) · *decision*
 - [ ] **P3** [`MCP-9`](ledger/MCP/MCP-9.md) Importer un GPX et joindre une photo depuis le MCP, quand l'extension fichiers sera stable (M) · *externe*
 - [ ] **P3** [`MCP-5`](ledger/MCP/MCP-5.md) Image Docker, publication npm de @glandais/pedalons-mcp, page d'aide (M)
@@ -364,7 +364,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
 - **P3** [`SEC-12`](ledger/SEC/SEC-12.md) Jetons du Karoo hors des sauvegardes (L10) : à constater sur l'appareil
 - **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
-- **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope
+- **P3** [`MCP-13`](ledger/MCP/MCP-13.md) Voir la montée de scope de ChatGPT par mcp/www_authenticate
 - **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP
 
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
@@ -435,6 +435,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
+- **P3** [`MCP-13`](ledger/MCP/MCP-13.md) Voir la montée de scope de ChatGPT par mcp/www_authenticate
 
 ### Site sur un téléphone (`phone-web`)
 
@@ -524,7 +525,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 - **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur…
 - **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
-- **P2** [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope
 - **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP
 
 ## Délibérément dehors

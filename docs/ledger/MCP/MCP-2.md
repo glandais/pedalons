@@ -1,13 +1,11 @@
 ---
 id: MCP-2
 title: "Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope"
-status: open
+status: done
 size: "M"
 group: "Serveur MCP (plan du 2026-12-20)"
-kind: recette
-priority: P2
-verified: 2026-12-22
-recette: browser:done prod:todo
+done: 2026-12-23
+recette: browser:done prod:done
 ---
 
 ## Livré
@@ -26,15 +24,13 @@ Tests Vitest, sans Docker : `http.test.ts` (les deux URL de métadonnées, 401 s
 
 Décisions à ne pas défaire : on écrit nous-mêmes la métadonnée de ressource et le 401 (les aides du SDK mettent toujours `invalid_token` et recopieraient les métadonnées de l'AS) ; jamais de `resource` côté stdio ; `aud` doit contenir la ressource à l'octet près ; jamais de journal du jeton ni des arguments. **Note de sécurité** : la spécification interdit d'accepter ou de relayer d'autres jetons ; le relais vers l'API est un passage direct du même jeton, acceptable parce que son `aud` nomme les deux (arbitrage §6 du plan) — à reporter dans la documentation de sécurité quand elle existera (aucun `SECURITY.md` aujourd'hui).
 
-## Reste à faire
-
-Recette avec un vrai client (Inspector, Claude Desktop, claude.ai) sur la pile `tribly-e2e` : régler `PEDALONS_OAUTH_RESOURCES` (par exemple `http://localhost:<port>/mcp`) et `PEDALONS_OAUTH_CLIENT_METADATA_ENABLED=true` dans `docker-compose.e2e.yml` ou son `.env` (pas `docker-compose.yml`), lancer `pedalons-mcp serve`, vérifier le consentement, le jeton à deux `aud`, la montée de scope par le 403 et le comportement réel de chaque client face à CIMD et à l'union des scopes. En production, ces deux réglages et le service reviennent à `OPS-93`.
+### Recettes
 
 Recette du 2026-12-20 sur la pile `tribly-e2e` reconstruite depuis `feat/mcp`, `pedalons-mcp serve` sur le port 8195 (`PEDALONS_OAUTH_RESOURCES` et `PEDALONS_OAUTH_CLIENT_METADATA_ENABLED` posés dans `docker-compose.e2e.yml`), par un client du SDK et le consentement réel du site : métadonnées de ressource, `401` sans jeton avec `resource_metadata` et `scope`, jeton à deux `aud`, jeton sans `resource` refusé (401), ressource inconnue refusée par le backend (`OAUTH_TARGET_INVALID`), 39 outils et 6 skills listés, un outil lu sur de vraies données, `403 insufficient_scope` sur un outil d'écriture avec un jeton `read`, `aud` gardé au renouvellement, outil en échec aussitôt après la révocation, journal sans jeton. En stdio (`MCP-1`) : connexion par le client intégré, jeton dans un fichier `0600`, 18 outils en `read`, 26 en `participate`, 39 en `content`, `logout`. Non exercé : le trousseau du système (le repli vers le fichier seul a tourné).
 
 Staging, 2026-12-20, ChatGPT (connecteur vers `https://mcp.staging.pedalons.fr/mcp`) : métadonnées de ressource lues, `401` puis autorisation, `server/discover` et `tools/list` servis en `2026-07-28` avec un vrai jeton. Aucun appel d'outil encore au journal. ChatGPT demande aussi `/`, `/favicon.ico` et `/favicon.png` sur le nom du serveur, qui répondent 404 : une icône à servir serait un plus.
 
-Suite avec ChatGPT, même jour : les outils de lecture répondent sur de vraies données (`list_teams`, `list_publications`, `list_team_publications`, `get_ride`). Pour créer une sortie, il a appelé `list_ride_templates` et `list_team_places` avec un jeton `read` : `403 insufficient_scope`, conforme à la spécification. ChatGPT l'affiche comme une connexion expirée, et « Reconnecter » échoue chez lui (« Cette application ne fournit actuellement pas d'URL de configuration du navigateur ») sans qu'aucune nouvelle demande d'autorisation n'arrive au backend. Réponse : `MCP_CHALLENGE_SCOPE` (`read` par défaut), le haut de l'échelle que nomme le `401` ; `content` sur staging (commit `68466e020`). Reste à voir : que ChatGPT, déconnecté puis reconnecté, demande bien ces scopes, et qu'un outil d'écriture aboutisse ; puis la valeur à retenir en production.
+Suite avec ChatGPT, même jour : les outils de lecture répondent sur de vraies données (`list_teams`, `list_publications`, `list_team_publications`, `get_ride`). Pour créer une sortie, il a appelé `list_ride_templates` et `list_team_places` avec un jeton `read` : `403 insufficient_scope`, conforme à la spécification. ChatGPT l'affiche comme une connexion expirée, et « Reconnecter » échoue chez lui (« Cette application ne fournit actuellement pas d'URL de configuration du navigateur ») sans qu'aucune nouvelle demande d'autorisation n'arrive au backend. Réponse : `MCP_CHALLENGE_SCOPE` (`read` par défaut), le haut de l'échelle que nomme le `401` ; `content` sur staging (commit `68466e020`). La suite est dans les deux essais suivants ; `content` est aussi la valeur retenue en production (`OPS-93`).
 
 Deuxième essai de ChatGPT, même jour : déconnecté puis reconnecté, il redemande `openid email profile read`, sans suivre le `401` qui nomme `content`. Sa documentation (`developers.openai.com/plugins/build/auth`, lue le 2026-12-20) ne parle pas du `403` : il lui faut `securitySchemes` sur chaque outil et, pour un scope de plus, un résultat d'outil en erreur qui porte `_meta["mcp/www_authenticate"]`. Ajouté : `_meta.securitySchemes` sur tous les outils, et ce résultat à la place du `403` pour le seul client dont le `client_id` du jeton vérifié commence par `https://chatgpt.com/` (`stepsUpByToolResult`, `http.test.ts`). **À ne pas défaire** : les autres clients gardent le `403` de la spécification ; l'appel s'arrête avant l'API dans les deux cas. Corrigé aussi : `from`, `to` et `updatedSince` refusaient une date simple par un 400 sans explication, le paquet le dit maintenant avant l'appel (`invoke.test.ts`).
 
@@ -43,5 +39,9 @@ Troisième essai, même jour, commit `dcf83bf` : plugin ChatGPT recréé avec le
 MCP Inspector 2.13.0, 2026-12-20 : sans réglage, il s'arrête sur « Incompatible auth server: does not support dynamic client registration » (l'enregistrement dynamique est écarté, plan §3, et il n'a pas de document de métadonnées à lui). Il se connecte avec une application déclarée : Profil > « Mes applications », adresse de retour `http://127.0.0.1:6274/oauth/callback`, puis l'identifiant `pdl_…` dans Settings > OAuth Settings > Client ID. Essayé de bout en bout sur la pile `tribly-e2e` : consentement, échange, `tools/list`, `resources/list`, `skills/list`, en protocole `2025-11-25` (son réglage par défaut). L'ouvrir par `127.0.0.1` et non `localhost`, qu'une application déclarée n'accepte pas en retour (`OAuthRedirectUris.normalize`).
 
 Production, 2026-12-22 (lecture seule) : trois sessions de clients réels (Claude Code et Claude), toutes avec leurs scopes ; le connecteur de
-Claude lit `get_my_profile` et `list_my_notifications`. La montée de scope reste à voir.
+Claude lit `get_my_profile` et `list_my_notifications`.
 Même jour, sans jeton : les métadonnées de ressource nomment les cinq scopes, et `POST /mcp` répond 401 avec le `WWW-Authenticate` attendu.
+
+Production, 2026-12-23, au journal du service : `join_ride_group` puis `leave_ride_group` par le connecteur de Claude, premières écritures en production, en `200` et sans refus de l'API. Le même jour, 24 réponses `401` de 12 h 09 à 15 h 31 UTC, puis une nouvelle autorisation de Claude et la reprise aussitôt ; cause probable, non prouvée : « Déconnecter tous les appareils », essayé le matin (`API-268`), qui coupe aussi les clients MCP une fois leur jeton d'accès expiré.
+
+**Clos sans avoir vu la montée de scope avec un client du commerce** (décision du 2026-12-23) : avec `MCP_CHALLENGE_SCOPE=content`, le premier `401` nomme déjà tous les scopes et le consentement les accorde en bloc, donc un client qui le suit ne rencontre pas le `403`. Ce `403` est couvert par `http.test.ts` et vu sur la pile `tribly-e2e` avec un client du SDK. Le chemin propre à ChatGPT (`mcp/www_authenticate`), couvert par les seuls tests, reste à voir : `MCP-13`.
