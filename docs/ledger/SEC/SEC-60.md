@@ -7,17 +7,19 @@ group: "Authentification : défauts relevés par l'audit du 2026-12-12"
 kind: recette
 priority: P2
 e2e: web:green
-recette: browser:todo android:todo ios:todo
-verified: 2026-12-19
+recette: browser:todo android:todo ios:done
+verified: 2026-12-23
 ---
 
 ## Reste à faire
 
-`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** — les e2e de passkey existants (`flow-account`, authentificateur virtuel déjà créé avec la vérification) sont verts (2026-12-12). Reste à constater : une passkey créée et utilisée dans un navigateur, sur un téléphone Android et sur un iPhone, et le message d'un refus avec une clé de sécurité sans code.
+`SEC-60` **Passkeys : exiger la vérification de l'utilisateur** — les e2e de passkey existants (`flow-account`, authentificateur virtuel déjà créé avec la vérification) sont verts (2026-12-12). Reste à constater : une passkey créée et utilisée dans un navigateur et sur un téléphone Android, avec une vraie empreinte.
 
 Vu le 2026-12-19 dans Chromium, avec une clé de sécurité virtuelle sans code : le navigateur refuse lui-même l'enregistrement
 (`required`), et la fenêtre dit « L'enregistrement a été annulé » ; le message `PASSKEY_USER_VERIFICATION_REQUIRED` du serveur n'est donc
-atteint que par un client qui ne respecte pas la demande. Restent une vraie empreinte au bureau, sur Android et sur iPhone.
+atteint que par un client qui ne respecte pas la demande. 
+**iPhone vu par Gabriel le 2026-12-23** sur un iPhone 13 Pro Max (build release 1.4.1, production) : la clé d'accès se crée et sert à se connecter, Face ID ou le code étant
+demandé.
 
 ## Livré
 
