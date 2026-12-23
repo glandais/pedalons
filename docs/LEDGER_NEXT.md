@@ -469,7 +469,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
-- **P2** [`MOB-293`](ledger/MOB/MOB-293.md) App : la fiche reste juste après « Rejoindre » ou « Quitter » ; recette sur appareil, et le rafraîchissement raté d'un voyage à trancher
 - **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
