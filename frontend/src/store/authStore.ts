@@ -5,6 +5,8 @@ import { getMainSite } from '@/config/appConfig'
 import { getSSRAuth } from '@/lib/ssrContext'
 import type { SsrAuthSnapshot } from '@/lib/requestContext'
 import { ssrAuthState as readSsrSession } from '@/lib/ssrState'
+import { requestRefresh } from '@/lib/authRefresh'
+import { reconnectDelayMs } from '@/lib/reconnectDelay'
 
 const isServer = typeof window === 'undefined'
 
@@ -45,6 +47,8 @@ export interface AuthState {
   isAuthenticated: boolean
   isInitialized: boolean
   isInitializing: boolean
+  /** The server gave no verdict on the session at startup; `initialize` keeps asking. */
+  isSessionUnreachable: boolean
   isLoading: boolean
   error: string | null
 }
@@ -81,9 +85,18 @@ const defaultState: AuthState = {
   isAuthenticated: false,
   isInitialized: false,
   isInitializing: false,
+  isSessionUnreachable: false,
   isLoading: true,
   error: null,
 }
+
+/** What changes once the session is known, whoever it is: `initialize` has nothing left to ask. */
+const SESSION_KNOWN = {
+  isInitialized: true,
+  isInitializing: false,
+  isSessionUnreachable: false,
+  isLoading: false,
+} as const
 
 function authStateFromSnapshot(snapshot: SsrAuthSnapshot) {
   const isAuthenticated = snapshot.accessToken !== null
@@ -124,51 +137,40 @@ const authStore = create<AuthStore>()((set, get) => ({
 
     set({ isInitializing: true, isLoading: true })
 
-    try {
-      // Try to refresh token on startup (will work if refresh_token cookie exists)
-      const response = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        credentials: 'include',
-      })
+    for (let attempt = 0; ; attempt++) {
+      const answer = await requestRefresh()
+      // Someone signed in or out meanwhile: the session is known, and not from this answer.
+      if (get().isInitialized) return
 
-      if (response.ok) {
-        const data = await response.json()
+      if (answer.status !== 'failed') {
+        const session = answer.status === 'ok' ? answer.session : null
         set({
-          accessToken: data.accessToken,
-          user: data.user,
-          hasPasskeys: data.hasPasskeys ?? false,
-          isAuthenticated: true,
-          isInitialized: true,
-          isInitializing: false,
-          isLoading: false,
+          accessToken: session?.accessToken ?? null,
+          user: session?.user ?? null,
+          hasPasskeys: session?.hasPasskeys ?? false,
+          isAuthenticated: session !== null,
+          ...SESSION_KNOWN,
         })
-      } else {
-        // No valid session, but initialization succeeded
-        set({
-          isAuthenticated: false,
-          isInitialized: true,
-          isInitializing: false,
-          isLoading: false,
-        })
+        return
       }
-    } catch (error) {
-      console.error('Auth initialization failed:', error)
-      set({
-        isAuthenticated: false,
-        isInitialized: true,
-        isInitializing: false,
-        isLoading: false,
-      })
+
+      // No verdict on the session (network down, 429, 5xx): the cookie may still be good, so nobody
+      // is called signed out. The session stays unknown until the server answers
+      // (docs/LEDGER_*.md WEB-392).
+      set({ isSessionUnreachable: true })
+      await new Promise((resolve) => setTimeout(resolve, reconnectDelayMs(attempt, Math.random)))
+      if (get().isInitialized) return
     }
   },
 
   setAccessToken: (token) => set({ accessToken: token }),
 
+  // Also how a sign-in lands: during an outage it settles what `initialize` was still asking.
   setUser: (user) =>
     set({
       user,
       isAuthenticated: user !== null,
-      isLoading: false,
+      ...SESSION_KNOWN,
     }),
 
   setHasPasskeys: (hasPasskeys) => set({ hasPasskeys }),

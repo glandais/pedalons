@@ -2,9 +2,9 @@ import Axios, { AxiosRequestConfig, AxiosError, InternalAxiosRequestConfig } fro
 import { useAuthStore, isSigningOut } from '../store/authStore'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
-import { ErrorCode, type ErrorResponse } from '../api/dto'
+import type { ErrorResponse } from '../api/dto'
 import { ApiClientError, CALLER_RENDERED_ERROR_CODES, parseRetryAfter } from './apiError'
-import { refreshesOn401 } from './authRefresh'
+import { refreshesOn401, requestRefresh } from './authRefresh'
 import { getSSRAuth, getSSRHeaders } from './ssrContext'
 import { logEntry, pathOnly } from './feedback/clientLog'
 
@@ -177,28 +177,12 @@ export function refreshAccessToken(): Promise<RefreshResult> {
 }
 
 async function requestNewToken(): Promise<RefreshResult> {
-  try {
-    const response = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
-    if (!response.ok) return { status: (await isSessionOver(response)) ? 'refused' : 'failed' }
-    const data = await response.json()
-    useAuthStore.getState().setAccessToken(data.accessToken)
-    useAuthStore.getState().setUser(data.user)
-    return { status: 'ok', token: data.accessToken as string }
-  } catch {
-    return { status: 'failed' }
-  }
-}
-
-/**
- * Whether a failed refresh says the session is over: a 401, a 403, or the 400 `SESSION_EXPIRED` the
- * backend answers past the session's thirty days, until its nightly purge. Anything else — the
- * 429 of the rate limiter, a 5xx, another 400 — says nothing of it (docs/LEDGER_*.md WEB-383).
- */
-async function isSessionOver(response: Response): Promise<boolean> {
-  if (response.status === 401 || response.status === 403) return true
-  if (response.status !== 400) return false
-  const body = (await response.json()) as Partial<ErrorResponse> | null
-  return body?.code === ErrorCode.SESSION_EXPIRED
+  const answer = await requestRefresh()
+  if (answer.status !== 'ok') return answer
+  const { accessToken, user } = answer.session
+  useAuthStore.getState().setAccessToken(accessToken)
+  useAuthStore.getState().setUser(user)
+  return { status: 'ok', token: accessToken }
 }
 
 /** The sign-in page, bringing the visitor back to where the session ended once signed in again. */

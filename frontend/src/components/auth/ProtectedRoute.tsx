@@ -17,10 +17,16 @@ export function ProtectedRoute({
 }: ProtectedRouteProps) {
   const { t } = useTranslation()
   const location = useLocation()
-  const { isAuthenticated, isLoading } = useAuth()
+  const { isAuthenticated, isLoading, isSessionUnreachable } = useAuth()
 
-  if (isLoading) {
-    return <LoadingPage message={t('status.checkingAuth')} />
+  // Without an answer on the session, a guarded page waits and says so, never the login page; the
+  // login page itself stays usable (docs/LEDGER_*.md WEB-392).
+  if (isLoading && (requireAuth || !isSessionUnreachable)) {
+    return (
+      <LoadingPage
+        message={t(isSessionUnreachable ? 'status.sessionUnreachable' : 'status.checkingAuth')}
+      />
+    )
   }
 
   if (requireAuth && !isAuthenticated) {

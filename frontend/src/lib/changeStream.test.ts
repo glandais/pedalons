@@ -16,13 +16,8 @@ vi.mock('@/store/authStore', () => ({
 }))
 vi.mock('@/lib/axiosInstance', () => ({ refreshAccessToken: vi.fn() }))
 
-import {
-  abortableSleep,
-  createChangeStream,
-  reconnectDelayMs,
-  retryAfterMs,
-  startChangeStream,
-} from './changeStream'
+import { abortableSleep, createChangeStream, retryAfterMs, startChangeStream } from './changeStream'
+import { reconnectDelayMs } from '@/lib/reconnectDelay'
 import { refreshAccessToken } from '@/lib/axiosInstance'
 import { QueryClient } from '@tanstack/react-query'
 

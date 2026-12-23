@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1143 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
+Index des **1144 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -300,6 +300,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-397`](ledger/WEB/WEB-397.md) Éditeur GPX : si le réseau tombe au chargement, il s'ouvre sans l'état du planificateur et sans le dire — 2026-12-22
 - [x] [`WEB-396`](ledger/WEB/WEB-396.md) Hors ligne, « Afficher plus » sous un fil de commentaires ne montre rien jusqu'au retour du réseau — 2026-12-22
 - [x] [`WEB-395`](ledger/WEB/WEB-395.md) Hors ligne en cours de visite, des listes affichent leur état vide au lieu de dire la panne — 2026-12-22
+- [x] [`WEB-392`](ledger/WEB/WEB-392.md) Une panne au chargement de la page fait paraître la personne déconnectée jusqu'au rechargement — 2026-12-23
 - [x] [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » — 2026-12-22
 - [x] [`WEB-390`](ledger/WEB/WEB-390.md) Un fil de commentaires qui n'a pas pu se charger s'affiche « Aucun commentaire » — 2026-12-22
 - [x] [`WEB-389`](ledger/WEB/WEB-389.md) Dans un fil de plus de 20 commentaires, celui qu'on vient d'envoyer n'apparaît pas — 2026-12-22
