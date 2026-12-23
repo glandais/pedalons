@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **134 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **132 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -26,7 +26,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe (S)
-- [ ] **P2** [`MOB-297`](ledger/MOB/MOB-297.md) App : une session expirée (400 SESSION_EXPIRED) laisse des écrans en erreur au lieu de mener à la connexion (XS)
 - [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS) · *recette*
 - [ ] **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander (M) · *recette*
 - [ ] **P2** [`MOB-293`](ledger/MOB/MOB-293.md) App : un tirer-pour-rafraîchir raté sur un voyage doit-il garder la fiche, comme sur une sortie ? (S) · *decision*
@@ -80,7 +79,6 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P2** [`WEB-393`](ledger/WEB/WEB-393.md) Le menu « ⋯ » d'une carte ne met à jour ni l'accueil ni les calendriers après « Publier » ou « Supprimer » (XS)
-- [ ] **P2** [`WEB-392`](ledger/WEB/WEB-392.md) Une panne au chargement de la page fait paraître la personne déconnectée jusqu'au rechargement (S)
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
 - [ ] **P3** [`WEB-394`](ledger/WEB/WEB-394.md) « Supprimer définitivement » une publication relit la fiche effacée et reçoit un 404 (XS)
 - [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S)

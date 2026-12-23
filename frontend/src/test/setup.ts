@@ -16,9 +16,10 @@ vi.resetModules()
 // failed with 40 ms, 2026-11-25), so ask the module runner itself: Vitest's worker state lists the
 // imports being resolved and the modules being evaluated. Internal, hence the fallback to a short
 // wait if a later version renames it.
+type RunnerModule = { promise?: unknown; evaluated?: boolean; exports?: unknown }
 type RunnerState = {
   resolvingModules?: Set<string>
-  evaluatedModules?: { idToModuleMap: Map<string, { promise?: unknown; evaluated?: boolean }> }
+  evaluatedModules?: { idToModuleMap: Map<string, RunnerModule> }
 }
 function importsInFlight(): boolean {
   const state = (globalThis as { __vitest_worker__?: RunnerState }).__vitest_worker__
@@ -45,10 +46,25 @@ async function importsSettled() {
     quiet = importsInFlight() ? 0 : quiet + 1
   }
 }
+/**
+ * `authStore.initialize` asks for the session until the server answers (docs/LEDGER_*.md WEB-392):
+ * a file that renders `useAuth` without a server would leave it asking during the next files. Read
+ * from the runner rather than imported, which would load the store in every file.
+ */
+function stopAskingForTheSession() {
+  const state = (globalThis as { __vitest_worker__?: RunnerState }).__vitest_worker__
+  for (const [id, node] of state?.evaluatedModules?.idToModuleMap ?? []) {
+    // A file's own mock of the store (`mock:…`) asks nothing, and may lack `setState`.
+    if (id.startsWith('mock:') || !id.endsWith('/src/store/authStore.ts')) continue
+    const store = node.exports as Partial<typeof import('../store/authStore')> | undefined
+    if (typeof window !== 'undefined') store?.useAuthStore?.setState({ isInitialized: true })
+  }
+}
 beforeAll(importsSettled)
 afterAll(async () => {
   vi.useRealTimers()
   await importsSettled()
+  stopAskingForTheSession()
   vi.resetModules()
 })
 // Testing Library registers its automatic cleanup only the first time it is imported in a worker,

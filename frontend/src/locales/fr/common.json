@@ -3446,6 +3446,7 @@
   "status.DRAFT": "Brouillon",
   "status.PUBLISHED": "Publié",
   "status.saving": "Enregistrement...",
+  "status.sessionUnreachable": "Le serveur ne répond pas. Nouvel essai en cours…",
   "tags.admin.add": "Créer un tag",
   "tags.admin.delete": "Supprimer le tag « {{label}} »",
   "tags.admin.deleteConfirm.confirm": "Supprimer",

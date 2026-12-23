@@ -3352,6 +3352,7 @@
   "status.DRAFT": "Draft",
   "status.PUBLISHED": "Published",
   "status.saving": "Saving...",
+  "status.sessionUnreachable": "The server is not responding. Trying again…",
   "tags.admin.add": "Create a tag",
   "tags.admin.delete": "Delete tag “{{label}}”",
   "tags.admin.deleteConfirm.confirm": "Delete",
