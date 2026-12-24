@@ -286,13 +286,21 @@ void main() {
         groupCount: 2,
         groups: <RideTemplateGroupDto>[
           RideTemplateGroupDto(
+            routeUnavailable: false,
+            leaderUnavailable: false,
             id: 'tg1',
             name: 'A',
             sortOrder: 0,
             time: '08:00',
             averageSpeed: 30,
           ),
-          RideTemplateGroupDto(id: 'tg2', name: 'B', sortOrder: 1),
+          RideTemplateGroupDto(
+            routeUnavailable: false,
+            leaderUnavailable: false,
+            id: 'tg2',
+            name: 'B',
+            sortOrder: 1,
+          ),
         ],
         tags: <TagDto>[],
         nextNumber: 42,
@@ -522,12 +530,20 @@ void main() {
         groupCount: 2,
         groups: <RideTemplateGroupDto>[
           RideTemplateGroupDto(
+            routeUnavailable: false,
+            leaderUnavailable: false,
             id: 'tg1',
             name: 'A',
             sortOrder: 0,
             practice: 'GRAVEL',
           ),
-          RideTemplateGroupDto(id: 'tg2', name: 'B', sortOrder: 1),
+          RideTemplateGroupDto(
+            routeUnavailable: false,
+            leaderUnavailable: false,
+            id: 'tg2',
+            name: 'B',
+            sortOrder: 1,
+          ),
         ],
         tags: <TagDto>[],
       );

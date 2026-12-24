@@ -115,7 +115,7 @@ export function numberedName(template: RideTemplateDto): string {
   return template.nextNumber != null ? `${template.name} #${template.nextNumber}` : template.name
 }
 
-/** A template's values as a new ride starts from them: numbered, with new groups routed nowhere. */
+/** A template's values as a new ride starts from them: numbered, with new groups of its own. */
 export function templateForNewRide(template: RideTemplateDto): RideTemplateDto {
   return {
     ...template,
@@ -126,7 +126,6 @@ export function templateForNewRide(template: RideTemplateDto): RideTemplateDto {
       ...g,
       // the form's group is a request: no id until the server gives one
       id: undefined as unknown as string,
-      routeSlug: undefined,
       isNew: true,
     })),
   }
@@ -157,6 +156,19 @@ export function templateRideValues(template: RideTemplateDto, dateTime: WallTime
     dateTime,
     publishAt: undefined,
     routeSlug: undefined,
+    // A request field by field: what the template's DTO says besides (the captain as an object,
+    // what it can no longer use) is not sent. The ride takes a copy of each route and captain.
+    groups: template.groups.map((g) => ({
+      // set by `templateForNewRide`
+      isNew: true,
+      name: g.name,
+      time: g.time,
+      averageSpeed: g.averageSpeed,
+      maxParticipants: g.maxParticipants,
+      practice: g.practice,
+      routeSlug: g.routeSlug,
+      leaderId: g.leader?.id,
+    })),
     // The template's tags are copied onto the ride, then editable like any other (plan D14).
     tagIds: template.tags.map((tag) => tag.id),
     // Only the template's places: the team's default places are for a blank ride.
@@ -253,19 +265,41 @@ export function rideCopyValues(
   }
 }
 
+/** The captains of these groups that `keeps` accepts, by user id. */
+function leadersById(
+  groups: { leader?: PublicUserDto }[],
+  keeps: (id: string) => boolean = () => true
+): Record<string, PublicUserDto> {
+  return Object.fromEntries(
+    groups
+      .map((g) => g.leader)
+      .filter((leader): leader is PublicUserDto => !!leader && keeps(leader.id))
+      .map((leader) => [leader.id, leader])
+  )
+}
+
 /** The display names of the captains a copied ride already designates, by user id. */
 export function rideCopyLeaders(
   ride: RideDto,
   keep?: Pick<RideCopyKeep, 'leaderIds'>
 ): Record<string, PublicUserDto> {
-  return Object.fromEntries(
-    ride.groups
-      .map((g) => g.leader)
-      .filter(
-        (leader): leader is PublicUserDto => !!leader && (!keep || keep.leaderIds.has(leader.id))
-      )
-      .map((leader) => [leader.id, leader])
-  )
+  return leadersById(ride.groups, (id) => !keep || keep.leaderIds.has(id))
+}
+
+/** The same for the captains a template keeps. */
+export function templateLeaders(template: RideTemplateDto): Record<string, PublicUserDto> {
+  return leadersById(template.groups)
+}
+
+/**
+ * What a ride made from the template does not get, as the server says it: routes deleted or closed
+ * to the team, captains who left it.
+ */
+export function templateLosses(template: RideTemplateDto): { routes: number; leaders: number } {
+  return {
+    routes: template.groups.filter((g) => g.routeUnavailable).length,
+    leaders: template.groups.filter((g) => g.leaderUnavailable).length,
+  }
 }
 
 /** « Social ride #47 » → « Social ride », next ride « #48 »; a name without a number keeps none. */
@@ -276,14 +310,16 @@ export function suggestTemplateName(name: string): { name: string; nextNumber?: 
 }
 
 /**
- * The template a published ride becomes: no route nor captain (a template carries neither). A group
+ * The template a published ride becomes: it keeps each group's captain and, unless `keepRoutes` is
+ * false, its route; with `keep`, not those that no longer exist (as `rideCopyValues`). A group
  * that leaves at the ride's own time has no `time` of its own: it is written out, a template has no
  * date to take it from (docs/LEDGER_*.md WEB-269).
  */
 export function rideToTemplateRequest(
   ride: RideDto,
   name: string,
-  nextNumber?: number
+  nextNumber?: number,
+  { keep, keepRoutes = true }: { keep?: RideCopyKeep; keepRoutes?: boolean } = {}
 ): RideTemplateRequest {
   return {
     name,
@@ -296,6 +332,11 @@ export function rideToTemplateRequest(
       averageSpeed: g.averageSpeed,
       maxParticipants: g.maxParticipants,
       practice: g.practice,
+      routeSlug:
+        keepRoutes && (!keep || (g.routeSlug && keep.routeSlugs.has(g.routeSlug)))
+          ? g.routeSlug
+          : undefined,
+      leaderId: !keep || (g.leader && keep.leaderIds.has(g.leader.id)) ? g.leader?.id : undefined,
     })),
     tagIds: ride.tags.map((t) => t.id),
     nextNumber,

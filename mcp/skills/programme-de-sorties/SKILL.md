@@ -8,14 +8,15 @@ description: Create the same ride on several dates from a Pedalons ride template
 Needs the `content` scope.
 
 1. `list_teams` for the `teamSlug` (`minRole=MEMBER` keeps the person's own teams), then `list_ride_templates` and `get_ride_template`: show the person the
-   template's groups and times and check it is the right one.
+   template's groups and times and check it is the right one. Each draft gets a copy of the route and the leader a
+   group keeps; say which groups have `routeUnavailable` or `leaderUnavailable`, those are left empty.
 2. Agree the list of dates and the start time of each. Check them against the calendar the person gave you: weekday
    and year matter, and do not invent a date.
 3. Create the drafts in one call with `create_rides_from_template` (`dateTimes`, one entry per date). Drafts are not
    announced: nobody is warned until a ride is published.
 4. Read the result with `list_team_publications` (`when=UPCOMING`, `withoutRoute=true` shows what still lacks a route)
    and `get_ride` for one ride. Present a table of dates by groups: each cell is the route, or empty.
-5. Fill the empty cells one by one: find a route with `search_team_routes` (see the skill `trouver-un-parcours`, which also saves a generated route), then
+5. Fill only the empty cells, one by one: find a route with `search_team_routes` (see the skill `trouver-un-parcours`, which also saves a generated route), then
    `get_ride`, then `update_ride` with name, media (`markdown` only, keeping every line `::asset{id="..."}`),
    `dateTime` as a wall time without Z in the ride's `timezone` (get_ride gives a UTC instant: convert it), status,
    visibility, ALL the groups with their `id`, the `routeSlug` on the group to fill, and the `version` read as

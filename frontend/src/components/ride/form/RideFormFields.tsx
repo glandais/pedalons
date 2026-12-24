@@ -1,17 +1,7 @@
 import type { ReactNode } from 'react'
 import type { UseFormReturnType } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
-import {
-  ActionIcon,
-  Box,
-  Button,
-  Group,
-  NumberInput,
-  SimpleGrid,
-  Stack,
-  Text,
-  TextInput,
-} from '@mantine/core'
+import { ActionIcon, Box, NumberInput, SimpleGrid, Stack, Text, TextInput } from '@mantine/core'
 import { TimeInput } from '@mantine/dates'
 import { IconX } from '@tabler/icons-react'
 import { Status, Visibility } from '@/api/dto'
@@ -23,9 +13,8 @@ import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
 import { MediaEditor } from '../../common/MediaEditor'
 import { PlaceSelect } from '../../common/PlaceSelect'
-import { TeamMemberAutocomplete } from '../../common/TeamMemberAutocomplete'
-import { UserAvatar } from '../../common/UserAvatar'
 import { PracticeSelect } from '../PracticeSelect'
+import { GroupLeaderField } from './GroupLeaderField'
 import { RideFormWeather } from '../RideFormWeather'
 import type { RideFormDerived } from './useRideFormDerived'
 import { groupNameId } from '../sheet/groupBlocks'
@@ -288,38 +277,13 @@ export function RideGroupFields({
       </Box>
 
       {team.enableGroupLeader && (
-        <Box mt="sm" pt="sm" style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}>
-          <Text size="xs" c="dimmed" mb={4}>
-            {t('rides.create.form.groups.leader.label')}
-          </Text>
-          {group.leaderId ? (
-            <Group gap="xs" wrap="nowrap">
-              {/* The name is cached on pick and seeded on edit; guard anyway, since
-                          UserAvatar dereferences displayName and an id alone would crash it. */}
-              {leaderNames[group.leaderId] && (
-                <UserAvatar user={leaderNames[group.leaderId]} size="sm" />
-              )}
-              <Text size="sm" style={{ flex: 1, minWidth: 0 }} truncate>
-                {leaderNames[group.leaderId]?.displayName ??
-                  t('rides.create.form.groups.leader.unknown')}
-              </Text>
-              <Button
-                variant="subtle"
-                size="xs"
-                color="danger"
-                onClick={() => form.setFieldValue(`groups.${index}.leaderId`, undefined)}
-              >
-                {t('rides.create.form.groups.leader.clear')}
-              </Button>
-            </Group>
-          ) : (
-            <TeamMemberAutocomplete
-              teamSlug={teamSlug}
-              placeholder={t('rides.create.form.groups.leader.placeholder')}
-              onSelect={onLeaderPicked}
-            />
-          )}
-        </Box>
+        <GroupLeaderField
+          teamSlug={teamSlug}
+          leaderId={group.leaderId}
+          leaderNames={leaderNames}
+          onPick={onLeaderPicked}
+          onClear={() => form.setFieldValue(`groups.${index}.leaderId`, undefined)}
+        />
       )}
     </>
   )

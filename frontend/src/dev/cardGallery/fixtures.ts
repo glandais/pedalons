@@ -1042,7 +1042,16 @@ export const NOTIFICATION_UPDATED = notification({
 })
 
 function templateGroup(id: string, name: string, time: string, averageSpeed: number) {
-  return { id, name, time, averageSpeed, maxParticipants: 12, sortOrder: name.charCodeAt(0) - 65 }
+  return {
+    id,
+    name,
+    time,
+    averageSpeed,
+    maxParticipants: 12,
+    sortOrder: name.charCodeAt(0) - 65,
+    routeUnavailable: false,
+    leaderUnavailable: false,
+  }
 }
 
 function template(overrides: Partial<RideTemplateDto>): RideTemplateDto {

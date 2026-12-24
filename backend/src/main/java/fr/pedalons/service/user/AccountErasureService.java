@@ -198,6 +198,9 @@ public class AccountErasureService {
     em.createStatement("update RideGroup g set g.leader = null where g.leader.id = :userId")
         .setParameter("userId", userId)
         .execute();
+    em.createStatement("update RideTemplateGroup g set g.leader = null where g.leader.id = :userId")
+        .setParameter("userId", userId)
+        .execute();
 
     forgetAds(userId);
     forgetComments(userId);

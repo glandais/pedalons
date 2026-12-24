@@ -12,11 +12,11 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, un modèle de so
 
 Une date où le modèle a déjà une sortie porte le badge **Déjà au programme** et arrive décochée : vous pouvez la cocher si vous voulez deux sorties ce jour-là.
 
-Chaque sortie reprend du modèle les groupes, le texte, les lieux, les tags et la visibilité, mais n'a ni parcours ni capitaine. Si le modèle compte ses sorties, elles sont numérotées à la suite, dans l'ordre des dates. Personne n'est prévenu à ce stade, quel que soit le statut du modèle. Voir [Utiliser les modèles de sortie](/aide/utiliser-les-modeles-de-sortie).
+Chaque sortie reprend du modèle les groupes, le texte, les lieux, les tags et la visibilité, ainsi que les parcours et capitaines que le modèle garde. Un parcours supprimé ou réservé à l'équipe, ou une personne qui a quitté l'équipe, n'est pas repris : la page le signale au-dessus du bouton de création. Si le modèle compte ses sorties, elles sont numérotées à la suite, dans l'ordre des dates. Personne n'est prévenu à ce stade, quel que soit le statut du modèle. Voir [Utiliser les modèles de sortie](/aide/utiliser-les-modeles-de-sortie).
 
 ## Choisir les parcours
 
-Sous **Sorties à venir de ce modèle**, un tableau donne une ligne par date et une colonne par groupe du modèle. Deux groupes voisins sur le même parcours partagent une case. Un groupe ajouté depuis à une sortie se lit sous **Autres groupes**.
+Seules les cases encore vides sont à remplir. Sous **Sorties à venir de ce modèle**, un tableau donne une ligne par date et une colonne par groupe du modèle. Deux groupes voisins sur le même parcours partagent une case. Un groupe ajouté depuis à une sortie se lit sous **Autres groupes**.
 
 1. Dans une case **Parcours à venir**, touchez **Choisir un parcours**.
 2. Le panneau liste les parcours de l'équipe qui partent près du départ de la sortie, les moins roulés récemment d'abord ; ceux qui n'ont jamais été roulés viennent en dernier. Affinez par distance, pratique ou recherche.

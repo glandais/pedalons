@@ -81,6 +81,32 @@ export const ListTemplatesResponse = zod
                       .describe(
                         'What the group rides, when the organiser said so; absent otherwise.'
                       ),
+                    routeSlug: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        'Slug of the route the group keeps, copied onto the rides created from the template. Null: none, or it can no longer be used (routeUnavailable).'
+                      ),
+                    leader: zod
+                      .object({
+                        id: zod.string().describe('User ID (TSID)'),
+                        displayName: zod.string().describe('User display name'),
+                        avatarUrl: zod.string().optional().describe('User avatar URL'),
+                      })
+                      .optional()
+                      .describe(
+                        "The member the group keeps as its leader. Null: none — render nothing, never the template's creator —, or they left the team (leaderUnavailable), or the team has no capitaines (TeamDetailDto.enableGroupLeader)."
+                      ),
+                    routeUnavailable: zod
+                      .boolean()
+                      .describe(
+                        'A route is stored but cannot be used: deleted, or TEAM while the template is not.'
+                      ),
+                    leaderUnavailable: zod
+                      .boolean()
+                      .describe(
+                        'A leader is stored but is no longer a member of the team. False when the team has no capitaines.'
+                      ),
                   })
                   .describe('Ride template group information')
               )
@@ -227,6 +253,30 @@ export const CreateTemplateBody = zod
               .describe(
                 'What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it.'
               ),
+            routeSlug: zod
+              .string()
+              .optional()
+              .describe(
+                'Slug of a route of this team, copied onto this group of the rides created from the template. Omitted or null: unchanged on an update, none for a new group. A deleted or unknown route is a 404; a TEAM route under a template that is not TEAM is refused with INCOMPATIBLE_VISIBILITY (see RideTemplateRequest.alignVisibility).'
+              ),
+            clearRoute: zod
+              .boolean()
+              .optional()
+              .describe(
+                "True: removes the group's route. With routeSlug: 400. Omitted, null or false: nothing is removed."
+              ),
+            leaderId: zod
+              .string()
+              .optional()
+              .describe(
+                'ID (TSID) of the member who leads this group, copied onto the rides created from the template. Must belong to the team, else 400 (RIDE_GROUP_LEADER_NOT_MEMBER). Omitted or null: unchanged on an update, none for a new group. Ignored when the team has no capitaines (TeamDetailDto.enableGroupLeader): the stored one is kept.'
+              ),
+            clearLeader: zod
+              .boolean()
+              .optional()
+              .describe(
+                "True: removes the group's leader. With leaderId: 400. Omitted, null or false: nothing is removed. Ignored when the team has no capitaines."
+              ),
           })
           .describe('Ride template group request')
       )
@@ -255,6 +305,12 @@ export const CreateTemplateBody = zod
       .optional()
       .describe(
         'End place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).'
+      ),
+    alignVisibility: zod
+      .boolean()
+      .optional()
+      .describe(
+        'When the template is not TEAM and a group names a TEAM route (routeSlug), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused. A route the request does not name is never raised nor refused.'
       ),
   })
   .describe('Ride template request')
@@ -315,6 +371,32 @@ export const CreateTemplateResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            routeSlug: zod
+              .string()
+              .optional()
+              .describe(
+                'Slug of the route the group keeps, copied onto the rides created from the template. Null: none, or it can no longer be used (routeUnavailable).'
+              ),
+            leader: zod
+              .object({
+                id: zod.string().describe('User ID (TSID)'),
+                displayName: zod.string().describe('User display name'),
+                avatarUrl: zod.string().optional().describe('User avatar URL'),
+              })
+              .optional()
+              .describe(
+                "The member the group keeps as its leader. Null: none — render nothing, never the template's creator —, or they left the team (leaderUnavailable), or the team has no capitaines (TeamDetailDto.enableGroupLeader)."
+              ),
+            routeUnavailable: zod
+              .boolean()
+              .describe(
+                'A route is stored but cannot be used: deleted, or TEAM while the template is not.'
+              ),
+            leaderUnavailable: zod
+              .boolean()
+              .describe(
+                'A leader is stored but is no longer a member of the team. False when the team has no capitaines.'
+              ),
           })
           .describe('Ride template group information')
       )
@@ -441,6 +523,30 @@ export const UpdateTemplateBody = zod
               .describe(
                 'What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update then clears it.'
               ),
+            routeSlug: zod
+              .string()
+              .optional()
+              .describe(
+                'Slug of a route of this team, copied onto this group of the rides created from the template. Omitted or null: unchanged on an update, none for a new group. A deleted or unknown route is a 404; a TEAM route under a template that is not TEAM is refused with INCOMPATIBLE_VISIBILITY (see RideTemplateRequest.alignVisibility).'
+              ),
+            clearRoute: zod
+              .boolean()
+              .optional()
+              .describe(
+                "True: removes the group's route. With routeSlug: 400. Omitted, null or false: nothing is removed."
+              ),
+            leaderId: zod
+              .string()
+              .optional()
+              .describe(
+                'ID (TSID) of the member who leads this group, copied onto the rides created from the template. Must belong to the team, else 400 (RIDE_GROUP_LEADER_NOT_MEMBER). Omitted or null: unchanged on an update, none for a new group. Ignored when the team has no capitaines (TeamDetailDto.enableGroupLeader): the stored one is kept.'
+              ),
+            clearLeader: zod
+              .boolean()
+              .optional()
+              .describe(
+                "True: removes the group's leader. With leaderId: 400. Omitted, null or false: nothing is removed. Ignored when the team has no capitaines."
+              ),
           })
           .describe('Ride template group request')
       )
@@ -469,6 +575,12 @@ export const UpdateTemplateBody = zod
       .optional()
       .describe(
         'End place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).'
+      ),
+    alignVisibility: zod
+      .boolean()
+      .optional()
+      .describe(
+        'When the template is not TEAM and a group names a TEAM route (routeSlug), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused. A route the request does not name is never raised nor refused.'
       ),
   })
   .describe('Ride template request')
@@ -529,6 +641,32 @@ export const UpdateTemplateResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            routeSlug: zod
+              .string()
+              .optional()
+              .describe(
+                'Slug of the route the group keeps, copied onto the rides created from the template. Null: none, or it can no longer be used (routeUnavailable).'
+              ),
+            leader: zod
+              .object({
+                id: zod.string().describe('User ID (TSID)'),
+                displayName: zod.string().describe('User display name'),
+                avatarUrl: zod.string().optional().describe('User avatar URL'),
+              })
+              .optional()
+              .describe(
+                "The member the group keeps as its leader. Null: none — render nothing, never the template's creator —, or they left the team (leaderUnavailable), or the team has no capitaines (TeamDetailDto.enableGroupLeader)."
+              ),
+            routeUnavailable: zod
+              .boolean()
+              .describe(
+                'A route is stored but cannot be used: deleted, or TEAM while the template is not.'
+              ),
+            leaderUnavailable: zod
+              .boolean()
+              .describe(
+                'A leader is stored but is no longer a member of the team. False when the team has no capitaines.'
+              ),
           })
           .describe('Ride template group information')
       )
@@ -658,6 +796,32 @@ export const GetTemplateResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            routeSlug: zod
+              .string()
+              .optional()
+              .describe(
+                'Slug of the route the group keeps, copied onto the rides created from the template. Null: none, or it can no longer be used (routeUnavailable).'
+              ),
+            leader: zod
+              .object({
+                id: zod.string().describe('User ID (TSID)'),
+                displayName: zod.string().describe('User display name'),
+                avatarUrl: zod.string().optional().describe('User avatar URL'),
+              })
+              .optional()
+              .describe(
+                "The member the group keeps as its leader. Null: none — render nothing, never the template's creator —, or they left the team (leaderUnavailable), or the team has no capitaines (TeamDetailDto.enableGroupLeader)."
+              ),
+            routeUnavailable: zod
+              .boolean()
+              .describe(
+                'A route is stored but cannot be used: deleted, or TEAM while the template is not.'
+              ),
+            leaderUnavailable: zod
+              .boolean()
+              .describe(
+                'A leader is stored but is no longer a member of the team. False when the team has no capitaines.'
+              ),
           })
           .describe('Ride template group information')
       )
@@ -734,7 +898,7 @@ export const DeleteTemplateParams = zod.object({
 export const DeleteTemplateResponse = zod.void()
 
 /**
- * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups), without routes, captains nor scheduled publication — nobody is notified. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
+ * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups with a copy of the route and leader they keep), without scheduled publication — nobody is notified. A route or a leader that can no longer be used is left out (routeUnavailable, leaderUnavailable on the template's groups) and never refuses the request. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
  * @summary Create rides from a ride template
  */
 export const CreateRidesFromTemplateParams = zod.object({

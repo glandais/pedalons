@@ -1316,7 +1316,7 @@ export const GetTemplateParams = zod.object({
 })
 
 /**
- * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups), without routes, captains nor scheduled publication — nobody is notified. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
+ * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups with a copy of the route and leader they keep), without scheduled publication — nobody is notified. A route or a leader that can no longer be used is left out (routeUnavailable, leaderUnavailable on the template's groups) and never refuses the request. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
  * @summary Create rides from a ride template
  */
 export const CreateRidesFromTemplateParams = zod.object({

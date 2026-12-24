@@ -15,6 +15,19 @@ const state = vi.hoisted(() => ({
   restore: vi.fn(),
   ride: undefined as unknown,
   templates: [] as Array<{ name: string }>,
+  routeSlugs: new Set<string>(),
+  losses: { routes: 0, leaders: 0 },
+}))
+vi.mock('@/api/endpoints/teams/teams', () => ({
+  useGetTeam: () => ({ data: { enableGroupLeader: true } }),
+}))
+vi.mock('@/pages/ride/rideFormData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/ride/rideFormData')>()),
+  useRideCopyKeep: () => ({
+    keep: { routeSlugs: state.routeSlugs, leaderIds: new Set(['u1']) },
+    loading: false,
+    losses: state.losses,
+  }),
 }))
 vi.mock('@/api/endpoints/rides/rides', () => ({
   useGetRide: () => ({ data: state.ride, isError: false }),
@@ -65,6 +78,8 @@ describe('SaveAsTemplateModal', () => {
     state.attach = vi.fn()
     state.restore = vi.fn()
     state.templates = []
+    state.routeSlugs = new Set(['monts'])
+    state.losses = { routes: 0, leaders: 0 }
   })
   afterEach(cleanup)
 
@@ -78,7 +93,7 @@ describe('SaveAsTemplateModal', () => {
     ).toBe('48')
   })
 
-  it('creates the template without route nor captain', () => {
+  it("creates the template with the groups' captains and routes", () => {
     setup()
     fireEvent.click(screen.getByText('rides.saveAsTemplate.submit'))
     expect(state.mutate).toHaveBeenCalledTimes(1)
@@ -96,6 +111,8 @@ describe('SaveAsTemplateModal', () => {
           averageSpeed: undefined,
           maxParticipants: undefined,
           practice: undefined,
+          routeSlug: 'monts',
+          leaderId: 'u1',
         },
       ],
       tagIds: ['tag1'],
@@ -104,6 +121,27 @@ describe('SaveAsTemplateModal', () => {
       startPlaceId: 'p1',
       endPlaceId: 'p2',
     })
+  })
+
+  it('leaves the routes out when unchecked, the restore too', () => {
+    setup()
+    fireEvent.click(screen.getByLabelText(/rides.saveAsTemplate.keepRoutes$/))
+    fireEvent.click(screen.getByText('rides.saveAsTemplate.submit'))
+    expect(state.mutate.mock.calls[0][0].data.groups[0]).toMatchObject({
+      routeSlug: undefined,
+      leaderId: 'u1',
+    })
+    state.mutate.mock.calls[0][1].onSuccess({ id: 'tpl9', slug: 'social-ride' })
+    state.attach.mock.calls[0][1].onError()
+    expect(state.restore.mock.calls[0][0].data.groups[0].routeSlug).toBeUndefined()
+  })
+
+  it('offers no choice without a route to keep, and says what is lost', () => {
+    state.routeSlugs = new Set()
+    state.losses = { routes: 1, leaders: 0 }
+    setup()
+    expect(screen.queryByLabelText(/rides.saveAsTemplate.keepRoutes$/)).toBeNull()
+    expect(screen.getByTestId('save-as-template-losses')).toBeTruthy()
   })
 
   it('attaches the ride to the created template, with the version it read (WEB-269)', () => {

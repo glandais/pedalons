@@ -10,9 +10,9 @@ import '../../../core/theme/pdl_tokens.dart';
 import '../../../core/theme/pdl_typography.dart';
 import '../../../keys.dart';
 
-/// Ce qui est enregistré quand ses parcours sont en travers : une sortie ou
-/// un voyage.
-enum AlignedKind { ride, trip }
+/// Ce qui est enregistré quand ses parcours sont en travers : une sortie, un
+/// voyage ou un modèle de sortie (ledger `API-339`).
+enum AlignedKind { ride, trip, template }
 
 /// Le libellé d'une visibilité reçue en chaîne (« Équipe », « Non
 /// répertorié », « Public »).
@@ -47,12 +47,11 @@ Future<bool> confirmVisibilityAlignment(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                kind == AlignedKind.ride
-                    ? 'visibility.align.messageRide'.tr()
-                    : 'visibility.align.messageTrip'.tr(),
-                style: t.sub,
-              ),
+              Text(switch (kind) {
+                AlignedKind.ride => 'visibility.align.messageRide'.tr(),
+                AlignedKind.trip => 'visibility.align.messageTrip'.tr(),
+                AlignedKind.template => 'visibility.align.messageTemplate'.tr(),
+              }, style: t.sub),
               const SizedBox(height: PdlSpacing.chipGap),
               for (final IncompatibleRouteDto route in routes)
                 PdlSettingRow(

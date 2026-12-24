@@ -20,6 +20,7 @@ _RideTemplateRequest _$RideTemplateRequestFromJson(
   nextNumber: (json['nextNumber'] as num?)?.toInt(),
   startPlaceId: json['startPlaceId'] as String?,
   endPlaceId: json['endPlaceId'] as String?,
+  alignVisibility: json['alignVisibility'] as bool?,
 );
 
 Map<String, dynamic> _$RideTemplateRequestToJson(
@@ -34,4 +35,5 @@ Map<String, dynamic> _$RideTemplateRequestToJson(
   'nextNumber': instance.nextNumber,
   'startPlaceId': instance.startPlaceId,
   'endPlaceId': instance.endPlaceId,
+  'alignVisibility': instance.alignVisibility,
 };

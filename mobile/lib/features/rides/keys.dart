@@ -383,6 +383,7 @@ abstract interface class GroupEditorKeys {
 /// L'éditeur de sortie, création et modification (ledger `MOB-80`).
 class RideEditorKeys implements GroupEditorKeys {
   final forbidden = const _RideEditorKey('forbidden');
+  final templateLosses = const _RideEditorKey('templateLosses');
   final loadError = const _RideEditorKey('loadError');
   final saveButton = const _RideEditorKey('saveButton');
   final errorBanner = const _RideEditorKey('errorBanner');
@@ -488,6 +489,10 @@ class _RideTemplateEditorKey extends ValueKey<String> {
 class RideTemplateEditorKeys implements GroupEditorKeys {
   final saveButton = const _RideTemplateEditorKey('saveButton');
   final errorBanner = const _RideTemplateEditorKey('errorBanner');
+  ValueKey<String> routeUnavailable(int index) =>
+      _RideTemplateEditorKey('routeUnavailable_$index');
+  ValueKey<String> leaderUnavailable(int index) =>
+      _RideTemplateEditorKey('leaderUnavailable_$index');
   final nameField = const _RideTemplateEditorKey('nameField');
   final nextNumberField = const _RideTemplateEditorKey('nextNumberField');
   final markdownField = const _RideTemplateEditorKey('markdownField');

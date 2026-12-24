@@ -1,11 +1,11 @@
-You need the Organizer or Administrator role in the team; to create a ride from a template, or to open the templates in the app, the team must also have rides and routes turned on. A template keeps what repeats from one ride to the next: the groups and their times, the places, the announcement text, the tags and the visibility. It keeps no route, no captain and no date: each ride picks its own.
+You need the Organizer or Administrator role in the team; to create a ride from a template, or to open the templates in the app, the team must also have rides and routes turned on. A template keeps what repeats from one ride to the next: the groups and their times, the places, the announcement text, the tags and the visibility. Each group can also keep a route and, if the team names captains, its captain. It keeps no date. Each ride takes a copy: changing the template changes no existing ride.
 
 ## Create a template
 
 1. On the website, tap **Manage** (the cog on a phone), then **Ride templates**. In the app, tap the cog (**Manage the team**), then **Ride templates**.
 2. Tap **Create a template** (**Create** in the app).
 3. Give it a **Template name**, a text, start and end places, tags and a visibility.
-4. Add the groups with **Add group**: name, departure time, speed, capacity if the team manages group sizes, discipline.
+4. Add the groups with **Add group**: name, departure time, speed, capacity if the team manages group sizes, discipline. If you wish, add the group's route and, if the team names captains, its captain; both are optional.
 5. If you wish, set the **Next ride number** (see below), then tap **Create template** (**Save** in the app).
 
 ![The form of a template, with the number of the next ride and its groups](ride-templates-form)
@@ -14,7 +14,7 @@ You need the Organizer or Administrator role in the team; to create a ride from 
 
 On the website, open a ride that is already published (or cancelled), tap the arrow next to **Edit**, then **Save as template**. The same button sits beside each recent ride on the “What to start from” screen of **Create a ride**. In the app, this does not exist: create the template from the team's management.
 
-The name is taken from the ride, without its number: “Sunday ride #47” gives the template “Sunday ride”, whose next ride will be #48. Tap **Save template**. The ride is attached to the template.
+The captains are kept. Uncheck **Keep the routes** if the routes change from one ride to the next. The name is taken from the ride, without its number: “Sunday ride #47” gives the template “Sunday ride”, whose next ride will be #48. Tap **Save template**. The ride is attached to the template.
 
 ## Create a ride from a template
 
@@ -22,7 +22,7 @@ The name is taken from the ride, without its number: “Sunday ride #47” gives
 - From the list of templates, tap **Create a ride** on its card. The **Create from a template** panel on the team's page does the same. The sheet then opens straight away, on the same weekday and at the same time as the latest ride made from this template; if the template has not been used yet, on next Sunday at the time of the group that leaves first (8 am when no group has a time).
 - In the app, tap **Create a ride from this template** on the template, or **Load a template** in the editor of a new ride.
 
-The ride opens filled in: the numbered name, the groups with no route, the template's text, places, tags and visibility. The date and the routes are left to you; see [Create a ride](/help/create-a-ride). On the website, the ride stays a draft until **Publish**, whatever the template's status. In the app, the template's status is carried over as it is: check it before saving.
+The ride opens filled in: the numbered name, the groups with the routes and captains the template keeps, the template's text, places, tags and visibility. A route that was deleted or is reserved to the team (when the template is not), or a person who left the team, is not copied, and the page says so. The date and the missing routes are left to you; see [Create a ride](/help/create-a-ride). On the website, the ride stays a draft until **Publish**, whatever the template's status. In the app, the template's status is carried over as it is: check it before saving.
 
 ![The team's templates on the screen for picking a base, with the number of the next ride](ride-templates-base)
 

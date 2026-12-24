@@ -338,4 +338,57 @@ class RideGroupTogglesTest extends AbstractResourceTest {
         .then()
         .body("groups[0].maxParticipants", equalTo(15));
   }
+
+  @Test
+  void templates_leadersOff_hidesTheLeader_andAPutKeepsTheStoredOne() {
+    RideTemplate template = dataService.createRideTemplate(team1, user1, "Samedi", "samedi");
+    RideTemplateGroup group = dataService.createRideTemplateGroup(user1, template, "Groupe");
+    dataService.setRideTemplateGroupLinks(group, null, user2);
+    String groupId = TsidUtils.toString(group.getId());
+    String url = "/api/teams/" + team1Slug + "/ride-templates/samedi";
+
+    dataService.setTeamGroupToggles(team1, true, false);
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get(url)
+        .then()
+        .statusCode(200)
+        .body("groups[0].leader", nullValue())
+        .body("groups[0].leaderUnavailable", equalTo(false));
+
+    // Neither field is checked nor applied while the team has no capitaines, both together
+    // included.
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(
+            new RideTemplateRequest(
+                "Samedi",
+                "",
+                Visibility.TEAM,
+                Status.PUBLISHED,
+                List.of(
+                    RideTemplateGroupRequest.builder()
+                        .id(groupId)
+                        .name("Groupe")
+                        .leaderId(TsidUtils.toString(user3.getId()))
+                        .clearLeader(true)
+                        .build())))
+        .when()
+        .put(url)
+        .then()
+        .statusCode(200);
+
+    dataService.setTeamGroupToggles(team1, true, true);
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get(url)
+        .then()
+        .body("groups[0].leader.id", equalTo(TsidUtils.toString(user2.getId())));
+  }
 }

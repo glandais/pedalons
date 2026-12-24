@@ -12,12 +12,14 @@ the scope is missing, tell them to sign in again with `npx @glandais/pedalons-mc
    (or the `role` field, absent without membership) to keep their own. Never guess a `teamSlug`; if the person
    belongs to several teams, ask which.
 2. Pick a starting point. Prefer a ride template: `list_ride_templates`, then `get_ride_template` for its groups and
-   times. Otherwise copy a recent ride: `list_team_publications` with `when=PAST`, then `get_ride`.
+   times. A template group may keep a route and a leader: copy its `routeSlug`, and its `leader.id` as `leaderId`,
+   onto the ride's group. `routeUnavailable` or `leaderUnavailable` says the one it kept can no longer be used:
+   tell the person. Otherwise copy a recent ride: `list_team_publications` with `when=PAST`, then `get_ride`.
 3. Ask for what is missing: date and time, name, meeting point and finish (`list_team_places` gives `startPlaceId`
    and `endPlaceId`; for a new one, `search_address`, `locate_address`, then `create_place` once the person agrees),
    and the groups (name, average speed, maximum number of participants). Settle the finish now:
    the routes of step 4 depend on it.
-4. Give each group a route. Look in the team first with `search_team_routes` (distance, elevation, surface bounds, or
+4. Give each group that has no route one. Look in the team first with `search_team_routes` (distance, elevation, surface bounds, or
    a point with `nearLat`, `nearLon`, `nearRadius`) and check the candidate with `get_route` or `get_route_climbs`.
    Use the `slug` it returns as the group's `routeSlug`. If nothing fits, follow the skill `trouver-un-parcours`.
    When a route is saved from the generator (`save_generated_route`), use the returned `slug` as `routeSlug`, with

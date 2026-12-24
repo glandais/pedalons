@@ -2,6 +2,7 @@ package fr.pedalons.dto.ridetemplates.response;
 
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.ridetemplate.RideTemplate;
+import fr.pedalons.domain.ridetemplate.RideTemplateGroup;
 import fr.pedalons.dto.places.response.PlaceDetailDto;
 import fr.pedalons.dto.publications.response.TeamPublicationDto;
 import fr.pedalons.dto.tags.response.ContentTags;
@@ -9,7 +10,9 @@ import fr.pedalons.dto.tags.response.TagDto;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.service.ridetemplate.RideTemplateGroupLinks;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
@@ -50,10 +53,16 @@ public record RideTemplateDto(
   /**
    * @param tags the tags of this whole page of templates, resolved in one query by {@code
    *     TagLookup}
+   * @param links what their groups' routes and leaders are worth, resolved for the whole page too
    */
-  public static RideTemplateDto from(RideTemplate template, ContentTags tags) {
+  public static RideTemplateDto from(
+      RideTemplate template, ContentTags tags, RideTemplateGroupLinks.Links links) {
+    // Sorted here: an update leaves the groups in place, so the collection is in the old order.
     List<RideTemplateGroupDto> groupDtos =
-        template.getGroups().stream().map(RideTemplateGroupDto::from).toList();
+        template.getGroups().stream()
+            .sorted(Comparator.comparingInt(RideTemplateGroup::getSortOrder))
+            .map(group -> RideTemplateGroupDto.from(group, links))
+            .toList();
 
     return new RideTemplateDto(
         TeamPublicationDto.ofMember(template.getTeam()),

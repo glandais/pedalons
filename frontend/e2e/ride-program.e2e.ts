@@ -9,7 +9,7 @@ import type {
   RideTemplateRequest,
 } from '../src/api/dto'
 import { encode2 } from '../src/lib/polyline'
-import { apiGet, apiPost } from './support/api'
+import { apiDelete, apiGet, apiPost } from './support/api'
 import { addMember, newTeam, newUser, roleSession, signIn } from './support/data'
 import { wallTimeOf } from './support/dates'
 import { expect, test, unique } from './support/fixtures'
@@ -247,6 +247,56 @@ test('an organizer puts a proposal of the night into the programme', async ({ pa
   expect(made.createdForRideId).toBe(saved.id)
   expect(made.visibility).toBe('TEAM')
   expect(made.name).toContain('Rapide')
+})
+
+test('the drafts take the route and the captain the template keeps (API-339)', async ({ page }) => {
+  const owner = await roleSession('admin')
+  const team = await newTeam(owner, unique('Programme copies'))
+  const organizer = await newUser(unique('Organisatrice'))
+  await addMember(team.slug, organizer, 'ORGANIZER')
+  const captain = await newUser(unique('Capitaine'))
+  await addMember(team.slug, captain, 'MEMBER')
+  const route = await newRoute(organizer, team.slug, unique('Les monts'), windingTrack(120))
+  const template = await apiPost<RideTemplateDto>(
+    organizer,
+    `/api/teams/${team.slug}/ride-templates`,
+    {
+      name: unique('Sortie du dimanche'),
+      markdown: '',
+      visibility: 'TEAM',
+      status: 'PUBLISHED',
+      groups: [
+        { name: 'Rapide', routeSlug: route.slug, leaderId: captain.user.id },
+        { name: 'Tranquille' },
+      ],
+    } satisfies RideTemplateRequest
+  )
+
+  await signIn(page.context(), organizer)
+  const programme = `/equipes/${team.slug}/admin/programme-sorties?template=${template.slug}`
+  await page.goto(programme)
+  const count = main(page).getByLabel('Nombre de dates')
+  await hydrated(count)
+  await count.fill('4')
+  await page.getByTestId('ride-program-submit').click()
+
+  const rows = page.getByTestId('ride-program-row')
+  await expect(rows).toHaveCount(4)
+  await expect(rows.getByRole('link', { name: route.name })).toHaveCount(4)
+  await expect(rows.getByText('Parcours à venir')).toHaveCount(4)
+  await rows.first().getByRole('link', { name: 'Ouvrir la feuille' }).click()
+  await sheetReady(page)
+  await expect(main(page).getByText(captain.user.displayName).first()).toBeVisible()
+
+  // The route deleted since: the drafts are still created, and the page says what is left out.
+  await apiDelete(organizer, `/api/teams/${team.slug}/routes/${route.slug}`)
+  await page.goto(programme)
+  await expect(page.getByTestId('ride-program-losses')).toContainText('Parcours non repris : 1')
+  await hydrated(count)
+  await count.fill('2')
+  await page.getByTestId('ride-program-submit').click()
+  await expect(toasts(page).filter({ hasText: '2 brouillons créés' })).toBeVisible()
+  await expect(rows).toHaveCount(6)
 })
 
 test('a plain member has no programme', async ({ page }) => {

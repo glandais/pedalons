@@ -304,6 +304,32 @@ public class UserTeamRepository implements BaseRepository<UserTeam> {
   }
 
   /**
+   * Which of these users are members of the team — one query for a whole page, same live-only rules
+   * as {@link #findMemberTeamIds} (docs/LEDGER_*.md API-339: the leaders a page of ride templates
+   * keeps).
+   */
+  public Set<Long> findMemberUserIds(Long teamId, Long domainId, Collection<Long> userIds) {
+    if (userIds.isEmpty()) {
+      return Set.of();
+    }
+    return new HashSet<>(
+        getEntityManager()
+            .createQuery(
+                "SELECT u.id FROM UserTeam ut "
+                    + "JOIN ut.team t "
+                    + "JOIN ut.user u "
+                    + "WHERE t.id = :teamId AND u.id IN (:userIds) "
+                    + "AND t.domain.id = :domainId "
+                    + "AND t.deleted = false "
+                    + "AND u.deleted = false",
+                Long.class)
+            .setParameter("teamId", teamId)
+            .setParameter("userIds", userIds)
+            .setParameter("domainId", domainId)
+            .getResultList());
+  }
+
+  /**
    * Every live team of each of these users, with their role, on the user's own domain, in one query for all of them
    * (docs/LEDGER_*.md API-243: the change streams reload their teams together). Same rules as
    * {@link #findMemberTeamIds}: a membership row, neither side soft-deleted. A user without a team

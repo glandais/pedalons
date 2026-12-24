@@ -16,10 +16,9 @@ const int kRideTemplateNextNumberMaxDigits = 9;
 /// Le formulaire d'un modèle de sortie — la projection de
 /// `RideTemplateRequest` que l'éditeur tient (ledger `MOB-78`).
 ///
-/// Un modèle ne porte ni date, ni parcours, ni meneur, ni médias, mais un
-/// lieu de départ et d'arrivée facultatifs (ledger `API-233`) :
-/// ses groupes sont des [RideGroupForm] dont `routeSlug` et `leaderId`
-/// restent nuls.
+/// Un modèle ne porte ni date ni médias, mais un lieu de départ et d'arrivée
+/// facultatifs (ledger `API-233`), et pour chaque groupe un parcours et un
+/// capitaine facultatifs (ledger `API-339`).
 @immutable
 class RideTemplateForm {
   const RideTemplateForm({
@@ -108,14 +107,25 @@ class RideTemplateForm {
 
   /// La requête, groupes sans nom écartés (le site les filtre aussi) ;
   /// [tagIds] part toujours, `[]` compris, qui veut dire « plus aucun ».
-  RideTemplateRequest toRequest() => RideTemplateRequest(
+  /// [stored] est le modèle tel que lu, dont les groupes sont retrouvés par
+  /// id (voir [RideGroupForm.toTemplateGroupRequest]).
+  RideTemplateRequest toRequest({
+    RideTemplateDto? stored,
+    bool withLeader = true,
+  }) => RideTemplateRequest(
     name: name.trim(),
     markdown: markdown,
     visibility: visibility.toJson(),
     status: status.toJson(),
     groups: <RideTemplateGroupRequest>[
       for (final RideGroupForm group in groups)
-        if (group.hasName) group.toTemplateGroupRequest(),
+        if (group.hasName)
+          group.toTemplateGroupRequest(
+            stored: stored?.groups
+                .where((RideTemplateGroupDto g) => g.id == group.id)
+                .firstOrNull,
+            withLeader: withLeader,
+          ),
     ],
     tagIds: tagIds,
     nextNumber: nextNumber,

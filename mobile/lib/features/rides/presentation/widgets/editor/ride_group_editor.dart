@@ -50,10 +50,10 @@ double? parseDecimal(String text) {
 /// ligne dit « Aucun meneur », jamais le créateur de la sortie (ledger
 /// `API-30`).
 ///
-/// L'éditeur de modèle (ledger `MOB-78`) réutilise la carte **sans** meneur
-/// ni parcours : un modèle n'en porte pas. Un [onPickLeader] ou un
-/// [onPickRoute] nul **ne rend pas** la ligne correspondante. [fieldKeys]
-/// donne les clés de la carte à l'éditeur qui l'héberge.
+/// L'éditeur de modèle (ledger `MOB-78`) réutilise la carte. Un
+/// [onPickLeader] ou un [onPickRoute] nul **ne rend pas** la ligne
+/// correspondante. [fieldKeys] donne les clés de la carte à l'éditeur qui
+/// l'héberge.
 class RideGroupEditor extends ConsumerStatefulWidget {
   const RideGroupEditor({
     super.key,

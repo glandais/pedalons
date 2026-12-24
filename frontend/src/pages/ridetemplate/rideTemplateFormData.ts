@@ -6,9 +6,9 @@ import {
   prefetchGetTemplateQuery,
 } from '@/api/endpoints/ride-templates/ride-templates'
 import { prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
-import type { RideTemplateDto } from '@/api/dto'
-import { prefetchTeamTags } from '@/config/prefetchHelpers'
-import { prefetchRideFormPlaces } from '@/pages/ride/rideFormData'
+import type { RideTemplateDto, RideTemplateRequest, TeamDetailDto } from '@/api/dto'
+import { prefetchRoutesBulkChunked, prefetchTeamTags } from '@/config/prefetchHelpers'
+import { prefetchRideFormPlaces, rideFormGroupRouteSlugs } from '@/pages/ride/rideFormData'
 
 /**
  * `CreateRideTemplatePage` and `EditRideTemplatePage` read the team (and, for the edit page, the
@@ -21,6 +21,60 @@ import { prefetchRideFormPlaces } from '@/pages/ride/rideFormData'
  * `useEditRideTemplateFormData` builds via `useGetTemplate`, so the primed cache entry and the
  * client read share one key.
  */
+
+/** The `RideTemplateRequest` that rewrites `template` as it stands: what the editor opens on. */
+export function templateToRequest(template: RideTemplateDto): RideTemplateRequest {
+  return {
+    name: template.name,
+    markdown: template.markdown,
+    visibility: template.visibility,
+    status: template.status,
+    nextNumber: template.nextNumber,
+    startPlaceId: template.startPlace?.id,
+    endPlaceId: template.endPlace?.id,
+    tagIds: template.tags.map((tag) => tag.id),
+    groups: template.groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+      time: g.time,
+      averageSpeed: g.averageSpeed,
+      maxParticipants: g.maxParticipants,
+      practice: g.practice,
+      routeSlug: g.routeSlug,
+      leaderId: g.leader?.id,
+    })),
+  }
+}
+
+/**
+ * What the editor's values send over the stored `template`. An absent route or captain means
+ * « unchanged » to the server: an emptied field says so with `clearRoute` / `clearLeader`, and so
+ * does one the server could no longer use, which the form shows empty and says it removes. In a
+ * team without capitaines neither captain field is sent, so the stored one stays.
+ */
+export function templateSaveRequest(
+  values: RideTemplateRequest,
+  template: RideTemplateDto,
+  team: Pick<TeamDetailDto, 'enableGroupLeader'>
+): RideTemplateRequest {
+  const stored = new Map(template.groups.map((g) => [g.id, g]))
+  return {
+    ...values,
+    groups: values.groups.map((group) => {
+      const before = group.id ? stored.get(group.id) : undefined
+      return {
+        ...group,
+        clearRoute:
+          !group.routeSlug && (before?.routeSlug || before?.routeUnavailable) ? true : undefined,
+        leaderId: team.enableGroupLeader ? group.leaderId : undefined,
+        clearLeader:
+          team.enableGroupLeader && !group.leaderId && (before?.leader || before?.leaderUnavailable)
+            ? true
+            : undefined,
+      }
+    }),
+  }
+}
 
 /** Every query `CreateRideTemplatePage` itself owns — just the team. */
 export function useCreateRideTemplateFormData(teamSlug: string | undefined) {
@@ -71,10 +125,14 @@ export async function prefetchEditRideTemplateForm(
     ),
     prefetchCreateRideTemplateForm(queryClient, teamSlug),
   ])
-  // Each `PlaceSelect` looks its selected place up by id to show its name.
-  await Promise.all(
-    [template?.startPlace?.id, template?.endPlace?.id]
+  // Each `PlaceSelect` looks its selected place up by id to show its name, and the editor reads
+  // the names of the groups' routes.
+  await Promise.all([
+    ...[template?.startPlace?.id, template?.endPlace?.id]
       .filter((id): id is string => !!id)
-      .map((placeId) => prefetchGetPlaceQuery(queryClient, teamSlug, placeId))
-  )
+      .map((placeId) => prefetchGetPlaceQuery(queryClient, teamSlug, placeId)),
+    prefetchRoutesBulkChunked(queryClient, teamSlug, rideFormGroupRouteSlugs(template), {
+      geometry: false,
+    }),
+  ])
 }

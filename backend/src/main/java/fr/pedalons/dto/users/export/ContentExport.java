@@ -344,7 +344,9 @@ public final class ContentExport {
           t.getStatus().name(),
           t.getStart() == null ? null : t.getStart().getName(),
           t.getEnd() == null ? null : t.getEnd().getName(),
-          t.getGroups().stream().map(RideTemplateGroupEntry::from).toList(),
+          t.getGroups().stream()
+              .map(g -> RideTemplateGroupEntry.from(g, t.getCreatedBy().getId()))
+              .toList(),
           t.getCreatedAt(),
           t.getUpdatedAt());
     }
@@ -357,9 +359,16 @@ public final class ContentExport {
       @Nullable Float averageSpeed,
       @Nullable Integer maxParticipants,
       int sortOrder,
-      @Nullable String practice) {
+      @Nullable String practice,
+      @Nullable String routeSlug,
+      boolean ledByMe) {
 
-    public static RideTemplateGroupEntry from(RideTemplateGroup g) {
+    /**
+     * @param exporterId the template's creator, whose export this is. Only whether they lead the
+     *     group is told: another person's name or id is not theirs to take away, and they may have
+     *     left the team since (docs/LEDGER_*.md API-339).
+     */
+    public static RideTemplateGroupEntry from(RideTemplateGroup g, Long exporterId) {
       return new RideTemplateGroupEntry(
           TsidUtils.toString(g.getId()),
           g.getName(),
@@ -367,7 +376,9 @@ public final class ContentExport {
           g.getAverageSpeed(),
           g.getMaxParticipants(),
           g.getSortOrder(),
-          g.getPractice() == null ? null : g.getPractice().name());
+          g.getPractice() == null ? null : g.getPractice().name(),
+          g.getRoute() == null ? null : g.getRoute().getSlug(),
+          g.getLeader() != null && exporterId.equals(g.getLeader().getId()));
     }
   }
 

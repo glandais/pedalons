@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import {
+  Alert,
   Badge,
   Button,
   Checkbox,
@@ -22,7 +23,7 @@ import { Rendezvous } from '@/components/common/Rendezvous'
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
 import { refreshRideTemplates } from '@/lib/rideTemplateCache'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
-import { defaultDayFor } from '@/pages/ride/rideBase'
+import { defaultDayFor, templateLosses } from '@/pages/ride/rideBase'
 import {
   MAX_PROGRAMME_DATES,
   datesToCreate,
@@ -70,6 +71,7 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
   const [added, setAdded] = useState<WallTime[]>([])
   const [toAdd, setToAdd] = useState<WallTime | undefined>(undefined)
 
+  const lost = templateLosses(template)
   const programmed = useMemo(() => programmedDays(rides), [rides])
   const proposed = useMemo(
     () => (first ? programmeDates(first, rhythm, count) : []),
@@ -98,8 +100,13 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
           // The template's next number moved on.
           refreshRideTemplates(queryClient, team.slug)
           invalidateTeamDashboard(queryClient, team.slug)
+          // Whether a route is still to choose, as the drafts themselves say
+          const routed = response.rides.every((r) => r.groupSummaries.every((g) => g.routeSlug))
+          const count = response.rides.length
           notifications.show({
-            message: t('rideProgram.notifications.created', { count: response.rides.length }),
+            message: routed
+              ? t('rideProgram.notifications.createdWithRoutes', { count })
+              : t('rideProgram.notifications.created', { count }),
             color: 'green',
           })
           // A date left out stays out: a second click must not create it. The others are in the
@@ -218,6 +225,20 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
         <Text size="sm" c="dimmed">
           {t('rideProgram.form.hint')}
         </Text>
+        {(lost.routes > 0 || lost.leaders > 0) && (
+          <Alert color="yellow" data-testid="ride-program-losses">
+            {[
+              lost.routes > 0
+                ? t('rides.create.templateLosses.routes', { count: lost.routes })
+                : null,
+              lost.leaders > 0
+                ? t('rides.create.templateLosses.leaders', { count: lost.leaders })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </Alert>
+        )}
         <Group>
           <Button
             size="md"

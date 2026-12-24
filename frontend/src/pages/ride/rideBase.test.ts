@@ -19,6 +19,8 @@ import {
   rideCopyValues,
   rideToTemplateRequest,
   suggestTemplateName,
+  templateLeaders,
+  templateLosses,
 } from './rideBase'
 
 const RIDE = {
@@ -101,7 +103,7 @@ describe('rideCopyValues', () => {
 })
 
 describe('rideToTemplateRequest', () => {
-  it('carries no route nor captain and is published', () => {
+  it("keeps the groups' captains and routes and is published", () => {
     const request = rideToTemplateRequest(RIDE, 'Social ride', 48)
     expect(request).toMatchObject({
       name: 'Social ride',
@@ -114,12 +116,21 @@ describe('rideToTemplateRequest', () => {
       endPlaceId: 'p2',
     })
     expect(request.groups.map((g) => g.name)).toEqual(['A', 'B'])
-    for (const g of request.groups) {
-      expect(g).not.toHaveProperty('routeSlug')
-      expect(g).not.toHaveProperty('leaderId')
-      expect(g).not.toHaveProperty('id')
-    }
-    expect(request.groups[1].practice).toBe('MTB')
+    for (const g of request.groups) expect(g).not.toHaveProperty('id')
+    expect(request.groups[1]).toMatchObject({
+      practice: 'MTB',
+      routeSlug: 'monts',
+      leaderId: 'u1',
+    })
+  })
+
+  it('leaves the routes out when asked, and what no longer exists', () => {
+    const without = rideToTemplateRequest(RIDE, 'x', undefined, { keepRoutes: false })
+    expect(without.groups[1]).toMatchObject({ routeSlug: undefined, leaderId: 'u1' })
+
+    const gone = { routeSlugs: new Set<string>(), leaderIds: new Set<string>() }
+    const lost = rideToTemplateRequest(RIDE, 'x', undefined, { keep: gone })
+    expect(lost.groups[1]).toMatchObject({ routeSlug: undefined, leaderId: undefined })
   })
 })
 
@@ -246,11 +257,38 @@ describe('templateForNewRide (WEB-263)', () => {
       name: 'Social',
       markdown: '',
       tags: [],
-      groups: [{ id: 'tg1', name: 'A', sortOrder: 0, routeSlug: 'x' }],
+      groups: [
+        {
+          id: 'tg1',
+          name: 'A',
+          sortOrder: 0,
+          routeSlug: 'x',
+          leader: { id: 'u1', displayName: 'Léa' },
+          routeUnavailable: false,
+          leaderUnavailable: false,
+        },
+      ],
     } as unknown as RideTemplateDto
     const values = templateRideValues(templateForNewRide(template), '2026-12-05T09:30:00')
     expect(values.groups.every((g) => g.id === undefined)).toBe(true)
-    expect(values.groups[0].routeSlug).toBeUndefined()
+    expect(values.groups[0]).toMatchObject({ routeSlug: 'x', leaderId: 'u1' })
+    // A request, not the template's DTO
+    for (const key of ['leader', 'sortOrder', 'routeUnavailable', 'leaderUnavailable']) {
+      expect(values.groups[0]).not.toHaveProperty(key)
+    }
+    expect(Object.keys(templateLeaders(template))).toEqual(['u1'])
+  })
+})
+
+describe('templateLosses (API-339)', () => {
+  it('counts what the server says it can no longer use', () => {
+    const template = {
+      groups: [
+        { routeUnavailable: true, leaderUnavailable: true },
+        { routeUnavailable: true, leaderUnavailable: false },
+      ],
+    } as unknown as RideTemplateDto
+    expect(templateLosses(template)).toEqual({ routes: 2, leaders: 1 })
   })
 })
 

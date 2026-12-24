@@ -22,6 +22,7 @@ import {
 const calls = vi.hoisted(() => ({
   names: [] as Array<[string, ...unknown[]]>,
   ride: undefined as unknown,
+  bulk: [] as string[][],
 }))
 
 const SEED = vi.hoisted(() => ({
@@ -84,7 +85,9 @@ vi.mock('@/api/endpoints/places/places', async (importOriginal) => ({
 }))
 vi.mock('@/config/prefetchHelpers', () => ({
   prefetchTeamTags: async () => {},
-  prefetchRoutesBulkChunked: async () => {},
+  prefetchRoutesBulkChunked: async (_qc: unknown, _team: string, slugs: string[]) => {
+    calls.bulk.push(slugs)
+  },
 }))
 
 // docs/LEDGER_*.md API-60, plan §6: an edit form loads its dates as wall times of the ride's own zone,
@@ -218,6 +221,7 @@ describe('prefetchCreateRideForm', () => {
       const qc = new QueryClient()
       qc.setQueryData(getGetTemplateQueryKey('velo', 'social'), {
         name: 'Social',
+        groups: [] as RideTemplateDto['groups'],
       } as RideTemplateDto)
       return qc
     }
@@ -228,6 +232,20 @@ describe('prefetchCreateRideForm', () => {
     calls.names = []
     await prefetchCreateRideForm(seeded(), 'velo', new URL(`${url}&date=2026-12-12T09:30`))
     expect(calls.names).not.toContainEqual(past)
+  })
+
+  it('reads the routes the template’s groups keep, with and without ?date= (API-339)', async () => {
+    const url = 'https://x.test/rides/new?template=social'
+    for (const address of [url, `${url}&date=2026-12-12T09:30`]) {
+      calls.bulk = []
+      const qc = new QueryClient()
+      qc.setQueryData(getGetTemplateQueryKey('velo', 'social'), {
+        name: 'Social',
+        groups: [{ routeSlug: 'monts' }, {}, { routeSlug: 'lac' }],
+      } as unknown as RideTemplateDto)
+      await prefetchCreateRideForm(qc, 'velo', new URL(address))
+      expect(calls.bulk).toEqual([['lac', 'monts']])
+    }
   })
 
   it('reads the ride of ?from=, and the templates only when it has one', async () => {

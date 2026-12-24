@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +31,7 @@ class _StubTemplates implements RideTemplateRepository {
   final List<RideTemplateRequest> created = <RideTemplateRequest>[];
   final List<RideTemplateRequest> updated = <RideTemplateRequest>[];
   int getCalls = 0;
+  bool refuseUnaligned = false;
 
   @override
   Future<RideTemplateDto> get(String teamSlug, String templateSlug) async {
@@ -53,6 +55,31 @@ class _StubTemplates implements RideTemplateRepository {
     RideTemplateRequest request,
   ) async {
     updated.add(request);
+    if (refuseUnaligned && request.alignVisibility != true) {
+      final RequestOptions options = RequestOptions();
+      throw DioException(
+        requestOptions: options,
+        response: Response<Object?>(
+          requestOptions: options,
+          statusCode: 400,
+          data: <String, Object?>{
+            'code': 'INCOMPATIBLE_VISIBILITY',
+            'errorDetails': <String, Object?>{
+              'type': 'INCOMPATIBLE_VISIBILITY',
+              'routes': <Map<String, Object?>>[
+                <String, Object?>{
+                  'slug': 'col',
+                  'name': 'Le col',
+                  'visibility': 'TEAM',
+                  'proposedVisibility': 'PUBLIC_UNLISTED',
+                },
+              ],
+              'usages': <Object?>[],
+            },
+          },
+        ),
+      );
+    }
     return template;
   }
 
@@ -62,6 +89,7 @@ class _StubTemplates implements RideTemplateRepository {
 
 /// Le réglage d'équipe de la taille des groupes (ledger `API-237`).
 bool _groupCapacity = true;
+bool _groupLeader = true;
 
 class _StubTeams implements TeamRepository {
   _StubTeams(this.role, this.visibility);
@@ -69,10 +97,11 @@ class _StubTeams implements TeamRepository {
   final String? role;
   final String visibility;
 
-  TeamDetailDto get _team => fixtureTemplateTeamDetail(
-    role: role,
-    visibility: visibility,
-  ).copyWith(enableGroupCapacity: _groupCapacity);
+  TeamDetailDto get _team =>
+      fixtureTemplateTeamDetail(role: role, visibility: visibility).copyWith(
+        enableGroupCapacity: _groupCapacity,
+        enableGroupLeader: _groupLeader,
+      );
 
   @override
   Future<TeamDetailDto> getTeam(String slug) async => _team;
@@ -92,6 +121,7 @@ void main() {
   late SharedPreferences prefs;
   setUp(() async {
     _groupCapacity = true;
+    _groupLeader = true;
     setCurrentLocale('fr');
     SharedPreferences.setMockInitialValues(<String, Object>{});
     prefs = await SharedPreferences.getInstance();
@@ -282,7 +312,7 @@ void main() {
     expect(find.byKey(keys.rideTemplateEditor.groupMax(0)), findsNothing);
   });
 
-  testWidgets('un modèle n\'a ni meneur, ni parcours, ni image', (
+  testWidgets('chaque groupe offre capitaine et parcours, sans image', (
     WidgetTester tester,
   ) async {
     await open(
@@ -291,15 +321,8 @@ void main() {
       templateSlug: 'dimanche',
     );
 
-    expect(find.byKey(keys.rideTemplateEditor.groupName(0)), findsOneWidget);
-    expect(find.byKey(keys.rideEditor.groupLeader(0)), findsNothing);
-    expect(find.byKey(keys.rideEditor.groupRoute(0)), findsNothing);
-    expect(
-      find.text(
-        'Le ou la capitaine et le parcours se choisissent sur chaque sortie.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(keys.rideEditor.groupLeader(0)), findsOneWidget);
+    expect(find.byKey(keys.rideEditor.groupRoute(0)), findsOneWidget);
     // Le texte, sans outil image : l'éditeur riche n'en reçoit pas.
     expect(find.byKey(keys.rideTemplateEditor.markdownField), findsOneWidget);
     expect(
@@ -308,6 +331,75 @@ void main() {
           .onInsertImage,
       isNull,
     );
+  });
+
+  testWidgets('capitaines éteints : pas de ligne capitaine (API-339)', (
+    WidgetTester tester,
+  ) async {
+    _groupLeader = false;
+    await open(
+      tester,
+      templates: _StubTemplates(fixtureTemplate()),
+      templateSlug: 'dimanche',
+    );
+
+    expect(find.byKey(keys.rideEditor.groupLeader(0)), findsNothing);
+    expect(find.byKey(keys.rideEditor.groupRoute(0)), findsOneWidget);
+  });
+
+  testWidgets('un lien inutilisable : bandeau, formulaire non modifié, et '
+      'l\'enregistrement le retire (API-339)', (WidgetTester tester) async {
+    final _StubTemplates templates = _StubTemplates(
+      fixtureTemplate(
+        groups: <RideTemplateGroupDto>[
+          fixtureTemplateGroup(routeUnavailable: true, leaderUnavailable: true),
+        ],
+      ),
+    );
+    await open(tester, templates: templates, templateSlug: 'dimanche');
+
+    expect(
+      find.byKey(keys.rideTemplateEditor.routeUnavailable(0)),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(keys.rideTemplateEditor.leaderUnavailable(0)),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<PopScope<Object?>>(
+            find.byWidgetPredicate((Widget w) => w is PopScope<Object?>).last,
+          )
+          .canPop,
+      isTrue,
+    );
+    await tester.tap(find.byKey(keys.rideTemplateEditor.saveButton));
+    await settle(tester);
+
+    final RideTemplateGroupRequest group =
+        templates.updated.single.groups.single;
+    expect(group.clearRoute, isTrue);
+    expect(group.clearLeader, isTrue);
+  });
+
+  testWidgets('parcours « Équipe » refusé, puis rejoué avec alignVisibility '
+      '(API-339)', (WidgetTester tester) async {
+    final _StubTemplates templates = _StubTemplates(fixtureTemplate())
+      ..refuseUnaligned = true;
+    await open(tester, templates: templates, templateSlug: 'dimanche');
+
+    await tester.tap(find.byKey(keys.rideTemplateEditor.saveButton));
+    await settle(tester);
+    expect(find.byKey(keys.visibility.alignRoute('col')), findsOneWidget);
+    await tester.tap(find.byKey(keys.visibility.alignConfirm));
+    await settle(tester);
+
+    expect(
+      templates.updated.map((RideTemplateRequest r) => r.alignVisibility),
+      <bool?>[null, true],
+    );
+    expect(find.text('liste'), findsOneWidget);
   });
 
   testWidgets('une équipe privée offre aussi la visibilité (API-228)', (

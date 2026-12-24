@@ -15,6 +15,10 @@ _RideTemplateGroupRequest _$RideTemplateGroupRequestFromJson(
   averageSpeed: (json['averageSpeed'] as num?)?.toDouble(),
   maxParticipants: (json['maxParticipants'] as num?)?.toInt(),
   practice: json['practice'] as String?,
+  routeSlug: json['routeSlug'] as String?,
+  clearRoute: json['clearRoute'] as bool?,
+  leaderId: json['leaderId'] as String?,
+  clearLeader: json['clearLeader'] as bool?,
 );
 
 Map<String, dynamic> _$RideTemplateGroupRequestToJson(
@@ -26,4 +30,8 @@ Map<String, dynamic> _$RideTemplateGroupRequestToJson(
   'averageSpeed': instance.averageSpeed,
   'maxParticipants': instance.maxParticipants,
   'practice': instance.practice,
+  'routeSlug': instance.routeSlug,
+  'clearRoute': instance.clearRoute,
+  'leaderId': instance.leaderId,
+  'clearLeader': instance.clearLeader,
 };

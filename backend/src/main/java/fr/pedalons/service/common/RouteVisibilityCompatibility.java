@@ -32,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  * (docs/LEDGER_*.md API-176, plan §4.4): <b>a container that is not {@code TEAM} only uses routes
  * that are not {@code TEAM}.</b> The containers and their routes are {@code RideGroup.route}, {@code
  * Trip.route} and {@code TripStage.route}; a stage has its trip's
- * visibility, a ride template has no route, a place no visibility.
+ * visibility, a place none. A ride template keeps routes too but is not a container: it is no usage,
+ * and a route it can no longer use is left out when read and copied (docs/LEDGER_*.md API-339).
  *
  * <p>Held here, in both directions, and nowhere else:
  *
@@ -140,6 +141,38 @@ public class RouteVisibilityCompatibility {
     }
     contentVisibilityRules.requireAllowed(team, EntityType.ROUTE, ALIGNED_VISIBILITY);
     misfits.values().forEach(route -> route.setVisibility(ALIGNED_VISIBILITY));
+  }
+
+  /**
+   * Which of {@code routes} a container of {@code containerVisibility} may take right now: those of
+   * {@code team}, not deleted and compatible, all read under the row lock of {@link
+   * #lockedVisibilities}, held until the end of the transaction. Refuses and raises nothing: what is
+   * left out is for the caller to do without (a programme of rides, docs/LEDGER_*.md API-339).
+   */
+  @Transactional
+  public Set<Long> lockUsable(Team team, Visibility containerVisibility, Collection<Route> routes) {
+    Set<Long> ids = new TreeSet<>();
+    routes.forEach(route -> ids.add(route.getId()));
+    Set<Long> usable = new HashSet<>();
+    if (ids.isEmpty()) {
+      return usable;
+    }
+    List<Object[]> rows =
+        entityManager
+            .createNativeQuery(
+                "select id, visibility, deleted, team_id from team_entities where id in (:ids)"
+                    + " order by id for update",
+                Object[].class)
+            .setParameter("ids", ids)
+            .getResultList();
+    for (Object[] row : rows) {
+      if (!(Boolean) row[2]
+          && ((Number) row[3]).longValue() == team.getId()
+          && compatible(containerVisibility, Visibility.valueOf((String) row[1]))) {
+        usable.add(((Number) row[0]).longValue());
+      }
+    }
+    return usable;
   }
 
   /**

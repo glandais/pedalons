@@ -65,6 +65,8 @@ import {
   rideCopyLeaders,
   rideCopyValues,
   templateForNewRide,
+  templateLeaders,
+  templateLosses,
   templateRideValues,
   type CreateRideBase,
 } from '@/pages/ride/rideBase'
@@ -324,6 +326,7 @@ function CreateRideEditor({
     // publish the ride before « Publier »
     initialValues = { ...initialValues, status: Status.DRAFT }
     templateId = template.id
+    initialLeaders = templateLeaders(template)
   } else if (ride) {
     const source = copy.templates.data?.templates.find((x) => x.id === ride.templateId)
     initialValues = ensureGroup(
@@ -344,6 +347,12 @@ function CreateRideEditor({
   } else {
     initialValues = blankRideValues(team, date ?? sunday, groupName)
   }
+
+  // What the base's template keeps and the new ride does not get
+  const lost =
+    template && (base.kind === 'stateTemplate' || base.kind === 'template')
+      ? templateLosses(template)
+      : undefined
 
   /** The base's template, whose number the ride's creation raises, then read again. */
   const refreshTemplates = () => {
@@ -450,6 +459,20 @@ function CreateRideEditor({
                 : null,
               copyKeep.losses.leaders > 0
                 ? t('rides.create.copyLosses.leaders', { count: copyKeep.losses.leaders })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </Alert>
+        )}
+        {lost && (lost.routes > 0 || lost.leaders > 0) && (
+          <Alert color="yellow" data-testid="ride-template-losses">
+            {[
+              lost.routes > 0
+                ? t('rides.create.templateLosses.routes', { count: lost.routes })
+                : null,
+              lost.leaders > 0
+                ? t('rides.create.templateLosses.leaders', { count: lost.leaders })
                 : null,
             ]
               .filter(Boolean)

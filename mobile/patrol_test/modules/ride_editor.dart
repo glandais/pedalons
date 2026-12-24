@@ -46,6 +46,19 @@ final class RideEditor extends Module {
     await waitUntilGone(keys.rideEditor.pickerOption(routeSlug));
   }
 
+  /// Opens the leader picker of group [index] and picks the member [userId] —
+  /// the same row in the ride template form (ledger `API-339`).
+  Future<void> pickGroupLeader(int index, String userId) async {
+    await (await scrolledTo(keys.rideEditor.groupLeader(index))).tap();
+    await $(keys.rideEditor.pickerOption(userId)).waitUntilVisible();
+    await $(keys.rideEditor.pickerOption(userId)).tap();
+    await waitUntilGone(keys.rideEditor.pickerOption(userId));
+  }
+
+  /// Whether the leader row of group [index] names [name].
+  bool groupLeaderShows(int index, String name) =>
+      shows(keys.rideEditor.groupLeader(index), name);
+
   /// Whether the route row of group [index] names [routeName] — at once: the name picked in the
   /// sheet shows before the route's detail is loaded.
   bool groupRouteShows(int index, String routeName) =>

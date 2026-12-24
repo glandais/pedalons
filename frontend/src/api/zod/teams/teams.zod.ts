@@ -27219,6 +27219,32 @@ export const GetTeamDashboardResponse = zod
                               .describe(
                                 'What the group rides, when the organiser said so; absent otherwise.'
                               ),
+                            routeSlug: zod
+                              .string()
+                              .optional()
+                              .describe(
+                                'Slug of the route the group keeps, copied onto the rides created from the template. Null: none, or it can no longer be used (routeUnavailable).'
+                              ),
+                            leader: zod
+                              .object({
+                                id: zod.string().describe('User ID (TSID)'),
+                                displayName: zod.string().describe('User display name'),
+                                avatarUrl: zod.string().optional().describe('User avatar URL'),
+                              })
+                              .optional()
+                              .describe(
+                                "The member the group keeps as its leader. Null: none — render nothing, never the template's creator —, or they left the team (leaderUnavailable), or the team has no capitaines (TeamDetailDto.enableGroupLeader)."
+                              ),
+                            routeUnavailable: zod
+                              .boolean()
+                              .describe(
+                                'A route is stored but cannot be used: deleted, or TEAM while the template is not.'
+                              ),
+                            leaderUnavailable: zod
+                              .boolean()
+                              .describe(
+                                'A leader is stored but is no longer a member of the team. False when the team has no capitaines.'
+                              ),
                           })
                           .describe('Ride template group information')
                       )

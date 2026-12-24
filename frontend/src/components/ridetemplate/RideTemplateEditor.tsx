@@ -1,6 +1,7 @@
 import { VisibilitySelector } from '@/components/visibility/VisibilitySelector'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 import { Visibility } from '@/api/dto'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
 import { zodFormValidator } from '@/lib/formUtils'
@@ -22,7 +23,15 @@ import { TimeInput } from '@mantine/dates'
 import { IconX } from '@tabler/icons-react'
 import { ReorderControls } from '../common/ReorderControls'
 import { MarkdownEditor } from '../common/MarkdownEditor'
-import type { RideTemplateRequest, TeamDetailDto } from '@/api/dto'
+import type {
+  PublicUserDto,
+  RideTemplateGroupDto,
+  RideTemplateRequest,
+  TeamDetailDto,
+} from '@/api/dto'
+import { useRoutesBulk } from '@/hooks/useRoutesBulk'
+import { GroupLeaderField } from '@/components/ride/form/GroupLeaderField'
+import { RoutePickerModal } from '@/components/route/RoutePickerModal'
 import { CreateTemplateBody } from '@/api/zod/ride-templates/ride-templates.zod'
 import { TagPicker } from '@/components/tag'
 import { PracticeBadge } from '@/components/ride/PracticeBadge'
@@ -38,6 +47,8 @@ interface RideTemplateEditorProps {
   allowedVisibilities?: Visibility[]
   teamSlug: string
   initialValues: RideTemplateRequest
+  /** The template's stored groups: its captains' names, and what it can no longer use. */
+  storedGroups?: RideTemplateGroupDto[]
   onSubmit: (data: RideTemplateRequest) => void | Promise<void>
   onCancel: () => void
   isPending: boolean
@@ -49,6 +60,7 @@ export function RideTemplateEditor({
   allowedVisibilities,
   teamSlug,
   initialValues,
+  storedGroups,
   onSubmit,
   onCancel,
   isPending,
@@ -64,6 +76,21 @@ export function RideTemplateEditor({
   })
 
   const groups = form.values.groups
+
+  const [leaderNames, setLeaderNames] = useState<Record<string, PublicUserDto>>(() =>
+    Object.fromEntries(
+      (storedGroups ?? []).flatMap((g) => (g.leader ? [[g.leader.id, g.leader]] : []))
+    )
+  )
+  // The index of the group whose route is being picked
+  const [picking, setPicking] = useState<number | null>(null)
+  const [pickedRouteNames, setPickedRouteNames] = useState<Record<string, string>>({})
+  const routeSlugs = Array.from(
+    new Set(groups.map((g) => g.routeSlug).filter((s): s is string => !!s))
+  ).sort()
+  const { data: bulk } = useRoutesBulk(teamSlug, { slug: routeSlugs, geometry: false })
+  const routeName = (slug: string) =>
+    bulk?.routes.find((r) => r.slug === slug)?.name ?? pickedRouteNames[slug] ?? slug
 
   const handleAddGroup = () => {
     form.insertListItem('groups', {
@@ -192,95 +219,152 @@ export function RideTemplateEditor({
           </Group>
 
           <Stack gap="sm">
-            {groups.map((group, index) => (
-              <Paper key={index} withBorder p="sm">
-                <Group justify="space-between" mb="sm">
-                  <Group gap="xs">
-                    <ReorderControls
-                      index={index}
-                      total={groups.length}
-                      onMove={(dir) => handleMoveGroup(index, dir)}
-                    />
-                    <Text size="sm" fw={500}>
-                      {group.name ||
-                        t('rides.create.form.groups.defaultName', { number: index + 1 })}
-                    </Text>
-                    <PracticeBadge practice={group.practice} />
+            {groups.map((group, index) => {
+              const stored = storedGroups?.find((g) => g.id === group.id)
+              return (
+                <Paper key={index} withBorder p="sm">
+                  <Group justify="space-between" mb="sm">
+                    <Group gap="xs">
+                      <ReorderControls
+                        index={index}
+                        total={groups.length}
+                        onMove={(dir) => handleMoveGroup(index, dir)}
+                      />
+                      <Text size="sm" fw={500}>
+                        {group.name ||
+                          t('rides.create.form.groups.defaultName', { number: index + 1 })}
+                      </Text>
+                      <PracticeBadge practice={group.practice} />
+                    </Group>
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      color="danger"
+                      onClick={() => handleRemoveGroup(index)}
+                    >
+                      {t('rides.create.form.groups.remove')}
+                    </Button>
                   </Group>
-                  <Button
-                    variant="subtle"
-                    size="xs"
-                    color="danger"
-                    onClick={() => handleRemoveGroup(index)}
-                  >
-                    {t('rides.create.form.groups.remove')}
-                  </Button>
-                </Group>
 
-                <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="xs">
-                  <TextInput
-                    placeholder={t('rides.create.form.groups.name.placeholder')}
-                    {...form.getInputProps(`groups.${index}.name`)}
-                  />
-                  <Box pos="relative">
-                    <TimeInput
-                      value={form.values.groups[index]?.time || ''}
-                      onChange={(e) =>
-                        form.setFieldValue(
-                          `groups.${index}.time`,
-                          e.currentTarget.value || undefined
-                        )
+                  <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="xs">
+                    <TextInput
+                      placeholder={t('rides.create.form.groups.name.placeholder')}
+                      {...form.getInputProps(`groups.${index}.name`)}
+                    />
+                    <Box pos="relative">
+                      <TimeInput
+                        value={form.values.groups[index]?.time || ''}
+                        onChange={(e) =>
+                          form.setFieldValue(
+                            `groups.${index}.time`,
+                            e.currentTarget.value || undefined
+                          )
+                        }
+                      />
+                      {group.time && (
+                        <ActionIcon
+                          variant="subtle"
+                          size="sm"
+                          pos="absolute"
+                          right={30}
+                          top="50%"
+                          style={{ transform: 'translateY(-50%)' }}
+                          onClick={() => form.setFieldValue(`groups.${index}.time`, undefined)}
+                        >
+                          <IconX size={14} />
+                        </ActionIcon>
+                      )}
+                    </Box>
+                    <NumberInput
+                      placeholder={t('rides.create.form.groups.speed.placeholder', {
+                        unit: config.speedUnit,
+                      })}
+                      min={0}
+                      suffix={` ${config.speedUnit}`}
+                      decimalSeparator={decimalSeparator}
+                      value={speedToDisplay(form.values.groups[index]?.averageSpeed) ?? ''}
+                      onChange={(val) =>
+                        form.setFieldValue(`groups.${index}.averageSpeed`, speedFromDisplay(val))
                       }
                     />
-                    {group.time && (
-                      <ActionIcon
-                        variant="subtle"
-                        size="sm"
-                        pos="absolute"
-                        right={30}
-                        top="50%"
-                        style={{ transform: 'translateY(-50%)' }}
-                        onClick={() => form.setFieldValue(`groups.${index}.time`, undefined)}
-                      >
-                        <IconX size={14} />
-                      </ActionIcon>
+                    {team.enableGroupCapacity && (
+                      <NumberInput
+                        placeholder={t('rides.create.form.groups.maxParticipants.placeholder')}
+                        min={1}
+                        value={form.values.groups[index]?.maxParticipants ?? ''}
+                        onChange={(val) =>
+                          form.setFieldValue(
+                            `groups.${index}.maxParticipants`,
+                            val === '' ? undefined : Number(val)
+                          )
+                        }
+                      />
+                    )}
+                  </SimpleGrid>
+                  <Box mt="sm" maw={{ sm: 260 }}>
+                    <PracticeSelect
+                      value={form.values.groups[index]?.practice}
+                      onChange={(p) => form.setFieldValue(`groups.${index}.practice`, p)}
+                      data-testid={`template-group-practice-${index}`}
+                    />
+                  </Box>
+
+                  <Box mt="sm" data-testid={`template-group-route-${index}`}>
+                    <Text size="xs" c="dimmed" mb={4}>
+                      {t('rides.create.form.groups.route.label')}
+                    </Text>
+                    <Group gap="xs">
+                      {group.routeSlug && (
+                        <Text size="sm" style={{ flex: 1, minWidth: 0 }} truncate>
+                          {routeName(group.routeSlug)}
+                        </Text>
+                      )}
+                      <Button variant="default" size="xs" onClick={() => setPicking(index)}>
+                        {t('routes.picker.title')}
+                      </Button>
+                      {group.routeSlug && (
+                        <Button
+                          variant="subtle"
+                          size="xs"
+                          color="danger"
+                          onClick={() => form.setFieldValue(`groups.${index}.routeSlug`, undefined)}
+                        >
+                          {t('rideTemplates.form.groups.clearRoute')}
+                        </Button>
+                      )}
+                    </Group>
+                    <Text size="xs" c="dimmed" mt={4}>
+                      {t('rideTemplates.form.groups.routeHint')}
+                    </Text>
+                    {stored?.routeUnavailable && !group.routeSlug && (
+                      <Text size="xs" mt={4} data-testid={`template-group-route-lost-${index}`}>
+                        {t('rideTemplates.form.groups.routeUnavailable')}
+                      </Text>
                     )}
                   </Box>
-                  <NumberInput
-                    placeholder={t('rides.create.form.groups.speed.placeholder', {
-                      unit: config.speedUnit,
-                    })}
-                    min={0}
-                    suffix={` ${config.speedUnit}`}
-                    decimalSeparator={decimalSeparator}
-                    value={speedToDisplay(form.values.groups[index]?.averageSpeed) ?? ''}
-                    onChange={(val) =>
-                      form.setFieldValue(`groups.${index}.averageSpeed`, speedFromDisplay(val))
-                    }
-                  />
-                  {team.enableGroupCapacity && (
-                    <NumberInput
-                      placeholder={t('rides.create.form.groups.maxParticipants.placeholder')}
-                      min={1}
-                      value={form.values.groups[index]?.maxParticipants ?? ''}
-                      onChange={(val) =>
-                        form.setFieldValue(
-                          `groups.${index}.maxParticipants`,
-                          val === '' ? undefined : Number(val)
-                        )
-                      }
-                    />
+
+                  {team.enableGroupLeader && (
+                    <>
+                      <GroupLeaderField
+                        teamSlug={teamSlug}
+                        leaderId={group.leaderId}
+                        leaderNames={leaderNames}
+                        onPick={(user) => {
+                          setLeaderNames((names) => ({ ...names, [user.id]: user }))
+                          form.setFieldValue(`groups.${index}.leaderId`, user.id)
+                        }}
+                        onClear={() => form.setFieldValue(`groups.${index}.leaderId`, undefined)}
+                      />
+                      {stored?.leaderUnavailable && !group.leaderId && (
+                        <Text size="xs" mt={4} data-testid={`template-group-leader-lost-${index}`}>
+                          {t('rideTemplates.form.groups.leaderUnavailable')}
+                        </Text>
+                      )}
+                    </>
                   )}
-                </SimpleGrid>
-                <Box mt="sm" maw={{ sm: 260 }}>
-                  <PracticeSelect
-                    value={form.values.groups[index]?.practice}
-                    onChange={(p) => form.setFieldValue(`groups.${index}.practice`, p)}
-                    data-testid={`template-group-practice-${index}`}
-                  />
-                </Box>
-              </Paper>
-            ))}
+                </Paper>
+              )
+            })}
             {groups.length === 0 && (
               <Text size="sm" c="dimmed" fs="italic">
                 {t('rides.create.form.groups.empty')}
@@ -301,6 +385,18 @@ export function RideTemplateEditor({
           </Button>
         </Group>
       </Stack>
+      <RoutePickerModal
+        isOpen={picking !== null}
+        onClose={() => setPicking(null)}
+        teamSlug={teamSlug}
+        selectedRouteSlug={picking === null ? undefined : groups[picking]?.routeSlug}
+        onSelect={(route) => {
+          if (picking === null) return
+          if (route) setPickedRouteNames((names) => ({ ...names, [route.slug]: route.name }))
+          form.setFieldValue(`groups.${picking}.routeSlug`, route?.slug)
+          setPicking(null)
+        }}
+      />
     </form>
   )
 }

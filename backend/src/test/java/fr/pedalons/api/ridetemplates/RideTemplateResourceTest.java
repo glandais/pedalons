@@ -6,6 +6,9 @@ import static org.hamcrest.Matchers.*;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.platform.Domain;
+import fr.pedalons.domain.route.Route;
+import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.rides.request.GroupRequest;
 import fr.pedalons.dto.rides.request.RideRequest;
@@ -15,6 +18,7 @@ import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.ValidatableResponse;
+import io.restassured.specification.RequestSpecification;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -1110,5 +1114,324 @@ class RideTemplateResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("startPlace", nullValue());
+  }
+
+  // ==================== Route and leader of a group (docs/LEDGER_*.md API-339)
+  // ====================
+
+  private String templatesUrl() {
+    return "/api/teams/" + team1Slug + "/ride-templates";
+  }
+
+  private static RideTemplateRequest linked(
+      Visibility visibility, RideTemplateGroupRequest... groups) {
+    return new RideTemplateRequest("Jeudi", "", visibility, Status.PUBLISHED, List.of(groups));
+  }
+
+  private RequestSpecification asAdmin() {
+    return given().auth().oauth2(getAccessToken(USER1)).contentType("application/json");
+  }
+
+  private ValidatableResponse readLinked() {
+    return asAdmin().when().get(templatesUrl() + "/jeudi").then().statusCode(200);
+  }
+
+  private ValidatableResponse put(Object body) {
+    return asAdmin().body(body).when().put(templatesUrl() + "/jeudi").then();
+  }
+
+  /** « Jeudi »: group A with {@code route} and user2 as leader, group B with neither. */
+  private List<String> createLinked(Visibility visibility, Route route) {
+    return asAdmin()
+        .body(
+            linked(
+                visibility,
+                RideTemplateGroupRequest.builder()
+                    .name("A")
+                    .routeSlug(route.getSlug())
+                    .leaderId(TsidUtils.toString(user2.getId()))
+                    .build(),
+                RideTemplateGroupRequest.builder().name("B").build()))
+        .when()
+        .post(templatesUrl())
+        .then()
+        .statusCode(201)
+        .extract()
+        .path("groups.id");
+  }
+
+  private void assertLinksKept(ValidatableResponse response, Route route) {
+    response
+        .body("groups[0].routeSlug", equalTo(route.getSlug()))
+        .body("groups[0].leader.id", equalTo(TsidUtils.toString(user2.getId())))
+        .body("groups[0].routeUnavailable", equalTo(false))
+        .body("groups[0].leaderUnavailable", equalTo(false));
+  }
+
+  @Test
+  void links_areStoredAndReturned_onTheDetailAndTheList() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    createLinked(Visibility.TEAM, route);
+
+    assertLinksKept(readLinked(), route);
+    readLinked()
+        .body("groups[1].routeSlug", nullValue())
+        .body("groups[1].leader", nullValue())
+        .body("groups[1].routeUnavailable", equalTo(false))
+        .body("groups[1].leaderUnavailable", equalTo(false));
+    asAdmin()
+        .when()
+        .get(templatesUrl())
+        .then()
+        .statusCode(200)
+        .body("templates[0].groups[0].routeSlug", equalTo(route.getSlug()))
+        .body("templates[0].groups[0].leader.id", equalTo(TsidUtils.toString(user2.getId())));
+  }
+
+  /** An installed app rewrites the template without knowing these fields. */
+  @Test
+  void links_absentOrNull_areLeftUnchangedByAPut() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    List<String> ids = createLinked(Visibility.TEAM, route);
+
+    for (String unknown :
+        List.of(
+            "", ",\"routeSlug\":null,\"clearRoute\":null,\"leaderId\":null,\"clearLeader\":null")) {
+      String body =
+          """
+          {"name":"Jeudi","markdown":"","visibility":"TEAM","status":"PUBLISHED","groups":[
+            {"id":"%s","name":"A"%s},{"id":"%s","name":"B"%s}]}
+          """
+              .formatted(ids.get(0), unknown, ids.get(1), unknown);
+      assertLinksKept(put(body).statusCode(200), route);
+    }
+    assertLinksKept(readLinked(), route);
+  }
+
+  @Test
+  void links_areRemovedByTheClearFlags_onThatGroupOnly() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    List<String> ids = createLinked(Visibility.TEAM, route);
+
+    put(linked(
+            Visibility.TEAM,
+            RideTemplateGroupRequest.builder()
+                .id(ids.get(0))
+                .name("A")
+                .clearRoute(true)
+                .clearLeader(true)
+                .build(),
+            RideTemplateGroupRequest.builder()
+                .id(ids.get(1))
+                .name("B")
+                .routeSlug(route.getSlug())
+                .build()))
+        .statusCode(200)
+        .body("groups[0].routeSlug", nullValue())
+        .body("groups[0].leader", nullValue())
+        .body("groups[1].routeSlug", equalTo(route.getSlug()));
+  }
+
+  @Test
+  void links_aValueWithItsClearFlag_is400() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    List<String> ids = createLinked(Visibility.TEAM, route);
+
+    for (RideTemplateGroupRequest both :
+        List.of(
+            RideTemplateGroupRequest.builder()
+                .id(ids.get(0))
+                .name("Autre")
+                .routeSlug(route.getSlug())
+                .clearRoute(true)
+                .build(),
+            RideTemplateGroupRequest.builder()
+                .id(ids.get(0))
+                .name("Autre")
+                .leaderId(TsidUtils.toString(user3.getId()))
+                .clearLeader(true)
+                .build())) {
+      put(linked(Visibility.TEAM, both)).statusCode(400).body("code", equalTo("BAD_REQUEST"));
+    }
+    assertLinksKept(readLinked(), route);
+    readLinked().body("groups.name", contains("A", "B"));
+  }
+
+  @Test
+  void links_followTheGroupIds_whenAPutReordersRenamesAndAddsAGroup() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    List<String> ids = createLinked(Visibility.TEAM, route);
+
+    put(linked(
+            Visibility.TEAM,
+            RideTemplateGroupRequest.builder().id(ids.get(1)).name("B").build(),
+            RideTemplateGroupRequest.builder().name("C").routeSlug(route.getSlug()).build(),
+            RideTemplateGroupRequest.builder().id(ids.get(0)).name("A bis").build()))
+        .statusCode(200)
+        .body("groups.name", contains("B", "C", "A bis"));
+    readLinked()
+        .body("groups.name", contains("B", "C", "A bis"))
+        .body("groups.id", hasItems(ids.get(0), ids.get(1)))
+        .body("groups[1].routeSlug", equalTo(route.getSlug()))
+        .body("groups[1].leader", nullValue())
+        .body("groups[2].routeSlug", equalTo(route.getSlug()))
+        .body("groups[2].leader.id", equalTo(TsidUtils.toString(user2.getId())));
+  }
+
+  @Test
+  void links_refuseARouteOrALeaderThatIsNotTheTeams() {
+    Route foreign = dataService.createRoute(team2, user1, "Ailleurs");
+    Route gone = dataService.createRoute(team1, user1, "Supprimé");
+    dataService.deleteManagedRoute(gone);
+
+    // USER1 administers team1, so is shown its deleted routes: refused all the same.
+    for (String slug : List.of(foreign.getSlug(), "unknown", gone.getSlug())) {
+      asAdmin()
+          .body(
+              linked(
+                  Visibility.TEAM,
+                  RideTemplateGroupRequest.builder().name("A").routeSlug(slug).build()))
+          .when()
+          .post(templatesUrl())
+          .then()
+          .statusCode(404);
+    }
+    asAdmin()
+        .body(
+            linked(
+                Visibility.TEAM,
+                RideTemplateGroupRequest.builder()
+                    .name("A")
+                    .leaderId(TsidUtils.toString(user4.getId()))
+                    .build()))
+        .when()
+        .post(templatesUrl())
+        .then()
+        .statusCode(400)
+        .body("code", equalTo("RIDE_GROUP_LEADER_NOT_MEMBER"));
+  }
+
+  @Test
+  void links_aTeamRouteUnderAPublicTemplate_isRefused_thenAligned() {
+    Route route = dataService.createRoute(team1, user1, "Réservé", Visibility.TEAM);
+    RideTemplateRequest request =
+        linked(
+            Visibility.PUBLIC,
+            RideTemplateGroupRequest.builder().name("A").routeSlug(route.getSlug()).build());
+
+    asAdmin()
+        .body(request)
+        .when()
+        .post(templatesUrl())
+        .then()
+        .statusCode(400)
+        .body("code", equalTo("INCOMPATIBLE_VISIBILITY"))
+        .body("errorDetails.routes[0].slug", equalTo(route.getSlug()));
+
+    asAdmin()
+        .body(
+            new RideTemplateRequest(
+                request.name(),
+                request.markdown(),
+                request.visibility(),
+                request.status(),
+                request.groups(),
+                null,
+                null,
+                null,
+                null,
+                true))
+        .when()
+        .post(templatesUrl())
+        .then()
+        .statusCode(201)
+        .body("groups[0].routeSlug", equalTo(route.getSlug()));
+    asAdmin()
+        .when()
+        .get("/api/teams/" + team1Slug + "/routes/" + route.getSlug())
+        .then()
+        .body("visibility", equalTo("PUBLIC_UNLISTED"));
+  }
+
+  @Test
+  void links_aStoredTeamRoute_isUnavailableWhileTheTemplateIsPublic() {
+    Route route = dataService.createRoute(team1, user1, "Réservé", Visibility.TEAM);
+    List<String> ids = createLinked(Visibility.TEAM, route);
+    String body =
+        """
+        {"name":"Jeudi","markdown":"","visibility":"%s","status":"PUBLISHED",
+         "groups":[{"id":"%s","name":"A"}]}
+        """;
+
+    put(body.formatted("PUBLIC", ids.get(0)))
+        .statusCode(200)
+        .body("groups[0].routeSlug", nullValue())
+        .body("groups[0].routeUnavailable", equalTo(true));
+    assertLinksKept(put(body.formatted("TEAM", ids.get(0))).statusCode(200), route);
+  }
+
+  @Test
+  void links_aRouteDeletedThenRestoredThenPurged() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    createLinked(Visibility.TEAM, route);
+    String routeUrl = "/api/teams/" + team1Slug + "/routes/" + route.getSlug();
+
+    // A template is no usage: nothing holds the route back.
+    asAdmin().when().delete(routeUrl).then().statusCode(204);
+    readLinked()
+        .body("groups[0].routeSlug", nullValue())
+        .body("groups[0].routeUnavailable", equalTo(true));
+
+    asAdmin().when().post(routeUrl + "/undelete").then().statusCode(200);
+    assertLinksKept(readLinked(), route);
+
+    asAdmin().when().delete(routeUrl).then().statusCode(204);
+    asAdmin().when().delete(routeUrl + "/permanent").then().statusCode(204);
+    readLinked()
+        .body("groups[0].routeSlug", nullValue())
+        .body("groups[0].routeUnavailable", equalTo(false));
+  }
+
+  @Test
+  void links_aLeaderWhoLeftTheTeam_isUnavailable_andDoesNotBlockASave() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    List<String> ids = createLinked(Visibility.TEAM, route);
+    dataService.removeMember(user2, team1);
+
+    readLinked()
+        .body("groups[0].leader", nullValue())
+        .body("groups[0].leaderUnavailable", equalTo(true));
+    put(linked(
+            Visibility.TEAM, RideTemplateGroupRequest.builder().id(ids.get(0)).name("A").build()))
+        .statusCode(200)
+        .body("groups[0].leaderUnavailable", equalTo(true));
+  }
+
+  /** Leader names are for the organizers, who are members (docs/LEDGER_*.md API-144). */
+  @Test
+  void links_areClosedToAPlainMemberAndToAnotherTeam() {
+    createLinked(Visibility.PUBLIC, dataService.createRoute(team1, user1, "Boucle"));
+
+    for (String user : List.of(USER3, USER4)) {
+      for (String url : List.of(templatesUrl(), templatesUrl() + "/jeudi")) {
+        given().auth().oauth2(getAccessToken(user)).when().get(url).then().statusCode(403);
+      }
+    }
+  }
+
+  @Test
+  void links_areNotFoundFromAnotherDomain() {
+    createLinked(Visibility.PUBLIC, dataService.createRoute(team1, user1, "Boucle"));
+    Domain other = dataService.createDomain("other.localhost", "Other", "http://other.localhost");
+    User otherUser = dataService.createUser(other, EMAIL1, "Organizer elsewhere");
+
+    given()
+        .header("X-Forwarded-Host", "other.localhost")
+        .auth()
+        .oauth2(testTokens.site(otherUser))
+        .when()
+        .get(templatesUrl() + "/jeudi")
+        .then()
+        .statusCode(404);
   }
 }

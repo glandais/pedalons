@@ -7,6 +7,9 @@ import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.platform.Domain;
+import fr.pedalons.domain.ridetemplate.RideTemplate;
+import fr.pedalons.domain.ridetemplate.RideTemplateGroup;
+import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.tag.Tag;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.common.EventDateTime;
@@ -377,5 +380,111 @@ class RideSeriesResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("total", equalTo(0));
+  }
+
+  // ==================== Routes and leaders (docs/LEDGER_*.md API-339) ====================
+
+  /** A template whose group A keeps {@code route} and user2, and group B user3. */
+  private String linkedTemplate(Visibility visibility, Route route) {
+    RideTemplate template =
+        dataService.createRideTemplate(
+            team1, user1, "Jeudi", "jeudi", visibility, Status.PUBLISHED);
+    RideTemplateGroup a = dataService.createRideTemplateGroup(user1, template, "A", 28, 20);
+    RideTemplateGroup b = dataService.createRideTemplateGroup(user1, template, "B", 24, 20);
+    dataService.setRideTemplateGroupSortOrder(b, 1);
+    dataService.setRideTemplateGroupLinks(a, route, user2);
+    dataService.setRideTemplateGroupLinks(b, null, user3);
+    return "jeudi";
+  }
+
+  @Test
+  void theRides_takeACopyOfTheRoutesAndLeaders() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    String slug = linkedTemplate(Visibility.TEAM, route);
+    String leader = TsidUtils.toString(user2.getId());
+
+    ValidatableResponse response =
+        programme(USER1, team1Slug, slug, sundays(3))
+            .statusCode(201)
+            .body("rides.groups.routeSlug.flatten()", hasItem(route.getSlug()))
+            .body("rides[0].groups[0].routeSlug", equalTo(route.getSlug()))
+            .body("rides[2].groups[0].routeSlug", equalTo(route.getSlug()))
+            .body("rides[2].groups[0].leader.id", equalTo(leader))
+            .body("rides[2].groups[1].leader.id", equalTo(TsidUtils.toString(user3.getId())))
+            .body("rides[2].groups[1].routeSlug", nullValue());
+    String rideSlug = response.extract().path("rides[0].slug");
+
+    // A copy, never a living link.
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .delete("/api/teams/" + team1Slug + "/ride-templates/" + slug)
+        .then()
+        .statusCode(204);
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/rides/" + rideSlug)
+        .then()
+        .statusCode(200)
+        .body("groups[0].routeSlug", equalTo(route.getSlug()))
+        .body("groups[0].leader.id", equalTo(leader));
+  }
+
+  @Test
+  void aDeletedRouteAndADepartedLeader_areLeftOut_andNothingFails() {
+    Route route = dataService.createRoute(team1, user1, "Boucle");
+    String slug = linkedTemplate(Visibility.TEAM, route);
+    dataService.deleteManagedRoute(route);
+    dataService.removeMember(user2, team1);
+
+    programme(USER1, team1Slug, slug, sundays(3))
+        .statusCode(201)
+        .body("rides", hasSize(3))
+        .body("rides[2].groups[0].routeSlug", nullValue())
+        .body("rides[2].groups[0].leader", nullValue())
+        .body("rides[2].groups[1].leader.id", equalTo(TsidUtils.toString(user3.getId())));
+  }
+
+  @Test
+  void aTeamRouteUnderAPublicTemplate_isLeftOut_andStaysTeam() {
+    Route route = dataService.createRoute(team1, user1, "Réservé", Visibility.TEAM);
+    String slug = linkedTemplate(Visibility.PUBLIC, route);
+
+    programme(USER1, team1Slug, slug, sundays(2))
+        .statusCode(201)
+        .body("rides[0].groups[0].routeSlug", nullValue())
+        .body("rides[1].groups[0].routeSlug", nullValue());
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/routes/" + route.getSlug())
+        .then()
+        .body("visibility", equalTo("TEAM"));
+  }
+
+  @Test
+  void leadersSwitchedOff_giveRidesNoLeader_evenOnceBackOn() {
+    String slug = linkedTemplate(Visibility.TEAM, dataService.createRoute(team1, user1, "Boucle"));
+    dataService.setTeamGroupToggles(team1, true, false);
+
+    String rideSlug =
+        programme(USER1, team1Slug, slug, sundays(1))
+            .statusCode(201)
+            .extract()
+            .path("rides[0].slug");
+    dataService.setTeamGroupToggles(team1, true, true);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/rides/" + rideSlug)
+        .then()
+        .body("groups.leader", everyItem(nullValue()));
   }
 }

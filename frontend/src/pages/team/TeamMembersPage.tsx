@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react'
+import { refreshRideTemplates } from '@/lib/rideTemplateCache'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { useParams, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
@@ -176,6 +177,8 @@ export function TeamMembersPage() {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(teamSlug) })
           queryClient.invalidateQueries({ queryKey: getGetMembersQueryKey(teamSlug) })
+          // A template no longer keeps them as a captain (docs/LEDGER_*.md API-339)
+          refreshRideTemplates(queryClient, teamSlug)
           invalidateTeamDashboard(queryClient, teamSlug)
           notifications.show({
             message: i18next.t('teams.notifications.memberRemoved'),

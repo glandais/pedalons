@@ -41,6 +41,7 @@ import '../../providers/ride_editor_providers.dart';
 import '../widgets/editor/editor_media_actions.dart';
 import '../widgets/editor/early_group_notice.dart';
 import '../widgets/editor/editor_section.dart';
+import '../widgets/editor/group_pickers.dart';
 import '../widgets/editor/rich_markdown_editor_field.dart';
 import '../widgets/editor/ride_group_editor.dart';
 import '../widgets/editor/ride_media_section.dart';
@@ -245,6 +246,10 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   /// Le dernier fuseau résolu, gardé pendant qu'un nouveau se calcule.
   late String _lastZone;
 
+  /// Ce que le dernier modèle chargé n'a pas pu reprendre (ledger `API-339`).
+  int _lostRoutes = 0;
+  int _lostLeaders = 0;
+
   bool _uploading = false;
 
   /// Un modèle se charge : ni second chargement ni enregistrement d'ici là, ni
@@ -435,8 +440,14 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
             DateTime(day.year, day.month, day.day, time.hour, time.minute),
           ),
         );
+    for (final RideTemplateGroupDto g in template.groups) {
+      final PublicUserDto? leader = g.leader;
+      if (leader != null) _leaderNames[leader.id] = leader.displayName;
+    }
     setState(() {
       _form = next;
+      _lostRoutes = template.groups.where((g) => g.routeUnavailable).length;
+      _lostLeaders = template.groups.where((g) => g.leaderUnavailable).length;
       _groupUids
         ..clear()
         ..addAll(<int>[for (final RideGroupForm _ in next.groups) _nextUid++]);
@@ -598,63 +609,6 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
 
   // ── Lieux, parcours, meneurs, tags ─────────────────────────────────────
 
-  Future<RouteDto?> _chooseRoute() {
-    final UnitSystem units = ref.read(unitSystemProvider);
-    return showSearchPickerSheet<RouteDto>(
-      context,
-      title: 'rides.editor.routePick'.tr(),
-      searchHint: 'rides.editor.routeSearch'.tr(),
-      emptyMessage: 'rides.editor.routeEmpty'.tr(),
-      idOf: (RouteDto r) => r.slug,
-      load: (String? search, int page) async {
-        final RouteListResponse r = await _repo.searchRoutes(
-          _teamSlug,
-          search: search,
-          page: page,
-        );
-        return (items: r.routes, total: r.total);
-      },
-      itemBuilder: (BuildContext _, RouteDto r, VoidCallback onTap) =>
-          PdlSettingRow(
-            icon: PdlIcons.route,
-            title: r.name,
-            subtitle: _routeStats(r.distance, r.elevationGain, units),
-            onTap: onTap,
-          ),
-    );
-  }
-
-  static String _routeStats(double distance, double gain, UnitSystem units) =>
-      '${AppFormatters.formatDistance(distance, units)} · '
-      '${AppFormatters.formatElevationGain(gain, units)}';
-
-  Future<MemberDto?> _chooseLeader() {
-    return showSearchPickerSheet<MemberDto>(
-      context,
-      title: 'rides.editor.groupLeader'.tr(),
-      searchHint: 'rides.editor.groupLeaderSearch'.tr(),
-      emptyMessage: 'rides.editor.groupLeaderEmpty'.tr(),
-      idOf: (MemberDto m) => m.user.id,
-      load: (String? search, int page) async {
-        final MemberListResponse r = await _repo.searchMembers(
-          _teamSlug,
-          search: search,
-          page: page,
-        );
-        return (items: r.members, total: r.total);
-      },
-      itemBuilder: (BuildContext _, MemberDto m, VoidCallback onTap) => Padding(
-        // La rangée n'a pas de marge à elle : l'avatar touchait le bord.
-        padding: const EdgeInsets.symmetric(horizontal: PdlSpacing.section),
-        child: PdlPersonRow(
-          name: m.user.displayName,
-          imageUrl: m.user.avatarUrl,
-          onTap: onTap,
-        ),
-      ),
-    );
-  }
-
   Future<void> _editTags(List<TagWithUsageDto> vocabulary) async {
     final List<String>? picked = await showTagPickerSheet(
       context,
@@ -746,7 +700,11 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   }
 
   Future<void> _editGroupLeader(int index) async {
-    final MemberDto? member = await _chooseLeader();
+    final MemberDto? member = await showTeamLeaderPicker(
+      context,
+      repo: _repo,
+      teamSlug: _teamSlug,
+    );
     if (member == null || !mounted) return;
     _leaderNames[member.user.id] = member.user.displayName;
     _setGroup(
@@ -756,7 +714,12 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   }
 
   Future<void> _editGroupRoute(int index) async {
-    final RouteDto? route = await _chooseRoute();
+    final RouteDto? route = await showTeamRoutePicker(
+      context,
+      repo: _repo,
+      teamSlug: _teamSlug,
+      units: ref.read(unitSystemProvider),
+    );
     if (route == null || !mounted) return;
     _pickedNames[route.slug] = route.name;
     _setGroup(index, _form.groups[index].copyWith(routeSlug: () => route.slug));
@@ -1114,6 +1077,24 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
                         enabled: !busy,
                         onPressed: _pickTemplate,
                       ),
+                    ),
+                    const SizedBox(height: PdlSpacing.section),
+                  ],
+                  if (_lostRoutes > 0 || _lostLeaders > 0) ...<Widget>[
+                    PdlBanner(
+                      key: keys.rideEditor.templateLosses,
+                      tone: PdlBannerTone.warn,
+                      icon: PdlIcons.template,
+                      message: <String>[
+                        if (_lostRoutes > 0)
+                          'rides.editor.templateLosses.routes'.plural(
+                            _lostRoutes,
+                          ),
+                        if (_lostLeaders > 0)
+                          'rides.editor.templateLosses.leaders'.plural(
+                            _lostLeaders,
+                          ),
+                      ].join('\n'),
                     ),
                     const SizedBox(height: PdlSpacing.section),
                   ],

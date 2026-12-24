@@ -122,7 +122,9 @@ vi.mock('../../components/ride/sheet/LazyRideSheet', () => ({
     initialValues,
     persistence,
     timezone,
+    initialLeaders,
   }: {
+    initialLeaders?: Record<string, { displayName: string }>
     initialValues: {
       name: string
       dateTime: string
@@ -138,6 +140,11 @@ vi.mock('../../components/ride/sheet/LazyRideSheet', () => ({
       <div data-testid="date">{initialValues.dateTime}</div>
       <div data-testid="groups">{initialValues.groups.map((g) => g.name).join(',')}</div>
       <div data-testid="zone">{timezone ?? '-'}</div>
+      <div data-testid="leaders">
+        {Object.values(initialLeaders ?? {})
+          .map((l) => l.displayName)
+          .join(',')}
+      </div>
       <div data-testid="places">
         {initialValues.startPlaceId ?? '-'}|{initialValues.endPlaceId ?? '-'}
       </div>
@@ -290,6 +297,24 @@ describe('CreateRidePage — « Créer depuis un modèle »', () => {
 
     expect(state.mutate).toHaveBeenCalledTimes(1)
     expect(state.mutate.mock.calls[0][0].data.groups[0].practice).toBe('MTB')
+  })
+
+  it('copies the routes and captains the template keeps, and says what it cannot (API-339)', () => {
+    state.template = {
+      ...TEMPLATE,
+      groups: [
+        { name: 'A', routeSlug: 'monts', leader: { id: 'u1', displayName: 'Léa' } },
+        { name: 'B', routeUnavailable: true, leaderUnavailable: true },
+      ],
+    } as unknown as RideTemplateDto
+    renderAt('/teams/velo-club/rides/new?template=sortie-du-dimanche')
+
+    expect(screen.getByTestId('leaders').textContent).toBe('Léa')
+    expect(screen.getByTestId('ride-template-losses')).toBeTruthy()
+    fireEvent.click(screen.getByText('submit'))
+    const groups = state.mutate.mock.calls[0][0].data.groups
+    expect(groups[0]).toMatchObject({ routeSlug: 'monts', leaderId: 'u1' })
+    expect(groups[1].routeSlug).toBeUndefined()
   })
 
   it("prefills the ride's start and end places from the template", () => {

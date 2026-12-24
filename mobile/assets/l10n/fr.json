@@ -1047,6 +1047,18 @@
         "move": "Avancer la sortie à {time}"
       },
       "templateApplied": "Modèle « {name} » chargé",
+      "templateLosses": {
+        "routes": {
+          "zero": "Parcours non repris : {}, supprimé ou réservé à l'équipe.",
+          "one": "Parcours non repris : {}, supprimé ou réservé à l'équipe.",
+          "other": "Parcours non repris : {}, supprimés ou réservés à l'équipe."
+        },
+        "leaders": {
+          "zero": "{} personne capitaine a quitté l'équipe : son groupe n'a plus de capitaine.",
+          "one": "{} personne capitaine a quitté l'équipe : son groupe n'a plus de capitaine.",
+          "other": "{} personnes capitaines ont quitté l'équipe : leur groupe n'a plus de capitaine."
+        }
+      },
       "name": "Nom",
       "namePlaceholder": "ex. Sortie du dimanche",
       "nameError": "Entre 3 et 200 caractères",
@@ -1190,7 +1202,10 @@
       "tagsPickerTitle": "Tags des sorties créées",
       "visibility": "Visibilité des sorties créées",
       "status": "Statut des sorties créées",
-      "groupsHint": "Le ou la capitaine et le parcours se choisissent sur chaque sortie."
+      "groupsHint": "Chaque sortie créée prend une copie du parcours et de la personne capitaine de chaque groupe.",
+      "groupsHintNoLeader": "Chaque sortie créée prend une copie du parcours de chaque groupe.",
+      "routeUnavailable": "{name} : le parcours gardé n'est plus utilisable, l'enregistrement le retire.",
+      "leaderUnavailable": "{name} : la personne capitaine a quitté l'équipe, l'enregistrement la retire."
     },
     "manage": {
       "edit": "Modifier la sortie",
@@ -3053,6 +3068,7 @@
       "title": "Ouvrir aussi les parcours ?",
       "messageRide": "Cette sortie sera visible hors de l'équipe, mais certains de ses parcours sont réservés à l'équipe. Pour l'enregistrer, ils changent de visibilité :",
       "messageTrip": "Ce voyage sera visible hors de l'équipe, mais certains de ses parcours sont réservés à l'équipe. Pour l'enregistrer, ils changent de visibilité :",
+      "messageTemplate": "Les sorties de ce modèle seront visibles hors de l'équipe, mais certains de ses parcours sont réservés à l'équipe. Pour l'enregistrer, ils changent de visibilité :",
       "route": "{name} : {from} → {to}",
       "confirm": "Ouvrir les parcours et enregistrer"
     },

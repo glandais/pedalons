@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart' hide Visibility;
 import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/pdl/pdl.dart';
+import '../../../../core/preferences/user_preferences_provider.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
@@ -17,10 +18,14 @@ import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/unsaved_forms.dart';
 import '../../../../keys.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
+import '../../../routes/providers/route_changes.dart';
+import '../../../routes/providers/route_detail_provider.dart';
 import '../../../tags/presentation/tag_filter.dart';
 import '../../../tags/providers/team_tags_provider.dart';
 import '../../../visibility/domain/content_visibility.dart';
+import '../../../visibility/domain/incompatible_visibility.dart';
 import '../../../visibility/presentation/visibility_field.dart';
+import '../../../visibility/presentation/visibility_refusal.dart';
 import '../../data/ride_editor_repository.dart';
 import '../../data/ride_template_repository.dart';
 import '../../providers/ride_editor_providers.dart';
@@ -28,6 +33,7 @@ import '../../domain/ride_form.dart';
 import '../../domain/ride_template_form.dart';
 import '../../providers/ride_template_providers.dart';
 import '../widgets/editor/editor_section.dart';
+import '../widgets/editor/group_pickers.dart';
 import '../widgets/editor/rich_markdown_editor_field.dart';
 import '../widgets/editor/ride_group_editor.dart';
 import '../widgets/editor/place_picker.dart';
@@ -39,8 +45,8 @@ import '../widgets/templates/ride_template_gate.dart';
 ///
 /// Mêmes droits que la liste ([RideTemplateAccessGate]) : un modèle ne se
 /// lit, ne s'écrit et ne se supprime qu'en organisateur ou administrateur.
-/// Un modèle n'a ni date, ni lieux, ni parcours, ni médias : ses groupes n'ont
-/// ni meneur ni parcours, qui se choisissent sur chaque sortie.
+/// Un modèle n'a ni date ni médias. Ses groupes peuvent garder un parcours et
+/// une personne capitaine, que chaque sortie créée copie (ledger `API-339`).
 class RideTemplateEditorPage extends ConsumerWidget {
   const RideTemplateEditorPage({
     super.key,
@@ -113,6 +119,14 @@ class _RideTemplateEditorFormState
 
   final Map<String, String> _pickedNames = <String, String>{};
 
+  /// Les noms des capitaines connus : ceux du modèle, puis ceux choisis ici.
+  final Map<String, String> _leaderNames = <String, String>{};
+
+  /// Le modèle et le réglage d'équipe **lus à l'ouverture** : ce qu'un champ
+  /// vidé efface se juge sur eux.
+  late final RideTemplateDto? _stored;
+  late final bool _withLeader;
+
   bool _saving = false;
   bool _saved = false;
   bool _showErrors = false;
@@ -130,6 +144,13 @@ class _RideTemplateEditorFormState
       template?.endPlace,
     ]) {
       if (p != null) _pickedNames[p.id] = p.name;
+    }
+    _stored = template;
+    _withLeader = widget.team.enableGroupLeader;
+    for (final RideTemplateGroupDto g
+        in template?.groups ?? const <RideTemplateGroupDto>[]) {
+      final PublicUserDto? leader = g.leader;
+      if (leader != null) _leaderNames[leader.id] = leader.displayName;
     }
     _form = template == null
         ? RideTemplateForm.initial(
@@ -158,8 +179,10 @@ class _RideTemplateEditorFormState
     super.dispose();
   }
 
-  static String _json(RideTemplateForm form) =>
-      jsonEncode(form.toRequest().toJson());
+  RideTemplateRequest _request(RideTemplateForm form) =>
+      form.toRequest(stored: _stored, withLeader: _withLeader);
+
+  String _json(RideTemplateForm form) => jsonEncode(_request(form).toJson());
 
   static String _defaultGroupName(int number) => 'rides.editor.groupDefaultName'
       .tr(namedArgs: <String, String>{'number': '$number'});
@@ -272,6 +295,68 @@ class _RideTemplateEditorFormState
     _setGroup(index, _form.groups[index].copyWith(time: () => hhmm));
   }
 
+  Future<void> _editGroupLeader(int index) async {
+    final MemberDto? member = await showTeamLeaderPicker(
+      context,
+      repo: ref.read(rideEditorRepositoryProvider),
+      teamSlug: _teamSlug,
+    );
+    if (member == null || !mounted) return;
+    _leaderNames[member.user.id] = member.user.displayName;
+    _setGroup(
+      index,
+      _form.groups[index].copyWith(leaderId: () => member.user.id),
+    );
+  }
+
+  Future<void> _editGroupRoute(int index) async {
+    final RouteDto? route = await showTeamRoutePicker(
+      context,
+      repo: ref.read(rideEditorRepositoryProvider),
+      teamSlug: _teamSlug,
+      units: ref.read(unitSystemProvider),
+    );
+    if (route == null || !mounted) return;
+    _pickedNames[route.slug] = route.name;
+    _setGroup(index, _form.groups[index].copyWith(routeSlug: () => route.slug));
+  }
+
+  /// Ce que le modèle gardait et que le serveur dit inutilisable, tant que
+  /// rien d'autre n'est choisi à la place.
+  List<Widget> _unavailableBanners(int index) {
+    final RideGroupForm group = _form.groups[index];
+    final RideTemplateGroupDto? stored = _stored?.groups
+        .where((RideTemplateGroupDto g) => g.id == group.id)
+        .firstOrNull;
+    if (stored == null) return const <Widget>[];
+    final Map<String, String> args = <String, String>{
+      'name': group.hasName ? group.name.trim() : stored.name,
+    };
+    Widget banner(Key key, IconData icon, String message) => Padding(
+      padding: const EdgeInsets.only(top: PdlSpacing.chipGap),
+      child: PdlBanner(
+        key: key,
+        tone: PdlBannerTone.warn,
+        icon: icon,
+        message: message.tr(namedArgs: args),
+      ),
+    );
+    return <Widget>[
+      if (stored.routeUnavailable && group.routeSlug == null)
+        banner(
+          keys.rideTemplateEditor.routeUnavailable(index),
+          PdlIcons.route,
+          'rides.templates.routeUnavailable',
+        ),
+      if (_withLeader && stored.leaderUnavailable && group.leaderId == null)
+        banner(
+          keys.rideTemplateEditor.leaderUnavailable(index),
+          PdlIcons.leader,
+          'rides.templates.leaderUnavailable',
+        ),
+    ];
+  }
+
   // ── Enregistrer ────────────────────────────────────────────────────────
 
   @override
@@ -296,6 +381,17 @@ class _RideTemplateEditorFormState
       _saving = true;
       _error = null;
     });
+    await _send(_request(_form));
+  }
+
+  /// Envoie [request] ; sur un refus `INCOMPATIBLE_VISIBILITY` (un modèle
+  /// visible hors de l'équipe qui nomme des parcours « Équipe »), demande s'il
+  /// faut ouvrir ces parcours, puis rejoue **la même** requête avec
+  /// `alignVisibility`, comme l'éditeur de sortie.
+  Future<void> _send(
+    RideTemplateRequest request, {
+    List<IncompatibleRouteDto> aligned = const <IncompatibleRouteDto>[],
+  }) async {
     final RideTemplateRepository repo = ref.read(
       rideTemplateRepositoryProvider,
     );
@@ -305,7 +401,6 @@ class _RideTemplateEditorFormState
       context,
       listen: false,
     );
-    final RideTemplateRequest request = _form.toRequest();
     final RideTemplateDto? template = _template;
     try {
       if (template == null) {
@@ -316,6 +411,14 @@ class _RideTemplateEditorFormState
       // Le modèle est écrit même si l'écran est parti : les vues dessous
       // (liste, détail, tableau de bord) doivent le savoir.
       notifyRideTemplatesChanged(container);
+      // Les parcours ouverts par l'alignement ont changé de visibilité.
+      for (final IncompatibleRouteDto route in aligned) {
+        invalidateRouteChanged(
+          container.invalidate,
+          teamSlug: _teamSlug,
+          routeKey: RouteKey(teamSlug: _teamSlug, routeSlug: route.slug),
+        );
+      }
       if (!mounted) return;
       _saved = true;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -337,6 +440,26 @@ class _RideTemplateEditorFormState
       }
     } catch (error, stackTrace) {
       if (!mounted) return;
+      final IncompatibleVisibility? refusal = incompatibleVisibilityOf(error);
+      if (refusal != null &&
+          refusal.routes.isNotEmpty &&
+          request.alignVisibility != true) {
+        final bool align = await confirmVisibilityAlignment(
+          context,
+          kind: AlignedKind.template,
+          routes: refusal.routes,
+        );
+        if (!mounted) return;
+        if (align) {
+          await _send(
+            request.copyWith(alignVisibility: true),
+            aligned: refusal.routes,
+          );
+          return;
+        }
+        setState(() => _saving = false);
+        return;
+      }
       setState(() {
         _saving = false;
         _error = getErrorMessage(error, stackTrace);
@@ -394,6 +517,19 @@ class _RideTemplateEditorFormState
             )
             .value ??
         const <TagWithUsageDto>[];
+
+    final Map<String, RouteDetailDto> groupRoutes =
+        ref
+            .watch(
+              editorGroupRoutesProvider((
+                teamSlug: _teamSlug,
+                slugs: groupRoutesKey(
+                  _form.groups.map((RideGroupForm g) => g.routeSlug),
+                ),
+              )),
+            )
+            .value ??
+        const <String, RouteDetailDto>{};
 
     return PopScope(
       canPop: !_dirty || _saving,
@@ -564,11 +700,12 @@ class _RideTemplateEditorFormState
                   ),
                 ),
 
-                // ── Groupes ── Ni meneur ni parcours : ils se choisissent sur
-                // chaque sortie.
+                // ── Groupes ──
                 EditorSection(
                   title: 'rides.editor.groups'.tr(),
-                  hint: 'rides.templates.groupsHint'.tr(),
+                  hint: _withLeader
+                      ? 'rides.templates.groupsHint'.tr()
+                      : 'rides.templates.groupsHintNoLeader'.tr(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
@@ -584,10 +721,19 @@ class _RideTemplateEditorFormState
                           isLast: i == _form.groups.length - 1,
                           onChanged: (RideGroupForm g) => _setGroup(i, g),
                           onPickTime: () => _editGroupTime(i),
+                          leaderName: _leaderNames[_form.groups[i].leaderId],
+                          routeName:
+                              groupRoutes[_form.groups[i].routeSlug]?.name ??
+                              _pickedNames[_form.groups[i].routeSlug],
+                          onPickLeader: _withLeader
+                              ? () => _editGroupLeader(i)
+                              : null,
+                          onPickRoute: () => _editGroupRoute(i),
                           onMoveUp: () => _moveGroup(i, -1),
                           onMoveDown: () => _moveGroup(i, 1),
                           onRemove: () => _removeGroup(i),
                         ),
+                        ..._unavailableBanners(i),
                         const SizedBox(height: PdlSpacing.chipGap),
                       ],
                       Align(

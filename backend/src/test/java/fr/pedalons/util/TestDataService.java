@@ -1429,6 +1429,21 @@ public class TestDataService {
     rideTemplateRepository.delete(template);
   }
 
+  /** Gives a template group a route and a leader, on the managed instance (API-339). */
+  @Transactional
+  public void setRideTemplateGroupLinks(
+      RideTemplateGroup group, @Nullable Route route, @Nullable User leader) {
+    RideTemplateGroup managed = rideTemplateGroupRepository.findById(group.getId());
+    managed.setRoute(route == null ? null : routeRepository.findById(route.getId()));
+    managed.setLeader(leader == null ? null : userRepository.findById(leader.getId()));
+  }
+
+  /** Places a template group: the creation helpers leave every one at 0. */
+  @Transactional
+  public void setRideTemplateGroupSortOrder(RideTemplateGroup group, int sortOrder) {
+    rideTemplateGroupRepository.findById(group.getId()).setSortOrder(sortOrder);
+  }
+
   @Transactional
   public RideTemplateGroup createRideTemplateGroup(
       User createdBy, RideTemplate template, String name) {

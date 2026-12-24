@@ -9,6 +9,7 @@ import {
   getListRoutesQueryKey,
 } from '@/api/endpoints/routes/routes'
 import { getGetRouteRetouchOfferQueryKey } from '@/api/endpoints/route-generator/route-generator'
+import { getGetTemplateQueryKey } from '@/api/endpoints/ride-templates/ride-templates'
 import { invalidateRouteQueries } from './routeCacheInvalidation'
 
 describe('invalidateRouteQueries', () => {
@@ -42,6 +43,16 @@ describe('invalidateRouteQueries', () => {
 
     expect(queryClient.getQueryState(offer)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(another)?.isInvalidated).toBe(false)
+  })
+
+  it('forgets the ride templates, which name the routes of their groups (API-339)', () => {
+    const queryClient = new QueryClient()
+    const template = getGetTemplateQueryKey('velo', 'dimanche')
+    queryClient.setQueryData(template, { groups: [{ routeSlug: 'col' }] } as never)
+
+    invalidateRouteQueries(queryClient, 'velo', 'col')
+
+    expect(queryClient.getQueryState(template)).toBeUndefined()
   })
 
   it('leaves another team alone', () => {

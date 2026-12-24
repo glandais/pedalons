@@ -920,4 +920,51 @@ void main() {
       expect(rides.updated.single.dateTime, '2099-07-29T07:00:00');
     });
   }
+
+  testWidgets('un modèle chargé apporte capitaines et parcours, et dit ce '
+      'qu\'il n\'a pas repris (API-339)', (WidgetTester tester) async {
+    final _StubRides rides = _StubRides(fixtureRide());
+    final RideTemplateDto partial = fixtureTemplate(
+      groups: <RideTemplateGroupDto>[
+        fixtureTemplateGroup(
+          id: 'tg1',
+          name: 'Groupe A',
+          routeSlug: 'col',
+          leader: const PublicUserDto(id: 'u1', displayName: 'Zoé'),
+        ),
+        fixtureTemplateGroup(
+          id: 'tg2',
+          name: 'Groupe B',
+          sortOrder: 1,
+          routeUnavailable: true,
+        ),
+      ],
+    );
+    final _StubEditor editor = _StubEditor()..template = partial;
+    await open(tester, rides: rides, templateSlug: 'dimanche', editor: editor);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Zoé'), findsOneWidget);
+    expect(find.byKey(keys.rideEditor.templateLosses), findsOneWidget);
+
+    Future<void> load() async {
+      await tester.tap(find.byKey(keys.rideEditor.templateButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sortie du dimanche').last);
+      await tester.pumpAndSettle();
+    }
+
+    // Un autre modèle, sans perte : le bandeau s'en va.
+    editor.template = fixtureTemplate();
+    await load();
+    expect(find.byKey(keys.rideEditor.templateLosses), findsNothing);
+    editor.template = partial;
+    await load();
+    await tester.tap(find.byKey(keys.rideEditor.saveButton));
+    await tester.pump();
+
+    final GroupRequest group = rides.created.single.groups.first;
+    expect(group.routeSlug, 'col');
+    expect(group.leaderId, 'u1');
+  });
 }

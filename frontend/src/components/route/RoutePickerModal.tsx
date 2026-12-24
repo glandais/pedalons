@@ -25,9 +25,9 @@ interface RoutePickerModalProps {
 }
 
 /**
- * Picks any route of the team, by its name: a trip's overall route. A ride's groups and a trip's
- * stages have the panel that knows where they leave from (`RouteChoicePanel`, docs/LEDGER_*.md
- * WEB-250, WEB-362).
+ * Picks any route of the team, by its name: a trip's overall route, a ride template's group. A
+ * ride's groups and a trip's stages have the panel that knows where they leave from
+ * (`RouteChoicePanel`, docs/LEDGER_*.md WEB-250, WEB-362).
  */
 export function RoutePickerModal({
   isOpen,

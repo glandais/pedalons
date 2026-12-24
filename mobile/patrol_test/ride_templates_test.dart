@@ -1,4 +1,7 @@
+import 'package:pedalons/keys.dart';
+
 import 'api/ride_templates_seed.dart';
+import 'api/routes_seed.dart';
 import 'common.dart';
 
 /// Web counterpart: `flow-rides.e2e.ts` › ride templates (`RideTemplateListPage`,
@@ -88,6 +91,59 @@ void main() {
       () => backend.rideTemplateOrNull(organizer, teamSlug, templateSlug),
       until: (template) => template == null,
       description: 'the template deleted',
+      timeout: const Duration(seconds: 15),
+    );
+  });
+
+  testApp('A ride created from a template takes its route and leader', (
+    $,
+    modules,
+    apiClients,
+  ) async {
+    final backend = apiClients.backend;
+    final owner = await backend.newUser('Modele capitaine');
+    final team = await backend.newTeam(owner, 'Equipe capitaine');
+    final teamSlug = team['slug'] as String;
+    final route = await backend.newRoute(
+      owner,
+      teamSlug,
+      unique('Parcours modele'),
+      visibility: 'PUBLIC',
+    );
+    final routeSlug = route['slug'] as String;
+
+    await openAppSignedIn($, owner);
+    await openLink($, Paths.rideTemplates(teamSlug));
+    await modules.rideTemplates.waitUntilListShown();
+
+    final name = unique('Modele garni');
+    await modules.rideTemplates.startNew();
+    await modules.rideTemplates.enterName(name);
+    await modules.rideEditor.pickGroupLeader(0, owner.id);
+    await modules.rideEditor.pickGroupRoute(0, routeSlug);
+    await modules.rideTemplates.save();
+    await modules.rideTemplates.waitUntilListShown();
+
+    final created = await eventually(
+      () => backend.rideTemplateNamed(owner, teamSlug, name),
+      until: (template) => template != null,
+      description: 'the created template listed',
+      timeout: const Duration(seconds: 15),
+    );
+    final templateSlug = created!['slug'] as String;
+    final group = (created['groups'] as List).cast<Json>().single;
+    expect(group['routeSlug'], routeSlug);
+    expect((group['leader'] as Json)['id'], owner.id);
+
+    await modules.rideTemplates.createRideFromMenu(templateSlug);
+    await modules.rideEditor.waitUntilNameReads(name);
+    await modules.rideEditor.scrolledTo(keys.rideEditor.groupRoute(0));
+    expect(modules.rideEditor.groupLeaderShows(0, owner.displayName), isTrue);
+    await eventually(
+      () async =>
+          modules.rideEditor.groupRouteShows(0, route['name'] as String),
+      until: (shown) => shown,
+      description: 'the route named on the group',
       timeout: const Duration(seconds: 15),
     );
   });

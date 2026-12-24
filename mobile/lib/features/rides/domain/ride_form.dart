@@ -212,9 +212,10 @@ class RideGroupForm {
     practice: practiceOf(group.practice),
   );
 
-  /// Depuis un modèle : un **nouveau** groupe, sans parcours — le modèle
-  /// n'en porte pas, et le site les vide aussi (`templateForNewRide`). La
-  /// pratique, elle, est reprise : c'est au client de la recopier (plan
+  /// Depuis un modèle : un **nouveau** groupe, avec une copie du parcours et
+  /// de la personne capitaine que le modèle garde (ledger `API-339`) — le
+  /// serveur ne les rend que s'ils sont encore utilisables. La pratique aussi
+  /// est reprise : c'est au client de la recopier (plan
   /// 2026-11-29-sortie-choix-du-parcours §8.1, ledger `MOB-199`).
   factory RideGroupForm.fromTemplate(RideTemplateGroupDto group) =>
       RideGroupForm(
@@ -222,6 +223,8 @@ class RideGroupForm {
         time: group.time,
         averageSpeed: group.averageSpeed,
         maxParticipants: group.maxParticipants,
+        routeSlug: group.routeSlug,
+        leaderId: group.leader?.id,
         practice: practiceOf(group.practice),
       );
 
@@ -236,6 +239,8 @@ class RideGroupForm {
         time: group.time,
         averageSpeed: group.averageSpeed,
         maxParticipants: group.maxParticipants,
+        routeSlug: group.routeSlug,
+        leaderId: group.leader?.id,
         practice: practiceOf(group.practice),
       );
 
@@ -288,16 +293,32 @@ class RideGroupForm {
     practice: practice?.json,
   );
 
-  /// Le groupe d'un **modèle** : ni parcours ni meneur, le modèle n'en porte
-  /// pas (ledger `MOB-78`).
-  RideTemplateGroupRequest toTemplateGroupRequest() => RideTemplateGroupRequest(
-    id: id,
-    name: name.trim(),
-    time: time,
-    averageSpeed: averageSpeed,
-    maxParticipants: maxParticipants,
-    practice: practice?.json,
-  );
+  /// Le groupe d'un **modèle**. [stored] est le même groupe tel que lu : le
+  /// serveur tient un parcours ou un capitaine absent pour **inchangé**, seul
+  /// `clearRoute` / `clearLeader` à `true` l'efface (ledger `API-339`) — y
+  /// compris celui qu'il dit devenu inutilisable. Sans capitaines dans
+  /// l'équipe ([withLeader] faux), aucun des deux champs ne part.
+  RideTemplateGroupRequest toTemplateGroupRequest({
+    RideTemplateGroupDto? stored,
+    bool withLeader = true,
+  }) {
+    final bool hadRoute =
+        stored != null && (stored.routeSlug != null || stored.routeUnavailable);
+    final bool hadLeader =
+        stored != null && (stored.leader != null || stored.leaderUnavailable);
+    return RideTemplateGroupRequest(
+      id: id,
+      name: name.trim(),
+      time: time,
+      averageSpeed: averageSpeed,
+      maxParticipants: maxParticipants,
+      practice: practice?.json,
+      routeSlug: routeSlug,
+      clearRoute: routeSlug == null && hadRoute ? true : null,
+      leaderId: withLeader ? leaderId : null,
+      clearLeader: withLeader && leaderId == null && hadLeader ? true : null,
+    );
+  }
 
   bool get hasName => name.trim().isNotEmpty;
 }
@@ -422,7 +443,8 @@ class RideForm {
   /// Le formulaire repris d'un modèle, comme « Charger un modèle » au site
   /// (`templateForNewRide`) : le nom numéroté « Nom #n » quand le modèle
   /// compte ses sorties (ledger `API-108`), la description, la visibilité, le
-  /// statut, les tags, et des groupes **neufs** sans parcours. La date reste
+  /// statut, les tags, et des groupes **neufs** avec les parcours et
+  /// capitaines gardés. La date reste
   /// celle du formulaire. Les lieux sont ceux du modèle : les lieux par défaut
   /// de l'équipe ([teamStartPlaceId], [teamEndPlaceId]) ne valent que pour une
   /// sortie créée sans modèle, et s'effacent ; un lieu choisi à la main reste

@@ -1047,6 +1047,18 @@
         "move": "Move the ride to {time}"
       },
       "templateApplied": "Template “{name}” loaded",
+      "templateLosses": {
+        "routes": {
+          "zero": "Routes not copied: {}, deleted or team only.",
+          "one": "Route not copied: {}, deleted or team only.",
+          "other": "Routes not copied: {}, deleted or team only."
+        },
+        "leaders": {
+          "zero": "Captains not copied: {} people left the team.",
+          "one": "Captain not copied: {} person left the team.",
+          "other": "Captains not copied: {} people left the team."
+        }
+      },
       "name": "Name",
       "namePlaceholder": "e.g. Sunday ride",
       "nameError": "Between 3 and 200 characters",
@@ -1190,7 +1202,10 @@
       "tagsPickerTitle": "Tags of the rides created",
       "visibility": "Visibility of the rides created",
       "status": "Status of the rides created",
-      "groupsHint": "The captain and the route are chosen on each ride."
+      "groupsHint": "Each ride created takes a copy of each group's route and captain.",
+      "groupsHintNoLeader": "Each ride created takes a copy of each group's route.",
+      "routeUnavailable": "{name}: the saved route can no longer be used; saving removes it.",
+      "leaderUnavailable": "{name}: the captain left the team; saving removes them."
     },
     "manage": {
       "edit": "Edit the ride",
@@ -3053,6 +3068,7 @@
       "title": "Open the routes too?",
       "messageRide": "This ride will be visible outside the team, but some of its routes are reserved for the team. To save it, they change visibility:",
       "messageTrip": "This trip will be visible outside the team, but some of its routes are reserved for the team. To save it, they change visibility:",
+      "messageTemplate": "Rides from this template will be visible outside the team, but some of its routes are reserved for the team. To save it, they change visibility:",
       "route": "{name}: {from} → {to}",
       "confirm": "Open the routes and save"
     },

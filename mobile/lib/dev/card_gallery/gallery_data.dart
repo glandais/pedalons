@@ -1145,6 +1145,8 @@ class GalleryData {
     groupCount: draft ? 1 : 3,
     groups: <RideTemplateGroupDto>[
       const RideTemplateGroupDto(
+        routeUnavailable: false,
+        leaderUnavailable: false,
         id: 'tg-a',
         name: 'A',
         sortOrder: 0,
@@ -1154,6 +1156,8 @@ class GalleryData {
       ),
       if (!draft) ...const <RideTemplateGroupDto>[
         RideTemplateGroupDto(
+          routeUnavailable: false,
+          leaderUnavailable: false,
           id: 'tg-b',
           name: 'B',
           sortOrder: 1,
@@ -1162,6 +1166,8 @@ class GalleryData {
           maxParticipants: 12,
         ),
         RideTemplateGroupDto(
+          routeUnavailable: false,
+          leaderUnavailable: false,
           id: 'tg-c',
           name: 'C',
           sortOrder: 2,

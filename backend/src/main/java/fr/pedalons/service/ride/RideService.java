@@ -14,7 +14,6 @@ import fr.pedalons.domain.ride.RideParticipation;
 import fr.pedalons.domain.ridetemplate.RideTemplate;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.team.Team;
-import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.common.EventDateTime;
 import fr.pedalons.dto.common.PedalonsPage;
@@ -45,7 +44,6 @@ import fr.pedalons.repository.ride.RideParticipationRepository;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateRepository;
 import fr.pedalons.repository.route.RouteRepository;
-import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.asset.ThumbnailLookup;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
@@ -68,6 +66,7 @@ import fr.pedalons.service.notification.event.RideGroupRemoved;
 import fr.pedalons.service.notification.event.RideJoined;
 import fr.pedalons.service.notification.event.RideUpdated;
 import fr.pedalons.service.publication.PublicationEndCalculator;
+import fr.pedalons.service.ridetemplate.RideTemplateGroupLinks;
 import fr.pedalons.service.route.RouteService;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import fr.pedalons.service.tag.TagLookup;
@@ -120,8 +119,6 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
 
   @Inject MemberNamesVisibility memberNamesVisibility;
 
-  @Inject UserTeamRepository userTeamRepository;
-
   @Inject NotificationPublisher notificationPublisher;
 
   @Inject TagService tagService;
@@ -143,6 +140,10 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   @Inject EventTimezoneResolver eventTimezoneResolver;
 
   @Inject RouteVisibilityCompatibility routeVisibilityCompatibility;
+
+  @Inject GroupLeaders groupLeaders;
+
+  @Inject RideTemplateGroupLinks templateGroupLinks;
 
   /** How long a ride edit waits before notifying — the window in which further edits fold in. */
   @ConfigProperty(name = "pedalons.notifications.update-delay-seconds", defaultValue = "300")
@@ -279,9 +280,11 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
    * template's counter in chronological order (docs/LEDGER_*.md WEB-254). One transaction, all or
    * nothing; the template's row is locked first, so two programmes made at once from it take
    * consecutive numbers. Each ride takes from the template what a ride made from it in the form
-   * does (its numbered name, text, visibility, places, tags and groups) and is a {@code DRAFT}
-   * without scheduled publication, routes or captains: nobody is notified, the routes are chosen
-   * later in each ride's sheet. The template's own status is ignored on purpose.
+   * does (its numbered name, text, visibility, places, tags and groups, with the route and the
+   * leader each group keeps — a copy, never a living link) and is a {@code DRAFT} without scheduled
+   * publication: nobody is notified. A route or a leader that can no longer be used is left out and
+   * never refuses the programme (docs/LEDGER_*.md API-339); a series never raises a route's
+   * visibility. The template's own status is ignored on purpose.
    */
   @Transactional
   @CheckAccess(entityType = EntityType.RIDE, action = ActionType.CREATE)
@@ -301,16 +304,31 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
         tagLookup.forTemplates(List.of(template.getId())).forContent(template.getId()).stream()
             .map(TagDto::id)
             .toList();
+    // The template first, then its routes in id order, as createRide and updateRide do.
+    RideTemplateGroupLinks.Links links = templateGroupLinks.resolve(team, List.of(template));
+    Set<Long> usableRouteIds =
+        routeVisibilityCompatibility.lockUsable(
+            team,
+            template.getVisibility(),
+            template.getGroups().stream().map(links::route).filter(Objects::nonNull).toList());
     List<GroupRequest> groups =
         template.getGroups().stream()
-            .map(g ->
-                GroupRequest.builder()
-                    .name(g.getName())
-                    .time(g.getTime())
-                    .averageSpeed(g.getAverageSpeed())
-                    .maxParticipants(g.getMaxParticipants())
-                    .practice(g.getPractice())
-                    .build())
+            .map(g -> {
+              Route route = links.route(g);
+              User leader = links.leader(g);
+              return GroupRequest.builder()
+                  .name(g.getName())
+                  .time(g.getTime())
+                  .averageSpeed(g.getAverageSpeed())
+                  .maxParticipants(g.getMaxParticipants())
+                  .practice(g.getPractice())
+                  .routeSlug(
+                      route != null && usableRouteIds.contains(route.getId())
+                          ? route.getSlug()
+                          : null)
+                  .leaderId(leader == null ? null : TsidUtils.toString(leader.getId()))
+                  .build();
+            })
             .toList();
     String templateId = TsidUtils.toString(template.getId());
     Place start = template.getStart();
@@ -363,6 +381,10 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     // Generate slug from name, ensure unique within team
     String slug = slugService.generateSlug(request.name(), team.getId(), rideRepository);
 
+    // The template before the routes, the order every writer takes (createSeries holds it already).
+    if (raiseTemplateNumber) {
+      lockTemplate(team, request.templateId());
+    }
     Map<String, Route> routes = routesOf(teamSlug, team, request);
     Place startPlace = getPlace(request.startPlaceId(), team);
     Place endPlace = getPlace(request.endPlaceId(), team);
@@ -446,6 +468,12 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
         });
   }
 
+  private void lockTemplate(Team team, @Nullable String templateId) {
+    if (templateId != null) {
+      rideTemplateRepository.lock(team.getId(), TsidUtils.toLong(templateId));
+    }
+  }
+
   private void createRideGroup(
       Map<String, Route> routes,
       User user,
@@ -487,38 +515,9 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     group.setSortOrder(sortOrder);
     group.setRoute(groupRoute);
     if (ride.getTeam().isEnableGroupLeader()) {
-      group.setLeader(resolveLeader(ride, group.getLeader(), groupRequest.leaderId()));
+      group.setLeader(
+          groupLeaders.resolve(ride.getTeam().getId(), group.getLeader(), groupRequest.leaderId()));
     }
-  }
-
-  /**
-   * The member designated to lead a group, or null.
-   *
-   * <p>Membership of the ride's team is checked rather than assumed. Without it, any user id in the
-   * domain could be written into a group and rendered as its leader on a page every member reads —
-   * a way to attribute a ride to someone who never agreed to lead it. Requiring participation
-   * instead would be worse: groups are built before anyone has signed up.
-   *
-   * <p>The check is deliberately not re-run afterwards. A leader who later leaves the team keeps
-   * the row: the group happened, and rewriting history on a membership change would silently
-   * unattribute past rides. The read path renders whoever is there. Clients send the whole ride
-   * back on every save — publishing, cancelling, a typo fix — so a leader the group already has is
-   * kept as is: checking them again would lock the ride until someone cleared the leader.
-   */
-  private @Nullable User resolveLeader(
-      Ride ride, @Nullable User currentLeader, @Nullable String leaderId) {
-    Long id = TsidUtils.toLongNullable(leaderId);
-    if (id == null) {
-      return null;
-    }
-    if (currentLeader != null && id.equals(currentLeader.getId())) {
-      return currentLeader;
-    }
-    Long teamId = ride.getTeam().getId();
-    return userTeamRepository
-        .findByUserAndTeam(id, teamId)
-        .map(UserTeam::getUser)
-        .orElseThrow(() -> new BusinessException(ErrorCode.RIDE_GROUP_LEADER_NOT_MEMBER));
   }
 
   /**
@@ -634,6 +633,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     }
 
     validateVisibility(team, request);
+    // The template before the routes: raiseNextNumber below would otherwise take them backwards.
+    lockTemplate(team, request.templateId());
     // Every route looked up, and fitted to the visibility, before anything changes (API-176).
     Map<String, Route> routes = routesOf(teamSlug, team, request);
     ride.setVisibility(request.visibility());

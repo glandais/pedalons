@@ -22,7 +22,7 @@ vi.mock('@/lib/axiosInstance', async (importOriginal) => ({
     if (method !== 'POST') return { slug: 'dimanche', nextNumber: server.nextNumber }
     // As the backend: one number per ride created
     server.nextNumber += data!.dateTimes.length
-    return { rides: data!.dateTimes.map(() => ({})) }
+    return { rides: data!.dateTimes.map(() => ({ groupSummaries: [] })) }
   },
 }))
 

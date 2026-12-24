@@ -109,7 +109,12 @@ class TeamDashboardQueryCountTest extends AbstractQueryCountTest {
       RideTemplate template =
           dataService.createRideTemplate(
               team1, user1, "Budget Template " + i, "budget-template-" + i);
-      dataService.createRideTemplateGroup(user1, template, "A");
+      // Each template keeps a route and a leader of its own (API-339), so that nothing is batched
+      // by being the same row.
+      dataService.setRideTemplateGroupLinks(
+          dataService.createRideTemplateGroup(user1, template, "A"),
+          dataService.createRoute(team1, user1, "Budget Template Route " + i),
+          author);
       dataService.createRideTemplateGroup(user1, template, "B");
     }
   }
@@ -184,6 +189,26 @@ class TeamDashboardQueryCountTest extends AbstractQueryCountTest {
                 + MAX_BOUNDED_ENTITY_GROWTH
                 + "). Every section is a fixed-size page: one is walking an association or loading"
                 + " a whole list to count it.");
+  }
+
+  /** A page of templates resolves its routes and leaders at once (docs/LEDGER_*.md API-339). */
+  @Test
+  void templateList_statementsDoNotScaleWithThePage() {
+    seed(0, LARGE_PAGE);
+    String url = "/api/teams/" + team1Slug + "/ride-templates?size=";
+    long small = measureTemplates(url + SMALL_PAGE);
+    long large = measureTemplates(url + LARGE_PAGE);
+    assertTrue(
+        large - small <= MAX_STATEMENT_GROWTH,
+        () -> "N+1 on the template list: " + small + " then " + large + " SQL statements");
+  }
+
+  private long measureTemplates(String url) {
+    return queryStats
+        .measureAll(
+            "GET ride-templates " + url,
+            () -> asUser1().get().when().get(url).then().statusCode(200))
+        .statements();
   }
 
   /** The administrator gets every section: the widest dashboard, and the one to budget. */

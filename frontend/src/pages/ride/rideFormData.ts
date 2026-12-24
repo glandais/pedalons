@@ -100,7 +100,9 @@ export function rideFormPlaceIds(ride: RideDto | undefined): string[] {
  * (only the name, distance, elevation gain and ends are shown), which changes the key — the same
  * slugs with geometry would prime an entry this screen never reads.
  */
-export function rideFormGroupRouteSlugs(ride: RideDto | undefined): string[] {
+export function rideFormGroupRouteSlugs(
+  ride: { groups: { routeSlug?: string }[] } | undefined
+): string[] {
   const slugs = (ride?.groups ?? []).map((g) => g.routeSlug).filter((s): s is string => !!s)
   return Array.from(new Set(slugs)).sort()
 }
@@ -162,7 +164,10 @@ export function useTemplateLastRides(teamSlug: string, templateName: string | un
   return { rides, loading: query.isLoading }
 }
 
-/** Server side of a `?template=` address: the template, then, without a date, its past rides. */
+/**
+ * Server side of a `?template=` address: the template, then its groups' routes and, without a date,
+ * its past rides.
+ */
 async function prefetchTemplateBase(
   queryClient: QueryClient,
   teamSlug: string,
@@ -170,15 +175,17 @@ async function prefetchTemplateBase(
   dated: boolean
 ) {
   await prefetchGetTemplateQuery(queryClient, teamSlug, slug)
-  if (dated) return
   const template = queryClient.getQueryData<RideTemplateDto>(getGetTemplateQueryKey(teamSlug, slug))
   if (!template) return
-  await prefetchListPublicationsQuery(
-    queryClient,
-    teamSlug,
-    templateLastRideParams(template.name),
-    { request: LIST_REQUEST }
-  )
+  await Promise.all([
+    prefetchRoutesBulkChunked(queryClient, teamSlug, rideFormGroupRouteSlugs(template), {
+      geometry: false,
+    }),
+    !dated &&
+      prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(template.name), {
+        request: LIST_REQUEST,
+      }),
+  ])
 }
 
 /** The base picked and the page of the recent rides, in the address (`?base=`, `?p=`). */

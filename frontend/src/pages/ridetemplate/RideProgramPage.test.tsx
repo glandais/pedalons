@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { formatInTimeZone } from 'date-fns-tz'
 import type { ReactNode } from 'react'
@@ -300,13 +301,43 @@ describe('RideProgramPage (WEB-254)', () => {
     expect(variables.data.dateTimes).not.toContain('2026-03-15T08:00:00')
   })
 
+  it('says what of the template the drafts will not get (API-339)', () => {
+    state.templates = [
+      {
+        ...TEMPLATE,
+        groups: [{ ...TEMPLATE.groups[0], routeUnavailable: true }, TEMPLATE.groups[1]],
+      },
+    ]
+    setup(`${PAGE}?template=dimanche`)
+    expect(screen.getByTestId('ride-program-losses')).toHaveTextContent('Parcours non repris : 1')
+  })
+
+  it('says whether the drafts came with their routes (API-339)', () => {
+    const shown = vi.spyOn(notifications, 'show')
+    setup(`${PAGE}?template=dimanche`)
+    fireEvent.click(screen.getByTestId('ride-program-submit'))
+    const [, options] = state.mutate.mock.calls[0]
+    const draft = (routeSlug?: string) => ({ groupSummaries: [{ routeSlug }] })
+    act(() => options.onSuccess({ rides: [draft('monts'), draft('lac')] }))
+    expect(shown).toHaveBeenLastCalledWith(
+      expect.objectContaining({ message: '2 brouillons créés, avec leurs parcours.' })
+    )
+    act(() => options.onSuccess({ rides: [draft('monts'), draft()] }))
+    expect(shown).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        message: '2 brouillons créés : choisissez leurs parcours dans le tableau.',
+      })
+    )
+    shown.mockRestore()
+  })
+
   it('keeps a date left out unchecked once the others are created', () => {
     setup(`${PAGE}?template=dimanche`)
     const boxes = () => within(screen.getByTestId('ride-program-dates')).getAllByRole('checkbox')
     fireEvent.click(boxes()[1])
     fireEvent.click(screen.getByTestId('ride-program-submit'))
     const [, options] = state.mutate.mock.calls[0]
-    act(() => options.onSuccess({ rides: Array(7).fill({}) }))
+    act(() => options.onSuccess({ rides: Array(7).fill({ groupSummaries: [] }) }))
     expect(boxes()[1]).not.toBeChecked()
   })
 

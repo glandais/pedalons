@@ -311,6 +311,21 @@ class AccountErasureServiceTest extends AbstractBaseTest {
   class OwnedRows {
 
     @Test
+    void unsetsTheLeaderOfTemplateGroups() {
+      var template = dataService.createRideTemplate(team, stayer, "Jeudi", "jeudi");
+      var group = dataService.createRideTemplateGroup(stayer, template, "A");
+      dataService.setRideTemplateGroupLinks(group, null, leaver);
+
+      erase(leaver);
+
+      assertEquals(
+          1,
+          count(
+              "select count(g) from RideTemplateGroup g where g.id = :p and g.leader is null",
+              group.getId()));
+    }
+
+    @Test
     void deletesCredentialsAndMembershipsOfTheLeaverOnly() {
       for (User user : List.of(leaver, stayer)) {
         dataService.createAuthSession(

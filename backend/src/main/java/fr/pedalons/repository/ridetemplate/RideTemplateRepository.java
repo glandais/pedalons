@@ -30,6 +30,21 @@ public class RideTemplateRepository implements BaseRepository<RideTemplate> {
         .firstResultOptional();
   }
 
+  /**
+   * Locks the team's template row until the end of the transaction, loading nothing. Whoever writes
+   * a template or raises its number takes it <b>before</b> locking routes: a programme holds the
+   * template then locks its routes, and the other order would deadlock with it (docs/LEDGER_*.md
+   * API-339). A template unknown or of another team locks nothing.
+   */
+  public void lock(Long teamId, Long templateId) {
+    getEntityManager()
+        .createNativeQuery(
+            "select id from ride_templates where id = :id and team_id = :teamId for no key update")
+        .setParameter("id", templateId)
+        .setParameter("teamId", teamId)
+        .getResultList();
+  }
+
   public Optional<RideTemplate> findByTeamAndId(Long teamId, Long templateId) {
     return find("team.id = ?1 AND id = ?2", teamId, templateId).firstResultOptional();
   }

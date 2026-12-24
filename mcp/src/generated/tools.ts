@@ -4,7 +4,7 @@ import * as api from './zod.js'
 import { reshapeInput } from '../tools/schema.js'
 import type { ToolDefinition } from '../tools/types.js'
 
-export const CONTRACT_VERSION = '22.9.1'
+export const CONTRACT_VERSION = '22.10.0'
 
 // defaults.drop of tools.yaml: what a model never reads (geometries, thumbnails).
 const DEFAULT_DROP = [
@@ -1283,7 +1283,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'list_ride_templates',
     title: 'List ride templates',
     description:
-      'Lists the ride templates of a team (a template carries the groups and times of a recurring ride).',
+      'Lists the ride templates of a team (a template carries the groups and times of a recurring ride, and may keep a route and a leader per group).',
     operationId: 'listTemplates',
     scope: 'content',
     method: 'GET',
@@ -1310,7 +1310,8 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: 'get_ride_template',
     title: 'Get a ride template',
-    description: 'Returns a ride template with its groups, to start a ride from it.',
+    description:
+      "Returns a ride template with its groups, to start a ride from it: copy each group's routeSlug and leader onto the ride. routeUnavailable or leaderUnavailable says the template keeps one that can no longer be used.",
     operationId: 'getTemplate',
     scope: 'content',
     method: 'GET',
@@ -1725,7 +1726,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'create_rides_from_template',
     title: 'Create draft rides from a template',
     description:
-      'Creates one draft ride per date (dateTimes) from a ride template. Drafts are not announced: nobody is warned until the person publishes them.',
+      'Creates one draft ride per date (dateTimes) from a ride template, each with a copy of the routes and leaders its groups keep; those that can no longer be used are left out. Drafts are not announced: nobody is warned until the person publishes them.',
     operationId: 'createRidesFromTemplate',
     scope: 'content',
     method: 'POST',

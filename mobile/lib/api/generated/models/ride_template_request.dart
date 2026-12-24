@@ -41,6 +41,9 @@ abstract class RideTemplateRequest with _$RideTemplateRequest {
 
     /// End place ID (TSID), a place of this team, else 404. Null: none (on an update, clears it).
     String? endPlaceId,
+
+    /// When the template is not TEAM and a group names a TEAM route (routeSlug), the save is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true, it raises those routes to PUBLIC_UNLISTED in the same transaction, then saves. Omitted or false: refused. A route the request does not name is never raised nor refused.
+    bool? alignVisibility,
   }) = _RideTemplateRequest;
 
   factory RideTemplateRequest.fromJson(Map<String, Object?> json) =>

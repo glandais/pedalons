@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { useParams, Navigate, useNavigate } from 'react-router-dom'
+import { useVisibilityAlignment } from '@/components/visibility/useVisibilityAlignment'
+import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { useTranslation } from 'react-i18next'
@@ -13,8 +16,12 @@ import {
 } from '@/api/endpoints/ride-templates/ride-templates'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { RideTemplateEditor } from '../../components/ridetemplate/RideTemplateEditor'
-import { RideTemplateRequest } from '@/api/dto'
-import { useEditRideTemplateFormData } from './rideTemplateFormData'
+import type { IncompatibleRouteDto, RideTemplateDto, RideTemplateRequest } from '@/api/dto'
+import {
+  templateSaveRequest,
+  templateToRequest,
+  useEditRideTemplateFormData,
+} from './rideTemplateFormData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
 
@@ -27,10 +34,17 @@ export function EditRideTemplatePage() {
     templateSlug
   )
   const { data: team, isLoading: isLoadingTeam } = teamQuery
-  const { data: template, isLoading: isLoadingTemplate } = templateQuery
+  const { data: read, isLoading: isLoadingTemplate } = templateQuery
+  // The template as the form opened on it: what an emptied field removes is judged on what the form
+  // showed. A later read could bring a route or a captain it never showed, and saving would erase it.
+  const [opened, setOpened] = useState<RideTemplateDto | undefined>(read)
+  if (read && opened?.id !== read.id) setOpened(read)
+  const template = read && opened?.id === read.id ? opened : read
 
   const updateMutation = useUpdateTemplate()
   const { t } = useTranslation()
+  // A public template on « Équipe » routes: confirm, then replay raising them (decision D5).
+  const alignment = useVisibilityAlignment('template', updateMutation.isPending)
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
 
   useCanonicalPath(team && template ? paths.rideTemplateEdit(team.slug, template.slug) : undefined)
@@ -53,19 +67,13 @@ export function EditRideTemplatePage() {
     return <Navigate to={paths.rideTemplates(teamSlug!)} replace />
   }
 
-  const initialValues = {
-    ...template,
-    tagIds: template.tags.map((tag) => tag.id),
-    startPlaceId: template.startPlace?.id,
-    endPlaceId: template.endPlace?.id,
-  }
-
-  const handleSubmit = (data: RideTemplateRequest) => {
+  const handleSubmit = (data: RideTemplateRequest, raised?: IncompatibleRouteDto[]) => {
+    const request = templateSaveRequest(data, template, team)
     updateMutation.mutate(
       {
         teamSlug: teamSlug!,
         templateSlug: templateSlug!,
-        data,
+        data: raised ? { ...request, alignVisibility: true } : request,
       },
       {
         onSuccess: () => {
@@ -75,8 +83,10 @@ export function EditRideTemplatePage() {
           })
           queryClient.invalidateQueries({ queryKey: getListTemplatesQueryKey(teamSlug!) })
           invalidateTeamDashboard(queryClient, teamSlug!)
+          raised?.forEach((route) => invalidateRouteQueries(queryClient, teamSlug!, route.slug))
           notifications.show({ message: t('rideTemplates.notifications.updated'), color: 'green' })
         },
+        onError: (error) => alignment.offer(error, (routes) => handleSubmit(data, routes)),
       }
     )
   }
@@ -92,12 +102,14 @@ export function EditRideTemplatePage() {
         key={template.id}
         team={team}
         teamSlug={teamSlug!}
-        initialValues={initialValues}
-        onSubmit={handleSubmit}
+        initialValues={templateToRequest(template)}
+        storedGroups={template.groups}
+        onSubmit={(data) => handleSubmit(data)}
         onCancel={() => navigate(paths.rideTemplates(teamSlug!))}
         isPending={updateMutation.isPending}
         submitButtonText={t('actions.save')}
       />
+      {alignment.dialog}
     </Container>
   )
 }

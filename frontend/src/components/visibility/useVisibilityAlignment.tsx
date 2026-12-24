@@ -10,7 +10,7 @@ import { visibilityLabelKey } from './visibilityLabels'
 import { RefusalDialog } from './RefusalDialog'
 
 /** What is being saved when its routes are in the way. */
-export type AlignedKind = 'ride' | 'trip'
+export type AlignedKind = 'ride' | 'trip' | 'template'
 
 export interface VisibilityRefusalHandler {
   /**
@@ -85,7 +85,9 @@ export function useVisibilityAlignment(
           <Text size="sm">
             {kind === 'ride'
               ? t('visibility.align.message.ride')
-              : t('visibility.align.message.trip')}
+              : kind === 'trip'
+                ? t('visibility.align.message.trip')
+                : t('visibility.align.message.template')}
           </Text>
           <List size="sm" spacing={4}>
             {(pending?.routes ?? []).map((route) => (
@@ -114,7 +116,11 @@ export function useVisibilityAlignment(
  * (plan §4.4): no request body to carry `alignVisibility`, so the routes are opened first. Lists
  * them, each linked to its page.
  */
-export function useRestoreRefusal(teamSlug: string, kind: AlignedKind): VisibilityRefusalHandler {
+export function useRestoreRefusal(
+  teamSlug: string,
+  // A ride template has no trash to be restored from
+  kind: Exclude<AlignedKind, 'template'>
+): VisibilityRefusalHandler {
   const { t } = useTranslation()
   const [routes, setRoutes] = useState<IncompatibleRouteDto[] | null>(null)
 

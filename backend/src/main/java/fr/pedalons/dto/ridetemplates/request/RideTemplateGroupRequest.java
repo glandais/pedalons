@@ -30,4 +30,47 @@ public record RideTemplateGroupRequest(
             description =
                 "What the group rides: ROAD, GRAVEL or MTB. Omit or send null for none — an update"
                     + " then clears it.")
-        Practice practice) {}
+        Practice practice,
+    @Nullable
+        @Schema(
+            description =
+                "Slug of a route of this team, copied onto this group of the rides created from the"
+                    + " template. Omitted or null: unchanged on an update, none for a new group. A"
+                    + " deleted or unknown route is a 404; a TEAM route under a template that is"
+                    + " not TEAM is refused with INCOMPATIBLE_VISIBILITY (see"
+                    + " RideTemplateRequest.alignVisibility).")
+        String routeSlug,
+    @Nullable
+        @Schema(
+            description =
+                "True: removes the group's route. With routeSlug: 400. Omitted, null or false:"
+                    + " nothing is removed.")
+        Boolean clearRoute,
+    @Nullable
+        @Schema(
+            description =
+                "ID (TSID) of the member who leads this group, copied onto the rides created from"
+                    + " the template. Must belong to the team, else 400"
+                    + " (RIDE_GROUP_LEADER_NOT_MEMBER). Omitted or null: unchanged on an update,"
+                    + " none for a new group. Ignored when the team has no capitaines"
+                    + " (TeamDetailDto.enableGroupLeader): the stored one is kept.",
+            examples = "0h4a8xzk8jv80")
+        String leaderId,
+    @Nullable
+        @Schema(
+            description =
+                "True: removes the group's leader. With leaderId: 400. Omitted, null or false:"
+                    + " nothing is removed. Ignored when the team has no capitaines.")
+        Boolean clearLeader) {
+
+  /** Without route nor leader: the shape this record had before API-339. */
+  public RideTemplateGroupRequest(
+      @Nullable String id,
+      String name,
+      @Nullable LocalTime time,
+      @Nullable Float averageSpeed,
+      @Nullable Integer maxParticipants,
+      @Nullable Practice practice) {
+    this(id, name, time, averageSpeed, maxParticipants, practice, null, null, null, null);
+  }
+}

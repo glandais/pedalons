@@ -12,11 +12,11 @@ You need the Organizer or Administrator role in the team, a ride template, and t
 
 A date on which the template already has a ride carries the **Already in the programme** badge and comes unchecked: you can check it if you want two rides that day.
 
-Each ride takes the groups, the text, the places, the tags and the visibility from the template, but has neither route nor leader. If the template counts its rides, they are numbered in sequence, in date order. Nobody is notified at this stage, whatever the template's status. See [Use ride templates](/help/use-ride-templates).
+Each ride takes the groups, the text, the places, the tags and the visibility from the template, as well as the routes and captains it keeps. A route that was deleted or is reserved to the team, or a person who left the team, is not copied: the page says so above the create button. If the template counts its rides, they are numbered in sequence, in date order. Nobody is notified at this stage, whatever the template's status. See [Use ride templates](/help/use-ride-templates).
 
 ## Choose the routes
 
-Under **Upcoming rides from this template**, a table gives one row per date and one column per group of the template. Two neighbouring groups on the same route share a cell. A group added to a ride since then is listed under **Other groups**.
+Only the cells still empty need a route. Under **Upcoming rides from this template**, a table gives one row per date and one column per group of the template. Two neighbouring groups on the same route share a cell. A group added to a ride since then is listed under **Other groups**.
 
 1. In a **Route to come** cell, tap **Choose a route**.
 2. The panel lists the team's routes that start near the ride's start, the least recently ridden first; those never ridden come last. Narrow them down by distance, practice or search.

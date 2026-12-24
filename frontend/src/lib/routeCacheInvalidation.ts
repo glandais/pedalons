@@ -11,6 +11,7 @@ import {
 } from '@/api/endpoints/routes/routes'
 import { getGetRouteRetouchOfferQueryKey } from '@/api/endpoints/route-generator/route-generator'
 import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
+import { refreshRideTemplates } from '@/lib/rideTemplateCache'
 
 /**
  * Invalidates every cached view of a team's routes that a route mutation (create, update, delete,
@@ -34,6 +35,10 @@ import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
  * granularity than invalidating every bulk query of the team — done here by invalidating the key
  * without params, which react-query partial-matches against every params variant.
  *
+ * The team's ride templates go too: they name their groups' routes, and a form that opened on a
+ * cached template would send a route deleted since, which the server refuses (docs/LEDGER_*.md
+ * API-339).
+ *
  * Call this from every route mutation's `onSuccess` instead of invalidating
  * `getGetRouteQueryKey`/`getListRoutesQueryKey` by hand, so a future mutation can't forget the
  * bulk key.
@@ -46,6 +51,7 @@ export function invalidateRouteQueries(
   for (const queryKey of routeQueryKeys(teamSlug, routeSlug)) {
     void queryClient.invalidateQueries({ queryKey })
   }
+  refreshRideTemplates(queryClient, teamSlug)
 }
 
 /**

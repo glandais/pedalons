@@ -190,6 +190,31 @@ class UserExportBuilderTest extends AbstractBaseTest {
     }
   }
 
+  /** docs/LEDGER_*.md API-339: the route of a template group, and only whether its owner leads. */
+  @Test
+  void build_shouldSayWhetherTheOwnerLeadsATemplateGroup_andNameNobodyElse() throws IOException {
+    User other = dataService.createUser(domain, "other@example.com", "Somebody Else");
+    var team = dataService.createTeam(user, "Équipe", "equipe", fr.pedalons.enums.Visibility.TEAM);
+    var route = dataService.createRoute(team, user, "Boucle");
+    var template = dataService.createRideTemplate(team, user, "Jeudi", "jeudi");
+    dataService.setRideTemplateGroupLinks(
+        dataService.createRideTemplateGroup(user, template, "A"), route, user);
+    dataService.setRideTemplateGroupLinks(
+        dataService.createRideTemplateGroup(user, template, "B"), null, other);
+
+    Path zip = builder.build(ctx);
+    try {
+      String json = ZipReader.text(ZipReader.readAll(zip), "content/ride-templates.json");
+      assertTrue(json.contains("\"routeSlug\" : \"" + route.getSlug() + "\""), json);
+      assertTrue(json.contains("\"ledByMe\" : true"), json);
+      assertTrue(json.contains("\"ledByMe\" : false"), json);
+      assertFalse(json.contains("Somebody Else"), json);
+      assertFalse(json.contains(TsidUtils.toString(other.getId())), json);
+    } finally {
+      Files.deleteIfExists(zip);
+    }
+  }
+
   /** docs/LEDGER_*.md API-201: the applications the account declared, never anyone's access. */
   @Test
   void build_shouldIncludeTheDeclaredApplications_andNotTheirUsers() throws IOException {

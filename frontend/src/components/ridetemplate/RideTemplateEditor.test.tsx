@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
-import type { RideTemplateRequest, TeamDetailDto } from '@/api/dto'
+import type { RideTemplateGroupDto, RideTemplateRequest, TeamDetailDto } from '@/api/dto'
 
 const i18nState = vi.hoisted(() => ({ english: false }))
 
@@ -28,6 +28,35 @@ vi.mock('@/hooks/useUnits', () => ({
 }))
 vi.mock('../common/MarkdownEditor', () => ({ MarkdownEditor: () => null }))
 vi.mock('@/components/tag', () => ({ TagPicker: () => null }))
+vi.mock('@/hooks/useRoutesBulk', () => ({
+  useRoutesBulk: () => ({ data: { routes: [{ slug: 'monts', name: 'Les monts' }] } }),
+}))
+vi.mock('@/components/route/RoutePickerModal', () => ({
+  RoutePickerModal: ({
+    isOpen,
+    onSelect,
+  }: {
+    isOpen: boolean
+    onSelect: (route: { slug: string; name: string }) => void
+  }) =>
+    isOpen ? (
+      <button type="button" onClick={() => onSelect({ slug: 'lac', name: 'Le lac' })}>
+        pick-route
+      </button>
+    ) : null,
+}))
+vi.mock('../common/TeamMemberAutocomplete', () => ({
+  TeamMemberAutocomplete: ({
+    onSelect,
+  }: {
+    onSelect: (user: { id: string; displayName: string }) => void
+  }) => (
+    <button type="button" onClick={() => onSelect({ id: 'u2', displayName: 'Sam' })}>
+      pick-leader
+    </button>
+  ),
+}))
+vi.mock('../common/UserAvatar', () => ({ UserAvatar: () => null }))
 vi.mock('@/components/visibility/VisibilitySelector', () => ({ VisibilitySelector: () => null }))
 vi.mock('../common/PlaceSelect', () => ({
   PlaceSelect: ({
@@ -59,11 +88,19 @@ const team = {
   visibility: 'PUBLIC',
 } as unknown as TeamDetailDto
 
-function renderEditor(values: Partial<RideTemplateRequest>, onSubmit = vi.fn()) {
+function renderEditor(
+  values: Partial<RideTemplateRequest>,
+  onSubmit = vi.fn(),
+  {
+    storedGroups,
+    leaders = false,
+  }: { storedGroups?: RideTemplateGroupDto[]; leaders?: boolean } = {}
+) {
   render(
     <MantineProvider>
       <RideTemplateEditor
-        team={team}
+        team={{ ...team, enableGroupLeader: leaders }}
+        storedGroups={storedGroups}
         teamSlug="velo-club"
         allowedVisibilities={['PUBLIC']}
         initialValues={
@@ -139,5 +176,63 @@ describe('RideTemplateEditor, name of an added group', () => {
       { name: 'Group 1' },
       { name: 'Group 2' },
     ])
+  })
+})
+
+describe("RideTemplateEditor, a group's route and captain (API-339)", () => {
+  const stored = (over: object) =>
+    [
+      {
+        id: 'g1',
+        name: 'A',
+        sortOrder: 0,
+        routeUnavailable: false,
+        leaderUnavailable: false,
+        ...over,
+      },
+    ] as RideTemplateGroupDto[]
+  const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+  it('picks and removes a route and a captain', async () => {
+    const { onSubmit } = renderEditor(
+      { groups: [{ id: 'g1', name: 'A', routeSlug: 'monts' }] },
+      vi.fn(),
+      { leaders: true }
+    )
+    expect(screen.getByText('Les monts')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sélectionner un parcours' }))
+    fireEvent.click(screen.getByText('pick-route'))
+    expect(screen.getByText('Le lac')).toBeTruthy()
+    fireEvent.click(screen.getByText('pick-leader'))
+    expect(screen.getByText('Sam')).toBeTruthy()
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0][0].groups[0]).toMatchObject({ routeSlug: 'lac', leaderId: 'u2' })
+
+    // The route's « Retirer », then the captain's
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retirer' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer' }))
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2))
+    expect(onSubmit.mock.calls[1][0].groups[0].routeSlug).toBeUndefined()
+    expect(onSubmit.mock.calls[1][0].groups[0].leaderId).toBeUndefined()
+  })
+
+  it('says what can no longer be used, until something else is picked', () => {
+    renderEditor({ groups: [{ id: 'g1', name: 'A' }] }, vi.fn(), {
+      leaders: true,
+      storedGroups: stored({ routeUnavailable: true, leaderUnavailable: true }),
+    })
+    expect(screen.getByTestId('template-group-route-lost-0')).toBeTruthy()
+    expect(screen.getByTestId('template-group-leader-lost-0')).toBeTruthy()
+
+    fireEvent.click(screen.getByText('pick-leader'))
+    expect(screen.queryByTestId('template-group-leader-lost-0')).toBeNull()
+  })
+
+  it('has no captain field in a team without capitaines', () => {
+    renderEditor({ groups: [{ name: 'A' }] })
+    expect(screen.queryByText('pick-leader')).toBeNull()
   })
 })

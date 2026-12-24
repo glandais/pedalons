@@ -53,7 +53,45 @@ public record RideTemplateRequest(
             description =
                 "End place ID (TSID), a place of this team, else 404. Null: none (on an update,"
                     + " clears it).")
-        String endPlaceId) {
+        String endPlaceId,
+    @Nullable
+        @Schema(
+            description =
+                "When the template is not TEAM and a group names a TEAM route (routeSlug), the save"
+                    + " is refused with INCOMPATIBLE_VISIBILITY, listing them. Replayed with true,"
+                    + " it raises those routes to PUBLIC_UNLISTED in the same transaction, then"
+                    + " saves. Omitted or false: refused. A route the request does not name is"
+                    + " never raised nor refused.")
+        Boolean alignVisibility) {
+
+  /** Whether the TEAM routes named are to be raised rather than refused (API-176). */
+  public boolean alignsVisibility() {
+    return Boolean.TRUE.equals(alignVisibility);
+  }
+
+  /** Without the alignment: the shape this record had before API-339. */
+  public RideTemplateRequest(
+      String name,
+      String markdown,
+      Visibility visibility,
+      Status status,
+      List<RideTemplateGroupRequest> groups,
+      @Nullable List<String> tagIds,
+      @Nullable Integer nextNumber,
+      @Nullable String startPlaceId,
+      @Nullable String endPlaceId) {
+    this(
+        name,
+        markdown,
+        visibility,
+        status,
+        groups,
+        tagIds,
+        nextNumber,
+        startPlaceId,
+        endPlaceId,
+        null);
+  }
 
   /** Without places: the shape this record had before API-233. */
   public RideTemplateRequest(
@@ -64,7 +102,7 @@ public record RideTemplateRequest(
       List<RideTemplateGroupRequest> groups,
       @Nullable List<String> tagIds,
       @Nullable Integer nextNumber) {
-    this(name, markdown, visibility, status, groups, tagIds, nextNumber, null, null);
+    this(name, markdown, visibility, status, groups, tagIds, nextNumber, null, null, null);
   }
 
   /** Without tags: the shape this record had before API-59 — leaves the tags as they are. */
@@ -74,7 +112,7 @@ public record RideTemplateRequest(
       Visibility visibility,
       Status status,
       List<RideTemplateGroupRequest> groups) {
-    this(name, markdown, visibility, status, groups, null, null, null, null);
+    this(name, markdown, visibility, status, groups, null, null, null, null, null);
   }
 
   /** Without a number: the shape this record had before API-108 — the template numbers nothing. */
@@ -85,6 +123,6 @@ public record RideTemplateRequest(
       Status status,
       List<RideTemplateGroupRequest> groups,
       @Nullable List<String> tagIds) {
-    this(name, markdown, visibility, status, groups, tagIds, null, null, null);
+    this(name, markdown, visibility, status, groups, tagIds, null, null, null, null);
   }
 }

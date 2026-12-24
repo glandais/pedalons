@@ -156,6 +156,81 @@ void main() {
     });
   });
 
+  group('parcours et capitaine (API-339)', () {
+    const PublicUserDto lea = PublicUserDto(id: 'u1', displayName: 'Léa');
+    final RideTemplateDto template = fixtureTemplate(
+      groups: <RideTemplateGroupDto>[
+        fixtureTemplateGroup(id: 'a', name: 'A', routeSlug: 'col', leader: lea),
+        fixtureTemplateGroup(
+          id: 'b',
+          name: 'B',
+          sortOrder: 1,
+          routeUnavailable: true,
+          leaderUnavailable: true,
+        ),
+        fixtureTemplateGroup(id: 'c', name: 'C', sortOrder: 2),
+      ],
+    );
+    final RideTemplateForm form = RideTemplateForm.fromTemplate(template);
+    RideTemplateForm cleared() => form.copyWith(
+      groups: <RideGroupForm>[
+        form.groups.first.copyWith(routeSlug: () => null, leaderId: () => null),
+        ...form.groups.skip(1),
+      ],
+    );
+
+    test('relus et renvoyés ; rien d\'effacé sans geste, sauf ce qui n\'est '
+        'plus utilisable', () {
+      final List<RideTemplateGroupRequest> groups = form
+          .toRequest(stored: template)
+          .groups;
+
+      expect(groups[0].routeSlug, 'col');
+      expect(groups[0].leaderId, 'u1');
+      expect(groups[0].clearRoute, isNull);
+      expect(groups[0].clearLeader, isNull);
+      expect(groups[1].clearRoute, isTrue);
+      expect(groups[1].clearLeader, isTrue);
+      expect(groups[2].clearRoute, isNull);
+      expect(groups[2].clearLeader, isNull);
+    });
+
+    test('vidés, ils s\'effacent ; un groupe neuf n\'efface rien', () {
+      final List<RideTemplateGroupRequest> groups = cleared()
+          .copyWith(
+            groups: <RideGroupForm>[
+              ...cleared().groups,
+              const RideGroupForm(name: 'D'),
+            ],
+          )
+          .toRequest(stored: template)
+          .groups;
+
+      expect(groups[0].clearRoute, isTrue);
+      expect(groups[0].clearLeader, isTrue);
+      expect(groups.last.clearRoute, isNull);
+      expect(groups.last.clearLeader, isNull);
+    });
+
+    test('capitaines masqués : aucun des deux champs ne part', () {
+      for (final RideTemplateGroupRequest g
+          in cleared().toRequest(stored: template, withLeader: false).groups) {
+        expect(g.leaderId, isNull);
+        expect(g.clearLeader, isNull);
+      }
+    });
+
+    test('une sortie tirée du modèle en prend une copie', () {
+      final RideGroupForm group = RideGroupForm.fromTemplate(
+        template.groups.first,
+      );
+
+      expect(group.id, isNull);
+      expect(group.routeSlug, 'col');
+      expect(group.leaderId, 'u1');
+    });
+  });
+
   group('validation', () {
     test('le nom : 1 à 200 caractères une fois rogné', () {
       expect(valid().copyWith(name: '').nameValid, isFalse);
