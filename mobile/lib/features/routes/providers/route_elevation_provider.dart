@@ -97,7 +97,7 @@ final routeElevationSamplesProvider =
 ///
 /// `null` sans revêtement prêt ou sans profil.
 final routeSurfaceBarsProvider =
-    Provider.family<AsyncValue<List<TrackSurface?>?>, TrackKey>((
+    Provider.family<AsyncValue<List<TrackClass?>?>, TrackKey>((
       Ref ref,
       TrackKey key,
     ) {
@@ -108,7 +108,7 @@ final routeSurfaceBarsProvider =
       return detail.whenData((ShownRoute route) {
         final ElevationSamples? s = samples.value;
         if (s == null || !hasTrackSurfaces(route.tracks)) return null;
-        return barSurfaces(s, route.tracks);
+        return barClasses(s, route.tracks);
       });
     }, isAutoDispose: true);
 

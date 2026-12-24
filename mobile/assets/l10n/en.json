@@ -1885,6 +1885,13 @@
       "shareBelowOne": "< 1%",
       "tipUnknown": "Unknown surface",
       "attribution": "© OpenStreetMap contributors",
+      "trafficHint": "Traffic to expect from the type of road, not a count.",
+      "traffic": {
+        "calm": "Asphalt, light traffic",
+        "moderate": "Asphalt, moderate traffic",
+        "busy": "Asphalt, busy traffic",
+        "heavy": "Asphalt, heavy traffic"
+      },
       "class": {
         "paved": "Asphalt",
         "pavedRough": "Rough paving",

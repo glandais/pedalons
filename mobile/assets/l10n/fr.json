@@ -1885,6 +1885,13 @@
       "shareBelowOne": "< 1 %",
       "tipUnknown": "Revêtement inconnu",
       "attribution": "© contributeurs OpenStreetMap",
+      "trafficHint": "Trafic à attendre d'après le type de route, sans comptage.",
+      "traffic": {
+        "calm": "Asphalte, trafic faible",
+        "moderate": "Asphalte, trafic modéré",
+        "busy": "Asphalte, trafic soutenu",
+        "heavy": "Asphalte, trafic dense"
+      },
       "class": {
         "paved": "Asphalte",
         "pavedRough": "Revêtement dégradé",

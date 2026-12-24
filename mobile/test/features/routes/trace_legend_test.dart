@@ -191,6 +191,38 @@ void main() {
     );
   });
 
+  testWidgets('revêtement : les niveaux de trafic et leur mention', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      TraceLegend(
+        content: SurfaceLegend(<TrackDto>[
+          surfaced.copyWith(
+            surfaces: const <SurfaceSpanDto>[
+              SurfaceSpanDto(
+                from: 0,
+                to: 2800,
+                surface: TrackSurface.paved,
+                traffic: 'HEAVY',
+              ),
+            ],
+          ),
+        ]),
+        tone: MapTone.light,
+      ),
+    );
+    expect(
+      tester.widget<PdlColorTrack>(find.byType(PdlColorTrack)).color,
+      MapPalette.light.traffic(TrackTraffic.heavy),
+    );
+    expect(find.text('Asphalte, trafic dense'), findsOneWidget);
+    expect(
+      find.text("Trafic à attendre d'après le type de route, sans comptage."),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('retouche : les trois traits et leurs mots', (
     WidgetTester tester,
   ) async {
@@ -268,9 +300,9 @@ void main() {
       TraceProfile(
         samples: AsyncValue<ElevationSamples?>.data(samples),
         mode: RouteColorBy.surface,
-        surfaces: List<TrackSurface?>.filled(
+        surfaces: List<TrackClass?>.filled(
           samples.bars.length,
-          TrackSurface.paved,
+          TrackClass.paved,
         ),
         onRetry: () {},
       ),

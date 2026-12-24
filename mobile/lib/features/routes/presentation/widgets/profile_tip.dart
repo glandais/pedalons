@@ -8,6 +8,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../domain/route_waypoints.dart';
 import '../../domain/route_wind.dart';
 import '../../domain/track_slope_colors.dart';
+import '../../domain/track_surfaces.dart';
 import '../../domain/track_wind_bars.dart';
 import 'route_surface_section.dart';
 
@@ -30,7 +31,7 @@ String profileTip(
   required ElevationSamples samples,
   required UnitSystem units,
   GradeBars? grades,
-  List<TrackSurface?>? surfaces,
+  List<TrackClass?>? surfaces,
   WindBars? wind,
   bool windShown = false,
   List<WaypointDto> waypoints = const <WaypointDto>[],
@@ -43,7 +44,7 @@ String profileTip(
       : null;
 
   final double? grade = grades == null ? reading.grade : at(grades.grades);
-  final TrackSurface? surface = at(surfaces);
+  final TrackClass? surface = at(surfaces);
   final PointWind? pointWind = at(wind?.winds);
   final double? equivalent = pointWind == null ? null : at(wind?.equivalents);
 
@@ -54,9 +55,9 @@ String profileTip(
       if (grade != null) AppFormatters.formatGrade(grade),
     ].join(' · '),
     if (surface != null)
-      surface == TrackSurface.unknown || surface == TrackSurface.$unknown
+      surface == TrackClass.unknown
           ? 'routes.surfaceDetail.tipUnknown'.tr()
-          : trackSurfaceLabel(surface),
+          : trackClassLabel(surface),
     if (pointWind != null)
       'rides.weather.windTip'.tr(
         namedArgs: <String, String>{

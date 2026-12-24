@@ -180,14 +180,14 @@ final tripGradeBarsProvider =
 
 /// Le revêtement sous chaque barre du profil global, pour son info-bulle.
 /// `null` sans profil ou sans étape au revêtement connu.
-final tripSurfaceBarsProvider = Provider.family<List<TrackSurface?>?, TripKey>((
+final tripSurfaceBarsProvider = Provider.family<List<TrackClass?>?, TripKey>((
   Ref ref,
   TripKey key,
 ) {
   final TripElevation? e = ref.watch(tripElevationProvider(key)).value;
   if (e == null) return null;
   final List<TrackDto> tracks = e.tracks;
-  return hasTrackSurfaces(tracks) ? barSurfaces(e.samples, tracks) : null;
+  return hasTrackSurfaces(tracks) ? barClasses(e.samples, tracks) : null;
 }, isAutoDispose: true);
 
 /// Le vent sous chaque barre du profil global, coloré pour `coloring` (Météo
