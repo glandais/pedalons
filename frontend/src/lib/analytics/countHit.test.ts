@@ -208,6 +208,11 @@ describe('routes without a page', () => {
     expect(toCountHit({ matches: [] }, HOST, '', true)).toBeNull()
   })
 
+  it('never sends the token of a team invitation link (API-340)', () => {
+    const hit = hitAt('/rejoindre?token=SECRET', '', true)!
+    expect(JSON.stringify(hit)).not.toContain('SECRET')
+  })
+
   it('counts the home page as the bare host', () => {
     expect(hitAt('/')!.p).toBe(`/${HOST}`)
   })

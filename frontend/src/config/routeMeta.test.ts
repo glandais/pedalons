@@ -419,6 +419,7 @@ describe('routes kept out of the index', () => {
     'reset-password',
     'verify-email',
     'invitation',
+    'team-join',
     'biketeam-migration',
     'oauth-authorize',
     'device-verify-garmin',

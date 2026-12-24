@@ -40,6 +40,9 @@ class _FakeInvitations implements InvitationsRepository {
 
   @override
   Future<void> acceptToken(String token) => throw UnimplementedError();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 const MyInvitationDto _invitation = MyInvitationDto(

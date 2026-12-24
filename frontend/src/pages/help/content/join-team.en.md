@@ -22,6 +22,16 @@ An invitation is accepted with an account at the invited address, whose e-mail i
 
 You receive the role chosen by the person who invited you.
 
+## Join with an invitation link
+
+A team can share a link, for example in the club's chat.
+
+1. Open the link.
+2. If needed, tap **Sign in or create an account**.
+3. Tap **Join the team**. You enter with the Member role.
+
+If you activated your account on another device or in another browser, open the link again.
+
 ## Leave a team
 
 On the team's page, tap **Leave team** (**Leave** in the app), then confirm. You lose access to members-only content.
@@ -39,6 +49,10 @@ On the Essential plan, a team has at most 25 members. An invitation already sent
 ### Invitation addressed to someone else
 
 You are signed in with another address. Sign out, then sign in with the invited address.
+
+### Link unavailable
+
+The invitation link has expired, was revoked or replaced, or was not copied in full. Ask the person who sent it to you for a new one.
 
 ### Invitation expired or cancelled
 

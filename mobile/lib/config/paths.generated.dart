@@ -36,6 +36,15 @@ class Paths {
   }
 
   static String invitation() => '/invitation';
+  static String teamJoin() {
+    switch (getCurrentLocale()) {
+      case 'fr':
+        return '/rejoindre';
+      default:
+        return '/join';
+    }
+  }
+
   static String forgotPassword() {
     switch (getCurrentLocale()) {
       case 'fr':
@@ -691,6 +700,7 @@ class PathVariants {
     'en': '/invitation',
     'fr': '/invitation',
   };
+  static Map<String, String> teamJoin() => {'en': '/join', 'fr': '/rejoindre'};
   static Map<String, String> forgotPassword() => {
     'en': '/forgot-password',
     'fr': '/mot-de-passe-oublie',

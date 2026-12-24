@@ -136,6 +136,18 @@ extension TeamsContentSeed on BackendClient {
     'role': role,
   });
 
+  /// `POST /api/teams/{slug}/invite-link` as [admin]: the token of the team's new link.
+  Future<String> createInviteLink(
+    TestUser admin,
+    String teamSlug, {
+    int validityDays = 7,
+  }) async {
+    final link = await post(admin, '/api/teams/$teamSlug/invite-link', {
+      'validityDays': validityDays,
+    });
+    return Uri.parse(link['url'] as String).queryParameters['token']!;
+  }
+
   /// The team's pending invitations, as [admin] — a team administrator — reads them
   /// (`TeamInvitationDto`).
   Future<List<Json>> pendingInvitations(

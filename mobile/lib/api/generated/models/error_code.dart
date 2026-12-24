@@ -304,6 +304,8 @@ enum ErrorCode {
   teamInviteRateLimited('TEAM_INVITE_RATE_LIMITED'),
   @JsonValue('TEAM_INVITE_DELIVERY_FAILED')
   teamInviteDeliveryFailed('TEAM_INVITE_DELIVERY_FAILED'),
+  @JsonValue('TEAM_INVITE_LINK_RATE_LIMITED')
+  teamInviteLinkRateLimited('TEAM_INVITE_LINK_RATE_LIMITED'),
   @JsonValue('WEBHOOK_URL_INVALID')
   webhookUrlInvalid('WEBHOOK_URL_INVALID'),
   @JsonValue('REPORT_SELF')

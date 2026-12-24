@@ -203,6 +203,15 @@ describe('aliasNextPath', () => {
     ).toBe('/sorties/x')
   })
 
+  it('carries a team invitation link, token included (API-340)', () => {
+    expect(
+      aliasNextPath({
+        search: '',
+        state: { from: { pathname: '/rejoindre', search: `?token=${S}` } },
+      })
+    ).toBe(`/rejoindre?token=${S}`)
+  })
+
   it('is / when nothing says', () => {
     expect(aliasNextPath({ search: '', state: null })).toBe('/')
     expect(aliasNextPath({ search: '?next=%2F%2Fevil', state: null })).toBe('/')

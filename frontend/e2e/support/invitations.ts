@@ -1,12 +1,14 @@
 import type {
   AcceptInvitationRequest,
   CreateInvitationRequest,
+  CreateInviteLinkRequest,
   InvitationPreviewDto,
   MemberDto,
   MemberListResponse,
   TeamInvitationDto,
+  TeamInviteLinkDto,
 } from '../../src/api/dto'
-import { apiContext, expectOk, type AuthResponse } from './api'
+import { apiContext, apiPost, expectOk, type AuthResponse } from './api'
 import { linkTokenIn, mailbox, waitForNewMail } from './mailpit'
 
 /**
@@ -69,4 +71,18 @@ export async function membershipsOf(
   } finally {
     await api.dispose()
   }
+}
+
+/** The team's invitation link (API-340), created through the API: its URL and its token. */
+export async function inviteLinkByApi(
+  admin: AuthResponse,
+  teamSlug: string
+): Promise<{ url: string; token: string }> {
+  const request: CreateInviteLinkRequest = { validityDays: 7 }
+  const link = await apiPost<TeamInviteLinkDto>(
+    admin,
+    `/api/teams/${teamSlug}/invite-link`,
+    request
+  )
+  return { url: link.url!, token: linkTokenIn(link.url!) }
 }

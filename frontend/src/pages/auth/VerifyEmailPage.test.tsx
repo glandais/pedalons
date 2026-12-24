@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MantineProvider } from '@mantine/core'
@@ -54,6 +54,9 @@ vi.mock('@/api/endpoints/authentication/authentication', async () => {
 })
 
 import { VerifyEmailPage } from './VerifyEmailPage'
+import { listMyInvitations } from '@/api/endpoints/invitations/invitations'
+import { useMemoryStorage } from '@/test/memoryStorage'
+import { savePendingJoinLink } from '@/lib/pendingJoinLink'
 
 const SITE = 'alias%3A0kx2a3b4c5d6e'
 const START = 'https://club.example/api/auth/central/start?next=%2F'
@@ -187,5 +190,52 @@ describe('VerifyEmailPage, an address change (docs/LEDGER_*.md WEB-59, WEB-374)'
     renderAt('?token=T')
     await screen.findByText('auth.verifyEmail.emailChanged.title')
     expect(mocks.refresh).not.toHaveBeenCalled()
+  })
+})
+
+describe('VerifyEmailPage, a team link kept across the sign-up (API-340)', () => {
+  const TOKEN = 'a'.repeat(43)
+
+  let restore: () => void
+  beforeEach(() => {
+    restore = useMemoryStorage()
+    mocks.preview.mockReset().mockResolvedValue({ kind: 'SIGN_UP', email: 'a@example.org' })
+    mocks.activate.mockReset().mockResolvedValue({})
+    vi.mocked(listMyInvitations).mockReset().mockResolvedValue({ invitations: [] })
+  })
+  afterEach(() => {
+    cleanup()
+    restore()
+  })
+
+  const activate = async () => {
+    renderAt('?token=T')
+    await screen.findByText('auth.verifyEmail.activate.button')
+    for (const field of document.querySelectorAll('input[type="password"]')) {
+      fireEvent.change(field, { target: { value: 'a-password' } })
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'auth.verifyEmail.activate.button' }))
+  }
+
+  it('leads back to the join page', async () => {
+    savePendingJoinLink(TOKEN)
+    await activate()
+    await waitFor(() => expect(localStorage.getItem('pendingTeamJoinLink')).toBeNull())
+    expect(screen.queryByText('auth.verifyEmail.success.title')).toBeNull()
+  })
+
+  it('lets the e-mail invitations come first', async () => {
+    vi.mocked(listMyInvitations).mockResolvedValue({
+      invitations: [{ id: '1', inviterName: 'C', team: { name: 'T' } }],
+    } as never)
+    savePendingJoinLink(TOKEN)
+    await activate()
+    await screen.findByText('auth.verifyEmail.invited.title')
+    expect(localStorage.getItem('pendingTeamJoinLink')).toContain(TOKEN)
+  })
+
+  it('ends as before with no link kept', async () => {
+    await activate()
+    await screen.findByText('auth.verifyEmail.success.title')
   })
 })

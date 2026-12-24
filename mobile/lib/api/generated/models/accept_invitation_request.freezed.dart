@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AcceptInvitationRequest {
 
-/// The token from the invitation e-mail. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads.
+/// The token from the invitation e-mail, or of the team's invitation link. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads.
  String get token;
 /// Create a copy of AcceptInvitationRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -219,7 +219,7 @@ class _AcceptInvitationRequest implements AcceptInvitationRequest {
   const _AcceptInvitationRequest({required this.token});
   factory _AcceptInvitationRequest.fromJson(Map<String, dynamic> json) => _$AcceptInvitationRequestFromJson(json);
 
-/// The token from the invitation e-mail. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads.
+/// The token from the invitation e-mail, or of the team's invitation link. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads.
 @override final  String token;
 
 /// Create a copy of AcceptInvitationRequest

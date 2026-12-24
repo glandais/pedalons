@@ -32,6 +32,7 @@ import '../../providers/team_members_provider.dart';
 import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
 import '../widgets/team_full_banner.dart';
+import '../widgets/team_invite_link_sheet.dart';
 import '../widgets/team_invite_sheet.dart';
 import '../widgets/team_role_sheet.dart';
 
@@ -526,6 +527,17 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
                   key: keys.teamAdminMembers.counter,
                   style: t.sectionTitle,
                 ),
+              // Ouvert même à une équipe complète : la limite vaut à
+              // l'entrée de chaque personne (docs/LEDGER_*.md API-340).
+              PdlButton(
+                key: keys.teamAdminMembers.inviteLinkButton,
+                label: 'teams.adminMembers.link.open'.tr(),
+                icon: PdlIcons.link,
+                size: PdlButtonSize.sm,
+                variant: PdlButtonVariant.outline,
+                enabled: !_writing,
+                onPressed: () => showTeamInviteLinkSheet(context, _slug),
+              ),
               PdlButton(
                 key: keys.teamAdminMembers.inviteButton,
                 label: 'teams.adminMembers.invite.open'.tr(),

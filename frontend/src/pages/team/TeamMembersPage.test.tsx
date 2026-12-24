@@ -27,6 +27,7 @@ vi.mock('@/api/endpoints/team-invitations/team-invitations', () => ({
   useListInvitations: () => ({ data: { total: state.pending } }),
   getListInvitationsQueryKey: (slug: string) => ['invitations', slug],
 }))
+vi.mock('../../components/team/TeamInviteLinkModal', () => ({ TeamInviteLinkModal: () => null }))
 vi.mock('@/api/endpoints/team-members/team-members', () => ({
   useUpdateMemberRole: () => ({ mutate: vi.fn(), isPending: false }),
   useRemoveMember: () => ({ mutate: vi.fn(), isPending: false }),
@@ -136,6 +137,11 @@ describe('TeamMembersPage member limit', () => {
     renderPage(team({ memberCount: 400, memberLimit: null }))
     expect(screen.queryByText(/membres$/)).toBeNull()
     expect(inviteButton()).not.toBeDisabled()
+  })
+
+  it('keeps the invitation link open on a full team: the cap applies on joining (API-340)', () => {
+    renderPage(team({ memberCount: 25 }))
+    expect(screen.getByRole('button', { name: "Lien d'invitation" })).not.toBeDisabled()
   })
 
   it('exempts a platform admin from the cap', () => {

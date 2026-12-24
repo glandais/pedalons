@@ -8,6 +8,7 @@ import 'package:retrofit/error_logger.dart';
 
 import '../models/accept_invitation_request.dart';
 import '../models/invitation_preview_dto.dart';
+import '../models/invite_link_preview_dto.dart';
 import '../models/member_dto.dart';
 import '../models/my_invitation_list_response.dart';
 
@@ -24,6 +25,26 @@ abstract class InvitationsClient {
   /// [body] - Name not received - field will be skipped.
   @POST('/api/invitations/accept')
   Future<MemberDto> accept({
+    @Body() required AcceptInvitationRequest body,
+  });
+
+  /// Join a team by its invitation link.
+  ///
+  /// Makes the signed-in person a member of the team, within its member cap. Idempotent: someone already a member gets their membership back, role untouched.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/invitations/link/join')
+  Future<MemberDto> joinByInviteLink({
+    @Body() required AcceptInvitationRequest body,
+  });
+
+  /// Read a team's invitation link.
+  ///
+  /// The name of the team a link leads to, signed in or not. The slug comes back to a member of that team only. Reading joins nobody. A link unknown, expired, revoked or of another site gets one same answer.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/invitations/link/preview')
+  Future<InviteLinkPreviewDto> previewInviteLink({
     @Body() required AcceptInvitationRequest body,
   });
 

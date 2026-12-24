@@ -42,6 +42,7 @@ import { entityNamesFromCache } from './config/breadcrumbNames'
 import { pageTitleParts } from './config/pageTitleParts'
 import type { PageTitleParts } from './lib/pageTitle'
 import type { RouteParams } from './config/routes.types'
+import { pathOnly } from './lib/feedback/clientLog'
 import { mapThemePreference } from './lib/theme'
 import { getSitemap } from './api/endpoints/sitemap/sitemap'
 import { buildSitemapXml } from './lib/sitemap'
@@ -306,7 +307,7 @@ export async function render(
       try {
         routeMeta = handle?.meta?.(metaCtx)
       } catch (metaErr) {
-        console.error(`[SSR] meta() failed for ${url}:`, metaErr)
+        console.error(`[SSR] meta() failed for ${pathOnly(url)}:`, metaErr)
       }
       // noindex for anything not PUBLIC — the content's own visibility (from meta()) or its team's —
       // and for a route that is not indexable as such (members-only, transactional).
@@ -323,7 +324,7 @@ export async function render(
           i18nInstance.t
         )
       } catch (err) {
-        console.error(`[SSR] page title failed for ${url}:`, err)
+        console.error(`[SSR] page title failed for ${pathOnly(url)}:`, err)
       }
       const head = buildMetaTags(routeMeta, metaCtx, pageTitle)
 
@@ -371,7 +372,7 @@ export async function render(
         config: store.config,
       }
     } catch (err) {
-      console.error(`[SSR] render failed for ${url}:`, err)
+      console.error(`[SSR] render failed for ${pathOnly(url)}:`, err)
       throw err
     } finally {
       queryClient.clear()

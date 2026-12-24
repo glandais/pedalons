@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
 import { paths } from '../../config/paths'
-import { IconPlus, IconSend, IconUsers } from '@tabler/icons-react'
+import { IconLink, IconPlus, IconSend, IconUsers } from '@tabler/icons-react'
 import {
   Alert,
   Box,
@@ -45,6 +45,7 @@ import { FilteredEmptyState } from '../../components/common/FilteredEmptyState'
 import { searchFilter } from '../../components/common/filteredEmpty'
 import { ResultCount } from '../../components/common/ResultCount'
 import { TeamInvitationList } from '../../components/team/TeamInvitationList'
+import { TeamInviteLinkModal } from '../../components/team/TeamInviteLinkModal'
 import { SearchInput } from '../../components/common/SearchInput'
 import { InvitationStatus, TeamRole } from '@/api/dto'
 import { Pagination } from '../../components/common/Pagination'
@@ -75,6 +76,7 @@ export function TeamMembersPage() {
   )
   const [selectedRole, setSelectedRole] = useState<TeamRole>(TeamRole.MEMBER)
   const [inviteEmail, setInviteEmail] = useState('')
+  const [showInviteLink, setShowInviteLink] = useState(false)
 
   const { filters, setFilters, members, totalPages } = useTeamMembersData(teamSlug)
   const { data: membersData } = members
@@ -205,13 +207,23 @@ export function TeamMembersPage() {
               </Text>
             )}
           </Group>
-          <Button
-            onClick={() => setShowAddMember(true)}
-            leftSection={<IconPlus size={16} />}
-            disabled={inviteBlockedByLimit}
-          >
-            {t('teams.invitations.invite')}
-          </Button>
+          <Group gap="sm">
+            {/* Open on a full team too: the cap applies when each person joins. */}
+            <Button
+              variant="default"
+              onClick={() => setShowInviteLink(true)}
+              leftSection={<IconLink size={16} />}
+            >
+              {t('teams.inviteLink.open')}
+            </Button>
+            <Button
+              onClick={() => setShowAddMember(true)}
+              leftSection={<IconPlus size={16} />}
+              disabled={inviteBlockedByLimit}
+            >
+              {t('teams.invitations.invite')}
+            </Button>
+          </Group>
         </Group>
 
         {inviteBlockedByLimit && team.memberLimit != null && (
@@ -307,6 +319,12 @@ export function TeamMembersPage() {
         <Box mt="xl">
           <TeamInvitationList teamSlug={teamSlug!} />
         </Box>
+
+        <TeamInviteLinkModal
+          teamSlug={teamSlug!}
+          opened={showInviteLink}
+          onClose={() => setShowInviteLink(false)}
+        />
 
         {/* Invite by e-mail */}
         <Modal

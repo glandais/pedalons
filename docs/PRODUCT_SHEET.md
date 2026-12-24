@@ -18,7 +18,7 @@
 | Custom profiles | Name, logo, description, custom pages |
 | Visibility control | Team (members only), unlisted (anyone with the link) or public (listed) — for teams and for each item. Any team, members-only included, may publish an item by link (readable by link only, out of listings and search engines); ads always stay members-only. Member names never reach a non-member — the count only |
 | Role-based access | Member, Organizer, Admin |
-| Joining & invitations | Join an open public team, be added by an admin, or be invited by e-mail (people without an account too) or by link, on the web and in the app |
+| Joining & invitations | Join an open public team, be added by an admin, or be invited by e-mail (people without an account too) or by link, on the web and in the app. An administrator can also create one invitation link for the whole team, with an end date and revocable, to paste in the club's chat (Member role, no e-mail) |
 | Team tags | The team defines its own tags, labels its rides, routes, posts and ads with them, and lists can be filtered by tag (web and app) |
 | Team pages | Custom content with markdown and media |
 | Configurable features | Enable/disable rides, routes, trips, posts and marketplace; member directory (off by default); interactive route planner (on for every team) |

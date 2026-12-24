@@ -18,6 +18,9 @@ class LogRedactorTest {
         "GET /verify?token=[redacted]&lang=fr",
         LogRedactor.redact("GET /verify?token=abc123&lang=fr"));
     assertEquals(
+        "GET /login?next=%2Fjoin%3Ftoken%3D[redacted]&lang=fr",
+        LogRedactor.redact("GET /login?next=%2Fjoin%3Ftoken%3Dabc123&lang=fr"));
+    assertEquals(
         "{\"password\": \"[redacted]\"}", LogRedactor.redact("{\"password\": \"hunter2\"}"));
   }
 

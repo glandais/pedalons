@@ -16,10 +16,12 @@ import type {
 
 import type {
   CreateInvitationRequest,
+  CreateInviteLinkRequest,
   ErrorResponse,
   ListInvitationsParams,
   TeamInvitationDto,
   TeamInvitationListResponse,
+  TeamInviteLinkDto,
 } from '../../dto'
 
 import { axiosMutator } from '../../../lib/axiosInstance.ts'
@@ -387,4 +389,349 @@ export const useRevoke = <TError = ErrorType<ErrorResponse>, TContext = unknown>
   TContext
 > => {
   return useMutation(getRevokeMutationOptions(options), queryClient)
+}
+/**
+ * Nobody can join with it any more. Members stay. Nothing to revoke is fine.
+ * @summary Revoke the team's invitation link
+ */
+export const revokeInviteLink = (
+  teamSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<void>(
+    { url: `/api/teams/${teamSlug}/invite-link`, method: 'DELETE', signal },
+    options
+  )
+}
+
+export const getRevokeInviteLinkMutationKey = () => ['revokeInviteLink'] as const
+
+export const getRevokeInviteLinkMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeInviteLink>>,
+    TError,
+    RevokeInviteLinkMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof revokeInviteLink>>,
+  TError,
+  RevokeInviteLinkMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRevokeInviteLinkMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof revokeInviteLink>>,
+    RevokeInviteLinkMutationVariables
+  > = (props) => {
+    const { teamSlug } = props ?? {}
+
+    return revokeInviteLink(teamSlug, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type RevokeInviteLinkMutationResult = NonNullable<
+  Awaited<ReturnType<typeof revokeInviteLink>>
+>
+
+export type RevokeInviteLinkMutationError = ErrorType<ErrorResponse>
+export type RevokeInviteLinkMutationVariables = { teamSlug: string }
+
+/**
+ * Nobody can join with it any more. Members stay. Nothing to revoke is fine.
+ * @summary Revoke the team's invitation link
+ */
+export const useRevokeInviteLink = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof revokeInviteLink>>,
+      TError,
+      RevokeInviteLinkMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof revokeInviteLink>>,
+  TError,
+  RevokeInviteLinkMutationVariables,
+  TContext
+> => {
+  return useMutation(getRevokeInviteLinkMutationOptions(options), queryClient)
+}
+/**
+ * Administrators only. A team without a usable link answers active=false.
+ * @summary Read the team's invitation link
+ */
+export const getInviteLink = (
+  teamSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<TeamInviteLinkDto>(
+    { url: `/api/teams/${teamSlug}/invite-link`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getGetInviteLinkQueryKey = (teamSlug: string) => {
+  const queryKey = [`/api/teams/${teamSlug}/invite-link`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getInviteLink>>,
+    ErrorType<ErrorResponse>
+  >
+}
+
+export const getGetInviteLinkQueryOptions = <
+  TData = Awaited<ReturnType<typeof getInviteLink>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInviteLink>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetInviteLinkQueryKey(teamSlug)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getInviteLink>>> = ({ signal }) =>
+    getInviteLink(teamSlug, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: teamSlug !== null && teamSlug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getInviteLink>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInviteLink>>, TError>
+  }
+}
+
+export type GetInviteLinkQueryResult = NonNullable<Awaited<ReturnType<typeof getInviteLink>>>
+export type GetInviteLinkQueryError = ErrorType<ErrorResponse>
+
+/**
+ * Administrators only. A team without a usable link answers active=false.
+ * @summary Read the team's invitation link
+ */
+export function useGetInviteLink<
+  TData = Awaited<ReturnType<typeof getInviteLink>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInviteLink>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInviteLink>>,
+          TError,
+          Awaited<ReturnType<typeof getInviteLink>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInviteLink>>, TError>
+}
+/**
+ * Administrators only. A team without a usable link answers active=false.
+ * @summary Read the team's invitation link
+ */
+export function useGetInviteLink<
+  TData = Awaited<ReturnType<typeof getInviteLink>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInviteLink>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInviteLink>>,
+          TError,
+          Awaited<ReturnType<typeof getInviteLink>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInviteLink>>, TError>
+}
+/**
+ * Administrators only. A team without a usable link answers active=false.
+ * @summary Read the team's invitation link
+ */
+export function useGetInviteLink<
+  TData = Awaited<ReturnType<typeof getInviteLink>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInviteLink>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInviteLink>>, TError>
+}
+/**
+ * Administrators only. A team without a usable link answers active=false.
+ * @summary Read the team's invitation link
+ */
+export function useGetInviteLink<
+  TData = Awaited<ReturnType<typeof getInviteLink>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInviteLink>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInviteLink>>, TError>
+} {
+  const queryOptions = getGetInviteLinkQueryOptions(teamSlug, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInviteLink>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Administrators only. A team without a usable link answers active=false.
+ * @summary Read the team's invitation link
+ */
+export const prefetchGetInviteLinkQuery = async <
+  TData = Awaited<ReturnType<typeof getInviteLink>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getInviteLink>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getGetInviteLinkQueryOptions(teamSlug, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
+/**
+ * Anyone who holds the link can join the team with the Member role until it expires, within the team's member cap. A team has one link: creating another makes the previous one stop working at once. No e-mail is sent.
+ * @summary Create the team's invitation link
+ */
+export const createInviteLink = (
+  teamSlug: string,
+  createInviteLinkRequest: BodyType<CreateInviteLinkRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<TeamInviteLinkDto>(
+    {
+      url: `/api/teams/${teamSlug}/invite-link`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createInviteLinkRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getCreateInviteLinkMutationKey = () => ['createInviteLink'] as const
+
+export const getCreateInviteLinkMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createInviteLink>>,
+    TError,
+    CreateInviteLinkMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createInviteLink>>,
+  TError,
+  CreateInviteLinkMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateInviteLinkMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createInviteLink>>,
+    CreateInviteLinkMutationVariables
+  > = (props) => {
+    const { teamSlug, data } = props ?? {}
+
+    return createInviteLink(teamSlug, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CreateInviteLinkMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createInviteLink>>
+>
+export type CreateInviteLinkMutationBody = BodyType<CreateInviteLinkRequest>
+export type CreateInviteLinkMutationError = ErrorType<ErrorResponse>
+export type CreateInviteLinkMutationVariables = {
+  teamSlug: string
+  data: BodyType<CreateInviteLinkRequest>
+}
+
+/**
+ * Anyone who holds the link can join the team with the Member role until it expires, within the team's member cap. A team has one link: creating another makes the previous one stop working at once. No e-mail is sent.
+ * @summary Create the team's invitation link
+ */
+export const useCreateInviteLink = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createInviteLink>>,
+      TError,
+      CreateInviteLinkMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createInviteLink>>,
+  TError,
+  CreateInviteLinkMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateInviteLinkMutationOptions(options), queryClient)
 }

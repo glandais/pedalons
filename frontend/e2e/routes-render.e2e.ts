@@ -196,6 +196,7 @@ const screens: Record<string, Screen> = {
   // Following a real link is the journeys' job (auth, invitations).
   verifyEmail: { roles: EVERYONE, sees: heading('Lien invalide') },
   invitation: { roles: EVERYONE, sees: heading('Invitation indisponible') },
+  teamJoin: { roles: EVERYONE, sees: heading('Lien indisponible') },
   // biketeam sends a team admin here with a request it signed (?request=); without one the page
   // says the link is incomplete. Following a real request needs biketeam itself.
   biketeamMigration: {

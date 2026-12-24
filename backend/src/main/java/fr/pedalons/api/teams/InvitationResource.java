@@ -3,11 +3,13 @@ package fr.pedalons.api.teams;
 import fr.pedalons.dto.error.ErrorResponse;
 import fr.pedalons.dto.teams.request.AcceptInvitationRequest;
 import fr.pedalons.dto.teams.response.InvitationPreviewDto;
+import fr.pedalons.dto.teams.response.InviteLinkPreviewDto;
 import fr.pedalons.dto.teams.response.MemberDto;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.security.annotation.NoScopeRequired;
 import fr.pedalons.service.security.annotation.RequiresScope;
 import fr.pedalons.service.team.TeamInvitationService;
+import fr.pedalons.service.team.TeamInviteLinkService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -16,6 +18,8 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.headers.Header;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
@@ -36,6 +40,8 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 public class InvitationResource {
 
   @Inject TeamInvitationService invitationService;
+
+  @Inject TeamInviteLinkService inviteLinkService;
 
   @POST
   @NoScopeRequired
@@ -106,5 +112,80 @@ public class InvitationResource {
   @RolesAllowed("user")
   public Response accept(@Valid AcceptInvitationRequest request) {
     return Response.ok(invitationService.accept(request.token())).build();
+  }
+
+  @POST
+  @NoScopeRequired
+  @Path("/link/preview")
+  @Operation(
+      summary = "Read a team's invitation link",
+      description =
+          "The name of the team a link leads to, signed in or not. The slug comes back to a member"
+              + " of that team only. Reading joins nobody. A link unknown, expired, revoked or of"
+              + " another site gets one same answer.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The link is usable",
+        content = @Content(schema = @Schema(implementation = InviteLinkPreviewDto.class))),
+    @APIResponse(
+        responseCode = "400",
+        description = "The link cannot be used (TEAM_INVITE_INVALID)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description = "Too many unusable links tried (TEAM_INVITE_LINK_RATE_LIMITED)",
+        headers =
+            @Header(
+                name = "Retry-After",
+                description = "Seconds to wait before retrying",
+                schema = @Schema(type = SchemaType.INTEGER)),
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @PermitAll
+  public Response previewInviteLink(@Valid AcceptInvitationRequest request) {
+    return Response.ok(inviteLinkService.preview(request.token())).build();
+  }
+
+  @POST
+  @RequiresScope(OAuthScope.PARTICIPATE)
+  @Path("/link/join")
+  @Operation(
+      summary = "Join a team by its invitation link",
+      description =
+          "Makes the signed-in person a member of the team, within its member cap. Idempotent:"
+              + " someone already a member gets their membership back, role untouched.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "Joined, or already a member",
+        content = @Content(schema = @Schema(implementation = MemberDto.class))),
+    @APIResponse(
+        responseCode = "400",
+        description = "The link cannot be used (TEAM_INVITE_INVALID)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description =
+            "The team's tier caps its members and the cap is reached (TEAM_MEMBER_LIMIT_REACHED,"
+                + " with the cap and the member count)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description = "Too many unusable links tried (TEAM_INVITE_LINK_RATE_LIMITED)",
+        headers =
+            @Header(
+                name = "Retry-After",
+                description = "Seconds to wait before retrying",
+                schema = @Schema(type = SchemaType.INTEGER)),
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response joinByInviteLink(@Valid AcceptInvitationRequest request) {
+    return Response.ok(inviteLinkService.join(request.token())).build();
   }
 }

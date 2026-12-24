@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../../api/generated/export.dart';
 
 /// L'équipe a-t-elle rempli les places de l'offre Essentielle ? — `isTeamFull`
@@ -49,4 +51,16 @@ bool isTeamFullForInvitation(TeamDetailDto team, int pendingInvitations) {
   final int? limit = team.memberLimit;
   return limit != null &&
       teamInvitationSeats(team, pendingInvitations) >= limit;
+}
+
+/// La limite que porte un refus `TEAM_MEMBER_LIMIT_REACHED`
+/// (`errorDetails.limit`), si la réponse la donne.
+int? memberLimitOf(Object error) {
+  if (error is! DioException) return null;
+  final Object? data = error.response?.data;
+  if (data is! Map) return null;
+  final Object? details = data['errorDetails'];
+  if (details is! Map) return null;
+  final Object? limit = details['limit'];
+  return limit is num ? limit.toInt() : null;
 }

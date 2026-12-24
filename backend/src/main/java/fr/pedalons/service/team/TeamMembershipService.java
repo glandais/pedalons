@@ -158,6 +158,22 @@ public class TeamMembershipService {
     return MemberDto.from(membership);
   }
 
+  /**
+   * Creates the membership a team's invitation link earns (docs/LEDGER_*.md API-340): a member,
+   * created by whoever made the link. No authorization of its own, as above: the live link is it.
+   *
+   * <p>The cap applies as on a join, not as on an e-mail invitation: the exemption of one sent by a
+   * platform admin would let any number of people in through a reusable link.
+   */
+  @Transactional
+  public MemberDto addMemberFromLink(Team team, User user, User linkCreator) {
+    memberLimit.requireRoomForMember(team);
+    UserTeam membership = new UserTeam(linkCreator, user, team, TeamRole.MEMBER);
+    userTeamRepository.persist(membership);
+    pedalonsContext.invalidateTeamRoles();
+    return MemberDto.from(membership);
+  }
+
   private MemberDto doAddMember(Team team, TeamRole role, User user) {
     User creator = pedalonsContext.getUser();
     // Check for existing membership

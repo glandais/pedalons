@@ -19,8 +19,9 @@ final class LogRedactor {
   private static final Pattern BEARER = Pattern.compile("(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+");
   private static final Pattern SECRET_PARAM =
       Pattern.compile(
-          "(?i)([?&;\\s\"'](?:token|access_token|refresh_token|otp|secret|password)"
-              + "[\"']?\\s*[=:]\\s*[\"']?)[^&\\s\"',}]+");
+          // Percent-encoded too: ?next= carries a path whose own query may hold a token (API-340).
+          "(?i)((?:[?&;\\s\"']|%3F|%26)(?:token|access_token|refresh_token|otp|secret|password)"
+              + "[\"']?\\s*(?:[=:]|%3D)\\s*[\"']?)[^&\\s\"',}]+");
   private static final Pattern EMAIL =
       // Bounded: a stack of 16 000 letters without an @ must not cost their square.
       Pattern.compile("[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\\.[A-Za-z]{2,}");

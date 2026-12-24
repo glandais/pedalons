@@ -45,6 +45,7 @@ import fr.pedalons.repository.ride.RideGroupRepository;
 import fr.pedalons.repository.ride.RideParticipationRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateRepository;
 import fr.pedalons.repository.route.RouteRepository;
+import fr.pedalons.repository.team.TeamInviteLinkRepository;
 import fr.pedalons.repository.team.TeamPageRepository;
 import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
@@ -128,6 +129,7 @@ public class UserExportBuilder {
   @Inject RideParticipationRepository rideParticipationRepository;
   @Inject TripParticipationRepository tripParticipationRepository;
   @Inject TeamRepository teamRepository;
+  @Inject TeamInviteLinkRepository teamInviteLinkRepository;
   @Inject AllPublicationRepository allPublicationRepository;
   @Inject TripStageRepository tripStageRepository;
   @Inject RouteRepository routeRepository;
@@ -204,6 +206,7 @@ public class UserExportBuilder {
       writeSection(zip, "notifications/inbox.json", counts, () -> inbox(ctx));
 
       writeSection(zip, "content/teams.json", counts, () -> teams(ctx));
+      writeSection(zip, "content/team-invite-links.json", counts, () -> inviteLinks(ctx));
       writeSection(zip, "content/publications.json", counts, () -> publications(ctx));
       writeSection(zip, "content/trip-stages.json", counts, () -> tripStages(ctx));
       writeSection(zip, "content/routes.json", counts, () -> routes(ctx));
@@ -264,6 +267,12 @@ public class UserExportBuilder {
   private List<AccountExport.PasskeyEntry> passkeys(ExportJobContext ctx) {
     return passkeyRepository.findByUserId(ctx.userId()).stream()
         .map(AccountExport.PasskeyEntry::from)
+        .toList();
+  }
+
+  private List<ContentExport.InviteLinkEntry> inviteLinks(ExportJobContext ctx) {
+    return teamInviteLinkRepository.findByCreator(ctx.domainId(), ctx.userId()).stream()
+        .map(ContentExport.InviteLinkEntry::from)
         .toList();
   }
 
@@ -618,7 +627,8 @@ public class UserExportBuilder {
       notifications/    Les notifications reçues ces derniers mois, et pour chacune les
                         envois par e-mail ou push qu'elle a donnés.
       content/          Ce que vous avez publié : sorties, articles, voyages, parcours,
-                        annonces, pages, lieux, commentaires, modèles de sortie.
+                        annonces, pages, lieux, commentaires, modèles de sortie, et les
+                        liens d'invitation d'équipe que vous avez créés.
       files/            Vos fichiers : photo de profil, images et documents envoyés,
                         fichiers GPX et FIT de vos parcours.
       manifest.json     Le décompte de chaque section, et la liste des fichiers
@@ -633,6 +643,7 @@ public class UserExportBuilder {
       - les jetons de session (refresh tokens) et leurs empreintes ;
       - le matériel cryptographique de vos passkeys (identifiant brut et clé publique) ;
       - le jeton de votre calendrier ICS (récupérable à tout moment depuis l'application) ;
+      - le jeton des liens d'invitation d'équipe, qui permettrait de rejoindre l'équipe ;
       - les jetons d'accès et de rafraîchissement de vos connexions GPS (Garmin, Wahoo,
         Hammerhead…), qui donneraient accès à ces comptes tiers ;
       - les valeurs à usage unique des échanges OAuth et WebAuthn en cours ;

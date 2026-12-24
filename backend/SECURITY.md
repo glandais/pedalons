@@ -454,14 +454,26 @@ back empty or null, `PostDto.createdBy` and `RouteDetailDto.createdBy` are null,
 `MemberNamesVisibility` (one `findMemberTeamIds` query, none for anonymous or platform admins),
 never per row. This supersedes "author-signed posts name the author to every reader" (API-6) and
 "participants readable by whoever may read the ride" (API-12). Kept on purpose:
-`InvitationPreviewDto.inviterName`.
+`InvitationPreviewDto.inviterName`. The preview of a team's invitation link (`InviteLinkPreviewDto`,
+ledger `API-340`) names nobody: the team's name only, and its slug to a member.
 
 ### Nobody joins a team without a click of their own (SEC-43)
 
-A membership starts from the person: joining an open team (`POST …/members/join`) or accepting an
-invitation. A team admin invites (`POST …/invitations`, bounded by the free plan's member cap only, ledger `API-228`) and cannot add
+A membership starts from the person: joining an open team (`POST …/members/join`), accepting an
+invitation, or joining by the team's invitation link (`POST /api/invitations/link/join`, ledger
+`API-340`). A team admin invites (`POST …/invitations`, bounded by the free plan's member cap only, ledger `API-228`) and cannot add
 anyone directly: `POST /api/teams/{slug}/members` answers 403 `FORBIDDEN` to everyone but a
 platform admin, for the platform's own tooling (screenshot seed, e2e, Patrol) and support.
+
+The invitation link is a bearer secret: one per team, Member role only, 90 days at most, replaced or
+revoked at will, managed by those who manage invitations and closed to applications and devices. It
+is stored in the clear so that it can be copied again, and goes into no log, export or error; on the
+site it travels in `?token=`, which the access logs redact. Opening it reads the team's name and
+writes nothing, so a preview robot joins nobody; joining is a signed-in `POST`. Unknown, expired,
+revoked, replaced, another domain's and a deleted team's link answer the same
+`400 TEAM_INVITE_INVALID`, and past 20 of those in 15 minutes an address gets 429 instead
+(`InviteLinkGuard`); a usable link is never refused for that. The team's member cap applies, whoever made the link. A removed member may come
+back with a link still live: replace it after removing someone.
 
 ### SQL Filtering Logic
 

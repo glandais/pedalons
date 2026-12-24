@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,21 +11,10 @@ import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../keys.dart';
 import '../../data/team_invitations_repository.dart';
+import '../../domain/team_member_limit.dart';
 import '../../providers/team_invitations_provider.dart';
 import '../../providers/team_providers.dart';
 import 'team_full_banner.dart';
-
-/// La limite que porte un refus `TEAM_MEMBER_LIMIT_REACHED`
-/// (`errorDetails.limit`), si la réponse la donne.
-int? _limitOf(Object error) {
-  if (error is! DioException) return null;
-  final Object? data = error.response?.data;
-  if (data is! Map) return null;
-  final Object? details = data['errorDetails'];
-  if (details is! Map) return null;
-  final Object? limit = details['limit'];
-  return limit is num ? limit.toInt() : null;
-}
 
 /// La forme `x@y.z`, celle du site (`TeamMembersPage.tsx`) : le serveur reste
 /// l'autorité sur l'adresse (`@Email`), ceci n'épargne qu'un aller-retour sur
@@ -157,7 +145,7 @@ class _TeamInviteSheetState extends ConsumerState<TeamInviteSheet> {
         _sending = false;
         _error = resolved.message;
         _limitReached = resolved.code == 'TEAM_MEMBER_LIMIT_REACHED'
-            ? _limitOf(error)
+            ? memberLimitOf(error)
             : null;
       });
     }

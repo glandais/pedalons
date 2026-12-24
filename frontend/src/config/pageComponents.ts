@@ -44,6 +44,7 @@ export const pages = {
     () => import('../pages/oauth/OAuthAuthorizePage')
   ),
   VerifyEmailPage: lazyPage('VerifyEmailPage', () => import('../pages/auth/VerifyEmailPage')),
+  JoinByLinkPage: lazyPage('JoinByLinkPage', () => import('../pages/invitation/JoinByLinkPage')),
   AcceptInvitationPage: lazyPage(
     'AcceptInvitationPage',
     () => import('../pages/invitation/AcceptInvitationPage')

@@ -16,6 +16,7 @@ import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.GpxWaypoint;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.team.Team;
+import fr.pedalons.domain.team.TeamInviteLink;
 import fr.pedalons.domain.team.TeamPage;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
@@ -315,6 +316,22 @@ public final class ContentExport {
           g.getPractice() == null ? null : g.getPractice().name(),
           g.getCreatedAt(),
           g.getUpdatedAt());
+    }
+  }
+
+  /**
+   * {@code content/team-invite-links.json}: the invitation links the account created, never their
+   * token.
+   */
+  public record InviteLinkEntry(
+      String teamName, String teamSlug, Instant createdAt, Instant expiresAt) {
+
+    public static InviteLinkEntry from(TeamInviteLink link) {
+      return new InviteLinkEntry(
+          link.getTeam().getName(),
+          link.getTeam().getSlug(),
+          link.getCreatedAt(),
+          link.getExpiresAt());
     }
   }
 

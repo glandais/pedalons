@@ -166,6 +166,9 @@ class _Invitations implements TeamInvitationsRepository {
     revokes.add((slug: teamSlug, id: invitationId));
     pending = <TeamInvitationDto>[];
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _NoAuth implements AuthRepository {
@@ -394,6 +397,9 @@ void main() {
       await open(tester, teams: _Teams(role: 'ADMIN'));
 
       expect(find.byKey(k.counter), findsNothing);
+      // Le lien n'est lu qu'à l'ouverture de sa feuille : le faux dépôt
+      // n'a pas de `getLink` (ledger `API-340`).
+      expect(enabled(tester, k.inviteLinkButton), isTrue);
       expect(find.text('Inviter par e-mail'), findsOneWidget);
       expect(enabled(tester, k.inviteButton), isTrue);
       expect(find.byKey(k.fullNotice), findsNothing);
@@ -428,6 +434,7 @@ void main() {
 
       expect(find.text('25 / 25\u00A0membres'), findsOneWidget);
       expect(enabled(tester, k.inviteButton), isFalse);
+      expect(enabled(tester, k.inviteLinkButton), isTrue);
       expect(find.byKey(k.fullNotice), findsOneWidget);
       expect(
         find.text(

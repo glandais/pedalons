@@ -11,6 +11,20 @@ Il faut le rôle Administrateur dans l'équipe. La personne invitée n'a pas bes
 
 La personne reçoit un e-mail. Elle ne rejoint l'équipe que si elle accepte, avec un compte ouvert à l'adresse invitée et dont l'e-mail est vérifié.
 
+## Partager un lien d'invitation
+
+Pour faire entrer tout un club, un seul lien suffit.
+
+1. Dans **Membres**, touchez **Lien d'invitation**.
+2. Choisissez la **Durée de validité**, puis touchez **Créer le lien**.
+3. Touchez **Copier le lien** et collez-le dans la messagerie du club.
+
+<!-- capture: la fenêtre « Lien d'invitation » avec un lien actif et sa date de fin -->
+
+Une équipe a un seul lien à la fois. Il donne le rôle Membre, à toute personne qui l'ouvre et touche **Rejoindre l'équipe**. Aucun e-mail n'est envoyé, et les limites d'envoi ne s'appliquent pas. En offre Essentielle, la limite de 25 membres s'applique à chaque entrée.
+
+**Révoquer le lien** ou **Créer un nouveau lien** rend l'ancien inutilisable. Faites l'un des deux après avoir retiré quelqu'un : sinon, cette personne peut revenir avec le lien.
+
 ## Suivre les invitations
 
 Les **Invitations en attente** s'affichent sur la même page. Une invitation est valable 14 jours.
@@ -36,4 +50,4 @@ En offre Essentielle, une équipe compte 25 membres au plus, invitations en atte
 
 ### Trop d'invitations envoyées
 
-L'envoi est limité à 20 invitations par heure et par personne, et à 50 par jour pour l'équipe. Réessayez plus tard.
+L'envoi est limité à 20 invitations par heure et par personne, et à 50 par jour pour l'équipe. Réessayez plus tard, ou partagez un lien d'invitation.

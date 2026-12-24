@@ -13,10 +13,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 /**
- * The member cap of a team's tier, enforced on the four ways in (docs/LEDGER_*.md BILL-10): joining,
- * an addition by an administrator, sending an invitation and accepting one. A cap only ever refuses
- * an <i>arrival</i>: a team brought back to the free plan with more members than the cap keeps them
- * all.
+ * The member cap of a team's tier, enforced on the five ways in (docs/LEDGER_*.md BILL-10): joining,
+ * an addition by an administrator, sending an invitation, accepting one, and joining by the team's
+ * invitation link (docs/LEDGER_*.md API-340). A cap only ever refuses an <i>arrival</i>: a team
+ * brought back to the free plan with more members than the cap keeps them all.
  *
  * <p>Each check locks the team row before counting, so two arrivals racing for the last place are
  * served one after the other. Must run inside the caller's transaction.
@@ -42,7 +42,7 @@ public class TeamMemberLimit {
   @Inject PedalonsQueryContext pedalonsContext;
 
   /**
-   * One more member: a join, an addition, an accepted invitation. Pending invitations are not
+   * One more member: a join (by invitation link included), an addition, an accepted invitation. Pending invitations are not
    * counted — the one being accepted is among them, and an invitation sent under the cap may still
    * find the team full if others came in meanwhile.
    *

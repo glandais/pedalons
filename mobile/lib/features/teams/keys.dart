@@ -559,6 +559,20 @@ class TeamAdminMembersKeys {
   ValueKey<String> invitationRevoke(String id) =>
       _TeamAdminMembersKey('invitationRevoke_$id');
 
+  // ── Lien d'invitation (ledger `API-340`) ──
+  final inviteLinkButton = const _TeamAdminMembersKey('inviteLinkButton');
+  final inviteLinkSheet = const _TeamAdminMembersKey('inviteLinkSheet');
+  ValueKey<String> inviteLinkDays(int days) =>
+      _TeamAdminMembersKey('inviteLinkDays_$days');
+  final inviteLinkUrl = const _TeamAdminMembersKey('inviteLinkUrl');
+  final inviteLinkCreate = const _TeamAdminMembersKey('inviteLinkCreate');
+  final inviteLinkCopy = const _TeamAdminMembersKey('inviteLinkCopy');
+  final inviteLinkShare = const _TeamAdminMembersKey('inviteLinkShare');
+  final inviteLinkRenew = const _TeamAdminMembersKey('inviteLinkRenew');
+  final inviteLinkRevoke = const _TeamAdminMembersKey('inviteLinkRevoke');
+  final inviteLinkNotice = const _TeamAdminMembersKey('inviteLinkNotice');
+  final inviteLinkError = const _TeamAdminMembersKey('inviteLinkError');
+
   // ── Feuille d'invitation ──
   final inviteSheet = const _TeamAdminMembersKey('inviteSheet');
   final inviteEmailField = const _TeamAdminMembersKey('inviteEmailField');

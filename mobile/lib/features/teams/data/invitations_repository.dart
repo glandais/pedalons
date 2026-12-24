@@ -40,4 +40,14 @@ class InvitationsRepository {
   Future<void> acceptToken(String token) async {
     await _client.accept(body: AcceptInvitationRequest(token: token));
   }
+
+  /// Ce que montre le lien d'invitation d'une équipe (docs/LEDGER_*.md
+  /// API-340). Répond sans session ; `teamSlug` n'y est que pour un membre.
+  Future<InviteLinkPreviewDto> previewLink(String token) =>
+      _client.previewInviteLink(body: AcceptInvitationRequest(token: token));
+
+  /// Rejoint l'équipe du lien [token], avec le rôle Membre. Déjà membre, la
+  /// réponse est l'adhésion existante.
+  Future<MemberDto> joinByLink(String token) =>
+      _client.joinByInviteLink(body: AcceptInvitationRequest(token: token));
 }

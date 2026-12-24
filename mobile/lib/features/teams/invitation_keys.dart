@@ -30,3 +30,35 @@ class InvitationPageKeys {
   /// Lien sans jeton, ou jeton inconnu.
   final unavailable = const _InvitationPageKey('unavailable');
 }
+
+class _JoinLinkPageKey extends ValueKey<String> {
+  const _JoinLinkPageKey(String value) : super('joinLinkPage_$value');
+}
+
+/// La page du lien d'invitation d'une équipe (docs/LEDGER_*.md API-340).
+class JoinLinkPageKeys {
+  /// « Rejoindre {team} ».
+  final title = const _JoinLinkPageKey('title');
+
+  /// « Se connecter ou créer un compte », hors session.
+  final signInButton = const _JoinLinkPageKey('signIn');
+
+  /// « Rejoindre l'équipe », connecté.
+  final joinButton = const _JoinLinkPageKey('join');
+
+  /// « Utiliser un autre compte », connecté.
+  final switchAccountButton = const _JoinLinkPageKey('switchAccount');
+
+  final joinError = const _JoinLinkPageKey('joinError');
+  final alreadyMember = const _JoinLinkPageKey('alreadyMember');
+
+  /// L'équipe est complète.
+  final teamFull = const _JoinLinkPageKey('teamFull');
+
+  /// Lien sans jeton, inconnu, expiré ou révoqué.
+  final unavailable = const _JoinLinkPageKey('unavailable');
+
+  /// Le lien n'a pas pu être lu : « Réessayer ».
+  final loadError = const _JoinLinkPageKey('loadError');
+  final retryButton = const _JoinLinkPageKey('retry');
+}

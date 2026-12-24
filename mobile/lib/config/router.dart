@@ -57,6 +57,7 @@ import '../features/routes/presentation/pages/route_generator_page.dart';
 import '../features/routes/presentation/route_editor_location.dart';
 import '../features/routes/providers/routes_map_style_provider.dart';
 import '../features/teams/presentation/pages/invitation_page.dart';
+import '../features/teams/presentation/pages/join_link_page.dart';
 import '../features/teams/presentation/pages/team_admin_members_page.dart';
 import '../features/teams/presentation/pages/team_admin_page.dart';
 import '../features/teams/presentation/pages/team_custom_page.dart';
@@ -196,6 +197,10 @@ final List<_DeepLinkHierarchy> _deepLinkHierarchies = [
   ),
   _DeepLinkHierarchy(
     patterns: PathVariants.invitation(),
+    ancestors: [_homeAncestor],
+  ),
+  _DeepLinkHierarchy(
+    patterns: PathVariants.teamJoin(),
     ancestors: [_homeAncestor],
   ),
   // Le consentement OAuth d'une application externe (docs/LEDGER_*.md
@@ -644,6 +649,8 @@ final Set<String> _authAdjacentPaths = <String>{
   ...PathVariants.apps().values,
   // Qui invite, et à quoi, se lit avant de se connecter (MOB-179).
   ...PathVariants.invitation().values,
+  // De même pour le lien d'invitation d'une équipe (API-340).
+  ...PathVariants.teamJoin().values,
 };
 
 final Set<String> _loginPaths = PathVariants.login().values.toSet();
@@ -1738,6 +1745,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         PathVariants.invitation(),
         perQuery(
           (ctx, st) => InvitationPage(token: st.uri.queryParameters['token']),
+        ),
+      ),
+      // Le lien d'invitation d'une équipe (docs/LEDGER_*.md API-340).
+      ..._perLocale(
+        PathVariants.teamJoin(),
+        perQuery(
+          (ctx, st) => JoinLinkPage(token: st.uri.queryParameters['token']),
         ),
       ),
       ..._perLocale(

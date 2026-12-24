@@ -9,7 +9,7 @@
         "properties" : {
           "token" : {
             "type" : "string",
-            "description" : "The token from the invitation e-mail. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads.",
+            "description" : "The token from the invitation e-mail, or of the team's invitation link. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads.",
             "pattern" : "\\S",
             "maxLength" : 200
           }
@@ -2664,6 +2664,21 @@
           }
         }
       },
+      "CreateInviteLinkRequest" : {
+        "description" : "Create the team's invitation link",
+        "type" : "object",
+        "required" : [ "validityDays" ],
+        "properties" : {
+          "validityDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many days the link stays usable, from now",
+            "examples" : [ 30 ],
+            "maximum" : 90,
+            "minimum" : 1
+          }
+        }
+      },
       "DenyRequest" : {
         "description" : "Deny device authorization request",
         "type" : "object",
@@ -3270,7 +3285,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "PUBLISH_AT_IN_PAST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "ALREADY_MEMBER", "PASSKEY_ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_PROPOSAL_CHANGED", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "GEOCODING_DAILY_LIMIT_REACHED", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_TARGET_INVALID", "OAUTH_CLIENT_METADATA_INVALID", "OAUTH_CLIENT_METADATA_RATE_LIMITED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "PUBLISH_AT_IN_PAST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "ALREADY_MEMBER", "PASSKEY_ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_PROPOSAL_CHANGED", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "GEOCODING_DAILY_LIMIT_REACHED", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_TARGET_INVALID", "OAUTH_CLIENT_METADATA_INVALID", "OAUTH_CLIENT_METADATA_RATE_LIMITED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "TEAM_INVITE_LINK_RATE_LIMITED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -4248,6 +4263,21 @@
       "InvitationStatus" : {
         "type" : "string",
         "enum" : [ "PENDING", "ACCEPTED", "REVOKED", "EXPIRED" ]
+      },
+      "InviteLinkPreviewDto" : {
+        "description" : "What an invitation link leads to",
+        "type" : "object",
+        "required" : [ "teamName" ],
+        "properties" : {
+          "teamName" : {
+            "type" : "string",
+            "description" : "Name of the team"
+          },
+          "teamSlug" : {
+            "type" : "string",
+            "description" : "Set only when the caller is already a member of the team"
+          }
+        }
       },
       "JsonWebKeyDto" : {
         "description" : "A public signing key (RFC 7517)",
@@ -9801,6 +9831,27 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "Page size"
+          }
+        }
+      },
+      "TeamInviteLinkDto" : {
+        "description" : "The team's invitation link",
+        "type" : "object",
+        "required" : [ "active" ],
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether the team has a usable link"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "The link to share. Whoever holds it can join the team",
+            "examples" : [ "https://www.pedalons.fr/join?token=…" ]
+          },
+          "expiresAt" : {
+            "description" : "When the link stops working",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
           }
         }
       },
@@ -18693,6 +18744,150 @@
         "x-oauth-scope" : "participate"
       }
     },
+    "/api/invitations/link/join" : {
+      "post" : {
+        "summary" : "Join a team by its invitation link",
+        "description" : "Makes the signed-in person a member of the team, within its member cap. Idempotent: someone already a member gets their membership back, role untouched.",
+        "operationId" : "joinByInviteLink",
+        "tags" : [ "Invitations" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptInvitationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Joined, or already a member",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemberDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "The link cannot be used (TEAM_INVITE_INVALID)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "The team's tier caps its members and the cap is reached (TEAM_MEMBER_LIMIT_REACHED, with the cap and the member count)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Too many unusable links tried (TEAM_INVITE_LINK_RATE_LIMITED)",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds to wait before retrying",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "participate"
+      }
+    },
+    "/api/invitations/link/preview" : {
+      "post" : {
+        "summary" : "Read a team's invitation link",
+        "description" : "The name of the team a link leads to, signed in or not. The slug comes back to a member of that team only. Reading joins nobody. A link unknown, expired, revoked or of another site gets one same answer.",
+        "operationId" : "previewInviteLink",
+        "tags" : [ "Invitations" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptInvitationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The link is usable",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InviteLinkPreviewDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "The link cannot be used (TEAM_INVITE_INVALID)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Too many unusable links tried (TEAM_INVITE_LINK_RATE_LIMITED)",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds to wait before retrying",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-oauth-scope" : "none"
+      }
+    },
     "/api/invitations/preview" : {
       "post" : {
         "summary" : "Read an invitation",
@@ -22832,6 +23027,204 @@
           },
           "409" : {
             "description" : "The invitation has already been accepted, revoked or expired",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
+    "/api/teams/{teamSlug}/invite-link" : {
+      "delete" : {
+        "summary" : "Revoke the team's invitation link",
+        "description" : "Nobody can join with it any more. Members stay. Nothing to revoke is fine.",
+        "operationId" : "revokeInviteLink",
+        "tags" : [ "Team Invitations" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No usable link remains"
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not a team administrator",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      },
+      "get" : {
+        "summary" : "Read the team's invitation link",
+        "description" : "Administrators only. A team without a usable link answers active=false.",
+        "operationId" : "getInviteLink",
+        "tags" : [ "Team Invitations" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The link, or none",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeamInviteLinkDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not a team administrator",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      },
+      "post" : {
+        "summary" : "Create the team's invitation link",
+        "description" : "Anyone who holds the link can join the team with the Member role until it expires, within the team's member cap. A team has one link: creating another makes the previous one stop working at once. No e-mail is sent.",
+        "operationId" : "createInviteLink",
+        "tags" : [ "Team Invitations" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateInviteLinkRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Link created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeamInviteLinkDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validity out of bounds",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not a team administrator",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team not found",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -33990,7 +34383,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "22.10.0",
+    "version" : "22.11.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

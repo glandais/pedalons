@@ -2,6 +2,7 @@ package fr.pedalons.service.team;
 
 import fr.pedalons.common.Crons;
 import fr.pedalons.repository.team.TeamInvitationRepository;
+import fr.pedalons.repository.team.TeamInviteLinkRepository;
 import io.quarkus.logging.Log;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -26,12 +27,16 @@ public class TeamInvitationScheduler {
 
   @Inject TeamInvitationRepository invitationRepository;
 
+  @Inject TeamInviteLinkRepository inviteLinkRepository;
+
   @ConfigProperty(name = "pedalons.teams.invitations.retention-days", defaultValue = "365")
   int retentionDays;
 
   @Scheduled(cron = "0 30 3 * * ?", timeZone = Crons.ZONE)
   @Transactional
   void sweepInvitations() {
+    // A lapsed link is already unusable; nothing is kept of it (docs/LEDGER_*.md API-340).
+    inviteLinkRepository.deleteExpired();
     long expired = invitationRepository.expireOverdue();
     long purged = invitationRepository.deleteOldTerminal(retentionDays);
     if (expired > 0 || purged > 0) {

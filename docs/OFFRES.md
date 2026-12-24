@@ -89,9 +89,10 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   | Envoyer une invitation | membres + invitations en cours < 25 | `TeamInvitationService` |
   | Accepter une invitation | membres < 25 (une invitation envoyée sous la limite peut buter si d'autres sont entrés entre-temps) | `TeamMembershipService.addMemberFromInvitation` |
   | Ajouter un membre directement | membres < 25 | `TeamMembershipService` — réservé à l'administration de la plateforme depuis `SEC-43`, donc jamais refusé |
+  | Rejoindre par le lien d'invitation de l'équipe | membres < 25, même si le lien a été créé par l'administration de la plateforme (`API-340`) | `TeamMembershipService.addMemberFromLink` |
 
 - **RG-12 — Le refus.** `409 TEAM_MEMBER_LIMIT_REACHED`, `details` : `limit`, `current`. Rien n'est créé.
-- **RG-13 — Concurrence.** Les quatre chemins verrouillent la ligne `teams` (`select … for update`) avant de
+- **RG-13 — Concurrence.** Les cinq chemins verrouillent la ligne `teams` (`select … for update`) avant de
   compter : deux arrivées simultanées sur une équipe à 24 n'en laissent passer qu'une.
 - **RG-14 — Exemptions.** L'administration de la plateforme, et l'import biketeam. Une invitation envoyée par
   l'administration de la plateforme l'est aussi quand la personne invitée l'accepte (`API-225`).

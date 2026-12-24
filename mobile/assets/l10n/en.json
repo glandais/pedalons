@@ -535,6 +535,28 @@
         "revokeKeep": "Keep the invitation",
         "revokeConfirm": "Cancel the invitation sent to {email}?",
         "revoked": "Invitation cancelled."
+      },
+      "link": {
+        "open": "Invitation link",
+        "intro": "One link for the whole team, to paste in the club's chat. No e-mail is sent.",
+        "warning": "Anyone who has this link can join the team with the Member role, including someone you removed. Create a new link to make the old one useless.",
+        "validity": "Valid for",
+        "days": {
+          "one": "{} day",
+          "other": "{} days"
+        },
+        "create": "Create the link",
+        "created": "Link created.",
+        "copy": "Copy the link",
+        "copied": "Link copied",
+        "share": "Share the link",
+        "expiresAt": "Valid until {date}",
+        "renew": "Create a new link",
+        "renewConfirm": "The current link will stop working at once.",
+        "revoke": "Revoke the link",
+        "revokeConfirm": "Nobody will be able to join the team with this link any more. People already in the team stay.",
+        "keep": "Keep the link",
+        "revoked": "Link revoked."
       }
     },
     "pages": {
@@ -2846,6 +2868,7 @@
       "TEAM_INVITE_EMAIL_MISMATCH": "This invitation is addressed to someone else. Sign out and sign back in with the invited address.",
       "TEAM_INVITE_EXPIRED": "This invitation has expired. Ask a team administrator for a new one.",
       "TEAM_INVITE_INVALID": "This invitation does not exist or is no longer valid.",
+      "TEAM_INVITE_LINK_RATE_LIMITED": "Too many invalid links were tried. Try again in a few minutes.",
       "TEAM_INVITE_NOT_PENDING": "This invitation is no longer pending.",
       "TEAM_INVITE_REVOKED": "This invitation has been cancelled.",
       "TEAM_INVITE_SELF": "You cannot invite yourself.",
@@ -3128,6 +3151,16 @@
       "unavailableTitle": "Invitation unavailable",
       "unavailableBody": "This invitation link is incomplete. Open it again from the e-mail.",
       "backHome": "Back to home"
+    },
+    "link": {
+      "title": "Join {team}",
+      "body": "This link invites you to the team, with the Member role.",
+      "signInPrompt": "Sign in or create an account to join the team.",
+      "unavailableTitle": "Link unavailable",
+      "unavailableBody": "This invitation link is not valid, or no longer is. Ask the person who sent it to you for a new one.",
+      "loadError": "The link could not be read. Check your connection, then try again.",
+      "teamFullTitle": "Team full",
+      "teamFullBody": "{team} has reached {limit} members, the limit of the Essential plan. A person who administers the team can free a place, or contact us to go beyond it."
     }
   },
   "moderation": {

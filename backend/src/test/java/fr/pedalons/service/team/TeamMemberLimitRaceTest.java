@@ -12,15 +12,18 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.repository.team.TeamInvitationRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
+import fr.pedalons.service.security.ClientAddress;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.ManagedContext;
+import io.quarkus.test.junit.QuarkusMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.UserTransaction;
+import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -28,6 +31,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 /**
  * Two arrivals racing for the last place of a free team (docs/LEDGER_*.md BILL-10): two joins, and
@@ -44,6 +48,7 @@ class TeamMemberLimitRaceTest extends AbstractBaseTest {
 
   @Inject TeamMembershipService membershipService;
   @Inject TeamInvitationService invitationService;
+  @Inject TeamInviteLinkService inviteLinkService;
   @Inject TeamInvitationRepository teamInvitationRepository;
   @Inject UserTeamRepository userTeamRepository;
   @Inject TestDataService dataService;
@@ -72,6 +77,76 @@ class TeamMemberLimitRaceTest extends AbstractBaseTest {
     joinerA = dataService.createUser("joiner-a@example.com", "Joiner A");
     joinerB = dataService.createUser("joiner-b@example.com", "Joiner B");
     invitee = dataService.createVerifiedUser("invitee@example.com", "Invitee");
+    // An unusable link counts against the caller's address, and there is no HTTP request here.
+    ClientAddress clientAddress = Mockito.mock(ClientAddress.class);
+    Mockito.when(clientAddress.counterKey()).thenReturn("4:c0000201");
+    QuarkusMock.installMockForType(clientAddress, ClientAddress.class);
+  }
+
+  /** docs/LEDGER_*.md API-340: the invitation link locks the same team row. Both orders. */
+  @Test
+  void aJoinByLinkThenAConcurrentJoin_letOnlyTheFirstIn() throws Exception {
+    String token = liveLink();
+
+    ErrorCode refusal =
+        raceForTheLastPlace(
+            joinerA,
+            () -> inviteLinkService.join(token),
+            joinerB,
+            () -> membershipService.joinTeam(team.getSlug()));
+
+    assertEquals(ErrorCode.TEAM_MEMBER_LIMIT_REACHED, refusal);
+    assertOnlyIn(joinerA, joinerB);
+  }
+
+  @Test
+  void aJoinThenAConcurrentJoinByLink_letOnlyTheFirstIn() throws Exception {
+    String token = liveLink();
+
+    ErrorCode refusal =
+        raceForTheLastPlace(
+            joinerA,
+            () -> membershipService.joinTeam(team.getSlug()),
+            joinerB,
+            () -> inviteLinkService.join(token));
+
+    assertEquals(ErrorCode.TEAM_MEMBER_LIMIT_REACHED, refusal);
+    assertOnlyIn(joinerA, joinerB);
+  }
+
+  /** A double click: one membership, and no unique key violation. */
+  @Test
+  void theSamePersonJoiningTwiceByLink_getsOneMembership() throws Exception {
+    String token = liveLink();
+
+    ErrorCode refusal =
+        raceForTheLastPlace(
+            joinerA,
+            () -> inviteLinkService.join(token),
+            joinerA,
+            () -> inviteLinkService.join(token));
+
+    assertNull(refusal);
+    assertEquals(25, userTeamRepository.countActiveMembers(team.getId()));
+  }
+
+  @Test
+  void aRevocationCommittedWhileAJoinWaits_refusesIt() throws Exception {
+    String token = liveLink();
+
+    ErrorCode refusal =
+        raceForTheLastPlace(
+            admin,
+            () -> inviteLinkService.revoke(team.getSlug()),
+            joinerA,
+            () -> inviteLinkService.join(token));
+
+    assertEquals(ErrorCode.TEAM_INVITE_INVALID, refusal);
+    assertTrue(userTeamRepository.findByUserAndTeam(joinerA.getId(), team.getId()).isEmpty());
+  }
+
+  private String liveLink() {
+    return dataService.createInviteLink(team, admin, Instant.now().plusSeconds(3600));
   }
 
   @Test

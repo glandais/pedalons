@@ -86,6 +86,7 @@ class UserExportBuilderTest extends AbstractBaseTest {
           "participations/trips.json",
           "notifications/inbox.json",
           "content/teams.json",
+          "content/team-invite-links.json",
           "content/publications.json",
           "content/trip-stages.json",
           "content/routes.json",
@@ -210,6 +211,24 @@ class UserExportBuilderTest extends AbstractBaseTest {
       assertTrue(json.contains("\"ledByMe\" : false"), json);
       assertFalse(json.contains("Somebody Else"), json);
       assertFalse(json.contains(TsidUtils.toString(other.getId())), json);
+    } finally {
+      Files.deleteIfExists(zip);
+    }
+  }
+
+  /** docs/LEDGER_*.md API-340: the links the account created, never their token. */
+  @Test
+  void build_shouldIncludeTheInviteLinksCreated_withoutTheirToken() throws IOException {
+    var team = dataService.createTeam(user, "Équipe", "equipe", fr.pedalons.enums.Visibility.TEAM);
+    String token = dataService.createInviteLink(team, user, Instant.now().plusSeconds(3600));
+
+    Path zip = builder.build(ctx);
+    try {
+      Map<String, byte[]> entries = ZipReader.readAll(zip);
+      assertTrue(
+          ZipReader.text(entries, "content/team-invite-links.json").contains("equipe"),
+          "the link should be listed");
+      assertFalse(ZipReader.allText(entries).contains(token), "invitation link token leaked");
     } finally {
       Files.deleteIfExists(zip);
     }

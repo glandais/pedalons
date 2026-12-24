@@ -11,6 +11,20 @@ You need the Administrator role in the team (shown as **Admin** on the site). Th
 
 The person receives an e-mail. They join the team only if they accept, with an account at the invited address whose e-mail is verified.
 
+## Share an invitation link
+
+To bring in a whole club, one link is enough.
+
+1. In **Members**, tap **Invitation link**.
+2. Choose how long it is **Valid for**, then tap **Create the link**.
+3. Tap **Copy the link** and paste it in the club's chat.
+
+<!-- capture: the "Invitation link" dialog with a live link and its end date -->
+
+A team has one link at a time. It gives the Member role to anyone who opens it and taps **Join the team**. No e-mail is sent, and the sending limits do not apply. On the Essential plan, the 25-member limit applies each time someone joins.
+
+**Revoke the link** or **Create a new link** makes the old one useless. Do one of them after removing someone: otherwise that person can come back with the link.
+
 ## Follow your invitations
 
 **Pending invitations** are listed on the same page. An invitation is valid for 14 days.
@@ -36,4 +50,4 @@ On the Essential plan, a team has at most 25 members, pending invitations includ
 
 ### Too many invitations sent
 
-Each person can send 20 invitations an hour, and a team 50 a day. Try again later.
+Each person can send 20 invitations an hour, and a team 50 a day. Try again later, or share an invitation link.

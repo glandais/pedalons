@@ -325,6 +325,16 @@ class AccountErasureServiceTest extends AbstractBaseTest {
               group.getId()));
     }
 
+    /** docs/LEDGER_*.md API-340: the link is the team's act, and outlives its author's account. */
+    @Test
+    void keepsTheInviteLinkTheLeaverCreated() {
+      dataService.createInviteLink(team, leaver, Instant.now().plusSeconds(3600));
+
+      erase(leaver);
+
+      assertEquals(1, dataService.countInviteLinks(team));
+    }
+
     @Test
     void deletesCredentialsAndMembershipsOfTheLeaverOnly() {
       for (User user : List.of(leaver, stayer)) {

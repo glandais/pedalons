@@ -50,6 +50,9 @@ class _FakeInvitations implements InvitationsRepository {
 
   @override
   Future<void> accept(String invitationId) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeAuthRepository implements AuthRepository {

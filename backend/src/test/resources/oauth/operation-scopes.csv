@@ -7,6 +7,7 @@ DELETE;/api/gpx-previews/{previewId};CONTENT
 DELETE;/api/teams/{teamSlug}/classifieds/{slug}/permanent;MSO
 DELETE;/api/teams/{teamSlug}/classifieds/{slug};PARTICIPATE
 DELETE;/api/teams/{teamSlug}/invitations/{invitationId};MSO
+DELETE;/api/teams/{teamSlug}/invite-link;MSO
 DELETE;/api/teams/{teamSlug}/members/{memberId};MSO
 DELETE;/api/teams/{teamSlug}/pages/{pageSlug}/permanent;MSO
 DELETE;/api/teams/{teamSlug}/pages/{pageSlug};TEAM_ADMIN
@@ -114,6 +115,7 @@ GET;/api/teams/{teamSlug}/classifieds/{slug};READ
 GET;/api/teams/{teamSlug}/classifieds;READ
 GET;/api/teams/{teamSlug}/dashboard;READ
 GET;/api/teams/{teamSlug}/invitations;MSO
+GET;/api/teams/{teamSlug}/invite-link;MSO
 GET;/api/teams/{teamSlug}/members;READ
 GET;/api/teams/{teamSlug}/pages/{pageSlug};READ
 GET;/api/teams/{teamSlug}/pages;READ
@@ -235,7 +237,9 @@ POST;/api/gpx-previews/{previewId}/routes/{teamSlug};CONTENT
 POST;/api/gpx-previews;CONTENT
 POST;/api/internal/biketeam-migration/jobs;NONE
 POST;/api/invitations/accept;PARTICIPATE
+POST;/api/invitations/link/join;PARTICIPATE
 POST;/api/invitations/preview;NONE
+POST;/api/invitations/link/preview;NONE
 POST;/api/notifications/read-all;READ
 POST;/api/notifications/{notificationId}/read;READ
 POST;/api/oauth/authorize;MSO
@@ -254,6 +258,7 @@ POST;/api/teams/{teamSlug}/classifieds/{slug}/contact;PARTICIPATE
 POST;/api/teams/{teamSlug}/classifieds/{slug}/undelete;PARTICIPATE
 POST;/api/teams/{teamSlug}/classifieds;PARTICIPATE
 POST;/api/teams/{teamSlug}/invitations;MSO
+POST;/api/teams/{teamSlug}/invite-link;MSO
 POST;/api/teams/{teamSlug}/members/join;PARTICIPATE
 POST;/api/teams/{teamSlug}/members/leave;PARTICIPATE
 POST;/api/teams/{teamSlug}/members;MSO

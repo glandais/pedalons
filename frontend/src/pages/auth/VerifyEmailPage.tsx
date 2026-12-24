@@ -18,6 +18,7 @@ import { paths } from '@/config/paths'
 import { useAuthStore } from '@/store/authStore'
 import { isPasskeySupported, registerNewPasskey } from '@/lib/passkeys'
 import { apiErrorCode } from '@/lib/apiError'
+import { takePendingJoinLink } from '@/lib/pendingJoinLink'
 import { readSiteHint } from '@/lib/centralSignIn'
 import { useTeamSiteRestart } from '@/components/auth/useTeamSiteRestart'
 import type { CentralContinuationDto, MyInvitationDto } from '@/api/dto'
@@ -143,7 +144,8 @@ export function VerifyEmailPage() {
       } else if (data.continueTo) {
         window.location.assign(data.continueTo.url)
       } else {
-        setState((await showInvitations()) ? 'invited' : 'activated')
+        if (await showInvitations()) setState('invited')
+        else if (!openPendingJoinLink()) setState('activated')
       }
     } catch (error: unknown) {
       const code = apiErrorCode(error)
@@ -167,14 +169,23 @@ export function VerifyEmailPage() {
     }
   }
 
-  // After the passkey step, taken or declined: the invitations first, the home otherwise.
+  /** Back to the team link the sign-up started from, when there is one (API-340). */
+  const openPendingJoinLink = () => {
+    const pending = takePendingJoinLink()
+    if (!pending) return false
+    navigate(`${paths.teamJoin()}?token=${pending}`)
+    return true
+  }
+
+  // After the passkey step, taken or declined: the invitations first, then a team link, the home
+  // otherwise.
   const finish = async () => {
     // The team site offers its own invitations in its banner: no step here.
     if (continueTo) {
       window.location.assign(continueTo.url)
     } else if (await showInvitations()) {
       setState('invited')
-    } else {
+    } else if (!openPendingJoinLink()) {
       navigate(paths.home())
     }
   }

@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **139 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **140 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-74 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (10) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -25,6 +25,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
+- [ ] **P2** [`MOB-307`](ledger/MOB/MOB-307.md) Lien d'invitation d'une équipe : l'ouvrir dans l'app (XS) · *externe*
 - [ ] **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe (S)
 - [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS) · *recette*
 - [ ] **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander (M) · *recette*
@@ -78,6 +79,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
+- [ ] **P2** [`WEB-421`](ledger/WEB/WEB-421.md) Lien d'invitation d'une équipe : e2e à lancer, capture de l'aide à prendre (S) · *tests*
 - [ ] **P2** [`WEB-420`](ledger/WEB/WEB-420.md) Parcours et capitaine d'un modèle de sortie : e2e à lancer, captures de l'aide à refaire (S) · *tests*
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
 - [ ] **P3** [`WEB-419`](ledger/WEB/WEB-419.md) Feuille de sortie : la dernière sortie d'un modèle renommé n'est plus retrouvée (XS)
@@ -164,7 +166,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
 - [ ] **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration (M) · *decision*
-- [ ] **P2** [`API-340`](ledger/API/API-340.md) Faire entrer un club entier : plusieurs adresses d'un coup, ou un lien d'invitation révocable (M)
 - [ ] **P3** [`API-342`](ledger/API/API-342.md) Exporter la liste des membres d'une équipe (S)
 
 ### Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger
@@ -397,6 +398,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play
+- **P2** [`MOB-307`](ledger/MOB/MOB-307.md) Lien d'invitation d'une équipe : l'ouvrir dans l'app
 - **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé
 - **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois
 - **P3** [`API-316`](ledger/API/API-316.md) Retirer la surcharge jackson3.version quand le BOM Quarkus la dépasse
@@ -446,6 +448,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
 
+- **P2** [`WEB-421`](ledger/WEB/WEB-421.md) Lien d'invitation d'une équipe : e2e à lancer, capture de l'aide à prendre
 - **P2** [`WEB-420`](ledger/WEB/WEB-420.md) Parcours et capitaine d'un modèle de sortie : e2e à lancer, captures de l'aide à refaire
 - **P2** [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic
 
@@ -457,6 +460,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
 - **P3** [`MOB-304`](ledger/MOB/MOB-304.md) Éditeur riche : les actions d'un tableau en icônes
+- **P2** [`WEB-421`](ledger/WEB/WEB-421.md) Lien d'invitation d'une équipe : e2e à lancer, capture de l'aide à prendre
 - **P2** [`WEB-420`](ledger/WEB/WEB-420.md) Parcours et capitaine d'un modèle de sortie : e2e à lancer, captures de l'aide à refaire
 
 ## Recettes à faire

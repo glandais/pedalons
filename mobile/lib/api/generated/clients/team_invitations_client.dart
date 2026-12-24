@@ -7,9 +7,11 @@ import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
 import '../models/create_invitation_request.dart';
+import '../models/create_invite_link_request.dart';
 import '../models/invitation_status.dart';
 import '../models/team_invitation_dto.dart';
 import '../models/team_invitation_list_response.dart';
+import '../models/team_invite_link_dto.dart';
 
 part 'team_invitations_client.g.dart';
 
@@ -61,5 +63,38 @@ abstract class TeamInvitationsClient {
   Future<void> revoke({
     @Path('invitationId') required String invitationId,
     @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Revoke the team's invitation link.
+  ///
+  /// Nobody can join with it any more. Members stay. Nothing to revoke is fine.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @DELETE('/api/teams/{teamSlug}/invite-link')
+  Future<void> revokeInviteLink({
+    @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Read the team's invitation link.
+  ///
+  /// Administrators only. A team without a usable link answers active=false.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @GET('/api/teams/{teamSlug}/invite-link')
+  Future<TeamInviteLinkDto> getInviteLink({
+    @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Create the team's invitation link.
+  ///
+  /// Anyone who holds the link can join the team with the Member role until it expires, within the team's member cap. A team has one link: creating another makes the previous one stop working at once. No e-mail is sent.
+  ///
+  /// [teamSlug] - Team URL slug.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/teams/{teamSlug}/invite-link')
+  Future<TeamInviteLinkDto> createInviteLink({
+    @Path('teamSlug') required String teamSlug,
+    @Body() required CreateInviteLinkRequest body,
   });
 }

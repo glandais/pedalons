@@ -93,6 +93,7 @@ public class TestDataService {
   @Inject UserRepository userRepository;
   @Inject TeamRepository teamRepository;
   @Inject TeamInvitationRepository teamInvitationRepository;
+  @Inject fr.pedalons.repository.team.TeamInviteLinkRepository teamInviteLinkRepository;
   @Inject UserTeamRepository userTeamRepository;
   @Inject PedalonsQueryContext pedalonsQueryContext;
 
@@ -311,6 +312,27 @@ public class TestDataService {
             TokenUtils.hashToken(token),
             Instant.now().plus(14, ChronoUnit.DAYS)));
     return token;
+  }
+
+  /**
+   * The team's invitation link, written directly (docs/LEDGER_*.md API-340): an expired one, or one
+   * of another site, cannot be made through the API. Returns the token.
+   */
+  @Transactional
+  public String createInviteLink(Team team, User creator, Instant expiresAt) {
+    String token = TokenUtils.generateSecureToken();
+    teamInviteLinkRepository.persistAndFlush(
+        new fr.pedalons.domain.team.TeamInviteLink(
+            userRepository.findById(creator.getId()),
+            teamRepository.findById(team.getId()),
+            token,
+            expiresAt));
+    return token;
+  }
+
+  @Transactional
+  public long countInviteLinks(Team team) {
+    return teamInviteLinkRepository.count("team.id", team.getId());
   }
 
   /**

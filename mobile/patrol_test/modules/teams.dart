@@ -151,6 +151,24 @@ final class Teams extends Module {
     await waitUntilTeamIsShown();
   }
 
+  // ── The team's invitation link (API-340) ───────────────────────────────
+
+  /// Waits for the page the link opens: « Rejoindre {team} ».
+  Future<void> waitUntilJoinLinkPageIsShown() async {
+    await $(keys.joinLink.title).waitUntilVisible();
+  }
+
+  bool joinLinkPageShows(String text) => shows(keys.joinLink.title, text);
+
+  Future<void> signInFromJoinLink() async {
+    await (await scrolledTo(keys.joinLink.signInButton)).tap();
+  }
+
+  Future<void> joinFromLink() async {
+    await (await scrolledTo(keys.joinLink.joinButton)).tap();
+    await waitUntilTeamIsShown();
+  }
+
   // ── « À propos » and its free pages ────────────────────────────────────
 
   /// Waits for [pageSlug]'s row in the team's « À propos » section.

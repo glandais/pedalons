@@ -18,6 +18,7 @@ import type {
   AcceptInvitationRequest,
   ErrorResponse,
   InvitationPreviewDto,
+  InviteLinkPreviewDto,
   MemberDto,
   MyInvitationListResponse,
 } from '../../dto'
@@ -128,6 +129,184 @@ export const useAccept = <TError = ErrorType<ErrorResponse>, TContext = unknown>
   TContext
 > => {
   return useMutation(getAcceptMutationOptions(options), queryClient)
+}
+/**
+ * Makes the signed-in person a member of the team, within its member cap. Idempotent: someone already a member gets their membership back, role untouched.
+ * @summary Join a team by its invitation link
+ */
+export const joinByInviteLink = (
+  acceptInvitationRequest: BodyType<AcceptInvitationRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<MemberDto>(
+    {
+      url: `/api/invitations/link/join`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: acceptInvitationRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getJoinByInviteLinkMutationKey = () => ['joinByInviteLink'] as const
+
+export const getJoinByInviteLinkMutationOptions = <
+  TError = ErrorType<ErrorResponse | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof joinByInviteLink>>,
+    TError,
+    JoinByInviteLinkMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof joinByInviteLink>>,
+  TError,
+  JoinByInviteLinkMutationVariables,
+  TContext
+> => {
+  const mutationKey = getJoinByInviteLinkMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof joinByInviteLink>>,
+    JoinByInviteLinkMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return joinByInviteLink(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type JoinByInviteLinkMutationResult = NonNullable<
+  Awaited<ReturnType<typeof joinByInviteLink>>
+>
+export type JoinByInviteLinkMutationBody = BodyType<AcceptInvitationRequest>
+export type JoinByInviteLinkMutationError = ErrorType<ErrorResponse | void>
+export type JoinByInviteLinkMutationVariables = { data: BodyType<AcceptInvitationRequest> }
+
+/**
+ * Makes the signed-in person a member of the team, within its member cap. Idempotent: someone already a member gets their membership back, role untouched.
+ * @summary Join a team by its invitation link
+ */
+export const useJoinByInviteLink = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof joinByInviteLink>>,
+      TError,
+      JoinByInviteLinkMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof joinByInviteLink>>,
+  TError,
+  JoinByInviteLinkMutationVariables,
+  TContext
+> => {
+  return useMutation(getJoinByInviteLinkMutationOptions(options), queryClient)
+}
+/**
+ * The name of the team a link leads to, signed in or not. The slug comes back to a member of that team only. Reading joins nobody. A link unknown, expired, revoked or of another site gets one same answer.
+ * @summary Read a team's invitation link
+ */
+export const previewInviteLink = (
+  acceptInvitationRequest: BodyType<AcceptInvitationRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<InviteLinkPreviewDto>(
+    {
+      url: `/api/invitations/link/preview`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: acceptInvitationRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getPreviewInviteLinkMutationKey = () => ['previewInviteLink'] as const
+
+export const getPreviewInviteLinkMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewInviteLink>>,
+    TError,
+    PreviewInviteLinkMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof previewInviteLink>>,
+  TError,
+  PreviewInviteLinkMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPreviewInviteLinkMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof previewInviteLink>>,
+    PreviewInviteLinkMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return previewInviteLink(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PreviewInviteLinkMutationResult = NonNullable<
+  Awaited<ReturnType<typeof previewInviteLink>>
+>
+export type PreviewInviteLinkMutationBody = BodyType<AcceptInvitationRequest>
+export type PreviewInviteLinkMutationError = ErrorType<ErrorResponse>
+export type PreviewInviteLinkMutationVariables = { data: BodyType<AcceptInvitationRequest> }
+
+/**
+ * The name of the team a link leads to, signed in or not. The slug comes back to a member of that team only. Reading joins nobody. A link unknown, expired, revoked or of another site gets one same answer.
+ * @summary Read a team's invitation link
+ */
+export const usePreviewInviteLink = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof previewInviteLink>>,
+      TError,
+      PreviewInviteLinkMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof previewInviteLink>>,
+  TError,
+  PreviewInviteLinkMutationVariables,
+  TContext
+> => {
+  return useMutation(getPreviewInviteLinkMutationOptions(options), queryClient)
 }
 /**
  * What the invitation says, for whoever holds its token. Public, because an invitation opened in a signed-out browser has to be able to name the team and the person inviting — otherwise the page can only show a bare login form with no explanation of why. Nothing here goes beyond what the e-mail already said, and the invited address comes back masked.

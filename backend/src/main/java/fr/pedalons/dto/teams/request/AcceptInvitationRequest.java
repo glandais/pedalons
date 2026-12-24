@@ -10,9 +10,9 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 public record AcceptInvitationRequest(
     @Schema(
             description =
-                "The token from the invitation e-mail. Sent in the body rather than in the path,"
-                    + " because a bearer secret in a URL path ends up in access logs and in the"
-                    + " Referer of anything the page loads.",
+                "The token from the invitation e-mail, or of the team's invitation link. Sent in"
+                    + " the body rather than in the path, because a bearer secret in a URL path"
+                    + " ends up in access logs and in the Referer of anything the page loads.",
             required = true)
         @NotBlank
         @Size(max = 200)

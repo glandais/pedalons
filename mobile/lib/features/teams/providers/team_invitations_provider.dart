@@ -12,3 +12,10 @@ final teamInvitationsProvider = FutureProvider.autoDispose
     .family<List<TeamInvitationDto>, String>((ref, teamSlug) {
       return ref.watch(teamInvitationsRepositoryProvider).listPending(teamSlug);
     });
+
+/// Le lien d'invitation de l'équipe (docs/LEDGER_*.md API-340). Écouté par sa
+/// seule feuille : le jeton n'est pas lu avant qu'on l'ouvre.
+final teamInviteLinkProvider = FutureProvider.autoDispose
+    .family<TeamInviteLinkDto, String>((ref, teamSlug) {
+      return ref.watch(teamInvitationsRepositoryProvider).getLink(teamSlug);
+    });

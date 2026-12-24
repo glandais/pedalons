@@ -38,6 +38,7 @@ class Keys {
   final teams = TeamsPageKeys();
   final teamsDiscover = TeamsDiscoverKeys();
   final invitation = InvitationPageKeys();
+  final joinLink = JoinLinkPageKeys();
   final team = TeamPageKeys();
   final teamDashboard = TeamDashboardKeys();
   final teamAgenda = TeamAgendaKeys();

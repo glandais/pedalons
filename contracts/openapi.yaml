@@ -10,9 +10,10 @@ components:
       properties:
         token:
           type: string
-          description: "The token from the invitation e-mail. Sent in the body rather\
-            \ than in the path, because a bearer secret in a URL path ends up in access\
-            \ logs and in the Referer of anything the page loads."
+          description: "The token from the invitation e-mail, or of the team's invitation\
+            \ link. Sent in the body rather than in the path, because a bearer secret\
+            \ in a URL path ends up in access logs and in the Referer of anything\
+            \ the page loads."
           pattern: \S
           maxLength: 200
     AccountDeletionImpactDto:
@@ -2671,6 +2672,20 @@ components:
           examples:
           - MEMBER
           $ref: "#/components/schemas/TeamRole"
+    CreateInviteLinkRequest:
+      description: Create the team's invitation link
+      type: object
+      required:
+      - validityDays
+      properties:
+        validityDays:
+          type: integer
+          format: int32
+          description: "How many days the link stays usable, from now"
+          examples:
+          - 30
+          maximum: 90
+          minimum: 1
     DenyRequest:
       description: Deny device authorization request
       type: object
@@ -3413,6 +3428,7 @@ components:
       - TEAM_INVITE_NOT_PENDING
       - TEAM_INVITE_RATE_LIMITED
       - TEAM_INVITE_DELIVERY_FAILED
+      - TEAM_INVITE_LINK_RATE_LIMITED
       - WEBHOOK_URL_INVALID
       - REPORT_SELF
       - BLOCK_SELF
@@ -4413,6 +4429,18 @@ components:
       - ACCEPTED
       - REVOKED
       - EXPIRED
+    InviteLinkPreviewDto:
+      description: What an invitation link leads to
+      type: object
+      required:
+      - teamName
+      properties:
+        teamName:
+          type: string
+          description: Name of the team
+        teamSlug:
+          type: string
+          description: Set only when the caller is already a member of the team
     JsonWebKeyDto:
       description: A public signing key (RFC 7517)
       type: object
@@ -10209,6 +10237,24 @@ components:
           type: integer
           format: int32
           description: Page size
+    TeamInviteLinkDto:
+      description: The team's invitation link
+      type: object
+      required:
+      - active
+      properties:
+        active:
+          type: boolean
+          description: Whether the team has a usable link
+        url:
+          type: string
+          description: The link to share. Whoever holds it can join the team
+          examples:
+          - https://www.pedalons.fr/join?token=…
+        expiresAt:
+          description: When the link stops working
+          type: string
+          $ref: "#/components/schemas/Instant"
     TeamListResponse:
       description: Paginated team list response
       type: object
@@ -17433,6 +17479,104 @@ paths:
       - SecurityScheme:
         - user
       x-oauth-scope: participate
+  /api/invitations/link/join:
+    post:
+      summary: Join a team by its invitation link
+      description: "Makes the signed-in person a member of the team, within its member\
+        \ cap. Idempotent: someone already a member gets their membership back, role\
+        \ untouched."
+      operationId: joinByInviteLink
+      tags:
+      - Invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationRequest"
+        required: true
+      responses:
+        "200":
+          description: "Joined, or already a member"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberDto"
+        "400":
+          description: The link cannot be used (TEAM_INVITE_INVALID)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "The team's tier caps its members and the cap is reached (TEAM_MEMBER_LIMIT_REACHED,\
+            \ with the cap and the member count)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many unusable links tried (TEAM_INVITE_LINK_RATE_LIMITED)
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: participate
+  /api/invitations/link/preview:
+    post:
+      summary: Read a team's invitation link
+      description: "The name of the team a link leads to, signed in or not. The slug\
+        \ comes back to a member of that team only. Reading joins nobody. A link unknown,\
+        \ expired, revoked or of another site gets one same answer."
+      operationId: previewInviteLink
+      tags:
+      - Invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationRequest"
+        required: true
+      responses:
+        "200":
+          description: The link is usable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteLinkPreviewDto"
+        "400":
+          description: The link cannot be used (TEAM_INVITE_INVALID)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many unusable links tried (TEAM_INVITE_LINK_RATE_LIMITED)
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: none
   /api/invitations/preview:
     post:
       summary: Read an invitation
@@ -20648,6 +20792,144 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "409":
           description: "The invitation has already been accepted, revoked or expired"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+  /api/teams/{teamSlug}/invite-link:
+    delete:
+      summary: Revoke the team's invitation link
+      description: Nobody can join with it any more. Members stay. Nothing to revoke
+        is fine.
+      operationId: revokeInviteLink
+      tags:
+      - Team Invitations
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No usable link remains
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not a team administrator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+    get:
+      summary: Read the team's invitation link
+      description: Administrators only. A team without a usable link answers active=false.
+      operationId: getInviteLink
+      tags:
+      - Team Invitations
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: "The link, or none"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamInviteLinkDto"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not a team administrator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+    post:
+      summary: Create the team's invitation link
+      description: "Anyone who holds the link can join the team with the Member role\
+        \ until it expires, within the team's member cap. A team has one link: creating\
+        \ another makes the previous one stop working at once. No e-mail is sent."
+      operationId: createInviteLink
+      tags:
+      - Team Invitations
+      parameters:
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInviteLinkRequest"
+        required: true
+      responses:
+        "201":
+          description: Link created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamInviteLinkDto"
+        "400":
+          description: Validity out of bounds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not a team administrator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team not found
           content:
             application/json:
               schema:
@@ -28882,7 +29164,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.10.0
+  version: 22.11.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

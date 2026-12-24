@@ -86,6 +86,9 @@ class _InvitationsClient implements TeamInvitationsClient {
   }) async {
     revoked = (teamSlug: teamSlug, invitationId: invitationId);
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {

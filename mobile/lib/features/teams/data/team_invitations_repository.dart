@@ -59,4 +59,21 @@ class TeamInvitationsRepository {
   Future<void> revoke(String teamSlug, String invitationId) {
     return _client.revoke(teamSlug: teamSlug, invitationId: invitationId);
   }
+
+  /// Le lien d'invitation de l'équipe (docs/LEDGER_*.md API-340) ; `active`
+  /// faux quand elle n'en a pas.
+  Future<TeamInviteLinkDto> getLink(String teamSlug) =>
+      _client.getInviteLink(teamSlug: teamSlug);
+
+  /// Crée un lien valable [validityDays] jours : le précédent cesse aussitôt.
+  Future<TeamInviteLinkDto> createLink(
+    String teamSlug, {
+    required int validityDays,
+  }) => _client.createInviteLink(
+    teamSlug: teamSlug,
+    body: CreateInviteLinkRequest(validityDays: validityDays),
+  );
+
+  Future<void> revokeLink(String teamSlug) =>
+      _client.revokeInviteLink(teamSlug: teamSlug);
 }

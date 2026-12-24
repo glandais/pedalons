@@ -23,6 +23,12 @@ export const paths = {
     }
   },
   invitation: () => '/invitation',
+  teamJoin: () => {
+    switch (getCurrentLocale()) {
+      case 'fr': return '/rejoindre'
+      default: return '/join'
+    }
+  },
   biketeamMigration: () => {
     switch (getCurrentLocale()) {
       case 'fr': return '/migration-biketeam'
@@ -566,6 +572,7 @@ export const pathVariants = {
   centralLogin: (): Record<Locale, string> => ({ en: '/connexion/site', fr: '/connexion/site' }),
   verifyEmail: (): Record<Locale, string> => ({ en: '/verify-email', fr: '/verifier-email' }),
   invitation: (): Record<Locale, string> => ({ en: '/invitation', fr: '/invitation' }),
+  teamJoin: (): Record<Locale, string> => ({ en: '/join', fr: '/rejoindre' }),
   biketeamMigration: (): Record<Locale, string> => ({ en: '/biketeam-migration', fr: '/migration-biketeam' }),
   forgotPassword: (): Record<Locale, string> => ({ en: '/forgot-password', fr: '/mot-de-passe-oublie' }),
   resetPassword: (): Record<Locale, string> => ({ en: '/reset-password', fr: '/nouveau-mot-de-passe' }),

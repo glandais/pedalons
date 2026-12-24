@@ -449,6 +449,18 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('invitations.accept.pageTitle') },
   },
   {
+    // A team's invitation link (API-340). No prefetch: the server renders a loader and a generic
+    // title, so a preview robot learns nothing of the team.
+    id: 'team-join',
+    paths: pathVariants.teamJoin(),
+    component: pages.JoinByLinkPage,
+    auth: 'public',
+    // Not indexed: transactional, opened from a link carrying its token in the query string.
+    noindex: true,
+    parentId: null,
+    breadcrumb: { type: 'static', i18nKey: tRegister('invitations.link.pageTitle') },
+  },
+  {
     // Public for the same reason as `invitation`: a signed-out admin arriving from biketeam must see
     // what is being moved before signing in. The signed request in ?request= is not a credential;
     // confirming needs a session. See docs/plans/2026-09-22-biketeam-live-migration.md §4.3.

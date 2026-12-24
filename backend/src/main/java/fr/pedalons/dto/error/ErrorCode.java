@@ -366,6 +366,11 @@ public enum ErrorCode {
   TEAM_INVITE_NOT_PENDING,
   TEAM_INVITE_RATE_LIMITED,
   TEAM_INVITE_DELIVERY_FAILED,
+  /**
+   * Too many team invitation links that lead nowhere tried from one address — HTTP 429 with a
+   * Retry-After (docs/LEDGER_*.md API-340).
+   */
+  TEAM_INVITE_LINK_RATE_LIMITED,
   // Team webhook
   /** Not an https URL, or one that points at a private or local address. */
   WEBHOOK_URL_INVALID,

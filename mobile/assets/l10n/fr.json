@@ -535,6 +535,28 @@
         "revokeKeep": "Garder l'invitation",
         "revokeConfirm": "Annuler l'invitation envoyée à {email} ?",
         "revoked": "Invitation annulée."
+      },
+      "link": {
+        "open": "Lien d'invitation",
+        "intro": "Un seul lien pour toute l'équipe, à coller dans la messagerie du club. Aucun e-mail n'est envoyé.",
+        "warning": "Toute personne qui a ce lien peut rejoindre l'équipe avec le rôle Membre, y compris une personne que vous avez retirée. Créez un nouveau lien pour rendre l'ancien inutilisable.",
+        "validity": "Durée de validité",
+        "days": {
+          "one": "{} jour",
+          "other": "{} jours"
+        },
+        "create": "Créer le lien",
+        "created": "Lien créé.",
+        "copy": "Copier le lien",
+        "copied": "Lien copié",
+        "share": "Partager le lien",
+        "expiresAt": "Valable jusqu'au {date}",
+        "renew": "Créer un nouveau lien",
+        "renewConfirm": "Le lien actuel cessera aussitôt de fonctionner.",
+        "revoke": "Révoquer le lien",
+        "revokeConfirm": "Plus personne ne pourra rejoindre l'équipe avec ce lien. Les membres déjà dans l'équipe y restent.",
+        "keep": "Garder le lien",
+        "revoked": "Lien révoqué."
       }
     },
     "pages": {
@@ -2846,6 +2868,7 @@
       "TEAM_INVITE_EMAIL_MISMATCH": "Cette invitation est adressée à quelqu'un d'autre. Déconnectez-vous et reconnectez-vous avec l'adresse invitée.",
       "TEAM_INVITE_EXPIRED": "Cette invitation a expiré. Demandez-en une nouvelle à l'équipe.",
       "TEAM_INVITE_INVALID": "Cette invitation n'existe pas ou n'est plus valide.",
+      "TEAM_INVITE_LINK_RATE_LIMITED": "Trop de liens non valides ont été essayés. Réessayez dans quelques minutes.",
       "TEAM_INVITE_NOT_PENDING": "Cette invitation n'est plus en attente.",
       "TEAM_INVITE_REVOKED": "Cette invitation a été annulée.",
       "TEAM_INVITE_SELF": "Vous ne pouvez pas vous inviter vous-même.",
@@ -3128,6 +3151,16 @@
       "unavailableTitle": "Invitation indisponible",
       "unavailableBody": "Ce lien d'invitation est incomplet. Ouvrez-le à nouveau depuis l'e-mail.",
       "backHome": "Retour à l'accueil"
+    },
+    "link": {
+      "title": "Rejoindre {team}",
+      "body": "Ce lien vous invite dans l'équipe, avec le rôle Membre.",
+      "signInPrompt": "Connectez-vous ou créez un compte pour rejoindre l'équipe.",
+      "unavailableTitle": "Lien indisponible",
+      "unavailableBody": "Ce lien d'invitation n'est pas valide, ou ne l'est plus. Demandez-en un nouveau à la personne qui vous l'a envoyé.",
+      "loadError": "Le lien n'a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
+      "teamFullTitle": "Équipe complète",
+      "teamFullBody": "{team} a atteint {limit} membres, la limite de l'offre Essentielle. Une personne qui administre l'équipe peut libérer une place, ou nous contacter pour aller au-delà."
     }
   },
   "moderation": {

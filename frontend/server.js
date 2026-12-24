@@ -363,6 +363,8 @@ async function createServer() {
   // be named ('*splat').
   app.use('*splat', async (req, res) => {
     const url = req.originalUrl
+    // What the log lines name: the query string can hold a token (an invitation link, API-340).
+    const loggedPath = url.split('?', 1)[0]
     // Filled by render() as soon as the SSR session refresh answers (see relayRotatedSessionCookie).
     const sink = {}
     // This document's CSP nonce: on the inline scripts of the template and of React Router.
@@ -409,7 +411,7 @@ async function createServer() {
       try {
         stateScript = dehydratedState ? jsonScript(SSR_QUERY_STATE_ID, dehydratedState) : ''
       } catch (serErr) {
-        console.error('[SSR] Failed to serialize dehydrated state for "%s":', url, serErr)
+        console.error('[SSR] Failed to serialize dehydrated state for "%s":', loggedPath, serErr)
         // Continue without SSR state — client will refetch
       }
 
@@ -420,7 +422,7 @@ async function createServer() {
       try {
         authScript = auth ? jsonScript(SSR_AUTH_STATE_ID, auth) : ''
       } catch (serErr) {
-        console.error('[SSR] Failed to serialize auth state for "%s":', url, serErr)
+        console.error('[SSR] Failed to serialize auth state for "%s":', loggedPath, serErr)
         // Continue without it — the client falls back to its own /api/auth/refresh at boot
       }
 

@@ -121,3 +121,64 @@ export const RevokeParams = zod.object({
 })
 
 export const RevokeResponse = zod.void()
+
+/**
+ * Nobody can join with it any more. Members stay. Nothing to revoke is fine.
+ * @summary Revoke the team's invitation link
+ */
+export const RevokeInviteLinkParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const RevokeInviteLinkResponse = zod.void()
+
+/**
+ * Administrators only. A team without a usable link answers active=false.
+ * @summary Read the team's invitation link
+ */
+export const GetInviteLinkParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const GetInviteLinkResponse = zod
+  .object({
+    active: zod.boolean().describe('Whether the team has a usable link'),
+    url: zod.string().optional().describe('The link to share. Whoever holds it can join the team'),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe('When the link stops working'),
+  })
+  .describe("The team's invitation link")
+
+/**
+ * Anyone who holds the link can join the team with the Member role until it expires, within the team's member cap. A team has one link: creating another makes the previous one stop working at once. No e-mail is sent.
+ * @summary Create the team's invitation link
+ */
+export const CreateInviteLinkParams = zod.object({
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const createInviteLinkBodyValidityDaysMin = 1
+export const createInviteLinkBodyValidityDaysMax = 90
+
+export const CreateInviteLinkBody = zod
+  .object({
+    validityDays: zod
+      .int()
+      .min(createInviteLinkBodyValidityDaysMin)
+      .max(createInviteLinkBodyValidityDaysMax)
+      .describe('How many days the link stays usable, from now'),
+  })
+  .describe("Create the team's invitation link")
+
+export const CreateInviteLinkResponse = zod
+  .object({
+    active: zod.boolean().describe('Whether the team has a usable link'),
+    url: zod.string().optional().describe('The link to share. Whoever holds it can join the team'),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe('When the link stops working'),
+  })
+  .describe("The team's invitation link")

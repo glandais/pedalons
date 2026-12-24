@@ -22,6 +22,16 @@ Une invitation s'accepte avec un compte à l'adresse invitée, dont l'e-mail est
 
 Vous recevez le rôle choisi par la personne qui invitait.
 
+## Rejoindre par un lien d'invitation
+
+Une équipe peut partager un lien, par exemple dans la messagerie du club.
+
+1. Ouvrez le lien.
+2. Si besoin, touchez **Se connecter ou créer un compte**.
+3. Touchez **Rejoindre l'équipe**. Vous entrez avec le rôle Membre.
+
+Si vous avez activé votre compte sur un autre appareil ou dans un autre navigateur, ouvrez à nouveau le lien.
+
 ## Quitter une équipe
 
 Sur la page de l'équipe, touchez **Quitter l'équipe** (**Quitter** dans l'application), puis confirmez. Vous perdez l'accès aux contenus réservés aux membres.
@@ -39,6 +49,10 @@ En offre Essentielle, une équipe compte 25 membres au plus. Une invitation déj
 ### Invitation adressée à quelqu'un d'autre
 
 Votre session est ouverte avec une autre adresse. Déconnectez-vous, puis reconnectez-vous avec l'adresse invitée.
+
+### Lien indisponible
+
+Le lien d'invitation a expiré, a été révoqué ou remplacé, ou a été mal copié. Demandez-en un nouveau à la personne qui vous l'a envoyé.
 
 ### Invitation expirée ou annulée
 

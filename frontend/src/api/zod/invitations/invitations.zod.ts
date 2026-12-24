@@ -15,7 +15,7 @@ export const AcceptBody = zod
       .max(acceptBodyTokenMax)
       .regex(acceptBodyTokenRegExp)
       .describe(
-        'The token from the invitation e-mail. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads.'
+        "The token from the invitation e-mail, or of the team's invitation link. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads."
       ),
   })
   .describe('Redeem an invitation token')
@@ -70,6 +70,105 @@ export const AcceptResponse = zod
   .describe('Team member information')
 
 /**
+ * Makes the signed-in person a member of the team, within its member cap. Idempotent: someone already a member gets their membership back, role untouched.
+ * @summary Join a team by its invitation link
+ */
+export const joinByInviteLinkBodyTokenMax = 200
+
+export const joinByInviteLinkBodyTokenRegExp = new RegExp('\\S')
+
+export const JoinByInviteLinkBody = zod
+  .object({
+    token: zod
+      .string()
+      .max(joinByInviteLinkBodyTokenMax)
+      .regex(joinByInviteLinkBodyTokenRegExp)
+      .describe(
+        "The token from the invitation e-mail, or of the team's invitation link. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads."
+      ),
+  })
+  .describe('Redeem an invitation token')
+
+export const JoinByInviteLinkResponse = zod
+  .object({
+    team: zod
+      .object({
+        id: zod.string().describe('Team ID (TSID)'),
+        name: zod.string().describe('Team name'),
+        slug: zod.string().describe('Team URL slug'),
+        visibility: zod
+          .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
+          .describe('Whether the team is public'),
+        logoUrl: zod
+          .string()
+          .optional()
+          .describe(
+            "URL template of the team's logo (with a {size} placeholder), when it has one and the caller may download it. Same value as TeamDetailDto.logoUrl, so a publication can show its team's logo without loading the team. Absent when accessible is false and the private team does not publish content by link: its logo is then closed to the caller. Opaque URL: may carry a query string; substitute {size} only."
+          ),
+        accessible: zod
+          .boolean()
+          .describe(
+            'Whether GET team answers the caller: the team is not private, or the caller is a member of it or a platform admin. A client loads the team, links to it or shows its header only when true; otherwise it renders this summary. The public content of a private team is read by link with this false.'
+          ),
+        enableRoutes: zod
+          .boolean()
+          .describe(
+            'Whether the team has routes enabled (same value as TeamDetailDto.enableRoutes), carried here so a reader by link of a public ride of a private team, who cannot load the team, knows whether a group without a route is still waiting for one.'
+          ),
+      })
+      .describe('Team'),
+    id: zod.string().describe('Membership ID (TSID)'),
+    user: zod
+      .object({
+        id: zod.string().describe('User ID (TSID)'),
+        displayName: zod.string().describe('User display name'),
+        avatarUrl: zod.string().optional().describe('User avatar URL'),
+      })
+      .describe('User'),
+    role: zod
+      .enum(['MEMBER', 'ORGANIZER', 'ADMIN'])
+      .optional()
+      .describe(
+        'Member role. Null when the caller is not entitled to it: an organiser reading the roster of a team that has not opened its member directory gets the names and nothing else.'
+      ),
+    joinedAt: zod.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe('When the user joined the team'),
+  })
+  .describe('Team member information')
+
+/**
+ * The name of the team a link leads to, signed in or not. The slug comes back to a member of that team only. Reading joins nobody. A link unknown, expired, revoked or of another site gets one same answer.
+ * @summary Read a team's invitation link
+ */
+export const previewInviteLinkBodyTokenMax = 200
+
+export const previewInviteLinkBodyTokenRegExp = new RegExp('\\S')
+
+export const PreviewInviteLinkBody = zod
+  .object({
+    token: zod
+      .string()
+      .max(previewInviteLinkBodyTokenMax)
+      .regex(previewInviteLinkBodyTokenRegExp)
+      .describe(
+        "The token from the invitation e-mail, or of the team's invitation link. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads."
+      ),
+  })
+  .describe('Redeem an invitation token')
+
+export const PreviewInviteLinkResponse = zod
+  .object({
+    teamName: zod.string().describe('Name of the team'),
+    teamSlug: zod
+      .string()
+      .optional()
+      .describe('Set only when the caller is already a member of the team'),
+  })
+  .describe('What an invitation link leads to')
+
+/**
  * What the invitation says, for whoever holds its token. Public, because an invitation opened in a signed-out browser has to be able to name the team and the person inviting — otherwise the page can only show a bare login form with no explanation of why. Nothing here goes beyond what the e-mail already said, and the invited address comes back masked.
  * @summary Read an invitation
  */
@@ -84,7 +183,7 @@ export const PreviewBody = zod
       .max(previewBodyTokenMax)
       .regex(previewBodyTokenRegExp)
       .describe(
-        'The token from the invitation e-mail. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads.'
+        "The token from the invitation e-mail, or of the team's invitation link. Sent in the body rather than in the path, because a bearer secret in a URL path ends up in access logs and in the Referer of anything the page loads."
       ),
   })
   .describe('Redeem an invitation token')

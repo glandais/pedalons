@@ -67,6 +67,7 @@ final Map<String, List<String>> internalRouteTemplates = <String, List<String>>{
   'register': PathVariants.register().values.toList(),
   'verifyEmail': PathVariants.verifyEmail().values.toList(),
   'invitation': PathVariants.invitation().values.toList(),
+  'teamJoin': PathVariants.teamJoin().values.toList(),
   'forgotPassword': PathVariants.forgotPassword().values.toList(),
   'resetPassword': PathVariants.resetPassword().values.toList(),
   'deviceVerifyGarmin': PathVariants.deviceVerifyGarmin().values.toList(),
