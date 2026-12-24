@@ -1,0 +1,94 @@
+.footer {
+  padding-block: 32px 24px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+
+  @media (min-width: 48em) {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 40px;
+  }
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* On a phone, two columns and the legal links under them: their labels are the longest. */
+.sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+
+  @media (min-width: 48em) {
+    display: flex;
+    flex-shrink: 0;
+    gap: 40px;
+  }
+
+  @media (min-width: 62em) {
+    gap: 72px;
+  }
+}
+
+.section:last-child {
+  grid-column: 1 / -1;
+}
+
+.heading {
+  margin-bottom: 4px;
+  color: var(--mantine-color-bright);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* `a.link, button.link` outranks Mantine's own Anchor and UnstyledButton rules, whose order in the
+   production bundle is not guaranteed. */
+a.link,
+button.link {
+  display: inline-flex;
+  align-items: center;
+  /* A finger's target; a mouse gets a tighter list. */
+  min-height: 44px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  line-height: var(--mantine-line-height-sm);
+
+  @media (min-width: 48em) and (pointer: fine) {
+    min-height: 32px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--mantine-color-text);
+      text-decoration: underline;
+    }
+  }
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
