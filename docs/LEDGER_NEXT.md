@@ -6,7 +6,7 @@ Index des **148 entrées ouvertes** et des 102 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-78 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
@@ -23,7 +23,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 - **P1** [`WEB-408`](ledger/WEB/WEB-408.md) Programme et sortie créés depuis un modèle : dimanche 08:00 proposé, l'heure du modèle est ignorée (S)
 - **P1** [`API-344`](ledger/API/API-344.md) Météo d'une sortie : deux modèles de prévision mélangés, 9 °C au départ dans le résumé et 6 °C dans le tableau (S)
 - **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
-- **P1** [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne (S) · *decision*
+- **P1** [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne (S)
 
 ## MOB — Application mobile
 
@@ -181,7 +181,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Évaluation du site par un regard de cycliste (23 décembre 2026)
 
 - [ ] **P1** [`API-344`](ledger/API/API-344.md) Météo d'une sortie : deux modèles de prévision mélangés, 9 °C au départ dans le résumé et 6 °C dans le tableau (S)
-- [ ] **P2** [`API-338`](ledger/API/API-338.md) Catégories de montées : une bosse de 10 m est en 4e catégorie, 263 m à 7,5 % aussi (S) · *decision*
+- [ ] **P2** [`API-338`](ledger/API/API-338.md) Catégories de montées : une bosse de 10 m est en 4e catégorie, 263 m à 7,5 % aussi (S)
 
 ### Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger
 
@@ -275,11 +275,11 @@ Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 ### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
 
 - [ ] **P2** [`NOTIF-33`](ledger/NOTIF/NOTIF-33.md) Écrire aux personnes inscrites à une sortie, ou à un seul groupe (M) · *decision*
-- [ ] **P2** [`NOTIF-32`](ledger/NOTIF/NOTIF-32.md) Supprimer, dépublier ou rétablir une sortie qui a des personnes inscrites ne prévient personne (S) · *decision*
+- [ ] **P2** [`NOTIF-32`](ledger/NOTIF/NOTIF-32.md) Supprimer, dépublier ou rétablir une sortie qui a des personnes inscrites ne prévient personne (S)
 
 ### Évaluation du site par un regard de cycliste (23 décembre 2026)
 
-- [ ] **P1** [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne (S) · *decision*
+- [ ] **P1** [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne (S)
 
 ## MOD — Modération et signalement de contenu
 
@@ -446,14 +446,11 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans
 - **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration
 - **P2** [`API-340`](ledger/API/API-340.md) Faire entrer un club entier : plusieurs adresses d'un coup, ou un lien d'invitation révocable
-- **P2** [`API-338`](ledger/API/API-338.md) Catégories de montées : une bosse de 10 m est en 4e catégorie, 263 m à 7,5 % aussi
 - **P2** [`API-336`](ledger/API/API-336.md) Catalogue nocturne : une boucle sur deux ne part pas vers le cap annoncé
 - **P3** [`API-335`](ledger/API/API-335.md) Une montée prend le nom d'un point d'eau ou d'un danger posé près de son sommet
 - **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
-- **P1** [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne
 - **P2** [`NOTIF-33`](ledger/NOTIF/NOTIF-33.md) Écrire aux personnes inscrites à une sortie, ou à un seul groupe
-- **P2** [`NOTIF-32`](ledger/NOTIF/NOTIF-32.md) Supprimer, dépublier ou rétablir une sortie qui a des personnes inscrites ne prévient personne
 - **P3** [`NOTIF-34`](ledger/NOTIF/NOTIF-34.md) Dire à l'administration d'une équipe combien de membres reçoivent les notifications push
 - **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory)
 
