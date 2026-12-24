@@ -9,6 +9,8 @@ import jakarta.persistence.TypedQuery;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @ApplicationScoped
 public class NotificationRepository implements PanacheRepository<Notification> {
@@ -23,6 +25,35 @@ public class NotificationRepository implements PanacheRepository<Notification> {
    */
   private static final String AND_UNREAD =
       " and n.readAt is null and (n.expiresAt is null or n.expiresAt > :now)";
+
+  /**
+   * Who was told the ride is off — cancelled, unpublished or deleted — and not told since that it is
+   * back on (docs/LEDGER_*.md NOTIF-32). Through the {@code rideId} of the event's payload: the
+   * subject of a withdrawal is the team. One query for the whole ride.
+   */
+  @SuppressWarnings("unchecked")
+  public Set<Long> findRecipientsOwedReinstatement(Long teamId, Long rideId) {
+    List<Number> ids =
+        getEntityManager()
+            .createNativeQuery(
+                """
+                select n.recipient_id
+                from notifications n
+                join notification_events e on e.id = n.event_id
+                where e.team_id = :teamId
+                  and (e.payload ->> 'rideId') = :rideId
+                  and (n.type = 'RIDE_CANCELLED'
+                       or (n.type = 'RIDE_UPDATED' and (e.payload ->> 'reinstated') = 'true'))
+                group by n.recipient_id
+                having max(n.created_at) filter (where n.type = 'RIDE_CANCELLED')
+                  > coalesce(max(n.created_at) filter (where n.type = 'RIDE_UPDATED'),
+                             cast('-infinity' as timestamptz))
+                """)
+            .setParameter("teamId", teamId)
+            .setParameter("rideId", String.valueOf(rideId))
+            .getResultList();
+    return ids.stream().map(Number::longValue).collect(Collectors.toSet());
+  }
 
   /**
    * A page of the inbox, newest first. The event is join-fetched: it holds everything a row

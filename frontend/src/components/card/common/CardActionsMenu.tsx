@@ -19,6 +19,8 @@ interface CardActionsMenuProps {
   onDelete?: () => Promise<unknown>
   /** Text, or rich content (a route's also reads its hidden usages while the dialog is open). */
   deleteMessage?: ReactNode
+  /** A way out offered by the deletion's confirmation, with the button that then closes it. */
+  deleteAlternative?: { text: string; keepText: string; run: () => Promise<unknown> }
   /** « Ajouter au calendrier » — a plain link to the `.ics` endpoint, downloaded by the browser. */
   icsUrl?: string
 }
@@ -37,6 +39,7 @@ export function CardActionsMenu({
   onPublish,
   onDelete,
   deleteMessage,
+  deleteAlternative,
   icsUrl,
 }: CardActionsMenuProps) {
   const { t } = useTranslation()
@@ -125,6 +128,17 @@ export function CardActionsMenu({
           }}
           title={t('actions.delete')}
           message={deleteMessage ?? ''}
+          cancelText={deleteAlternative?.keepText}
+          alternative={
+            deleteAlternative && {
+              text: deleteAlternative.text,
+              onClick: async () => {
+                if (await run(deleteAlternative.run)) {
+                  setConfirmOpen(false)
+                }
+              },
+            }
+          }
           confirmText={t('actions.delete')}
           variant="danger"
           isLoading={busy}

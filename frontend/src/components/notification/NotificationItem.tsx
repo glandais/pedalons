@@ -6,6 +6,7 @@ import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import type { NotificationDto } from '@/api/dto'
 import { NotificationChange, NotificationType } from '@/api/dto'
 import {
+  isReinstatement,
   isUnread,
   notificationColor,
   notificationIcon,
@@ -42,8 +43,8 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
   const rendezvous = useRendezvousFormat(notification.subjectTimezone)
 
   const unread = isUnread(notification)
-  const Icon = notificationIcon(notification.type)
-  const color = notificationColor(notification.type)
+  const Icon = notificationIcon(notification)
+  const color = notificationColor(notification)
 
   // The subject's own name carries the "what", so the sentence only has to say the "why" — and,
   // for a ride that changed, what changed (as the app, docs/LEDGER_*.md WEB-167): « une sortie a été
@@ -54,10 +55,15 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
     actor: notification.actorName ?? notification.teamName,
     team: notification.teamName,
   }
-  const variant =
-    notification.type === NotificationType.RIDE_UPDATED
+  // A ride back on comes before any other change (docs/LEDGER_*.md NOTIF-32): the reader has to
+  // know that they ride, and when.
+  const reinstated = isReinstatement(notification)
+  const variant = reinstated
+    ? 'reinstated'
+    : notification.type === NotificationType.RIDE_UPDATED
       ? rideUpdatedVariant(notification.changes)
       : undefined
+  const startsAt = notification.type === NotificationType.RIDE_REMINDER || reinstated
   const title = variant
     ? t(`notifications.rideUpdated.${variant}`)
     : t(`notifications.type.${notification.type satisfies NotificationType}`, params)
@@ -70,18 +76,30 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
       rendezvous.formatDeparture(notification.subjectDateTime)
     : ''
   const clauses =
-    notification.type === NotificationType.RIDE_REMINDER && notification.subjectDateTime
+    startsAt && notification.subjectDateTime
       ? [t('notifications.item.startsAt', { date })]
       : notification.subjectDateTime && notification.changes.includes(NotificationChange.DATE_TIME)
         ? [t('notifications.change.DATE_TIME', { date })]
         : []
   // A route that arrives with a new date or place: the title says those, the line says this
-  if (variant && variant !== 'route' && notification.changes.includes(NotificationChange.ROUTE)) {
+  if (
+    variant &&
+    !reinstated &&
+    variant !== 'route' &&
+    notification.changes.includes(NotificationChange.ROUTE)
+  ) {
     clauses.push(t('notifications.change.ROUTE'))
   }
-  const dated =
-    notification.type === NotificationType.RIDE_REMINDER ||
-    notification.changes.includes(NotificationChange.DATE_TIME)
+  // The same for a route replaced by another (docs/LEDGER_*.md NOTIF-31)
+  if (
+    variant &&
+    !reinstated &&
+    variant !== 'routeChanged' &&
+    notification.changes.includes(NotificationChange.ROUTE_CHANGED)
+  ) {
+    clauses.push(t('notifications.change.ROUTE_CHANGED'))
+  }
+  const dated = startsAt || notification.changes.includes(NotificationChange.DATE_TIME)
   const mention = dated ? rendezvous.mention(notification.subjectDateTime) : null
   if (mention && clauses.length > 0) clauses.push(mention.full)
   const details = clauses.join(' · ')
@@ -162,13 +180,15 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
  */
 function rideUpdatedVariant(
   changes: NotificationDto['changes']
-): 'both' | 'dateTime' | 'startPlace' | 'route' | undefined {
+): 'both' | 'dateTime' | 'startPlace' | 'route' | 'routeChanged' | undefined {
   const date = changes.includes(NotificationChange.DATE_TIME)
   const place = changes.includes(NotificationChange.START_PLACE)
   if (date && place) return 'both'
   if (date) return 'dateTime'
   if (place) return 'startPlace'
-  // A route that arrived alone (WEB-253): the one change that is not about when or where
+  // A route replaced (NOTIF-31) or arrived alone (WEB-253): the changes that are not about when or
+  // where
+  if (changes.includes(NotificationChange.ROUTE_CHANGED)) return 'routeChanged'
   if (changes.includes(NotificationChange.ROUTE)) return 'route'
   return undefined
 }

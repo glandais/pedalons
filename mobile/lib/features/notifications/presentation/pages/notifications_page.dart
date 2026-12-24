@@ -149,7 +149,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     // l'impression que le geste n'a rien fait.
     _markReadInBackground(notifier, notification);
     if (path == null || !mounted) return;
-    if (notification.subjectTypeEnum == NotificationSubjectType.team) {
+    if (notification.subjectTypeEnum == NotificationSubjectType.team &&
+        notification.typeEnum == NotificationType.teamInvitation) {
       // Une invitation ouvre la liste des équipes, qui est la racine d'un
       // onglet : on y *va* plutôt que de l'empiler sur l'accueil, ce qui
       // fondrait les deux branches et laisserait l'onglet « Accueil » allumé.

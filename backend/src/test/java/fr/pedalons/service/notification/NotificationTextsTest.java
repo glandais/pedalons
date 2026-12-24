@@ -311,6 +311,25 @@ class NotificationTextsTest {
     assertEquals("Sortie modifiée : Col", placeOnly.subject());
   }
 
+  /** NOTIF-32: a ride back on never reads as a modified one, whatever else the list says. */
+  @Test
+  void rideUpdated_backOn_neverSaysModified() {
+    for (List<NotificationChange> changes :
+        List.of(
+            List.of(NotificationChange.REINSTATED),
+            List.of(NotificationChange.DATE_TIME, NotificationChange.REINSTATED))) {
+      NotificationTexts.Rendered fr =
+          render(texts, NotificationType.RIDE_UPDATED, "fr", "Europe/Paris", changes);
+      assertEquals("La sortie a de nouveau lieu, dim. 20 sept. · 08:30 : Col", fr.title());
+      assertEquals(fr.title(), fr.subject());
+      assertTrue(fr.body().endsWith("à laquelle vous participez, a de nouveau lieu."), fr.body());
+      NotificationTexts.Rendered en =
+          render(texts, NotificationType.RIDE_UPDATED, "en", "Europe/Paris", changes);
+      assertEquals("The ride is back on, Sun, Sep 20 · 8:30 AM: Col", en.title());
+      assertTrue(en.body().endsWith("which you are registered for, is back on."), en.body());
+    }
+  }
+
   /** WEB-253: a route that arrived has a clause of its own, in both languages. */
   @Test
   void rideUpdated_withARouteArrived_saysSo() {

@@ -43,6 +43,11 @@ final class NotificationLinks {
     return segment == null ? TEAMS_PATH : "/teams/" + teamSlug + "/" + segment + "/" + slug;
   }
 
+  /** The team's agenda: {@code teamAgenda} in routes.yaml. */
+  static String agendaPath(String teamSlug) {
+    return "/teams/" + teamSlug + "/agenda";
+  }
+
   /**
    * What a notification opens, in every channel: the stage its comment is on when there is one, else
    * the subject (docs/LEDGER_*.md MOB-273).

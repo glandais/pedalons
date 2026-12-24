@@ -17,7 +17,7 @@ export interface ClimbDto {
   averageGradient: number
   /** Maximum gradient percentage: the steepest grade of the track within the climb, each read over about 300 m (150 m on either side), or the steepest of its parts when that is higher, as on a climb shorter than those 300 m */
   maxGradient: number
-  /** Climb category (HC, 1, 2, 3, 4) */
+  /** Climb category, from the length in meters times the average gradient in percent: CAT4 from 8000, CAT3 from 16000, CAT2 from 32000, CAT1 from 64000, HC from 80000. Null below 8000: the climb is listed without a category. */
   category?: ClimbCategory
   /** Gradient segments making up the climb */
   parts: ClimbPartDto[]

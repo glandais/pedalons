@@ -134,11 +134,13 @@ public class TeamWebhookMessages {
   }
 
   /**
-   * The team channel hears of a date or a place only: a route arriving for a group is a matter for
-   * its riders (WEB-253).
+   * The team channel hears of a date or a place only: a route arriving for a group, or replacing
+   * its route, is a matter for its riders (WEB-253, NOTIF-31).
    */
   private static java.util.List<NotificationChange> webhookChanges(NotificationEventEntry event) {
-    return event.changeList().stream().filter(c -> c != NotificationChange.ROUTE).toList();
+    return event.changeList().stream()
+        .filter(c -> c != NotificationChange.ROUTE && c != NotificationChange.ROUTE_CHANGED)
+        .toList();
   }
 
   /**

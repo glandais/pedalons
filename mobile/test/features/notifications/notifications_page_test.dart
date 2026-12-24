@@ -5,6 +5,7 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/config/locale_context.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
+import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
 import 'package:pedalons/features/notifications/data/notifications_repository.dart';
@@ -258,6 +259,23 @@ void main() {
     );
   });
 
+  test('une sortie supprimée ou dépubliée mène à l\'agenda (NOTIF-32)', () {
+    expect(
+      _notification(
+        type: NotificationType.rideCancelled,
+        subject: NotificationSubjectType.team,
+      ).path(),
+      '/equipes/gaby/agenda',
+    );
+    expect(
+      _notification(
+        type: NotificationType.teamInvitation,
+        subject: NotificationSubjectType.team,
+      ).path(),
+      '/equipes',
+    );
+  });
+
   test('un signalement nomme l\'équipe et mène à la file de l\'app '
       '(MOB-168)', () {
     final NotificationDto reported = _notification(
@@ -392,6 +410,18 @@ void main() {
         title(<NotificationChange>[NotificationChange.route]),
         'Le parcours de votre groupe est disponible',
       );
+      // Remplacé par un autre (NOTIF-31).
+      expect(
+        title(<NotificationChange>[NotificationChange.routeChanged]),
+        'Le parcours de votre groupe a changé',
+      );
+      expect(
+        title(<NotificationChange>[
+          NotificationChange.routeChanged,
+          NotificationChange.startPlace,
+        ]),
+        'Une sortie change de point de départ',
+      );
       expect(
         title(<NotificationChange>[
           NotificationChange.route,
@@ -399,6 +429,27 @@ void main() {
         ]),
         'Une sortie change de date',
       );
+    });
+
+    test('une sortie qui a de nouveau lieu prime sur tout (NOTIF-32)', () {
+      final NotificationDto back = _notification(
+        type: NotificationType.rideUpdated,
+        changes: <NotificationChange>[
+          NotificationChange.dateTime,
+          NotificationChange.routeChanged,
+          NotificationChange.reinstated,
+        ],
+        subjectDateTime: at,
+        subjectTimezone: 'Asia/Tokyo',
+      );
+      expect(back.title(), 'La sortie a de nouveau lieu');
+      expect(
+        back.subjectDateLine(),
+        startsWith('Départ : dim. 12 oct. 2036 · 08:00 · '),
+      );
+      expect(back.icon(), PdlIcons.reinstated);
+      expect(back.icon(), isNot(PdlIcons.cancelled));
+      expect(back.path(), '/equipes/gaby/sorties/sortie-du-dimanche');
     });
 
     test('une nouvelle date se dit, un autre changement non', () {

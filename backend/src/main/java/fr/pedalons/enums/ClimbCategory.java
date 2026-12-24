@@ -1,37 +1,22 @@
 package fr.pedalons.enums;
 
 /**
- * Cycling climb categorization based on elevation gain and gradient.
- * Categories follow standard cycling classification.
+ * Cycling climb categorization, from the length in meters times the average gradient in percent. A
+ * climb scoring under 8000 has no category.
  */
 public enum ClimbCategory {
-  /**
-   * Hors Catégorie (Beyond Category) - Most difficult climbs
-   * Typically > 1500m elevation gain or > 1000m with > 8% average gradient
-   */
+  /** Hors Catégorie (Beyond Category), the most difficult climbs: score of 80000 or more. */
   HC,
 
-  /**
-   * Category 1 - Very difficult climbs
-   * Typically 800-1500m elevation gain
-   */
+  /** Category 1, very difficult climbs: score from 64000. */
   CAT1,
 
-  /**
-   * Category 2 - Difficult climbs
-   * Typically 500-800m elevation gain
-   */
+  /** Category 2, difficult climbs: score from 32000. */
   CAT2,
 
-  /**
-   * Category 3 - Moderate climbs
-   * Typically 300-500m elevation gain
-   */
+  /** Category 3, moderate climbs: score from 16000. */
   CAT3,
 
-  /**
-   * Category 4 - Easy climbs
-   * Typically < 300m elevation gain
-   */
+  /** Category 4, easy climbs: score from 8000. */
   CAT4
 }

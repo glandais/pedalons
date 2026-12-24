@@ -2,6 +2,7 @@ import {
   IconAlarm,
   IconBike,
   IconCalendarCancel,
+  IconCalendarCheck,
   IconCalendarTime,
   IconFlag,
   IconMessage,
@@ -12,7 +13,7 @@ import {
   IconUserPlus,
   IconUsersPlus,
 } from '@tabler/icons-react'
-import { NotificationSubjectType, NotificationType } from '@/api/dto'
+import { NotificationChange, NotificationSubjectType, NotificationType } from '@/api/dto'
 import type { NotificationDto } from '@/api/dto'
 import { paths } from '@/config/paths'
 
@@ -67,12 +68,24 @@ const TYPE_COLORS: Record<NotificationType, string> = {
   [NotificationType.CONTENT_REPORTED]: 'warning',
 }
 
-export function notificationIcon(type: NotificationType): TablerIcon {
-  return TYPE_ICONS[type]
+/**
+ * A ride that is back on after having been called off (docs/LEDGER_*.md NOTIF-32): a change of
+ * `RIDE_UPDATED` by its type, but good news, which neither looks like a change nor like a
+ * cancellation.
+ */
+export function isReinstatement(notification: NotificationDto): boolean {
+  return (
+    notification.type === NotificationType.RIDE_UPDATED &&
+    notification.changes.includes(NotificationChange.REINSTATED)
+  )
 }
 
-export function notificationColor(type: NotificationType): string {
-  return TYPE_COLORS[type]
+export function notificationIcon(notification: NotificationDto): TablerIcon {
+  return isReinstatement(notification) ? IconCalendarCheck : TYPE_ICONS[notification.type]
+}
+
+export function notificationColor(notification: NotificationDto): string {
+  return isReinstatement(notification) ? 'success' : TYPE_COLORS[notification.type]
 }
 
 /**
@@ -80,7 +93,7 @@ export function notificationColor(type: NotificationType): string {
  * an existing subject needs nothing here.
  */
 export function notificationPath(notification: NotificationDto): string {
-  const { teamSlug, subjectSlug, subjectType, stageSlug } = notification
+  const { teamSlug, subjectSlug, subjectType, stageSlug, type } = notification
   switch (subjectType) {
     case NotificationSubjectType.RIDE:
       return paths.ride(teamSlug, subjectSlug)
@@ -96,8 +109,10 @@ export function notificationPath(notification: NotificationDto): string {
       return paths.route(teamSlug, subjectSlug)
     // An invitation: the team list is where `PendingInvitationsBanner` lets it be accepted — the
     // team's own page would be one the invitee may not be allowed to see yet.
+    // A cancellation on a team is a ride deleted or unpublished, whose page is gone: the team's
+    // agenda (docs/LEDGER_*.md NOTIF-32).
     case NotificationSubjectType.TEAM:
-      return paths.teams()
+      return type === NotificationType.RIDE_CANCELLED ? paths.teamAgenda(teamSlug) : paths.teams()
     // A report: the team's moderation queue, which a platform admin can open too. `subjectSlug`
     // is the team's slug here, same as `teamSlug`.
     case NotificationSubjectType.REPORT:

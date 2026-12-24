@@ -1203,6 +1203,12 @@
       "reinstated": "Sortie rétablie, en brouillon",
       "deleted": "Sortie supprimée",
       "restored": "Sortie restaurée",
+      "registeredWarning": {
+        "zero": "{} personne est inscrite à cette sortie : elle sera prévenue comme pour une annulation.",
+        "one": "{} personne est inscrite à cette sortie : elle sera prévenue comme pour une annulation.",
+        "other": "{} personnes sont inscrites à cette sortie : elles seront prévenues comme pour une annulation."
+      },
+      "cancelInstead": "Vous pouvez plutôt l'annuler : elle restera visible, marquée annulée.",
       "unpublishTitle": "Dépublier la sortie ?",
       "unpublishMessage": "Elle repassera en brouillon et ne sera plus visible des membres.",
       "cancelTitle": "Annuler la sortie ?",
@@ -1708,8 +1714,7 @@
       "cat1": "Cat. 1",
       "cat2": "Cat. 2",
       "cat3": "Cat. 3",
-      "cat4": "Cat. 4",
-      "none": "Montée"
+      "cat4": "Cat. 4"
     },
     "gradeAverage": "moy.",
     "gradeMax": "max.",
@@ -2519,6 +2524,8 @@
       "startPlace": "Une sortie change de point de départ",
       "both": "Une sortie change de date et de point de départ",
       "route": "Le parcours de votre groupe est disponible",
+      "routeChanged": "Le parcours de votre groupe a changé",
+      "reinstated": "La sortie a de nouveau lieu",
       "other": "Une sortie a été modifiée"
     },
     "startsAt": "Départ : {date}",

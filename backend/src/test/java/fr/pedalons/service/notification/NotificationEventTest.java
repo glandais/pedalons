@@ -142,6 +142,42 @@ class NotificationEventTest {
   }
 
   /**
+   * docs/LEDGER_*.md NOTIF-31 and NOTIF-32: the new components are absent from an older release's
+   * payload, and an unknown property — what that release reads in a newer payload — is ignored.
+   */
+  @Test
+  void replacedRoutesAndWithdrawal_readAcrossReleases() throws Exception {
+    RideUpdated event = new RideUpdated(42, DATE, null, Map.of(5L, DATE), Set.of(), Map.of(5L, 9L));
+    assertEquals(
+        event, objectMapper.treeToValue(objectMapper.valueToTree(event), RideUpdated.class));
+    assertNull(new RideUpdated(42, DATE, null, null, Set.of()).previousGroupRoutes());
+
+    assertEquals(
+        new RideCancelled(42), objectMapper.readValue("{\"rideId\":42}", RideCancelled.class));
+    assertEquals(
+        new RideCancelled(42),
+        objectMapper.readValue("{\"rideId\":42,\"newer\":1}", RideCancelled.class));
+    RideCancelled deleted = new RideCancelled(42, RideCancelled.Withdrawal.DELETED);
+    assertEquals(
+        deleted, objectMapper.treeToValue(objectMapper.valueToTree(deleted), RideCancelled.class));
+  }
+
+  /**
+   * A withdrawal has its own key, held only while it waits; a cancellation keeps the key it always
+   * had.
+   */
+  @Test
+  void withdrawalKey_isNotTheCancellations() {
+    RideCancelled cancelled = new RideCancelled(42);
+    RideCancelled unpublished = new RideCancelled(42, RideCancelled.Withdrawal.UNPUBLISHED);
+
+    assertEquals("RIDE_CANCELLED:42", cancelled.dedupKey());
+    assertFalse(cancelled.coalescesWhilePending());
+    assertEquals("RIDE_CANCELLED:42:UNPUBLISHED", unpublished.dedupKey());
+    assertTrue(unpublished.coalescesWhilePending());
+  }
+
+  /**
    * Rolling deploy: a change a newer release wrote reads as nothing here, instead of failing the
    * whole dispatch of the event (WEB-253).
    */

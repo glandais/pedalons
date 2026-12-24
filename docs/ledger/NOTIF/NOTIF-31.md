@@ -1,31 +1,22 @@
 ---
 id: NOTIF-31
 title: "Remplacer le parcours déjà choisi d'un groupe ne prévient personne"
-status: open
+status: done
 size: "S"
 group: "Évaluation du site par un regard de cycliste (23 décembre 2026)"
-kind: code
-priority: P1
-verified: 2026-12-24
+done: 2026-12-24
 ---
 
-## Reste à faire
+## Livré
 
-`NOTIF-31` **Remplacer le parcours déjà choisi d'un groupe ne prévient personne** — une personne inscrite qui a déjà téléchargé le GPX part avec l'ancienne trace. `RideService.updateRide` ne publie `RIDE_UPDATED` que pour la date, le lieu de
-départ, l'heure d'un groupe, ou un parcours qui **arrive** dans un groupe qui n'en avait pas (`routeArrived`, `NotificationChange.ROUTE`, `WEB-253`,
-`API-247`). La page d'aide « Modifier ou annuler une sortie » le dit : un parcours déjà choisi, « Personne ».
+`NOTIF-31` **Remplacer le parcours déjà choisi d'un groupe ne prévient personne** — une personne inscrite qui avait déjà le GPX partait avec l'ancienne trace. `RideUpdated.previousGroupRoutes` porte le parcours de
+chaque groupe avant le changement ; un parcours remplacé par un autre donne `NotificationChange.ROUTE_CHANGED`, « Le parcours de votre groupe a changé », aux seules personnes du groupe. API `22.9.0`.
 
-Signalé le 2026-12-23, relu dans le code le même jour.
+Décisions à ne pas défaire :
 
-**Décidé par le propriétaire le 2026-12-24** : prévenir les personnes du groupe dont le parcours est remplacé par un autre. Une retouche de la trace du même parcours ne prévient
-personne : écarté, trop bruyant.
+- une retouche de la trace du même parcours ne prévient personne (propriétaire, 2026-12-24), un parcours retiré non plus ;
+- la comparaison se fait à l'envoi, après les 5 minutes de fusion : un aller-retour ne prévient personne ;
+- jamais relayé à la messagerie de l'équipe, comme `ROUTE` ; le même interrupteur coupe les deux (`pedalons.notifications.route-change.enabled`) ;
+- pas de détour en deux versions : la version en service lit déjà une valeur inconnue (`API-247`). Une app déjà installée affiche « Une sortie a été modifiée ».
 
-À faire :
-
-- `RideUpdated` porte le parcours de chaque groupe avant le changement, comme il porte les heures (`previousGroupStarts`) ; comparé après les 5 minutes de fusion, un
-  aller-retour ne prévient personne ;
-- un texte à part : celui de `ROUTE` dit « disponible », il en faut un pour « a changé » ; une nouvelle valeur d'énumération doit être lue par la version en service avant
-  d'être écrite (le détour d'`API-247`) ;
-- la page d'aide « Modifier ou annuler une sortie », dans les deux langues.
-
-Vitesse, texte et lieu d'arrivée, signalés avec, restent hors de cette entrée.
+Tests : `NotificationPhase5Test` (section « route replaced »), `NotificationEventTest`, `NotificationTextsTest`, `NotificationItem.test.tsx`, `notifications_page_test.dart`. Aide `edit-ride` à jour.

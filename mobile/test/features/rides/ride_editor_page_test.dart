@@ -323,6 +323,64 @@ void main() {
     expect(request.expectedVersion, ride.version);
   });
 
+  // docs/LEDGER_*.md NOTIF-32 — repasser en brouillon, c'est dépublier.
+  group('repasser en brouillon une sortie qui a des inscriptions', () {
+    // Le bouton d'enregistrement tourne tant que la feuille est ouverte :
+    // `pumpAndSettle` n'en verrait jamais la fin.
+    Future<void> settle(WidgetTester tester) async {
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<_StubRides> saveAsDraft(WidgetTester tester) async {
+      final RideDto ride = fixtureRide();
+      final _StubRides rides = _StubRides(ride);
+      await open(tester, rides: rides, rideSlug: ride.slug);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(keys.rideEditor.status),
+          matching: find.text('Brouillon'),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(keys.rideEditor.saveButton));
+      await settle(tester);
+      expect(
+        find.textContaining('3 personnes sont inscrites à cette sortie'),
+        findsOneWidget,
+      );
+      expect(rides.updated, isEmpty);
+      return rides;
+    }
+
+    testWidgets('« Garder la sortie » n\'envoie rien', (
+      WidgetTester tester,
+    ) async {
+      final _StubRides rides = await saveAsDraft(tester);
+      await tester.tap(find.text('Garder la sortie'));
+      await settle(tester);
+      expect(rides.updated, isEmpty);
+      expect(find.byKey(keys.rideEditor.saveButton), findsOneWidget);
+    });
+
+    testWidgets('« Annuler la sortie » l\'annule à la place', (
+      WidgetTester tester,
+    ) async {
+      final _StubRides rides = await saveAsDraft(tester);
+      await tester.tap(find.byKey(keys.profile.confirmAlternativeButton));
+      await settle(tester);
+      expect(rides.updated.single.status, 'CANCELLED');
+    });
+
+    testWidgets('confirmer la dépublie', (WidgetTester tester) async {
+      final _StubRides rides = await saveAsDraft(tester);
+      await tester.tap(find.byKey(keys.profile.confirmDestructiveButton));
+      await settle(tester);
+      expect(rides.updated.single.status, 'DRAFT');
+    });
+  });
+
   testWidgets('la version envoyée est celle lue à l\'ouverture, même si la fiche est '
       'rechargée entre-temps (WEB-262)', (WidgetTester tester) async {
     final RideDto ride = fixtureRide();

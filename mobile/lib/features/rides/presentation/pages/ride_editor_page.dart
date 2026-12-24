@@ -33,6 +33,8 @@ import '../../../visibility/presentation/visibility_refusal.dart';
 import '../../data/ride_editor_repository.dart';
 import '../../data/ride_repository.dart';
 import '../../domain/ride_form.dart';
+import '../../domain/ride_removal.dart';
+import '../widgets/ride_removal_confirm.dart';
 import '../../providers/ride_changes.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_editor_providers.dart';
@@ -821,7 +823,34 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
       _saving = true;
       _error = null;
     });
-    await _send(_form.toRequest());
+    RideRequest request = _form.toRequest();
+    // Repasser en brouillon par le statut, c'est dépublier : la même
+    // confirmation que la fiche (docs/LEDGER_*.md NOTIF-32). `_saving` reste
+    // vrai le temps de la feuille, comme pour le conflit (MOB-294).
+    final RideDto? ride = _ride;
+    final int registered = ride == null ? 0 : rideRegisteredToWarn(ride);
+    if (registered > 0 && request.status == Status.draft.json) {
+      final ConfirmChoice choice = await confirmRideRemoval(
+        context,
+        title: 'rides.manage.unpublishTitle'.tr(),
+        message: 'rides.manage.unpublishMessage'.tr(),
+        confirmLabel: 'rides.manage.unpublish'.tr(),
+        registered: registered,
+        canCancel: ride!.permissions.canEdit,
+      );
+      if (!mounted) return;
+      if (choice == ConfirmChoice.keep) {
+        setState(() => _saving = false);
+        return;
+      }
+      if (choice == ConfirmChoice.alternative) {
+        request = request.copyWith(
+          status: Status.cancelled.json!,
+          publishAt: null,
+        );
+      }
+    }
+    await _send(request);
   }
 
   /// Envoie [request] ; sur un refus `INCOMPATIBLE_VISIBILITY` (une sortie

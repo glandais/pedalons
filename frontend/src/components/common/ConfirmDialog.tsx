@@ -10,6 +10,8 @@ interface ConfirmDialogProps {
   message: React.ReactNode
   confirmText?: string
   cancelText?: string
+  /** A third button, between the two: another way out, run without a further confirmation. */
+  alternative?: { text: string; onClick: () => void }
   variant?: 'danger' | 'warning' | 'info'
   isLoading?: boolean
   /** Keeps the confirmation from being given — while it is still being worked out, or refused. */
@@ -34,6 +36,7 @@ export function ConfirmDialog({
   message,
   confirmText,
   cancelText,
+  alternative,
   variant = 'warning',
   isLoading = false,
   confirmDisabled = false,
@@ -65,6 +68,17 @@ export function ConfirmDialog({
           >
             {cancelText || t('actions.cancelAction')}
           </Button>
+          {alternative && (
+            <Button
+              variant="light"
+              color="warning"
+              onClick={alternative.onClick}
+              disabled={isLoading}
+              data-testid={testId && `${testId}-alternative`}
+            >
+              {alternative.text}
+            </Button>
+          )}
           <Button
             color={variantColors[variant]}
             onClick={onConfirm}

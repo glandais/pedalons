@@ -28,7 +28,7 @@ Each stage has its own comment thread, under its view; the trip's is under **All
 
 ## The trip's climbs
 
-On the website, under **All**, when a stage has at least one climb, **Climbs on this trip** sums the trip up: the number of climbs, how many are named passes, and how much they climb. That is the sum of the climbs' own elevation gain, not the stages' elevation gain, which also counts the small bumps. A profile lays the stages end to end, each under a stroke of its colour; every climb is marked under the axis in its category's colour. This profile is a summary: it does not follow the map, and the gradient is read in a climb's detail. Below, one card per stage gives its distance, its elevation gain and its climbs in route order.
+On the website, under **All**, when a stage has at least one climb, **Climbs on this trip** sums the trip up: the number of climbs, how many are named passes, and how much they climb. That is the sum of the climbs' own elevation gain, not the stages' elevation gain, which also counts the small bumps. A profile lays the stages end to end, each under a stroke of its colour; every climb is marked under the axis in its category's colour (grey without one). This profile is a summary: it does not follow the map, and the gradient is read in a climb's detail. Below, one card per stage gives its distance, its elevation gain and its climbs in route order.
 
 Tap a climb, in its stage's card or its mark on the profile, to open the stage on that climb's detail. ← **Climbs** stays on the stage, and the browser's Back button returns to **All**. A trip of a single stage has no such section: its climbs are on its page.
 

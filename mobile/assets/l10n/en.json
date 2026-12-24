@@ -1203,6 +1203,12 @@
       "reinstated": "Ride reinstated as a draft",
       "deleted": "Ride deleted",
       "restored": "Ride restored",
+      "registeredWarning": {
+        "zero": "{} people are registered for this ride: they will be told as for a cancellation.",
+        "one": "{} person is registered for this ride: they will be told as for a cancellation.",
+        "other": "{} people are registered for this ride: they will be told as for a cancellation."
+      },
+      "cancelInstead": "You can cancel it instead: it will stay visible, marked as cancelled.",
       "unpublishTitle": "Unpublish the ride?",
       "unpublishMessage": "It will go back to draft and members will no longer see it.",
       "cancelTitle": "Cancel the ride?",
@@ -1708,8 +1714,7 @@
       "cat1": "Cat. 1",
       "cat2": "Cat. 2",
       "cat3": "Cat. 3",
-      "cat4": "Cat. 4",
-      "none": "Climb"
+      "cat4": "Cat. 4"
     },
     "gradeAverage": "avg.",
     "gradeMax": "max.",
@@ -2519,6 +2524,8 @@
       "startPlace": "A ride has a new meeting point",
       "both": "A ride has a new date and meeting point",
       "route": "The route for your group is available",
+      "routeChanged": "The route for your group has changed",
+      "reinstated": "The ride is back on",
       "other": "A ride was changed"
     },
     "startsAt": "Starts: {date}",

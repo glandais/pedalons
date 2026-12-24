@@ -13,6 +13,9 @@ class ProfilePageKeys {
   final confirmDestructiveButton = const _ProfilePageKey(
     'confirmDestructiveButton',
   );
+  final confirmAlternativeButton = const _ProfilePageKey(
+    'confirmAlternativeButton',
+  );
 
   /// Le texte de la feuille de confirmation destructive — la conséquence,
   /// équipes supprimées avec le compte comprises.

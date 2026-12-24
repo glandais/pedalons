@@ -17,13 +17,15 @@ Retirer un groupe où des personnes sont inscrites supprime leurs inscriptions :
 
 ![Le menu de gestion d'une sortie publiée](edit-ride-menu)
 
-Pour la rouvrir, touchez **Rétablir** : elle repasse en brouillon, à publier de nouveau. L'équipe n'est pas prévenue une seconde fois : dites-le vous-même aux personnes inscrites.
+Pour la rouvrir, touchez **Rétablir** : elle repasse en brouillon, à publier de nouveau. L'équipe n'est pas prévenue une seconde fois. S'il s'agit d'une sortie à venir, les personnes encore inscrites qui ont été prévenues de l'annulation apprennent à la publication qu'elle a de nouveau lieu.
 
 ## Dépublier ou supprimer
 
-- **Dépublier** remet une sortie publiée en brouillon : les membres ne la voient plus. Personne n'est prévenu.
-- **Supprimer** (dans l'application, **Supprimer la sortie**) la retire des listes, après confirmation. Aucune notification n'est envoyée : si des personnes sont inscrites, annulez plutôt la sortie.
+- **Dépublier** remet une sortie publiée en brouillon : les membres ne la voient plus. S'il s'agit d'une sortie à venir où des personnes sont inscrites, elles sont prévenues comme d'une annulation, après 5 minutes ; rien ne part si la sortie est publiée de nouveau entre-temps.
+- **Supprimer** (dans l'application, **Supprimer la sortie**) la retire des listes, après confirmation. Si la sortie est publiée et à venir, les personnes inscrites sont aussitôt prévenues comme d'une annulation.
+- Quand des personnes sont inscrites, la confirmation de suppression ou de dépublication dit combien et propose d'annuler la sortie à la place : une sortie annulée reste visible.
 - Une sortie supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** (**Restaurer la sortie** dans l'application) ou la **Supprimer définitivement**. Ce dernier geste efface ses groupes, les inscriptions, les commentaires et les fichiers, sans retour possible.
+- Une sortie dépubliée puis publiée de nouveau, ou supprimée alors qu'elle était publiée puis restaurée, a de nouveau lieu : si elle est à venir, les personnes encore inscrites qui ont été prévenues en sont informées aussitôt, et elles seules.
 
 ## Qui est prévenu
 
@@ -32,15 +34,18 @@ Seules les personnes inscrites à la sortie, et encore membres de l'équipe, son
 | Ce que vous faites                                                                                                                                                                                 | Qui est prévenu                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Annuler une sortie publiée                                                                                                                                                                         | Toutes les personnes inscrites                                          |
+| Supprimer ou dépublier une sortie publiée à venir                                                                                                                                                  | Toutes les personnes inscrites                                          |
+| Publier de nouveau ou restaurer une sortie à venir annulée, dépubliée ou supprimée                                                                                                                 | Les personnes encore inscrites qui avaient été prévenues                |
 | Changer le lieu de départ                                                                                                                                                                          | Toutes les personnes inscrites                                          |
 | Changer l'heure de la sortie                                                                                                                                                                       | Les personnes inscrites à un groupe qui part à une autre heure qu'avant |
 | Changer l'heure d'un seul groupe                                                                                                                                                                   | Les personnes inscrites à ce groupe                                     |
 | Donner un parcours à un groupe qui n'en avait pas                                                                                                                                                  | Les personnes inscrites à ce groupe                                     |
+| Remplacer le parcours d'un groupe par un autre                                                                                                                                                     | Les personnes inscrites à ce groupe                                     |
 | Retirer un groupe                                                                                                                                                                                  | Les personnes qui y étaient inscrites                                   |
 | Publier une sortie à venir pour la première fois (ou la laisser paraître à l'heure programmée)                                                                                                     | Toute l'équipe, pas seulement les personnes inscrites                   |
-| Dépublier, supprimer, changer le nom, le texte, les tags, le lieu d'arrivée, un parcours déjà choisi, la vitesse, les places ou la personne capitaine, modifier un brouillon ou une sortie annulée | Personne                                                                |
+| Changer le nom, le texte, les tags, le lieu d'arrivée, la vitesse, les places ou la personne capitaine, retirer un parcours, modifier un brouillon ou une sortie annulée                           | Personne                                                                |
 
-Un changement d'heure, de lieu ou de parcours n'est envoyé qu'après 5 minutes : plusieurs modifications de suite font une seule notification, et un changement annulé entre-temps n'en fait aucune, sauf pour une personne qui s'est inscrite entre les deux. La personne qui a fait le dernier changement ne reçoit rien. Une fois la sortie partie, plus personne n'est prévenu, même d'un changement enregistré juste avant le départ. Si l'équipe annonce dans une messagerie ([Annoncer dans une messagerie](/aide/annoncer-dans-une-messagerie)), la publication, l'annulation et un changement de l'heure ou du lieu de départ de la sortie y sont aussi relayés ; l'heure d'un seul groupe ou l'arrivée d'un parcours ne le sont pas.
+Un changement d'heure, de lieu ou de parcours n'est envoyé qu'après 5 minutes : plusieurs modifications de suite font une seule notification, et un changement annulé entre-temps (un parcours remplacé puis remis, par exemple) n'en fait aucune, sauf pour une personne qui s'est inscrite entre les deux. La personne qui a fait le dernier changement ne reçoit rien. Une fois la sortie partie, plus personne n'est prévenu, même d'un changement enregistré juste avant le départ. Si l'équipe annonce dans une messagerie ([Annoncer dans une messagerie](/aide/annoncer-dans-une-messagerie)), la publication, l'annulation et un changement de l'heure ou du lieu de départ de la sortie y sont aussi relayés ; l'heure d'un seul groupe, l'arrivée ou le remplacement d'un parcours, une suppression, une dépublication ou le retour d'une sortie ne le sont pas. La notification d'une sortie supprimée ou dépubliée ouvre l'agenda de l'équipe, la sortie n'étant plus visible.
 
 ## Si la modification est refusée
 

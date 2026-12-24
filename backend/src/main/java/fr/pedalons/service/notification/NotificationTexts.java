@@ -132,6 +132,21 @@ public class NotificationTexts {
   }
 
   public Rendered render(NotificationMessage message) {
+    Rendered rendered = renderCommon(message);
+    if (!message.isWithdrawnRide()) {
+      return rendered;
+    }
+    // Worded as a cancellation, but the button leads to the agenda, not to the ride (NOTIF-32).
+    String cta =
+        fill(
+            bundle(language(message.recipientLanguage())),
+            "RIDE_CANCELLED.cta.WITHDRAWN",
+            Map.of());
+    return new Rendered(
+        rendered.subject(), rendered.title(), rendered.body(), cta, rendered.heading());
+  }
+
+  private Rendered renderCommon(NotificationMessage message) {
     return render(
         message.type(),
         message.recipientLanguage(),
@@ -271,7 +286,11 @@ public class NotificationTexts {
             changes.stream().map(c -> fill(texts, "change." + c.name(), values)).toList()));
     String prefix = type.name() + ".";
     // A new time is news enough to lead the title: RIDE_UPDATED.title.DATE_TIME over .title.
-    String variant = changes.contains(NotificationChange.DATE_TIME) ? ".DATE_TIME" : "";
+    // A ride back on comes first: it must never read as a modified one (NOTIF-32).
+    String variant =
+        changes.contains(NotificationChange.REINSTATED)
+            ? ".REINSTATED"
+            : changes.contains(NotificationChange.DATE_TIME) ? ".DATE_TIME" : "";
     boolean noEnd = endDate == null;
     String abroadTag = abroad ? ".ABROAD" : "";
     String title =

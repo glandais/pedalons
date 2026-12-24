@@ -202,7 +202,8 @@ PdlMapMarker _climbMarker(
 ) {
   final PdlColors c = context.pdl;
   final ClimbCategory category = ClimbCategory.fromJson(r.climb.category ?? '');
-  final bool ranked = r.climb.category != null;
+  final String? categoryLabel = climbCategoryLabel(r.climb.category);
+  final bool ranked = categoryLabel != null;
   final String name = climbDisplayName(r.climb, number: r.number);
   return PdlMapMarker(
     id: '${RouteClimbOverlay.markerPrefix}${r.number}',
@@ -220,7 +221,7 @@ PdlMapMarker _climbMarker(
     // cible tactile, elle, est élargie à 44 dp par `PdlMapMarkerTarget`.
     child: FittedBox(
       child: PdlBadge(
-        label: ranked ? climbCategoryLabel(r.climb.category) : '${r.number}',
+        label: categoryLabel ?? '${r.number}',
         tone: category.tone(c),
         filled: true,
         size: PdlBadgeSize.lg,

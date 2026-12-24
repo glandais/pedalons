@@ -122,7 +122,9 @@ export const CreatePreviewResponse = zod
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
-                      .describe('Climb category (HC, 1, 2, 3, 4)'),
+                      .describe(
+                        'Climb category, from the length in meters times the average gradient in percent: CAT4 from 8000, CAT3 from 16000, CAT2 from 32000, CAT1 from 64000, HC from 80000. Null below 8000: the climb is listed without a category.'
+                      ),
                     parts: zod
                       .array(
                         zod
@@ -638,7 +640,9 @@ export const CreatePreviewFromPointsResponse = zod
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
-                      .describe('Climb category (HC, 1, 2, 3, 4)'),
+                      .describe(
+                        'Climb category, from the length in meters times the average gradient in percent: CAT4 from 8000, CAT3 from 16000, CAT2 from 32000, CAT1 from 64000, HC from 80000. Null below 8000: the climb is listed without a category.'
+                      ),
                     parts: zod
                       .array(
                         zod
@@ -870,7 +874,9 @@ export const MergePreviewsResponse = zod
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
-                      .describe('Climb category (HC, 1, 2, 3, 4)'),
+                      .describe(
+                        'Climb category, from the length in meters times the average gradient in percent: CAT4 from 8000, CAT3 from 16000, CAT2 from 32000, CAT1 from 64000, HC from 80000. Null below 8000: the climb is listed without a category.'
+                      ),
                     parts: zod
                       .array(
                         zod
@@ -1400,7 +1406,9 @@ export const UpdatePreviewResponse = zod
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
-                      .describe('Climb category (HC, 1, 2, 3, 4)'),
+                      .describe(
+                        'Climb category, from the length in meters times the average gradient in percent: CAT4 from 8000, CAT3 from 16000, CAT2 from 32000, CAT1 from 64000, HC from 80000. Null below 8000: the climb is listed without a category.'
+                      ),
                     parts: zod
                       .array(
                         zod
@@ -1630,7 +1638,9 @@ export const GetPreviewResponse = zod
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
-                      .describe('Climb category (HC, 1, 2, 3, 4)'),
+                      .describe(
+                        'Climb category, from the length in meters times the average gradient in percent: CAT4 from 8000, CAT3 from 16000, CAT2 from 32000, CAT1 from 64000, HC from 80000. Null below 8000: the climb is listed without a category.'
+                      ),
                     parts: zod
                       .array(
                         zod
@@ -1886,7 +1896,9 @@ export const CopyGpxPreviewResponse = zod
                     category: zod
                       .enum(['HC', 'CAT1', 'CAT2', 'CAT3', 'CAT4'])
                       .optional()
-                      .describe('Climb category (HC, 1, 2, 3, 4)'),
+                      .describe(
+                        'Climb category, from the length in meters times the average gradient in percent: CAT4 from 8000, CAT3 from 16000, CAT2 from 32000, CAT1 from 64000, HC from 80000. Null below 8000: the climb is listed without a category.'
+                      ),
                     parts: zod
                       .array(
                         zod

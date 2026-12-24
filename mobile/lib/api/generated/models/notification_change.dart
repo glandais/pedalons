@@ -12,6 +12,10 @@ enum NotificationChange {
   startPlace('START_PLACE'),
   @JsonValue('ROUTE')
   route('ROUTE'),
+  @JsonValue('ROUTE_CHANGED')
+  routeChanged('ROUTE_CHANGED'),
+  @JsonValue('REINSTATED')
+  reinstated('REINSTATED'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

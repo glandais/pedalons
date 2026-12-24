@@ -855,6 +855,104 @@ class NotificationPhase5Test extends AbstractResourceTest {
     assertTrue(notifications.notificationTypesFor(user3).isEmpty());
   }
 
+  // ------------------------------------------------------------------ route replaced (NOTIF-31)
+
+  /** Saves the ride with {@code routeA} on group A, and dispatches what that queued. */
+  private void giveGroupA(TwoGroups groups, Instant rideStart, Route routeA) {
+    updateRide(
+        groups.ride().getSlug(),
+        routeToGroupA(groups, rideStart, routeA, rideStart.plus(2, ChronoUnit.HOURS)));
+  }
+
+  /**
+   * docs/LEDGER_*.md NOTIF-31: the riders of the group whose route is replaced by another are told,
+   * in their own words, and they alone; the team's channel is not.
+   */
+  @Test
+  void routeReplaced_tellsTheRidersOfThatGroupOnly_andIsNotRelayed() throws Exception {
+    when(webhookHttp.post(any(), anyString())).thenReturn(200);
+    saveWebhook(USER1, "https://example.org/hook", 200);
+    Instant rideStart = atEight();
+    TwoGroups groups = twoGroups(rideStart, rideStart.plus(2, ChronoUnit.HOURS));
+    dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
+
+    giveGroupA(groups, rideStart, dataService.createRoute(team1, user1, "Autre boucle"));
+    dispatchNow();
+    deliveryService.sendDue(NotificationChannel.EMAIL);
+
+    assertEquals(UPDATED_ONCE, notifications.notificationTypesFor(user3));
+    assertEquals(
+        List.of(List.of(NotificationChange.ROUTE_CHANGED)), notifications.changesFor(user3));
+    assertTrue(notifications.notificationTypesFor(user2).isEmpty(), "group B");
+    assertTrue(notifications.webhookDeliveryStatuses().isEmpty(), "a matter for its riders");
+    String text = mailbox.getMailsSentTo(EMAIL3).getFirst().getText();
+    assertTrue(text.contains("le parcours de votre groupe a chang"), text);
+    assertTrue(text.contains("GPX"), text);
+  }
+
+  /** docs/LEDGER_*.md NOTIF-31: replaced then put back within the window, nobody is told. */
+  @Test
+  void routeReplacedAndPutBack_beforeTheDispatch_notifiesNobody() {
+    Instant rideStart = atEight();
+    TwoGroups groups = twoGroups(rideStart, rideStart.plus(2, ChronoUnit.HOURS));
+    Route first = dataService.createRoute(team1, user1, "Boucle");
+    dataService.setRideGroupRoute(groups.a(), first);
+
+    giveGroupA(groups, rideStart, dataService.createRoute(team1, user1, "Autre boucle"));
+    giveGroupA(groups, rideStart, first);
+    dispatchNow();
+
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty());
+  }
+
+  @Test
+  void routeRemoved_notifiesNobody() {
+    Instant rideStart = atEight();
+    Instant groupB = rideStart.plus(2, ChronoUnit.HOURS);
+    TwoGroups groups = twoGroups(rideStart, groupB);
+    dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
+
+    updateRide(
+        groups.ride().getSlug(),
+        twoGroupsRequest(groups, Status.PUBLISHED, rideStart, timeOf(groupB)));
+    dispatchNow();
+
+    assertTrue(notifications.events().isEmpty());
+  }
+
+  /**
+   * An event queued by an older release carries no replaced routes; with the switch off, one that
+   * does is dispatched without them.
+   */
+  @Test
+  void routeReplaced_notCarriedByTheEvent_orSwitchOff_notifiesNobody() {
+    Instant rideStart = atEight();
+    TwoGroups groups = twoGroups(rideStart, rideStart.plus(2, ChronoUnit.HOURS));
+    dataService.setRideGroupRoute(groups.a(), dataService.createRoute(team1, user1, "Boucle"));
+    Long previousRoute = dataService.createRoute(team1, user1, "Ancienne").getId();
+
+    queueRideUpdated(new RideUpdated(groups.ride().getId(), rideStart, null, null, Set.of()));
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty());
+
+    NotificationRecipientResolver resolver =
+        (NotificationRecipientResolver)
+            ((io.quarkus.arc.ClientProxy) recipientResolver).arc_contextualInstance();
+    resolver.routeChangeNotifications = false;
+    try {
+      queueRideUpdated(
+          new RideUpdated(
+              groups.ride().getId(),
+              rideStart,
+              null,
+              null,
+              Set.of(),
+              Map.of(groups.a().getId(), previousRoute)));
+    } finally {
+      resolver.routeChangeNotifications = true;
+    }
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty());
+  }
+
   // ------------------------------------------------------------------ folded edits, several actors
 
   /** {@code registered} moved by {@code user}, {@code shift} after its original start. */

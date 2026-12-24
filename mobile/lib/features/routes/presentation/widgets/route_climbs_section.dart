@@ -102,13 +102,13 @@ class RouteClimbsSection extends ConsumerWidget {
   }
 }
 
-/// « HC », « Cat. 1 »… `category` nulle signifie « non catégorisée » : la
-/// montée existe, le serveur ne lui a pas donné de rang.
-String climbCategoryLabel(String? category) => switch (category) {
+/// « HC », « Cat. 1 »… ou nul pour une montée sans catégorie : elle reste
+/// listée, sans badge (ledger `API-338`).
+String? climbCategoryLabel(String? category) => switch (category) {
   'HC' => 'routes.climbCategory.hc'.tr(),
   'CAT1' => 'routes.climbCategory.cat1'.tr(),
   'CAT2' => 'routes.climbCategory.cat2'.tr(),
   'CAT3' => 'routes.climbCategory.cat3'.tr(),
   'CAT4' => 'routes.climbCategory.cat4'.tr(),
-  _ => 'routes.climbCategory.none'.tr(),
+  _ => null,
 };

@@ -156,13 +156,16 @@ class _ClimbDetailState extends ConsumerState<ClimbDetail> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              PdlBadge(
-                label: climbCategoryLabel(climb.category),
-                tone: ClimbCategory.fromJson(climb.category ?? '').tone(c),
-                filled: true,
-                size: PdlBadgeSize.lg,
-              ),
-              const SizedBox(width: PdlSpacing.chipGap),
+              if (climbCategoryLabel(climb.category)
+                  case final String label) ...<Widget>[
+                PdlBadge(
+                  label: label,
+                  tone: ClimbCategory.fromJson(climb.category ?? '').tone(c),
+                  filled: true,
+                  size: PdlBadgeSize.lg,
+                ),
+                const SizedBox(width: PdlSpacing.chipGap),
+              ],
               Expanded(
                 child: Text(
                   name,

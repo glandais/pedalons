@@ -23,7 +23,7 @@ mixin _$NotificationDto {
  bool get expired;/// When it was created
  String get createdAt;/// Slug of the team it happened in
  String get teamSlug;/// Name of the team it happened in
- String get teamName;/// Kind of page the notification opens
+ String get teamName;/// Kind of page the notification opens. TEAM on a RIDE_CANCELLED is a ride deleted or unpublished, whose page is gone: subjectName is still the ride's name, subjectSlug the team's; open the team's agenda
  String get subjectType;/// Slug of the ride, trip, post or route — of the team, for TEAM
  String get subjectSlug;/// Name of the ride, trip, post or route — of the team, for TEAM
  String get subjectName;/// What changed, for RIDE_UPDATED; empty otherwise
@@ -263,7 +263,7 @@ class _NotificationDto implements NotificationDto {
 @override final  String teamSlug;
 /// Name of the team it happened in
 @override final  String teamName;
-/// Kind of page the notification opens
+/// Kind of page the notification opens. TEAM on a RIDE_CANCELLED is a ride deleted or unpublished, whose page is gone: subjectName is still the ride's name, subjectSlug the team's; open the team's agenda
 @override final  String subjectType;
 /// Slug of the ride, trip, post or route — of the team, for TEAM
 @override final  String subjectSlug;

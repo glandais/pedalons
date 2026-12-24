@@ -33,7 +33,13 @@ public record ClimbDto(
                     + " parts when that is higher, as on a climb shorter than those 300 m",
             required = true)
         BigDecimal maxGradient,
-    @Nullable @Schema(description = "Climb category (HC, 1, 2, 3, 4)") ClimbCategory category,
+    @Nullable
+        @Schema(
+            description =
+                "Climb category, from the length in meters times the average gradient in percent:"
+                    + " CAT4 from 8000, CAT3 from 16000, CAT2 from 32000, CAT1 from 64000, HC from"
+                    + " 80000. Null below 8000: the climb is listed without a category.")
+        ClimbCategory category,
     @Schema(description = "Gradient segments making up the climb", required = true)
         List<ClimbPartDto> parts,
     @Nullable
@@ -103,30 +109,24 @@ public record ClimbDto(
   }
 
   /**
-   * Categorize climb based on elevation gain and average gradient.
-   * <p>
-   * Categories:
-   * - HC (Hors Catégorie): > 1500m elevation or (> 1000m and > 8% grade)
-   * - CAT1: 800-1500m elevation
-   * - CAT2: 500-800m elevation
-   * - CAT3: 300-500m elevation
-   * - CAT4: < 300m elevation
+   * The category of a climb, read from its length in meters times its average gradient in percent
+   * (docs/LEDGER_*.md API-338). Bounds are inclusive; below 8000 the climb has no category.
    */
-  private static ClimbCategory categorizeClimb(ClimbData climb) {
-    int elevationGain = (int) Math.round(climb.positiveElevation());
-    double avgGrade = climb.grade();
+  private static @Nullable ClimbCategory categorizeClimb(ClimbData climb) {
+    double score = climb.dist() * climb.grade();
 
-    if (elevationGain > 1500 || (elevationGain > 1000 && avgGrade > 8.0)) {
+    if (score >= 80_000) {
       return ClimbCategory.HC;
-    } else if (elevationGain > 800) {
+    } else if (score >= 64_000) {
       return ClimbCategory.CAT1;
-    } else if (elevationGain > 500) {
+    } else if (score >= 32_000) {
       return ClimbCategory.CAT2;
-    } else if (elevationGain > 300) {
+    } else if (score >= 16_000) {
       return ClimbCategory.CAT3;
-    } else {
+    } else if (score >= 8_000) {
       return ClimbCategory.CAT4;
     }
+    return null;
   }
 
   private static double steepestPart(ClimbData climb) {

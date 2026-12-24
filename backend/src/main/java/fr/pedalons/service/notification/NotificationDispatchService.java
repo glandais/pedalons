@@ -465,7 +465,7 @@ public class NotificationDispatchService {
    * "Notify once" is about notifications sent. An event that notified nobody gives its key back, so
    * the same change made again later — a ride published for real after a false start — is queued.
    */
-  private static void releaseDedupKey(NotificationEventEntry entry) {
+  static void releaseDedupKey(NotificationEventEntry entry) {
     String suffix = "#" + TsidUtils.toString(entry.getId());
     if (!entry.getDedupKey().endsWith(suffix)) {
       entry.setDedupKey(entry.getDedupKey() + suffix);

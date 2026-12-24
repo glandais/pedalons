@@ -181,6 +181,7 @@ abstract final class PdlIcons {
   static const IconData emptySearch = Icons.search_off;
   static const IconData draft = Icons.edit_note;
   static const IconData cancelled = Icons.block;
+  static const IconData reinstated = Icons.event_available_outlined;
   static const IconData done = Icons.done_all;
   static const IconData visibilityPublic = Icons.public;
   static const IconData visibilityUnlisted = Icons.link;
