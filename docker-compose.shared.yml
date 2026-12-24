@@ -99,8 +99,12 @@ services:
   # docs/OPERATIONS.md "Building a graph"). Without that file the option answers with the warning
   # `named_features_unavailable` and `capabilities.named_features.enabled` is false; everything else
   # is unchanged. No graph to rebuild: the .ordn is added beside the files being served.
+  # 1.21.0 (api 1.20): `segments[].road_class` on POST /v1/route-details, the OSM highway class of
+  # each road, announced by `capabilities.enums.road_class`. Segments also split on a change of
+  # class; surface, structures and summary are unchanged. A backend that does not know the field
+  # ignores it. No graph to rebuild, no redeposit.
   osm-route-details:
-    image: ghcr.io/glandais/osm-route-details:1.20.0
+    image: ghcr.io/glandais/osm-route-details:1.21.0
     networks:
       - shared
     environment:
