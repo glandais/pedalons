@@ -43,11 +43,12 @@ public final class RouteDetailsSurfaces {
       @Nullable String structure,
       @Nullable Boolean matched,
       @Nullable String surfaceClass,
-      @Nullable String detail) {
+      @Nullable String detail,
+      @Nullable String roadClass) {
 
-    static final Way UNKNOWN = new Way(null, null, null, null, null);
+    static final Way UNKNOWN = new Way(null, null, null, null, null, null);
     static final Way OFF_NETWORK =
-        new Way(TrackSurfaceDocument.OFF_NETWORK, null, null, null, null);
+        new Way(TrackSurfaceDocument.OFF_NETWORK, null, null, null, null, null);
   }
 
   private RouteDetailsSurfaces() {}
@@ -129,7 +130,16 @@ public final class RouteDetailsSurfaces {
     List<Range<Way>> wayCover =
         SurfaceRanges.normalize(
             SurfaceRanges.overlay(ways, offNetwork, Way.OFF_NETWORK), length, Way.UNKNOWN);
-    return document(length, surfaceCover, wayCover, answer.dataVersions(), now);
+    // An engine before api 1.20 gives no class, and neither does a track without a road: both are
+    // left to the backfill, which asks once
+    boolean classes = answer.segments().stream().anyMatch(s -> s.roadClass() != null);
+    return document(
+        length,
+        surfaceCover,
+        wayCover,
+        answer.dataVersions(),
+        classes ? TrackSurfaceDocument.ROAD_CLASSES_OK : null,
+        now);
   }
 
   private static TrackSurfaceDocument document(
@@ -137,6 +147,7 @@ public final class RouteDetailsSurfaces {
       List<Range<String>> surfaces,
       List<Range<Way>> ways,
       @Nullable JsonNode dataVersions,
+      @Nullable String roadClasses,
       Instant now) {
     return new TrackSurfaceDocument(
         TrackSurfaceDocument.VERSION_ROUTE_DETAILS,
@@ -148,7 +159,8 @@ public final class RouteDetailsSurfaces {
         length,
         surfaces.stream().map(r -> new SurfaceRange(r.from(), r.to(), r.value())).toList(),
         ways.stream().map(RouteDetailsSurfaces::wayRange).toList(),
-        dataVersions);
+        dataVersions,
+        roadClasses);
   }
 
   private static TrackSurfaceDocument unavailable(String reason, double length, Instant now) {
@@ -163,7 +175,8 @@ public final class RouteDetailsSurfaces {
         s.structure(),
         s.matched(),
         surface == null ? null : surface.surfaceClass(),
-        surface == null ? null : surface.detail());
+        surface == null ? null : surface.detail(),
+        s.roadClass());
   }
 
   private static WayRange wayRange(Range<Way> r) {
@@ -176,7 +189,8 @@ public final class RouteDetailsSurfaces {
         way.structure(),
         way.matched(),
         way.surfaceClass(),
-        way.detail());
+        way.detail(),
+        way.roadClass());
   }
 
   /**

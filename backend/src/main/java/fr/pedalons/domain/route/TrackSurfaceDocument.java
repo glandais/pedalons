@@ -46,6 +46,10 @@ import tools.jackson.databind.ser.std.StdSerializer;
  * @param distance the length of the track when it was computed: the base of the rescale on reading
  * @param dataVersions the versions of the data the answer was made from, {@code meta.data_versions}
  *     of the first slice, as the service gave them (version 2)
+ * @param roadClasses whether the classes of the roads ({@link WayRange#roadClass}) were looked for
+ *     (docs/LEDGER_*.md API-337): {@link #ROAD_CLASSES_OK} once an answer gave some or the backfill
+ *     asked, {@link #ROAD_CLASSES_ERROR} when the backfill gave the track up, null when nobody has
+ *     asked yet. What the backfill looks for; plays no part in what is served
  */
 // The JSONB column is read by JsonbMapper, a plain Jackson ObjectMapper that fails on unknown
 // properties: a release must read a document written by a later one (rolling deploy, rollback).
@@ -60,7 +64,8 @@ public record TrackSurfaceDocument(
     double distance,
     List<SurfaceRange> surfaces,
     List<WayRange> ways,
-    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable JsonNode dataVersions)
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable JsonNode dataVersions,
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String roadClasses)
     implements Serializable {
 
   public static final int VERSION = 1;
@@ -76,6 +81,51 @@ public record TrackSurfaceDocument(
 
   /** A straight piece of the route planner (DIRECT): drawn on purpose, outside any way. */
   public static final String OFF_NETWORK = "off_network";
+
+  public static final String ROAD_CLASSES_OK = "ok";
+  public static final String ROAD_CLASSES_ERROR = "error";
+
+  /** Without {@code roadClasses}: the road classes were not looked for. */
+  public TrackSurfaceDocument(
+      int version,
+      String status,
+      @Nullable String reason,
+      @Nullable Long osmChangeset,
+      Instant computedAt,
+      String costing,
+      double distance,
+      List<SurfaceRange> surfaces,
+      List<WayRange> ways,
+      @Nullable JsonNode dataVersions) {
+    this(
+        version,
+        status,
+        reason,
+        osmChangeset,
+        computedAt,
+        costing,
+        distance,
+        surfaces,
+        ways,
+        dataVersions,
+        null);
+  }
+
+  /** The same document with these ways and this {@code roadClasses}; everything else stays. */
+  public TrackSurfaceDocument withRoadClasses(List<WayRange> ways, String roadClasses) {
+    return new TrackSurfaceDocument(
+        version,
+        status,
+        reason,
+        osmChangeset,
+        computedAt,
+        costing,
+        distance,
+        surfaces,
+        ways,
+        dataVersions,
+        roadClasses);
+  }
 
   /** Without {@code dataVersions}: a version 1 document. */
   public TrackSurfaceDocument(
@@ -148,13 +198,15 @@ public record TrackSurfaceDocument(
   }
 
   /**
-   * {@code [from, to, use, cycleLane, structure, matched, class, detail]}, stored as an array like
-   * {@link SurfaceRange}, null when unknown. Version 1 stops at Valhalla's {@code use} and {@code
+   * {@code [from, to, use, cycleLane, structure, matched, class, detail, roadClass]}, stored as an
+   * array like {@link SurfaceRange}, null when unknown. Version 1 stops at Valhalla's {@code use} and {@code
    * cycle_lane}: the elements after the last known one are not written. Version 2 holds what
    * osm-route-details said of the stretch: its {@code way_kind} in place of {@code use}, no {@code
    * cycleLane}, then the raw values the class of the surface was projected from, so that a change
    * of the projection needs no call to the service. A release that stops at the fourth element
-   * reads such a way as a {@code use} alone.
+   * reads such a way as a {@code use} alone. The ninth is the OpenStreetMap class of a road as the
+   * service gave it (docs/LEDGER_*.md API-337), left out by a release that stops at the eighth; the
+   * level of traffic is deduced from it on reading and never stored.
    */
   @JsonSerialize(using = WayRange.Writer.class)
   @JsonDeserialize(using = WayRange.Reader.class)
@@ -166,12 +218,26 @@ public record TrackSurfaceDocument(
       @Nullable String structure,
       @Nullable Boolean matched,
       @Nullable String surfaceClass,
-      @Nullable String detail)
+      @Nullable String detail,
+      @Nullable String roadClass)
       implements Serializable {
+
+    /** Without a road class: unknown, or not a road. */
+    public WayRange(
+        double from,
+        double to,
+        @Nullable String use,
+        @Nullable String cycleLane,
+        @Nullable String structure,
+        @Nullable Boolean matched,
+        @Nullable String surfaceClass,
+        @Nullable String detail) {
+      this(from, to, use, cycleLane, structure, matched, surfaceClass, detail, null);
+    }
 
     /** A way of a version 1 document. */
     public WayRange(double from, double to, @Nullable String use, @Nullable String cycleLane) {
-      this(from, to, use, cycleLane, null, null, null, null);
+      this(from, to, use, cycleLane, null, null, null, null, null);
     }
 
     static final class Writer extends StdSerializer<WayRange> {
@@ -188,7 +254,7 @@ public record TrackSurfaceDocument(
         writeNullable(g, r.cycleLane());
         // Only up to the last known element: a version 1 way keeps its four
         List<@Nullable Object> rest =
-            Arrays.asList(r.structure(), r.matched(), r.surfaceClass(), r.detail());
+            Arrays.asList(r.structure(), r.matched(), r.surfaceClass(), r.detail(), r.roadClass());
         int known = rest.size();
         while (known > 0 && rest.get(known - 1) == null) {
           known--;
@@ -221,7 +287,8 @@ public record TrackSurfaceDocument(
             text(n, 4),
             matched.isBoolean() ? Boolean.valueOf(matched.asBoolean()) : null,
             text(n, 6),
-            text(n, 7));
+            text(n, 7),
+            text(n, 8));
       }
     }
 

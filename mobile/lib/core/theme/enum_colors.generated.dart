@@ -12,7 +12,6 @@ import '../../api/generated/models/status.dart';
 import '../../api/generated/models/team_role.dart';
 import '../../api/generated/models/surface_type.dart';
 import '../../api/generated/models/practice.dart';
-import '../../api/generated/models/track_surface.dart';
 import '../../api/generated/models/visibility.dart';
 import '../../api/generated/models/relative_wind.dart';
 import '../../api/generated/models/climb_category.dart';
@@ -97,21 +96,6 @@ extension PracticeTone on Practice {
     Practice.gravel => PdlFamily.orange,
     Practice.mtb => PdlFamily.green,
     Practice.$unknown => PdlFamily.gray,
-  };
-
-  PdlTone tone(PdlColors c) => family.soft(c);
-}
-
-extension TrackSurfaceTone on TrackSurface {
-  PdlFamily get family => switch (this) {
-    TrackSurface.paved => PdlFamily.gray,
-    TrackSurface.pavedRough => PdlFamily.indigo,
-    TrackSurface.gravel => PdlFamily.orange,
-    TrackSurface.dirt => PdlFamily.red,
-    TrackSurface.path => PdlFamily.grape,
-    TrackSurface.unknown => PdlFamily.gray,
-    TrackSurface.offNetwork => PdlFamily.teal,
-    TrackSurface.$unknown => PdlFamily.gray,
   };
 
   PdlTone tone(PdlColors c) => family.soft(c);

@@ -4,16 +4,33 @@
 // `TrackSurface`). The route being drawn takes its colours from the same palette
 // (`plannerSurface.ts`), so it looks like the saved one. `suggestSurfaceType` (C1c) reads the same
 // spans to offer a value for the route form's surface type, never to apply it.
+//
+// The asphalt is told by the traffic to expect where the API says it (WEB-403, API-337): what is
+// drawn, named and added up is a `TrackClass`, a surface or, in place of PAVED, a level of traffic.
+import { DASHED_SURFACES, type MapTonePalette } from './mapColors.generated'
 import {
   SurfaceType,
   TrackSurface,
   TrackSurfaceState,
+  TrackTraffic,
   type SurfaceSpanDto,
   type TrackDto,
 } from '@/api/dto'
 
+/** What a stretch is drawn as: its surface, or the level of traffic of an asphalt that has one. */
+export type TrackClass = TrackSurface | TrackTraffic
+
+/** The levels of traffic, from the quietest. */
+const TRACK_TRAFFICS: TrackTraffic[] = [
+  TrackTraffic.CALM,
+  TrackTraffic.MODERATE,
+  TrackTraffic.BUSY,
+  TrackTraffic.HEAVY,
+]
+
 /** The classes, in the order of the legend. */
-export const TRACK_SURFACES: TrackSurface[] = [
+const TRACK_CLASSES: TrackClass[] = [
+  ...TRACK_TRAFFICS,
   TrackSurface.PAVED,
   TrackSurface.PAVED_ROUGH,
   TrackSurface.GRAVEL,
@@ -24,7 +41,11 @@ export const TRACK_SURFACES: TrackSurface[] = [
 ]
 
 /** The name of each class, in the legend of the route sheet and the profile's tooltip. */
-export const TRACK_SURFACE_LABEL_KEYS = {
+export const TRACK_CLASS_LABEL_KEYS = {
+  CALM: 'routes.surface.traffic.CALM',
+  MODERATE: 'routes.surface.traffic.MODERATE',
+  BUSY: 'routes.surface.traffic.BUSY',
+  HEAVY: 'routes.surface.traffic.HEAVY',
   PAVED: 'routes.surface.class.PAVED',
   PAVED_ROUGH: 'routes.surface.class.PAVED_ROUGH',
   GRAVEL: 'routes.surface.class.GRAVEL',
@@ -32,16 +53,31 @@ export const TRACK_SURFACE_LABEL_KEYS = {
   PATH: 'routes.surface.class.PATH',
   UNKNOWN: 'routes.surface.class.UNKNOWN',
   OFF_NETWORK: 'routes.surface.class.OFF_NETWORK',
-} as const satisfies Record<TrackSurface, string>
+} as const satisfies Record<TrackClass, string>
+
+/** The colour of every class, from the palette of the map's tone or of the theme's. */
+export function trackClassColors(palette: MapTonePalette): Record<TrackClass, string> {
+  return { ...palette.surface, ...palette.traffic }
+}
+
+/** The class says a level of traffic. */
+export const isTraffic = (c: TrackClass): c is TrackTraffic =>
+  (TRACK_TRAFFICS as TrackClass[]).includes(c)
+
+/** Drawn dashed, on the map and in its legends: what is not asphalt, and what is not known. */
+export const isDashedTrackClass = (c: TrackClass) =>
+  (DASHED_SURFACES as readonly TrackClass[]).includes(c)
+
+/** The class of a span; a level of a later release leaves the asphalt as it is. */
+function classOf({ surface, traffic }: SurfaceSpanDto): TrackClass {
+  return surface === TrackSurface.PAVED && traffic && isTraffic(traffic) ? traffic : surface
+}
 
 /**
  * The class at `m` metres (binary search: the spans are contiguous and sorted), UNKNOWN outside the
  * spans or without any. A boundary belongs to the span that starts there.
  */
-export function surfaceAtDistance(
-  spans: SurfaceSpanDto[] | null | undefined,
-  m: number
-): TrackSurface {
+export function classAtDistance(spans: SurfaceSpanDto[] | null | undefined, m: number): TrackClass {
   if (!spans || spans.length === 0) return TrackSurface.UNKNOWN
   let lo = 0
   let hi = spans.length - 1
@@ -50,7 +86,7 @@ export function surfaceAtDistance(
     const span = spans[mid]
     if (m < span.from) hi = mid - 1
     else if (m > span.to || (m === span.to && mid < spans.length - 1)) lo = mid + 1
-    else return span.surface
+    else return classOf(span)
   }
   return TrackSurface.UNKNOWN
 }
@@ -79,9 +115,9 @@ export function surfacesPending(tracks: TrackDto[]): boolean {
  * previous one. The measure restarts at 0 on every track. A track without its surface is UNKNOWN.
  * Null when no track has one.
  */
-export function pointSurfaces(tracks: TrackDto[]): TrackSurface[] | null {
+export function pointClasses(tracks: TrackDto[]): TrackClass[] | null {
   if (!hasSurfaces(tracks)) return null
-  const result: TrackSurface[] = []
+  const result: TrackClass[] = []
   for (const track of tracks) {
     const spans = readySpans(track)
     const points = track.line.coordinates
@@ -89,9 +125,9 @@ export function pointSurfaces(tracks: TrackDto[]): TrackSurface[] | null {
       if (!spans) {
         result.push(TrackSurface.UNKNOWN)
       } else if (i === points.length - 1) {
-        result.push(i > 0 ? result[result.length - 1] : surfaceAtDistance(spans, points[i][3]))
+        result.push(i > 0 ? result[result.length - 1] : classAtDistance(spans, points[i][3]))
       } else {
-        result.push(surfaceAtDistance(spans, (points[i][3] + points[i + 1][3]) / 2))
+        result.push(classAtDistance(spans, (points[i][3] + points[i + 1][3]) / 2))
       }
     }
   }
@@ -112,8 +148,8 @@ export interface SurfaceRange {
 export function surfaceShares(
   tracks: TrackDto[],
   range?: SurfaceRange
-): { surface: TrackSurface; length: number; share: number }[] {
-  const lengths = new Map<TrackSurface, number>()
+): { surface: TrackClass; length: number; share: number }[] {
+  const lengths = new Map<TrackClass, number>()
   let total = 0
   tracks.forEach((track, index) => {
     if (range && index !== range.trackIndex) return
@@ -122,12 +158,13 @@ export function surfaceShares(
         ? Math.max(0, Math.min(span.to, range.to) - Math.max(span.from, range.from))
         : span.to - span.from
       if (length <= 0) continue
-      lengths.set(span.surface, (lengths.get(span.surface) ?? 0) + length)
+      const surface = classOf(span)
+      lengths.set(surface, (lengths.get(surface) ?? 0) + length)
       total += length
     }
   })
   if (total === 0) return []
-  return TRACK_SURFACES.filter((surface) => lengths.has(surface)).map((surface) => ({
+  return TRACK_CLASSES.filter((surface) => lengths.has(surface)).map((surface) => ({
     surface,
     length: lengths.get(surface)!,
     share: lengths.get(surface)! / total,

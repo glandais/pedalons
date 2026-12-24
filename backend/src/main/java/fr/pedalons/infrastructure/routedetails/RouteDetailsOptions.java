@@ -109,6 +109,23 @@ public record RouteDetailsOptions(
         true);
   }
 
+  /**
+   * The options of a road-classes-only call (docs/LEDGER_*.md API-337, the backfill): the {@code
+   * fast} profile, the typology and the summary, the input points and breakpoints. The match on the
+   * network is the one of {@code full}; only the elevations, not asked here, differ. The gateway
+   * adds the elevation section when it has to slice the track.
+   */
+  public static RouteDetailsOptions roadClassesOnly() {
+    return new RouteDetailsOptions(
+        RouteDetailsProfile.FAST,
+        List.of(RouteDetailsSection.TYPOLOGY, RouteDetailsSection.SUMMARY),
+        new Sampling(INPUT_WITH_BREAKPOINTS),
+        null,
+        null,
+        null,
+        null);
+  }
+
   /** The same options restricted to {@code sections}. */
   public RouteDetailsOptions withSections(List<RouteDetailsSection> sections) {
     return new RouteDetailsOptions(

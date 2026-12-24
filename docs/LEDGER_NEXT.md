@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **129 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **131 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 69 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (8) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -58,6 +58,10 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 - [ ] **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes (S) · *recette*
 
+### Parcours : générateur, itinéraire, retouche et traces
+
+- [ ] **P2** [`MOB-305`](ledger/MOB/MOB-305.md) Le revêtement distingue l'asphalte selon le trafic, dans l'app (M)
+
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 
 - [ ] **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app (M) · *recette*
@@ -89,6 +93,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
+- [ ] **P2** [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic (M) · *tests*
 - [ ] **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur (M) · *recette*
 
 ### Parcours : planificateur, retouche et traces
@@ -407,6 +412,10 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
+
+### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
+
+- **P2** [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 

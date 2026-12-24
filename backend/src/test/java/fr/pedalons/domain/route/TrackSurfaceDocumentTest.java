@@ -64,7 +64,7 @@ class TrackSurfaceDocumentTest {
         {"version":3,"status":"ok","reason":null,"osmChangeset":null,"computedAt":"2026-10-20T08:00:00Z",
          "costing":"bicycle","distance":100.0,"somethingNew":{"a":1},
          "surfaces":[[0,100,"paved","a fourth element",{"and":"a fifth"}]],
-         "ways":[[0,100,"road","none",null,null,null,null,"more"]]}
+         "ways":[[0,100,"road","none",null,null,null,null,null,"more"]]}
         """;
     TrackSurfaceDocument read = MAPPER.fromString(json, TrackSurfaceDocument.class);
     assertEquals(new SurfaceRange(0, 100, "paved"), read.surfaces().getFirst());
@@ -112,9 +112,31 @@ class TrackSurfaceDocumentTest {
   }
 
   @Test
+  void theRoadClass_isTheNinthElement_andReadsBack() {
+    TrackSurfaceDocument doc =
+        version2()
+            .withRoadClasses(
+                List.of(
+                    new WayRange(
+                        0, 1000, "major_road", null, null, true, "paved", null, "secondary")),
+                TrackSurfaceDocument.ROAD_CLASSES_OK);
+    JsonNode json = MAPPER.toJsonNode(MAPPER.toString(doc));
+    assertEquals(
+        MAPPER.toJsonNode(
+            "[[0.0,1000.0,\"major_road\",null,null,true,\"paved\",null,\"secondary\"]]"),
+        json.get("ways"));
+    assertEquals("ok", json.get("roadClasses").asString());
+    assertEquals(doc, MAPPER.fromString(MAPPER.toString(doc), TrackSurfaceDocument.class));
+    // The previous release reads the elements it knows
+    PreviousRelease previous = MAPPER.fromString(MAPPER.toString(doc), PreviousRelease.class);
+    assertEquals("major_road", previous.ways().getFirst().use());
+  }
+
+  @Test
   void aVersion1Document_doesNotChangeOnDisk() {
     JsonNode json = MAPPER.toJsonNode(MAPPER.toString(document()));
     assertFalse(json.has("dataVersions"));
+    assertFalse(json.has("roadClasses"));
   }
 
   /** The shape of this record before version 2, as the previous release reads a document. */

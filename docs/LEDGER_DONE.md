@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1145 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
+Index des **1147 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -293,6 +293,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic — en partie, le reste est ouvert
 - [x] [`WEB-402`](ledger/WEB/WEB-402.md) Planificateur : les points d'un fichier « ajouté » se placent à l'aller si le fichier revient par la même route — 2026-12-22
 - [x] [`WEB-401`](ledger/WEB/WEB-401.md) Planificateur : après un prolongement, supprimer un détour peut faire passer un point sur le retour — 2026-12-22
 - [x] [`WEB-400`](ledger/WEB/WEB-400.md) Éditeur de parcours : une seconde proposition choisie pendant l'import de la première est ignorée — 2026-12-22
@@ -671,6 +672,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-337`](ledger/API/API-337.md) Trafic à attendre sur l'asphalte : stocker la classe de route, la servir, rattraper les parcours — 2026-12-23
 - [x] [`API-333`](ledger/API/API-333.md) Images d'équipe refusées pendant le renouvellement de la session : vignettes vides après le survol d'un lien — 2026-12-23
 - [x] [`API-332`](ledger/API/API-332.md) Karoo : un 429 ou un 408 pendant le rafraîchissement du jeton déconnecte l'appareil — 2026-12-22
 - [x] [`API-330`](ledger/API/API-330.md) Le mail « export prêt » refusé par le relais est renvoyé toutes les 30 s sans fin, et l'archive n'expire pas — 2026-12-22
@@ -942,6 +944,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-103`](ledger/OPS/OPS-103.md) Moteur : la classe de route de chaque segment (API 1.20), puis son déploiement — 2026-12-24
 - [x] [`OPS-98`](ledger/OPS/OPS-98.md) Déployer osm-route-details avec le recalage de trace (API 1.19), staging puis production — 2026-12-23
 - [x] [`OPS-97`](ledger/OPS/OPS-97.md) Journaux de l'hôte et reliquats vérifiés, secret du proxy Strava renouvelé — 2026-12-21
 - [x] [`OPS-94`](ledger/OPS/OPS-94.md) Une version précédente ne redémarre pas sur un schéma migré par la suivante (validation Flyway) — 2026-12-21

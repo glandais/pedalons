@@ -2,7 +2,7 @@
 // The trace palette of the maps, one per basemap tone (not per theme). Every colour is a resolved
 // hex: MapLibre and the canvas do not read a CSS variable.
 
-import type { RelativeWind, TrackSurface } from '@/api/dto'
+import type { RelativeWind, TrackSurface, TrackTraffic } from '@/api/dto'
 
 export type MapTone = 'light' | 'dark'
 
@@ -12,6 +12,8 @@ export interface MapTonePalette {
   roles: Record<'track' | 'trackMass' | 'trackHover' | 'trackMuted' | 'trackChanged' | 'trackGhost' | 'matchOneWay' | 'start' | 'end' | 'cursor' | 'climb' | 'climbSelected', string>
   multiTrack: readonly string[]
   surface: Record<TrackSurface, string>
+  /** The asphalt by the traffic to expect, in place of `surface.PAVED` where it is known. */
+  traffic: Record<TrackTraffic, string>
   wind: Record<RelativeWind, string>
   slope: { neutral: string; stops: readonly { grade: number; color: string }[] }
   /** The heat map of a team: the colour of a route ridden that many times, the last stop for more. */
@@ -39,12 +41,18 @@ export const MAP_PALETTE = {
     multiTrack: ['#3b5bdb', '#f76707', '#087f5b', '#e64980', '#212529', '#1098ad', '#c92a2a'],
     surface: {
       PAVED: '#212529',
-      PAVED_ROUGH: '#4c6ef5',
-      GRAVEL: '#f76707',
-      DIRT: '#c92a2a',
-      PATH: '#862e9c',
-      UNKNOWN: '#495057',
+      PAVED_ROUGH: '#46586b',
+      GRAVEL: '#ab7c4e',
+      DIRT: '#7c4510',
+      PATH: '#3e2410',
+      UNKNOWN: '#938bb9',
       OFF_NETWORK: '#087f5b',
+    },
+    traffic: {
+      CALM: '#6c7f94',
+      MODERATE: '#ba8c03',
+      BUSY: '#cc5402',
+      HEAVY: '#ca224a',
     },
     wind: {
       HEAD: '#f76707',
@@ -88,13 +96,19 @@ export const MAP_PALETTE = {
     },
     multiTrack: ['#ffd43b', '#5c7cfa', '#ff6b6b', '#8ce99a', '#ffffff', '#e599f7', '#ff922b'],
     surface: {
-      PAVED: '#e9ecef',
-      PAVED_ROUGH: '#5c7cfa',
-      GRAVEL: '#ffa94d',
-      DIRT: '#ff6b6b',
-      PATH: '#e599f7',
-      UNKNOWN: '#adb5bd',
-      OFF_NETWORK: '#38d9a9',
+      PAVED: '#b6bdc7',
+      PAVED_ROUGH: '#8796a9',
+      GRAVEL: '#dab78c',
+      DIRT: '#bd8141',
+      PATH: '#936136',
+      UNKNOWN: '#a79dd5',
+      OFF_NETWORK: '#16e2b6',
+    },
+    traffic: {
+      CALM: '#edeff1',
+      MODERATE: '#fee068',
+      BUSY: '#fea035',
+      HEAVY: '#f95874',
     },
     wind: {
       HEAD: '#ffa94d',
@@ -120,6 +134,11 @@ export const MAP_PALETTE = {
     ],
   },
 } as const satisfies Record<MapTone, MapTonePalette>
+
+/** The surfaces drawn dashed: what is not asphalt, and the unknown. */
+export const DASHED_SURFACES: readonly TrackSurface[] = ['GRAVEL', 'DIRT', 'PATH', 'UNKNOWN']
+/** Their dash, tighter than `trackMuted`’s. */
+export const SURFACE_DASH = [1.4, 0.6] as const
 
 /** Geometry of a trace, in CSS px: the casing overflows `casing` on each side. */
 export interface MapStroke { width: number; casing: number; opacity: 1; dash?: readonly [number, number] }

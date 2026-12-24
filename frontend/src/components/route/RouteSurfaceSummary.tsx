@@ -1,15 +1,18 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group, Progress, Stack, Text, Tooltip } from '@mantine/core'
-import { TrackSurface, type TrackDto } from '@/api/dto'
+import { type TrackDto } from '@/api/dto'
 import { OsmCredit } from '@/components/map/OsmCredit'
 import { TraceSwatch } from '@/components/map/TraceSwatch'
 import { useThemePalette } from '@/lib/mapPalette'
 import {
-  TRACK_SURFACE_LABEL_KEYS as CLASS_LABEL_KEYS,
+  TRACK_CLASS_LABEL_KEYS as CLASS_LABEL_KEYS,
   hasSurfaces,
+  isDashedTrackClass,
+  isTraffic,
   surfaceShares,
   surfacesPending,
+  trackClassColors,
   type SurfaceRange,
 } from '@/lib/trackSurface'
 
@@ -30,7 +33,9 @@ export function RouteSurfaceSummary({
 }) {
   const { t } = useTranslation()
   // A breakdown on the page, not on the map: the palette of the theme's tone (ledger BRAND-12)
-  const { surface: colors, casing } = useThemePalette()
+  const palette = useThemePalette()
+  const { casing } = palette
+  const colors = trackClassColors(palette)
   const shares = useMemo(() => surfaceShares(tracks, range), [tracks, range])
 
   if (!hasSurfaces(tracks) || shares.length === 0) {
@@ -68,7 +73,7 @@ export function RouteSurfaceSummary({
             <TraceSwatch
               color={colors[surface]}
               casing={casing}
-              dashed={surface === TrackSurface.UNKNOWN}
+              dashed={isDashedTrackClass(surface)}
               variant="bar"
               size={22}
             />
@@ -78,6 +83,11 @@ export function RouteSurfaceSummary({
           </Group>
         ))}
       </Group>
+      {shares.some(({ surface }) => isTraffic(surface)) && (
+        <Text size="xs" c="dimmed" data-testid="route-traffic-hint">
+          {t('routes.surface.trafficHint')}
+        </Text>
+      )}
       <OsmCredit data-testid="route-surface-attribution" />
     </Stack>
   )

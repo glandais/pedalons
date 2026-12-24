@@ -1223,8 +1223,10 @@ class PdlMapController extends ChangeNotifier {
     );
     _drawnLayers.add(_lineLayerId(track));
     if (!hasDashes) return;
-    final (double, double) dash =
-        _specOf(track.stroke).dash ?? MapStroke.trackMuted.dash!;
+    // Un tireté par segment dit un revêtement : plus serré que celui d'un tracé.
+    final (double, double) dash = track.isWhollyDashed
+        ? _specOf(track.stroke).dash ?? MapStroke.trackMuted.dash!
+        : MapStroke.surfaceDash;
     await style.layers.add(
       LineStyleLayer(
         id: _dashLayerId(track),

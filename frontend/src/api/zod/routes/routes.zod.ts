@@ -3440,9 +3440,15 @@ export const GetRoutesBulkResponse = zod
                               'UNKNOWN',
                               'OFF_NETWORK',
                             ]),
+                            traffic: zod
+                              .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                              .optional()
+                              .describe(
+                                'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                              ),
                           })
                           .describe(
-                            'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                            'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                           )
                       )
                       .optional()
@@ -5644,9 +5650,15 @@ export const GetRouteResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()
@@ -6763,9 +6775,15 @@ export const CreatePreviewFromRouteResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()
@@ -7375,9 +7393,15 @@ export const ChangeRouteSlugResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()
@@ -8084,9 +8108,15 @@ export const UndeleteRouteResponse = zod
                       'UNKNOWN',
                       'OFF_NETWORK',
                     ]),
+                    traffic: zod
+                      .enum(['CALM', 'MODERATE', 'BUSY', 'HEAVY'])
+                      .optional()
+                      .describe(
+                        'The motor traffic to expect, on a PAVED stretch only: deduced from the OpenStreetMap class of the road, never a count. Absent when unknown'
+                      ),
                   })
                   .describe(
-                    'A stretch of a track with one surface class, in metres along the track (the M of its line)'
+                    'A stretch of a track with one surface class, in metres along the track (the M of its line). Two neighbours may share their class and differ by their traffic'
                   )
               )
               .optional()

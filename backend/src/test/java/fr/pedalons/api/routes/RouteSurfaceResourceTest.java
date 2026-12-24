@@ -315,14 +315,24 @@ class RouteSurfaceResourceTest extends AbstractResourceTest {
                 new SurfaceRange(length * 0.75, length, "off_network")),
             List.of(
                 new WayRange(
-                    0, length * 0.25, "minor_road", null, "ground", true, "paved", "asphalt"),
+                    0,
+                    length * 0.25,
+                    "major_road",
+                    null,
+                    "ground",
+                    true,
+                    "paved",
+                    "asphalt",
+                    "primary"),
                 new WayRange(length * 0.25, length, "track", null, null, null, "unpaved", null))));
 
     detail(route)
         .body("tracks[0].surfaceState", equalTo("READY"))
         .body("tracks[0].surfaces", hasSize(4))
         .body("tracks[0].surfaces[0].surface", equalTo("PAVED"))
+        .body("tracks[0].surfaces[0].traffic", equalTo("HEAVY"))
         .body("tracks[0].surfaces[1].surface", equalTo("PAVED_ROUGH"))
+        .body("tracks[0].surfaces[1].traffic", nullValue())
         .body("tracks[0].surfaces[2].surface", equalTo("GRAVEL"))
         .body("tracks[0].surfaces[3].surface", equalTo("OFF_NETWORK"));
   }

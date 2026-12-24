@@ -154,6 +154,14 @@ describe('TraceLayers', () => {
     expect(byId('t-casing')?.paint).not.toHaveProperty('line-dasharray')
   })
 
+  it('gives the features a filter dashes a dash of their own (WEB-403)', () => {
+    render(
+      <TraceLayers id="t" stroke="track" color="#000" dashed={['has', 'x']} dash={[1.4, 0.6]} />
+    )
+    expect(byId('t-dashed')?.paint).toMatchObject({ 'line-dasharray': [1.4, 0.6] })
+    expect(byId('t')?.paint).not.toHaveProperty('line-dasharray')
+  })
+
   it('dashes by default a stroke that has a dash of its own, unless dashed is false', () => {
     render(<TraceLayers id="g" stroke="trackGhost" color="#999" />)
     expect((byId('g')!.paint as Record<string, unknown>)['line-dasharray']).toEqual([

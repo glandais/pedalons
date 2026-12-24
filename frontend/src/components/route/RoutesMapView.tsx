@@ -1,3 +1,4 @@
+import { SURFACE_DASH } from '@/lib/mapColors.generated'
 import { Fragment, useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import type { LngLatBoundsLike } from 'maplibre-gl'
 import { Source, Layer, MapLayerMouseEvent } from 'react-map-gl/maplibre'
@@ -879,6 +880,7 @@ export function RoutesMapView({
                         selected={isHighlighted && routesData.length > 1}
                         // The chosen trace's dashed layer exists from the choice, whatever the mode
                         dashed={route.chosen ? DASHED_FILTER : route.dashed && !route.lines}
+                        dash={SURFACE_DASH}
                         visibility={visibility}
                         noTransition
                       />

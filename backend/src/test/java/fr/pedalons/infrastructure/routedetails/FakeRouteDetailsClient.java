@@ -156,6 +156,22 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
         true);
   }
 
+  /** A paved road of {@link #segmentsOf} with its OpenStreetMap class (api 1.20). */
+  public static Segment road(double from, double to, String wayKind, @Nullable String roadClass) {
+    return new Segment(
+        from,
+        to,
+        0,
+        0,
+        "ground",
+        null,
+        new Surface("paved", "asphalt", "tagged"),
+        wayKind,
+        true,
+        null,
+        roadClass);
+  }
+
   public static void reset() {
     failFull = false;
     failFast = false;
@@ -422,7 +438,9 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
                 s.structureSource(),
                 s.surface(),
                 s.wayKind(),
-                s.matched()))
+                s.matched(),
+                s.unmatchedReason(),
+                s.roadClass()))
         .toList();
   }
 
@@ -441,7 +459,10 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
         apiVersion,
         limits,
         new RouteDetailsCapabilities.Enums(
-            List.of("fast", "full"), List.of("asphalt", "concrete", "gravel")),
+            List.of("fast", "full"),
+            List.of("asphalt", "concrete", "gravel"),
+            // Announced as the real service does: from api 1.20
+            List.of("primary", "secondary", "tertiary", "unclassified")),
         new RouteDetailsCapabilities.Data(
             true,
             edgesSupported()

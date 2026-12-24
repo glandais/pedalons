@@ -28,9 +28,11 @@ translucide.
   colore, plats et descentes compris, une descente tournant vers `map-wind-tail` (plein à −3 %).
   `slope-neutral` ne dit que l'inconnu : sans altitude, sans vent connu. Même règle pour la carte et
   le profil.
-- **Revêtement** : `map-surface-*`, la famille du badge (§4 du README), dont la nuance suit le ton :
-  asphalte gris, dégradé indigo, gravier orange, terre rouge, sentier raisin, hors réseau teal,
-  inconnu gris en tiretés.
+- **Revêtement** : `map-surface-*`, dont la nuance suit le ton. **Trait plein = asphalte, tireté = le
+  reste.** Asphalte presque noir (gris clair sur fond sombre), dégradé gris bleuté ; gravier, terre et
+  sentier en bruns de plus en plus foncés, inconnu mauve, tous tiretés ; hors réseau teal. Quand le
+  trafic à attendre est connu, l'asphalte prend la couleur des cartes routières : faible gris (blanc sur
+  fond sombre), modéré jaune, soutenu orange, dense rouge (`contracts/map-colors.yaml`).
 - **Vent** : `map-wind-head` (orange), `map-wind-cross` (gris), `map-wind-tail` (teal) ; un tronçon
   sans vent connu prend `slope-neutral`, jamais du gris. Toujours une légende en mots
   (« Dos 32 km · Travers 18 km · Face 40 km »).

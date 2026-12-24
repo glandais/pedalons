@@ -1,3 +1,4 @@
+import { SURFACE_DASH } from '@/lib/mapColors.generated'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Source,
@@ -303,6 +304,7 @@ export function RouteTrackMap({
                 stroke="track"
                 color={['get', 'color']}
                 dashed={DASHED_FILTER}
+                dash={SURFACE_DASH}
               />
             </Source>
             {/* The credit of what colours the line. On a source of its own, remounted when it

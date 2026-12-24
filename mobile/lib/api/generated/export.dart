@@ -443,6 +443,7 @@ export 'models/track_dto.dart';
 export 'models/track_extent_dto.dart';
 export 'models/track_surface.dart';
 export 'models/track_surface_state.dart';
+export 'models/track_traffic.dart';
 export 'models/trip_dto.dart';
 export 'models/trip_participation_dto.dart';
 export 'models/trip_request.dart';

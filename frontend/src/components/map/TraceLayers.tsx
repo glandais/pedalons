@@ -114,10 +114,16 @@ function isDashed(stroke: Stroke | TileStroke, selected: boolean | undefined, da
 /** Paint of the trace layer; `dashed` adds the stroke's dash (or the muted one) to the line. */
 export function tracePaint(
   color: Color,
-  { stroke, selected, noTransition, dashed }: PaintOptions & { dashed?: boolean }
+  {
+    stroke,
+    selected,
+    noTransition,
+    dashed,
+    dash: ownDash,
+  }: PaintOptions & { dashed?: boolean; dash?: Dash }
 ) {
   const g = geometryOf(stroke, selected)
-  const dash = isDashed(stroke, selected, dashed) ? (g.dash ?? DEFAULT_DASH) : undefined
+  const dash = isDashed(stroke, selected, dashed) ? (ownDash ?? g.dash ?? DEFAULT_DASH) : undefined
   return {
     'line-color': color,
     'line-width': g.width,
@@ -161,6 +167,8 @@ export interface TraceLayersProps {
    * dash show the casing and the trace stays one piece.
    */
   dashed?: boolean | FilterSpecification
+  /** The dash of the features `dashed` filters, in place of the stroke's (`SURFACE_DASH`). */
+  dash?: Dash
   filter?: FilterSpecification
   sourceLayer?: string
   /**
@@ -186,6 +194,7 @@ export function TraceLayers({
   sortKey,
   selected,
   dashed,
+  dash,
   filter,
   sourceLayer,
   source,
@@ -237,7 +246,7 @@ export function TraceLayers({
           id={`${id}-dashed`}
           filter={allOf(filter, filterDashed)}
           layout={butt}
-          paint={tracePaint(color, { ...opts, dashed: true })}
+          paint={tracePaint(color, { ...opts, dashed: true, dash })}
         />
       )}
     </>

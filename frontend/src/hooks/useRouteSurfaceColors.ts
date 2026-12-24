@@ -2,7 +2,12 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TrackSurface, type TrackDto } from '@/api/dto'
 import type { LineColorAt } from '@/components/map/mapUtils'
-import { TRACK_SURFACE_LABEL_KEYS, pointSurfaces } from '@/lib/trackSurface'
+import {
+  TRACK_CLASS_LABEL_KEYS,
+  isDashedTrackClass,
+  pointClasses,
+  trackClassColors,
+} from '@/lib/trackSurface'
 import type { PlannerColorBy } from '@/lib/plannerSurface'
 import { useMapPalette, useThemePalette } from '@/lib/mapPalette'
 
@@ -17,11 +22,13 @@ export function useRouteSurfaceColors(tracks: TrackDto[], colorBy: PlannerColorB
   // The profile is drawn on the page, so by the theme's tone; the line over the basemap, by its
   // tone (a light basemap kept in dark mode, a satellite), as in the editor (ledger BRAND-12).
   const { t } = useTranslation()
-  const chartColors = useThemePalette().surface
-  const lineColors = useMapPalette().surface
+  const themePalette = useThemePalette()
+  const mapPalette = useMapPalette()
+  const chartColors = useMemo(() => trackClassColors(themePalette), [themePalette])
+  const lineColors = useMemo(() => trackClassColors(mapPalette), [mapPalette])
 
   // Class of every point of the flattened tracks, null while the route has no surface.
-  const classes = useMemo(() => pointSurfaces(tracks), [tracks])
+  const classes = useMemo(() => pointClasses(tracks), [tracks])
   const surfaces = colorBy === 'surface' ? classes : null
   const surfaceAt = useMemo(
     () => (surfaces ? (i: number) => chartColors[surfaces[i]] : undefined),
@@ -34,7 +41,7 @@ export function useRouteSurfaceColors(tracks: TrackDto[], colorBy: PlannerColorB
         ? (i: number) =>
             classes[i] === TrackSurface.UNKNOWN
               ? t('map.tooltip.surfaceUnknown')
-              : t(TRACK_SURFACE_LABEL_KEYS[classes[i]])
+              : t(TRACK_CLASS_LABEL_KEYS[classes[i]])
         : undefined,
     [classes, t]
   )
@@ -49,9 +56,9 @@ export function useRouteSurfaceColors(tracks: TrackDto[], colorBy: PlannerColorB
     }
     const colorAt: LineColorAt = (trackIndex, pointIndex) =>
       lineColors[surfaces[offsets[trackIndex] + pointIndex]]
-    // An unknown surface is drawn dashed, in the colour of its class (the gaps show the casing)
+    // What is not asphalt is drawn dashed, in the colour of its class (the gaps show the casing)
     colorAt.dashedAt = (trackIndex, pointIndex) =>
-      surfaces[offsets[trackIndex] + pointIndex] === TrackSurface.UNKNOWN
+      isDashedTrackClass(surfaces[offsets[trackIndex] + pointIndex])
     return colorAt
   }, [surfaces, lineColors, tracks])
 

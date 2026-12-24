@@ -1451,6 +1451,26 @@ is named at its next save or HD catch-up.
   needed to change them. They were measured on 2026-12-19 on 2,738 climbs of real routes (figures
   in ledger `API-282`); measure again the same way before moving one.
 
+#### The road classes backfill
+
+The OpenStreetMap class of each road, from which the traffic to expect on asphalt is deduced on
+read (ledger `API-337`; `osm-route-details` api >= 1.20, `segments[].road_class`). An HD write stores
+it with the surface; `RoadClassesBackfill` (every 5 min) adds it to the tracks saved before: **one
+`fast` call per track** on its stored points, the class written into the ways of
+`gpx_tracks.surfaces`, everything else in the document left as it was. No IGN budget, no file
+rewritten, nothing pushed to the GPS services. It does nothing while the capabilities announce no
+`enums.road_class`, which the shared stack does since 2026-12-24 (1.21.0, ledger `OPS-103`).
+
+**Off by default**: `ROAD_CLASSES_BACKFILL_ENABLED=true` once the release runs alone,
+`ROAD_CLASSES_BACKFILL_PER_HOUR` (default 120 tracks an hour across the backends) to size it. A
+transient failure ends the pass and writes nothing; one that would come back marks the track
+`error`, asked again only by a new save. Until a track is caught up its minor roads already say
+calm, its main roads say nothing.
+
+- **Follow it**: the log line `Road classes catch-up: N track(s) written (N marked as error), N left`.
+- **Stop it**: `ROAD_CLASSES_BACKFILL_ENABLED=false`. **Done** is when the log says `Road classes
+  catch-up done`.
+
 #### The route generator
 
 `POST /api/teams/{slug}/route-generator` (ledger `API-198`, lot 3b) proposes routes that favour the

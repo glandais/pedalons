@@ -84,7 +84,7 @@ class TraceLegend extends ConsumerWidget {
           swatch(
             palette.surface(s.surface),
             trackSurfaceLabel(s.surface),
-            dashed: s.surface == TrackSurface.unknown,
+            dashed: MapPalette.dashedSurfaces.contains(s.surface),
           ),
         _CreditLink(
           key: keys.routeDetail.legendSurfaceCredit,

@@ -275,6 +275,14 @@ public class RouteDetailsGateway {
     return capabilities().map(RouteDetailsCapabilities::namedFeaturesEnabled).orElse(false);
   }
 
+  /**
+   * Whether the service gives the class of a road in its segments (api 1.20), on the cached
+   * capabilities: false while they are unknown or the service is unreachable. Never throws.
+   */
+  public boolean supportsRoadClass() {
+    return capabilities().map(RouteDetailsCapabilities::supportsRoadClass).orElse(false);
+  }
+
   /** The input bounds a request must stay under: the published ones, else 200 km / 16 000 points. */
   public RouteDetailsCapabilities.Limits limits() {
     return capabilities()

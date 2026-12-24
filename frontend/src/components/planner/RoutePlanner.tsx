@@ -1,3 +1,4 @@
+import { SURFACE_DASH } from '@/lib/mapColors.generated'
 import { useCallback, useContext, useRef, useMemo, useState, useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -178,10 +179,10 @@ const MINI_MAP_MIN_MAP_HEIGHT_PX = 460
 
 /** Both layers of the route line (plain and dashed): what hit tests and hover queries must target. */
 const ROUTE_LINE_LAYERS = ['route-line', 'route-line-dashed', 'route-line-direct']
-/** The unknown surface is drawn dashed, as on a saved route. */
-const UNKNOWN_SURFACE_FILTER = [
+/** What is not asphalt, the unknown included, is drawn dashed, as on a saved route. */
+const DASHED_SURFACE_FILTER = [
   '!',
-  ['in', ['get', 'surface'], ['literal', ['paved', 'unpaved', 'offNetwork']]],
+  ['in', ['get', 'surface'], ['literal', ['paved', 'offNetwork']]],
 ] as FilterSpecification
 /** No flagged stretch: a stable value for the layer that is always mounted (WEB-350). */
 const NO_FLAGS: readonly MatchFlag[] = []
@@ -1901,7 +1902,8 @@ export function RoutePlanner({
                       stroke="track"
                       color={lineColor}
                       filter={['!=', ['get', 'direct'], true]}
-                      dashed={colorBy === 'surface' ? UNKNOWN_SURFACE_FILTER : NO_FEATURE}
+                      dashed={colorBy === 'surface' ? DASHED_SURFACE_FILTER : NO_FEATURE}
+                      dash={SURFACE_DASH}
                     />
                     {/* Straight legs take the trace's colours and width, dashed; the green
                         connection lines of a drag are `trackGhost` */}

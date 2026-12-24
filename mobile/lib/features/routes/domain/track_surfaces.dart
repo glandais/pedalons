@@ -146,12 +146,10 @@ List<Color>? surfaceSegmentColors(List<TrackDto> tracks, MapPalette palette) {
   return segmentSurfaces(tracks)?.map(palette.surface).toList();
 }
 
-/// Les segments au revêtement inconnu, à tirer ([surfaceSegmentColors] en
-/// parallèle) : l'inconnu se dessine en tiretés aux deux clients.
+/// Les segments à tirer ([surfaceSegmentColors] en parallèle) : ce qui n'est
+/// pas de l'asphalte, et l'inconnu, se dessine en tiretés aux deux clients.
 List<bool>? surfaceSegmentDashes(List<TrackDto> tracks) =>
-    segmentSurfaces(tracks)
-        ?.map((TrackSurface s) => s == TrackSurface.unknown)
-        .toList();
+    segmentSurfaces(tracks)?.map(MapPalette.dashedSurfaces.contains).toList();
 
 /// Longueur et part de chaque classe sur les pistes prêtes, dans l'ordre de la
 /// légende, classes vides retirées.

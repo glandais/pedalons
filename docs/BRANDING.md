@@ -303,8 +303,8 @@ Ce que la table ne dit pas d'elle-même :
   de `CAT3` porte un texte foncé (`#212529`), les autres du blanc — `autoContrast` au web, `onFill`
   au mobile.
 - **`WaypointType`** (points de parcours d'auteur, `WEB-100` C3d) : un pictogramme Tabler (§6) sur
-  un disque de la famille du type. Sur la carte et le profil, nuance 6 dans les deux thèmes (comme
-  `TrackSurface` : les aplats sombres s'éteignent sur un fond de carte sombre), anneau blanc de
+  un disque de la famille du type. Sur la carte et le profil, nuance 6 dans les deux thèmes
+  (les aplats sombres s'éteignent sur un fond de carte sombre), anneau blanc de
   2 px, pictogramme `#212529` si la luminance du disque dépasse 0,3 (jaune, orange, teal et vert),
   blanc sinon — même règle au web (`isLightColor`) et au mobile (`Color.computeLuminance`) ;
   dans la liste et la popup, `ThemeIcon` en aplat (nuance du thème, §3.4). Rouge réservé au
@@ -312,18 +312,23 @@ Ce que la table ne dit pas d'elle-même :
 - **`ROAD` est gris doux partout**, badge comme trait de rappel. Le near-black `dark` qu'il portait
   au web (et en trait de rappel au mobile) n'est plus une famille de badge : sa famille est `gray`,
   comme `DRAFT`, `MEMBER` et `TEAM`.
-- **La pratique d'un groupe** (`Practice`, `WEB-232`) reprend les familles du revêtement du même nom
+- **La pratique d'un groupe** (`Practice`, `WEB-232`) reprend les familles du type de revêtement du même nom
   (`ROAD` gris, `GRAVEL` orange, `MTB` vert), en doux : « Gravel » a une seule couleur, qu'il dise le
   groupe ou le parcours. La pastille s'affiche dans le formulaire de sortie ou de modèle et sur le
   détail d'une sortie ou d'un groupe, pas sur les cartes de liste ni dans l'agenda.
 - **Une valeur inconnue** d'un client en retard sur le contrat se rend en `gray`.
-- **Le revêtement d'une piste (`TrackSurface`) se rend en trait, pas en badge** : la **famille** du
-  badge, dont la nuance dépend du **ton du fond de carte** (`MapPalette.surface` / `MAP_PALETTE`,
-  générés de `contracts/map-colors.yaml`, §3.7) — foncée sur un fond clair, claire sur un fond sombre
-  ou un satellite ; l'inconnu se dessine en tiretés (`MOB-81`). Ses familles sont choisies pour rester
-  lisibles **sur les fonds de carte** : dégradé indigo, terre rouge, hors réseau teal (vérifié par
-  `scripts/check-map-colors.mjs`, ledger `BRAND-12`). Le badge d'une fiche et le trait de sa carte
-  gardent la même famille ; l'échantillon d'une fiche prend le ton du fond rendu.
+- **Le revêtement d'une piste (`TrackSurface`) n'est jamais un badge** : absent de `brand-colors.yaml`, il se rend en
+  trait, dans la palette « carte routière » (`WEB-403`, choisie le 2026-12-24), dont la nuance dépend du **ton du fond
+  de carte** (`MapPalette.surface` / `MAP_PALETTE`, générés de `contracts/map-colors.yaml`, §3.7). **Plein pour
+  l'asphalte, tireté pour le reste** (`dashedSurfaces` : gravier, terre, sentier, inconnu ; un tireté
+  serré, `surfaceDash`) : c'est ce qui se lit en premier. Asphalte presque noir (gris clair sur un fond sombre), dégradé gris bleuté, gravier, terre et sentier en
+  bruns de plus en plus foncés, inconnu mauve, hors réseau teal. Ces bruns n'existent pas chez Mantine : les
+  couleurs y sont en hexadécimal, vérifiées par `scripts/check-map-colors.mjs`.
+- **Le trafic à attendre sur l'asphalte** (`TrackTraffic`, `WEB-403`) remplace la couleur de `PAVED` quand il est connu, selon
+  le code des cartes routières : `CALM` gris (blanc sur un fond sombre), `MODERATE` jaune, `BUSY` orange, `HEAVY` rouge.
+  Ce rouge dit une route principale, pas un danger ; **jamais de vert**, qui dirait « allez-y ».
+  Toujours en mots (« Asphalte, trafic faible / modéré / soutenu / dense »), avec la mention « Trafic à attendre d'après le
+  type de route, sans comptage. »
 - **Le verdict du vent d'un parcours** (`RouteWindVerdict`, panneau de choix de la feuille de sortie) :
   `suited` teal, `cross` gray, `unsuited` orange, en doux, les familles du vent relatif. Ce n'est pas
   une énumération de l'API (`local: true` dans `brand-colors.yaml` : le générateur écrit le type
@@ -453,8 +458,9 @@ point sans vent connu dit « Vent inconnu ».
 - la **répartition du revêtement**, au ton du thème, sur le détail d'un parcours, d'un groupe ou d'une
   étape seulement, jamais en plein écran.
 
-**Revêtement et vent** (`surface`, `wind`) : la famille du badge (§3.6), la nuance du ton, en
-`famille.nuance` dans le YAML ; le vérificateur refuse une famille qui s'écarte de `brand-colors.yaml`.
+**Vent** (`wind`) : la famille du badge (§3.6), la nuance du ton, en `famille.nuance` dans le YAML ; le
+vérificateur refuse une famille qui s'écarte de `brand-colors.yaml`. **Revêtement et trafic** (`surface`,
+`traffic`) : leur propre palette, en hexadécimal (§3.6).
 
 ### 3.8 Contrôles de carte
 

@@ -9,6 +9,7 @@ import fr.pedalons.domain.route.TrackSurfaceDocument;
 import fr.pedalons.domain.route.TrackSurfaceDocument.SurfaceRange;
 import fr.pedalons.domain.route.TrackSurfaceDocument.WayRange;
 import fr.pedalons.enums.TrackSurface;
+import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Segment;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.Surface;
 import java.time.Instant;
@@ -227,6 +228,23 @@ class RouteDetailsSurfacesTest {
     assertEquals(
         List.of(new WayRange(0, 1000, "track", null, "bridge", true, "unpaved", "fine_gravel")),
         doc.ways());
+  }
+
+  @Test
+  void theClassOfARoad_isStoredBesideItsKind_andSaysTheDocumentHasThem() {
+    TrackSurfaceDocument doc =
+        document(
+            sameAxis(
+                1000,
+                FakeRouteDetailsClient.road(0, 400, "major_road", "secondary"),
+                FakeRouteDetailsClient.road(400, 1000, "major_road", "primary")));
+
+    assertEquals(List.of(new SurfaceRange(0, 1000, "paved")), doc.surfaces());
+    assertEquals(
+        List.of("secondary", "primary"), doc.ways().stream().map(WayRange::roadClass).toList());
+    assertEquals(TrackSurfaceDocument.ROAD_CLASSES_OK, doc.roadClasses());
+    // An engine before api 1.20: left to the backfill
+    assertNull(document(sameAxis(1000, paved(0, 1000))).roadClasses());
   }
 
   @Test

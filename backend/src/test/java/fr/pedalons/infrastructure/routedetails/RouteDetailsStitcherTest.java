@@ -26,6 +26,7 @@ import fr.pedalons.service.route.edges.NetworkEdgesAnswer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -322,6 +323,40 @@ class RouteDetailsStitcherTest {
             RouteDetailsStitcher.stitch(
                 List.of(new Slice(0, 25, 0, 20), new Slice(15, 40, 20, 40)),
                 List.of(first, empty)));
+  }
+
+  @Test
+  void theClassOfARoad_survivesTheStitch_andKeepsTwoStretchesApart() {
+    // Slices of one road, whose class changes at 10 km (docs/LEDGER_*.md API-337)
+    double[][] line = RouteSlicerTest.meridian(401, 50);
+    Plan plan = RouteSlicer.plan(line[0], line[1], new RouteDetailsCapabilities.Limits(200, 5_000));
+    List<RouteDetailsResponse> answers = new ArrayList<>();
+    for (Slice slice : plan.slices()) {
+      RouteDetailsResponse plain = answer(plan.lat(), slice.from(), slice.to());
+      double start = (plan.lat()[slice.from()] - plan.lat()[0]) * RouteSlicerTest.M_PER_DEG;
+      double length = plain.points().getLast().dM();
+      double cut = Math.clamp(10_000 - start, 0, length);
+      answers.add(
+          new RouteDetailsResponse(
+              null,
+              "complete",
+              plain.points(),
+              Stream.of(road(0, cut, "secondary"), road(cut, length, "primary"))
+                  .filter(s -> s.toM() > s.fromM())
+                  .toList(),
+              null,
+              null));
+    }
+
+    List<Segment> segments = RouteDetailsStitcher.stitch(plan.slices(), answers).segments();
+
+    assertEquals(
+        List.of("secondary", "primary"), segments.stream().map(Segment::roadClass).toList());
+    assertEquals(10_000, segments.getFirst().toM(), 5);
+  }
+
+  private static Segment road(double from, double to, String roadClass) {
+    return FakeRouteDetailsClient.road(from, to, "major_road", roadClass);
   }
 
   @Test
