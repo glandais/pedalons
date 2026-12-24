@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1147 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1153 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -293,6 +293,12 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-417`](ledger/WEB/WEB-417.md) Page d'une sortie ou d'un voyage : « Terminée » dès le départ, alors que la carte dit « En cours » — 2026-12-24
+- [x] [`WEB-415`](ledger/WEB/WEB-415.md) Notifications du profil : l'introduction parle d'e-mails et de push même quand le site n'envoie ni l'un ni l'autre — 2026-12-24
+- [x] [`WEB-413`](ledger/WEB/WEB-413.md) Visibilité d'une équipe : « tout le monde peut la rejoindre », même quand l'adhésion libre est coupée — 2026-12-24
+- [x] [`WEB-411`](ledger/WEB/WEB-411.md) Page Programme : deux modèles du même nom ne se distinguent que par leur numéro — 2026-12-24
+- [x] [`WEB-406`](ledger/WEB/WEB-406.md) « S'inscrire » sur le tableau de bord d'équipe, « Rejoindre » sur la sortie — 2026-12-24
+- [x] [`WEB-405`](ledger/WEB/WEB-405.md) Choix de la base d'une sortie : « Enregistrer comme modèle » coupé, et le modèle présélectionné est le premier par ordre alphabétique — 2026-12-24
 - [x] [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic — en partie, le reste est ouvert
 - [x] [`WEB-402`](ledger/WEB/WEB-402.md) Planificateur : les points d'un fichier « ajouté » se placent à l'aller si le fichier revient par la même route — 2026-12-22
 - [x] [`WEB-401`](ledger/WEB/WEB-401.md) Planificateur : après un prolongement, supprimer un détour peut faire passer un point sur le retour — 2026-12-22

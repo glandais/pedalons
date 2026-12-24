@@ -29,7 +29,7 @@ interface UpcomingRideCardProps {
  * A card of « Sorties à venir », or of the « Dernières sorties » that stand in for it: the distance the server computes for the reader
  * (`RideDto.displayDistance`: their group's route, else the one every group rides), then one line
  * per group with its fill. Registration happens on the
- * ride page, where the groups can be compared: « S'inscrire » leads there — or a disabled
+ * ride page, where the groups can be compared: « Rejoindre » leads there — or a disabled
  * « Complet » when every group is full and the reader is in none. A ride over, or cancelled, only
  * offers « Voir la sortie ».
  */
@@ -41,10 +41,10 @@ export function UpcomingRideCard({ ride }: UpcomingRideCardProps) {
   // The departure that concerns the reader (docs/LEDGER_*.md WEB-136): their group's when they
   // joined one, else the ride's. The group lines are read against it.
   const start = startFor(ride)
-  // Not registered and every group full: there is no « S'inscrire » to offer.
+  // Not registered and every group full: there is no « Rejoindre » to offer.
   const allFull = !ride.registered && groups.length > 0 && groups.every((group) => group.full)
   // A ride cancelled (KIT §9, 2026-11-12) or over (WEB-307) is not joined any more: « Voir », never
-  // « S'inscrire ».
+  // « Rejoindre ».
   const closed = ride.status === 'CANCELLED' || isOver(ride)
 
   return (
@@ -123,7 +123,7 @@ export function UpcomingRideCard({ ride }: UpcomingRideCardProps) {
 
         <Group gap="xs" mt="auto">
           {allFull && !closed ? (
-            // Nowhere left to join: « Complet », not an « S'inscrire » that leads to full groups
+            // Nowhere left to join: « Complet », not an « Rejoindre » that leads to full groups
             // (docs/LEDGER_*.md WEB-167 N4).
             <Button size="xs" variant="filled" disabled data-testid="dashboard-ride-full">
               {t('rides.detail.groups.full')}

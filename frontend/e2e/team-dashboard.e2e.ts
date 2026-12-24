@@ -217,7 +217,7 @@ test.describe('the dashboard page', () => {
     await expect(rides.getByText(past.name)).toBeVisible()
     await expect(rides.getByText('Terminée', { exact: true })).toBeVisible()
     await expect(rides.getByRole('link', { name: 'Voir la sortie' })).toBeVisible()
-    await expect(rides.getByRole('link', { name: "S'inscrire" })).toHaveCount(0)
+    await expect(rides.getByRole('link', { name: 'Rejoindre' })).toHaveCount(0)
     await expect(description).toHaveCount(0)
 
     await section(page, 'Créer depuis un modèle')

@@ -210,6 +210,21 @@ describe('RideProgramPage (WEB-254)', () => {
     expect(screen.getByTestId('ride-program-form')).toBeInTheDocument()
   })
 
+  it('tells two templates of the same name apart (WEB-411)', () => {
+    state.templates = [
+      {
+        ...TEMPLATE,
+        groups: [{ id: 'g1', name: 'A', sortOrder: 0, time: '08:30:00' }],
+        startPlace: { name: 'Place du marché' },
+      },
+      { ...TEMPLATE, id: 'tpl2', slug: 'dimanche-2', groupCount: 9 },
+    ]
+    setup(PAGE)
+    const list = screen.getByTestId('ride-program-templates')
+    expect(within(list).getByText('2 groupes · Départ 08:30 · Place du marché')).toBeInTheDocument()
+    expect(within(list).getByText('9 groupes')).toBeInTheDocument()
+  })
+
   it('reads the template’s upcoming rides through the template filter', () => {
     setup(`${PAGE}?template=dimanche`)
     expect(state.listParams.at(-1)).toMatchObject({

@@ -334,7 +334,7 @@ void main() {
       }
 
       expect(await of(row()), isEmpty);
-      expect(find.text("S'inscrire"), findsOneWidget);
+      expect(find.text('Rejoindre'), findsOneWidget);
 
       final PublicationDtoRide underWay = row().copyWith(
         dateTime: at(const Duration(hours: -1)),
@@ -349,7 +349,7 @@ void main() {
       expect(find.text('Voir la sortie'), findsOneWidget);
 
       expect(await of(row().copyWith(status: 'CANCELLED')), <String>['Annulé']);
-      expect(find.text("S'inscrire"), findsNothing);
+      expect(find.text('Rejoindre'), findsNothing);
     });
 
     testWidgets(

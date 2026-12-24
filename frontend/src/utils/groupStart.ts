@@ -28,7 +28,7 @@ export function someGroupLeavesAtOwnTime(
   return groups.some((group) => groupLeavesAtOwnTime(group.startAt, reference))
 }
 
-interface RideStartSource {
+export interface RideStartSource {
   dateTime: string
   registeredGroup?: { startAt?: string | null } | null
   registeredGroupId?: string | null

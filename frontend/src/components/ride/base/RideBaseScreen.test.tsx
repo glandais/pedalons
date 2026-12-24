@@ -159,6 +159,44 @@ describe('RideBaseScreen', () => {
     expect(onContinue.mock.calls[0][1]).toBe('2026-12-06T08:00:00')
   })
 
+  describe('the template last used (WEB-405)', () => {
+    const madeFrom = (slug: string, templateId?: string) => ({ ...ride(slug), templateId })
+    const checked = () => bases().filter((el) => el.getAttribute('aria-checked') === 'true')
+
+    it('is the default one, without moving its card', () => {
+      setup({ recentRides: [madeFrom('s1'), madeFrom('s2', 'gone'), madeFrom('s3', 't2')] })
+      expect(bases()[0].textContent).toContain('Modèle t1')
+      expect(checked()).toHaveLength(1)
+      expect(checked()[0].textContent).toContain('Modèle t2')
+    })
+
+    it('is the one the address leaves unwritten', () => {
+      const onBaseChange = vi.fn()
+      setup({ base: 'blank', onBaseChange, recentRides: [madeFrom('s1', 't2')] })
+      fireEvent.click(bases()[0])
+      expect(onBaseChange).toHaveBeenLastCalledWith('template:t1')
+      fireEvent.click(bases()[1])
+      expect(onBaseChange).toHaveBeenLastCalledWith(undefined)
+    })
+
+    it('is named when the recent rides turn a page, and written on the others', () => {
+      const onRecentPageChange = vi.fn()
+      const onBaseChange = vi.fn()
+      const { rerender } = setup({
+        recentRides: [madeFrom('s1', 't2')],
+        recentTotalPages: 2,
+        onRecentPageChange,
+        onBaseChange,
+      })
+      fireEvent.click(screen.getByRole('button', { name: /next/i }))
+      expect(onRecentPageChange).toHaveBeenCalledWith(1, 'template:t2')
+      rerender({ base: 'template:t2', recentPage: 1, recentRides: [madeFrom('s9', 't1')] })
+      expect(checked()[0].textContent).toContain('Modèle t2')
+      fireEvent.click(bases()[0])
+      expect(onBaseChange).toHaveBeenLastCalledWith('template:t1')
+    })
+  })
+
   it("proposes the day of the template's latest ride found by a request of its own (WEB-270)", () => {
     // Not among the recent rides shown (s1, s2): a Tuesday 18:30 ride of template t1
     lookup.rows = [

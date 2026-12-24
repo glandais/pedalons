@@ -322,7 +322,7 @@
       "forbiddenMessage": "Seul le rôle Administrateur de l'équipe peut modifier ses paramètres.",
       "slugHint": "Lettres minuscules, chiffres et tirets. L'ancienne adresse redirigera vers la nouvelle.",
       "visibility": "Visibilité de l'équipe",
-      "visibilityHint": "Contrôle qui peut trouver et rejoindre cette équipe.",
+      "visibilityHint": "Contrôle qui peut trouver et voir cette équipe.",
       "joinable": "Permettre à tout le monde de rejoindre librement",
       "joinableHint": "Sans invitation : toute personne du site peut rejoindre l'équipe.",
       "privateInfo": "Le contenu de l'équipe peut tout de même être publié par lien, hors des listes et des moteurs de recherche.",
@@ -634,7 +634,7 @@
       "loadError": "Tableau de bord indisponible",
       "refreshed": "Tableau de bord à jour",
       "edit": "Modifier",
-      "register": "S'inscrire",
+      "register": "Rejoindre",
       "viewTrip": "Voir le voyage",
       "todo": {
         "title": "À traiter",

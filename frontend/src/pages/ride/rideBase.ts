@@ -65,6 +65,22 @@ export function slugOfBase(kind: 'template' | 'ride', key: string | undefined): 
 }
 
 /**
+ * The template the screen opens on when the address names no base (docs/LEDGER_*.md WEB-405): the
+ * one last used, read on the recent rides (most recent first), else the first of the list, which is
+ * sorted by name.
+ */
+export function defaultTemplate(
+  templates: RideTemplateDto[],
+  recentRides: Pick<RideDto, 'templateId'>[]
+): RideTemplateDto | undefined {
+  for (const { templateId } of recentRides) {
+    const used = templateId && templates.find((template) => template.id === templateId)
+    if (used) return used
+  }
+  return templates[0]
+}
+
+/**
  * The query string « Changer de base » goes back to the screen with: the base the editor was
  * opened on and the page of the recent rides it was on (docs/LEDGER_*.md WEB-270).
  */

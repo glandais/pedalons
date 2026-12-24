@@ -161,7 +161,9 @@ export function CreateRidePage({ ownedSlug, editorKey, onAddress }: CreateRidePa
         recentRides={recentRides}
         recentPage={recentPage}
         recentTotalPages={Math.ceil(recentTotal / RECENT_RIDES_PAGE_SIZE)}
-        onRecentPageChange={(page) => setBaseFilters({ page })}
+        onRecentPageChange={(page, kept) =>
+          setBaseFilters({ page, base: kept ?? baseFilters.base })
+        }
         base={baseFilters.base}
         // The page with it: a write that does not name it goes back to the first
         onBaseChange={(next) => setBaseFilters({ base: next, page: recentPage })}

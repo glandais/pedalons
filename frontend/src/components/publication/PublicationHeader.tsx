@@ -5,12 +5,15 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Group, Loader, Menu, Text } from '@mantine/core'
 import { IconCalendar, IconCheck } from '@tabler/icons-react'
 import { Status, type MediaDto, type ReportTargetType, type TagDto } from '@/api/dto'
+import { StateBadge } from '@/components/card/common'
 import { EntityLogo } from '@/components/common/EntityLogo'
 import { Rendezvous } from '@/components/common/Rendezvous'
 import { ContentActionsMenu } from '@/components/moderation/ContentActionsMenu'
 import { TagList } from '@/components/tag'
 import { paths } from '@/config/paths'
 import { STATUS_COLORS } from '@/lib/badgeColors.generated'
+import { cardState } from '@/utils/cardState'
+import { startFor, type RideStartSource } from '@/utils/groupStart'
 import { DetailHeader } from './DetailHeader'
 import { EditMenuButton } from './EditMenuButton'
 import { KIND_LABELS, type PublicationKind } from './publicationKind'
@@ -19,12 +22,12 @@ import type { PublicationStatusActions } from './usePublicationStatusActions'
 interface PublicationHeaderProps {
   kind: PublicationKind
   /** What the header shows of the ride or the trip. */
-  publication: {
+  publication: RideStartSource & {
     id: string
     name: string
     media: MediaDto
     status: Status
-    finished: boolean
+    endDateTime: string
     timezone: string
     publishAt?: string
     tags: TagDto[]
@@ -75,6 +78,14 @@ export function PublicationHeader({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const labels = KIND_LABELS[kind]
+  // The cards' state, from the departure of the reader's group to the stored end, never the API's
+  // `finished`, which only says the start has passed (docs/LEDGER_*.md WEB-417). Cancelled and
+  // draft are already the status badge's.
+  const state = cardState({
+    status: publication.status,
+    start: startFor(publication),
+    end: publication.endDateTime,
+  })
 
   return (
     <DetailHeader
@@ -85,10 +96,8 @@ export function PublicationHeader({
           <Badge color={STATUS_COLORS[publication.status]} variant="light">
             {t(`status.${publication.status satisfies 'DRAFT' | 'PUBLISHED' | 'CANCELLED'}`)}
           </Badge>
-          {publication.finished && (
-            <Badge color="gray" variant="light">
-              {t(labels.finished)}
-            </Badge>
+          {(state === 'UNDER_WAY' || state === 'FINISHED') && (
+            <StateBadge state={state} subject={kind} size="md" />
           )}
           {registered && (
             <Badge

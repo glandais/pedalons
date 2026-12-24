@@ -8,7 +8,6 @@ export type PublicationKind = 'ride' | 'trip'
 
 /** What a shared component says differently for a ride and for a trip. */
 interface KindLabels {
-  finished: TranslationKey
   scheduledPublish: TranslationKey
   published: TranslationKey
   unpublished: TranslationKey
@@ -38,7 +37,6 @@ interface KindLabels {
  */
 export const KIND_LABELS: Record<PublicationKind, KindLabels> = {
   ride: {
-    finished: 'rides.detail.finished',
     scheduledPublish: 'rides.detail.scheduledPublish',
     published: 'rides.notifications.published',
     unpublished: 'rides.notifications.unpublished',
@@ -61,7 +59,6 @@ export const KIND_LABELS: Record<PublicationKind, KindLabels> = {
     notAuthenticatedSignIn: 'rides.detail.notAuthenticated.signIn',
   },
   trip: {
-    finished: 'trips.detail.finished',
     scheduledPublish: 'trips.detail.scheduledPublish',
     published: 'trips.notifications.published',
     unpublished: 'trips.notifications.unpublished',

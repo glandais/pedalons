@@ -8,6 +8,8 @@ interface StateBadgeProps {
   state: CardState | undefined
   /** A trip is « Terminé »; a ride, a stage « Terminée ». */
   subject?: 'ride' | 'trip'
+  /** `md` beside the full-size badges of a detail page's header. */
+  size?: 'sm' | 'md'
 }
 
 /**
@@ -15,7 +17,7 @@ interface StateBadgeProps {
  * « Brouillon », « En cours » or « Terminée » — in grey, as the app's (SYNTHESE §6.2). Nothing for
  * the ordinary case: never « Publié ».
  */
-export function StateBadge({ state, subject = 'ride' }: StateBadgeProps) {
+export function StateBadge({ state, subject = 'ride', size = 'sm' }: StateBadgeProps) {
   const { t } = useTranslation()
   switch (state) {
     case 'CANCELLED':
@@ -23,11 +25,11 @@ export function StateBadge({ state, subject = 'ride' }: StateBadgeProps) {
     case 'DRAFT':
       return <StatusBadge status="DRAFT">{t('status.DRAFT')}</StatusBadge>
     case 'UNDER_WAY':
-      return <InProgressBadge />
+      return <InProgressBadge size={size} />
     case 'FINISHED':
       return (
         <Badge
-          size="sm"
+          size={size}
           color="gray"
           variant="light"
           style={{ flexShrink: 0 }}

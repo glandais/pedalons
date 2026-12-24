@@ -157,28 +157,28 @@ describe('D13: thousands are grouped on a card, and the gap shows', () => {
 
 describe('N4: every group full', () => {
   // KIT §9 (2026-11-12): a cancelled ride's card offers nothing to do, only « Voir la sortie ».
-  it('offers neither « S’inscrire » nor « Complet » on a cancelled ride', () => {
+  it('offers neither « Rejoindre » nor « Complet » on a cancelled ride', () => {
     const groupSummaries = ride().groupSummaries.map((g) => ({ ...g, full: true }))
     renderIn(<UpcomingRideCard ride={ride({ status: 'CANCELLED', groupSummaries })} />)
-    expect(screen.queryByText("S'inscrire")).toBeNull()
+    expect(screen.queryByText('Rejoindre')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Complet' })).toBeNull()
     expect(screen.getByText('Voir la sortie')).toBeTruthy()
   })
 
-  it('offers a disabled « Complet » instead of « S’inscrire »', () => {
+  it('offers a disabled « Complet » instead of « Rejoindre »', () => {
     const groupSummaries = ride().groupSummaries.map((g) => ({
       ...g,
       countParticipants: 12,
       full: true,
     }))
     renderIn(<UpcomingRideCard ride={ride({ groupSummaries, full: true })} />)
-    expect(screen.queryByText("S'inscrire")).toBeNull()
+    expect(screen.queryByText('Rejoindre')).toBeNull()
     expect(screen.getByRole('button', { name: 'Complet' })).toBeDisabled()
   })
 
-  it('keeps « S’inscrire » while a group has room', () => {
+  it('keeps « Rejoindre » while a group has room', () => {
     renderIn(<UpcomingRideCard ride={ride()} />)
-    expect(screen.getByText("S'inscrire")).toBeInTheDocument()
+    expect(screen.getByText('Rejoindre')).toBeInTheDocument()
   })
 })
 

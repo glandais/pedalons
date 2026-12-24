@@ -219,7 +219,7 @@ class TeamDashboardKeys {
   ValueKey<String> rideEditButton(String rideSlug) =>
       _TeamDashboardKey('rideEdit_$rideSlug');
 
-  /// « Complet » désactivé, à la place de « S'inscrire », sur la carte d'une
+  /// « Complet » désactivé, à la place de « Rejoindre », sur la carte d'une
   /// sortie à venir dont tous les groupes sont pleins.
   ValueKey<String> rideFullButton(String rideSlug) =>
       _TeamDashboardKey('rideFull_$rideSlug');

@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
  * derived on the client, like « J'y vais » — soft green with a dot, so it reads as a live state
  * and not as the publication's status (plan 2026-10-06 §2.2).
  */
-export function InProgressBadge() {
+export function InProgressBadge({ size = 'sm' }: { size?: 'sm' | 'md' }) {
   const { t } = useTranslation()
   return (
     <Badge
-      size="sm"
+      size={size}
       color="green"
       variant="light"
       leftSection={

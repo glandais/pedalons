@@ -35,6 +35,7 @@ import { readUrlFilters } from '@/hooks/useUrlFilters'
 import { rideBaseFiltersAlias, rideBaseFiltersSchema } from '@/hooks/filters/rideBaseFilters'
 import {
   BLANK_BASE,
+  defaultTemplate,
   readCreateRideBase,
   rideCopyLosses,
   slugOfBase,
@@ -257,12 +258,14 @@ async function prefetchBaseScreen(queryClient: QueryClient, teamSlug: string, ur
     prefetchListPublicationsQuery(queryClient, teamSlug, recentParams, { request: LIST_REQUEST }),
   ])
   if (base === BLANK_BASE) return
+  const recentRides = (
+    queryClient.getQueryData<PublicationListResponse>(
+      getListPublicationsQueryKey(teamSlug, recentParams)
+    )?.publications ?? []
+  ).filter((p): p is RideDto => p.type === PublicationType.RIDE)
   const rideSlug = slugOfBase('ride', base)
   if (rideSlug) {
-    const recent = queryClient.getQueryData<PublicationListResponse>(
-      getListPublicationsQueryKey(teamSlug, recentParams)
-    )?.publications
-    if (recent?.some((p) => p.type === PublicationType.RIDE && p.slug === rideSlug)) return
+    if (recentRides.some((ride) => ride.slug === rideSlug)) return
     await prefetchGetRideQuery(queryClient, teamSlug, rideSlug)
     if (queryClient.getQueryData(getGetRideQueryKey(teamSlug, rideSlug))) return
   }
@@ -270,7 +273,9 @@ async function prefetchBaseScreen(queryClient: QueryClient, teamSlug: string, ur
     queryClient.getQueryData<RideTemplateListResponse>(
       getListTemplatesQueryKey(teamSlug, BASE_TEMPLATES_PARAMS)
     )?.templates ?? []
-  const template = templates.find((x) => x.slug === slugOfBase('template', base)) ?? templates[0]
+  const template =
+    templates.find((x) => x.slug === slugOfBase('template', base)) ??
+    defaultTemplate(templates, recentRides)
   if (!template) return
   await prefetchListPublicationsQuery(
     queryClient,

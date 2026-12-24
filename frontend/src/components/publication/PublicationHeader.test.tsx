@@ -54,7 +54,8 @@ function open(statusActions: PublicationStatusActions, permissions?: { canReport
               name: 'Sortie',
               media,
               status: statusActions.status,
-              finished: false,
+              dateTime: '2099-01-04T08:00:00Z',
+              endDateTime: '2099-01-04T12:00:00Z',
               timezone: 'Europe/Paris',
               tags: [],
               team: { slug: 'club', name: 'Club' },
@@ -113,5 +114,75 @@ describe('PublicationHeader report action (API-256)', () => {
   it('keeps « Signaler » when the server sends no permission block', () => {
     open(actions({}))
     expect(reportMenu.isOwn).toBe(false)
+  })
+})
+
+describe('PublicationHeader state (WEB-417)', () => {
+  afterEach(cleanup)
+
+  const HOUR = 3_600_000
+  const at = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString()
+
+  function header(
+    kind: 'ride' | 'trip',
+    over: Partial<React.ComponentProps<typeof PublicationHeader>['publication']>
+  ) {
+    render(
+      <MantineProvider env="test">
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <PublicationHeader
+              kind={kind}
+              publication={{
+                id: 'p1',
+                name: 'Sortie',
+                media,
+                status: Status.PUBLISHED,
+                dateTime: at(-1),
+                endDateTime: at(1),
+                timezone: 'Europe/Paris',
+                tags: [],
+                team: { slug: 'club', name: 'Club' },
+                ...over,
+              }}
+              reportTargetType={kind === 'ride' ? 'RIDE' : 'TRIP'}
+              statusActions={null}
+              editPath="/edit"
+            />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+  }
+  const states = () =>
+    ['En cours', 'Terminée', 'Terminé'].filter((text) => screen.queryByText(text) !== null)
+
+  it('says « En cours » between the departure and the end, a trip on its last stage included', () => {
+    header('ride', {})
+    expect(states()).toEqual(['En cours'])
+    cleanup()
+    header('trip', { dateTime: at(-50) })
+    expect(states()).toEqual(['En cours'])
+  })
+
+  it('says « Terminée » or « Terminé » once the end has passed', () => {
+    header('ride', { dateTime: at(-5), endDateTime: at(-1) })
+    expect(states()).toEqual(['Terminée'])
+    cleanup()
+    header('trip', { dateTime: at(-50), endDateTime: at(-1) })
+    expect(states()).toEqual(['Terminé'])
+  })
+
+  it("waits for the departure of the reader's own group", () => {
+    header('ride', { registeredGroupId: 'g2', groups: [{ id: 'g2', startAt: at(0.5) }] })
+    expect(states()).toEqual([])
+  })
+
+  it('says nothing before the departure, nor beside « Annulé »', () => {
+    header('ride', { dateTime: at(1), endDateTime: at(4) })
+    expect(states()).toEqual([])
+    cleanup()
+    header('ride', { status: Status.CANCELLED, dateTime: at(-5), endDateTime: at(-1) })
+    expect(states()).toEqual([])
   })
 })

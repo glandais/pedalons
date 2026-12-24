@@ -322,7 +322,7 @@
       "forbiddenMessage": "Only the team's administrators can change its settings.",
       "slugHint": "Lowercase letters, digits and hyphens. The old address will redirect to the new one.",
       "visibility": "Team visibility",
-      "visibilityHint": "Controls who can find and join this team.",
+      "visibilityHint": "Controls who can find and view this team.",
       "joinable": "Let anyone join freely",
       "joinableHint": "No invitation needed: anyone on the site can join the team.",
       "privateInfo": "The team's content can still be published by link, kept out of listings and search engines.",
@@ -634,7 +634,7 @@
       "loadError": "Dashboard unavailable",
       "refreshed": "Dashboard up to date",
       "edit": "Edit",
-      "register": "Register",
+      "register": "Join",
       "viewTrip": "View trip",
       "todo": {
         "title": "To handle",

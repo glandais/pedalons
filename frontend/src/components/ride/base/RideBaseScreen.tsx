@@ -28,11 +28,13 @@ import { formatDepartureDay } from '@/utils/dateFormat'
 import { wallTimeToInstant, type WallTime } from '@/utils/wallTime'
 import { Pagination } from '@/components/common/Pagination'
 import { WallDateTimePicker } from '@/components/common/WallDateTimePicker'
+import { RideTemplateFacts } from '@/components/ridetemplate/RideTemplateFacts'
 import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateModal'
 import {
   BLANK_BASE,
   dayChoices,
   defaultDayFor,
+  defaultTemplate,
   rideBaseKey,
   slugOfBase,
   templateBaseKey,
@@ -48,7 +50,8 @@ interface RideBaseScreenProps {
   recentRides: RideDto[]
   recentPage: number
   recentTotalPages: number
-  onRecentPageChange: (page: number) => void
+  /** `base` when the default template must be named from there on. */
+  onRecentPageChange: (page: number, base?: string) => void
   /** The base the address names (`?base=`); undefined, the default one. */
   base?: string
   onBaseChange: (base: string | undefined) => void
@@ -59,16 +62,10 @@ interface RideBaseScreenProps {
 const OTHER_DAY = 'other'
 const CARD_STYLE = { minHeight: 44 } as const
 
-/** The departure time of a template's first group, by sort order. */
-function firstGroupTime(template: RideTemplateDto): string | undefined {
-  const first = [...template.groups].sort((a, b) => a.sortOrder - b.sortOrder)[0]
-  return first?.time ? first.time.slice(0, 5) : undefined
-}
-
 /**
  * « Sur quelle base » then « Quel jour »: the first screen of « Créer une sortie » (ledger WEB-252,
  * plan 2026-12-01-feuille-de-sortie §4.1). Templates first, then the recent rides to redo, then a
- * blank ride; the default selection is the first of them. The base picked is in the address, so a
+ * blank ride; the default selection is the template last used, else the first of them. The base picked is in the address, so a
  * return to the screen finds it again (ledger WEB-270).
  */
 export function RideBaseScreen({
@@ -122,16 +119,17 @@ export function RideBaseScreen({
 
   const selectedTemplate = templates.find((x) => x.slug === slugOfBase('template', selected))
   const selectedRideRow = rideSlug ? (knownRide ?? readRide.data) : undefined
-  // A base that cannot be found (deleted, a tampered address) leaves the default one: the first
-  // template, else the first recent ride
+  // A base that cannot be found (deleted, a tampered address) leaves the default one: the
+  // template last used, else the first one, else the first recent ride
+  const fallbackTemplate = defaultTemplate(templates, recentRides)
   const choice: RideBaseChoice = selectedTemplate
     ? { kind: 'template', template: selectedTemplate }
     : selectedRideRow
       ? { kind: 'ride', ride: selectedRideRow }
       : selected === BLANK_BASE || rideLoading
         ? { kind: 'blank' }
-        : templates[0]
-          ? { kind: 'template', template: templates[0] }
+        : fallbackTemplate
+          ? { kind: 'template', template: fallbackTemplate }
           : recentRides[0]
             ? { kind: 'ride', ride: recentRides[0] }
             : { kind: 'blank' }
@@ -163,9 +161,11 @@ export function RideBaseScreen({
 
   const chooseBase = (next: string) => {
     const nextRideSlug = slugOfBase('ride', next)
-    // The default goes unwritten, like any filter's; but a ride is only the first of the page shown
-    const defaultTemplate = templates[0] && templateBaseKey(templates[0].slug)
-    const key = next === defaultTemplate ? undefined : next
+    // The default goes unwritten, like any filter's; but a ride is only the first of the page
+    // shown, and past the first page the recent rides no longer say which template is the default
+    const defaultKey =
+      recentPage === 0 && fallbackTemplate ? templateBaseKey(fallbackTemplate.slug) : undefined
+    const key = next === defaultKey ? undefined : next
     setSelected(key)
     onBaseChange(key)
     setDayPick('0')
@@ -175,6 +175,17 @@ export function RideBaseScreen({
       // The editor reads the full ride: start the request now.
       void queryClient.prefetchQuery(getGetRideQueryOptions(teamSlug, nextRideSlug))
     }
+  }
+
+  const changeRecentPage = (page: number) => {
+    // The default template is read on the first page: named before leaving it, it stays selected
+    const kept =
+      selected === undefined && choice.kind === 'template'
+        ? templateBaseKey(choice.template.slug)
+        : undefined
+    if (kept) setSelected(kept)
+    onRecentPageChange(page, kept)
+    scrollToListTop()
   }
 
   const dayLabel = (wall: WallTime) =>
@@ -208,39 +219,28 @@ export function RideBaseScreen({
                   {t('rides.base.templates.hint')}
                 </Text>
                 <SimpleGrid cols={{ base: 1, sm: 2 }}>
-                  {templates.map((template) => {
-                    const time = firstGroupTime(template)
-                    return (
-                      <Radio.Card
-                        key={template.id}
-                        value={templateBaseKey(template.slug)}
-                        p="md"
-                        radius="md"
-                        style={CARD_STYLE}
-                      >
-                        <Group wrap="nowrap" align="flex-start">
-                          <Radio.Indicator />
-                          <Stack gap={2} style={{ minWidth: 0 }}>
-                            <Text fw={500}>{template.name}</Text>
-                            <Text size="sm" c="dimmed">
-                              {[
-                                t('groups.groupCount', { count: template.groupCount }),
-                                time ? t('rides.base.templates.departure', { time }) : null,
-                                template.startPlace?.name ?? null,
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </Text>
-                            <Text size="sm" c="dimmed">
-                              {template.nextNumber != null
-                                ? t('rides.base.templates.number', { number: template.nextNumber })
-                                : t('rides.base.templates.unnumbered')}
-                            </Text>
-                          </Stack>
-                        </Group>
-                      </Radio.Card>
-                    )
-                  })}
+                  {templates.map((template) => (
+                    <Radio.Card
+                      key={template.id}
+                      value={templateBaseKey(template.slug)}
+                      p="md"
+                      radius="md"
+                      style={CARD_STYLE}
+                    >
+                      <Group wrap="nowrap" align="flex-start">
+                        <Radio.Indicator />
+                        <Stack gap={2} style={{ minWidth: 0 }}>
+                          <Text fw={500}>{template.name}</Text>
+                          <RideTemplateFacts template={template} />
+                          <Text size="sm" c="dimmed">
+                            {template.nextNumber != null
+                              ? t('rides.base.templates.number', { number: template.nextNumber })
+                              : t('rides.base.templates.unnumbered')}
+                          </Text>
+                        </Stack>
+                      </Group>
+                    </Radio.Card>
+                  ))}
                 </SimpleGrid>
                 <Group gap="lg" wrap="wrap">
                   <Anchor component={Link} to={paths.rideTemplates(teamSlug)} size="sm">
@@ -300,7 +300,8 @@ export function RideBaseScreen({
                     {ride.status !== Status.DRAFT && (
                       <Button
                         variant="subtle"
-                        style={{ minHeight: 44, height: 'auto' }}
+                        // The card beside it takes the free width: the label is never cut (WEB-405)
+                        style={{ minHeight: 44, height: 'auto', flexShrink: 0 }}
                         aria-label={t('rides.saveAsTemplate.actionFor', { name: ride.name })}
                         onClick={() => setSaveRideSlug(ride.slug)}
                       >
@@ -312,10 +313,7 @@ export function RideBaseScreen({
                 <Pagination
                   currentPage={recentPage}
                   totalPages={recentTotalPages}
-                  onPageChange={(page) => {
-                    onRecentPageChange(page)
-                    scrollToListTop()
-                  }}
+                  onPageChange={changeRecentPage}
                   variant="compact"
                 />
               </Stack>

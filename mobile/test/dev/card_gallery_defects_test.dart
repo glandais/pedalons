@@ -182,7 +182,7 @@ void main() {
     });
   }
 
-  testWidgets('N4 — « Complet » désactivé, pas « S’inscrire », quand tous les '
+  testWidgets('N4 — « Complet » désactivé, pas « Rejoindre », quand tous les '
       'groupes sont pleins', (WidgetTester tester) async {
     await pumpSection(tester, 'tableau');
     final Finder full = inCase(
@@ -192,11 +192,11 @@ void main() {
     expect(full, findsOne);
     expect(tester.widget<PdlButton>(full).enabled, isFalse);
     expect(
-      inCase('sortie-a-venir-complet', find.text("S'inscrire")),
+      inCase('sortie-a-venir-complet', find.text('Rejoindre')),
       findsNothing,
     );
-    // Une sortie qui a encore de la place garde « S'inscrire ».
-    expect(inCase('sortie-a-venir', find.text("S'inscrire")), findsOne);
+    // Une sortie qui a encore de la place garde « Rejoindre ».
+    expect(inCase('sortie-a-venir', find.text('Rejoindre')), findsOne);
   });
 
   testWidgets('N6 — badge « Brouillon » sur la ligne en brouillon des 7 '

@@ -30,6 +30,7 @@ import {
   type ProgrammeRouteTarget,
 } from '@/components/ridetemplate/ProgrammeRoutePanel'
 import { RideProgramTable } from '@/components/ridetemplate/RideProgramTable'
+import { RideTemplateFacts } from '@/components/ridetemplate/RideTemplateFacts'
 import { TeamAdminLayout } from '@/components/team/TeamAdminLayout'
 import { TeamUnavailable } from '@/components/team/TeamUnavailable'
 import { paths } from '@/config/paths'
@@ -221,6 +222,7 @@ function TemplateChoice({
           <Group justify="space-between" wrap="wrap">
             <Stack gap={2}>
               <Text fw={500}>{template.name}</Text>
+              <RideTemplateFacts template={template} />
               <Text size="sm" c="dimmed">
                 {template.nextNumber != null
                   ? t('rideTemplates.card.nextNumber', { number: template.nextNumber })

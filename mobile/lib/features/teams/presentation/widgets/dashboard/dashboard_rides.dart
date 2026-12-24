@@ -469,7 +469,7 @@ class DashboardRideCard extends ConsumerWidget {
   final bool canEdit;
 
   /// Une sortie terminée : le badge « Terminée », et « Voir la sortie »
-  /// toujours — ni « S'inscrire », ni « Complet ».
+  /// toujours — ni « Rejoindre », ni « Complet ».
   final bool finished;
 
   @override
