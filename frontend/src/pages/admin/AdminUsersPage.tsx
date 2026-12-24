@@ -33,6 +33,7 @@ import { useScrollToListTop } from '@/hooks/useScrollToListTop'
 import { adminUserFiltersSchema, adminUserFiltersAlias } from '@/hooks/filters/adminFilters'
 import { FormattedDate } from '@/components/common/FormattedDate'
 import { useAdminUsersData } from './adminUsersData'
+import { rereadAdminList } from './rereadAdminList'
 import { ADMIN_DOMAIN_FILTER_PARAMS } from './adminTeamsData'
 
 export function AdminUsersPage() {
@@ -59,7 +60,7 @@ export function AdminUsersPage() {
     const newRole = currentRole === 'PLATFORM_ADMIN' ? undefined : 'PLATFORM_ADMIN'
     assignRoleMutation.mutate(
       { userId, data: { role: newRole } },
-      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListUsersQueryKey() }) }
+      { onSuccess: () => rereadAdminList(queryClient, getListUsersQueryKey()) }
     )
   }
 

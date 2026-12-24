@@ -38,6 +38,7 @@ import {
 import { AdminUnregisteredOAuthClients } from './AdminUnregisteredOAuthClients'
 import { useAdminOAuthClientsData } from './adminOAuthClientsData'
 import { ADMIN_DOMAIN_FILTER_PARAMS } from './adminTeamsData'
+import { rereadAdminList } from './rereadAdminList'
 
 /**
  * The OAuth applications members declared, with their owner, and the means to delete one
@@ -66,7 +67,7 @@ export function AdminOAuthClientsPage() {
     mutation: {
       onSuccess: () => {
         setToDelete(null)
-        void queryClient.invalidateQueries({ queryKey: getListAdminOAuthClientsQueryKey() })
+        void rereadAdminList(queryClient, getListAdminOAuthClientsQueryKey())
       },
       onError: () => {
         notifications.show({

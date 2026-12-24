@@ -266,10 +266,11 @@ test.describe('ride journey', () => {
       const commentBox = main(memberPage).getByRole('textbox', { name: /Écrivez un commentaire/ })
       await commentBox.fill(comment)
       await main(memberPage).getByRole('button', { name: 'Envoyer le commentaire' }).click()
-      await expect(main(memberPage).getByText(comment, { exact: true })).toBeVisible()
+      // The count first: while the comment is being sent, the form still holds its text too.
       await expect(
         main(memberPage).getByRole('heading', { name: 'Commentaires (1)' })
       ).toBeVisible()
+      await expect(main(memberPage).getByText(comment, { exact: true })).toBeVisible()
 
       const asMember = await readRide(member, team.slug, rideSlug)
       expect(asMember.registered).toBe(true)

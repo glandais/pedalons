@@ -14,6 +14,7 @@ import {
 } from '@/api/endpoints/admin-oauth-applications/admin-oauth-applications'
 import type { AdminUnregisteredOAuthClientDto } from '@/api/dto'
 import { ADMIN_UNREGISTERED_PAGE_SIZE } from './adminOAuthClientsData'
+import { rereadAdminList } from './rereadAdminList'
 
 const PAGE_SIZE = ADMIN_UNREGISTERED_PAGE_SIZE
 
@@ -37,9 +38,7 @@ export function AdminUnregisteredOAuthClients({ domainId }: { domainId?: string 
     mutation: {
       onSuccess: () => {
         setToRevoke(null)
-        void queryClient.invalidateQueries({
-          queryKey: getListAdminUnregisteredOAuthClientsQueryKey(),
-        })
+        void rereadAdminList(queryClient, getListAdminUnregisteredOAuthClientsQueryKey())
       },
       onError: () => {
         notifications.show({

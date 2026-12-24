@@ -978,8 +978,9 @@ test('a member comments on a stage: its own thread, the trip author is told and 
   await hydrated(commentBox)
   await commentBox.fill(comment)
   await main.getByRole('button', { name: 'Envoyer le commentaire' }).click()
-  await expect(main.getByText(comment, { exact: true })).toBeVisible()
+  // The count first: while the comment is being sent, the form still holds its text too.
   await expect(main.getByRole('heading', { name: 'Commentaires (1)' })).toBeVisible()
+  await expect(main.getByText(comment, { exact: true })).toBeVisible()
 
   // The stage's thread only: neither the trip's nor the other stage's.
   const thread = (path: string) =>

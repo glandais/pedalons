@@ -26,6 +26,7 @@ import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { useScrollToListTop } from '@/hooks/useScrollToListTop'
 import { adminTeamFiltersSchema, adminTeamFiltersAlias } from '@/hooks/filters/adminFilters'
 import { useAdminTeamsData, ADMIN_DOMAIN_FILTER_PARAMS } from './adminTeamsData'
+import { rereadAdminList } from './rereadAdminList'
 import { TeamTier, type AdminTeamDto, type Visibility } from '@/api/dto'
 
 export function AdminTeamsPage() {
@@ -46,7 +47,7 @@ export function AdminTeamsPage() {
     toggleMutation.mutate(
       { teamId },
       // Every page and filter of the list: the badge and the icon follow at once.
-      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getAdminListTeamsQueryKey() }) }
+      { onSuccess: () => rereadAdminList(queryClient, getAdminListTeamsQueryKey()) }
     )
   }
 
