@@ -26,4 +26,7 @@ Future<void> rideTemplates(HelpCapture capture) async {
     'ride-templates-form',
     highlight: [find.byKey(keys.rideTemplateEditor.nextNumberField)],
   );
+  // The site's form is one picture; the phone's needs a second one for a group's route and captain.
+  await capture.bringToTop(keys.rideTemplateEditor.group(0), above: 8);
+  await capture.shot('ride-templates-group');
 }

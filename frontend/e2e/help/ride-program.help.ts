@@ -1,7 +1,8 @@
-import type { PublicationListResponse, RideDto } from '../../src/api/dto'
+import type { PublicationListResponse, RideDto, RideGroupDto } from '../../src/api/dto'
 import { apiGet } from '../support/api'
+import { nightLoops } from './answers'
 import { test } from './capture'
-import { demoTemplate } from './content'
+import { demoTemplate, recordRoutes } from './content'
 
 /**
  * The captures of « Préparer un programme de sorties » (content/ride-program.*.md). The programme's
@@ -73,5 +74,38 @@ test('ride-program', async ({ page, club, language, label, signInAs, shot, openI
         name: new RegExp(label('rideProgram.table.chooseRoute')),
       })
       .first(),
+  })
+
+  // « À étudier »: the loops prepared overnight, in the panel of the first cell still empty.
+  await recordRoutes(julien, club.team, club.routes, ['forclaz', 'lac', 'semnoz'])
+  await page.route(`**/api/teams/${club.team}/route-generator/catalog?*`, (route) =>
+    route.fulfill({ json: nightLoops() })
+  )
+  // The panel reads the ride again, with its groups in full.
+  const [first] = rides
+  const groups = first.groupSummaries.map((group): RideGroupDto => ({
+    ...ride.groups[0],
+    id: group.id,
+    name: group.name,
+    startAt: group.startAt,
+    routeSlug: group.routeSlug,
+    leader: undefined,
+    sortOrder: group.sortOrder,
+  }))
+  await page.route(`**/api/teams/${club.team}/rides/${first.slug}`, (route) =>
+    route.fulfill({ json: { ...first, groups } satisfies RideDto })
+  )
+  await table
+    .getByRole('button', { name: new RegExp(label('rideProgram.table.chooseRoute')) })
+    .first()
+    .click()
+  const panel = page.getByTestId('programme-route-panel')
+  // The label: the segmented control hides its radio inputs.
+  await panel.getByText(label('rideProgram.study.viewStudy'), { exact: true }).click()
+  const study = panel.getByTestId('programme-study')
+  await study.locator('canvas.maplibregl-canvas').waitFor()
+  await shot('ride-program-study', {
+    region: [panel.getByText(label('rideProgram.study.viewStudy'), { exact: true }), study],
+    highlight: study.getByRole('button', { name: label('rideProgram.study.put') }),
   })
 })

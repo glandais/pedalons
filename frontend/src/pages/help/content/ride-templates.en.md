@@ -10,6 +10,8 @@ You need the Organizer or Administrator role in the team; to create a ride from 
 
 ![The form of a template, with the number of the next ride and its groups](ride-templates-form)
 
+![In the app, a group of the template: its discipline, its route and its captain](ride-templates-group)
+
 ## Turn a ride into a template
 
 On the website, open a ride that is already published (or cancelled), tap the arrow next to **Edit**, then **Save as template**. The same button sits beside each recent ride on the “What to start from” screen of **Create a ride**. In the app, this does not exist: create the template from the team's management.

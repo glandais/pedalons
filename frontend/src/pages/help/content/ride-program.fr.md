@@ -25,6 +25,14 @@ Seules les cases encore vides sont à remplir. Sous **Sorties à venir de ce mod
 
 ![Le tableau du programme : une ligne par date, une colonne par groupe, et le bouton Choisir un parcours](ride-program-table)
 
+### Partir d'une boucle préparée cette nuit
+
+Quand la sortie part du départ habituel de l'équipe, le panneau propose aussi **À étudier** : les [boucles préparées cette nuit](/aide/generer-un-parcours) par le générateur, une par direction, sur une carte. Touchez une direction pour voir sa boucle, puis **Mettre au programme** : le parcours est créé dans l'équipe et donné à ce groupe. Avant ce geste, rien n'est enregistré. Le parcours créé compte dans les enregistrements du mois de l'offre Essentielle. Le choix n'apparaît pas pour le VTT, ni quand rien n'a été préparé.
+
+![Les boucles préparées cette nuit, une par direction, et le bouton Mettre au programme](ride-program-study)
+
+### Changer un parcours
+
 Pour changer un parcours déjà choisi, en tracer un ou en importer un, touchez **Ouvrir la feuille** sur la ligne de la sortie. Voir [Créer une sortie](/aide/creer-une-sortie).
 
 ## Publier les sorties

@@ -1,3 +1,4 @@
+import { nightLoops } from './answers'
 import { expect, test } from './capture'
 import { recordRoutes } from './content'
 
@@ -36,5 +37,17 @@ test('generate-route', async ({ page, club, label, signInAs, shot, openInTeam })
       page.locator('canvas.maplibregl-canvas').first(),
     ],
     highlight: open.first(),
+  })
+
+  // Nothing generated yet: the loops prepared overnight take the place of the proposals.
+  await page.route(`**/api/teams/${club.team}/route-generator/catalog?*`, (route) =>
+    route.fulfill({ json: nightLoops() })
+  )
+  await openInTeam('/parcours/generer')
+  const rose = page.getByTestId('catalog-rose')
+  await rose.waitFor()
+  await shot('generate-route-night', {
+    region: [rose, page.locator('canvas.maplibregl-canvas').first()],
+    highlight: rose.getByRole('button', { name: label('routeGenerator.card.open') }),
   })
 })

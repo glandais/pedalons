@@ -25,6 +25,14 @@ Only the cells still empty need a route. Under **Upcoming rides from this templa
 
 ![The programme's table: one row per date, one column per group, and the Choose a route button](ride-program-table)
 
+### Start from a loop prepared overnight
+
+When the ride starts from the team's usual start, the panel also offers **To study**: the [loops prepared overnight](/help/generate-a-route) by the generator, one per direction, on a map. Tap a direction to see its loop, then **Put into the programme**: the route is created in the team and given to that group. Until then, nothing is saved. The route created counts towards the monthly limit of the Essential plan. The choice does not appear for MTB, nor when nothing has been prepared.
+
+![The loops prepared overnight, one per direction, and the Put into the programme button](ride-program-study)
+
+### Change a route
+
 To change a route already chosen, draw one or import one, tap **Open the sheet** on the ride's row. See [Create a ride](/help/create-a-ride).
 
 ## Publish the rides

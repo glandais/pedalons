@@ -51,4 +51,24 @@ Future<void> inviteMembers(HelpCapture capture) async {
     ],
   );
   await cancelInvitations();
+
+  final link = '/api/teams/$team/invite-link';
+  await backend.status(admin, 'DELETE', link);
+  await capture.open(admin, Paths.teamAdminMembers(team));
+  await module.waitUntilShown();
+  await capture.bringToStart(keys.teamAdminMembers.inviteLinkButton);
+  await capture.$(keys.teamAdminMembers.inviteLinkButton).tap();
+  // Made then read again: `answers.ts` puts right the address of a link that is read, not made.
+  await capture.$(keys.teamAdminMembers.inviteLinkCreate).tap();
+  await capture.$(keys.teamAdminMembers.inviteLinkCopy).waitUntilVisible();
+  await capture.open(admin, Paths.teamAdminMembers(team));
+  await module.waitUntilShown();
+  await capture.bringToStart(keys.teamAdminMembers.inviteLinkButton);
+  await capture.$(keys.teamAdminMembers.inviteLinkButton).tap();
+  await capture.$(keys.teamAdminMembers.inviteLinkCopy).waitUntilVisible();
+  await capture.shot(
+    'invite-members-link',
+    highlight: [find.byKey(keys.teamAdminMembers.inviteLinkCopy)],
+  );
+  await backend.status(admin, 'DELETE', link);
 }

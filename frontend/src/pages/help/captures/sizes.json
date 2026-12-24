@@ -335,6 +335,14 @@
     "width": 1104,
     "height": 737
   },
+  "generate-route-night.site.en": {
+    "width": 1103,
+    "height": 1099
+  },
+  "generate-route-night.site.fr": {
+    "width": 1103,
+    "height": 1099
+  },
   "generate-route-proposals.app.en": {
     "width": 411,
     "height": 840
@@ -446,6 +454,22 @@
   "invite-members-form.site.fr": {
     "width": 472,
     "height": 447
+  },
+  "invite-members-link.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "invite-members-link.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "invite-members-link.site.en": {
+    "width": 472,
+    "height": 464
+  },
+  "invite-members-link.site.fr": {
+    "width": 472,
+    "height": 486
   },
   "invite-members-pending.app.en": {
     "width": 411,
@@ -809,11 +833,19 @@
   },
   "ride-program-dates.site.en": {
     "width": 1072,
-    "height": 471
+    "height": 511
   },
   "ride-program-dates.site.fr": {
     "width": 1072,
-    "height": 471
+    "height": 511
+  },
+  "ride-program-study.site.en": {
+    "width": 604,
+    "height": 1003
+  },
+  "ride-program-study.site.fr": {
+    "width": 604,
+    "height": 1020
   },
   "ride-program-table.site.en": {
     "width": 1072,
@@ -841,11 +873,19 @@
   },
   "ride-templates-form.site.en": {
     "width": 704,
-    "height": 745
+    "height": 916
   },
   "ride-templates-form.site.fr": {
     "width": 704,
-    "height": 745
+    "height": 916
+  },
+  "ride-templates-group.app.en": {
+    "width": 411,
+    "height": 766
+  },
+  "ride-templates-group.app.fr": {
+    "width": 411,
+    "height": 766
   },
   "ride-weather-groups.site.en": {
     "width": 1030,

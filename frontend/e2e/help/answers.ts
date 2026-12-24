@@ -13,7 +13,9 @@ import type {
   PostDto,
   RideDto,
   RouteDetailDto,
+  RouteGeneratorCatalogResponse,
   RouteGeneratorResponse,
+  TeamInviteLinkDto,
   TeamWebhookDto,
   TeamWebhookTestDto,
   TrackDto,
@@ -105,6 +107,21 @@ const byPage: Record<string, Answers> = {
       teamFeedUrlTemplate: production(real.teamFeedUrlTemplate),
     })),
   },
+  // The link at production's address, its token made up, and an end date that no new run moves.
+  'invite-members': Object.fromEntries(
+    ['vc-du-lac-d-annecy', 'annecy-lakeside-cycling'].map((team) => [
+      `GET /api/teams/${team}/invite-link`,
+      change<TeamInviteLinkDto>((real) =>
+        real.active
+          ? {
+              ...real,
+              url: 'https://www.pedalons.fr/join?token=k3Vq8ZrT5nW1xYb7',
+              expiresAt: '2027-07-07T10:00:00Z' as TeamInviteLinkDto['expiresAt'],
+            }
+          : real
+      ),
+    ])
+  ),
   'find-route': surfaces(),
   'retouch-route': {
     'GET /api/teams/vc-du-lac-d-annecy/routes/tour-du-lac-d-annecy/retouch': {
@@ -208,6 +225,26 @@ function generator(): Answers {
   return {
     'POST /api/teams/vc-du-lac-d-annecy/route-generator': { replace },
     'POST /api/teams/annecy-lakeside-cycling/route-generator': { replace },
+  }
+}
+
+/**
+ * The night's loops (API-207), which the stack's engine never prepared: the same demo routes, one
+ * per direction, from their own start. Asked for by the scenario that shows them, once the
+ * pictures without them are taken.
+ */
+export function nightLoops(): RouteGeneratorCatalogResponse {
+  const [lng, lat] = demoTrack('lac')[0]
+  return {
+    type: 'ROAD',
+    distanceKm: 50,
+    start: { lat, lng },
+    preparedAt: '2027-06-07T02:10:00Z' as RouteGeneratorCatalogResponse['preparedAt'],
+    routes: [
+      { bearing: 'SE', route: candidate('forclaz', 1070, 0.82) },
+      { bearing: 'S', route: candidate('lac', 295, 0.64) },
+      { bearing: 'SW', route: candidate('semnoz', 1359, 0.47) },
+    ],
   }
 }
 

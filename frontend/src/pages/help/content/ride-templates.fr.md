@@ -10,6 +10,8 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe ; pour créer une
 
 ![Le formulaire d'un modèle, avec le numéro de la prochaine sortie et ses groupes](ride-templates-form)
 
+![Dans l'application, un groupe du modèle : sa pratique, son parcours et sa personne capitaine](ride-templates-group)
+
 ## Faire d'une sortie un modèle
 
 Sur le site, ouvrez une sortie déjà publiée (ou annulée), touchez la flèche à côté de **Modifier**, puis **Enregistrer comme modèle**. Le même bouton se trouve à côté de chaque sortie récente sur l'écran « Sur quelle base » de **Créer une sortie**. Dans l'application, cela n'existe pas : créez le modèle depuis la gestion de l'équipe.

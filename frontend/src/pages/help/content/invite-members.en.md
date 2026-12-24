@@ -19,7 +19,7 @@ To bring in a whole club, one link is enough.
 2. Choose how long it is **Valid for**, then tap **Create the link**.
 3. Tap **Copy the link** and paste it in the club's chat.
 
-<!-- capture: the "Invitation link" dialog with a live link and its end date -->
+![The invitation link dialog: the live link, its end date and the button that copies it](invite-members-link)
 
 A team has one link at a time. It gives the Member role to anyone who opens it and taps **Join the team**. No e-mail is sent, and the sending limits do not apply. On the Essential plan, the 25-member limit applies each time someone joins.
 

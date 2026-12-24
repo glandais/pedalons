@@ -19,7 +19,7 @@ Pour faire entrer tout un club, un seul lien suffit.
 2. Choisissez la **Durée de validité**, puis touchez **Créer le lien**.
 3. Touchez **Copier le lien** et collez-le dans la messagerie du club.
 
-<!-- capture: la fenêtre « Lien d'invitation » avec un lien actif et sa date de fin -->
+![La fenêtre du lien d'invitation : le lien actif, sa date de fin et le bouton pour le copier](invite-members-link)
 
 Une équipe a un seul lien à la fois. Il donne le rôle Membre, à toute personne qui l'ouvre et touche **Rejoindre l'équipe**. Aucun e-mail n'est envoyé, et les limites d'envoi ne s'appliquent pas. En offre Essentielle, la limite de 25 membres s'applique à chaque entrée.
 

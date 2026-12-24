@@ -57,7 +57,7 @@ it('keeps the side the reader chose on the next page', () => {
   fireEvent.click(screen.getByRole('radio', { name: 'help.view.app' }))
   expect(choices(first.container)).toEqual(['app', 'app'])
   first.unmount()
-  expect(choices(open('/aide/inviter-des-membres').container)).toEqual(['app', 'app'])
+  expect(choices(open('/aide/inviter-des-membres').container)).toEqual(['app', 'app', 'app'])
 })
 
 it('offers no choice on a page without a capture', () => {

@@ -28,6 +28,8 @@ Touchez **Ouvrir dans l'éditeur** : le parcours s'ouvre dans l'éditeur, et rie
 
 Sur le site, chaque nuit, le générateur prépare depuis le départ habituel de l'équipe (son lieu de départ par défaut, sinon sa localisation) une boucle par direction, pour la route et le gravel, autour de 50, 80 et 110 km. Tant que vous n'avez rien généré, ces boucles s'affichent sous **Boucles préparées cette nuit** quand le départ est celui-là et l'arrivée **Au départ** : une rose des huit directions, avec la distance de chaque boucle et sa part sur les routes de l'équipe. Touchez une direction pour voir sa boucle sur la carte, puis **Ouvrir dans l'éditeur**. La rose n'apparaît pas pour le VTT, ni quand rien n'a été préparé.
 
+![La rose des boucles préparées cette nuit, à côté de la carte](generate-route-night)
+
 ## Si vous n'obtenez pas de proposition
 
 ### Aucun parcours trouvé

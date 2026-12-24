@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1174 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1178 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -296,6 +296,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## WEB — Site web
 
 - [x] [`WEB-422`](ledger/WEB/WEB-422.md) Administration : une application supprimée pendant une recherche reste affichée — 2026-12-24
+- [x] [`WEB-421`](ledger/WEB/WEB-421.md) Lien d'invitation d'une équipe : e2e à lancer, capture de l'aide à prendre — 2026-12-24
+- [x] [`WEB-420`](ledger/WEB/WEB-420.md) Parcours et capitaine d'un modèle de sortie : e2e à lancer, captures de l'aide à refaire — 2026-12-24
 - [x] [`WEB-418`](ledger/WEB/WEB-418.md) Le footer du site range ses liens sous trois rubriques — 2026-12-24
 - [x] [`WEB-417`](ledger/WEB/WEB-417.md) Page d'une sortie ou d'un voyage : « Terminée » dès le départ, alors que la carte dit « En cours » — 2026-12-24
 - [x] [`WEB-415`](ledger/WEB/WEB-415.md) Notifications du profil : l'introduction parle d'e-mails et de push même quand le site n'envoie ni l'un ni l'autre — 2026-12-24
@@ -308,7 +310,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-406`](ledger/WEB/WEB-406.md) « S'inscrire » sur le tableau de bord d'équipe, « Rejoindre » sur la sortie — 2026-12-24
 - [x] [`WEB-405`](ledger/WEB/WEB-405.md) Choix de la base d'une sortie : « Enregistrer comme modèle » coupé, et le modèle présélectionné est le premier par ordre alphabétique — 2026-12-24
 - [x] [`WEB-404`](ledger/WEB/WEB-404.md) Un groupe qui part avant l'heure de la sortie : l'en-tête annonce une heure trop tardive, et « premier départ » est faux — 2026-12-24
-- [x] [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic — en partie, le reste est ouvert
+- [x] [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic — 2026-12-24
 - [x] [`WEB-402`](ledger/WEB/WEB-402.md) Planificateur : les points d'un fichier « ajouté » se placent à l'aller si le fichier revient par la même route — 2026-12-22
 - [x] [`WEB-401`](ledger/WEB/WEB-401.md) Planificateur : après un prolongement, supprimer un détour peut faire passer un point sur le retour — 2026-12-22
 - [x] [`WEB-400`](ledger/WEB/WEB-400.md) Éditeur de parcours : une seconde proposition choisie pendant l'import de la première est ignorée — 2026-12-22
@@ -1047,6 +1049,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## NOTIF — Notifications
 
+- [x] [`NOTIF-35`](ledger/NOTIF/NOTIF-35.md) Message aux personnes inscrites : e2e à lancer, à voir sur un téléphone — 2026-12-24
 - [x] [`NOTIF-33`](ledger/NOTIF/NOTIF-33.md) Écrire aux personnes inscrites à une sortie, ou à un seul groupe — 2026-12-24
 - [x] [`NOTIF-32`](ledger/NOTIF/NOTIF-32.md) Supprimer, dépublier ou rétablir une sortie qui a des personnes inscrites ne prévient personne — 2026-12-24
 - [x] [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne — 2026-12-24
