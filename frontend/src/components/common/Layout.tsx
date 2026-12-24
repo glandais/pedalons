@@ -34,7 +34,6 @@ import { InstallInstructionsModal } from '@/components/install/InstallInstructio
 import { useInstallOffer } from '@/lib/install/useInstallOffer'
 import { openFeedback } from '@/lib/feedback/feedbackStore'
 import { logEntry } from '@/lib/feedback/clientLog'
-import { useGetVersion } from '@/api/endpoints/server-version/server-version'
 import { useAuth } from '../../hooks/useAuth'
 import { useAppName } from '../../hooks/useAppName'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -50,6 +49,7 @@ import { NotificationBell } from '@/components/notification/NotificationBell'
 import { useUnreadNotificationCount } from '@/hooks/useNotifications'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { DrawerMainNav, HeaderMainNav } from './MainNav'
+import { SiteFooter } from './SiteFooter'
 import { paths } from '@/config/paths'
 import classes from './Layout.module.css'
 
@@ -79,8 +79,6 @@ export function Layout() {
   const location = useLocation()
   const { pathname } = location
   const navigationType = useNavigationType()
-  // Fixed for the lifetime of the running server, so fetch it once and never revalidate.
-  const { data: version } = useGetVersion({ query: { staleTime: Infinity } })
   // Null until hydrated, and whenever there is nothing to install (already installed, or a
   // browser with neither a prompt nor home-screen instructions). The entry leads to the apps page,
   // which lays out every app (the site installed, the mobile app…) rather than picking one.
@@ -465,82 +463,7 @@ export function Layout() {
         </Container>
       </AppShell.Main>
 
-      <Box
-        component="footer"
-        py="xl"
-        style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
-      >
-        <Container size="lg">
-          <Group justify="center" gap="xs" wrap="wrap">
-            <Text c="dimmed" size="sm">
-              {t('footer.copyright', { year: new Date().getFullYear(), appName })}
-            </Text>
-            <Text c="dimmed" size="sm">
-              ·
-            </Text>
-            <Anchor component={PrefetchLink} to={paths.features()} c="dimmed" size="sm">
-              {t('footer.features')}
-            </Anchor>
-            <Text c="dimmed" size="sm">
-              ·
-            </Text>
-            <Anchor component={PrefetchLink} to={paths.apps()} c="dimmed" size="sm">
-              {t('footer.apps')}
-            </Anchor>
-            <Text c="dimmed" size="sm">
-              ·
-            </Text>
-            <Anchor component={PrefetchLink} to={paths.privacy()} c="dimmed" size="sm">
-              {t('footer.privacy')}
-            </Anchor>
-            <Text c="dimmed" size="sm">
-              ·
-            </Text>
-            <Anchor component={PrefetchLink} to={paths.terms()} c="dimmed" size="sm">
-              {t('footer.terms')}
-            </Anchor>
-            <Text c="dimmed" size="sm">
-              ·
-            </Text>
-            <Anchor component={PrefetchLink} to={paths.help()} c="dimmed" size="sm">
-              {t('help.title')}
-            </Anchor>
-            <Text c="dimmed" size="sm">
-              ·
-            </Text>
-            <Anchor component={PrefetchLink} to={paths.support()} c="dimmed" size="sm">
-              {t('footer.support')}
-            </Anchor>
-            <Text c="dimmed" size="sm">
-              ·
-            </Text>
-            <Anchor
-              component="button"
-              type="button"
-              c="dimmed"
-              size="sm"
-              onClick={() => openFeedback()}
-            >
-              {t('feedback.menu')}
-            </Anchor>
-            {version && (
-              <>
-                <Text c="dimmed" size="sm">
-                  ·
-                </Text>
-                <Text c="dimmed" size="sm">
-                  {version.commit
-                    ? t('footer.version', {
-                        version: version.apiVersion,
-                        commit: version.commit,
-                      })
-                    : t('footer.versionShort', { version: version.apiVersion })}
-                </Text>
-              </>
-            )}
-          </Group>
-        </Container>
-      </Box>
+      <SiteFooter />
       <InstallInstructionsModal />
     </AppShell>
   )
