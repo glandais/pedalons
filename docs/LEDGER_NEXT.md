@@ -6,9 +6,9 @@ Index des **145 entrées ouvertes** et des 102 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+74 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -62,7 +62,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
-- [ ] **P2** [`MOB-305`](ledger/MOB/MOB-305.md) Le revêtement distingue l'asphalte selon le trafic, dans l'app (M)
+- [ ] **P2** [`MOB-305`](ledger/MOB/MOB-305.md) Le revêtement distingue l'asphalte selon le trafic, dans l'app (M) · *recette*
 
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 
@@ -363,6 +363,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### À constater à la main (`recette`)
 
+- **P2** [`MOB-305`](ledger/MOB/MOB-305.md) Le revêtement distingue l'asphalte selon le trafic, dans l'app
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
 - **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin
@@ -491,6 +492,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
+- **P2** [`MOB-305`](ledger/MOB/MOB-305.md) Le revêtement distingue l'asphalte selon le trafic, dans l'app
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
 - **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin
@@ -508,6 +510,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application iOS (`ios`)
 
+- **P2** [`MOB-305`](ledger/MOB/MOB-305.md) Le revêtement distingue l'asphalte selon le trafic, dans l'app
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
 - **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin

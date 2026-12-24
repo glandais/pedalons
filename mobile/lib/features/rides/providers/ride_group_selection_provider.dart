@@ -422,7 +422,7 @@ final rideRouteElevationProvider =
 ///
 /// `null` sans revêtement prêt ou sans profil.
 final rideRouteSurfaceBarsProvider =
-    Provider.family<AsyncValue<List<TrackSurface?>?>, RouteRef>((
+    Provider.family<AsyncValue<List<TrackClass?>?>, RouteRef>((
       Ref ref,
       RouteRef route,
     ) {
@@ -435,7 +435,7 @@ final rideRouteSurfaceBarsProvider =
       return detail.whenData((RouteDetailDto d) {
         final ElevationSamples? s = samples.value;
         if (s == null || !hasTrackSurfaces(d.tracks)) return null;
-        return barSurfaces(s, d.tracks);
+        return barClasses(s, d.tracks);
       });
     }, isAutoDispose: true);
 

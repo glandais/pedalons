@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1161 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1161 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-305`](ledger/MOB/MOB-305.md) Le revêtement distingue l'asphalte selon le trafic, dans l'app — en partie, le reste est ouvert
 - [x] [`MOB-304`](ledger/MOB/MOB-304.md) Éditeur riche : les actions d'un tableau en icônes — en partie, le reste est ouvert
 - [x] [`MOB-302`](ledger/MOB/MOB-302.md) App : dans un fil de plus d'une page, le commentaire envoyé n'apparaît pas — 2026-12-22
 - [x] [`MOB-301`](ledger/MOB/MOB-301.md) App : une saisie en cours est encore perdue quand on va vers une équipe depuis une page posée sur l'éditeur — 2026-12-22

@@ -1,6 +1,6 @@
 # Le trafic à attendre sur l'asphalte
 
-Plan du 23 décembre 2026. Quatre niveaux, `secondary` et `primary` séparées : demande de Gaby du même jour. Lots 1, 2 et 3 codés. Ledger `OPS-103` (moteur), `API-337` (backend), `WEB-403` (site), `MOB-305` (app).
+Plan du 23 décembre 2026. Quatre niveaux, `secondary` et `primary` séparées : demande de Gaby du même jour. Les quatre lots sont codés. Ledger `OPS-103` (moteur), `API-337` (backend), `WEB-403` (site), `MOB-305` (app).
 
 ## Le manque
 
@@ -95,7 +95,7 @@ automatique de ces fichiers) ; la correspondance reste à vérifier sur un dépa
 - Détail d'une montée, sorties et voyages suivent, puisqu'ils partagent `trackSurface.ts`.
 - La suggestion du type de parcours (`suggestSurfaceType`) ne change pas.
 
-## Lot 4 : app
+## Lot 4 : app — codé, reste à voir sur téléphone
 
 - Mêmes niveaux, mêmes couleurs générées, mêmes textes. Une version installée continue d'afficher « Asphalte ».
 

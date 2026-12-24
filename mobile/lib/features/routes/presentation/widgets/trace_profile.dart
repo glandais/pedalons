@@ -59,7 +59,7 @@ class TraceProfile extends ConsumerStatefulWidget {
   final RouteColorBy mode;
   final VoidCallback onRetry;
   final GradeBars? grades;
-  final List<TrackSurface?>? surfaces;
+  final List<TrackClass?>? surfaces;
 
   /// Le vent sous chaque barre, coloré pour [mode].
   final WindBars? wind;

@@ -170,6 +170,7 @@ class RouteDetailKeys {
   final drawerProfile = const _RouteDetailKey('drawerProfile');
   final surfacePending = const _RouteDetailKey('surfacePending');
   final surfaceBar = const _RouteDetailKey('surfaceBar');
+  final trafficHint = const _RouteDetailKey('trafficHint');
   final surfaceAttribution = const _RouteDetailKey('surfaceAttribution');
 
   /// Le bouton « GPS » de `RouteSection` (et de la feuille de parcours d'une

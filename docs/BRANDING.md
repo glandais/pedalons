@@ -324,7 +324,7 @@ Ce que la table ne dit pas d'elle-même :
   serré, `surfaceDash`) : c'est ce qui se lit en premier. Asphalte presque noir (gris clair sur un fond sombre), dégradé gris bleuté, gravier, terre et sentier en
   bruns de plus en plus foncés, inconnu mauve, hors réseau teal. Ces bruns n'existent pas chez Mantine : les
   couleurs y sont en hexadécimal, vérifiées par `scripts/check-map-colors.mjs`.
-- **Le trafic à attendre sur l'asphalte** (`TrackTraffic`, `WEB-403`) remplace la couleur de `PAVED` quand il est connu, selon
+- **Le trafic à attendre sur l'asphalte** (`TrackTraffic`, `WEB-403`, `MOB-305`) remplace la couleur de `PAVED` quand il est connu, selon
   le code des cartes routières : `CALM` gris (blanc sur un fond sombre), `MODERATE` jaune, `BUSY` orange, `HEAVY` rouge.
   Ce rouge dit une route principale, pas un danger ; **jamais de vert**, qui dirait « allez-y ».
   Toujours en mots (« Asphalte, trafic faible / modéré / soutenu / dense »), avec la mention « Trafic à attendre d'après le
