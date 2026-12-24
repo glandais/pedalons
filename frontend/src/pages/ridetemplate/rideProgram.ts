@@ -3,8 +3,10 @@ import {
   addDaysToWallTime,
   instantToWallTime,
   normalizeWallTime,
+  wallTimeToInstant,
   type WallTime,
 } from '@/utils/wallTime'
+import { leavesNextDay } from '@/utils/groupStart'
 
 /**
  * A programme of rides from one template (docs/LEDGER_*.md WEB-254, plan
@@ -14,6 +16,48 @@ import {
 
 /** The most dates one programme creates at once — the API's own bound (RideSeriesRequest). */
 export const MAX_PROGRAMME_DATES = 26
+
+/** The most days before a ride its publication may be scheduled (RideSeriesPublication). */
+export const MAX_PUBLICATION_DAYS = 30
+
+/** A programme's scheduled publication: `daysBefore` days before each ride, at `time` (`HH:mm`). */
+export interface ProgrammePublication {
+  daysBefore: number
+  time: string
+}
+
+/** What becomes of one date's publication: scheduled, or the ride stays a draft and why. */
+export interface ProgrammedPublication {
+  at: WallTime
+  state: 'scheduled' | 'past' | 'afterStart'
+}
+
+/**
+ * The preview of the server's rule (docs/LEDGER_*.md WEB-410, `PublishAtRule.daysBefore`) for the
+ * ride of one date: the publication time, and whether it is still to come and before the first
+ * departure of the template's groups. The server decides; this only warns before the creation.
+ */
+export function programmePublication(
+  date: WallTime,
+  groups: RideTemplateDto['groups'],
+  { daysBefore, time }: ProgrammePublication,
+  zone: string,
+  now: Date = new Date()
+): ProgrammedPublication {
+  const ride = normalizeWallTime(date)
+  const rideTime = ride.slice(11, 16)
+  const at = addDaysToWallTime(normalizeWallTime(`${wallDay(date)}T${time}`), -daysBefore)
+  // A group without a time of its own leaves with the ride.
+  const departures = groups.map((group) => {
+    const own = group.time?.slice(0, 5)
+    if (!own) return ride
+    const departure = normalizeWallTime(`${wallDay(date)}T${own}`)
+    return leavesNextDay(rideTime, own) ? addDaysToWallTime(departure, 1) : departure
+  })
+  const firstDeparture = departures.sort()[0] ?? ride
+  if (wallTimeToInstant(at, zone).getTime() <= now.getTime()) return { at, state: 'past' }
+  return { at, state: at >= firstDeparture ? 'afterStart' : 'scheduled' }
+}
 
 /** The rhythm of a programme, in weeks between two dates. */
 export type ProgrammeRhythm = 1 | 2

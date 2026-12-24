@@ -13,7 +13,10 @@ Needs the `content` scope.
 2. Agree the list of dates and the start time of each. Check them against the calendar the person gave you: weekday
    and year matter, and do not invent a date.
 3. Create the drafts in one call with `create_rides_from_template` (`dateTimes`, one entry per date). Drafts are not
-   announced: nobody is warned until a ride is published.
+   announced: nobody is warned until a ride is published. Only if the person asks for a scheduled publication, agree
+   the number of days before each ride (0 to 30) and the time, and send `publication` (`daysBefore`, `time`): each
+   ride then publishes itself and warns the team at that moment. Read `publishAt` in the answer (a UTC instant:
+   convert it to the ride's `timezone`) and name the rides left without one.
 4. Read the result with `list_team_publications` (`when=UPCOMING`, `withoutRoute=true` shows what still lacks a route)
    and `get_ride` for one ride. Present a table of dates by groups: each cell is the route, or empty.
 5. Fill only the empty cells, one by one: find a route with `search_team_routes` (see the skill `trouver-un-parcours`, which also saves a generated route), then
@@ -25,5 +28,5 @@ Needs the `content` scope.
 
 Rules
 
-- Never publish or cancel on your own initiative: those warn the team.
+- Never publish, schedule a publication or cancel on your own initiative: those warn the team.
 - After each `update_ride`, use the version it returns for the next change of the same ride.

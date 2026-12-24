@@ -6,7 +6,8 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, un modèle de so
 2. Sous **Depuis quel modèle ?**, touchez **Programmer des dates** sur le modèle voulu. Le même bouton se trouve sur la carte de chaque modèle, et l'écran « Sur quelle base » de **Créer une sortie** propose **Plusieurs dates ? Préparer un programme**.
 3. Réglez **Première date et heure**, le **Rythme** (**Chaque semaine** ou **Toutes les deux semaines**) et le **Nombre de dates**, 26 au plus. La première date proposée suit la dernière sortie déjà au programme ; s'il n'y en a plus, elle reprend le jour de la semaine et l'heure de la dernière sortie passée faite avec ce modèle ; sinon c'est le prochain dimanche, à l'heure du groupe qui part le premier (8 h si aucun groupe n'a d'heure).
 4. Décochez les dates sans sortie. Pour une date isolée, remplissez **Ajouter une autre date**, puis touchez **Ajouter cette date**.
-5. Touchez le bouton de création, qui rappelle le nombre de brouillons.
+5. Pour que les sorties paraissent seules, cochez **Programmer la publication de chaque sortie**, puis réglez **Jours avant la sortie** (30 au plus) et **Heure de publication**. Le moment prévu s'affiche sous chaque date.
+6. Touchez le bouton de création, qui rappelle le nombre de brouillons.
 
 ![Les dates proposées, une case par date, et le bouton qui crée les brouillons](ride-program-dates)
 
@@ -28,7 +29,9 @@ Pour changer un parcours déjà choisi, en tracer un ou en importer un, touchez 
 
 ## Publier les sorties
 
-Le programme ne publie rien. Ouvrez la feuille de chaque sortie, puis touchez **Publier**, ou remplissez **Publication programmée** pour qu'elle paraisse seule à la date choisie. L'équipe est prévenue à la publication de chacune.
+Avec une publication programmée, chaque sortie paraît seule au moment prévu, même s'il lui manque un parcours, et l'équipe est prévenue à ce moment-là. Le tableau rappelle la date sous **Brouillon**. Une sortie dont l'heure de publication est déjà passée, ou tomberait après le départ, reste en brouillon : le formulaire l'indique avant la création.
+
+Sinon, ouvrez la feuille de chaque sortie, puis touchez **Publier**, ou remplissez **Publication programmée**. Si vous changez ensuite la date d'une sortie, sa publication programmée ne bouge pas : corrigez-la dans la feuille.
 
 ## Si quelque chose manque
 

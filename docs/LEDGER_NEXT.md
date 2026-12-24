@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **140 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **139 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -93,10 +93,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
 - [ ] **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : page longue, logo sous « Description », lieu en coordonnées, offre grisée sans explication (S)
-
-### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
-
-- [ ] **P2** [`WEB-410`](ledger/WEB/WEB-410.md) Programme de sorties : publier ou programmer la parution de toute la série d'un geste (M)
 
 ### Évaluation du site par un regard de cycliste (23 décembre 2026)
 

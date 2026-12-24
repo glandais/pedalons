@@ -6,6 +6,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.Status;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import org.jspecify.annotations.Nullable;
@@ -60,6 +61,34 @@ public final class PublishAtRule {
       return;
     }
     throw new BadRequestException(ErrorCode.PUBLISH_AT_IN_PAST);
+  }
+
+  /**
+   * The scheduled publication of one ride of a programme: {@code days} days before the local date
+   * of {@code rideDateTime}, at {@code time}, both in {@code zone} — calendar arithmetic, so a
+   * daylight-saving change never moves the hour (docs/LEDGER_*.md WEB-410).
+   *
+   * <p>Null when that instant is not after {@code now}, or not before {@code firstStart}: the ride
+   * then stays an ordinary draft, never published at once nor refused. No {@link #TOLERANCE} here:
+   * it covers a date typed by hand, and would announce within the minute a ride the form said would
+   * stay a draft.
+   */
+  public static @Nullable Instant daysBefore(
+      Instant rideDateTime,
+      ZoneId zone,
+      int days,
+      LocalTime time,
+      Instant firstStart,
+      Instant now) {
+    Instant publishAt =
+        rideDateTime
+            .atZone(zone)
+            .toLocalDate()
+            .minusDays(days)
+            .atTime(time)
+            .atZone(zone)
+            .toInstant();
+    return publishAt.isAfter(now) && publishAt.isBefore(firstStart) ? publishAt : null;
   }
 
   /**

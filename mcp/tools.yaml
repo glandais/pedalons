@@ -536,11 +536,13 @@ tools:
     title: Create draft rides from a template
     description: >
       Creates one draft ride per date (dateTimes) from a ride template, each with a copy of the routes and leaders
-      its groups keep; those that can no longer be used are left out. Drafts are not announced: nobody is warned
-      until the person publishes them.
+      its groups keep; those that can no longer be used are left out. Without publication, nobody is warned until
+      the person publishes them. publication {daysBefore 0 to 30, time HH:mm} makes each draft publish itself that
+      many days before its date and warn the team then: give it only when the person asked for it. A ride whose
+      time would be past, or not before its departure, stays a draft without publishAt: say which.
     destructive: false
     # Up to 26 rides come back: only what says which ones exist (get_ride gives the rest).
-    keep: ['rides[].id', 'rides[].slug', 'rides[].name', 'rides[].dateTime', 'rides[].timezone', 'rides[].status', 'rides[].version']
+    keep: ['rides[].id', 'rides[].slug', 'rides[].name', 'rides[].dateTime', 'rides[].timezone', 'rides[].status', 'rides[].publishAt', 'rides[].version']
     links: [{ at: 'rides[]', route: ride }]
 
   - operationId: createTrip

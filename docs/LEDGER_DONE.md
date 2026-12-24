@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1171 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1172 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -301,6 +301,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-413`](ledger/WEB/WEB-413.md) Visibilité d'une équipe : « tout le monde peut la rejoindre », même quand l'adhésion libre est coupée — 2026-12-24
 - [x] [`WEB-412`](ledger/WEB/WEB-412.md) Supprimer une équipe : « irréversible » et « toutes les données supprimées » ne sont pas ce que fait le serveur — 2026-12-24
 - [x] [`WEB-411`](ledger/WEB/WEB-411.md) Page Programme : deux modèles du même nom ne se distinguent que par leur numéro — 2026-12-24
+- [x] [`WEB-410`](ledger/WEB/WEB-410.md) Programme de sorties : publier ou programmer la parution de toute la série d'un geste — 2026-12-24
 - [x] [`WEB-409`](ledger/WEB/WEB-409.md) Ouvrir une sortie suffit à la marquer « Modifications non publiées » : l'éditeur de texte réécrit l'annonce au montage — 2026-12-24
 - [x] [`WEB-408`](ledger/WEB/WEB-408.md) Programme et sortie créés depuis un modèle : dimanche 08:00 proposé, l'heure du modèle est ignorée — 2026-12-24
 - [x] [`WEB-406`](ledger/WEB/WEB-406.md) « S'inscrire » sur le tableau de bord d'équipe, « Rejoindre » sur la sortie — 2026-12-24

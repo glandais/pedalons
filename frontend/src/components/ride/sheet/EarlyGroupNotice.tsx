@@ -3,12 +3,8 @@ import { Alert, Button, Stack, Text } from '@mantine/core'
 import { IconClockExclamation } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import type { RideRequest } from '@/api/dto'
+import { leavesNextDay } from '@/utils/groupStart'
 import { normalizeWallTime } from '@/utils/wallTime'
-
-/** Beyond this gap before the ride, a group's time is the next day's (API-343). */
-const MAX_EARLY_MINUTES = 12 * 60
-
-const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
 /**
  * A group leaving before the ride's own time (docs/LEDGER_*.md WEB-404): flagged, with a button to
@@ -35,9 +31,8 @@ export function EarlyGroupNotice({
     .filter((g): g is { time: string; name: string } => !!g.time && g.time < rideTime)
     .sort((a, b) => a.time.localeCompare(b.time))
   if (before.length === 0) return null
-  const isNextDay = (time: string) => minutesOf(rideTime) - minutesOf(time) > MAX_EARLY_MINUTES
-  const early = before.filter((g) => !isNextDay(g.time))
-  const nextDay = before.filter((g) => isNextDay(g.time))
+  const early = before.filter((g) => !leavesNextDay(rideTime, g.time))
+  const nextDay = before.filter((g) => leavesNextDay(rideTime, g.time))
   const first = early[0]
   const following = groups.filter((g) => !g.time).map((g) => g.name)
 

@@ -27,7 +27,7 @@ leur parcours. Le plan du 1er décembre le dit en une phrase : « ce modèle, ce
 | 2 | Choisir un parcours dans une case du tableau ; les parcours les moins roulés à côté | codé le 2026-12-17 (site seul, §7), e2e vert le 2026-12-18, recette à faire |
 | 3 | La liste « à étudier » des propositions du générateur, relues par un Organisateur avant d'entrer au programme | codé le 2026-12-18 (site seul, §8), e2e vert le 2026-12-18, recette à faire |
 
-Hors des trois lots : publier une série d'un geste, supprimer ou décaler une série, un lien vivant
+Hors des trois lots : publier une série d'un geste (voir `WEB-410`), supprimer ou décaler une série, un lien vivant
 modèle → sorties (plan du 1er décembre §4.1), l'application mobile (l'endpoint lui reste ouvert), la page
 du centre d'aide.
 
@@ -54,7 +54,7 @@ de l'administration. Trois entrées : l'onglet, « Programmer des dates » sur l
 | D2 | Backend + site ; pas de mobile | la feuille de sortie est d'abord web (plan du 1er décembre §9, §12) |
 | D3 | Le programme part d'un modèle, et seulement d'un modèle | plan §4.1, entrée `WEB-254` |
 | D4 | **Création côté serveur, un appel, une transaction** | tout ou rien (N appels du site peuvent laisser cinq brouillons sur huit) ; numérotation sûre |
-| D5 | **Les sorties créées sont des brouillons, sans `publishAt`** | plan §7 « plusieurs brouillons » ; un brouillon ne notifie personne. Le `status` du modèle est ignoré ici |
+| D5 | **Les sorties créées sont des brouillons, sans `publishAt`** | plan §7 « plusieurs brouillons » ; un brouillon ne notifie personne. Le `status` du modèle est ignoré ici. **Revu le 2026-12-24 (`WEB-410`)** : le programme peut donner à chaque brouillon un `publishAt`, N jours avant la sortie à une heure donnée ; sans ce réglage, rien ne change, et personne n'est prévenu à la création |
 | D6 | Les dates : une règle (première date et heure, chaque semaine ou toutes les deux semaines, nombre) propose une liste à cocher ; on peut ajouter une date isolée ; le serveur ne reçoit que la liste | public âgé : une liste de dates, pas une règle de répétition ; pas de glisser-déposer (plan §5) |
 | D7 | Une heure pour toute la série ; les groupes gardent les heures du modèle | `RideRequest.dateTime` ; une heure par date se règle dans la feuille |
 | D8 | **Numérotation poursuivie dans l'ordre chronologique, compteur avancé de N sous verrou de la ligne du modèle** (`SELECT … FOR UPDATE`) | deux programmes faits en même temps prennent des numéros consécutifs ; le chemin à une sortie (`raiseNextNumber`) est inchangé |

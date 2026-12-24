@@ -2,6 +2,8 @@ package fr.pedalons.api.ridetemplates;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TsidUtils;
@@ -13,17 +15,22 @@ import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.tag.Tag;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.common.EventDateTime;
+import fr.pedalons.dto.ridetemplates.request.RideSeriesPublication;
 import fr.pedalons.dto.ridetemplates.request.RideSeriesRequest;
 import fr.pedalons.dto.ridetemplates.request.RideTemplateGroupRequest;
 import fr.pedalons.dto.ridetemplates.request.RideTemplateRequest;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.TagTarget;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.util.NotificationTestData;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.ValidatableResponse;
+import jakarta.inject.Inject;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +45,8 @@ import org.junit.jupiter.api.Test;
  */
 @QuarkusTest
 class RideSeriesResourceTest extends AbstractResourceTest {
+
+  @Inject NotificationTestData notifications;
 
   @Override
   @BeforeEach
@@ -339,7 +348,7 @@ class RideSeriesResourceTest extends AbstractResourceTest {
         user1,
         "Sortie sans modèle",
         "sortie-sans-modele",
-        java.time.Instant.now().plusSeconds(86_400));
+        Instant.now().plusSeconds(86_400));
 
     programme(USER1, team1Slug, firstSlug, sundays(3)).statusCode(201);
     programme(USER1, team1Slug, secondSlug, sundays(2)).statusCode(201);
@@ -380,6 +389,139 @@ class RideSeriesResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("total", equalTo(0));
+  }
+
+  // ==================== Scheduled publication (docs/LEDGER_*.md WEB-410) ====================
+
+  private ValidatableResponse programme(
+      String templateSlug, List<EventDateTime> dates, int daysBefore, String time) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(
+            new RideSeriesRequest(
+                dates, new RideSeriesPublication(daysBefore, LocalTime.parse(time))))
+        .when()
+        .post("/api/teams/" + team1Slug + "/ride-templates/" + templateSlug + "/rides")
+        .then();
+  }
+
+  /** The publication the rule gives the ride of {@code date} in {@code zone}. */
+  private static Instant planned(EventDateTime date, String zone, int daysBefore, String time) {
+    return date.wallTime()
+        .toLocalDate()
+        .minusDays(daysBefore)
+        .atTime(LocalTime.parse(time))
+        .atZone(ZoneId.of(zone))
+        .toInstant();
+  }
+
+  @Test
+  void eachDraft_getsItsOwnPublishAt_andNobodyIsNotified() {
+    String slug = createTemplate(1, null, null, null).extract().path("slug");
+    List<EventDateTime> dates = sundays(8);
+
+    ValidatableResponse response =
+        programme(slug, dates, 5, "18:00")
+            .statusCode(201)
+            .body("rides.status", everyItem(equalTo("DRAFT")));
+
+    for (int i = 0; i < dates.size(); i++) {
+      String publishAt = response.extract().path("rides[" + i + "].publishAt");
+      String zone = response.extract().path("rides[" + i + "].timezone");
+      assertEquals(planned(dates.get(i), zone, 5, "18:00"), Instant.parse(publishAt));
+    }
+    assertTrue(notifications.events().isEmpty());
+
+    // The version the response carries is the stored one.
+    String rideSlug = response.extract().path("rides[0].slug");
+    Integer version = response.extract().path("rides[0].version");
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .when()
+        .get("/api/teams/" + team1Slug + "/rides/" + rideSlug)
+        .then()
+        .statusCode(200)
+        .body("version", equalTo(version))
+        .body("publishAt", notNullValue());
+  }
+
+  @Test
+  void aPublicationAlreadyPast_leavesThatRideAnOrdinaryDraft() {
+    String slug = createTemplate(12, null, null, null).extract().path("slug");
+    EventDateTime tomorrow =
+        EventDateTime.local(LocalDate.now().plusDays(1).atTime(LocalTime.of(8, 0)));
+
+    programme(slug, List.of(tomorrow, sundays(3).get(2)), 5, "18:00")
+        .statusCode(201)
+        .body("rides.status", everyItem(equalTo("DRAFT")))
+        .body("rides.name", contains("Sortie du dimanche #12", "Sortie du dimanche #13"))
+        .body("rides[0].publishAt", nullValue())
+        .body("rides[1].publishAt", notNullValue());
+    assertTrue(notifications.events().isEmpty());
+  }
+
+  /** The rides are at 08:00, their first group leaves at 08:30: the group's departure counts. */
+  @Test
+  void aPublicationNotBeforeTheFirstDeparture_isNotScheduled() {
+    String slug = createTemplate(null, null, null, null).extract().path("slug");
+
+    programme(slug, sundays(2), 0, "08:30")
+        .statusCode(201)
+        .body("rides.publishAt", everyItem(nullValue()));
+    programme(slug, sundays(2), 0, "08:15")
+        .statusCode(201)
+        .body("rides.publishAt", everyItem(notNullValue()));
+  }
+
+  @Test
+  void thePublication_isReadInTheRidesZone() {
+    Place tokyo = dataService.createPlaceAt(team1, user1, "Shibuya", 35.66, 139.70);
+    String slug =
+        createTemplate(null, null, TsidUtils.toString(tokyo.getId()), null).extract().path("slug");
+    List<EventDateTime> dates = sundays(1);
+
+    String publishAt =
+        programme(slug, dates, 5, "18:00")
+            .statusCode(201)
+            .body("rides[0].timezone", equalTo("Asia/Tokyo"))
+            .extract()
+            .path("rides[0].publishAt");
+    assertEquals(planned(dates.get(0), "Asia/Tokyo", 5, "18:00"), Instant.parse(publishAt));
+  }
+
+  @Test
+  void anInvalidPublication_is400_andCreatesNothing() {
+    ValidatableResponse template = createTemplate(5, null, null, null);
+    String slug = template.extract().path("slug");
+    String templateId = template.extract().path("id");
+
+    for (String publication :
+        List.of(
+            "{\"daysBefore\":-1,\"time\":\"18:00\"}",
+            "{\"daysBefore\":31,\"time\":\"18:00\"}",
+            "{\"time\":\"18:00\"}",
+            "{\"daysBefore\":5}")) {
+      given()
+          .auth()
+          .oauth2(getAccessToken(USER1))
+          .contentType("application/json")
+          .body(
+              "{\"dateTimes\":[\""
+                  + sundays(1).get(0).wallTime()
+                  + ":00\"],\"publication\":"
+                  + publication
+                  + "}")
+          .when()
+          .post("/api/teams/" + team1Slug + "/ride-templates/" + slug + "/rides")
+          .then()
+          .statusCode(400);
+    }
+
+    ridesOf(templateId).body("total", equalTo(0));
+    getTemplate(slug).body("nextNumber", equalTo(5));
   }
 
   // ==================== Routes and leaders (docs/LEDGER_*.md API-339) ====================

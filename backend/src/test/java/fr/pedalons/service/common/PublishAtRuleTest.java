@@ -2,6 +2,7 @@ package fr.pedalons.service.common;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.pedalons.common.exception.BadRequestException;
@@ -10,6 +11,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.Status;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 
@@ -88,5 +90,76 @@ class PublishAtRuleTest {
     assertThrows(
         BadRequestException.class,
         () -> check(Status.DRAFT, wall(old.minusSeconds(3600), PARIS), old, TOKYO));
+  }
+
+  // ==================== A programme's relative publication (WEB-410) ====================
+
+  private static Instant at(String local, ZoneId zone) {
+    return LocalDateTime.parse(local).atZone(zone).toInstant();
+  }
+
+  private static Instant daysBefore(
+      String ride, ZoneId zone, int days, String time, String firstStart, Instant now) {
+    return PublishAtRule.daysBefore(
+        at(ride, zone), zone, days, LocalTime.parse(time), at(firstStart, zone), now);
+  }
+
+  @Test
+  void daysBefore_countsCalendarDaysAtTheWallTime() {
+    assertEquals(
+        at("2030-06-11T18:00:00", PARIS),
+        daysBefore("2030-06-16T08:00:00", PARIS, 5, "18:00", "2030-06-16T08:00:00", NOW));
+  }
+
+  @Test
+  void daysBefore_keepsTheHourAcrossAChangeOfTime() {
+    // Clocks move on 31 March and 27 October 2030.
+    assertEquals(
+        Instant.parse("2030-03-26T17:00:00Z"),
+        daysBefore(
+            "2030-03-31T08:00:00",
+            PARIS,
+            5,
+            "18:00",
+            "2030-03-31T08:00:00",
+            Instant.parse("2030-03-01T00:00:00Z")));
+    assertEquals(
+        Instant.parse("2030-10-22T16:00:00Z"),
+        daysBefore("2030-10-27T08:00:00", PARIS, 5, "18:00", "2030-10-27T08:00:00", NOW));
+  }
+
+  @Test
+  void daysBefore_hasNoTolerance() {
+    String ride = "2030-06-16T08:00:00";
+    Instant planned = at("2030-06-11T18:00:00", PARIS);
+    assertNull(daysBefore(ride, PARIS, 5, "18:00", ride, planned.plusSeconds(60)));
+    assertNull(daysBefore(ride, PARIS, 5, "18:00", ride, planned));
+    assertEquals(planned, daysBefore(ride, PARIS, 5, "18:00", ride, planned.minusSeconds(1)));
+  }
+
+  @Test
+  void daysBefore_isBeforeTheDeparture() {
+    String morning = "2030-06-16T08:00:00";
+    String evening = "2030-06-16T18:30:00";
+    assertNull(daysBefore(morning, PARIS, 0, "20:00", morning, NOW));
+    assertEquals(
+        at("2030-06-16T12:00:00", PARIS), daysBefore(evening, PARIS, 0, "12:00", evening, NOW));
+    assertNull(daysBefore(evening, PARIS, 0, "18:30", evening, NOW));
+    // The first departure counts, not the ride's time.
+    assertNull(daysBefore(morning, PARIS, 0, "07:45", "2030-06-16T07:30:00", NOW));
+  }
+
+  @Test
+  void daysBefore_countsFromTheRidesDate_notFromAGroupLeavingTheNextDay() {
+    assertEquals(
+        at("2030-06-15T18:00:00", PARIS),
+        daysBefore("2030-06-16T23:00:00", PARIS, 1, "18:00", "2030-06-17T00:30:00", NOW));
+  }
+
+  @Test
+  void daysBefore_readsTheRidesZone() {
+    assertEquals(
+        Instant.parse("2030-06-11T09:00:00Z"),
+        daysBefore("2030-06-16T08:00:00", TOKYO, 5, "18:00", "2030-06-16T08:00:00", NOW));
   }
 }

@@ -404,4 +404,10 @@ describe('the real table: writes and links', () => {
   it('keeps the link through a projection', () => {
     expect(byName('get_route_climbs').response.keep).toContain('webUrl')
   })
+
+  it('takes a scheduled publication for a programme, and keeps each publishAt (WEB-410)', () => {
+    const tool = byName('create_rides_from_template')
+    expect(tool.bodyParams).toContain('publication')
+    expect(tool.response.keep).toContain('rides[].publishAt')
+  })
 })

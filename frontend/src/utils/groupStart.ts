@@ -79,3 +79,16 @@ export function startFor(
   const startAt = group?.startAt
   return startAt && Number.isFinite(Date.parse(startAt)) ? startAt : firstDeparture(ride)
 }
+
+/** Beyond this gap before the ride, a group's time is the next day's (docs/LEDGER_*.md API-343). */
+const MAX_EARLY_MINUTES = 12 * 60
+
+const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+
+/**
+ * Whether a group's time (`HH:mm`) is the day after a ride leaving at `rideTime`: the server's rule,
+ * `EventTimezoneResolver.enteredDayOffset`.
+ */
+export function leavesNextDay(rideTime: string, time: string): boolean {
+  return minutesOf(rideTime) - minutesOf(time) > MAX_EARLY_MINUTES
+}

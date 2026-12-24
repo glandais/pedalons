@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$RideSeriesRequest {
 
 /// The rides' dates, 1 to 26, all distinct, each a wall time without offset read in the ride's zone like RideRequest.dateTime. In any order: the rides are numbered in chronological order.
- List<EventDateTime> get dateTimes;
+ List<EventDateTime> get dateTimes;/// When each ride publishes itself: daysBefore days before its date, at time, both in the ride's zone. The team is notified ride by ride, at that moment. A ride whose computed time is already past, or not before its first group leaves, stays a draft with no publishAt. Omitted: no ride is scheduled.
+ RideSeriesPublication? get publication;
 /// Create a copy of RideSeriesRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $RideSeriesRequestCopyWith<RideSeriesRequest> get copyWith => _$RideSeriesReques
 @override
 bool operator ==(Object other) {
   final _this = this as RideSeriesRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideSeriesRequest&&const DeepCollectionEquality().equals(other.dateTimes, _this.dateTimes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideSeriesRequest&&const DeepCollectionEquality().equals(other.dateTimes, _this.dateTimes)&&(identical(other.publication, _this.publication) || other.publication == _this.publication));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RideSeriesRequest;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.dateTimes));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.dateTimes),_this.publication);
 }
 
 @override
 String toString() {
   final _this = this as RideSeriesRequest;
-  return 'RideSeriesRequest(dateTimes: ${_this.dateTimes})';
+  return 'RideSeriesRequest(dateTimes: ${_this.dateTimes}, publication: ${_this.publication})';
 }
 
 
@@ -55,11 +56,11 @@ abstract mixin class $RideSeriesRequestCopyWith<$Res>  {
   factory $RideSeriesRequestCopyWith(RideSeriesRequest value, $Res Function(RideSeriesRequest) _then) = _$RideSeriesRequestCopyWithImpl;
 @useResult
 $Res call({
- List<EventDateTime> dateTimes
+ List<EventDateTime> dateTimes, RideSeriesPublication? publication
 });
 
 
-
+$RideSeriesPublicationCopyWith<$Res>? get publication;
 
 }
 /// @nodoc
@@ -72,13 +73,26 @@ class _$RideSeriesRequestCopyWithImpl<$Res>
 
 /// Create a copy of RideSeriesRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? dateTimes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? dateTimes = null,Object? publication = freezed,}) {
   return _then(RideSeriesRequest(
 dateTimes: null == dateTimes ? _self.dateTimes : dateTimes // ignore: cast_nullable_to_non_nullable
-as List<EventDateTime>,
+as List<EventDateTime>,publication: freezed == publication ? _self.publication : publication // ignore: cast_nullable_to_non_nullable
+as RideSeriesPublication?,
   ));
 }
+/// Create a copy of RideSeriesRequest
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RideSeriesPublicationCopyWith<$Res>? get publication {
+    if (_self.publication == null) {
+    return null;
+  }
 
+  return $RideSeriesPublicationCopyWith<$Res>(_self.publication!, (value) {
+    return _then(_self.copyWith(publication: value));
+  });
+}
 }
 
 
@@ -160,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<EventDateTime> dateTimes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<EventDateTime> dateTimes,  RideSeriesPublication? publication)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RideSeriesRequest() when $default != null:
-return $default(_that.dateTimes);case _:
+return $default(_that.dateTimes,_that.publication);case _:
   return orElse();
 
 }
@@ -181,10 +195,10 @@ return $default(_that.dateTimes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<EventDateTime> dateTimes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<EventDateTime> dateTimes,  RideSeriesPublication? publication)  $default,) {final _that = this;
 switch (_that) {
 case _RideSeriesRequest():
-return $default(_that.dateTimes);case _:
+return $default(_that.dateTimes,_that.publication);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +215,10 @@ return $default(_that.dateTimes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<EventDateTime> dateTimes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<EventDateTime> dateTimes,  RideSeriesPublication? publication)?  $default,) {final _that = this;
 switch (_that) {
 case _RideSeriesRequest() when $default != null:
-return $default(_that.dateTimes);case _:
+return $default(_that.dateTimes,_that.publication);case _:
   return null;
 
 }
@@ -216,7 +230,7 @@ return $default(_that.dateTimes);case _:
 @JsonSerializable()
 
 class _RideSeriesRequest implements RideSeriesRequest {
-  const _RideSeriesRequest({required  List<EventDateTime> dateTimes}): _dateTimes = dateTimes;
+  const _RideSeriesRequest({required  List<EventDateTime> dateTimes, this.publication}): _dateTimes = dateTimes;
   factory _RideSeriesRequest.fromJson(Map<String, dynamic> json) => _$RideSeriesRequestFromJson(json);
 
 /// The rides' dates, 1 to 26, all distinct, each a wall time without offset read in the ride's zone like RideRequest.dateTime. In any order: the rides are numbered in chronological order.
@@ -228,6 +242,8 @@ class _RideSeriesRequest implements RideSeriesRequest {
   return EqualUnmodifiableListView(_dateTimes);
 }
 
+/// When each ride publishes itself: daysBefore days before its date, at time, both in the ride's zone. The team is notified ride by ride, at that moment. A ride whose computed time is already past, or not before its first group leaves, stays a draft with no publishAt. Omitted: no ride is scheduled.
+@override final  RideSeriesPublication? publication;
 
 /// Create a copy of RideSeriesRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -242,18 +258,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideSeriesRequest&&const DeepCollectionEquality().equals(other.dateTimes, _dateTimes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideSeriesRequest&&const DeepCollectionEquality().equals(other.dateTimes, _dateTimes)&&(identical(other.publication, publication) || other.publication == publication));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_dateTimes));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_dateTimes),publication);
 }
 
 @override
 String toString() {
-    return 'RideSeriesRequest(dateTimes: $dateTimes)';
+    return 'RideSeriesRequest(dateTimes: $dateTimes, publication: $publication)';
 }
 
 
@@ -264,11 +280,11 @@ abstract mixin class _$RideSeriesRequestCopyWith<$Res> implements $RideSeriesReq
   factory _$RideSeriesRequestCopyWith(_RideSeriesRequest value, $Res Function(_RideSeriesRequest) _then) = __$RideSeriesRequestCopyWithImpl;
 @override @useResult
 $Res call({
- List<EventDateTime> dateTimes
+ List<EventDateTime> dateTimes, RideSeriesPublication? publication
 });
 
 
-
+@override $RideSeriesPublicationCopyWith<$Res>? get publication;
 
 }
 /// @nodoc
@@ -281,14 +297,27 @@ class __$RideSeriesRequestCopyWithImpl<$Res>
 
 /// Create a copy of RideSeriesRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? dateTimes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? dateTimes = null,Object? publication = freezed,}) {
   return _then(_RideSeriesRequest(
 dateTimes: null == dateTimes ? _self._dateTimes : dateTimes // ignore: cast_nullable_to_non_nullable
-as List<EventDateTime>,
+as List<EventDateTime>,publication: freezed == publication ? _self.publication : publication // ignore: cast_nullable_to_non_nullable
+as RideSeriesPublication?,
   ));
 }
 
+/// Create a copy of RideSeriesRequest
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RideSeriesPublicationCopyWith<$Res>? get publication {
+    if (_self.publication == null) {
+    return null;
+  }
 
+  return $RideSeriesPublicationCopyWith<$Res>(_self.publication!, (value) {
+    return _then(_self.copyWith(publication: value));
+  });
+}
 }
 
 // dart format on

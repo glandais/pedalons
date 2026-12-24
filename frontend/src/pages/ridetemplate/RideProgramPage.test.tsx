@@ -87,9 +87,18 @@ vi.mock('@/components/common/PrefetchLink', async () => {
   return { PrefetchLink: Link }
 })
 vi.mock('@/components/common/Rendezvous', () => ({
-  Rendezvous: ({ date, zone }: { date: Date | string; zone: string }) => (
-    <span>{formatInTimeZone(date, zone, 'yyyy-MM-dd HH:mm')}</span>
-  ),
+  Rendezvous: ({
+    date,
+    zone,
+    template,
+  }: {
+    date: Date | string
+    zone: string
+    template?: (text: string) => string
+  }) => {
+    const text = formatInTimeZone(date, zone, 'yyyy-MM-dd HH:mm')
+    return <span>{template ? template(text) : text}</span>
+  },
 }))
 // The panel has its own test: here, what opens it and what its answers do to the table.
 vi.mock('@/components/ridetemplate/ProgrammeRoutePanel', () => ({
@@ -329,6 +338,96 @@ describe('RideProgramPage (WEB-254)', () => {
       })
     )
     shown.mockRestore()
+  })
+
+  describe('scheduled publication (WEB-410)', () => {
+    // The proposed dates start on 8 March: 5 days before it, at 18:00, is already past.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-03-05T09:00:00Z'))
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const tick = () =>
+      fireEvent.click(
+        screen.getByRole('checkbox', { name: 'Programmer la publication de chaque sortie' })
+      )
+    const lines = () => screen.queryAllByTestId('ride-program-publication')
+    const submit = () => screen.getByTestId('ride-program-submit')
+
+    it('sends nothing and shows nothing while the box is off', () => {
+      setup(`${PAGE}?template=dimanche`)
+      expect(lines()).toHaveLength(0)
+      fireEvent.click(submit())
+      expect(state.mutate.mock.calls[0][0].data).not.toHaveProperty('publication')
+    })
+
+    it('says under each checked date what becomes of it, and sends the rule', () => {
+      setup(`${PAGE}?template=dimanche`)
+      tick()
+      expect(lines()).toHaveLength(8)
+      expect(lines()[0]).toHaveTextContent('est déjà passée')
+      expect(lines()[1]).toHaveTextContent('Publication : 2026-03-10 18:00')
+      expect(screen.getByTestId('ride-program-unscheduled')).toHaveTextContent(
+        '1 sortie restera en brouillon'
+      )
+      expect(submit()).toBeEnabled()
+
+      fireEvent.click(within(screen.getByTestId('ride-program-dates')).getAllByRole('checkbox')[0])
+      expect(lines()).toHaveLength(7)
+      expect(screen.queryByTestId('ride-program-unscheduled')).toBeNull()
+      fireEvent.click(submit())
+      expect(state.mutate.mock.calls[0][0].data.publication).toEqual({
+        daysBefore: 5,
+        time: '18:00',
+      })
+    })
+
+    it('waits for a number of days and a time', () => {
+      setup(`${PAGE}?template=dimanche`)
+      tick()
+      fireEvent.change(screen.getByLabelText('Heure de publication'), { target: { value: '' } })
+      expect(screen.getByText(/Indiquez un nombre de jours/)).toBeInTheDocument()
+      expect(submit()).toBeDisabled()
+      fireEvent.change(screen.getByLabelText('Heure de publication'), {
+        target: { value: '09:00' },
+      })
+      fireEvent.change(screen.getByLabelText('Jours avant la sortie'), { target: { value: '' } })
+      expect(submit()).toBeDisabled()
+    })
+
+    it('counts the scheduled rides on the answer', () => {
+      const shown = vi.spyOn(notifications, 'show')
+      setup(`${PAGE}?template=dimanche`)
+      tick()
+      fireEvent.click(submit())
+      const [, options] = state.mutate.mock.calls[0]
+      const draft = (publishAt?: string) => ({ groupSummaries: [], publishAt })
+      act(() => options.onSuccess({ rides: [draft(), draft('2026-03-10T17:00:00Z')] }))
+      expect(shown).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          message: '2 brouillons créés, avec leurs parcours. Publication programmée : 1 sur 2.',
+        })
+      )
+      shown.mockRestore()
+    })
+  })
+
+  it('recalls in the table when a draft is published (WEB-410)', () => {
+    const publishAt = '2026-02-24T17:00:00Z'
+    state.rides = [
+      { ...RIDE, publishAt },
+      { ...RIDE, id: 'r2' },
+      { ...RIDE, id: 'r3', status: 'PUBLISHED', publishAt },
+    ]
+    setup(`${PAGE}?template=dimanche`)
+    const rows = screen.getAllByTestId('ride-program-row')
+    const line = 'Publication programmée pour le 2026-02-24 18:00'
+    expect(within(rows[0]).getByText(line)).toBeInTheDocument()
+    expect(within(rows[1]).queryByText(line)).toBeNull()
+    expect(within(rows[2]).queryByText(line)).toBeNull()
   })
 
   it('keeps a date left out unchecked once the others are created', () => {

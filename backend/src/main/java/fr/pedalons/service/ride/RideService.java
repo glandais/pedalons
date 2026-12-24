@@ -22,6 +22,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.rides.request.GroupRequest;
 import fr.pedalons.dto.rides.request.RideRequest;
 import fr.pedalons.dto.rides.response.*;
+import fr.pedalons.dto.ridetemplates.request.RideSeriesPublication;
 import fr.pedalons.dto.ridetemplates.request.RideSeriesRequest;
 import fr.pedalons.dto.ridetemplates.response.RideSeriesResponse;
 import fr.pedalons.dto.tags.response.TagDto;
@@ -281,8 +282,10 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
    * nothing; the template's row is locked first, so two programmes made at once from it take
    * consecutive numbers. Each ride takes from the template what a ride made from it in the form
    * does (its numbered name, text, visibility, places, tags and groups, with the route and the
-   * leader each group keeps — a copy, never a living link) and is a {@code DRAFT} without scheduled
-   * publication: nobody is notified. A route or a leader that can no longer be used is left out and
+   * leader each group keeps — a copy, never a living link) and is a {@code DRAFT}: nobody is
+   * notified now. Without {@code publication} no publication is scheduled; with it each ride gets
+   * its own {@code publishAt} where one is still possible ({@link PublishAtRule#daysBefore},
+   * docs/LEDGER_*.md WEB-410). A route or a leader that can no longer be used is left out and
    * never refuses the programme (docs/LEDGER_*.md API-339); a series never raises a route's
    * visibility. The template's own status is ignored on purpose.
    */
@@ -338,6 +341,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     List<EventDateTime> chronological =
         dates.stream().sorted(Comparator.comparing(EventDateTime::wallTime)).toList();
     List<Ride> rides = new ArrayList<>();
+    RideSeriesPublication publication = request.publication();
+    Instant now = Instant.now();
     for (int i = 0; i < chronological.size(); i++) {
       String name =
           firstNumber == null ? template.getName() : template.getName() + " #" + (firstNumber + i);
@@ -354,7 +359,19 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
               groups,
               tagIds,
               templateId);
-      rides.add(create(teamSlug, team, rideRequest, false));
+      Ride ride = create(teamSlug, team, rideRequest, false);
+      // After create: the zone and the groups' starts are only known then.
+      if (publication != null) {
+        ride.setPublishAt(
+            PublishAtRule.daysBefore(
+                ride.getDateTime(),
+                ride.zone(),
+                publication.daysBefore(),
+                publication.time(),
+                ride.firstStart(),
+                now));
+      }
+      rides.add(ride);
     }
     // Once for the whole programme, under the lock taken above.
     if (firstNumber != null) {

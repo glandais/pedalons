@@ -106,6 +106,15 @@ export function RideProgramTable({
                     {ride.name}
                   </Text>
                   <StateBadge state={cardState({ status: ride.status })} />
+                  {ride.status === Status.DRAFT && ride.publishAt && (
+                    <Text size="xs">
+                      <Rendezvous
+                        date={ride.publishAt}
+                        zone={ride.timezone}
+                        template={(date) => t('rides.detail.scheduledPublish', { date })}
+                      />
+                    </Text>
+                  )}
                   <Button
                     component={PrefetchLink}
                     to={paths.rideEdit(teamSlug, ride.slug)}

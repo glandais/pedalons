@@ -898,7 +898,7 @@ export const DeleteTemplateParams = zod.object({
 export const DeleteTemplateResponse = zod.void()
 
 /**
- * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups with a copy of the route and leader they keep), without scheduled publication — nobody is notified. A route or a leader that can no longer be used is left out (routeUnavailable, leaderUnavailable on the template's groups) and never refuses the request. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
+ * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups with a copy of the route and leader they keep). Nobody is notified at creation. Without publication no ride is scheduled; with it each ride publishes itself at its own publishAt. A route or a leader that can no longer be used is left out (routeUnavailable, leaderUnavailable on the template's groups) and never refuses the request. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
  * @summary Create rides from a ride template
  */
 export const CreateRidesFromTemplateParams = zod.object({
@@ -908,6 +908,9 @@ export const CreateRidesFromTemplateParams = zod.object({
 
 export const createRidesFromTemplateBodyDateTimesMin = 1
 export const createRidesFromTemplateBodyDateTimesMax = 26
+
+export const createRidesFromTemplateBodyPublicationDaysBeforeMin = 0
+export const createRidesFromTemplateBodyPublicationDaysBeforeMax = 30
 
 export const CreateRidesFromTemplateBody = zod
   .object({
@@ -923,6 +926,19 @@ export const CreateRidesFromTemplateBody = zod
       .max(createRidesFromTemplateBodyDateTimesMax)
       .describe(
         "The rides' dates, 1 to 26, all distinct, each a wall time without offset read in the ride's zone like RideRequest.dateTime. In any order: the rides are numbered in chronological order."
+      ),
+    publication: zod
+      .object({
+        daysBefore: zod
+          .int()
+          .min(createRidesFromTemplateBodyPublicationDaysBeforeMin)
+          .max(createRidesFromTemplateBodyPublicationDaysBeforeMax)
+          .describe("Days before the ride's date, 0 to 30"),
+        time: zod.string().describe("Wall time of the publication, in the ride's zone"),
+      })
+      .optional()
+      .describe(
+        "When each ride publishes itself: daysBefore days before its date, at time, both in the ride's zone. The team is notified ride by ride, at that moment. A ride whose computed time is already past, or not before its first group leaves, stays a draft with no publishAt. Omitted: no ride is scheduled."
       ),
   })
   .describe('Rides to create from a ride template, one per date')

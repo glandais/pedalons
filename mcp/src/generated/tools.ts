@@ -4,7 +4,7 @@ import * as api from './zod.js'
 import { reshapeInput } from '../tools/schema.js'
 import type { ToolDefinition } from '../tools/types.js'
 
-export const CONTRACT_VERSION = '22.11.0'
+export const CONTRACT_VERSION = '22.12.0'
 
 // defaults.drop of tools.yaml: what a model never reads (geometries, thumbnails).
 const DEFAULT_DROP = [
@@ -1726,14 +1726,14 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'create_rides_from_template',
     title: 'Create draft rides from a template',
     description:
-      'Creates one draft ride per date (dateTimes) from a ride template, each with a copy of the routes and leaders its groups keep; those that can no longer be used are left out. Drafts are not announced: nobody is warned until the person publishes them.',
+      'Creates one draft ride per date (dateTimes) from a ride template, each with a copy of the routes and leaders its groups keep; those that can no longer be used are left out. Without publication, nobody is warned until the person publishes them. publication {daysBefore 0 to 30, time HH:mm} makes each draft publish itself that many days before its date and warn the team then: give it only when the person asked for it. A ride whose time would be past, or not before its departure, stays a draft without publishAt: say which.',
     operationId: 'createRidesFromTemplate',
     scope: 'content',
     method: 'POST',
     path: '/api/teams/{teamSlug}/ride-templates/{templateSlug}/rides',
     pathParams: ['teamSlug', 'templateSlug'],
     queryParams: [],
-    bodyParams: ['dateTimes'],
+    bodyParams: ['dateTimes', 'publication'],
     bodyKey: null,
     fixed: {},
     inputSchema: z.object({
@@ -1763,6 +1763,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         'rides[].dateTime',
         'rides[].timezone',
         'rides[].status',
+        'rides[].publishAt',
         'rides[].version',
         'rides[].webUrl',
       ],

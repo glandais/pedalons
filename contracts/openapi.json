@@ -7265,6 +7265,25 @@
           }
         }
       },
+      "RideSeriesPublication" : {
+        "description" : "When each ride of a programme publishes itself, relative to its date",
+        "type" : "object",
+        "required" : [ "daysBefore", "time" ],
+        "properties" : {
+          "daysBefore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days before the ride's date, 0 to 30",
+            "maximum" : 30,
+            "minimum" : 0
+          },
+          "time" : {
+            "description" : "Wall time of the publication, in the ride's zone",
+            "type" : "string",
+            "$ref" : "#/components/schemas/LocalTime"
+          }
+        }
+      },
       "RideSeriesRequest" : {
         "description" : "Rides to create from a ride template, one per date",
         "type" : "object",
@@ -7278,6 +7297,11 @@
             "description" : "The rides' dates, 1 to 26, all distinct, each a wall time without offset read in the ride's zone like RideRequest.dateTime. In any order: the rides are numbered in chronological order.",
             "minItems" : 1,
             "maxItems" : 26
+          },
+          "publication" : {
+            "description" : "When each ride publishes itself: daysBefore days before its date, at time, both in the ride's zone. The team is notified ride by ride, at that moment. A ride whose computed time is already past, or not before its first group leaves, stays a draft with no publishAt. Omitted: no ride is scheduled.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/RideSeriesPublication"
           }
         }
       },
@@ -26420,7 +26444,7 @@
     "/api/teams/{teamSlug}/ride-templates/{templateSlug}/rides" : {
       "post" : {
         "summary" : "Create rides from a ride template",
-        "description" : "A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups with a copy of the route and leader they keep), without scheduled publication — nobody is notified. A route or a leader that can no longer be used is left out (routeUnavailable, leaderUnavailable on the template's groups) and never refuses the request. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.",
+        "description" : "A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups with a copy of the route and leader they keep). Nobody is notified at creation. Without publication no ride is scheduled; with it each ride publishes itself at its own publishAt. A route or a leader that can no longer be used is left out (routeUnavailable, leaderUnavailable on the template's groups) and never refuses the request. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.",
         "operationId" : "createRidesFromTemplate",
         "tags" : [ "Ride Templates" ],
         "parameters" : [ {
@@ -26462,7 +26486,7 @@
             }
           },
           "400" : {
-            "description" : "Invalid request: no date, more than 26, or the same date twice (RIDE_SERIES_DUPLICATE_DATE)",
+            "description" : "Invalid request: no date, more than 26, or the same date twice (RIDE_SERIES_DUPLICATE_DATE), publication.daysBefore out of 0 to 30",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -34383,7 +34407,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "22.11.0",
+    "version" : "22.12.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

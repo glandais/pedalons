@@ -7,6 +7,7 @@ import {
   firstProgrammeDate,
   programmeColumns,
   programmeDates,
+  programmePublication,
   programmeRouteSlugs,
   programmeRow,
   programmedDays,
@@ -197,5 +198,47 @@ describe('the table: columns, cells, other groups', () => {
         ]),
       ])
     ).toEqual(['lac', 'monts'])
+  })
+})
+
+describe('programmePublication (WEB-410)', () => {
+  const ZONE = 'Europe/Paris'
+  const NOW = new Date('2026-03-01T00:00:00Z')
+  const groups = (...times: (string | undefined)[]) =>
+    times.map((time, i) => ({
+      id: `g${i}`,
+      name: `${i}`,
+      sortOrder: i,
+      time,
+      routeUnavailable: false,
+      leaderUnavailable: false,
+    }))
+  const rule = (daysBefore: number, time: string) => ({ daysBefore, time })
+  const plan = (date: string, days: number, time: string, ...times: (string | undefined)[]) =>
+    programmePublication(date, groups(...times), rule(days, time), ZONE, NOW)
+
+  it('counts the days back from the date, at the wall time', () => {
+    expect(plan('2026-03-15T08:00:00', 5, '18:00')).toEqual({
+      at: '2026-03-10T18:00:00',
+      state: 'scheduled',
+    })
+    // The clocks move on 29 March: the hour does not.
+    expect(plan('2026-04-01T08:00:00', 5, '18:00').at).toBe('2026-03-27T18:00:00')
+  })
+
+  it('says when the publication is already past, with no tolerance', () => {
+    const at = (now: string) =>
+      programmePublication('2026-03-15T08:00:00', [], rule(5, '18:00'), ZONE, new Date(now)).state
+    expect(at('2026-03-10T17:00:00Z')).toBe('past')
+    expect(at('2026-03-10T16:59:59Z')).toBe('scheduled')
+  })
+
+  it('says when the publication would not be before the first departure', () => {
+    expect(plan('2026-03-15T08:00:00', 0, '20:00').state).toBe('afterStart')
+    expect(plan('2026-03-15T18:30:00', 0, '12:00').state).toBe('scheduled')
+    expect(plan('2026-03-15T18:30:00', 0, '18:30').state).toBe('afterStart')
+    // A group leaving before the ride's time, then one of the next day only.
+    expect(plan('2026-03-15T08:00:00', 0, '07:45', '07:30', undefined).state).toBe('afterStart')
+    expect(plan('2026-03-15T23:00:00', 0, '23:30', '00:30').state).toBe('scheduled')
   })
 })

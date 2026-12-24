@@ -214,7 +214,8 @@ public class RideTemplateResource {
       description =
           "A programme of rides: one draft ride per date, made from the template (numbered name,"
               + " text, visibility, places, tags, groups with a copy of the route and leader they"
-              + " keep), without scheduled publication — nobody is notified. A route or a leader"
+              + " keep). Nobody is notified at creation. Without publication no ride is scheduled;"
+              + " with it each ride publishes itself at its own publishAt. A route or a leader"
               + " that can no longer be used is left out (routeUnavailable, leaderUnavailable on"
               + " the template's groups) and never refuses the request. Numbered on from the"
               + " template's nextNumber in chronological order, the counter raised once by the"
@@ -228,7 +229,7 @@ public class RideTemplateResource {
         responseCode = "400",
         description =
             "Invalid request: no date, more than 26, or the same date twice"
-                + " (RIDE_SERIES_DUPLICATE_DATE)",
+                + " (RIDE_SERIES_DUPLICATE_DATE), publication.daysBefore out of 0 to 30",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",

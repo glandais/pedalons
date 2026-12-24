@@ -6,7 +6,8 @@ You need the Organizer or Administrator role in the team, a ride template, and t
 2. Under **From which template?**, tap **Schedule dates** on the template you want. The same button is on each template's card, and the "What to start from" screen of **Create a ride** offers **Several dates? Prepare a programme**.
 3. Set **First date and time**, the **Rhythm** (**Every week** or **Every two weeks**) and the **Number of dates**, 26 at most. The first date proposed follows the latest ride already in the programme; when none is left, it takes the weekday and time of the latest past ride made from this template; otherwise it is next Sunday, at the time of the group that leaves first (8 am when no group has a time).
 4. Uncheck the dates without a ride. For a single extra date, fill in **Add another date**, then tap **Add this date**.
-5. Tap the create button, which shows the number of drafts.
+5. To have the rides publish themselves, check **Schedule each ride's publication**, then set **Days before the ride** (30 at most) and **Publication time**. The planned time shows under each date.
+6. Tap the create button, which shows the number of drafts.
 
 ![The proposed dates, one box per date, and the button that creates the drafts](ride-program-dates)
 
@@ -28,7 +29,9 @@ To change a route already chosen, draw one or import one, tap **Open the sheet**
 
 ## Publish the rides
 
-The programme publishes nothing. Open each ride's sheet, then tap **Publish**, or fill in **Schedule publication** so that it goes out by itself on the date you choose. The team is notified when each one is published.
+With a scheduled publication, each ride goes out by itself at the planned time, even if a route is missing, and the team is notified then. The table shows the date under **Draft**. A ride whose publication time has already passed, or would fall after the start, stays a draft: the form says so before you create it.
+
+Otherwise, open each ride's sheet, then tap **Publish**, or fill in **Schedule publication**. If you change a ride's date later, its scheduled publication does not move: correct it in the sheet.
 
 ## If something is missing
 

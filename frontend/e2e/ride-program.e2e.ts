@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test'
 import type {
   GeneratedRouteDto,
+  PublicationListResponse,
+  RideDto,
   RouteDetailDto,
   RouteGeneratorCatalogResponse,
   RideSeriesRequest,
@@ -79,6 +81,54 @@ test('an organizer programmes four dates from a template', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/sorties/[^/]+/modifier`))
   await sheetReady(page)
   await expect(rideTitle(page)).toHaveValue(`${templateName} #12`)
+})
+
+test('an organizer schedules the publication of each ride (WEB-410)', async ({ page }) => {
+  const owner = await roleSession('admin')
+  const team = await newTeam(owner, unique('Programme publication'))
+  const organizer = await newUser(unique('Organisatrice'))
+  await addMember(team.slug, organizer, 'ORGANIZER')
+  const template = await apiPost<RideTemplateDto>(
+    organizer,
+    `/api/teams/${team.slug}/ride-templates`,
+    {
+      name: unique('Sortie du dimanche'),
+      markdown: '',
+      visibility: 'TEAM',
+      status: 'PUBLISHED',
+      nextNumber: 1,
+      groups: [{ name: 'Rapide' }],
+    } satisfies RideTemplateRequest
+  )
+
+  await signIn(page.context(), organizer)
+  await page.goto(`/equipes/${team.slug}/admin/programme-sorties?template=${template.slug}`)
+  const first = main(page).getByLabel('Première date et heure')
+  await hydrated(first)
+  const count = main(page).getByLabel('Nombre de dates')
+  await count.fill('4')
+  // The first date proposed is at least a day ahead: 0 days at 00:01 is then still to come.
+  await main(page)
+    .getByRole('checkbox', { name: 'Programmer la publication de chaque sortie' })
+    .check()
+  await main(page).getByLabel('Jours avant la sortie').fill('0')
+  await main(page).getByLabel('Heure de publication').fill('00:01')
+  await expect(page.getByTestId('ride-program-publication')).toHaveCount(4)
+  await expect(page.getByTestId('ride-program-unscheduled')).toBeHidden()
+  await page.getByTestId('ride-program-submit').click()
+
+  await expect(toasts(page).filter({ hasText: 'Publication programmée : 4 sur 4.' })).toBeVisible()
+  const rows = page.getByTestId('ride-program-row')
+  await expect(rows).toHaveCount(4)
+  await expect(rows.getByText('Publication programmée pour le')).toHaveCount(4)
+
+  const list = await apiGet<PublicationListResponse>(
+    organizer,
+    `/api/teams/${team.slug}/publications?type=RIDE&template=${template.id}&size=10`
+  )
+  const rides = list.publications as RideDto[]
+  expect(rides.map((r) => r.status)).toEqual(['DRAFT', 'DRAFT', 'DRAFT', 'DRAFT'])
+  expect(new Set(rides.map((r) => r.publishAt)).size).toBe(4)
 })
 
 test('an organizer chooses a route from the table, the one ridden the longest ago first', async ({

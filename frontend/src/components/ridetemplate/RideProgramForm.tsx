@@ -15,6 +15,7 @@ import {
   Text,
   Title,
 } from '@mantine/core'
+import { TimeInput } from '@mantine/dates'
 import { IconCalendarPlus, IconPlus } from '@tabler/icons-react'
 import type { RideDto, RideTemplateDto, TeamDetailDto } from '@/api/dto'
 import { useCreateRidesFromTemplate } from '@/api/endpoints/ride-templates/ride-templates'
@@ -26,9 +27,11 @@ import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { defaultDayFor, templateLosses } from '@/pages/ride/rideBase'
 import {
   MAX_PROGRAMME_DATES,
+  MAX_PUBLICATION_DAYS,
   datesToCreate,
   firstProgrammeDate,
   programmeDates,
+  programmePublication,
   programmedDays,
   wallDay,
   type ProgrammeRhythm,
@@ -45,6 +48,10 @@ interface RideProgramFormProps {
 }
 
 const DEFAULT_COUNT = 8
+/** Proposed when the publication is scheduled: with a weekly ride, one ride shows at a time. */
+const DEFAULT_PUBLICATION_DAYS = 5
+const DEFAULT_PUBLICATION_TIME = '18:00'
+const PUBLICATION_KEYS = { scheduled: 'at', past: 'past', afterStart: 'afterStart' } as const
 
 /**
  * « Programmer des dates » (docs/LEDGER_*.md WEB-254, plan 2026-12-15-programme-de-sorties §3): a
@@ -70,6 +77,10 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
   const [toggled, setToggled] = useState<Set<WallTime>>(new Set())
   const [added, setAdded] = useState<WallTime[]>([])
   const [toAdd, setToAdd] = useState<WallTime | undefined>(undefined)
+  // The scheduled publication of the series (WEB-410), off unless asked for.
+  const [publish, setPublish] = useState(false)
+  const [daysInput, setDaysInput] = useState<number | string>(DEFAULT_PUBLICATION_DAYS)
+  const [publishTime, setPublishTime] = useState(DEFAULT_PUBLICATION_TIME)
 
   const lost = templateLosses(template)
   const programmed = useMemo(() => programmedDays(rides), [rides])
@@ -81,6 +92,17 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
   const unchecked = new Set(proposed.filter((d) => !isChecked(d)))
   const dates = datesToCreate(proposed, unchecked, added)
   const tooMany = dates.length > MAX_PROGRAMME_DATES
+  const publication =
+    publish && typeof daysInput === 'number' && publishTime
+      ? { daysBefore: daysInput, time: publishTime.slice(0, 5) }
+      : undefined
+  const incomplete = publish && !publication
+  const publicationOf = (date: WallTime) =>
+    publication && programmePublication(date, template.groups, publication, zone)
+  const unscheduled = dates.filter((d) => {
+    const planned = publicationOf(d)
+    return planned && planned.state !== 'scheduled'
+  }).length
 
   const toggle = (date: WallTime) =>
     setToggled((previous) => {
@@ -93,7 +115,11 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
   const mutation = useCreateRidesFromTemplate()
   const submit = () => {
     mutation.mutate(
-      { teamSlug: team.slug, templateSlug: template.slug, data: { dateTimes: dates } },
+      {
+        teamSlug: team.slug,
+        templateSlug: template.slug,
+        data: { dateTimes: dates, ...(publication && { publication }) },
+      },
       {
         onSuccess: (response) => {
           void queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(team.slug) })
@@ -103,10 +129,18 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
           // Whether a route is still to choose, as the drafts themselves say
           const routed = response.rides.every((r) => r.groupSummaries.every((g) => g.routeSlug))
           const count = response.rides.length
+          const created = routed
+            ? t('rideProgram.notifications.createdWithRoutes', { count })
+            : t('rideProgram.notifications.created', { count })
+          // Counted on the drafts themselves: the server decides which are scheduled.
+          const scheduled = publication
+            ? t('rideProgram.notifications.scheduled', {
+                scheduled: response.rides.filter((r) => r.publishAt).length,
+                total: count,
+              })
+            : undefined
           notifications.show({
-            message: routed
-              ? t('rideProgram.notifications.createdWithRoutes', { count })
-              : t('rideProgram.notifications.created', { count }),
+            message: scheduled ? `${created} ${scheduled}` : created,
             color: 'green',
           })
           // A date left out stays out: a second click must not create it. The others are in the
@@ -130,6 +164,31 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
       )}
     </Group>
   )
+
+  /** Under a checked date, what becomes of its publication. */
+  const publicationLine = (date: WallTime) => {
+    const planned = publicationOf(date)
+    if (!planned) return undefined
+    return (
+      <Text
+        span
+        size="xs"
+        c={planned.state === 'scheduled' ? 'dimmed' : undefined}
+        data-testid="ride-program-publication"
+      >
+        <Rendezvous
+          date={wallTimeToInstant(planned.at, zone)}
+          zone={zone}
+          format="dateTime"
+          template={(text) =>
+            t(`rideProgram.form.publish.${PUBLICATION_KEYS[planned.state]}`, {
+              date: text,
+            })
+          }
+        />
+      </Text>
+    )
+  }
 
   return (
     <Paper withBorder p="md" data-testid="ride-program-form">
@@ -179,6 +238,7 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
                 checked={isChecked(date)}
                 onChange={() => toggle(date)}
                 label={dateLabel(date)}
+                description={isChecked(date) ? publicationLine(date) : undefined}
                 size="md"
               />
             ))}
@@ -188,6 +248,7 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
                 checked
                 onChange={() => setAdded((previous) => previous.filter((d) => d !== date))}
                 label={dateLabel(date)}
+                description={publicationLine(date)}
                 size="md"
               />
             ))}
@@ -217,6 +278,43 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
           </Button>
         </Group>
 
+        <Stack gap="xs">
+          <Checkbox
+            checked={publish}
+            onChange={(event) => setPublish(event.currentTarget.checked)}
+            label={t('rideProgram.form.publish.toggle')}
+            description={publish ? t('rideProgram.form.publish.hint') : undefined}
+            size="md"
+            data-testid="ride-program-publish"
+          />
+          {publish && (
+            <Group align="flex-end" wrap="wrap">
+              <NumberInput
+                label={t('rideProgram.form.publish.days')}
+                value={daysInput}
+                onChange={setDaysInput}
+                min={0}
+                max={MAX_PUBLICATION_DAYS}
+                clampBehavior="strict"
+                allowDecimal={false}
+                allowNegative={false}
+                w={180}
+              />
+              <TimeInput
+                label={t('rideProgram.form.publish.time')}
+                value={publishTime}
+                onChange={(event) => setPublishTime(event.currentTarget.value)}
+                w={180}
+              />
+            </Group>
+          )}
+          {incomplete && (
+            <Text c="danger" size="sm">
+              {t('rideProgram.form.publish.incomplete', { max: MAX_PUBLICATION_DAYS })}
+            </Text>
+          )}
+        </Stack>
+
         {tooMany && (
           <Text c="danger" size="sm">
             {t('rideProgram.form.tooMany', { max: MAX_PROGRAMME_DATES })}
@@ -239,11 +337,16 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
               .join(' ')}
           </Alert>
         )}
+        {unscheduled > 0 && (
+          <Alert color="yellow" data-testid="ride-program-unscheduled">
+            {t('rideProgram.form.publish.unscheduled', { count: unscheduled })}
+          </Alert>
+        )}
         <Group>
           <Button
             size="md"
             leftSection={<IconCalendarPlus size={18} />}
-            disabled={dates.length === 0 || tooMany}
+            disabled={dates.length === 0 || tooMany || incomplete}
             loading={mutation.isPending}
             onClick={submit}
             data-testid="ride-program-submit"
