@@ -36,7 +36,8 @@ import tools.jackson.databind.node.JsonNodeFactory;
  * {@link #FULL_ELEVATION} in {@code full} — so a test can tell which profile computed a profile;
  * the gain is therefore zero, unless {@link #terrain} replaces it. One segment, paved asphalt on
  * the ground, covers the whole route, unless {@link #segmentsOf} replaces it; like the service, the
- * fake answers no {@code segments} when the {@code typology} section is left out. Every input point
+ * fake answers no {@code segments} when the {@code typology} section is left out, and no {@code
+ * points} without the {@code elevation} one. Every input point
  * comes back once (consecutive duplicates dropped, as the service does), with its own index; no
  * breakpoint is inserted, which only {@code RouteDetailsTrackTest} and the recorded fixture cover.
  *
@@ -321,7 +322,7 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
     return new RouteDetailsResponse(
         new Meta(apiVersion, "test", profile.value(), DATA_VERSIONS),
         partial ? RouteDetailsResponse.STATUS_PARTIAL : RouteDetailsResponse.STATUS_COMPLETE,
-        points,
+        wants(request, RouteDetailsSection.ELEVATION) ? points : null,
         typology(request, d, length),
         summary,
         new Quality(terrain, warnings, null),
@@ -401,12 +402,17 @@ public class FakeRouteDetailsClient implements RouteDetailsClient {
     return new EdgeNode("z14:" + i + ":" + i, latLon[0], latLon[1], 3);
   }
 
+  /** Whether the answer has this section: all of them when the request names none. */
+  private static boolean wants(RouteDetailsRequest request, RouteDetailsSection section) {
+    List<RouteDetailsSection> sections =
+        request.options() == null ? null : request.options().sections();
+    return sections == null || sections.contains(section);
+  }
+
   /** The {@code segments} of an answer, null when its section was not asked for. */
   private static @Nullable List<Segment> typology(
       RouteDetailsRequest request, double[] d, double length) {
-    List<RouteDetailsSection> sections =
-        request.options() == null ? null : request.options().sections();
-    if (sections != null && !sections.contains(RouteDetailsSection.TYPOLOGY)) {
+    if (!wants(request, RouteDetailsSection.TYPOLOGY)) {
       return null;
     }
     DoubleFunction<List<Segment>> custom = segmentsOf;
