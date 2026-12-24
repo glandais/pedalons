@@ -6,7 +6,7 @@ group: "Couverture e2e Patrol — ce que les tests ne couvrent pas encore"
 kind: recette
 priority: P2
 e2e: none
-verified: 2026-12-22
+verified: 2026-12-24
 recette: prod:todo
 ---
 
@@ -31,6 +31,8 @@ iOS n'est pas couvert : il faudrait un runner macOS, et la pile Docker dessus.
 groupe », le bouton pour rejoindre n'apparaît pas en dix secondes. Les deux nuits, l'émulateur est allé au bout. Celle du 22 est verte.
 Cause probable de l'échec du 21 : le défaut corrigé le 22 par `MOB-293` (`3479ffa66`), une relecture ancienne de la sortie prise pour la nouvelle
 après « Rejoindre » ou « Quitter » ; pas reproduit.
+
+**Relevé le 2026-12-24** : les nuits du 23 et du 24 sont vertes, soit trois de suite depuis celle du 21. La semaine n'est pas écoulée.
 
 ## Livré
 

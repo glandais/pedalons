@@ -10,6 +10,7 @@ import 'package:pedalons/config/locale_context.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/config/config_provider.dart';
+import 'package:pedalons/core/theme/pdl_colors.dart';
 import 'package:pedalons/features/gpxtools/data/gpx_preview_repository.dart';
 import 'package:pedalons/features/routes/data/route_repository.dart';
 import 'package:pedalons/features/routes/domain/route_filters.dart';
@@ -156,6 +157,13 @@ void main() {
       ),
       findsNWidgets(2),
     );
+    // Fermée, une ligne se voit : titre et icône grisés, l'import reste net.
+    Color titleOf(String title) =>
+        tester.widget<Text>(find.text(title)).style!.color!;
+    expect(titleOf('Tracer sur la carte'), PdlColors.light.disabledText);
+    expect(titleOf('Générer un parcours'), PdlColors.light.disabledText);
+    expect(titleOf('Importer des GPX'), PdlColors.light.text);
+
     await tester.tap(find.byKey(keys.routes.drawRow));
     await settle(tester);
     // La ligne est inerte : la feuille reste.

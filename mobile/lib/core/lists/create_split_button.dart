@@ -161,9 +161,8 @@ class CreateSplitButton extends StatelessWidget {
                 leading: _toneIcon(sheetContext, action),
                 showDivider:
                     i < actions.length - 1 && actions[i + 1].group == group,
-                onTap: action.disabledReason != null
-                    ? null
-                    : () => Navigator.of(sheetContext).pop(action.location),
+                disabled: action.disabledReason != null,
+                onTap: () => Navigator.of(sheetContext).pop(action.location),
               ),
             ),
           );
@@ -183,14 +182,20 @@ class CreateSplitButton extends StatelessWidget {
 Widget? _toneIcon(BuildContext context, CreateAction action) {
   final PdlTone Function(PdlColors c)? tone = action.tone;
   if (tone == null) return null;
-  final PdlTone t = tone(context.pdl);
+  final PdlColors c = context.pdl;
+  final PdlTone t = tone(c);
+  final bool closed = action.disabledReason != null;
   return Container(
     width: PdlMetrics.chipVisual,
     height: PdlMetrics.chipVisual,
     decoration: BoxDecoration(
-      color: t.soft,
+      color: closed ? c.disabledBg : t.soft,
       borderRadius: const BorderRadius.all(PdlRadii.md),
     ),
-    child: Icon(action.icon, size: 18, color: t.onSoft),
+    child: Icon(
+      action.icon,
+      size: 18,
+      color: closed ? c.disabledText : t.onSoft,
+    ),
   );
 }

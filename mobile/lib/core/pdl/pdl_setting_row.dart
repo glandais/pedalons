@@ -26,6 +26,7 @@ class PdlSettingRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.destructive = false,
+    this.disabled = false,
     this.showDivider = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
   });
@@ -43,6 +44,10 @@ class PdlSettingRow extends StatelessWidget {
   /// Titre et icône en `dangerOnSoft` — déconnexion, suppression de compte.
   final bool destructive;
 
+  /// Une action fermée : titre et icône en `disabledText`, ligne inerte et
+  /// annoncée indisponible. Le sous-titre, qui dit pourquoi, garde son encre.
+  final bool disabled;
+
   final bool showDivider;
   final EdgeInsetsGeometry padding;
 
@@ -53,7 +58,12 @@ class PdlSettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
-    final Color foreground = destructive ? c.dangerOnSoft : c.text;
+    final Color foreground = disabled
+        ? c.disabledText
+        : destructive
+        ? c.dangerOnSoft
+        : c.text;
+    final VoidCallback? onTap = disabled ? null : this.onTap;
 
     final Widget? end =
         trailing ??
@@ -95,7 +105,9 @@ class PdlSettingRow extends StatelessWidget {
       child: content,
     );
 
-    final Widget body = onTap == null
+    final Widget body = disabled
+        ? Semantics(button: true, enabled: false, child: row)
+        : onTap == null
         ? row
         : Semantics(
             button: true,
