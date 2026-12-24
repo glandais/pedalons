@@ -73,6 +73,40 @@ void main() {
     });
   }
 
+  testWidgets('le trafic à attendre, à la place d\'« Asphalte », et sa mention '
+      '(ledger `MOB-305`)', (WidgetTester tester) async {
+    await pump(tester, <TrackDto>[
+      _track(
+        spans: const <SurfaceSpanDto>[
+          SurfaceSpanDto(
+            from: 0,
+            to: 700,
+            surface: TrackSurface.paved,
+            traffic: 'CALM',
+          ),
+          SurfaceSpanDto(
+            from: 700,
+            to: 1000,
+            surface: TrackSurface.paved,
+            traffic: 'BUSY',
+          ),
+        ],
+      ),
+    ]);
+
+    expect(find.text('Asphalte, trafic faible 70 %'), findsOneWidget);
+    expect(find.text('Asphalte, trafic soutenu 30 %'), findsOneWidget);
+    expect(find.byKey(keys.routeDetail.trafficHint), findsOneWidget);
+  });
+
+  testWidgets('sans niveau connu, pas de mention du trafic', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, <TrackDto>[_track(spans: _spans)]);
+
+    expect(find.byKey(keys.routeDetail.trafficHint), findsNothing);
+  });
+
   group('RouteColorModeSwitch', () {
     Future<void> pumpSwitch(
       WidgetTester tester,

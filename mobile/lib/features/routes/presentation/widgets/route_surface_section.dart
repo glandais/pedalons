@@ -13,16 +13,19 @@ import '../../../../core/widgets/detail_source_button.dart';
 import '../../../../keys.dart';
 import '../../domain/track_surfaces.dart';
 
-/// Le libellé d'une classe de revêtement (`MOB-81`) — ceux du site.
-String trackSurfaceLabel(TrackSurface surface) => switch (surface) {
-  TrackSurface.paved => 'routes.surfaceDetail.class.paved'.tr(),
-  TrackSurface.pavedRough => 'routes.surfaceDetail.class.pavedRough'.tr(),
-  TrackSurface.gravel => 'routes.surfaceDetail.class.gravel'.tr(),
-  TrackSurface.dirt => 'routes.surfaceDetail.class.dirt'.tr(),
-  TrackSurface.path => 'routes.surfaceDetail.class.path'.tr(),
-  TrackSurface.offNetwork => 'routes.surfaceDetail.class.offNetwork'.tr(),
-  TrackSurface.unknown ||
-  TrackSurface.$unknown => 'routes.surfaceDetail.class.unknown'.tr(),
+/// Le libellé d'une classe (`MOB-81`, `MOB-305`) — ceux du site.
+String trackClassLabel(TrackClass c) => switch (c) {
+  TrackClass.calm => 'routes.surfaceDetail.traffic.calm'.tr(),
+  TrackClass.moderate => 'routes.surfaceDetail.traffic.moderate'.tr(),
+  TrackClass.busy => 'routes.surfaceDetail.traffic.busy'.tr(),
+  TrackClass.heavy => 'routes.surfaceDetail.traffic.heavy'.tr(),
+  TrackClass.paved => 'routes.surfaceDetail.class.paved'.tr(),
+  TrackClass.pavedRough => 'routes.surfaceDetail.class.pavedRough'.tr(),
+  TrackClass.gravel => 'routes.surfaceDetail.class.gravel'.tr(),
+  TrackClass.dirt => 'routes.surfaceDetail.class.dirt'.tr(),
+  TrackClass.path => 'routes.surfaceDetail.class.path'.tr(),
+  TrackClass.offNetwork => 'routes.surfaceDetail.class.offNetwork'.tr(),
+  TrackClass.unknown => 'routes.surfaceDetail.class.unknown'.tr(),
 };
 
 /// La part d'une classe, arrondie à l'unité, « < 1 % » sous 0,5 % (règle du
@@ -38,20 +41,19 @@ String trackSurfaceShareLabel(double share) {
 /// Les couleurs des barres du profil en mode revêtement, mémorisées : le
 /// painter les compare par identité, il repeindrait sinon à chaque `build`.
 class TrackSurfaceBarColors {
-  List<TrackSurface?>? _bars;
+  List<TrackClass?>? _bars;
   MapTone? _tone;
   List<Color?>? _barColors;
 
   /// Recalculées seulement si les classes ou le thème changent. Le profil se
   /// pose sur l'interface : la palette est celle du **ton du thème** [tone].
-  List<Color?> of(List<TrackSurface?> bars, MapTone tone) {
+  List<Color?> of(List<TrackClass?> bars, MapTone tone) {
     if (identical(bars, _bars) && tone == _tone) return _barColors!;
     _bars = bars;
     _tone = tone;
     final MapPalette palette = MapPalette.of(tone);
     return _barColors = <Color?>[
-      for (final TrackSurface? s in bars)
-        if (s == null) null else palette.surface(s),
+      for (final TrackClass? c in bars) c?.color(palette),
     ];
   }
 }
@@ -121,7 +123,7 @@ class RouteSurfaceSection extends StatelessWidget {
     );
     final List<String> labels = <String>[
       for (final TrackSurfaceShare s in shares)
-        '${trackSurfaceLabel(s.surface)} ${trackSurfaceShareLabel(s.share)}',
+        '${trackClassLabel(s.trackClass)} ${trackSurfaceShareLabel(s.share)}',
     ];
 
     final Widget legend = PdlLegendRow(
@@ -130,12 +132,25 @@ class RouteSurfaceSection extends StatelessWidget {
       entries: <PdlLegendEntry>[
         for (int i = 0; i < shares.length; i++)
           PdlLegendEntry(
-            color: palette.surface(shares[i].surface),
+            color: shares[i].trackClass.color(palette),
             label: labels[i],
-            dashed: MapPalette.dashedSurfaces.contains(shares[i].surface),
+            dashed: shares[i].trackClass.dashed,
           ),
       ],
     );
+
+    // Sous la légende, comme au site.
+    final Widget? trafficHint =
+        shares.any((TrackSurfaceShare s) => s.trackClass.traffic != null)
+        ? Padding(
+            padding: const EdgeInsets.only(top: PdlSpacing.badgeGap),
+            child: Text(
+              'routes.surfaceDetail.trafficHint'.tr(),
+              key: keys.routeDetail.trafficHint,
+              style: t.xs.copyWith(color: c.textDimmed),
+            ),
+          )
+        : null;
 
     return Column(
       key: keys.routeDetail.surfaceSection,
@@ -151,7 +166,7 @@ class RouteSurfaceSection extends StatelessWidget {
               for (final TrackSurfaceShare s in shares)
                 PdlSegmentBarEntry(
                   extent: s.length,
-                  color: palette.surface(s.surface),
+                  color: s.trackClass.color(palette),
                 ),
             ],
           ),
@@ -159,6 +174,7 @@ class RouteSurfaceSection extends StatelessWidget {
         const SizedBox(height: PdlSpacing.chipGap),
         if (sourceInfoKey == null) ...<Widget>[
           legend,
+          ?trafficHint,
           Semantics(
             link: true,
             child: InkWell(
@@ -178,7 +194,7 @@ class RouteSurfaceSection extends StatelessWidget {
               ),
             ),
           ),
-        ] else
+        ] else ...<Widget>[
           Row(
             children: <Widget>[
               Expanded(child: legend),
@@ -195,6 +211,8 @@ class RouteSurfaceSection extends StatelessWidget {
               ),
             ],
           ),
+          ?trafficHint,
+        ],
       ],
     );
   }

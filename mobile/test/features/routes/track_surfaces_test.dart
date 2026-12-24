@@ -38,22 +38,79 @@ void main() {
     span(100, 300, TrackSurface.gravel),
   ];
 
-  group('surfaceAtDistance', () {
+  group('classAtDistance', () {
     test('une borne appartient à la plage qui y commence', () {
-      expect(surfaceAtDistance(spans, 0), TrackSurface.paved);
-      expect(surfaceAtDistance(spans, 99.9), TrackSurface.paved);
-      expect(surfaceAtDistance(spans, 100), TrackSurface.gravel);
-      expect(surfaceAtDistance(spans, 300), TrackSurface.gravel);
+      expect(classAtDistance(spans, 0), TrackClass.paved);
+      expect(classAtDistance(spans, 99.9), TrackClass.paved);
+      expect(classAtDistance(spans, 100), TrackClass.gravel);
+      expect(classAtDistance(spans, 300), TrackClass.gravel);
     });
 
     test('hors plages, sans plages ou liste vide : inconnu', () {
-      expect(surfaceAtDistance(spans, -1), TrackSurface.unknown);
-      expect(surfaceAtDistance(spans, 300.1), TrackSurface.unknown);
-      expect(surfaceAtDistance(null, 10), TrackSurface.unknown);
+      expect(classAtDistance(spans, -1), TrackClass.unknown);
+      expect(classAtDistance(spans, 300.1), TrackClass.unknown);
+      expect(classAtDistance(null, 10), TrackClass.unknown);
+      expect(classAtDistance(const <SurfaceSpanDto>[], 10), TrackClass.unknown);
+    });
+  });
+
+  group('trafic sur l\'asphalte (ledger `MOB-305`)', () {
+    SurfaceSpanDto paved(double from, double to, String? traffic) =>
+        SurfaceSpanDto(
+          from: from,
+          to: to,
+          surface: TrackSurface.paved,
+          traffic: traffic,
+        );
+
+    test('le niveau remplace « Asphalte », et lui seul', () {
+      expect(TrackClass.of(paved(0, 1, 'CALM')), TrackClass.calm);
+      expect(TrackClass.of(paved(0, 1, 'MODERATE')), TrackClass.moderate);
+      expect(TrackClass.of(paved(0, 1, 'BUSY')), TrackClass.busy);
+      expect(TrackClass.of(paved(0, 1, 'HEAVY')), TrackClass.heavy);
+      expect(TrackClass.of(paved(0, 1, null)), TrackClass.paved);
       expect(
-        surfaceAtDistance(const <SurfaceSpanDto>[], 10),
-        TrackSurface.unknown,
+        TrackClass.of(paved(0, 1, 'BUSY').copyWith(surface: TrackSurface.dirt)),
+        TrackClass.dirt,
       );
+    });
+
+    test('un niveau ou un revêtement d\'une version suivante', () {
+      expect(TrackClass.of(paved(0, 1, 'SOMETHING_NEW')), TrackClass.paved);
+      expect(
+        TrackClass.of(span(0, 1, TrackSurface.$unknown)),
+        TrackClass.unknown,
+      );
+    });
+
+    test('parts, traits et tiretés, dans l\'ordre de la légende', () {
+      final List<TrackDto> tracks = <TrackDto>[
+        track(
+          vertices: 5,
+          spans: <SurfaceSpanDto>[
+            paved(0, 100, 'HEAVY'),
+            span(100, 200, TrackSurface.gravel),
+            paved(200, 300, 'CALM'),
+            paved(300, 400, 'HEAVY'),
+          ],
+        ),
+      ];
+      expect(
+        surfaceShares(tracks)
+            .map((TrackSurfaceShare s) => (s.trackClass, s.length)),
+        <(TrackClass, double)>[
+          (TrackClass.calm, 100),
+          (TrackClass.heavy, 200),
+          (TrackClass.gravel, 100),
+        ],
+      );
+      expect(surfaceSegmentColors(tracks, MapPalette.dark), <Color>[
+        MapPalette.dark.traffic(TrackTraffic.heavy),
+        MapPalette.dark.surface(TrackSurface.gravel),
+        MapPalette.dark.traffic(TrackTraffic.calm),
+        MapPalette.dark.traffic(TrackTraffic.heavy),
+      ]);
+      expect(surfaceSegmentDashes(tracks), <bool>[false, true, false, false]);
     });
   });
 
@@ -93,15 +150,15 @@ void main() {
     });
   });
 
-  group('segmentSurfaces', () {
+  group('segmentClasses', () {
     test('une classe par segment, lue au milieu', () {
-      final List<TrackSurface>? s = segmentSurfaces(<TrackDto>[
+      final List<TrackClass>? s = segmentClasses(<TrackDto>[
         track(vertices: 4, spans: spans),
       ]);
-      expect(s, <TrackSurface>[
-        TrackSurface.paved,
-        TrackSurface.gravel,
-        TrackSurface.gravel,
+      expect(s, <TrackClass>[
+        TrackClass.paved,
+        TrackClass.gravel,
+        TrackClass.gravel,
       ]);
     });
 
@@ -110,20 +167,20 @@ void main() {
         track(vertices: 4, spans: spans),
         track(vertices: 3, state: 'PENDING'),
       ];
-      final List<TrackSurface>? s = segmentSurfaces(tracks);
+      final List<TrackClass>? s = segmentClasses(tracks);
       expect(s, hasLength(segmentCount(tracks.map((t) => t.line.coordinates))));
-      expect(s!.sublist(3), <TrackSurface>[
-        TrackSurface.unknown,
-        TrackSurface.unknown,
+      expect(s!.sublist(3), <TrackClass>[
+        TrackClass.unknown,
+        TrackClass.unknown,
       ]);
     });
 
     test('null sans aucune piste prête', () {
       expect(
-        segmentSurfaces(<TrackDto>[track(vertices: 4, state: 'PENDING')]),
+        segmentClasses(<TrackDto>[track(vertices: 4, state: 'PENDING')]),
         isNull,
       );
-      expect(segmentSurfaces(const <TrackDto>[]), isNull);
+      expect(segmentClasses(const <TrackDto>[]), isNull);
     });
 
     test('un sommet sans mesure M : inconnu', () {
@@ -141,8 +198,8 @@ void main() {
           SurfaceSpanDto(from: 0, to: 100, surface: TrackSurface.paved),
         ],
       );
-      expect(segmentSurfaces(const <TrackDto>[t]), <TrackSurface>[
-        TrackSurface.unknown,
+      expect(segmentClasses(const <TrackDto>[t]), <TrackClass>[
+        TrackClass.unknown,
       ]);
     });
   });
@@ -162,10 +219,10 @@ void main() {
         track(vertices: 3, state: 'PENDING'),
       ]);
 
-      expect(shares.map((s) => s.surface), <TrackSurface>[
-        TrackSurface.paved,
-        TrackSurface.gravel,
-        TrackSurface.offNetwork,
+      expect(shares.map((s) => s.trackClass), <TrackClass>[
+        TrackClass.paved,
+        TrackClass.gravel,
+        TrackClass.offNetwork,
       ]);
       expect(shares.map((s) => s.length), <double>[100, 200, 100]);
       expect(shares.map((s) => s.share), <double>[0.25, 0.5, 0.25]);
@@ -173,7 +230,7 @@ void main() {
     },
   );
 
-  group('barSurfaces', () {
+  group('barClasses', () {
     ElevationSamples samples(List<TrackDto> tracks, int bars) =>
         elevationSamplesFromLines(
           tracks.map((t) => t.line.coordinates),
@@ -184,10 +241,10 @@ void main() {
       final List<TrackDto> tracks = <TrackDto>[
         track(vertices: 4, spans: spans),
       ];
-      expect(barSurfaces(samples(tracks, 3), tracks), <TrackSurface?>[
-        TrackSurface.paved,
-        TrackSurface.gravel,
-        TrackSurface.gravel,
+      expect(barClasses(samples(tracks, 3), tracks), <TrackClass?>[
+        TrackClass.paved,
+        TrackClass.gravel,
+        TrackClass.gravel,
       ]);
     });
 
@@ -196,9 +253,9 @@ void main() {
         track(vertices: 4, spans: spans),
       ];
       // [0, 150] : 100 m d'asphalte contre 50 m de gravier.
-      expect(barSurfaces(samples(tracks, 2), tracks), <TrackSurface?>[
-        TrackSurface.paved,
-        TrackSurface.gravel,
+      expect(barClasses(samples(tracks, 2), tracks), <TrackClass?>[
+        TrackClass.paved,
+        TrackClass.gravel,
       ]);
     });
 
@@ -214,12 +271,8 @@ void main() {
           spans: <SurfaceSpanDto>[span(0, 100, TrackSurface.gravel)],
         ),
       ];
-      final List<TrackSurface?> bars = barSurfaces(samples(tracks, 3), tracks);
-      expect(bars, <TrackSurface?>[
-        TrackSurface.paved,
-        null,
-        TrackSurface.gravel,
-      ]);
+      final List<TrackClass?> bars = barClasses(samples(tracks, 3), tracks);
+      expect(bars, <TrackClass?>[TrackClass.paved, null, TrackClass.gravel]);
     });
 
     test('une piste non prête est inconnue', () {
@@ -230,9 +283,9 @@ void main() {
         ),
         track(vertices: 3, lat: 45.0030, state: 'PENDING'),
       ];
-      final List<TrackSurface?> bars = barSurfaces(samples(tracks, 5), tracks);
-      expect(bars.first, TrackSurface.dirt);
-      expect(bars.last, TrackSurface.unknown);
+      final List<TrackClass?> bars = barClasses(samples(tracks, 5), tracks);
+      expect(bars.first, TrackClass.dirt);
+      expect(bars.last, TrackClass.unknown);
     });
   });
 
@@ -273,9 +326,9 @@ void main() {
         10000,
         12000,
       );
-      expect(shares.map((TrackSurfaceShare s) => s.surface), <TrackSurface>[
-        TrackSurface.paved,
-        TrackSurface.gravel,
+      expect(shares.map((TrackSurfaceShare s) => s.trackClass), <TrackClass>[
+        TrackClass.paved,
+        TrackClass.gravel,
       ]);
       expect(shares.map((TrackSurfaceShare s) => s.length), <double>[
         1500,

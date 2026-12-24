@@ -82,10 +82,13 @@ class TraceLegend extends ConsumerWidget {
       SurfaceLegend(:final List<TrackDto> tracks) => <Widget>[
         for (final TrackSurfaceShare s in surfaceShares(tracks))
           swatch(
-            palette.surface(s.surface),
-            trackSurfaceLabel(s.surface),
-            dashed: MapPalette.dashedSurfaces.contains(s.surface),
+            s.trackClass.color(palette),
+            trackClassLabel(s.trackClass),
+            dashed: s.trackClass.dashed,
           ),
+        if (surfaceShares(tracks)
+            .any((TrackSurfaceShare s) => s.trackClass.traffic != null))
+          Text('routes.surfaceDetail.trafficHint'.tr(), style: note),
         _CreditLink(
           key: keys.routeDetail.legendSurfaceCredit,
           label: 'routes.surfaceDetail.attribution'.tr(),

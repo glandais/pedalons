@@ -28,27 +28,69 @@ extension RouteColorByWind on RouteColorBy {
       this == RouteColorBy.wind || this == RouteColorBy.difficulty;
 }
 
-/// L'ordre de la légende, celui du site (`TRACK_SURFACES`).
-const List<TrackSurface> kTrackSurfaceOrder = <TrackSurface>[
-  TrackSurface.paved,
-  TrackSurface.pavedRough,
-  TrackSurface.gravel,
-  TrackSurface.dirt,
-  TrackSurface.path,
-  TrackSurface.unknown,
-  TrackSurface.offNetwork,
-];
+/// Ce qu'une portion dessine, nomme et additionne (docs/LEDGER_*.md MOB-305) :
+/// son revêtement, ou le trafic à attendre à la place de l'asphalte quand l'API
+/// le dit. L'ordre est celui de la légende, le même qu'au site
+/// (`TRACK_CLASSES`).
+enum TrackClass {
+  calm.traffic(TrackTraffic.calm),
+  moderate.traffic(TrackTraffic.moderate),
+  busy.traffic(TrackTraffic.busy),
+  heavy.traffic(TrackTraffic.heavy),
+  paved(TrackSurface.paved),
+  pavedRough(TrackSurface.pavedRough),
+  gravel(TrackSurface.gravel),
+  dirt(TrackSurface.dirt),
+  path(TrackSurface.path),
+  unknown(TrackSurface.unknown),
+  offNetwork(TrackSurface.offNetwork);
+
+  const TrackClass(this.surface) : traffic = null;
+  const TrackClass.traffic(TrackTraffic this.traffic)
+    : surface = TrackSurface.paved;
+
+  /// La classe d'une plage. Un trafic que ce client ne connaît pas laisse
+  /// « Asphalte », un revêtement inconnu se lit « inconnu ».
+  factory TrackClass.of(SurfaceSpanDto span) {
+    final String? traffic = span.traffic;
+    final TrackTraffic? level =
+        span.surface == TrackSurface.paved && traffic != null
+        ? TrackTraffic.fromJson(traffic)
+        : null;
+    return values.firstWhere(
+      (TrackClass c) => level != null && c.traffic == level,
+      orElse: () => values.firstWhere(
+        (TrackClass c) => c.traffic == null && c.surface == span.surface,
+        orElse: () => unknown,
+      ),
+    );
+  }
+
+  final TrackSurface surface;
+
+  /// Le trafic à attendre, `null` d'une classe qui n'en dit rien.
+  final TrackTraffic? traffic;
+
+  /// Le trait de la classe dans [palette].
+  Color color(MapPalette palette) => switch (traffic) {
+    final TrackTraffic t => palette.traffic(t),
+    null => palette.surface(surface),
+  };
+
+  /// Ce qui n'est pas de l'asphalte, et l'inconnu, se dessine en tiretés.
+  bool get dashed => MapPalette.dashedSurfaces.contains(surface);
+}
 
 /// Longueur et part d'une classe de revêtement.
 @immutable
 class TrackSurfaceShare {
   const TrackSurfaceShare({
-    required this.surface,
+    required this.trackClass,
     required this.length,
     required this.share,
   });
 
-  final TrackSurface surface;
+  final TrackClass trackClass;
 
   /// En mètres.
   final double length;
@@ -59,15 +101,15 @@ class TrackSurfaceShare {
   @override
   bool operator ==(Object other) =>
       other is TrackSurfaceShare &&
-      other.surface == surface &&
+      other.trackClass == trackClass &&
       other.length == length &&
       other.share == share;
 
   @override
-  int get hashCode => Object.hash(surface, length, share);
+  int get hashCode => Object.hash(trackClass, length, share);
 
   @override
-  String toString() => 'TrackSurfaceShare($surface, $length m, $share)';
+  String toString() => 'TrackSurfaceShare($trackClass, $length m, $share)';
 }
 
 List<SurfaceSpanDto>? _readySpans(TrackDto track) {
@@ -93,8 +135,8 @@ bool trackSurfacesPending(List<TrackDto> tracks) =>
 
 /// La classe à [m] mètres (dichotomie : les plages sont contiguës et triées),
 /// `unknown` hors plages. Une borne appartient à la plage qui y commence.
-TrackSurface surfaceAtDistance(List<SurfaceSpanDto>? spans, double m) {
-  if (spans == null || spans.isEmpty) return TrackSurface.unknown;
+TrackClass classAtDistance(List<SurfaceSpanDto>? spans, double m) {
+  if (spans == null || spans.isEmpty) return TrackClass.unknown;
   int lo = 0;
   int hi = spans.length - 1;
   while (lo <= hi) {
@@ -105,75 +147,71 @@ TrackSurface surfaceAtDistance(List<SurfaceSpanDto>? spans, double m) {
     } else if (m > span.to || (m == span.to && mid < spans.length - 1)) {
       lo = mid + 1;
     } else {
-      return span.surface;
+      return TrackClass.of(span);
     }
   }
-  return TrackSurface.unknown;
+  return TrackClass.unknown;
 }
 
 /// La classe de chaque segment de [coords] (une de moins que de sommets),
 /// lue au milieu du segment sur la mesure `M` ; `unknown` sans plages ou sans
 /// `M`.
-List<TrackSurface> _lineSegments(
+List<TrackClass> _lineSegments(
   List<SurfaceSpanDto>? spans,
   List<List<double>> coords,
-) => <TrackSurface>[
+) => <TrackClass>[
   for (int i = 1; i < coords.length; i++)
     spans == null || coords[i - 1].length < 4 || coords[i].length < 4
-        ? TrackSurface.unknown
-        : _known(
-            surfaceAtDistance(spans, (coords[i - 1][3] + coords[i][3]) / 2),
-          ),
+        ? TrackClass.unknown
+        : classAtDistance(spans, (coords[i - 1][3] + coords[i][3]) / 2),
 ];
-
-/// Une classe que ce client ne connaît pas se lit « inconnu ».
-TrackSurface _known(TrackSurface s) =>
-    s == TrackSurface.$unknown ? TrackSurface.unknown : s;
 
 /// Une classe par segment des lignes aplaties, dans l'ordre (autant que
 /// `segmentCount`). `null` quand aucune piste n'a son revêtement.
-List<TrackSurface>? segmentSurfaces(List<TrackDto> tracks) {
+List<TrackClass>? segmentClasses(List<TrackDto> tracks) {
   if (!hasTrackSurfaces(tracks)) return null;
-  return <TrackSurface>[
+  return <TrackClass>[
     for (final TrackDto t in tracks)
       ..._lineSegments(_readySpans(t), t.line.coordinates),
   ];
 }
 
-/// Les traits de la carte : un par segment ([segmentSurfaces]), à la couleur
+/// Les traits de la carte : un par segment ([segmentClasses]), à la couleur
 /// de [palette].
 List<Color>? surfaceSegmentColors(List<TrackDto> tracks, MapPalette palette) {
-  return segmentSurfaces(tracks)?.map(palette.surface).toList();
+  return segmentClasses(tracks)
+      ?.map((TrackClass c) => c.color(palette))
+      .toList();
 }
 
 /// Les segments à tirer ([surfaceSegmentColors] en parallèle) : ce qui n'est
 /// pas de l'asphalte, et l'inconnu, se dessine en tiretés aux deux clients.
 List<bool>? surfaceSegmentDashes(List<TrackDto> tracks) =>
-    segmentSurfaces(tracks)?.map(MapPalette.dashedSurfaces.contains).toList();
+    segmentClasses(tracks)?.map((TrackClass c) => c.dashed).toList();
 
 /// Longueur et part de chaque classe sur les pistes prêtes, dans l'ordre de la
 /// légende, classes vides retirées.
 List<TrackSurfaceShare> surfaceShares(List<TrackDto> tracks) {
-  final Map<TrackSurface, double> lengths = <TrackSurface, double>{};
+  final Map<TrackClass, double> lengths = <TrackClass, double>{};
   double total = 0;
   for (final TrackDto t in tracks) {
     for (final SurfaceSpanDto span
         in _readySpans(t) ?? const <SurfaceSpanDto>[]) {
       final double length = span.to - span.from;
       if (length <= 0) continue;
-      final TrackSurface key = _known(span.surface);
+      final TrackClass key = TrackClass.of(span);
       lengths[key] = (lengths[key] ?? 0) + length;
       total += length;
     }
   }
   if (total <= 0) return const <TrackSurfaceShare>[];
   return <TrackSurfaceShare>[
-    for (final TrackSurface s in kTrackSurfaceOrder)
-      if (lengths.containsKey(s))
+    for (final TrackClass c in TrackClass.values)
+      if (lengths.containsKey(c))
         TrackSurfaceShare(
-          surface: s,
-          length: lengths[s]!,
-          share: lengths[s]! / total,
+          trackClass: c,
+          length: lengths[c]!,
+          share: lengths[c]! / total,
         ),
   ];
 }
@@ -187,7 +225,7 @@ List<TrackSurfaceShare> surfaceSharesInRange(
   double from,
   double to,
 ) {
-  final Map<TrackSurface, double> lengths = <TrackSurface, double>{};
+  final Map<TrackClass, double> lengths = <TrackClass, double>{};
   double total = 0;
   for (final SurfaceSpanDto span
       in _readySpans(track) ?? const <SurfaceSpanDto>[]) {
@@ -196,18 +234,18 @@ List<TrackSurfaceShare> surfaceSharesInRange(
       math.min(span.to.toDouble(), to) - math.max(span.from.toDouble(), from),
     );
     if (length <= 0) continue;
-    final TrackSurface key = _known(span.surface);
+    final TrackClass key = TrackClass.of(span);
     lengths[key] = (lengths[key] ?? 0) + length;
     total += length;
   }
   if (total <= 0) return const <TrackSurfaceShare>[];
   return <TrackSurfaceShare>[
-    for (final TrackSurface s in kTrackSurfaceOrder)
-      if (lengths.containsKey(s))
+    for (final TrackClass c in TrackClass.values)
+      if (lengths.containsKey(c))
         TrackSurfaceShare(
-          surface: s,
-          length: lengths[s]!,
-          share: lengths[s]! / total,
+          trackClass: c,
+          length: lengths[c]!,
+          share: lengths[c]! / total,
         ),
   ];
 }
@@ -216,16 +254,14 @@ List<TrackSurfaceShare> surfaceSharesInRange(
 /// couvre (égalité : ordre de la légende), sur les mêmes sommets que
 /// `elevationPointsFromLines` ; le pont entre deux pistes ne compte pas.
 /// `null` d'une barre sans segment couvert.
-List<TrackSurface?> barSurfaces(
-  ElevationSamples samples,
-  List<TrackDto> tracks,
-) => barDominant<TrackSurface>(
-  samples,
-  tracks,
-  (TrackDto t, List<List<double>> coords) =>
-      _lineSegments(_readySpans(t), coords),
-  order: kTrackSurfaceOrder,
-);
+List<TrackClass?> barClasses(ElevationSamples samples, List<TrackDto> tracks) =>
+    barDominant<TrackClass>(
+      samples,
+      tracks,
+      (TrackDto t, List<List<double>> coords) =>
+          _lineSegments(_readySpans(t), coords),
+      order: TrackClass.values,
+    );
 
 /// La valeur de chaque barre du profil : celle des segments qu'elle couvre qui
 /// totalise la plus grande longueur, sur les mêmes sommets que
@@ -235,7 +271,7 @@ List<TrackSurface?> barSurfaces(
 /// [segmentsOf] rend une valeur par segment des coordonnées d'une piste,
 /// coordonnées sans longitude/latitude déjà écartées. Une égalité se tranche
 /// par [order] quand il est donné, sinon par la première valeur rencontrée.
-/// Sert au revêtement ([barSurfaces]).
+/// Sert au revêtement ([barClasses]).
 List<T?> barDominant<T extends Object>(
   ElevationSamples samples,
   List<TrackDto> tracks,

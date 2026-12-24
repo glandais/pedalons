@@ -66,7 +66,7 @@ void main() {
     _tracks,
     palette: MapPalette.light,
   );
-  final List<TrackSurface?> surfaces = barSurfaces(samples, _tracks);
+  final List<TrackClass?> surfaces = barClasses(samples, _tracks);
 
   List<String> lines(
     double at, {
