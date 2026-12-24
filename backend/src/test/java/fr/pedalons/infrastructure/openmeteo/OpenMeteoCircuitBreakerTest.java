@@ -77,6 +77,16 @@ class OpenMeteoCircuitBreakerTest {
   }
 
   @Test
+  void dailyBudget_withLessLeftThanTheHeaviestLocation_shouldCountAsSpent() {
+    breaker.recordCalls(498, NOW);
+    assertFalse(breaker.isDailyBudgetSpent(NOW));
+
+    breaker.recordCalls(1, NOW);
+
+    assertTrue(breaker.isDailyBudgetSpent(NOW));
+  }
+
+  @Test
   void perMinuteBudget_shouldCapABacklogDrainedInOneTick_andSlideWithTheClock() {
     breaker.dailyCallBudget = 5_000;
     breaker.hourlyCallBudget = 5_000;

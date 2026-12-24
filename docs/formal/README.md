@@ -53,6 +53,10 @@ copie aux constantes figées, TLC exigeant que le module porte le nom du fichier
 | `pure` | `AdGrid.lean` | le flou d'une annonce et la sonde de proximité ne fuient rien de plus que la cellule ; Java et SQL tombent dans la même cellule | prouvé, et 0 écart sur 773 575 points | — |
 | `pure` | `GroupTime.lean` | un groupe garde son départ quand on réenregistre une sortie passée après un changement de fuseau | violé (±24 h), variante corrigée tient | `API-101` |
 
+Depuis `API-344`, le stockage écrit aussi `weather_hourly_meteofrance`, sous le même bail de cellule
+que les heures ECMWF, et le planificateur écrit `weather_needs` une ligne par transaction, hors de
+celles des cellules : le modèle `weather` reste valable et ne les représente pas.
+
 **Note sur `BiketeamJob`** : le modèle porte encore le drapeau `Reset` et sa propriété « un reset
 survit à un crash » ; le reset de la migration a été supprimé le 11 novembre 2026 (`MIG-16`), si bien
 que seules les configurations sans reset (`NoReset`) décrivent encore le code — le modèle n'a pas été

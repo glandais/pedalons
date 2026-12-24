@@ -159,8 +159,26 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
       @Nullable String timezone,
       Instant fetchedAt,
       Instant nextRefreshAt) {
+    return markFetched(id, gridElevation, timezone, fetchedAt, nextRefreshAt, true);
+  }
+
+  /**
+   * As above.
+   *
+   * @param hasHours whether the answer had ECMWF hours; without any, the stored ones are older than
+   *     this fetch and {@code modelsFetchedAt} is cleared
+   */
+  public int markFetched(
+      Long id,
+      @Nullable Double gridElevation,
+      @Nullable String timezone,
+      Instant fetchedAt,
+      Instant nextRefreshAt,
+      boolean hasHours) {
     return update(
-        "gridElevation = ?1, timezone = ?2, fetchedAt = ?3, nextRefreshAt = ?4, attempts = 0,"
+        "gridElevation = ?1, timezone = ?2, fetchedAt = ?3, modelsFetchedAt = "
+            + (hasHours ? "?3" : "null")
+            + ", nextRefreshAt = ?4, attempts = 0,"
             + " lastError = null, claimedUntil = null, updatedAt = ?3 where id = ?5",
         gridElevation,
         timezone,
@@ -239,6 +257,15 @@ public class WeatherCellRepository implements PanacheRepository<WeatherCell> {
     getEntityManager()
         .createNativeStatement(
             "delete from weather_hourly where cell_id in"
+                + " (select id from weather_cells where "
+                + purgeable
+                + ")")
+        .setParameter("cutoff", at)
+        .setParameter("now", current)
+        .execute();
+    getEntityManager()
+        .createNativeStatement(
+            "delete from weather_hourly_meteofrance where cell_id in"
                 + " (select id from weather_cells where "
                 + purgeable
                 + ")")

@@ -72,6 +72,109 @@ String nextWeekdayWallTime(
   return '${_wallDateFormat.format(day)}T${hour.toString().padLeft(2, '0')}:00:00';
 }
 
+/// « HH:mm » en minutes depuis minuit.
+int _minutesOf(String time) =>
+    int.parse(time.substring(0, 2)) * 60 + int.parse(time.substring(3, 5));
+
+/// L'heure du premier départ d'un modèle, « HH:mm » : la plus tôt de ses
+/// groupes, pas celle du premier dans l'ordre (docs/LEDGER_*.md WEB-408) ;
+/// `null` quand aucun groupe n'a d'heure.
+String? templateDepartureTime(RideTemplateDto template) {
+  final List<String> times = <String>[
+    for (final RideTemplateGroupDto g in template.groups)
+      if ((g.time?.length ?? 0) >= 5) g.time!.substring(0, 5),
+  ]..sort();
+  return times.firstOrNull;
+}
+
+/// La prochaine occurrence (jamais aujourd'hui, lu dans [zone]) du jour de
+/// semaine de [wall], à la même heure murale (`nextSameWeekday` au site).
+String nextSameWeekday(DateTime wall, String zone, {DateTime? now}) {
+  final DateTime today = AppFormatters.toZoneTime(
+    (now ?? DateTime.now()).toUtc(),
+    zone,
+  );
+  int days = (wall.weekday - today.weekday + 7) % 7;
+  if (days == 0) days = 7;
+  return wallTimeOf(
+    DateTime(
+      today.year,
+      today.month,
+      today.day + days,
+      wall.hour,
+      wall.minute,
+      wall.second,
+    ),
+  );
+}
+
+/// Le départ proposé pour une sortie tirée de [template]
+/// (docs/LEDGER_*.md MOB-306, `defaultDayFor` au site) : le jour de semaine et
+/// l'heure de la dernière sortie de [pastRides] issue de ce modèle, sinon le
+/// prochain dimanche à l'heure de son premier groupe, 08:00 sans aucune heure.
+String defaultDepartureFor(
+  RideTemplateDto template,
+  Iterable<PublicationDtoRide> pastRides, {
+  required String teamZone,
+  DateTime? now,
+}) {
+  PublicationDtoRide? last;
+  DateTime? lastAt;
+  for (final PublicationDtoRide ride in pastRides) {
+    if (ride.templateId != template.id) continue;
+    final DateTime? at = DateTime.tryParse(ride.dateTime);
+    if (at == null || (lastAt != null && !at.isAfter(lastAt))) continue;
+    last = ride;
+    lastAt = at;
+  }
+  if (last != null) {
+    final DateTime? wall = AppFormatters.tryParseZoneTime(
+      last.dateTime,
+      last.timezone,
+    );
+    if (wall != null) return nextSameWeekday(wall, last.timezone, now: now);
+  }
+  final String sunday = nextWeekdayWallTime(
+    kDefaultRideWeekday,
+    kDefaultRideHour,
+    teamZone,
+    now: now,
+  );
+  final String? time = templateDepartureTime(template);
+  return time == null ? sunday : '${sunday.substring(0, 11)}$time:00';
+}
+
+/// Au-delà de cet écart, l'heure du groupe est sans doute passée minuit plutôt
+/// qu'une sortie à avancer.
+const int _kMaxEarlyGapMinutes = 12 * 60;
+
+/// Des groupes partent avant l'heure de la sortie (docs/LEDGER_*.md MOB-306,
+/// `EarlyGroupNotice` au site).
+@immutable
+class EarlyGroups {
+  const EarlyGroups({
+    required this.early,
+    required this.following,
+    required this.rideTime,
+  });
+
+  /// Les groupes en avance, du plus tôt au plus tard : index et « HH:mm ».
+  final List<({int index, String time})> early;
+
+  /// Les index des groupes sans heure propre, qui suivent la sortie.
+  final List<int> following;
+
+  /// L'heure de la sortie, « HH:mm ».
+  final String rideTime;
+
+  /// L'heure proposée à la sortie, `null` quand l'écart dépasse 12 h.
+  String? get proposedTime =>
+      _minutesOf(rideTime) - _minutesOf(early.first.time) <=
+          _kMaxEarlyGapMinutes
+      ? early.first.time
+      : null;
+}
+
 /// La pratique d'un groupe telle que le contrat la donne (une chaîne), en
 /// énumération ; `null` pour une absente **ou** une valeur que ce client ne
 /// connaît pas encore — l'éditeur n'offre que les trois qu'il sait dire, et
@@ -389,6 +492,28 @@ class RideForm {
       groups.any((RideGroupForm g) => g.hasName);
 
   bool get tagsValid => tagIds.length <= kRideMaxTags;
+
+  /// Les groupes qui partent avant la sortie, `null` s'il n'y en a pas. Une
+  /// heure de groupe se compte le jour de la sortie : les heures murales
+  /// suffisent.
+  EarlyGroups? get earlyGroups {
+    if (parseWallTime(dateTime) == null || dateTime.length < 16) return null;
+    final String rideTime = dateTime.substring(11, 16);
+    final List<({int index, String time})> early =
+        <({int index, String time})>[];
+    final List<int> following = <int>[];
+    for (int i = 0; i < groups.length; i++) {
+      final String? time = groups[i].time;
+      if (time == null || time.length < 5) {
+        following.add(i);
+      } else if (time.substring(0, 5).compareTo(rideTime) < 0) {
+        early.add((index: i, time: time.substring(0, 5)));
+      }
+    }
+    if (early.isEmpty) return null;
+    early.sort((a, b) => a.time.compareTo(b.time));
+    return EarlyGroups(early: early, following: following, rideTime: rideTime);
+  }
 
   /// En brouillon, une publication programmée doit être à venir — comparée
   /// dans le fuseau de la sortie [zone], pas celui du lecteur.

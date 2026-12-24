@@ -76,6 +76,13 @@ public class WeatherCell {
   @Column(name = "fetched_at")
   private @Nullable Instant fetchedAt;
 
+  /**
+   * When the Météo-France rows were written with the forecast: equal to {@link #fetchedAt}, else
+   * they are not those of the stored forecast and are ignored (docs/LEDGER_*.md API-344).
+   */
+  @Column(name = "models_fetched_at")
+  private @Nullable Instant modelsFetchedAt;
+
   /** When the worker should fetch it next — also where a failure's backoff is written. */
   @Column(name = "next_refresh_at", nullable = false)
   private Instant nextRefreshAt;

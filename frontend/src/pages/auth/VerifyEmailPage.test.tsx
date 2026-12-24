@@ -132,6 +132,20 @@ describe('VerifyEmailPage, a dead link from a team site (docs/LEDGER_*.md API-29
     expect(mocks.restart).toHaveBeenCalledTimes(failure.offered ? 1 : 0)
   })
 
+  it('an activation whose address was taken meanwhile offers to sign in (API-327)', async () => {
+    mocks.preview.mockResolvedValue({ kind: 'SIGN_UP', email: 'lea@example.fr' })
+    mocks.activate.mockRejectedValue(apiError(409, 'EMAIL_ALREADY_EXISTS'))
+    renderAt(`?token=T&site=${SITE}`)
+    const submit = await screen.findByRole('button', { name: 'auth.verifyEmail.activate.button' })
+    for (const label of ['auth.form.password', 'auth.form.confirmPassword']) {
+      fireEvent.change(screen.getByLabelText(label), { target: { value: 'motdepasse' } })
+    }
+    fireEvent.click(submit)
+    await screen.findByText('auth.verifyEmail.emailChanged.taken')
+    const button = await screen.findByTestId('restart-on-team-site')
+    expect(button.textContent).toBe('auth.verifyEmail.error.signInOnSite:Club Exemple')
+  })
+
   it('a live sign-up link asks nothing', async () => {
     mocks.preview.mockResolvedValue({ kind: 'SIGN_UP', email: 'lea@example.fr' })
     renderAt(`?token=T&site=${SITE}`)

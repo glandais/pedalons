@@ -11,7 +11,9 @@ import org.jspecify.annotations.Nullable;
  *
  * @param elevation the elevation the provider used (the one asked for, or its DEM's)
  * @param timezone the IANA zone of the location ({@code timezone=auto}); daily dates are local to it
- * @param hours hours with every mandatory value present — an hour the model leaves blank is dropped
+ * @param hours ECMWF hours with every mandatory value present — an hour the model leaves blank is
+ *     dropped
+ * @param meteofranceHours the same for Météo-France, empty when it was not asked for
  */
 public record OpenMeteoForecast(
     double latitude,
@@ -19,7 +21,18 @@ public record OpenMeteoForecast(
     @Nullable Double elevation,
     @Nullable String timezone,
     List<Hour> hours,
-    List<Day> days) {
+    List<Day> days,
+    List<Hour> meteofranceHours) {
+
+  public OpenMeteoForecast(
+      double latitude,
+      double longitude,
+      @Nullable Double elevation,
+      @Nullable String timezone,
+      List<Hour> hours,
+      List<Day> days) {
+    this(latitude, longitude, elevation, timezone, hours, days, List.of());
+  }
 
   public record Hour(
       Instant time,

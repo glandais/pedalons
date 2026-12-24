@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
@@ -13,10 +13,22 @@ vi.mock('react-i18next', () => ({
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
 
 const changeRideStatus = vi.fn()
+const resolved = () => Promise.resolve({})
+vi.mock('@/api/endpoints/trips/trips', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  changeTripStatus: () => resolved(),
+  deleteTrip: () => resolved(),
+}))
+vi.mock('@/api/endpoints/posts/posts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  changePostStatus: () => resolved(),
+  deletePost: () => resolved(),
+}))
 const updateRide = vi.fn()
 vi.mock('@/api/endpoints/rides/rides', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   changeRideStatus: (...a: unknown[]) => changeRideStatus(...a),
+  deleteRide: () => resolved(),
   updateRide: (...a: unknown[]) => updateRide(...a),
 }))
 
@@ -34,6 +46,8 @@ vi.mock('@/store/authStore', () => ({
 
 import { AdCardActions, PublicationCardActions, RouteCardActions } from './CardActions'
 import { getGetRideWeatherQueryKey } from '@/api/endpoints/rides/rides'
+import { getListAllPublicationsQueryKey } from '@/api/endpoints/publications/publications'
+import { getGetEventsQueryKey, getGetTeamEventsQueryKey } from '@/api/endpoints/calendar/calendar'
 
 /** What the backend answers an organiser, and a plain member (docs/LEDGER_*.md WEB-166). */
 const MANAGE = { canEdit: true, canDelete: true, indexable: true }
@@ -101,6 +115,37 @@ describe('PublicationCardActions', () => {
       })
     )
   })
+
+  it.each(['RIDE', 'TRIP', 'POST'] as const)(
+    'stales the home page and the calendars after « Publier » and « Supprimer » (%s, WEB-393)',
+    async (type) => {
+      const keys = [
+        getListAllPublicationsQueryKey(),
+        getGetEventsQueryKey(),
+        getGetTeamEventsQueryKey('np'),
+      ]
+      for (const action of ['actions.publish', 'actions.delete']) {
+        const client = new QueryClient()
+        for (const key of keys) client.setQueryData(key, {} as never)
+        const publication = { ...ride({ status: 'DRAFT' }), type } as PublicationDto
+        renderInApp(<PublicationCardActions publication={publication} />, client)
+        await openMenu()
+        fireEvent.click(screen.getByRole('menuitem', { name: action, hidden: true }))
+        if (action === 'actions.delete') {
+          const dialog = await screen.findByRole('dialog')
+          fireEvent.click(within(dialog).getByRole('button', { name: 'actions.delete' }))
+        }
+        await waitFor(() =>
+          expect(keys.map((key) => client.getQueryState(key)?.isInvalidated)).toEqual([
+            true,
+            true,
+            true,
+          ])
+        )
+        cleanup()
+      }
+    }
+  )
 
   it('gives a member the calendar file of an upcoming ride, and nothing to manage', async () => {
     renderInApp(<PublicationCardActions publication={ride({ permissions: READ_ONLY })} />)

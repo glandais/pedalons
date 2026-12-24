@@ -3,7 +3,9 @@ package fr.pedalons.service.weather;
 import fr.pedalons.common.Crons;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.repository.weather.WeatherDailyRepository;
+import fr.pedalons.repository.weather.WeatherHourlyMeteofranceRepository;
 import fr.pedalons.repository.weather.WeatherHourlyRepository;
+import fr.pedalons.repository.weather.WeatherNeedRepository;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -15,8 +17,8 @@ import java.time.ZoneOffset;
 import org.jboss.logging.Logger;
 
 /**
- * Nightly purge of the weather cache: the hours more than a day past, the days before those, and
- * the cells no ride has asked for in two days (with their rows). Idempotent: two backends of a
+ * Nightly purge of the weather cache: the hours more than a day past, the days before those, the
+ * needs of what ended two days ago, and the cells no ride has asked for in two days (with their rows). Idempotent: two backends of a
  * rolling deploy may both run it.
  */
 @ApplicationScoped
@@ -30,6 +32,8 @@ public class WeatherHousekeeping {
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherHourlyRepository hourlyRepository;
   @Inject WeatherDailyRepository dailyRepository;
+  @Inject WeatherHourlyMeteofranceRepository meteofranceRepository;
+  @Inject WeatherNeedRepository needRepository;
 
   @Scheduled(cron = "0 40 3 * * ?", timeZone = Crons.ZONE)
   void nightly() {
@@ -45,6 +49,8 @@ public class WeatherHousekeeping {
   public void purge(Instant now) {
     Instant hourCutoff = now.minus(HOURS_KEPT);
     long hours = hourlyRepository.deleteBefore(hourCutoff);
+    hours += meteofranceRepository.deleteBefore(hourCutoff);
+    needRepository.deleteEndedBefore(now.minus(CELLS_KEPT));
     // A date is local to its cell: a day's margin keeps every zone's "yesterday".
     long days =
         dailyRepository.deleteBefore(LocalDate.ofInstant(hourCutoff, ZoneOffset.UTC).minusDays(1));

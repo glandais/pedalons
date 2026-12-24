@@ -13,6 +13,7 @@ final rideEditorRepositoryProvider = Provider<RideEditorRepository>((ref) {
     templates: ref.watch(rideTemplatesClientProvider),
     assets: ref.watch(assetsClientProvider),
     teams: ref.watch(teamsClientProvider),
+    publications: ref.watch(publicationsClientProvider),
   );
 });
 
@@ -35,6 +36,7 @@ class RideEditorRepository {
     required this._templates,
     required this._assets,
     required this._teams,
+    required this._publications,
   });
 
   final RoutesClient _routes;
@@ -44,6 +46,7 @@ class RideEditorRepository {
   final RideTemplatesClient _templates;
   final AssetsClient _assets;
   final TeamsClient _teams;
+  final PublicationsClient _publications;
 
   /// Une page de parcours de l'équipe, filtrée par [search], sans les
   /// parcours supprimés.
@@ -138,6 +141,24 @@ class RideEditorRepository {
       teamSlug: teamSlug,
       templateSlug: templateSlug,
     );
+  }
+
+  /// Les sorties passées issues du modèle [templateId], la plus récente
+  /// d'abord, pour reprendre le jour et l'heure de la dernière (MOB-306).
+  Future<List<PublicationDtoRide>> templatePastRides(
+    String teamSlug,
+    String templateId,
+  ) async {
+    final PublicationListResponse response = await _publications
+        .listPublications(
+          teamSlug: teamSlug,
+          type: PublicationType.ride,
+          whenField: PublicationWhen.past,
+          view: ListViewMode.compact,
+          template: templateId,
+          size: kRideEditorPageSize,
+        );
+    return response.publications.whereType<PublicationDtoRide>().toList();
   }
 
   /// Envoie un fichier à l'équipe ; l'asset rendu se rattache à la sortie par

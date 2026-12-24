@@ -39,6 +39,7 @@ import '../../providers/ride_changes.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_editor_providers.dart';
 import '../widgets/editor/editor_media_actions.dart';
+import '../widgets/editor/early_group_notice.dart';
 import '../widgets/editor/editor_section.dart';
 import '../widgets/editor/rich_markdown_editor_field.dart';
 import '../widgets/editor/ride_group_editor.dart';
@@ -245,6 +246,15 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   late String _lastZone;
 
   bool _uploading = false;
+
+  /// Un modèle se charge : ni second chargement ni enregistrement d'ici là, ni
+  /// saisie, qu'il écraserait en arrivant.
+  bool _loadingTemplate = false;
+
+  /// Le jour et l'heure choisis à la main, qu'aucun modèle ne déplace
+  /// (docs/LEDGER_*.md MOB-306).
+  bool _dayPicked = false;
+  bool _timePicked = false;
   bool _saving = false;
   bool _saved = false;
   bool _showErrors = false;
@@ -385,22 +395,46 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   // ── Modèle ─────────────────────────────────────────────────────────────
 
   Future<void> _loadTemplateSlug(String slug) async {
+    _loadingTemplate = true;
     try {
       final RideTemplateDto template = await _repo.getTemplate(_teamSlug, slug);
       if (!mounted) return;
-      _applyTemplate(template);
+      await _applyTemplate(template);
     } catch (_) {
       // Un modèle illisible (supprimé, renommé) laisse le formulaire vide,
       // comme au site.
+    } finally {
+      if (mounted) setState(() => _loadingTemplate = false);
     }
   }
 
-  void _applyTemplate(RideTemplateDto template) {
-    final RideForm next = _form.applyTemplate(
-      template,
-      teamStartPlaceId: widget.team.defaultStartPlace?.id,
-      teamEndPlaceId: widget.team.defaultEndPlace?.id,
-    );
+  Future<void> _applyTemplate(RideTemplateDto template) async {
+    List<PublicationDtoRide> pastRides = const <PublicationDtoRide>[];
+    try {
+      pastRides = await _repo
+          .templatePastRides(_teamSlug, template.id)
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // Hors ligne ou en erreur : l'heure du premier groupe du modèle.
+    }
+    if (!mounted) return;
+    final DateTime current = _wall;
+    final DateTime proposed = parseWallTime(
+      defaultDepartureFor(template, pastRides, teamZone: widget.team.timezone),
+    )!;
+    final DateTime day = _dayPicked ? current : proposed;
+    final DateTime time = _timePicked ? current : proposed;
+    final RideForm next = _form
+        .applyTemplate(
+          template,
+          teamStartPlaceId: widget.team.defaultStartPlace?.id,
+          teamEndPlaceId: widget.team.defaultEndPlace?.id,
+        )
+        .copyWith(
+          dateTime: wallTimeOf(
+            DateTime(day.year, day.month, day.day, time.hour, time.minute),
+          ),
+        );
     setState(() {
       _form = next;
       _groupUids
@@ -421,6 +455,8 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
   }
 
   Future<void> _pickTemplate() async {
+    // Sans quoi la feuille refermée rendrait le clavier au champ d'avant.
+    FocusScope.of(context).unfocus();
     final RideTemplateDto? template =
         await showSearchPickerSheet<RideTemplateDto>(
           context,
@@ -464,14 +500,17 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
         );
     if (template == null || !mounted) return;
     // La liste ne porte pas forcément les groupes : on relit le modèle.
+    setState(() => _loadingTemplate = true);
     try {
       final RideTemplateDto full = await _repo.getTemplate(
         _teamSlug,
         template.slug,
       );
-      if (mounted) _applyTemplate(full);
+      if (mounted) await _applyTemplate(full);
     } catch (error, stackTrace) {
       if (mounted) setState(() => _error = getErrorMessage(error, stackTrace));
+    } finally {
+      if (mounted) setState(() => _loadingTemplate = false);
     }
   }
 
@@ -504,6 +543,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
     final DateTime wall = _wall;
     final DateTime? day = await _pickDate(wall);
     if (day == null) return;
+    _dayPicked = true;
     _update(
       _form.copyWith(
         dateTime: wallTimeOf(
@@ -517,6 +557,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
     final DateTime wall = _wall;
     final TimeOfDay? time = await _pickTime(TimeOfDay.fromDateTime(wall));
     if (time == null) return;
+    _timePicked = true;
     _update(
       _form.copyWith(
         dateTime: wallTimeOf(
@@ -543,6 +584,15 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
           DateTime(day.year, day.month, day.day, time.hour, time.minute),
         ),
       ),
+    );
+  }
+
+  /// Avance la sortie à l'heure [hhmm] du premier groupe — seulement par le
+  /// bouton du bandeau, jamais de soi-même.
+  void _moveRideTo(String hhmm) {
+    _timePicked = true;
+    _update(
+      _form.copyWith(dateTime: '${_form.dateTime.substring(0, 11)}$hhmm:00'),
     );
   }
 
@@ -989,7 +1039,8 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
         : ref
               .watch(editorPlaceProvider((teamSlug: _teamSlug, id: endPlaceId)))
               .value;
-    final bool busy = _saving || _uploading;
+    final bool busy = _saving || _uploading || _loadingTemplate;
+    final EarlyGroups? earlyGroups = _form.earlyGroups;
 
     return PopScope(
       canPop: !_dirty || _saving,
@@ -1016,7 +1067,7 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
                   : 'rides.editor.save'.tr(),
               loading: _saving,
               loadingLabel: 'rides.editor.saving'.tr(),
-              enabled: !_uploading,
+              enabled: !_uploading && !_loadingTemplate,
               onPressed: () => _save(zone),
             ),
           ],
@@ -1029,318 +1080,341 @@ class _RideEditorFormState extends ConsumerState<_RideEditorForm>
               PdlSpacing.section,
               PdlSpacing.section * 2,
             ),
-            sliver: SliverList.list(
-              children: <Widget>[
-                if (widget.staleError != null) ...<Widget>[
-                  StaleEditorBanner(
-                    key: keys.rideEditor.staleBanner,
-                    error: widget.staleError!,
-                  ),
-                  const SizedBox(height: PdlSpacing.section),
-                ],
-                if (_error != null) ...<Widget>[
-                  PdlBanner(
-                    key: keys.rideEditor.errorBanner,
-                    tone: PdlBannerTone.danger,
-                    icon: PdlIcons.error,
-                    message: _error!,
-                    onDismiss: () => setState(() => _error = null),
-                    dismissSemanticLabel: 'common.close'.tr(),
-                  ),
-                  const SizedBox(height: PdlSpacing.section),
-                ],
-                if (_ride == null) ...<Widget>[
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: PdlButton(
-                      key: keys.rideEditor.templateButton,
-                      label: 'rides.editor.loadTemplate'.tr(),
-                      icon: PdlIcons.template,
-                      variant: PdlButtonVariant.outline,
-                      size: PdlButtonSize.sm,
-                      enabled: !busy,
-                      onPressed: _pickTemplate,
+            sliver: SliverIgnorePointer(
+              ignoring: _loadingTemplate,
+              sliver: SliverList.list(
+                children: <Widget>[
+                  if (widget.staleError != null) ...<Widget>[
+                    StaleEditorBanner(
+                      key: keys.rideEditor.staleBanner,
+                      error: widget.staleError!,
                     ),
-                  ),
-                  const SizedBox(height: PdlSpacing.section),
-                ],
-
-                // ── Nom et adresse ──
-                TextField(
-                  key: keys.rideEditor.nameField,
-                  controller: _name,
-                  enabled: !_saving,
-                  textCapitalization: TextCapitalization.sentences,
-                  inputFormatters: <TextInputFormatter>[
-                    LengthLimitingTextInputFormatter(kRideNameMaxLength),
+                    const SizedBox(height: PdlSpacing.section),
                   ],
-                  style: t.bodyStrong,
-                  decoration: InputDecoration(
-                    labelText: 'rides.editor.name'.tr(),
-                    hintText: 'rides.editor.namePlaceholder'.tr(),
-                    errorText: _showErrors && !_form.nameValid
-                        ? 'rides.editor.nameError'.tr()
-                        : null,
-                  ),
-                ),
-                if (_ride != null)
-                  PdlSettingRow(
-                    key: keys.rideEditor.slugRow,
-                    padding: EdgeInsets.zero,
-                    icon: PdlIcons.link,
-                    title: 'rides.editor.slug'.tr(),
-                    subtitle: _ride!.slug,
-                    onTap: busy ? null : _editSlug,
-                  ),
-                const SizedBox(height: PdlSpacing.section),
-
-                // ── Description ──
-                EditorSection(
-                  title: 'rides.editor.description'.tr(),
-                  child: RichMarkdownEditorField(
-                    title: 'rides.editor.description'.tr(),
-                    fieldKey: keys.rideEditor.markdownField,
-                    controller: _markdown,
-                    hintText: 'rides.editor.markdownPlaceholder'.tr(),
-                    images: _form.media.assets.images,
-                    enabled: !_saving,
-                    imageBusy: _uploading,
-                    onInsertImage: addImage,
-                    errorText: _form.markdownValid
-                        ? null
-                        : 'rides.editor.markdownTooLong'.tr(),
-                  ),
-                ),
-                EditorSection(
-                  title: 'rides.editor.media'.tr(),
-                  child: RideMediaSection(
-                    assets: _form.media.assets,
-                    busy: busy,
-                    onPickLogo: pickLogo,
-                    onRemoveLogo: removeLogo,
-                    onAddImage: addImageFromSection,
-                    onRemoveImage: removeImage,
-                    onAddAttachment: addAttachments,
-                    onRemoveAttachment: removeAttachment,
-                  ),
-                ),
-
-                // ── Date ──
-                EditorSection(
-                  title: 'rides.editor.when'.tr(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      PdlSettingRow(
-                        key: keys.rideEditor.dateRow,
-                        padding: EdgeInsets.zero,
-                        icon: PdlIcons.date,
-                        title: 'rides.editor.date'.tr(),
-                        subtitle: AppFormatters.formatLongDate(wall),
-                        onTap: busy ? null : _editDate,
+                  if (_error != null) ...<Widget>[
+                    PdlBanner(
+                      key: keys.rideEditor.errorBanner,
+                      tone: PdlBannerTone.danger,
+                      icon: PdlIcons.error,
+                      message: _error!,
+                      onDismiss: () => setState(() => _error = null),
+                      dismissSemanticLabel: 'common.close'.tr(),
+                    ),
+                    const SizedBox(height: PdlSpacing.section),
+                  ],
+                  if (_ride == null) ...<Widget>[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: PdlButton(
+                        key: keys.rideEditor.templateButton,
+                        label: 'rides.editor.loadTemplate'.tr(),
+                        icon: PdlIcons.template,
+                        variant: PdlButtonVariant.outline,
+                        size: PdlButtonSize.sm,
+                        enabled: !busy,
+                        onPressed: _pickTemplate,
                       ),
-                      PdlSettingRow(
-                        key: keys.rideEditor.timeRow,
-                        padding: EdgeInsets.zero,
-                        icon: PdlIcons.time,
-                        title: 'rides.editor.time'.tr(),
-                        subtitle: AppFormatters.formatTime(wall),
-                        onTap: busy ? null : _editTime,
-                      ),
-                      ZoneMentionLine(instant: instant, zone: zone),
+                    ),
+                    const SizedBox(height: PdlSpacing.section),
+                  ],
+
+                  // ── Nom et adresse ──
+                  TextField(
+                    key: keys.rideEditor.nameField,
+                    controller: _name,
+                    enabled: !_saving && !_loadingTemplate,
+                    textCapitalization: TextCapitalization.sentences,
+                    inputFormatters: <TextInputFormatter>[
+                      LengthLimitingTextInputFormatter(kRideNameMaxLength),
                     ],
+                    style: t.bodyStrong,
+                    decoration: InputDecoration(
+                      labelText: 'rides.editor.name'.tr(),
+                      hintText: 'rides.editor.namePlaceholder'.tr(),
+                      errorText: _showErrors && !_form.nameValid
+                          ? 'rides.editor.nameError'.tr()
+                          : null,
+                    ),
                   ),
-                ),
-
-                // ── Lieux ──
-                EditorSection(
-                  title: 'rides.editor.places'.tr(),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      EditorPlaceRow(
-                        key: keys.rideEditor.startPlaceRow,
-                        teamSlug: _teamSlug,
-                        start: true,
-                        placeId: startPlaceId,
-                        placeName: startPlaceId == null
-                            ? null
-                            : (startPlace?.name ?? _pickedNames[startPlaceId]),
-                        onCleared: () =>
-                            _update(_form.copyWith(startPlaceId: () => null)),
-                        onTap: busy
-                            ? null
-                            : () async {
-                                final PlaceDetailDto? p =
-                                    await showTeamPlacePicker(
-                                      context,
-                                      repo: _repo,
-                                      teamSlug: _teamSlug,
-                                      start: true,
-                                    );
-                                if (p == null || !mounted) return;
-                                _pickedNames[p.id] = p.name;
-                                _update(
-                                  _form.copyWith(startPlaceId: () => p.id),
-                                );
-                              },
-                      ),
-                      EditorPlaceRow(
-                        key: keys.rideEditor.endPlaceRow,
-                        teamSlug: _teamSlug,
-                        start: false,
-                        placeId: endPlaceId,
-                        placeName: endPlaceId == null
-                            ? null
-                            : (endPlace?.name ?? _pickedNames[endPlaceId]),
-                        onCleared: () =>
-                            _update(_form.copyWith(endPlaceId: () => null)),
-                        onTap: busy
-                            ? null
-                            : () async {
-                                final PlaceDetailDto? p =
-                                    await showTeamPlacePicker(
-                                      context,
-                                      repo: _repo,
-                                      teamSlug: _teamSlug,
-                                      start: false,
-                                    );
-                                if (p == null || !mounted) return;
-                                _pickedNames[p.id] = p.name;
-                                _update(_form.copyWith(endPlaceId: () => p.id));
-                              },
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ── Tags ── Rien à proposer sans vocabulaire, sauf à garder
-                // des tags déjà posés.
-                if (vocabulary.isNotEmpty || _form.tagIds.isNotEmpty)
-                  EditorSection(
-                    title: 'rides.editor.tags'.tr(),
-                    child: PdlSettingRow(
-                      key: keys.rideEditor.tagsRow,
+                  if (_ride != null)
+                    PdlSettingRow(
+                      key: keys.rideEditor.slugRow,
                       padding: EdgeInsets.zero,
-                      icon: PdlIcons.tag,
-                      title: _form.tagIds.isEmpty
-                          ? 'rides.editor.tagsNone'.tr()
-                          : _tagLabels(vocabulary),
-                      onTap: busy || vocabulary.isEmpty
+                      icon: PdlIcons.link,
+                      title: 'rides.editor.slug'.tr(),
+                      subtitle: _ride!.slug,
+                      onTap: busy ? null : _editSlug,
+                    ),
+                  const SizedBox(height: PdlSpacing.section),
+
+                  // ── Description ──
+                  EditorSection(
+                    title: 'rides.editor.description'.tr(),
+                    child: RichMarkdownEditorField(
+                      title: 'rides.editor.description'.tr(),
+                      fieldKey: keys.rideEditor.markdownField,
+                      controller: _markdown,
+                      hintText: 'rides.editor.markdownPlaceholder'.tr(),
+                      images: _form.media.assets.images,
+                      enabled: !_saving && !_loadingTemplate,
+                      imageBusy: _uploading,
+                      onInsertImage: addImage,
+                      errorText: _form.markdownValid
                           ? null
-                          : () => _editTags(vocabulary),
+                          : 'rides.editor.markdownTooLong'.tr(),
+                    ),
+                  ),
+                  EditorSection(
+                    title: 'rides.editor.media'.tr(),
+                    child: RideMediaSection(
+                      assets: _form.media.assets,
+                      busy: busy,
+                      onPickLogo: pickLogo,
+                      onRemoveLogo: removeLogo,
+                      onAddImage: addImageFromSection,
+                      onRemoveImage: removeImage,
+                      onAddAttachment: addAttachments,
+                      onRemoveAttachment: removeAttachment,
                     ),
                   ),
 
-                // ── Visibilité et statut ── Les valeurs que le backend
-                // permet à cette sortie (docs/LEDGER_*.md MOB-137).
-                VisibilityField(
-                  title: 'rides.editor.visibility'.tr(),
-                  selectorKey: keys.rideEditor.visibility,
-                  allowed: allowedVisibilitiesFor(
-                    widget.team,
-                    VisibilityKind.ride,
-                    permissions: _ride?.permissions,
-                  ),
-                  value: _form.visibility,
-                  onChanged: (Visibility v) =>
-                      _update(_form.copyWith(visibility: v)),
-                  teamPrivate: isPrivateTeam(widget.team),
-                  enabled: !busy,
-                ),
-                EditorSection(
-                  title: 'rides.editor.status'.tr(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      PdlSegmented<Status>(
-                        key: keys.rideEditor.status,
-                        value: _form.status,
-                        onChanged: (Status s) =>
-                            _update(_form.copyWith(status: s)),
-                        segments: <PdlSegment<Status>>[
-                          for (final Status s in Status.$valuesDefined)
-                            PdlSegment<Status>(
-                              value: s,
-                              label: 'status.${s.json!.toLowerCase()}'.tr(),
-                            ),
+                  // ── Date ──
+                  EditorSection(
+                    title: 'rides.editor.when'.tr(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        PdlSettingRow(
+                          key: keys.rideEditor.dateRow,
+                          padding: EdgeInsets.zero,
+                          icon: PdlIcons.date,
+                          title: 'rides.editor.date'.tr(),
+                          subtitle: AppFormatters.formatLongDate(wall),
+                          onTap: busy ? null : _editDate,
+                        ),
+                        PdlSettingRow(
+                          key: keys.rideEditor.timeRow,
+                          padding: EdgeInsets.zero,
+                          icon: PdlIcons.time,
+                          title: 'rides.editor.time'.tr(),
+                          subtitle: AppFormatters.formatTime(wall),
+                          onTap: busy ? null : _editTime,
+                        ),
+                        ZoneMentionLine(instant: instant, zone: zone),
+                        if (earlyGroups != null) ...<Widget>[
+                          const SizedBox(height: PdlSpacing.chipGap),
+                          EarlyGroupNotice(
+                            groups: earlyGroups,
+                            names: <String>[
+                              for (int i = 0; i < _form.groups.length; i++)
+                                _form.groups[i].hasName
+                                    ? _form.groups[i].name.trim()
+                                    : _defaultGroupName(i + 1),
+                            ],
+                            onMove: busy ? null : _moveRideTo,
+                          ),
                         ],
-                      ),
-                      if (_form.status == Status.draft) ...<Widget>[
-                        const SizedBox(height: PdlSpacing.chipGap),
-                        PublishAtField(
-                          rowKey: keys.rideEditor.publishAtRow,
-                          publishAt: parseWallTime(_form.publishAt),
-                          valid: _form.publishAtValid(zone),
-                          onTap: busy ? null : _editPublishAt,
-                          onClear: () =>
-                              _update(_form.copyWith(publishAt: () => null)),
-                        ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
 
-                // ── Groupes ──
-                EditorSection(
-                  title: 'rides.editor.groups'.tr(),
-                  hint: 'rides.editor.groupsHint'.tr(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      for (int i = 0; i < _form.groups.length; i++) ...<Widget>[
-                        RideGroupEditor(
-                          key: ValueKey<int>(_groupUids[i]),
-                          index: i,
-                          group: _form.groups[i],
-                          leaderName: _leaderNames[_form.groups[i].leaderId],
-                          routeName:
-                              groupRoutes[_form.groups[i].routeSlug]?.name ??
-                              _pickedNames[_form.groups[i].routeSlug],
-                          isFirst: i == 0,
-                          isLast: i == _form.groups.length - 1,
-                          onChanged: (RideGroupForm g) => _setGroup(i, g),
-                          onPickTime: () => _editGroupTime(i),
-                          showMax: widget.team.enableGroupCapacity,
-                          onPickLeader: widget.team.enableGroupLeader
-                              ? () => _editGroupLeader(i)
-                              : null,
-                          onPickRoute: () => _editGroupRoute(i),
-                          onMoveUp: () => _moveGroup(i, -1),
-                          onMoveDown: () => _moveGroup(i, 1),
-                          onRemove: () => _removeGroup(i),
+                  // ── Lieux ──
+                  EditorSection(
+                    title: 'rides.editor.places'.tr(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        EditorPlaceRow(
+                          key: keys.rideEditor.startPlaceRow,
+                          teamSlug: _teamSlug,
+                          start: true,
+                          placeId: startPlaceId,
+                          placeName: startPlaceId == null
+                              ? null
+                              : (startPlace?.name ??
+                                    _pickedNames[startPlaceId]),
+                          onCleared: () =>
+                              _update(_form.copyWith(startPlaceId: () => null)),
+                          onTap: busy
+                              ? null
+                              : () async {
+                                  final PlaceDetailDto? p =
+                                      await showTeamPlacePicker(
+                                        context,
+                                        repo: _repo,
+                                        teamSlug: _teamSlug,
+                                        start: true,
+                                      );
+                                  if (p == null || !mounted) return;
+                                  _pickedNames[p.id] = p.name;
+                                  _update(
+                                    _form.copyWith(startPlaceId: () => p.id),
+                                  );
+                                },
                         ),
-                        const SizedBox(height: PdlSpacing.chipGap),
+                        EditorPlaceRow(
+                          key: keys.rideEditor.endPlaceRow,
+                          teamSlug: _teamSlug,
+                          start: false,
+                          placeId: endPlaceId,
+                          placeName: endPlaceId == null
+                              ? null
+                              : (endPlace?.name ?? _pickedNames[endPlaceId]),
+                          onCleared: () =>
+                              _update(_form.copyWith(endPlaceId: () => null)),
+                          onTap: busy
+                              ? null
+                              : () async {
+                                  final PlaceDetailDto? p =
+                                      await showTeamPlacePicker(
+                                        context,
+                                        repo: _repo,
+                                        teamSlug: _teamSlug,
+                                        start: false,
+                                      );
+                                  if (p == null || !mounted) return;
+                                  _pickedNames[p.id] = p.name;
+                                  _update(
+                                    _form.copyWith(endPlaceId: () => p.id),
+                                  );
+                                },
+                        ),
                       ],
-                      if (_showErrors && !_form.groupsValid)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: PdlSpacing.chipGap,
-                          ),
-                          child: Text(
-                            'rides.editor.groupsEmpty'.tr(),
-                            style: t.xs.copyWith(color: c.danger),
-                          ),
-                        ),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: PdlButton(
-                          key: keys.rideEditor.addGroupButton,
-                          label: 'rides.editor.groupAdd'.tr(),
-                          icon: PdlIcons.add,
-                          variant: PdlButtonVariant.outline,
-                          size: PdlButtonSize.sm,
-                          enabled: !busy,
-                          onPressed: _addGroup,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+
+                  // ── Tags ── Rien à proposer sans vocabulaire, sauf à garder
+                  // des tags déjà posés.
+                  if (vocabulary.isNotEmpty || _form.tagIds.isNotEmpty)
+                    EditorSection(
+                      title: 'rides.editor.tags'.tr(),
+                      child: PdlSettingRow(
+                        key: keys.rideEditor.tagsRow,
+                        padding: EdgeInsets.zero,
+                        icon: PdlIcons.tag,
+                        title: _form.tagIds.isEmpty
+                            ? 'rides.editor.tagsNone'.tr()
+                            : _tagLabels(vocabulary),
+                        onTap: busy || vocabulary.isEmpty
+                            ? null
+                            : () => _editTags(vocabulary),
+                      ),
+                    ),
+
+                  // ── Visibilité et statut ── Les valeurs que le backend
+                  // permet à cette sortie (docs/LEDGER_*.md MOB-137).
+                  VisibilityField(
+                    title: 'rides.editor.visibility'.tr(),
+                    selectorKey: keys.rideEditor.visibility,
+                    allowed: allowedVisibilitiesFor(
+                      widget.team,
+                      VisibilityKind.ride,
+                      permissions: _ride?.permissions,
+                    ),
+                    value: _form.visibility,
+                    onChanged: (Visibility v) =>
+                        _update(_form.copyWith(visibility: v)),
+                    teamPrivate: isPrivateTeam(widget.team),
+                    enabled: !busy,
+                  ),
+                  EditorSection(
+                    title: 'rides.editor.status'.tr(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        PdlSegmented<Status>(
+                          key: keys.rideEditor.status,
+                          value: _form.status,
+                          onChanged: (Status s) =>
+                              _update(_form.copyWith(status: s)),
+                          segments: <PdlSegment<Status>>[
+                            for (final Status s in Status.$valuesDefined)
+                              PdlSegment<Status>(
+                                value: s,
+                                label: 'status.${s.json!.toLowerCase()}'.tr(),
+                              ),
+                          ],
+                        ),
+                        if (_form.status == Status.draft) ...<Widget>[
+                          const SizedBox(height: PdlSpacing.chipGap),
+                          PublishAtField(
+                            rowKey: keys.rideEditor.publishAtRow,
+                            publishAt: parseWallTime(_form.publishAt),
+                            valid: _form.publishAtValid(zone),
+                            onTap: busy ? null : _editPublishAt,
+                            onClear: () =>
+                                _update(_form.copyWith(publishAt: () => null)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                  // ── Groupes ──
+                  EditorSection(
+                    title: 'rides.editor.groups'.tr(),
+                    hint: 'rides.editor.groupsHint'.tr(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        for (
+                          int i = 0;
+                          i < _form.groups.length;
+                          i++
+                        ) ...<Widget>[
+                          RideGroupEditor(
+                            key: ValueKey<int>(_groupUids[i]),
+                            index: i,
+                            group: _form.groups[i],
+                            leaderName: _leaderNames[_form.groups[i].leaderId],
+                            routeName:
+                                groupRoutes[_form.groups[i].routeSlug]?.name ??
+                                _pickedNames[_form.groups[i].routeSlug],
+                            isFirst: i == 0,
+                            isLast: i == _form.groups.length - 1,
+                            onChanged: (RideGroupForm g) => _setGroup(i, g),
+                            onPickTime: () => _editGroupTime(i),
+                            showMax: widget.team.enableGroupCapacity,
+                            onPickLeader: widget.team.enableGroupLeader
+                                ? () => _editGroupLeader(i)
+                                : null,
+                            onPickRoute: () => _editGroupRoute(i),
+                            onMoveUp: () => _moveGroup(i, -1),
+                            onMoveDown: () => _moveGroup(i, 1),
+                            onRemove: () => _removeGroup(i),
+                          ),
+                          const SizedBox(height: PdlSpacing.chipGap),
+                        ],
+                        if (_showErrors && !_form.groupsValid)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: PdlSpacing.chipGap,
+                            ),
+                            child: Text(
+                              'rides.editor.groupsEmpty'.tr(),
+                              style: t.xs.copyWith(color: c.danger),
+                            ),
+                          ),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: PdlButton(
+                            key: keys.rideEditor.addGroupButton,
+                            label: 'rides.editor.groupAdd'.tr(),
+                            icon: PdlIcons.add,
+                            variant: PdlButtonVariant.outline,
+                            size: PdlButtonSize.sm,
+                            enabled: !busy,
+                            onPressed: _addGroup,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

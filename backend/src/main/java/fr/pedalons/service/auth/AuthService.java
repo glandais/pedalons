@@ -5,6 +5,7 @@ import static fr.pedalons.common.TokenUtils.generateSecureToken;
 import static fr.pedalons.common.TokenUtils.hashToken;
 
 import fr.pedalons.common.exception.BadRequestException;
+import fr.pedalons.common.exception.ConflictException;
 import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.common.exception.InternalException;
 import fr.pedalons.common.exception.NotFoundException;
@@ -275,7 +276,14 @@ public class AuthService {
       throw new BadRequestException(ErrorCode.TOKEN_INVALID);
     }
 
-    authToken.markUsed();
+    // Under the address's lock, the one a sign-up takes: a second activation of this link waits
+    // here, and finds it spent (docs/LEDGER_*.md API-327).
+    advisoryLock.lockUntilEndOfTransaction(
+        "register:" + authToken.getDomainId() + ":" + authToken.getEmail());
+    authTokenRepository.getEntityManager().refresh(authToken);
+    if (!authToken.isValid()) {
+      throw new BadRequestException(ErrorCode.TOKEN_INVALID);
+    }
 
     // Get the domain from the token
     Long domainId =
@@ -285,6 +293,12 @@ public class AuthService {
         domainRepository
             .findActiveById(domainId)
             .orElseThrow(() -> new BadRequestException(ErrorCode.DOMAIN_NOT_FOUND));
+
+    // Taken since the sign-up, e.g. by an address change: signing in is what remains.
+    if (userRepository.findByEmailAndDomain(domainId, authToken.getEmail()).isPresent()) {
+      throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS);
+    }
+    authToken.markUsed();
 
     // Create user from pending data
     String displayName =
@@ -321,19 +335,25 @@ public class AuthService {
 
     String newEmail = authToken.getEmail();
 
-    // Re-check collision at verify time (another account may have claimed it meanwhile).
+    // Re-check collision at verify time (another account may have claimed it meanwhile), under the
+    // address's lock: a sign-up link activated at the same time takes it too (API-327).
+    advisoryLock.lockUntilEndOfTransaction("register:" + domainId + ":" + newEmail);
     userRepository
         .findByEmailAndDomain(domainId, newEmail)
         .ifPresent(existing -> {
           if (!existing.getId().equals(user.getId())) {
-            throw new fr.pedalons.common.exception.ConflictException(
-                ErrorCode.EMAIL_ALREADY_EXISTS);
+            throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS);
           }
         });
 
     user.setEmail(newEmail);
     user.markEmailVerified();
     userRepository.persist(user);
+    // What was mailed to the previous address no longer opens the account
+    // (docs/LEDGER_*.md SEC-65).
+    authTokenRepository.invalidateByUserAndType(
+        user.getId(), AuthTokenType.PASSWORD_RESET, domainId);
+    authTokenRepository.invalidateByUserAndType(user.getId(), AuthTokenType.OTP, domainId);
   }
 
   /**
@@ -544,7 +564,7 @@ public class AuthService {
     authToken.markUsed();
 
     User user = authToken.getUser();
-    if (user == null) {
+    if (user == null || !isStillTheAddressOf(user, authToken)) {
       throw new BadRequestException(ErrorCode.TOKEN_INVALID);
     }
 
@@ -668,6 +688,9 @@ public class AuthService {
     }
 
     User user = lockAccountThenRecheck(authToken);
+    if (!isStillTheAddressOf(user, authToken)) {
+      throw new BadRequestException(ErrorCode.TOKEN_INVALID);
+    }
     authToken.markUsed();
 
     user.setPasswordHash(BcryptUtil.bcryptHash(newPassword.toCharArray()));
@@ -683,6 +706,11 @@ public class AuthService {
         user.getId(), AuthTokenType.EMAIL_CHANGE, user.getDomain().getId());
 
     return withContinuation(createAuthResult(user, userAgent, ipAddress), authToken);
+  }
+
+  /** A code or a link counts only while its mailbox is the account's (docs/LEDGER_*.md SEC-65). */
+  private static boolean isStillTheAddressOf(User user, AuthToken authToken) {
+    return user.getEmail().equalsIgnoreCase(authToken.getEmail());
   }
 
   /** The result with where to continue on the team site the link was asked from, if any. */

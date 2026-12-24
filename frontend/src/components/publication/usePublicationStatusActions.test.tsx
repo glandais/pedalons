@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, renderHook, screen, within } from '@testing-library/react'
+import { act, cleanup, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import type { RideDto, TripDto } from '@/api/dto'
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -100,9 +100,49 @@ describe('usePublicationStatusActions permanent deletion', () => {
     expect(result.current.canDelete).toBe(false)
   })
 
+  it.each([
+    ['ride', ride({ canDelete: true })],
+    ['trip', trip()],
+  ] as const)(
+    'never reads the purged %s again while the page lingers (WEB-394)',
+    async (...args) => {
+      const [kind, publication] = args
+      const queryKey = [kind, 'copains', publication.dto.slug]
+      const read = vi.fn().mockResolvedValue({})
+      const cache = new QueryClient()
+      // The page: it reads its detail, and stays mounted as under a slow navigation
+      const { result, rerender, unmount } = renderHook(
+        () => {
+          useQuery({ queryKey, queryFn: read, staleTime: Infinity })
+          return usePublicationStatusActions('copains', kind, publication)
+        },
+        {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={cache}>
+              <MantineProvider>
+                <MemoryRouter>{children}</MemoryRouter>
+              </MantineProvider>
+            </QueryClientProvider>
+          ),
+        }
+      )
+      await waitFor(() => expect(cache.getQueryData(queryKey)).toBeDefined())
+      act(() => result.current.confirm('purge'))
+      render(<>{result.current.dialogs}</>, { wrapper })
+      const dialog = await screen.findByRole('dialog')
+      act(() => within(dialog).getByRole('button', { name: 'Supprimer définitivement' }).click())
+      const purge = kind === 'ride' ? m.purgeRide : m.purgeTrip
+      act(() => (purge.mock.calls[0][1] as { onSuccess: () => void }).onSuccess())
+      rerender()
+      expect(read).toHaveBeenCalledTimes(1)
+      unmount()
+      expect(cache.getQueryData(queryKey)).toBeUndefined()
+    }
+  )
+
   it('erases a ride after the confirmation, drops its cache and goes back to the agenda', async () => {
     const removeQueries = vi.spyOn(client, 'removeQueries')
-    const { result } = renderHook(
+    const { result, unmount } = renderHook(
       () => usePublicationStatusActions('copains', 'ride', ride({ canDelete: true })),
       { wrapper }
     )
@@ -117,8 +157,9 @@ describe('usePublicationStatusActions permanent deletion', () => {
     expect(m.purgeRide.mock.calls[0][0]).toEqual({ teamSlug: 'copains', rideSlug: 'sortie' })
     const { onSuccess } = m.purgeRide.mock.calls[0][1] as { onSuccess: () => void }
     onSuccess()
-    expect(removeQueries).toHaveBeenCalledWith({ queryKey: ['ride', 'copains', 'sortie'] })
     expect(m.navigate).toHaveBeenCalledWith('/teams/copains/agenda')
+    unmount()
+    expect(removeQueries).toHaveBeenCalledWith({ queryKey: ['ride', 'copains', 'sortie'] })
   })
 
   it('erases a trip through its own endpoint', async () => {

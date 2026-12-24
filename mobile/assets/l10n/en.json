@@ -1040,6 +1040,12 @@
       "templateTitle": "Choose a template",
       "templateSearch": "Search templates…",
       "templateEmpty": "No templates",
+      "earlyGroup": {
+        "leaves": "{name} leaves at {time}, before the ride's time ({rideTime}).",
+        "sameDay": "A group's time is always on the day of the ride.",
+        "following": "Groups without a time of their own leave with the ride: moving it earlier moves them too ({names}).",
+        "move": "Move the ride to {time}"
+      },
       "templateApplied": "Template “{name}” loaded",
       "name": "Name",
       "namePlaceholder": "e.g. Sunday ride",

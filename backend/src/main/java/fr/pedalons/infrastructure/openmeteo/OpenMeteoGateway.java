@@ -66,8 +66,43 @@ public class OpenMeteoGateway {
   @Inject @RestClient OpenMeteoClient client;
   @Inject @ExternalJson ObjectMapper objectMapper;
 
-  /** A place to forecast. All the locations of one request have an elevation, or none has. */
-  public record Location(double latitude, double longitude, @Nullable Double elevation) {}
+  /** The model of the main series and of the rain probability: worldwide, the whole horizon. */
+  static final String ECMWF = "ecmwf_ifs";
+
+  /** Worldwide, about four days, no rain probability. */
+  static final String METEOFRANCE = "meteofrance_seamless";
+
+  /** The most one location can weigh: two models. */
+  public static final int MAX_WEIGHT = weight(true);
+
+  /**
+   * A place to forecast. All the locations of one request have an elevation, or none has, and all
+   * ask for Météo-France, or none does.
+   *
+   * @param meteofrance whether the Météo-France series is asked for besides ECMWF
+   */
+  public record Location(
+      double latitude, double longitude, @Nullable Double elevation, boolean meteofrance) {
+
+    public Location(double latitude, double longitude, @Nullable Double elevation) {
+      this(latitude, longitude, elevation, false);
+    }
+  }
+
+  /** How many calls Open-Meteo counts for one location of a request. */
+  public static int weight(boolean meteofrance) {
+    int variables = HOURLY.split(",").length + DAILY.split(",").length;
+    return weight(variables, meteofrance ? 2 : 1);
+  }
+
+  /**
+   * {@code max(1, v/10, v/10 × days/14)} with {@code v = variables × models}, Open-Meteo's own
+   * formula ({@code ForecastApiResult.calculateQueryWeight}), rounded up.
+   */
+  static int weight(int variables, int models) {
+    double v = variables * models / 10d;
+    return (int) Math.ceil(Math.max(1, Math.max(v, v * FORECAST_DAYS / 14d)));
+  }
 
   public boolean isEnabled() {
     return enabled;
@@ -89,6 +124,10 @@ public class OpenMeteoGateway {
     if (locations.stream().anyMatch(l -> (l.elevation() != null) != withElevation)) {
       throw new IllegalArgumentException("Locations with and without elevation in one request");
     }
+    boolean meteofrance = locations.getFirst().meteofrance();
+    if (locations.stream().anyMatch(l -> l.meteofrance() != meteofrance)) {
+      throw new IllegalArgumentException("Locations with and without Météo-France in one request");
+    }
     String latitudes = join(locations, l -> coordinate(l.latitude()));
     String longitudes = join(locations, l -> coordinate(l.longitude()));
     String elevations =
@@ -109,7 +148,7 @@ public class OpenMeteoGateway {
               "unixtime",
               FORECAST_DAYS,
               "kmh",
-              "best_match",
+              meteofrance ? METEOFRANCE + "," + ECMWF : ECMWF,
               "land",
               apiKey.filter(k -> !k.isBlank()).orElse(null));
     } catch (WebApplicationException e) {
@@ -196,38 +235,9 @@ public class OpenMeteoGateway {
     ZoneOffset offset = ZoneOffset.ofTotalSeconds(node.path("utc_offset_seconds").asInt(0));
 
     JsonNode hourly = node.path("hourly");
-    JsonNode times = hourly.path("time");
-    List<OpenMeteoForecast.Hour> hours = new ArrayList<>(times.size());
-    for (int i = 0; i < times.size(); i++) {
-      Double temperature = number(hourly, "temperature_2m", i);
-      Double apparent = number(hourly, "apparent_temperature", i);
-      Double precipitation = number(hourly, "precipitation", i);
-      Double code = number(hourly, "weather_code", i);
-      Double windSpeed = number(hourly, "wind_speed_10m", i);
-      Double windDirection = number(hourly, "wind_direction_10m", i);
-      if (!times.get(i).isNumber()
-          || temperature == null
-          || apparent == null
-          || precipitation == null
-          || code == null
-          || windSpeed == null
-          || windDirection == null) {
-        // Past the model's horizon the arrays carry nulls: no hour rather than a made-up one.
-        continue;
-      }
-      Double probability = number(hourly, "precipitation_probability", i);
-      hours.add(
-          new OpenMeteoForecast.Hour(
-              Instant.ofEpochSecond(times.get(i).asLong()),
-              temperature,
-              apparent,
-              probability == null ? null : (int) Math.round(probability),
-              precipitation,
-              (int) Math.round(code),
-              windSpeed,
-              windDirection,
-              number(hourly, "wind_gusts_10m", i)));
-    }
+    List<OpenMeteoForecast.Hour> hours = hours(hourly, ECMWF, true);
+    // Only under its own suffix: a bare field is the one model asked for, which is ECMWF.
+    List<OpenMeteoForecast.Hour> meteofranceHours = hours(hourly, METEOFRANCE, false);
 
     JsonNode daily = node.path("daily");
     JsonNode dates = daily.path("time");
@@ -241,7 +251,10 @@ public class OpenMeteoGateway {
       // days on one date make the daily upsert fail (21000) and the whole batch with it.
       LocalDate date = LocalDate.ofInstant(Instant.ofEpochSecond(dates.get(i).asLong()), offset);
       days.add(
-          new OpenMeteoForecast.Day(date, epoch(daily, "sunrise", i), epoch(daily, "sunset", i)));
+          new OpenMeteoForecast.Day(
+              date,
+              epoch(daily, field(daily, "sunrise", ECMWF, true), i),
+              epoch(daily, field(daily, "sunset", ECMWF, true), i)));
     }
 
     return new OpenMeteoForecast(
@@ -250,7 +263,61 @@ public class OpenMeteoGateway {
         node.hasNonNull("elevation") ? node.get("elevation").asDouble() : null,
         timezone,
         hours,
-        days);
+        days,
+        meteofranceHours);
+  }
+
+  /**
+   * The name of {@code field} for {@code model}: suffixed when the answer carries several models,
+   * else bare — accepted only when {@code bare} says so.
+   */
+  private static String field(JsonNode block, String field, String model, boolean bare) {
+    String suffixed = field + "_" + model;
+    return block.has(suffixed) || !bare ? suffixed : field;
+  }
+
+  private static List<OpenMeteoForecast.Hour> hours(JsonNode hourly, String model, boolean bare) {
+    JsonNode times = hourly.path("time");
+    String temperatureField = field(hourly, "temperature_2m", model, bare);
+    String apparentField = field(hourly, "apparent_temperature", model, bare);
+    String probabilityField = field(hourly, "precipitation_probability", model, bare);
+    String precipitationField = field(hourly, "precipitation", model, bare);
+    String codeField = field(hourly, "weather_code", model, bare);
+    String speedField = field(hourly, "wind_speed_10m", model, bare);
+    String directionField = field(hourly, "wind_direction_10m", model, bare);
+    String gustsField = field(hourly, "wind_gusts_10m", model, bare);
+    List<OpenMeteoForecast.Hour> hours = new ArrayList<>(times.size());
+    for (int i = 0; i < times.size(); i++) {
+      Double temperature = number(hourly, temperatureField, i);
+      Double apparent = number(hourly, apparentField, i);
+      Double precipitation = number(hourly, precipitationField, i);
+      Double code = number(hourly, codeField, i);
+      Double windSpeed = number(hourly, speedField, i);
+      Double windDirection = number(hourly, directionField, i);
+      if (!times.get(i).isNumber()
+          || temperature == null
+          || apparent == null
+          || precipitation == null
+          || code == null
+          || windSpeed == null
+          || windDirection == null) {
+        // Past the model's horizon the arrays carry nulls: no hour rather than a made-up one.
+        continue;
+      }
+      Double probability = number(hourly, probabilityField, i);
+      hours.add(
+          new OpenMeteoForecast.Hour(
+              Instant.ofEpochSecond(times.get(i).asLong()),
+              temperature,
+              apparent,
+              probability == null ? null : (int) Math.round(probability),
+              precipitation,
+              (int) Math.round(code),
+              windSpeed,
+              windDirection,
+              number(hourly, gustsField, i)));
+    }
+    return hours;
   }
 
   private static @Nullable Double number(JsonNode block, String field, int i) {

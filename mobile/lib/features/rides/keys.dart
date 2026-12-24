@@ -399,6 +399,8 @@ class RideEditorKeys implements GroupEditorKeys {
   final attachmentAddButton = const _RideEditorKey('attachmentAddButton');
   final dateRow = const _RideEditorKey('dateRow');
   final timeRow = const _RideEditorKey('timeRow');
+  final earlyGroupNotice = const _RideEditorKey('earlyGroup');
+  final earlyGroupMove = const _RideEditorKey('earlyGroupMove');
   final startPlaceRow = const _RideEditorKey('startPlaceRow');
   final endPlaceRow = const _RideEditorKey('endPlaceRow');
   final tagsRow = const _RideEditorKey('tagsRow');

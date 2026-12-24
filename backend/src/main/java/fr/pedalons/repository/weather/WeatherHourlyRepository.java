@@ -15,7 +15,8 @@ import org.hibernate.type.StandardBasicTypes;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Forecast hours of the weather cells. Global like the cells (see {@code
+ * ECMWF forecast hours of the weather cells, and the reads that choose between them and the
+ * Météo-France ones (docs/LEDGER_*.md API-344). Global like the cells (see {@code
  * fr.pedalons.domain.weather}): no query here filters by domain, and every read starts from a ride
  * the caller may already read.
  */
@@ -104,10 +105,18 @@ public class WeatherHourlyRepository
   }
 
   /**
+   * One hour of a cell in both models.
+   *
+   * @param meteofrance null when Météo-France has no such hour; it carries the ECMWF rain
+   *     probability, sunrise and sunset
+   */
+  public record CellHour(WeatherHourRow ecmwf, @Nullable WeatherHourRow meteofrance) {}
+
+  /**
    * The detail path: the hours of {@code cellIds} within {@code [from, to]}, with sunrise and
    * sunset. One query, whatever the number of cells — hence of groups.
    */
-  public List<WeatherHourRow> findHours(Collection<Long> cellIds, Instant from, Instant to) {
+  public List<CellHour> findHours(Collection<Long> cellIds, Instant from, Instant to) {
     if (cellIds.isEmpty()) {
       return List.of();
     }
@@ -116,7 +125,11 @@ public class WeatherHourlyRepository
             .createNativeQuery(
                 "select h.cell_id, "
                     + HOUR_COLUMNS
-                    + " from weather_hourly h join weather_cells c on c.id = h.cell_id "
+                    + ", m.cell_id, m.temperature, m.apparent_temperature, m.precipitation,"
+                    + " m.weather_code, m.wind_speed, m.wind_direction, m.wind_gusts"
+                    + " from weather_hourly h join weather_cells c on c.id = h.cell_id"
+                    + " left join weather_hourly_meteofrance m"
+                    + " on m.cell_id = h.cell_id and m.time = h.time "
                     + DAILY_JOIN
                     + " where h.cell_id in (:cellIds) and h.time >= :from and h.time <= :to"
                     + " order by h.cell_id, h.time",
@@ -125,12 +138,56 @@ public class WeatherHourlyRepository
             .setParameter("from", Timestamp.from(from))
             .setParameter("to", Timestamp.from(to))
             .getResultList();
-    List<WeatherHourRow> hours = new ArrayList<>(rows.size());
+    List<CellHour> hours = new ArrayList<>(rows.size());
     for (Object[] row : rows) {
-      hours.add(hourRow(row, 0));
+      WeatherHourRow ecmwf = hourRow(row, 0);
+      WeatherHourRow meteofrance =
+          row[12] == null
+              ? null
+              : new WeatherHourRow(
+                  ecmwf.ownerId(),
+                  ecmwf.time(),
+                  ((Number) row[13]).doubleValue(),
+                  ((Number) row[14]).doubleValue(),
+                  ecmwf.precipitationProbability(),
+                  ((Number) row[15]).doubleValue(),
+                  ((Number) row[16]).intValue(),
+                  ((Number) row[17]).doubleValue(),
+                  ((Number) row[18]).doubleValue(),
+                  row[19] == null ? null : ((Number) row[19]).doubleValue(),
+                  ecmwf.sunrise(),
+                  ecmwf.sunset());
+      hours.add(new CellHour(ecmwf, meteofrance));
     }
     return hours;
   }
+
+  /**
+   * The hours of one cell in the model of the ride, to be joined laterally under the alias {@code
+   * h}: Météo-France when {@code k.owner_id} is set (the owner is covered), else ECMWF. The rain
+   * probability is ECMWF's either way. {@code %s} are the cell id and the window conditions.
+   */
+  private static final String CHOSEN_HOURS =
+      """
+      (select e.cell_id, e.time, e.precipitation_probability,
+              case when k.owner_id is null then e.temperature else m.temperature end
+                as temperature,
+              case when k.owner_id is null then e.apparent_temperature
+                   else m.apparent_temperature end as apparent_temperature,
+              case when k.owner_id is null then e.precipitation else m.precipitation end
+                as precipitation,
+              case when k.owner_id is null then e.weather_code else m.weather_code end
+                as weather_code,
+              case when k.owner_id is null then e.wind_speed else m.wind_speed end as wind_speed,
+              case when k.owner_id is null then e.wind_direction else m.wind_direction end
+                as wind_direction,
+              case when k.owner_id is null then e.wind_gusts else m.wind_gusts end as wind_gusts
+         from weather_hourly e
+         left join weather_hourly_meteofrance m
+           on k.owner_id is not null and m.cell_id = e.cell_id and m.time = e.time
+        where e.cell_id = %s and %s
+          and (k.owner_id is null or m.cell_id is not null)) h
+      """;
 
   /**
    * One ride's window for the list summary, and the hours of its departure cell within it.
@@ -173,7 +230,8 @@ public class WeatherHourlyRepository
       String cellLatIdxSql,
       String cellLonIdxSql,
       double defaultSpeed,
-      java.time.Duration slack) {
+      java.time.Duration slack,
+      Instant now) {
     if (rideIds.isEmpty()) {
       return List.of();
     }
@@ -210,20 +268,32 @@ public class WeatherHourlyRepository
             rc.departure
           )) as last_arrival
           from rc
+        ),
+        covered as (
+          %5$s
         )
         select w.ride_id, w.departure, w.last_arrival, w.fetched_at, %3$s
         from w
-        join weather_hourly h on h.cell_id = w.cell_id
-          and h.time >= w.departure - make_interval(secs => :slack)
-          and h.time <= w.last_arrival + make_interval(secs => :slack)
+        left join covered k on k.owner_id = w.ride_id
+        cross join lateral %6$s
         join weather_cells c on c.id = w.cell_id
         %4$s
         order by w.ride_id, h.time
         """
-            .formatted(latIdx, lonIdx, HOUR_COLUMNS, DAILY_JOIN);
+            .formatted(
+                latIdx,
+                lonIdx,
+                HOUR_COLUMNS,
+                DAILY_JOIN,
+                WeatherNeedRepository.coveredSql(":rideIds"),
+                CHOSEN_HOURS.formatted(
+                    "w.cell_id",
+                    "e.time >= w.departure - make_interval(secs => :slack)"
+                        + " and e.time <= w.last_arrival + make_interval(secs => :slack)"));
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(sql, Object[].class)
+            .setParameter("now", Timestamp.from(now))
             .setParameter("rideIds", rideIds)
             .setParameter("defaultSpeed", defaultSpeed)
             .setParameter("slack", (double) slack.toSeconds())
@@ -314,11 +384,12 @@ public class WeatherHourlyRepository
           where te.id in (:tripIds)
         ),
         n as (
-          select t.trip_id, leg.departure, leg.route_id, leg.speed,
+          select t.trip_id, leg.owner_id, leg.departure, leg.route_id, leg.speed,
                  coalesce(leg.zone, t.trip_zone) as zone
           from t
           cross join lateral (
-            (select s.date_time as departure, s.route_id, s.average_speed as speed,
+            (select s.id as owner_id, s.date_time as departure, s.route_id,
+                    s.average_speed as speed,
                     s.timezone as zone
                from team_entities s
               where s.trip_id = t.trip_id and s.deleted = false
@@ -328,7 +399,8 @@ public class WeatherHourlyRepository
               order by s.date_time, s.sort_order, s.id
               limit 1)
             union all
-            (select t.trip_time, t.trip_route_id, cast(null as float4), cast(null as varchar)
+            (select t.trip_id, t.trip_time, t.trip_route_id, cast(null as float4),
+                    cast(null as varchar)
               where (date_trunc('day', t.trip_end at time zone t.trip_zone) + interval '1 day')
                       at time zone t.trip_zone > :now
                 and not exists (select 1 from team_entities s
@@ -336,7 +408,7 @@ public class WeatherHourlyRepository
           ) leg
         ),
         p as (
-          select n.trip_id, n.departure, n.speed, n.zone, r.distance,
+          select n.trip_id, n.owner_id, n.departure, n.speed, n.zone, r.distance,
                  g.track_points -> 0 as p0,
                  g.track_points
           from n
@@ -349,7 +421,7 @@ public class WeatherHourlyRepository
           ) g
         ),
         l as (
-          select p.trip_id, p.departure, p.zone,
+          select p.trip_id, p.owner_id, p.departure, p.zone,
                  p.departure + make_interval(secs => coalesce(p.distance, 0) * 3.6
                    / case when p.speed > 0 then p.speed else :defaultSpeed end) as arrival,
                  %1$s as lat_idx,
@@ -360,20 +432,31 @@ public class WeatherHourlyRepository
                    when jsonb_path_exists(p.track_points, cast(:anyAltitude as jsonpath)) then 0
                  end as ele_band
           from p
+        ),
+        covered as (
+          %5$s
         )
         select l.trip_id, l.departure, l.arrival, l.zone, c.fetched_at, %3$s
         from l
         left join weather_cells c
           on c.lat_idx = l.lat_idx and c.lon_idx = l.lon_idx
           and c.ele_band is not distinct from l.ele_band
-        left join weather_hourly h on h.cell_id = c.id
-          and l.departure <= :horizonEnd
-          and h.time >= l.departure - make_interval(secs => :slack)
-          and h.time <= l.arrival + make_interval(secs => :slack)
+        left join covered k on k.owner_id = l.owner_id
+        left join lateral %6$s on true
         %4$s
         order by l.trip_id, h.time
         """
-            .formatted(latIdx, lonIdx, HOUR_COLUMNS, DAILY_JOIN);
+            .formatted(
+                latIdx,
+                lonIdx,
+                HOUR_COLUMNS,
+                DAILY_JOIN,
+                WeatherNeedRepository.coveredSql("select owner_id from l"),
+                CHOSEN_HOURS.formatted(
+                    "c.id",
+                    "l.departure <= :horizonEnd"
+                        + " and e.time >= l.departure - make_interval(secs => :slack)"
+                        + " and e.time <= l.arrival + make_interval(secs => :slack)"));
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(sql, Object[].class)

@@ -20,12 +20,15 @@ import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.weather.WeatherCell;
 import fr.pedalons.domain.weather.WeatherHourly;
+import fr.pedalons.domain.weather.WeatherHourlyMeteofrance;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoCircuitBreaker;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoException;
+import fr.pedalons.infrastructure.openmeteo.OpenMeteoForecast;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway.Location;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.repository.weather.WeatherDailyRepository;
+import fr.pedalons.repository.weather.WeatherHourlyMeteofranceRepository;
 import fr.pedalons.repository.weather.WeatherHourlyRepository;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
@@ -45,6 +48,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -81,6 +85,7 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherHourlyRepository hourlyRepository;
   @Inject WeatherDailyRepository dailyRepository;
+  @Inject WeatherHourlyMeteofranceRepository meteofranceRepository;
   @Inject TestDataService dataService;
   @Inject TestDataCleaner dataCleaner;
   @Inject DomainResolver domainResolver;
@@ -391,7 +396,9 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
     assertEquals(180.0, cell.getGridElevation());
     // A passage two hours away: refreshed hourly.
     assertAround(cell.getFetchedAt().plus(Duration.ofHours(1)), cell.getNextRefreshAt());
-    verify(breaker).recordCalls(eq(1), any());
+    assertEquals(cell.getFetchedAt(), cell.getModelsFetchedAt());
+    // Within Météo-France's reach: two models, two calls.
+    verify(breaker).recordCalls(eq(2), any());
     verify(breaker).recordSuccess();
   }
 
@@ -596,6 +603,15 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
     assertTrue(cell.getLastError().startsWith("IllegalStateException"), cell.getLastError());
   }
 
+  @Test
+  void fetchDue_beyondMeteofranceReach_shouldAskEcmwfAloneForOneCall() {
+    seedDue(45.76, 4.83, null, Duration.ofDays(6));
+
+    assertEquals(1, worker.fetchDue());
+
+    verify(breaker).recordCalls(eq(1), any());
+  }
+
   // --- breaker and budget -----------------------------------------------------------------------
 
   @Test
@@ -641,11 +657,99 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
     seedDue(45.76, 4.83, null, Duration.ofHours(2));
     seedDue(45.86, 4.83, null, Duration.ofHours(3));
     seedDue(45.96, 4.83, null, Duration.ofHours(4));
-    when(breaker.remainingBudget(any())).thenReturn(2, 0);
+    // Three calls left pay for one location with two models, not two.
+    when(breaker.remainingBudget(any())).thenReturn(3, 0);
 
-    assertEquals(2, worker.fetchDue());
+    assertEquals(1, worker.fetchDue());
 
     verify(breaker).recordCalls(eq(2), any());
-    assertEquals(1, cells().stream().filter(c -> c.getFetchedAt() == null).count());
+    assertEquals(2, cells().stream().filter(c -> c.getFetchedAt() == null).count());
+  }
+
+  // --- Météo-France (docs/LEDGER_*.md API-344) ---------------------------------------------------
+
+  /** The usual ECMWF answer, with its hours but those of {@code without} as Météo-France's. */
+  private static OpenMeteoForecast withMeteofrance(
+      Location location, Instant start, int hours, Set<Integer> without) {
+    OpenMeteoForecast ecmwf =
+        WeatherTestFixtures.forecast(location, start, LocalDate.now(ZoneOffset.UTC), 48, 15, 0);
+    List<OpenMeteoForecast.Hour> meteofrance = new ArrayList<>();
+    for (int h = 0; h < hours; h++) {
+      if (!without.contains(h)) {
+        meteofrance.add(ecmwf.hours().get(h));
+      }
+    }
+    return new OpenMeteoForecast(
+        ecmwf.latitude(),
+        ecmwf.longitude(),
+        ecmwf.elevation(),
+        ecmwf.timezone(),
+        ecmwf.hours(),
+        ecmwf.days(),
+        meteofrance);
+  }
+
+  private Set<Instant> meteofranceTimes() {
+    return QuarkusTransaction.requiringNew()
+        .call(() ->
+            meteofranceRepository.listAll().stream()
+                .map(WeatherHourlyMeteofrance::getTime)
+                .collect(Collectors.toSet()));
+  }
+
+  @Test
+  void fetchDue_aShorterMeteofranceRunWithAHole_shouldLeaveNoHourOfThePreviousOne() {
+    seedDue(45.76, 4.83, null, Duration.ofHours(2));
+    Instant start = Instant.now().truncatedTo(ChronoUnit.HOURS).minus(Duration.ofHours(2));
+    answerWith(location -> withMeteofrance(location, start, 48, Set.of()));
+    worker.fetchDue();
+    assertEquals(48, meteofranceTimes().size());
+
+    makeAllDue();
+    answerWith(location -> withMeteofrance(location, start, 10, Set.of(0, 4)));
+    worker.fetchDue();
+
+    Set<Instant> times = meteofranceTimes();
+    assertEquals(8, times.size());
+    assertFalse(times.contains(start));
+    assertFalse(times.contains(start.plus(Duration.ofHours(4))));
+  }
+
+  /** A ride under way over a cell now wanted only for next week keeps its model. */
+  @Test
+  void fetchDue_withoutMeteofrance_shouldKeepItsHoursGoneByAndDropThoseAhead() {
+    seedDue(45.76, 4.83, null, Duration.ofHours(2));
+    Instant start = Instant.now().truncatedTo(ChronoUnit.HOURS).minus(Duration.ofHours(2));
+    answerWith(location -> withMeteofrance(location, start, 48, Set.of()));
+    worker.fetchDue();
+
+    makeAllDue();
+    answerWith(WeatherTestFixtures::forecast);
+    worker.fetchDue();
+
+    Set<Instant> times = meteofranceTimes();
+    assertTrue(times.contains(start));
+    assertTrue(times.contains(start.plus(Duration.ofHours(1))));
+    Instant now = Instant.now();
+    assertTrue(times.stream().noneMatch(t -> t.isAfter(now)), times.toString());
+  }
+
+  /** The passage comes within reach between the claim and the call: the request stays uniform. */
+  @Test
+  void fetchAndStore_shouldAskTheModelsSettledAtTheClaim() {
+    Instant now = Instant.now();
+    // Its passage: 5 days after 15 s ago.
+    seedDue(45.76, 4.83, null, WeatherFetchWorker.METEOFRANCE_REACH.plus(Duration.ofSeconds(45)));
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<List<Location>> asked = ArgumentCaptor.forClass(List.class);
+
+    List<Claimed> claimed = worker.claim(10, now.minusSeconds(30));
+    assertEquals(1, claimed.size());
+    assertFalse(claimed.getFirst().meteofrance());
+    assertEquals(1, worker.fetchAndStore(claimed));
+
+    verify(gateway).forecast(asked.capture());
+    assertFalse(asked.getValue().getFirst().meteofrance());
+    verify(breaker).recordCalls(eq(1), any());
   }
 }

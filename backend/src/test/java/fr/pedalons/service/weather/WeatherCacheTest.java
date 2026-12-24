@@ -260,7 +260,8 @@ class WeatherCacheTest extends AbstractResourceTest {
                     CellKey.SQL_LAT_IDX,
                     CellKey.SQL_LON_IDX,
                     RideWeatherCalculator.DEFAULT_SPEED_KMH,
-                    RideWeatherLookup.SLACK));
+                    RideWeatherLookup.SLACK,
+                    Instant.now()));
     assertTrue(!hours.isEmpty());
     return hours.getFirst().lastArrival();
   }

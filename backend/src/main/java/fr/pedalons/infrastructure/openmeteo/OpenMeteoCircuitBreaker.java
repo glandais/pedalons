@@ -19,8 +19,10 @@ import org.jspecify.annotations.Nullable;
  * actually spaces the retries. Open for {@value #OPEN_MINUTES} minutes after {@value
  * #FAILURE_THRESHOLD} consecutive failures, or at once on a 429; one success closes it.
  *
- * <p>The budget counts <em>locations</em>, which is what Open-Meteo bills: a request for 100 places
- * with 10 variables over 8 days is 100 calls. Three budgets, as the provider has three limits: per
+ * <p>The budget counts <em>calls</em> as Open-Meteo bills them: each location weighs {@code max(1,
+ * v/10, v/10 × days/14)}, with {@code v} the number of variables times the number of models
+ * ({@link OpenMeteoGateway#weight}). We ask 10 variables over 8 days: a request for 100 places is
+ * 100 calls with one model, 200 with two. Three budgets, as the provider has three limits: per
  * UTC day (reset at midnight, the provider's own day), and per sliding hour and minute — on the free
  * plan 5 000 an hour and 600 a minute, which a backlog drained in one tick would otherwise exceed,
  * and whose 429 would then stop every refresh until the next full hour.
@@ -47,10 +49,10 @@ public class OpenMeteoCircuitBreaker {
   private @Nullable LocalDate budgetDay;
   private int callsToday;
 
-  /** The requests of the last hour, oldest first: when, and how many locations. */
+  /** The requests of the last hour, oldest first: when, and how many calls. */
   private final Deque<Calls> recent = new ArrayDeque<>();
 
-  private record Calls(Instant at, int locations) {}
+  private record Calls(Instant at, int count) {}
 
   /** Whether a request may go out now. */
   public synchronized boolean isClosed(Instant now) {
@@ -58,7 +60,7 @@ public class OpenMeteoCircuitBreaker {
   }
 
   /**
-   * How many more locations may be asked for now: the least of what is left of today's budget, of
+   * How many more calls may be made now: the least of what is left of today's budget, of
    * the last hour's and of the last minute's.
    */
   public synchronized int remainingBudget(Instant now) {
@@ -68,9 +70,9 @@ public class OpenMeteoCircuitBreaker {
     int lastMinute = 0;
     Instant minuteAgo = now.minus(Duration.ofMinutes(1));
     for (Calls calls : recent) {
-      lastHour += calls.locations();
+      lastHour += calls.count();
       if (calls.at().isAfter(minuteAgo)) {
-        lastMinute += calls.locations();
+        lastMinute += calls.count();
       }
     }
     int left =
@@ -80,18 +82,21 @@ public class OpenMeteoCircuitBreaker {
     return Math.max(0, left);
   }
 
-  /** Whether today's budget is what is spent — the one that waits for midnight UTC. */
+  /**
+   * Whether today's budget is what is spent — the one that waits for midnight UTC: less left than
+   * the heaviest location costs.
+   */
   public synchronized boolean isDailyBudgetSpent(Instant now) {
     rollDay(now);
-    return callsToday >= dailyCallBudget;
+    return dailyCallBudget - callsToday < OpenMeteoGateway.MAX_WEIGHT;
   }
 
   /** Counts a request against the budget, before sending it: a timed-out call was billed too. */
-  public synchronized void recordCalls(int locations, Instant now) {
+  public synchronized void recordCalls(int calls, Instant now) {
     rollDay(now);
-    callsToday += locations;
+    callsToday += calls;
     forgetBefore(now.minus(Duration.ofHours(1)));
-    recent.addLast(new Calls(now, locations));
+    recent.addLast(new Calls(now, calls));
   }
 
   public synchronized void recordSuccess() {

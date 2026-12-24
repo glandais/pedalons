@@ -146,8 +146,10 @@ export function VerifyEmailPage() {
         setState((await showInvitations()) ? 'invited' : 'activated')
       }
     } catch (error: unknown) {
-      setIsLinkDead(apiErrorCode(error) === 'TOKEN_INVALID')
-      setState('error')
+      const code = apiErrorCode(error)
+      setIsLinkDead(code === 'TOKEN_INVALID')
+      // Taken since the sign-up: signing in is what remains (docs/LEDGER_*.md API-327).
+      setState(code === 'EMAIL_ALREADY_EXISTS' ? 'emailTaken' : 'error')
     } finally {
       setIsSubmitting(false)
     }

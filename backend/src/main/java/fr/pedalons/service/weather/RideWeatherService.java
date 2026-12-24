@@ -5,10 +5,12 @@ import fr.pedalons.domain.team.Team;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.WeatherStatus;
 import fr.pedalons.repository.gpx.PreviewWeatherRow;
+import fr.pedalons.repository.weather.WeatherNeedRepository;
 import fr.pedalons.service.publication.PublicationEndCalculator;
 import fr.pedalons.service.weather.RideWeatherCalculator.CellSeries;
 import fr.pedalons.service.weather.RideWeatherCalculator.LegInput;
 import fr.pedalons.service.weather.RideWeatherPlans.RidePlan;
+import fr.pedalons.service.weather.WeatherSource.CellForecast;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -27,8 +29,11 @@ import java.util.Set;
  * it within five minutes of the ride being published.
  *
  * <p>Its query count does not depend on the number of groups: the track ids of all the ride's
- * routes (one query), the cells (one), their hours with sunrise and sunset (one) — plus, on a cold
- * route-sample cache only, the tracks of each route not cached yet.
+ * routes (one query), the cells (one), their hours with sunrise and sunset (one), and whether the
+ * card of the list reads Météo-France too (one, not for a preview) — plus, on a cold route-sample
+ * cache only, the tracks of each route not cached yet.
+ *
+ * <p>One model for the whole ride (docs/LEDGER_*.md API-344, {@link WeatherSource}).
  *
  * <p>Takes a {@link Ride} the caller has already been allowed to read: the access check is the
  * caller's ({@code @CheckAccess(RIDE, READ)} on the endpoint). Nothing it returns carries a
@@ -39,6 +44,7 @@ public class RideWeatherService {
 
   @Inject RideWeatherPlans plans;
   @Inject WeatherSeriesLoader seriesLoader;
+  @Inject WeatherNeedRepository needRepository;
 
   public RideWeather forRide(Ride ride) {
     return forRide(ride, Instant.now());
@@ -48,7 +54,7 @@ public class RideWeatherService {
     if (isOutOfRange(ride, now)) {
       return RideWeather.of(WeatherStatus.OUT_OF_RANGE);
     }
-    return forPlan(plans.plan(ride), now);
+    return forPlan(plans.plan(ride), true, now);
   }
 
   /**
@@ -75,14 +81,19 @@ public class RideWeatherService {
     if (!now.isBefore(RideWeatherCalculator.shownUntil(plan.lastArrival(), local))) {
       return RideWeather.of(WeatherStatus.OUT_OF_RANGE);
     }
-    RideWeather weather = forPlan(plan, now);
+    RideWeather weather = forPlan(plan, false, now);
     return departure.isBefore(now) && weather.status() == WeatherStatus.UNAVAILABLE
         ? RideWeather.of(WeatherStatus.OUT_OF_RANGE)
         : weather;
   }
 
-  /** What follows the range check: no location, horizon, cells, calculation. */
-  RideWeather forPlan(RidePlan plan, Instant now) {
+  /**
+   * What follows the range check: no location, horizon, cells, calculation.
+   *
+   * @param hasCard whether the list shows this plan's weather (a ride, not a preview): it then reads
+   *     Météo-France only when the card does too
+   */
+  RideWeather forPlan(RidePlan plan, boolean hasCard, Instant now) {
     if (plan.departure() == null) {
       return RideWeather.of(WeatherStatus.NO_LOCATION);
     }
@@ -106,15 +117,21 @@ public class RideWeatherService {
         }
       }
     }
-    Map<CellKey, CellSeries> cache = seriesLoader.load(keys, plan.earliest(), plan.lastArrival());
+    Map<CellKey, CellForecast> cache = seriesLoader.load(keys, plan.earliest(), plan.lastArrival());
+    // Both tests: the stored need is what the card reads, the plan is what the ride is now.
+    boolean meteofrance =
+        WeatherSource.meteofrance(keys, cache, plan.earliest(), plan.lastArrival(), now)
+            && (!hasCard || !needRepository.findCovered(List.of(plan.rideId()), now).isEmpty());
 
-    CellSeries departureSeries = cache.getOrDefault(departureCell, CellSeries.EMPTY);
+    CellSeries departureSeries =
+        cache.getOrDefault(departureCell, CellForecast.EMPTY).series(meteofrance);
     DepartureWeather departure =
         RideWeatherCalculator.departure(departureSeries, plan.departureTime(), now);
     List<WeatherLeg> legs = new ArrayList<>(plan.legs().size());
     for (LegInput leg : plan.legs()) {
       legs.add(
-          RideWeatherCalculator.leg(leg, key -> cache.getOrDefault(key, CellSeries.EMPTY), now)
+          RideWeatherCalculator.leg(
+                  leg, key -> cache.getOrDefault(key, CellForecast.EMPTY).series(meteofrance), now)
               .withDeparture(legDeparture(departureSeries, leg, now)));
     }
     return RideWeatherCalculator.ride(departure, legs);

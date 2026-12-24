@@ -35,6 +35,7 @@ import { useCanonicalPath } from '../../hooks/useCanonicalPath'
 import { STATUS_COLORS } from '@/lib/badgeColors.generated'
 import { TagList } from '@/components/tag'
 import { readState } from '@/lib/listQuery'
+import { useRemoveQueryOnLeave } from '@/lib/useRemoveQueryOnLeave'
 
 export function PostDetailPage() {
   const { t } = useTranslation()
@@ -57,6 +58,7 @@ export function PostDetailPage() {
   const deleteMutation = useDeletePost()
   const undeleteMutation = useUndeletePost()
   const purgeMutation = usePurgePost()
+  const removeOnLeave = useRemoveQueryOnLeave()
 
   useCanonicalPath(team && post ? paths.post(team.slug, post.slug) : undefined)
 
@@ -165,13 +167,14 @@ export function PostDetailPage() {
     )
   }
 
-  // Erases a post already in the trash: its cached detail is dropped, a refetch would be a 404.
+  // Erases a post already in the trash: its cached detail is dropped once the page is left, a
+  // refetch would be a 404.
   const handlePurge = () => {
     purgeMutation.mutate(
       { teamSlug: teamSlug!, postSlug: postSlug! },
       {
         onSuccess: () => {
-          queryClient.removeQueries({ queryKey: getGetPostQueryKey(teamSlug!, postSlug!) })
+          removeOnLeave(getGetPostQueryKey(teamSlug!, postSlug!))
           invalidateTeamPublications(queryClient, teamSlug!)
           notifications.show({ message: i18next.t('posts.notifications.purged'), color: 'green' })
           setShowPurgeConfirm(false)

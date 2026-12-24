@@ -18,13 +18,37 @@ const state = vi.hoisted(() => ({
   post: undefined as unknown,
   // The server accepts at once: what the page does next is what these tests look at
   accept: (_variables: unknown, options: { onSuccess: () => void }) => options.onSuccess(),
+  // Set to read the post through the cache, as the page does
+  read: undefined as undefined | (() => Promise<unknown>),
+  // Set to hold the navigation: the page then stays mounted, as under a slow one
+  navigate: undefined as undefined | ((to: unknown) => void),
 }))
 
-vi.mock('./postDetailData', () => ({
-  usePostDetailData: () => ({
-    post: { data: state.post, isLoading: false, error: null, refetch: () => {} },
-  }),
-}))
+vi.mock('react-router-dom', async (importOriginal) => {
+  const router = await importOriginal<typeof import('react-router-dom')>()
+  return {
+    ...router,
+    useNavigate: () => {
+      const navigate = router.useNavigate()
+      return state.navigate ?? navigate
+    },
+  }
+})
+
+vi.mock('./postDetailData', async () => {
+  const { useQuery } = await import('@tanstack/react-query')
+  return {
+    usePostDetailData: () => {
+      useQuery({
+        queryKey: ['/api/teams/copains/posts/p'],
+        queryFn: () => state.read!(),
+        enabled: !!state.read,
+        staleTime: Infinity,
+      })
+      return { post: { data: state.post, isLoading: false, error: null, refetch: () => {} } }
+    },
+  }
+})
 vi.mock('@/api/endpoints/posts/posts', async (importOriginal) => {
   const accepted = () => ({ mutate: state.accept, isPending: false })
   return {
@@ -155,6 +179,24 @@ describe('PostDetailPage refreshes what shows the post elsewhere (WEB-388)', () 
     await confirm('Supprimer')
     expect([home, dashboard, teamList].map(invalidated)).toEqual([true, true, true])
     expect(invalidated(detail)).toBe(false)
+  })
+
+  it('never reads the purged post again while the page lingers (WEB-394)', async () => {
+    const read = vi.fn().mockResolvedValue({})
+    state.read = read
+    state.navigate = vi.fn()
+    state.post = post({ deleted: true })
+    const client = new QueryClient()
+    client.setQueryData(detail, {} as never)
+    const { unmount } = renderPage(client)
+    choose('Supprimer définitivement')
+    await confirm('Supprimer définitivement')
+    expect(state.navigate).toHaveBeenCalled()
+    expect(read).not.toHaveBeenCalled()
+    unmount()
+    expect(client.getQueryData(detail)).toBeUndefined()
+    state.read = undefined
+    state.navigate = undefined
   })
 
   it('after « Supprimer définitivement », and forgets the post', async () => {

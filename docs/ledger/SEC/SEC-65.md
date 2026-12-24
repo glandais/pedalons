@@ -1,18 +1,13 @@
 ---
 id: SEC-65
 title: "Changement d'adresse e-mail : invalider tous les jetons du compte encore en attente"
-status: open
+status: done
 size: "XS"
-kind: code
-priority: P2
 e2e: none
-verified: 2026-12-22
+done: 2026-12-24
 ---
 
-## Reste à faire
+## Livré
 
-`SEC-65` **Changement d'adresse e-mail : invalider tous les jetons du compte encore en attente** (relevé le 2026-12-22, relecture du
-code) — la confirmation d'un changement d'adresse n'invalide pas tous les jetons à usage unique du compte. Complément de `SEC-41`.
-Le détail est gardé hors du dépôt, public, jusqu'à la correction.
-
-Correctif et tests dans `AuthService` et `AuthResourceTest`.
+`SEC-65` **Changement d'adresse e-mail : invalider tous les jetons du compte encore en attente** — la confirmation d'un changement d'adresse invalide, sous le verrou du compte, les jetons à usage unique `PASSWORD_RESET` et `OTP`.
+En défense, `resetPassword` et `verifyOtp` refusent (`TOKEN_INVALID`) un jeton dont l'adresse n'est plus celle du compte. Tests dans `AuthResourceTest`.

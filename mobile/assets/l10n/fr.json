@@ -1040,6 +1040,12 @@
       "templateTitle": "Choisir un modèle",
       "templateSearch": "Rechercher un modèle…",
       "templateEmpty": "Aucun modèle",
+      "earlyGroup": {
+        "leaves": "{name} part à {time}, avant l'heure de la sortie ({rideTime}).",
+        "sameDay": "Une heure de groupe se compte le jour de la sortie.",
+        "following": "Les groupes sans heure propre partent avec la sortie : l'avancer les fait aussi partir plus tôt ({names}).",
+        "move": "Avancer la sortie à {time}"
+      },
       "templateApplied": "Modèle « {name} » chargé",
       "name": "Nom",
       "namePlaceholder": "ex. Sortie du dimanche",

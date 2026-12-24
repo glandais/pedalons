@@ -9,9 +9,13 @@ import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.weather.WeatherDaily;
 import fr.pedalons.domain.weather.WeatherHourly;
+import fr.pedalons.domain.weather.WeatherHourlyMeteofrance;
+import fr.pedalons.domain.weather.WeatherNeed;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.repository.weather.WeatherDailyRepository;
+import fr.pedalons.repository.weather.WeatherHourlyMeteofranceRepository;
 import fr.pedalons.repository.weather.WeatherHourlyRepository;
+import fr.pedalons.repository.weather.WeatherNeedRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
@@ -39,6 +43,8 @@ class WeatherHousekeepingTest extends AbstractBaseTest {
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherHourlyRepository hourlyRepository;
   @Inject WeatherDailyRepository dailyRepository;
+  @Inject WeatherHourlyMeteofranceRepository meteofranceRepository;
+  @Inject WeatherNeedRepository needRepository;
   @Inject TestDataService dataService;
   @Inject TestDataCleaner dataCleaner;
   @Inject DomainResolver domainResolver;
@@ -158,5 +164,47 @@ class WeatherHousekeepingTest extends AbstractBaseTest {
     assertEquals(hours, hoursOf(id).size());
     assertEquals(days, daysOf(id).size());
     assertEquals(1, QuarkusTransaction.requiringNew().call(() -> cellRepository.count()));
+  }
+
+  private void seedMeteofrance(long cellId, Instant... times) {
+    List<WeatherHourlyMeteofrance> hours =
+        List.of(times).stream()
+            .map(time -> {
+              WeatherHourlyMeteofrance hour = new WeatherHourlyMeteofrance();
+              hour.setCellId(cellId);
+              hour.setTime(time);
+              return hour;
+            })
+            .toList();
+    QuarkusTransaction.requiringNew()
+        .run(() -> meteofranceRepository.replace(cellId, times[0], hours));
+  }
+
+  /** The Météo-France hours follow the others, and the needs what they are for (API-344). */
+  @Test
+  void purge_shouldDropOldMeteofranceHoursAndEndedNeeds() {
+    long recent = seed(CellKey.of(45.76, 4.83), NOW.minus(Duration.ofMinutes(5)));
+    long forgotten = seed(CellKey.of(45.86, 4.83), NOW.minus(Duration.ofDays(3)));
+    Instant kept = NOW.truncatedTo(ChronoUnit.HOURS);
+    seedMeteofrance(recent, kept.minus(Duration.ofHours(30)), kept);
+    seedMeteofrance(forgotten, kept);
+    QuarkusTransaction.requiringNew()
+        .run(() -> {
+          Instant ended = NOW.minus(Duration.ofDays(3));
+          needRepository.upsertIfChanged(1, List.of(recent), ended, ended, NOW);
+          needRepository.upsertIfChanged(2, List.of(recent), ended, NOW, NOW);
+        });
+
+    housekeeping.purge(NOW);
+
+    QuarkusTransaction.requiringNew()
+        .run(() -> {
+          List<WeatherHourlyMeteofrance> hours = meteofranceRepository.listAll();
+          assertEquals(1, hours.size());
+          assertEquals(recent, hours.getFirst().getCellId());
+          assertEquals(kept, hours.getFirst().getTime());
+          assertEquals(
+              List.of(2L), needRepository.listAll().stream().map(WeatherNeed::getOwnerId).toList());
+        });
   }
 }

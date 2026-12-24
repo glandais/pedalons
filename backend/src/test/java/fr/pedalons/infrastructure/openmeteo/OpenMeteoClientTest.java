@@ -117,7 +117,7 @@ class OpenMeteoClientTest {
             eq("unixtime"),
             eq(8),
             eq("kmh"),
-            eq("best_match"),
+            eq("ecmwf_ifs"),
             eq("land"),
             isNull()); // free plan: no apikey parameter at all
   }

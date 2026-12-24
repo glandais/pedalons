@@ -24,6 +24,7 @@ import '../../support/content_permissions.dart';
 import '../../support/link_over_form.dart';
 import '../../support/localization.dart';
 import 'ride_fixtures.dart';
+import 'ride_template_fixtures.dart';
 
 /// L'éditeur de sortie (ledger `MOB-80`) : le refus pour qui n'organise pas,
 /// et surtout **ce qui part** — la requête que le serveur appliquera champ par
@@ -81,14 +82,38 @@ class _StubRides implements RideRepository {
 }
 
 class _StubEditor implements RideEditorRepository {
+  /// Le modèle que rend [getTemplate].
+  RideTemplateDto? template;
+
+  /// Les sorties passées ; `null`, la lecture échoue (hors ligne).
+  List<PublicationDtoRide>? pastRides;
+
+  /// La lecture des sorties passées ne répond jamais.
+  bool stalled = false;
+
+  @override
+  Future<RideTemplateDto> getTemplate(
+    String teamSlug,
+    String templateSlug,
+  ) async => template!;
+
+  @override
+  Future<List<PublicationDtoRide>> templatePastRides(
+    String teamSlug,
+    String templateId,
+  ) async {
+    if (stalled) await Completer<void>().future;
+    return pastRides ?? (throw DioException(requestOptions: RequestOptions()));
+  }
+
   @override
   Future<RideTemplateListResponse> searchTemplates(
     String teamSlug, {
     String? search,
     int page = 0,
-  }) async => const RideTemplateListResponse(
-    templates: <RideTemplateDto>[],
-    total: 0,
+  }) async => RideTemplateListResponse(
+    templates: <RideTemplateDto>[?template],
+    total: template == null ? 0 : 1,
     page: 0,
     size: 20,
   );
@@ -173,6 +198,8 @@ void main() {
     required _StubRides rides,
     String? role = 'ORGANIZER',
     String? rideSlug,
+    String? templateSlug,
+    _StubEditor? editor,
   }) async {
     // Un écran haut : le formulaire est long, et seul ce qui est construit
     // se trouve.
@@ -185,8 +212,11 @@ void main() {
       routes: <RouteBase>[
         GoRoute(
           path: '/editor',
-          builder: (BuildContext _, GoRouterState _) =>
-              RideEditorPage(teamSlug: 'n-peloton', rideSlug: rideSlug),
+          builder: (BuildContext _, GoRouterState _) => RideEditorPage(
+            teamSlug: 'n-peloton',
+            rideSlug: rideSlug,
+            templateSlug: templateSlug,
+          ),
         ),
         GoRoute(
           path: '/equipes/:teamSlug/sorties/:rideSlug',
@@ -209,7 +239,9 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           rideRepositoryProvider.overrideWithValue(rides),
-          rideEditorRepositoryProvider.overrideWithValue(_StubEditor()),
+          rideEditorRepositoryProvider.overrideWithValue(
+            editor ?? _StubEditor(),
+          ),
           teamRepositoryProvider.overrideWithValue(_StubTeams(role)),
           teamTagsProvider.overrideWith(
             (Ref ref, ({String teamSlug, TagTarget type}) key) async =>
@@ -786,4 +818,106 @@ void main() {
       typed: 'Autre nom',
     );
   });
+
+  _StubEditor withTemplate() => _StubEditor()
+    ..template = fixtureTemplate(
+      groups: <RideTemplateGroupDto>[
+        fixtureTemplateGroup(id: 'tg1', name: 'Groupe A', time: '09:30'),
+        fixtureTemplateGroup(id: 'tg2', name: 'Groupe B', time: '08:45'),
+      ],
+    );
+
+  testWidgets('un modèle chargé hors ligne prend l\'heure de son premier '
+      'groupe (MOB-306)', (WidgetTester tester) async {
+    final _StubRides rides = _StubRides(fixtureRide());
+    await open(
+      tester,
+      rides: rides,
+      templateSlug: 'dimanche',
+      editor: withTemplate(),
+    );
+
+    // Rien ne part avant la sortie.
+    expect(find.byKey(keys.rideEditor.earlyGroupNotice), findsNothing);
+    await tester.tap(find.byKey(keys.rideEditor.saveButton));
+    await tester.pump();
+
+    expect(rides.created.single.dateTime, endsWith('T08:45:00'));
+  });
+
+  testWidgets('des sorties passées qui ne répondent pas : rien à saisir '
+      'd\'ici là, puis l\'heure du premier groupe (MOB-306)', (
+    WidgetTester tester,
+  ) async {
+    final _StubRides rides = _StubRides(fixtureRide());
+    await open(
+      tester,
+      rides: rides,
+      templateSlug: 'dimanche',
+      editor: withTemplate()..stalled = true,
+    );
+    bool nameEnabled() => tester
+        .widget<TextField>(find.byKey(keys.rideEditor.nameField))
+        .enabled!;
+
+    expect(nameEnabled(), isFalse);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(nameEnabled(), isTrue);
+    await tester.tap(find.byKey(keys.rideEditor.saveButton));
+    await tester.pump();
+
+    expect(rides.created.single.dateTime, endsWith('T08:45:00'));
+  });
+
+  testWidgets('une heure choisie à la main reste quand un modèle se charge '
+      '(MOB-306)', (WidgetTester tester) async {
+    final _StubRides rides = _StubRides(fixtureRide());
+    await open(tester, rides: rides, editor: withTemplate());
+
+    await tester.tap(find.byKey(keys.rideEditor.timeRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(keys.rideEditor.templateButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sortie du dimanche'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(keys.rideEditor.saveButton));
+    await tester.pump();
+
+    expect(rides.created.single.dateTime, endsWith('T08:00:00'));
+  });
+
+  for (final (String language, String sentence, String button)
+      in <(String, String, String)>[
+        ('fr', 'Groupe 1 part à 07:00', 'Avancer la sortie à 07:00'),
+        ('en', 'Groupe 1 leaves at 7:00', 'Move the ride to 7:00'),
+      ]) {
+    testWidgets('un groupe parti avant la sortie est signalé, et l\'heure ne '
+        'bouge que par le bouton ($language)', (WidgetTester tester) async {
+      // Une lecture de fichier : hors de la zone au temps simulé.
+      await tester.runAsync(() => loadTestTranslations(languageCode: language));
+      addTearDown(loadTestTranslations);
+      final RideDto ride = fixtureRide(
+        dateTime: '2099-07-29T07:00:00Z',
+        groups: <RideGroupDto>[
+          fixtureGroup(startAt: '2099-07-29T05:00:00Z')
+              .copyWith(name: 'Groupe 1', time: '07:00'),
+        ],
+      );
+      final _StubRides rides = _StubRides(ride);
+      await open(tester, rides: rides, rideSlug: 'np-665');
+
+      expect(find.textContaining(sentence), findsOneWidget);
+      expect(find.textContaining(button), findsOneWidget);
+      await tester.tap(find.byKey(keys.rideEditor.earlyGroupMove));
+      await tester.pump();
+      expect(find.byKey(keys.rideEditor.earlyGroupNotice), findsNothing);
+      await tester.tap(find.byKey(keys.rideEditor.saveButton));
+      await tester.pump();
+
+      expect(rides.updated.single.dateTime, '2099-07-29T07:00:00');
+    });
+  }
 }

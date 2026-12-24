@@ -3,6 +3,7 @@ package fr.pedalons.service.weather;
 import fr.pedalons.domain.weather.WeatherCell;
 import fr.pedalons.domain.weather.WeatherDaily;
 import fr.pedalons.domain.weather.WeatherHourly;
+import fr.pedalons.domain.weather.WeatherHourlyMeteofrance;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoCircuitBreaker;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoException;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoForecast;
@@ -10,6 +11,7 @@ import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway.Location;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.repository.weather.WeatherDailyRepository;
+import fr.pedalons.repository.weather.WeatherHourlyMeteofranceRepository;
 import fr.pedalons.repository.weather.WeatherHourlyRepository;
 import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ContentChanges;
@@ -22,8 +24,10 @@ import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.jboss.logging.Logger;
@@ -40,8 +44,10 @@ import org.jspecify.annotations.Nullable;
  *       NotificationDispatchService}): {@code FOR UPDATE SKIP LOCKED}, then a lease ({@code
  *       claimed_until}) so the provider call runs with no transaction and no row lock open, and a
  *       second backend of a rolling deploy skips these cells;
- *   <li><b>fetch</b>, one request per batch — cells with an elevation band and cells without go in
- *       separate requests, since {@code elevation} is all or nothing;
+ *   <li><b>fetch</b>, up to four requests per round — cells with an elevation band and cells without
+ *       go in separate requests, since {@code elevation} is all or nothing, and so do cells asking
+ *       for Météo-France (a passage within {@link #METEOFRANCE_REACH}) and those asking for ECMWF
+ *       alone, which costs half;
  *   <li><b>store</b>, in a new transaction: forecast rows upserted, cell marked fetched, its next
  *       refresh set by {@link WeatherRefreshPolicy}.
  * </ol>
@@ -49,9 +55,9 @@ import org.jspecify.annotations.Nullable;
  * <p>A failure never deletes anything — the cache is served {@code STALE} meanwhile. It is written
  * on the cells as a backoff of {@code min(5 min · 2^attempts, 1 h)}, the next full hour for a 429,
  * and fed to the in-memory breaker, which stops the rounds for ten minutes after three failures in
- * a row or a 429. The budgets of the breaker cap the locations asked for: per UTC day, per hour,
- * and per sliding minute — Open-Meteo bills each location as a call and refuses more than 600 a
- * minute on the free plan, which a backlog of {@value #MAX_ROUNDS} rounds would otherwise exceed.
+ * a row or a 429. The budgets of the breaker cap the calls: per UTC day, per hour, and per sliding
+ * minute — Open-Meteo bills each location as one call or two ({@link OpenMeteoGateway#weight}) and
+ * refuses more than 600 a minute on the free plan, which a backlog of {@value #MAX_ROUNDS} rounds would otherwise exceed.
  */
 @ApplicationScoped
 public class WeatherFetchWorker {
@@ -71,24 +77,37 @@ public class WeatherFetchWorker {
    */
   static final Duration DEMAND_FRESHNESS = Duration.ofMinutes(20);
 
-  /** Longer than two requests at their 15 s read timeout plus the writes. */
+  /**
+   * How far ahead a passage may be for Météo-France to be asked about: its longest run is 102 h.
+   */
+  static final Duration METEOFRANCE_REACH = Duration.ofDays(5);
+
+  /** Longer than four requests at their 15 s read timeout plus the writes. */
   static final Duration LEASE = Duration.ofMinutes(5);
 
   @Inject OpenMeteoGateway gateway;
   @Inject OpenMeteoCircuitBreaker breaker;
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherHourlyRepository hourlyRepository;
+  @Inject WeatherHourlyMeteofranceRepository meteofranceRepository;
   @Inject WeatherDailyRepository dailyRepository;
   @Inject WeatherObjectIndex objectIndex;
   @Inject ContentChanges contentChanges;
 
-  /** A claimed cell, detached from the claiming transaction. */
+  /**
+   * A claimed cell, detached from the claiming transaction.
+   *
+   * @param meteofrance whether Météo-France is asked for too; settled at the claim, since a cell
+   *     whose passage crosses {@link #METEOFRANCE_REACH} between the grouping of the requests and
+   *     the call would otherwise make a mixed request, refused as a whole
+   */
   record Claimed(
       long id,
       double latitude,
       double longitude,
       @Nullable Integer eleBand,
-      @Nullable Instant need) {
+      @Nullable Instant need,
+      boolean meteofrance) {
 
     /** The cell's key, from its centre (the grid's own rounding gives the same indexes back). */
     CellKey key() {
@@ -157,8 +176,9 @@ public class WeatherFetchWorker {
       if (!breaker.isClosed(now)) {
         break;
       }
-      int budget = breaker.remainingBudget(now);
-      if (budget <= 0) {
+      // A location may weigh two calls: claim no more than the budget can pay for.
+      int affordable = breaker.remainingBudget(now) / OpenMeteoGateway.MAX_WEIGHT;
+      if (affordable <= 0) {
         if (breaker.isDailyBudgetSpent(now)) {
           LOG.warn("Weather: daily Open-Meteo call budget spent, refresh paused until 00:00 UTC");
         } else {
@@ -166,17 +186,21 @@ public class WeatherFetchWorker {
         }
         break;
       }
-      List<Claimed> claimed = claim(Math.min(BATCH, budget), now);
+      List<Claimed> claimed = claim(Math.min(BATCH, affordable), now);
       if (claimed.isEmpty()) {
         break;
       }
-      List<Claimed> withElevation = new ArrayList<>();
-      List<Claimed> withoutElevation = new ArrayList<>();
+      // One request per (elevation, Météo-France) pair: both are all or nothing in a request.
+      Map<List<Boolean>, List<Claimed>> requests = new LinkedHashMap<>();
       for (Claimed cell : claimed) {
-        (cell.eleBand() != null ? withElevation : withoutElevation).add(cell);
+        requests
+            .computeIfAbsent(
+                List.of(cell.eleBand() != null, cell.meteofrance()), k -> new ArrayList<>())
+            .add(cell);
       }
-      stored += fetchAndStore(withoutElevation, storedKeys);
-      stored += fetchAndStore(withElevation, storedKeys);
+      for (List<Claimed> request : requests.values()) {
+        stored += fetchAndStore(request, storedKeys);
+      }
       if (claimed.size() < BATCH || !breaker.isClosed(Instant.now())) {
         break;
       }
@@ -220,13 +244,15 @@ public class WeatherFetchWorker {
           cellRepository.lease(ids, now.plus(LEASE));
           List<Claimed> claimed = new ArrayList<>(ids.size());
           for (WeatherCell cell : cellRepository.list("id in ?1", ids)) {
+            Instant need = cell.getNearestNeedAt();
             claimed.add(
                 new Claimed(
                     cell.getId(),
                     cell.getLatitude(),
                     cell.getLongitude(),
                     cell.getEleBand(),
-                    cell.getNearestNeedAt()));
+                    need,
+                    need != null && !need.isAfter(now.plus(METEOFRANCE_REACH))));
           }
           return claimed;
         });
@@ -254,11 +280,13 @@ public class WeatherFetchWorker {
                 new Location(
                     c.latitude(),
                     c.longitude(),
-                    c.eleBand() == null ? null : c.eleBand().doubleValue()))
+                    c.eleBand() == null ? null : c.eleBand().doubleValue(),
+                    c.meteofrance()))
             .toList();
     List<OpenMeteoForecast> forecasts;
     try {
-      breaker.recordCalls(locations.size(), now);
+      breaker.recordCalls(
+          locations.stream().mapToInt(l -> OpenMeteoGateway.weight(l.meteofrance())).sum(), now);
       forecasts = gateway.forecast(locations);
     } catch (OpenMeteoException e) {
       fail(ids, e.getMessage(), e.isRateLimited());
@@ -324,14 +352,37 @@ public class WeatherFetchWorker {
       row.setSunset(day.sunset());
       days.add(row);
     }
+    List<WeatherHourlyMeteofrance> meteofrance =
+        new ArrayList<>(forecast.meteofranceHours().size());
+    for (OpenMeteoForecast.Hour hour : forecast.meteofranceHours()) {
+      WeatherHourlyMeteofrance row = new WeatherHourlyMeteofrance();
+      row.setCellId(cell.id());
+      row.setTime(hour.time());
+      row.setTemperature(hour.temperature());
+      row.setApparentTemperature(hour.apparentTemperature());
+      row.setPrecipitation(hour.precipitation());
+      row.setWeatherCode(hour.weatherCode());
+      row.setWindSpeed(hour.windSpeed());
+      row.setWindDirection(hour.windDirection());
+      row.setWindGusts(hour.windGusts());
+      meteofrance.add(row);
+    }
     hourlyRepository.upsert(cell.id(), hours);
+    // Even with nothing to write: no Météo-France hour of an older run stays ahead of us. Without a
+    // new series the hours gone by are kept: a ride under way over a cell now wanted only for next
+    // week's would otherwise change model half-way.
+    meteofranceRepository.replace(
+        cell.id(),
+        meteofrance.isEmpty() || hours.isEmpty() ? fetchedAt : hours.getFirst().getTime(),
+        meteofrance);
     dailyRepository.upsert(cell.id(), days);
     cellRepository.markFetched(
         cell.id(),
         forecast.elevation(),
         forecast.timezone(),
         fetchedAt,
-        fetchedAt.plus(WeatherRefreshPolicy.ttl(cell.need(), fetchedAt)));
+        fetchedAt.plus(WeatherRefreshPolicy.ttl(cell.need(), fetchedAt)),
+        !hours.isEmpty());
   }
 
   private void fail(List<Long> ids, String message, boolean rateLimited) {

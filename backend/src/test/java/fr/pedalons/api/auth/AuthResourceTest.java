@@ -1072,6 +1072,90 @@ class AuthResourceTest extends AbstractResourceTest {
         authTokenRepository.count("email = ?1 and usedAt is null", "taken@example.com"), is(0L));
   }
 
+  /** A sign-up link whose address has an account by now (docs/LEDGER_*.md API-327). */
+  @Test
+  void verifyEmail_whenTheAddressGotAnAccountMeanwhile_shouldReturn409() {
+    createVerificationToken("meanwhile@example.com", "Meanwhile", "meanwhile-token");
+    dataService.createVerifiedUser("meanwhile@example.com", "Already There");
+
+    given()
+        .contentType(ContentType.JSON)
+        .body("{\"token\": \"meanwhile-token\", \"password\": \"ownerpass123\"}")
+        .when()
+        .post("/api/auth/verify-email")
+        .then()
+        .statusCode(409)
+        .body("code", equalTo("EMAIL_ALREADY_EXISTS"));
+  }
+
+  /** docs/LEDGER_*.md SEC-65. */
+  @Test
+  void confirmEmailChange_spendsThePendingResetLinkAndSignInCode() {
+    createVerifiedUserWithPassword("pending@example.com", "Pending", "oldpassword");
+    User user = dataService.findUserByEmail("pending@example.com");
+    createPasswordResetToken("pending@example.com", "pending-reset-token");
+    createOtpToken(user, "135790");
+    createEmailChangeToken(user, "pending-new@example.com", "pending-change-token");
+
+    confirmEmailChange("pending-change-token").statusCode(204);
+
+    assertThat(
+        authTokenRepository.count("email = ?1 and usedAt is null", "pending@example.com"), is(0L));
+    resetPassword("pending-reset-token").statusCode(400).body("code", equalTo("TOKEN_INVALID"));
+    verifyOtp("pending@example.com", "135790")
+        .statusCode(400)
+        .body("code", equalTo("TOKEN_INVALID"));
+  }
+
+  @Test
+  void resetLinkAndSignInCode_workWhileTheAddressIsUnchanged() {
+    createVerifiedUserWithPassword("unchanged@example.com", "Unchanged", "oldpassword");
+    User user = dataService.findUserByEmail("unchanged@example.com");
+    createPasswordResetToken("unchanged@example.com", "unchanged-reset-token");
+    createOtpToken(user, "246801");
+
+    verifyOtp("unchanged@example.com", "246801").statusCode(200);
+    resetPassword("unchanged-reset-token").statusCode(200);
+  }
+
+  /** The second line of defence, for a token the change did not spend (SEC-65). */
+  @Test
+  void resetLinkAndSignInCode_ofAnAddressTheAccountNoLongerHas_areRefused() {
+    createVerifiedUserWithPassword("former@example.com", "Former", "oldpassword");
+    User user = dataService.findUserByEmail("former@example.com");
+    createPasswordResetToken("former@example.com", "former-reset-token");
+    createOtpToken(user, "975310");
+    changeAddressDirectly(user, "former-new@example.com");
+
+    resetPassword("former-reset-token").statusCode(400).body("code", equalTo("TOKEN_INVALID"));
+    verifyOtp("former@example.com", "975310")
+        .statusCode(400)
+        .body("code", equalTo("TOKEN_INVALID"));
+  }
+
+  @Transactional
+  void changeAddressDirectly(User user, String newEmail) {
+    userRepository.findById(user.getId()).setEmail(newEmail);
+  }
+
+  private io.restassured.response.ValidatableResponse resetPassword(String token) {
+    return given()
+        .contentType(ContentType.JSON)
+        .body("{\"token\": \"" + token + "\", \"newPassword\": \"newpassword123\"}")
+        .when()
+        .post("/api/auth/reset-password")
+        .then();
+  }
+
+  private io.restassured.response.ValidatableResponse verifyOtp(String email, String code) {
+    return given()
+        .contentType(ContentType.JSON)
+        .body("{\"email\": \"" + email + "\", \"code\": \"" + code + "\"}")
+        .when()
+        .post("/api/auth/otp/verify")
+        .then();
+  }
+
   private void requestEmailChange(User user, String newEmail) {
     given()
         .contentType(ContentType.JSON)

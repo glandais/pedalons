@@ -5,7 +5,6 @@ import { notifications } from '@mantine/notifications'
 import { CardActionsMenu } from './common'
 import { paths } from '@/config/paths'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
-import { getListPublicationsQueryKey } from '@/api/endpoints/publications/publications'
 import {
   changeRideStatus,
   deleteRide,
@@ -30,7 +29,7 @@ import { RideRemovalMessage } from '@/components/ride/RideRemovalMessage'
 import { RouteDeleteMessage } from '@/components/route/RouteDeleteMessage'
 import { peopleToWarn } from '@/utils/rideRemoval'
 import { deleteRoute } from '@/api/endpoints/routes/routes'
-import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
+import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import type { AdDto, PublicationDto, RideDto, RouteDto, TripDto } from '@/api/dto'
 
 /*
@@ -59,8 +58,8 @@ export function PublicationCardActions({ publication }: PublicationCardActionsPr
   }
 
   const refresh = (detailKey: readonly unknown[]) => {
-    queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey(teamSlug) })
-    queryClient.invalidateQueries({ queryKey: getGetTeamDashboardQueryKey(teamSlug) })
+    // Every screen that lists it, the home page and the calendars included (WEB-393).
+    invalidateTeamPublications(queryClient, teamSlug)
     queryClient.invalidateQueries({ queryKey: detailKey })
     // A ride's forecast is its own key, not a prefix match of the ride's: a draft's cached
     // OUT_OF_RANGE would otherwise outlive its publication by the weather's staleTime.

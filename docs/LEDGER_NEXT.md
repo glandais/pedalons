@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **145 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **139 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -19,14 +19,12 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
-- **P1** [`API-344`](ledger/API/API-344.md) Météo d'une sortie : deux modèles de prévision mélangés, 9 °C au départ dans le résumé et 6 °C dans le tableau (S)
 - **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
 
 ## MOB — Application mobile
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
-- [ ] **P2** [`MOB-306`](ledger/MOB/MOB-306.md) Éditeur de sortie de l'app : dimanche 08:00 quel que soit le modèle, et aucun signal pour un groupe qui part avant (S)
 - [ ] **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe (S)
 - [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS) · *recette*
 - [ ] **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander (M) · *recette*
@@ -80,10 +78,9 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
-- [ ] **P2** [`WEB-393`](ledger/WEB/WEB-393.md) Le menu « ⋯ » d'une carte ne met à jour ni l'accueil ni les calendriers après « Publier » ou « Supprimer » (XS)
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
+- [ ] **P3** [`WEB-419`](ledger/WEB/WEB-419.md) Feuille de sortie : la dernière sortie d'un modèle renommé n'est plus retrouvée (XS)
 - [ ] **P3** [`WEB-416`](ledger/WEB/WEB-416.md) Texte écrit hors de l'éditeur : la première modification réunit deux lignes qui se suivent (S)
-- [ ] **P3** [`WEB-394`](ledger/WEB/WEB-394.md) « Supprimer définitivement » une publication relit la fiche effacée et reçoit un 404 (XS)
 - [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S)
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
@@ -131,7 +128,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 - [ ] **P3** [`API-335`](ledger/API/API-335.md) Une montée prend le nom d'un point d'eau ou d'un danger posé près de son sommet (XS) · *decision*
 - [ ] **P3** [`API-334`](ledger/API/API-334.md) Un tracé prolongé sans liste de points par une ancienne app déplace ses points de parcours (S)
 - [ ] **P3** [`API-331`](ledger/API/API-331.md) Contrat : le 400 SESSION_EXPIRED de POST /api/auth/refresh n'est pas déclaré (XS)
-- [ ] **P3** [`API-327`](ledger/API/API-327.md) Un lien d'inscription dont l'adresse a été prise entre-temps répond 500 (XS)
 - [ ] **P3** [`API-326`](ledger/API/API-326.md) Un alias de domaine supprimé ne peut plus être recréé : erreur 500 (S)
 - [ ] **P3** [`API-325`](ledger/API/API-325.md) Une invitation dans une équipe supprimée reste proposée et s'accepte (S)
 - [ ] **P3** [`API-316`](ledger/API/API-316.md) Retirer la surcharge jackson3.version quand le BOM Quarkus la dépasse (XS) · *externe*
@@ -173,10 +169,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
 
 - [ ] **P2** [`API-339`](ledger/API/API-339.md) Modèle de sortie : garder le parcours et la personne capitaine de chaque groupe (L)
-
-### Évaluation du site par un regard de cycliste (23 décembre 2026)
-
-- [ ] **P1** [`API-344`](ledger/API/API-344.md) Météo d'une sortie : deux modèles de prévision mélangés, 9 °C au départ dans le résumé et 6 °C dans le tableau (S)
 
 ### Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger
 
@@ -260,7 +252,6 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 
-- [ ] **P3** [`NOTIF-30`](ledger/NOTIF/NOTIF-30.md) Le récapitulatif quotidien annonce encore une invitation déjà acceptée ou révoquée (XS)
 - [ ] **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe · *recette*
 
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
@@ -309,7 +300,6 @@ Contexte du domaine : [`ledger/BRAND/README.md`](ledger/BRAND/README.md).
 
 Contexte du domaine : [`ledger/SEC/README.md`](ledger/SEC/README.md).
 
-- [ ] **P2** [`SEC-65`](ledger/SEC/SEC-65.md) Changement d'adresse e-mail : invalider tous les jetons du compte encore en attente (XS)
 - [ ] **P2** [`SEC-63`](ledger/SEC/SEC-63.md) Ne plus lire l'ancien cookie refresh_token, trente jours après la mise en production de SEC-61 (XS)
 - [ ] **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 - [ ] **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur… · *externe*

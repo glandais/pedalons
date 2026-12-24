@@ -3,17 +3,22 @@ package fr.pedalons.service.weather;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.WeatherStatus;
+import fr.pedalons.repository.weather.WeatherNeedRepository;
 import fr.pedalons.service.weather.RideWeatherCalculator.CellSeries;
 import fr.pedalons.service.weather.RideWeatherCalculator.LegInput;
 import fr.pedalons.service.weather.TripWeatherPlans.StagePlan;
+import fr.pedalons.service.weather.WeatherSource.CellForecast;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * A trip's weather, stage by stage, read from the cache only — the trip counterpart of {@link
@@ -24,14 +29,17 @@ import java.util.Set;
  * docs/LEDGER_*.md API-170 and API-183) is {@code OUT_OF_RANGE}, one beyond the
  * seven-day horizon {@code NOT_YET_AVAILABLE}, one without a route {@code NO_LOCATION}. Its query
  * count does not depend on the number of stages: the track ids (one), the cells (one), their hours
- * over the window of the stages within range (one) — plus, on a cold route-sample cache only, the
- * tracks of each route not cached yet.
+ * over the window of the stages within range (one), the stages whose card reads Météo-France (one)
+ * — plus, on a cold route-sample cache only, the tracks of each route not cached yet.
+ *
+ * <p>One model per stage (docs/LEDGER_*.md API-344, {@link WeatherSource}).
  */
 @ApplicationScoped
 public class TripWeatherService {
 
   @Inject TripWeatherPlans plans;
   @Inject WeatherSeriesLoader seriesLoader;
+  @Inject WeatherNeedRepository needRepository;
 
   public TripWeather forTrip(Trip trip) {
     return forTrip(trip, Instant.now());
@@ -49,6 +57,8 @@ public class TripWeatherService {
     Set<CellKey> keys = new LinkedHashSet<>();
     Instant from = null;
     Instant to = null;
+    // Per stage in range, its owner id and cells.
+    Map<Long, Set<CellKey>> owners = new HashMap<>();
     for (StagePlan plan : stagePlans) {
       LegInput leg = plan.leg();
       if (isGone(plan, now)
@@ -56,29 +66,46 @@ public class TripWeatherService {
           || RideWeatherCalculator.isBeyondHorizon(leg.start(), now)) {
         continue;
       }
+      Set<CellKey> stageKeys = new HashSet<>();
       for (RouteSamples.Sample sample : leg.samples().samples()) {
-        keys.add(sample.cell());
+        stageKeys.add(sample.cell());
       }
+      keys.addAll(stageKeys);
+      owners.put(owner(trip, plan), stageKeys);
       from = from == null || leg.start().isBefore(from) ? leg.start() : from;
       to = to == null || leg.arrival().isAfter(to) ? leg.arrival() : to;
     }
-    Map<CellKey, CellSeries> cache = from == null ? Map.of() : seriesLoader.load(keys, from, to);
+    Map<CellKey, CellForecast> cache = from == null ? Map.of() : seriesLoader.load(keys, from, to);
+    Set<Long> covered = needRepository.findCovered(owners.keySet(), now);
 
     List<TripWeather.StageLeg> stages = new ArrayList<>(stagePlans.size());
     List<WeatherLeg> upcoming = new ArrayList<>(stagePlans.size());
     for (StagePlan plan : stagePlans) {
       LegInput leg = plan.leg();
+      Long owner = owner(trip, plan);
+      Set<CellKey> stageKeys = owners.get(owner);
+      boolean meteofrance =
+          stageKeys != null
+              && covered.contains(owner)
+              && WeatherSource.meteofrance(stageKeys, cache, leg.start(), leg.arrival(), now);
+      Function<CellKey, CellSeries> series =
+          key -> cache.getOrDefault(key, CellForecast.EMPTY).series(meteofrance);
       WeatherLeg weather;
       if (isGone(plan, now)) {
         weather = gone(leg);
       } else {
-        weather =
-            RideWeatherCalculator.leg(leg, key -> cache.getOrDefault(key, CellSeries.EMPTY), now);
+        weather = RideWeatherCalculator.leg(leg, series, now);
         upcoming.add(weather);
       }
-      stages.add(new TripWeather.StageLeg(plan.stageId(), weather, departure(plan, cache, now)));
+      stages.add(new TripWeather.StageLeg(plan.stageId(), weather, departure(plan, series, now)));
     }
     return RideWeatherCalculator.trip(stages, upcoming);
+  }
+
+  /** The id the stage's weather need is stored under. */
+  private static Long owner(Trip trip, StagePlan plan) {
+    Long stageId = plan.stageId();
+    return stageId == null ? trip.getId() : stageId;
   }
 
   /**
@@ -86,7 +113,8 @@ public class TripWeatherService {
    * already reads, so no other cell is fetched for it (a ride reads its meeting point instead, with
    * no elevation band). Gives the stage the same departure temperature and daylight as a ride group.
    */
-  static DepartureWeather departure(StagePlan plan, Map<CellKey, CellSeries> cache, Instant now) {
+  static DepartureWeather departure(
+      StagePlan plan, Function<CellKey, CellSeries> series, Instant now) {
     LegInput leg = plan.leg();
     if (isGone(plan, now)) {
       return DepartureWeather.of(WeatherStatus.OUT_OF_RANGE);
@@ -98,8 +126,7 @@ public class TripWeatherService {
       return DepartureWeather.of(WeatherStatus.NOT_YET_AVAILABLE);
     }
     CellKey first = leg.samples().samples().getFirst().cell();
-    return RideWeatherCalculator.departure(
-        cache.getOrDefault(first, CellSeries.EMPTY), leg.start(), now);
+    return RideWeatherCalculator.departure(series.apply(first), leg.start(), now);
   }
 
   /**

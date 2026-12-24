@@ -11,6 +11,7 @@ import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import fr.pedalons.service.weather.RideWeatherCalculator.CellSeries;
+import fr.pedalons.service.weather.WeatherSource.CellForecast;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -49,7 +50,9 @@ public class PointWeatherService {
     }
     guard.admit(pedalonsContext.getDomainId(), pedalonsContext.getUser().getId());
     CellKey key = CellKey.of(lat, lon);
-    CellSeries series = seriesLoader.load(Set.of(key), at, at).getOrDefault(key, CellSeries.EMPTY);
+    CellForecast cell =
+        seriesLoader.load(Set.of(key), at, at).getOrDefault(key, CellForecast.EMPTY);
+    CellSeries series = cell.series(WeatherSource.covers(cell, at, at, now));
     DepartureWeather departure = RideWeatherCalculator.departure(series, at, now);
     if (needsDemand(departure.status())) {
       planner.requestPoint(key, at);

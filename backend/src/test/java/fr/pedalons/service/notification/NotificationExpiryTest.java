@@ -201,6 +201,40 @@ class NotificationExpiryTest extends AbstractResourceTest {
     assertTrue(mailbox.getMailsSentTo(EMAIL3).isEmpty());
   }
 
+  /** docs/LEDGER_*.md NOTIF-30: the digest reads the expiry of the row, like the other sender. */
+  @Test
+  void aDigestItemWhoseNotificationExpiredSince_isSkipped() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .contentType("application/json")
+        .body(
+            new NotificationPreferencesRequest(
+                List.of(
+                    new NotificationPreferenceUpdate(
+                        NotificationType.RIDE_PUBLISHED, NotificationChannel.EMAIL, true)),
+                null,
+                true))
+        .when()
+        .put("/api/notifications/preferences")
+        .then()
+        .statusCode(200);
+    createRide();
+    drain();
+    // As an answered or revoked invitation: only the row says so, the ride itself is still ahead.
+    notifications.expire(
+        notifications.deliveriesFor(user3).getFirst().getNotification(),
+        Instant.now().minus(1, ChronoUnit.HOURS));
+    notifications.makeDeliveriesDue();
+
+    assertEquals(0, digestService.sendDue());
+
+    assertEquals(
+        NotificationDeliveryStatus.SKIPPED,
+        notifications.deliveriesFor(user3).getFirst().getStatus());
+    assertTrue(mailbox.getMailsSentTo(EMAIL3).isEmpty());
+  }
+
   // ------------------------------------------------------------------ retention
 
   @Test

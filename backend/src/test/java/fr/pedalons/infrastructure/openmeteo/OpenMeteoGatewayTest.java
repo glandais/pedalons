@@ -92,6 +92,76 @@ class OpenMeteoGatewayTest {
         () -> gateway.parse("{\"error\":true,\"reason\":\"Latitude must be in range\"}", 1));
   }
 
+  /** Two models: every hourly and daily field is suffixed. Météo-France has no rain probability. */
+  private static final String TWO =
+      """
+      {"latitude":47.2,"longitude":-1.55,"elevation":12.0,"utc_offset_seconds":3600,
+       "timezone":"Europe/Paris",
+       "hourly":{"time":[1792908000,1792911600],
+                 "temperature_2m_meteofrance_seamless":[9.3,9.0],
+                 "apparent_temperature_meteofrance_seamless":[8.0,7.8],
+                 "precipitation_probability_meteofrance_seamless":[null,null],
+                 "precipitation_meteofrance_seamless":[0.0,null],
+                 "weather_code_meteofrance_seamless":[3,3],
+                 "wind_speed_10m_meteofrance_seamless":[14.2,15.0],
+                 "wind_direction_10m_meteofrance_seamless":[264,260],
+                 "wind_gusts_10m_meteofrance_seamless":[30.1,31.0],
+                 "temperature_2m_ecmwf_ifs":[5.9,4.6],
+                 "apparent_temperature_ecmwf_ifs":[4.0,3.0],
+                 "precipitation_probability_ecmwf_ifs":[10,20],
+                 "precipitation_ecmwf_ifs":[0.0,0.1],
+                 "weather_code_ecmwf_ifs":[2,61],
+                 "wind_speed_10m_ecmwf_ifs":[12.0,13.0],
+                 "wind_direction_10m_ecmwf_ifs":[331,335],
+                 "wind_gusts_10m_ecmwf_ifs":[25.0,26.0]},
+       "daily":{"time":[1792879200],
+                "sunrise_meteofrance_seamless":[1792908737],
+                "sunset_meteofrance_seamless":[1792946657],
+                "sunrise_ecmwf_ifs":[1792908720],
+                "sunset_ecmwf_ifs":[1792946640]}}
+      """;
+
+  @Test
+  void parse_twoModels_shouldKeepEcmwfAsTheMainSeries() {
+    OpenMeteoForecast nantes = gateway.parse(TWO, 1).getFirst();
+
+    assertEquals(2, nantes.hours().size());
+    assertEquals(5.9, nantes.hours().getFirst().temperature());
+    assertEquals(10, nantes.hours().getFirst().precipitationProbability());
+    // The hour with a mandatory value missing is dropped from Météo-France alone.
+    assertEquals(1, nantes.meteofranceHours().size());
+    assertEquals(9.3, nantes.meteofranceHours().getFirst().temperature());
+    assertEquals(Instant.ofEpochSecond(1792908720), nantes.days().getFirst().sunrise());
+  }
+
+  @Test
+  void parse_oneModel_shouldReadTheBareFields_andNoMeteofrance() {
+    OpenMeteoForecast paris = gateway.parse(ONE, 1).getFirst();
+
+    assertEquals(2, paris.hours().size());
+    assertTrue(paris.meteofranceHours().isEmpty());
+  }
+
+  @Test
+  void weight_shouldBeTheVariablesTimesTheModelsOverTen() {
+    assertEquals(1, OpenMeteoGateway.weight(false));
+    assertEquals(2, OpenMeteoGateway.weight(true));
+    assertEquals(2, OpenMeteoGateway.weight(11, 1));
+  }
+
+  @Test
+  void forecast_mixedModels_shouldBeRefusedBeforeAnyCall() {
+    gateway.enabled = true;
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            gateway.forecast(
+                List.of(
+                    new OpenMeteoGateway.Location(45.75, 4.85, null, true),
+                    new OpenMeteoGateway.Location(45.8, 4.9, null, false))));
+  }
+
   @Test
   void redact_shouldNeverLetTheKeyThrough() {
     String message =

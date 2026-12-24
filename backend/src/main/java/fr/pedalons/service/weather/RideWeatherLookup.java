@@ -70,7 +70,8 @@ public class RideWeatherLookup {
               CellKey.SQL_LAT_IDX,
               CellKey.SQL_LON_IDX,
               RideWeatherCalculator.DEFAULT_SPEED_KMH,
-              SLACK)) {
+              SLACK,
+              now)) {
         byRide.computeIfAbsent(hour.rideId(), k -> new ArrayList<>()).add(hour);
       }
       for (Map.Entry<Long, List<RideWindowHour>> entry : byRide.entrySet()) {

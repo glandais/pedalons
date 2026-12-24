@@ -4,7 +4,9 @@ import fr.pedalons.domain.weather.WeatherCell;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.repository.weather.WeatherHourRow;
 import fr.pedalons.repository.weather.WeatherHourlyRepository;
+import fr.pedalons.repository.weather.WeatherHourlyRepository.CellHour;
 import fr.pedalons.service.weather.RideWeatherCalculator.CellSeries;
+import fr.pedalons.service.weather.WeatherSource.CellForecast;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Duration;
@@ -31,7 +33,7 @@ public class WeatherSeriesLoader {
   @Inject WeatherHourlyRepository hourlyRepository;
 
   /** The series of each of {@code keys} that was ever created; a key never seen is absent. */
-  public Map<CellKey, CellSeries> load(Set<CellKey> keys, Instant from, Instant to) {
+  public Map<CellKey, CellForecast> load(Set<CellKey> keys, Instant from, Instant to) {
     if (keys.isEmpty()) {
       return Map.of();
     }
@@ -53,17 +55,26 @@ public class WeatherSeriesLoader {
     if (cellsById.isEmpty()) {
       return Map.of();
     }
-    Map<Long, List<WeatherHourRow>> rows = new HashMap<>();
-    for (WeatherHourRow row :
+    Map<Long, List<WeatherHourRow>> ecmwf = new HashMap<>();
+    Map<Long, List<WeatherHourRow>> meteofrance = new HashMap<>();
+    for (CellHour hour :
         hourlyRepository.findHours(cellsById.keySet(), from.minus(SLACK), to.plus(SLACK))) {
-      rows.computeIfAbsent(row.ownerId(), k -> new ArrayList<>()).add(row);
+      ecmwf.computeIfAbsent(hour.ecmwf().ownerId(), k -> new ArrayList<>()).add(hour.ecmwf());
+      WeatherHourRow other = hour.meteofrance();
+      if (other != null) {
+        meteofrance.computeIfAbsent(other.ownerId(), k -> new ArrayList<>()).add(other);
+      }
     }
-    Map<CellKey, CellSeries> cache = new HashMap<>();
+    Map<CellKey, CellForecast> cache = new HashMap<>();
     for (Map.Entry<Long, WeatherCell> entry : cellsById.entrySet()) {
+      WeatherCell cell = entry.getValue();
+      Instant fetchedAt = cell.getFetchedAt();
       cache.put(
           keyById.get(entry.getKey()),
-          CellSeries.of(
-              entry.getValue().getFetchedAt(), rows.getOrDefault(entry.getKey(), List.of())));
+          new CellForecast(
+              fetchedAt != null && fetchedAt.equals(cell.getModelsFetchedAt()),
+              CellSeries.of(fetchedAt, ecmwf.getOrDefault(entry.getKey(), List.of())),
+              CellSeries.of(fetchedAt, meteofrance.getOrDefault(entry.getKey(), List.of()))));
     }
     return cache;
   }

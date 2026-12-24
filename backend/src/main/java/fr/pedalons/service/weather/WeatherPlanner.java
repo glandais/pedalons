@@ -4,13 +4,17 @@ import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.weather.WeatherCell;
+import fr.pedalons.domain.weather.WeatherNeed;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
 import fr.pedalons.repository.gpx.PreviewWeatherRow;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.repository.trip.TripStageRepository;
 import fr.pedalons.repository.weather.WeatherCellRepository;
+import fr.pedalons.repository.weather.WeatherNeedRepository;
+import fr.pedalons.service.change.ChangeNature;
 import fr.pedalons.service.change.ChangeType;
+import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.weather.RideWeatherCalculator.LegInput;
 import fr.pedalons.service.weather.RideWeatherPlans.RidePlan;
 import fr.pedalons.service.weather.TripWeatherPlans.StagePlan;
@@ -20,11 +24,14 @@ import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BinaryOperator;
 import org.jboss.logging.Logger;
@@ -43,6 +50,10 @@ import org.jspecify.annotations.Nullable;
  * refresh interval follows from it ({@link WeatherRefreshPolicy}). Deterministic in the rides and
  * the clock, so a tick replayed — or run by both backends of a rolling deploy — writes the same
  * rows.
+ *
+ * <p>It also stores what each ride, stage and trip without stage needs — its cells and its window —
+ * for the list to choose the same model as the page (docs/LEDGER_*.md API-344): each row in its own
+ * transaction, apart from the cells, and nothing for the previews.
  *
  * <p>Across all domains: the cache is global (see {@code fr.pedalons.domain.weather}).
  */
@@ -64,6 +75,11 @@ public class WeatherPlanner {
   @Inject WeatherFetchWorker fetchWorker;
   @Inject WeatherFetchWake fetchWake;
   @Inject WeatherObjectIndex objectIndex;
+  @Inject WeatherNeedRepository needRepository;
+  @Inject ContentChanges contentChanges;
+
+  /** What one ride, stage or trip without stage reads, and the object to announce it under. */
+  private record Need(ObjectRef ref, Set<CellKey> keys, Instant from, Instant to) {}
 
   @Scheduled(every = "5m", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
   void tick() {
@@ -91,8 +107,9 @@ public class WeatherPlanner {
    */
   public int plan(Instant now) {
     Map<CellKey, Set<ObjectRef>> index = WeatherObjectIndex.newBuilder();
+    Map<Long, Need> needs = new LinkedHashMap<>();
     Map<CellKey, Instant> demand =
-        new HashMap<>(QuarkusTransaction.requiringNew().call(() -> demand(now, index)));
+        new HashMap<>(QuarkusTransaction.requiringNew().call(() -> demand(now, index, needs)));
     Set<CellKey> teamCells = cellsAhead(demand, now);
     // One upsert for both: written one after the other, the previews' passage replaced the rides'
     // on a cell they share, and a ride leaving tomorrow was refreshed at the pace of a preview
@@ -101,6 +118,7 @@ public class WeatherPlanner {
     previewsDemand(now, index).forEach((cell, need) -> demand.merge(cell, need, nearest(now)));
     objectIndex.replaceWith(index);
     demand.forEach((cell, need) -> upsert(cell, need, !teamCells.contains(cell), now));
+    writeNeeds(needs, now);
     return demand.size();
   }
 
@@ -249,10 +267,12 @@ public class WeatherPlanner {
    * reads ({@code RideRepository#findForWeather}).
    */
   public int planRide(long rideId, Instant now) {
+    Map<Long, Need> needs = new LinkedHashMap<>();
     Map<CellKey, Instant> demand =
-        QuarkusTransaction.requiringNew().call(() -> rideDemand(rideId, now));
+        QuarkusTransaction.requiringNew().call(() -> rideDemand(rideId, now, needs));
     objectIndex.add(new ObjectRef(ChangeType.RIDE, rideId), demand.keySet());
     upsertAlone(demand, false, now);
+    writeNeeds(needs, now);
     return demand.size();
   }
 
@@ -261,10 +281,12 @@ public class WeatherPlanner {
    * API-240). Public for the tests, without the guard of {@link #requestTrip}.
    */
   public int planTrip(long tripId, Instant now) {
+    Map<Long, Need> needs = new LinkedHashMap<>();
     Map<CellKey, Instant> demand =
-        QuarkusTransaction.requiringNew().call(() -> tripDemand(tripId, now));
+        QuarkusTransaction.requiringNew().call(() -> tripDemand(tripId, now, needs));
     objectIndex.add(new ObjectRef(ChangeType.TRIP, tripId), demand.keySet());
     upsertAlone(demand, false, now);
+    writeNeeds(needs, now);
     return demand.size();
   }
 
@@ -297,20 +319,25 @@ public class WeatherPlanner {
     }
   }
 
-  private Map<CellKey, Instant> rideDemand(long rideId, Instant now) {
+  private Map<CellKey, Instant> rideDemand(long rideId, Instant now, Map<Long, Need> needs) {
     Instant until = now.plus(RideWeatherCalculator.HORIZON);
     return rideRepository
         .findForWeather(rideId, now, until)
-        .map(ride -> demand(List.of(plans.plan(ride)), List.of(), now))
+        .map(ride -> {
+          RidePlan plan = plans.plan(ride);
+          addRideNeeds(needs, List.of(plan));
+          return demand(List.of(plan), List.of(), now);
+        })
         .orElse(Map.of());
   }
 
-  private Map<CellKey, Instant> tripDemand(long tripId, Instant now) {
+  private Map<CellKey, Instant> tripDemand(long tripId, Instant now, Map<Long, Need> needs) {
     Instant until = now.plus(RideWeatherCalculator.HORIZON);
     TripLegs legs =
         tripLegs(
             tripStageRepository.findForWeather(tripId, now, until),
             tripRepository.findStagelessForWeather(tripId, now, until));
+    addTripNeeds(needs, legs);
     return demand(List.of(), legs.plans(), now);
   }
 
@@ -397,7 +424,131 @@ public class WeatherPlanner {
         .orElse(Map.of());
   }
 
-  private Map<CellKey, Instant> demand(Instant now, Map<CellKey, Set<ObjectRef>> index) {
+  private static void addRideNeeds(Map<Long, Need> needs, List<RidePlan> ridePlans) {
+    for (RidePlan plan : ridePlans) {
+      if (plan.departure() == null) {
+        continue;
+      }
+      Set<CellKey> keys = new HashSet<>();
+      keys.add(plan.departure().cell());
+      for (LegInput leg : plan.legs()) {
+        legCells(keys, leg);
+      }
+      needs.put(
+          plan.rideId(),
+          new Need(
+              new ObjectRef(ChangeType.RIDE, plan.rideId()),
+              keys,
+              plan.earliest(),
+              plan.lastArrival()));
+    }
+  }
+
+  private static void addTripNeeds(Map<Long, Need> needs, TripLegs legs) {
+    for (int i = 0; i < legs.plans().size(); i++) {
+      StagePlan stage = legs.plans().get(i);
+      Set<CellKey> keys = new HashSet<>();
+      legCells(keys, stage.leg());
+      if (keys.isEmpty()) {
+        continue;
+      }
+      long tripId = legs.tripIds().get(i);
+      Long stageId = stage.stageId();
+      needs.put(
+          stageId == null ? tripId : stageId,
+          new Need(
+              new ObjectRef(ChangeType.TRIP, tripId),
+              keys,
+              stage.leg().start(),
+              stage.leg().arrival()));
+    }
+  }
+
+  /** A need with its cells resolved, ascending. */
+  private record ResolvedNeed(List<Long> cellIds, Instant from, Instant to) {}
+
+  /**
+   * Stores the needs that changed, once their cells exist: one query for the cells, one for the
+   * stored needs, then one transaction per changed row — never one holding several locks. Then
+   * announces those Météo-France covers already: nothing will be fetched for them, and their
+   * clients would stay on ECMWF. Never fails: the next pass writes the same thing.
+   */
+  private void writeNeeds(Map<Long, Need> needs, Instant now) {
+    if (needs.isEmpty()) {
+      return;
+    }
+    try {
+      Map<Long, ResolvedNeed> changed =
+          QuarkusTransaction.requiringNew().call(() -> changedNeeds(needs));
+      Set<Long> written = new HashSet<>();
+      changed.forEach((owner, need) -> {
+        int rows =
+            QuarkusTransaction.requiringNew()
+                .call(() ->
+                    needRepository.upsertIfChanged(
+                        owner, need.cellIds(), need.from(), need.to(), now));
+        if (rows > 0) {
+          written.add(owner);
+        }
+      });
+      if (written.isEmpty()) {
+        return;
+      }
+      Set<Long> covered =
+          QuarkusTransaction.requiringNew().call(() -> needRepository.findCovered(written, now));
+      Set<ObjectRef> objects = new HashSet<>();
+      for (Long owner : covered) {
+        objects.add(Objects.requireNonNull(needs.get(owner)).ref());
+      }
+      for (ObjectRef ref : objects) {
+        QuarkusTransaction.requiringNew()
+            .run(() -> contentChanges.emit(ref.type(), ref.id(), ChangeNature.WEATHER));
+      }
+    } catch (RuntimeException e) {
+      LOG.warnf(e, "Weather: storing the needs failed");
+    }
+  }
+
+  /** The needs that differ from the stored ones; one with a cell not created yet is left out. */
+  private Map<Long, ResolvedNeed> changedNeeds(Map<Long, Need> needs) {
+    Set<Integer> lats = new HashSet<>();
+    Set<Integer> lons = new HashSet<>();
+    for (Need need : needs.values()) {
+      for (CellKey key : need.keys()) {
+        lats.add(key.latIdx());
+        lons.add(key.lonIdx());
+      }
+    }
+    Map<CellKey, Long> cellIds = new HashMap<>();
+    for (WeatherCell cell : cellRepository.findByIndexes(lats, lons)) {
+      cellIds.put(new CellKey(cell.getLatIdx(), cell.getLonIdx(), cell.getEleBand()), cell.getId());
+    }
+    Map<Long, WeatherNeed> stored = new HashMap<>();
+    for (WeatherNeed need : needRepository.list("ownerId in ?1", needs.keySet())) {
+      stored.put(need.getOwnerId(), need);
+    }
+    Map<Long, ResolvedNeed> changed = new LinkedHashMap<>();
+    needs.forEach((owner, need) -> {
+      if (!cellIds.keySet().containsAll(need.keys())) {
+        return;
+      }
+      List<Long> ids = need.keys().stream().map(cellIds::get).sorted().toList();
+      // To the microsecond, as the column stores them.
+      Instant from = need.from().truncatedTo(ChronoUnit.MICROS);
+      Instant to = need.to().truncatedTo(ChronoUnit.MICROS);
+      WeatherNeed old = stored.get(owner);
+      if (old == null
+          || !old.getCellIds().equals(ids)
+          || !old.getFromTime().equals(from)
+          || !old.getToTime().equals(to)) {
+        changed.put(owner, new ResolvedNeed(ids, from, to));
+      }
+    });
+    return changed;
+  }
+
+  private Map<CellKey, Instant> demand(
+      Instant now, Map<CellKey, Set<ObjectRef>> index, Map<Long, Need> needs) {
     Instant until = now.plus(RideWeatherCalculator.HORIZON);
     List<Ride> rides = rideRepository.findForWeather(now, until);
     TripLegs legs =
@@ -408,6 +559,8 @@ public class WeatherPlanner {
     // Beside the demand, which stays merged per cell: the same cells, by object
     indexRides(index, ChangeType.RIDE, ridePlans);
     indexTrips(index, legs);
+    addRideNeeds(needs, ridePlans);
+    addTripNeeds(needs, legs);
     return demand(ridePlans, legs.plans(), now);
   }
 

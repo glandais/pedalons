@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1161 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1168 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-306`](ledger/MOB/MOB-306.md) Éditeur de sortie de l'app : dimanche 08:00 quel que soit le modèle, et aucun signal pour un groupe qui part avant — 2026-12-24
 - [x] [`MOB-305`](ledger/MOB/MOB-305.md) Le revêtement distingue l'asphalte selon le trafic, dans l'app — en partie, le reste est ouvert
 - [x] [`MOB-304`](ledger/MOB/MOB-304.md) Éditeur riche : les actions d'un tableau en icônes — en partie, le reste est ouvert
 - [x] [`MOB-302`](ledger/MOB/MOB-302.md) App : dans un fil de plus d'une page, le commentaire envoyé n'apparaît pas — 2026-12-22
@@ -314,6 +315,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-397`](ledger/WEB/WEB-397.md) Éditeur GPX : si le réseau tombe au chargement, il s'ouvre sans l'état du planificateur et sans le dire — 2026-12-22
 - [x] [`WEB-396`](ledger/WEB/WEB-396.md) Hors ligne, « Afficher plus » sous un fil de commentaires ne montre rien jusqu'au retour du réseau — 2026-12-22
 - [x] [`WEB-395`](ledger/WEB/WEB-395.md) Hors ligne en cours de visite, des listes affichent leur état vide au lieu de dire la panne — 2026-12-22
+- [x] [`WEB-394`](ledger/WEB/WEB-394.md) « Supprimer définitivement » une publication relit la fiche effacée et reçoit un 404 — 2026-12-24
+- [x] [`WEB-393`](ledger/WEB/WEB-393.md) Le menu « ⋯ » d'une carte ne met à jour ni l'accueil ni les calendriers après « Publier » ou « Supprimer » — 2026-12-24
 - [x] [`WEB-392`](ledger/WEB/WEB-392.md) Une panne au chargement de la page fait paraître la personne déconnectée jusqu'au rechargement — 2026-12-23
 - [x] [`WEB-391`](ledger/WEB/WEB-391.md) Mes fichiers GPX : une panne de chargement s'affiche « Vous n'avez aucun fichier disponible » — 2026-12-22
 - [x] [`WEB-390`](ledger/WEB/WEB-390.md) Un fil de commentaires qui n'a pas pu se charger s'affiche « Aucun commentaire » — 2026-12-22
@@ -684,6 +687,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-344`](ledger/API/API-344.md) Météo d'une sortie : deux modèles de prévision mélangés, 9 °C au départ dans le résumé et 6 °C dans le tableau — 2026-12-24
 - [x] [`API-338`](ledger/API/API-338.md) Catégories de montées : une bosse de 10 m est en 4e catégorie, 263 m à 7,5 % aussi — 2026-12-24
 - [x] [`API-337`](ledger/API/API-337.md) Trafic à attendre sur l'asphalte : stocker la classe de route, la servir, rattraper les parcours — 2026-12-23
 - [x] [`API-333`](ledger/API/API-333.md) Images d'équipe refusées pendant le renouvellement de la session : vignettes vides après le survol d'un lien — 2026-12-23
@@ -691,6 +695,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-330`](ledger/API/API-330.md) Le mail « export prêt » refusé par le relais est renvoyé toutes les 30 s sans fin, et l'archive n'expire pas — 2026-12-22
 - [x] [`API-329`](ledger/API/API-329.md) Deux inscriptions simultanées au même voyage : la seconde répond 500 au lieu de 409 — 2026-12-22
 - [x] [`API-328`](ledger/API/API-328.md) Créer un domaine ne normalise ni ne vérifie son nom d'hôte — 2026-12-22
+- [x] [`API-327`](ledger/API/API-327.md) Un lien d'inscription dont l'adresse a été prise entre-temps répond 500 — 2026-12-24
 - [x] [`API-324`](ledger/API/API-324.md) Karoo : « Parcours » ne montre que deux équipes quand on est membre de trois ou plus — 2026-12-22
 - [x] [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert — en partie, le reste est ouvert
 - [x] [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé — en partie, le reste est ouvert
@@ -1039,6 +1044,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 - [x] [`NOTIF-32`](ledger/NOTIF/NOTIF-32.md) Supprimer, dépublier ou rétablir une sortie qui a des personnes inscrites ne prévient personne — 2026-12-24
 - [x] [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne — 2026-12-24
+- [x] [`NOTIF-30`](ledger/NOTIF/NOTIF-30.md) Le récapitulatif quotidien annonce encore une invitation déjà acceptée ou révoquée — 2026-12-24
 - [x] [`NOTIF-29`](ledger/NOTIF/NOTIF-29.md) Un signalement fusionné dans un signalement déjà classé prévient la modération — 2026-12-22
 - [x] [`NOTIF-28`](ledger/NOTIF/NOTIF-28.md) Une personne inscrite entre deux modifications fusionnées est prévenue si la sortie qu'elle a rejointe a changé — 2026-12-22
 - [x] [`NOTIF-27`](ledger/NOTIF/NOTIF-27.md) Une personne inscrite qui modifie la sortie est prévenue de la modification suivante d'une autre — 2026-12-22
@@ -1114,6 +1120,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## SEC — Sécurité applicative
 
+- [x] [`SEC-65`](ledger/SEC/SEC-65.md) Changement d'adresse e-mail : invalider tous les jetons du compte encore en attente — 2026-12-24
 - [x] [`SEC-64`](ledger/SEC/SEC-64.md) Une adresse e-mail ne révèle plus si elle a un compte : L3 — 2026-12-21
 - [x] [`SEC-62`](ledger/SEC/SEC-62.md) Le flux appareil donne les droits entiers d'un compteur à tout client qui s'y présente — 2026-12-14
 - [x] [`SEC-61`](ledger/SEC/SEC-61.md) Le cookie refresh_token peut être posé par un sous-domaine voisin : connexion forcée dans le compte d'un autre — 2026-12-19

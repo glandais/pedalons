@@ -1000,11 +1000,22 @@ central sign-in, whose `code`, `state` and `next` the snippet masks (see « Team
 ### Ride weather (Open-Meteo)
 
 Each backend keeps its own forecast cache from Open-Meteo, in its own database (`weather_cells`,
-`weather_hourly`, `weather_daily`, migration V61): a planner (every 5 min) lists the ~5 km cells the
+`weather_hourly`, `weather_daily`, migration V61; `weather_hourly_meteofrance` and `weather_needs`,
+V146): a planner (every 5 min) lists the ~5 km cells the
 published rides of the next 7 days need, a worker (every minute) refreshes the due ones, and a
 nightly job (03:40) purges the old hours and the cells nobody asked for in 2 days. The API **only
 reads that cache** — no request ever waits on Open-Meteo, and a provider outage shows the last
 forecast flagged as old, never an error. Design and decisions: ledger `API-74`.
+
+A ride, a trip stage or a preview is read from **one model** (ledger `API-344`): Météo-France when
+it covers every cell over the whole window, else ECMWF (`weather_hourly`) for all of it; the rain
+probability is always ECMWF's. `weather_needs` holds the cells and window of each ride and stage, so
+that the card and the page choose alike. Cells cached before V146 read as ECMWF until their next
+ordinary refresh.
+
+A location counts as **one call**, or **two** when Météo-France is asked too (a passage within
+5 days): a cell with a passage within 24 h costs 48 calls a day, so the default 5 000 hold about 104
+of them.
 
 All optional, in `.env` (commented in `.env.example`):
 
@@ -1012,7 +1023,7 @@ All optional, in `.env` (commented in `.env.example`):
 |---|---|---|
 | `OPEN_METEO_URL` | `https://api.open-meteo.com` | The free endpoint. A commercial plan is its own host (`https://customer-api.open-meteo.com`) |
 | `OPEN_METEO_API_KEY` | empty | Sent only when set. It travels as a query parameter, so nothing logs the request URL |
-| `OPEN_METEO_DAILY_CALL_BUDGET` | `5000` | Locations asked for per UTC day, by **this** backend (free plan: 10 000) |
+| `OPEN_METEO_DAILY_CALL_BUDGET` | `5000` | Calls per UTC day, by **this** backend (free plan: 10 000) |
 | `OPEN_METEO_HOURLY_CALL_BUDGET` | `4500` | The same per sliding hour (free plan: 5 000) |
 | `OPEN_METEO_PER_MINUTE_CALL_BUDGET` | `500` | The same per sliding minute (free plan: 600) |
 | `WEATHER_ENABLED` | `true` | `false` stops every call to the provider; what is cached is still shown until it ages out |

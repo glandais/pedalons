@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/utils/formatters.dart';
@@ -5,6 +7,7 @@ import 'package:pedalons/features/rides/domain/ride_form.dart';
 
 import '../../support/content_permissions.dart';
 import 'ride_fixtures.dart';
+import 'ride_template_fixtures.dart';
 
 /// Le formulaire de l'éditeur de sortie (ledger `MOB-80`) : ce qu'il envoie
 /// doit être ce que le site envoie (`rideToRequest`, `templateForNewRide`),
@@ -535,6 +538,80 @@ void main() {
         'GRAVEL',
         null,
       ]);
+    });
+  });
+
+  group('départ proposé depuis un modèle (ledger `MOB-306`)', () {
+    // Un mercredi.
+    final DateTime now = DateTime.utc(2026, 10, 14, 10);
+    RideTemplateDto template(List<String?> times) => fixtureTemplate(
+      groups: <RideTemplateGroupDto>[
+        for (int i = 0; i < times.length; i++)
+          fixtureTemplateGroup(id: 'tg$i', sortOrder: i, time: times[i]),
+      ],
+    );
+    PublicationDtoRide ride(String dateTime, {String templateId = 'tpl-1'}) {
+      final RideDto r = fixtureRide(dateTime: dateTime);
+      return PublicationDtoRide.fromJson(<String, dynamic>{
+        ...jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>,
+        'templateId': templateId,
+      });
+    }
+
+    String propose(
+      RideTemplateDto t, [
+      List<PublicationDtoRide> past = const <PublicationDtoRide>[],
+    ]) => defaultDepartureFor(t, past, teamZone: 'Europe/Paris', now: now);
+
+    test('le jour et l\'heure de la dernière sortie du modèle', () {
+      expect(
+        propose(template(<String?>['09:00']), <PublicationDtoRide>[
+          // Samedi 3 octobre 14:00 à Paris.
+          ride('2026-10-03T12:00:00Z'),
+          ride('2026-09-01T06:00:00Z'),
+          ride('2026-10-09T06:00:00Z', templateId: 'autre'),
+        ]),
+        '2026-10-17T14:00:00',
+      );
+    });
+
+    test('sinon dimanche à l\'heure du groupe qui part le premier', () {
+      expect(
+        propose(template(<String?>['09:30', null, '08:45'])),
+        '2026-10-18T08:45:00',
+      );
+    });
+
+    test('sans aucune heure, dimanche 08:00', () {
+      expect(propose(template(<String?>[null])), '2026-10-18T08:00:00');
+    });
+  });
+
+  group('groupe parti avant la sortie (ledger `MOB-306`)', () {
+    EarlyGroups? early(String rideTime, List<String?> times) =>
+        RideForm.initial(team(), firstGroupName: 'G')
+            .copyWith(
+              dateTime: '2026-10-18T$rideTime:00',
+              groups: <RideGroupForm>[
+                for (final String? t in times)
+                  RideGroupForm(name: 'G', time: t),
+              ],
+            )
+            .earlyGroups;
+
+    test('le plus tôt est proposé, les sans-heure suivent', () {
+      final EarlyGroups e = early('09:00', <String?>['08:30', null, '08:00'])!;
+      expect(e.early.map((g) => g.index), <int>[2, 0]);
+      expect(e.following, <int>[1]);
+      expect(e.proposedTime, '08:00');
+    });
+
+    test('à l\'heure ou après, rien', () {
+      expect(early('09:00', <String?>['09:00', '10:00', null]), isNull);
+    });
+
+    test('au-delà de 12 h, rien à avancer', () {
+      expect(early('22:00', <String?>['00:30'])!.proposedTime, isNull);
     });
   });
 }

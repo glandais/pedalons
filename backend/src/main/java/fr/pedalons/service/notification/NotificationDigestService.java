@@ -99,7 +99,9 @@ public class NotificationDigestService {
       NotificationMessage message = NotificationDeliveryService.toMessage(delivery);
       // A ride announced at night that leaves before the morning digest: past its rendezvous, the
       // item would only tell of a ride already gone (docs/LEDGER_*.md NOTIF-15).
-      if (message == null || message.isExpired(now)) {
+      // The column alone knows that an invitation was answered or revoked since the fan-out, as in
+      // NotificationDeliveryService (docs/LEDGER_*.md NOTIF-30).
+      if (message == null || message.isExpired(now) || delivery.getNotification().isExpired(now)) {
         skipped.add(delivery.getId());
       } else {
         messages.add(message);
