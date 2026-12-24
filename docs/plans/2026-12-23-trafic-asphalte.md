@@ -55,12 +55,12 @@ recouvrent : une route « faible » sur dix dépasse 1 800 véhicules par jour. 
 **Limite** : ce sont des routes britanniques. Les comptages français n'ont pas pu être lus (data.gouv.fr refuse la lecture
 automatique de ces fichiers) ; la correspondance reste à vérifier sur un département français.
 
-## Lot 1 : moteur (osm-route-details 1.21.0, API 1.20) — codé
+## Lot 1 : moteur (osm-route-details 1.21.0, API 1.20) — livré, en service le 2026-12-24
 
 - `segments[].road_class` : la classe OSM d'une route, absente ailleurs ; `enums.road_class` dans les capacités.
 - Les segments se coupent aussi sur elle, **après** tout le reste : revêtement, ouvrages, points de rupture et `summary` ne
   changent pas. Une portion de moins de 20 m prend la classe de sa voisine.
-- Déploiement sur la pile partagée, donc staging et production ensemble. **Point d'arrêt : accord avant.**
+- Déploiement sur la pile partagée, donc staging et production ensemble. Fait le 2026-12-24 avec l'accord de Gaby.
 
 ## Lot 2 : backend (contrat 22.8.0) — codé
 

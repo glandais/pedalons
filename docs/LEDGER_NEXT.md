@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **132 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **131 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -220,10 +220,6 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 - [ ] **P2** [`OPS-56`](ledger/OPS/OPS-56.md) Vérifier en prod le plateau du heap après `OPS-55` · *externe*
 - [ ] **P3** [`OPS-102`](ledger/OPS/OPS-102.md) Serveur MCP compilé en binaire natif par Bun (AOT), puis peut-être le SSR (S)
 - [ ] **P3** [`OPS-46`](ledger/OPS/OPS-46.md) (Optionnel) Alerte sur la taille du cache de tuiles du backend · *externe*
-
-### Parcours : générateur, itinéraire, retouche et traces
-
-- [ ] **P2** [`OPS-103`](ledger/OPS/OPS-103.md) Moteur : la classe de route de chaque segment (API 1.20), puis son déploiement (S)
 
 ### Référencement et mesure d'audience
 

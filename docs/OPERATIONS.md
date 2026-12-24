@@ -1459,7 +1459,7 @@ it with the surface; `RoadClassesBackfill` (every 5 min) adds it to the tracks s
 `fast` call per track** on its stored points, the class written into the ways of
 `gpx_tracks.surfaces`, everything else in the document left as it was. No IGN budget, no file
 rewritten, nothing pushed to the GPS services. It does nothing while the capabilities announce no
-`enums.road_class`: **deploy the backend first, then move the `osm-route-details` image**.
+`enums.road_class`, which the shared stack does since 2026-12-24 (1.21.0, ledger `OPS-103`).
 
 **Off by default**: `ROAD_CLASSES_BACKFILL_ENABLED=true` once the release runs alone,
 `ROAD_CLASSES_BACKFILL_PER_HOUR` (default 120 tracks an hour across the backends) to size it. A
