@@ -4,7 +4,7 @@ You need the Organizer or Administrator role in the team, a ride template, and t
 
 1. On the team's page, tap **Manage** (the gear on a phone), then **Programme**.
 2. Under **From which template?**, tap **Schedule dates** on the template you want. The same button is on each template's card, and the "What to start from" screen of **Create a ride** offers **Several dates? Prepare a programme**.
-3. Set **First date and time**, the **Rhythm** (**Every week** or **Every two weeks**) and the **Number of dates**, 26 at most.
+3. Set **First date and time**, the **Rhythm** (**Every week** or **Every two weeks**) and the **Number of dates**, 26 at most. The first date proposed follows the latest ride already in the programme; when none is left, it takes the weekday and time of the latest past ride made from this template; otherwise it is next Sunday, at the time of the group that leaves first (8 am when no group has a time).
 4. Uncheck the dates without a ride. For a single extra date, fill in **Add another date**, then tap **Add this date**.
 5. Tap the create button, which shows the number of drafts.
 

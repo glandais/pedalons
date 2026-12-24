@@ -49,7 +49,9 @@ RideDto fixtureRide({
   bool full = false,
   List<RideGroupDto>? groups,
 }) {
-  final List<RideGroupDto> gs = groups ?? <RideGroupDto>[fixtureGroup()];
+  // A group without a time of its own leaves with the ride, as on the server.
+  final List<RideGroupDto> gs =
+      groups ?? <RideGroupDto>[fixtureGroup(startAt: dateTime)];
   return RideDto(
     updatedAt: '2026-01-01T00:00:00Z',
     permissions: kNoPermissions,

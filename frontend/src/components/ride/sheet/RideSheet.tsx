@@ -20,6 +20,7 @@ import { rideGroupName } from '../form/rideRouteSources'
 import { useRideForm } from '../form/useRideForm'
 import { useRideFormDerived } from '../form/useRideFormDerived'
 import { useRideGroupList } from '../form/useRideGroupList'
+import { EarlyGroupNotice } from './EarlyGroupNotice'
 import { blockOrder, groupBlocks, inBlockOrder } from './groupBlocks'
 import { useGroupKeys } from './groupKeys'
 import { carryGroupIds, invalidFields, namedGroups } from './rideAutosave'
@@ -187,6 +188,7 @@ export function RideSheet({
                   form={form}
                   teamSlug={teamSlug}
                   derived={derived}
+                  dateExtra={<EarlyGroupNotice form={form} label={label} />}
                   endExtra={
                     <SheetFinishField form={form} recent={finishes.recent} routes={routes} />
                   }

@@ -19,7 +19,7 @@ Le nom est repris de la sortie, sans son numéro : « Sortie du dimanche #47 » 
 ## Créer une sortie depuis un modèle
 
 - Sur le site, dans **Créer une sortie**, choisissez le modèle sous **Sur quelle base**, puis le jour et **Continuer**. Chaque modèle annonce « Ce sera la sortie #n », ou « Sans numéro ».
-- Depuis la liste des modèles, touchez **Créer une sortie** sur sa carte. Le panneau **Créer depuis un modèle** de la page de l'équipe fait de même. La feuille s'ouvre alors tout de suite, sur le prochain dimanche à 8 h.
+- Depuis la liste des modèles, touchez **Créer une sortie** sur sa carte. Le panneau **Créer depuis un modèle** de la page de l'équipe fait de même. La feuille s'ouvre alors tout de suite, le même jour de la semaine et à la même heure que la dernière sortie faite avec ce modèle ; si le modèle n'a pas encore servi, le prochain dimanche à l'heure du groupe qui part le premier (8 h si aucun groupe n'a d'heure).
 - Dans l'application, touchez **Créer une sortie depuis ce modèle** sur le modèle, ou **Charger un modèle** dans l'éditeur d'une nouvelle sortie.
 
 La sortie s'ouvre remplie : le nom numéroté, les groupes sans parcours, le texte, les lieux, les tags et la visibilité du modèle. Il reste la date et les parcours ; voir [Créer une sortie](/aide/creer-une-sortie). Sur le site, la sortie reste un brouillon jusqu'à **Publier**, quel que soit le statut du modèle. Dans l'application, le statut du modèle est repris tel quel : vérifiez-le avant d'enregistrer.

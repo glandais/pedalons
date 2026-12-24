@@ -9,7 +9,7 @@ import { ZoneMentionText } from './Rendezvous'
 import classes from './DepartureBlock.module.css'
 
 interface DepartureBlockProps {
-  /** The departure: the ride's own `dateTime` on its detail (not the group's), a trip's start. */
+  /** The departure: a ride's first one (`firstDeparture`, docs/LEDGER_*.md WEB-404), a trip's start. */
   date: string
   /** The entity's zone: every time of the block reads in it (docs/LEDGER_*.md API-60). */
   zone: string | null | undefined

@@ -11,6 +11,7 @@ import {
   templateRideValues,
   dayChoices,
   defaultDayFor,
+  templateDepartureTime,
   nextSameWeekday,
   readCreateRideBase,
   readDateParam,
@@ -146,7 +147,7 @@ describe('days', () => {
   })
   it('a template takes the day of the recent ride made from it, else Sunday 08:00', () => {
     const team = { timezone: 'Europe/Paris' }
-    const template = { id: 't1' } as RideTemplateDto
+    const template = { id: 't1', groups: [] as RideTemplateDto['groups'] } as RideTemplateDto
     expect(defaultDayFor({ kind: 'template', template }, [RIDE], team, NOW)).toEqual({
       dateTime: '2026-12-05T09:30:00',
       zone: 'Europe/Paris',
@@ -307,5 +308,27 @@ describe('defaultDayFor with several rides of the template (WEB-270)', () => {
       NOW
     )
     expect(day.dateTime.slice(11, 16)).toBe('18:30')
+  })
+})
+
+describe('the template’s departure (WEB-408)', () => {
+  const groups = (...times: (string | undefined)[]) =>
+    ({
+      id: 'sans-sortie',
+      groups: times.map((time, sortOrder) => ({ name: `G${sortOrder}`, sortOrder, time })),
+    }) as unknown as Parameters<typeof templateDepartureTime>[0] & { id: string }
+  const team = { timezone: 'Europe/Paris' }
+  const now = new Date('2026-12-02T12:00:00Z')
+  const day = (template: ReturnType<typeof groups>) =>
+    defaultDayFor({ kind: 'template', template: template as never }, [], team, now).dateTime
+
+  it('is the earliest group time, minutes included, not the first by sort order', () => {
+    expect(templateDepartureTime(groups('09:00:00', undefined, '08:45:00'))).toBe('08:45')
+    expect(day(groups('09:00:00', '08:45:00'))).toBe('2026-12-06T08:45:00')
+  })
+
+  it('is 08:00 only when no group has a time', () => {
+    expect(templateDepartureTime(groups(undefined))).toBeUndefined()
+    expect(day(groups(undefined))).toBe('2026-12-06T08:00:00')
   })
 })

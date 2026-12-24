@@ -6,7 +6,7 @@ Index des **148 entrées ouvertes** et des 102 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (9) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
@@ -19,8 +19,6 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
-- **P1** [`WEB-409`](ledger/WEB/WEB-409.md) Ouvrir une sortie suffit à la marquer « Modifications non publiées » : l'éditeur de texte réécrit l'annonce au montage (S)
-- **P1** [`WEB-408`](ledger/WEB/WEB-408.md) Programme et sortie créés depuis un modèle : dimanche 08:00 proposé, l'heure du modèle est ignorée (S)
 - **P1** [`API-344`](ledger/API/API-344.md) Météo d'une sortie : deux modèles de prévision mélangés, 9 °C au départ dans le résumé et 6 °C dans le tableau (S)
 - **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
 - **P1** [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne (S)
@@ -29,6 +27,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
+- [ ] **P2** [`MOB-306`](ledger/MOB/MOB-306.md) Éditeur de sortie de l'app : dimanche 08:00 quel que soit le modèle, et aucun signal pour un groupe qui part avant (S)
 - [ ] **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe (S)
 - [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS) · *recette*
 - [ ] **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander (M) · *recette*
@@ -84,6 +83,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P2** [`WEB-393`](ledger/WEB/WEB-393.md) Le menu « ⋯ » d'une carte ne met à jour ni l'accueil ni les calendriers après « Publier » ou « Supprimer » (XS)
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
+- [ ] **P3** [`WEB-416`](ledger/WEB/WEB-416.md) Texte écrit hors de l'éditeur : la première modification réunit deux lignes qui se suivent (S)
 - [ ] **P3** [`WEB-394`](ledger/WEB/WEB-394.md) « Supprimer définitivement » une publication relit la fiche effacée et reçoit un 404 (XS)
 - [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S)
 
@@ -93,18 +93,14 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
-- [ ] **P2** [`WEB-412`](ledger/WEB/WEB-412.md) Supprimer une équipe : « irréversible » et « toutes les données supprimées » ne sont pas ce que fait le serveur (S)
 - [ ] **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : page longue, logo sous « Description », lieu en coordonnées, offre grisée sans explication (S)
 
 ### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
 
-- [ ] **P1** [`WEB-409`](ledger/WEB/WEB-409.md) Ouvrir une sortie suffit à la marquer « Modifications non publiées » : l'éditeur de texte réécrit l'annonce au montage (S)
-- [ ] **P1** [`WEB-408`](ledger/WEB/WEB-408.md) Programme et sortie créés depuis un modèle : dimanche 08:00 proposé, l'heure du modèle est ignorée (S)
 - [ ] **P2** [`WEB-410`](ledger/WEB/WEB-410.md) Programme de sorties : publier ou programmer la parution de toute la série d'un geste (M) · *decision*
 
 ### Évaluation du site par un regard de cycliste (23 décembre 2026)
 
-- [ ] **P2** [`WEB-404`](ledger/WEB/WEB-404.md) Un groupe qui part avant l'heure de la sortie : l'en-tête annonce une heure trop tardive, et « premier départ » est faux (S)
 - [ ] **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans (S) · *decision*
 
 ### Feuille de sortie : plan du 2026-12-01
@@ -129,6 +125,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
+- [ ] **P2** [`API-343`](ledger/API/API-343.md) Sortie dont un groupe part avant son heure : le serveur ne lit que l'heure de la sortie (M)
 - [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S)
 - [ ] **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé (XS) · *externe*
 - [ ] **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois (S) · *externe*
@@ -345,6 +342,7 @@ Contexte du domaine : [`ledger/AUD/README.md`](ledger/AUD/README.md).
 
 Contexte du domaine : [`ledger/LEGAL/README.md`](ledger/LEGAL/README.md).
 
+- [ ] **P2** [`LEGAL-35`](ledger/LEGAL/LEGAL-35.md) Politique de confidentialité : une équipe supprimée n'est plus visible de son administration (XS) · *decision*
 - [ ] **P3** [`LEGAL-30`](ledger/LEGAL/LEGAL-30.md) La politique ne nomme pas les tags parmi le contenu créé (XS)
 - [ ] **P3** [`LEGAL-26`](ledger/LEGAL/LEGAL-26.md) Revêtement des parcours : ODbL et mention de VersaTiles côté serveur (S)
 
@@ -452,6 +450,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
 - **P2** [`NOTIF-33`](ledger/NOTIF/NOTIF-33.md) Écrire aux personnes inscrites à une sortie, ou à un seul groupe
 - **P3** [`NOTIF-34`](ledger/NOTIF/NOTIF-34.md) Dire à l'administration d'une équipe combien de membres reçoivent les notifications push
+- **P2** [`LEGAL-35`](ledger/LEGAL/LEGAL-35.md) Politique de confidentialité : une équipe supprimée n'est plus visible de son administration
 - **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory)
 
 ## Tests e2e à écrire ou à faire passer

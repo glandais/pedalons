@@ -30,6 +30,8 @@ const state = vi.hoisted(() => ({
   copyTemplatesLoading: false,
   copyKeep: undefined as unknown,
   copyLosses: undefined as { routes: number; leaders: number } | undefined,
+  lastRides: [] as RideDto[],
+  lastRidesLoading: false,
   defaults: {} as { defaultStartPlace?: { id: string }; defaultEndPlace?: { id: string } },
 }))
 
@@ -51,6 +53,10 @@ vi.mock('@/pages/ride/rideFormData', () => ({
           }
         : undefined,
     },
+  }),
+  useTemplateLastRides: (_team: string, name?: string) => ({
+    rides: name === undefined ? [] : state.lastRides,
+    loading: name !== undefined && state.lastRidesLoading,
   }),
   useRideCopyKeep: () => ({
     keep: state.copyKeep,
@@ -299,6 +305,56 @@ describe('CreateRidePage — « Créer depuis un modèle »', () => {
     const data = state.mutate.mock.calls[0][0].data
     expect(data.startPlaceId).toBe('p1')
     expect(data.endPlaceId).toBe('p2')
+  })
+})
+
+describe('CreateRidePage — the day proposed for a template without ?date= (WEB-408)', () => {
+  const url = '/teams/velo-club/rides/new?template=sortie-du-dimanche'
+  const date = () => screen.getByTestId('date').textContent!
+  beforeEach(() => {
+    state.template = {
+      ...TEMPLATE,
+      groups: [
+        { name: 'A', sortOrder: 0, time: '09:00:00' },
+        { name: 'B', sortOrder: 1, time: '08:30:00' },
+      ],
+    } as unknown as RideTemplateDto
+    state.templateLoading = false
+    state.lastRides = []
+    state.lastRidesLoading = false
+  })
+  afterEach(() => {
+    cleanup()
+    state.lastRides = []
+    state.lastRidesLoading = false
+  })
+
+  it('is a Sunday at the earliest group time', () => {
+    renderAt(url)
+    expect(date()).toMatch(/T08:30:00$/)
+    expect(new Date(`${date()}Z`).getUTCDay()).toBe(0)
+  })
+
+  it("takes the weekday and hour of the template's last ride", () => {
+    // Wednesday 18:15 in Paris
+    state.lastRides = [
+      { templateId: 't1', dateTime: '2026-02-11T17:15:00Z', timezone: 'Europe/Paris' } as RideDto,
+    ]
+    renderAt(url)
+    expect(date()).toMatch(/T18:15:00$/)
+    expect(new Date(`${date()}Z`).getUTCDay()).toBe(3)
+  })
+
+  it('waits for the past rides before the editor is seeded', () => {
+    state.lastRidesLoading = true
+    renderAt(url)
+    expect(screen.queryByTestId('editor')).toBeNull()
+  })
+
+  it('keeps ?date= without reading them', () => {
+    state.lastRidesLoading = true
+    renderAt(`${url}&date=2026-12-12T09:30`)
+    expect(date()).toBe('2026-12-12T09:30:00')
   })
 })
 

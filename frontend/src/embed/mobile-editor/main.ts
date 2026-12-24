@@ -180,7 +180,11 @@ const getMarkdown = (): string =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (editor.storage as any).markdown.getMarkdown()
 
-editor.on('update', () => {
+editor.on('update', ({ transaction }) => {
+  // Only what the person did (docs/LEDGER_*.md WEB-409): a transaction that changes nothing itself,
+  // completed by an extension (a paragraph after a closing list when the caret moves), would post
+  // the text back rewritten.
+  if (!transaction.docChanged) return
   // Every edit, not debounced: the app's form reads its controller when « Enregistrer » is tapped,
   // and a pending debounce would lose the last keystrokes.
   lastEmitted = getMarkdown()
@@ -259,7 +263,7 @@ const api = {
     waiting.delete(key)
   },
   setEditable(editable: boolean) {
-    editor.setEditable(editable)
+    editor.setEditable(editable, false)
   },
   /** Inserts what the app's image action returned: one `::asset{}` directive. */
   insertDirective(directive: string) {

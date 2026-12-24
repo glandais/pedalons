@@ -925,6 +925,8 @@ test.describe('regressions', () => {
     await expect(
       dialog.getByText(`Voulez-vous vraiment supprimer ${team.name} ?`, { exact: false })
     ).toBeVisible()
+    // A deleted team stays in the database: the text must not call it lost (WEB-412).
+    await expect(dialog).toContainText('Les données sont conservées')
   })
 
   test('the role picker of a member row has an accessible name', async ({ context, page }) => {

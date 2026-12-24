@@ -25,6 +25,7 @@ import {
   useRideBaseData,
   useRideCopyKeep,
   useRideCopySource,
+  useTemplateLastRides,
 } from '@/pages/ride/rideFormData'
 import {
   getGetRideQueryKey,
@@ -56,6 +57,7 @@ import {
   blankRideValues,
   changeBaseSearch,
   createRideSearch,
+  defaultDayFor,
   ensureGroup,
   nextSameWeekday,
   readCreateRideBase,
@@ -281,10 +283,16 @@ function CreateRideEditor({
   // The routes and captains of the ride to redo that still exist (WEB-271)
   const copyKeep = useRideCopyKeep(teamSlug, base.kind === 'ride' ? copy.ride.data : undefined)
 
+  const template: RideTemplateDto | undefined =
+    base.kind === 'stateTemplate' ? base.template : urlTemplate.data
+  // Without a date, a template's ride falls on the day and hour of its last one (WEB-408)
+  const lastRides = useTemplateLastRides(teamSlug, date ? undefined : template?.name)
+
   // An empty form the base then fills would race the first keystrokes: wait for it. A template or
   // a ride that cannot be read (deleted, renamed) leaves the plain form.
   if (
     (!!urlTemplateSlug && urlTemplate.isLoading) ||
+    lastRides.loading ||
     (base.kind === 'ride' &&
       (copy.ride.isLoading ||
         (!!copy.ride.data?.templateId && copy.templates.isLoading) ||
@@ -297,8 +305,6 @@ function CreateRideEditor({
   // same string, so the form hydrates without remounting (docs/LEDGER_*.md API-60).
   const sunday = nextWeekdayWallTime(7, 8, team.timezone)
 
-  const template: RideTemplateDto | undefined =
-    base.kind === 'stateTemplate' ? base.template : urlTemplate.data
   const ride = base.kind === 'ride' ? copy.ride.data : undefined
 
   let initialValues: RideRequest
@@ -308,7 +314,10 @@ function CreateRideEditor({
   const groupName = t('rides.create.form.groups.defaultName', { number: 1 })
   if (template && (base.kind === 'stateTemplate' || base.kind === 'template')) {
     initialValues = ensureGroup(
-      templateRideValues(templateForNewRide(template), date ?? sunday),
+      templateRideValues(
+        templateForNewRide(template),
+        date ?? defaultDayFor({ kind: 'template', template }, lastRides.rides, team).dateTime
+      ),
       groupName
     )
     // The sheet creates a draft at the first name: the template's own « published » must not

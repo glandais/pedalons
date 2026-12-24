@@ -1218,6 +1218,13 @@ void main() {
         find.textContaining('Voulez-vous vraiment supprimer N-Peloton ?'),
         findsOneWidget,
       );
+      // Une équipe supprimée reste en base : le texte ne la dit pas perdue.
+      expect(
+        find.textContaining(
+          'disparaîtront pour tout le monde. Les données sont conservées',
+        ),
+        findsOneWidget,
+      );
       expect(teams.deleted, isEmpty);
 
       await confirm(tester);

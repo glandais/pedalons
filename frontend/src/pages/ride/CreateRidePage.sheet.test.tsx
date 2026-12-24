@@ -31,6 +31,7 @@ vi.mock('@/pages/ride/rideFormData', () => ({
     templates: { isLoading: false, data: undefined },
     recent: { isLoading: false, data: undefined },
   }),
+  useTemplateLastRides: () => ({ rides: [], loading: false }),
   useRideCopyKeep: () => ({ keep: undefined, loading: false, losses: undefined }),
   useRideCopySource: () => ({
     ride: { data: undefined, isLoading: false },

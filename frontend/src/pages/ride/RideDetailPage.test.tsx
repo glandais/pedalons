@@ -638,6 +638,24 @@ describe('RideDetailPage — the departure block', () => {
     expect(screen.queryByTestId('departure-group')).toBeNull()
   })
 
+  it('announces the first group’s departure when it leaves before the ride’s time (WEB-404)', () => {
+    const early = () => [
+      group(),
+      group({ id: 'g2', name: 'Cool', startAt: '2026-10-08T05:40:00Z' }),
+    ]
+    state.ride = ride({ groups: early() })
+    renderPage()
+    expect(within(block()).getByText('Départ 05:40')).toBeTruthy()
+    expect(screen.queryByTestId('departure-group')).toBeNull()
+    cleanup()
+    state.ride = ride({ groups: early(), registered: true, registeredGroupId: 'g1' })
+    renderPage()
+    expect(within(block()).getByText('Départ 06:40')).toBeTruthy()
+    expect(within(block()).getByTestId('departure-group').textContent).toContain(
+      'premier départ 05:40'
+    )
+  })
+
   it('carries the start place, written once on the page', () => {
     state.ride = ride({
       groups: two(),

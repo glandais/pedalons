@@ -4,7 +4,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, un modèle de so
 
 1. Sur la page de l'équipe, touchez **Gérer** (la roue dentée sur téléphone), puis **Programme**.
 2. Sous **Depuis quel modèle ?**, touchez **Programmer des dates** sur le modèle voulu. Le même bouton se trouve sur la carte de chaque modèle, et l'écran « Sur quelle base » de **Créer une sortie** propose **Plusieurs dates ? Préparer un programme**.
-3. Réglez **Première date et heure**, le **Rythme** (**Chaque semaine** ou **Toutes les deux semaines**) et le **Nombre de dates**, 26 au plus.
+3. Réglez **Première date et heure**, le **Rythme** (**Chaque semaine** ou **Toutes les deux semaines**) et le **Nombre de dates**, 26 au plus. La première date proposée suit la dernière sortie déjà au programme ; s'il n'y en a plus, elle reprend le jour de la semaine et l'heure de la dernière sortie passée faite avec ce modèle ; sinon c'est le prochain dimanche, à l'heure du groupe qui part le premier (8 h si aucun groupe n'a d'heure).
 4. Décochez les dates sans sortie. Pour une date isolée, remplissez **Ajouter une autre date**, puis touchez **Ajouter cette date**.
 5. Touchez le bouton de création, qui rappelle le nombre de brouillons.
 

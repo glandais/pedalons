@@ -19,7 +19,7 @@ The name is taken from the ride, without its number: “Sunday ride #47” gives
 ## Create a ride from a template
 
 - On the website, in **Create a ride**, pick the template under **What to start from**, then the day and **Continue**. Each template says “This will be ride #n”, or “Not numbered”.
-- From the list of templates, tap **Create a ride** on its card. The **Create from a template** panel on the team's page does the same. The sheet then opens straight away, on next Sunday at 8 am.
+- From the list of templates, tap **Create a ride** on its card. The **Create from a template** panel on the team's page does the same. The sheet then opens straight away, on the same weekday and at the same time as the latest ride made from this template; if the template has not been used yet, on next Sunday at the time of the group that leaves first (8 am when no group has a time).
 - In the app, tap **Create a ride from this template** on the template, or **Load a template** in the editor of a new ride.
 
 The ride opens filled in: the numbered name, the groups with no route, the template's text, places, tags and visibility. The date and the routes are left to you; see [Create a ride](/help/create-a-ride). On the website, the ride stays a draft until **Publish**, whatever the template's status. In the app, the template's status is carried over as it is: check it before saving.

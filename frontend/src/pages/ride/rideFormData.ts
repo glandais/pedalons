@@ -15,9 +15,11 @@ import {
   type RideTemplateListResponse,
   type RideDto,
   type RideRequest,
+  type RideTemplateDto,
   type Status,
 } from '@/api/dto'
 import {
+  getGetTemplateQueryKey,
   getListTemplatesQueryKey,
   prefetchGetTemplateQuery,
   prefetchListTemplatesQuery,
@@ -37,6 +39,7 @@ import {
   BLANK_BASE,
   defaultTemplate,
   readCreateRideBase,
+  readDateParam,
   rideCopyLosses,
   slugOfBase,
   type RideCopyKeep,
@@ -141,6 +144,41 @@ export function templateLastRideParams(templateName: string): ListPublicationsPa
     page: 0,
     size: 20,
   }
+}
+
+/**
+ * The past rides a new ride from `templateName` takes its weekday and hour from (docs/LEDGER_*.md
+ * WEB-408); read only when the address names no date.
+ */
+export function useTemplateLastRides(teamSlug: string, templateName: string | undefined) {
+  const query = useListPublications(teamSlug, templateLastRideParams(templateName ?? ''), {
+    // A template renamed while its sheet is open must not send the sheet back to loading
+    query: { ...LIST_QUERY, enabled: templateName !== undefined },
+    request: LIST_REQUEST,
+  })
+  const rides = (query.data?.publications ?? []).filter(
+    (p): p is RideDto => p.type === PublicationType.RIDE
+  )
+  return { rides, loading: query.isLoading }
+}
+
+/** Server side of a `?template=` address: the template, then, without a date, its past rides. */
+async function prefetchTemplateBase(
+  queryClient: QueryClient,
+  teamSlug: string,
+  slug: string,
+  dated: boolean
+) {
+  await prefetchGetTemplateQuery(queryClient, teamSlug, slug)
+  if (dated) return
+  const template = queryClient.getQueryData<RideTemplateDto>(getGetTemplateQueryKey(teamSlug, slug))
+  if (!template) return
+  await prefetchListPublicationsQuery(
+    queryClient,
+    teamSlug,
+    templateLastRideParams(template.name),
+    { request: LIST_REQUEST }
+  )
 }
 
 /** The base picked and the page of the recent rides, in the address (`?base=`, `?p=`). */
@@ -300,7 +338,8 @@ export async function prefetchCreateRideForm(queryClient: QueryClient, teamSlug:
     prefetchRideFormPlaces(queryClient, teamSlug),
     prefetchTeamTags(queryClient, teamSlug, 'RIDE'),
     base === null && prefetchBaseScreen(queryClient, teamSlug, url),
-    base?.kind === 'template' && prefetchGetTemplateQuery(queryClient, teamSlug, base.slug),
+    base?.kind === 'template' &&
+      prefetchTemplateBase(queryClient, teamSlug, base.slug, !!readDateParam(url.searchParams)),
     base?.kind === 'ride' && prefetchRideCopySource(queryClient, teamSlug, base.slug),
   ])
 }

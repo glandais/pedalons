@@ -1,8 +1,14 @@
+import { getGetTemplateQueryKey } from '@/api/endpoints/ride-templates/ride-templates'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createElement, type ReactNode } from 'react'
 import { renderHook } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { PublicationListResponse, RideDto, RideTemplateListResponse } from '@/api/dto'
+import type {
+  PublicationListResponse,
+  RideDto,
+  RideTemplateDto,
+  RideTemplateListResponse,
+} from '@/api/dto'
 import {
   BASE_TEMPLATES_PARAMS,
   prefetchCreateRideForm,
@@ -205,6 +211,23 @@ describe('prefetchCreateRideForm', () => {
     expect(calls.names).toContainEqual(['template', 'velo', 'social'])
     expect(names()).not.toContain('templates')
     expect(names()).not.toContain('publications')
+  })
+
+  it('reads the template’s past rides for its day, unless ?date= names one (WEB-408)', async () => {
+    const seeded = () => {
+      const qc = new QueryClient()
+      qc.setQueryData(getGetTemplateQueryKey('velo', 'social'), {
+        name: 'Social',
+      } as RideTemplateDto)
+      return qc
+    }
+    const past = ['publications', 'velo', templateLastRideParams('Social')]
+    const url = 'https://x.test/rides/new?template=social'
+    await prefetchCreateRideForm(seeded(), 'velo', new URL(url))
+    expect(calls.names).toContainEqual(past)
+    calls.names = []
+    await prefetchCreateRideForm(seeded(), 'velo', new URL(`${url}&date=2026-12-12T09:30`))
+    expect(calls.names).not.toContainEqual(past)
   })
 
   it('reads the ride of ?from=, and the templates only when it has one', async () => {

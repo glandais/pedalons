@@ -17,14 +17,14 @@ import '../../domain/group_title.dart';
 ///
 /// * **Sortie** ([group] nul) — une sortie sans groupe, ou une sortie à
 ///   plusieurs groupes quand la personne n'est inscrite nulle part : l'heure
-///   **de la sortie**, son premier départ.
+///   du **premier départ** (`rideFirstDeparture`, ledger `WEB-404`).
 /// * **Groupe** — la page d'un groupe, le détail d'une sortie solo
 ///   (SYNTHESE §6.1 : une seule heure sur l'écran, celle du groupe) et celui
 ///   d'une sortie à plusieurs groupes quand la personne est inscrite (ledger
 ///   `MOB-134`, lot 8, KIT §8) : l'heure **du groupe** et son arrivée estimée
 ///   ([arrival], `rideGroupArrivalLine`) quand il y en a une. Avec
-///   [firstDeparture], et seulement quand le groupe ne part pas avec la
-///   sortie, la ligne « **Groupe B** · premier départ 09:00 » suit.
+///   [firstDeparture], et seulement quand le groupe ne part pas au premier
+///   départ, la ligne « **Groupe B** · premier départ 09:00 » suit.
 ///
 /// La mention de fuseau porte sur l'heure affichée.
 class RideDepartureBlock extends StatelessWidget {
@@ -64,8 +64,7 @@ class RideDepartureBlock extends StatelessWidget {
   final String? footnote;
 
   /// Sous l'heure de [group], « Groupe B · premier départ 09:00 » quand il
-  /// part à une autre heure que la sortie (`RideDto.dateTime`, son premier
-  /// départ) — le détail d'une sortie à plusieurs groupes.
+  /// part après le premier départ de la sortie — le détail d'une sortie à plusieurs groupes.
   final bool firstDeparture;
 
   /// Un instant, pour les tests ; maintenant sinon.
@@ -75,7 +74,11 @@ class RideDepartureBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final String zone = ride.timezone;
     final RideGroupDto? group = this.group;
-    final String iso = group?.startAt ?? ride.dateTime;
+    final String rideStart = rideFirstDeparture(
+      ride.dateTime,
+      rideGroupStarts(ride.groups, ride.groupSummaries),
+    );
+    final String iso = group?.startAt ?? rideStart;
     final DateTime? instant = DateTime.tryParse(iso);
     if (instant == null) return const SizedBox.shrink();
     final DateTime wall = AppFormatters.toZoneTime(instant, zone);
@@ -103,12 +106,12 @@ class RideDepartureBlock extends StatelessWidget {
     String? groupLineDetail;
     if (group != null &&
         firstDeparture &&
-        groupLeavesAtOwnTime(group.startAt, ride.dateTime)) {
+        groupLeavesAtOwnTime(group.startAt, rideStart)) {
       final String title = groupLabel(group.name);
       final String line = 'rides.departureBlock.groupFirstDeparture'.tr(
         namedArgs: <String, String>{
           'group': title,
-          'time': formatGroupStart(ride.dateTime, zone),
+          'time': formatGroupStart(rideStart, zone),
         },
       );
       // Le nom du groupe en 600, la suite atténuée (maquette

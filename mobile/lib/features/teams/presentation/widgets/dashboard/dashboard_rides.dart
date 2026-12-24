@@ -100,7 +100,11 @@ class _MyUpcomingRowState extends ConsumerState<_MyUpcomingRow>
     // son groupe (docs/LEDGER_*.md MOB-112).
     final DateTime? at = AppFormatters.tryParseZoneTime(
       p is PublicationDtoRide
-          ? myStartAt(p.dateTime, p.registeredGroup)
+          ? myStartAt(
+              p.dateTime,
+              p.registeredGroup,
+              groupStarts: rideGroupStarts(p.groups, p.groupSummaries),
+            )
           : p.dateTime,
       p.timezone,
     );
@@ -276,7 +280,11 @@ class _MyUpcomingRowState extends ConsumerState<_MyUpcomingRow>
   /// est muette : l'étiquette dit le jour aux lecteurs d'écran.
   Widget? _departure(PublicationDto p) {
     final String start = p is PublicationDtoRide
-        ? myStartAt(p.dateTime, p.registeredGroup)
+        ? myStartAt(
+            p.dateTime,
+            p.registeredGroup,
+            groupStarts: rideGroupStarts(p.groups, p.groupSummaries),
+          )
         : p.dateTime;
     final String? trailing = switch (p) {
       PublicationDtoRide() => null,
@@ -484,6 +492,7 @@ class DashboardRideCard extends ConsumerWidget {
     final String start = myStartAt(
       ride.dateTime,
       registered ? ride.registeredGroup : null,
+      groupStarts: rideGroupStarts(ride.groups, ride.groupSummaries),
     );
     final DateTime? at = DateTime.tryParse(start);
     final List<RideGroupSummaryDto> groups =

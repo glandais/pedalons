@@ -15,6 +15,8 @@ vi.mock('react-i18next', async (importOriginal) => ({
 const state = vi.hoisted(() => ({
   templates: [] as unknown[],
   rides: [] as unknown[],
+  pastRides: [] as unknown[],
+  pastLoading: false,
   mutate: vi.fn(),
   listParams: [] as unknown[],
   team: {} as Record<string, unknown>,
@@ -53,12 +55,17 @@ vi.mock('@/api/endpoints/publications/publications', () => ({
     params: unknown,
     options: { query: { enabled: boolean } }
   ) => {
-    if (options.query.enabled) state.listParams.push(params)
+    const past = (params as { when?: string }).when === 'PAST'
+    // The template's last past ride is a second read (WEB-408): only the upcoming one is recorded.
+    if (options.query.enabled && !past) state.listParams.push(params)
+    const rows = past ? state.pastRides : state.rides
+    const loading = past && state.pastLoading
     return {
-      data: options.query.enabled
-        ? { publications: state.rides, total: state.rides.length, page: 0, size: 26 }
-        : undefined,
-      isLoading: false,
+      data:
+        options.query.enabled && !loading
+          ? { publications: rows, total: rows.length, page: 0, size: 26 }
+          : undefined,
+      isLoading: loading,
       isError: false,
       isPlaceholderData: false,
     }
@@ -193,6 +200,8 @@ describe('RideProgramPage (WEB-254)', () => {
   beforeEach(() => {
     state.templates = [TEMPLATE]
     state.rides = [RIDE]
+    state.pastRides = []
+    state.pastLoading = false
     state.mutate = vi.fn()
     state.listParams = []
     state.team = {}
@@ -233,6 +242,39 @@ describe('RideProgramPage (WEB-254)', () => {
       template: 'tpl1',
       view: 'COMPACT',
     })
+  })
+
+  const firstDate = () =>
+    (screen.getByLabelText('Première date et heure') as HTMLInputElement).value
+
+  it('with nothing upcoming, takes the day and hour of the last past ride (WEB-408)', () => {
+    state.rides = []
+    // Wednesday 18:30 in Paris
+    state.pastRides = [{ ...RIDE, dateTime: '2026-02-11T17:30:00Z' }]
+    setup(`${PAGE}?template=dimanche`)
+    expect(firstDate()).toMatch(/T18:30:00$/)
+    expect(new Date(`${firstDate()}Z`).getUTCDay()).toBe(3)
+  })
+
+  it('with no ride at all, takes the earliest group time of the template (WEB-408)', () => {
+    state.rides = []
+    state.templates = [
+      {
+        ...TEMPLATE,
+        groups: [
+          { id: 'g1', name: 'A', sortOrder: 0, time: '09:00:00' },
+          { id: 'g2', name: 'B', sortOrder: 1, time: '08:45:00' },
+        ],
+      },
+    ]
+    setup(`${PAGE}?template=dimanche`)
+    expect(firstDate()).toMatch(/T08:45:00$/)
+  })
+
+  it('does not set the first date before the past rides answered (WEB-408)', () => {
+    state.pastLoading = true
+    setup(`${PAGE}?template=dimanche`)
+    expect(screen.queryByTestId('ride-program-form')).toBeNull()
   })
 
   it('proposes eight weeks after the last ride, and creates the checked ones', () => {

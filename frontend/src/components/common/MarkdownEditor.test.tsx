@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import type { Editor } from '@tiptap/core'
@@ -119,7 +119,6 @@ describe('MarkdownEditor placeholder (WEB-313)', () => {
       </MantineProvider>
     )
     await waitFor(() => expect(placeholderOf(container)).toBe('Avant'))
-    // A fresh editor already hands back its (empty) markdown once; only what follows matters.
     await settle()
     const callsBefore = onChange.mock.calls.length
 
@@ -350,5 +349,113 @@ describe('MarkdownEditor in a table cell (WEB-315)', () => {
     editor.state.doc.forEach((node) => blocks.push(node.type.name))
     expect(blocks.slice(0, 3)).toEqual(['table', 'asset', 'table'])
     expect(markdownOf(editor)).toContain('a1')
+  })
+})
+
+// docs/LEDGER_*.md WEB-409: a text written elsewhere (MCP, API, biketeam import) is not rewritten
+// by the editor until the person changes something. Opening it used to mark a ride as modified.
+describe('MarkdownEditor without an edit (WEB-409)', () => {
+  // Not the editor's own shape: no blank line before the list, two lines of one paragraph.
+  const LOOSE = 'Au programme :\n- une bosse\n- un café\n\nAppli Android\nAppli Garmin'
+  // Ends with a list: Tiptap adds a paragraph after it at the first transaction.
+  const LIST_LAST = 'Au programme :\n- une bosse\n- un café'
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 200)))
+
+  // jsdom measures nothing: a toolbar button scrolls to the caret.
+  beforeAll(() => {
+    const none = () => [new DOMRect()] as unknown as DOMRectList
+    const box = () => new DOMRect()
+    Object.assign(Range.prototype, { getClientRects: none, getBoundingClientRect: box })
+    Object.assign(Text.prototype, { getClientRects: none, getBoundingClientRect: box })
+  })
+
+  const editorElement = (value: string, onChange: (v: string) => void, disabled: boolean) => (
+    <MantineProvider>
+      <MarkdownEditor value={value} onChange={onChange} disabled={disabled} />
+    </MantineProvider>
+  )
+
+  async function mount(value: string, disabled = false) {
+    const onChange = vi.fn()
+    const view = render(editorElement(value, onChange, disabled))
+    const editor = await editorOf(view.container)
+    await settle()
+    const toggle = async (next: boolean) => {
+      view.rerender(editorElement(value, onChange, next))
+      await settle()
+    }
+    return { editor, onChange, toggle, view }
+  }
+
+  it.each([false, true])('says nothing when mounted (disabled: %s)', async (disabled) => {
+    const { onChange, toggle } = await mount(LOOSE, disabled)
+    expect(onChange).not.toHaveBeenCalled()
+    await toggle(!disabled)
+    await toggle(disabled)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('says nothing when the caret moves or the toolbar changes no text', async () => {
+    const { editor, onChange } = await mount(LIST_LAST)
+    act(() => {
+      editor.commands.focus('start', { scrollIntoView: false })
+      editor.commands.setTextSelection(3)
+      editor.commands.toggleBold()
+    })
+    await settle()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  // The paragraph an extension adds when the caret moves enters the history: undoing it is no edit.
+  it('says nothing for an undo when nothing was written', async () => {
+    const { editor, onChange } = await mount(LIST_LAST)
+    act(() => void editor.commands.setTextSelection(3))
+    act(() => void editor.commands.undo())
+    await settle()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('says nothing for a text set from outside', async () => {
+    const { editor, onChange, view } = await mount('Avant')
+    view.rerender(editorElement(LIST_LAST, onChange, false))
+    await settle()
+    expect(markdownOf(editor)).toContain('un café')
+    act(() => void editor.commands.setTextSelection(3))
+    await settle()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('reports the first keystroke, then its undo', async () => {
+    const { editor, onChange } = await mount(LOOSE)
+    caretAfter(editor, 'bosse')
+    typeText(editor, '!')
+    await settle()
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange.mock.lastCall?.[0]).toContain('une bosse!')
+    act(() => void editor.commands.undo())
+    await settle()
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(onChange.mock.lastCall?.[0]).not.toContain('bosse!')
+  })
+
+  it('reports a toolbar action on an editor without focus', async () => {
+    const { onChange } = await mount('Au programme')
+    fireEvent.click(screen.getByLabelText(/Bullet list|Liste à puces|editor.toolbar.bulletList/))
+    await settle()
+    expect(onChange.mock.lastCall?.[0]).toBe('- Au programme')
+  })
+
+  it('reports a ticked task', async () => {
+    const { view, onChange } = await mount('- [ ] pompe')
+    fireEvent.click(view.container.querySelector('input[type="checkbox"]')!)
+    await settle()
+    expect(onChange.mock.lastCall?.[0]).toContain('[x] pompe')
+  })
+
+  it('reports an inserted image', async () => {
+    const { editor, onChange } = await mount(LIST_LAST)
+    act(() => void editor.commands.insertAsset({ id: 'a1', alt: 'x', size: 'medium' }))
+    await settle()
+    expect(onChange.mock.lastCall?.[0]).toContain('a1')
   })
 })

@@ -43,6 +43,7 @@ import { rideMapRoutes, rideMapWinds, routeItemId } from './rideMapRoutes'
 // Lazy load the map component (pulls in map-vendor ~1MB and chart-vendor ~150KB)
 import { DepartureBlock } from '../../components/common/DepartureBlock'
 import {
+  firstDeparture,
   groupLeavesAtOwnTime,
   registeredGroupOf,
   someGroupLeavesAtOwnTime,
@@ -292,11 +293,12 @@ export function RideDetailPage() {
       : paths.ride(team.slug, ride.slug)
   const groupNotFound = !!groupId && multiple && !shown
 
-  // The group shown — else the reader's — beside the ride's departure when it leaves at a time of
-  // its own (WEB-137).
+  // The ride's departure is its first group's (WEB-404). The group shown — else the reader's — is
+  // named beside it when it leaves later (WEB-137).
+  const rideStart = firstDeparture(ride)
   const departureGroup = shown ?? registeredGroupOf(ride)
   const ownTimeGroup =
-    departureGroup && groupLeavesAtOwnTime(departureGroup.startAt, ride.dateTime)
+    departureGroup && groupLeavesAtOwnTime(departureGroup.startAt, rideStart)
       ? departureGroup
       : null
 
@@ -410,7 +412,7 @@ export function RideDetailPage() {
             group's time when that group leaves at its own, the first departure under it (WEB-165). */}
           <Stack gap="sm">
             <DepartureBlock
-              date={ride.dateTime}
+              date={rideStart}
               zone={ride.timezone}
               place={ride.startPlace}
               group={ownTimeGroup}
@@ -574,11 +576,8 @@ export function RideDetailPage() {
                                   <RideGroupCard
                                     group={group}
                                     rideTimezone={ride.timezone}
-                                    rideDateTime={ride.dateTime}
-                                    showStartTime={someGroupLeavesAtOwnTime(
-                                      ride.groups,
-                                      ride.dateTime
-                                    )}
+                                    rideDateTime={rideStart}
+                                    showStartTime={someGroupLeavesAtOwnTime(ride.groups, rideStart)}
                                     teamSlug={teamSlug!}
                                     teamName={ride.team.name}
                                     rideSlug={ride.slug}

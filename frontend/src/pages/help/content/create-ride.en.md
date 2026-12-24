@@ -4,7 +4,7 @@ You need the Organizer or Administrator role in the team, and the team must have
 
 1. In the team's **Agenda**, tap **Create a ride**.
 2. Under **What to start from**, pick a team template, a recent ride to redo, or **Blank ride**. A template brings the groups, times, places and announcement text; a ride you redo is copied with its groups, routes, captains, places, text, tags and visibility, but without logo, images or attachments. Recent rides are past rides, five per page. From a ride's page, the arrow next to **Edit** also offers **Redo this ride**.
-3. Under **Which day**, take the proposed day, the week after or the one after that, or tap **Another date**. The proposed day falls on the same weekday and at the same time as the latest ride made from the template, or as the ride you redo; otherwise next Sunday at 8 am.
+3. Under **Which day**, take the proposed day, the week after or the one after that, or tap **Another date**. The proposed day falls on the same weekday and at the same time as the latest ride made from the template, or as the ride you redo; otherwise next Sunday, at the time of the template's group that leaves first (8 am when no group has a time, or for a blank ride).
 4. Tap **Continue**.
 
 ![Picking the base and the day](create-ride-base)
@@ -17,7 +17,7 @@ The sheet fits on one page: the name at the top, then **When and where**, **Grou
 
 1. Name the ride, from 3 to 200 characters. A draft is created when you leave the name field, after a change; from then on, the sheet saves it by itself about two seconds after your last change. The foot of the sheet says **Saved at…**, or what is missing. A ride opened from a template already has a name, but its draft comes about in the same way.
 2. In **When and where**, set the date and time, the **Start location** and the **End location**. Places come from the team's ([Manage places](/help/manage-places-tags-and-pages)).
-3. In **Groups and routes**, each group has a name, a departure time (empty: the ride's), a pace and a discipline. When the team has turned them on, it also has a capacity and a captain. Tap **Edit group** to set them, then **Done**. **Add group** creates another one; a ride always has at least one group. Groups riding the same route are shown together in one block.
+3. In **Groups and routes**, each group has a name, a departure time (empty: the ride's), a pace and a discipline. When the team has turned them on, it also has a capacity and a captain. Tap **Edit group** to set them, then **Done**. **Add group** creates another one; a ride always has at least one group. Groups riding the same route are shown together in one block. When a group leaves before the ride's time, the website says so under the date and offers to move the ride earlier; groups without a time of their own then leave earlier too. The ride's page shows the first group's departure, or your own group's when you have joined.
 4. In **Announcement**, write the description, pick the **Tags** and the **Visibility**. On a draft, **Schedule publication** publishes it by itself on the chosen date.
 
 ![The ride sheet, with its groups and their routes side by side](create-ride-sheet)

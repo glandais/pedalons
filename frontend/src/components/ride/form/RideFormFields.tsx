@@ -77,11 +77,14 @@ export function RideWhenWhereFields({
   form,
   teamSlug,
   derived,
+  dateExtra,
   endExtra,
 }: {
   form: RideForm
   teamSlug: string
   derived: RideFormDerived
+  /** Under the date: the ride sheet's flag of a group leaving before it (docs/LEDGER_*.md WEB-404). */
+  dateExtra?: ReactNode
   /** Under the finish place: the ride sheet's shortcuts and realignment (docs/LEDGER_*.md WEB-251). */
   endExtra?: ReactNode
 }) {
@@ -105,6 +108,7 @@ export function RideWhenWhereFields({
         zone={rideZone}
         error={form.errors.dateTime}
       />
+      {dateExtra}
 
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         <Stack gap="xs">

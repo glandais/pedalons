@@ -98,7 +98,11 @@ PublicationPhase ridePhase(
 }) => publicationPhase(
   start: ride.status == 'CANCELLED'
       ? ride.dateTime
-      : myStartAt(ride.dateTime, joined),
+      : myStartAt(
+          ride.dateTime,
+          joined,
+          groupStarts: rideGroupStarts(ride.groups, ride.groupSummaries),
+        ),
   end: ride.endDateTime,
   status: ride.status,
   now: now,

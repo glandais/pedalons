@@ -7,6 +7,7 @@ import { useBarePageTitle } from '@/hooks/useDocumentTitle'
 import { useCanonicalPath } from '@/hooks/useCanonicalPath'
 import { useRideDetailData } from './rideDetailData'
 import { groupWindLeg } from './rideGroupData'
+import { startFor } from '@/utils/groupStart'
 
 /**
  * A solo ride's map in full screen (`…/rides/{rideSlug}/map`, ledger WEB-118, plan
@@ -59,7 +60,7 @@ export function RideFullscreenMapPage() {
     <MapColorFullscreenView
       route={route}
       title={title}
-      departure={{ date: ride.dateTime, zone: ride.timezone }}
+      departure={{ date: startFor(ride), zone: ride.timezone }}
       backTo={paths.ride(team.slug, ride.slug)}
       windLeg={windLeg}
       windAttribution={windLeg ? weather.data?.attribution : undefined}

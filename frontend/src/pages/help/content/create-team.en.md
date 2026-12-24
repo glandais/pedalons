@@ -28,7 +28,7 @@ Then save.
 
 ## Delete the team
 
-At the bottom of **Settings**, in the **Danger zone**, tap **Delete team**, then confirm. This cannot be undone.
+At the bottom of **Settings**, in the **Danger zone**, tap **Delete team**, then confirm. The team and its content then disappear for everyone. The data is kept: [contact us](/support) to restore the team or erase it for good.
 
 ## If you cannot create or set up the team
 

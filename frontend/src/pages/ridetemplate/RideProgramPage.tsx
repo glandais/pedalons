@@ -39,7 +39,7 @@ import { focusAndReveal } from '@/lib/reveal'
 import { teamAccess } from '@/lib/teamAccess'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { programmeChooseId, programmeRouteLinkSelector } from './rideProgram'
-import { useRideProgramData } from './rideProgramData'
+import { ridesOf, useRideProgramData } from './rideProgramData'
 import { readState } from '@/lib/listQuery'
 
 /**
@@ -56,7 +56,7 @@ export function RideProgramPage() {
   const { data: team, isLoading: isLoadingTeam } = teamQuery
   const canManage = teamAccess(team, isPlatformAdmin).isOrganizer
 
-  const { filters, setFilters, templates, template, rides, rows, routes, totalPages } =
+  const { filters, setFilters, templates, template, rides, lastRides, rows, routes, totalPages } =
     useRideProgramData(teamSlug, !!team && canManage)
 
   const routesBySlug = useMemo(() => {
@@ -153,8 +153,21 @@ export function RideProgramPage() {
                 }
               >
                 <Stack>
-                  {/* Keyed on the template: another one starts its own dates afresh. */}
-                  <RideProgramForm key={template.id} team={team} template={template} rides={rows} />
+                  {/* Keyed on the template: another one starts its own dates afresh. The form reads
+                      its first date once: after the past rides answered (WEB-408). */}
+                  {lastRides.isLoading ? (
+                    <Center py="xl">
+                      <Loader />
+                    </Center>
+                  ) : (
+                    <RideProgramForm
+                      key={template.id}
+                      team={team}
+                      template={template}
+                      rides={rows}
+                      pastRides={ridesOf(lastRides.data)}
+                    />
+                  )}
 
                   <Title order={3}>{t('rideProgram.table.title')}</Title>
                   <ResultCount total={rides.data?.total} resource="rides" />

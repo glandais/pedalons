@@ -39,6 +39,8 @@ interface RideProgramFormProps {
   template: RideTemplateDto
   /** The template's upcoming rides already loaded: what « Déjà au programme » is judged on. */
   rides: RideDto[]
+  /** The template's latest past rides: whose day and hour, with no upcoming one (WEB-408). */
+  pastRides: RideDto[]
 }
 
 const DEFAULT_COUNT = 8
@@ -50,7 +52,7 @@ const DEFAULT_COUNT = 8
  * creates one draft per checked date, all or nothing. No drag and drop, every button labelled
  * (plan 2026-12-01 §5).
  */
-export function RideProgramForm({ team, template, rides }: RideProgramFormProps) {
+export function RideProgramForm({ team, template, rides, pastRides }: RideProgramFormProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [rhythm, setRhythm] = useState<ProgrammeRhythm>(1)
@@ -59,7 +61,7 @@ export function RideProgramForm({ team, template, rides }: RideProgramFormProps)
   const [countInput, setCountInput] = useState<number | string>(DEFAULT_COUNT)
   const count = typeof countInput === 'number' ? countInput : 0
   const [initial] = useState(() =>
-    firstProgrammeDate(rides, 1, defaultDayFor({ kind: 'template', template }, [], team))
+    firstProgrammeDate(rides, 1, defaultDayFor({ kind: 'template', template }, pastRides, team))
   )
   const zone = initial.zone
   const [first, setFirst] = useState<WallTime | undefined>(initial.dateTime)

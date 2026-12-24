@@ -33,6 +33,24 @@ export interface RideStartSource {
   registeredGroup?: { startAt?: string | null } | null
   registeredGroupId?: string | null
   groups?: ReadonlyArray<{ id: string; startAt?: string | null }> | null
+  /** What a list row carries in place of `groups`. */
+  groupSummaries?: ReadonlyArray<{ startAt?: string | null }> | null
+}
+
+/**
+ * When a ride's first group leaves (docs/LEDGER_*.md WEB-404): the earliest `startAt` of its groups
+ * (`groups` on a detail, `groupSummaries` on a list row), else its `dateTime`, which nothing forces
+ * to be the first departure. Mobile's `rideFirstDeparture` is the same rule.
+ */
+export function firstDeparture(
+  ride: Pick<RideStartSource, 'dateTime' | 'groups' | 'groupSummaries'>
+): string {
+  let first: string | undefined
+  for (const { startAt } of [...(ride.groups ?? []), ...(ride.groupSummaries ?? [])]) {
+    if (!startAt || !Number.isFinite(Date.parse(startAt))) continue
+    if (first === undefined || Date.parse(startAt) < Date.parse(first)) first = startAt
+  }
+  return first ?? ride.dateTime
 }
 
 /**
@@ -49,14 +67,15 @@ export function registeredGroupOf<R extends RideStartSource>(
 
 /**
  * The departure that concerns the reader (docs/LEDGER_*.md WEB-136): their group's `startAt` when
- * they joined one, else the ride's `dateTime` — read in the ride's zone. `group` defaults to the
- * caller's registered group; pass `null` to ask for the ride's own departure. An unreadable
- * `startAt` falls back on the ride. Mobile's `myStartAt` (group_start.dart) is the same rule.
+ * they joined one, else the ride's first departure (`firstDeparture`, WEB-404) — read in the ride's
+ * zone. `group` defaults to the caller's registered group; pass `null` to ask for the departure of a
+ * reader in no group. An unreadable `startAt` falls back the same way. Mobile's `myStartAt`
+ * (group_start.dart) is the same rule.
  */
 export function startFor(
   ride: RideStartSource,
   group: { startAt?: string | null } | null | undefined = registeredGroupOf(ride)
 ): string {
   const startAt = group?.startAt
-  return startAt && Number.isFinite(Date.parse(startAt)) ? startAt : ride.dateTime
+  return startAt && Number.isFinite(Date.parse(startAt)) ? startAt : firstDeparture(ride)
 }

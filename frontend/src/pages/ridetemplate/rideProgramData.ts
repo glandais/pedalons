@@ -35,7 +35,8 @@ import {
   rideProgramFiltersAlias,
   rideProgramFiltersSchema,
 } from '@/hooks/filters/rideProgramFilters'
-import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { LIST_REQUEST } from '@/lib/listQuery'
+import { templateLastRideParams } from '@/pages/ride/rideFormData'
 import { programmeRouteSlugs } from './rideProgram'
 
 /**
@@ -96,12 +97,25 @@ export function useRideProgramData(teamSlug: string | undefined, canRead: boolea
   const template = templateOf(templates.data, filters.template)
 
   const templateId = template?.id ?? ''
+  // Where the first date falls back once nothing is programmed (WEB-408)
+  const lastRides = useListPublications(teamSlug!, templateLastRideParams(template?.name ?? ''), {
+    query: { enabled: !!teamSlug && canRead && !!template },
+    request: LIST_REQUEST,
+  })
   const params = useMemo(
     () => programmeRidesParams(templateId, filters.page, filters.size),
     [templateId, filters.page, filters.size]
   )
   const rides = useListPublications(teamSlug!, params, {
-    query: { ...LIST_QUERY, enabled: !!teamSlug && canRead && !!template },
+    query: {
+      // The previous page stays while the next one loads, but never another template's rides: the
+      // form would take its first date from them, once (WEB-408).
+      placeholderData: (previous, previousQuery) =>
+        (previousQuery?.queryKey[1] as ListPublicationsParams | undefined)?.template === templateId
+          ? previous
+          : undefined,
+      enabled: !!teamSlug && canRead && !!template,
+    },
     request: LIST_REQUEST,
   })
 
@@ -127,7 +141,7 @@ export function useRideProgramData(teamSlug: string | undefined, canRead: boolea
     { enabled: !!teamSlug && routeSlugs.length > 0 }
   )
 
-  return { ...filterState, templates, template, rides, rows, routes, totalPages }
+  return { ...filterState, templates, template, rides, lastRides, rows, routes, totalPages }
 }
 
 /** Server-side counterpart of {@link useRideProgramData}: the same keys, read from the address. */
@@ -148,9 +162,14 @@ export async function prefetchRideProgram(
   const template = templateOf(templates, filters.template)
   if (!template) return
   const params = programmeRidesParams(template.id, filters.page, filters.size)
-  await prefetchPageWindow(params, (p) =>
-    prefetchListPublicationsQuery(queryClient, teamSlug, p, { request: LIST_REQUEST })
-  )
+  await Promise.all([
+    prefetchPageWindow(params, (p) =>
+      prefetchListPublicationsQuery(queryClient, teamSlug, p, { request: LIST_REQUEST })
+    ),
+    prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(template.name), {
+      request: LIST_REQUEST,
+    }),
+  ])
   const rides = ridesOf(
     queryClient.getQueryData<PublicationListResponse>(getListPublicationsQueryKey(teamSlug, params))
   )

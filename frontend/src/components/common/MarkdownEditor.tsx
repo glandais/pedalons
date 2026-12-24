@@ -213,7 +213,11 @@ export function MarkdownEditor({
         uploadFiles(view, event.clipboardData?.files, view.state.selection.to, 'paste'),
     },
     onBlur: () => debouncedOnChange.flush(),
-    onUpdate: ({ editor }) => {
+    onUpdate: ({ editor, transaction }) => {
+      // Only what the person did reaches the parent (docs/LEDGER_*.md WEB-409). An extension may
+      // complete the document on a transaction that changes nothing itself — a paragraph after a
+      // closing list, when the caret moves — and the text would come back rewritten.
+      if (!transaction.docChanged) return
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const storage = editor.storage as any
       const markdown = storage.markdown?.getMarkdown?.() || ''
@@ -258,10 +262,11 @@ export function MarkdownEditor({
     editor.view.dispatch(editor.state.tr.setMeta('preventUpdate', true))
   }, [placeholderText, editor])
 
-  // Update editable state when disabled changes
+  // Update editable state when disabled changes. `false`: Tiptap would otherwise emit an update,
+  // at mount too.
   useEffect(() => {
     if (editor && !editor.isDestroyed) {
-      editor.setEditable(!disabled)
+      editor.setEditable(!disabled, false)
     }
   }, [disabled, editor])
 

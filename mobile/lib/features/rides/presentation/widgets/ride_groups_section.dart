@@ -122,7 +122,10 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
     final RideWeatherDto? weather = widget.weather;
     final bool showDeparture = someGroupLeavesAtOwnTime(
       ride.groups.map((RideGroupDto g) => g.startAt),
-      ride.dateTime,
+      rideFirstDeparture(
+        ride.dateTime,
+        rideGroupStarts(ride.groups, ride.groupSummaries),
+      ),
     );
 
     final List<RideGroupDto> shown = _expanded
@@ -228,7 +231,10 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
     return RideGroupCard(
       key: keys.ride.group(group.id),
       group: group,
-      rideDateTime: ride.dateTime,
+      rideDateTime: rideFirstDeparture(
+        ride.dateTime,
+        rideGroupStarts(ride.groups, ride.groupSummaries),
+      ),
       timezone: ride.timezone,
       showDeparture: showDeparture,
       // Chaque groupe jugé sur son départ, et l'appartenance inconnue ne

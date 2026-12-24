@@ -4,7 +4,7 @@ Il faut le rôle Organisateur ou Administrateur dans l'équipe, et que l'équipe
 
 1. Dans l'**Agenda** de l'équipe, touchez **Créer une sortie**.
 2. Sous **Sur quelle base**, choisissez un modèle de l'équipe, une sortie récente à refaire, ou **Sortie vierge**. Un modèle apporte les groupes, les horaires, les lieux et le texte de l'annonce ; une sortie refaite est copiée avec ses groupes, parcours, capitaines, lieux, texte, tags et visibilité, mais sans logo, images ni pièces jointes. Les sorties récentes sont les sorties passées, cinq par page. Depuis la page d'une sortie, la flèche à côté de **Modifier** propose aussi **Refaire cette sortie**.
-3. Sous **Quel jour**, prenez le jour proposé, la semaine suivante ou celle d'après, ou touchez **Autre date**. Le jour proposé tombe le même jour de la semaine et à la même heure que la dernière sortie faite avec ce modèle, ou que la sortie refaite ; sinon le prochain dimanche à 8 h.
+3. Sous **Quel jour**, prenez le jour proposé, la semaine suivante ou celle d'après, ou touchez **Autre date**. Le jour proposé tombe le même jour de la semaine et à la même heure que la dernière sortie faite avec ce modèle, ou que la sortie refaite ; sinon le prochain dimanche, à l'heure du groupe du modèle qui part le premier (8 h si aucun groupe n'a d'heure, ou pour une sortie vierge).
 4. Touchez **Continuer**.
 
 ![Le choix de la base et du jour](create-ride-base)
@@ -17,7 +17,7 @@ La feuille tient en une page : le nom en haut, puis **Quand et où**, **Groupes 
 
 1. Donnez un nom à la sortie, de 3 à 200 caractères. Un brouillon est créé quand vous quittez le champ du nom, après une modification ; ensuite, la feuille l'enregistre seule environ deux secondes après votre dernière modification. Le pied de page dit **Enregistré à…**, ou ce qui manque. Une sortie ouverte depuis un modèle a déjà un nom, mais son brouillon naît de la même façon.
 2. Dans **Quand et où**, réglez la date et l'heure, le **Lieu de départ** et le **Lieu d'arrivée**. Les lieux viennent de ceux de l'équipe ([Gérer les lieux](/aide/gerer-les-lieux-les-tags-et-les-pages)).
-3. Dans **Groupes et parcours**, chaque groupe a un nom, une heure de départ (vide : celle de la sortie), une allure et une pratique. Quand l'équipe l'a activé, il a aussi un nombre de places et une personne capitaine. Touchez **Modifier le groupe** pour les régler, puis **Terminé**. **Ajouter un groupe** en crée un autre ; une sortie a toujours au moins un groupe. Les groupes qui roulent le même parcours sont réunis dans un même bloc.
+3. Dans **Groupes et parcours**, chaque groupe a un nom, une heure de départ (vide : celle de la sortie), une allure et une pratique. Quand l'équipe l'a activé, il a aussi un nombre de places et une personne capitaine. Touchez **Modifier le groupe** pour les régler, puis **Terminé**. **Ajouter un groupe** en crée un autre ; une sortie a toujours au moins un groupe. Les groupes qui roulent le même parcours sont réunis dans un même bloc. Quand un groupe part avant l'heure de la sortie, le site le signale sous la date et propose d'avancer la sortie ; les groupes sans heure propre partent alors plus tôt eux aussi. La page de la sortie annonce le départ du premier groupe, ou celui de votre groupe quand vous participez.
 4. Dans **Annonce**, écrivez la description, choisissez les **Tags** et la **Visibilité**. Sur un brouillon, **Publication programmée** le publie seul à la date choisie.
 
 ![La feuille de sortie, avec ses groupes et leurs parcours côte à côte](create-ride-sheet)

@@ -155,8 +155,8 @@ describe('RideBaseScreen', () => {
     fireEvent.click(screen.getByText('rides.base.continue'))
     expect(onContinue.mock.calls[0][0].kind).toBe('template')
     expect(onContinue.mock.calls[0][0].template.id).toBe('t1')
-    // Sunday 08:00, no recent ride is made from it
-    expect(onContinue.mock.calls[0][1]).toBe('2026-12-06T08:00:00')
+    // No recent ride is made from it: Sunday, at its group's time (WEB-408)
+    expect(onContinue.mock.calls[0][1]).toBe('2026-12-06T09:30:00')
   })
 
   describe('the template last used (WEB-405)', () => {

@@ -64,7 +64,7 @@ describe('RideProgramForm (WEB-386)', () => {
     const ui = (edit: boolean) => (
       <MantineProvider>
         <QueryClientProvider client={client}>
-          <RideProgramForm team={TEAM} template={TEMPLATE} rides={[]} />
+          <RideProgramForm team={TEAM} template={TEMPLATE} rides={[]} pastRides={[]} />
           {edit && <Editor />}
         </QueryClientProvider>
       </MantineProvider>

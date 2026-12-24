@@ -492,7 +492,11 @@ class _RideBody extends ConsumerWidget {
               ) ??
               ride.registeredGroup)
         : null;
-    final String start = myStartAt(ride.dateTime, joined);
+    final String start = myStartAt(
+      ride.dateTime,
+      joined,
+      groupStarts: rideGroupStarts(ride.groups, ride.groupSummaries),
+    );
     final DateTime? at = DateTime.tryParse(start);
     final bool isPast = ride.finished;
     // Arrivée, et non seulement partie : la météo se garde pendant qu'on roule

@@ -11,7 +11,7 @@ export type DatedPublication = RideDto | TripDto
 /**
  * Where a ride's or a trip's span starts for the reader: a ride's, at their registered group's
  * departure when they joined one (docs/LEDGER_*.md WEB-136 — list rows carry `registeredGroup`),
- * else the publication's `dateTime`.
+ * else at its first group's (WEB-404); a trip's at its `dateTime`.
  */
 export function spanStart(publication: DatedPublication): string {
   return publication.type === 'RIDE' ? startFor(publication) : publication.dateTime

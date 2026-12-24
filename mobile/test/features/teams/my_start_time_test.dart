@@ -339,6 +339,10 @@ void main() {
       final PublicationDtoRide underWay = row().copyWith(
         dateTime: at(const Duration(hours: -1)),
         endDateTime: at(const Duration(hours: 1)),
+        // Its groups left with it: the first departure is what counts.
+        groupSummaries: <RideGroupSummaryDto>[
+          summary('g-a', 'Groupe A', at(const Duration(hours: -1))),
+        ],
       );
       expect(await of(underWay), <String>['En cours']);
 

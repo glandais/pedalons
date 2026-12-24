@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { groupLeavesAtOwnTime, someGroupLeavesAtOwnTime, startFor } from './groupStart'
+import {
+  firstDeparture,
+  groupLeavesAtOwnTime,
+  someGroupLeavesAtOwnTime,
+  startFor,
+} from './groupStart'
 
 // docs/LEDGER_*.md API-60: instants, not strings nor the deprecated `time`.
 describe('groupLeavesAtOwnTime', () => {
@@ -61,5 +66,32 @@ describe('startFor', () => {
       ride.dateTime
     )
     expect(startFor(ride, { startAt: 'not a date' })).toBe(ride.dateTime)
+  })
+})
+
+describe('firstDeparture (WEB-404)', () => {
+  const ride = { dateTime: '2026-10-11T18:30:00Z' }
+  const early = '2026-10-11T17:30:00Z'
+  const later = '2026-10-11T18:00:00Z'
+
+  it('reads the earliest group, on a detail as on a list row', () => {
+    const groups = [
+      { id: 'a', startAt: later },
+      { id: 'b', startAt: early },
+    ]
+    expect(firstDeparture({ ...ride, groups })).toBe(early)
+    expect(firstDeparture({ ...ride, groups: [], groupSummaries: groups })).toBe(early)
+    expect(startFor({ ...ride, groupSummaries: groups })).toBe(early)
+  })
+
+  it('is the ride’s time with no group, and a joined group keeps its own', () => {
+    expect(firstDeparture({ ...ride, groups: [], groupSummaries: [] })).toBe(ride.dateTime)
+    expect(
+      startFor({
+        ...ride,
+        groupSummaries: [{ startAt: early }],
+        registeredGroup: { startAt: later },
+      })
+    ).toBe(later)
   })
 })

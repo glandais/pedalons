@@ -356,11 +356,11 @@
       },
       "danger": {
         "title": "Zone de danger",
-        "description": "La suppression d'une équipe est définitive : il n'y a pas de retour en arrière.",
+        "description": "L'équipe et son contenu disparaissent pour tout le monde. Les données sont conservées : contactez-nous pour rétablir l'équipe ou l'effacer définitivement.",
         "delete": "Supprimer l'équipe",
         "deleting": "Suppression…",
         "deleteTitle": "Supprimer l'équipe ?",
-        "deleteWarning": "Voulez-vous vraiment supprimer {teamName} ? Cette action est irréversible et supprimera toutes les données de l'équipe, y compris les sorties et les parcours.",
+        "deleteWarning": "Voulez-vous vraiment supprimer {teamName} ? L'équipe et son contenu, sorties et parcours compris, disparaîtront pour tout le monde. Les données sont conservées : contactez-nous pour rétablir l'équipe ou l'effacer définitivement.",
         "confirmDelete": "Oui, supprimer l'équipe",
         "deleted": "Équipe supprimée"
       },

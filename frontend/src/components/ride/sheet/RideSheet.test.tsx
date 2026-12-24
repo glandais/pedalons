@@ -32,6 +32,7 @@ const state = vi.hoisted(() => ({
   edit: undefined as Record<string, unknown> | undefined,
   usages: {} as Record<string, unknown[] | Error>,
   duplicate: vi.fn<(arg: unknown) => Promise<unknown>>(),
+  realEditor: false,
 }))
 
 vi.mock('@/api/endpoints/places/places', () => ({
@@ -90,7 +91,14 @@ vi.mock('../RideFormWeather', () => ({
     s.kind === 'idle' ? null : <div data-testid="weather">{source}</div>,
 }))
 vi.mock('../../common/PlaceSelect', () => ({ PlaceSelect: () => null }))
-vi.mock('../../common/MediaEditor', () => ({ MediaEditor: () => null }))
+// Left out, except where a test needs the real text editor
+vi.mock('../../common/MediaEditor', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../common/MediaEditor')>()
+  return {
+    MediaEditor: (props: import('../../common/MediaEditor').MediaEditorProps) =>
+      state.realEditor ? <real.MediaEditor {...props} /> : null,
+  }
+})
 vi.mock('../../common/TeamMemberAutocomplete', () => ({ TeamMemberAutocomplete: () => null }))
 vi.mock('@/components/tag', () => ({ TagPicker: () => null }))
 vi.mock('@/components/visibility/VisibilitySelector', () => ({ VisibilitySelector: () => null }))
@@ -249,6 +257,7 @@ beforeEach(() => {
   state.offers = {}
   state.usages = {}
   state.duplicate.mockReset()
+  state.realEditor = false
   state.createRoute = async () => ({
     slug: 'r-new',
     name: 'Nouveau',
@@ -1239,6 +1248,25 @@ describe('RideSheet, saving (WEB-253)', () => {
     expect(saved[0].request.expectedVersion).toBe(5)
   })
 
+  // docs/LEDGER_*.md WEB-409: a text written elsewhere (MCP, API, import) is not in the editor's
+  // own shape; opening the ride is no change.
+  it('says there is no change on a published ride opened without typing', async () => {
+    state.realEditor = true
+    const { p } = persistence({
+      mode: 'edit',
+      ride: { id: 'r1', slug: 'sortie', version: 5, status: 'PUBLISHED' } as never,
+    })
+    const media = { ...defaultMedia(), markdown: 'Au programme :\n- une bosse\n- un café' }
+    renderSheet(baseValues({ status: 'PUBLISHED', media } as Partial<RideRequest>), vi.fn(), {
+      persistence: p,
+    })
+    await waitFor(() => expect(document.querySelector('.ProseMirror')).toBeTruthy())
+    // Past the debounce of the editor
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)))
+    expect(screen.getByTestId('sheet-footer-state').textContent).toBe('Aucune modification')
+    expect((screen.getByTestId('sheet-publish') as HTMLButtonElement).disabled).toBe(true)
+  })
+
   it('stops on a version conflict and offers to reload', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const { p } = persistence({
@@ -1539,3 +1567,34 @@ function sheetOf(values: RideRequest, p: SheetPersistence) {
     </MantineProvider>
   )
 }
+
+describe('RideSheet, a group leaving before the ride (WEB-404)', () => {
+  const early = (time: string) =>
+    baseValues({
+      groups: [{ name: 'Groupe A', time }, { name: 'Groupe B' }],
+    } as Partial<RideRequest>)
+
+  it('flags it and moves the ride only when asked', async () => {
+    const { onSubmit } = renderSheet(early('08:30:00'))
+    const notice = screen.getByTestId('sheet-early-group')
+    expect(notice.textContent).toContain("part à 08:30, avant l'heure de la sortie (09:00)")
+    expect(notice.textContent).toContain('(Groupe B)')
+    fireEvent.click(within(notice).getByRole('button', { name: 'Avancer la sortie à 08:30' }))
+    expect(screen.queryByTestId('sheet-early-group')).toBeNull()
+    expect((await save(onSubmit)).dateTime).toBe('2030-05-05T08:30:00')
+  })
+
+  it('says nothing for a later group, and proposes nothing across the night', () => {
+    renderSheet(early('09:30'))
+    expect(screen.queryByTestId('sheet-early-group')).toBeNull()
+    cleanup()
+    renderSheet(
+      baseValues({
+        dateTime: '2030-05-05T23:00:00',
+        groups: [{ name: 'Groupe A', time: '00:30' }],
+      } as Partial<RideRequest>)
+    )
+    const notice = screen.getByTestId('sheet-early-group')
+    expect(within(notice).queryByRole('button')).toBeNull()
+  })
+})

@@ -328,9 +328,20 @@ const latestOf = (rides: RideDto[]): RideDto | undefined =>
   )
 
 /**
+ * When a template's first group leaves, `HH:mm`: the earliest time among its groups, not the first by
+ * sort order (docs/LEDGER_*.md WEB-408). Undefined when no group has a time. The template's card and
+ * the day proposed for it share it.
+ */
+export function templateDepartureTime(
+  template: Pick<RideTemplateDto, 'groups'>
+): string | undefined {
+  return template.groups.flatMap((group) => (group.time ? [group.time.slice(0, 5)] : [])).sort()[0]
+}
+
+/**
  * The day proposed for a base, with the zone it is read in: the same weekday and hour as the ride
- * redone (or as the latest recent ride made from the template), else next Sunday 08:00 in the team's
- * zone, which a blank ride keeps.
+ * redone (or as the latest recent ride made from the template), else next Sunday in the team's zone:
+ * at the template's earliest group time, at 08:00 for a blank ride or a template without times.
  */
 export function defaultDayFor(
   choice: RideBaseChoice,
@@ -354,7 +365,12 @@ export function defaultDayFor(
       zone: source.timezone,
     }
   }
-  return { dateTime: nextWeekdayWallTime(7, 8, team.timezone, now), zone: team.timezone }
+  const sunday = nextWeekdayWallTime(7, 8, team.timezone, now)
+  const time = choice.kind === 'template' ? templateDepartureTime(choice.template) : undefined
+  return {
+    dateTime: time ? `${sunday.slice(0, 11)}${time}:00` : sunday,
+    zone: team.timezone,
+  }
 }
 
 /** The day pills: the proposed day, then a week and two weeks later. */

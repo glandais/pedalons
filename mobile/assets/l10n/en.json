@@ -356,11 +356,11 @@
       },
       "danger": {
         "title": "Danger zone",
-        "description": "Deleting a team is permanent: there is no going back.",
+        "description": "The team and its content disappear for everyone. The data is kept: contact us to restore the team or erase it for good.",
         "delete": "Delete the team",
         "deleting": "Deleting…",
         "deleteTitle": "Delete the team?",
-        "deleteWarning": "Do you really want to delete {teamName}? This cannot be undone and will delete all of the team's data, including its rides and routes.",
+        "deleteWarning": "Do you really want to delete {teamName}? The team and its content, including rides and routes, will disappear for everyone. The data is kept: contact us to restore the team or erase it for good.",
         "confirmDelete": "Yes, delete the team",
         "deleted": "Team deleted"
       },

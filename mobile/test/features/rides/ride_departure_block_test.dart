@@ -137,7 +137,10 @@ void main() {
         tester,
         fixtureRide(
           dateTime: tomorrow,
-          groups: <RideGroupDto>[b],
+          groups: <RideGroupDto>[
+            fixtureGroup(id: 'a', name: 'A', startAt: tomorrow),
+            b,
+          ],
           registered: true,
           registeredGroupId: 'b',
         ),
@@ -220,7 +223,10 @@ void main() {
       tester,
       fixtureRide(
         dateTime: tomorrow,
-        groups: <RideGroupDto>[b],
+        groups: <RideGroupDto>[
+          fixtureGroup(id: 'a', name: 'A', startAt: tomorrow),
+          b,
+        ],
         registered: true,
         registeredGroupId: 'b',
       ),
@@ -232,6 +238,23 @@ void main() {
       find.textContaining('premier départ', findRichText: true),
       findsNothing,
     );
+  });
+
+  testWidgets('un groupe part avant la sortie : son heure est annoncée '
+      '(WEB-404)', (WidgetTester tester) async {
+    await pump(
+      tester,
+      fixtureRide(
+        dateTime: tomorrow,
+        groups: <RideGroupDto>[
+          fixtureGroup(id: 'a', name: 'A', startAt: tomorrow),
+          fixtureGroup(id: 'b', name: 'B', startAt: '2036-04-12T06:00:00Z'),
+        ],
+      ),
+    );
+
+    expect(find.text('Départ 08:00'), findsOneWidget);
+    expect(find.text('Départ 09:00'), findsNothing);
   });
 
   testWidgets('page d’un groupe : son heure et sa relation à la sortie', (

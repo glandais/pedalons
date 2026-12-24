@@ -86,7 +86,11 @@ class NextRideCard extends ConsumerWidget {
     final UnitSystem units = ref.watch(unitSystemProvider);
     // L'heure qui concerne la personne : celle de son groupe, qui vaut celle
     // de la sortie quand il part avec elle (docs/LEDGER_*.md MOB-112).
-    final String start = myStartAt(ride.dateTime, group);
+    final String start = myStartAt(
+      ride.dateTime,
+      group,
+      groupStarts: rideGroupStarts(ride.groups, ride.groupSummaries),
+    );
     final DateTime? instant = DateTime.tryParse(start);
     // « Aujourd'hui » / « Demain », seul relatif admis (BRANDING §8.3, ledger
     // `BRAND-8`), en pastille sur l'image comme les cartes du fil — plus de
