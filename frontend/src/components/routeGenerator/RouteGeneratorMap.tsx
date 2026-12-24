@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Layer, Source } from 'react-map-gl/maplibre'
 import type { MapLayerMouseEvent, MapRef } from 'react-map-gl/maplibre'
@@ -62,7 +62,9 @@ export function RouteGeneratorMap({
   const colorScheme = useResolvedColorScheme()
   const palette = useMapPalette()
   const defaultView = useDefaultMapView()
-  const mapRef = useRef<MapRef>(null)
+  // State, not a ref: the map exists only some renders after the first, and candidates already there
+  // when it mounts (the programme's panel) must still be framed, their selected line raised.
+  const [map, setMap] = useState<MapRef | null>(null)
   const [foundPlace, setFoundPlace] = useState<SearchedPlace | null>(null)
 
   const lines = useMemo(
@@ -77,9 +79,7 @@ export function RouteGeneratorMap({
 
   // New candidates: frame all of them (the previous seed's stay where they were until then)
   useEffect(() => {
-    if (candidates.length === 0) return
-    const map = mapRef.current
-    if (!map) return
+    if (candidates.length === 0 || !map) return
     let minLon = Infinity
     let minLat = Infinity
     let maxLon = -Infinity
@@ -97,12 +97,11 @@ export function RouteGeneratorMap({
       ],
       { padding: 40, duration: 0 }
     )
-  }, [candidates])
+  }, [map, candidates])
 
   // A start or an end picked from the list may lie off screen: bring it into view (a click on the
   // map is always in view, so this leaves it alone)
   useEffect(() => {
-    const map = mapRef.current
     if (!map) return
     const bounds = map.getBounds()
     for (const point of [start, end]) {
@@ -134,8 +133,8 @@ export function RouteGeneratorMap({
   // layers back in their React order, which drops that move: it is done again on every
   // `styledata`, only when the selected layers are not already on top (a move fires `styledata`).
   useEffect(() => {
-    const map = mapRef.current?.getMap()
     if (!map) return
+    const gl = map.getMap()
     const ids = [
       `gen-line-${selected}-casing`,
       `gen-line-${selected}`,
@@ -143,17 +142,17 @@ export function RouteGeneratorMap({
       `${HIT_PREFIX}${selected}`,
     ]
     const raise = () => {
-      if (!ids.every((id) => map.getLayer(id))) return
-      const top = map.getLayersOrder().slice(-ids.length)
+      if (!ids.every((id) => gl.getLayer(id))) return
+      const top = gl.getLayersOrder().slice(-ids.length)
       if (top.join() === ids.join()) return
-      for (const id of ids) map.moveLayer(id)
+      for (const id of ids) gl.moveLayer(id)
     }
     raise()
-    map.on('styledata', raise)
+    gl.on('styledata', raise)
     return () => {
-      map.off('styledata', raise)
+      gl.off('styledata', raise)
     }
-  }, [selected, candidates])
+  }, [map, selected, candidates])
 
   return (
     <Box
@@ -173,7 +172,7 @@ export function RouteGeneratorMap({
         <Skeleton h="100%" w="100%" radius={0} />
       ) : (
         <PedalonsMap
-          ref={mapRef}
+          ref={setMap}
           initialViewState={initialViewState}
           cursor={clickMode ? 'crosshair' : 'grab'}
           interactiveLayerIds={lines.map((_, i) => `${HIT_PREFIX}${i}`)}
